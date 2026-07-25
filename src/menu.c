@@ -486,6 +486,43 @@ INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateButtonWithReset);
  * barriers, a sid-local hoist, and the permuter (plateau 120) — a cc1 scheduler
  * heuristic. Siblings MenuDeactivateLevelSelectButton /
  * MenuDeactivateSkullIconButton share this exact body + blocker. */
+/* SHELVED -- 20 of 25 instructions match; residual is a pure 5-instruction
+ * rotation of the prologue window (target: sw ra / lw sub / sb +0x104 / lui a1 /
+ * ori a1; cc1: lui a1 / sw ra / lw sub / ori a1 / sb).
+ *
+ * Mechanism (re-derived 2026-07-25, supersedes the old "cc1 scheduler
+ * heuristic" note -- the body IS reproducible, the blocker is CFG shape):
+ * reaching the target needs TWO barriers at once, and the two source levers
+ * that provide them are mutually exclusive under this cc1.
+ *   1. The sprite-id constant must survive as a free-floating pseudo instead of
+ *      being folded into the call's arg setup. gcc's scheduler glues hard-reg
+ *      arg setup to the jal, so a folded constant can never leave the call
+ *      group -- it lands at position 15 (after the slot block), not 7. A
+ *      `goto L; L:` label between `sid = SPR_...;` and the call DOES block that
+ *      cse fold and floats the li -- a lever not previously recorded here.
+ *   2. Once free-floating, the li outranks the ra-save in sched2's priority
+ *      list and fills the `move s0,a0` -> `lw sub` latency gap, hoisting to
+ *      position 4. Stopping that needs a basic-block boundary between the
+ *      +0x104 store and the li. `do {} while (0)` is the only construct that
+ *      survives as a sched barrier -- but introducing ANY do-while re-enables
+ *      the cse fold from (1) (loop_optimize + -frerun-cse-after-loop drops the
+ *      label before the second cse pass), so the li sinks back to the call.
+ * Tried and rejected: fence before / after / around the assignment, assignment
+ * inside the do-while body, $a1 register pin (dead -- arg setup overwrites it),
+ * plain and doubled labels, an address-taken (`&&fence`) label to force label
+ * survival, side effects embedded in the call's 3rd argument to exploit
+ * arg-eval order, and both statement orders for the sub-load / +0x104 store.
+ * Source order inside the block is provably irrelevant: all variants emit the
+ * identical 5-instruction schedule.
+ *
+ * Instruction-perfect base (frame 0x30 via TripadSlot + an 8-byte dead
+ * `MenuCallbackSlot` pad; stack slot offsets 0x14/0x16/0x18 all correct) is
+ * parked in nonmatchings/FINN_ClearSubentityState/ for the permuter -- a far
+ * better starting point than the old plateau-120 base. Siblings
+ * MenuDeactivateButton / MenuDeactivateLevelSelectButton /
+ * MenuDeactivateSkullIconButton share this body verbatim, and
+ * MenuActivateButton{,WithReset} / MenuActivateLevelSelectButton the same
+ * blocker, so one crack unshelves six functions. */
 INCLUDE_ASM("asm/nonmatchings/menu", FINN_ClearSubentityState);
 
 /* Conditional select-SFX helper. If entity+0x108 (the type byte set by
