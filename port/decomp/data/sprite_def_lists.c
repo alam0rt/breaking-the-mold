@@ -44,6 +44,54 @@ u32_ D_8009B6D8[3] asm("D_8009B6D8") = {   /* trigger-zone child sprite (0x69) *
 u32_ D_8009B844[4] asm("D_8009B844") = {   /* types 039/052 floating platform */
     0xB4011101, 0xE6830101, 0xE4834384, 0
 };
+/* Per-entity-type sprite-id lookup, indexed by the def record's type word
+ * (SetupAlternateEntitySpriteContext does D_8009B144[rec[0]], and level 5 uses
+ * index 117). splat labels only the first two words because later entries are
+ * separately referenced as sprite LISTS (D_8009B214 and friends) -- on PSX
+ * those alias the same bytes, which is why this blob duplicates them.
+ * Transcribed from bin/SLES_010.90 @ ROM 0x8B944. */
+u32_ D_8009B144[128] asm("D_8009B144") = {
+    0x00090000, 0x00090000, 0x00000000, 0x00000000,   /*   0 */
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,   /*   4 */
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,   /*   8 */
+    0x0AD0F813, 0x69C8F473, 0x00000000, 0x69C04050,   /*  12 */
+    0x2AD0F011, 0x00000000, 0x68C0F413, 0x29C0E211,   /*  16 */
+    0x00000000, 0x01010001, 0x03010201, 0x00070000,   /*  20 */
+    0x01070100, 0x00060401, 0x02070200, 0x00030002,   /*  24 */
+    0x00050004, 0x03070501, 0x01020300, 0x01040103,   /*  28 */
+    0x01060105, 0x06010407, 0x05070400, 0x02030202,   /*  32 */
+    0x02050204, 0x00000000, 0x00000000, 0x00000000,   /*  36 */
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,   /*  40 */
+    0x00000000, 0x4A020707, 0x16070707, 0x3D4B090B,   /*  44 */
+    0x17074819, 0x07070707, 0x45070707, 0x00005146,   /*  48 */
+    0x91106183, 0x980861A3, 0x880161A7, 0x09406D8A,   /*  52 */
+    0x00000000, 0xA9228088, 0x093080C8, 0x00000000,   /*  56 */
+    0xFA700CE7, 0xBB781481, 0x00000000, 0x00000000,   /*  60 */
+    0xFFFF0002, 0xFFFF0006, 0x0000000A, 0x0002000F,   /*  64 */
+    0x00060015, 0x000D0019, 0x0018001B, 0x00240017,   /*  68 */
+    0x002D000F, 0x00320003, 0x0033FFF6, 0x0030FFE8,   /*  72 */
+    0x002BFFDB, 0x0024FFD0, 0x001BFFC3, 0x0011FFBA,   /*  76 */
+    0x0005FFB0, 0xFFFAFFA7, 0xFFEAFF9D, 0xFFDCFF96,   /*  80 */
+    0xFFCBFF8F, 0xFFBBFF89, 0xFFABFF85, 0xFF9BFF82,   /*  84 */
+    0xFF94FF81, 0xFF8DFF81, 0xFF89FF80, 0xFF86FF80,   /*  88 */
+    0xFF84FF80, 0xFF82FF80, 0xFF81FF80, 0xFF80FF80,   /*  92 */
+    0xFFFEFFFA, 0x00060002, 0xFFFA0007, 0xFFFD0017,   /*  96 */
+    0x00070019, 0x081D8300, 0x081D8300, 0x08188300,   /* 100 */
+    0x081E8300, 0x081E8300, 0x081C8302, 0x081C8302,   /* 104 */
+    0x081C8302, 0x08148300, 0x081C8302, 0x081D8300,   /* 108 */
+    0x081C8302, 0x08188300, 0x081C8302, 0x081D8300,   /* 112 */
+    0x081D8300, 0x08148300, 0x081C8302, 0x081C8302,   /* 116 */
+    0x081C8302, 0x08188300, 0x081C8302, 0x081D8300,   /* 120 */
+    0x081C8302, 0x08188300, 0x081C8302, 0x081D8300,   /* 124 */
+};
+u32_ D_8009BA88[9] asm("D_8009BA88") = {   /* Shriney Guard boss roster */
+    0x4C106054, 0x40106054, 0x09993072, 0x09382152, 0x08192250,
+    0x085860D4, 0x2C182010, 0x0A1820D4, 0
+};
+u32_ D_8009BAAC[8] asm("D_8009BAAC") = {   /* Joe-Head-Joe boss roster */
+    0x0B290BA2, 0x0B081DBB, 0x0B0811BB, 0x2B3889B2, 0x1A3109B2,
+    0x8A3809F2, 0x0E3889BE, 0
+};
 u32_ D_8009C3C4[4] asm("D_8009C3C4") = {   /* CreateYellowBirdEntity */
     0xC87CA082, 0x8A7CE022, 0x8B7CE0B2, 0
 };
