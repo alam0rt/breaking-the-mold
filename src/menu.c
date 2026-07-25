@@ -523,7 +523,56 @@ INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateButtonWithReset);
  * MenuDeactivateSkullIconButton share this body verbatim, and
  * MenuActivateButton{,WithReset} / MenuActivateLevelSelectButton the same
  * blocker, so one crack unshelves six functions. */
+/* SHELVED at a 1-instruction residual (23 of 25 instructions match).
+ * Recipe below is verified; only the sb/lw pair is still swapped:
+ *   target: sw ra / lw sub,0x100 / sb 0,0x104 / lui a1 / ori a1
+ *   cc1:    sw ra / sb 0,0x104   / lw sub,0x100 / lui a1 / ori a1
+ *
+ *   void FINN_ClearSubentityState(Entity *e) {
+ *       Entity *sub; TripadSlot u; MenuCallbackSlot dead; u32 sid;
+ *       do { *((u8 *)e + 0x104) = 0; } while (0);
+ *       sub = *(Entity **)((u8 *)e + 0x100);
+ *       sid = SPR_MENU_HIGHLIGHT_IDLE;
+ *       goto fence;
+ *   fence:
+ *       u.s.markerLo = 0; u.s.markerHi = 0; u.s.fn = NULL;
+ *       *(MenuCallbackSlot *)&sub->eventMarker = u.s;
+ *       SetEntitySpriteId(sub, sid, 1);
+ *       *((u8 *)(*(u8 **)((u8 *)e + 0x34)) + 0xA) = 1;
+ *   }
+ *
+ * Mechanism (re-derived 2026-07-25; the old "cc1 scheduler heuristic" note was
+ * wrong -- the body is fully reproducible, the blocker is CFG shape). Matching
+ * needs TWO barriers at once:
+ *   1. cse otherwise folds the sprite-id constant into the call's hard-register
+ *      arg setup, and gcc's scheduler glues arg setup to the jal, so the
+ *      lui/ori can never leave the call group (lands at position 15, not 7).
+ *      `sid = SPR_...; goto fence; fence:` blocks that fold and floats the li.
+ *   2. Once floating, the li outranks the ra-save in sched2 and fills the
+ *      `move s0,a0` -> `lw sub` latency gap, hoisting to position 4. Only
+ *      `do {} while (0)` survives as a scheduling barrier to stop that.
+ * The two coexist ONLY in the exact form above: a single do-while, as the
+ * function's FIRST statement, whose body does not assign a variable used later.
+ * Every other arrangement re-enables the cse fold (loop_optimize plus
+ * -frerun-cse-after-loop drops the label before the second cse pass) and the
+ * constant sinks back to the jal: any statement before the fence (including a
+ * declaration initialiser), an empty leading fence, two fences, the sub load
+ * inside the fence body, or the sub load pinned to $a0.
+ *
+ * That last rule is exactly what blocks the final instruction: the fence body
+ * (the +0x104 store) is its own basic block, so the sub load cannot precede it.
+ * Also ruled out: an $a1 register pin (dead -- arg setup overwrites it),
+ * doubled and address-taken (&&L) labels, and side effects embedded in a later
+ * call argument to exploit arg-eval order. Source order inside a block is
+ * provably irrelevant -- every variant emits the identical schedule.
+ *
+ * Permuter: base score 60 (was 120), 36k iterations without improvement; base
+ * parked in nonmatchings/FINN_ClearSubentityState-2/. Siblings
+ * MenuDeactivate{,LevelSelect,SkullIcon}Button share this body verbatim and
+ * MenuActivateButton{,WithReset} / MenuActivateLevelSelectButton the same
+ * blocker, so one crack unshelves six functions. */
 INCLUDE_ASM("asm/nonmatchings/menu", FINN_ClearSubentityState);
+
 
 /* Conditional select-SFX helper. If entity+0x108 (the type byte set by
  * InitMenuPasswordButton) is nonzero, calls
