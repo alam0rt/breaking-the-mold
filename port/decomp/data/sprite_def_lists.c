@@ -44,3 +44,6 @@ u32_ D_8009B6D8[3] asm("D_8009B6D8") = {   /* trigger-zone child sprite (0x69) *
 u32_ D_8009B844[4] asm("D_8009B844") = {   /* types 039/052 floating platform */
     0xB4011101, 0xE6830101, 0xE4834384, 0
 };
+u32_ D_8009C3C4[4] asm("D_8009C3C4") = {   /* CreateYellowBirdEntity */
+    0xC87CA082, 0x8A7CE022, 0x8B7CE0B2, 0
+};
