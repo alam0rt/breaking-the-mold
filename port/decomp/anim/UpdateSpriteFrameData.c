@@ -27,7 +27,10 @@
 typedef void (*FrameEventFn)(void *base, int msg, u32 callbackId, void *entity);
 
 extern void *GetSpriteFrameDataByIndex(void *pFrameData, u32 index);
-extern void  PlayEntityPositionSound(void *entity);
+/* Takes the sound id too: the ROM passes record[0] (this frame's callbackId)
+ * in $a1 (UpdateSpriteFrameData.s @0x8001D8C8). Declaring it single-argument
+ * left the id as whatever happened to be in the second slot. */
+extern void  PlayEntityPositionSound(void *entity, u32 soundId);
 
 void UpdateSpriteFrameData(void *entityPtr) {
     u8 *e = (u8 *)entityPtr;
@@ -80,7 +83,7 @@ void UpdateSpriteFrameData(void *entityPtr) {
     if (callbackId != 0) {
         s32 hi;
         if ((*(u32 *)(record + 0x1C) & 1) != 0) {
-            PlayEntityPositionSound(e);
+            PlayEntityPositionSound(e, callbackId);
         }
         hi = *(s16 *)(e + 0xA);                          /* eventMarkerHi */
         if (hi != 0) {

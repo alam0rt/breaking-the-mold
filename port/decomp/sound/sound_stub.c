@@ -12,9 +12,7 @@
  * ========================================================================== */
 #include "common.h"
 
-void UploadAudioToSPU(s32 *header, void *data, s32 size, s16 flags) {
-    (void)header; (void)data; (void)size; (void)flags;
-}
+
 
 /* PlayCDAudioTrack (asm/nonmatchings/gamecd, CD-DA Red-Book playback) starts a
  * background-music track via the CD drive. On PSX it early-returns when the
