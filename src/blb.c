@@ -389,7 +389,34 @@ loop:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddToEntityList);
+/* Word-aligned view of an EntityDefinition, used only for the block copy in
+ * AddToEntityList. EntityDefinition is all u16, so it carries 2-byte alignment
+ * and cc1 copies it with the unaligned lwl/lwr + swl/swr pairs; the ROM's copy
+ * is six plain lw/sw, i.e. the original descriptor type was word-aligned. */
+typedef struct EntityDefinitionWords {
+    u32 w[6];
+} EntityDefinitionWords;
+
+/* Node of the spawn-definition list (GameState +0x28). */
+typedef struct EntityDefinitionNode {
+    /* 0x00 */ struct EntityDefinitionNode *next;
+    /* 0x04 */ EntityDefinition *def;
+} EntityDefinitionNode;
+
+/* Takes a private BLB-heap copy of the caller's 24-byte spawn descriptor and
+ * prepends it to the GameState's spawn-definition list (+0x28). Two heap
+ * allocations per call: 0x18 for the copy, 8 for the list cell. */
+void AddToEntityList(GameState *list, EntityDefinition *def) {
+    EntityDefinition *copy;
+    EntityDefinitionNode *node;
+
+    copy = (EntityDefinition *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
+    *(EntityDefinitionWords *)copy = *(EntityDefinitionWords *)def;
+    node = (EntityDefinitionNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+    node->next = (EntityDefinitionNode *)list->entity_spawn_list;
+    node->def = copy;
+    list->entity_spawn_list = (EntityListNode *)node;
+}
 
 /* Singly-linked node prepended to an object's entity-definition list (head at
  * +0x28). Each node is an 8-byte cell allocated from the BLB heap. */
@@ -529,19 +556,22 @@ typedef struct LayerListNode {
     /* 0x04 */ LayerListEntry *item;
 } LayerListNode;
 
-/* The three AddLayerToRenderList_* entry points below are literal duplicates --
- * one per layer size class at the three InitLayersAndTileState call sites,
- * emitted separately because gcc 2.7.2 does not inline. Each is the
- * AddToZOrderList body (tick list, +0x1C) followed by the AddToXPositionList
- * body (render list, +0x20) applied to the layer's render context at +0x1C.
- * Sharing the source through a macro keeps the three in lockstep: a macro is
- * pure textual substitution, so every expansion hands cc1 the identical token
- * stream and the byte-match is guaranteed rather than approximate. */
-#define BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)                            \
-    LayerListNode *newNode;                                                   \
-    LayerListNode *node;                                                      \
-    LayerListNode *head;                                                      \
-    LayerListNode *prev;                                                      \
+/* Shared body of the "register with both z-sorted lists" entry points: the
+ * AddToZOrderList body (tick list, +0x1C, ascending by the entry's +0x10 sort
+ * key) followed by the AddToXPositionList body (render list, +0x20, descending
+ * by BasicEntity.zOrder) applied to the entry's render context. Callers differ
+ * only in where that render context hangs off the entry, which the entry type
+ * carries as `renderItem`.
+ *
+ * The ROM emits this body verbatim at each site because gcc 2.7.2 does not
+ * inline; sharing the source through a macro keeps the copies in lockstep,
+ * since a macro is pure textual substitution and every expansion hands cc1 the
+ * identical token stream -- the byte-match is guaranteed, not approximate. */
+#define BLB_ADD_TO_SORTED_LISTS(NodeT, list, layer)                           \
+    NodeT *newNode;                                                           \
+    NodeT *node;                                                              \
+    NodeT *head;                                                              \
+    NodeT *prev;                                                              \
     RenderListNode *rNewNode;                                                 \
     RenderListNode *rNode;                                                    \
     RenderListNode *rHead;                                                    \
@@ -551,9 +581,9 @@ typedef struct LayerListNode {
     s32 key;                                                                  \
     u8 inserted;                                                              \
                                                                               \
-    head = (LayerListNode *)list->tick_list_head;                             \
+    head = (NodeT *)list->tick_list_head;                                     \
     if (head == NULL) {                                                       \
-        newNode = (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0); \
+        newNode = (NodeT *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);         \
         list->tick_list_head = (EntityListNode *)newNode;                     \
         goto init;                                                            \
     }                                                                         \
@@ -566,9 +596,8 @@ loop:                                                                         \
         do {                                                                  \
             align = 8;                                                        \
             if (node->item->sortKey >= key) {                                 \
-                newNode =                                                     \
-                    (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase,         \
-                                                      align, 1, 0);           \
+                newNode = (NodeT *)AllocateFromHeap(g_pBlbHeapBase,           \
+                                                    align, 1, 0);             \
                 if (prev == NULL) {                                           \
                     list->tick_list_head = (EntityListNode *)newNode;         \
                 } else {                                                      \
@@ -585,7 +614,7 @@ loop:                                                                         \
         } while (0);                                                          \
     }                                                                         \
     if (inserted == 0) {                                                      \
-        newNode = (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0); \
+        newNode = (NodeT *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);         \
         prev->next = newNode;                                                 \
     init:                                                                     \
         newNode->next = NULL;                                                 \
@@ -637,20 +666,36 @@ rloop:                                                                        \
     }
 
 void AddLayerToRenderList_Standard(GameState *list, LayerListEntry *layer) {
-    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+    BLB_ADD_TO_SORTED_LISTS(LayerListNode, list, layer)
 }
 
 void AddLayerToRenderList_Medium(GameState *list, LayerListEntry *layer) {
-    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+    BLB_ADD_TO_SORTED_LISTS(LayerListNode, list, layer)
 }
 
 void AddLayerToRenderList_Small(GameState *list, LayerListEntry *layer) {
-    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+    BLB_ADD_TO_SORTED_LISTS(LayerListNode, list, layer)
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddEntityToBothLists);
+/* Entry type accepted by AddEntityToBothLists. Same shape as LayerListEntry
+ * but its render context hangs at +0x20 rather than +0x1C; like that one it is
+ * not a plain Entity (a real Entity has renderCallback at +0x20). */
+typedef struct BothListsEntry {
+    /* 0x00 */ u8 fsmHeader[0x10];   /* tick/event {marker, callback} pairs */
+    /* 0x10 */ s16 sortKey;          /* tick-list sort key */
+    /* 0x12 */ s16 pad12;
+    /* 0x14 */ u8 pad14[0x0C];
+    /* 0x20 */ BasicEntity *renderItem;
+} BothListsEntry;
 
-INCLUDE_ASM("asm/nonmatchings/blb", InsertIntoZSortedRenderList);
+typedef struct BothListsNode {
+    /* 0x00 */ struct BothListsNode *next;
+    /* 0x04 */ BothListsEntry *item;
+} BothListsNode;
+
+void AddEntityToBothLists(GameState *list, BothListsEntry *entry) {
+    BLB_ADD_TO_SORTED_LISTS(BothListsNode, list, entry)
+}
 
 /* Unlink the first tick-list node (head at GameState+0x1C; node = {next,
  * entity}) whose entity matches, free the 8-byte node. Returns 1 on hit. */
