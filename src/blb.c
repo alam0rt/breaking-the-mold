@@ -276,9 +276,118 @@ loop:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddToXPositionList);
+/* Node of the z-sorted *render* list (GameState +0x20). Same 8-byte cell as
+ * EntityListNode, but the payload is a sprite render context (BasicEntity),
+ * sorted on its zOrder at +0x08 rather than on an Entity field. */
+typedef struct RenderListNode {
+    /* 0x00 */ struct RenderListNode *next;
+    /* 0x04 */ BasicEntity *item;
+} RenderListNode;
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddToUpdateQueue);
+/* Inserts `item` into the GameState's render list (head at +0x20), keeping
+ * nodes *descending* by BasicEntity.zOrder (+0x08) -- the mirror image of
+ * AddToZOrderList's ascending order, so back-to-front draw order falls out of
+ * a forward walk. Otherwise identical: 8-byte node from the BLB heap, and the
+ * empty-list / append-at-tail cases share the node-init tail. */
+void AddToXPositionList(GameState *list, BasicEntity *item) {
+    RenderListNode *newNode;
+    RenderListNode *node;
+    RenderListNode *head;
+    RenderListNode *prev;
+    s32 align;
+    s32 key;
+    u8 inserted;
+
+    head = (RenderListNode *)list->render_list_head;
+    if (head == NULL) {
+        newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        list->render_list_head = (EntityListNode *)newNode;
+        goto init;
+    }
+    node = head;
+    prev = NULL;
+    inserted = 0;
+    key = item->zOrder;
+loop:
+    if (node != NULL) {
+        do {
+            align = 8;
+            if (node->item->zOrder <= key) {
+                newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, align, 1, 0);
+                if (prev == NULL) {
+                    list->render_list_head = (EntityListNode *)newNode;
+                } else {
+                    prev->next = newNode;
+                }
+                newNode->next = node;
+                newNode->item = item;
+                inserted = 1;
+            } else {
+                prev = node;
+                node = node->next;
+                goto loop;
+            }
+        } while (0);
+    }
+    if (inserted == 0) {
+        newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        prev->next = newNode;
+    init:
+        newNode->next = NULL;
+        newNode->item = item;
+    }
+}
+
+/* Inserts `entity` into the GameState's collision/update queue (head at +0x24).
+ * Byte-for-byte the AddToZOrderList body with a different list head. */
+void AddToUpdateQueue(GameState *list, Entity *entity) {
+    EntityListNode *newNode;
+    EntityListNode *node;
+    EntityListNode *head;
+    EntityListNode *prev;
+    s32 align;
+    s32 key;
+    u8 inserted;
+
+    head = list->collision_list_head;
+    if (head == NULL) {
+        newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        list->collision_list_head = newNode;
+        goto init;
+    }
+    node = head;
+    prev = NULL;
+    inserted = 0;
+    key = entity->allocSize;
+loop:
+    if (node != NULL) {
+        do {
+            align = 8;
+            if (node->entity->allocSize >= key) {
+                newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, align, 1, 0);
+                if (prev == NULL) {
+                    list->collision_list_head = newNode;
+                } else {
+                    prev->next = newNode;
+                }
+                newNode->next = node;
+                newNode->entity = entity;
+                inserted = 1;
+            } else {
+                prev = node;
+                node = node->next;
+                goto loop;
+            }
+        } while (0);
+    }
+    if (inserted == 0) {
+        newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        prev->next = newNode;
+    init:
+        newNode->next = NULL;
+        newNode->entity = entity;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blb", AddToEntityList);
 
@@ -301,13 +410,243 @@ void AddToEntityDefList(EntityDefListOwner *owner, void *item) {
     owner->defList = n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddEntityToSortedRenderList);
+/* Registers `entity` with both of the GameState's z-sorted lists in one go:
+ * the AddToZOrderList body (tick list, +0x1C, ascending by +0x10) followed by
+ * the AddToXPositionList body (render list, +0x20, descending by zOrder)
+ * applied to the entity's sprite render context at +0x34. Both bodies are
+ * emitted inline -- gcc 2.7.2 does not inline, so the ROM really does carry
+ * the duplicated code. */
+void AddEntityToSortedRenderList(u8 *listPtr, Entity *entity) {
+    GameState *list = (GameState *)listPtr;
+    EntityListNode *newNode;
+    EntityListNode *node;
+    EntityListNode *head;
+    EntityListNode *prev;
+    RenderListNode *rNewNode;
+    RenderListNode *rNode;
+    RenderListNode *rHead;
+    RenderListNode *rPrev;
+    BasicEntity *item;
+    s32 align;
+    s32 key;
+    u8 inserted;
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddLayerToRenderList_Standard);
+    head = list->tick_list_head;
+    if (head == NULL) {
+        newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        list->tick_list_head = newNode;
+        goto init;
+    }
+    node = head;
+    prev = NULL;
+    inserted = 0;
+    key = entity->allocSize;
+loop:
+    if (node != NULL) {
+        do {
+            align = 8;
+            if (node->entity->allocSize >= key) {
+                newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, align, 1, 0);
+                if (prev == NULL) {
+                    list->tick_list_head = newNode;
+                } else {
+                    prev->next = newNode;
+                }
+                newNode->next = node;
+                newNode->entity = entity;
+                inserted = 1;
+            } else {
+                prev = node;
+                node = node->next;
+                goto loop;
+            }
+        } while (0);
+    }
+    if (inserted == 0) {
+        newNode = (EntityListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        prev->next = newNode;
+    init:
+        newNode->next = NULL;
+        newNode->entity = entity;
+    }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddLayerToRenderList_Medium);
+    rHead = (RenderListNode *)list->render_list_head;
+    item = (BasicEntity *)entity->spriteContext;
+    if (rHead == NULL) {
+        rNewNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        list->render_list_head = (EntityListNode *)rNewNode;
+        goto rinit;
+    }
+    rNode = rHead;
+    rPrev = NULL;
+    inserted = 0;
+    key = item->zOrder;
+rloop:
+    if (rNode != NULL) {
+        do {
+            align = 8;
+            if (rNode->item->zOrder <= key) {
+                rNewNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, align, 1, 0);
+                if (rPrev == NULL) {
+                    list->render_list_head = (EntityListNode *)rNewNode;
+                } else {
+                    rPrev->next = rNewNode;
+                }
+                rNewNode->next = rNode;
+                rNewNode->item = item;
+                inserted = 1;
+            } else {
+                rPrev = rNode;
+                rNode = rNode->next;
+                goto rloop;
+            }
+        } while (0);
+    }
+    if (inserted == 0) {
+        rNewNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        rPrev->next = rNewNode;
+    rinit:
+        rNewNode->next = NULL;
+        rNewNode->item = item;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddLayerToRenderList_Small);
+/* Object the layer inserters are handed by InitLayersAndTileState. It is NOT
+ * an Entity: it carries the MenuEntityBase-shaped header (tick-list sort key
+ * at +0x10) but +0x1C holds a pointer to the layer's sprite render context,
+ * where a real Entity has renderMarker. Fields beyond the two the inserters
+ * touch are unidentified. */
+typedef struct LayerListEntry {
+    /* 0x00 */ u8 fsmHeader[0x10];   /* tick/event {marker, callback} pairs */
+    /* 0x10 */ s16 sortKey;          /* tick-list sort key */
+    /* 0x12 */ s16 pad12;
+    /* 0x14 */ u8 pad14[0x08];
+    /* 0x1C */ BasicEntity *renderItem;
+} LayerListEntry;
+
+typedef struct LayerListNode {
+    /* 0x00 */ struct LayerListNode *next;
+    /* 0x04 */ LayerListEntry *item;
+} LayerListNode;
+
+/* The three AddLayerToRenderList_* entry points below are literal duplicates --
+ * one per layer size class at the three InitLayersAndTileState call sites,
+ * emitted separately because gcc 2.7.2 does not inline. Each is the
+ * AddToZOrderList body (tick list, +0x1C) followed by the AddToXPositionList
+ * body (render list, +0x20) applied to the layer's render context at +0x1C.
+ * Sharing the source through a macro keeps the three in lockstep: a macro is
+ * pure textual substitution, so every expansion hands cc1 the identical token
+ * stream and the byte-match is guaranteed rather than approximate. */
+#define BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)                            \
+    LayerListNode *newNode;                                                   \
+    LayerListNode *node;                                                      \
+    LayerListNode *head;                                                      \
+    LayerListNode *prev;                                                      \
+    RenderListNode *rNewNode;                                                 \
+    RenderListNode *rNode;                                                    \
+    RenderListNode *rHead;                                                    \
+    RenderListNode *rPrev;                                                    \
+    BasicEntity *item;                                                        \
+    s32 align;                                                                \
+    s32 key;                                                                  \
+    u8 inserted;                                                              \
+                                                                              \
+    head = (LayerListNode *)list->tick_list_head;                             \
+    if (head == NULL) {                                                       \
+        newNode = (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0); \
+        list->tick_list_head = (EntityListNode *)newNode;                     \
+        goto init;                                                            \
+    }                                                                         \
+    node = head;                                                              \
+    prev = NULL;                                                              \
+    inserted = 0;                                                             \
+    key = layer->sortKey;                                                     \
+loop:                                                                         \
+    if (node != NULL) {                                                       \
+        do {                                                                  \
+            align = 8;                                                        \
+            if (node->item->sortKey >= key) {                                 \
+                newNode =                                                     \
+                    (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase,         \
+                                                      align, 1, 0);           \
+                if (prev == NULL) {                                           \
+                    list->tick_list_head = (EntityListNode *)newNode;         \
+                } else {                                                      \
+                    prev->next = newNode;                                     \
+                }                                                             \
+                newNode->next = node;                                         \
+                newNode->item = layer;                                        \
+                inserted = 1;                                                 \
+            } else {                                                          \
+                prev = node;                                                  \
+                node = node->next;                                            \
+                goto loop;                                                    \
+            }                                                                 \
+        } while (0);                                                          \
+    }                                                                         \
+    if (inserted == 0) {                                                      \
+        newNode = (LayerListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0); \
+        prev->next = newNode;                                                 \
+    init:                                                                     \
+        newNode->next = NULL;                                                 \
+        newNode->item = layer;                                                \
+    }                                                                         \
+                                                                              \
+    rHead = (RenderListNode *)list->render_list_head;                         \
+    item = layer->renderItem;                                                 \
+    if (rHead == NULL) {                                                      \
+        rNewNode =                                                            \
+            (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);      \
+        list->render_list_head = (EntityListNode *)rNewNode;                  \
+        goto rinit;                                                           \
+    }                                                                         \
+    rNode = rHead;                                                            \
+    rPrev = NULL;                                                             \
+    inserted = 0;                                                             \
+    key = item->zOrder;                                                       \
+rloop:                                                                        \
+    if (rNode != NULL) {                                                      \
+        do {                                                                  \
+            align = 8;                                                        \
+            if (rNode->item->zOrder <= key) {                                 \
+                rNewNode =                                                    \
+                    (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase,        \
+                                                       align, 1, 0);          \
+                if (rPrev == NULL) {                                          \
+                    list->render_list_head = (EntityListNode *)rNewNode;      \
+                } else {                                                      \
+                    rPrev->next = rNewNode;                                   \
+                }                                                             \
+                rNewNode->next = rNode;                                       \
+                rNewNode->item = item;                                        \
+                inserted = 1;                                                 \
+            } else {                                                          \
+                rPrev = rNode;                                                \
+                rNode = rNode->next;                                          \
+                goto rloop;                                                   \
+            }                                                                 \
+        } while (0);                                                          \
+    }                                                                         \
+    if (inserted == 0) {                                                      \
+        rNewNode =                                                            \
+            (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);      \
+        rPrev->next = rNewNode;                                               \
+    rinit:                                                                    \
+        rNewNode->next = NULL;                                                \
+        rNewNode->item = item;                                                \
+    }
+
+void AddLayerToRenderList_Standard(GameState *list, LayerListEntry *layer) {
+    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+}
+
+void AddLayerToRenderList_Medium(GameState *list, LayerListEntry *layer) {
+    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+}
+
+void AddLayerToRenderList_Small(GameState *list, LayerListEntry *layer) {
+    BLB_ADD_LAYER_TO_SORTED_LISTS(list, layer)
+}
 
 INCLUDE_ASM("asm/nonmatchings/blb", AddEntityToBothLists);
 

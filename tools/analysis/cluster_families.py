@@ -64,6 +64,8 @@ def main():
             if not fn.endswith(".s"):
                 continue
             name = fn[:-2]
+            if name not in shelved:
+                continue
             ops = skeleton(os.path.join(d, fn))
             if len(ops) < 12:
                 continue
