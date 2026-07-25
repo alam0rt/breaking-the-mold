@@ -323,12 +323,14 @@ extern char D_8001048C[] __attribute__((weak));
 extern char D_800105CC[] __attribute__((weak));
 extern char D_800105EC[] __attribute__((weak));
 extern char D_8001060C[] __attribute__((weak));
+extern char D_80010670[] __attribute__((weak));
 extern char D_80010690[] __attribute__((weak));
 extern char D_800106B0[] __attribute__((weak));
 extern char D_800106D0[] __attribute__((weak));
 extern char D_800106F0[] __attribute__((weak));
 extern char D_80010710[] __attribute__((weak));
 extern char D_80010730[] __attribute__((weak));
+extern char D_80010750[] __attribute__((weak));
 extern char D_80010770[] __attribute__((weak));
 extern char D_80010790[] __attribute__((weak));
 extern char D_800107B0[] __attribute__((weak));
@@ -409,6 +411,7 @@ extern char D_80011824[] __attribute__((weak));
 extern char D_80011CF4[] __attribute__((weak));
 extern char D_80011D14[] __attribute__((weak));
 extern char D_80011D34[] __attribute__((weak));
+extern char D_80011DB4[] __attribute__((weak));
 extern char D_80011E54[] __attribute__((weak));
 extern char D_80011E74[] __attribute__((weak));
 extern char D_80011E94[] __attribute__((weak));
@@ -435,6 +438,8 @@ extern char D_8009B174[] __attribute__((weak));
 extern char D_8009B180[] __attribute__((weak));
 extern char D_8009B18C[] __attribute__((weak));
 extern char D_8009B214[] __attribute__((weak));
+extern char D_8009B228[] __attribute__((weak));
+extern char D_8009B234[] __attribute__((weak));
 extern char D_8009B240[] __attribute__((weak));
 extern char D_8009B2C4[] __attribute__((weak));
 extern char D_8009B3A0[] __attribute__((weak));
@@ -3257,12 +3262,14 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800105CC, 0x400u, 0x800105CCu },
     { D_800105EC, 0x400u, 0x800105ECu },
     { D_8001060C, 0x400u, 0x8001060Cu },
+    { D_80010670, 0x400u, 0x80010670u },
     { D_80010690, 0x400u, 0x80010690u },
     { D_800106B0, 0x400u, 0x800106B0u },
     { D_800106D0, 0x400u, 0x800106D0u },
     { D_800106F0, 0x400u, 0x800106F0u },
     { D_80010710, 0x400u, 0x80010710u },
     { D_80010730, 0x400u, 0x80010730u },
+    { D_80010750, 0x400u, 0x80010750u },
     { D_80010770, 0x400u, 0x80010770u },
     { D_80010790, 0x400u, 0x80010790u },
     { D_800107B0, 0x400u, 0x800107B0u },
@@ -3343,6 +3350,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_80011CF4, 0x400u, 0x80011CF4u },
     { D_80011D14, 0x400u, 0x80011D14u },
     { D_80011D34, 0x400u, 0x80011D34u },
+    { D_80011DB4, 0x400u, 0x80011DB4u },
     { D_80011E54, 0x400u, 0x80011E54u },
     { D_80011E74, 0x400u, 0x80011E74u },
     { D_80011E94, 0x400u, 0x80011E94u },
@@ -3369,6 +3377,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009B180, 0x400u, 0x8009B180u },
     { D_8009B18C, 0x400u, 0x8009B18Cu },
     { D_8009B214, 0x400u, 0x8009B214u },
+    { D_8009B228, 0x400u, 0x8009B228u },
+    { D_8009B234, 0x400u, 0x8009B234u },
     { D_8009B240, 0x400u, 0x8009B240u },
     { D_8009B2C4, 0x400u, 0x8009B2C4u },
     { D_8009B3A0, 0x400u, 0x8009B3A0u },
@@ -5872,4 +5882,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2932;
+unsigned int g_port_addrmap_len = 2937;

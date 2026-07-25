@@ -17,6 +17,9 @@ u32_ D_8009B214[5] asm("D_8009B214") = {   /* type-009 platform decor */
 u32_ D_8009B228[3] asm("D_8009B228") = {   /* InitEntity_PathDecor2 */
     0xA9228088, 0x093080C8, 0
 };
+u32_ D_8009B234[3] asm("D_8009B234") = {   /* InitInteractiveDecorEntity */
+    0xFA700CE7, 0xBB781481, 0
+};
 u32_ D_8009B4DC[4] asm("D_8009B4DC") = {   /* type-024 special ammo */
     0x60B8BC9C, 0x60B98CBD, 0x64BB1CBE, 0
 };

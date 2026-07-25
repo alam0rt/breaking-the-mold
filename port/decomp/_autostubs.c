@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 1045 asm-only functions */
+/* 1044 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddEntityToBothLists(void) { port_stub("AddEntityToBothLists"); }
 __attribute__((weak)) void AddEntityToSortedRenderList(void) { port_stub("AddEntityToSortedRenderList"); }
@@ -561,7 +561,6 @@ __attribute__((weak)) void InitTimerBasedMenuEntity(void) { port_stub("InitTimer
 __attribute__((weak)) void InitTimerDisplayEntity(void) { port_stub("InitTimerDisplayEntity"); }
 __attribute__((weak)) void InitTriggerZoneEntity(void) { port_stub("InitTriggerZoneEntity"); }
 __attribute__((weak)) void InitUniverseEnemaCollectible(void) { port_stub("InitUniverseEnemaCollectible"); }
-__attribute__((weak)) void InitVRAMSlotArray(void) { port_stub("InitVRAMSlotArray"); }
 __attribute__((weak)) void InitVRAMSlotEntity(void) { port_stub("InitVRAMSlotEntity"); }
 __attribute__((weak)) void InitVRAMSlotTable(void) { port_stub("InitVRAMSlotTable"); }
 __attribute__((weak)) void InitWalkingCollectibleEnemy(void) { port_stub("InitWalkingCollectibleEnemy"); }
