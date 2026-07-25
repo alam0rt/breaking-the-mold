@@ -764,15 +764,42 @@ INCLUDE_ASM("asm/nonmatchings/blb", ChangeRenderZOrder);
 
 INCLUDE_ASM("asm/nonmatchings/blb", RemoveEntityFromAllLists);
 
-/* ClearTickList @ 0x80022218 — cc1 hoists the FreeFromHeap size constant
- * (li a2,8) into the loop-guard delay slot and reloads it post-call; the
- * natural loop body doesn't reproduce that schedule (same class as
- * FreeEntityLists). Shelved for permuter. */
-INCLUDE_ASM("asm/nonmatchings/blb", ClearTickList);
+/* Drains the GameState's tick list (+0x1C), freeing each 8-byte node back to
+ * the BLB heap. The payload entities are not touched -- they are owned by the
+ * other lists. Same body as ClearEntityDefList's second half, including the
+ * heap-temp-before-next ordering that sinks the list-head store into the jal
+ * delay slot. */
+void ClearTickList(GameState *gs) {
+    while (gs->tick_list_head != NULL) {
+        EntityListNode *node = gs->tick_list_head;
+        u8 *heap = g_pBlbHeapBase;
+        EntityListNode *next = node->next;
+        gs->tick_list_head = next;
+        FreeFromHeap(heap, (u8 *)node, 8, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/blb", FreeEntityListA);
+/* ClearTickList for the render list (+0x20). */
+void FreeEntityListA(GameState *gs) {
+    while (gs->render_list_head != NULL) {
+        EntityListNode *node = gs->render_list_head;
+        u8 *heap = g_pBlbHeapBase;
+        EntityListNode *next = node->next;
+        gs->render_list_head = next;
+        FreeFromHeap(heap, (u8 *)node, 8, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/blb", FreeEntityListB);
+/* ClearTickList for the collision/update queue (+0x24). */
+void FreeEntityListB(GameState *gs) {
+    while (gs->collision_list_head != NULL) {
+        EntityListNode *node = gs->collision_list_head;
+        u8 *heap = g_pBlbHeapBase;
+        EntityListNode *next = node->next;
+        gs->collision_list_head = next;
+        FreeFromHeap(heap, (u8 *)node, 8, 0);
+    }
+}
 
 /* Frees every node of the entity-def list at entity+0x28: each node's payload
  * (+0x4) first, then the 8-byte node itself, advancing the list head. */
@@ -790,7 +817,62 @@ void ClearEntityDefList(u8 *entity) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", FreeEntityLists);
+/* The destruct/notify slot of the entity vtable: a {this-adjustment, handler}
+ * pair, the same shape as the {argOffset, tickFn} pair BlbEntityVtable names
+ * at +0x10/+0x14. The handler is invoked as fn(entity + adjust, eventId). */
+typedef struct BlbEntityDestructVtable {
+    /* 0x00 */ u8  _pad00[0x08];
+    /* 0x08 */ s16 adjust;
+    /* 0x0A */ u8  _pad0A[2];
+    /* 0x0C */ void (*notifyFn)(void *self, s16 eventId);
+} BlbEntityDestructVtable;
+
+/* Tears down all three of a GameState's entity lists. The render (+0x20) and
+ * collision (+0x24) lists just have their nodes freed -- they hold borrowed
+ * references. The tick list (+0x1C) owns its entities, so each live one gets
+ * a destruct notification (event 3) through its vtable before its node goes
+ * back to the heap. The third loop is written as a goto loop on purpose: cc1
+ * rotates while/for to a bottom test, but the ROM keeps the top test with an
+ * unconditional jump back. */
+void FreeEntityLists(Entity *self) {
+    GameState *gs = (GameState *)self;
+    EntityListNode *node;
+    Entity *entity;
+    BlbEntityDestructVtable *vtable;
+    s16 adjust;
+
+    while (gs->render_list_head != NULL) {
+        EntityListNode *n = gs->render_list_head;
+        u8 *heap = g_pBlbHeapBase;
+        EntityListNode *next = n->next;
+        gs->render_list_head = next;
+        FreeFromHeap(heap, (u8 *)n, 8, 0);
+    }
+    while (gs->collision_list_head != NULL) {
+        EntityListNode *n = gs->collision_list_head;
+        u8 *heap = g_pBlbHeapBase;
+        EntityListNode *next = n->next;
+        gs->collision_list_head = next;
+        FreeFromHeap(heap, (u8 *)n, 8, 0);
+    }
+loop:
+    if (gs->tick_list_head != NULL) {
+        EntityListNode *next;
+        node = gs->tick_list_head;
+        next = node->next;
+        gs->tick_list_head = next;
+        entity = node->entity;
+        if (entity->active != 0) {
+            if (entity != NULL) {
+                vtable = (BlbEntityDestructVtable *)entity->collisionVtable;
+                adjust = vtable->adjust;
+                vtable->notifyFn((u8 *)entity + adjust, 3);
+            }
+        }
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)node, 8, 0);
+        goto loop;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blb", CheckPointCollisionAndNotify);
 
