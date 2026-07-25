@@ -14,6 +14,9 @@ typedef unsigned int u32_;
 u32_ D_8009B214[5] asm("D_8009B214") = {   /* type-009 platform decor */
     0x91106183, 0x980861A3, 0x880161A7, 0x09406D8A, 0
 };
+u32_ D_8009B228[3] asm("D_8009B228") = {   /* InitEntity_PathDecor2 */
+    0xA9228088, 0x093080C8, 0
+};
 u32_ D_8009B4DC[4] asm("D_8009B4DC") = {   /* type-024 special ammo */
     0x60B8BC9C, 0x60B98CBD, 0x64BB1CBE, 0
 };
