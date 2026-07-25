@@ -63,29 +63,11 @@ static void port_vram_reset(void) {
  * definition (D_8009AE40) lives in src/vram.c. */
 extern u8 D_8009AE40[] asm("D_8009AE40");
 
-/* =============================================================================
- * InitVRAMSlotArray -- reset the VRAM slab free-list to one big free slab.
- * (asm/nonmatchings/vram/InitVRAMSlotArray.s, 0x800149E8)
- * ========================================================================== */
-void InitVRAMSlotArray(void *base) {
-    u8 *b = (u8 *)base;
-    u8  colBits = *(u8 *)(b + 0xA29D);
-    s32 i;
-
-    for (i = 0; (i & 0xFF) < 0x58; i++) {
-        u8 *e = b + (i & 0xFF) * 6;
-        *(u8  *)(e + 0xA08F) = 0xFE;      /* next = free sentinel */
-        *(u8  *)(e + 0xA090) = 0xFE;      /* widthBlocks = free sentinel */
-        *(u16 *)(e + 0xA08C) = 0;         /* mask */
-        *(u8  *)(e + 0xA08E) = colBits;   /* heightCap */
-    }
-    *(u8  *)(b + 0xA08F) = 0xFF;          /* slab 0: end-of-list */
-    *(u8  *)(b + 0xA090) = 0x58;          /* slab 0: full VRAM width (88 blocks) */
-    *(u16 *)(b + 0xA08C) = 0;             /* slab 0: mask */
-    *(u8  *)(b + 0xA29C) = 0;             /* free-list head = slab 0 */
-    *(u8  *)(b + 0xA29E) = 0x58;          /* availTotal */
-    port_vram_reset();                    /* reset the PC-native bump cursors */
-}
+/* InitVRAMSlotArray (reset the slab free-list to one big free slab) is matched
+ * C in src/vram.c and compiled into the port; the PC-native bump-cursor reset
+ * that used to ride along in the port body now happens in its only caller,
+ * InitVRAMSlotTable, below. */
+extern void InitVRAMSlotArray(s32 base);         /* matched C, src/vram.c */
 
 /* =============================================================================
  * InitVRAMSlotTable -- build the CLUT slot descriptors + reset the slab array.
@@ -144,7 +126,8 @@ void InitVRAMSlotTable(void *base, s32 bankACount, s32 bankBCount) {
         }
     }
     *(u8 *)(b + 0xA29D) = (u8)(0x10 - bb);   /* colBits (rows per slab) */
-    InitVRAMSlotArray(b);
+    InitVRAMSlotArray((s32)(intptr_t)b);
+    port_vram_reset();                       /* reset the PC-native bump cursors */
 }
 
 /* =============================================================================

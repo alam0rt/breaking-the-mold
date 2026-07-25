@@ -100,7 +100,34 @@ void ClearHeapBlocks(void *base, s32 fill) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/vram", InitVRAMSlotArray);
+/* Resets the VRAM slab free-list to one big free slab. Marks all 0x58
+ * stride-6 slot records (table at base+0xA08C) as free -- next/width bytes
+ * (+0xA08F/+0xA090) = 0xFE, mask (+0xA08C) = 0, heightCap (+0xA08E) = the
+ * per-level column-bits byte at base+0xA29D -- then rewrites record 0 as the
+ * single spanning slab (next = 0xFF end-of-list, width = 0x58) and points the
+ * free-list head (+0xA29C) at it with availTotal (+0xA29E) = 0x58.
+ *
+ * colBits is re-read from base+0xA29D on every iteration (the target reloads
+ * it), so the read must stay inside the loop body and ahead of the stores. */
+void InitVRAMSlotArray(s32 base) {
+    s32 i;
+
+    for (i = 0; (u32)(i & 0xFF) < 0x58U; i++) {
+        s32 idx = i & 0xFF;
+        u8 colBits = *(u8 *)(base + 0xA29D);
+        s32 entry = base + idx * 6;
+
+        *(u8 *)(entry + 0xA08F) = 0xFE;
+        *(u8 *)(entry + 0xA090) = 0xFE;
+        *(u16 *)(entry + 0xA08C) = 0;
+        *(u8 *)(entry + 0xA08E) = colBits;
+    }
+    *(u8 *)(base + 0xA08F) = 0xFF;
+    *(u8 *)(base + 0xA090) = 0x58;
+    *(u16 *)(base + 0xA08C) = 0;
+    *(u8 *)(base + 0xA29C) = 0;
+    *(u8 *)(base + 0xA29E) = 0x58;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vram", FindVRAMSlotBySize);
 
