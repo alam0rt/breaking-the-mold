@@ -77,5 +77,11 @@ void AddEntityToSortedRenderList(void *gameState, void *entity) {
     }
     spriteContext = *(void **)((u8 *)entity + 0x34);
     erl_insert((void **)(gs + 0x1C), entity, 0x10, 1);           /* tick list   */
-    erl_insert((void **)(gs + 0x20), spriteContext, 0x08, 0);    /* render list */
+    /* Same bring-up story one level down: a stubbed context builder
+     * (SetupAlternateEntitySpriteContext on level 5) leaves spriteContext
+     * NULL, and the render list is keyed on payload+0x08. Skip the render
+     * insert rather than fault; the entity still ticks. */
+    if (spriteContext != NULL) {
+        erl_insert((void **)(gs + 0x20), spriteContext, 0x08, 0); /* render list */
+    }
 }

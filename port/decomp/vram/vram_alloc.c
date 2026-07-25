@@ -55,6 +55,16 @@ static int s_port_wraps, s_port_allocs;
 #define PORT_VRAM_SHELVES 5
 static s16 s_port_shelf_x[PORT_VRAM_SHELVES + 1], s_port_shelf_y[PORT_VRAM_SHELVES + 1];
 static s16 s_port_region_y = PORT_SPR_Y0;
+/* Spillover region: the PSX framebuffer area (x 0..319, y 0..255). The port
+ * renders through GL and never draws the PSX framebuffers into the VRAM
+ * mirror, and the tile atlas starts at x 320 (CalculateVRAMCoordinates uses
+ * heap[0]=0x140 as its X base), so this rectangle is genuinely unused. Using
+ * it as overflow adds ~82k pixels and takes the last levels that still
+ * exhausted the primary region (4 and 17) down to zero wraps. */
+#define PORT_SPR2_X1 320
+#define PORT_SPR2_Y1 256
+static s16 s_port_t2_x, s_port_t2_y, s_port_t2_shelf;
+static u8  s_port_t2_open;
 
 /* ---- reuse table -----------------------------------------------------------
  * The bump cursors alone leak: the sprite region (y 288..511) holds only ~65
@@ -97,6 +107,10 @@ static void port_vram_reset(void) {
     s_port_wraps = 0;
     s_port_allocs = 0;
     s_port_region_y = PORT_SPR_Y0;
+    s_port_t2_x = 0;
+    s_port_t2_y = 0;
+    s_port_t2_shelf = 0;
+    s_port_t2_open = 0;
     {
         int i;
         for (i = 0; i <= PORT_VRAM_SHELVES; i++) { s_port_shelf_x[i] = 0; s_port_shelf_y[i] = 0; }
@@ -433,8 +447,32 @@ u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
         s_port_tex_y = s_port_tex_shelf;
     }
     if ((s32)s_port_tex_y + height > PORT_VRAM_H) {
-        /* Region exhausted: restart it. Textures still live will now share
-         * texels -- best effort, and loud so it is not silent. */
+        /* Primary region full -- try the framebuffer-area spillover first. */
+        if (!s_port_t2_open) {
+            s_port_t2_open = 1;
+            s_port_t2_x = 0;
+            s_port_t2_y = 0;
+            s_port_t2_shelf = 0;
+        }
+        if (((s_port_t2_x & 63) + resW) > 64) {
+            s_port_t2_x = (s16)((s_port_t2_x + 63) & ~63);
+        }
+        if ((s32)s_port_t2_x + resW > PORT_SPR2_X1) {
+            s_port_t2_x = 0;
+            s_port_t2_y = s_port_t2_shelf;
+        }
+        if ((s32)s_port_t2_y + height <= PORT_SPR2_Y1) {
+            x = s_port_t2_x;
+            y = s_port_t2_y;
+            s_port_t2_x = (s16)(s_port_t2_x + resW);
+            if ((s32)y + height > s_port_t2_shelf) {
+                s_port_t2_shelf = (s16)(y + height);
+            }
+            goto placed;
+        }
+        /* Both regions exhausted: restart the primary. Textures still live
+         * will now share texels -- best effort, and loud so it is not silent. */
+        {
         int i;
         s_port_wraps++;
         if (getenv("PORT_LOG_VRAM")) {
@@ -453,6 +491,7 @@ u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
         s_port_tex_y = PORT_SPR_Y0;
         s_port_tex_shelf = PORT_SPR_Y0;
         s_port_rect_count = 0;
+        }
     }
     x = s_port_tex_x;
     y = s_port_tex_y;
@@ -460,6 +499,7 @@ u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
     if ((s32)y + height > s_port_tex_shelf) {
         s_port_tex_shelf = (s16)(y + height);
     }
+placed:
 
     s_port_allocs++;
     *(s16 *)((u8 *)pSlotOut + 0x0) = x;

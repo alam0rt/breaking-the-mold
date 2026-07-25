@@ -60,6 +60,14 @@ int CheckPointCollisionAndNotify(void *gameState, s16 pointX, s16 pointY,
         for (; node != NULL; node = (u32 *)node[0]) {
             u8 *entity = (u8 *)(uintptr_t)node[1];
             int hit = 0;
+            /* PC bring-up: a stubbed constructor (InitShrineyGuardBoss on
+             * level 4, InitJoeHeadJoeBoss on level 9) leaves a NULL entity on
+             * the collision list; skip it rather than fault. Same guard, and
+             * the same reason, as the one in AddEntityToSortedRenderList.
+             * Remove once those constructors are converted. */
+            if (entity == NULL) {
+                continue;
+            }
             if (entity != (u8 *)excludeEntity &&
                 (mask & *(u16 *)(entity + 0x12)) != 0) {
                 hit = CheckPointInBox(entity, pointX, pointY);
