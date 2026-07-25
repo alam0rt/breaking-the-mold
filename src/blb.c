@@ -5,6 +5,16 @@
 #include "Game/callback_slot.h"
 
 extern u8 *g_pBlbHeapBase;
+
+/* The destruct/notify slot of the entity vtable: a {this-adjustment, handler}
+ * pair, the same shape as the {argOffset, tickFn} pair BlbEntityVtable names
+ * at +0x10/+0x14. The handler is invoked as fn(entity + adjust, eventId). */
+typedef struct BlbEntityDestructVtable {
+    /* 0x00 */ u8  _pad00[0x08];
+    /* 0x08 */ s16 adjust;
+    /* 0x0A */ u8  _pad0A[2];
+    /* 0x0C */ void (*notifyFn)(void *self, s16 eventId);
+} BlbEntityDestructVtable;
 extern u8 g_EntityVtable_SimpleDestruct[];
 extern u8 g_EntityVtable_LevelDestroy[];
 
@@ -19,7 +29,7 @@ u8 BLB_ReadSectorsWrapper(u32 sector, u32 count) {
 
 extern void InitMenuEntityWithVtable(Entity *entity, s32 arg);
 extern u8 *PassThroughFunction(u8 *ptr);
-extern void RemoveEntityFromAllLists(Entity *entity, Entity *child);
+extern void RemoveEntityFromAllLists(GameState *gs, Entity *child);
 void RemoveFromUpdateQueue(u8 *entity);
 extern void RemoveFromZOrderList(u8 *entity);
 extern void ClearEntityDefList(u8 *entity);
@@ -82,6 +92,45 @@ void RemoveFromUpdateQueue(u8 *entity) {
 /* Walks this entity's per-instance Z-order array (count at +0x114, base at
  * +0x110), fires the child destruct vtable (type 3) on each, then frees the
  * array back to the BLB heap and clears the count. */
+/* Tears down the palette-group array at +0x110/+0x114: sends each live group
+ * the destruct notification (event 3) through the {adjust, handler} vtable
+ * pair, then releases the array itself and zeroes the pair.
+ *
+ * Shelved on a one-instruction residual. The C below reproduces the function
+ * exactly except for the guard's delay slot: the ROM fills it from the branch
+ * target (`addiu v0, s1, 1`, retargeting the branch past it), cc1 fills it
+ * from the fallthrough with the notify event id (`li a1, 3`). Everything else
+ * -- register assignment, the s16 index sll/sra, the free tail -- matches.
+ * Tried and rejected: a do-while fence around the call arm, an $a1 pin on the
+ * event id, an explicit `next` temp (costs a callee-saved register), and an
+ * early `continue` (swaps s0/s1). This is a delay-slot-filler coin flip; hand
+ * it to the permuter rather than hand-grinding it.
+ *
+ *   void RemoveFromZOrderList(u8 *entity) {
+ *       GameState *gs = (GameState *)entity;
+ *       Entity **groups;
+ *       Entity *group;
+ *       BlbEntityDestructVtable *vtable;
+ *       s16 adjust;
+ *       s16 i = 0;
+ *
+ *       while (i < gs->palette_group_count) {
+ *           groups = (Entity **)gs->palette_group_ptrs;
+ *           group = groups[i];
+ *           if (group != NULL) {
+ *               vtable = (BlbEntityDestructVtable *)group->collisionVtable;
+ *               adjust = vtable->adjust;
+ *               vtable->notifyFn((u8 *)group + adjust, 3);
+ *           }
+ *           i = i + 1;
+ *       }
+ *       if (gs->palette_group_ptrs != NULL) {
+ *           FreeFromHeap(g_pBlbHeapBase, gs->palette_group_ptrs, 0, 0);
+ *           gs->palette_group_ptrs = NULL;
+ *           gs->palette_group_count = 0;
+ *       }
+ *   }
+ */
 INCLUDE_ASM("asm/nonmatchings/blb", RemoveFromZOrderList);
 
 /* Main per-frame entity tick driver (input is a GameState*). Walks the
@@ -760,9 +809,107 @@ void RemoveEntityFromUpdateQueue(u8 *gs, void *target) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", ChangeRenderZOrder);
+/* Inverse of BLB_ADD_TO_SORTED_LISTS: walk a list, unlink the first node whose
+ * payload is `targetExpr`, and give the 8-byte cell back to the BLB heap. Like
+ * the insert bodies this is emitted verbatim at every site, so it is shared as
+ * a macro rather than a helper cc1 would never inline. */
+#define BLB_UNLINK_FROM_LIST(headLv, targetExpr)                              \
+    {                                                                         \
+        EntityListNode *node = (EntityListNode *)(headLv);                    \
+        EntityListNode *prev = NULL;                                          \
+        while (node != NULL) {                                                \
+            if ((void *)node->entity == (void *)(targetExpr)) {               \
+                if (prev == NULL) {                                           \
+                    (headLv) = node->next;                                    \
+                } else {                                                      \
+                    prev->next = node->next;                                  \
+                }                                                             \
+                FreeFromHeap(g_pBlbHeapBase, (u8 *)node, 8, 0);               \
+                break;                                                        \
+            }                                                                 \
+            prev = node;                                                      \
+            node = node->next;                                                \
+        }                                                                     \
+    }
 
-INCLUDE_ASM("asm/nonmatchings/blb", RemoveEntityFromAllLists);
+/* Re-sorts an already-registered render item to a new z-order: unlink its node,
+ * write the new key, then re-run the AddToXPositionList insert. The insert half
+ * is spelled out rather than shared with BLB_ADD_TO_SORTED_LISTS because its
+ * sort key comes from the argument instead of the item. */
+void ChangeRenderZOrder(GameState *list, BasicEntity *item, s16 newZ) {
+    RenderListNode *newNode;
+    RenderListNode *node;
+    RenderListNode *head;
+    RenderListNode *prev;
+    s32 align;
+    s32 key;
+    u8 inserted;
+
+    BLB_UNLINK_FROM_LIST(list->render_list_head, item)
+    item->zOrder = newZ;
+
+    head = (RenderListNode *)list->render_list_head;
+    if (head == NULL) {
+        newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        list->render_list_head = (EntityListNode *)newNode;
+        goto init;
+    }
+    node = head;
+    prev = NULL;
+    inserted = 0;
+    key = newZ;
+loop:
+    if (node != NULL) {
+        do {
+            align = 8;
+            if (node->item->zOrder <= key) {
+                newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, align, 1, 0);
+                if (prev == NULL) {
+                    list->render_list_head = (EntityListNode *)newNode;
+                } else {
+                    prev->next = newNode;
+                }
+                newNode->next = node;
+                newNode->item = item;
+                inserted = 1;
+            } else {
+                prev = node;
+                node = node->next;
+                goto loop;
+            }
+        } while (0);
+    }
+    if (inserted == 0) {
+        newNode = (RenderListNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
+        prev->next = newNode;
+    init:
+        newNode->next = NULL;
+        newNode->item = item;
+    }
+}
+
+/* Drops `child` from every list the GameState holds it in -- the collision
+ * queue (+0x24) and tick list (+0x1C) by identity, the render list (+0x20) by
+ * its sprite render context -- then sends it the destruct notification (event
+ * 3) through the {adjust, handler} vtable pair. */
+void RemoveEntityFromAllLists(GameState *gs, Entity *child) {
+    BlbEntityDestructVtable *vtable;
+    void *renderItem;
+    s16 adjust;
+
+    BLB_UNLINK_FROM_LIST(gs->collision_list_head, child)
+    /* Hoisted by hand: cc1 does not lift this load out of the loop, but the
+     * ROM keeps it in the guard block alongside the head load. */
+    renderItem = child->spriteContext;
+    BLB_UNLINK_FROM_LIST(gs->render_list_head, renderItem)
+    BLB_UNLINK_FROM_LIST(gs->tick_list_head, child)
+
+    if (child != NULL) {
+        vtable = (BlbEntityDestructVtable *)child->collisionVtable;
+        adjust = vtable->adjust;
+        vtable->notifyFn((u8 *)child + adjust, 3);
+    }
+}
 
 /* Drains the GameState's tick list (+0x1C), freeing each 8-byte node back to
  * the BLB heap. The payload entities are not touched -- they are owned by the
@@ -816,16 +963,6 @@ void ClearEntityDefList(u8 *entity) {
         FreeFromHeap(heap, node, 8, 0);
     }
 }
-
-/* The destruct/notify slot of the entity vtable: a {this-adjustment, handler}
- * pair, the same shape as the {argOffset, tickFn} pair BlbEntityVtable names
- * at +0x10/+0x14. The handler is invoked as fn(entity + adjust, eventId). */
-typedef struct BlbEntityDestructVtable {
-    /* 0x00 */ u8  _pad00[0x08];
-    /* 0x08 */ s16 adjust;
-    /* 0x0A */ u8  _pad0A[2];
-    /* 0x0C */ void (*notifyFn)(void *self, s16 eventId);
-} BlbEntityDestructVtable;
 
 /* Tears down all three of a GameState's entity lists. The render (+0x20) and
  * collision (+0x24) lists just have their nodes freed -- they hold borrowed
