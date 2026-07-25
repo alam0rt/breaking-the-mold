@@ -128,27 +128,35 @@ static void apply_sprite_tpage(u8 *e)
 
 /* -----------------------------------------------------------------------------
  * finish_digit -- the specialisation shared by every "digit" child: swap in the
- * digit collision vtable (D_800105AC), stamp its render marker and per-digit
- * config bytes, splat the (u16)count value across the four active/pad bytes
- * (high byte is always 0 for the u8 counters), then install the digit tick
+ * digit collision vtable (D_800105AC), stamp the counter's value/target, its
+ * decimal place divisor and its X placement, then install the digit tick
  * callback and prime the display via UpdateDigitDisplay.
+ *
+ * Each counter is built from two of these: divisor 10 draws the tens place
+ * (and hides itself while the value is under 10) and divisor 0 draws the ones
+ * place from the raw value, positioned 12px apart.
+ *
+ * These fields live at +0x114..+0x11C -- the offsets UpdateDigitDisplay and
+ * EntityTick_DigitDisplayUpdate both read. They were previously written 0x80
+ * (one Entity) lower, so the divisor stayed 0 on every digit: both places took
+ * UpdateDigitDisplay's "raw value" path and rendered value % 10, which is why
+ * the orb counter appeared to climb to 9 and wrap instead of reaching 99 and
+ * rolling into an extra life.
  * -------------------------------------------------------------------------- */
-static void finish_digit(u8 *e, u16 renderMarker, u8 vtHi, u16 vtLo, u8 count)
+static void finish_digit(u8 *e, u16 baseX, u8 xShrink, u16 divisor, u8 count)
 {
     u16 v = (u16)count;
 
     *(void **)(e + 0x18) = (void *)D_800105AC;   /* collisionVtable */
-    *(u16 *)(e + 0x9C) = renderMarker;           /* &[1].renderMarker */
-    *(u8  *)(e + 0x9B) = vtHi;                    /* &[1].collisionVtable+3 */
-    *(u8  *)(e + 0x94) = (u8)v;                   /* &[1].active */
-    *(u8  *)(e + 0x95) = (u8)(v >> 8);            /* &[1].pad15 */
-    *(u8  *)(e + 0x96) = (u8)v;                   /* &[1].pad16 */
-    *(u8  *)(e + 0x97) = (u8)(v >> 8);            /* &[1].pad17 */
-    *(u16 *)(e + 0x98) = vtLo;                    /* &[1].collisionVtable */
+    *(u16 *)(e + 0x11C) = baseX;                  /* render X for this place  */
+    *(u8  *)(e + 0x11B) = xShrink;                /* single-digit X nudge     */
+    *(u16 *)(e + 0x114) = v;                      /* current displayed value  */
+    *(u16 *)(e + 0x116) = v;                      /* target value (no roll)   */
+    *(u16 *)(e + 0x118) = divisor;                /* decimal place divisor    */
     *(s32 *)(e + 0x00) = -0x10000;               /* tickMarker */
     *(void **)(e + 0x04) = (void *)EntityTick_DigitDisplayUpdate;
     UpdateDigitDisplay(e);
-    *(u8  *)(e + 0x9A) = 10;                      /* &[1].collisionVtable+2 */
+    *(u8  *)(e + 0x11A) = 10;                     /* refresh countdown timer  */
 }
 
 /* -----------------------------------------------------------------------------

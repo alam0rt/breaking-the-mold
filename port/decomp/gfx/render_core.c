@@ -170,6 +170,15 @@ void InitGraphicsSystem(void *base) {
     SetDefDispEnv(ctx0 + GPU_DISPENV_OFF, 0, 0, 0x140, 0x100);
     SetDefDispEnv(ctx1 + GPU_DISPENV_OFF, 0, 0x100, 0x140, 0x100);
 
+    /* Background auto-clear: isbg=1 with an initially black fill colour, on
+     * both buffers. The ROM does this at 0x80013368..0x80013384 (base+0x1C /
+     * +0x505C = DRAWENV.isbg, +0x1D.. / +0x505D.. = r0,g0,b0). RenderEntities
+     * later overwrites those three bytes with the level's backdrop RGB, so
+     * omitting them left every level's background stuck at whatever the GL
+     * backend happened to clear to. */
+    ctx0[0x18] = 1;  ctx0[0x19] = 0;  ctx0[0x1A] = 0;  ctx0[0x1B] = 0;
+    ctx1[0x18] = 1;  ctx1[0x19] = 0;  ctx1[0x1A] = 0;  ctx1[0x1B] = 0;
+
     /* Current back buffer = buffer 0. */
     *(u8 **)(b + GG_GPU_OFF) = ctx0;
     *(u8 *)(b + GG_FRAMEIDX_OFF) = 0;

@@ -775,7 +775,28 @@ DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h) {
     return env;
 }
 
-void PutDrawEnv(DRAWENV *env) { if (env) s_draw_env = *env; }
+/* PutDrawEnv with isbg set clears the draw area to (r0,g0,b0) on real hardware.
+ * The game relies on this for the level backdrop: RenderEntities pokes the
+ * level's backdrop RGB straight into both DRAWENVs, and SwapBuffersAndClearOT
+ * calls PutDrawEnv immediately before DrawOTag. Doing the clear here (rather
+ * than in port_gpu_begin_frame) keeps it in the right place in the frame and
+ * picks up the current frame's colour with no lag. */
+void PutDrawEnv(DRAWENV *env) {
+    if (!env) return;
+    s_draw_env = *env;
+#if GPU_USE_GL
+    if (env->isbg) {
+        static int last = -1;
+        int rgb = (env->r0 << 16) | (env->g0 << 8) | env->b0;
+        if (getenv("PORT_LOG_BG") && rgb != last) {
+            port_log("gpu: backdrop -> #%02x%02x%02x", env->r0, env->g0, env->b0);
+            last = rgb;
+        }
+        glClearColor(env->r0 / 255.0f, env->g0 / 255.0f, env->b0 / 255.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
+#endif
+}
 void PutDispEnv(DISPENV *env) { if (env) s_disp_env = *env; }
 
 int SetDispMask(int mask) { (void)mask; return 0; }
@@ -981,7 +1002,10 @@ void port_gpu_begin_frame(void) {
     if (!s_window) return;
     SDL_GL_GetDrawableSize(s_window, &w, &h);
     glViewport(0, 0, w, h);
-    glClearColor(0.05f, 0.07f, 0.15f, 1.0f);
+    /* Black, not a tinted placeholder: the real background fill is the
+     * DRAWENV isbg clear in PutDrawEnv. This only covers the frames before the
+     * game has issued its first one. */
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 #endif
 }

@@ -50,6 +50,42 @@ extern u8  GetMaxVRAMSlotSize(s32 base);         /* matched C, src/vram.c */
 #define PORT_SPR_Y0 288
 static s16 s_port_tex_x, s_port_tex_y = PORT_SPR_Y0, s_port_tex_shelf = PORT_SPR_Y0;
 static s16 s_port_clut_x, s_port_clut_y = PORT_CLUT_Y0;
+static int s_port_wraps, s_port_allocs;
+/* One open shelf per 16-row height bucket (index = ceil(h/16)). y==0 = none. */
+#define PORT_VRAM_SHELVES 5
+static s16 s_port_shelf_x[PORT_VRAM_SHELVES + 1], s_port_shelf_y[PORT_VRAM_SHELVES + 1];
+static s16 s_port_region_y = PORT_SPR_Y0;
+
+/* ---- reuse table -----------------------------------------------------------
+ * The bump cursors alone leak: the sprite region (y 288..511) holds only ~65
+ * allocations, after which the wrap below re-issues addresses that live
+ * sprites are still sampling -- two sprites then share texels, which is the
+ * "DEMO text baked into a moving platform" / "message box mixed with the
+ * player" corruption.
+ *
+ * The engine's own packer avoids this via the slab free-list that FreeVRAMSlot
+ * (matched C, src/vram.c) maintains, but that table describes the PSX layout,
+ * not these PC-native cursors. So track the rects handed out here and let the
+ * port's FreeTextureResource release them by origin. Reuse is exact-size,
+ * which is the common case by far: the same animation frames are loaded and
+ * dropped over and over, and an exact match preserves the 64-aligned x that
+ * keeps the sprite's page-local U at 0. */
+#define PORT_VRAM_MAX_SLOTS 2048
+typedef struct { s16 x, y, w, h; u8 inUse; } PortVramRect;
+static PortVramRect s_port_rects[PORT_VRAM_MAX_SLOTS];
+static int s_port_rect_count;
+
+/* Release the rect whose origin is (x,y). Called from FreeTextureResource
+ * alongside the engine's FreeVRAMSlot. */
+void port_vram_slot_release(s16 x, s16 y) {
+    int i;
+    for (i = 0; i < s_port_rect_count; i++) {
+        if (s_port_rects[i].inUse && s_port_rects[i].x == x && s_port_rects[i].y == y) {
+            s_port_rects[i].inUse = 0;
+            return;
+        }
+    }
+}
 
 static void port_vram_reset(void) {
     s_port_tex_x = 0;
@@ -57,6 +93,14 @@ static void port_vram_reset(void) {
     s_port_tex_shelf = PORT_SPR_Y0;
     s_port_clut_x = 0;
     s_port_clut_y = PORT_CLUT_Y0;
+    s_port_rect_count = 0;
+    s_port_wraps = 0;
+    s_port_allocs = 0;
+    s_port_region_y = PORT_SPR_Y0;
+    {
+        int i;
+        for (i = 0; i <= PORT_VRAM_SHELVES; i++) { s_port_shelf_x[i] = 0; s_port_shelf_y[i] = 0; }
+    }
 }
 
 /* g_VRAMSlotXYTable template (3 x 8-byte {x, clut/tpage} records) -- real C
@@ -318,12 +362,28 @@ u32 AllocateVRAMSlotAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth,
  * ========================================================================== */
 u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
     /* PC-native override of the faithful bin-packer (whose slot-table init is
-     * not yet fully reproduced). Simple shelf bump-allocator in the top half of
-     * VRAM (y < 256 = texture page bank 0), 64-aligned in x so GetTPage packs the
-     * page base losslessly and the sprite's page-local U starts at 0. Upload
-     * location == reference location, so textures round-trip exactly. */
-    s32 hwWidth;
+     * not yet fully reproduced): a shelf allocator over the sprite region
+     * (y 288..511), one open shelf per 16-row height bucket, with exact-size
+     * reuse of rects released via port_vram_slot_release.
+     *
+     * Two things this has to get right at once:
+     *
+     * 1. NO UNDER-RESERVATION. The ROM's hwWidth rounds DOWN to an even
+     *    halfword count, so e.g. a 66-texel 4bpp sprite asks for 16 halfwords
+     *    but writes 17. The ROM absorbs that in its 8-halfword x 16-row slab
+     *    blocks. Reserving the raw hwWidth here let textures bleed into the
+     *    neighbour once packing got tight. Rounding the shortfall UP (it is at
+     *    most one halfword) fixes it without the slab's waste.
+     * 2. NO OVER-RESERVATION. Reserving full ROM blocks instead cost so much
+     *    space that the region wrapped several times per level, and a wrap
+     *    re-issues addresses that live sprites are still sampling -- the same
+     *    corruption by another route.
+     *
+     * Hence: width rounded up to the next even halfword, height exact, shelves
+     * bucketed so a tall texture cannot inflate a row of short ones. */
+    s32 hwWidth, resW;
     s16 x, y;
+    int ci;
     (void)base;
 
     if (mode == 0) {
@@ -333,31 +393,84 @@ u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
     } else {
         hwWidth = (s32)width + 1;
     }
-    hwWidth &= 0xFFFE;
+    resW = (hwWidth + 1) & ~1;          /* round UP; ROM rounds down */
+    hwWidth &= 0xFFFE;                  /* ROM value, reported to the caller */
     if (hwWidth < 2) hwWidth = 2;
+    if (resW < 2) resW = 2;
     if (height < 1) height = 1;
+    if (resW > 64) resW = 64;           /* cannot exceed one texture page */
 
-    /* 64-align the x cursor so (x & 0x3F) == 0 -> page-local U == 0. */
-    s_port_tex_x = (s16)((s_port_tex_x + 63) & ~63);
-    if ((s32)s_port_tex_x + hwWidth > PORT_VRAM_W) {
+    /* Reuse a released reservation of the same size. */
+    {
+        int i;
+        for (i = 0; i < s_port_rect_count; i++) {
+            if (!s_port_rects[i].inUse &&
+                s_port_rects[i].w == (s16)resW && s_port_rects[i].h == height) {
+                s_port_rects[i].inUse = 1;
+                *(s16 *)((u8 *)pSlotOut + 0x0) = s_port_rects[i].x;
+                *(s16 *)((u8 *)pSlotOut + 0x2) = s_port_rects[i].y;
+                *(s16 *)((u8 *)pSlotOut + 0x4) = (s16)hwWidth;
+                *(s16 *)((u8 *)pSlotOut + 0x6) = height;
+                s_port_allocs++;
+                return 1;
+            }
+        }
+    }
+
+    /* Single adaptive shelf over the region. Bucketing by height class was
+     * tried and is worse here: each open class reserves a stripe of the
+     * 224-row region up front, and the tall class alone (256 rows) does not
+     * even fit, so every tall sprite forced a wrap. One shelf, growing to the
+     * tallest texture placed in it, fits every level's working set. */
+    (void)ci;
+    /* A texture must stay inside ONE 64-halfword page: the tpage comes from
+     * (x & ~0x3F) and U from (x & 0x3F), so straddling would address wrong. */
+    if (((s_port_tex_x & 63) + resW) > 64) {
+        s_port_tex_x = (s16)((s_port_tex_x + 63) & ~63);
+    }
+    if ((s32)s_port_tex_x + resW > PORT_VRAM_W) {
         s_port_tex_x = 0;
         s_port_tex_y = s_port_tex_shelf;
     }
     if ((s32)s_port_tex_y + height > PORT_VRAM_H) {
-        /* Sprite region (y 288..511) exhausted; wrap and reuse (best effort). */
+        /* Region exhausted: restart it. Textures still live will now share
+         * texels -- best effort, and loud so it is not silent. */
+        int i;
+        s_port_wraps++;
+        if (getenv("PORT_LOG_VRAM")) {
+            int live = 0; long livePx = 0;
+            for (i = 0; i < s_port_rect_count; i++) {
+                if (s_port_rects[i].inUse) {
+                    live++;
+                    livePx += (long)s_port_rects[i].w * s_port_rects[i].h;
+                }
+            }
+            port_log("vram: WRAP #%d after %d allocs; rects=%d live=%d livePx=%ld (region=%ld)",
+                     s_port_wraps, s_port_allocs, s_port_rect_count, live, livePx,
+                     (long)PORT_VRAM_W * (PORT_VRAM_H - PORT_SPR_Y0));
+        }
         s_port_tex_x = 0;
         s_port_tex_y = PORT_SPR_Y0;
         s_port_tex_shelf = PORT_SPR_Y0;
+        s_port_rect_count = 0;
     }
     x = s_port_tex_x;
     y = s_port_tex_y;
+    s_port_tex_x = (s16)(s_port_tex_x + resW);
+    if ((s32)y + height > s_port_tex_shelf) {
+        s_port_tex_shelf = (s16)(y + height);
+    }
+
+    s_port_allocs++;
     *(s16 *)((u8 *)pSlotOut + 0x0) = x;
     *(s16 *)((u8 *)pSlotOut + 0x2) = y;
     *(s16 *)((u8 *)pSlotOut + 0x4) = (s16)hwWidth;
     *(s16 *)((u8 *)pSlotOut + 0x6) = height;
-    s_port_tex_x = (s16)(s_port_tex_x + hwWidth);
-    if ((s32)y + height > s_port_tex_shelf) {
-        s_port_tex_shelf = (s16)(y + height);
+    if (s_port_rect_count < PORT_VRAM_MAX_SLOTS) {
+        PortVramRect *rec = &s_port_rects[s_port_rect_count++];
+        rec->x = x; rec->y = y;
+        rec->w = (s16)resW; rec->h = height;
+        rec->inUse = 1;
     }
     return 1;
 }

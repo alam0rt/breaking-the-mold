@@ -15,6 +15,10 @@
 #include <stdint.h>
 
 extern void FreeVRAMSlot(s16 *vramBase, u32 packedXY, u32 packedSize);
+/* PC-native VRAM cursors (port/decomp/vram/vram_alloc.c) keep their own rect
+ * table; FreeVRAMSlot only updates the engine's PSX slab list, so release the
+ * port-side rect here too or the region leaks and eventually aliases sprites. */
+extern void port_vram_slot_release(s16 x, s16 y);
 extern void FreeCLUTSlot(void *base, void *slot);
 extern void FreeFromHeap(u8 *heap, u8 *ptr, s32 size, s32 flags);
 extern u8   D_80010384[] asm("D_80010384");
@@ -30,6 +34,7 @@ void FreeTextureResource(void *resource, s32 flags) {
             u32 packedXY = *(u16 *)(r + 0x10) | ((u32)*(u16 *)(r + 0x12) << 16);
             u32 packedWH = *(u16 *)(r + 0x14) | ((u32)*(u16 *)(r + 0x16) << 16);
             FreeVRAMSlot((s16 *)heap, packedXY, packedWH);
+            port_vram_slot_release(*(s16 *)(r + 0x10), *(s16 *)(r + 0x12));
         }
         if (*(u16 *)(r + 0x26) != 0) {
             FreeCLUTSlot(heap, r + 0x18);
