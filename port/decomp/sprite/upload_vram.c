@@ -1,9 +1,8 @@
 /* =============================================================================
  * upload_vram.c  --  PC-port entity sprite texture/CLUT -> VRAM upload
  * =============================================================================
- * Functional-C reconstructions of the entity-sprite VRAM upload chain:
- *   UploadTextureToVRAM        (asm/nonmatchings/sprite/UploadTextureToVRAM.s,
- *                               0x80015E0C, 0xA8)
+ * Functional-C reconstructions of the entity-sprite VRAM upload chain
+ * (UploadTextureToVRAM is now matched C in src/sprite.c):
  *   UploadCLUTToVRAM           (asm/nonmatchings/sprite/UploadCLUTToVRAM.s,
  *                               0x80015EB4, 0x168; export/SLES_010.90.c 6978)
  *   UploadEntityTextureIfDirty (asm/nonmatchings/anim/UploadEntityTextureIfDirty.s,
@@ -27,29 +26,6 @@ extern void DrawSync(int mode);
 extern u8  *AllocateFromHeap(u8 *heap, s32 elemSize, s32 count, s32 flags);
 extern void FreeFromHeap(u8 *heap, void *ptr, s32 size, s32 flags);
 extern u32  IsEntityOffScreen(void *entity);
-
-/* Upload the sprite context's decoded pixel buffer into its VRAM slot. */
-void UploadTextureToVRAM(void *arg0, void *pixels) {
-    u8 *c = (u8 *)arg0;
-    PortRect rect;
-    s32 w;
-
-    if (c[0x2E] == 0) {           /* no VRAM slot reserved */
-        return;
-    }
-    rect.x = *(s16 *)(c + 0x10);
-    rect.y = *(s16 *)(c + 0x12);
-    if (c[0x32] == 0) {           /* 4-bit: width in 16-bit words = (w+1)>>2 */
-        w = (*(s16 *)(c + 0x04) + 1) >> 2;
-    } else if (c[0x32] == 1) {    /* 8-bit: (w+1)>>1 */
-        w = (*(s16 *)(c + 0x04) + 1) >> 1;
-    } else {                      /* 16-bit: w as-is */
-        w = *(u16 *)(c + 0x04);
-    }
-    rect.w = (s16)((w + 1) & 0xFFFE);
-    rect.h = (s16)*(u16 *)(c + 0x06);
-    LoadImage(&rect, pixels);
-}
 
 /* Upload the sprite context's palette into its CLUT slot. When the context's
  * stp flag (+0x38) is set, every entry except index 0 gets the STP bit forced

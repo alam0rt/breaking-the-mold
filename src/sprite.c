@@ -34,7 +34,42 @@ INCLUDE_ASM("asm/nonmatchings/sprite", FreeTextureResource);
 
 INCLUDE_ASM("asm/nonmatchings/sprite", RenderSpriteOrScaledQuad);
 
-INCLUDE_ASM("asm/nonmatchings/sprite", UploadTextureToVRAM);
+/* PSY-Q RECT (libgpu): 8-byte rectangle for VRAM transfers (same local
+ * definition pattern as layer.c / effects.c). */
+typedef struct SpriteUploadRect {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} SpriteUploadRect;
+
+extern void LoadImage(SpriteUploadRect *r, u_long *p);
+
+/* Upload the sprite context's decoded pixel buffer into its reserved VRAM
+ * slot (+0x10/+0x12), if one was reserved (+0x2E). The transfer width is in
+ * 16-bit VRAM words: mode (+0x32) 0 = 4-bit ((w+1)>>2), 1 = 8-bit
+ * ((w+1)>>1), else 16-bit direct, then rounded up to even. */
+void UploadTextureToVRAM(u8 *c, u_long *pixels) {
+    s32 w;
+
+    if (c[0x2E] != 0) {
+        SpriteUploadRect r;
+        u8 mode;
+        r.x = *(u16 *)(c + 0x10);
+        r.y = *(u16 *)(c + 0x12);
+        mode = c[0x32];
+        if (mode == 0) {
+            w = (*(s16 *)(c + 0x4) + 1) >> 2;
+        } else if (mode == 1) {
+            w = (*(s16 *)(c + 0x4) + 1) >> 1;
+        } else {
+            w = *(u16 *)(c + 0x4);
+        }
+        r.w = (w + 1) & 0xFFFE;
+        r.h = *(u16 *)(c + 0x6);
+        LoadImage(&r, pixels);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sprite", UploadCLUTToVRAM);
 
