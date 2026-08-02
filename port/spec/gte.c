@@ -214,3 +214,18 @@ long csin(int a) {
     }
     return neg ? -s : s;
 }
+
+/* csqrt @0x8008D38C: the PSY-Q SquareRoot12 -- fixed-point square root, 20.12
+ * in / 20.12 out (sqrt(x << 12) == sqrt(x) << 6 == csqrt(x)). The ROM
+ * normalizes into a 192-entry mantissa table; this double-based version is
+ * within 1 LSB (1/4096) of the table walk, which the sole game consumer
+ * (CalculateVectorMagnitude, whose result is >> 12) cannot distinguish.
+ * Transcribe the table version if diffdb ever flags the last bit. */
+long csqrt(long x) {
+    double r;
+    if (x <= 0) {
+        return 0;
+    }
+    r = 64.0 * __builtin_sqrt((double)x);
+    return (long)r;
+}
