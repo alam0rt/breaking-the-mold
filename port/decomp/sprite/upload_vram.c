@@ -1,10 +1,8 @@
 /* =============================================================================
  * upload_vram.c  --  PC-port entity sprite texture/CLUT -> VRAM upload
  * =============================================================================
- * Functional-C reconstructions of the entity-sprite VRAM upload chain
- * (UploadTextureToVRAM is now matched C in src/sprite.c):
- *   UploadCLUTToVRAM           (asm/nonmatchings/sprite/UploadCLUTToVRAM.s,
- *                               0x80015EB4, 0x168; export/SLES_010.90.c 6978)
+ * Functional-C reconstruction of the entity-sprite VRAM upload chain
+ * (UploadTextureToVRAM / UploadCLUTToVRAM are now matched C in src/sprite.c):
  *   UploadEntityTextureIfDirty (asm/nonmatchings/anim/UploadEntityTextureIfDirty.s,
  *                               0x8001E5B8, 0xF4)
  *
@@ -26,43 +24,6 @@ extern void DrawSync(int mode);
 extern u8  *AllocateFromHeap(u8 *heap, s32 elemSize, s32 count, s32 flags);
 extern void FreeFromHeap(u8 *heap, void *ptr, s32 size, s32 flags);
 extern u32  IsEntityOffScreen(void *entity);
-
-/* Upload the sprite context's palette into its CLUT slot. When the context's
- * stp flag (+0x38) is set, every entry except index 0 gets the STP bit forced
- * so the sprite participates in semi-transparency. */
-void UploadCLUTToVRAM(void *arg0, void *palette) {
-    u8  *c = (u8 *)arg0;
-    u16 *clut = (u16 *)palette;
-    u16 *tmp = NULL;
-    u32  n, i;
-
-    if (*(s16 *)(c + 0x26) == 0 || c[0x32] == 2) {
-        return;                   /* no CLUT id, or 16-bit direct colour */
-    }
-    if (c[0x38] != 0) {
-        n = (c[0x32] == 0) ? 0x10 : 0x100;
-        tmp = (u16 *)AllocateFromHeap((u8 *)g_pBlbHeapBase, 2, (s32)n, 0);
-        tmp[0] = clut[0];
-        for (i = 1; i < n; i++) {
-            tmp[i] = (u16)(clut[i] | 0x8000);
-        }
-        clut = tmp;
-    }
-    if (c[0x32] == 0) {
-        PortRect rect;
-        rect.x = *(s16 *)(c + 0x18);
-        rect.y = *(s16 *)(c + 0x1A);
-        rect.w = 0x10;
-        rect.h = 1;
-        LoadImage(&rect, clut);
-    } else {
-        LoadClut(clut, *(s16 *)(c + 0x18), *(s16 *)(c + 0x1A));
-    }
-    if (tmp != NULL) {
-        DrawSync(0);
-        FreeFromHeap((u8 *)g_pBlbHeapBase, tmp, 0, 0);
-    }
-}
 
 /* Per-tick: flush the entity's dirty CLUT (+0xF8 flag, palette ptr @+0x7C) and
  * dirty texture (+0x76 flag, pixel buffer @+0xB0) to VRAM, skipping off-screen

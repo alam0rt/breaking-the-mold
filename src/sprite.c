@@ -1,4 +1,5 @@
 #include "common.h"
+#include "functions.h"
 #include "Game/sprite_records.h"
 
 extern void *PRIM_OBJECT_BASE_VTABLE asm("D_8001039C");
@@ -71,7 +72,52 @@ void UploadTextureToVRAM(u8 *c, u_long *pixels) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sprite", UploadCLUTToVRAM);
+extern void LoadClut(u_long *p, s32 x, s32 y);
+extern void DrawSync(s32 mode);
+
+/* Upload the sprite context's palette into its CLUT slot (+0x18/+0x1A),
+ * skipped when no CLUT id (+0x26) or in 16-bit direct colour (+0x32 == 2).
+ * With the stp flag (+0x38) set, the palette is first copied into a heap
+ * temp with the STP bit forced on every entry except index 0, so the
+ * sprite participates in semi-transparency; the temp is freed after a
+ * DrawSync. 4-bit palettes upload as a 16x1 LoadImage, 8-bit via LoadClut. */
+void UploadCLUTToVRAM(u8 *c, u16 *palette) {
+    u16 *clut;
+    u8 mode;
+    u16 n;
+    u16 i;
+
+    if (*(u16 *)(c + 0x26) == 0) {
+        return;
+    }
+    mode = c[0x32];
+    if (mode == 2) {
+        return;
+    }
+    clut = palette;
+    if (c[0x38] != 0) {
+        n = (mode == 0) ? 0x10 : 0x100;
+        clut = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, n, 0);
+        clut[0] = palette[0];
+        for (i = 1; i < n; i++) {
+            clut[i] = palette[i] | 0x8000;
+        }
+    }
+    if (c[0x32] == 0) {
+        SpriteUploadRect r;
+        r.x = *(u16 *)(c + 0x18);
+        r.y = *(u16 *)(c + 0x1A);
+        r.w = 0x10;
+        r.h = 1;
+        LoadImage(&r, (u_long *)clut);
+    } else {
+        LoadClut((u_long *)clut, *(s16 *)(c + 0x18), *(s16 *)(c + 0x1A));
+    }
+    if (c[0x38] != 0) {
+        DrawSync(0);
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)clut, 0, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sprite", InitTilemapLayerRendering);
 
