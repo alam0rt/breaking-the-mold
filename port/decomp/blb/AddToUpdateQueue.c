@@ -1,8 +1,8 @@
 /* =============================================================================
- * AddToUpdateQueue.c  --  PC-port update/collision-list sorted insert
+ * AddToUpdateQueue.c  --  PC-port collision-list box query
  * =============================================================================
- * Functional-C bodies for AddToUpdateQueue and CheckBoxCollision (both
- * INCLUDE_ASM in src/blb.c). The update list at gameState+0x24 is a
+ * Functional-C body for CheckBoxCollision (INCLUDE_ASM in src/blb.c);
+ * AddToUpdateQueue is now matched C in src/blb.c. The update list at gameState+0x24 is a
  * singly-linked list of 8-byte nodes {next, entity} kept sorted ascending by
  * the entity's allocSize (+0x10) -- the same node shape as the render list.
  * CheckBoxCollision queries it: mask 2 is the fast player-only test against
@@ -20,39 +20,6 @@ typedef struct QNode {
     struct QNode *next;
     u8 *entity;
 } QNode;
-
-void AddToUpdateQueue(void *gameState, void *entity) {
-    QNode **head = (QNode **)((u8 *)gameState + 0x24);
-    QNode *prev = NULL;
-    QNode *p;
-    QNode *n;
-
-    if (*head == NULL) {
-        n = (QNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
-        *head = n;
-        n->next = NULL;
-        n->entity = (u8 *)entity;
-        return;
-    }
-    for (p = *head; p != NULL; p = p->next) {
-        if (*(s16 *)((u8 *)entity + 0x10) <= *(s16 *)(p->entity + 0x10)) {
-            n = (QNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
-            if (prev == NULL) {
-                *head = n;
-            } else {
-                prev->next = n;
-            }
-            n->next = p;
-            n->entity = (u8 *)entity;
-            return;
-        }
-        prev = p;
-    }
-    n = (QNode *)AllocateFromHeap(g_pBlbHeapBase, 8, 1, 0);
-    prev->next = n;
-    n->next = NULL;
-    n->entity = (u8 *)entity;
-}
 
 typedef struct { s16 x; s16 y; } PortBoxCorner;
 extern s32 CheckBoxOverlap();   /* real C, src/entity.c (by-value corner pair) */

@@ -1911,7 +1911,6 @@ extern char InitWalkingEnemyEntity[] __attribute__((weak));
 extern char InitYellowBirdCollectible[] __attribute__((weak));
 extern char InitializeAndLoadLevel[] __attribute__((weak));
 extern char InitializePlayerState[] __attribute__((weak));
-extern char InsertIntoZSortedRenderList[] __attribute__((weak));
 extern char InterpolateTimedPathPosition[] __attribute__((weak));
 extern char InterruptCallback[] __attribute__((weak));
 extern char Intpl[] __attribute__((weak));
@@ -2954,7 +2953,7 @@ extern char version[] __attribute__((weak));
 PortAddrMapEntry g_port_addrmap[] = {
     { AIEntityRandomBehaviorTick, 0xD4u, 0x8003BAB0u },
     { Add1970Icons, 0xD0u, 0x80026884u },
-    { AddEntityToBothLists, 0x44u, 0x80021B48u },
+    { AddEntityToBothLists, 0x1E8u, 0x80021B48u },
     { AddEntityToSortedRenderList, 0x1E8u, 0x800213A8u },
     { AddLayerToRenderList_Medium, 0x1E8u, 0x80021778u },
     { AddLayerToRenderList_Small, 0x1E8u, 0x80021960u },
@@ -4858,7 +4857,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { InitYellowBirdCollectible, 0xA4u, 0x8002DA24u },
     { InitializeAndLoadLevel, 0x6D0u, 0x8007D1D0u },
     { InitializePlayerState, 0x8Cu, 0x800261D4u },
-    { InsertIntoZSortedRenderList, 0x1A4u, 0x80021B8Cu },
     { InterpolateTimedPathPosition, 0x438u, 0x80055C70u },
     { InterruptCallback, 0x30u, 0x80087E48u },
     { Intpl, 0x24u, 0x8008D668u },
@@ -5898,4 +5896,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2945;
+unsigned int g_port_addrmap_len = 2944;
