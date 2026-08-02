@@ -57,7 +57,7 @@ enum {
     GP_LINE_F2 = 0x40, GP_LINE_G2 = 0x50,
     GP_TILE = 0x60, GP_SPRT = 0x64, GP_TILE_1 = 0x68, GP_TILE_8 = 0x70,
     GP_SPRT_8 = 0x74, GP_TILE_16 = 0x78, GP_SPRT_16 = 0x7C,
-    GP_DR_TPAGE = 0xE1, GP_DR_OFFSET = 0xE5
+    GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -73,6 +73,8 @@ static int s_vram_dirty;
 static unsigned s_cur_tpage;   /* current DR_TPAGE selection */
 static short    s_draw_off_x;  /* current DR_OFFSET draw origin (X) */
 static short    s_draw_off_y;  /* current DR_OFFSET draw origin (Y) */
+static int      s_area_w = DISP_W;  /* current DR_AREA clip size; wider than */
+static int      s_area_h = DISP_H;  /* the display => drawing into raw VRAM  */
 
 /* ---- GL 2.x shader plumbing (loaded via SDL_GL_GetProcAddress) -------------
  * PSX sprites are 4-/8-bit CLUT-indexed textures; sampling the raw 16-bit VRAM
@@ -178,15 +180,46 @@ u_short GetClut(int x, int y) {
  * VRAM transfers
  * ========================================================================== */
 #if GPU_USE_GL
+/* Dirty rectangle: the region of s_vram to (re)upload. Per-frame writers (the
+ * grid-distortion capture) only touch a small scratch area; re-uploading the
+ * whole 1024x512 texture every frame costs real time. */
+static int s_dirty_x0, s_dirty_y0, s_dirty_x1, s_dirty_y1;
+
+static void cap_invalidate(int x0, int y0, int x1, int y1);
+
+static void vram_mark_dirty(int x0, int y0, int x1, int y1) {
+    cap_invalidate(x0, y0, x1, y1);
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x1 > VRAM_W) x1 = VRAM_W;
+    if (y1 > VRAM_H) y1 = VRAM_H;
+    if (x0 >= x1 || y0 >= y1) return;
+    if (!s_vram_dirty) {
+        s_dirty_x0 = x0; s_dirty_y0 = y0; s_dirty_x1 = x1; s_dirty_y1 = y1;
+        s_vram_dirty = 1;
+        return;
+    }
+    if (x0 < s_dirty_x0) s_dirty_x0 = x0;
+    if (y0 < s_dirty_y0) s_dirty_y0 = y0;
+    if (x1 > s_dirty_x1) s_dirty_x1 = x1;
+    if (y1 > s_dirty_y1) s_dirty_y1 = y1;
+}
+
 static void vram_upload(void) {
     if (!s_vram_dirty) {
         return;
     }
     glBindTexture(GL_TEXTURE_2D, s_vram_tex);
     /* Upload as a single-channel 16-bit integer texture so the shader can read
-     * back the exact packed word (indices / BGR555) with texelFetch. */
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, VRAM_W, VRAM_H,
-                    GL_RED_INTEGER, GL_UNSIGNED_SHORT, s_vram);
+     * back the exact packed word (indices / BGR555) with texelFetch. Only the
+     * dirty rect is sent; GL_UNPACK_ROW_LENGTH keeps the source stride. */
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, VRAM_W);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, s_dirty_x0, s_dirty_y0,
+                    s_dirty_x1 - s_dirty_x0, s_dirty_y1 - s_dirty_y0,
+                    GL_RED_INTEGER, GL_UNSIGNED_SHORT,
+                    s_vram + s_dirty_y0 * VRAM_W + s_dirty_x0);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     s_vram_dirty = 0;
 }
 #endif
@@ -212,7 +245,7 @@ int LoadImage(RECT *rect, u_int *data) {
             s_vram[dy * VRAM_W + dx] = src[y * rect->w + x];
         }
     }
-    s_vram_dirty = 1;
+    vram_mark_dirty(rect->x, rect->y, rect->x + rect->w, rect->y + rect->h);
 #else
     (void)rect; (void)data;
 #endif
@@ -257,7 +290,7 @@ int MoveImage(RECT *rect, int x, int y) {
             }
         }
     }
-    s_vram_dirty = 1;
+    vram_mark_dirty(x, y, x + rect->w, y + rect->h);
 #else
     (void)rect; (void)x; (void)y;
 #endif
@@ -321,6 +354,48 @@ static void clut_base(unsigned clut, int *cx, int *cy) {
 
 static void blend_for_abe(int abe, unsigned tpage);
 
+/* Framebuffer-capture regions (see vram_grab_framebuffer below): maps a VRAM
+ * dest rect the game "wrote" to a GPU-side snapshot texture of the back
+ * buffer. quad_tex_ex diverts 16-bit-depth quads that sample a live region. */
+#define CAP_MAX 4
+static struct cap_region {
+    int valid;
+    int vx, vy, vw, vh;   /* dest rect in VRAM coords */
+    GLuint tex;
+    int tw, th;           /* allocated texture size (window-scaled) */
+} s_cap[CAP_MAX];
+
+static struct cap_region *cap_lookup(int x0, int y0, int x1, int y1) {
+    int i;
+    for (i = 0; i < CAP_MAX; i++) {
+        if (s_cap[i].valid &&
+            x0 < s_cap[i].vx + s_cap[i].vw && x1 > s_cap[i].vx &&
+            y0 < s_cap[i].vy + s_cap[i].vh && y1 > s_cap[i].vy) {
+            return &s_cap[i];
+        }
+    }
+    return NULL;
+}
+
+/* Any CPU write into VRAM over a live capture region invalidates it (the TILE
+ * pre-clear of the scratch does this every frame; the SPRT re-captures right
+ * after). */
+static void cap_invalidate(int x0, int y0, int x1, int y1) {
+    int i;
+    for (i = 0; i < CAP_MAX; i++) {
+        if (s_cap[i].valid &&
+            x0 < s_cap[i].vx + s_cap[i].vw && x1 > s_cap[i].vx &&
+            y0 < s_cap[i].vy + s_cap[i].vh && y1 > s_cap[i].vy) {
+            s_cap[i].valid = 0;
+        }
+    }
+}
+
+static void quad_tex_captured(struct cap_region *c,
+                              short px[4], short py[4], int pu[4], int pv[4],
+                              int bx, int by, unsigned tpage,
+                              u_char r, u_char g, u_char b, int rawTex, int abe);
+
 /* Emit one textured quad through the CLUT-expansion shader. Texcoords are
  * page-local texel coordinates (0..w within the texture page); the shader adds
  * the page base and does the index/CLUT lookup. rawTex!=0 draws the texture
@@ -332,6 +407,25 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
     int bx, by, bd, cx, cy, i;
     tpage_decode(tpage, &bx, &by, &bd);
     clut_base(clut, &cx, &cy);
+
+    if (bd == 2) {
+        /* 16-bit direct quads may be re-drawing a framebuffer capture (the
+         * grid-distortion effect); those sample the snapshot texture. */
+        int minu = pu[0], maxu = pu[0], minv = pv[0], maxv = pv[0];
+        struct cap_region *c;
+        for (i = 1; i < 4; i++) {
+            if (pu[i] < minu) minu = pu[i];
+            if (pu[i] > maxu) maxu = pu[i];
+            if (pv[i] < minv) minv = pv[i];
+            if (pv[i] > maxv) maxv = pv[i];
+        }
+        c = cap_lookup(bx + minu, by + minv, bx + maxu, by + maxv);
+        if (c) {
+            quad_tex_captured(c, px, py, pu, pv, bx, by, tpage,
+                              r, g, b, rawTex, abe);
+            return;
+        }
+    }
 
     if (getenv("PORT_GPU_DEBUG")) {
         static int n = 0;
@@ -350,6 +444,7 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         pglUniform2i(s_u_clutbase, cx, cy);
         pglUniform1i(s_u_debugtransp, getenv("PORT_SHOW_TRANSP") ? 1 : 0);
     }
+    vram_upload();   /* flush mid-walk writes (grid-distortion capture) */
     glBindTexture(GL_TEXTURE_2D, s_vram_tex);
     if (rawTex) {
         glColor4f(1, 1, 1, 1);
@@ -461,6 +556,11 @@ static void ot_log_prim(u_char *p, u_char code) {
             port_log("ot: code=%02x DR_TPAGE tpage=%04x", code, ((u_short *)p)[2]);
         } else if (code == GP_DR_OFFSET) {
             port_log("ot: code=%02x DR_OFFSET ofs=(%d,%d)", code, ((short *)p)[2], ((short *)p)[4]);
+        } else if (code == GP_DR_AREA) {
+            u_int w1 = ((u_int *)p)[1], w2 = ((u_int *)p)[2];
+            port_log("ot: code=%02x DR_AREA tl=(%d,%d) br=(%d,%d)", code,
+                     (int)(w1 & 0x3FF), (int)((w1 >> 10) & 0x1FF),
+                     (int)(w2 & 0x3FF), (int)((w2 >> 10) & 0x1FF));
         } else {
             port_log("ot: code=%02x (unhandled) @%p bytes=%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
                      code, (void *)p, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7],
@@ -499,6 +599,136 @@ static void blend_for_abe(int abe, unsigned tpage) {
     }
 }
 
+/* ---- draw-into-VRAM software path -----------------------------------------
+ * RenderGridDistortionEffect points the draw area at raw VRAM (DR_AREA
+ * 0,0,1024,512) to capture the framebuffer region under the effect into a
+ * scratch texture, then re-draws it as a distorted FT4 grid. The GL backend
+ * renders to a window, not to VRAM, so while such an area is active TILE and
+ * SPRT are executed in software against the s_vram shadow; a SPRT whose
+ * source tpage lies inside the display framebuffer reads the pixels back from
+ * the GL back buffer (what the OT walk has drawn so far -- same ordering
+ * semantics as the PSX GPU). */
+static int area_targets_vram(void) {
+    return s_area_w > 512;
+}
+
+static void vram_fill_rect(int x, int y, int w, int h, unsigned short val) {
+    int i, j;
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > VRAM_W) w = VRAM_W - x;
+    if (y + h > VRAM_H) h = VRAM_H - y;
+    for (j = 0; j < h; j++) {
+        for (i = 0; i < w; i++) {
+            s_vram[(y + j) * VRAM_W + (x + i)] = val;
+        }
+    }
+    vram_mark_dirty(x, y, x + w, y + h);
+}
+
+/* Framebuffer-capture regions: instead of reading window pixels back into
+ * s_vram (a glReadPixels forces a full pipeline sync -- ~0.5s/frame on some
+ * driver/compositor stacks), the captured region stays ON the GPU: a
+ * glCopyTexSubImage2D snapshots the back buffer into a per-region texture,
+ * and quad_tex_ex diverts 16-bit-depth quads whose sample rect intersects a
+ * live region to that texture. The table maps the VRAM dest rect (what the
+ * game thinks it wrote) to the capture texture. */
+static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) {
+    int win_w = 0, win_h = 0;
+    int rx0, rx1, ry0, ry1, rw, rh, i, slot = -1;
+    struct cap_region *c;
+    if (!s_window) return;
+    SDL_GL_GetDrawableSize(s_window, &win_w, &win_h);
+    if (win_w <= 0 || win_h <= 0) return;
+    /* Clamp the PSX-space source rect to the display. */
+    if (sx < 0) { w += sx; dx -= sx; sx = 0; }
+    if (sy < 0) { h += sy; dy -= sy; sy = 0; }
+    if (sx + w > DISP_W) w = DISP_W - sx;
+    if (sy + h > DISP_H) h = DISP_H - sy;
+    if (w <= 0 || h <= 0) return;
+    /* Covering window-space rect (GL rows run bottom-up). */
+    rx0 = (sx * win_w) / DISP_W;
+    rx1 = ((sx + w) * win_w + DISP_W - 1) / DISP_W;
+    ry0 = win_h - ((sy + h) * win_h + DISP_H - 1) / DISP_H;
+    ry1 = win_h - (sy * win_h) / DISP_H;
+    if (rx0 < 0) rx0 = 0;
+    if (ry0 < 0) ry0 = 0;
+    if (rx1 > win_w) rx1 = win_w;
+    if (ry1 > win_h) ry1 = win_h;
+    rw = rx1 - rx0;
+    rh = ry1 - ry0;
+    if (rw <= 0 || rh <= 0) return;
+    /* Pick a region slot: same dest rect first, then a free one, then 0. */
+    for (i = 0; i < CAP_MAX; i++) {
+        if (s_cap[i].tex && s_cap[i].vx == dx && s_cap[i].vy == dy) {
+            slot = i;
+            break;
+        }
+    }
+    if (slot < 0) {
+        for (i = 0; i < CAP_MAX; i++) {
+            if (!s_cap[i].valid) { slot = i; break; }
+        }
+    }
+    if (slot < 0) slot = 0;
+    c = &s_cap[slot];
+    if (!c->tex) {
+        glGenTextures(1, &c->tex);
+    }
+    glBindTexture(GL_TEXTURE_2D, c->tex);
+    if (c->tw != rw || c->th != rh) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, rw, rh, 0,
+                     GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        c->tw = rw;
+        c->th = rh;
+    }
+    glReadBuffer(GL_BACK);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, rx0, ry0, rw, rh);
+    c->valid = 1;
+    c->vx = dx;
+    c->vy = dy;
+    c->vw = w;
+    c->vh = h;
+}
+
+/* Draw a textured quad from a capture region (page-local texel coords -> the
+ * region's window-scale texture). Fixed-function path; the capture is already
+ * resolved RGB, no CLUT expansion needed. GL copies rows bottom-up, so t runs
+ * inverted relative to PSX v-down coordinates. */
+static void quad_tex_captured(struct cap_region *c,
+                              short px[4], short py[4], int pu[4], int pv[4],
+                              int bx, int by, unsigned tpage,
+                              u_char r, u_char g, u_char b, int rawTex, int abe) {
+    static const int order[4] = {0, 1, 3, 2};   /* strip: TL,TR,BL,BR */
+    int i;
+    if (s_have_shader) {
+        pglUseProgram(0);
+    }
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, c->tex);
+    if (rawTex) {
+        glColor4f(1, 1, 1, 1);
+    } else {
+        glColor4f(r / 128.0f, g / 128.0f, b / 128.0f, 1.0f);
+    }
+    blend_for_abe(abe, tpage);
+    glBegin(GL_TRIANGLE_STRIP);
+    for (i = 0; i < 4; i++) {
+        int k = order[i];
+        float s = (float)(bx + pu[k] - c->vx) / (float)c->vw;
+        float t = (float)(c->vy + c->vh - (by + pv[k])) / (float)c->vh;
+        glTexCoord2f(s, t);
+        glVertex2i(px[k] + s_draw_off_x, py[k] + s_draw_off_y);
+    }
+    glEnd();
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
+}
+
 /* Decode + render one primitive; returns the next-pointer (its tag word).
  * The low two bits of poly/rect code bytes are the TGE (raw-texture) and ABE
  * (semi-transparent) flags -- dispatch on the code with them masked off, so
@@ -519,6 +749,30 @@ static u_int render_prim(u_char *p) {
     case GP_SPRT: {
         SPRT *s = (SPRT *)p;
         int raw = (p[7] & 0x01) != 0;
+        if (area_targets_vram()) {
+            /* VRAM-capture pass: blit into the shadow instead of the window. */
+            int bx = (int)(s_cur_tpage & 0xF) * 64;
+            int by = (int)((s_cur_tpage >> 4) & 1) * 256;
+            int depth = (int)(s_cur_tpage >> 7) & 3;
+            int sx = bx + s->u0, sy = by + s->v0;
+            int dx = s->x0 + s_draw_off_x, dy = s->y0 + s_draw_off_y;
+            if (depth == 2 && sx < DISP_W && sy < DISP_H) {
+                vram_grab_framebuffer(sx, sy, dx, dy, s->w, s->h);
+            } else if (depth == 2) {
+                int i, j;
+                for (j = 0; j < s->h; j++) {
+                    for (i = 0; i < s->w; i++) {
+                        int Sx = sx + i, Sy = sy + j, Dx = dx + i, Dy = dy + j;
+                        if (Sx >= 0 && Sx < VRAM_W && Sy >= 0 && Sy < VRAM_H &&
+                            Dx >= 0 && Dx < VRAM_W && Dy >= 0 && Dy < VRAM_H) {
+                            s_vram[Dy * VRAM_W + Dx] = s_vram[Sy * VRAM_W + Sx];
+                        }
+                    }
+                }
+                vram_mark_dirty(dx, dy, dx + s->w, dy + s->h);
+            }
+            break;
+        }
         quad_tex(s->x0, s->y0, (short)(s->x0 + s->w), (short)(s->y0 + s->h),
                  s->u0, s->v0, s->u0 + s->w, s->v0 + s->h,
                  s_cur_tpage, s->clut, s->r0, s->g0, s->b0, raw, abe);
@@ -551,6 +805,14 @@ static u_int render_prim(u_char *p) {
     }
     case GP_TILE: {
         TILE *t = (TILE *)p;
+        if (area_targets_vram()) {
+            vram_fill_rect(t->x0 + s_draw_off_x, t->y0 + s_draw_off_y,
+                           t->w, t->h,
+                           (unsigned short)(((t->b0 >> 3) << 10) |
+                                            ((t->g0 >> 3) << 5) |
+                                            (t->r0 >> 3)));
+            break;
+        }
         blend_for_abe(abe, s_cur_tpage);
         quad_solid(t->x0, t->y0, (short)(t->x0 + t->w), (short)(t->y0 + t->h),
                    t->r0, t->g0, t->b0);
@@ -609,6 +871,18 @@ static u_int render_prim(u_char *p) {
         s_cur_tpage = ((u_short *)p)[2];   /* tpage in the low half-word */
         break;
     }
+    case GP_DR_AREA: {
+        /* SetDrawArea packet: word1 = E3|clipTL, word2 = E4|clipBR (PSX GPU
+         * encoding). Only the SIZE matters here: wider than 512 flags the
+         * draw-into-VRAM capture pass (see area_targets_vram). */
+        u_int w1 = ((u_int *)p)[1];
+        u_int w2 = ((u_int *)p)[2];
+        int x0 = (int)(w1 & 0x3FF), y0 = (int)((w1 >> 10) & 0x1FF);
+        int x1 = (int)(w2 & 0x3FF), y1 = (int)((w2 >> 10) & 0x1FF);
+        s_area_w = x1 - x0 + 1;
+        s_area_h = y1 - y0 + 1;
+        break;
+    }
     case GP_DR_OFFSET: {
         /* SetDrawOffset packet: signed draw-origin translation applied to every
          * subsequent primitive until the next DR_OFFSET. Layout: x s16 @+4,
@@ -649,6 +923,8 @@ void DrawOTag(u_int *ot) {
     vram_upload();
     s_draw_off_x = 0;   /* draw origin resets each OT pass */
     s_draw_off_y = 0;
+    s_area_w = DISP_W;  /* clip resets to the display area each OT pass */
+    s_area_h = DISP_H;
     p = *ot;
     while (p != OT_TERM && guard++ < 200000) {
         p = render_prim((u_char *)(uintptr_t)p);
@@ -723,6 +999,21 @@ void SetDrawOffset(void *p, u_short *ofs) {
             ((short *)p)[2] = 0;
             ((short *)p)[4] = 0;
         }
+    }
+}
+
+/* SetDrawArea(p, r): build a DR_AREA packet from r = {x,y,w,h} shorts,
+ * PSX-packed into the 12-byte slot: word1 = E3|clipTL, word2 = E4|clipBR.
+ * The code byte lands at +7 (0xE3) like every other packet. render_prim uses
+ * it to detect the draw-into-VRAM capture pass. */
+void SetDrawArea(void *p, u_short *r) {
+    if (p) {
+        u_int x0 = r ? (u_int)(r[0] & 0x3FF) : 0;
+        u_int y0 = r ? (u_int)(r[1] & 0x1FF) : 0;
+        u_int x1 = r ? (u_int)((r[0] + r[2] - 1) & 0x3FF) : 0;
+        u_int y1 = r ? (u_int)((r[1] + r[3] - 1) & 0x1FF) : 0;
+        ((u_int *)p)[1] = 0xE3000000u | (y0 << 10) | x0;
+        ((u_int *)p)[2] = 0xE4000000u | (y1 << 10) | x1;
     }
 }
 
