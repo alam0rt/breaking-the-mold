@@ -5,20 +5,15 @@
  * Asset IDs (calcHash names) - Skullmonkeys (PAL SLES-01090)
  *
  * 32-bit asset ids are ToolX build-time hashes of the asset name, using the
- * Neverhood `calcHash` (cumulative single-bit-toggle). The id namespace is:
- *     id = SEED ^ rotl(calcHash(name), R)
- * with per-role prefix keys: RAW(0,0) audio+gameplay, TEXT(0x28C0E011,27) menu
- * glyphs, PICKUP(0x88200080,27) power-ups, BOSS(0x08280150,27) boss sprites.
+ * Neverhood `calcHash` (cumulative single-bit-toggle). Hash full reconstructed
+ * names directly. The former namespace keys are prefix states (hash, shift):
+ *   SQ_OPTION_PAUSE (0x28C0E011,27), SQ_OBJECT (0x88200080,27),
+ *   SQ_BOSS (0x08280150,27). Other SQ_ prefixes need not end at shift 27.
  *
- * CLEAN-ROOM: every name below is a reconstructed RE label, not an original
- * string. "verified" here = cracked + cross-checked (rendered text, ScummVM
- * xref, sister-math, or a runtime data table); it is NOT externally proven
- * except the 3 ScummVM-anchored Klaymen assets. The hash/id is certain; the
- * exact human spelling (separators, zero-padding) is best-effort.
- *
- * These ids are consumed in the engine as opaque u32 immediates; the consuming
- * functions are still in asm/, so substituting these constants is documentation
- * only and does not affect codegen. Source of truth + status:
+ * CLEAN-ROOM: these are reconstructed labels. Hash equality alone does not
+ * prove the original spelling or role; case and separators are ignored, and
+ * distinct alphanumeric strings can collide. C identifiers describe usage
+ * and may differ from the sequence name. Full names and evidence:
  *   docs/analysis/asset-identification/cracked_names.csv
  *   docs/reference/asset-hash-ids.md
  *   docs/analysis/asset-identification/footstep-remap-table.md
@@ -169,30 +164,30 @@
 #define FX_BUTTON_UNPAUSE                  0x4c60f249u  /* PauseGameWithFadeOut */
 #define FX_MENU_CYCLE                      0x686c1c97u  /* level/option cycle */
 
-/* ---- Sprites (Asset 600). Menu glyphs are TEXT namespace. ------------------- */
-#define SPR_PREFIX_FARTHEAD                0x8c510186u  /* <PREFIX>FARTHEAD */
-#define SPR_PREFIX_GROW                    0x8c30008cu  /* <PREFIX>GROW */
-#define SPR_PREFIX_HAMSTER                 0xa9228088u  /* <PREFIX>HAMSTER */
-#define SPR_PREFIX_ONE_UP                  0xa9240484u  /* <PREFIX>ONE_UP */
-#define SPR_PREFIX_UNIVERSE_ENEMA_1        0x6a351094u  /* <PREFIX>UNIVERSE_ENEMA_1 */
-#define SPR_PREFIX_UNIVERSE_ENEMA_2        0x6c351094u  /* <PREFIX>UNIVERSE_ENEMA_2 */
-#define SPR_PREFIX_SHRINK                  0x08624580u  /* <PREFIX>SHRINK — BRG1/SOAR only, pairs with FX_PICKUP_SHRINK */
-#define SPR_PREFIX_WILLIE                  0x902c0002u  /* <PREFIX>WILLIE */
-#define SPR_PREFIX_STATUSNUMBERS           0x00e2f188u  /* <PREFIX>STATUSNUMBERS — HUD counter digits */
-#define SPR_CONTINUE                       0x69c04050u  /* CONTINUE */
+/* ---- Sprites (Asset 600). SPR_PREFIX_* uses the SQ_OBJECT prefix. --------- */
+#define SPR_PREFIX_FARTHEAD                0x8c510186u  /* SQ_OBJECT_FARTHEAD */
+#define SPR_PREFIX_GROW                    0x8c30008cu  /* SQ_OBJECT_GROW */
+#define SPR_PREFIX_HAMSTER                 0xa9228088u  /* SQ_OBJECT_HAMSTER */
+#define SPR_PREFIX_ONE_UP                  0xa9240484u  /* SQ_OBJECT_ONE_UP */
+#define SPR_PREFIX_UNIVERSE_ENEMA_1        0x6a351094u  /* SQ_OBJECT_UNIVERSE_ENEMA_1 */
+#define SPR_PREFIX_UNIVERSE_ENEMA_2        0x6c351094u  /* SQ_OBJECT_UNIVERSE_ENEMA_2 */
+#define SPR_PREFIX_SHRINK                  0x08624580u  /* SQ_OBJECT_SHRINK — BRG1/SOAR only, pairs with FX_PICKUP_SHRINK */
+#define SPR_PREFIX_WILLIE                  0x902c0002u  /* SQ_OBJECT_WILLIE */
+#define SPR_PREFIX_STATUSNUMBERS           0x00e2f188u  /* SQ_OBJECT_STATUSNUMBERS — HUD counter digits */
+#define SPR_CONTINUE                       0x69c04050u  /* SQ_OPTION_PAUSE_CONTINUE */
 #define FX_PLAYER_SWIM_PRE                 0x46346040u  /* CANDIDATE (demoted 2026-07-02): FX-style name on a sprite-container id; only use is clayball debris spawn — likely collision */
-#define SPR_KLAYMEN_IDLEBLINK_ANIM         0x5900c41eu  /* Klaymen_idleblink_anim */
-#define SPR_NO                             0x29c0e211u  /* NO */
-#define SPR_PAUSED                         0x0ad0f813u  /* PAUSED */
-#define SPR_QUIT                           0x68c0f413u  /* QUIT */
-#define SPR_QUIT_GAME                      0x69c8f473u  /* QUIT GAME */
-#define SPR_YES                            0x2ad0f011u  /* YES */
+#define SPR_KLAYMEN_IDLEBLINK_ANIM         0x5900c41eu  /* SQ_KLAY_IDLE_BLINK */
+#define SPR_NO                             0x29c0e211u  /* SQ_OPTION_PAUSE_NO */
+#define SPR_PAUSED                         0x0ad0f813u  /* SQ_OPTION_PAUSE_PAUSED */
+#define SPR_QUIT                           0x68c0f413u  /* SQ_OPTION_PAUSE_QUIT */
+#define SPR_QUIT_GAME                      0x69c8f473u  /* SQ_OPTION_PAUSE_QUIT_GAME */
+#define SPR_YES                            0x2ad0f011u  /* SQ_OPTION_PAUSE_YES */
 
-/* Role-named MENU sprites (ids verified, exact asset names still uncracked). */
-#define SPR_MENU_BUTTON_NAV                0x10094096u  /* universal menu/back button */
+/* Role-named MENU sprites. */
+#define SPR_MENU_BUTTON_NAV                0x10094096u  /* universal menu/back button; candidate SQ_CURSOR */
 #define SPR_MENU_HIGHLIGHT_IDLE            0x39900619u  /* button highlight idle */
-#define SPR_MENU_HIGHLIGHT_IDLE_ALT        0x33808e1bu  /* alternate highlight idle */
-#define SPR_MENU_HIGHLIGHT_ACTIVE          0x63848e59u  /* button highlight flash/active */
+#define SPR_MENU_HIGHLIGHT_IDLE_ALT        0x33808e1bu  /* SQ_OPTION_ICON_DANCE */
+#define SPR_MENU_HIGHLIGHT_ACTIVE          0x63848e59u  /* SQ_OPTION_ICON_SELECTED */
 #define SPR_MENU_SKULL_ICON                0x81100030u  /* skull/options icon */
 
 /* Role-named gameplay sprites consumed by the EntityType*_Init dispatch
@@ -232,7 +227,7 @@
  * FSM-role labels used by src/bosses.c; the decoded literal name is in the
  * comment. Where role and decoded action word disagree (e.g. IDLE pose
  * decodes as MEGA_SPIT), treat the decode as name, the label as behavior. */
-#define SPR_SHRINEY_GUARD_BASE             0xa8482860u  /* InitEntitySprite hash (0xA2 x 0xF0); no BOSS-ns decode yet */
+#define SPR_SHRINEY_GUARD_BASE             0xa8482860u  /* SQ_BOSS_MEGA_POINTER */
 #define SPR_SHRINEY_GUARD_IDLE             0x09382152u  /* passive idle pose        = MEGA_SPIT   */
 #define SPR_SHRINEY_GUARD_WINDUP           0x4c106054u  /* attack-windup            = MEGA_IDLE_1 */
 #define SPR_SHRINEY_GUARD_LOOP_LINK        0x40106054u  /* looping-attack 1st frame = MEGA_IDLE_2 */
@@ -290,5 +285,246 @@
 #define FX_KLAY_FOOTSTEP_QUIET_SQUISH      0x04d469c9u  /* unshipped */
 #define FX_KLAY_RUN_FAST_SQUISH            0x007406f2u  /* unshipped */
 #define FX_KLAY_LAND_SQUISH                0x5865cecau  /* unshipped */
+
+/* ---- Cracked names from cracked_names.csv, "verified" grade only ------------
+ * Hash-exact, and consistent with family, image or levels; original spelling not
+ * proven. SPR_<X> is calcHash("SQ_<X>"); FX_<X> is calcHash("FX_<X>"). */
+#define FX_BOSS_HEAD_EYE_POP                       0x662096e9u
+#define FX_BOSS_HEAD_EYE_ROLL                      0x70a09ce1u
+#define FX_BOSS_KLOGG_MISS_1                       0xc8648260u
+#define FX_BOSS_KLOGG_MISS_2                       0xc864b260u
+#define FX_BOSS_KLOGG_MISS_3                       0xc864d260u
+#define FX_BOSS_WIZARD_FALL_BACK                   0x424129a1u
+#define FX_BOSS_WIZARD_FALL_FRONT                  0x66017821u
+#define FX_BOSS_YNT_PINCHER                        0x56a1c2c0u
+#define FX_KLAY_BUTT_BOUNCE                        0xc473c624u
+#define FX_KLAY_BUTT_BOUNCE_03                     0xc672c624u
+#define FX_KLAY_CAR_CATCH                          0x606c8061u
+#define FX_KLAY_CAR_DRIVE                          0xcc6c8070u
+#define FX_KLAY_CAR_SHOOT                          0x01680261u
+#define FX_KLAY_CLIMB_POLE_DOWN                    0x421586c2u
+#define FX_KLAY_CLIMB_POLE_LAND                    0x001882e0u
+#define FX_KLAY_CLIMB_POLE_UP                      0x08148ac2u
+#define FX_KLAY_DRIVEY_DIE                         0x40784034u
+#define FX_KLAY_DRIVEY_LAND                        0x60680076u
+#define FX_KLAY_DRIVEY_RUN                         0x40f8c274u
+#define FX_KLAY_DRIVEY_STOP                        0x4148c374u
+#define FX_KLAY_GLIDEY_CHUTE_CLOSE                 0x51910816u
+#define FX_KLAY_GLIDEY_CHUTE_OPEN                  0x40110e26u
+#define FX_KLAY_GLIDEY_CHUTE_TURN                  0x45310a04u
+#define FX_KLAY_IDLE_HEAD_LAND                     0x9940bb40u
+#define FX_KLAY_IDLE_HEAD_SHAKE                    0xd144ab00u
+#define FX_KLAY_SUB_BUMP                           0x6ae1a244u
+#define FX_KLAY_SUB_EXPLODE                        0x02a48626u
+#define FX_MENU_DOOR_CLOSE                         0x21e90ca0u
+#define FX_MENU_DOOR_OPEN                          0x02e900c0u
+#define FX_MENU_WILLIE_BLINK                       0xca1006c0u
+#define FX_MENU_WILLIE_ENTER                       0xc2911461u
+#define FX_OBJECT_BALL_BURST                       0x01a5b0d3u
+#define FX_OBJECT_CLOCK_TICK                       0x4348b052u
+#define FX_OBJECT_FIRE_PLATFORM                    0x03ecb851u
+#define FX_PICKUP_BULLET                           0x02847462u
+#define FX_PICKUP_CURLY                            0x42906465u
+#define FX_PICKUP_CURLY_03                         0xc2906565u
+#define FX_SKULL_BOMBER_DROP                       0x746048f1u
+#define FX_SKULL_BOMBER_FLY                        0x74044081u
+#define FX_SKULL_ROBOT_HOVER                       0x60889602u
+#define FX_SKULL_SPEAR_01                          0x60041650u
+
+#define SPR_BAD_DOG_BITE                           0x40098a60u
+#define SPR_BAD_DOG_IDLE                           0x000cc8f8u
+#define SPR_BAD_DOG_SHOT                           0x410808f9u
+#define SPR_BAD_DOG_SHOT_2                         0x410800f9u
+#define SPR_BAD_DOG_SHOT_3                         0x410818f9u
+#define SPR_BOSS_JOEHEAD_ATTACK_1                  0x0b081dbbu
+#define SPR_BOSS_JOEHEAD_ATTACK_2                  0x0b0811bbu
+#define SPR_BOSS_JOEHEAD_DIE                       0x2b3889b2u
+#define SPR_BOSS_JOEHEAD_EYEBALLS                  0x3a3a49b2u
+#define SPR_BOSS_JOEHEAD_EYEBALLS_FALL             0x323ac9beu
+#define SPR_BOSS_JOEHEAD_EYE_ROLL                  0x0239cb33u
+#define SPR_BOSS_JOEHEAD_HIT                       0x1a3109b2u
+#define SPR_BOSS_JOEHEAD_IDLE_1                    0x0b290ba2u
+#define SPR_BOSS_JOEHEAD_POINTER                   0x06101db0u
+#define SPR_BOSS_JOEHEAD_TURN                      0x8a3809f2u
+#define SPR_BOSS_JOEHEAD_WALK                      0x0e3889beu
+#define SPR_BOSS_KLOGG_PIECE_01                    0x800da116u
+#define SPR_BOSS_KLOGG_PIECE_02                    0x800da11au
+#define SPR_BOSS_KLOGG_PIECE_03                    0x800da102u
+#define SPR_BOSS_KLOGG_PIECE_04                    0x800da132u
+#define SPR_BOSS_KLOGG_PIECE_05                    0x800da152u
+#define SPR_BOSS_KLOGG_PIECE_BIG                   0x888da193u
+#define SPR_BOSS_KLOGG_POINTER                     0xcaadc032u
+#define SPR_BOSS_WIZARD_HIT_LIGHTNING_01           0x08de7215u
+#define SPR_BOSS_WIZARD_IDLE_LIGHTNING_01          0x883d14b4u
+#define SPR_BOSS_WIZARD_POINTER                    0x181c3854u
+#define SPR_BOSS_WIZARD_SCEPTRE                    0xa0cc18d0u
+#define SPR_BOSS_WIZARD_SCEPTRE_2                  0xa0cc1cd0u
+#define SPR_BOSS_WIZARD_STAR_BURST                 0xa0149114u
+#define SPR_BOSS_YNT_ARM_HIGH                      0x48f843d4u
+#define SPR_BOSS_YNT_ARM_LOW                       0x08ba0250u
+#define SPR_BOSS_YNT_ARM_MID                       0x08b9135cu
+#define SPR_BOSS_YNT_PIECE_01                      0x18e88310u
+#define SPR_BOSS_YNT_PIECE_02                      0x18e88510u
+#define SPR_BOSS_YNT_PIECE_03                      0x18e88910u
+#define SPR_BOSS_YNT_PIECE_HEAD                    0x18e8c704u
+#define SPR_BOSS_YNT_POINTER                       0x48d81135u
+#define SPR_ELECTRO_BEAM_LARGE                     0x222222d8u
+#define SPR_ELECTRO_BEAM_MEDIUM                    0x082e03d8u
+#define SPR_ELECTRO_BEAM_SMALL                     0x262e0319u
+#define SPR_FX_ROBOT_HOVER                         0x8429153cu
+#define SPR_FX_ROBOT_SHOOT                         0x082c0536u
+#define SPR_FX_UNIVERSE_ENEMA_BEAM                 0x02804e67u
+#define SPR_FX_UNIVERSE_ENEMA_BOLT                 0x02c00e64u
+#define SPR_FX_UNIVERSE_ENEMA_BURST                0x02a10c60u
+#define SPR_FX_UNIVERSE_ENEMA_GLOW                 0x02841e65u
+#define SPR_FX_UNIVERSE_ENEMA_SHOCK                0x0a921e2cu
+#define SPR_FX_WATER_BUBBLE_EXPLODE                0x344210b1u
+#define SPR_KLAY_BUTT_BOUNCE                       0x1cf99931u
+#define SPR_KLAY_BUTT_BOUNCE_2                     0x1df99931u
+#define SPR_KLAY_BUTT_BOUNCE_3                     0x1ef99931u
+#define SPR_KLAY_CAR_DRIVE                         0x1b280c33u
+#define SPR_KLAY_CAR_EXPLODE_PIECE_01              0x2e811804u
+#define SPR_KLAY_CAR_EXPLODE_PIECE_02              0x2e809804u
+#define SPR_KLAY_CAR_EXPLODE_PIECE_03              0x2e839804u
+#define SPR_KLAY_CLIMB_POLE_BLINK                  0x112ae088u
+#define SPR_KLAY_CLIMB_POLE_DOWN                   0x8569a090u
+#define SPR_KLAY_CLIMB_POLE_FALL                   0x8524a880u
+#define SPR_KLAY_CLIMB_POLE_IDLE                   0x0708a4a0u
+#define SPR_KLAY_CLIMB_POLE_LAND                   0x0628a800u
+#define SPR_KLAY_CLIMB_POLE_UP                     0x052aa082u
+#define SPR_KLAY_DIE_EXPLODE                       0x1b301085u
+#define SPR_KLAY_DIE_FALL                          0x1e28e0d4u
+#define SPR_KLAY_DRIVEY_JUMP_NORMAL                0x1a202d81u
+#define SPR_KLAY_DRIVEY_RUN_NORMAL                 0x3c389550u
+#define SPR_KLAY_DRIVEY_RUN_START                  0x3eb98520u
+#define SPR_KLAY_DUCK_DOWN                         0x0a3a4051u
+#define SPR_KLAY_DUCK_GET_UP                       0x1a28c11au
+#define SPR_KLAY_DUCK_IDLE                         0x0e0ac230u
+#define SPR_KLAY_DUCK_TURN                         0x0aabc010u
+#define SPR_KLAY_ENTER_LEVEL                       0x08208902u
+#define SPR_KLAY_EXPLODE_HEAD                      0x3d348056u
+#define SPR_KLAY_EXPLODE_PIECE_01                  0xbe68d0c6u
+#define SPR_KLAY_EXPLODE_PIECE_02                  0xb868d0c6u
+#define SPR_KLAY_EXPLODE_PIECE_03                  0xb468d0c6u
+#define SPR_KLAY_FALL                              0x00388110u
+#define SPR_KLAY_FLIGHTY_CHUTE_CLOSE               0x987101b9u
+#define SPR_KLAY_FLIGHTY_CHUTE_OPEN                0x90b102a1u
+#define SPR_KLAY_FLIGHTY_FLOAT                     0xd0a5f094u
+#define SPR_KLAY_FLIGHTY_TURN                      0x90a19011u
+#define SPR_KLAY_HURT_NORMAL                       0x393c80c2u
+#define SPR_KLAY_IDLE_ARM_WAVE                     0x5838cc16u
+#define SPR_KLAY_IDLE_DROP_PANTS                   0x52a08394u
+#define SPR_KLAY_IDLE_EXPLODE_BODY                 0xd305d045u
+#define SPR_KLAY_IDLE_EXPLODE_HEAD                 0xd167c005u
+#define SPR_KLAY_IDLE_EXPLODE_SMOKE                0x91a9d01du
+#define SPR_KLAY_IDLE_FLOWER_HEAD                  0x5a204c30u
+#define SPR_KLAY_IDLE_JUGGLE_NIPPLES               0xf936c015u
+#define SPR_KLAY_IDLE_NIPPLES                      0x54608016u
+#define SPR_KLAY_IDLE_NORMAL                       0x48204012u
+#define SPR_KLAY_JUMP_NORMAL                       0x1c3aa013u
+#define SPR_KLAY_LAND_FROM_FALL                    0x1c395196u
+#define SPR_KLAY_LAND_NORMAL                       0x3838801au
+#define SPR_KLAY_PUSH_WALL                         0x1e089010u
+#define SPR_KLAY_PU_FARTHEAD                       0x1e1000b3u
+#define SPR_KLAY_PU_SUPERWILLIE                    0x1c8c2437u
+#define SPR_KLAY_PU_UNIVERSE_ENEMA                 0x6c22083au
+#define SPR_KLAY_RUN_FAST                          0x092b8480u
+#define SPR_KLAY_RUN_NORMAL                        0x0b2084d0u
+#define SPR_KLAY_RUN_START                         0x292e8480u
+#define SPR_KLAY_RUN_STOP                          0x282b8491u
+#define SPR_KLAY_SHOOT_DUCKING                     0xd02dc3d5u
+#define SPR_KLAY_SHOOT_JUMPING                     0xc8099196u
+#define SPR_KLAY_SHOOT_RUNNING                     0x88b9833cu
+#define SPR_KLAY_SHOOT_STANDING                    0x8d01c734u
+#define SPR_OBJECT_BALL_COLLECT_BURST              0xbb781481u
+#define SPR_OBJECT_BALL_COLLECT_FIVE               0xfa700ce7u
+#define SPR_OBJECT_BALL_COLLECT_ONE                0xb8700ca1u
+#define SPR_OBJECT_FLIGHTY_BIRD_FLY                0xc87ca082u
+#define SPR_OBJECT_FLIGHTY_BIRD_LET_GO             0x8b7ce0b2u
+#define SPR_OBJECT_FLIGHTY_BIRD_TURN               0x8a7ce022u
+#define SPR_OPTION_DEMO_TEXT                       0x28c080dfu
+#define SPR_OPTION_GEAR_01                         0x3080840du
+#define SPR_OPTION_GEAR_02                         0x3080820du
+#define SPR_OPTION_GEAR_03                         0x30808e0du
+#define SPR_OPTION_KLAY_01                         0x28a0c119u
+#define SPR_OPTION_KLAY_02                         0x30a0c119u
+#define SPR_OPTION_MONKEY_IDLE                     0x0005c699u
+#define SPR_OPTION_MONKEY_SCREECH                  0x0305a4f5u
+#define SPR_OPTION_PASSWORD_BUTTONS                0xec95689bu
+#define SPR_OPTION_PASSWORD_CURSOR                 0x3099991bu
+#define SPR_OPTION_WILLIE_01                       0x40b18011u
+#define SPR_OPTION_WILLIE_02                       0x40b28011u
+#define SPR_OPTION_WILLIE_03                       0x40b48011u
+#define SPR_PROJECTILE_FIRE_SHOT_1                 0x8a1940e1u
+#define SPR_PROJECTILE_SNOWBALL_01                 0x78d909e0u
+#define SPR_SHUTTLE_CLOCK_HAND                     0x82886816u
+#define SPR_SHUTTLE_EXPLODE                        0xd6bc2450u
+#define SPR_SHUTTLE_EXPLODE_PIECE_01               0x463e6040u
+#define SPR_SHUTTLE_EXPLODE_PIECE_02               0x46386040u
+#define SPR_SHUTTLE_EXPLODE_PIECE_04               0x462c6040u
+#define SPR_SKULL_EXPLODE_PIECE_02                 0x5a89815fu
+#define SPR_SKULL_EXPLODE_PIECE_03                 0x5ab9815fu
+#define SPR_SKULL_EXPLODE_PIECE_04                 0x5ad9815fu
+#define SPR_SKULL_FLY                              0x0428801eu
+#define SPR_SKULL_FLY_TURN                         0x0408c01eu
+#define SPR_SKULL_GUTS                             0x804c881cu
+#define SPR_SKULL_NORM_FLY_2                       0x004a981cu
+#define SPR_SKULL_NORM_FLY_2_TURN                  0x024e981cu
+#define SPR_SKULL_NORM_IDLE_01                     0x61581a0cu
+#define SPR_SKULL_NORM_IDLE_02                     0x61981a0cu
+#define SPR_SKULL_NORM_IDLE_03                     0x60181a0cu
+#define SPR_SKULL_NORM_JUMP_2_A                    0x60a91c9cu
+#define SPR_SKULL_NORM_JUMP_2_A_2                  0x61a91c9cu
+#define SPR_SKULL_NORM_JUMP_2_B                    0x60aa1c9cu
+#define SPR_SKULL_NORM_JUMP_2_B_2                  0x62aa1c9cu
+#define SPR_SKULL_NORM_JUMP_IDLE_1                 0x60b98cbdu
+#define SPR_SKULL_NORM_JUMP_IDLE_2                 0x60b9bcbdu
+#define SPR_SKULL_NORM_JUMP_IDLE_2_B               0x60b93cbdu
+#define SPR_SKULL_NORM_JUMP_IDLE_LOOK_1            0x64bb1cbeu
+#define SPR_SKULL_NORM_POKE                        0x6c289c1cu
+#define SPR_SKULL_NORM_POKE_IDLE_1                 0xed209c94u
+#define SPR_SKULL_NORM_POKE_IDLE_2                 0x6d209c95u
+#define SPR_SKULL_NORM_RUN_1                       0x400c989du
+#define SPR_SKULL_NORM_RUN_2                       0x400c991du
+#define SPR_SKULL_NORM_RUN_3                       0x400c9a1du
+#define SPR_SKULL_NORM_SHOOT_HEAD_1                0x212a9c2du
+#define SPR_SKULL_NORM_SHOOT_HIGH_1                0xa0299a4du
+#define SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1           0x006b9a6fu
+#define SPR_SKULL_NORM_SHOOT_HIGH_LOWER            0x20211e5fu
+#define SPR_SKULL_NORM_SHOOT_LOW_1                 0x21229c5cu
+#define SPR_SKULL_NORM_SHOOT_LOW_IDLE_1            0x21a81d54u
+#define SPR_SKULL_NORM_SHOOT_LOW_RAISE             0x53209c1cu
+#define SPR_SKULL_STRONG_FLY_1                     0x004c9138u
+#define SPR_SKULL_STRONG_FLY_TURN                  0x40489938u
+#define SPR_SMALL_BIRD_FLY_01                      0xe4cb8330u
+#define SPR_SMALL_BIRD_FLY_TURN_01                 0x458b0320u
+#define SPR_SMALL_BIRD_RUN_01                      0xe6830101u
+#define SPR_SMALL_BIRD_RUN_IDLE_01                 0xb4011101u
+#define SPR_SMALL_BIRD_RUN_TURN_01                 0xe4834384u
+#define SPR_SMALL_BIRD_SQUISH_01                   0xec000027u
+#define SPR_SUB_DIE                                0x088c5011u
+#define SPR_SUB_TRAVEL_01                          0x10b95a10u
+#define SPR_SUB_TRAVEL_02                          0x10b95c10u
+#define SPR_SUB_TRAVEL_03                          0x10b95010u
+#define SPR_SUB_TRAVEL_04                          0x10b94810u
+#define SPR_SUB_TRAVEL_05                          0x10b97810u
+#define SPR_SUB_TRAVEL_06                          0x10b91810u
+#define SPR_SUB_TRAVEL_07                          0x10b9d810u
+#define SPR_SUB_TRAVEL_08                          0x10b85810u
+#define SPR_SUB_TRAVEL_09                          0x10bb5810u
+#define SPR_SUB_TRAVEL_10                          0x10b95a1cu
+#define SPR_SUB_TRAVEL_11                          0x10b95c1cu
+#define SPR_SUB_TRAVEL_12                          0x10b9501cu
+#define SPR_SUB_TRAVEL_13                          0x10b9481cu
+#define SPR_SUB_TRAVEL_14                          0x10b9781cu
+#define SPR_SUB_TRAVEL_15                          0x10b9181cu
+#define SPR_SUB_TRAVEL_16                          0x10b9d81cu
+#define SPR_YNT_NORM_BLINK                         0x980c6211u
+#define SPR_YNT_NORM_IDLE_01                       0x3a186940u
+#define SPR_YNT_NORM_IDLE_02                       0x3a186980u
+#define SPR_YNT_NORM_IDLE_TURN_02                  0xba094800u
+#define SPR_YNT_NORM_LOOK                          0xb84968b0u
+#define SPR_YNT_STRONG_FLY_1                       0xb12c0854u
+#define SPR_YNT_STRONG_FLY_TURN                    0xb92c4850u
 
 #endif /* ASSET_IDS_H */

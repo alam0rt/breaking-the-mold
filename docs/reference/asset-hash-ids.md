@@ -872,3 +872,71 @@ likely collisions (`FX_PLAYER_SWIM_PRE` — sprite-container id used as clayball
 (per-guess FP ≈ 1.5e-7) added the `FX_BOSS_YNT_*` audio family (5), the cross-corroborated
 SHRINK pickup sprite+sound pair, `<PICKUP_PREFIX>UNIVERSE_ENEMA_2`, and candidate
 `FX_YNT_FLY_01`. **Tally: 177/658 named** (167 verified + 8 candidate + 2 ScummVM).
+
+## Round 24 (2026-12-14): image-driven vocabularies — 112 new names, 2 promotions
+
+Sprite names are plain `calcHash` of the full `SQ_...` name, so they can be searched directly.
+Each family was queried with prefixes that fit its levels and words describing what its frames
+show. Hits were kept only if the name also fits the image (sprites) or the level set (audio).
+
+- **Evidence grades.** `verified` = hash-exact and fits the image or level role, usually as part
+  of a family. `candidate` = hash-exact with weaker role evidence. Neither proves the original
+  spelling: the hash is lossy, and digits 0-9 collide with letters F-O.
+- **Search noise.** Curated queries had an expected 0.001-0.15 chance hits each. The broad sweeps
+  had about 1-3.4 each, so their hits were filtered by role. The output also contained many
+  nonsense names, which were discarded.
+- **No image available.** These sprites have no extracted PNG and rest on level and family only:
+  `SQ_KLAY_DRIVEY_{RUN_START,RUN_NORMAL,JUMP_NORMAL}`, `SQ_BOSS_WIZARD_SCEPTRE_2`,
+  `SQ_BOSS_JOEHEAD_{EYE_ROLL,EYEBALLS,EYEBALLS_FALL}`, `SQ_SKULL_NORM_JUMP_2_A[_2]`, and the
+  candidates `SQ_SKULL_NORM_RUN_2_FAST`, `SQ_KLAY_PU_FARTHEAD_SMOKE`,
+  `SQ_BOSS_WIZARD_DIE_LIGHTNING_01`.
+- **Strongest families.** `SQ_BOSS_YNT_ARM_{HIGH,MID,LOW}`, `SQ_KLAY_IDLE_EXPLODE_{HEAD,BODY,SMOKE}`,
+  `SQ_SKULL_NORM_SHOOT_{HIGH_LOWER,LOW_RAISE}`, `SQ_SKULL_NORM_POKE[_IDLE_1/2]`,
+  `FX_KLAY_CAR_{DRIVE,SHOOT,CATCH}`, `FX_KLAY_DRIVEY_{RUN,LAND,STOP,DIE}`,
+  `FX_BOSS_KLOGG_MISS_{1,2,3}`, `FX_BOSS_WIZARD_FALL_{FRONT,BACK}`.
+- **Ambiguous.** `0xe00e989d`/`0xe00e991d` (white monkey silhouettes) fit both
+  `SQ_SKULL_NORM_TRAN_1/2` and `SQ_SKULL_NORM_FORM_2/3`; the second reading is in `alts`.
+
+**Tally: 413/658 named** (335 verified + 76 candidate + 2 ScummVM); 245 uncracked (178 sprite,
+49 audio, 2 anim, 16 type500/700). Still open: shared-container ids (a different, unknown
+convention), purple Ynt, barking bird, Glidey Bird, propeller monkeys, background sun/pipe
+textures and the per-level dummy sprites (`0x40ca0c10` family). `asset_ids.h` was not changed.
+
+## Round 25 (2026-12-14): shared prefix states — 83 new names
+
+Three methods did most of the work:
+
+- **Joint state.** For ids that look related, strip plain endings (`SMALL/MEDIUM/LARGE`, `IDLE/UP/DOWN`)
+  at each shift. A prefix state `(hash, shift)` reached by three ids is real, and it is a 37-bit target
+  instead of a 32-bit one. Solving the state then gives the stem.
+- **SQ/FX pairs.** An equal remainder after removing `SQ_` and `FX_` means a sprite and a sound share a name.
+- **Repeated suffix.** For a known name N and unknown id u, `rotr(u ^ h(N), shift(N))` repeating over
+  several pairs is a real suffix, even when its text is unknown.
+
+Stems solved include `SQ_SHUTTLE_{NORMAL,FALL,ELECTRO}_{SMALL,MEDIUM,LARGE}` (moving platforms),
+`SQ_SHUTTLE_EXPLODE[_PIECE_nn]`, `SQ_SHUTTLE_CLOCK_HAND`, `SQ_ELECTRO_BEAM_*`, `SQ_BAD_DOG_*` (homing
+skull), `SQ_SUB_TRAVEL_01..16`, `SQ_SMALL_BIRD_*`, `SQ_KLAY_FLIGHTY_*` and `SQ_KLAY_CLIMB_POLE_*`.
+Two older labels were corrected: 0x40e0824c is `FX_KLAY_SUB_SWIM` and 0x8b7ce0b2 is
+`SQ_OBJECT_FLIGHTY_BIRD_LET_GO`.
+
+**Tally: 496/658 named** (417 verified + 77 candidate + 2 ScummVM); 162 uncracked (108 sprite,
+36 audio, 2 anim, 16 type500/700). Audio names rest on hash, level and family; nobody has listened to them.
+
+Structure found, text still unknown:
+
+| What | Evidence |
+|---|---|
+| Suffix hash `0x01340009`, the "no head" Klay variant | `h(N) ^ rotl(0x01340009, shift(N))` gives all six headless ids in `EntityTick_ShadowMirror` from `SQ_KLAY_CLIMB_POLE_{UP,DOWN,IDLE,BLINK,FALL,LAND}`, and 0x3da80d13 from `SQ_KLAY_CAR_DRIVE` |
+| Shared-container ids | Unrelated actors share the low 24 bits (`2c8430`, `ee0118`, `af8200`, `2a8850`, `4ec094`, `3ea110`) and differ only in bit 27, 28 or 29, as a final counter character would |
+| Weapon platforms 0xbebce258, 0xb7cce25e, 0xb69c8356 | Fit SMALL/MEDIUM/LARGE on state `(0xb69c6254, 2)`; stem not found, no usable `SQ_SHUTTLE_` + word(s) match |
+| GLEN 0x0c01c014, 0x4d09d01c, 0x8c29e08c | Weak fit to IDLE/DIE/SHOT_1 on state `(0x0d09c09c, 26)` |
+| Counter families | Dummy sprites `(0x40ca0c10, 6)`, suns `(0x08ce0610, 17)`, pipe textures `(0x081c8300, 9)` |
+
+A last sweep (`tools/analysis/stem_share.c`) tried every dictionary word and two-word stem for pairs of
+the remaining ids and returned only chance-level noise. The type500/700 ids look like per-level data and
+may never have had names. More names will need new evidence (other builds, tools or text), not a wider
+word search: wider searches mostly add collisions.
+
+The 236 verified names that had no constant yet were added to `include/Game/asset_ids.h`
+(`SPR_<X>` is `SQ_<X>`). Candidates were left out. `src/` still uses raw literals for many of them;
+`tools/check_asset_ids.py` lists each one.
