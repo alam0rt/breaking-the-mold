@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skullmonkeys Level Editor</title>
+<style>
+  :root{
+    --bg:#15171c; --panel:#1d2027; --panel2:#23272f; --line:#30343d;
+    --fg:#dfe3ea; --dim:#8a909c; --accent:#6cc6ff; --accent2:#ffb454;
+    --hit:#ff6b6b; --good:#7bd88f; --warn:#ffd166;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:13px/1.45 ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;
+       background:var(--bg);color:var(--fg);overflow:hidden}
+  #app{display:grid;grid-template-columns:228px 1fr 400px;height:100vh}
+  .col{height:100vh;overflow:auto;border-right:1px solid var(--line)}
+  .col#main{overflow:hidden;display:flex;flex-direction:column}
+  h1{font-size:12px;margin:0;padding:9px 12px;letter-spacing:.07em;color:var(--accent);
+     border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+  .muted{color:var(--dim)}
+  /* sidebar */
+  .lvl{border-bottom:1px solid #23262d}
+  .lvl .head{padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .lvl .head:hover{background:var(--panel2)}
+  .lvl.on .head{background:#1f2630}
+  .lvl b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code{color:var(--accent2);font-weight:700;margin-right:6px;font-size:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;padding:0 12px 8px}
+  .chip{padding:1px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+        color:var(--dim);font-size:12px;position:relative}
+  .chip:hover{border-color:var(--accent)}
+  .chip.on{background:var(--accent);color:#0a0a0a;border-color:var(--accent)}
+  .chip.mod::after{content:"";position:absolute;top:-1px;right:-1px;width:5px;height:5px;
+                   border-radius:50%;background:var(--accent2)}
+  .sidefoot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+            padding:8px 12px;font-size:11px;color:var(--dim);word-break:break-all}
+  /* toolbar */
+  .bar{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);
+       background:var(--bg);flex-wrap:wrap;flex:0 0 auto}
+  .sep{width:1px;height:18px;background:var(--line)}
+  .spacer{flex:1}
+  .btn{padding:3px 10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);
+       border-radius:6px;cursor:pointer;font:inherit;line-height:1.4}
+  .btn:hover:not(:disabled){border-color:var(--accent)}
+  .btn.on{background:var(--accent);color:#0a0a0a;border-color:var(--accent)}
+  .btn.primary{background:#1d3d52;border-color:#2c6c92;color:#cfeeff}
+  .btn.primary:hover{border-color:var(--accent);background:#22506c}
+  .btn:disabled{opacity:.4;cursor:default}
+  .chk{display:flex;align-items:center;gap:4px;color:var(--dim);cursor:pointer;user-select:none}
+  #zoomLab{min-width:42px;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}
+  /* viewport */
+  #viewport{flex:1;position:relative;overflow:hidden;background:#0e1014}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  #cv.select{cursor:default}
+  .status{display:flex;align-items:center;gap:14px;padding:4px 10px;border-top:1px solid var(--line);
+          background:var(--bg);font-size:11px;color:var(--dim);flex:0 0 auto;min-height:25px}
+  .status .err{color:var(--hit)}
+  .status .ok{color:var(--good)}
+  /* right column */
+  #right{overflow:hidden;display:flex;flex-direction:column}
+  .tabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .tab{padding:4px 12px;border-radius:6px;cursor:pointer;color:var(--dim);user-select:none}
+  .tab.on{background:var(--panel2);color:var(--fg)}
+  .pane{flex:1;overflow:auto;padding-bottom:40px}
+  .sec{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);
+       padding:10px 12px 4px;border-top:1px solid var(--line);margin-top:6px;display:flex;
+       align-items:center;gap:8px}
+  .sec:first-child{border-top:none;margin-top:0}
+  .row{display:flex;align-items:center;gap:6px;padding:4px 12px;flex-wrap:wrap}
+  input,select{background:#15171c;color:var(--fg);border:1px solid var(--line);border-radius:5px;
+               padding:2px 6px;font:inherit;min-width:0}
+  input[type=number]{width:74px;font-variant-numeric:tabular-nums}
+  input[type=color]{width:30px;height:20px;padding:0 1px;vertical-align:middle}
+  label.fld{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:12px}
+  /* layer list */
+  .lrow{display:flex;align-items:center;gap:7px;padding:4px 12px;cursor:pointer;
+        border-bottom:1px solid #212430;font-size:12px}
+  .lrow:hover{background:var(--panel2)}
+  .lrow.on{background:#1f2c38;box-shadow:inset 2px 0 0 var(--accent)}
+  .eye{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:0 2px;width:18px}
+  .eye.on{color:var(--accent)}
+  .lname{font-weight:600;color:var(--accent2);min-width:26px}
+  .pill{display:inline-block;padding:0 7px;border-radius:9px;background:#2a2e37;color:var(--dim);font-size:11px}
+  .pill.good{background:#20402c;color:#9fe6b4}
+  .pill.warn{background:#463a1c;color:#ffd98a}
+  /* palette */
+  .palwrap{margin:4px 12px;border:1px solid var(--line);border-radius:6px;overflow:auto;
+           max-height:340px;background:#111318;position:relative}
+  #pal{display:block;image-rendering:pixelated;cursor:pointer}
+  .palhint{font-size:11px;color:var(--dim);padding:0 12px}
+  .swatches{display:flex;gap:3px;flex-wrap:wrap;padding:2px 12px}
+  .cbtn{width:26px;height:20px;border:1px solid var(--line);border-radius:4px;cursor:pointer;
+        font-size:10px;color:#fff;text-shadow:0 0 3px #000;display:flex;align-items:center;
+        justify-content:center;background:#22252c}
+  .cbtn.on{outline:2px solid var(--accent);outline-offset:-2px}
+  /* entities */
+  .elist{max-height:320px;overflow:auto;border-top:1px solid #212430}
+  .erow{display:flex;align-items:center;gap:6px;padding:3px 12px;cursor:pointer;font-size:12px;
+        border-bottom:1px solid #1f222b}
+  .erow:hover{background:var(--panel2)}
+  .erow.on{background:#2b3340;box-shadow:inset 2px 0 0 var(--accent)}
+  .erow .t{min-width:30px;color:var(--accent2);font-weight:600}
+  .erow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .erow .xy{color:var(--dim);font-variant-numeric:tabular-nums}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:4px 12px 8px}
+  .grid2 label.fld{justify-content:space-between}
+  .grid2 input{width:88px}
+  .tints{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px 12px}
+  .tints .tint{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--dim)}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:2px 8px;padding:4px 12px;font-size:12px}
+  .kv .k{color:var(--dim)}
+  .bar-outer{height:6px;background:#262a33;border-radius:3px;overflow:hidden;margin:2px 12px 8px}
+  .bar-inner{height:100%;background:var(--accent)}
+  .empty{padding:26px 14px;color:var(--dim);text-align:center}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="col" id="side">
+    <h1>WORLDS</h1>
+    <div id="levels"><div class="empty">loading…</div></div>
+    <div class="sidefoot" id="sidefoot"></div>
+  </div>
+
+  <div class="col" id="main">
+    <div class="bar">
+      <button class="btn tool on" data-tool="select" title="Select and drag entities and the spawn point (V)">Select</button>
+      <button class="btn tool" data-tool="paint" title="Paint tiles with the active layer (B). Right-drag erases.">Paint</button>
+      <button class="btn tool" data-tool="collision" title="Paint the collision map (C). Right-drag erases.">Collision</button>
+      <span class="sep"></span>
+      <button class="btn" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="btn" id="redo" title="Redo (Ctrl+Y)">Redo</button>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="gridOn" checked> grid</label>
+      <label class="chk"><input type="checkbox" id="collOn"> collision</label>
+      <label class="chk"><input type="checkbox" id="entsOn" checked> entities</label>
+      <label class="chk"><input type="checkbox" id="snapOn"> snap 16</label>
+      <span class="spacer"></span>
+      <button class="btn" id="zoomOut" title="Zoom out">−</button>
+      <span id="zoomLab">100%</span>
+      <button class="btn" id="zoomIn" title="Zoom in">+</button>
+      <button class="btn" id="fit" title="Fit the whole level">Fit</button>
+      <span class="sep"></span>
+      <button class="btn primary" id="save" title="Write the edits to the working copy (Ctrl+S)">Save</button>
+      <button class="btn" id="revert" title="Restore this stage from the original GAME.BLB">Revert</button>
+      <button class="btn" id="playPort" title="Boot the PC port on this stage">Playtest</button>
+      <button class="btn" id="playEmu" title="Write the ISO and boot it in PCSX-Redux">PCSX</button>
+      <button class="btn" id="exportIso" title="Write the working copy into a copy of the disc image">Export ISO</button>
+    </div>
+    <div id="viewport"><canvas id="cv"></canvas></div>
+    <div class="status">
+      <span id="stCursor">–</span>
+      <span id="stCell"></span>
+      <span id="stLayer"></span>
+      <span id="stRoom"></span>
+      <span class="spacer"></span>
+      <span id="stMsg"></span>
+    </div>
+  </div>
+
+  <div class="col" id="right">
+    <div class="tabs">
+      <div class="tab on" data-tab="layers">Layers</div>
+      <div class="tab" data-tab="tiles">Tiles</div>
+      <div class="tab" data-tab="entities">Entities</div>
+      <div class="tab" data-tab="stage">Stage</div>
+    </div>
+    <div class="pane" id="tab-layers"></div>
+    <div class="pane" id="tab-tiles" style="display:none"></div>
+    <div class="pane" id="tab-entities" style="display:none"></div>
+    <div class="pane" id="tab-stage" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+const ATLAS_COLS = 32, TILE = 16;
+const CHUNK_TILES = 16, CHUNK_PX = CHUNK_TILES * TILE;
+const CHUNK_CAP = 320;
+
+const S = {
+  index: null, levelKey: null, level: null, stage: null,
+  doc: null, base: null, room: null, kinds: [], kindIdx: new Map(),
+  atlas: {opaque: null, blend: null, count: 0, cols: ATLAS_COLS},
+  sprites: new Map(),
+  activeLayer: 0, tool: 'select', tab: 'layers',
+  tile: 1, color: 0, collValue: 2,
+  sel: null,                       // {kind:'entity'|'spawn'}
+  view: {zoom: 1, panX: 0, panY: 0},
+  showGrid: true, showColl: false, showEnts: true, snap: false,
+  hover: null,
+  undo: [], redo: [],
+  dirty: false,
+  entFilter: '',
+};
+
+const LAYER_PROPS = ['x', 'y', 'priority', 'span_w', 'span_h', 'scroll_x',
+                     'scroll_y', 'auto_speed_x', 'auto_speed_y', 'reverse_x',
+                     'reverse_y', 'wrap_x', 'wrap_y', 'blend', 'skip'];
+const HEADER_EDIT = ['spawn_x', 'spawn_y', 'bg', 'bg2'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,
+  c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function stableJSON(v) {
+  return JSON.stringify(v, (k, val) => {
+    if (val && typeof val === 'object' && !Array.isArray(val)) {
+      const out = {};
+      for (const key of Object.keys(val).sort()) out[key] = val[key];
+      return out;
+    }
+    return val;
+  });
+}
+function b64d(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function b64e(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000)
+    s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+const u16bytes = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+function hexOf(rgb) { return '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join(''); }
+function rgbOf(hex) { return [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); }
+
+let msgTimer = null;
+function msg(text, kind) {
+  const el = $('#stMsg');
+  el.textContent = text || '';
+  el.className = kind === 'err' ? 'err' : kind === 'ok' ? 'ok' : '';
+  clearTimeout(msgTimer);
+  if (text && kind !== 'err') msgTimer = setTimeout(() => { el.textContent = ''; }, 6000);
+}
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  };
+  const res = await fetch(path, opt);
+  let json;
+  try { json = await res.json(); } catch (e) { json = {ok: false, error: 'bad reply'}; }
+  if (!res.ok && json.ok !== false) json = {ok: false, error: 'HTTP ' + res.status};
+  return json;
+}
+
+// ---------------------------------------------------------------------------
+// Index / sidebar
+// ---------------------------------------------------------------------------
+async function boot() {
+  wireStatic();
+  try {
+    S.index = await api('/api/index');
+  } catch (e) {
+    $('#levels').innerHTML = '<div class="empty">cannot reach the editor server</div>';
+    msg('server unreachable: ' + e.message, 'err');
+    return;
+  }
+  renderSide();
+  updateButtons();
+  const lv = S.index.levels[0];
+  if (lv) selectStage(lv.id, 0);
+}
+
+async function refreshIndex() {
+  try {
+    const idx = await api('/api/index');
+    S.index = idx;
+    renderSide();
+    updateButtons();
+  } catch (e) { /* keep the old sidebar */ }
+}
+
+function renderSide() {
+  const idx = S.index;
+  if (!idx) return;
+  const html = idx.levels.map(lv => {
+    const on = S.level && lv.index === S.level.index;
+    const chips = lv.stages.map((st, i) => {
+      const sel = on && S.stage === i;
+      return `<span class="chip ${sel ? 'on' : ''} ${st.modified ? 'mod' : ''}"
+                    data-lv="${esc(lv.id)}" data-stage="${i}"
+                    title="stage ${i} (index), ${st.modified ? 'modified in the working copy' : 'pristine'}">${i + 1}</span>`;
+    }).join('');
+    return `<div class="lvl ${on ? 'on' : ''}">
+      <div class="head" data-lv="${esc(lv.id)}">
+        <span class="code">${esc(lv.id)}</span><b>${esc(lv.name || '')}</b>
+      </div>
+      <div class="chips">${chips}</div>
+    </div>`;
+  }).join('');
+  $('#levels').innerHTML = html;
+
+  const modified = idx.levels.reduce((n, lv) => n + lv.stages.filter(s => s.modified).length, 0);
+  $('#sidefoot').innerHTML =
+    `<div>original: ${esc(idx.source)}</div>` +
+    `<div>edits: ${esc(idx.work)}${idx.work_exists ? '' : ' <span class="muted">(created on first save)</span>'}</div>` +
+    `<div>modified stages: ${modified}</div>`;
+}
+
+function updateButtons() {
+  const idx = S.index;
+  if (!idx) return;
+  $('#playPort').disabled = !idx.can_port;
+  $('#playEmu').disabled = !idx.can_emulator;
+  $('#exportIso').disabled = !idx.can_iso;
+  $('#save').disabled = !S.doc;
+  $('#revert').disabled = !S.doc;
+}
+
+// ---------------------------------------------------------------------------
+// Stage loading
+// ---------------------------------------------------------------------------
+async function selectStage(levelKey, stage) {
+  if (S.dirty && S.doc && (S.levelKey !== levelKey || S.stage !== stage)) {
+    if (!confirm('This stage has unsaved edits. Discard them?')) return;
+  }
+  S.levelKey = levelKey;
+  S.stage = stage;
+  S.level = (S.index.levels.find(l => l.id === levelKey) ||
+             S.index.levels.find(l => l.index === +levelKey) || null);
+  S.sel = null;
+  S.undo.length = 0; S.redo.length = 0;
+  S.dirty = false;
+  clearCaches();
+  renderSide();
+
+  let json;
+  try {
+    json = await api(`/api/stage?level=${encodeURIComponent(levelKey)}&stage=${stage}`);
+  } catch (e) {
+    msg('cannot load stage: ' + e.message, 'err');
+    return;
+  }
+  if (!json || json.ok === false) {
+    msg((json && json.error) || 'cannot load stage', 'err');
+    S.doc = null;
+    updateButtons();
+    return;
+  }
+  adoptStage(json);
+  await loadAtlas();
+  setTab(S.tab);
+  renderSide();
+  renderAll();
+  fitView();
+  draw();
+  updateButtons();
+  msg(`loaded ${S.level ? S.level.id : levelKey} stage ${stage + 1}`, 'ok');
+}
+
+function adoptStage(json) {
+  const doc = {
+    level: json.level,
+    stage: json.stage,
+    header: {...json.header},
+    layers: json.layers.map(l => ({
+      ...l,
+      tiles: new Uint16Array(b64d(l.tiles).buffer),
+      visible: true,
+      version: 0,
+    })),
+    collision: json.collision ? {
+      ...json.collision,
+      data: b64d(json.collision.data),
+    } : null,
+    entities: json.entities.map(e => ({...e})),
+    has_entities: json.has_entities,
+    tileset: json.tileset,
+    room: json.room,
+    assets: json.assets,
+    modified: json.modified,
+  };
+  S.doc = doc;
+  S.kinds = json.kinds || [];
+  S.kindIdx = new Map(S.kinds.map(k => [k.type + ':' + k.layer, k]));
+  S.room = json.room;
+  S.activeLayer = doc.layers.length ? doc.layers[0].index : 0;
+  S.tile = 1; S.color = 0;
+  if (S.tool === 'collision' && !doc.collision) setTool('paint');
+  S.base = {
+    layers: json.layers.map(l => ({
+      tiles: l.tiles,
+      props: Object.fromEntries(LAYER_PROPS.map(k => [k, l[k]])),
+      tints: stableJSON(l.tints),
+    })),
+    collision: json.collision ? json.collision.data : null,
+    entities: stableJSON(json.entities),
+    header: stableJSON(pick(doc.header, HEADER_EDIT)),
+  };
+  S.sprites = new Map();
+  for (const k of S.kinds) if (k.sprite) requestSprite(k.sprite.id);
+
+  document.title = `${doc.level.id} stage ${doc.stage + 1} — Skullmonkeys Level Editor`;
+}
+
+function pick(obj, keys) {
+  const out = {};
+  for (const k of keys) out[k] = obj[k];
+  return out;
+}
+
+function clearCaches() {
+  chunkCache.clear();
+  collCache.clear();
+  S.sprites = new Map();
+  S.hover = null;
+}
+
+// ---------------------------------------------------------------------------
+// Atlas / sprites
+// ---------------------------------------------------------------------------
+function loadAtlas() {
+  const {levelKey, stage} = S;
+  if (levelKey == null) return Promise.resolve();
+  const url = `/api/atlas.png?level=${encodeURIComponent(levelKey)}&stage=${stage}`;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const g = cv.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, 0, 0);
+      const data = g.getImageData(0, 0, cv.width, cv.height);
+      const blend = new ImageData(new Uint8ClampedArray(data.data), data.width, data.height);
+      const px = data.data, bp = blend.data;
+      for (let i = 3; i < px.length; i += 4) {
+        if (px[i] === 254) { px[i] = 255; bp[i] = 128; }
+      }
+      g.putImageData(data, 0, 0);
+      const bcv = document.createElement('canvas');
+      bcv.width = img.width; bcv.height = img.height;
+      bcv.getContext('2d').putImageData(blend, 0, 0);
+      S.atlas = {opaque: cv, blend: bcv, count: S.doc.tileset.count, cols: ATLAS_COLS};
+      resolve();
+    };
+    img.onerror = () => { S.atlas = {opaque: null, blend: null, count: 0, cols: ATLAS_COLS}; resolve(); };
+    img.src = url;
+  });
+}
+
+function requestSprite(id) {
+  if (S.sprites.has(id)) return;
+  const rec = {img: new Image(), ok: false, id};
+  rec.img.onload = () => { rec.ok = true; draw(); };
+  rec.img.onerror = () => { rec.ok = false; };
+  rec.img.src = `/api/sprite.png?level=${encodeURIComponent(S.levelKey)}&stage=${S.stage}&id=${id}`;
+  S.sprites.set(id, rec);
+}
+function spriteFor(kind) {
+  if (!kind || !kind.sprite) return null;
+  const rec = S.sprites.get(kind.sprite.id);
+  return rec && rec.ok ? rec.img : null;
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+const chunkCache = new Map();
+const collCache = new Map();
+
+function trim(cache) {
+  while (cache.size > CHUNK_CAP) cache.delete(cache.keys().next().value);
+}
+
+function layerChunk(layer, cx, cy) {
+  const key = `${layer.index}:${cx}:${cy}:${layer.version}:${layer.blend ? 1 : 0}`;
+  const hit = chunkCache.get(key);
+  if (hit) { chunkCache.delete(key); chunkCache.set(key, hit); return hit; }
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = CHUNK_PX;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const src = layer.blend ? S.atlas.blend : S.atlas.opaque;
+  if (src) {
+    const tx0 = cx * CHUNK_TILES, ty0 = cy * CHUNK_TILES;
+    const x1 = Math.min(CHUNK_TILES, layer.w - tx0);
+    const y1 = Math.min(CHUNK_TILES, layer.h - ty0);
+    for (let y = 0; y < y1; y++) {
+      const row = (ty0 + y) * layer.w + tx0;
+      for (let x = 0; x < x1; x++) {
+        const t = layer.tiles[row + x];
+        if (!t) continue;
+        g.drawImage(src, (t % ATLAS_COLS) * TILE,
+                    Math.floor(t / ATLAS_COLS) * TILE, TILE, TILE,
+                    x * TILE, y * TILE, TILE, TILE);
+      }
+    }
+  }
+  chunkCache.set(key, cv);
+  trim(chunkCache);
+  return cv;
+}
+
+function collColor(v) {
+  if (v === 0 || v === 1 || v === 0x14 || v === 0x27 || v === 0x28) return null;
+  if (v === 0x02) return [255, 90, 90, 0.45];
+  if (v >= 0x03 && v <= 0x11) return [255, 140, 90, 0.4];
+  if (v >= 0x12 && v <= 0x3B) return [255, 190, 80, 0.4];
+  if (v >= 0x3C && v <= 0x7F) return [90, 170, 255, 0.4];
+  if ((v >= 0xB5 && v <= 0xB7) || v === 0xC9 || v === 0xCB ||
+      (v >= 0xDD && v <= 0xDF)) return [240, 230, 90, 0.4];
+  return [190, 190, 200, 0.3];
+}
+
+function collChunk(cx, cy) {
+  const col = S.doc.collision, ver = S.doc.collVer || 0;
+  const key = `${cx}:${cy}:${ver}:${col.w}`;
+  const hit = collCache.get(key);
+  if (hit) { collCache.delete(key); collCache.set(key, hit); return hit; }
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = CHUNK_PX;
+  const g = cv.getContext('2d');
+  const x1 = Math.min(CHUNK_TILES, col.w - cx * CHUNK_TILES);
+  const y1 = Math.min(CHUNK_TILES, col.h - cy * CHUNK_TILES);
+  for (let y = 0; y < y1; y++) {
+    const row = (cy * CHUNK_TILES + y) * col.w + cx * CHUNK_TILES;
+    for (let x = 0; x < x1; x++) {
+      const c = collColor(col.data[row + x]);
+      if (!c) continue;
+      g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
+      g.fillRect(x * TILE, y * TILE, TILE, TILE);
+    }
+  }
+  collCache.set(key, cv);
+  trim(collCache);
+  return cv;
+}
+
+function worldSize() {
+  const h = S.doc.header;
+  return {w: Math.max(1, h.width) * TILE, h: Math.max(1, h.height) * TILE};
+}
+
+function orderedLayers() {
+  return S.doc.layers.slice().sort((a, b) =>
+    a.priority - b.priority || a.index - b.index);
+}
+
+function draw() {
+  const vp = $('#viewport');
+  const cv = $('#cv');
+  const rect = vp.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#0e1014';
+  g.fillRect(0, 0, cv.width, cv.height);
+  if (!S.doc) return;
+
+  const z = S.view.zoom, px = S.view.panX, py = S.view.panY;
+  g.setTransform(dpr * z, 0, 0, dpr * z, -px * dpr * z, -py * dpr * z);
+  g.imageSmoothingEnabled = false;
+
+  const vx0 = px, vy0 = py;
+  const vx1 = px + rect.width / z, vy1 = py + rect.height / z;
+
+  for (const layer of orderedLayers()) {
+    if (!layer.visible) continue;
+    const lx = layer.x * TILE, ly = layer.y * TILE;
+    const lw = layer.w * TILE, lh = layer.h * TILE;
+    const ax = Math.max(vx0, lx), ay = Math.max(vy0, ly);
+    const bx = Math.min(vx1, lx + lw), by = Math.min(vy1, ly + lh);
+    if (ax >= bx || ay >= by) continue;
+    const cx0 = Math.floor((ax - lx) / CHUNK_PX), cx1 = Math.floor((bx - 1 - lx) / CHUNK_PX);
+    const cy0 = Math.floor((ay - ly) / CHUNK_PX), cy1 = Math.floor((by - 1 - ly) / CHUNK_PX);
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        g.drawImage(layerChunk(layer, cx, cy),
+                    lx + cx * CHUNK_PX, ly + cy * CHUNK_PX);
+      }
+    }
+  }
+
+  if (S.showColl && S.doc.collision) {
+    const col = S.doc.collision;
+    const cx0 = Math.max(0, Math.floor((vx0 - col.x * TILE) / CHUNK_PX));
+    const cx1 = Math.min(Math.ceil(col.w / CHUNK_TILES) - 1,
+                         Math.floor((vx1 - col.x * TILE) / CHUNK_PX));
+    const cy0 = Math.max(0, Math.floor((vy0 - col.y * TILE) / CHUNK_PX));
+    const cy1 = Math.min(Math.ceil(col.h / CHUNK_TILES) - 1,
+                         Math.floor((vy1 - col.y * TILE) / CHUNK_PX));
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        g.drawImage(collChunk(cx, cy), col.x * TILE + cx * CHUNK_PX,
+                    col.y * TILE + cy * CHUNK_PX);
+      }
+    }
+  }
+
+  if (S.showGrid && z >= 0.7) {
+    const step = TILE, big = TILE * 8;
+    g.lineWidth = 1 / z;
+    g.strokeStyle = 'rgba(255,255,255,0.055)';
+    g.beginPath();
+    for (let x = Math.floor(vx0 / step) * step; x <= vx1; x += step) {
+      g.moveTo(x, vy0); g.lineTo(x, vy1);
+    }
+    for (let y = Math.floor(vy0 / step) * step; y <= vy1; y += step) {
+      g.moveTo(vx0, y); g.lineTo(vx1, y);
+    }
+    g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.11)';
+    g.beginPath();
+    for (let x = Math.floor(vx0 / big) * big; x <= vx1; x += big) {
+      g.moveTo(x, vy0); g.lineTo(x, vy1);
+    }
+    for (let y = Math.floor(vy0 / big) * big; y <= vy1; y += big) {
+      g.moveTo(vx0, y); g.lineTo(vx1, y);
+    }
+    g.stroke();
+  }
+
+  const layer = activeLayer();
+  if (layer && S.tool !== 'select') {
+    g.save();
+    g.setLineDash([6 / z, 4 / z]);
+    g.strokeStyle = 'rgba(108,198,255,0.45)';
+    g.lineWidth = 1 / z;
+    g.strokeRect(layer.x * TILE, layer.y * TILE,
+                 layer.w * TILE, layer.h * TILE);
+    if (S.hover) {
+      const hx = S.hover.tx * TILE, hy = S.hover.ty * TILE;
+      g.setLineDash([]);
+      g.strokeStyle = 'rgba(255,180,84,0.95)';
+      g.lineWidth = 2 / z;
+      g.strokeRect(hx, hy, TILE, TILE);
+    }
+    g.restore();
+  }
+
+  if (S.showEnts) {
+    for (const e of S.doc.entities) drawEntity(g, e);
+  }
+
+  const sp = S.doc.header;
+  const sx = sp.spawn_x * TILE, sy = sp.spawn_y * TILE;
+  if (sx >= vx0 - 40 && sx <= vx1 + 40 && sy >= vy0 - 40 && sy <= vy1 + 40) {
+    g.save();
+    g.strokeStyle = '#ffb454';
+    g.fillStyle = 'rgba(255,180,84,0.18)';
+    g.lineWidth = 2 / z;
+    g.beginPath(); g.arc(sx, sy, 7, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath();
+    g.moveTo(sx - 12, sy); g.lineTo(sx + 12, sy);
+    g.moveTo(sx, sy - 12); g.lineTo(sx, sy + 12);
+    g.stroke();
+    if (z >= 0.6) {
+      g.fillStyle = '#ffb454';
+      g.font = `${Math.max(9, 10 / z)}px ui-sans-serif,sans-serif`;
+      g.fillText('spawn', sx + 10, sy - 10);
+    }
+    g.restore();
+  }
+}
+
+function drawEntity(g, e) {
+  const kind = S.kindIdx.get(e.type + ':' + e.layer);
+  const img = spriteFor(kind);
+  const z = S.view.zoom;
+  const selected = S.sel && S.sel.kind === 'entity' && S.sel.e === e;
+  if (img && kind.sprite) {
+    g.drawImage(img, e.x + kind.sprite.ox, e.y + kind.sprite.oy,
+                kind.sprite.w, kind.sprite.h);
+  } else {
+    const col = e.layer === 1 ? '#7bd88f' : e.layer === 2 ? '#ffb454'
+              : e.layer === 3 ? '#ff8fb1' : '#6cc6ff';
+    g.save();
+    g.strokeStyle = col;
+    g.fillStyle = hexA(col, 0.25);
+    g.lineWidth = 1.5 / z;
+    g.beginPath();
+    g.moveTo(e.x, e.y - 7); g.lineTo(e.x + 7, e.y);
+    g.lineTo(e.x, e.y + 7); g.lineTo(e.x - 7, e.y); g.closePath();
+    g.fill(); g.stroke();
+    if (z >= 0.9) {
+      g.fillStyle = '#dfe3ea';
+      g.font = `${10 / z}px ui-sans-serif,sans-serif`;
+      g.fillText(String(e.type), e.x + 9, e.y + 3);
+    }
+    g.restore();
+  }
+  if (selected) {
+    g.save();
+    g.strokeStyle = '#6cc6ff';
+    g.lineWidth = 1.5 / z;
+    g.setLineDash([4 / z, 3 / z]);
+    const b = entityRect(e, kind);
+    g.strokeRect(b.x, b.y, b.w, b.h);
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(255,180,84,0.9)';
+    g.beginPath();
+    g.moveTo(e.x - 6, e.y); g.lineTo(e.x + 6, e.y);
+    g.moveTo(e.x, e.y - 6); g.lineTo(e.x, e.y + 6);
+    g.stroke();
+    g.restore();
+  }
+}
+
+function hexA(hex, a) {
+  const [r, g, b] = rgbOf(hex);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function entityRect(e, kind) {
+  if (kind && kind.sprite) {
+    return {x: e.x + kind.sprite.ox, y: e.y + kind.sprite.oy,
+            w: kind.sprite.w, h: kind.sprite.h};
+  }
+  return {x: e.x - 7, y: e.y - 7, w: 14, h: 14};
+}
+
+function activeLayer() {
+  if (!S.doc) return null;
+  return S.doc.layers.find(l => l.index === S.activeLayer) || S.doc.layers[0] || null;
+}
+
+// ---------------------------------------------------------------------------
+// View
+// ---------------------------------------------------------------------------
+function fitView() {
+  if (!S.doc) return;
+  const rect = $('#viewport').getBoundingClientRect();
+  const {w, h} = worldSize();
+  const z = clamp(Math.min(rect.width / w, rect.height / h) * 0.97, 0.05, 2);
+  S.view.zoom = z;
+  S.view.panX = (w - rect.width / z) / 2;
+  S.view.panY = (h - rect.height / z) / 2;
+  updateZoomLabel();
+}
+
+function updateZoomLabel() {
+  $('#zoomLab').textContent = Math.round(S.view.zoom * 100) + '%';
+}
+
+function zoomAt(factor, clientX, clientY) {
+  const rect = $('#viewport').getBoundingClientRect();
+  const cx = clientX == null ? rect.width / 2 : clientX - rect.left;
+  const cy = clientY == null ? rect.height / 2 : clientY - rect.top;
+  const wx = S.view.panX + cx / S.view.zoom;
+  const wy = S.view.panY + cy / S.view.zoom;
+  S.view.zoom = clamp(S.view.zoom * factor, 0.05, 4);
+  S.view.panX = wx - cx / S.view.zoom;
+  S.view.panY = wy - cy / S.view.zoom;
+  updateZoomLabel();
+  draw();
+}
+
+function centerOn(wx, wy) {
+  const rect = $('#viewport').getBoundingClientRect();
+  S.view.panX = wx - rect.width / (2 * S.view.zoom);
+  S.view.panY = wy - rect.height / (2 * S.view.zoom);
+  draw();
+}
+
+function toWorld(ev) {
+  const rect = $('#cv').getBoundingClientRect();
+  return {
+    x: (ev.clientX - rect.left) / S.view.zoom + S.view.panX,
+    y: (ev.clientY - rect.top) / S.view.zoom + S.view.panY,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pointer tools
+// ---------------------------------------------------------------------------
+let drag = null;
+
+function setTool(name) {
+  S.tool = name;
+  document.querySelectorAll('.tool').forEach(b =>
+    b.classList.toggle('on', b.dataset.tool === name));
+  $('#cv').classList.toggle('select', name === 'select');
+  draw();
+}
+
+function hitEntity(wx, wy) {
+  const ents = S.doc.entities;
+  for (let i = ents.length - 1; i >= 0; i--) {
+    const e = ents[i];
+    const kind = S.kindIdx.get(e.type + ':' + e.layer);
+    const r = entityRect(e, kind);
+    if (wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < r.y + r.h) {
+      return {e, index: i};
+    }
+  }
+  return null;
+}
+
+function hitSpawn(wx, wy) {
+  const dx = wx - S.doc.header.spawn_x * TILE;
+  const dy = wy - S.doc.header.spawn_y * TILE;
+  return dx * dx + dy * dy <= 144;
+}
+
+function onPointerDown(ev) {
+  if (!S.doc) return;
+  const cv = $('#cv');
+  cv.focus();
+  cv.setPointerCapture(ev.pointerId);
+  const w = toWorld(ev);
+
+  if (ev.button === 1 || (ev.button === 0 && ev.altKey && S.tool === 'select')) {
+    drag = {mode: 'pan', sx: ev.clientX, sy: ev.clientY,
+            px: S.view.panX, py: S.view.panY};
+    ev.preventDefault();
+    return;
+  }
+
+  if (S.tool === 'select') {
+    if (ev.button !== 0) return;
+    if (hitSpawn(w.x, w.y)) {
+      S.sel = {kind: 'spawn'};
+      drag = {mode: 'spawn', pushed: false};
+      renderTab();
+      draw();
+      return;
+    }
+    const hit = hitEntity(w.x, w.y);
+    if (hit) {
+      S.sel = {kind: 'entity', e: hit.e};
+      drag = {
+        mode: 'entity', e: hit.e, ox: hit.e.x, oy: hit.e.y,
+        bbox: [hit.e.x1, hit.e.y1, hit.e.x2, hit.e.y2],
+        w0: w, pushed: false,
+      };
+      renderTab();
+      draw();
+      return;
+    }
+    S.sel = null;
+    renderTab();
+    drag = {mode: 'pan', sx: ev.clientX, sy: ev.clientY,
+            px: S.view.panX, py: S.view.panY};
+    draw();
+    return;
+  }
+
+  if (S.tool === 'paint') {
+    const layer = activeLayer();
+    if (!layer) { msg('this stage has no layers', 'err'); return; }
+    if (!layer.visible) layer.visible = true;
+    pushUndo();
+    const changed = setCell(layer, cellOf(layer, w), ev.button === 2);
+    if (changed) draw();
+    drag = {mode: 'paint', erase: ev.button === 2, last: cellOf(layer, w),
+            changed};
+    updateCursorStatus(w);
+    ev.preventDefault();
+    return;
+  }
+
+  if (S.tool === 'collision') {
+    if (!S.doc.collision) { msg('this stage has no collision map', 'err'); return; }
+    pushUndo();
+    const changed = setCollision(collCell(w), ev.button === 2);
+    if (changed) draw();
+    drag = {mode: 'collision', erase: ev.button === 2, last: collCell(w),
+            changed};
+    updateCursorStatus(w);
+    ev.preventDefault();
+  }
+}
+
+function cellOf(layer, w) {
+  return {x: Math.floor(w.x / TILE) - layer.x, y: Math.floor(w.y / TILE) - layer.y};
+}
+function collCell(w) {
+  const c = S.doc.collision;
+  return {x: Math.floor(w.x / TILE) - c.x, y: Math.floor(w.y / TILE) - c.y};
+}
+
+function setCell(layer, c, erase) {
+  if (c.x < 0 || c.y < 0 || c.x >= layer.w || c.y >= layer.h) return false;
+  const value = erase || !S.tile ? 0
+    : ((S.color & 0xF) << 12) | (S.tile & 0xFFF);
+  const i = c.y * layer.w + c.x;
+  if (layer.tiles[i] === value) return false;
+  layer.tiles[i] = value;
+  layer.version++;
+  markDirty();
+  return true;
+}
+
+function setCollision(c, erase) {
+  const col = S.doc.collision;
+  if (!col || c.x < 0 || c.y < 0 || c.x >= col.w || c.y >= col.h) return false;
+  const value = erase ? 0 : S.collValue & 0xFF;
+  const i = c.y * col.w + c.x;
+  if (col.data[i] === value) return false;
+  col.data[i] = value;
+  S.doc.collVer = (S.doc.collVer || 0) + 1;
+  markDirty();
+  return true;
+}
+
+function lineCells(a, b) {
+  const out = [];
+  let x0 = a.x, y0 = a.y;
+  const x1 = b.x, y1 = b.y;
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  for (;;) {
+    out.push({x: x0, y: y0});
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x0 += sx; }
+    if (e2 < dx) { err += dx; y0 += sy; }
+  }
+  return out;
+}
+
+function onPointerMove(ev) {
+  if (!S.doc) return;
+  const w = toWorld(ev);
+  S.hover = {tx: Math.floor(w.x / TILE), ty: Math.floor(w.y / TILE)};
+  updateCursorStatus(w);
+
+  if (!drag) { if (S.tool !== 'select') draw(); return; }
+
+  if (drag.mode === 'pan') {
+    S.view.panX = drag.px - (ev.clientX - drag.sx) / S.view.zoom;
+    S.view.panY = drag.py - (ev.clientY - drag.sy) / S.view.zoom;
+    draw();
+    return;
+  }
+
+  if (drag.mode === 'entity') {
+    let dx = Math.round(w.x - drag.w0.x), dy = Math.round(w.y - drag.w0.y);
+    if (S.snap || ev.shiftKey) {
+      dx = Math.round(dx / TILE) * TILE;
+      dy = Math.round(dy / TILE) * TILE;
+    }
+    if (!dx && !dy) return;
+    if (!drag.pushed) { pushUndo(); drag.pushed = true; }
+    const e = drag.e;
+    e.x = clamp(drag.ox + dx, 0, 0xFFFF);
+    e.y = clamp(drag.oy + dy, 0, 0xFFFF);
+    e.x1 = clamp(drag.bbox[0] + dx, 0, 0xFFFF);
+    e.y1 = clamp(drag.bbox[1] + dy, 0, 0xFFFF);
+    e.x2 = clamp(drag.bbox[2] + dx, 0, 0xFFFF);
+    e.y2 = clamp(drag.bbox[3] + dy, 0, 0xFFFF);
+    markDirty();
+    updateEntityFields();
+    draw();
+    return;
+  }
+
+  if (drag.mode === 'spawn') {
+    const h = S.doc.header;
+    const sx = clamp(Math.floor(w.x / TILE), 0, 0xFFFF);
+    const sy = clamp(Math.floor(w.y / TILE), 0, 0xFFFF);
+    if (sx === h.spawn_x && sy === h.spawn_y) return;
+    if (!drag.pushed) { pushUndo(); drag.pushed = true; }
+    h.spawn_x = sx;
+    h.spawn_y = sy;
+    markDirty();
+    refreshSpawnFields();
+    draw();
+    return;
+  }
+
+  if (drag.mode === 'paint') {
+    const layer = activeLayer();
+    const c = cellOf(layer, w);
+    let changed = false;
+    if (drag.last && (c.x !== drag.last.x || c.y !== drag.last.y)) {
+      for (const p of lineCells(drag.last, c)) {
+        changed = setCell(layer, p, drag.erase) || changed;
+      }
+    } else {
+      changed = setCell(layer, c, drag.erase);
+    }
+    drag.last = c;
+    if (changed) {
+      drag.changed = true;
+      updateCursorStatus(w);
+      draw();
+    }
+    return;
+  }
+
+  if (drag.mode === 'collision') {
+    const c = collCell(w);
+    let changed = false;
+    if (drag.last && (c.x !== drag.last.x || c.y !== drag.last.y)) {
+      for (const p of lineCells(drag.last, c)) {
+        changed = setCollision(p, drag.erase) || changed;
+      }
+    } else {
+      changed = setCollision(c, drag.erase);
+    }
+    drag.last = c;
+    if (changed) {
+      drag.changed = true;
+      updateCursorStatus(w);
+      draw();
+    }
+  }
+}
+
+function onPointerUp() {
+  if (drag) {
+    if (drag.mode === 'entity' || drag.mode === 'spawn') renderTab();
+    // A stroke that never changed a cell leaves no undo step behind.
+    if ((drag.mode === 'paint' || drag.mode === 'collision') && !drag.changed) {
+      S.undo.pop();
+      updateUndoButtons();
+    }
+  }
+  drag = null;
+}
+
+function updateCursorStatus(w) {
+  if (!S.doc) { $('#stCursor').textContent = '–'; return; }
+  const tx = Math.floor(w.x / TILE), ty = Math.floor(w.y / TILE);
+  $('#stCursor').textContent = `tile ${tx},${ty}  (${Math.floor(w.x)},${Math.floor(w.y)} px)`;
+  const layer = activeLayer();
+  let extra = '';
+  if (layer) {
+    const cx = tx - layer.x, cy = ty - layer.y;
+    if (cx >= 0 && cy >= 0 && cx < layer.w && cy < layer.h) {
+      const v = layer.tiles[cy * layer.w + cx];
+      extra = `cell ${cx},${cy} = 0x${v.toString(16).padStart(4, '0')}` +
+              ` (tile ${v & 0xFFF}, colour ${v >> 12})`;
+    }
+  }
+  $('#stCell').textContent = extra;
+  $('#stLayer').textContent = layer ? `layer ${layer.index}` : '';
+  const room = S.room;
+  $('#stRoom').textContent = room
+    ? `map slack ${room.map_slack} B · entity headroom ${room.entity_headroom}` : '';
+}
+
+// ---------------------------------------------------------------------------
+// Undo / redo
+// ---------------------------------------------------------------------------
+function snapshot() {
+  const d = S.doc;
+  return {
+    layers: d.layers.map(l => ({
+      props: Object.fromEntries(LAYER_PROPS.map(k => [k, l[k]])),
+      tints: l.tints.map(t => t.slice()),
+      tiles: new Uint16Array(l.tiles),
+      visible: l.visible,
+    })),
+    collision: d.collision ? {
+      ...pick(d.collision, ['x', 'y', 'w', 'h']),
+      data: new Uint8Array(d.collision.data),
+    } : null,
+    entities: d.entities.map(e => ({...e})),
+    header: {...d.header},
+  };
+}
+
+function restore(snap) {
+  const d = S.doc;
+  d.layers.forEach((l, i) => {
+    const s = snap.layers[i];
+    Object.assign(l, s.props);
+    l.tints = s.tints.map(t => t.slice());
+    l.tiles = new Uint16Array(s.tiles);
+    l.version++;
+  });
+  if (d.collision && snap.collision) {
+    Object.assign(d.collision, snap.collision);
+    d.collision.data = new Uint8Array(snap.collision.data);
+    d.collVer = (d.collVer || 0) + 1;
+  }
+  d.entities = snap.entities.map(e => ({...e}));
+  d.header = {...snap.header};
+  S.dirty = true;
+  if (S.sel && S.sel.kind === 'entity' && !d.entities.includes(S.sel.e)) S.sel = null;
+  renderTab();
+  draw();
+}
+
+function pushUndo() {
+  S.undo.push(snapshot());
+  if (S.undo.length > 40) S.undo.shift();
+  S.redo.length = 0;
+  updateUndoButtons();
+}
+function doUndo() {
+  if (!S.undo.length) return;
+  S.redo.push(snapshot());
+  restore(S.undo.pop());
+  updateUndoButtons();
+}
+function doRedo() {
+  if (!S.redo.length) return;
+  S.undo.push(snapshot());
+  restore(S.redo.pop());
+  updateUndoButtons();
+}
+function updateUndoButtons() {
+  $('#undo').disabled = !S.undo.length;
+  $('#redo').disabled = !S.redo.length;
+}
+
+function markDirty() {
+  if (S.dirty) return;
+  S.dirty = true;
+  updateSaveState();
+}
+
+function updateSaveState() {
+  $('#save').textContent = S.dirty ? 'Save ●' : 'Save';
+  if (S.level) {
+    document.title = `${S.level.id} stage ${S.stage + 1}` +
+      `${S.dirty ? ' (unsaved)' : ''} — Skullmonkeys Level Editor`;
+  }
+}
+
+function refreshSpawnFields() {
+  const pane = $('#tab-stage');
+  if (!pane || pane.style.display === 'none') return;
+  for (const k of ['spawn_x', 'spawn_y']) {
+    const inp = pane.querySelector(`[data-k="${k}"]`);
+    if (inp && document.activeElement !== inp) inp.value = S.doc.header[k];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Save / revert / playtest
+// ---------------------------------------------------------------------------
+function buildEdit() {
+  const d = S.doc, base = S.base;
+  const edit = {};
+  const layers = [];
+  d.layers.forEach((l, i) => {
+    const b = base.layers[i];
+    const item = {index: i};
+    let any = false;
+    const tiles = b64e(u16bytes(l.tiles));
+    if (tiles !== b.tiles) { item.tiles = tiles; any = true; }
+    for (const k of LAYER_PROPS) {
+      if (l[k] !== b.props[k]) { item[k] = l[k]; any = true; }
+    }
+    if (stableJSON(l.tints) !== b.tints) { item.tints = l.tints; any = true; }
+    if (any) layers.push(item);
+  });
+  if (layers.length) edit.layers = layers;
+
+  if (d.collision) {
+    const data = b64e(d.collision.data);
+    if (data !== base.collision) edit.collision = {data};
+  }
+  if (stableJSON(d.entities) !== base.entities) {
+    edit.entities = d.entities.map(e => ({...e}));
+  }
+  const hdr = pick(d.header, HEADER_EDIT);
+  if (stableJSON(hdr) !== base.header) {
+    edit.header = {};
+    for (const k of HEADER_EDIT) {
+      if (stableJSON(d.header[k]) !== stableJSON(JSON.parse(base.header)[k])) {
+        edit.header[k] = d.header[k];
+      }
+    }
+  }
+  return Object.keys(edit).length ? edit : null;
+}
+
+function rebase() {
+  const d = S.doc;
+  S.base = {
+    layers: d.layers.map(l => ({
+      tiles: b64e(u16bytes(l.tiles)),
+      props: Object.fromEntries(LAYER_PROPS.map(k => [k, l[k]])),
+      tints: stableJSON(l.tints),
+    })),
+    collision: d.collision ? b64e(d.collision.data) : null,
+    entities: stableJSON(d.entities),
+    header: stableJSON(pick(d.header, HEADER_EDIT)),
+  };
+  S.dirty = false;
+  updateSaveState();
+}
+
+async function doSave(silent) {
+  if (!S.doc) return false;
+  const edit = buildEdit();
+  if (!edit) {
+    if (!silent) msg('nothing to save — the stage matches the working copy', 'ok');
+    S.dirty = false;
+    updateSaveState();
+    return true;
+  }
+  const r = await api('/api/save', {level: S.levelKey, stage: S.stage, edit});
+  if (!r || r.ok === false) {
+    msg((r && r.error) || 'save failed', 'err');
+    return false;
+  }
+  S.room = r.room;
+  S.doc.room = r.room;
+  S.doc.modified = r.modified;
+  rebase();
+  updateSaveState();
+  renderTab();
+  updateCursorStatus({x: 0, y: 0});
+  refreshIndex();
+  msg(`saved to ${r.work}`, 'ok');
+  return true;
+}
+
+async function doRevert() {
+  if (!S.doc) return;
+  if (!confirm(`Restore ${S.levelKey} stage ${S.stage + 1} from the original GAME.BLB?`)) return;
+  const r = await api('/api/revert', {level: S.levelKey, stage: S.stage});
+  if (!r || r.ok === false) { msg((r && r.error) || 'revert failed', 'err'); return; }
+  refreshIndex();
+  await selectStage(S.levelKey, S.stage);
+  msg('stage restored from the original', 'ok');
+}
+
+async function playtest(target) {
+  if (!S.doc) return;
+  if (S.dirty) {
+    if (!confirm('Save the edits before playtesting?')) return;
+    if (!(await doSave(true))) return;
+  }
+  const r = await api('/api/playtest',
+    {level: S.levelKey, stage: S.stage, target});
+  if (!r || r.ok === false) {
+    const extra = r && r.log ? ' — ' + r.log.join(' | ') : '';
+    msg(((r && r.error) || 'playtest failed') + extra, 'err');
+    return;
+  }
+  msg(r.command ? `started: ${r.command}` : 'playtest started', 'ok');
+}
+
+async function exportIso() {
+  if (!S.doc) return;
+  if (S.dirty && !(await doSave(true))) return;
+  const r = await api('/api/export-iso', {});
+  if (!r || r.ok === false) { msg((r && r.error) || 'export failed', 'err'); return; }
+  msg(`wrote ${r.path || S.index.iso_out} — ${r.command || ''}`, 'ok');
+}
+
+// ---------------------------------------------------------------------------
+// Panels
+// ---------------------------------------------------------------------------
+function setTab(name) {
+  S.tab = name;
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.tab === name));
+  for (const t of ['layers', 'tiles', 'entities', 'stage']) {
+    $('#tab-' + t).style.display = t === name ? '' : 'none';
+  }
+  renderTab();
+}
+
+function renderTab() {
+  if (!S.doc) {
+    $('#tab-layers').innerHTML = '<div class="empty">Pick a stage on the left.</div>';
+    return;
+  }
+  if (S.tab === 'layers') renderLayers();
+  else if (S.tab === 'tiles') renderTiles();
+  else if (S.tab === 'entities') renderEntities();
+  else renderStage();
+}
+
+function renderAll() {
+  renderTab();
+  updateUndoButtons();
+  updateSaveState();
+  updateCursorStatus({x: 0, y: 0});
+}
+
+function field(label, key, value, min, max, attrs) {
+  return `<label class="fld"><span>${label}</span>
+    <input type="number" data-k="${key}" value="${value}"
+           min="${min}" max="${max}" ${attrs || ''}></label>`;
+}
+
+function renderLayers() {
+  const d = S.doc;
+  const rows = orderedLayers().slice().reverse().map(l => {
+    const count = l.tiles.reduce((n, v) => n + (v ? 1 : 0), 0);
+    return `<div class="lrow ${l.index === S.activeLayer ? 'on' : ''}" data-layer="${l.index}">
+      <button class="eye ${l.visible ? 'on' : ''}" data-eye="${l.index}"
+              title="${l.visible ? 'hide' : 'show'}">${l.visible ? '◉' : '○'}</button>
+      <span class="lname">L${l.index}</span>
+      <span class="muted">${l.w}×${l.h} @ ${l.x},${l.y}</span>
+      <span class="pill">pri ${l.priority}</span>
+      ${l.blend ? `<span class="pill warn">blend ${l.blend}</span>` : ''}
+      <span class="muted">${count}</span>
+    </div>`;
+  }).join('');
+
+  const l = activeLayer();
+  let inspector = '';
+  if (l) {
+    inspector = `
+      <div class="sec">LAYER ${l.index} — ${l.w}×${l.h} tiles @ ${l.x},${l.y}</div>
+      <div class="grid2">
+        ${field('x', 'x', l.x, 0, 65535)}
+        ${field('y', 'y', l.y, 0, 65535)}
+        ${field('span w', 'span_w', l.span_w, 0, 65535)}
+        ${field('span h', 'span_h', l.span_h, 0, 65535)}
+        ${field('priority', 'priority', l.priority, -32768, 32767)}
+        ${field('blend', 'blend', l.blend, 0, 3)}
+        ${field('skip', 'skip', l.skip, 0, 65535)}
+        ${field('reverse x', 'reverse_x', l.reverse_x, 0, 255)}
+        ${field('reverse y', 'reverse_y', l.reverse_y, 0, 255)}
+        ${field('wrap x', 'wrap_x', l.wrap_x, 0, 65535)}
+        ${field('wrap y', 'wrap_y', l.wrap_y, 0, 65535)}
+        ${field('speed x', 'auto_speed_x', l.auto_speed_x, 0, 65535)}
+        ${field('speed y', 'auto_speed_y', l.auto_speed_y, 0, 65535)}
+        ${field('scroll x', 'scroll_x', l.scroll_x, 0, 4294967295)}
+        ${field('scroll y', 'scroll_y', l.scroll_y, 0, 4294967295)}
+      </div>
+      <div class="row muted" style="font-size:11px">
+        scroll x = ${(l.scroll_x / 65536).toFixed(4)}×, y = ${(l.scroll_y / 65536).toFixed(4)}×
+        (16.16 fixed point; 65536 = follows the camera)
+      </div>
+      <div class="sec">COLOUR TINTS <span class="muted">16 RGB entries, selected by tile bits 12-15</span></div>
+      <div class="tints">${l.tints.map((t, i) => `
+        <label class="tint">${i.toString(16)}
+          <input type="color" data-tint="${i}" value="${hexOf(t)}"></label>`).join('')}
+      </div>`;
+  }
+  $('#tab-layers').innerHTML = rows + inspector;
+}
+
+function renderTiles() {
+  const l = activeLayer();
+  if (!l) { $('#tab-tiles').innerHTML = '<div class="empty">No layers.</div>'; return; }
+  const d = S.doc;
+  const coll = d.collision;
+  $('#tab-tiles').innerHTML = `
+    <div class="sec">PAINT INTO LAYER ${l.index}
+      <span class="muted">${l.w}×${l.h} @ ${l.x},${l.y}</span></div>
+    <div class="row">
+      <label class="fld"><span>tile</span>
+        <input type="number" id="tileNum" value="${S.tile}" min="0" max="${d.tileset.count}"></label>
+      <span class="muted">of ${d.tileset.count}</span>
+      <span class="spacer"></span>
+      <span class="muted">colour</span>
+      <div class="swatches" style="padding:0">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(i => `
+        <div class="cbtn ${i === S.color ? 'on' : ''}" data-colour="${i}"
+             style="background:${hexOf(l.tints[i] || [32,34,40])}"
+             title="colour index ${i} — ${hexOf(l.tints[i] || [0,0,0])}">${i.toString(16)}</div>`).join('')}
+      </div>
+    </div>
+    <div class="palwrap"><canvas id="pal"></canvas></div>
+    <div class="palhint">click a tile to select it · Alt+click on the map picks the tile under the cursor</div>
+    ${coll ? `
+      <div class="sec">COLLISION <span class="muted">${coll.w}×${coll.h} @ ${coll.x},${coll.y}</span></div>
+      <div class="row">
+        ${field('value', 'collValue', S.collValue, 0, 255)}
+        <button class="btn" data-coll="0">passable</button>
+        <button class="btn" data-coll="2">solid</button>
+        <button class="btn" data-coll="18" title="45° slope down-right">45° ↘</button>
+        <button class="btn" data-coll="19" title="45° slope up-right">45° ↗</button>
+        <button class="btn" data-coll="58" title="steep slope down">53° ↘</button>
+        <button class="btn" data-coll="59" title="steep slope up">53° ↗</button>
+      </div>
+      <div class="row muted" style="font-size:11px">
+        <span style="color:#ff5a5a">■ solid</span>
+        <span style="color:#ff8c5a">■ partial / slope</span>
+        <span style="color:#ffbe50">■ slope</span>
+        <span style="color:#5aaaff">■ trigger</span>
+        <span style="color:#f0e65a">■ semi-solid</span>
+      </div>` : ''}`;
+  drawPalette();
+}
+
+function drawPalette() {
+  const cv = $('#pal');
+  if (!cv) return;
+  const count = S.doc.tileset.count;
+  const rows = Math.ceil((count + 1) / ATLAS_COLS);
+  const scale = 1;
+  const w = ATLAS_COLS * TILE * scale, h = rows * TILE * scale;
+  cv.width = w; cv.height = h;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#111318';
+  g.fillRect(0, 0, w, h);
+  if (S.atlas.opaque) g.drawImage(S.atlas.opaque, 0, 0);
+  // grid + selection
+  g.strokeStyle = 'rgba(255,255,255,0.05)';
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let x = 0; x <= ATLAS_COLS; x++) {
+    g.moveTo(x * TILE + 0.5, 0); g.lineTo(x * TILE + 0.5, h);
+  }
+  for (let y = 0; y <= rows; y++) {
+    g.moveTo(0, y * TILE + 0.5); g.lineTo(w, y * TILE + 0.5);
+  }
+  g.stroke();
+  const sx = (S.tile % ATLAS_COLS) * TILE, sy = Math.floor(S.tile / ATLAS_COLS) * TILE;
+  g.strokeStyle = '#6cc6ff';
+  g.lineWidth = 2;
+  g.strokeRect(sx + 1, sy + 1, TILE - 2, TILE - 2);
+}
+
+function kindLabel(kind) {
+  if (!kind) return 'unknown';
+  const nm = kind.name || (kind.fn ? kind.fn : 'type ' + kind.type);
+  return nm;
+}
+
+function renderEntities() {
+  const d = S.doc;
+  const filter = S.entFilter.trim().toLowerCase();
+  const ents = d.entities;
+  const rows = ents.map((e, i) => {
+    const kind = S.kindIdx.get(e.type + ':' + e.layer);
+    const label = kindLabel(kind);
+    if (filter && !(label.toLowerCase().includes(filter) ||
+                    String(e.type).includes(filter) ||
+                    ('layer' + e.layer).includes(filter))) return '';
+    const on = S.sel && S.sel.kind === 'entity' && S.sel.e === e;
+    return `<div class="erow ${on ? 'on' : ''}" data-ent="${i}" title="double-click to centre">
+      <span class="t">${e.type}</span>
+      <span class="pill">L${e.layer}</span>
+      <span class="nm">${esc(label)}</span>
+      <span class="xy">${e.x},${e.y}</span>
+    </div>`;
+  }).join('');
+
+  const sel = S.sel && S.sel.kind === 'entity' ? S.sel.e : null;
+  const kind = sel ? S.kindIdx.get(sel.type + ':' + sel.layer) : null;
+  const editor = sel ? `
+    <div class="sec">ENTITY ${ents.indexOf(sel)}
+      <span class="muted">${esc(kindLabel(kind))}</span></div>
+    <div class="grid2">
+      ${field('type', 'type', sel.type, 0, 65535)}
+      ${field('layer', 'layer', sel.layer, 0, 255)}
+      ${field('variant', 'variant', sel.variant, 0, 65535)}
+      ${field('flags', 'flags', sel.flags || 0, 0, 255)}
+      ${field('x', 'x', sel.x, 0, 65535)}
+      ${field('y', 'y', sel.y, 0, 65535)}
+      ${field('u0e', 'u0e', sel.u0e || 0, 0, 65535)}
+      ${field('u10', 'u10', sel.u10 || 0, 0, 65535)}
+      ${field('bbox x1', 'x1', sel.x1, 0, 65535)}
+      ${field('bbox y1', 'y1', sel.y1, 0, 65535)}
+      ${field('bbox x2', 'x2', sel.x2, 0, 65535)}
+      ${field('bbox y2', 'y2', sel.y2, 0, 65535)}
+    </div>
+    <div class="row">
+      <button class="btn" data-entact="centre">centre</button>
+      <button class="btn" data-entact="delete">delete</button>
+    </div>` : '<div class="row muted">select an entity on the canvas or in the list</div>';
+
+  const kinds = S.kinds.slice().sort((a, b) =>
+    (b.count_level || 0) - (a.count_level || 0));
+  const options = kinds.map(k =>
+    `<option value="${k.type}:${k.layer}">${esc(kindLabel(k))} — type ${k.type}, layer ${k.layer} (${k.count_level || 0} in level)</option>`
+  ).join('');
+
+  $('#tab-entities').innerHTML = `
+    <div class="sec">PLACEMENTS <span class="muted">${ents.length}${d.has_entities ? '' : ' — none'}</span></div>
+    <div class="row">
+      <input type="search" id="entFilter" placeholder="filter by name or type" value="${esc(S.entFilter)}" style="flex:1">
+    </div>
+    <div class="elist">${rows || '<div class="empty">no matches</div>'}</div>
+    ${editor}
+    ${d.has_entities && kinds.length ? `
+      <div class="sec">ADD</div>
+      <div class="row">
+        <select id="addKind" style="flex:1">${options}</select>
+        <button class="btn" data-entact="add">add</button>
+      </div>
+      <div class="row muted" style="font-size:11px">
+        added at the centre of the view, using an existing placement of that kind as the template
+      </div>` : ''}`;
+}
+
+function renderStage() {
+  const d = S.doc, h = d.header, room = d.room || S.room || {};
+  const col = d.collision;
+  const used = room.map_capacity ? room.map_used / room.map_capacity : 0;
+  $('#tab-stage').innerHTML = `
+    <div class="sec">STAGE</div>
+    <div class="kv">
+      <span class="k">level</span><span>${esc(d.level.id)} — ${esc(d.level.name || '')}</span>
+      <span class="k">stage</span><span>${d.stage + 1} (index ${d.stage} of ${S.level ? S.level.stages.length - 1 : '?'})</span>
+      <span class="k">saved state</span><span>${d.modified ? '<span class="pill warn">modified</span>' : '<span class="pill good">pristine</span>'}</span>
+      <span class="k">working copy</span><span>${esc((S.index && S.index.work) || '')}</span>
+    </div>
+    <div class="sec">TILE HEADER (asset 100)</div>
+    <div class="grid2">
+      ${field('spawn x', 'spawn_x', h.spawn_x, 0, 65535)}
+      ${field('spawn y', 'spawn_y', h.spawn_y, 0, 65535)}
+      <label class="fld"><span>background</span>
+        <input type="color" data-hdr="bg" value="${hexOf(h.bg)}"></label>
+      <label class="fld"><span>background 2</span>
+        <input type="color" data-hdr="bg2" value="${hexOf(h.bg2)}"></label>
+    </div>
+    <div class="kv">
+      <span class="k">size</span><span>${h.width} × ${h.height} tiles (${h.width * TILE} × ${h.height * TILE} px)</span>
+      <span class="k">tiles</span><span>${h.tile_count} (${h.tiles_8bpp} 8bpp, ${h.tiles_4bpp} 4bpp, ${h.tiles_extra} extra)</span>
+      <span class="k">entity count</span><span>${d.entities.length} (header says ${h.entity_count})</span>
+      <span class="k">level flags</span><span>0x${(h.level_flags || 0).toString(16)} · special 0x${(h.special_id || 0).toString(16)} · world ${h.world}</span>
+      <span class="k">vram rects</span><span>${h.vram_rect_count}</span>
+    </div>
+    <div class="sec">SEGMENT ROOM</div>
+    <div class="kv">
+      <span class="k">map capacity</span><span>${room.map_capacity} B</span>
+      <span class="k">map used</span><span>${room.map_used} B</span>
+      <span class="k">slack</span><span>${room.map_slack} B</span>
+      <span class="k">entity headroom</span><span>${room.entity_headroom} entities</span>
+    </div>
+    <div class="bar-outer"><div class="bar-inner" style="width:${clamp(used * 100, 0, 100)}%"></div></div>
+    <div class="sec">ASSETS</div>
+    <div class="kv">
+      <span class="k">map segment</span><span>${(d.assets.map || []).join(', ')}</span>
+      <span class="k">tileset segment</span><span>${(d.assets.tileset || []).join(', ')}</span>
+      <span class="k">collision</span><span>${col ? `${col.w}×${col.h} @ ${col.x},${col.y}` : 'none'}</span>
+      <span class="k">layers</span><span>${d.layers.length}</span>
+    </div>
+    <div class="sec">NOTES</div>
+    <div class="row muted" style="font-size:11px;display:block">
+      Edits are written to the working copy only; the original GAME.BLB is never
+      modified. “Playtest” boots the PC port on this stage, “PCSX” writes a
+      patched disc image and runs it. Entities are placed by (x, y) in pixels;
+      the spawn point is in tiles. Tint bits (12-15) pick one of the layer's 16
+      colour entries; they are edited but not applied to the preview.
+    </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Panel events
+// ---------------------------------------------------------------------------
+function wireStatic() {
+  document.querySelectorAll('.tool').forEach(b =>
+    b.onclick = () => setTool(b.dataset.tool));
+  document.querySelectorAll('.tab').forEach(t =>
+    t.onclick = () => setTab(t.dataset.tab));
+
+  $('#gridOn').onchange = e => { S.showGrid = e.target.checked; draw(); };
+  $('#collOn').onchange = e => { S.showColl = e.target.checked; draw(); };
+  $('#entsOn').onchange = e => { S.showEnts = e.target.checked; draw(); };
+  $('#snapOn').onchange = e => { S.snap = e.target.checked; };
+  $('#zoomIn').onclick = () => zoomAt(1.25);
+  $('#zoomOut').onclick = () => zoomAt(0.8);
+  $('#fit').onclick = () => { fitView(); draw(); };
+  $('#undo').onclick = doUndo;
+  $('#redo').onclick = doRedo;
+  $('#save').onclick = () => doSave(false);
+  $('#revert').onclick = doRevert;
+  $('#playPort').onclick = () => playtest('port');
+  $('#playEmu').onclick = () => playtest('emulator');
+  $('#exportIso').onclick = exportIso;
+
+  $('#levels').addEventListener('click', ev => {
+    const chip = ev.target.closest('.chip');
+    if (chip) { selectStage(chip.dataset.lv, +chip.dataset.stage); return; }
+    const head = ev.target.closest('.head');
+    if (head) selectStage(head.dataset.lv, 0);
+  });
+
+  const cv = $('#cv');
+  cv.addEventListener('pointerdown', onPointerDown);
+  cv.addEventListener('pointermove', onPointerMove);
+  cv.addEventListener('pointerup', onPointerUp);
+  cv.addEventListener('pointercancel', onPointerUp);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerleave', () => { S.hover = null; draw(); });
+  cv.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    zoomAt(Math.pow(1.0015, -ev.deltaY), ev.clientX, ev.clientY);
+  }, {passive: false});
+
+  window.addEventListener('resize', () => draw());
+
+  // right column delegation
+  $('#right').addEventListener('click', ev => {
+    const eye = ev.target.closest('[data-eye]');
+    if (eye) {
+      const l = S.doc.layers.find(x => x.index === +eye.dataset.eye);
+      l.visible = !l.visible;
+      renderLayers();
+      draw();
+      return;
+    }
+    const lrow = ev.target.closest('.lrow');
+    if (lrow) {
+      S.activeLayer = +lrow.dataset.layer;
+      const l = activeLayer();
+      if (!l.visible) l.visible = true;
+      renderLayers();
+      draw();
+      return;
+    }
+    const colour = ev.target.closest('[data-colour]');
+    if (colour) { S.color = +colour.dataset.colour; renderTiles(); draw(); return; }
+    const collBtn = ev.target.closest('[data-coll]');
+    if (collBtn) { S.collValue = +collBtn.dataset.coll; renderTiles(); return; }
+    const erow = ev.target.closest('.erow');
+    if (erow) {
+      const e = S.doc.entities[+erow.dataset.ent];
+      S.sel = {kind: 'entity', e};
+      renderEntities();
+      draw();
+      return;
+    }
+    const act = ev.target.closest('[data-entact]');
+    if (act) entityAction(act.dataset.entact);
+  });
+
+  $('#right').addEventListener('dblclick', ev => {
+    const erow = ev.target.closest('.erow');
+    if (!erow) return;
+    const e = S.doc.entities[+erow.dataset.ent];
+    centerOn(e.x, e.y);
+  });
+
+  $('#right').addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.id === 'tileNum') {
+      S.tile = clamp(Math.round(Number(t.value) || 0), 0, S.doc.tileset.count);
+      renderTiles();
+      draw();
+      return;
+    }
+    if (t.dataset.tint != null) {
+      const l = activeLayer();
+      pushUndo();
+      l.tints[+t.dataset.tint] = rgbOf(t.value);
+      l.version++;
+      markDirty();
+      renderTiles();
+      draw();
+      return;
+    }
+    if (t.dataset.hdr) {
+      pushUndo();
+      S.doc.header[t.dataset.hdr] = rgbOf(t.value);
+      markDirty();
+      renderStage();
+      draw();
+      return;
+    }
+    if (t.dataset.k) {
+      const key = t.dataset.k;
+      const val = Number(t.value);
+      if (!Number.isFinite(val)) { renderTab(); return; }
+      if (key === 'collValue') { S.collValue = clamp(val | 0, 0, 255); renderTiles(); return; }
+      if (t.closest('#tab-layers')) {
+        const l = activeLayer();
+        const iv = clamp(Math.round(val), Number(t.min), Number(t.max));
+        if (iv === l[key]) { renderLayers(); return; }
+        pushUndo();
+        l[key] = iv;
+        l.version++;
+        markDirty();
+        renderLayers();
+        draw();
+        return;
+      }
+      if (t.closest('#tab-entities')) {
+        const e = S.sel && S.sel.kind === 'entity' ? S.sel.e : null;
+        if (!e) return;
+        pushUndo();
+        if (key === 'type' || key === 'layer' || key === 'variant' || key === 'flags') {
+          e[key] = clamp(val | 0, 0, key === 'flags' ? 255 : key === 'layer' ? 255 : 65535);
+        } else {
+          e[key] = clamp(val | 0, 0, 65535);
+        }
+        markDirty();
+        renderEntities();
+        draw();
+        return;
+      }
+      if (t.closest('#tab-stage')) {
+        pushUndo();
+        S.doc.header[key] = clamp(val | 0, 0, 65535);
+        markDirty();
+        renderStage();
+        draw();
+      }
+    }
+  });
+
+  $('#right').addEventListener('input', ev => {
+    if (ev.target.id === 'entFilter') {
+      S.entFilter = ev.target.value;
+      const list = $('#tab-entities .elist');
+      const keep = list ? list.scrollTop : 0;
+      renderEntities();
+      const f = $('#entFilter');
+      const l2 = $('#tab-entities .elist');
+      if (l2) l2.scrollTop = keep;
+      if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+    }
+  });
+
+  // palette + number fields
+  $('#right').addEventListener('pointerdown', ev => {
+    if (ev.target.id !== 'pal') return;
+    const cv2 = ev.target;
+    const r = cv2.getBoundingClientRect();
+    const col = Math.floor((ev.clientX - r.left) / TILE);
+    const row = Math.floor((ev.clientY - r.top) / TILE);
+    const tile = row * ATLAS_COLS + col;
+    if (tile < 0 || tile > S.doc.tileset.count) return;
+    S.tile = tile;
+    renderTiles();
+    draw();
+  });
+
+  window.addEventListener('keydown', onKey);
+}
+
+function entityAction(what) {
+  const d = S.doc;
+  if (what === 'delete') {
+    if (!S.sel || S.sel.kind !== 'entity') return;
+    const i = d.entities.indexOf(S.sel.e);
+    if (i < 0) return;
+    pushUndo();
+    d.entities.splice(i, 1);
+    S.sel = null;
+    markDirty();
+    renderEntities();
+    draw();
+    return;
+  }
+  if (what === 'centre') {
+    if (!S.sel || S.sel.kind !== 'entity') return;
+    centerOn(S.sel.e.x, S.sel.e.y);
+    return;
+  }
+  if (what === 'add') {
+    const sel = $('#addKind');
+    if (!sel) return;
+    const [type, layer] = sel.value.split(':').map(Number);
+    const rect = $('#viewport').getBoundingClientRect();
+    const wx = S.view.panX + rect.width / (2 * S.view.zoom);
+    const wy = S.view.panY + rect.height / (2 * S.view.zoom);
+    const tmpl = d.entities.find(e => e.type === type && e.layer === layer);
+    const e = tmpl ? {...tmpl} : {
+      x1: 0, y1: 0, x2: 0, y2: 0, x: 0, y: 0, variant: 0,
+      u0e: 0, u10: 0, type, u16: 0, layer, flags: 0,
+    };
+    const dx = Math.round(wx) - e.x, dy = Math.round(wy) - e.y;
+    e.x += dx; e.y += dy;
+    e.x1 += dx; e.y1 += dy; e.x2 += dx; e.y2 += dy;
+    if (tmpl) e.variant = tmpl.variant;
+    pushUndo();
+    d.entities.push(e);
+    S.sel = {kind: 'entity', e};
+    markDirty();
+    renderEntities();
+    draw();
+  }
+}
+
+function updateEntityFields() {
+  const e = S.sel && S.sel.kind === 'entity' ? S.sel.e : null;
+  if (!e) return;
+  const pane = $('#tab-entities');
+  if (!pane || pane.style.display === 'none') return;
+  for (const inp of pane.querySelectorAll('[data-k]')) {
+    const k = inp.dataset.k;
+    if (document.activeElement === inp) continue;
+    if (e[k] != null) inp.value = e[k];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Keyboard
+// ---------------------------------------------------------------------------
+function onKey(ev) {
+  const tag = (ev.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+    if (ev.key === 'Escape') ev.target.blur();
+    return;
+  }
+  if (!S.doc) return;
+  const ctrl = ev.ctrlKey || ev.metaKey;
+  if (ctrl && ev.key.toLowerCase() === 'z') {
+    ev.preventDefault();
+    ev.shiftKey ? doRedo() : doUndo();
+    return;
+  }
+  if (ctrl && ev.key.toLowerCase() === 'y') { ev.preventDefault(); doRedo(); return; }
+  if (ctrl && ev.key.toLowerCase() === 's') { ev.preventDefault(); doSave(false); return; }
+  if (ev.key === 'v') { setTool('select'); return; }
+  if (ev.key === 'b') { setTool('paint'); return; }
+  if (ev.key === 'c') { setTool('collision'); return; }
+  if (ev.key === 'g') { $('#gridOn').checked = !$('#gridOn').checked; S.showGrid = $('#gridOn').checked; draw(); return; }
+  if (ev.key === 'Escape') { S.sel = null; renderTab(); draw(); return; }
+  if (ev.key === 'Delete' || ev.key === 'Backspace') {
+    if (S.sel && S.sel.kind === 'entity') { ev.preventDefault(); entityAction('delete'); }
+    return;
+  }
+  if (ev.key === 'p' && S.tool === 'select') {
+    const layer = activeLayer();
+    const w = S.hover;
+    if (!layer || !w) return;
+    const cx = w.tx - layer.x, cy = w.ty - layer.y;
+    if (cx < 0 || cy < 0 || cx >= layer.w || cy >= layer.h) return;
+    const v = layer.tiles[cy * layer.w + cx];
+    S.tile = v & 0xFFF;
+    S.color = v >> 12;
+    setTab('tiles');
+    return;
+  }
+  if (ev.key.startsWith('Arrow') && S.sel && S.sel.kind === 'entity') {
+    ev.preventDefault();
+    const step = ev.shiftKey ? TILE : 1;
+    const dx = ev.key === 'ArrowLeft' ? -step : ev.key === 'ArrowRight' ? step : 0;
+    const dy = ev.key === 'ArrowUp' ? -step : ev.key === 'ArrowDown' ? step : 0;
+    const e = S.sel.e;
+    pushUndo();
+    e.x = clamp(e.x + dx, 0, 65535); e.y = clamp(e.y + dy, 0, 65535);
+    e.x1 = clamp(e.x1 + dx, 0, 65535); e.y1 = clamp(e.y1 + dy, 0, 65535);
+    e.x2 = clamp(e.x2 + dx, 0, 65535); e.y2 = clamp(e.y2 + dy, 0, 65535);
+    markDirty();
+    renderEntities();
+    draw();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Go
+// ---------------------------------------------------------------------------
+window.S = S;      // handle for the console and for automated checks
+boot();
+</script>
+</body>
+</html>
