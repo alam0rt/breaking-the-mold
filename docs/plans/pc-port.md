@@ -645,7 +645,7 @@ family batches (`c-migration-plan.md`).
     pass that walks the tick list dispatching each entity's vtable+0x1C =
     `UploadEntityTextureIfDirty`) + `UploadEntityTextureIfDirty`/
     `UploadCLUTToVRAM`/`UploadTextureToVRAM` converted (`port/decomp/blb/
-    EntityRemoval.c`, `port/decomp/sprite/upload_vram.c`).
+    EntityRemoval.c`; the upload functions are now matched C in `src/sprite.c` and `src/anim.c`).
   - **VRAM region collision**: the PC-native sprite slot bump-allocator packed
     y<256 across the full 1024 width, marching into the tile atlas (x>=320) →
     garbage-textured sprites. Sprite textures now live at y 288..511 (below the

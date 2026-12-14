@@ -239,11 +239,39 @@ INCLUDE_ASM("asm/nonmatchings/anim", UpdateSpriteFrameData);
  * vtable -- the heart of the per-frame render loop. */
 INCLUDE_ASM("asm/nonmatchings/anim", UpdateEntityRender);
 
-/* When the textureDirty byte (+0x76) is set, re-uploads the entity's
- * decoded pixel buffer to VRAM and reloads its CLUT/palette via the
- * embedded sprite render context. Called once per frame from each
- * entity's render path (texture slot of the standard vtable). */
-INCLUDE_ASM("asm/nonmatchings/anim", UploadEntityTextureIfDirty);
+extern u8 IsEntityOffScreen(Entity *e);
+extern void UploadCLUTToVRAM(u8 *c, u16 *palette);
+extern void UploadTextureToVRAM(u8 *c, u_long *pixels);
+extern void DrawSync(s32 mode);
+
+/* Flushes the entity's dirty CLUT (+0xF8, palette @ +0x7C) and dirty
+ * texture (+0x76, pixel buffer @ +0xB0) to VRAM through the sprite render
+ * context, skipping off-screen entities (unless force-rendered @ +0xFD)
+ * and static sprites (+0xF7, which live in the shared sheet cache).
+ * Called once per frame from each entity's render path. */
+void UploadEntityTextureIfDirty(SpriteEntity *e) {
+    if (e->base.spriteContext == NULL) {
+        return;
+    }
+    if (e->needsDecodeFlag != 0) {
+        if ((e->alwaysRenderFlag != 0 ||
+             IsEntityOffScreen((Entity *)e) == 0) &&
+            e->staticSpriteFlag == 0) {
+            UploadCLUTToVRAM(e->base.spriteContext, e->base.pPaletteData);
+            DrawSync(0);
+            e->needsDecodeFlag = 0;
+        }
+    }
+    if (e->base.textureDirty != 0) {
+        if (e->alwaysRenderFlag != 0 || IsEntityOffScreen((Entity *)e) == 0) {
+            if (e->staticSpriteFlag == 0) {
+                UploadTextureToVRAM(e->base.spriteContext, e->pPixelBuffer);
+                DrawSync(0);
+            }
+            e->base.textureDirty = 0;
+        }
+    }
+}
 
 /* Searches the entity's frame-metadata table for the first frame whose
  * tag/key (word at +0x00 of each entry) equals `value`, returning its

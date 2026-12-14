@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 1029 asm-only functions */
+/* 1027 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
 __attribute__((weak)) void AddPhoenixHands(void) { port_stub("AddPhoenixHands"); }
@@ -977,10 +977,8 @@ __attribute__((weak)) void UpdateParallaxScrollWithWrap_Small(void) { port_stub(
 __attribute__((weak)) void UpdateParallaxScrollWithWrap_Standard(void) { port_stub("UpdateParallaxScrollWithWrap_Standard"); }
 __attribute__((weak)) void UpdateSpriteFrameData(void) { port_stub("UpdateSpriteFrameData"); }
 __attribute__((weak)) void UploadAudioToSPU(void) { port_stub("UploadAudioToSPU"); }
-__attribute__((weak)) void UploadCLUTToVRAM(void) { port_stub("UploadCLUTToVRAM"); }
 __attribute__((weak)) void UploadEntityTextureIfDirty(void) { port_stub("UploadEntityTextureIfDirty"); }
 __attribute__((weak)) void UploadTextureOrClut(void) { port_stub("UploadTextureOrClut"); }
-__attribute__((weak)) void UploadTextureToVRAM(void) { port_stub("UploadTextureToVRAM"); }
 __attribute__((weak)) void VSYNC_OBJ_130(void) { port_stub("VSYNC_OBJ_130"); }
 __attribute__((weak)) void VSYNC_OBJ_1D4(void) { port_stub("VSYNC_OBJ_1D4"); }
 __attribute__((weak)) void VSYNC_OBJ_84(void) { port_stub("VSYNC_OBJ_84"); }
