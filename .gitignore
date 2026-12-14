@@ -146,3 +146,8 @@ game_watcher/*.sqlite-wal
 game_watcher/*.sqlite-shm
 game_watcher/dumps/
 game_watcher/logs/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
