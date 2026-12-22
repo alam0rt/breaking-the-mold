@@ -74,7 +74,7 @@ residual `id ^ stemhash` collapses to a tiny value (`rotl(h(token), K)`) iff the
 - 15/15 fit exactly — mathematically real, not a collision. The literal STEM string is a ~12-char
   name we cannot invert.
 
-### Proven: enemy homing-projectile family (`ProjectileState_HomingActiveVariant3`)
+### Proven: enemy homing-projectile family (`BadDogState_Shot2`)
 - ids `0x410800f9 / 0x410808f9 / 0x410818f9`, shared stem `calcHash = 0x410808f9`, residuals are
   single bits at consecutive positions 11/12 → `STEM + <sequential char>`. Same convention as FINN.
 - **Sprites use `<base><sequential-token>` for directional/frame variants** — confirmed twice.
@@ -102,8 +102,8 @@ connected components, size ≥ 3) to the decompiled functions that reference its
 | `0x800da112` | 5 | Boss | `KloggDeathEventHandler` | KLOG |
 | `0x18e88110` | 3 | Boss | `GlennYntisDeathEventHandler` | GLEN |
 | `0x2e819804` | 3 | Enemy | `FinnDamageEventHandler` | KLOG |
-| `0x400c981d` | 3 | Enemy | `InitEnemyAnimatedWithDeathSpawn` | BOIL… |
-| `0x410808f9` | 3 | Projectile | `ProjectileState_HomingActiveVariant3` | FOOD;TMPL |
+| `0x400c981d` | 3 | Enemy | `EatMonkeyState_Run` | BOIL… |
+| `0x410808f9` | 3 | Projectile | `BadDogState_Shot2` | FOOD;TMPL |
 | `0x463c6040` | 4 | Projectile | `ClayballState_DestroyWithDebris` | BOIL… |
 | `0x5a99815f` | 3 | Effect | `SpawnCollectibleParticles` | — |
 | `0x1cf99931` | 3 | Player | `PlayerStateInit_ButtBounce` | — |
@@ -139,7 +139,7 @@ mechanism**, and assigns a category from the referencing function names. Output:
 | Player | 70 | `PlayerState_*`, `PlayerProcessTileCollision`, `Soar*FlightMode` |
 | Enemy | 65 | `EntityType026_FlyingEnemy_Init`, `Glider*State`, `Finn*State` |
 | Collectible | 39 | `CollectiblePhartHeadTickCallback`, `CheckpointSwampTickCallback` |
-| Projectile | 33 | `ProjectileState_HomingActiveVariant3`, `EntityEventHandlerSpawnProjectile` |
+| Projectile | 33 | `BadDogState_Shot2`, `EntityEventHandlerSpawnProjectile` |
 | Menu/UI | 24 | `InitMenuStage1`, `ToggleMenuOptionState` |
 | Teleport/Decor | 22 | `TeleporterPortalEventHandler`, `DecorStartWithRandomTimer` |
 | Effect/Particle | 12 | `SpawnCollectibleParticles`, `MonkeyMageState_Idle` |
@@ -147,7 +147,7 @@ mechanism**, and assigns a category from the referencing function names. Output:
 | **Table-only (no code ref)** | **293** | loaded from level/entity data tables |
 
 This confirms several user visual-IDs from the code side: Ma-Bird `0x09406d8a` → `CheckpointSwampTickCallback`;
-the projectile alias `0x000cc8f8` → `ProjectileState_HomingActiveVariant3`; power-up `0x08624580`
+the projectile alias `0x000cc8f8` → `BadDogState_Shot2`; power-up `0x08624580`
 → `CollectiblePhartHeadTickCallback` (Phart-Head). The 293 table-only ids are the visual-ID frontier.
 
 ## 6. BLB side: entity-type census (the other reference layer)

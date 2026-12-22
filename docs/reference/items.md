@@ -262,8 +262,8 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 | 0x8006de98 | CreateHaloEntity | Create halo powerup visual effect |
 | 0x8006e1d8 | CreateYellowBirdEntity | Create yellow bird / glide trail entity |
 | 0x8005ad54 | PlayerFireProjectile | Fire a green bullet (takes one from `[0x13]`) |
-| 0x8003cfd8 | InitSpecialPickupEntity | Init special pickup (entity type 118/24) |
-| 0x800418a4 | InitCollectibleEntity_Alt | Init collectible entity (sprite 0x88210498) |
+| 0x8003cfd8 | InitJumpMonkey | Init special pickup (entity type 118/24) |
+| 0x800418a4 | InitFireBall | Init collectible entity (sprite 0x88210498) |
 | 0x80081504 | EntityType008_InitCallback | Item pickup init (empty stub) |
 | 0x800814A4 | EntityType095_InitCallback | "1970" icon init handler |
 | 0x800820B4 | CheckCheatCodeInput | Cheat code entry point (22 handlers) |

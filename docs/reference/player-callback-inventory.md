@@ -35,7 +35,7 @@ the player's current mode.
 | 0x80066CE0 | `PlayerStateInit_Idle` | Respawn state |
 | 0x8006A310 | `PlayerState_HideAndClearBounce` | Special mode |
 | 0x8006864C | `PlayerStateInit_Fall` | Fall (`SQ_KLAY_FALL`). |
-| 0x8006AE0C | `PlayerState_SetupBounceRight` | Alt state |
+| 0x8006AE0C | `PlayerStateInit_HurtKnockbackDownRight` | Alt state |
 
 ### PlayerState_* handlers (16)
 
@@ -49,7 +49,7 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 | `PlayerStateInit_RunStart` | 0x800a5e14 | Start running (`SQ_KLAY_RUN_START`). |
 | `PlayerStateInit_Turn` | 0x800a5e1c | Turn around (`SQ_KLAY_TURN`). |
 | `PlayerStateInit_RunStartFromTurn` | 0x800a5dd4 | Start running after a turn (`SQ_KLAY_RUN_START`). |
-| `PlayerState_QuickTurn` | 0x800a5d5c | Direction reversal animation |
+| `PlayerStateInit_HitKnockbackLeft` | 0x800a5d5c | Direction reversal animation |
 | `PlayerStateInit_RunFast` | 0x800a5e54 | Run fast (`SQ_KLAY_RUN_FAST`). |
 | `PlayerStateInit_ContinueShootRunning` | 0x800a5e0c | Shot in progress, now running (`SQ_KLAY_SHOOT_RUNNING`). |
 | `PlayerStateInit_Run` | 0x800a5e5c | Run (`SQ_KLAY_RUN_NORMAL`). |
@@ -73,7 +73,7 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 | — | `PlayerProcessTileCollision` | Switch-statement on tile trigger attributes (see `systems/collision-complete.md`) |
 | — | `PlayerProcessBounceCollision` | Bounce-physics resolution |
 | — | `PlayerCallback_HandleMovementAndCollision` | Movement integrator |
-| — | `PlayerBounceCallback_Primary` | Primary bounce state handler |
+| — | `PlayerStateInit_HurtKnockbackUp` | Primary bounce state handler |
 | — | `PlayerStateInit_Hurt` | Hurt (`SQ_KLAY_HURT_NORMAL`). |
 
 ---

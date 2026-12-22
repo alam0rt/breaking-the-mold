@@ -144,7 +144,7 @@ Extracted from ROM at 0x8009d5f8:
 | 6 | 0xFFFF0000 | 0x8007f830 | EntityType006_MovingPlatformB_Init | Platform ✅ |
 | 7 | 0xFFFF0000 | 0x80080408 | EntityType007_Clayball_Init | Collectible ✅ |
 | 8 | 0xFFFF0000 | 0x80081504 | EntityType008_KloggCatchableBall_Init | Boss Projectile ✅ |
-| 9 | 0xFFFF0000 | 0x800804e8 | EntityCallback_Type09 | ? |
+| 9 | 0xFFFF0000 | 0x800804e8 | EntityType009_CheckpointFlag_Init | Checkpoint |
 | 10 | 0xFFFF0000 | 0x8007f244 | EntityType010_EggBeater_Init | Enemy ✅ |
 | 11 | 0xFFFF0000 | 0x80080478 | EntityType011_ExtraLife_Init | Collectible ✅ |
 | 12 | 0xFFFF0000 | 0x8007f8b0 | EntityType012_MovingPlatformC_Init | Platform ✅ |
@@ -159,13 +159,13 @@ Extracted from ROM at 0x8009d5f8:
 | 21 | 0xFFFF0000 | 0x8007fb28 | EntityType021_ClockPlatformC_Init | Platform ✅ |
 | 22 | 0xFFFF0000 | 0x80080398 | EntityCallback_Type22 | ? |
 | 23 | 0xFFFF0000 | 0x80080558 | EntityType023_PhoenixHand_Init | Collectible ✅ |
-| 24 | 0xFFFF0000 | 0x8007f460 | EntityCallback_Type24 (SpecialAmmo) | Collectible |
+| 24 | 0xFFFF0000 | 0x8007f460 | EntityType024_118_JumpMonkey_Init | Enemy |
 | 25 | 0xFFFF0000 | 0x800805c8 | EntityType025_PhartHead_Init | Collectible ✅ |
 | 26 | 0xFFFF0000 | 0x8007f2cc | EntityCallback_Type26 |
 | 27 | 0xFFFF0000 | 0x8007f354 | EntityCallback_Type27 (EnemyB) |
-| 28 | 0xFFFF0000 | 0x80080638 | EntityCallback_Type28 (PlatformA) |
-| 29 | 0xFFFF0000 | 0x800806a8 | EntityCallback_Type29 |
-| 30 | 0xFFFF0000 | 0x80080a98 | EntityCallback_Type30 |
+| 28 | 0xFFFF0000 | 0x80080638 | EntityType028_ShrinkCollectible_Init |
+| 29 | 0xFFFF0000 | 0x800806a8 | EntityType029_GrowCollectible_Init |
+| 30 | 0xFFFF0000 | 0x80080a98 | EntityType030_FireBall_Init |
 | 31 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type31 |
 | 32 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type32 |
 | 33 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type33 |
@@ -175,15 +175,15 @@ Extracted from ROM at 0x8009d5f8:
 | 37 | 0xFFFF0000 | 0x80080bc8 | EntityCallback_Type37 |
 | 38 | 0xFFFF0000 | 0x80080bc8 | EntityCallback_Type38 |
 | 39 | 0xFFFF0000 | 0x80080c8c | EntityCallback_Type39 |
-| 40 | 0xFFFF0000 | 0x80080cfc | EntityCallback_Type40 |
-| 41 | 0xFFFF0000 | 0x80080d6c | EntityCallback_Type41 |
+| 40 | 0xFFFF0000 | 0x80080cfc | EntityType040_FlyingBird_Init |
+| 41 | 0xFFFF0000 | 0x80080d6c | EntityType041_JumpMonkey2_Init |
 | 42 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type42 (Portal) |
 | 43 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type43 |
 | 44 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type44 |
 | 45 | 0xFFFF0000 | 0x80080f1c | EntityCallback_Type45 (Message) |
-| 46 | 0xFFFF0000 | 0x80080c2c | EntityCallback_Type46 |
-| 47 | 0xFFFF0000 | 0x80080e4c | EntityCallback_Type47 |
-| 48 | 0xFFFF0000 | 0x80080e4c | EntityCallback_Type48 (PlatformB) |
+| 46 | 0xFFFF0000 | 0x80080c2c | EntityType046_FireWall_Init |
+| 47 | 0xFFFF0000 | 0x80080e4c | EntityType047_048_HeadShooterMonkey_Init |
+| 48 | 0xFFFF0000 | 0x80080e4c | EntityType047_048_HeadShooterMonkey_Init |
 | 49 | 0xFFFF0000 | 0x8007fba4 | EntityCallback_Type49 |
 | 50 | 0xFFFF0000 | 0x8007fc20 | EntityCallback_Type50 (Boss) |
 | 51 | 0xFFFF0000 | 0x8007fc9c | EntityCallback_Type51 (BossPart) |
@@ -234,16 +234,16 @@ Extracted from ROM at 0x8009d5f8:
 | 96 | 0xFFFF0000 | 0x8007f638 | EntityCallback_Type96 |
 | 97 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type97 |
 | 98 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type98 |
-| 99 | 0xFFFF0000 | 0x8007f4d0 | EntityCallback_Type99 |
+| 99 | 0xFFFF0000 | 0x8007f4d0 | EntityType099_PokeMonkey_Init |
 | 100 | 0xFFFF0000 | 0x8008105c | EntityCallback_Type100 |
 | 101 | 0xFFFF0000 | 0x800810cc | EntityCallback_Type101 |
 | 102 | 0xFFFF0000 | 0x8008113c | EntityCallback_Type102 |
 | 103 | 0xFFFF0000 | 0x800811ac | EntityCallback_Type103 |
 | 104 | 0xFFFF0000 | 0x800812ec | EntityCallback_Type104 |
 | 105 | 0xFFFF0000 | 0x800812ec | EntityCallback_Type105 |
-| 106 | 0xFFFF0000 | 0x8007f0d0 | EntityCallback_Type106 |
-| 107 | 0xFFFF0000 | 0x8007f0d0 | EntityCallback_Type107 |
-| 108 | 0xFFFF0000 | 0x8007f0d0 | EntityCallback_Type108 |
+| 106 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
+| 107 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
+| 108 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
 | 109 | 0xFFFF0000 | 0x8007f540 | EntityCallback_Type109 |
 | 110 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type110 |
 | 111 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type111 |
@@ -253,9 +253,9 @@ Extracted from ROM at 0x8009d5f8:
 | 115 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type115 |
 | 116 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type116 |
 | 117 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type117 |
-| 118 | 0xFFFF0000 | 0x8007f460 | EntityCallback_Type118 |
+| 118 | 0xFFFF0000 | 0x8007f460 | EntityType024_118_JumpMonkey_Init |
 | 119 | 0xFFFF0000 | 0x80080a28 | EntityCallback_Type119 |
-| 120 | 0xFFFF0000 | 0x8007f6c0 | EntityCallback_Type120 |
+| 120 | 0xFFFF0000 | 0x8007f6c0 | EntityType120_HoverRobot_Init |
 
 ### Shared Callbacks
 
@@ -287,7 +287,7 @@ Entity types observed in extracted BLB data. BLB types are remapped by `RemapEnt
 | 3 | Ammo | 308 | Standard bullet pickup | (uses sprite list) |
 | 7 | Random Color Decor | - | Decorative collectible with randomized color | 0xb8700ca1 |
 | 8 | Item | 144 | Generic item pickup; **In KLOG: catchable ball for Klogg boss** | 0x0c34aa22 |
-| 24 | SpecialAmmo | 227 | Special ammunition | - |
+| 24 | JumpMonkey | 227 | Jumping skullmonkey | - |
 
 ### Enemies
 
@@ -309,8 +309,8 @@ Entity types observed in extracted BLB data. BLB types are remapped by `RemapEnt
 | BLB Type | Name | Count | Description | Sprite ID |
 |----------|------|-------|-------------|-----------|
 | 10 | Object | - | Large interactive object | - |
-| 28 | PlatformA | 99 | Moving platform type 1 | - |
-| 48 | PlatformB | 297 | Moving platform type 2 | - |
+| 28 | ShrinkCollectible | 99 | Shrink pickup | - |
+| 48 | HeadShooterMonkey | 297 | Skullmonkey that shoots its own head | - |
 
 ### Interactive
 

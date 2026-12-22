@@ -24,7 +24,7 @@ a usage conflict. Only `export/` rows were used for verdicts.
 |---|---|---|
 | `FX_KLAY_DIE_EXPLODE` | `0x146ce002` | compared as frame-event hash in `PlayerCallback_DeathDebrisSpawner`, `BossCollision_SpawnDebrisAndLayers`, `FinnDamageEventHandler` — all death/debris moments |
 | `SPR_KLOGG_SHOOT` | `0x1a2c8516` | set in `KloggSpawnProjectilesCallback` — exactly the shoot moment |
-| `SPR_KLOGG_IDLE_1` / `_DIE` | `0x193ca112` / `0x18248010` | `KloggSetMoveState`+`EnemyIdleTimerState` / `KloggDefeatState` (Klogg FSM) |
+| `SPR_KLOGG_IDLE_1` / `_DIE` | `0x193ca112` / `0x18248010` | `KloggSetMoveState`+`KloggState_Idle` / `KloggDefeatState` (Klogg FSM) |
 | `MEGA_*` (7 sprites) | — | used **exclusively** by `ShrineyGuard*State` functions in src/bosses.c; entity binding perfect (action-word vs FSM-role mapping in asset_ids.h comments) |
 | `YNT_DIE` | `0x0c78005c` | `GlennYntisDefeatedState` |
 | `FX_BOSS_HEAD_ATTACK/IDLE_*` | — | all in `JoeHeadJoe*` handlers (HEAD boss) |
@@ -51,8 +51,8 @@ misnomer. Proposed renames, all currently asm-side (fix in Ghidra, then export t
 | `MonkeyMageState_DeathWait` / `MonkeyMageState_FallBack` / `MonkeyMageState_FallFront` | set `WIZARD_FALL_01/_02` (WIZZ only) | Monkey Mage fall/float states, not collectibles |
 | `MonkeyMageState_Idle` | sets `WIZARD_IDLE_01` **and** plays `FX_BOSS_WIZARD_IDLE` | Monkey Mage idle/reset state (sprite+sound co-occurrence — the trace_sound_sprite discriminator) |
 | `MonkeyMageState_Hit` | sets `WIZARD_HIT_01` | hit-reaction, not death-particle |
-| `HazardIdleWithSound` / `HazardActivateWithSound` / `CollectibleActiveState` | set `YNT_HIT_1` / `YNT_IDLE_1` / `YNT_HIT_2` | Glenn Yntis FSM states, not hazards/collectibles |
-| `EnemySpriteState` | sets `KLOGG_HIT` | Klogg hit-reaction state |
+| `GlennYntisState_Hit1` / `GlennYntisState_Idle` / `GlennYntisState_Hit2` | set `YNT_HIT_1` / `YNT_IDLE_1` / `YNT_HIT_2` | Glenn Yntis FSM states, not hazards/collectibles |
+| `KloggState_Hit` | sets `KLOGG_HIT` | Klogg hit-reaction state |
 | `DecorSetRandomTimer` / `CollectibleHamsterTickCallback` | set `<PICKUP_PREFIX>HAMSTER`, play `FX_PICKUP_OBJECT` | hamster-powerup entity, not decor |
 | `GlennYntisDamageEventHandler` | plays `FX_SKULL_SCREAM_01` (`0xe0c00650`) which does **not ship in GLEN** | handler is shared with (or belongs to) skullmonkey enemies in BOIL/BRG1/CRYS/…; check before trusting the Glenn binding |
 
@@ -65,7 +65,7 @@ name and the *engine's* use of it differ; `asset_ids.h` records both.
 | name | id | why |
 |---|---|---|
 | `FX_PLAYER_SWIM_PRE` | `0x46346040` | FX-style (audio) name on a **sprite-container** id; only code use is `ClayballState_DestroyWithDebris` spawning it as a debris sprite. Likely calcHash collision from the gist audit. |
-| `FX_OBJECT_ELEVATOR` | `0x06e0a824` | used by `UpdateHUDEntityVisibility`, `PlayerCallback_RestoreNormalHitbox`, `PlayerState_StartSwimming` — player/HUD context, zero elevator signal; single brute hit. |
+| `FX_OBJECT_ELEVATOR` | `0x06e0a824` | used by `UpdateHUDEntityVisibility`, `PlayerCallback_RestoreNormalHitbox`, `PlayerStateInit_Elevator` — player/HUD context, zero elevator signal; single brute hit. |
 
 ## New cracks from suffix-gap prediction (this pass)
 

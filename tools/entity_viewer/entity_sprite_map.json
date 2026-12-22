@@ -124,7 +124,7 @@
    "0x9158a0f6",
    "0x980861a3"
   ],
-  "via": "cb:EntityType009_Collectible_Init"
+  "via": "cb:EntityType009_CheckpointFlag_Init"
  },
  "10": {
   "hashes": [
@@ -193,7 +193,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType024_118_SpecialAmmo_Init"
+  "via": "cb:EntityType024_118_JumpMonkey_Init"
  },
  "25": {
   "hashes": [
@@ -227,14 +227,14 @@
    "0x08624580",
    "0x8c30008c"
   ],
-  "via": "cb:EntityType028_GreenHeart_Init"
+  "via": "cb:EntityType028_ShrinkCollectible_Init"
  },
  "29": {
   "hashes": [
    "0x6a351094",
    "0x8c30008c"
   ],
-  "via": "cb:EntityType029_ScaleReset_Init"
+  "via": "cb:EntityType029_GrowCollectible_Init"
  },
  "30": {
   "hashes": [
@@ -242,7 +242,7 @@
    "0x88210498",
    "0xfb260440"
   ],
-  "via": "cb:EntityType030_CollectibleAlt_Init"
+  "via": "cb:EntityType030_FireBall_Init"
  },
  "31": {
   "hashes": [
@@ -322,7 +322,7 @@
    "0x62aa1c9c",
    "0xe4cb8330"
   ],
-  "via": "cb:EntityType040_Mechanism_Init"
+  "via": "cb:EntityType040_FlyingBird_Init"
  },
  "41": {
   "hashes": [
@@ -339,7 +339,7 @@
    "0x62aa1c9c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType041_ClayKeeperEnemy_Init"
+  "via": "cb:EntityType041_JumpMonkey2_Init"
  },
  "42": {
   "hashes": [
@@ -401,21 +401,21 @@
    "0xe4834384",
    "0xe6830101"
   ],
-  "via": "cb:EntityType046_Object_Init"
+  "via": "cb:EntityType046_FireWall_Init"
  },
  "47": {
   "hashes": [
    "0x212a9c2d",
    "0x35289fae"
   ],
-  "via": "cb:EntityType047_048_SoundPlatform_Init"
+  "via": "cb:EntityType047_048_HeadShooterMonkey_Init"
  },
  "48": {
   "hashes": [
    "0x212a9c2d",
    "0x35289fae"
   ],
-  "via": "cb:EntityType047_048_SoundPlatform_Init"
+  "via": "cb:EntityType047_048_HeadShooterMonkey_Init"
  },
  "49": {
   "hashes": [
@@ -794,7 +794,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType099_LevelStateCollectible_Init"
+  "via": "cb:EntityType099_PokeMonkey_Init"
  },
  "100": {
   "hashes": [
@@ -912,7 +912,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_FallingPlatform_Init"
+  "via": "cb:EntityType106_107_108_EatMonkey_Init"
  },
  "107": {
   "hashes": [
@@ -925,7 +925,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_FallingPlatform_Init"
+  "via": "cb:EntityType106_107_108_EatMonkey_Init"
  },
  "108": {
   "hashes": [
@@ -938,7 +938,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_FallingPlatform_Init"
+  "via": "cb:EntityType106_107_108_EatMonkey_Init"
  },
  "109": {
   "hashes": [
@@ -1040,7 +1040,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType024_118_SpecialAmmo_Init"
+  "via": "cb:EntityType024_118_JumpMonkey_Init"
  },
  "119": {
   "hashes": [
@@ -1056,6 +1056,6 @@
    "0x8429153c",
    "0x98f8221e"
   ],
-  "via": "cb:EntityType120_ChildSprite_Init"
+  "via": "cb:EntityType120_HoverRobot_Init"
  }
 }

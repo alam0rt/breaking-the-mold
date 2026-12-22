@@ -1,8 +1,8 @@
 /* =============================================================================
- * PlayerCallback_WalkInputHandler.c  --  functional-C body for playst.c
- * PlayerCallback_WalkInputHandler (TARGET_PC)
+ * PlayerCallback_RunStartInputHandler.c  --  functional-C body for playst.c
+ * PlayerCallback_RunStartInputHandler (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/playst/PlayerCallback_WalkInputHandler.s
+ * Transcribed from asm/nonmatchings/playst/PlayerCallback_RunStartInputHandler.s
  * (0x8005FB18, 0x224). Input half of the walking state (the movement half is
  * PlayerCallback_HandleMovementAndCollision).
  *
@@ -42,7 +42,7 @@ extern u32 D_800A5E44 asm("D_800A5E44");
 extern u32 D_800A5E48 asm("D_800A5E48");    /* full-stop pair       */
 extern u32 D_800A5E4C asm("D_800A5E4C");
 
-void PlayerCallback_WalkInputHandler(void *arg0) {
+void PlayerCallback_RunStartInputHandler(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *input = *(u8 **)(e + 0x100);            /* InputState */
     u16 held = *(u16 *)(input + 0x0);

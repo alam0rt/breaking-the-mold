@@ -50,7 +50,7 @@ typedef struct EnemyTimerStateEntity {
 } EnemyTimerStateEntity;
 
 /* Falling-enemy state slab. The +0x110 word is cleared atomically (treated
- * as a single u32 by InitEnemyFallingState even though +0x111-0x113 are
+ * as a single u32 by JumpMonkey2State_JumpA even though +0x111-0x113 are
  * never used as a single 32-bit value elsewhere) and +0x116 holds a
  * recovery/state s16 zeroed in the same sequence. */
 typedef struct EnemyFallingEntity {
@@ -190,7 +190,7 @@ typedef struct BackgroundSparkleChildContext {
 } BackgroundSparkleChildContext;
 
 /* Subset of the per-entity sprite-render context (the `spriteContext` field
- * on Entity); only the fields touched by InitCollectibleEntity_Alt's TPage
+ * on Entity); only the fields touched by InitFireBall's TPage
  * setup are mapped here. */
 typedef struct SpriteRenderContext {
     /* 0x00 */ u8  pad00[0x0A];

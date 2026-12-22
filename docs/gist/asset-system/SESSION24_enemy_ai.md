@@ -27,7 +27,7 @@ sound_cooldown(180f) · +0x12 collision mask (0x0002=enemy) · +0x16 damage-reac
 ## AI functions
 InitGroundPatrolEnemy 0x8002ea3c (Clay Keeper, Loud Mouth) · InitEnemyEntityWithAI 0x8004f8dc ·
 EnemyAIUpdateWithRandomization 0x8004fb58 · EnemyHitMessageHandler 0x8004ddf0 ·
-InitPathFollowingEnemy 0x8003c5b8 · InitWalkingEnemyEntity 0x800514a0 · Type25 factory 0x800805c8.
+InitPathFollowingEnemy 0x8003c5b8 · InitBadDog 0x800514a0 · Type25 factory 0x800805c8.
 
 ## States (0-7): IDLE/PATROL/CHASE/ATTACK/HURT/DEATH/STUNNED/SPECIAL
 ## Behavior patterns

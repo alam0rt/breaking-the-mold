@@ -68,14 +68,14 @@ those identifications, so a few rows sit under a heading that no longer fits.
 | Slot | Handler | Notes |
 |------|---------|-------|
 | `0x800A5D30` | `PlayerStateInit_Fall @ 0x8006864C` | Fall (`SQ_KLAY_FALL`). |
-| `0x800A5D38` | `PlayerState_SetupBounceRight @ 0x8006AE0C` | Selected by `PlayerProcessBounceCollision`. |
-| `0x800A5D40` | `PlayerState_SetupBounceUp @ 0x8006AE58` | Bounce up setup. |
-| `0x800A5D48` | `PlayerState_SetupBounceUpWithVelocity @ 0x8006AE94` | Bounce up with extra velocity. |
-| `0x800A5D50` | `PlayerState_SetupBounceDown @ 0x8006ADBC` | Bounce down setup. |
-| `0x800A5D58` | `PlayerState_QuickTurn @ 0x8006AEDC` | Quick-turn/collision response. |
-| `0x800A5D60` | `PlayerState_BounceLaunch @ 0x8006AD70` | Launching bounce. |
-| `0x800A5D68` | `PlayerBounceCallback_Primary @ 0x8006AD34` | Primary bouncy-surface callback. |
-| `0x800A5D70` | `PlayerState_SetupBounceDownFast @ 0x8006AF28` | Alternate bounce down / fast response. |
+| `0x800A5D38` | `PlayerStateInit_HurtKnockbackDownRight @ 0x8006AE0C` | Selected by `PlayerProcessBounceCollision`. |
+| `0x800A5D40` | `PlayerStateInit_HurtKnockbackDown @ 0x8006AE58` | Bounce up setup. |
+| `0x800A5D48` | `PlayerStateInit_HurtKnockbackDownLeft @ 0x8006AE94` | Bounce up with extra velocity. |
+| `0x800A5D50` | `PlayerStateInit_HitKnockbackRight @ 0x8006ADBC` | Bounce down setup. |
+| `0x800A5D58` | `PlayerStateInit_HitKnockbackLeft @ 0x8006AEDC` | Quick-turn/collision response. |
+| `0x800A5D60` | `PlayerStateInit_HurtKnockbackUpRight @ 0x8006AD70` | Launching bounce. |
+| `0x800A5D68` | `PlayerStateInit_HurtKnockbackUp @ 0x8006AD34` | Primary bouncy-surface callback. |
+| `0x800A5D70` | `PlayerStateInit_HurtKnockbackUpLeft @ 0x8006AF28` | Alternate bounce down / fast response. |
 | `0x800A5E00` | `PlayerStateInit_ContinueShootJumping @ 0x80068F80` | Shot in progress, now airborne (`SQ_KLAY_SHOOT_JUMPING`). |
 | `0x800A5F14` | `PlayerState_ClearBounceFlag @ 0x800691D8` | Bounce flag cleanup. |
 | `0x800A5F1C` | `PlayerState_ClearBounceAndShooting @ 0x800691E8` | Clears the bounce flag and `isShooting`. |
@@ -126,7 +126,7 @@ those identifications, so a few rows sit under a heading that no longer fits.
 | `0x800A5E78` | `PlayerStateInit_ChuteClose @ 0x8006D548` | Close the parachute (`SQ_KLAY_FLIGHTY_CHUTE_CLOSE`). |
 | `0x800A5E80` | `PlayerStateInit_ChuteTurn @ 0x8006D3C8` | Turn under the parachute (`SQ_KLAY_FLIGHTY_TURN`). |
 | `0x800A5EC0` | `PlayerStateInit_ClimbPoleStop @ 0x8006B658` | Stop moving on a pole (`SQ_KLAY_CLIMB_POLE_IDLE`). |
-| `0x800A5ECC` | `PlayerState_StartSwimming @ 0x8006D724` | Swimming start. |
+| `0x800A5ECC` | `PlayerStateInit_Elevator @ 0x8006D724` | Elevator: carried up by collision tile `0x53`. |
 | `0x800A5ED4` | `PlayerStateInit_ClimbPoleLand @ 0x8006B7F8` | Grab a pole (`SQ_KLAY_CLIMB_POLE_LAND`). |
 | `0x800A5EE4` | `PlayerStateInit_ContinueShootStandingFromAir @ 0x80068A0C` | Shot in progress, landed. |
 | `0x800A5EFC` | `PlayerState_UpdateTPageAndHideHalo @ 0x800672F4` | Render/halo side-effect callback. |

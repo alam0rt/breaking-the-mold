@@ -93,7 +93,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | `EnemyAIUpdateWithRandomization` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
 | `KloggEventHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
 | `InitPathFollowingEnemy` | 0x8003c5b8 | Initialize path-following enemies |
-| `InitWalkingEnemyEntity` | 0x800514a0 | Walking enemy initialization |
+| `InitBadDog` | 0x800514a0 | Walking enemy initialization |
 | `EntityType025_GroundPatrolEnemy_Init` | 0x800805c8 | Type 25 factory callback |
 
 ### EnemyAIUpdateWithRandomization (0x8004fb58)

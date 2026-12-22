@@ -11,7 +11,7 @@ extern u8 PLAYER_CALLBACK_TABLE[] asm("g_PlayerCallbackTable");
  * (sdata-under-split Phase 4). Address order == declaration order (cc1 2.7.2
  * emits initialized .sdata in decl order). The state-init callbacks are defined
  * in playst.c. D_800A5D30/D_800A5D34 also carry friendly names
- * (PlayerSwimExitMarker / PlayerSwimExitFn) via tentative defs in playst.c that
+ * (PlayerElevatorExitMarker / PlayerElevatorExitFn) via tentative defs in playst.c that
  * merge with these strong defs. */
 extern void PlayerStateInit_Idle(PlayerEntity *e);
 extern void PlayerState_HideAndClearBounce(PlayerEntity *e);

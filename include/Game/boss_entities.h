@@ -25,8 +25,8 @@ typedef struct BossVoice144Entity {
     /* 0x144 */ s32 voiceHandle;
 } BossVoice144Entity;
 
-/* Glenn-Yntis sound-hazard entity. The state-setters HazardActivateWithSound /
- * HazardIdleWithSound write BOTH the behaviour timer (+0x114) and the SPU voice
+/* Glenn-Yntis sound-hazard entity. The state-setters GlennYntisState_Idle /
+ * GlennYntisState_Hit1 write BOTH the behaviour timer (+0x114) and the SPU voice
  * handle (+0x118) on the same entity, so both fields live in one struct here.
  * (Formerly split across the incomplete BossHazardTimerEntity/BossVoiceEntity
  * single-field slices, which each modelled only half the entity.)

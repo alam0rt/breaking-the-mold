@@ -1,8 +1,8 @@
 /* =============================================================================
  * pickup_inits.c  --  PC-port level-1 pickup/decor entity inits
  * =============================================================================
- * Functional-C bodies for InitPlatformDecorEntity (type 009 moving-platform
- * decor) and InitDecorEntityWithHUDIcon (type 022 orb pickup with HUD icon),
+ * Functional-C bodies for InitCheckpointFlag (type 009 checkpoint
+ * flag) and InitDecorEntityWithHUDIcon (type 022 orb pickup with HUD icon),
  * plus the small InitHUDIconEntity worker (src/effects.c). Transcribed from
  * export/SLES_010.90.c with ctor arities from the src plate comments
  * (InitEntityWithSprite(e, D_8009B214, 0x3DE, spawn->x, spawn->y)).
@@ -85,7 +85,7 @@ Entity *InitDecorEntityWithHUDIcon(Entity *e, u8 *spawn) {
     return e;
 }
 
-Entity *InitPlatformDecorEntity(Entity *e, u8 *spawn) {
+Entity *InitCheckpointFlag(Entity *e, u8 *spawn) {
     u8 *tail = (u8 *)e;
     u32 t;
     u8 atSpawn = 0;

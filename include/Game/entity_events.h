@@ -18,8 +18,8 @@
  * ============================================================================= */
 typedef enum {
     /* Engine lifecycle (sent by the core entity loop) */
-    EVT_SPAWN             = 1,      /* Spawn/init (create linked child) */
-    EVT_TICK              = 2,      /* Per-frame tick / post-tick wakeup */
+    EVT_ANIM_FRAME        = 1,      /* Animation reached a tagged frame; arg = tag hash */
+    EVT_ANIM_END          = 2,      /* Animation reached its end frame */
     EVT_GAME_NOTIFY       = 3,      /* Game-progression notify (sent to GameState slot) */
 
     /* Inter-entity messages (0x10xx block). Some ids are context-overloaded:

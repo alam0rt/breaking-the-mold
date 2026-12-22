@@ -1,6 +1,6 @@
-"""TriggerCollectible100CTickCallback uses 0x62000441. What is it?
+"""CollectibleShrinkTickCallback uses 0x62000441. What is it?
 The 100C name suggests '100 collectible' (1970 bonus stage entry?).
-Also try the InitSingleFrameDecorEntity (0x08624580 sprite).
+Also try the InitShrinkCollectible (0x08624580 sprite).
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))

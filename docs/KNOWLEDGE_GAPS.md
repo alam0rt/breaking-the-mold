@@ -315,7 +315,7 @@ corrected here against `symbol_addrs.txt`.
 **Status**: 🔴 OPEN — the dominant present-day gap  
 **Ground truth (2026-06-29)**: ~731 functions are still `INCLUDE_ASM` stubs (named in
 `asm/nonmatchings/`, not yet matched in C). Many are per-entity tick/state callbacks
-(e.g. `AIEntityRandomBehaviorTick`, `CollectibleTickCallback`, `BossHPBarTickCallback`,
+(e.g. `WalkerIdleTick`, `CollectibleTickCallback`, `BossHPBarTickCallback`,
 `DebrisParticlePhysicsTick`). A symbol being **named** in `symbol_addrs.txt` or
 referenced in docs does **not** mean the function is decompiled/matched.
 

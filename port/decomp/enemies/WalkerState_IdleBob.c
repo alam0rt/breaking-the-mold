@@ -1,5 +1,5 @@
 /* =============================================================================
- * EntityStateSetRandomBehavior.c  --  PC-port conversion (0x8003C1A8)
+ * WalkerState_IdleBob.c  --  PC-port conversion (0x8003C1A8)
  * =============================================================================
  * Sparkle-collectible behavior seeder: coin-flips (BIOS rand, draw order
  * matters for demo determinism) the event slot at +0x8 between
@@ -16,7 +16,7 @@ extern void TimedSparkleCollectibleTick();
 extern void SetEntitySpriteId(void *e, u32 spriteId, s32 flag);
 extern s32  rand(void);
 
-void EntityStateSetRandomBehavior(void *arg0) {
+void WalkerState_IdleBob(void *arg0) {
     u8 *e = (u8 *)arg0;
     void *fn;
 

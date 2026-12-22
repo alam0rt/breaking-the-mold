@@ -10,7 +10,7 @@ extern char EntityType005_MovingPlatformA_Init[];
 extern char EntityType006_MovingPlatformB_Init[];
 extern char EntityType007_Clayball_Init[];
 extern char EntityType008_KloggCatchableBall_Init[];
-extern char EntityType009_Collectible_Init[];
+extern char EntityType009_CheckpointFlag_Init[];
 extern char EntityType010_EggBeater_Init[];
 extern char EntityType011_ExtraLife_Init[];
 extern char EntityType012_MovingPlatformC_Init[];
@@ -21,23 +21,23 @@ extern char EntityType020_ClockPlatformB_Init[];
 extern char EntityType021_ClockPlatformC_Init[];
 extern char EntityType022_EnemyCluster_Init[];
 extern char EntityType023_PhoenixHand_Init[];
-extern char EntityType024_118_SpecialAmmo_Init[];
+extern char EntityType024_118_JumpMonkey_Init[];
 extern char EntityType025_PhartHeadCollectible_Init[];
 extern char EntityType026_FlyingEnemy_Init[];
 extern char EntityType027_FlyingEnemyVariant_Init[];
-extern char EntityType028_GreenHeart_Init[];
-extern char EntityType029_ScaleReset_Init[];
-extern char EntityType030_CollectibleAlt_Init[];
+extern char EntityType028_ShrinkCollectible_Init[];
+extern char EntityType029_GrowCollectible_Init[];
+extern char EntityType030_FireBall_Init[];
 extern char EntityType031_032_033_ScaledMovingPlatform_Init[];
 extern char EntityType034_035_036_TriggerPlatform_Init[];
 extern char EntityType037_038_DirectionalScaled_Init[];
 extern char EntityType039_052_FloatingEnemy_Init[];
-extern char EntityType040_Mechanism_Init[];
-extern char EntityType041_ClayKeeperEnemy_Init[];
+extern char EntityType040_FlyingBird_Init[];
+extern char EntityType041_JumpMonkey2_Init[];
 extern char EntityType042_thru_060_SnoBlo_Init[];
 extern char EntityType045_BounceClay_Init[];
-extern char EntityType046_Object_Init[];
-extern char EntityType047_048_SoundPlatform_Init[];
+extern char EntityType046_FireWall_Init[];
+extern char EntityType047_048_HeadShooterMonkey_Init[];
 extern char EntityType049_ClayballOnPathA_Init[];
 extern char EntityType050_ClayballOnPathB_Init[];
 extern char EntityType051_ClayballOnPathC_Init[];
@@ -74,17 +74,17 @@ extern char EntityType093_BonusClayball_Init[];
 extern char EntityType094_IndexedSprite_Init[];
 extern char EntityType095_SoundEmitterPanning_Init[];
 extern char EntityType096_PathPlatformEnemy_Init[];
-extern char EntityType099_LevelStateCollectible_Init[];
+extern char EntityType099_PokeMonkey_Init[];
 extern char EntityType100_Boss_GlennYntis_Init[];
 extern char EntityType101_Boss_ShrineyGuard_Init[];
 extern char EntityType102_Boss_JoeHeadJoe_Init[];
 extern char EntityType103_Boss_Klogg_Init[];
-extern char EntityType106_107_108_FallingPlatform_Init[];
+extern char EntityType106_107_108_EatMonkey_Init[];
 extern char EntityType109_TimedCollectible_Init[];
 extern char EntityType112_113_114_AnimatedDecor_Init[];
 extern char EntityType115_116_117_ParallaxDecor_Init[];
 extern char EntityType119_TextBox_Init[];
-extern char EntityType120_ChildSprite_Init[];
+extern char EntityType120_HoverRobot_Init[];
 
 void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType000_003_004_PickupVariant_Init,
@@ -96,7 +96,7 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType006_MovingPlatformB_Init,
     (void *)0xFFFF0000, (void *)EntityType007_Clayball_Init,
     (void *)0xFFFF0000, (void *)EntityType008_KloggCatchableBall_Init,
-    (void *)0xFFFF0000, (void *)EntityType009_Collectible_Init,
+    (void *)0xFFFF0000, (void *)EntityType009_CheckpointFlag_Init,
     (void *)0xFFFF0000, (void *)EntityType010_EggBeater_Init,
     (void *)0xFFFF0000, (void *)EntityType011_ExtraLife_Init,
     (void *)0xFFFF0000, (void *)EntityType012_MovingPlatformC_Init,
@@ -111,13 +111,13 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType021_ClockPlatformC_Init,
     (void *)0xFFFF0000, (void *)EntityType022_EnemyCluster_Init,
     (void *)0xFFFF0000, (void *)EntityType023_PhoenixHand_Init,
-    (void *)0xFFFF0000, (void *)EntityType024_118_SpecialAmmo_Init,
+    (void *)0xFFFF0000, (void *)EntityType024_118_JumpMonkey_Init,
     (void *)0xFFFF0000, (void *)EntityType025_PhartHeadCollectible_Init,
     (void *)0xFFFF0000, (void *)EntityType026_FlyingEnemy_Init,
     (void *)0xFFFF0000, (void *)EntityType027_FlyingEnemyVariant_Init,
-    (void *)0xFFFF0000, (void *)EntityType028_GreenHeart_Init,
-    (void *)0xFFFF0000, (void *)EntityType029_ScaleReset_Init,
-    (void *)0xFFFF0000, (void *)EntityType030_CollectibleAlt_Init,
+    (void *)0xFFFF0000, (void *)EntityType028_ShrinkCollectible_Init,
+    (void *)0xFFFF0000, (void *)EntityType029_GrowCollectible_Init,
+    (void *)0xFFFF0000, (void *)EntityType030_FireBall_Init,
     (void *)0xFFFF0000, (void *)EntityType031_032_033_ScaledMovingPlatform_Init,
     (void *)0xFFFF0000, (void *)EntityType031_032_033_ScaledMovingPlatform_Init,
     (void *)0xFFFF0000, (void *)EntityType031_032_033_ScaledMovingPlatform_Init,
@@ -127,15 +127,15 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType037_038_DirectionalScaled_Init,
     (void *)0xFFFF0000, (void *)EntityType037_038_DirectionalScaled_Init,
     (void *)0xFFFF0000, (void *)EntityType039_052_FloatingEnemy_Init,
-    (void *)0xFFFF0000, (void *)EntityType040_Mechanism_Init,
-    (void *)0xFFFF0000, (void *)EntityType041_ClayKeeperEnemy_Init,
+    (void *)0xFFFF0000, (void *)EntityType040_FlyingBird_Init,
+    (void *)0xFFFF0000, (void *)EntityType041_JumpMonkey2_Init,
     (void *)0xFFFF0000, (void *)EntityType042_thru_060_SnoBlo_Init,
     (void *)0xFFFF0000, (void *)EntityType042_thru_060_SnoBlo_Init,
     (void *)0xFFFF0000, (void *)EntityType042_thru_060_SnoBlo_Init,
     (void *)0xFFFF0000, (void *)EntityType045_BounceClay_Init,
-    (void *)0xFFFF0000, (void *)EntityType046_Object_Init,
-    (void *)0xFFFF0000, (void *)EntityType047_048_SoundPlatform_Init,
-    (void *)0xFFFF0000, (void *)EntityType047_048_SoundPlatform_Init,
+    (void *)0xFFFF0000, (void *)EntityType046_FireWall_Init,
+    (void *)0xFFFF0000, (void *)EntityType047_048_HeadShooterMonkey_Init,
+    (void *)0xFFFF0000, (void *)EntityType047_048_HeadShooterMonkey_Init,
     (void *)0xFFFF0000, (void *)EntityType049_ClayballOnPathA_Init,
     (void *)0xFFFF0000, (void *)EntityType050_ClayballOnPathB_Init,
     (void *)0xFFFF0000, (void *)EntityType051_ClayballOnPathC_Init,
@@ -186,16 +186,16 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType096_PathPlatformEnemy_Init,
     (void *)0xFFFF0000, (void *)EntityType089_097_098_110_111_GridHelper_Init,
     (void *)0xFFFF0000, (void *)EntityType089_097_098_110_111_GridHelper_Init,
-    (void *)0xFFFF0000, (void *)EntityType099_LevelStateCollectible_Init,
+    (void *)0xFFFF0000, (void *)EntityType099_PokeMonkey_Init,
     (void *)0xFFFF0000, (void *)EntityType100_Boss_GlennYntis_Init,
     (void *)0xFFFF0000, (void *)EntityType101_Boss_ShrineyGuard_Init,
     (void *)0xFFFF0000, (void *)EntityType102_Boss_JoeHeadJoe_Init,
     (void *)0xFFFF0000, (void *)EntityType103_Boss_Klogg_Init,
     (void *)0xFFFF0000, (void *)EntityType085_104_105_TriggerZone_Init,
     (void *)0xFFFF0000, (void *)EntityType085_104_105_TriggerZone_Init,
-    (void *)0xFFFF0000, (void *)EntityType106_107_108_FallingPlatform_Init,
-    (void *)0xFFFF0000, (void *)EntityType106_107_108_FallingPlatform_Init,
-    (void *)0xFFFF0000, (void *)EntityType106_107_108_FallingPlatform_Init,
+    (void *)0xFFFF0000, (void *)EntityType106_107_108_EatMonkey_Init,
+    (void *)0xFFFF0000, (void *)EntityType106_107_108_EatMonkey_Init,
+    (void *)0xFFFF0000, (void *)EntityType106_107_108_EatMonkey_Init,
     (void *)0xFFFF0000, (void *)EntityType109_TimedCollectible_Init,
     (void *)0xFFFF0000, (void *)EntityType089_097_098_110_111_GridHelper_Init,
     (void *)0xFFFF0000, (void *)EntityType089_097_098_110_111_GridHelper_Init,
@@ -205,7 +205,7 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType115_116_117_ParallaxDecor_Init,
     (void *)0xFFFF0000, (void *)EntityType115_116_117_ParallaxDecor_Init,
     (void *)0xFFFF0000, (void *)EntityType115_116_117_ParallaxDecor_Init,
-    (void *)0xFFFF0000, (void *)EntityType024_118_SpecialAmmo_Init,
+    (void *)0xFFFF0000, (void *)EntityType024_118_JumpMonkey_Init,
     (void *)0xFFFF0000, (void *)EntityType119_TextBox_Init,
-    (void *)0xFFFF0000, (void *)EntityType120_ChildSprite_Init,
+    (void *)0xFFFF0000, (void *)EntityType120_HoverRobot_Init,
 };

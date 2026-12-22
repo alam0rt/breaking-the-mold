@@ -117,7 +117,7 @@
 #define FX_MENU_SKULL_SCREAM               0x421d1000u
 #define FX_MENU_WILLIE_EXIT                0x42590440u
 #define FX_OBJECT_CHECKPOINT               0x2b2ca36bu
-#define FX_OBJECT_ELEVATOR                 0x06e0a824u  /* CANDIDATE (demoted 2026-07-02): code use is player-swim/HUD, no elevator context */
+#define FX_OBJECT_ELEVATOR                 0x06e0a824u  /* played by PlayerStateInit_Elevator (collision tile 0x53) */
 #define FX_OBJECT_GLIDEY_BIRD              0x563ba142u
 #define FX_OBJECT_HAMSTER                  0x22a4aa42u
 #define FX_OBJECT_PHOENIX_FLY              0x1b610064u

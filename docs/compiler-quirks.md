@@ -1009,7 +1009,7 @@ A function whose body is just *one* slot store followed by a tail call
 (`SetEntitySpriteId` etc.) needs **two** boundaries:
 
 ```c
-void EnemySetWalkSprite(Entity *e) {
+void FlyingBirdState_Fly(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1037,7 +1037,7 @@ cc1 sometimes emits the fn `lui/addiu` pair **before** `li -1`, sometimes
 | `li -1 → $v0; la fn → $v1` | `m1 = -1; fn = ...;`    |
 
 The InitCollectibleTimer / InitShooter / InitMenu* families want fn-first;
-the InitCollectibleIdleState family wants m1-first. Check `fdiff` of the
+the ShootMonkeyState_Raise family wants m1-first. Check `fdiff` of the
 first two instructions after the preamble and pick accordingly.
 
 #### When `do {} while (0);` is NOT enough — keep the fn-barrier
@@ -1050,8 +1050,8 @@ form (Quirk 5 / 6e):
    merge, cc1 will hoist the `la` outside the branches unless a register
    barrier in each arm holds it in place. `do {} while (0);` between the
    branches and the slot store does not help.
-   *Examples:* `LaserMonkeyIdleState`, `CollectibleIdleState`,
-   `InitEntityState_Idle/Animated`.
+   *Examples:* `JumpMonkeyState_Jump`, `PokeMonkeyState_Poke`,
+   `EatMonkeyState_Idle/Animated`.
 2. **Pointer-coalesce barriers (6i).** A trailing `move $vN, $sN; sb $zero, ...`
    needs the named-pointer + register-barrier idiom — the BB boundary does
    not block coalescing of the underlying SSA value.
@@ -1061,13 +1061,13 @@ form (Quirk 5 / 6e):
    `tickFn`/`eventFn`/`spriteId` to specific physical registers via the
    `register T x asm("$N");` + multi-output barrier idiom are encoding a
    call-arg shape, not a scheduling problem.
-   *Example:* `InitEnemyAnimatedWithDeathSpawn`.
+   *Example:* `EatMonkeyState_Run`.
 
 #### Empirical: only the EMPTY form works (do not wrap the body)
 
 Replacing the empty `do {} while (0);` with a body-wrapping
 `do { ...slot stores... } while (0);` form **regresses** to the original
-bug. Tested 2026-06-23 on `DecorSetSpriteActive` (pickups.c) by rewriting:
+bug. Tested 2026-06-23 on `CheckpointFlagState_Checked` (pickups.c) by rewriting:
 
 ```c
 do {} while (0);
@@ -1118,10 +1118,10 @@ macro idiom) regresses ~50% of the slot installers. Specifically:
 
 | Pattern | Result |
 |---------|--------|
-| Multi-slot with pre-store `do {} while (0);` (EnemyPatrolState, etc.) | ✓ MATCH |
-| Single-slot tail installer (EnemySetWalkSprite-style) | ✗ extra `nop` before `addiu sp` |
-| Rand-conditional fn (InitEntityState_Animated) | ✗ shifts whole prologue |
-| Single-slot inline-store (InitCollectibleEntity_Alt) | ✗ |
+| Multi-slot with pre-store `do {} while (0);` (JumpMonkey2State_Idle, etc.) | ✓ MATCH |
+| Single-slot tail installer (FlyingBirdState_Fly-style) | ✗ extra `nop` before `addiu sp` |
+| Rand-conditional fn (EatMonkeyState_IdleEat) | ✗ shifts whole prologue |
+| Single-slot inline-store (InitFireBall) | ✗ |
 
 The extra BB boundary *inside* every SLOT_STORE expansion gives cc1 too many
 basic blocks to schedule against the single-slot/rand patterns — `sched1`

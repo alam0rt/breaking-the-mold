@@ -614,7 +614,7 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 | 0x80050ce4 | `HomingProjectileTick` | Calculate angle to player, apply velocity |
 | 0x8004fdb8 | `HomingProjectile_TrackTarget` | Track target position |
 | 0x80051898 | `HomingMissileTrackTarget` | Missile-specific tracking |
-| 0x80051f54 | `ProjectileHomingTickState` | Homing state machine |
+| 0x80051f54 | `BadDogState_Idle` | Homing state machine |
 | 0x80052278 | `InitHomingProjectileEntity` | Initialize homing projectile |
 | 0x80050970 | `InitProjectileWithTimer` | Init with lifetime timer |
 

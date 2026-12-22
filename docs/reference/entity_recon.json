@@ -6,7 +6,7 @@
     "0x80729081": "Teleport info-box sign -- sprite renders text 'TELEPORT / Jump into these to go to a new level'",
     "0x48204012": "Klaymen idle (basic/default idle, NOT a random fidget animation)",
     "0x88329285": "Teleport info-box frame/panel -- the box graphic behind the TELEPORT text (text itself is 0x80729081); rendered by a co-located g_EntityVtable_SpriteBase entity",
-    "0x61981a0c": "Skullmonkey enemy -- standing/idle sprite (IMAGE-CONFIRMED: brown furry monkey, extracted/SCIE/*/map/sprites/sprite_1637358092). tick AIEntityRandomBehaviorTick.",
+    "0x61981a0c": "Skullmonkey enemy -- standing/idle sprite (IMAGE-CONFIRMED: brown furry monkey, extracted/SCIE/*/map/sprites/sprite_1637358092). tick WalkerIdleTick.",
     "0x1c3aa013": "Klaymen JUMPING (IMAGE-CONFIRMED: sprite_473604115; crouched/airborne pose). NOT cooldown -- this was seen on the player while state=PlayerState_CooldownTick, which is therefore a misnamed jump state. Distinct from idle 0x48204012.",
     "0x400c991d": "Skullmonkey enemy -- RUNNING sprite (2 seen running in SCIE, on-screen confirmed). NOT extracted in SCIE so no image. Its tick resolves to 'CollectibleSparkleTickCallback' which is a MISNOMER (see misnamed_functions).",
     "0xb8700ca1": "Small orange ball graphic (IMAGE-CONFIRMED: sprite_3094351009). ROLE varies by context: the Clayball pickup in gameplay (tick CollectibleClaySingleTickCallback; seen as 2- and 3-ball clusters in SCIE), and reused on the title menu (the player/controller slot holds it). Sprite hash = stable graphic identity; entity role is contextual.",

@@ -4,7 +4,7 @@
  * =============================================================================
  * Transcribed from asm/nonmatchings/playst/PlayerCallback_RunFastInputHandler.s
  * (0x8005FF20, 0x1C0). Third sibling of the walk input family (see
- * PlayerCallback_WalkInputHandler / PlayerCallback_RunInputHandler): same fire/jump/powerup
+ * PlayerCallback_RunStartInputHandler / PlayerCallback_RunInputHandler): same fire/jump/powerup
  * priority; on direction release goes straight to the stop pair
  * (special-stop when +0x135), and when the direction is held but the
  * run/dash mask D_800A5970 is NOT -> the walk-downshift pair D_800A5E58/5C.

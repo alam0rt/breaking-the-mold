@@ -71,8 +71,8 @@ ENTITY_TYPES = {
     
     # --- Type 28-48: Platforms, Objects, Portals ---
     28: {"name": "Platform (Single Frame)", "callback": "0x80080638", "sprite_id": 0x08624580, "category": "Platform", "count": 99},
-    29: {"name": "Scale Reset (Yellow Chevron)", "callback": "0x800806a8", "sprite_id": 0x8c30008c, "category": "Collectible", "verified": True, "notes": "InitScaleResetCollectible - sends 0x100d msg to reset player scale"},
-    30: {"name": "Interactive Decor", "callback": "0x80080a98", "sprite_id": 0x88210498, "category": "Decor", "notes": "InitCollectibleEntity_Alt"},
+    29: {"name": "Scale Reset (Yellow Chevron)", "callback": "0x800806a8", "sprite_id": 0x8c30008c, "category": "Collectible", "verified": True, "notes": "InitGrowCollectible - sends 0x100d msg to reset player scale"},
+    30: {"name": "Interactive Decor", "callback": "0x80080a98", "sprite_id": 0x88210498, "category": "Decor", "notes": "InitFireBall"},
     31: {"name": "Moving Platform (Scaled) A", "callback": "0x80080af8", "sprite_id": 0x84004480, "category": "Platform", "notes": "Uses g_SpriteList_Type063_MovingPlatform+1"},
     32: {"name": "Moving Platform (Scaled) B", "callback": "0x80080af8", "sprite_id": 0x84004480, "category": "Platform", "notes": "Uses g_SpriteList_Type063_MovingPlatform+1"},
     33: {"name": "Moving Platform (Scaled) C", "callback": "0x80080af8", "sprite_id": 0x84004480, "category": "Platform", "notes": "Uses g_SpriteList_Type063_MovingPlatform+1"},
@@ -82,13 +82,13 @@ ENTITY_TYPES = {
     37: {"name": "Directional Scaled A", "callback": "0x80080bc8", "sprite_id": 0x93c9a20f, "category": "Object", "notes": "InitDirectionalScaledEntity, sprite not in BLB"},
     38: {"name": "Directional Scaled B", "callback": "0x80080bc8", "sprite_id": 0x93c9a20f, "category": "Object", "notes": "InitDirectionalScaledEntity, sprite not in BLB"},
     39: {"name": "Floating Platform A", "callback": "0x80080c8c", "sprite_id": 0xb4011101, "category": "Platform", "notes": "InitFloatingPlatformEntity"},
-    40: {"name": "Path Following (Alt)", "callback": "0x80080cfc", "sprite_id": 0x8c30008c, "category": "Object", "notes": "InitPathFollowingEntity_Alt"},
-    41: {"name": "Clay Keeper Enemy", "callback": "0x80080d6c", "sprite_id": 0x800B4AEC, "category": "Enemy", "notes": "Walking collectible enemy (drops clayballs). Uses InitWalkingCollectibleEnemy"},
+    40: {"name": "Path Following (Alt)", "callback": "0x80080cfc", "sprite_id": 0x8c30008c, "category": "Object", "notes": "InitFlyingBird"},
+    41: {"name": "Clay Keeper Enemy", "callback": "0x80080d6c", "sprite_id": 0x800B4AEC, "category": "Enemy", "notes": "Walking collectible enemy (drops clayballs). Uses InitJumpMonkey2"},
     42: {"name": "Sno-Blo A", "callback": "0x80080ddc", "sprite_id": 0xa0299a4d, "category": "Enemy", "verified": True, "notes": "Snow enemy from SNO levels. Sprite table @ 0x8009b508"},
     43: {"name": "Sno-Blo B", "callback": "0x80080ddc", "sprite_id": 0xa0299a4d, "category": "Enemy", "verified": True, "notes": "Snow enemy from SNO levels. Sprite table @ 0x8009b508"},
     44: {"name": "Sno-Blo C", "callback": "0x80080ddc", "sprite_id": 0xa0299a4d, "category": "Enemy", "verified": True, "notes": "Snow enemy from SNO levels. Sprite table @ 0x8009b508"},
     45: {"name": "Bounceable Clay", "callback": "0x80080f1c", "sprite_ids": [0xf175320e, 0x657c322c], "category": "Platform", "verified": True, "notes": "Bounce to reach higher areas, destroyed on contact"},
-    46: {"name": "Scaled Moving Object", "callback": "0x80080c2c", "sprite_id": 0x9b2204a0, "category": "Object", "notes": "InitScaledMovingEntity, z=900"},
+    46: {"name": "Scaled Moving Object", "callback": "0x80080c2c", "sprite_id": 0x9b2204a0, "category": "Object", "notes": "InitFireWall, z=900"},
     47: {"name": "Moving Platform A", "callback": "0x80080e4c", "sprite_id": 0x08624580, "category": "Platform"},
     48: {"name": "Moving Platform B", "callback": "0x80080e4c", "sprite_id": 0x08624580, "category": "Platform", "count": 297},
     

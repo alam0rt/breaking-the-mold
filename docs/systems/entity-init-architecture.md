@@ -51,16 +51,16 @@ switch(*(short *)(entity_def + 0x12)) {
 |---------|-------|-----------------|---------|
 | 0x8007EFD0 | 0, 3, 4 | `CreateCollectibleWithFlags` | Default pickups (ammo variants) |
 | 0x8007F050 | 86, 87, 88 | `CreateCollectibleWithFlags` | Invisible hazards |
-| 0x8007F0D0 | 106, 107, 108 | `InitCollectibleVariant` | Falling platforms |
+| 0x8007F0D0 | 106, 107, 108 | `InitEatMonkey` | Falling platforms |
 | 0x8007F140 | 112, 113, 114 | `CreateCollectibleWithFlags` | Animated decor (flag=1) |
 | 0x8007F1C0 | 115, 116, 117 | `CreateCollectibleWithFlags` | Parallax decor (flag=0,1) |
-| 0x8007F460 | 24, 118 | `InitSpecialPickupEntity` | Special ammo pickups |
+| 0x8007F460 | 24, 118 | `InitJumpMonkey` | Special ammo pickups |
 | 0x80080AF8 | 31, 32, 33 | `InitScaledPlatformEntity` | Moving platforms (scaled) |
 | 0x80080B60 | 34, 35, 36 | `InitScaledPlatformEntity` | Trigger platforms (0x22-0x24) |
 | 0x80080BC8 | 37, 38 | `InitDirectionalScaledEntity` | Directional scaled objects |
 | 0x80080C8C | 39, 52 | `InitFloatingPlatformEntity` | Type 39: Floating platform, Type 52: Klaydog (harmless "enemy") |
 | 0x80080DDC | 42-44, 53-55, 60 | `InitSuperWillieCollectible` | Super Willie heads (7 variants!) |
-| 0x80080E4C | 47, 48 | `InitSoundEmittingEnemy` | Sound-emitting platforms |
+| 0x80080E4C | 47, 48 | `InitHeadShooterMonkey` | Sound-emitting platforms |
 | 0x800812EC | 85, 104, 105 | `InitTriggerZoneEntity` | Collision triggers |
 | 0x8008134C | 89, 97, 98, 110, 111 | `InitGridLineEntity` | Grid/level event helpers |
 
@@ -209,13 +209,13 @@ Key sprite list addresses used by init functions:
 | Init Helper | Address | Purpose |
 |-------------|---------|---------|
 | CreateCollectibleWithFlags | 0x8003B634 | Main collectible init with animation selection |
-| InitCollectibleVariant | 0x8003FE90 | Variant collectible (falling platforms) |
-| InitSpecialPickupEntity | 0x8003CFD8 | Special ammo (types 24, 118) |
+| InitEatMonkey | 0x8003FE90 | Variant collectible (falling platforms) |
+| InitJumpMonkey | 0x8003CFD8 | Special ammo (types 24, 118) |
 | InitScaledPlatformEntity | 0x80041BD8 | Scaled/trigger platforms |
 | InitFloatingPlatformEntity | 0x80045EE4 | Floating platforms (types 39, 52) |
 | InitSuperWillieCollectible | 0x8003E0FC | Super Willie heads |
-| InitScaleResetCollectible | 0x8002F1C8 | Yellow chevron (type 29) |
+| InitGrowCollectible | 0x8002F1C8 | Yellow chevron (type 29) |
 | InitTriggerZoneEntity | 0x800441AC | Trigger zones (85, 104, 105) |
 | InitGridLineEntity | 0x80035EBC | Grid helpers (89, 97, 98, 110, 111) |
 | InitDirectionalScaledEntity | ??? | Types 37, 38 |
-| InitSoundEmittingEnemy | ??? | Types 47, 48 |
+| InitHeadShooterMonkey | ??? | Types 47, 48 |

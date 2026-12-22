@@ -150,7 +150,7 @@ When player presses R1 with `g_pPlayerState[0x16] > 0`:
 These collectibles send messages to other entities instead of modifying PlayerState:
 
 ### TriggerCollectible100C
-- **Callback**: `TriggerCollectible100CTickCallback` @ 0x8002f03c
+- **Callback**: `CollectibleShrinkTickCallback` @ 0x8002f03c
 - **Effect**: Sends message 0x100C to player entity (GameState+0x2C)
 - **Sound**: 0x62000441
 - **Use**: Triggers events/switches

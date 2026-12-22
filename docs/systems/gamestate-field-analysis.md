@@ -41,7 +41,7 @@ entity tick/render lists at `+0x1C/+0x20`, not separate list heads here.
 | 0x14 | reserved14 | ptr | Reserved/no confirmed decompiler reader; not a layer-list head |
 | 0x18 | postRenderCallbackContext | ptr | Context whose callback at `ctx+0x1C` is invoked after rendering |
 
-**Source:** `TriggerCollectible100CTickCallback` dispatches through `+0x08/+0x0C`.
+**Source:** `CollectibleShrinkTickCallback` dispatches through `+0x08/+0x0C`.
 `main @ 0x800828B0` calls through `postRenderCallbackContext+0x1C` after
 `RenderEntities` and `DrawSync(0)`.
 

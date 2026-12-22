@@ -57,7 +57,7 @@ UPDATES = {
     0xc9387d8c: ('1970 hamster collectible (CLOU level variant)',
                  'HIGH', 'Used in TeleporterActivate context; CLOU level only'),
     0x08624580: ('Small green chevron/triangle pickup',
-                 'HIGH', 'Used by TriggerCollectible100CTickCallback (line 28933); plays FX 0x62000441'),
+                 'HIGH', 'Used by CollectibleShrinkTickCallback (line 28933); plays FX 0x62000441'),
     0x800da102: ('Klogg boss death animation frame 1',
                  'HIGH', 'KloggDeath cohort; KloggDeathEventHandler. KLOG level only'),
     0x800da116: ('Klogg boss death animation frame 2',

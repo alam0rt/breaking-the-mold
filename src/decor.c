@@ -67,7 +67,7 @@ Entity *EntityCollision_FlagAndDispatch(SpecialTriggerEntity *e, u32 event) {
         e->sprite.base.collisionMask = 0;
         r = &e->sprite.base;
     }
-    if (event == EVT_TICK) {
+    if (event == EVT_ANIM_END) {
         EntityProcessCallbackQueue(&e->sprite.base);
     }
     return r;

@@ -11,7 +11,7 @@
 
 typedef unsigned int u32_;
 
-u32_ D_8009B214[5] asm("D_8009B214") = {   /* type-009 platform decor */
+u32_ D_8009B214[5] asm("D_8009B214") = {   /* type-009 checkpoint flag */
     0x91106183, 0x980861A3, 0x880161A7, 0x09406D8A, 0
 };
 u32_ D_8009B228[3] asm("D_8009B228") = {   /* InitHamsterCollectible */
@@ -27,7 +27,7 @@ u32_ D_8009B4EC[7] asm("D_8009B4EC") = {   /* type-041 jumping skullmonkey */
     0x60B9BCBD, 0x60A91C9C, 0x60AA1C9C, 0x60B93CBD, 0x61A91C9C,
     0x62AA1C9C, 0
 };
-u32_ D_8009B54C[4] asm("D_8009B54C") = {   /* types 106/107/108 falling platform */
+u32_ D_8009B54C[4] asm("D_8009B54C") = {   /* types 106/107/108 eating monkey */
     0x60181A0C, 0x611C5804, 0x400C9A1D, 0
 };
 u32_ D_8009B6A4[3] asm("D_8009B6A4") = {   /* types 085/104/105 trigger zone */

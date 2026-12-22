@@ -111,13 +111,13 @@ Bit-field encoding lookup table for the password system. Used to map PlayerState
 
 | Address | Entries | Name | Init Function |
 |---------|---------|------|---------------|
-| 0x8009B4DC | 4 | g_SpecialPickupSprites | InitSpecialPickupEntity @ 0x8003cfd8 |
-| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | InitWalkingCollectibleEnemy @ 0x8003d638 |
+| 0x8009B4DC | 4 | g_SpecialPickupSprites | InitJumpMonkey @ 0x8003cfd8 |
+| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | InitJumpMonkey2 @ 0x8003d638 |
 | 0x8009B508 | 7 | g_TempestPulsingMonkeySprites | InitTempestPulsingMonkey @ 0x8003e0fc |
-| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | InitSoundEmittingEnemy @ 0x8003e950 |
+| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | InitHeadShooterMonkey @ 0x8003e950 |
 | 0x8009B530 | 3 | g_CutEntitySprites_UNUSED | **CUT CONTENT** - sprite IDs not in BLB |
-| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | InitLevelStateCollectible @ 0x8003f704 |
-| 0x8009B54C | 4 | g_CollectibleVariantSprites | InitCollectibleVariant @ 0x8003fe90 |
+| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | InitPokeMonkey @ 0x8003f704 |
+| 0x8009B54C | 4 | g_CollectibleVariantSprites | InitEatMonkey @ 0x8003fe90 |
 
 ### Boss Sprite Tables (0x8009BA48 - 0x8009BAE4)
 

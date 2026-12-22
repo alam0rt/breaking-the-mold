@@ -13,7 +13,7 @@
  * ---------------------------------------------------------------------------*/
 #include "common.h"
 
-extern void EntityStateSetWalk(void *e);
+extern void WalkerState_Idle(void *e);
 extern void SetAnimationTargetFrameIndex(void *e, s32 frame);
 extern int rand(void);
 
@@ -51,7 +51,7 @@ void *EntityEventHandlerWithDelayedWalk(void *arg0, s32 eventId, s32 a2, s32 sou
             return ret;
         }
         e[0x112] = (rand() & 0xF) + 8;
-        EntityStateSetWalk(e);
+        WalkerState_Idle(e);
     }
     return ret;
 }

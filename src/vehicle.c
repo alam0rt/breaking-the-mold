@@ -66,7 +66,7 @@ s32 PlatformEvent_CollisionAndQueue(Entity *entity, u32 event, u32 arg2, u32 arg
     s32 result;
     u32 maskedEvent = event & 0xFFFF;
     result = PlatformEntityOnCollision(entity, maskedEvent, arg2, arg3);
-    if (maskedEvent == EVT_TICK) {
+    if (maskedEvent == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
         return result;
     }
@@ -83,7 +83,7 @@ s32 PlatformEvent_CollisionAndQueue(Entity *entity, u32 event, u32 arg2, u32 arg
  * the generic post-tick wakeup, not strictly animation.
  */
 s32 PlatformEvent_QueueOnAnimReady(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;

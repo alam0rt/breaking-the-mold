@@ -109,8 +109,8 @@ own two SPU voices at `+0x128` (rolling loop) and `+0x12C` (impact /
 short loop).
 
 The companion Glenn Yntis mini-boss (GLEN level) uses a different audio
-path: `HazardActivateWithSound` plays sound `0x7A318245` and
-`HazardIdleWithSound` plays `0x62318245` — both belong to the
+path: `GlennYntisState_Idle` plays sound `0x7A318245` and
+`GlennYntisState_Hit1` plays `0x62318245` — both belong to the
 GLEN-level audio cluster
 (`docs/gist/asset-system/sister_clusters.json`). Shriney Guard does
 not reach those.

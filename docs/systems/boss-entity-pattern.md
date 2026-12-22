@@ -198,7 +198,7 @@ void BossDeathState(entity) {
 
 **Mechanic**: Butt-bounce to damage when vulnerable
 
-**Phases**: Uses `EnemyIdleTimerState` for pacing between attacks
+**Phases**: Uses `KloggState_Idle` for pacing between attacks
 
 **Special**: `MonkeyMageState_Attack` (0x80048e2c) was once listed here as a Klogg chase; it plays `SQ_BOSS_WIZARD_ATTACK_01` and belongs to the Monkey Mage
 

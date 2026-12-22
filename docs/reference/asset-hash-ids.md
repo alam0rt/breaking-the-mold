@@ -852,7 +852,7 @@ likely collisions (`FX_PLAYER_SWIM_PRE` — sprite-container id used as clayball
 `FX_OBJECT_ELEVATOR` — player-swim/HUD usage). Suffix-gap prediction over the 658-id universe
 (per-guess FP ≈ 1.5e-7) added the `FX_BOSS_YNT_*` audio family (5), the cross-corroborated
 SHRINK pickup sprite+sound pair, `<PICKUP_PREFIX>UNIVERSE_ENEMA_2`, and candidate
-`FX_YNT_FLY_01`. Bonus in-src corroboration: `HazardActivateWithSound` (really Glenn Yntis)
+`FX_YNT_FLY_01`. Bonus in-src corroboration: `GlennYntisState_Idle` (really Glenn Yntis)
 pairs sprite `YNT_IDLE_1` with sound `FX_BOSS_YNT_IDLE_01` in one function. All touched objects
 (`bosses.o`, `pickups.o`) verified byte-identical. **Tally: 177/658 named**
 (167 verified + 8 candidate + 2 ScummVM).
@@ -1252,3 +1252,13 @@ The handler that receives an id says what the name must mean, which gave 18 more
 
 Still open: 0x00784097, 0x10194025, 0x1210cd03, 0x2cca5508, 0x2d09c9e8, 0x50900004, 0x51c3884e, 0x84100084, 0x8b015a51, 0xae25c42a. Every mix of up to four words from the project's
 own names (503 words) gave only noise, so these need a word not seen elsewhere.
+
+### Round 33 (2026-12-22): elevator sound restored, enemy functions renamed
+
+`FX_OBJECT_ELEVATOR` (0x06e0a824) is verified again; the 2026-07-02 demotion rested on a
+misnamed function. Its only user is now `PlayerStateInit_Elevator`, entered when the player
+touches collision tile 0x53, which lifts him until the tile ends. Tile 0x53 occurs in 10 of
+the 11 stages that ship the sound (EVIL stage 4 has the sound only) and in no other stage.
+
+Enemy, pickup and boss state functions were renamed after the sprite each one installs, e.g.
+the `Collectible*State` functions were the poking skullmonkey (`PokeMonkeyState_*`).

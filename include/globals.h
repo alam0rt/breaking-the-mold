@@ -95,16 +95,16 @@ extern u8 g_MenuBackgroundColorTable[15];
  * COLLECTIBLE SPRITE TABLES
  * ============================================================================= */
 
-/* Special pickup sprites (4 entries) - InitSpecialPickupEntity @ 0x8003cfd8 */
+/* Special pickup sprites (4 entries) - InitJumpMonkey @ 0x8003cfd8 */
 extern u32 g_SpecialPickupSprites[4];         /* 0x8009B4DC */
 
-/* Walking collectible sprites (7 entries) - InitWalkingCollectibleEnemy @ 0x8003d638 */
+/* Walking collectible sprites (7 entries) - InitJumpMonkey2 @ 0x8003d638 */
 extern u32 g_WalkingCollectibleSprites[7];    /* 0x8009B4EC */
 
 /* Tempest pulsing monkey sprites (7 entries) - InitTempestPulsingMonkey @ 0x8003e0fc */
 extern u32 g_TempestPulsingMonkeySprites[7];  /* 0x8009B508 */
 
-/* Sound emitting enemy sprites (3 entries) - InitSoundEmittingEnemy @ 0x8003e950 */
+/* Sound emitting enemy sprites (3 entries) - InitHeadShooterMonkey @ 0x8003e950 */
 extern u32 g_SoundEmittingEnemySprites[3];    /* 0x8009B524 */
 
 /* CUT CONTENT - Unused sprite IDs not in BLB
@@ -112,10 +112,10 @@ extern u32 g_SoundEmittingEnemySprites[3];    /* 0x8009B524 */
  */
 extern u32 g_CutEntitySprites_UNUSED[3];
 
-/* Level state collectible sprites (4 entries) - InitLevelStateCollectible @ 0x8003f704 */
+/* Level state collectible sprites (4 entries) - InitPokeMonkey @ 0x8003f704 */
 extern u32 g_LevelStateCollectibleSprites[4]; /* 0x8009B53C */
 
-/* Collectible variant sprites (4 entries) - InitCollectibleVariant @ 0x8003fe90 */
+/* Collectible variant sprites (4 entries) - InitEatMonkey @ 0x8003fe90 */
 extern u32 g_CollectibleVariantSprites[4];    /* 0x8009B54C */
 
 /* =============================================================================

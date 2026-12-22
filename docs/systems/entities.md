@@ -484,11 +484,11 @@ Enemies use a state machine pattern driven by the tick callback and event handle
 
 | State | Function | Address | Behavior |
 |-------|----------|---------|----------|
-| Patrol | `EnemyPatrolState` | 0x8003dd20 | Walk in direction, check edges |
-| Falling | `InitEnemyFallingState` | 0x8003de08 | Apply gravity, check ground |
-| Death | `EnemyDeathState` | 0x8003defc | Spawn particles, destroy |
-| Idle Timer | `EnemyIdleTimerState` | 0x8004e9f4 | Wait for timer, then activate |
-| Sprite | `EnemySpriteState` | 0x8004eac8 | Animation-only state |
+| Patrol | `JumpMonkey2State_Idle` | 0x8003dd20 | Walk in direction, check edges |
+| Falling | `JumpMonkey2State_JumpA` | 0x8003de08 | Apply gravity, check ground |
+| Death | `JumpMonkey2State_JumpB` | 0x8003defc | Spawn particles, destroy |
+| Idle Timer | `KloggState_Idle` | 0x8004e9f4 | Wait for timer, then activate |
+| Sprite | `KloggState_Hit` | 0x8004eac8 | Animation-only state |
 | Defeat | `KloggDefeatState` | 0x8004eb94 | Post-death cleanup |
 
 ### Enemy Tick Patterns
@@ -1609,7 +1609,7 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 
 **Collectible System** (0x80045fac - 0x800465e0):
 - `CollectibleScaledTickCallback` - Visibility based on game mode
-- `InitItemRevealState` - Sparkle reveal animation
+- `SmallBirdState_Turn` - Sparkle reveal animation
 
 **Sound Emitter System** (0x8004591c - 0x8004598c):
 - `SoundEmitterDestroyCallback` - Stop SPU voice on destroy

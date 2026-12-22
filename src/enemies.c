@@ -35,13 +35,13 @@
  * all multi-slot installers. The named `m1`/`fn` locals still drive register
  * coloring (Quirk 6b: fn -> $v1, -1 -> $v0).
  *
- * Single-slot tail installers (e.g. EnemySetWalkSprite) need TWO boundaries:
+ * Single-slot tail installers (e.g. FlyingBirdState_Fly) need TWO boundaries:
  * one before `fn = ...;` (pins `sw ra`) and one between `fn` and the slot
  * stores (pins fn coloring).
  *
  * Cases still using the explicit `__asm__ volatile` fn-barrier:
- *   - rand-conditional fn pointers (LaserMonkeyIdleState, etc.)
- *   - register-asm sprite-id patterns (InitEnemyAnimatedWithDeathSpawn)
+ *   - rand-conditional fn pointers (JumpMonkeyState_Jump, etc.)
+ *   - register-asm sprite-id patterns (EatMonkeyState_Run)
  *   - pointer-coalesce barriers (Quirk 6i, e.g. InitScrollingLayerEntity)
  * -------------------------------------------------------------------------- */
 #define SLOT_CLEAR(scratch, dest_field) ( \
@@ -75,10 +75,10 @@ extern void CollectibleTickCallback(Entity *e);
 extern void CollectibleTickFinnMode(Entity *e);
 extern s32 EntityEventHandlerIdle(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern s32 EntityEventHandlerWalk(Entity *e, u16 event, u32 arg2, u32 arg3);
-extern void EntityStateSetWalk(Entity *e);
+extern void WalkerState_Idle(Entity *e);
 extern void SoundEmitterTickCallback(Entity *e);
-extern void AnimatedEntityToggleSpriteA(Entity *e);
-extern void AnimatedEntityToggleSpriteB(Entity *e);
+extern void HeadShooterMonkeyState_Regrow(Entity *e);
+extern void HeadShooterMonkeyState_Shoot(Entity *e);
 extern void SetAnimationTargetFrameIndex(Entity *e, s32 id);
 extern void SetAnimationLoopFrameIndex(Entity *e, s32 frame);
 extern void SetAnimationFrameCallback(Entity *e, u32 packed);
@@ -125,7 +125,7 @@ extern void RemoveEntityFromAllLists(GameState *gs, s32 idx);
 extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 extern void EntitySetCallback(Entity *e, u32 marker, EntityCallback fn);
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
-extern void AIEntityRandomBehaviorTick(Entity *e);
+extern void WalkerIdleTick(Entity *e);
 extern s32 EntityEventHandlerWithRandomWalk(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern s32 EntityEventHandlerWithDelayedWalk(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern s32 EntityEventHandlerSpawnProjectile(Entity *e, u32 event, u32 arg2, u32 arg3);
@@ -146,7 +146,7 @@ extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, u32 packedXY, u8 fa
 #define PARTICLE_POSITION(p) (p)
 extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, ParticlePosition pos, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
 #endif
-extern void TripleLaserMonkeyDeathTick(Entity *e);
+extern void JumpMonkeyTick(Entity *e);
 extern s32 EntityEventHandler0x1001_1002_1008(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern s32 EntityEventHandler0x1001_1002_1008_V2(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern void EntityGroundSnapWithAnimation(Entity *e);
@@ -159,14 +159,14 @@ void EntityUpdateWithCollisionWrapper(Entity *e);
 void FreeEntityNoTeardown_80045eb4(Entity *e, u32 size);
 void FreeEntityNoTeardown_80046d28(Entity *e, u32 size);
 void StartAnimationSequence(SpriteEntity *entity, s32 animData, s16 startFrame);
-void LaserMonkeyIdleState(Entity *e);
-void InitEnemyFallingState(Entity *e);
+void JumpMonkeyState_Jump(Entity *e);
+void JumpMonkey2State_JumpA(Entity *e);
 void EnemyDeathWithParticles(Entity *e);
-void CollectibleIdleState(Entity *e);
-void InitConditionalCollectibleEntity(Entity *e);
-void CollectibleWalkState(Entity *e);
+void PokeMonkeyState_Poke(Entity *e);
+void PokeMonkeyState_IdleAlt(Entity *e);
+void PokeMonkeyState_Idle(Entity *e);
 void InitEntityWithDeathSpawn(Entity *e);
-void InitEnemyAnimatedWithDeathSpawn(Entity *e);
+void EatMonkeyState_Run(Entity *e);
 void ProjectilePathFollowerTick(Entity *e);
 void EntityTimedStateSwitchTick(Entity *e);
 void EntityUpdateWithCollisionOffscreen(Entity *e);
@@ -254,7 +254,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", CollectibleTickFinnMode);
  *   EVT_SET_READY    - mark ready.
  *   EVT_TOKEN_CLAIM  - claim the token if free, returning 1 on success.
  * (NAME reflects the installing state, not behavior — see EntityEventHandlerIdle
- * for the identical logic + an EVT_TICK callback-queue pump.) */
+ * for the identical logic + an EVT_ANIM_END callback-queue pump.) */
 s32 EntityEventHandlerWalk(Entity *e, u16 event, u32 unused, u32 attacker) {
     u8 *e8 = (u8 *)e;
     s32 result = 0;
@@ -280,7 +280,7 @@ s32 EntityEventHandlerWalk(Entity *e, u16 event, u32 unused, u32 attacker) {
 }
 
 /* Attack-token arbitration installed while IDLE — identical token/ready logic
- * to EntityEventHandlerWalk, plus it pumps the callback queue on EVT_TICK (so
+ * to EntityEventHandlerWalk, plus it pumps the callback queue on EVT_ANIM_END (so
  * an idle enemy still advances its queued state transitions). */
 s32 EntityEventHandlerIdle(Entity *e, u16 event, u32 unused, u32 attacker) {
     u8 *e8 = (u8 *)e;
@@ -303,7 +303,7 @@ s32 EntityEventHandlerIdle(Entity *e, u16 event, u32 unused, u32 attacker) {
         }
         break;
     }
-    if (event == EVT_TICK) {
+    if (event == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return result;
@@ -321,7 +321,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", CreateCollectibleWithFlags);
  * two rand() results are packed as (X | Y<<16) into one InitParticleEntity arg;
  * the spawned particle's TPage is computed via GetTPage(colorMode, 1,
  * vramX & ~0x3F, vramY & ~0xFF) using the same s32-locals idiom as
- * InitCollectibleEntity_Alt.
+ * InitFireBall.
  *
  * SHELVED — instruction-exact (141==141) and behaviourally complete, but three
  * cc1 scheduling/coloring residuals remain that neither do-while fences, the
@@ -347,9 +347,9 @@ void TimedSparkleCollectibleTick(TimedCollectibleEntity *e) {
     CollectibleSparkleTickCallback((Entity *)e);
 }
 
-void EntityStateSetIdle(Entity *e);
-void EntityStateSetRandomBehavior(Entity *e);
-void EntityStateSetAttack(EnemyTimerStateEntity *e);
+void WalkerState_IdleBlink(Entity *e);
+void WalkerState_IdleBob(Entity *e);
+void WalkerState_IdleAlt(EnemyTimerStateEntity *e);
 
 /* Per-tick AI driver for the "random behavior" ground enemy (the standard
  * Skullmonkey). Counts down walkDelay (+0x112); when it expires, re-rolls the
@@ -357,17 +357,17 @@ void EntityStateSetAttack(EnemyTimerStateEntity *e);
  * otherwise a coin flip between idle and a fresh random behavior. Independently
  * counts down stateTimer (+0x104) to flush the queued-state slot, then runs the
  * shared sparkle/render tick. */
-void AIEntityRandomBehaviorTick(Entity *arg) {
+void WalkerIdleTick(Entity *arg) {
     EnemyTimerStateEntity *e = (EnemyTimerStateEntity *)arg;
     if (e->walkDelay != 0) {
         e->walkDelay -= 1;
         if (e->walkDelay == 0) {
             if (((u8 *)e)[0x118] != 0 && (rand() & 1)) {
-                EntityStateSetAttack(e);
+                WalkerState_IdleAlt(e);
             } else if (rand() & 1) {
-                EntityStateSetIdle((Entity *)e);
+                WalkerState_IdleBlink((Entity *)e);
             } else {
-                EntityStateSetRandomBehavior((Entity *)e);
+                WalkerState_IdleBob((Entity *)e);
             }
         }
     }
@@ -381,7 +381,7 @@ void AIEntityRandomBehaviorTick(Entity *arg) {
 }
 
 /* Same 0x1001/0x1002/0x1008 switch skeleton as EntityEventHandlerIdle, plus an
- * EVT_TICK countdown on +0x110 (queue at 0, SetAnimationTargetFrameIndex(-1) at 1).
+ * EVT_ANIM_END countdown on +0x110 (queue at 0, SetAnimationTargetFrameIndex(-1) at 1).
  * SHELVED: register-coloring split only — TARGET births `result` in the dead
  * $a2 arg reg during the switch and copies to $s0 only across the post-tick
  * calls; cc1 here keeps `result` in $s0 throughout. Same instruction count,
@@ -389,7 +389,7 @@ void AIEntityRandomBehaviorTick(Entity *arg) {
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandler0x1001_1002_1008);
 
 /* Behaviorally identical to EntityEventHandlerIdle (attack-token arbitration +
- * EVT_TICK callback-queue pump) — a second copy at its own address. NAME is a
+ * EVT_ANIM_END callback-queue pump) — a second copy at its own address. NAME is a
  * placeholder (the hash is just the three handled event ids 0x1001/2/8); it's
  * really another idle-state token handler. */
 s32 EntityEventHandler0x1001_1002_1008_V2(Entity *e, u16 event, u32 unused, u32 attacker) {
@@ -413,13 +413,13 @@ s32 EntityEventHandler0x1001_1002_1008_V2(Entity *e, u16 event, u32 unused, u32 
         }
         break;
     }
-    if (event == EVT_TICK) {
+    if (event == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return result;
 }
 
-/* Attack-token arbitration (same as Idle) but on EVT_TICK it arms a random
+/* Attack-token arbitration (same as Idle) but on EVT_ANIM_END it arms a random
  * walk-hold timer at +0x112 (rand()&0xF + 8 frames) and transitions the enemy
  * into its walk state — i.e. idle enemies that periodically wander. */
 s32 EntityEventHandlerWithRandomWalk(Entity *e, u16 event, u32 unused, u32 attacker) {
@@ -442,14 +442,14 @@ s32 EntityEventHandlerWithRandomWalk(Entity *e, u16 event, u32 unused, u32 attac
         }
         break;
     }
-    if (event == EVT_TICK) {
+    if (event == EVT_ANIM_END) {
         ((u8 *)e)[0x112] = (rand() & 0xF) + 8;
-        EntityStateSetWalk(e);
+        WalkerState_Idle(e);
     }
     return result;
 }
 
-/* Idle-skeleton switch + EVT_TICK delay countdown (rand/SetWalk at 0,
+/* Idle-skeleton switch + EVT_ANIM_END delay countdown (rand/SetWalk at 0,
  * SetAnimationTargetFrameIndex(-1) at 1). SHELVED: same result register-coloring split
  * as EntityEventHandler0x1001_1002_1008 — TARGET births `result` in the dead
  * $a0 arg reg during the switch and copies to $s1 across the post-tick calls;
@@ -491,24 +491,24 @@ void EntityGroundSnapWithAnimation(Entity *e) {
 void EntityStartWalkWithTimer0x2d(EnemyTimerStateEntity *e) {
     e->walkDelay = (rand() & 0xF) + 4;
     e->stateTimer = 0x2D;
-    EntityStateSetWalk((Entity *)e);
+    WalkerState_Idle((Entity *)e);
 }
 
 /* As EntityStartWalkWithTimer0x2d but with a shorter 0xA-frame state timer. */
 void EntityStartWalkWithTimer10(EnemyTimerStateEntity *e) {
     e->walkDelay = (rand() & 0xF) + 4;
     e->stateTimer = 0xA;
-    EntityStateSetWalk((Entity *)e);
+    WalkerState_Idle((Entity *)e);
 }
 
-void EntityStateSetWalk(Entity *e) {
+void WalkerState_Idle(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
     u32 *spriteIds;
     do {} while (0);
     SLOT_CLEAR(slot.s[0], e->renderMarker);
-    fn = AIEntityRandomBehaviorTick;
+    fn = WalkerIdleTick;
     m1 = -1;
     SLOT_STORE(slot.s[0], e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
@@ -517,7 +517,7 @@ void EntityStateSetWalk(Entity *e) {
     SetEntitySpriteId(e, spriteIds[1], 1);
 }
 
-void EntityStateSetIdle(Entity *e) {
+void WalkerState_IdleBlink(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -533,7 +533,7 @@ void EntityStateSetIdle(Entity *e) {
     SetEntitySpriteId(e, spriteIds[3], 1);
 }
 
-/* Same EntityStateSetWalk/Idle 3-slot install idiom (event/render-clear/tick),
+/* Same WalkerState_Idle/Idle 3-slot install idiom (event/render-clear/tick),
  * but the event handler is chosen by rand()&1 (EntityEventHandlerWithRandomWalk
  * vs EntityEventHandlerWalk); tick is TimedSparkleCollectibleTick; sprite from
  * spriteIds[4].
@@ -545,18 +545,20 @@ void EntityStateSetIdle(Entity *e) {
  * into the scheduling gap right after `jal rand`, then conditionally overwrites
  * with RandomWalk — no `j`, 2 instrs shorter, and the freed register cascades
  * v0/v1 -> v1/a0 coloring across every following struct-copy. The matched
- * siblings (EntityStateSetWalk/Idle) only avoid this because their fn is
+ * siblings (WalkerState_Idle/Idle) only avoid this because their fn is
  * unconditional. Permuter (-j4, 240s) plateaus at score 140: its best move is
  * shoving a spurious markerLo store into the else arm to force the diamond, but
  * that is neither correct source nor a byte-match, and the permuter cannot add
  * the missing `j`+`nop`. Draft + permuter outputs kept in
- * nonmatchings/EntityStateSetRandomBehavior. */
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityStateSetRandomBehavior);
+ * nonmatchings/WalkerState_IdleBob. */
+INCLUDE_ASM("asm/nonmatchings/enemies", WalkerState_IdleBob);
 
-/* Enter the ATTACK state: arms the 3-frame state delay, installs the
- * sparkle tick + delayed-walk event handler, swaps to attack sprite
- * (spriteIds[5]), and sets the attack animation (loop/callback frames). */
-void EntityStateSetAttack(EnemyTimerStateEntity *e) {
+/* Walker state: second idle (spriteIds[5]). Loops from START_LOOP and arms
+ * stateDelay = 3 for EntityEventHandlerWithDelayedWalk.
+ *
+ * Walker sprite tables hold run, idle, turn, blink, bob, second idle
+ * (D_8009D9FC and D_8009DA34 skullmonkeys, D_8009DA18 Ynts). */
+void WalkerState_IdleAlt(EnemyTimerStateEntity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -576,10 +578,9 @@ void EntityStateSetAttack(EnemyTimerStateEntity *e) {
     SetAnimationFrameIndex((Entity *)e, 0);
 }
 
-/* Sparkle-collectible "revealed" state: faces dir 2, installs position-offset
- * render + sparkle tick + token-arbitration event handler, swaps to the
- * sparkle sprite (spriteIds[2]) at anim frame 2. */
-void EntityStateSetSparkleCollectible(Entity *e) {
+/* Walker state: turn around (spriteIds[2]). Faces dir 2 and moves by the
+ * animation's own position offsets. */
+void WalkerState_Turn(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -599,29 +600,28 @@ void EntityStateSetSparkleCollectible(Entity *e) {
     SetAnimationFrameIndex(e, 2);
 }
 
-void EntityStateSetSparkle(Entity *e);
+void WalkerState_Run(Entity *e);
 
-/* EntitySetSparkleDelay{3,2,1}: enter the sparkle state with the state-delay
- * counter preset to 3/2/1 frames respectively (staggers multi-sparkle reveals). */
-void EntitySetSparkleDelay3(EnemyTimerStateEntity *e) {
+/* WalkerState_RunDelay{3,2,1}: enter the run state with stateDelay preset
+ * to 3/2/1. */
+void WalkerState_RunDelay3(EnemyTimerStateEntity *e) {
     e->stateDelay = 3;
-    EntityStateSetSparkle((Entity *)e);
+    WalkerState_Run((Entity *)e);
 }
 
-void EntitySetSparkleDelay2(EnemyTimerStateEntity *e) {
+void WalkerState_RunDelay2(EnemyTimerStateEntity *e) {
     e->stateDelay = 2;
-    EntityStateSetSparkle((Entity *)e);
+    WalkerState_Run((Entity *)e);
 }
 
-void EntitySetSparkleDelay1(EnemyTimerStateEntity *e) {
+void WalkerState_RunDelay1(EnemyTimerStateEntity *e) {
     e->stateDelay = 1;
-    EntityStateSetSparkle((Entity *)e);
+    WalkerState_Run((Entity *)e);
 }
 
-/* Sparkle "spawning" state: sets the +0x111 active flag, installs ground-snap
- * render + sparkle tick + token-arbitration event handler, swaps to the first
- * sprite (spriteIds[0]) and starts its sparkle animation. */
-void EntityStateSetSparkle(Entity *e) {
+/* Walker state: run (spriteIds[0]). Sets the +0x111 flag, snaps to the ground
+ * while moving and loops from START_LOOP. */
+void WalkerState_Run(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -690,11 +690,11 @@ void SoundEmitterStunnedTickCallback(SoundEmitterEntity *e) {
     CheckCollectibleOffscreen((Entity *)e);
 }
 
-/* Minimal event handler: pumps the callback queue on EVT_TICK, ignores
+/* Minimal event handler: pumps the callback queue on EVT_ANIM_END, ignores
  * everything else, always returns 0. Installed by entities whose only
  * per-frame need is advancing queued state transitions. */
 s32 EntitySimpleEventPassthrough(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;
@@ -769,7 +769,7 @@ extern u32 D_800A5A78, D_800A5A80;
 extern EntityCallback D_800A5A7C, D_800A5A84;
 extern Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scale);
 
-Entity *InitSpecialPickupEntity(Entity *e, u8 *spawn) {
+Entity *InitJumpMonkey(Entity *e, u8 *spawn) {
     JumpMonkey *monkey = (JumpMonkey *)e;
     CollectibleSpawnData *pos = (CollectibleSpawnData *)spawn;
     PadSlot slot;
@@ -816,7 +816,7 @@ static inline void SpawnJumpMonkeyShot(Entity *e, s16 *pos, s32 direction) {
     AddEntityToSortedRenderList((u8 *)g_pGameState, shot);
 }
 
-void TripleLaserMonkeyDeathTick(Entity *e) {
+void JumpMonkeyTick(Entity *e) {
     JumpMonkey *monkey = (JumpMonkey *)e;
     s16 pos[2];
 
@@ -830,14 +830,14 @@ void TripleLaserMonkeyDeathTick(Entity *e) {
     }
 }
 
-/* Triple-laser-monkey tick: fires its queued transition once every 0x80 frames
- * (when the low 7 bits of the global frame counter match this entity's phase
- * offset), then runs the per-frame death/laser tick. */
-void TripleLaserMonkeyConditionalTick(ConditionalPhaseEntity *e) {
+/* Jumping-monkey idle tick: runs its queued transition once every 0x80 frames
+ * (when the low 7 bits of the global frame counter match this entity's phase),
+ * then the common tick, which fires three shots on death for type 118. */
+void JumpMonkeyIdleTick(ConditionalPhaseEntity *e) {
     if ((g_pGameState->frame_counter & 0x7F) == e->framePhase) {
         EntityProcessCallbackQueue((Entity *)e);
     }
-    TripleLaserMonkeyDeathTick((Entity *)e);
+    JumpMonkeyTick((Entity *)e);
 }
 
 s32 EntityEventHandlerWithCountdownToWalk(Entity *e, u16 event, u32 unused, u32 attacker) {
@@ -865,7 +865,7 @@ s32 EntityEventHandlerWithCountdownToWalk(Entity *e, u16 event, u32 unused, u32 
         break;
     }
     saved = result;
-    if (event == EVT_TICK && --((JumpMonkey *)e)->countdown == 0) {
+    if (event == EVT_ANIM_END && --((JumpMonkey *)e)->countdown == 0) {
         FSM_REG(u32, tag, "$5") = FE_CONTINUE;
         FSM_KEEP_LIVE(tag);
         SetAnimationFrameCallback(e, tag);
@@ -877,31 +877,31 @@ s32 EntityEventHandlerWithCountdownToWalk(Entity *e, u16 event, u32 unused, u32 
     return saved;
 }
 
-void LaserMonkeyWalkState(Entity *e) {
+void JumpMonkeyState_Idle(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
     void (*fn)();
 
     do {} while (0);
-    fn = TripleLaserMonkeyConditionalTick;
+    fn = JumpMonkeyIdleTick;
     m1 = -1;
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, SPR_SKULL_NORM_JUMP_IDLE_1, 1);
-    fn = LaserMonkeyIdleState;
+    fn = JumpMonkeyState_Jump;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
 
-void InitTripleLaserMonkeyAttackState(Entity *e) {
+void JumpMonkeyState_IdleLook(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
     void (*fn)();
 
     do {} while (0);
-    fn = TripleLaserMonkeyConditionalTick;
+    fn = JumpMonkeyIdleTick;
     m1 = -1;
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     ((u8 *)e)[0x111] = 3;
@@ -909,11 +909,11 @@ void InitTripleLaserMonkeyAttackState(Entity *e) {
     fn = EntityEventHandlerWithCountdownToWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 1);
-    fn = LaserMonkeyIdleState;
+    fn = JumpMonkeyState_Jump;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
 
-void LaserMonkeyIdleState(Entity *e) {
+void JumpMonkeyState_Jump(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -921,18 +921,18 @@ void LaserMonkeyIdleState(Entity *e) {
     void (*nextFn)();
 
     do {} while (0);
-    fn = TripleLaserMonkeyDeathTick;
+    fn = JumpMonkeyTick;
     m1 = -1;
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, 0x60B8BC9C, 1);
     if (rand() & 1) {
-        nextFn = InitTripleLaserMonkeyAttackState;
+        nextFn = JumpMonkeyState_IdleLook;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch instead of being hoisted above the if (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     } else {
-        nextFn = LaserMonkeyWalkState;
+        nextFn = JumpMonkeyState_Idle;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch instead of being hoisted above the if (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     }
@@ -944,8 +944,8 @@ extern u32 D_800A5A88;
 extern EntityCallback D_800A5A8C;
 
 /* Type 41 uses the second jumping skullmonkey bank, alternating between
- * two sets of jump frames each time InitEnemyFallingState runs. */
-Entity *InitWalkingCollectibleEnemy(Entity *e, u8 *spawn) {
+ * two sets of jump frames each time JumpMonkey2State_JumpA runs. */
+Entity *InitJumpMonkey2(Entity *e, u8 *spawn) {
     CollectibleSpawnData *pos = (CollectibleSpawnData *)spawn;
     u8 tile;
     FSM_REG(Entity *, arg, "$4");
@@ -1064,8 +1064,8 @@ s32 EntityEventHandlerSpawnParticle(Entity *e, u32 rawEvent, u32 tag, u32 attack
         }
         break;
     }
-    if (event == EVT_TICK) EntityProcessCallbackQueue(e);
-    if (event == EVT_SPAWN && tag == FE_START_SKULL_GUTS) {
+    if (event == EVT_ANIM_END) EntityProcessCallbackQueue(e);
+    if (event == EVT_ANIM_FRAME && tag == FE_START_SKULL_GUTS) {
         ParticlePosition pos;
         Entity *particle;
         pos.x = e->worldX;
@@ -1156,7 +1156,7 @@ void EntityFallingGravityWithCollision(Entity *e) {
     }
 }
 
-void EnemyPatrolState(Entity *e) {
+void JumpMonkey2State_Idle(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PaddedSlotPair slot;
     s16 m1;
@@ -1189,13 +1189,13 @@ void EnemyPatrolState(Entity *e) {
         spriteId = SPR_SKULL_NORM_JUMP_IDLE_2;
     }
     SetEntitySpriteId(callArg, spriteId, 1);
-    fn = InitEnemyFallingState;
+    fn = JumpMonkey2State_JumpA;
     do {} while (0);
     m2 = -1;
     SLOT_STORE(slot.s[0], se->queuedStateMarker, m2, fn);
 }
 
-void InitEnemyFallingState(Entity *e) {
+void JumpMonkey2State_JumpA(Entity *e) {
     PadSlot slot;
     register void (*renderFn)() PSX_REG("$3");
     register void (*tickFn)() PSX_REG("$7");
@@ -1225,7 +1225,7 @@ void InitEnemyFallingState(Entity *e) {
     SLOT_STORE(slot.s, e->renderMarker, m1, renderFn);
     SLOT_STORE(slot.s, e->tickMarker,   m1, tickFn);
     SLOT_STORE(slot.s, e->eventMarker,  m1, eventFn);
-    /* See EnemyPatrolState for why $a0 is pinned early and $a1 is clobbered. */
+    /* See JumpMonkey2State_Idle for why $a0 is pinned early and $a1 is clobbered. */
     callArg = e;
     if (((u8 *)e)[0x119]) {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
@@ -1242,7 +1242,7 @@ void InitEnemyFallingState(Entity *e) {
     SetAnimationFrameIndex(e, 0);
 }
 
-void EnemyDeathState(Entity *e) {
+void JumpMonkey2State_JumpB(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PaddedSlotPair slot;
     s16 m1;
@@ -1259,7 +1259,7 @@ void EnemyDeathState(Entity *e) {
     SLOT_STORE(slot.s[0], e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s[0], e->eventMarker, m1, fn);
-    /* See EnemyPatrolState for why $a0 is pinned early and $a1 is clobbered. */
+    /* See JumpMonkey2State_Idle for why $a0 is pinned early and $a1 is clobbered. */
     callArg = e;
     if (((u8 *)e)[0x119]) {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
@@ -1271,7 +1271,7 @@ void EnemyDeathState(Entity *e) {
         spriteId = SPR_SKULL_NORM_JUMP_2_B_2;
     }
     SetEntitySpriteId(callArg, spriteId, 1);
-    fn = EnemyPatrolState;
+    fn = JumpMonkey2State_Idle;
     do {} while (0);
     m2 = -1;
     SLOT_STORE(slot.s[0], se->queuedStateMarker, m2, fn);
@@ -1292,7 +1292,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", InitSnoBloEnemy);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnProjectile);
 
-void InitCollectibleTimer0x1e_SpriteC(TimedCollectibleEntity *e) {
+void ShootMonkeyState_IdleHigh30(TimedCollectibleEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1306,7 +1306,7 @@ void InitCollectibleTimer0x1e_SpriteC(TimedCollectibleEntity *e) {
     SetEntitySpriteId((Entity *)e, 0x6B9A6F, 1);
 }
 
-void InitCollectibleTimer0x1e(TimedCollectibleEntity *e) {
+void ShootMonkeyState_IdleLow30(TimedCollectibleEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1320,7 +1320,7 @@ void InitCollectibleTimer0x1e(TimedCollectibleEntity *e) {
     SetEntitySpriteId((Entity *)e, 0x21A81D54, 1);
 }
 
-void InitCollectibleTimer0x3c_SpriteA(TimedCollectibleEntity *e) {
+void ShootMonkeyState_IdleHigh60(TimedCollectibleEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1334,7 +1334,7 @@ void InitCollectibleTimer0x3c_SpriteA(TimedCollectibleEntity *e) {
     SetEntitySpriteId((Entity *)e, 0x6B9A6F, 1);
 }
 
-void InitCollectibleTimer0x3c_SpriteB(TimedCollectibleEntity *e) {
+void ShootMonkeyState_IdleLow60(TimedCollectibleEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1348,7 +1348,7 @@ void InitCollectibleTimer0x3c_SpriteB(TimedCollectibleEntity *e) {
     SetEntitySpriteId((Entity *)e, 0x21A81D54, 1);
 }
 
-void InitShooterEnemyStateA(EnemyTimerStateEntity *e) {
+void ShootMonkeyState_ShootHigh(EnemyTimerStateEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1362,7 +1362,7 @@ void InitShooterEnemyStateA(EnemyTimerStateEntity *e) {
     SetEntitySpriteId((Entity *)e, 0xA0299A4D, 1);
 }
 
-void InitShooterEnemyStateB(EnemyTimerStateEntity *e) {
+void ShootMonkeyState_ShootLow(EnemyTimerStateEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1376,7 +1376,7 @@ void InitShooterEnemyStateB(EnemyTimerStateEntity *e) {
     SetEntitySpriteId((Entity *)e, 0x21229C5C, 1);
 }
 
-void InitCollectibleIdleState(Entity *e) {
+void ShootMonkeyState_Raise(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1389,7 +1389,7 @@ void InitCollectibleIdleState(Entity *e) {
     SetEntitySpriteId(e, 0x53209C1C, 1);
 }
 
-void InitCollectibleIdleStateB(Entity *e) {
+void ShootMonkeyState_Lower(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1418,23 +1418,23 @@ void StartAnimSequence9Frames(SpriteEntity *e) {
     StartAnimationSequence(e, (s32)ENEMY_ANIM_SEQUENCE_9_FRAME_DATA, 9);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitSoundEmittingEnemy);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitHeadShooterMonkey);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnWalkingEnemy);
 
-/* Animated-decor toggle state A: half of a bidirectional A<->B sprite
- * toggle (entity types 112-114 "AnimatedDecor", e.g. SoundPlatform).
+/* Head-shooting monkey: regrow its head (SQ_SKULL_NORM_SHOOT_HEAD_REGROW_1).
+ * Alternates with HeadShooterMonkeyState_Shoot (entity types 47/48).
  * Reads the extended EntityDefinition pointer at +0x100 to pick a
- * "speed/step" byte: 8 if entityType == 0x2F (SoundPlatform family),
- * otherwise 3 - stored at +0x110. Then loads the variant-A sprite
+ * "speed/step" byte: 8 if entityType == 0x2F (type 47),
+ * otherwise 3 - stored at +0x110. Then loads the regrow sprite
  * (0x35289FAE) and standard animation triad, and queues B as the next
  * state so the next pulse swaps to the sister function.
  *
  * Pulling the entityType field into a u16 temp before the compare colors the
  * (8|3) result into $v0 to match TARGET (cc1 picks $a0 with an inline field
  * read); the do{}while(0) after the store keeps it ahead of the call setup.
- * (Same recipe cracked the sister AnimatedEntityToggleSpriteB via permuter.) */
-void AnimatedEntityToggleSpriteA(Entity *e) {
+ * (Same recipe cracked the sister HeadShooterMonkeyState_Shoot via permuter.) */
+void HeadShooterMonkeyState_Regrow(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1448,7 +1448,7 @@ void AnimatedEntityToggleSpriteA(Entity *e) {
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
-    fn = AnimatedEntityToggleSpriteB;
+    fn = HeadShooterMonkeyState_Shoot;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -1457,14 +1457,14 @@ void AnimatedEntityToggleSpriteA(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s; }
 }
 
-/* Animated-decor toggle state B: the sister of AnimatedEntityToggleSpriteA.
+/* Head-shooting monkey: shoot its head. The sister of HeadShooterMonkeyState_Regrow.
  * Same (8 if entityType==0x2F else 3) speed byte at +0x110, loads the
- * variant-B sprite (0x212A9C2D) + standard animation triad, and queues A as
+ * shoot sprite (0x212A9C2D) + standard animation triad, and queues A as
  * the next state so the following pulse swaps back. The entityType field is
  * pulled into a u16 temp before the compare so cc1 colors the (8|3) result
  * into $v0 (matching TARGET) instead of $a0; the do{}while(0) after the store
  * keeps the +0x110 write ahead of the SetEntitySpriteId argument setup. */
-void AnimatedEntityToggleSpriteB(Entity *e) {
+void HeadShooterMonkeyState_Shoot(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1478,7 +1478,7 @@ void AnimatedEntityToggleSpriteB(Entity *e) {
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
-    fn = AnimatedEntityToggleSpriteA;
+    fn = HeadShooterMonkeyState_Regrow;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -1487,13 +1487,9 @@ void AnimatedEntityToggleSpriteB(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s; }
 }
 
-/* Enemy state init for the "looping animation" mode (e.g. a fan, spinning
- * thing, or animated decor): sets the +0x110 byte flag, switches sprite
- * to 0x212A9C2D, configures the animation loop range + sprite callback,
- * resets the frame index, and installs AnimatedEntityToggleSpriteA on the
- * queued-state slot (+0x98) so the next state pulse toggles the second
- * sprite. */
-void EnemySetLoopingAnimation(Entity *e) {
+/* Head-shooting monkey: first shot after init (SQ_SKULL_NORM_SHOOT_HEAD_1).
+ * Queues HeadShooterMonkeyState_Regrow, which then alternates with _Shoot. */
+void HeadShooterMonkeyState_ShootFirst(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1503,7 +1499,7 @@ void EnemySetLoopingAnimation(Entity *e) {
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
-    fn = AnimatedEntityToggleSpriteA;
+    fn = HeadShooterMonkeyState_Regrow;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -1556,7 +1552,7 @@ void SoundEmitterIdleTickCallback(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityPathFollowerWithTriggerZone);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitLevelStateCollectible);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitPokeMonkey);
 
 void ConditionalCollectibleTick(ConditionalPhaseEntity *e) {
     if ((g_pGameState->frame_counter & 0x7F) == e->framePhase) {
@@ -1567,7 +1563,7 @@ void ConditionalCollectibleTick(ConditionalPhaseEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerCountdownToWalkWithSprite);
 
-void CollectibleWalkState(Entity *e) {
+void PokeMonkeyState_Idle(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -1580,11 +1576,11 @@ void CollectibleWalkState(Entity *e) {
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, 0xED209C94, 1);
-    fn = CollectibleIdleState;
+    fn = PokeMonkeyState_Poke;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
 
-void InitConditionalCollectibleEntity(Entity *e) {
+void PokeMonkeyState_IdleAlt(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -1602,11 +1598,11 @@ void InitConditionalCollectibleEntity(Entity *e) {
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
-    fn = CollectibleIdleState;
+    fn = PokeMonkeyState_Poke;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
 
-void CollectibleIdleState(Entity *e) {
+void PokeMonkeyState_Poke(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -1621,11 +1617,11 @@ void CollectibleIdleState(Entity *e) {
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, 0x6C289C1C, 1);
     if (rand() & 1) {
-        nextFn = InitConditionalCollectibleEntity;
+        nextFn = PokeMonkeyState_IdleAlt;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     } else {
-        nextFn = CollectibleWalkState;
+        nextFn = PokeMonkeyState_Idle;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     }
@@ -1656,7 +1652,7 @@ void CollectibleFrameConditionalTick(ConditionalPhaseEntity *e) {
     CollectibleTickCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitCollectibleVariant);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitEatMonkey);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitEntityWithDeathSpawn);
 
@@ -1674,15 +1670,15 @@ INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerAnimationSwitch);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerTimerCountdown);
 
-void InitEntityRandomIdleOrAnimated(Entity *e) {
+void EatMonkeyState_PickIdle(Entity *e) {
     if (rand() & 1) {
-        InitEntityState_Animated(e);
+        EatMonkeyState_IdleEat(e);
     } else {
-        InitEntityState_Idle(e);
+        EatMonkeyState_Idle(e);
     }
 }
 
-void InitEntityState_Idle(Entity *e) {
+void EatMonkeyState_Idle(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PaddedSlotPair slot;
     s16 m1;
@@ -1700,18 +1696,18 @@ void InitEntityState_Idle(Entity *e) {
     /* @hack: SLOT_CLEAR routes the scratch-build + struct-value-store through the macro so the marker/fn write order matches the original codegen; see memories/repo/decomp-patterns.md. */
     SLOT_CLEAR(slot.s[0], e->renderMarker);
     if (((u8 *)e)[0x110]) {
-        nextFn = InitEnemyAnimatedWithDeathSpawn;
+        nextFn = EatMonkeyState_Run;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     } else {
-        nextFn = InitEntityRandomIdleOrAnimated;
+        nextFn = EatMonkeyState_PickIdle;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     }
     SLOT_STORE(slot.s[0], se->queuedStateMarker, m1, nextFn);
 }
 
-void InitEnemyAnimatedWithDeathSpawn(Entity *e) {
+void EatMonkeyState_Run(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PaddedSlotPair slot;
     register void (*tickFn)() PSX_REG("$3");
@@ -1736,7 +1732,7 @@ void InitEnemyAnimatedWithDeathSpawn(Entity *e) {
      * is unrelated (this is a generic enemy, not Klaymen). */
     SetAnimationSpriteCallback(e, 0x44D4C8D8); /* NOLINT_ASSET_ID: hash collision */
     SetAnimationFrameIndex(e, 0);
-    fn = InitEntityRandomIdleOrAnimated;
+    fn = EatMonkeyState_PickIdle;
     do {} while (0);
     SLOT_STORE(slot.s[0], se->queuedStateMarker, m1, fn);
     EntitySetCallback(e, ENEMY_ANIMATED_CALLBACK_MARKER, ENEMY_ANIMATED_CALLBACK_FN);
@@ -1748,7 +1744,7 @@ void EntitySetFacingRight(Entity *e) {
     SetEntityFacingDirection(e, 2);
 }
 
-void InitEntityState_Animated(Entity *e) {
+void EatMonkeyState_IdleEat(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PaddedSlotPair slot;
     s16 m1;
@@ -1769,11 +1765,11 @@ void InitEntityState_Animated(Entity *e) {
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     if (((u8 *)e)[0x110]) {
-        nextFn = InitEnemyAnimatedWithDeathSpawn;
+        nextFn = EatMonkeyState_Run;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     } else {
-        nextFn = InitEntityRandomIdleOrAnimated;
+        nextFn = EatMonkeyState_PickIdle;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
         __asm__ volatile("" : "=r"(nextFn) : "0"(nextFn));
     }
@@ -1800,7 +1796,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", ProjectilePathFollowerTick);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", SpawnProjectileEntityDef);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitEntityWithChildSprite);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitHoverRobot);
 
 void DestroyEntityWithSoundAndChild(Entity *e, u32 flags) {
     EntityWithSoundAndChild *child = (EntityWithSoundAndChild *)e;
@@ -1941,7 +1937,7 @@ void DestroyEntityWithChildRemoval(Entity *e, u32 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", TextBoxTickCallback);
 
-Entity *InitCollectibleEntity_Alt(Entity *e, u8 *spawn) {
+Entity *InitFireBall(Entity *e, u8 *spawn) {
     CollectibleSpawnData *spawnData = (CollectibleSpawnData *)spawn;
     PadSlot slot;
     s16 m1;
@@ -2156,7 +2152,7 @@ void CheckAndDisableSpawnDataOffscreen(OffscreenCullEntity *e) {
 }
 
 s32 EntitySimpleEventPassthrough_V2(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;
@@ -2165,7 +2161,7 @@ s32 EntitySimpleEventPassthrough_V2(Entity *entity, u32 event) {
 s32 EntityEventTimerCountdownWithGameState(TimedByteWithTileEntity *e, u32 event) {
     u8 timer;
     u16 tileId;
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         timer = e->timer - 1;
         e->timer = timer;
         if (timer == 0) {
@@ -2390,14 +2386,14 @@ s32 HazardEventHandler_0x1001_V2(Entity *e, u32 ev, u32 a2, u32 a3) {
         EntitySetState(e, HAZARD_READY_STATE_MARKER,
                        HAZARD_READY_STATE_CALLBACK);
     }
-    if (maskedEv == EVT_TICK) {
+    if (maskedEv == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return 0;
 }
 
 s32 EntityEventPassthrough_Event2(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;
@@ -2483,7 +2479,7 @@ void BounceClay_HiddenState(Entity *e) {
     *((u8 *)e->spriteContext + 0xA) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitScaledMovingEntity);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitFireWall);
 
 void TimedEntityTickCallback(TimedByteEntity *e) {
     if (e->timer != 0) {
@@ -2511,7 +2507,7 @@ void EntityUpdateWithCollisionWrapper(Entity *e) {
 }
 
 s32 SwitchEventHandler_SetGameFlag(SwitchFlagEntity *e, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         u16 val = e->spawn->tileId;
         if ((u16)(val - 0x22) < 2 || val == 0x24) {
             *(u8 *)&g_pGameState->screen_shake_index = 0x14;
@@ -2580,7 +2576,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", TeleporterTickCallback);
 INCLUDE_ASM("asm/nonmatchings/enemies", TeleporterActivateTickCallback);
 
 s32 TeleporterEventPassthrough_Event2(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;
@@ -2796,7 +2792,7 @@ s32 EntityEventHandlerWalkWithTimer(EnemyTimerStateEntity *e, u32 event, u32 arg
     s32 result;
     u32 maskedEvent = event & 0xFFFF;
     result = EntityEventHandlerWalk((Entity *)e, maskedEvent, arg2, arg3);
-    if (maskedEvent == EVT_TICK) {
+    if (maskedEvent == EVT_ANIM_END) {
         if (e->stateDelay != 0) {
             e->stateDelay -= 1;
             if (e->stateDelay == 0) {
@@ -2830,7 +2826,7 @@ void EntityGroundSnapMovementCallback(Entity *e) {
 
 extern void CollectibleScaledTickCallback(Entity *e);
 
-void InitItemSparkleIdleState(Entity *e) {
+void SmallBirdState_Idle(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -2844,32 +2840,30 @@ void InitItemSparkleIdleState(Entity *e) {
     SetEntitySpriteId(e, 0xB4011101, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitItemRevealState);
+INCLUDE_ASM("asm/nonmatchings/enemies", SmallBirdState_Turn);
 
 extern u8 ITEM_REVEAL_ANIM_SEQUENCE_7_FRAME_DATA[] asm("D_8009B7A4");
 extern u8 ITEM_REVEAL_ANIM_SEQUENCE_13_FRAME_DATA[] asm("D_8009B7DC");
 
-void SetEntitySpecialState_1(EnemyTimerStateEntity *e) {
+void SmallBirdState_RunDelay1(EnemyTimerStateEntity *e) {
     e->stateDelay = 1;
-    EntityStateSetSpecial((Entity *)e);
+    SmallBirdState_Run((Entity *)e);
 }
 
-void SetEntitySpecialState_2(EnemyTimerStateEntity *e) {
+void SmallBirdState_RunDelay2(EnemyTimerStateEntity *e) {
     e->stateDelay = 2;
-    EntityStateSetSpecial((Entity *)e);
+    SmallBirdState_Run((Entity *)e);
 }
 
-void SetEntitySpecialState_3(EnemyTimerStateEntity *e) {
+void SmallBirdState_RunDelay3(EnemyTimerStateEntity *e) {
     e->stateDelay = 3;
-    EntityStateSetSpecial((Entity *)e);
+    SmallBirdState_Run((Entity *)e);
 }
 
 extern void EntityGroundSnapMovementCallback();
 
-/* Switches an entity into its "special collectible" state: installs the
- * ground-snap render-move callback, the scaled collectible tick, and the
- * walk-with-timer event handler (all direct-call), then sets the sprite. */
-void EntityStateSetSpecial(Entity *e) {
+/* Small-bird state: run (SQ_SMALL_BIRD_RUN_01), snapping to the ground. */
+void SmallBirdState_Run(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -2893,7 +2887,7 @@ void StartAnimSequence13Frames(SpriteEntity *e) {
     StartAnimationSequence(e, (s32)ITEM_REVEAL_ANIM_SEQUENCE_13_FRAME_DATA, 13);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitPathFollowingEntity_Alt);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitFlyingBird);
 
 void SoundEntityDestroyCallback(SoundPanningEntity *e, u32 flags) {
     e->sprite.base.collisionVtable = &ALT_PATH_FOLLOWING_ENTITY_VTABLE;
@@ -2914,7 +2908,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", EnemyPathFollowWithFacingFlip);
 
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 
-void EnemySetWalkSprite(Entity *e) {
+void FlyingBirdState_Fly(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -2926,7 +2920,7 @@ void EnemySetWalkSprite(Entity *e) {
     SetEntitySpriteId(e, 0xE4CB8330, 1);
 }
 
-void EnemySetIdleSprite(Entity *e) {
+void FlyingBirdState_Turn(Entity *e) {
     TripadSlot slot;
     void (*fn)();
     s16 m1;
@@ -2938,7 +2932,7 @@ void EnemySetIdleSprite(Entity *e) {
     /* @hack: SLOT_STORE routes the scratch-build + struct-value-store through the macro so the marker/fn write order matches the original codegen; see memories/repo/decomp-patterns.md. */
     SLOT_STORE(slot.s, entity->eventMarker, m1, fn);
     SetEntitySpriteId(entity, 0x458B0320, 1);
-    fn = EnemySetWalkSprite;
+    fn = FlyingBirdState_Fly;
     SLOT_STORE(slot.s, spriteEntity->queuedStateMarker, m1, fn);
 }
 
@@ -2980,7 +2974,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", InitBackgroundParticleEmitter);
 INCLUDE_ASM("asm/nonmatchings/enemies", ParticleEmitterTickCallback);
 
 s32 EntitySetReadyFlag(BackgroundSparkleEntity *e, u16 mode) {
-    if (mode == EVT_TICK) {
+    if (mode == EVT_ANIM_END) {
         e->contactFlag = 1;
     }
     return 0;
@@ -3030,7 +3024,7 @@ INCLUDE_ASM("asm/nonmatchings/enemies", InitBackgroundSparkleEntity);
 INCLUDE_ASM("asm/nonmatchings/enemies", BackgroundSparkleFadeTickCallback);
 
 s32 BackgroundSparkleContactEventHandler(BackgroundSparkleEntity *sparkle, u32 ev) {
-    if ((ev & 0xFFFF) == EVT_TICK) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
         if (sparkle->contactFlag != 0) {
             BackgroundSparkleChildContext *child = sparkle->sprite.base.spriteContext;
             child->activeFlag = 0;
@@ -3086,13 +3080,13 @@ EntityCallback SOUND_EMITTER_STUN_EXPIRED_STATE_CALLBACK asm("D_800A5A6C") = (En
 u32 D_800A5A70 asm("D_800A5A70") = 0xFFFF0000;
 EntityCallback D_800A5A74 asm("D_800A5A74") = (EntityCallback)EnemyEnterSoundEmitterState;
 u32 D_800A5A78 asm("D_800A5A78") = 0xFFFF0000;
-EntityCallback D_800A5A7C asm("D_800A5A7C") = (EntityCallback)LaserMonkeyIdleState;
+EntityCallback D_800A5A7C asm("D_800A5A7C") = (EntityCallback)JumpMonkeyState_Jump;
 u32 D_800A5A80 asm("D_800A5A80") = 0xFFFF0000;
-EntityCallback D_800A5A84 asm("D_800A5A84") = (EntityCallback)LaserMonkeyWalkState;
+EntityCallback D_800A5A84 asm("D_800A5A84") = (EntityCallback)JumpMonkeyState_Idle;
 u32 D_800A5A88 asm("D_800A5A88") = 0xFFFF0000;
-EntityCallback D_800A5A8C asm("D_800A5A8C") = (EntityCallback)EnemyPatrolState;
+EntityCallback D_800A5A8C asm("D_800A5A8C") = (EntityCallback)JumpMonkey2State_Idle;
 u32 D_800A5A90 asm("D_800A5A90") = 0xFFFF0000;
-EntityCallback D_800A5A94 asm("D_800A5A94") = (EntityCallback)EnemyDeathState;
+EntityCallback D_800A5A94 asm("D_800A5A94") = (EntityCallback)JumpMonkey2State_JumpB;
 u32 D_800A5A98 asm("D_800A5A98") = 0xFFFF0000;
 EntityCallback D_800A5A9C asm("D_800A5A9C") = (EntityCallback)StartAnimSequence3A;
 u32 D_800A5AA0 asm("D_800A5AA0") = 0xFFFF0000;
@@ -3100,13 +3094,13 @@ EntityCallback D_800A5AA4 asm("D_800A5AA4") = (EntityCallback)StartAnimSequence3
 u32 D_800A5AA8 asm("D_800A5AA8") = 0xFFFF0000;
 EntityCallback D_800A5AAC asm("D_800A5AAC") = (EntityCallback)StartAnimSequence9Frames;
 u32 D_800A5AB0 asm("D_800A5AB0") = 0xFFFF0000;
-EntityCallback D_800A5AB4 asm("D_800A5AB4") = (EntityCallback)EnemySetLoopingAnimation;
+EntityCallback D_800A5AB4 asm("D_800A5AB4") = (EntityCallback)HeadShooterMonkeyState_ShootFirst;
 u32 D_800A5AB8 asm("D_800A5AB8") = 0xFFFF0000;
-EntityCallback D_800A5ABC asm("D_800A5ABC") = (EntityCallback)CollectibleIdleState;
+EntityCallback D_800A5ABC asm("D_800A5ABC") = (EntityCallback)PokeMonkeyState_Poke;
 u32 D_800A5AC0 asm("D_800A5AC0") = 0xFFFF0000;
-EntityCallback D_800A5AC4 asm("D_800A5AC4") = (EntityCallback)CollectibleWalkState;
+EntityCallback D_800A5AC4 asm("D_800A5AC4") = (EntityCallback)PokeMonkeyState_Idle;
 u32 D_800A5AC8 asm("D_800A5AC8") = 0xFFFF0000;
-EntityCallback D_800A5ACC asm("D_800A5ACC") = (EntityCallback)InitEntityState_Idle;
+EntityCallback D_800A5ACC asm("D_800A5ACC") = (EntityCallback)EatMonkeyState_Idle;
 u32 ENEMY_ANIMATED_CALLBACK_MARKER asm("D_800A5AD0") = 0xFFFF0000;
 EntityCallback ENEMY_ANIMATED_CALLBACK_FN asm("D_800A5AD4") = (EntityCallback)EntitySetFacingRight;
 u32 D_800A5AD8[2] asm("D_800A5AD8") = {0x32444E45, 0x00000000};
@@ -3136,74 +3130,74 @@ EntityCallback D_800A5B3C asm("D_800A5B3C") = (EntityCallback)StartAnimSequence1
 u32 D_800A5B40 asm("D_800A5B40") = 0xFFFF0000;
 EntityCallback D_800A5B44 asm("D_800A5B44") = (EntityCallback)StartAnimSequence7Frames;
 u32 D_800A5B48 asm("D_800A5B48") = 0xFFFF0000;
-EntityCallback D_800A5B4C asm("D_800A5B4C") = (EntityCallback)EnemySetWalkSprite;
+EntityCallback D_800A5B4C asm("D_800A5B4C") = (EntityCallback)FlyingBirdState_Fly;
 u32 D_800A5B50 asm("D_800A5B50") = 0xFFFF0000;
-EntityCallback D_800A5B54 asm("D_800A5B54") = (EntityCallback)EnemySetIdleSprite;
+EntityCallback D_800A5B54 asm("D_800A5B54") = (EntityCallback)FlyingBirdState_Turn;
 u32 D_800A5B58[2] asm("D_800A5B58") = {0x32444E45, 0x00000000};
 
 
 /* .data island 0x8009B55C..0x8009B634 (216B, enemy behavior dispatch tables) migrated from asm. */
 extern void EntityStartWalkWithTimer0x2d();
-extern void EntitySetSparkleDelay1();
-extern void EntityStateSetSparkleCollectible();
+extern void WalkerState_RunDelay1();
+extern void WalkerState_Turn();
 extern void StartAnimSequence4A();
-extern void EntitySetSparkleDelay2();
+extern void WalkerState_RunDelay2();
 extern void StartAnimSequence4B();
-extern void EntitySetSparkleDelay3();
+extern void WalkerState_RunDelay3();
 extern void StartAnimSequence4C();
-extern void InitCollectibleTimer0x3c_SpriteB();
-extern void InitShooterEnemyStateB();
+extern void ShootMonkeyState_IdleLow60();
+extern void ShootMonkeyState_ShootLow();
 extern void StartAnimSequence3A();
-extern void InitCollectibleTimer0x3c_SpriteA();
-extern void InitShooterEnemyStateA();
+extern void ShootMonkeyState_IdleHigh60();
+extern void ShootMonkeyState_ShootHigh();
 extern void StartAnimSequence3B();
-extern void InitCollectibleTimer0x1e_SpriteC();
-extern void InitCollectibleIdleStateB();
-extern void InitCollectibleTimer0x1e();
-extern void InitCollectibleIdleState();
+extern void ShootMonkeyState_IdleHigh30();
+extern void ShootMonkeyState_Lower();
+extern void ShootMonkeyState_IdleLow30();
+extern void ShootMonkeyState_Raise();
 extern void StartAnimSequence9Frames();
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_4A_DATA[4] asm("D_8009B55C") = {
     {0xFFFF0000, (EntityCallback)EntityStartWalkWithTimer0x2d},
-    {0xFFFF0000, (EntityCallback)EntitySetSparkleDelay1},
-    {0xFFFF0000, (EntityCallback)EntityStateSetSparkleCollectible},
+    {0xFFFF0000, (EntityCallback)WalkerState_RunDelay1},
+    {0xFFFF0000, (EntityCallback)WalkerState_Turn},
     {0xFFFF0000, (EntityCallback)StartAnimSequence4A},
 };
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_4B_DATA[4] asm("D_8009B57C") = {
     {0xFFFF0000, (EntityCallback)EntityStartWalkWithTimer0x2d},
-    {0xFFFF0000, (EntityCallback)EntitySetSparkleDelay2},
-    {0xFFFF0000, (EntityCallback)EntityStateSetSparkleCollectible},
+    {0xFFFF0000, (EntityCallback)WalkerState_RunDelay2},
+    {0xFFFF0000, (EntityCallback)WalkerState_Turn},
     {0xFFFF0000, (EntityCallback)StartAnimSequence4B},
 };
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_4C_DATA[4] asm("D_8009B59C") = {
     {0xFFFF0000, (EntityCallback)EntityStartWalkWithTimer0x2d},
-    {0xFFFF0000, (EntityCallback)EntitySetSparkleDelay3},
-    {0xFFFF0000, (EntityCallback)EntityStateSetSparkleCollectible},
+    {0xFFFF0000, (EntityCallback)WalkerState_RunDelay3},
+    {0xFFFF0000, (EntityCallback)WalkerState_Turn},
     {0xFFFF0000, (EntityCallback)StartAnimSequence4C},
 };
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_3A_DATA[3] asm("D_8009B5BC") = {
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x3c_SpriteB},
-    {0xFFFF0000, (EntityCallback)InitShooterEnemyStateB},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleLow60},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_ShootLow},
     {0xFFFF0000, (EntityCallback)StartAnimSequence3A},
 };
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_3B_DATA[3] asm("D_8009B5D4") = {
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x3c_SpriteA},
-    {0xFFFF0000, (EntityCallback)InitShooterEnemyStateA},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleHigh60},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_ShootHigh},
     {0xFFFF0000, (EntityCallback)StartAnimSequence3B},
 };
 
 AnimSequenceStep ENEMY_ANIM_SEQUENCE_9_FRAME_DATA[9] asm("D_8009B5EC") = {
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x1e_SpriteC},
-    {0xFFFF0000, (EntityCallback)InitShooterEnemyStateA},
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x1e_SpriteC},
-    {0xFFFF0000, (EntityCallback)InitCollectibleIdleStateB},
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x1e},
-    {0xFFFF0000, (EntityCallback)InitShooterEnemyStateB},
-    {0xFFFF0000, (EntityCallback)InitCollectibleTimer0x1e},
-    {0xFFFF0000, (EntityCallback)InitCollectibleIdleState},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleHigh30},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_ShootHigh},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleHigh30},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_Lower},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleLow30},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_ShootLow},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_IdleLow30},
+    {0xFFFF0000, (EntityCallback)ShootMonkeyState_Raise},
     {0xFFFF0000, (EntityCallback)StartAnimSequence9Frames},
 };

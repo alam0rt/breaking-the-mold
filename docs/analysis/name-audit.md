@@ -43,7 +43,7 @@ descriptive functions are the comment/flag targets below.
 | Function | File | Severity | Finding |
 |---|---|---|---|
 | `EntityEventHandlerWalk` | enemies.c | NIT | named for installing state; body is attack-token arbitration on +0x106/+0x108. |
-| `EntityEventHandlerIdle` | enemies.c | NIT | same, idle-state token handler (+ EVT_TICK queue pump). |
+| `EntityEventHandlerIdle` | enemies.c | NIT | same, idle-state token handler (+ EVT_ANIM_END queue pump). |
 | `EntityEventHandler0x1001_1002_1008(_V2)` | enemies.c | PLACEHOLDER | hash-of-event-ids names; `_V2` is a behavioral duplicate of `EntityEventHandlerIdle`. |
 
 ## Comment pass progress (purpose comments added in-source)

@@ -196,11 +196,11 @@ enemy's AI tick does the same. The stock turn is the floor everyone builds on.
 When an entity *does* decide to become something else, it calls `EntitySetState`,
 and the operation is more careful than a single pointer write. A state isn't one
 slot — it's a *set* of them. Watch a real enemy switch into its walk state
-(`EntityStateSetWalk`); it installs three callbacks and a sprite in one breath:
+(`WalkerState_Idle`); it installs three callbacks and a sprite in one breath:
 
 ```c
 // render slot: cleared (this state has no render hook)
-// tick  slot: AIEntityRandomBehaviorTick   <- per-frame behaviour
+// tick  slot: WalkerIdleTick   <- per-frame behaviour
 // event slot: EntityEventHandlerWalk        <- how it reacts to messages
 SetEntitySpriteId(e, spriteIds[1], 1);       // <- the walking sprite
 ```
@@ -261,7 +261,7 @@ you can't predict the next roll.
 
 The "decision," concretely, is choosing which state to install — which is to say,
 which trio of function pointers to write into the slots. A timer expiry in the
-idle handler calls `EntityStateSetWalk`; a wall ahead flips the facing flag; a
+idle handler calls `WalkerState_Idle`; a wall ahead flips the facing flag; a
 zero-HP result calls `EntitySetState` with a death state. Deciding and
 state-switching are the same act.
 
@@ -274,18 +274,19 @@ through the very same marker-dispatch machinery, carrying a 16-bit event id:
 
 | Event | id | Meaning |
 |-------|-----|---------|
-| `EVT_SPAWN` | `1` | come to life |
-| `EVT_TICK` | `2` | a frame has passed |
+| `EVT_ANIM_FRAME` | `1` | the animation reached a tagged frame |
+| `EVT_ANIM_END` | `2` | the animation reached its end frame |
 | `EVT_DAMAGE` | `0x1000` | you were hit |
 | `EVT_TOKEN_QUERY` / `CLAIM` / `SET_READY` | `0x1001`–`0x1008` | attack-coordination handshake |
 
-Notice `EVT_TICK` in that list. **The clock is just another message.** Some
-entities don't carry a dedicated tick callback at all — their per-frame logic
-lives in their event handler, woken by an `EVT_TICK` the engine delivers like any
-other event. Time and damage and being-touched all come down the same wire, and an
-entity's event handler is a little `switch` that decides how to react to each. To
-the engine there is no special "update" verb; there is only message-passing, and
-one of the messages happens to mean "a frame went by."
+Notice the first two. **The animation is just another sender.** When a sprite
+reaches a frame the artists tagged, its entity gets `EVT_ANIM_FRAME` with the tag
+as the argument: fire the shot *now*, play the footstep *now*. When the animation
+reaches its end frame, it gets `EVT_ANIM_END`, and most handlers respond by moving
+to the state they had queued. Many states are therefore exactly as long as their
+artwork, with no timer in sight. Damage and animation cues all come down the same
+wire, and an entity's event handler is a little `switch` that decides how to react
+to each.
 
 ### Emergent coordination: the attack token
 
@@ -334,7 +335,7 @@ TICK N
   │     │     ├─ wall / ledge?  flip facing
   │     │     ├─ HP == 0?       EntitySetState(death)  — swap the pointers
   │     │     └─ EntityUpdateCallback: advance frame, COMMIT pending state
-  │     └─ events delivered      EVT_TICK / EVT_DAMAGE / token handshakes
+  │     └─ events delivered      EVT_ANIM_END / EVT_DAMAGE / token handshakes
   ├─ update camera              follow the player, clamp to level bounds
   └─ ─────── world is now settled ───────
         RenderEntities + layers  read the settled world -> ordering table -> screen

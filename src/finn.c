@@ -150,7 +150,7 @@ INCLUDE_ASM("asm/nonmatchings/finn", EntityTick_FollowPlayerWithInterpolation);
 INCLUDE_ASM("asm/nonmatchings/finn", FinnSubentityFollowWithDistanceCheck);
 
 s32 FinnSubEvent_ProcessQueueOnReady(Entity *e, u32 ev) {
-    if ((ev & 0xFFFF) == EVT_TICK) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return 0;
@@ -365,14 +365,14 @@ s32 FINNEventHandler_DeathExplosion(Entity *e, u32 ev) {
     if (m == EVT_DAMAGE) {
         EntitySetState(e, FINN_DEATH_EXPLOSION_STATE_MARKER, FINN_DEATH_EXPLOSION_STATE_CALLBACK);
     }
-    if (m == EVT_TICK) {
+    if (m == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return 0;
 }
 
 s32 FinnEvent_QueueOnAnimReady(Entity *e, u32 ev) {
-    if ((ev & 0xFFFF) == EVT_TICK) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(e);
     }
     return 0;

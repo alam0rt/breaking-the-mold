@@ -53,7 +53,7 @@ For each entity type:
 | 5 | 0x8007f7b0 | EntityType005_FlyingEnemy_Init | InitGenericSpriteEntity | Flying enemy variant |
 | 6 | 0x8007f830 | EntityType006_FlyingEnemyAlt_Init | InitGenericSpriteEntity | Flying enemy (alternate sprite) |
 | 7 | 0x80080408 | EntityType007_ItemCollectible_Init | InitRandomColorDecorEntity | Colored decoration/collectible |
-| 9 | 0x800804e8 | EntityType009_Collectible_Init | InitPlatformDecorEntity | Platform decoration |
+| 9 | 0x800804e8 | EntityType009_CheckpointFlag_Init | InitCheckpointFlag | Platform decoration |
 | 11 | 0x80080478 | EntityType011_Collectible_Init | InitTransparentDecorEntity | Transparent decoration |
 | 12 | 0x8007f8b0 | EntityType012_Collectible_Init | InitGenericSpriteEntity | Clayball collectible variant |
 

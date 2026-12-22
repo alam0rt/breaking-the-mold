@@ -37,7 +37,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitParticleEntity);
 INCLUDE_ASM("asm/nonmatchings/effects", EntityTimerTickAndNotify);
 
 s32 DecorHandleCallback(DecorEventEntity *e, u16 event) {
-    if (event == EVT_TICK && e->timer == 0) {
+    if (event == EVT_ANIM_END && e->timer == 0) {
         e->notifyFlag = 1;
     }
     return 0;
@@ -352,7 +352,7 @@ void InitScrollingLayerEntity(Entity *e, s32 ctx, ScrollLayerDims dims, s16 a3, 
 }
 
 s32 OverlayEntityCallback(OverlayCallbackEntity *e, u32 ev) {
-    if ((ev & 0xFFFF) == EVT_TICK) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
         e->child->activeFlag = 0;
         e->hiddenFlag = 1;
     }

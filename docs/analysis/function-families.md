@@ -81,7 +81,7 @@ members below are currently shelved (`INCLUDE_ASM`).
 | 192 | 96 | 2 | playst×2 | PlayerStateInit_ShootDucking, PlayerStateInit_ShootRunning |
 | 192 | 96 | 2 | playst×2 | PlayerStateInit_ChuteTurn, PlayerStateInit_ChuteClose |
 | 192 | 96 | 2 | entity×2 | EntityBroadcastPointCollision, CheckEntityPointCollisionWithOffsets |
-| 190 | 95 | 2 | pickups×2 | TriggerCollectible100CTickCallback, CollectibleScaleResetTickCallback |
+| 190 | 95 | 2 | pickups×2 | CollectibleShrinkTickCallback, CollectibleGrowTickCallback |
 | 188 | 94 | 2 | bosses×2 | MonkeyMageState_FallBack, MonkeyMageState_FallFront |
 | 176 | 88 | 2 | playst×2 | PlayerStateInit_RunStart, PlayerStateInit_Turn |
 | 176 | 88 | 2 | playst×2 | PlayerStateInit_RunStopUnused, PlayerStateInit_DuckDown |

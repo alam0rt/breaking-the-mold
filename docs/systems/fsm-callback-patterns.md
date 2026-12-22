@@ -152,14 +152,14 @@ Player state code uses both `EntitySetState` and `EntitySetCallback`. `EntitySet
 
 | Collision byte | Slot | Handler |
 |----------------|------|---------|
-| `0xB5` / `-0x4B` | `0x800A5D38` | `PlayerState_SetupBounceRight @ 0x8006AE0C` |
-| `0xB6` / `-0x4A` | `0x800A5D40` | `PlayerState_SetupBounceUp @ 0x8006AE58` |
-| `0xB7` / `-0x49` | `0x800A5D48` | `PlayerState_SetupBounceUpWithVelocity @ 0x8006AE94` |
-| `0xC9` / `-0x37` | `0x800A5D50` | `PlayerState_SetupBounceDown @ 0x8006ADBC` |
-| `0xCB` / `-0x35` | `0x800A5D58` | `PlayerState_QuickTurn @ 0x8006AEDC` |
-| `0xDD` / `-0x23` | `0x800A5D60` | `PlayerState_BounceLaunch @ 0x8006AD70` |
-| `0xDE` / `-0x22` | `0x800A5D68` | `PlayerBounceCallback_Primary @ 0x8006AD34` |
-| `0xDF` / `-0x21` | `0x800A5D70` | `PlayerState_SetupBounceDownFast @ 0x8006AF28` |
+| `0xB5` / `-0x4B` | `0x800A5D38` | `PlayerStateInit_HurtKnockbackDownRight @ 0x8006AE0C` |
+| `0xB6` / `-0x4A` | `0x800A5D40` | `PlayerStateInit_HurtKnockbackDown @ 0x8006AE58` |
+| `0xB7` / `-0x49` | `0x800A5D48` | `PlayerStateInit_HurtKnockbackDownLeft @ 0x8006AE94` |
+| `0xC9` / `-0x37` | `0x800A5D50` | `PlayerStateInit_HitKnockbackRight @ 0x8006ADBC` |
+| `0xCB` / `-0x35` | `0x800A5D58` | `PlayerStateInit_HitKnockbackLeft @ 0x8006AEDC` |
+| `0xDD` / `-0x23` | `0x800A5D60` | `PlayerStateInit_HurtKnockbackUpRight @ 0x8006AD70` |
+| `0xDE` / `-0x22` | `0x800A5D68` | `PlayerStateInit_HurtKnockbackUp @ 0x8006AD34` |
+| `0xDF` / `-0x21` | `0x800A5D70` | `PlayerStateInit_HurtKnockbackUpLeft @ 0x8006AF28` |
 
 This is the preferred way to model many player “enums”: use named `FSMStateSlot` globals and let the slot names carry the inferred meaning.
 
@@ -175,8 +175,8 @@ Boss functions are also state-slot driven. The `0x800A5B60` and `0x800A5C78` run
 | `0x800A5C20` | `JoeHeadJoeSelectAttackPattern @ 0x8004CE74` |
 | `0x800A5C28` | `JoeHeadJoeDeathAnimState @ 0x8004D790` |
 | `0x800A5C88` | `ProjectileEnterActiveState @ 0x80051184` |
-| `0x800A5C90` | `ProjectileState_HomingActive @ 0x80051D44` |
-| `0x800A5CA8` | `ProjectileState_HomingMissileTrack @ 0x800521C8` |
+| `0x800A5C90` | `BadDogState_Shot3 @ 0x80051D44` |
+| `0x800A5CA8` | `BadDogState_Bite @ 0x800521C8` |
 
 Boss event handlers call `EntitySetState` in response to damage, animation, and projectile events. The boss HP storage and exact phase timers are separate from the slot mechanism and should be documented per boss.
 

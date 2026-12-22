@@ -1,7 +1,7 @@
 /* =============================================================================
- * TriggerCollectible100CTickCallback.c  --  PC-port trigger-collectible tick
+ * CollectibleShrinkTickCallback.c  --  PC-port trigger-collectible tick
  * =============================================================================
- * Faithful transcription of TriggerCollectible100CTickCallback (INCLUDE_ASM in
+ * Faithful transcription of CollectibleShrinkTickCallback (INCLUDE_ASM in
  * src/pickups.c). Per-frame tick: on player box overlap it fires two callback-
  * table broadcasts (the idx<<3 GameState dispatch shared with YellowBird /
  * FINNCallback) -- event 0x100C to the interacting entity resolved from the
@@ -40,7 +40,7 @@ static void dispatch_gs_callback(u8 *obj, s32 event, void *self) {
     }
 }
 
-void TriggerCollectible100CTickCallback(void *arg0) {
+void CollectibleShrinkTickCallback(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *gs = (u8 *)g_pGameState;
 

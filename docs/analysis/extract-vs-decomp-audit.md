@@ -58,7 +58,7 @@ Used for: password screen digits, segmented enemies, possibly boss limbs.
 ### 4. Background Decor/Particle State Machine
 
 Ambiance system with its own state group in the master state table:
-- `DecorSetSpriteActive/Idle`, `DecorStartAnimation`, `DecorSetRandomTimer`, `DecorPlaySoundAndAnimate`
+- `CheckpointFlagState_Checked/Idle`, `CheckpointFlagState_CheckFirst`, `DecorSetRandomTimer`, `DecorPlaySoundAndAnimate`
 - `InitBackgroundParticleEmitter`, `ParticleEmitterTickCallback`
 
 Likely drives: falling snow (SNOW), bubbles, ambient creatures.
@@ -179,14 +179,14 @@ All structures below have been verified via MCP and annotated in the Ghidra data
 - **Format confirmed:** 8-byte entries `{0xFFFF0000, callback_ptr}`, groups terminated by ASCII `"END2"`
 - **15 active groups** (not 19 as initially estimated — groups 3, 16-18 are empty):
   - Group 1: Platform ride (3 entries: PlatformRideComplete, PlatformRideStartUp, PlatformRideStartDown)
-  - Group 2: Decor (7: DecorSetSpriteActive/Idle, DecorStartAnimation/Alt, DecorSetRandomTimer, DecorStartWithRandomTimer, DecorPlaySoundAndAnimate)
-  - Group 4: Enemy AI (17: StartAnimSequence4A/B/C, EnemyStartMovingWithSound, LaserMonkeyIdleState, ...)
+  - Group 2: Decor (7: CheckpointFlagState_Checked/Idle, CheckpointFlagState_CheckFirst/Alt, DecorSetRandomTimer, DecorStartWithRandomTimer, DecorPlaySoundAndAnimate)
+  - Group 4: Enemy AI (17: StartAnimSequence4A/B/C, EnemyStartMovingWithSound, JumpMonkeyState_Jump, ...)
   - Group 5: Entity visibility (10: EntityHideAndDisable, EntityShowAndActivate, PlatformShow/Hide, ...)
-  - Group 6: Animation frames (4: StartAnimSequence13Frames, StartAnimSequence7Frames, EnemySetWalkSprite, EnemySetIdleSprite)
+  - Group 6: Animation frames (4: StartAnimSequence13Frames, StartAnimSequence7Frames, FlyingBirdState_Fly, FlyingBirdState_Turn)
   - Group 7: Boss/complex enemies (32 entries, 0x800479D0-0x8004EAC8)
   - Group 8: Collectible/pickup (13 entries)
   - Group 9: Vehicle (4 entries)
-  - Group 10: **Player states** (65+ entries, 0x80066CE0-0x8006EA0C — confirmed PlayerStateInit_Idle, PlayerState_HideAndClearBounce, PlayerState_SetupBounceRight/Up, etc.)
+  - Group 10: **Player states** (65+ entries, 0x80066CE0-0x8006EA0C — confirmed PlayerStateInit_Idle, PlayerState_HideAndClearBounce, PlayerStateInit_HurtKnockbackDownRight/Up, etc.)
   - Group 11: 3 entries (0x8006FDF4-0x80070094)
   - Group 12: Boss patterns (10 entries)
   - Group 13-14: Boss sub-states (3+4 entries)

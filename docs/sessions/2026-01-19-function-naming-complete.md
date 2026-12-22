@@ -63,7 +63,7 @@ Death animations and particle effects:
 **Address Range**: 0x8003cxxx - 0x80075xxx
 
 Entities with SPU voice management:
-- Init: `InitSoundEmittingEnemy`, `EntityInitSoundEmitterState`
+- Init: `InitHeadShooterMonkey`, `EntityInitSoundEmitterState`
 - Update: `SoundEmitterTickCallback`, `SoundEmitterWithPanningTick`
 - Cleanup: `DestroySoundEntity`, `SoundEmitterDestroyCallback`
 

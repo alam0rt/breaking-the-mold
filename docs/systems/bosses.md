@@ -195,12 +195,12 @@ Pattern selection varies by phase (5-HP):
 | `JoeHeadJoeCheckPlayerInAttackRange` | 0x8004cf50 | Range check for attacks |
 | `JoeHeadJoeSetIdleState` | 0x8004d138 | Enter idle state |
 | `JoeHeadJoeClearVoice` | 0x8004d264 | Stop voice channel |
-| `JoeHeadJoeSetFacingAndAttack` | 0x8004d270 | Face player and attack |
-| `JoeHeadJoeEnterActiveState` | 0x8004d32c | Enter active combat |
+| `JoeHeadJoeState_Turn` | 0x8004d270 | Face player and attack |
+| `JoeHeadJoeState_Hit` | 0x8004d32c | Enter active combat |
 | `JoeHeadJoeMoveAndCheckAttack` | 0x8004d3e8 | Movement with attack check |
 | `JoeHeadJoeClearVoiceAlt` | 0x8004d61c | Stop voice (alternate) |
-| `JoeHeadJoeReturnToIdleState` | 0x8004d628 | Return to idle |
-| `JoeHeadJoeReturnToIdleStateAlt` | 0x8004d6dc | Return to idle (alternate) |
+| `JoeHeadJoeState_Attack1` | 0x8004d628 | Return to idle |
+| `JoeHeadJoeState_Attack2` | 0x8004d6dc | Return to idle (alternate) |
 | `JoeHeadJoeDeathAnimState` | 0x8004d790 | Death animation |
 | `InitJoeHeadJoeBallRegular` | 0x80053afc | Create regular ball |
 | `JoeHeadJoeBallRegularInitState` | 0x80053d70 | Regular ball state init |

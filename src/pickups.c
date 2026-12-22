@@ -222,22 +222,22 @@ void CollectibleClaySingleTickCallback(InteractiveDecorEntity *e) {
     }
 }
 
-/* InitPlatformDecorEntity @ 0x8002DEC0 (0x4CC) — type-009 moving-platform decor.
+/* InitCheckpointFlag @ 0x8002DEC0 (0x4CC) — type-009 checkpoint flag.
  * Sprite list D_8009B214 (type-009): {0x91106183, 0x980861A3, 0x880161A7, 0x09406D8A}.
  * Shape: InitEntityWithSprite(e, D_8009B214, 0x3DE, data->x, data->y); path decor
  * shell (vtable D_80010870 -> D_800107D0); positions via subpixel div from the
  * +0x100 spawn ref; tick = CheckpointSwampTickCallback; then runs the move-callback
  * FSM (jalr through the +0x24/+0x28/+0x2C/+0x30 transform slots), a slope-height
- * check (GetSlopeHeightAtSubpixel), and EntitySetState to a platform-ride state
+ * check (GetSlopeHeightAtSubpixel), and EntitySetState to the checked or unchecked state
  * (D_800A59A8/.. or D_800A59B0/..).
  * SHELVED (not attempted): too large/complex for the loop — signed-div trap guards
  * (need per-TU --expand-div), the known-hard FSM-slot jalr dispatch family, and
  * slope physics. Sprite list recorded above for viewer coverage. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitPlatformDecorEntity);
+INCLUDE_ASM("asm/nonmatchings/pickups", InitCheckpointFlag);
 
 INCLUDE_ASM("asm/nonmatchings/pickups", CheckpointSwampTickCallback);
 
-void DecorSetSpriteIdle(Entity *e) {
+void CheckpointFlagState_Unchecked(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -256,7 +256,7 @@ void DecorSetSpriteIdle(Entity *e) {
     SetEntitySpriteId(e, 0x09406D8A, 1);
 }
 
-void DecorSetSpriteActive(Entity *e) {
+void CheckpointFlagState_Checked(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -281,7 +281,7 @@ void DecorSetSpriteActive(Entity *e) {
  * Match recipe: one TripadSlot scratch is reused for all three
  * installs (cc1 reloads sp+0x14 / sp+0x18 each time), and `m1 = -1;`
  * is set ONCE so the value survives the call in a callee-saved reg. */
-void DecorStartAnimation(SpriteEntity *e) {
+void CheckpointFlagState_CheckFirst(SpriteEntity *e) {
     TripadSlot u;
     s16 m1;
     void (*fn)(Entity *);
@@ -299,17 +299,17 @@ void DecorStartAnimation(SpriteEntity *e) {
     u.s.fn = fn;
     *(CallbackSlot *)&e->base.eventMarker = u.s;
     SetEntitySpriteId((Entity *)e, 0x880161A7, 1);
-    fn = (void (*)(Entity *))DecorSetSpriteActive;
+    fn = (void (*)(Entity *))CheckpointFlagState_Checked;
     u.s.markerLo = 0;
     u.s.markerHi = m1;
     u.s.fn = fn;
     *(CallbackSlot *)&e->queuedStateMarker = u.s;
 }
 
-/* Twin of DecorStartAnimation but selects a different sprite
+/* Twin of CheckpointFlagState_CheckFirst but selects a different sprite
  * (0x91106183 instead of 0x880161A7). Same triple-slot install
  * pattern, same cached `m1 = -1` reuse across SetEntitySpriteId. */
-void DecorStartAnimationAlt(SpriteEntity *e) {
+void CheckpointFlagState_CheckAgain(SpriteEntity *e) {
     TripadSlot u;
     s16 m1;
     void (*fn)(Entity *);
@@ -327,7 +327,7 @@ void DecorStartAnimationAlt(SpriteEntity *e) {
     u.s.fn = fn;
     *(CallbackSlot *)&e->base.eventMarker = u.s;
     SetEntitySpriteId((Entity *)e, 0x91106183, 1);
-    fn = (void (*)(Entity *))DecorSetSpriteActive;
+    fn = (void (*)(Entity *))CheckpointFlagState_Checked;
     u.s.markerLo = 0;
     u.s.markerHi = m1;
     u.s.fn = fn;
@@ -462,15 +462,15 @@ INCLUDE_ASM("asm/nonmatchings/pickups", InitUniverseEnemaCollectible);
 
 INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleUniverseEnemaTickCallback);
 
-void TriggerCollectible100CTickCallback(Entity *e);
+void CollectibleShrinkTickCallback(Entity *e);
 
 /* "100C" trigger-collectible constructor. Same path-following decor
  * shape as the other Init*Collectible siblings; uses sprite 0x08624580,
- * vtable override D_80010730, tick TriggerCollectible100CTickCallback.
+ * vtable override D_80010730, tick CollectibleShrinkTickCallback.
  * Differs by pre-loading targetX (+0x70) = 1 before the slot install so
  * the per-frame tick sees a non-zero target on its first call (drives
  * the trigger sweep). */
-TimedPathEntity *InitSingleFrameDecorEntity(TimedPathEntity *e, DecorSpawnData *data) {
+TimedPathEntity *InitShrinkCollectible(TimedPathEntity *e, DecorSpawnData *data) {
     TripadSlot u;
     s16 m1;
     void (*fn)();
@@ -481,7 +481,7 @@ TimedPathEntity *InitSingleFrameDecorEntity(TimedPathEntity *e, DecorSpawnData *
     e->sprite.base.collisionVtable = SINGLE_FRAME_DECOR_VTABLE;
     e->sprite.base.targetX = 1;
     do {} while (0);
-    fn = (void (*)())TriggerCollectible100CTickCallback;
+    fn = (void (*)())CollectibleShrinkTickCallback;
     do {} while (0);
     m1 = -1;
     u.s.markerLo = 0;
@@ -491,15 +491,15 @@ TimedPathEntity *InitSingleFrameDecorEntity(TimedPathEntity *e, DecorSpawnData *
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", TriggerCollectible100CTickCallback);
+INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleShrinkTickCallback);
 
-void CollectibleScaleResetTickCallback(Entity *e);
+void CollectibleGrowTickCallback(Entity *e);
 
-/* Twin of InitSingleFrameDecorEntity but for the scale-reset pickup
+/* Twin of InitShrinkCollectible but for the scale-reset pickup
  * variant. Sprite 0x8C30008C, vtable override D_80010710, tick
- * CollectibleScaleResetTickCallback. Same targetX=1 priming and dual
+ * CollectibleGrowTickCallback. Same targetX=1 priming and dual
  * `do {} while (0);` armor. */
-TimedPathEntity *InitScaleResetCollectible(TimedPathEntity *e, DecorSpawnData *data) {
+TimedPathEntity *InitGrowCollectible(TimedPathEntity *e, DecorSpawnData *data) {
     TripadSlot u;
     s16 m1;
     void (*fn)();
@@ -510,7 +510,7 @@ TimedPathEntity *InitScaleResetCollectible(TimedPathEntity *e, DecorSpawnData *d
     e->sprite.base.collisionVtable = SCALE_RESET_VTABLE;
     e->sprite.base.targetX = 1;
     do {} while (0);
-    fn = (void (*)())CollectibleScaleResetTickCallback;
+    fn = (void (*)())CollectibleGrowTickCallback;
     do {} while (0);
     m1 = -1;
     u.s.markerLo = 0;
@@ -520,7 +520,7 @@ TimedPathEntity *InitScaleResetCollectible(TimedPathEntity *e, DecorSpawnData *d
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleScaleResetTickCallback);
+INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleGrowTickCallback);
 
 void Collectible1970IconTickCallback(PowerupCollectibleEntity *e);
 
@@ -754,7 +754,7 @@ void DecorStartWithRandomTimer(DecorRandomTimerEntity *e) {
 INCLUDE_ASM("asm/nonmatchings/pickups", InitInteractiveDecorEntity);
 
 void DecorEntityTickWithCollision(InteractiveDecorEntity *e) {
-    CollisionCheckWrapper((Entity *)e, EVT_TICK, EVT_DAMAGE, EVT_TICK);
+    CollisionCheckWrapper((Entity *)e, 2, EVT_DAMAGE, 2);
     DecorEntityTickWithOffscreenCheck((Entity *)e);
     if (e->triggerState != 0) {
         EntitySetState((Entity *)e, DECOR_TRIGGERED_STATE_MARKER, DECOR_TRIGGERED_STATE_CALLBACK);
@@ -808,7 +808,7 @@ extern void DecorEntityDestroyWithParticles(Entity *e);
  * the extended collision handler at +0x08, sprite 0xBB781481, and
  * a queued destroy-with-particles callback at +0x98.
  *
- * Match recipe: same shape as DecorStartAnimation but with a leading
+ * Match recipe: same shape as CheckpointFlagState_CheckFirst but with a leading
  * PlayEntityPositionSound call. cc1 schedules `sw s0` into the call's
  * delay slot, then emits the first slot install. No `do {} while (0);`
  * armor needed since the function call provides a basic-block boundary
@@ -1008,13 +1008,13 @@ void FreeEntityNoTeardown_80030cdc(Entity *e, u32 size) {
  * pairs also carry their friendly names (forward-declared above) for the matched
  * C code. Callbacks with non-Entity* signatures are cast to EntityCallback. */
 u32 D_800A59A8 asm("D_800A59A8") = 0xFFFF0000;
-EntityCallback D_800A59AC asm("D_800A59AC") = DecorSetSpriteActive;
+EntityCallback D_800A59AC asm("D_800A59AC") = CheckpointFlagState_Checked;
 u32 D_800A59B0 asm("D_800A59B0") = 0xFFFF0000;
-EntityCallback D_800A59B4 asm("D_800A59B4") = DecorSetSpriteIdle;
+EntityCallback D_800A59B4 asm("D_800A59B4") = CheckpointFlagState_Unchecked;
 u32 D_800A59B8 asm("D_800A59B8") = 0xFFFF0000;
-EntityCallback D_800A59BC asm("D_800A59BC") = (EntityCallback)DecorStartAnimationAlt;
+EntityCallback D_800A59BC asm("D_800A59BC") = (EntityCallback)CheckpointFlagState_CheckAgain;
 u32 D_800A59C0 asm("D_800A59C0") = 0xFFFF0000;
-EntityCallback D_800A59C4 asm("D_800A59C4") = (EntityCallback)DecorStartAnimation;
+EntityCallback D_800A59C4 asm("D_800A59C4") = (EntityCallback)CheckpointFlagState_CheckFirst;
 u32 DECOR_RANDOM_TIMER_STATE_MARKER asm("D_800A59C8") = 0xFFFF0000;
 EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC") = (EntityCallback)DecorSetRandomTimer;
 u32 D_800A59D0 asm("D_800A59D0") = 0xFFFF0000;

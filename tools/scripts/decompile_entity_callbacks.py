@@ -169,8 +169,8 @@ def extract_init_helper(decompiled: str) -> Optional[str]:
         "InitEntityWithTable",
         "InitEntityWithCallbackVtable",
         "InitEntityWithDeathSpawn",
-        "InitEntityState_Idle",
-        "InitEntityState_Animated",
+        "EatMonkeyState_Idle",
+        "EatMonkeyState_IdleEat",
     ]
     
     for helper in helpers:

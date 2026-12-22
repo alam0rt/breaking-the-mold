@@ -38,7 +38,7 @@ typedef struct {
     
     /* GameState event FSM slot (0x08-0x0F).
      * CORRECTED: previously documented as layer list heads. VERIFIED via
-     * TriggerCollectible100CTickCallback @ 0x8002F03C, which runs the
+     * CollectibleShrinkTickCallback @ 0x8002F03C, which runs the
      * standard tagged-union FSM dispatch on +0x08/+0x0A/+0x0C with event
      * id 3. GameState mirrors the Entity FSM header: tick pair @ +0x00
      * (mode callback), event pair @ +0x08. */

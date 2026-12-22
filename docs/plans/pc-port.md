@@ -1005,7 +1005,7 @@ family batches (`c-migration-plan.md`).
     StepAnimationSequence (deferred FSM-slot dispatch; the shared
     {argOff s16, mode s16, fn-or-table} marker convention factored into a
     dispatch_slot helper), CollectibleSparkleTickCallback + 
-    EntityStateSetRandomBehavior (sparkle glint/behavior),
+    WalkerState_IdleBob (sparkle glint/behavior),
     PlayerStateInit_ButtBounce (platform 0x1005 notify + airborne
     install). AddEntityToSortedRenderList turned out already converted.
   - **Jump layer (exposed by the installer going live — the demo player now

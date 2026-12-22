@@ -1056,7 +1056,7 @@ check:
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_IdleInputHandler);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_WalkInputHandler);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunStartInputHandler);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunInputHandler);
 
@@ -1545,10 +1545,10 @@ void PlayerCallback_ClimbPolePhysics(PlayerEntity *e) {
     }
 }
 
-u32 PlayerSwimExitMarker asm("D_800A5D30");
-EntityCallback PlayerSwimExitFn asm("D_800A5D34");
+u32 PlayerElevatorExitMarker asm("D_800A5D30");
+EntityCallback PlayerElevatorExitFn asm("D_800A5D34");
 
-void PlayerCallback_SwimmingRisingPhysics(PlayerEntity *e) {
+void PlayerCallback_ElevatorPhysics(PlayerEntity *e) {
     s32 pos;
     s32 v;
     u8 tile;
@@ -1562,7 +1562,7 @@ void PlayerCallback_SwimmingRisingPhysics(PlayerEntity *e) {
             e->velocityY_fixed = -0x80000;
         }
     } else {
-        EntitySetState((Entity *)e, PlayerSwimExitMarker, PlayerSwimExitFn);
+        EntitySetState((Entity *)e, PlayerElevatorExitMarker, PlayerElevatorExitFn);
     }
     pos += e->velocityY_fixed;
     e->sprite.base.worldY = pos >> 16;
@@ -1694,7 +1694,7 @@ void PlayerState_UpdateTPageAndHideHalo(PlayerEntity *e) {
  * Verified near-match C (byte-exact but for the prologue-schedule residual;
  * Turn is the same body with those three literals swapped):
  *
- *   extern void PlayerTickCallback(), PlayerCallback_WalkInputHandler(),
+ *   extern void PlayerTickCallback(), PlayerCallback_RunStartInputHandler(),
  *               PlayerCallback_WalkingOnPlatform(),
  *               PlayerCallback_HandleMovementAndCollision(), PlayerStateInit_Run();
  *   // PlayerCallback_EventHandlerWithQueue, SetEntitySpriteId declared above.
@@ -1711,7 +1711,7 @@ void PlayerState_UpdateTPageAndHideHalo(PlayerEntity *e) {
  *       do {} while (0);                    // per-slot fences: keep marker+fn stores together
  *       g.event.markerLo = 0; g.event.markerHi = m1; g.event.fn = (void (*)())PlayerCallback_EventHandlerWithQueue;
  *       do {} while (0);
- *       g.input.markerLo = 0; g.input.markerHi = m1; g.input.fn = (void (*)())PlayerCallback_WalkInputHandler;
+ *       g.input.markerLo = 0; g.input.markerHi = m1; g.input.fn = (void (*)())PlayerCallback_RunStartInputHandler;
  *       do {} while (0);
  *       scratch.markerLo = 0; scratch.markerHi = m1;
  *       rfn = (void (*)())PlayerCallback_HandleMovementAndCollision;  // default; one store
@@ -1728,7 +1728,7 @@ void PlayerState_UpdateTPageAndHideHalo(PlayerEntity *e) {
  *       *(CallbackSlot *)&e->sprite.queuedStateMarker = g.tick;  // fall slot: DIRECT copy
  *   }
  */
-extern void PlayerTickCallback(), PlayerCallback_WalkInputHandler(),
+extern void PlayerTickCallback(), PlayerCallback_RunStartInputHandler(),
             PlayerCallback_WalkingOnPlatform(),
             PlayerCallback_HandleMovementAndCollision(), PlayerStateInit_Run();
 
@@ -1743,7 +1743,7 @@ void PlayerStateInit_RunStart(PlayerEntity *e) {
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerCallback_EventHandlerWithQueue);
-    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_WalkInputHandler);
+    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_RunStartInputHandler);
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_HandleMovementAndCollision, PlayerCallback_WalkingOnPlatform);
     FSM_COMMIT_SLOT(curP.s, g.tick, e->sprite.base.tickMarker);
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
@@ -1766,7 +1766,7 @@ void PlayerStateInit_Turn(PlayerEntity *e) {
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerCallback_RunStartEventHandler);
-    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_WalkInputHandler);
+    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_RunStartInputHandler);
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_HandleMovementAndCollision, PlayerCallback_WalkingOnPlatform);
     FSM_COMMIT_SLOT(curP.s, g.tick, e->sprite.base.tickMarker);
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
@@ -1795,7 +1795,7 @@ void PlayerStateInit_RunStartFromTurn(PlayerEntity *e) {
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerCallback_RunStartEventHandler);
-    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_WalkInputHandler);
+    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_RunStartInputHandler);
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_HandleMovementAndCollision, PlayerCallback_WalkingOnPlatform);
     FSM_COMMIT_SLOT(curP.s, g.tick, e->sprite.base.tickMarker);
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
@@ -1818,7 +1818,7 @@ EntityCallback PlayerShootEndFn asm("D_800A5F08");
  * isShooting(0x135)=1, then installs five (markerLo,markerHi,fn) slots via
  * a single reused PadSlot scratch (sp+0x14): tick(0x0)->PlayerTickCallback,
  * event(0x8)->PlayerCallback_ShootEventHandler, input(0x104)->
- * PlayerCallback_WalkInputHandler, render(0x1C) if/else on interactEntity
+ * PlayerCallback_RunStartInputHandler, render(0x1C) if/else on interactEntity
  * (WalkingOnPlatform / HandleMovementAndCollision), SetAnimationSpriteFlags(
  * e,0x88B9833C,1), queued(0x98)->PlayerStateInit_Run, then
  * EntitySetCallback(e, D_800A5F04, D_800A5F08).
@@ -1846,7 +1846,7 @@ void PlayerStateInit_ContinueShootRunning(PlayerEntity *e) {
     u.s.fn = (void (*)())PlayerCallback_ShootEventHandler;
     *(CallbackSlot *)&e->sprite.base.eventMarker = u.s;
     u.s.markerLo = 0; u.s.markerHi = m1;
-    u.s.fn = (void (*)())PlayerCallback_WalkInputHandler;
+    u.s.fn = (void (*)())PlayerCallback_RunStartInputHandler;
     *(CallbackSlot *)&e->inputStateMarker = u.s;
     if (e->interactEntity != NULL) {
         rfn = (void (*)())PlayerCallback_WalkingOnPlatform;
@@ -2363,7 +2363,7 @@ void PlayerStateInit_ShootStanding(PlayerEntity *e) {
  * but a 3-store prologue (no carryMotionX), input=WalkInputHandler, render
  * HandleMovementAndCollision/WalkingOnPlatform, sprite 0x88B9833C,
  * queued=PlayerStateInit_Run. Same D_800A5F04/08 deferred pair. */
-extern void PlayerCallback_WalkInputHandler();
+extern void PlayerCallback_RunStartInputHandler();
 extern void PlayerCallback_WalkingOnPlatform();
 extern void PlayerStateInit_Run();
 void PlayerStateInit_ShootRunning(PlayerEntity *e) {
@@ -2379,7 +2379,7 @@ void PlayerStateInit_ShootRunning(PlayerEntity *e) {
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerCallback_ShootEventHandler);
-    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_WalkInputHandler);
+    FSM_STAGE_SLOT(fn, g.input, m1, PlayerCallback_RunStartInputHandler);
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_HandleMovementAndCollision, PlayerCallback_WalkingOnPlatform);
     FSM_COMMIT_SLOT(curP.s, g.tick, e->sprite.base.tickMarker);
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
@@ -2664,7 +2664,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootStandingFrom
 
 extern void PlayerStateInit_Hurt(PlayerEntity *e);
 
-void PlayerBounceCallback_Primary(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackUp(PlayerEntity *e) {
     e->landingTimer = 8;
     e->bounceLockTimer = 8;
     e->altSpeed = 0;
@@ -2673,7 +2673,7 @@ void PlayerBounceCallback_Primary(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_BounceLaunch(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackUpRight(PlayerEntity *e) {
     e->landingTimer = 8;
     e->bounceLockTimer = 8;
     e->sprite.base.facing = 1;
@@ -2683,7 +2683,7 @@ void PlayerState_BounceLaunch(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_SetupBounceDown(PlayerEntity *e) {
+void PlayerStateInit_HitKnockbackRight(PlayerEntity *e) {
     e->landingTimer = 4;
     e->bounceLockTimer = 4;
     e->sprite.base.facing = 1;
@@ -2693,7 +2693,7 @@ void PlayerState_SetupBounceDown(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_SetupBounceRight(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackDownRight(PlayerEntity *e) {
     e->sprite.base.facing = 1;
     e->landingTimer = 0;
     e->bounceLockTimer = 0;
@@ -2703,7 +2703,7 @@ void PlayerState_SetupBounceRight(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_SetupBounceUp(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackDown(PlayerEntity *e) {
     e->velocityY_fixed = 0x24000;
     e->landingTimer = 0;
     e->bounceLockTimer = 0;
@@ -2712,7 +2712,7 @@ void PlayerState_SetupBounceUp(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_SetupBounceUpWithVelocity(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackDownLeft(PlayerEntity *e) {
     s32 alt = -0x28000;
     e->velocityY_fixed = 0x24000;
     e->landingTimer = 0;
@@ -2723,7 +2723,7 @@ void PlayerState_SetupBounceUpWithVelocity(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_QuickTurn(PlayerEntity *e) {
+void PlayerStateInit_HitKnockbackLeft(PlayerEntity *e) {
     e->landingTimer = 4;
     e->bounceLockTimer = 4;
     e->sprite.base.facing = 0;
@@ -2733,7 +2733,7 @@ void PlayerState_QuickTurn(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-void PlayerState_SetupBounceDownFast(PlayerEntity *e) {
+void PlayerStateInit_HurtKnockbackUpLeft(PlayerEntity *e) {
     e->landingTimer = 8;
     e->bounceLockTimer = 8;
     e->sprite.base.facing = 0;
@@ -3158,7 +3158,7 @@ void PlayerCallback_RestoreNormalHitbox(PlayerEntity *e) {
     g_pGameState->player_hitbox_y_offset = -0x30;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_StartSwimming);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_Elevator);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_DebugCamera);
 
@@ -3415,26 +3415,26 @@ extern void PlayerStateInit_ChuteTurn();
 extern void PlayerStateInit_ContinueShootStandingFromDuck();
 extern void PlayerStateInit_JumpOffPole();
 extern void PlayerStateInit_ClimbPoleStop();
-extern void PlayerState_StartSwimming();
+extern void PlayerStateInit_Elevator();
 extern void PlayerStateInit_ClimbPoleLand();
 extern void PlayerState_LandingFromRide();
 extern void UniverseEnemaKillAllEnemies();
 u32 D_800A5D38 asm("D_800A5D38") = 0xFFFF0000;
-EntityCallback D_800A5D3C asm("D_800A5D3C") = (EntityCallback)PlayerState_SetupBounceRight;
+EntityCallback D_800A5D3C asm("D_800A5D3C") = (EntityCallback)PlayerStateInit_HurtKnockbackDownRight;
 u32 D_800A5D40 asm("D_800A5D40") = 0xFFFF0000;
-EntityCallback D_800A5D44 asm("D_800A5D44") = (EntityCallback)PlayerState_SetupBounceUp;
+EntityCallback D_800A5D44 asm("D_800A5D44") = (EntityCallback)PlayerStateInit_HurtKnockbackDown;
 u32 D_800A5D48 asm("D_800A5D48") = 0xFFFF0000;
-EntityCallback D_800A5D4C asm("D_800A5D4C") = (EntityCallback)PlayerState_SetupBounceUpWithVelocity;
+EntityCallback D_800A5D4C asm("D_800A5D4C") = (EntityCallback)PlayerStateInit_HurtKnockbackDownLeft;
 u32 PlayerBounceDownMarker asm("D_800A5D50") = 0xFFFF0000;
-EntityCallback PlayerBounceDownFn asm("D_800A5D54") = (EntityCallback)PlayerState_SetupBounceDown;
+EntityCallback PlayerBounceDownFn asm("D_800A5D54") = (EntityCallback)PlayerStateInit_HitKnockbackRight;
 u32 PlayerQuickTurnMarker asm("D_800A5D58") = 0xFFFF0000;
-EntityCallback PlayerQuickTurnFn asm("D_800A5D5C") = (EntityCallback)PlayerState_QuickTurn;
+EntityCallback PlayerQuickTurnFn asm("D_800A5D5C") = (EntityCallback)PlayerStateInit_HitKnockbackLeft;
 u32 D_800A5D60 asm("D_800A5D60") = 0xFFFF0000;
-EntityCallback D_800A5D64 asm("D_800A5D64") = (EntityCallback)PlayerState_BounceLaunch;
+EntityCallback D_800A5D64 asm("D_800A5D64") = (EntityCallback)PlayerStateInit_HurtKnockbackUpRight;
 u32 D_800A5D68 asm("D_800A5D68") = 0xFFFF0000;
-EntityCallback D_800A5D6C asm("D_800A5D6C") = (EntityCallback)PlayerBounceCallback_Primary;
+EntityCallback D_800A5D6C asm("D_800A5D6C") = (EntityCallback)PlayerStateInit_HurtKnockbackUp;
 u32 D_800A5D70 asm("D_800A5D70") = 0xFFFF0000;
-EntityCallback D_800A5D74 asm("D_800A5D74") = (EntityCallback)PlayerState_SetupBounceDownFast;
+EntityCallback D_800A5D74 asm("D_800A5D74") = (EntityCallback)PlayerStateInit_HurtKnockbackUpLeft;
 u32 PlayerRespawnMarker asm("D_800A5D78") = 0xFFFF0000;
 EntityCallback PlayerRespawnFn asm("D_800A5D7C") = (EntityCallback)PlayerStateInit_ReturnToPhartHeadBody;
 u32 PlayerDeathMarker asm("D_800A5D80") = 0xFFFF0000;
@@ -3521,7 +3521,7 @@ u32 PlayerClimbPoleStopMarker asm("D_800A5EC0") = 0xFFFF0000;
 EntityCallback PlayerClimbPoleStopFn asm("D_800A5EC4") = (EntityCallback)PlayerStateInit_ClimbPoleStop;
 char g_FntFmt_PercentS[4] asm("g_FntFmt_PercentS") = "%s";
 u32 D_800A5ECC asm("D_800A5ECC") = 0xFFFF0000;
-EntityCallback D_800A5ED0 asm("D_800A5ED0") = (EntityCallback)PlayerState_StartSwimming;
+EntityCallback D_800A5ED0 asm("D_800A5ED0") = (EntityCallback)PlayerStateInit_Elevator;
 u32 D_800A5ED4 asm("D_800A5ED4") = 0xFFFF0000;
 EntityCallback D_800A5ED8 asm("D_800A5ED8") = (EntityCallback)PlayerStateInit_ClimbPoleLand;
 u32 D_800A5EDC asm("D_800A5EDC") = 0xFFFF0000;

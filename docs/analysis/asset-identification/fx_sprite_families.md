@@ -38,13 +38,13 @@ Each entity's sprite family solved from its FX action vocabulary. `stem` is the 
 
 | action | sprite_id | ref functions |
 |---|---|---|
-| ATTACK1 | 0x0b081dbb | JoeHeadJoeReturnToIdleState | JoeHeadJoeClearVoice |
-| ATTACK2 | 0x0b0811bb | JoeHeadJoeReturnToIdleState | JoeHeadJoeReturnToId |
-| DIE | 0x2b3889b2 | JoeHeadJoeReturnToIdleStateAlt | JoeHeadJoeDeathAn |
-| HIT | 0x1a3109b2 | JoeHeadJoeSetFacingAndAttack | JoeHeadJoeEnterActi |
+| ATTACK1 | 0x0b081dbb | JoeHeadJoeState_Attack1 | JoeHeadJoeClearVoice |
+| ATTACK2 | 0x0b0811bb | JoeHeadJoeState_Attack1 | JoeHeadJoeReturnToId |
+| DIE | 0x2b3889b2 | JoeHeadJoeState_Attack2 | JoeHeadJoeDeathAn |
+| HIT | 0x1a3109b2 | JoeHeadJoeState_Turn | JoeHeadJoeEnterActi |
 | IDLE1 | 0x0b290ba2 | JoeHeadJoeCheckPlayerInAttackRange | JoeHeadJoeSet |
 | TURN | 0x8a3809f2 | JoeHeadJoeClearVoice |
-| WALK | 0x0e3889be | JoeHeadJoeEnterActiveState | JoeHeadJoeMoveAndChec |
+| WALK | 0x0e3889be | JoeHeadJoeState_Hit | JoeHeadJoeMoveAndChec |
 
 ## BIRD  (stem `0xec418237`, sh 30) — 2 sprites; validate: CollectibleScaledT(1)
 

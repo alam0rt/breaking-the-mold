@@ -62,7 +62,7 @@ id_hex,id_dec,floor,type,levels,status,name,method,alts
 0x0628a800,103327744,12,sprite,EGGS,verified,SQ_KLAY_CLIMB_POLE_LAND,sq_joint_state,
 0x069480a0,110395552,13,sprite,RUNN,verified,SQ_SKULL_DRIVEY_RUN_PROJECTILE,sq_image_role,
 0x069580a0,110461088,14,sprite,RUNN,verified,SQ_SKULL_DRIVEY_RUN_PROJECTILE_2,sq_image_role,wrong-ns(wrap):SHE_JOE_AMITY_PEN/combo
-0x06e0a824,115386404,11,audio,CAVE;CSTL;EGGS;EVIL;SCIE;WEED,candidate,FX_OBJECT_ELEVATOR,raw_calchash_gist_ledger,"DEMOTED 2026-07-02: code use is UpdateHUDEntityVisibility/PlayerCallback_RestoreNormalHitbox/PlayerState_StartSwimming (player/HUD), no elevator context or level affinity; single brute hit"
+0x06e0a824,115386404,11,audio,CAVE;CSTL;EGGS;EVIL;SCIE;WEED,verified,FX_OBJECT_ELEVATOR,raw_calchash_gist_ledger,"Restored 2026-12-22: played only by PlayerStateInit_Elevator, entered on collision tile 0x53 (rises until the tile ends). That tile is in 10 of the 11 stages that ship the sound (all but EVIL 4) and in no others"
 0x0708a4a0,118006944,14,sprite,EGGS,verified,SQ_KLAY_CLIMB_POLE_IDLE,sq_joint_state,
 0x08041001,134483969,9,audio,WIZZ,verified,FX_BOSS_WIZARD_TAUNT_2,raw_calchash_gist_ledger,
 0x08089081,134779009,9,audio,WIZZ,verified,FX_BOSS_WIZARD_ATTACK,raw_calchash_gist_ledger,wrong-ns(wrap):S2_APEX_304/combo

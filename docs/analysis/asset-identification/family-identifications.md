@@ -24,12 +24,12 @@ Tooling: families from `tools/scripts/container_sisters.py`; gallery `unnamed.ht
 | `0x081c8300` | 6 | sprite | RUNN | Same riveted-metal textures, **RUNN** world | clean STEM+token; FINN+RUNN are the special "3D-ish" stages (Asset-100 special level ID 99 = FINN/SEVN) |
 | `0xba096800` | 5 | sprite | CAVE;EGGS;GLID | **"WORKER YNT"** enemies (manual name) | loose cluster — may merge a hash-neighbour |
 | `0x00489818` | 4 | sprite | CLOU | **Flying enemies "FLAPPER" / "EGG BEATER"** (manual names) | clean STEM+token; `EntityType026_FlyingEnemy_Init` |
-| `0x410808f9` | 4 | sprite | FOOD;TMPL | **Projectiles from the "head-shooter monkey"** enemy | **ALIAS cluster** (all 3468 B, byte-identical, +`0x326e0410`); `ProjectileState_HomingActiveVariant2` |
+| `0x410808f9` | 4 | sprite | FOOD;TMPL | **Projectiles from the "head-shooter monkey"** enemy | **ALIAS cluster** (all 3468 B, byte-identical, +`0x326e0410`); `BadDogState_Shot1` |
 | `0x1cf99931` | 3 | sprite | BOIL;BRG1;CAVE;CLOU;CRYS;CSTL | **KLAYMEN "bounce" animation** (bounces on Ma-Bird + enemies, Mario-style) | **ALIAS cluster** (all 29672 B byte-identical, +`0x52ee0118`) — user confirmed art identical |
 | `0x980061a3` | 3 | sprite | BOIL;BRG1 | **MA-BIRD** (checkpoint Klaymen bounces on) | `0x880161a7`≡`0x91106183`≡regional `0x620ec210` (17980 B ALIAS); `0x980861a3` is a distinct pose. **Ties Round-6 localized bank `0x620ec210` to MA-BIRD.** |
 | `0xbc68d0c6` | 3 | sprite | BOIL;BRG1;CAVE;CLOU;CRYS;CSTL | **Enemy projectiles** (various enemies — uncertain) | unique art each; `PlayerCallback_DeathDebrisSpawner` / `BossCollision_SpawnDebrisAndLayers` |
 | `0xd127c005` | 3 | sprite | PHRO;SCIE | **KLAYMEN idle animations** (plays after idling a while) | loose cluster; unique art each |
-| `0x60b91c9c` | 9 | sprite | BRG1;PHRO | **Various monkey enemies** | clean STEM+token; `EnemyPatrolState` |
+| `0x60b91c9c` | 9 | sprite | BRG1;PHRO | **Various monkey enemies** | clean STEM+token; `JumpMonkey2State_Idle` |
 | `0xba700481` | 4 | sprite | FOOD | **Clayball + clayball-related interactive items** (clayballs = the game's collectible "coins") | loose cluster; `0xb8700ca1` is the clayball; raw-namespace (NOT the power-up pickup prefix) |
 | `0xe4830101` | 3 | sprite | BRG1;PHRO | **BARKING BIRD enemy** (dangerous while Klaymen is shrunk; squishable at full size) | loose cluster; `EntityGroundSnapMovementCallback` |
 
@@ -58,7 +58,7 @@ This exposed the core truth: **an entity is NOT a hash-family.**
 |---|--:|---|
 | `0x08ce0610` | 6 | background sun-flare / bloom FX |
 | `0x081c8300` | 7 | riveted-metal tiles/textures (FINN/RUNN 3D-ish levels; also tagged "curtain/wall") |
-| `0x60a81c9c` | 5 | monkey enemies (tight core; `EnemyPatrolState`) |
+| `0x60a81c9c` | 5 | monkey enemies (tight core; `JumpMonkey2State_Idle`) |
 | `0x410808f9` | 3 | head-shooter-monkey projectile (alias cluster) |
 | `0x1cf99931` | 3 | KLAYMEN bounce (alias cluster) |
 | `0xbc68d0c6` | 3 | enemy projectiles (various) |
@@ -136,7 +136,7 @@ the value is the role/entity catalog, not the literal names.
 - The **power-up pickup prefix convention** (`id = calcHash(PREFIX + ITEM)`, PREFIX state
   `h=0x88200080, sh=27`, verified against FARTHEAD/GROW/ONEUP/UNIVERSEENEMA1/WILLIE/HAMSTER) does
   **NOT** apply to clayballs — clayballs are basic currency in the raw namespace, a different code
-  path (`InitEntityState_Animated`), not the special-item pickup init.
+  path (`EatMonkeyState_IdleEat`), not the special-item pickup init.
 
 ## Role → code mapping (for the decomp, independent of asset names)
 
@@ -145,10 +145,10 @@ family's calling function ties a known entity to engine code. Confirmed pairings
 
 | entity (human) | family stem | handling function(s) |
 |---|---|---|
-| monkey enemies | `0x60b91c9c` | `EnemyPatrolState` |
+| monkey enemies | `0x60b91c9c` | `JumpMonkey2State_Idle` |
 | BARKING BIRD | `0xe4830101` | `EntityGroundSnapMovementCallback` |
 | WORKER YNT | `0xba096800` | (table-driven) |
 | FLAPPER / EGG BEATER | `0x00489818` | `EntityType026_FlyingEnemy_Init` |
-| head-shooter projectile | `0x410808f9` | `ProjectileState_HomingActiveVariant2` |
+| head-shooter projectile | `0x410808f9` | `BadDogState_Shot1` |
 | Shriney-Guard boss audio | `0x004e44c0` | `ShrineyGuardSoundUpdateTick` |
-| clayball currency | `0xba700481` | `InitEntityState_Animated` |
+| clayball currency | `0xba700481` | `EatMonkeyState_IdleEat` |

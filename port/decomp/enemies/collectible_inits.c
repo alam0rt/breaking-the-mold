@@ -7,7 +7,7 @@
  *   InitCollectibleEntity        shared collectible shell (tick/event/zone)
  *   UpdateCollectibleTriggerZone trigger-zone tint sample (== decor variant)
  *   CalcEntityYFromTileHeight    ground-snap Y from tile slope height
- *   InitCollectibleVariant       types 106/107/108 falling platform
+ *   InitEatMonkey       types 106/107/108 idling/eating skullmonkey
  *   InitBouncableClayEntity      type 045 bounce clay
  *   InitFloatingPlatformEntity   types 039/052 floating platform
  *   InitTriggerZoneEntity        types 085/104/105 teleporter/trigger zone
@@ -147,7 +147,7 @@ static void snap_to_ground(Entity *e) {
  * Entity-type inits
  * ------------------------------------------------------------------------ */
 
-Entity *InitCollectibleVariant(Entity *e, u8 *spawn) {
+Entity *InitEatMonkey(Entity *e, u8 *spawn) {
     u8 *tail = (u8 *)e;
     s16 rawType;
 

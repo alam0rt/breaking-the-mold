@@ -3,7 +3,7 @@
  * PlayerCallback_RunInputHandler (TARGET_PC)
  * =============================================================================
  * Transcribed from asm/nonmatchings/playst/PlayerCallback_RunInputHandler.s
- * (0x8005FD3C, 0x1E4). Sibling of PlayerCallback_WalkInputHandler with the
+ * (0x8005FD3C, 0x1E4). Sibling of PlayerCallback_RunStartInputHandler with the
  * same fire/jump/powerup priority; differs in the release handling (short vs
  * full stop directly by walk timer +0x156, and the special-stop transition
  * does not return early) and adds the run/dash mask D_800A5970 -> pair

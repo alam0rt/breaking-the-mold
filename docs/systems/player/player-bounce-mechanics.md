@@ -261,10 +261,10 @@ This function applies movement callbacks and adjusts the player's Y position bas
 | 0x8006AF70 | FUN_8006af70 | Bounce setup - animation, sound, triple-bounce |
 | 0x8006AD70 | Callback_8006ad70 | Bounce callback for 0xDD collision |
 | 0x8006ADBC | Callback_8006adbc | Bounce callback for 0xC9 collision |
-| 0x8006AE0C | PlayerState_SetupBounceRight | Bounce callback for 0xB5 collision |
+| 0x8006AE0C | PlayerStateInit_HurtKnockbackDownRight | Bounce callback for 0xB5 collision |
 | 0x8006AE58 | Callback_8006ae58 | Bounce callback for 0xB6 collision |
 | 0x8006AE94 | Callback_8006ae94 | Bounce callback for 0xB7 collision |
-| 0x8006AEDC | PlayerState_QuickTurn | Quick turn on 0xCB collision |
+| 0x8006AEDC | PlayerStateInit_HitKnockbackLeft | Quick turn on 0xCB collision |
 | 0x8006AF28 | Callback_8006af28 | Bounce callback for 0xDF collision |
 
 **All bounce callbacks call FUN_8006af70 for common bounce setup.**

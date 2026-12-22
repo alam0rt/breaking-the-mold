@@ -2684,7 +2684,7 @@ functions exist.
 | `CollisionCheckWrapper @0x8001b594` | `CheckEntityPointCollisionWithOffsets` | `0x8001b47c` | name drift (same domain) |
 | `EntityFollowPathWithWrapping @0x80055c70` | `InterpolateTimedPathPosition` | `0x8003cc60` | name drift |
 | `EntityType080_TimerMenu_Init @0x800809b8` | `EntityType083_InteractiveDecor_Init` | `0x80080ebc` | name drift (type# is addr-anchored) |
-| `InitCollectibleEntity @0x800418a4` | `InitCollectibleEntity_Alt` | `0x8003a724` | name drift (the _Alt variant) |
+| `InitCollectibleEntity @0x800418a4` | `InitFireBall` | `0x8003a724` | name drift (the _Alt variant) |
 | `InitLevelDataContext @0x8007a218` | `ClearContextOffsets68to7C` | `0x8007a1bc` | addr drift? (Δ0x5c) |
 | `InitMenuEntity @0x800313cc` | `InitMenuSpriteEntity` | `0x80076928` | name drift (doc notes "second/different") |
 | `InitializeAndLoadLevel @0x8007cd34` | `InitGameState` | `0x8007d1d0` | ambiguous |
@@ -2751,7 +2751,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| false-claim | **ALIAS cluster** (all 3468 B, byte-identical, +`0x326e0410`); `ProjectileState_HomingActiveVariant2` | family-identifications.md attributes the head-shooter-monkey projectile id 0x410808f9 to ProjectileState_HomingActiveVariant2 (also at line 152), but family-structure-… |
+| false-claim | **ALIAS cluster** (all 3468 B, byte-identical, +`0x326e0410`); `BadDogState_Shot1` | family-identifications.md attributes the head-shooter-monkey projectile id 0x410808f9 to BadDogState_Shot1 (also at line 152), but family-structure-… |
 
 ### `docs/analysis/asset-identification/frame-event-breakpoint-plan.md`
 
@@ -2897,7 +2897,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
 | stale-name | \| `AdjustPlayerStats` \| 0x80026954 \| +0x1a, +0x1b \| 3, 48 \| | 0x80026954 is owned by 'AddSwirlyQs' in symbol_addrs.txt; the name 'AdjustPlayerStats' does not exist anywhere in symbol_addrs.txt. The address is correct… |
-| stale-name | - **Callback**: `TriggerCollectible100DTickCallback` @ 0x8002f274 | 0x8002f274 is owned by 'CollectibleScaleResetTickCallback' in symbol_addrs.txt; the name 'TriggerCollectible100DTickCallback' does not exist in symbol_addrs.txt (its s… |
+| stale-name | - **Callback**: `TriggerCollectible100DTickCallback` @ 0x8002f274 | 0x8002f274 is owned by 'CollectibleGrowTickCallback' in symbol_addrs.txt; the name 'TriggerCollectible100DTickCallback' does not exist in symbol_addrs.txt (its s… |
 | stale-name | \| **11** \| Extra Life (Klaymen's Head) \| `0xa9240484` \| +0x11 \| 99 \| `InitTransparentDecorEntity` \| | 'InitTransparentDecorEntity' does not exist as a symbol in symbol_addrs.txt (grep -i 'InitTransparentDecorEntity' returns nothing). Every other Init* function in this … |
 
 ### `docs/systems/combat-system.md`
@@ -2919,7 +2919,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 |------|-------------------|----------------------------|
 | stale-name | \| 5 \| 0x8007f7b0 \| EntityType005_FlyingEnemy_Init \| InitGenericSpriteEntity \| Flying enemy variant \| \| 6 \| 0x… | Addresses match symbols.txt (0x8007F7B0, 0x8007F830) but the names/purposes drifted: symbols.txt has EntityType005_MovingPlatformA_Init and EntityType006_MovingPlatfor… |
 | stale-name | **Pattern**: All are enemy clusters (Clay Keeper, Loud Mouth, Mental Monkey variants). All vulnerable to butt-bounce. | Doc claims Types 17-23 are 'all enemy clusters'. symbols.txt shows a mix at those exact addresses: EntityType017_EnemyCluter_Init (0x8007F930), EntityType018_EnemyClut… |
-| stale-name | \| 7 \| 0x80080408 \| EntityType007_ItemCollectible_Init \| InitRandomColorDecorEntity \| Colored decoration/collecti… | Init-function names InitRandomColorDecorEntity and InitTransparentDecorEntity do not exist anywhere in symbols.txt (only InitPlatformDecorEntity @ 0x8002DEC0 exists; n… |
+| stale-name | \| 7 \| 0x80080408 \| EntityType007_ItemCollectible_Init \| InitRandomColorDecorEntity \| Colored decoration/collecti… | Init-function names InitRandomColorDecorEntity and InitTransparentDecorEntity do not exist anywhere in symbols.txt (only InitCheckpointFlag @ 0x8002DEC0 exists; n… |
 
 ### `docs/systems/enemies/type-002-clayball.md`
 
@@ -2955,13 +2955,13 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | ## Type 30 - Enemy E  **Callback**: 0x80080a98   **Sprite ID**: Unknown   **Behavior**: Sequential with Type 29 | Callback 0x80080A98 matches but symbols.txt names it EntityType030_CollectibleAlt_Init (a collectible), not an enemy. Similarly the doc's 'Type 29 - Enemy D' (0x800806… |
+| stale-name | ## Type 30 - Enemy E  **Callback**: 0x80080a98   **Sprite ID**: Unknown   **Behavior**: Sequential with Type 29 | Callback 0x80080A98 matches but symbols.txt names it EntityType030_FireBall_Init (a collectible), not an enemy. Similarly the doc's 'Type 29 - Enemy D' (0x800806… |
 
 ### `docs/systems/enemies/type-028-platform-a.md`
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | # Entity Type 28: Platform A (Moving Platform) ... **Callback**: 0x80080638 ... Moving platforms that carry the playe… | symbols.txt has 'EntityType028_GreenHeart_Init = 0x80080638' (matches doc callback 0x80080638). docs/reference/official-enemy-names.md line 167 lists 'Green Hearts \| … |
+| stale-name | # Entity Type 28: Platform A (Moving Platform) ... **Callback**: 0x80080638 ... Moving platforms that carry the playe… | symbols.txt has 'EntityType028_ShrinkCollectible_Init = 0x80080638' (matches doc callback 0x80080638). docs/reference/official-enemy-names.md line 167 lists 'Green Hearts \| … |
 
 ### `docs/systems/enemies/type-031-036-object-variants.md`
 

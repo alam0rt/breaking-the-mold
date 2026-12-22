@@ -13,7 +13,7 @@ The following items were identified during the work and need follow-up.
 ## Mis-named globals: `g_DefaultBGColorR/G/B`
 
 During physics-callback documentation, the decomp of
-`PlayerCallback_DuckInputHandler` (0x80060890) and `PlayerCallback_WalkInputHandler`
+`PlayerCallback_DuckInputHandler` (0x80060890) and `PlayerCallback_RunStartInputHandler`
 (0x8005FB18) showed:
 
 ```c

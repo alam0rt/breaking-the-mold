@@ -31,9 +31,9 @@ entity; each entity's handler `switch`es on the id and does whatever that type w
 
 | ID | Meaning | Verified at |
 |---|---|---|
-| 1 | Spawn/init (create linked child) | `CircularPlatformEventHandler` @ 0x800586B4 |
-| 2 | Tick / post-tick wakeup (drains the deferred callback queue) | many; e.g. `EntityEventHandlerCountdownToWalkWithSprite` @ 0x8003F888 |
-| 3 | Game-progression notification (sent to **GameState**'s event slot @ +0x08/+0x0C) | `TriggerCollectible100CTickCallback` @ 0x8002F03C, `InvokeGameStateCallback` @ 0x80034B2C |
+| 1 | `EVT_ANIM_FRAME`: animation reached a tagged frame; the argument is the tag hash | `CircularPlatformEventHandler` @ 0x800586B4 |
+| 2 | `EVT_ANIM_END`: animation reached its end frame (handlers usually run the queued state) | many; e.g. `EntityEventHandlerCountdownToWalkWithSprite` @ 0x8003F888 |
+| 3 | Game-progression notification (sent to **GameState**'s event slot @ +0x08/+0x0C) | `CollectibleShrinkTickCallback` @ 0x8002F03C, `InvokeGameStateCallback` @ 0x80034B2C |
 
 ## Inter-entity messages (0x10xx block)
 

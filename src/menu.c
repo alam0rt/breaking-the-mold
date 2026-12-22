@@ -135,7 +135,7 @@ void TimerEntityTick(TimedMenuEntity *entity) {
  * EntityProcessCallbackQueue to fire the queued state transition
  * (typical "animation finished" hand-off). */
 s32 MenuEntityCallback(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;
@@ -261,7 +261,7 @@ Entity *InitMenuButtonEntity(Entity *entity, s16 x, s16 y) {
  * queued MenuSetEntityIdle2 transition that returns the highlight to
  * its resting sprite after the activation flash. */
 s32 MenuButtonCallback(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_TICK) {
+    if ((event & 0xFFFF) == EVT_ANIM_END) {
         EntityProcessCallbackQueue(entity);
     }
     return 0;

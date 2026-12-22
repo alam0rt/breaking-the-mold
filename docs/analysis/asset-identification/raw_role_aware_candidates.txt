@@ -1,6 +1,6 @@
 # Role-aware candidates from raw-mode combine attack + function-context
 # id	role	best_score	best_name	num_candidates	function	runnerup_name	runnerup_score
-0x60889602	audio	16	38_16_SOUND	1	InitEntityWithChildSprite		0
+0x60889602	audio	16	38_16_SOUND	1	InitHoverRobot		0
 0xc864b260	?	15	LAND_FALL_KLAY	1			0
 0x61200640	particle	11	3_98_WALK	6	EntityEventHandlerSpawnProjectile	0_WALK_TO	8
 0x40e0824c	audio	11	03_STAGE_06	3	FinnMainTickHandler	03_STAGE_RT	8

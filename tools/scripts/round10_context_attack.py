@@ -110,7 +110,7 @@ TARGETS = [
     (0x88b9833c, "PlayerStateInit_Run", ["FINN", "PLAYER"], ["FALL", "FALLING", "DROP"]),
     (0x1e089010, "PlayerStateInit_PushWall", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
     (0x70d006d8, "PlayerStateInit_PushWall (anim loop)", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
-    (0x06e0a824, "PlayerState_StartSwimming (sound)", ["FINN", "PLAYER"], ["SWIM", "SPLASH", "WATER"]),
+    (0x06e0a824, "PlayerStateInit_Elevator (sound)", ["FINN", "PLAYER"], ["SWIM", "SPLASH", "WATER"]),
     
     # Joe Head Joe (boss)
     (0x0b290ba2, "JoeHeadJoeSetIdleState", ["JOE", "JOEHEAD", "JOEHEADJOE"], ["IDLE", "STAND", "REST"]),

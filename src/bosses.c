@@ -53,7 +53,7 @@ void GlennYntisSetPhaseFromHP();
 extern s32 KloggEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 extern void GlennYntisSelectRandomAnimState(SpriteEntity *e);
-extern void HazardActivateWithSound(Entity *e);
+extern void GlennYntisState_Idle(Entity *e);
 extern s32 GlennYntisAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void EntitySetRenderFlags(Entity *e, u32 flags);
 extern void MonkeyMageState_Idle(Entity *e);
@@ -414,14 +414,14 @@ INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisAttackEventHandler);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDeathEventHandler);
 
-/* HazardActivateWithSound — entry state for a sound-emitting hazard.
+/* GlennYntisState_Idle — boss idle (SQ_BOSS_YNT_IDLE_1) with looping voice.
  * Spawns a positional voice (id 0x7A318245), stashes its handle at +0x118
  * so HazardStopSound can release it later, primes the behaviour timer at
  * +0x114 to 0x12C (300 frames), installs the Glenn-Yntis event handler and
  * the Hazard tick (which decrements the timer and dispatches to
  * HAZARD_TIMER_EXPIRED_STATE), sets the active sprite (0x8068815C), and
  * queues the HAZARD_STOP_SOUND_STATE on the regular queued-state slot. */
-void HazardActivateWithSound(Entity *e) {
+void GlennYntisState_Idle(Entity *e) {
     GlennYntisHazardEntity *hz = (GlennYntisHazardEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -451,7 +451,7 @@ void HazardStopSound(GlennYntisHazardEntity *e) {
     e->voiceHandle = -1;
 }
 
-void CollectibleAnimState(Entity *e) {
+void GlennYntisState_Aggro(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -483,7 +483,7 @@ void CollectibleAnimState(Entity *e) {
     *(CallbackSlot *)&se->queuedStateMarker = slot.s;
 }
 
-void HazardIdleWithSound(Entity *e) {
+void GlennYntisState_Hit1(Entity *e) {
     GlennYntisHazardEntity *hz = (GlennYntisHazardEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -506,7 +506,7 @@ void HazardIdleWithSound(Entity *e) {
     ((u8 *)e)[0x111] = 0;
     ((u8 *)e)[0x112] = 0;
     do {} while (0);
-    fn = HazardActivateWithSound;
+    fn = GlennYntisState_Idle;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
@@ -520,12 +520,12 @@ void HazardStopSoundAlt(GlennYntisHazardEntity *e) {
     e->voiceHandle = -1;
 }
 
-/* Switches GlennYntis into the active boss state: installs the attack
+/* GlennYntis second hit reaction (SQ_BOSS_YNT_HIT_2): installs the attack
  * event handler on +0x08, CollectibleTickCallback on the tick slot, sets
  * the active sprite (0x407801DC), clears the attack-counter and phase
  * timer (+0x111/+0x112), then queues GlennYntisSetPhaseFromHP on the
  * queued-state slot. */
-void CollectibleActiveState(Entity *e) {
+void GlennYntisState_Hit2(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     PadSlot slot;
     s16 m1;
@@ -557,7 +557,7 @@ void CollectibleActiveState(Entity *e) {
 
 /* Re-arms a boss-state countdown (+0x112 = idleTimeout) to (5 - boss_hp)
  * frames, picks a fresh idle animation via GlennYntisSelectRandomAnimState,
- * then installs HazardActivateWithSound on the queued-state slot
+ * then installs GlennYntisState_Idle on the queued-state slot
  * (sprite.queuedStateMarker @ +0x98). Used when a phase transition starts. */
 void GlennYntisSetPhaseFromHP(ShrineyGuardEntity *e) {
     PadSlot slot;
@@ -566,7 +566,7 @@ void GlennYntisSetPhaseFromHP(ShrineyGuardEntity *e) {
 
     e->idleTimeout = 5 - PLAYER_STATE_DATA->boss_hp;
     GlennYntisSelectRandomAnimState((SpriteEntity *)e);
-    fn = HazardActivateWithSound;
+    fn = GlennYntisState_Idle;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -581,7 +581,7 @@ void HazardSelectRandomBehavior(ShrineyGuardEntity *e) {
     void (*fn)();
     e->idleTimeout = 0;
     GlennYntisSelectRandomAnimState((SpriteEntity *)e);
-    fn = HazardActivateWithSound;
+    fn = GlennYntisState_Idle;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -594,7 +594,7 @@ void HazardSelectRandomBehavior(ShrineyGuardEntity *e) {
  * one of three anim sub-states via EntitySetState (so the next-frame
  * processor consumes it). Distribution: r in [0,3) → AnimStateB,
  * r in [3,6) → IdleAnimState, r in [6,8) → AnimStateC. Then queues
- * HazardActivateWithSound on the queued-state slot to re-emit the
+ * GlennYntisState_Idle on the queued-state slot to re-emit the
  * sound-effect on the following tick. */
 void GlennYntisSelectRandomAnimState(SpriteEntity *e) {
     PadSlot slot;
@@ -616,7 +616,7 @@ void GlennYntisSelectRandomAnimState(SpriteEntity *e) {
         cb = GLENN_YNTIS_ANIM_C_STATE_CALLBACK;
     }
     EntitySetState((Entity *)e, marker, cb);
-    fn = HazardActivateWithSound;
+    fn = GlennYntisState_Idle;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -1270,13 +1270,13 @@ void JoeHeadJoeClearVoice(JoeHeadJoeEntity *e) {
     e->voiceHandle = -1;
 }
 
-/* JoeHeadJoeSetFacingAndAttack — faces the player (direction = 2), clears
+/* JoeHeadJoeState_Turn — faces the player (direction = 2), clears
  * the misc counter at +0x117, re-arms the standard tick + bounce-event
  * handlers, sets the attack sprite (0x8A3809F2), and queues
  * JoeHeadJoeSetIdleState on the queued-state slot so the boss returns to
  * idle once the attack callback finishes. The byte-clear at +0x117 lives
  * in the SetEntityFacingDirection delay slot. */
-void JoeHeadJoeSetFacingAndAttack(JoeHeadJoeEntity *e) {
+void JoeHeadJoeState_Turn(JoeHeadJoeEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1302,13 +1302,13 @@ void JoeHeadJoeSetFacingAndAttack(JoeHeadJoeEntity *e) {
     *(CallbackSlot *)&e->sprite.queuedStateMarker = slot.s;
 }
 
-/* JoeHeadJoeEnterActiveState — install active-mode callbacks on a Joe-Head-
+/* JoeHeadJoeState_Hit — install active-mode callbacks on a Joe-Head-
  * Joe boss. Resets the per-state misc counter at +0x117 and arms the
  * "active" flag at +0x116, installs the standard
  * JoeHeadJoeUpdateWithCollisionCheck tick + JoeHeadJoeBounceEventHandler
  * event handlers, sets the active sprite (0x1A3109B2), and queues the
  * JoeHeadJoeMoveAndCheckAttack callback on the queued-state slot. */
-void JoeHeadJoeEnterActiveState(JoeHeadJoeEntity *e) {
+void JoeHeadJoeState_Hit(JoeHeadJoeEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1342,7 +1342,7 @@ void JoeHeadJoeClearVoiceAlt(JoeHeadJoeEntity *e) {
     e->voiceHandle = -1;
 }
 
-void JoeHeadJoeReturnToIdleState(JoeHeadJoeEntity *e) {
+void JoeHeadJoeState_Attack1(JoeHeadJoeEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1369,7 +1369,7 @@ void JoeHeadJoeReturnToIdleState(JoeHeadJoeEntity *e) {
     *(CallbackSlot *)&e->sprite.queuedStateMarker = slot.s;
 }
 
-void JoeHeadJoeReturnToIdleStateAlt(JoeHeadJoeEntity *e) {
+void JoeHeadJoeState_Attack2(JoeHeadJoeEntity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1491,7 +1491,7 @@ void KloggSetMoveState(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s; }
 }
 
-void EnemyIdleTimerState(Entity *e) {
+void KloggState_Idle(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -1520,7 +1520,7 @@ void EnemyIdleTimerState(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s[0]; }
 }
 
-void EnemySpriteState(Entity *e) {
+void KloggState_Hit(Entity *e) {
     PaddedSlotPair slot;
     s16 m1;
     void (*fn)();
@@ -1749,7 +1749,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", FindNearestTargetEntity);
 
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 
-void EnemyStateInit_SetSpriteAndHandler(u8 *e) {
+void PhoenixHandState_Fly(u8 *e) {
     PadSlot slot;
     s16 m1;
     register void (*fn)() PSX_REG("$3");
@@ -1763,7 +1763,7 @@ void EnemyStateInit_SetSpriteAndHandler(u8 *e) {
     *(CallbackSlot *)(e + 0x08) = slot.s;
 }
 
-void EnemyState_TurnAroundWithToken(u8 *e) {
+void PhoenixHandState_Turn(u8 *e) {
     PadSlot slot;
     s16 m1;
     register void (*fn)() PSX_REG("$3");
@@ -1776,7 +1776,7 @@ void EnemyState_TurnAroundWithToken(u8 *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())EnemyStateInit_SetSpriteAndHandler;
+    fn = (void (*)())PhoenixHandState_Fly;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
@@ -1910,16 +1910,16 @@ void ProjectileMoveHorizontal(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitWalkingEnemyEntity);
+INCLUDE_ASM("asm/nonmatchings/bosses", InitBadDog);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_WithParticleSpawn);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", HomingMissileTrackTarget);
 
 extern void ApplyAnimationPositionOffsets();
-extern void ProjectileHomingTickState();
+extern void BadDogState_Idle();
 extern void EntityEventHandlerIdle();
-void ProjectileState_HomingActive(u8 *e) {
+void BadDogState_Shot3(u8 *e) {
     TripadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1935,15 +1935,15 @@ void ProjectileState_HomingActive(u8 *e) {
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
     SetEntitySpriteId((Entity *)e, 0x410818F9, 1);
-    fn = (void (*)())ProjectileHomingTickState;
+    fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
 extern void ApplyAnimationPositionOffsets();
-extern void ProjectileHomingTickState();
-void ProjectileState_HomingActiveVariant2(u8 *e) {
+extern void BadDogState_Idle();
+void BadDogState_Shot1(u8 *e) {
     TripadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1959,15 +1959,15 @@ void ProjectileState_HomingActiveVariant2(u8 *e) {
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
     SetEntitySpriteId((Entity *)e, 0x410808F9, 1);
-    fn = (void (*)())ProjectileHomingTickState;
+    fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
 extern void ApplyAnimationPositionOffsets();
-extern void ProjectileHomingTickState();
-void ProjectileState_HomingActiveVariant3(u8 *e) {
+extern void BadDogState_Idle();
+void BadDogState_Shot2(u8 *e) {
     TripadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1983,17 +1983,17 @@ void ProjectileState_HomingActiveVariant3(u8 *e) {
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
     SetEntitySpriteId((Entity *)e, 0x410800F9, 1);
-    fn = (void (*)())ProjectileHomingTickState;
+    fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileHomingTickState);
+INCLUDE_ASM("asm/nonmatchings/bosses", BadDogState_Idle);
 
 extern void HomingMissileTrackTarget();
-extern void ProjectileHomingTickState();
-void ProjectileState_HomingMissileTrack(u8 *e) {
+extern void BadDogState_Idle();
+void BadDogState_Bite(u8 *e) {
     TripadSlot slot;
     s16 m1;
     void (*fn)();
@@ -2009,7 +2009,7 @@ void ProjectileState_HomingMissileTrack(u8 *e) {
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
     SetEntitySpriteId((Entity *)e, 0x40098A60, 1);
-    fn = (void (*)())ProjectileHomingTickState;
+    fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x98) = slot.s;
@@ -2630,13 +2630,13 @@ extern void ShrineyGuardStartLoopingAttackState();
 extern void JoeHeadJoeSelectAttackPattern();
 extern void JoeHeadJoeDeathAnimState();
 extern void KloggDefeatState();
-extern void EnemyStateInit_SetSpriteAndHandler();
-extern void EnemyState_TurnAroundWithToken();
+extern void PhoenixHandState_Fly();
+extern void PhoenixHandState_Turn();
 extern void ProjectileEnterActiveState();
-extern void ProjectileState_HomingActive();
-extern void ProjectileState_HomingActiveVariant2();
-extern void ProjectileState_HomingActiveVariant3();
-extern void ProjectileState_HomingMissileTrack();
+extern void BadDogState_Shot3();
+extern void BadDogState_Shot1();
+extern void BadDogState_Shot2();
+extern void BadDogState_Bite();
 extern void JoeHeadJoeBallRegularInitState();
 extern void JoeHeadJoeState_HideAndNotifyGameState();
 extern void JoeHeadJoeState_EnterCollisionState();
@@ -2660,17 +2660,17 @@ EntityCallback D_800A5B84 asm("D_800A5B84") = (EntityCallback)MonkeyMageState_Hi
 u32 D_800A5B88 asm("D_800A5B88") = 0xFFFF0000;
 EntityCallback D_800A5B8C asm("D_800A5B8C") = (EntityCallback)EntityStopSound;
 u32 D_800A5B90 asm("D_800A5B90") = 0xFFFF0000;
-EntityCallback D_800A5B94 asm("D_800A5B94") = (EntityCallback)HazardActivateWithSound;
+EntityCallback D_800A5B94 asm("D_800A5B94") = (EntityCallback)GlennYntisState_Idle;
 u32 HAZARD_TIMER_EXPIRED_STATE_MARKER asm("D_800A5B98") = 0xFFFF0000;
 EntityCallback HAZARD_TIMER_EXPIRED_STATE_CALLBACK asm("D_800A5B9C") = (EntityCallback)HazardSelectRandomBehavior;
 u32 D_800A5BA0 asm("D_800A5BA0") = 0xFFFF0000;
-EntityCallback D_800A5BA4 asm("D_800A5BA4") = (EntityCallback)CollectibleAnimState;
+EntityCallback D_800A5BA4 asm("D_800A5BA4") = (EntityCallback)GlennYntisState_Aggro;
 u32 D_800A5BA8 asm("D_800A5BA8") = 0xFFFF0000;
-EntityCallback D_800A5BAC asm("D_800A5BAC") = (EntityCallback)HazardIdleWithSound;
+EntityCallback D_800A5BAC asm("D_800A5BAC") = (EntityCallback)GlennYntisState_Hit1;
 u32 D_800A5BB0 asm("D_800A5BB0") = 0xFFFF0000;
 EntityCallback D_800A5BB4 asm("D_800A5BB4") = (EntityCallback)GlennYntisDefeatedState;
 u32 D_800A5BB8 asm("D_800A5BB8") = 0xFFFF0000;
-EntityCallback D_800A5BBC asm("D_800A5BBC") = (EntityCallback)CollectibleActiveState;
+EntityCallback D_800A5BBC asm("D_800A5BBC") = (EntityCallback)GlennYntisState_Hit2;
 u32 HAZARD_STOP_SOUND_STATE_MARKER asm("D_800A5BC0") = 0xFFFF0000;
 EntityCallback HAZARD_STOP_SOUND_STATE_CALLBACK asm("D_800A5BC4") = (EntityCallback)HazardStopSound;
 u32 HAZARD_IDLE_WITH_SOUND_STATE_MARKER asm("D_800A5BC8") = 0xFFFF0000;
@@ -2700,36 +2700,36 @@ EntityCallback JOE_HEAD_JOE_ATTACK_TIMEOUT_STATE_CALLBACK asm("D_800A5C24") = (E
 u32 D_800A5C28 asm("D_800A5C28") = 0xFFFF0000;
 EntityCallback D_800A5C2C asm("D_800A5C2C") = (EntityCallback)JoeHeadJoeDeathAnimState;
 u32 D_800A5C30 asm("D_800A5C30") = 0xFFFF0000;
-EntityCallback D_800A5C34 asm("D_800A5C34") = (EntityCallback)JoeHeadJoeEnterActiveState;
+EntityCallback D_800A5C34 asm("D_800A5C34") = (EntityCallback)JoeHeadJoeState_Hit;
 u32 D_800A5C38 asm("D_800A5C38") = 0xFFFF0000;
-EntityCallback D_800A5C3C asm("D_800A5C3C") = (EntityCallback)JoeHeadJoeReturnToIdleState;
+EntityCallback D_800A5C3C asm("D_800A5C3C") = (EntityCallback)JoeHeadJoeState_Attack1;
 u32 D_800A5C40 asm("D_800A5C40") = 0xFFFF0000;
-EntityCallback D_800A5C44 asm("D_800A5C44") = (EntityCallback)JoeHeadJoeReturnToIdleStateAlt;
+EntityCallback D_800A5C44 asm("D_800A5C44") = (EntityCallback)JoeHeadJoeState_Attack2;
 u32 D_800A5C48 asm("D_800A5C48") = 0xFFFF0000;
 EntityCallback D_800A5C4C asm("D_800A5C4C") = (EntityCallback)JoeHeadJoeClearVoice;
 u32 D_800A5C50 asm("D_800A5C50") = 0xFFFF0000;
 EntityCallback D_800A5C54 asm("D_800A5C54") = (EntityCallback)JoeHeadJoeClearVoiceAlt;
 u32 D_800A5C58 asm("D_800A5C58") = 0xFFFF0000;
-EntityCallback D_800A5C5C asm("D_800A5C5C") = (EntityCallback)EnemyIdleTimerState;
+EntityCallback D_800A5C5C asm("D_800A5C5C") = (EntityCallback)KloggState_Idle;
 u32 D_800A5C60 asm("D_800A5C60") = 0xFFFF0000;
 EntityCallback D_800A5C64 asm("D_800A5C64") = (EntityCallback)KloggDefeatState;
 u32 D_800A5C68 asm("D_800A5C68") = 0xFFFF0000;
-EntityCallback D_800A5C6C asm("D_800A5C6C") = (EntityCallback)EnemySpriteState;
+EntityCallback D_800A5C6C asm("D_800A5C6C") = (EntityCallback)KloggState_Hit;
 u32 D_800A5C70[2] asm("D_800A5C70") = {0x32444E45, 0x00000000};
 u32 D_800A5C78 asm("D_800A5C78") = 0xFFFF0000;
-EntityCallback D_800A5C7C asm("D_800A5C7C") = (EntityCallback)EnemyStateInit_SetSpriteAndHandler;
+EntityCallback D_800A5C7C asm("D_800A5C7C") = (EntityCallback)PhoenixHandState_Fly;
 u32 D_800A5C80 asm("D_800A5C80") = 0xFFFF0000;
-EntityCallback D_800A5C84 asm("D_800A5C84") = (EntityCallback)EnemyState_TurnAroundWithToken;
+EntityCallback D_800A5C84 asm("D_800A5C84") = (EntityCallback)PhoenixHandState_Turn;
 u32 D_800A5C88 asm("D_800A5C88") = 0xFFFF0000;
 EntityCallback D_800A5C8C asm("D_800A5C8C") = (EntityCallback)ProjectileEnterActiveState;
 u32 D_800A5C90 asm("D_800A5C90") = 0xFFFF0000;
-EntityCallback D_800A5C94 asm("D_800A5C94") = (EntityCallback)ProjectileState_HomingActive;
+EntityCallback D_800A5C94 asm("D_800A5C94") = (EntityCallback)BadDogState_Shot3;
 u32 D_800A5C98 asm("D_800A5C98") = 0xFFFF0000;
-EntityCallback D_800A5C9C asm("D_800A5C9C") = (EntityCallback)ProjectileState_HomingActiveVariant2;
+EntityCallback D_800A5C9C asm("D_800A5C9C") = (EntityCallback)BadDogState_Shot1;
 u32 D_800A5CA0 asm("D_800A5CA0") = 0xFFFF0000;
-EntityCallback D_800A5CA4 asm("D_800A5CA4") = (EntityCallback)ProjectileState_HomingActiveVariant3;
+EntityCallback D_800A5CA4 asm("D_800A5CA4") = (EntityCallback)BadDogState_Shot2;
 u32 D_800A5CA8 asm("D_800A5CA8") = 0xFFFF0000;
-EntityCallback D_800A5CAC asm("D_800A5CAC") = (EntityCallback)ProjectileState_HomingMissileTrack;
+EntityCallback D_800A5CAC asm("D_800A5CAC") = (EntityCallback)BadDogState_Bite;
 u32 D_800A5CB0 asm("D_800A5CB0") = 0xFFFF0000;
 EntityCallback D_800A5CB4 asm("D_800A5CB4") = (EntityCallback)JoeHeadJoeBallRegularInitState;
 u32 D_800A5CB8 asm("D_800A5CB8") = 0xFFFF0000;

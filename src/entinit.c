@@ -41,9 +41,9 @@ extern u8 PATH_ENEMY_CONFIG_FLYING_VARIANT[] asm("D_8009DA68");
 extern u8 PATH_ENEMY_CONFIG_STANDARD[] asm("D_8009DA78");
 extern u8 PATH_ENEMY_CONFIG_ALT[] asm("D_8009DA84");
 extern u8 PATH_ENEMY_CONFIG_PLATFORM[] asm("D_8009DA90");
-extern Entity *InitCollectibleVariant(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitEatMonkey(Entity *entity, EntitySpawnData *spawnData);
 extern Entity *InitPathFollowingEnemy(Entity *entity, EntitySpawnData *spawnData, u8 *data, s32 arg3, s32 arg4, s32 arg5);
-extern Entity *InitSpecialPickupEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitJumpMonkey(Entity *entity, EntitySpawnData *spawnData);
 
 /* Types 086/087/088: hazard-style pickup (config COLLECTIBLE_CONFIG_HAZARD). */
 void EntityType086_087_088_InvisibleHazard_Init(EntityList *list, EntitySpawnData *spawnData) {
@@ -53,10 +53,10 @@ void EntityType086_087_088_InvisibleHazard_Init(EntityList *list, EntitySpawnDat
     AddToUpdateQueue(list, entity);
 }
 
-/* Types 106/107/108: smaller (0x114) collectible variant. */
-void EntityType106_107_108_FallingPlatform_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Types 106/107/108: idling/eating skullmonkey that runs when triggered. */
+void EntityType106_107_108_EatMonkey_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
-    entity = InitCollectibleVariant(entity, spawnData);
+    entity = InitEatMonkey(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -112,19 +112,19 @@ void EntityType076_PathEnemy_Init(EntityList *list, EntitySpawnData *spawnData) 
 }
 
 /* Types 024/118: jumping skullmonkey and green death-burst variant. */
-void EntityType024_118_SpecialAmmo_Init(EntityList *list, EntitySpawnData *spawnData) {
+void EntityType024_118_JumpMonkey_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
-    entity = InitSpecialPickupEntity(entity, spawnData);
+    entity = InitJumpMonkey(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitLevelStateCollectible(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitPokeMonkey(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 099: collectible whose presence is gated by per-level state flags. */
-void EntityType099_LevelStateCollectible_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 099: poking skullmonkey. */
+void EntityType099_PokeMonkey_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
-    entity = InitLevelStateCollectible(entity, spawnData);
+    entity = InitPokeMonkey(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -155,12 +155,12 @@ void EntityType096_PathPlatformEnemy_Init(EntityList *list, EntitySpawnData *spa
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitEntityWithChildSprite(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitHoverRobot(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 120: parent entity that owns a secondary child sprite. */
-void EntityType120_ChildSprite_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 120: hovering robot with a hover-effect child sprite. */
+void EntityType120_HoverRobot_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x11C, 1, 0);
-    entity = InitEntityWithChildSprite(entity, spawnData);
+    entity = InitHoverRobot(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -412,14 +412,13 @@ void EntityType011_ExtraLife_Init(EntityList *list, EntitySpawnData *spawnData) 
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitPlatformDecorEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitCheckpointFlag(Entity *entity, EntitySpawnData *spawnData);
 extern void AddToUpdateQueue(EntityList *list, Entity *entity);
 
-/* Type 009: collectible (inner init is labelled 'platform decor' -- ambiguous,
- * one of the two names is likely wrong). */
-void EntityType009_Collectible_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 009: checkpoint flag (SQ_OBJECT_FLAG_*). */
+void EntityType009_CheckpointFlag_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x124, 1, 0);
-    entity = InitPlatformDecorEntity(entity, spawnData);
+    entity = InitCheckpointFlag(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -444,22 +443,22 @@ void EntityType025_PhartHeadCollectible_Init(EntityList *list, EntitySpawnData *
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitSingleFrameDecorEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitShrinkCollectible(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 028: GreenHeart pickup (single-frame decor sprite). */
-void EntityType028_GreenHeart_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 028: shrink pickup (SQ_OBJECT_SHRINK). */
+void EntityType028_ShrinkCollectible_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x120, 1, 0);
-    entity = InitSingleFrameDecorEntity(entity, spawnData);
+    entity = InitShrinkCollectible(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitScaleResetCollectible(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitGrowCollectible(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 029: scale-reset pickup -- clears the shrink/grow powerup scaling. */
-void EntityType029_ScaleReset_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 029: grow pickup (SQ_OBJECT_GROW) -- restores normal size. */
+void EntityType029_GrowCollectible_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x120, 1, 0);
-    entity = InitScaleResetCollectible(entity, spawnData);
+    entity = InitGrowCollectible(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -544,13 +543,13 @@ void EntityType119_TextBox_Init(EntityList *list, EntitySpawnData *spawnData) {
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitCollectibleEntity_Alt(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitFireBall(Entity *entity, EntitySpawnData *spawnData);
 
 /* --- Below: variants that skip AddToUpdateQueue (static / one-shot entities). --- */
-/* Type 030: small alt collectible (no tick queue). */
-void EntityType030_CollectibleAlt_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 030: fire ball (SQ_OBJECT_FIRE_BALL, no tick queue). */
+void EntityType030_FireBall_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x104, 1, 0);
-    AddEntityToSortedRenderList(list, InitCollectibleEntity_Alt(entity, spawnData));
+    AddEntityToSortedRenderList(list, InitFireBall(entity, spawnData));
 }
 
 extern u8 SCALED_PLATFORM_CONFIG_MOVING[] asm("D_8009DA9C");
@@ -577,12 +576,12 @@ void EntityType037_038_DirectionalScaled_Init(EntityList *list, EntitySpawnData 
     AddEntityToSortedRenderList(list, InitDirectionalScaledEntity(entity, spawnData, 0));
 }
 
-extern Entity *InitScaledMovingEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitFireWall(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 046: scaled moving object (render only). */
-void EntityType046_Object_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 046: fire wall (SQ_OBJECT_FIRE_WALL). */
+void EntityType046_FireWall_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
-    AddEntityToSortedRenderList(list, InitScaledMovingEntity(entity, spawnData));
+    AddEntityToSortedRenderList(list, InitFireWall(entity, spawnData));
 }
 
 extern Entity *InitFloatingPlatformEntity(Entity *entity, EntitySpawnData *spawnData);
@@ -595,22 +594,22 @@ void EntityType039_052_FloatingEnemy_Init(EntityList *list, EntitySpawnData *spa
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitPathFollowingEntity_Alt(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitFlyingBird(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 040: path-following mechanism / contraption. */
-void EntityType040_Mechanism_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Type 040: small bird flying along a path. */
+void EntityType040_FlyingBird_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x120, 1, 0);
-    entity = InitPathFollowingEntity_Alt(entity, spawnData);
+    entity = InitFlyingBird(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitWalkingCollectibleEnemy(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitJumpMonkey2(Entity *entity, EntitySpawnData *spawnData);
 
 /* Type 041: jumping skullmonkey with alternating jump animations. */
-void EntityType041_ClayKeeperEnemy_Init(EntityList *list, EntitySpawnData *spawnData) {
+void EntityType041_JumpMonkey2_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x11C, 1, 0);
-    entity = InitWalkingCollectibleEnemy(entity, spawnData);
+    entity = InitJumpMonkey2(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -628,12 +627,12 @@ void EntityType042_thru_060_SnoBlo_Init(EntityList *list, EntitySpawnData *spawn
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitSoundEmittingEnemy(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitHeadShooterMonkey(Entity *entity, EntitySpawnData *spawnData);
 
-/* Types 047/048: sound-emitting platform/enemy. */
-void EntityType047_048_SoundPlatform_Init(EntityList *list, EntitySpawnData *spawnData) {
+/* Types 047/048: skullmonkey that shoots its own head. */
+void EntityType047_048_HeadShooterMonkey_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
-    entity = InitSoundEmittingEnemy(entity, spawnData);
+    entity = InitHeadShooterMonkey(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }

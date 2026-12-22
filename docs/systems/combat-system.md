@@ -583,7 +583,7 @@ if (entity[0x16] == 0x8000) {
 ### Low Priority
 
 9. ~~**Enemy damage response**~~ - ✅ RESOLVED: KloggEventHandler @ 0x8004ddf0
-10. ~~**Enemy death animations**~~ - ✅ RESOLVED: EnemyDeathState @ 0x8003defc
+10. ~~**Enemy death animations**~~ - ✅ RESOLVED: JumpMonkey2State_JumpB @ 0x8003defc
 
 ---
 

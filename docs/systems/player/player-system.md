@@ -84,7 +84,7 @@ The player uses 4 main state callbacks that dispatch behavior:
 | 0 | 0x80066ce0 | `PlayerStateInit_Idle` | Normal gameplay (walking, jumping) |
 | 1 | 0x8006a310 | `PlayerState_HideAndClearBounce` | Facing left idle |
 | 2 | 0x8006864c | `PlayerStateInit_Fall` | Falling (`SQ_KLAY_FALL_*`) |
-| 3 | 0x8006ae0c | `PlayerState_SetupBounceRight` | Unknown state |
+| 3 | 0x8006ae0c | `PlayerStateInit_HurtKnockbackDownRight` | Unknown state |
 
 ### PlayerStateInit_Idle (Normal Gameplay)
 

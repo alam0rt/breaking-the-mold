@@ -35,12 +35,12 @@ tags: [analysis, asset, identification, family, categories]
 | 0x4c22d240 | 4 | 0 | 21-23 | Uncategorized |  | KLOG |
 | 0x42ee0118 | 3 | 0 | 27-29 | Uncategorized |  | MEGA |
 | 0x43af8200 | 3 | 0 | 27-29 | Uncategorized |  | MEGA |
-| 0x61181a0c | 3 | 1 | 22-24 | Uncategorized | InitEntityState_Idle | BOIL;BRG1;CRYS;MOSS;SCIE |
+| 0x61181a0c | 3 | 1 | 22-24 | Uncategorized | EatMonkeyState_Idle | BOIL;BRG1;CRYS;MOSS;SCIE |
 | 0x0c041001 | 3 | 0 | 25-27 | Uncategorized |  | WIZZ |
 | 0x18e88110 | 3 | 3 | 9-11 | Boss | GlennYntisDeathEventHandler | GLEN |
 | 0x2e819804 | 3 | 3 | 15-17 | Enemy | FinnDamageEventHandler | KLOG |
 | 0x3080860d | 3 | 3 | 9-11 | Menu/UI | InitMenuStage1 | MENU |
-| 0x400c981d | 3 | 1 | 7-9 | Enemy | InitEnemyAnimatedWithDeathSpawn | BOIL;BRG1;CRYS;MOSS;SCIE |
+| 0x400c981d | 3 | 1 | 7-9 | Enemy | EatMonkeyState_Run | BOIL;BRG1;CRYS;MOSS;SCIE |
 | 0x40b08011 | 3 | 1 | 16-18 | Menu/UI | InitMenuStage1 | MENU |
 | 0x49209640 | 3 | 0 | 22-24 | Uncategorized |  | KLOG |
 | 0x412c8430 | 3 | 0 | 27-29 | Uncategorized |  | WIZZ |
@@ -63,7 +63,7 @@ tags: [analysis, asset, identification, family, categories]
 | 0xb0907444 | 3 | 0 | 20-24 | Uncategorized |  | TMPL |
 | 0x1cf99931 | 3 | 1 | 24-25 | Player | PlayerStateInit_ButtBounce | Callback_80069200 | BOIL;BRG1;CAVE;CLOU;CRYS |
 | 0x38a0c119 | 3 | 1 | 27-28 | Menu/UI | InitMenuStage1 | MENU |
-| 0x410808f9 | 3 | 3 | 11-12 | Clayball/Projectile | Callback_80051ea4 | ProjectileState_HomingActiveVariant3 | P | FOOD;TMPL |
+| 0x410808f9 | 3 | 3 | 11-12 | Clayball/Projectile | Callback_80051ea4 | BadDogState_Shot2 | P | FOOD;TMPL |
 | 0x60a91c9c | 3 | 0 | 8-24 | Uncategorized |  | BRG1 |
 | 0x60aa1c9c | 3 | 0 | 9-25 | Uncategorized |  | BRG1 |
 | 0x10b95810 | 3 | 0 | 9-17 | Uncategorized |  | FINN |
