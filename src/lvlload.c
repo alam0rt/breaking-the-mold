@@ -20,7 +20,7 @@ INCLUDE_ASM("build/cxx", SetupAndStartLevel); /* src/cxx/level_load.cc */
 /* Creates the full-screen transition curtain sprite shown while the next
  * level streams in. Allocates a HUD-sized (0x7530 byte) entity with sprite
  * hash 0x8AB92024 and 0x40 RGB tint, hooked to GetWorldPositionX/Y. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", DisplayTransitionSprite);
+INCLUDE_ASM("build/cxx", DisplayTransitionSprite); /* src/cxx/pause.cc */
 
 /* Player-creation dispatcher. Reads GetLevelFlags() and picks the player
  * variant: FINN (0x400), MENU (0x200), RESULTS/BOSS (0x2000), RUNN (0x100),
@@ -131,7 +131,7 @@ s32 RemoveCheckpointEntityById(GameState *gameState, s32 target) {
  * the 22-frame fade countdown, and calls ShowPauseMenuHUD. Type-0x10
  * entities (menu HUD children) are spliced back into the live tick list so
  * they keep updating while the world is paused. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", PauseGameAndShowMenu);
+INCLUDE_ASM("build/cxx", PauseGameAndShowMenu); /* src/cxx/pause.cc */
 
 /* Begins the pause-to-fade-out transition: plays FX_BUTTON_UNPAUSE, sets
  * fade_out_active (+0x151), hides the pause menu HUD, and arms the 22-frame
