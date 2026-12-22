@@ -539,7 +539,7 @@ void Hazard_TickWithBehaviorTransition(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisEventHandler);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDamageEventHandler);
+INCLUDE_ASM("build/cxx", GlennYntisDamageEventHandler); /* src/cxx/glenn_events.cc */
 
 INCLUDE_ASM("build/cxx", GlennYntisAttackEventHandler); /* src/cxx/glenn_events.cc */
 

@@ -151,3 +151,10 @@ extern "C" void SetCameraPositionDirect(GameState *gs, s16 dx, s16 dy) {
     gs->lastSeen.x = gs->player->WorldX();
     gs->lastSeen.y = gs->player->WorldY();
 }
+
+/* The curves as GameState methods; nothing calls these copies. */
+extern "C" {
+s32 GetCameraSpeedSlow(GameState *gs, s16 distance) { return SlowSigned(distance); }
+s32 GetCameraSpeedFalling(GameState *gs, s16 distance) { return FallingSigned(distance); }
+s32 GetCameraSpeedMoving(GameState *gs, s16 distance) { return MovingSigned(distance); }
+}

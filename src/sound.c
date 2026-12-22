@@ -29,7 +29,7 @@ u8  ACTIVE_SPU_VOICE_MASK asm("D_800A6088");
 
 INCLUDE_ASM("asm/nonmatchings/sound", InitSPUDefaults);
 
-INCLUDE_ASM("asm/nonmatchings/sound", UploadAudioToSPU);
+INCLUDE_ASM("build/cxx", UploadAudioToSPU); /* src/cxx/sound_bank.cc */
 
 extern SpuUploadBlock SPU_UPLOAD_BLOCK_TABLE[] asm("D_8009CFB0");
 

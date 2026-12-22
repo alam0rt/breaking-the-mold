@@ -834,9 +834,9 @@ check:
 
 INCLUDE_ASM("build/cxx", PlayerCallback_IdleInputHandler); /* src/cxx/playst_input.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunStartInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_RunStartInputHandler); /* src/cxx/playst_input.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_RunInputHandler); /* src/cxx/playst_input.cc */
 
 /* Per-tick input handler while walking-into-a-fall. Picks the directional turn
  * bit from facing (right -> 0x2000, left -> 0x8000). When the FSM allows special
@@ -2384,7 +2384,7 @@ INCLUDE_ASM("build/cxx", PlayerEnterShrinkZone); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("build/cxx", PlayerExitShrinkZone); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteOpen);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteOpen); /* src/cxx/playst_hurt.cc */
 
 extern void ClearEntityStateFlag();
 u32 PlayerRestoreShrinkNextMarker asm("D_800A5F5C");
@@ -2443,9 +2443,9 @@ void PlayerCallback_RestoreNormalHitbox(PlayerEntity *e) {
     g_pGameState->player_hitbox_y_offset = -0x30;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_Elevator);
+INCLUDE_ASM("build/cxx", PlayerStateInit_Elevator); /* src/cxx/playst_hurt.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_DebugCamera);
+INCLUDE_ASM("build/cxx", PlayerStateInit_DebugCamera); /* src/cxx/playst_hurt.cc */
 
 extern Entity *InitEntityWithSprite(Entity *entity, u8 *spriteDef, s32 z, s16 x, s16 y);
 extern u8 D_8009C254[];

@@ -431,7 +431,7 @@ INCLUDE_ASM("asm/nonmatchings/shots", InitDirectionalPositionEntity);
 
 INCLUDE_ASM("build/cxx", EntityTickCollisionNotify); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", BouncingProjectileTick);
+INCLUDE_ASM("build/cxx", BouncingProjectileTick); /* src/cxx/path_shot.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallRegular);
 

@@ -31,7 +31,7 @@ INCLUDE_ASM("asm/nonmatchings/vram", InitVRAMSlotTable);
 
 INCLUDE_ASM("build/cxx", AllocateCLUTSlot); /* src/cxx/palettes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", FreeCLUTSlot);
+INCLUDE_ASM("build/cxx", FreeCLUTSlot); /* src/cxx/palettes.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vram", ProcessPendingVRAMSlotFrees);
 

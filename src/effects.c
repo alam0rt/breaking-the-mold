@@ -82,7 +82,7 @@ INCLUDE_ASM("build/cxx", RenderVRAMSlotOverlay); /* src/cxx/effects_probe.cc */
 
 INCLUDE_ASM("build/cxx", CheckVRAMSlotPixelColor); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordEntity);
+INCLUDE_ASM("build/cxx", InitPasswordEntity); /* src/cxx/password_sign.cc */
 
 INCLUDE_ASM("build/cxx", EntityDestructor_WithVRAMSlotFree); /* src/cxx/effects.cc */
 

@@ -219,7 +219,7 @@ s32 GetPrimaryBufferSize(LevelDataContext *ctx) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/level", LevelDataParser);
+INCLUDE_ASM("build/cxx", LevelDataParser); /* src/cxx/level_first.cc */
 
 u8 LoadLevelByWorldIndex(LevelDataContext *ctx, u32 arg1, u8 world_index) {
     BlbHeader *header;

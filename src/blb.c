@@ -956,11 +956,11 @@ loop:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", CheckPointCollisionAndNotify);
+INCLUDE_ASM("build/cxx", CheckPointCollisionAndNotify); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("build/cxx", DispatchEventToCollidingEntity); /* src/cxx/box_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", BroadcastPointCollision);
+INCLUDE_ASM("build/cxx", BroadcastPointCollision); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("build/cxx", BroadcastBoxCollision); /* src/cxx/box_events.cc */
 
@@ -970,9 +970,13 @@ INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayerVariant);
 
 INCLUDE_ASM("asm/nonmatchings/blb", TestPointAgainstEntities);
 
-INCLUDE_ASM("asm/nonmatchings/blb", CheckBoxCollision);
+INCLUDE_ASM("build/cxx", CheckBoxCollision); /* src/cxx/box_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", CameraFollowTargetTick);
+INCLUDE_ASM("build/cxx", GetCameraSpeedSlow); /* src/cxx/camera.cc */
+
+INCLUDE_ASM("build/cxx", GetCameraSpeedFalling); /* src/cxx/camera.cc */
+
+INCLUDE_ASM("build/cxx", GetCameraSpeedMoving); /* src/cxx/camera.cc */
 
 INCLUDE_ASM("build/cxx", UpdateCameraPositionSmooth); /* src/cxx/camera.cc */
 
@@ -1015,7 +1019,7 @@ out_of_bounds:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", SpawnOnScreenEntities);
+INCLUDE_ASM("build/cxx", SpawnOnScreenEntities); /* src/cxx/spawn_near.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", CleanupDeadEntities);
 

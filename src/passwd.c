@@ -11,7 +11,7 @@ extern void SetStereoMode(u8 mode);
 u8 MENU_BACKGROUND_COLOR_INDEX asm("D_800A6042");
 u8 MENU_SHARED_SELECTION_BYTE asm("D_800A6045");
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitPasswordDisplayEntity);
+INCLUDE_ASM("build/cxx", InitPasswordDisplayEntity); /* src/cxx/password_display.cc */
 
 INCLUDE_ASM("asm/nonmatchings/passwd", PasswordDigitSelectActive);
 
