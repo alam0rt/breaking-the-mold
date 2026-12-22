@@ -14,13 +14,13 @@
  * they are what reproduces the original register use and stack copies.
  */
 typedef signed char s8; typedef short s16; typedef int s32; typedef unsigned short u16; typedef unsigned char u8; typedef unsigned int u32;
-struct Entity; struct GameState; struct Player;
+struct EntityBase; struct Placed; struct Entity; struct GameState; struct Player;
 struct Rect { s16 l, t, r, b; };
 struct Point { s16 x, y; };
 struct VramRect { s16 x, y, w, h; };
-typedef s16 (Entity::*CoordFn)(s16);
-typedef void (Entity::*TickFn)();
-typedef s32 (Entity::*EventFn)(u16, s32, Entity *);
+typedef s16 (Placed::*CoordFn)(s16);
+typedef void (EntityBase::*TickFn)();
+typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
 
 struct PlayerState {
     u8 p00[0x11];
@@ -87,10 +87,12 @@ struct EntityBase {
     s16 allocSize; u16 mask; u8 active, p15[3];
     HEAP_DELETE
     EntityBase();
+    EntityBase(s16 z);
     virtual ~EntityBase() { }               /* vptr 18 */
 };
 static inline s16 Unscale(s16 v, s32 sc) { return (v << 16) / sc; }
-struct Entity : EntityBase {
+/* Something with a place in the level: position, scale and bounds. */
+struct Placed : EntityBase {
     TickFn render;                          /* 1C */
     CoordFn xform, yform;                   /* 24, 2C */
     SpriteContext *ctx;                     /* 34 */
@@ -98,11 +100,26 @@ struct Entity : EntityBase {
     s32 baseScaleX, baseScaleY;             /* 50 */
     volatile s32 scaleX, scaleY;            /* 58 */
     s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, p77;
-    u8 p78[0x1C]; s32 p94; TickFn queued, state, onExit; /* 98, A0, A8 */
-    void *pixels; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[4]; s32 pixelBytes; u8 pD8[2]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[4]; s16 stepDX, stepDY; u8 pEA[2]; u16 animFrame; u8 pEE[8], pF6, pF7[9];
-    Entity(u32 sprite, s16 z, s16 x, s16 y, s32 flag);
-    Entity(u32 *sprites, s16 z, s16 x, s16 y);
-    ~Entity();
+    Placed(s16 z);
+    /* The drawn box in level coordinates; ignores scale. */
+    void GetDrawBox(Rect *r) {
+        if (flipX) {
+            r->l = x - box.l - box.r + 1;
+            r->r = x - box.l;
+        } else {
+            r->l = x + box.l;
+            r->r = box.r + (x + box.l) - 1;
+        }
+        if (flipY) {
+            r->t = y - box.t - box.b + 1;
+            r->b = y - box.t;
+        } else {
+            r->t = y + box.t;
+            r->b = box.b + (y + box.t) - 1;
+        }
+    }
+    s16 ScrollX();
+    s16 ScrollY();
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (this->*event)(ev, arg, from); return 0; }
     s16 ToWorldX(s16 v) { if (xform) return (this->*xform)(v); return v; }
     s16 ToWorldY(s16 v) { if (yform) return (this->*yform)(v); return v; }
@@ -116,7 +133,6 @@ struct Entity : EntityBase {
     void SetTick(TickFn f) { tick = f; }
     void SetEvent(EventFn f) { event = f; }
     void SetRender(TickFn f) { render = f; }
-    void SetQueued(TickFn f) { queued = f; }
     /* cc1plus here will not put a volatile access in, or move code past one
        into, a delay slot; the original compiler did in two functions. */
     s32 &PlainScaleX() { return *(s32 *)&scaleX; }
@@ -128,6 +144,25 @@ struct Entity : EntityBase {
     s16 ScaleY(s16 v) asm("ScaleYByEntityScale");
     s16 ParallaxY(s16 v) asm("WorldToScreenYWithParallax");
     void Render() { if (render) (this->*render)(); }
+};
+/* What an Entity knows about its sprite, and about the frame being shown. */
+struct SpriteRef { u32 *header; u8 p04[8]; Point size; u8 p10[4]; SpriteRef(); SpriteRef(u32 id); void Load(u32 id) asm("InitSpriteContext"); Point Size() { return size; } };
+struct FrameRef { void *data; FrameRef(); };
+/* A Placed thing drawn from an animated sprite. */
+struct Entity : Placed {
+    SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
+    void *pixels; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[4]; s32 pixelBytes; u8 pD8[2]; s16 frame; s16 pDC, pDE; u16 animFlags; s16 seqPos, seqLen; s16 stepDX, stepDY; s16 pEA; u16 animFrame; s16 pEE; u8 pF0, pF1, pF2, pF3[3], pF6, sharedPixels, pF8, pF9, pFA, pFB, pFC, pFD, pFE, pFF;
+    Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
+    Entity(u32 *sprites, s16 z, s16 x, s16 y);
+    ~Entity();
+    void ResetAnimation() asm("InitEntityAnimationState");
+    void AllocShared(s16 z) asm("AllocateSpriteContext");
+    void AllocOwn(s16 z, u32 sprite) asm("AllocSpriteRenderContext");
+    void AllocForAll(s16 z, u32 *sprites) asm("CreateMultiFrameRenderContext");
+    void Update() asm("EntityUpdateCallback");
+    void ProcessQueue() asm("EntityProcessCallbackQueue");
+    void StepSequence() asm("StepAnimationSequence");
+    void SetQueued(TickFn f) { queued = f; }
 };
 struct ListNode { ListNode *next; Entity *entity; };
 struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[4]; Entity *subject, *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; u8 p4C[0x60 - 0x4C]; u8 f60; u8 f61, f62, p63[0x84 - 0x63], level[0x116 - 0x84]; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; u8 p120[4], tint[3], p127[0x146 - 0x127]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
@@ -225,6 +260,15 @@ void SetupEntityScaleCallbacks(Entity *e);
 }
 /* Where and what to spawn, from the level data. */
 struct SpawnDef { u8 p00[8]; s16 x, y; s32 group; u8 p10[2]; u16 type; u8 p14[2], flags; };
+/* The camera position as this layer depth sees it. */
+inline s16 Placed::ScrollX() {
+    if (parallax == 0x10000) return g_pGameState->camX;
+    return (g_pGameState->camX * parallax) >> 16;
+}
+inline s16 Placed::ScrollY() {
+    if (p64 == 0x10000) return g_pGameState->camY;
+    return (g_pGameState->camY * p64) >> 16;
+}
 /* Fades the screen out. */
 struct FadeOverlay : EntityBase { u8 p1C[8]; FadeOverlay(); };
 

@@ -51,11 +51,12 @@ void MultiPartEntityRenderTick(MultiPartEntity *e) {
 }
 }
 
-/* p78[8] is the frame countdown (+0x80), p78[12] the brightness (+0x84). */
-extern "C" void EntityFadeOutTickCallback(Entity *e) {
-    if (e->p78[8]) {
-        if (--e->p78[8] == 0) g_pGameState->Send(3, 0, e);
+/* Built straight on Placed: it has no animated sprite, only a countdown. */
+struct FadingPart : Placed { u8 p78[8], frames, p81[3], brightness; }; /* 80, 84 */
+extern "C" void EntityFadeOutTickCallback(FadingPart *e) {
+    if (e->frames) {
+        if (--e->frames == 0) g_pGameState->Send(3, 0, (Entity *)e);
     }
-    if (e->p78[12]) e->p78[12] -= 2;
-    e->ctx->SetColour(e->p78[12], e->p78[12], e->p78[12]);
+    if (e->brightness) e->brightness -= 2;
+    e->ctx->SetColour(e->brightness, e->brightness, e->brightness);
 }

@@ -18,7 +18,7 @@ typedef struct { s32 arg; XformCB fn; } XformSlot;
 /* Entity constructor. Zeroes the 0x80 base header, installs the Destroyed +
  * PartialDestroy vtables, primes the four 16.16 scale fields at 0x50..0x64
  * to 1.0, and stores allocSize at +0x10. All Init* helpers chain here. */
-INCLUDE_ASM("asm/nonmatchings/entity", InitEntityStruct);
+INCLUDE_ASM("build/cxx", InitEntityStruct); /* src/cxx/entity_core.cc */
 
 /* Entity destructor (base form). Flips vtable to PartialDestroy so broadcast
  * loops drop us, runs the sprite context's destroy callback with mode=3
@@ -224,9 +224,9 @@ void EntityBroadcastBoxCollision(Entity *entity, u16 a1, u16 a2, u32 a3) {
                                   a1, a2, a3, entity);
 }
 
-INCLUDE_ASM("asm/nonmatchings/entity", CheckEntityPointCollisionWithOffsets);
+INCLUDE_ASM("build/cxx", CheckEntityPointCollisionWithOffsets); /* src/cxx/entity_core.cc */
 
-INCLUDE_ASM("asm/nonmatchings/entity", EntityBroadcastPointCollision);
+INCLUDE_ASM("build/cxx", EntityBroadcastPointCollision); /* src/cxx/entity_core.cc */
 
 /* Leaf primitive: pack (X1,Y1,X2,Y2) into two $a1/$a2 word pairs and call
  * the shared CheckBoxCollision AABB tester. */
@@ -251,12 +251,12 @@ INCLUDE_ASM("asm/nonmatchings/entity", IsEntityOffScreen);
 
 
 
-/* IsPositionOffscreenLeft: unit spans 0x8001BEC0..0x8001C09C — absorbs former split symbols IsEntityOffscreenRight, IsEntityOffscreenRightSimple (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/entity", IsPositionOffscreenLeft);
+/* IsEntityOffScreenLeft: unit spans 0x8001BEC0..0x8001C09C — absorbs former split symbols IsEntityOffscreenRight, IsEntityOffscreenRightSimple (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("build/cxx", IsEntityOffScreenLeft); /* src/cxx/entity_core.cc */
 
 
 
-INCLUDE_ASM("asm/nonmatchings/entity", IsPositionOffscreenRight);
+INCLUDE_ASM("build/cxx", IsEntityOffScreenRight); /* src/cxx/entity_core.cc */
 
 /* Y-axis full off-screen test: same X-and-Y render-bounds calc as
  * CalculateEntityRenderBounds (inlined, only the Y1 edge is used), routed
@@ -271,7 +271,7 @@ INCLUDE_ASM("asm/nonmatchings/entity", IsPositionOffscreenRight);
  * techniques that worked elsewhere in this file (Quirk 6l, FSM_REG) but
  * don't compose cleanly here - best hand attempt hit ~50 residual
  * instructions out of 123. Permuter attempt pending. */
-INCLUDE_ASM("asm/nonmatchings/entity", IsEntityOffScreenY);
+INCLUDE_ASM("build/cxx", IsEntityOffScreenY); /* src/cxx/entity_core.cc */
 
 /* Reads g_pGameState->camera_scroll_speed (+0x11C). If 1.0 wipes the
  * moveCallback FSM (entity stays in identity space). Otherwise installs
@@ -405,12 +405,12 @@ SpriteEntity *InitFullEntityWithAnimation(SpriteEntity *entity, s16 allocSize) {
  * (animated) or AllocateSpriteContext (staticSpriteFlag set), and latches
  * the initial sprite via SetEntitySpriteId. Also applies the GameState
  * layer0 RGB tint to the sprite render context. */
-INCLUDE_ASM("asm/nonmatchings/entity", InitEntitySprite);
+INCLUDE_ASM("build/cxx", InitEntitySprite); /* src/cxx/entity_core.cc */
 
 /* Sprite-entity constructor variant using CreateMultiFrameRenderContext
  * for sprites whose per-frame pixel size varies. Otherwise identical to
  * InitEntitySprite. */
-INCLUDE_ASM("asm/nonmatchings/entity", InitEntityWithSprite);
+INCLUDE_ASM("build/cxx", InitEntityWithSprite); /* src/cxx/entity_core.cc */
 
 /* Resets the animation FSM (current/loop/target frame, divisor, direction,
  * sequence step). Called by every sprite-entity constructor. Data-flow,
@@ -424,7 +424,7 @@ INCLUDE_ASM("asm/nonmatchings/entity", InitEntityWithSprite);
  * local scratch — rebuild via `python3 tools/decomp-permuter/import.py
  * src/entity.c asm/nonmatchings/entity/InitEntityAnimationState.s`) plateaus
  * at score 120 (down from 240) on the same swap after ~3k random iterations. */
-INCLUDE_ASM("asm/nonmatchings/entity", InitEntityAnimationState);
+INCLUDE_ASM("build/cxx", InitEntityAnimationState); /* src/cxx/entity_core.cc */
 
 /* SpriteEntity destructor. Adds main-RAM pixel decode buffer + sprite
  * asset (mode 4 = sprite-asset class on the heap) frees on top of the
@@ -510,12 +510,12 @@ void InitEntitySpriteAndPixelBuffer(SpriteEntity *entity, s16 width, s16 height,
 /* Same VRAM-slot + main-RAM pixel buffer pattern as
  * InitEntitySpriteAndPixelBuffer but the sprite-render context is the one
  * embedded in the entity at +0x78 (InitSpriteContext fills it). */
-INCLUDE_ASM("asm/nonmatchings/entity", AllocSpriteRenderContext);
+INCLUDE_ASM("build/cxx", AllocSpriteRenderContext); /* src/cxx/entity_core.cc */
 
 /* Multi-frame variant: VRAM context big enough to hold every frame of the
  * sprite at once. Used for sprites whose per-frame pixel size varies,
  * where allocating per-frame would thrash VRAM. */
-INCLUDE_ASM("asm/nonmatchings/entity", CreateMultiFrameRenderContext);
+INCLUDE_ASM("build/cxx", CreateMultiFrameRenderContext); /* src/cxx/entity_core.cc */
 
 extern SpriteRenderContext *InitSpriteContextDefaults(SpriteRenderContext *ctx, s16 spriteId);
 

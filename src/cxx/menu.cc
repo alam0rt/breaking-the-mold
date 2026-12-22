@@ -1,5 +1,5 @@
 /*
- * @symbol __6EntityUisssi       InitEntitySprite
+ * @symbol __6EntityUisssUc       InitEntitySprite
  * @symbol __6EntityPUisss       InitEntityWithSprite
  * @symbol _vt.9Highlight        D_8001208C
  * @symbol _vt.10MenuButton      D_80012034

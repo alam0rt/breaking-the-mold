@@ -470,8 +470,10 @@ $(BUILD_DIR)/cxx/%.stamp: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh) to
 	@$(PYTHON) tools/cxx_functions.py $< $(@:.stamp=.maspsx.s) $(BUILD_DIR)/cxx
 	@touch $@
 
-# src/cxx/foo.cc and src/cxx/foo_*.cc are included by src/foo.c.
-$(foreach s,$(CXX_SRCS),$(eval $(BUILD_DIR)/src/$(firstword $(subst _, ,$(basename $(notdir $(s))))).o: $(BUILD_DIR)/cxx/$(basename $(notdir $(s))).stamp))
+# A .cc file may feed any number of C files, so each C file that includes C++
+# output waits for all of it.
+CXX_USERS := $(shell grep -l '"build/cxx"' $(SRC_DIR)/*.c)
+$(CXX_USERS:%.c=$(BUILD_DIR)/%.o): $(CXX_STAMPS)
 
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script

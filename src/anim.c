@@ -328,14 +328,14 @@ void StartAnimationSequence(u8 *entity, s32 animData, s16 startFrame) {
  * the active-state slot (+0xA0/+0xA4), invokes it, then bumps
  * sequenceStep. When the sequence completes the table pointer at +0x94
  * is cleared. */
-INCLUDE_ASM("asm/nonmatchings/anim", StepAnimationSequence);
+INCLUDE_ASM("build/cxx", StepAnimationSequence); /* src/cxx/entity_core.cc */
 
 /* Per-tick dispatcher for an entity's state-machine callback queue.
  * Promotes the queued slot at +0x98 into the active slot at +0xA0,
  * steps an active sequence via StepAnimationSequence, runs the current
  * activeStateCallback, and dispatches the exit/finalizer hook at +0xA8
  * around state changes. The actual driver for every sprite-entity FSM. */
-INCLUDE_ASM("asm/nonmatchings/anim", EntityProcessCallbackQueue);
+INCLUDE_ASM("build/cxx", EntityProcessCallbackQueue); /* src/cxx/entity_core.cc */
 
 /* Replaces the entity's current state with a new [marker, fn] pair.
  * Dispatches and clears the existing exit/finalizer hook (+0xA8) first;
@@ -554,7 +554,7 @@ void EntityTick_AnimationFrameAdvance(LayerAnimation *e) {
  * the result as the render context's screen XY; otherwise tails into
  * UpdateEntityScreenPositionWithPalette which additionally refreshes the
  * palette pointer. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateEntityScreenPosition);
+INCLUDE_ASM("build/cxx", UpdateEntityScreenPosition); /* src/cxx/entity_core.cc */
 
 /* UpdateEntityScreenPositionWithPalette @ 0x8001FC88 — the camera-relative
  * branch of UpdateEntityScreenPosition (splat mis-split; the head `beqz` falls
@@ -564,8 +564,6 @@ INCLUDE_ASM("asm/nonmatchings/anim", UpdateEntityScreenPosition);
  * divergences in the shared tail (sx colored $a0 vs $v0; an extra load-delay
  * nop the ROM keeps that cc1 fills). Permuter territory; kept as two asm
  * symbols. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateEntityScreenPositionWithPalette);
-
 /* Constructor for the platformer PlayerEntity (the 0x3E8/0x44C alloc).
  * Runs the base Entity init, clears the sprite sub-struct,
  * InitEntityAnimationState's it, allocates the sprite/render context

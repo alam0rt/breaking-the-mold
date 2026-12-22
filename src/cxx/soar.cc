@@ -2,7 +2,7 @@
  * The Soar level: the auto-running player on the ground and in the air, its
  * launch sequence and its death.
  *
- * @symbol __6EntityUisssi     InitEntitySprite
+ * @symbol __6EntityUisssUc     InitEntitySprite
  * @symbol __6EntityPUisss     InitEntityWithSprite
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol __6DebrisUissiiii   InitDebrisParticleEntity

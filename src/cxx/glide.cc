@@ -302,7 +302,7 @@ void Glide::TurnSprite() {
         heading = now;
         u16 keep = animFrame;
         spriteId = glideHeadings[now];
-        InitSpriteContext(p78, spriteId);
+        sprite.Load(spriteId);
         UpdateSpriteFrameData(this);
         animFrame = keep;
         p76 = 1;

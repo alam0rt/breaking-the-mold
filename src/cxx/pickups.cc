@@ -1,7 +1,7 @@
 /* @const DecorPlaySoundAndAnimate D_800A59D8 */
 /*
  * @const DecorSetRandomTimer D_800A59C8
- * @symbol __6EntityUisssi         InitEntitySprite
+ * @symbol __6EntityUisssUc         InitEntitySprite
  * @symbol __6EntityPUisss         InitEntityWithSprite
  * @symbol _vt.10PathPickup        D_80010870
  * @symbol _vt.7Hamster            D_80010690

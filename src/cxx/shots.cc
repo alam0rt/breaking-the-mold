@@ -1,5 +1,5 @@
 /*
- * @symbol __6EntityUisssi     InitEntitySprite
+ * @symbol __6EntityUisssUc     InitEntitySprite
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol _vt.13HamsterShield D_800114E8
  * @symbol __13HamsterShieldUc InitHamsterShieldEntity

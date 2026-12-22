@@ -4,7 +4,7 @@
  * @const EntityHideAndDisable D_800A5AE0
  * @const EntityHideWithTimer D_800A5B18
  * @const TeleporterActivate D_800A5B20
- * @symbol __6EntityUisssi     InitEntitySprite
+ * @symbol __6EntityUisssUc     InitEntitySprite
  * @symbol __6EntityPUisss     InitEntityWithSprite
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol _vt.8FireWall       D_80011108
