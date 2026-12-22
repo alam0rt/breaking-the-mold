@@ -48,7 +48,7 @@ void InitHeapConfig(HeapConfigOwner *base, u8 *ptr, u32 size) {
 
 INCLUDE_ASM("build/cxx", AllocateFromHeap); /* src/cxx/heap_get.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", FreeFromHeap);
+INCLUDE_ASM("build/cxx", FreeFromHeap); /* src/cxx/heap_free.cc */
 
 INCLUDE_ASM("build/cxx", InitHeapFreeList); /* src/cxx/video_memory.cc */
 

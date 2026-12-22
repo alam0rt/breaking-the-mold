@@ -50,7 +50,7 @@ BlbEntityWithSpriteSubobject *InitEntityWithTable(BlbEntityWithSpriteSubobject *
  * the BLB heap, stashes the GameState ptr, writes the 0x01234567 sentinel
  * into GameState+0x12C, then hands off to InitLevelDataContext (with
  * BLB_ReadSectorsWrapper as the I/O callback) and SetSpriteTables. */
-INCLUDE_ASM("asm/nonmatchings/blb", LoadBLBHeader);
+INCLUDE_ASM("build/cxx", LoadBLBHeader); /* src/cxx/game_state_setup.cc */
 
 /* GameState teardown. Swaps the polymorphic vtable slot (+0x18) to
  * SimpleDestruct for cleanup, drops from update / Z-order / def lists, deletes

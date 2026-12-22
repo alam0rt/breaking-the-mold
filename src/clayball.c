@@ -24,7 +24,7 @@ extern void JoeHeadJoeState_IdleAfterCollision();
 
 INCLUDE_ASM("build/cxx", CalculatePathDistance); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", UpdateEntityAlongPath);
+INCLUDE_ASM("build/cxx", UpdateEntityAlongPath); /* src/cxx/path.cc */
 
 INCLUDE_ASM("build/cxx", InterpolateTimedPathPosition); /* src/cxx/path_walk.cc */
 

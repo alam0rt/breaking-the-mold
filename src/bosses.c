@@ -237,7 +237,7 @@ void EntityTickWithReadyCheck(Entity *e) {
 
 INCLUDE_ASM("build/cxx", EntityTickWithTimer); /* src/cxx/bosses.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningLightTickCallback);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningLightTickCallback); /* src/cxx/mage_bolt_light.cc */
 
 s32 MonkeyMageLightningEventHandler(MonkeyMageLightningEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 maskedEvent = event & 0xFFFF;

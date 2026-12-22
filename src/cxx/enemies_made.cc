@@ -107,6 +107,24 @@ void Enemy::DropFarAway() {
     }
 }
 struct AreaDef { Rect area; s16 x, y; u32 group; u8 p10[2]; u16 type; u8 p14[2], flags; HEAP_DELETE AreaDef() { flags = 2; } };
+void Enemy::ThrowPart() {
+    s16 px = ToWorldX(x);
+    s16 py = ToWorldY(y);
+    /* The two tests leave no code; without them d is folded into k. */
+    AreaDef *k = new AreaDef;
+    AreaDef *d = k;
+    if (px) d = k;
+    if (py) d = k;
+    d->area.l = px - 16;
+    d->area.t = py - 16;
+    d->area.r = px + 32;
+    d->area.b = py + 32;
+    d->group = 0;
+    d->x = px;
+    d->y = py;
+    d->type = 7;
+    AddToEntityDefList(g_pGameState, d);
+}
 
 struct Walker : Enemy {
     u8 p110, p111, p112[2]; u32 *images;    /* 110, 114 */

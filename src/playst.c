@@ -1752,7 +1752,7 @@ void PlayerStateInit_ContinueShootStandingFromAir(PlayerEntity *e) {
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_Jump); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LandingFromRide);
+INCLUDE_ASM("build/cxx", PlayerState_LandingFromRide); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootJumping); /* src/cxx/playst_hurt.cc */
 

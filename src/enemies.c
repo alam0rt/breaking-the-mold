@@ -1714,7 +1714,7 @@ Entity *InitProjectilePathEntity(Entity *e, s16 x, s16 y) {
 
 INCLUDE_ASM("build/cxx", ProjectilePathFollowerTick); /* src/cxx/enemies.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", SpawnProjectileEntityDef);
+INCLUDE_ASM("build/cxx", SpawnProjectileEntityDef); /* src/cxx/enemies_made.cc */
 
 INCLUDE_ASM("build/cxx", InitHoverRobot); /* src/cxx/enemies_made.cc */
 

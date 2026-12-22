@@ -47,9 +47,20 @@ struct HurtPlayer : Player {
     void ButtBounce() asm("PlayerStateInit_ButtBounce");
     void JumpOffPole() asm("PlayerStateInit_JumpOffPole");
     void StopShooting() asm("PlayerState_ClearBounceAndShooting");
+    void LandFromRide() asm("PlayerState_LandingFromRide");
     void ShootJumping() asm("PlayerStateInit_ContinueShootJumping");
     void StartFall() asm("PlayerStateInit_Fall");
     void SetTopSpeed() { if (pInput->held & runButton) maxVel = 0x38000; else maxVel = 0x28000; }
+    void LeavePlatformUnscaled() {
+        if (plat) {
+            s16 speed = velY;
+            /* No code comes from these two: speed is 0 on the only path here. */
+            if (flipX) speed = speed >> 1;
+            if (PlainScaleX() == 0x8000) speed = speed >> 1;
+            plat->Send(0x1005, speed, this);
+            plat = 0;
+        }
+    }
     void ChuteOpen() asm("PlayerStateInit_ChuteOpen");
     void ChuteFloat() asm("PlayerStateInit_ChuteFloat");
     void NormalHitbox() asm("PlayerCallback_RestoreNormalHitbox");
@@ -168,6 +179,24 @@ void HurtPlayer::JumpOffPole() {
     SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
     EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
     LeavePlatform();
+}
+void HurtPlayer::LandFromRide() {
+    g_pGameState->f60 = 1;
+    SetTopSpeed();
+    landingTimer = 5;
+    cushion = -0x1200;
+    velX = 0;
+    bounceLock = 0;
+    jumpHold = 0;
+    altSpeed = 0;
+    velY = -0x60000;
+    LeavePlatformUnscaled();
+    timer13C = 0;
+    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(this, 0x1C3AA013, 1);
+    SetAnimationFrameIndex(this, 1);
+    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
 }
 void HurtPlayer::ShootJumping() {
     g_pGameState->f60 = 1;

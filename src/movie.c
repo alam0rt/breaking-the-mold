@@ -2,9 +2,9 @@
 
 INCLUDE_ASM("build/cxx", PlayMovieFromCD); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", PlayMovieFromBLBSectors);
+INCLUDE_ASM("build/cxx", PlayMovieFromBLBSectors); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", DisplayLoadingScreen);
+INCLUDE_ASM("build/cxx", DisplayLoadingScreen); /* src/cxx/movie.cc */
 
 INCLUDE_ASM("build/cxx", SetupMovieDisplay); /* src/cxx/movie.cc */
 
@@ -28,7 +28,7 @@ void InitMovieDecoder(u8 *loc, void (*outCb)(void)) {
     SeekAndStartCDRead(loc);
 }
 
-INCLUDE_ASM("asm/nonmatchings/movie", MovieFrameDecodeCallback);
+INCLUDE_ASM("build/cxx", MovieFrameDecodeCallback); /* src/cxx/movie.cc */
 
 void StubMovieStreamCallback(void) {
 }
