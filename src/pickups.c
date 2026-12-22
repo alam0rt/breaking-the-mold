@@ -877,7 +877,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", SpawnEntityOrTriggerZone);
 
 INCLUDE_ASM("asm/nonmatchings/pickups", InitEntityType0x3DE);
 
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntitySpawnExplosionPieces);
+INCLUDE_ASM("build/cxx", DecorEntitySpawnExplosionPieces); /* src/cxx/decor_break.cc */
 
 void EntityDestructor_Vtable0x80010870_A(SpriteEntity *entity, s32 flags) {
     entity->base.collisionVtable = DECOR_ENTITY_DESTRUCTOR_VTABLE;

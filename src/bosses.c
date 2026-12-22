@@ -1334,7 +1334,7 @@ void ShrineyGuardDeathCallback(u8 *e) {
     e[0x106] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitJoeHeadJoeBoss);
+INCLUDE_ASM("build/cxx", InitJoeHeadJoeBoss); /* src/cxx/boss_make.cc */
 
 void JoeHeadJoeBossDestructor(JoeHeadJoeEntity *entity, s32 flags) {
     entity->sprite.base.collisionVtable = &JOE_HEAD_JOE_BOSS_VTABLE;

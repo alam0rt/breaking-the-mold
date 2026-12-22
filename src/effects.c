@@ -67,7 +67,7 @@ void DestroyEntityWithData(EntityWithOwnedData *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RandomizedEntityBehaviorTick);
+INCLUDE_ASM("build/cxx", RandomizedEntityBehaviorTick); /* src/cxx/effects_drift.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitVRAMSlotEntity);
 
@@ -78,7 +78,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitVRAMSlotEntity);
  * (x@0x16 | y@0x18<<16) and (0x1A | height@0x1C<<16). */
 INCLUDE_ASM("build/cxx", DestroyVRAMSlotEntity); /* src/cxx/effects_overlay.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderVRAMSlotOverlay);
+INCLUDE_ASM("build/cxx", RenderVRAMSlotOverlay); /* src/cxx/effects_probe.cc */
 
 INCLUDE_ASM("build/cxx", CheckVRAMSlotPixelColor); /* src/cxx/effects.cc */
 
@@ -211,7 +211,7 @@ void EntityTickWithSpawnBoundsCheck(SpawnBoundsEffectEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", CalculateChildEntityRenderPos);
+INCLUDE_ASM("build/cxx", CalculateChildEntityRenderPos); /* src/cxx/effects_drift.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", IsEntityOutsideSpawnBounds);
 

@@ -1092,7 +1092,7 @@ INCLUDE_ASM("asm/nonmatchings/blb", InitAnimatedTileEntities);
 
 INCLUDE_ASM("asm/nonmatchings/blb", AddPreInitEntitiesToList);
 
-INCLUDE_ASM("asm/nonmatchings/blb", LoadTileDataToVRAM);
+INCLUDE_ASM("build/cxx", LoadTileDataToVRAM); /* src/cxx/tile_loading.cc */
 
 extern u8 *GetTilemapLayerDataPtr(LevelDataContext *ctx, u16 layer_idx);
 extern u16 GetTilemapLayerWidth(LevelDataContext *ctx, u16 layer_idx);

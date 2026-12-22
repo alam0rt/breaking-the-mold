@@ -16,7 +16,7 @@
  * @symbol __11SpecialBallssUc   InitJoeHeadJoeBallSpecial
  * @symbol __10MonkeyMageP8SpawnDef InitMonkeyMageBoss
  * @symbol __12ShrineyGuardP8SpawnDef InitShrineyGuardBoss
- * @symbol __11JoeHeadJoeP8SpawnDef InitJoeHeadJoeBoss
+ * @symbol __10JoeHeadJoeP8SpawnDef InitJoeHeadJoeBoss
  * @symbol __10GlennYntisP8SpawnDef InitGlennYntisBoss
  * @symbol __5KloggP8SpawnDef    InitKloggBoss
  * @symbol _vt.10GlennYntis      D_800112C8
@@ -25,7 +25,7 @@
  * @symbol _vt.5Staff            D_80011328
  * @symbol _vt.7Sparkle          D_80011348
  * @symbol _vt.12ShrineyGuard    D_800112A8
- * @symbol _vt.11JoeHeadJoe      D_80011288
+ * @symbol _vt.10JoeHeadJoe      D_80011288
  * @symbol _vt.7BossBar          D_800112E8
  * @const MonkeyMageLightningState_Idle D_800A5B60
  * @const MonkeyMageState_Idle   D_800A5B70
