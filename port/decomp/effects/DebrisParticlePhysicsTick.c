@@ -13,7 +13,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
-#include "../decor/fsm_event.h"
+#include "../fsm_event.h"
 
 void DebrisParticlePhysicsTick(void *arg0) {
     u8 *e = (u8 *)arg0;

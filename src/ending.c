@@ -10,11 +10,9 @@
  * +0x150 in EndingCreditsDelayTick). functions.h declares it void; alias
  * here to capture v0. */
 extern s32 PlaySoundEffectRet(u32 soundId, s32 volume, s32 channel) asm("PlaySoundEffect");
-extern void ResetGameStateInputAndContext(void);
 extern u8 ENDING_ENTITY_VTABLE_20CC[] asm("D_800120CC");
 extern u8 ENDING_ENTITY_VTABLE_1E54[] asm("D_80011E54");
 extern u8 ENDING_ENTITY_VTABLE_1E74[] asm("D_80011E74");
-extern u8 ENDING_ENTITY_VTABLE_1EB4[] asm("D_80011EB4");
 extern u8 ENDING_ENTITY_VTABLE_2034[] asm("D_80012034");
 extern u8 ENDING_ENTITY_VTABLE_208C[] asm("D_8001208C");
 extern u8 ENDING_ENTITY_VTABLE_20AC[] asm("D_800120AC");
@@ -310,26 +308,6 @@ void EndingEntityDestroyCallback_20CC(Entity *entity, u32 flag) {
 
 void FreeEntityNoTeardown_8007a120(Entity *e, u32 size) {
     FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-}
-
-u8 *PassThroughFunction(u8 *x) {
-    return x;
-}
-
-EndingSequenceEntity *InitEndingSequence(EndingSequenceEntity *e, u32 a, u32 b) {
-    e->argA = a;
-    e->argB = b;
-    e->resetValue = 0xFF;
-    ResetGameStateInputAndContext();
-    return e;
-}
-
-extern void builtin_delete(u8 *ptr);
-
-void ConditionalDelete(u8 *p, u32 doDelete) {
-    if (doDelete & 1) {
-        builtin_delete(p);
-    }
 }
 
 

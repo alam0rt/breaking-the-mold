@@ -1,9 +1,13 @@
 #include "common.h"
+#include "Game/asset_ids.h"
 #include "functions.h"
 #include "globals.h"
-#include "Game/entity_events.h"
+#include "Game/callback_slot.h"
 #include "Game/fsm_dispatch.h"
+#include "Game/pickups_entities.h"
+#include "Game/entity_events.h"
 #include "Game/effect_entities.h"
+u32 D_800A59E0[2] asm("D_800A59E0") = {0x32444E45, 0x00000000};
 
 extern void *g_pBlbHeapBase;
 extern void FlushDepthBuckets(GameState *entity);
@@ -75,19 +79,6 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitVRAMSlotEntity);
 INCLUDE_ASM("build/cxx", DestroyVRAMSlotEntity); /* src/cxx/effects_overlay.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", RenderVRAMSlotOverlay);
-
-/* PSY-Q RECT (libgpu): 8-byte rectangle struct used by VRAM transfer
- * primitives. Defined locally here since no project-wide header pulls
- * it in. Matches the standard libgpu layout (TYPES.H). */
-typedef struct VRAMTransferRect {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} VRAMTransferRect;
-
-extern void StoreImage(VRAMTransferRect *r, u_long *p);
-extern void DrawSync(s32 mode);
 
 INCLUDE_ASM("build/cxx", CheckVRAMSlotPixelColor); /* src/cxx/effects.cc */
 
@@ -475,7 +466,7 @@ SpriteEntity *InitPlayerDeathParticle(SpriteEntity *e, s32 spawnArg) {
     return e;
 }
 
-INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/sprite.cc */
+INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitPlayerSparkParticle);
 

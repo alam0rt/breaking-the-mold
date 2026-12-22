@@ -5,13 +5,15 @@
 #include "Game/callback_slot.h"
 #include "Game/spracc_records.h"
 #include "Game/fsm_dispatch.h"
+#include "Game/finn_entities.h"
 
 extern s32 PlayerEntityEventHandler(PlayerEntity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 PlayerEntityEventHandlerAlt(PlayerEntity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 PlayerEntityCollisionHandler(PlayerEntity *e, u32 event, u32 arg2, u32 arg3);
 extern void RemoveEntityFromAllLists(GameState *gs, Entity *entity);
 extern s32 PlayEntityPositionSound(Entity *e, u32 soundId);
-extern void SetEntityStateFlagWithValue(void *e, u8 val);
+#include "Game/finn_entities.h"
+extern void SetEntityStateFlagWithValue(FinnSubentityStateFlags *e, u8 val);
 extern s32 PlayerEvent_ZoneTriggerHandler();
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessBounceCollision);
@@ -658,6 +660,8 @@ s32 PlayerCallback_EventHandlerAltWithQueue(PlayerEntity *e, u32 event, u32 arg2
     }
     return result;
 }
+extern void SetAnimationLoopFrame(PlayerEntity *e, u32 animId);
+extern void SetAnimationFrameCallback(PlayerEntity *e, u32 animId);
 
 /* Player collision-damage event handler. Delegates to
  * PlayerEntityCollisionHandler, then post-processes two event types:
@@ -666,10 +670,6 @@ s32 PlayerCallback_EventHandlerAltWithQueue(PlayerEntity *e, u32 event, u32 arg2
  *   event 2: installs PlayerEntityCollisionHandler as the entity's event slot
  *            (direct-call marker 0xFFFF0000) and switches to the hurt sprite /
  *            animation. */
-extern s32 SetEntitySpriteId(PlayerEntity *e, u32 spriteId, s32 flag);
-extern void SetAnimationLoopFrame(PlayerEntity *e, u32 animId);
-extern void SetAnimationFrameCallback(PlayerEntity *e, u32 animId);
-
 s32 PlayerCallback_ClimbPoleFallEventHandler(PlayerEntity *e, u32 event, u32 arg2,
                                         u32 arg3) {
     PadSlot slot;
@@ -700,8 +700,6 @@ s32 PlayerCallback_ClimbPoleFallEventHandler(PlayerEntity *e, u32 event, u32 arg
     }
     return result;
 }
-
-extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 /* FSMStateSlot for PlayerStateInit_RunStartFromTurn (marker 0xFFFF0000, fn PlayerStateInit_RunStartFromTurn)
  * lives in the small-data segment at 0x800A5DD0/0x800A5DD4. Declared as tentative
  * definitions (not extern) so gcc emits them as .comm small-common symbols, which
@@ -749,7 +747,7 @@ s32 PlayerCallback_ChuteCloseEventHandler(PlayerEntity *e, u16 event, u32 arg2, 
     }
     ret2 = ret;
     if ((event == 1) && (arg2 == FE_BIRTH_CHILD)) {
-        SetEntityStateFlagWithValue(e->glideEntity, 1);
+        SetEntityStateFlagWithValue((FinnSubentityStateFlags *)e->glideEntity, 1);
     }
     return ret2;
 }
@@ -940,17 +938,17 @@ INCLUDE_ASM("build/cxx", PlayerCallback_VerticalCollisionCheck); /* src/cxx/play
  * PlayerCallback_ScaleBoundsOffset, PlayerCallback_ScaleBoundsCore
  * (j/branch-only intra-function labels with no external references;
  * merged 2026-07-03 full-ROM ref scan). */
-/* C++: src/cxx/player_platform.cc */
+/* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_RidingPlatformPhysics);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PlatformFollowUpdate);
 
-/* C++: src/cxx/player_platform.cc */
+/* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_WalkingOnPlatform);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HandleMovementAndCollision);
 
-/* C++: src/cxx/player_platform.cc */
+/* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_IdleOnPlatform);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_WalkingCollisionHandler);
@@ -1104,9 +1102,6 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SetIdleStateCallbacks);
  * first). See [[playst-fsm-frame-coinflip]].
  */
 extern void PlayerTickCallback();
-extern void PlayerCallback_IdleInputHandler();
-extern void PlayerCallback_HorizontalWallCollision();
-extern void PlayerCallback_RidingPlatformPhysics();
 extern void PlayerCallback_SetIdleStateCallbacks();
 
 void PlayerState_IdleLookAround(PlayerEntity *e) {
@@ -1578,7 +1573,7 @@ void PlayerStateInit_PushWallRelease(PlayerEntity *e) {
     SetAnimationFrameIndex((Entity *)e, 0xE);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
-
+extern void PlayerStateInit_TripGetUp();
 /*
  * PlayerStateInit_CrouchSlide (0x800682A4, 0x130) — MATCHED 2026-07-05.
  * Heavy installer variant: s0=entity, s1=m1(-1). Input slot zeroed inline;
@@ -1586,8 +1581,6 @@ void PlayerStateInit_PushWallRelease(PlayerEntity *e) {
  * scratch); queued store installs PlayerStateInit_TripGetUp. Frame 0x60 via
  * curP tail[3].
  */
-extern void PlayerCallback_HandleMovementAndCollision();
-extern void PlayerStateInit_TripGetUp();
 void PlayerStateInit_CrouchSlide(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     struct { s32 pad; CallbackSlot s; s32 tail[3]; } curP;
@@ -1816,7 +1809,6 @@ void PlayerStateInit_ShootStanding(PlayerEntity *e) {
  * HandleMovementAndCollision/WalkingOnPlatform, sprite 0x88B9833C,
  * queued=PlayerStateInit_Run. Same D_800A5F04/08 deferred pair. */
 extern void PlayerCallback_RunStartInputHandler();
-extern void PlayerCallback_WalkingOnPlatform();
 extern void PlayerStateInit_Run();
 void PlayerStateInit_ShootRunning(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
@@ -1894,8 +1886,6 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_DeathStart);
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_Death);
 
 INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc */
-
-extern void EntitySetCallback(Entity *e, u32 marker, EntityCallback fn);
 u32 PlayerHiddenIdleMarker asm("D_800A5F14");
 EntityCallback PlayerHiddenIdleFn asm("D_800A5F18");
 
@@ -1907,8 +1897,6 @@ EntityCallback PlayerHiddenIdleFn asm("D_800A5F18");
 INCLUDE_ASM("build/cxx", PlayerState_HideAndClearBounce); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_EnterLevel);
-
-extern void PlayerCallback_DuckInputHandler();
 extern void PlayerStateInit_DuckIdle(PlayerEntity *e);
 
 /*
@@ -1939,14 +1927,12 @@ void PlayerStateInit_DuckDown(PlayerEntity *e) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootDucking);
-
 /* PlayerStateInit_DuckIdle @ 0x8006A818 -- installs the falling-with-
  * input FSM (lightweight: no early calls, entity stays in a caller-saved reg;
  * plain s16 m1 in v0). Four CallbackSlots to tick(0x0)/event(0x8)/input(0x104)/
  * render(0x1C), render fn conditional on e->interactEntity, then
  * SetEntitySpriteId(e, 0xE0AC230, 1). No queued store. Aggregate frame trick:
  * g (lead+4 slots) + curP.tail[3] -> frame 0x60. Variant B -> leading fence. */
-extern void PlayerCallback_DuckInputHandler();
 void PlayerStateInit_DuckIdle(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     CallbackSlot scratch;
@@ -1971,9 +1957,6 @@ void PlayerStateInit_DuckIdle(PlayerEntity *e) {
  * Structural twin of PlayerState_IdleLookAround (no jumpParam, same render
  * pair). See [[playst-fsm-frame-coinflip]].
  */
-extern void PlayerCallback_DuckInputHandler();
-extern void PlayerStateInit_DuckIdle();
-
 void PlayerStateInit_DuckTurn(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     CallbackSlot scratch;
@@ -2363,8 +2346,6 @@ void PlayerStateInit_SuperWillieLand(PlayerEntity *e) {
  * D_800A5F58), then queues PlayerStateInit_Idle.
  */
 extern void PlayerCallback_SuperWillieRecoverEventHandler();
-extern void PlayerCallback_VerticalCollisionCheck();
-extern void PlayerCallback_PlatformFollowUpdate();
 u32 PlayerSuperWillieEndMarker asm("D_800A5F54");
 EntityCallback PlayerSuperWillieEndFn asm("D_800A5F58");
 void PlayerStateInit_SuperWillieRecover(PlayerEntity *e) {
@@ -2456,7 +2437,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteTurn);
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteClose);
 
 void PlayerCallback_RestoreNormalHitbox(PlayerEntity *e) {
-    SetEntityStateFlagWithValue(e->glideEntity, 0);
+    SetEntityStateFlagWithValue((FinnSubentityStateFlags *)e->glideEntity, 0);
     e->groundedFlag = 0;
     g_pGameState->bounce_active_flag = 0;
     g_pGameState->player_hitbox_width = 0x28;
@@ -2828,3 +2809,303 @@ u8 D_8009C254[28] asm("D_8009C254") = {
     0xEA, 0xA2, 0x38, 0x05, 0x89, 0xE0, 0x24, 0x25,
     0x00, 0x00, 0x00, 0x00,
 };
+
+extern void *g_pBlbHeapBase;
+extern u8 FINN_SUBENTITY_VTABLE_1784[] asm("D_80011784");
+extern u8 FINN_SUBENTITY_VTABLE_17C4[] asm("D_800117C4");
+extern u8 FINN_SUBENTITY_VTABLE_17E4[] asm("D_800117E4");
+extern u8 FINN_SIMPLE_ALLOC_VTABLE_1824[] asm("D_80011824");
+extern void FreeEntityNoTeardown_8006ed88(Entity *e, u32 size);
+extern void SetAnimationActive(Entity *entity, u8 value);
+
+/* 8-byte all-u16 struct (align 2) — the copy from parent+0x38 is compiled
+ * as lwl/lwr + swl/swr because of the 2-byte alignment. */
+typedef struct FinnParentPosQuad {
+    u16 x0;
+    u16 x2;
+    u16 x4;
+    u16 x6;
+} FinnParentPosQuad;
+
+/* Halo/sub-entity tick: track the parent (+0x1C) — copy its render list ptr
+ * (+0x58), screen X (+0x68), and Y = parent+0x6A plus the +0x3A word of the
+ * parent's +0x38 quad. If flagged (+0x2C), hide the +0x24 sibling. */
+void FinnSubentityUpdatePositionFromParent(u8 *e) {
+    FinnParentPosQuad q;
+    s32 x2;
+    s32 y; /* s32 temp keeps the +0x6A read an lh (sh-store would fold to lhu) */
+
+    *(s32 *)(e + 0x28) = *(s32 *)(*(u8 **)(e + 0x1C) + 0x58);
+    *(u16 *)(e + 0x20) = *(u16 *)(*(u8 **)(e + 0x1C) + 0x68);
+    q = *(FinnParentPosQuad *)(*(u8 **)(e + 0x1C) + 0x38);
+    x2 = q.x2;
+    y = *(s16 *)(*(u8 **)(e + 0x1C) + 0x6A);
+    *(s16 *)(e + 0x22) = y + x2;
+    if (e[0x2C] != 0) {
+        (*(u8 **)(e + 0x24))[0xA] = 0;
+    }
+}
+
+/* FINN render callback: projects the entity's world position into its render
+ * prim's screen coords (-camera). scale == 1.0 takes the direct path; any
+ * other scale multiplies the (signed) world coords by the 16.16 scale first.
+ * Then bumps the prim's phase byte (+0x1E7) so the renderer sees fresh input
+ * (same handshake as RippleEffectRenderCallback's +0x3A7).
+ * (Formerly split into FINNRenderCallback_UpdateScreenPosition /
+ * func_8006E0CC / FINNRenderCallback_UpdateScaledPosition — phantom symbols,
+ * merged 2026-07-02.) */
+void FinnRenderCallback_ProjectToScreen(FinnScreenPosEntity *e) {
+    FSM_REG(s32, cx, "$4"); /* $a0 — evicts e into $a2 (entry copy) */
+    FSM_REG(s32, cy, "$4");
+    FSM_REG(GameState *, gs, "$5"); /* $a1; e then colors $a2 */
+    s32 scale;
+    s32 sx, sy; /* unpinned: color $v1 in the scaled path */
+
+    scale = e->scale;
+    if (scale == 0x10000) {
+        gs = g_pGameState;
+        cx = gs->camera_x;
+        e->prim->screenX = e->worldX - cx;
+        cy = gs->camera_y;
+        e->prim->screenY = e->worldY - cy;
+    } else {
+        gs = g_pGameState;
+        sx = gs->camera_x;
+        e->prim->screenX = (((s16)e->worldX * scale) >> 16) - sx;
+        sy = gs->camera_y;
+        e->prim->screenY = (((s16)e->worldY * e->scale) >> 16) - sy;
+    }
+    e->prim->phase = 1;
+}
+
+/* If entity flag +0x2C is set, dispatch g_pGameState's event FSM callback
+ * (marker +0x8/0xA, fn +0xC) with eventId 3, forwarding entity+0x24 as the arg
+ * and the entity as srcEntity. Same FSM-slot forwarder as DispatchGsEventOnFlag34 (the
+ * dispatch body was mis-split as a bogus FINNCallback_DispatchToStateHandler
+ * symbol; merged here). fn/then-fn pinned to $t2/$t1. */
+typedef void (*GsEventCB)();
+typedef struct { s32 arg; GsEventCB fn; } GsEventSlot;
+
+void FinnDispatchGsEventOnFlag(Entity *e) {
+    GameState *gs;
+    s32 arg;
+    u8 *gsb;
+    s16 m;
+    FSM_REG(GsEventCB, fn, "$10"); /* $t2 home (jalr target) */
+    FSM_REG(GsEventCB, ft, "$9");  /* $t1 then-fn (relays into $t2) */
+    FSM_REG(s32, slotArg, "$8");   /* $t0 slot arg */
+    s32 adj;
+    s16 sCopy;
+    int slotArgWide;
+    s32 lo;
+    FSM_REG(s16, s, "$11");        /* $t3 marker survivor (staged via $v0) */
+
+    if (*(u8 *)((u8 *)e + 0x2C) == 0) {
+        return;
+    }
+    gs = g_pGameState;
+    m = ((s16 *)&gs->event_marker)[1];
+    arg = *(s32 *)((u8 *)e + 0x24);
+    gsb = (u8 *)gs;
+    if (m == 0) {
+        return;
+    }
+    s = m;
+    sCopy = s;
+    if (s > 0) {
+        GsEventSlot *base =
+            *(GsEventSlot **)(gsb + *(s16 *)&gs->event_callback);
+        slotArg = base[sCopy - 1].arg;
+        ft = base[sCopy - 1].fn;
+        FSM_RELAY(fn, ft);
+    } else {
+        fn = (GsEventCB)gs->event_callback;
+    }
+    slotArgWide = slotArg;
+    lo = ((s16 *)&gs->event_marker)[0];
+    if (sCopy > 0) {
+        adj = (s16)slotArgWide + lo;
+    } else {
+        adj = lo;
+    }
+    fn((void *)((u8 *)gs + adj), 3, arg, e);
+}
+
+INCLUDE_ASM("asm/nonmatchings/playst", CreateYellowBirdEntity);
+
+INCLUDE_ASM("asm/nonmatchings/playst", EntityTick_FollowPlayerWithInterpolation);
+
+INCLUDE_ASM("asm/nonmatchings/playst", FinnSubentityFollowWithDistanceCheck);
+
+s32 FinnSubEvent_ProcessQueueOnReady(Entity *e, u32 ev) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
+        EntityProcessCallbackQueue(e);
+    }
+    return 0;
+}
+
+void ClearEntityStateFlag(FinnSubentityStateFlags *e) {
+#ifdef TARGET_PC
+    /* The game calls this with a NULL glide entity (no bird powerup); on PSX
+     * that writes harmlessly into kernel RAM at address 0, on PC it faults. */
+    if (e == NULL) {
+        return;
+    }
+#endif
+    e->stateFlag = 0;
+}
+
+void SetEntityStateFlagWithValue(FinnSubentityStateFlags *e, u8 val) {
+    e->stateValue = val;
+    e->stateFlag = 1;
+}
+
+/* Subentity state switch: clears the event-callback slot, switches sprite
+ * to 0xC87CA082 (the idle sprite), and pauses the animation if the
+ * paused-flag at +0x10E is not already set. Used by FINNCallback_DispatchTo
+ * to put a subentity into its "frozen idle" state. */
+void FinnSubState_SetIdleSpriteAndPause(FinnSubentityStateFlags *e) {
+    PaddedSlotPair slot;
+
+    slot.s[0].markerLo = 0;
+    slot.s[0].markerHi = 0;
+    slot.s[0].fn = NULL;
+    *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s[0];
+    SetEntitySpriteId((Entity *)e, SPR_OBJECT_FLIGHTY_BIRD_FLY, 1);
+    if (e->animPauseFlag == 0) {
+        SetAnimationActive((Entity *)e, 0);
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_FaceRightAndAnimate);
+
+INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_AnimateAndQueueIdle);
+
+void FinnSubentityDestroyCallback_Vtable0x80011784(SpriteEntity *entity, s32 flags) {
+    entity->base.collisionVtable = FINN_SUBENTITY_VTABLE_1784;
+    DestroyEntityAndFreeMemory(entity, 0);
+    if (flags & 1) {
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
+    }
+}
+
+void SetFinnPointerSmallFlag(FinnPointerEntity *e) {
+    e->smallFlag = 1;
+}
+
+void ArmFinnPointerTargetTimer(FinnPointerEntity *e) {
+    u8 *p = e->target;
+    p[0x1E0] = 0x20;
+}
+
+u8 *GetFinnPointerTarget(FinnPointerEntity *e) {
+    return e->target;
+}
+
+void FinnSubentityDestroyCallback_Vtable0x800117c4(SpriteEntity *entity, s32 flags) {
+    entity->base.collisionVtable = FINN_SUBENTITY_VTABLE_17C4;
+    DestroyEntityAndFreeMemory(entity, 0);
+    if (flags & 1) {
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
+    }
+}
+
+void FinnSubentityDestroyCallback_Vtable0x800117e4(SpriteEntity *entity, s32 flags) {
+    entity->base.collisionVtable = FINN_SUBENTITY_VTABLE_17E4;
+    DestroyEntityAndFreeMemory(entity, 0);
+    if (flags & 1) {
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
+    }
+}
+
+void SetPlayerFireHeadsCheatFlag(PlayerEntity *e) {
+    e->fireHeadsCheatFlag = 1;
+}
+
+void SetPlayerShrinkFlag(PlayerEntity *e) {
+    e->shrinkFlag = 1;
+}
+
+void SetPlayerParticleFlag(PlayerEntity *e) {
+    e->particleFlag = 1;
+}
+
+s32 IsNonzeroAndBelow60(s32 a, u8 b) {
+    return b ? b < 0x3C : 0;
+}
+
+typedef struct { s32 a; s32 b; } FinnPairValue;
+void SetFinnPairValue(FinnPairEntity *e, FinnPairValue p) {
+    *(FinnPairValue *)&e->pairA = p;
+}
+
+/* FINNCallback_DispatchToEntityHandler @ 0x8006EC60 — dispatch to a per-state
+ * handler selected by e[0x106]: 0 = no-op; >0 indexes the state table at
+ * *(e + e[0x108]) (0x8-byte entries: [.-8] a signed position offset, [.-4] the
+ * handler fn); <=0 uses the direct handler at *(e+0x108). Handler runs on e
+ * advanced by the offset (+ e[0x104]). Body fully derived, but cc1's root
+ * register choice for the index diverges (idx->$v1 vs ROM's $a1) and cascades.
+ * Permuter base kept at nonmatchings/FINNCallback_DispatchToEntityHandler. */
+INCLUDE_ASM("build/cxx", FINNCallback_DispatchToEntityHandler); /* src/cxx/playst_vehicle.cc */
+
+void GetPlayerCurrentRGB(PlayerEntity *e, u8 *o1, u8 *o2, u8 *o3) {
+    *o1 = e->currentRGB[0];
+    *o2 = e->currentRGB[1];
+    *o3 = e->currentRGB[2];
+}
+
+void SetPlayerCurrentRGB(PlayerEntity *e, u8 r, u8 g, u8 b) {
+    u8 *ptr = e->sprite.base.spriteContext;
+    u8 t1, t2;
+    e->currentRGB[0] = r;
+    /* @hack: volatile reload forces cc1 to re-fetch the byte just stored (instead of reusing the register), matching the target's lbu after sb sequence. */
+    t1 = *(volatile u8 *)&e->currentRGB[0];
+    e->currentRGB[1] = g;
+    /* @hack: volatile reload forces cc1 to re-fetch the byte just stored (matches target instruction order). */
+    t2 = *(volatile u8 *)&e->currentRGB[1];
+    e->currentRGB[2] = b;
+    ptr[0x34] = t1;
+    ptr[0x35] = t2;
+    ptr[0x36] = b;
+}
+
+u32 GetFinnStateValue(FinnStateValueEntity *e) {
+    return e->stateValue;
+}
+
+void SetFinnStateValue(FinnStateValueEntity *e, u32 val) {
+    e->stateValue = val;
+}
+
+void FinnNoopCallback_8006ED44(void) {
+}
+
+void FinnNoopCallback_8006ED4C(void) {
+}
+
+void FinnSubentityDestroyCallback_Simple(Entity *entity, u32 flag) {
+    entity->collisionVtable = FINN_SIMPLE_ALLOC_VTABLE_1824;
+    if (flag & 1) {
+        FreeEntityNoTeardown_8006ed88(entity, 0x1C);
+    }
+}
+
+void FreeEntityNoTeardown_8006ed88(Entity *e, u32 size) {
+    FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
+}
+
+/* finn .sdata (0x800A5F64..0x800A5FAC): {marker=0xFFFF0000, callback} descriptor
+ * pairs for the FINN sub-state / init state machines, with two "END2" (0x32444E45)
+ * sentinel+pad terminators embedded mid-table. Migrated from the pooled asm sdata
+ * blob (sdata-under-split Phase 4). Address order == declaration order (cc1 2.7.2
+ * emits initialized .sdata in decl order). D_800A5F8C/D_800A5F90 also carry
+ * friendly names (forward-declared above) used by matched code earlier in the
+ * file. Callbacks with non-Entity* signatures are cast to EntityCallback. */
+extern void FinnSubState_AnimateAndQueueIdle();
+extern void FinnSubState_FaceRightAndAnimate();
+u32 D_800A5F64 asm("D_800A5F64") = 0xFFFF0000;
+EntityCallback D_800A5F68 asm("D_800A5F68") = (EntityCallback)FinnSubState_SetIdleSpriteAndPause;
+u32 D_800A5F6C asm("D_800A5F6C") = 0xFFFF0000;
+EntityCallback D_800A5F70 asm("D_800A5F70") = (EntityCallback)FinnSubState_AnimateAndQueueIdle;
+u32 D_800A5F74 asm("D_800A5F74") = 0xFFFF0000;
+EntityCallback D_800A5F78 asm("D_800A5F78") = (EntityCallback)FinnSubState_FaceRightAndAnimate;

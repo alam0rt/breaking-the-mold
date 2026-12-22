@@ -1,8 +1,205 @@
 #include "common.h"
+#include "Game/anim_frame_events.h"
+#include "Game/asset_ids.h"
 #include "functions.h"
+#include "Game/callback_slot.h"
+#include "Game/fsm_dispatch.h"
+#include "Game/boss_entities.h"
+#include "Game/spracc_records.h"
 #include "globals.h"
 #include "Game/entity_events.h"
 #include "Game/clayball_entities.h"
+extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
+extern void MonkeyMageState_Idle(Entity *e);
+extern void SetAnimationTargetFrameIndex(Entity *e, s32 id);
+
+extern void ApplyAnimationPositionOffsets();
+extern void BadDogState_Idle();
+
+extern void JoeHeadJoeState_HideAndNotifyGameState();
+
+extern s32 CollisionCheckWrapper(Entity *e, s32 a1, s32 a2, s32 a3);
+
+extern void JoeHeadJoeState_IdleAfterCollision();
+
+INCLUDE_ASM("asm/nonmatchings/clayball", CalculatePathDistance);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", UpdateEntityAlongPath);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InterpolateTimedPathPosition);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InitGenericSpriteEntity);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballProjectile);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", GenericSpriteEntityInitCallback);
+
+extern s32 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, s32 *outAttr, s32 *outData);
+extern s32 HandleGenericTriggerZone(s32 unused, u8 zoneId, u8 *outR, u8 *outG, u8 *outB);
+
+/* If the entity has a spawn record (+0x100), test its (x,y) @ +0x8/+0xA
+ * against the level's trigger zones; on a hit whose attribute resolves to an
+ * RGB tint, stamp the r/g/b into the render context (+0x34) at +0x34..+0x36. */
+void EntityCheckTriggerZone(u8 *e) {
+    u8 *spawnRec = *(u8 **)(e + 0x100);
+    s32 attr, data;
+    u8 r, g, b;
+    u8 *ctx;
+
+    if (spawnRec == NULL) {
+        return;
+    }
+    if ((CheckTriggerZoneCollision(g_pGameState, *(s16 *)(spawnRec + 0x8),
+                                   *(s16 *)(spawnRec + 0xA), &attr, &data) & 0xFF) == 0) {
+        return;
+    }
+    if ((HandleGenericTriggerZone((s32)g_pGameState, (u8)attr, &r, &g, &b) & 0xFF) == 0) {
+        return;
+    }
+    ctx = *(u8 **)(e + 0x34);
+    {
+        /* copy to non-addressable temps so all three loads hoist above the
+         * stores (r/g/b are address-taken and would otherwise alias ctx) */
+        u8 rr = r, gg = g, bb = b;
+        ctx[0x34] = rr;
+        ctx[0x35] = gg;
+        ctx[0x36] = bb;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", GenericSpriteEntityTickCallback);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", EntityCollision_SpawnSwitchBlock);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", EntityTick_InterpolateTimedPath);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InitClockPlatformWithTimer);
+
+INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/clayball_child.cc */
+
+extern u32 D_800A5CF0 asm("D_800A5CF0");
+extern EntityCallback D_800A5CF4 asm("D_800A5CF4");
+extern void GenericSpriteEntityTickCallback(Entity *e);
+extern void UpdateChildEntityOffset(Entity *e);
+void ClayballIndicatorWaitTick(u8 *e) {
+    u8 t = e[0x124];
+    if (t != 0) {
+        t = t - 1;
+        e[0x124] = t;
+        if ((t & 0xFF) == 0) {
+            EntitySetState((Entity *)e, D_800A5CF0, D_800A5CF4);
+        }
+    }
+    GenericSpriteEntityTickCallback((Entity *)e);
+    UpdateChildEntityOffset((Entity *)e);
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", ClayballIndicatorExpandTick);
+
+extern u32 D_800A5CF8 asm("D_800A5CF8");
+extern EntityCallback D_800A5CFC asm("D_800A5CFC");
+void ClayballIndicatorTimerTick(u8 *e) {
+    u16 t = *(u16 *)(e + 0x134);
+    if (t != 0) {
+        t = t - 1;
+        *(u16 *)(e + 0x134) = t;
+        if ((t & 0xFFFF) == 0) {
+            EntitySetState((Entity *)e, D_800A5CF8, D_800A5CFC);
+        }
+    }
+    EntityUpdateCallback((Entity *)e);
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", ClayballIndicatorEventHandler);
+
+extern void ClayballIndicatorWaitTick();
+extern void ClayballIndicatorEventHandler();
+
+void ClayballState_HideIndicatorAndWait(u8 *e) {
+    PadSlot slot;
+    s16 m1;
+    register void (*fn)() PSX_REG("$3");
+    e[0x124] = 0x1E;
+    SetAnimationTargetFrameIndex((Entity *)*(void **)(e + 0x130), -1);
+    fn = (void (*)())ClayballIndicatorWaitTick;
+    __asm__ __volatile__("" : : "r"(fn));
+    m1 = -1;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = fn;
+    *(CallbackSlot *)(e + 0x00) = slot.s;
+    fn = (void (*)())ClayballIndicatorEventHandler;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = fn;
+    *(CallbackSlot *)(e + 0x08) = slot.s;
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", ClayballState_DestroyWithDebris);
+
+void ClayballIndicatorState_Wait(u8 *e) {
+    PadSlot slot;
+    s16 m1;
+    register void (*fn)() PSX_REG("$3");
+    fn = (void (*)())ClayballIndicatorWaitTick;
+    __asm__ __volatile__("" : : "r"(fn));
+    m1 = -1;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = fn;
+    *(CallbackSlot *)(e + 0x00) = slot.s;
+    fn = (void (*)())ClayballIndicatorEventHandler;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = fn;
+    *(CallbackSlot *)(e + 0x08) = slot.s;
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardDeactivateWithSound);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", UpdateChildEntityOffset);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballOnPath);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerEventHandler);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdatePosition);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdateWithSpeedDown);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdateWithSpeedUp);
+
+INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballAtWaypoint);
+
+void PathFollowerTickWithCollision(u8 *e) {
+    EntityUpdateCallback((Entity *)e);
+    if (e[0x111] != 0) {
+        CollisionCheckWrapper((Entity *)e, 2, 0x1007, *(s32 *)(e + 0x114));
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerTickWithOffscreenCheck);
+
+void PathFollowerApplyFallVelocity(u8 *e) {
+    *(u16 *)(e + 0x6A) = *(u16 *)(e + 0x6A) + *(u16 *)(e + 0x128);
+    *(u16 *)(e + 0x128) = *(u16 *)(e + 0x128) + 1;
+}
+
+INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardEventHandler);
+extern void MonkeyMageState_Idle();
+extern void ClayballIndicatorState_Wait();
+extern void ClayballState_DestroyWithDebris();
+extern void ShrineyGuardDeactivateWithSound();
+extern void ClayballState_HideIndicatorAndWait();
+u32 D_800A5CE0[2] asm("D_800A5CE0") = {0x32444E45, 0x00000000};
+u32 D_800A5CE8 asm("D_800A5CE8") = 0xFFFF0000;
+EntityCallback D_800A5CEC asm("D_800A5CEC") = (EntityCallback)ClayballIndicatorState_Wait;
+u32 D_800A5CF0 asm("D_800A5CF0") = 0xFFFF0000;
+EntityCallback D_800A5CF4 asm("D_800A5CF4") = (EntityCallback)ClayballState_DestroyWithDebris;
+u32 D_800A5CF8 asm("D_800A5CF8") = 0xFFFF0000;
+EntityCallback D_800A5CFC asm("D_800A5CFC") = (EntityCallback)ShrineyGuardDeactivateWithSound;
+u32 D_800A5D00 asm("D_800A5D00") = 0xFFFF0000;
+EntityCallback D_800A5D04 asm("D_800A5D04") = (EntityCallback)ClayballState_HideIndicatorAndWait;
 
 extern u8 CLAYBALL_TEARDOWN_VTABLE[] asm("D_800116E8");
 extern u8 SMALL_CLAYBALL_HELPER_VTABLE[] asm("D_80011708");

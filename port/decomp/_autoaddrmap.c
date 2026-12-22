@@ -391,7 +391,6 @@ extern char D_80011288[] __attribute__((weak));
 extern char D_800112A8[] __attribute__((weak));
 extern char D_800112C8[] __attribute__((weak));
 extern char D_800112E8[] __attribute__((weak));
-extern char D_80011308[] __attribute__((weak));
 extern char D_80011328[] __attribute__((weak));
 extern char D_80011348[] __attribute__((weak));
 extern char D_80011368[] __attribute__((weak));
@@ -479,7 +478,9 @@ extern char D_8009C3A8[] __attribute__((weak));
 extern char D_8009C3C4[] __attribute__((weak));
 extern char D_8009CA34[] __attribute__((weak));
 extern char D_8009CA7C[] __attribute__((weak));
+extern char D_8009CABC[] __attribute__((weak));
 extern char D_8009CADC[] __attribute__((weak));
+extern char D_8009CAEC[] __attribute__((weak));
 extern char D_8009CB00[] __attribute__((weak));
 extern char D_8009CB0C[] __attribute__((weak));
 extern char D_8009CB0E[] __attribute__((weak));
@@ -744,7 +745,6 @@ extern char D_800A5CF8[] __attribute__((weak));
 extern char D_800A5CFC[] __attribute__((weak));
 extern char D_800A5D00[] __attribute__((weak));
 extern char D_800A5D04[] __attribute__((weak));
-extern char D_800A5D08[] __attribute__((weak));
 extern char D_800A5D20[] __attribute__((weak));
 extern char D_800A5D24[] __attribute__((weak));
 extern char D_800A5D28[] __attribute__((weak));
@@ -1429,6 +1429,7 @@ extern char FinnEntityDestroyWithSoundCleanup[] __attribute__((weak));
 extern char FinnEvent_DamageToDeathExplosion[] __attribute__((weak));
 extern char FinnEvent_QueueOnAnimReady[] __attribute__((weak));
 extern char FinnExitMoveRightTickCallback[] __attribute__((weak));
+extern char FinnGetInput[] __attribute__((weak));
 extern char FinnHandleInput[] __attribute__((weak));
 extern char FinnMainTickCallback[] __attribute__((weak));
 extern char FinnMainTickHandler[] __attribute__((weak));
@@ -1440,6 +1441,7 @@ extern char FinnNoopCallback_8007050C[] __attribute__((weak));
 extern char FinnRenderCallback_ProjectToScreen[] __attribute__((weak));
 extern char FinnSetActiveState[] __attribute__((weak));
 extern char FinnSetInitState[] __attribute__((weak));
+extern char FinnSetInput[] __attribute__((weak));
 extern char FinnSetTurnState[] __attribute__((weak));
 extern char FinnSpawnCountdownTickCallback[] __attribute__((weak));
 extern char FinnStateIdle[] __attribute__((weak));
@@ -2051,6 +2053,10 @@ extern char NopStub_80046ce4[] __attribute__((weak));
 extern char NopStub_80046cec[] __attribute__((weak));
 extern char NopStub_8005571c[] __attribute__((weak));
 extern char NopStub_80055724[] __attribute__((weak));
+extern char NopStub_8007408c[] __attribute__((weak));
+extern char NopStub_80074094[] __attribute__((weak));
+extern char NopStub_80074f24[] __attribute__((weak));
+extern char NopStub_80074f2c[] __attribute__((weak));
 extern char OpenEvent[] __attribute__((weak));
 extern char OptionsMenuDestroyCallback[] __attribute__((weak));
 extern char OscillateScaleAndRotationTick[] __attribute__((weak));
@@ -2349,6 +2355,7 @@ extern char RunnEventHandler_QueueProcess[] __attribute__((weak));
 extern char RunnEventHandler_TouchTrigger[] __attribute__((weak));
 extern char RunnEventHandler_TriggerWithCallback[] __attribute__((weak));
 extern char RunnEvent_CutsceneDebrisAndLevel[] __attribute__((weak));
+extern char RunnGetInput[] __attribute__((weak));
 extern char RunnLand_GroundContactAndWallCheck[] __attribute__((weak));
 extern char RunnLand_HazardDamageAlt[] __attribute__((weak));
 extern char RunnLand_HazardDamageTransition[] __attribute__((weak));
@@ -2360,6 +2367,7 @@ extern char RunnRender_ApplyGravityAndVelocity[] __attribute__((weak));
 extern char RunnSetActiveState[] __attribute__((weak));
 extern char RunnSetIdleState[] __attribute__((weak));
 extern char RunnSetInitState[] __attribute__((weak));
+extern char RunnSetInput[] __attribute__((weak));
 extern char RunnState_DeathAdvanceLevel[] __attribute__((weak));
 extern char RunnState_DieAndAdvanceLevel[] __attribute__((weak));
 extern char RunnState_SelectNextByInput[] __attribute__((weak));
@@ -3338,7 +3346,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800112A8, 0x400u, 0x800112A8u },
     { D_800112C8, 0x400u, 0x800112C8u },
     { D_800112E8, 0x400u, 0x800112E8u },
-    { D_80011308, 0x400u, 0x80011308u },
     { D_80011328, 0x400u, 0x80011328u },
     { D_80011348, 0x400u, 0x80011348u },
     { D_80011368, 0x400u, 0x80011368u },
@@ -3426,7 +3433,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009C3C4, 0x400u, 0x8009C3C4u },
     { D_8009CA34, 0x400u, 0x8009CA34u },
     { D_8009CA7C, 0x400u, 0x8009CA7Cu },
+    { D_8009CABC, 0x400u, 0x8009CABCu },
     { D_8009CADC, 0x400u, 0x8009CADCu },
+    { D_8009CAEC, 0x400u, 0x8009CAECu },
     { D_8009CB00, 0x400u, 0x8009CB00u },
     { D_8009CB0C, 0x400u, 0x8009CB0Cu },
     { D_8009CB0E, 0x400u, 0x8009CB0Eu },
@@ -3691,7 +3700,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A5CFC, 0x400u, 0x800A5CFCu },
     { D_800A5D00, 0x400u, 0x800A5D00u },
     { D_800A5D04, 0x400u, 0x800A5D04u },
-    { D_800A5D08, 0x400u, 0x800A5D08u },
     { D_800A5D20, 0x400u, 0x800A5D20u },
     { D_800A5D24, 0x400u, 0x800A5D24u },
     { D_800A5D28, 0x400u, 0x800A5D28u },
@@ -3961,7 +3969,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DestroyEntityAndFreeResources, 0x84u, 0x8007E5D0u },
     { DestroyEntityWithChildRemoval, 0x7Cu, 0x80041624u },
     { DestroyEntityWithData, 0x80u, 0x80031508u },
-    { DestroyEntityWithFlags, 0x68u, 0x80074024u },
+    { DestroyEntityWithFlags, 0x64u, 0x80074028u },
     { DestroyEntityWithSoundAndChild, 0x90u, 0x80040CACu },
     { DestroyGridDistortionEffect, 0x98u, 0x80035418u },
     { DestroyOscillatingScaleEntity, 0x90u, 0x80037E48u },
@@ -4376,6 +4384,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FinnEvent_DamageToDeathExplosion, 0x34u, 0x8006F190u },
     { FinnEvent_QueueOnAnimReady, 0x2Cu, 0x8006F224u },
     { FinnExitMoveRightTickCallback, 0x5Cu, 0x80070690u },
+    { FinnGetInput, 0x10u, 0x80074F10u },
     { FinnHandleInput, 0x178u, 0x8006FBD0u },
     { FinnMainTickCallback, 0x60u, 0x800742C8u },
     { FinnMainTickHandler, 0xE0u, 0x8006EFC8u },
@@ -4387,6 +4396,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FinnRenderCallback_ProjectToScreen, 0xACu, 0x8006E084u },
     { FinnSetActiveState, 0x108u, 0x80074DB0u },
     { FinnSetInitState, 0x98u, 0x80074D18u },
+    { FinnSetInput, 0x10u, 0x80074F1Cu },
     { FinnSetTurnState, 0x94u, 0x80074C84u },
     { FinnSpawnCountdownTickCallback, 0x74u, 0x8007061Cu },
     { FinnStateIdle, 0xA0u, 0x80074B54u },
@@ -4671,7 +4681,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { InitEntity_ScaledSprite2, 0x12Cu, 0x80054C70u },
     { InitExtraLifeCollectible, 0xB4u, 0x8002E7BCu },
     { InitFadeMenuEntityWithChild, 0x114u, 0x80037D34u },
-    { InitFadeOverlayEntity, 0x60u, 0x80028008u },
+    { InitFadeOverlayEntity, 0x90u, 0x80027FD8u },
     { InitFireBall, 0x110u, 0x800418A4u },
     { InitFireWall, 0x16Cu, 0x800432F8u },
     { InitFloatingPlatformEntity, 0xC8u, 0x80045EE4u },
@@ -4998,6 +5008,10 @@ PortAddrMapEntry g_port_addrmap[] = {
     { NopStub_80046cec, 0x10u, 0x80046CECu },
     { NopStub_8005571c, 0x10u, 0x8005571Cu },
     { NopStub_80055724, 0x10u, 0x80055724u },
+    { NopStub_8007408c, 0x10u, 0x8007408Cu },
+    { NopStub_80074094, 0x10u, 0x80074094u },
+    { NopStub_80074f24, 0x10u, 0x80074F24u },
+    { NopStub_80074f2c, 0x10u, 0x80074F2Cu },
     { OpenEvent, 0x10u, 0x8008E990u },
     { OptionsMenuDestroyCallback, 0xC8u, 0x80076AD8u },
     { OscillateScaleAndRotationTick, 0xA0u, 0x80037C94u },
@@ -5296,6 +5310,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { RunnEventHandler_TouchTrigger, 0x34u, 0x80073AC8u },
     { RunnEventHandler_TriggerWithCallback, 0x60u, 0x80073AFCu },
     { RunnEvent_CutsceneDebrisAndLevel, 0x518u, 0x80070850u },
+    { RunnGetInput, 0x10u, 0x80074014u },
     { RunnLand_GroundContactAndWallCheck, 0x58u, 0x80071E2Cu },
     { RunnLand_HazardDamageAlt, 0x10u, 0x80071E88u },
     { RunnLand_HazardDamageTransition, 0x10u, 0x80071E84u },
@@ -5307,6 +5322,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { RunnSetActiveState, 0x110u, 0x80073EDCu },
     { RunnSetIdleState, 0x54u, 0x80073D8Cu },
     { RunnSetInitState, 0xFCu, 0x80073DE0u },
+    { RunnSetInput, 0x10u, 0x80074020u },
     { RunnState_DeathAdvanceLevel, 0x58u, 0x80072FC4u },
     { RunnState_DieAndAdvanceLevel, 0x18u, 0x80071D10u },
     { RunnState_SelectNextByInput, 0x10u, 0x80071FD0u },
@@ -5898,4 +5914,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2945;
+unsigned int g_port_addrmap_len = 2953;

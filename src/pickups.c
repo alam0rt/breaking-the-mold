@@ -1,10 +1,123 @@
 #include "common.h"
-#include "Game/asset_ids.h"
 #include "functions.h"
-#include "globals.h"
+#include "Game/blb_records.h"
+#include "Game/player_state.h"
 #include "Game/callback_slot.h"
+#include "Game/asset_ids.h"
+#include "globals.h"
 #include "Game/fsm_dispatch.h"
 #include "Game/pickups_entities.h"
+u32 D_800A59A0[2] asm("D_800A59A0") = {0x32444E45, 0x00000000};
+extern u8 PATH_DECOR_COLLISION_VTABLE[] asm("D_80010870");
+extern SpriteEntity *InitEntityWithSprite(SpriteEntity *entity, u8 *spriteDef, s32 z, s16 x, s16 y);
+extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z, s16 x, s16 y, s32 flags);
+extern void InitPathFollowingDecorEntity(TimedPathEntity *e, DecorSpawnData *data, u8 flag);
+
+TimedPathEntity *InitPathDecorEntity(TimedPathEntity *e, DecorSpawnData *data, u8 *spriteDef, u32 mask, u8 flag) {
+    InitEntitySprite((Entity *)&e->sprite, (u32)spriteDef, 0x3DE, data->x, data->y, mask & 0xFF);
+    e->sprite.base.collisionVtable = PATH_DECOR_COLLISION_VTABLE;
+    InitPathFollowingDecorEntity(e, data, flag);
+    return e;
+}
+
+TimedPathEntity *InitPathDecorEntityWithSprite(TimedPathEntity *e, DecorSpawnData *data, u8 *spriteDef, u8 flag) {
+    InitEntityWithSprite(&e->sprite, spriteDef, 0x3DE, data->x, data->y);
+    e->sprite.base.collisionVtable = PATH_DECOR_COLLISION_VTABLE;
+    InitPathFollowingDecorEntity(e, data, flag);
+    return e;
+}
+
+TimedPathEntity *InitPathDecorNoData(TimedPathEntity *e, s32 x, s32 y, u8 *spriteDef, u8 flag) {
+    InitEntitySprite((Entity *)&e->sprite, (u32)spriteDef, 0x3DE, (s16)x, (s16)y, flag);
+    e->sprite.base.collisionVtable = PATH_DECOR_COLLISION_VTABLE;
+    InitPathFollowingDecorEntity(e, NULL, 1);
+    return e;
+}
+
+TimedPathEntity *InitPathDecorNoDataWithSprite(TimedPathEntity *e, s32 x, s32 y, u8 *spriteDef) {
+    InitEntityWithSprite(&e->sprite, spriteDef, 0x3DE, (s16)x, (s16)y);
+    e->sprite.base.collisionVtable = PATH_DECOR_COLLISION_VTABLE;
+    InitPathFollowingDecorEntity(e, NULL, 1);
+    return e;
+}
+
+INCLUDE_ASM("asm/nonmatchings/pickups", InitPathFollowingDecorEntity);
+
+INCLUDE_ASM("asm/nonmatchings/pickups", UpdateDecorEntityTriggerColors);
+
+INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityTickWithOffscreenCheck);
+
+Entity *EntityCollisionHandler_SpecialTrigger(InteractiveDecorEntity *e, u16 event) {
+    Entity *r = NULL;
+    if ((event & 0xFFFF) == EVT_SET_STATE_FLAG) {
+        r = &e->sprite.base;
+        e->triggerState = 1;
+        e->sprite.base.collisionMask = 0;
+    }
+    return r;
+}
+
+/* Two-bit collision dispatcher: on event 0x1016 marks the entity (+0x11D = 1,
+ * clears the +0x12 word) and on event 2 forwards to EntityProcessCallbackQueue.
+ * Returns the marked entity (only if 0x1016 fired) for chained handlers. */
+Entity *EntityCollision_FlagAndDispatch(InteractiveDecorEntity *e, u32 event) {
+    Entity *r = NULL;
+    event &= 0xFFFF;
+    if (event == EVT_SET_STATE_FLAG) {
+        e->triggerState = 1;
+        e->sprite.base.collisionMask = 0;
+        r = &e->sprite.base;
+    }
+    if (event == EVT_ANIM_END) {
+        EntityProcessCallbackQueue(&e->sprite.base);
+    }
+    return r;
+}
+
+extern void InterpolateTimedPathPosition(u16 *time, s16 *out, u8 *pathData, s16 duration, s32 unused);
+
+void EntityTick_PathFollowUpdate(TimedPathEntity *e) {
+    s16 out[2];
+    e->pathTime += 1;
+    InterpolateTimedPathPosition(
+        &e->pathTime,
+        out,
+        e->pathData,
+        e->pathDuration,
+        8
+    );
+    e->sprite.base.worldX = e->pathOriginX + (u16)out[0];
+    e->sprite.base.worldY = e->pathOriginY + (u16)out[1];
+}
+
+INCLUDE_ASM("asm/nonmatchings/pickups", EntityTick_EasedMovementInterpolation);
+
+INCLUDE_ASM("asm/nonmatchings/pickups", InitDecorEntityWithScreenOffset);
+
+INCLUDE_ASM("asm/nonmatchings/pickups", SpawnDecorParticleEffect);
+
+/* .data migration (Phase 4): misaligned island; array holds the 2-byte
+   alignment pad at 0x8009B240, real table symbol aliased at +2. */
+u8 D_8009B240[132] asm("D_8009B240") = {
+    0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0xFF, 0xFF,
+    0x06, 0x00, 0xFF, 0xFF, 0x0A, 0x00, 0x00, 0x00,
+    0x0F, 0x00, 0x02, 0x00, 0x15, 0x00, 0x06, 0x00,
+    0x19, 0x00, 0x0D, 0x00, 0x1B, 0x00, 0x18, 0x00,
+    0x17, 0x00, 0x24, 0x00, 0x0F, 0x00, 0x2D, 0x00,
+    0x03, 0x00, 0x32, 0x00, 0xF6, 0xFF, 0x33, 0x00,
+    0xE8, 0xFF, 0x30, 0x00, 0xDB, 0xFF, 0x2B, 0x00,
+    0xD0, 0xFF, 0x24, 0x00, 0xC3, 0xFF, 0x1B, 0x00,
+    0xBA, 0xFF, 0x11, 0x00, 0xB0, 0xFF, 0x05, 0x00,
+    0xA7, 0xFF, 0xFA, 0xFF, 0x9D, 0xFF, 0xEA, 0xFF,
+    0x96, 0xFF, 0xDC, 0xFF, 0x8F, 0xFF, 0xCB, 0xFF,
+    0x89, 0xFF, 0xBB, 0xFF, 0x85, 0xFF, 0xAB, 0xFF,
+    0x82, 0xFF, 0x9B, 0xFF, 0x81, 0xFF, 0x94, 0xFF,
+    0x81, 0xFF, 0x8D, 0xFF, 0x80, 0xFF, 0x89, 0xFF,
+    0x80, 0xFF, 0x86, 0xFF, 0x80, 0xFF, 0x84, 0xFF,
+    0x80, 0xFF, 0x82, 0xFF, 0x80, 0xFF, 0x81, 0xFF,
+    0x80, 0xFF, 0x80, 0xFF,
+};
+asm(".globl D_8009B242\n.set D_8009B242, D_8009B240 + 2\n");
 
 extern void *g_pBlbHeapBase;
 extern u8 DECOR_ENTITY_DESTRUCTOR_VTABLE[] asm("D_80010870");
@@ -23,11 +136,6 @@ extern void DecorEntityTickWithOffscreenCheck(Entity *e);
 extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 extern void CheckpointSwampTickCallback(Entity *e);
-extern void EntityCollisionHandler_SpecialTrigger(Entity *e);
-extern void EntityCollision_FlagAndDispatch(Entity *e);
-extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z, s16 x, s16 y, s32 flags);
-
-extern void InitPathFollowingDecorEntity(TimedPathEntity *e, DecorSpawnData *data, u8 flag);
 
 /* gp_rel sdata: strong initialized defs live in the address-ordered block at the
  * end of this file (sdata-under-split Phase 4). These are forward declarations so
@@ -652,10 +760,6 @@ void CollectibleSuperWillieTickCallback(PowerupCollectibleEntity *e) {
         PlayEntityPositionSound((Entity *)e, FX_PICKUP_SUPER_WILLIE);
     }
 }
-
-extern u8 PATH_DECOR2_VTABLE[] asm("D_80010690");
-extern u8 D_8009B228[];
-extern Entity *InitEntityWithSprite(SpriteEntity *entity, u8 *spriteDef, s32 z, s16 x, s16 y);
 extern void CollectibleHamsterTickCallback(Entity *e);
 extern s32 rand(void);
 
@@ -682,7 +786,7 @@ void DecorSetRandomTimer(DecorRandomTimerEntity *e) {
 
     e->randomTimer = (rand() & 0x7F) + 0x30;
     SetEntitySpriteId((Entity *)e, SPR_PREFIX_HAMSTER, 1);
-    fn = EntityCollisionHandler_SpecialTrigger;
+    fn = (void (*)(Entity *))EntityCollisionHandler_SpecialTrigger;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -701,7 +805,7 @@ void DecorStartWithRandomTimer(DecorRandomTimerEntity *e) {
     void (*fn)();
 
     SetEntitySpriteId((Entity *)e, 0x093080C8, 1);
-    fn = EntityCollision_FlagAndDispatch;
+    fn = (void (*)(Entity *))EntityCollision_FlagAndDispatch;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -952,7 +1056,6 @@ u32 D_800A59D0 asm("D_800A59D0") = 0xFFFF0000;
 EntityCallback D_800A59D4 asm("D_800A59D4") = (EntityCallback)DecorStartWithRandomTimer;
 u32 DECOR_TRIGGERED_STATE_MARKER asm("D_800A59D8") = 0xFFFF0000;
 EntityCallback DECOR_TRIGGERED_STATE_CALLBACK asm("D_800A59DC") = (EntityCallback)DecorPlaySoundAndAnimate;
-u32 D_800A59E0[2] asm("D_800A59E0") = {0x32444E45, 0x00000000};
 
 /* Migrated from .data blob: pickups/decor explosion-piece tables
  * (D_8009B2C4 2B + D_8009B2C6 218B grouped; 4-aligned anchor). */

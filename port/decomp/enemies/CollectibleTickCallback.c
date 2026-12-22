@@ -24,7 +24,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
-#include "../decor/fsm_event.h"
+#include "../fsm_event.h"
 
 extern void EntityUpdateCallback(void *e);
 extern void CollisionCheckWrapper(void *e, s32 a, s32 b, s32 c);

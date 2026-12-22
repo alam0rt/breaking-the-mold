@@ -1,6 +1,33 @@
 #include "common.h"
+#include "functions.h"
+#include "globals.h"
+#include "Game/entity.h"
+#include "Game/callback_slot.h"
+#include "Game/game_state.h"
+#include "Game/ending_entities.h"
 #include "Game/level_data_context.h"
 #include "Game/blb.h"
+void ResetGameStateInputAndContext(LevelDataContext *ctx);
+
+u8 *PassThroughFunction(u8 *x) {
+    return x;
+}
+
+EndingSequenceEntity *InitEndingSequence(EndingSequenceEntity *e, u32 a, u32 b) {
+    e->argA = a;
+    e->argB = b;
+    e->resetValue = 0xFF;
+    ResetGameStateInputAndContext((LevelDataContext *)e);
+    return e;
+}
+
+extern void builtin_delete(u8 *ptr);
+
+void ConditionalDelete(u8 *p, u32 doDelete) {
+    if (doDelete & 1) {
+        builtin_delete(p);
+    }
+}
 
 extern s32 strcmp(const char *s1, const char *s2);
 extern char TERMINAL_LEVEL_NAME[] asm("D_800A6058");

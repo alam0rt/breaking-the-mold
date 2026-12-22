@@ -32,13 +32,3 @@ SpriteContext::SpriteContext(s16 depthKey) : Drawable(depthKey) {
     p30 = 0;
     p31 = 0;
 }
-struct Fader : Entity {
-}
-;
-extern "C" void EntityFadeOutTickCallback(Fader *e) {
-    if (e->p78[8]) {
-        if (--e->p78[8] == 0) g_pGameState->Send(3, 0, e);
-    }
-    if (e->p78[12]) e->p78[12] -= 2;
-    e->ctx->SetColour(e->p78[12], e->p78[12], e->p78[12]);
-}

@@ -2,7 +2,7 @@
  * gamestate_vtable.c  --  PC-port GameState vtable (D_80012100)
  * =============================================================================
  * Strong backing for the rodata vtable at 0x80012100 (asm/data/
- * vehicle_b.rodata.s), which _autoglobals would otherwise weak-zero. This is
+ * soar_b.rodata.s), which _autoglobals would otherwise weak-zero. This is
  * the vtable ConstructStaticGameState installs at GameState+0x18 (src/gstate.c
  * InitEntityWithTableAndSprite, where it is aliased DEAD_ENTITY_VTABLE -- a
  * misleading clean-room name). The frame loop's post-render dispatch

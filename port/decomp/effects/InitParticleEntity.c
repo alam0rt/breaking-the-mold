@@ -10,7 +10,7 @@
 #include "common.h"
 #include "globals.h"
 #include "Game/entity.h"
-#include "../decor/fsm_event.h"
+#include "../fsm_event.h"
 
 extern void *FADE_EFFECT_ENTITY_VTABLE asm("D_80010BA8");
 extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z, s16 x, s16 y, s32 flags);

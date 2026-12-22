@@ -2,15 +2,152 @@
 #include "Game/anim_frame_events.h"
 #include "Game/asset_ids.h"
 #include "functions.h"
+#include "Game/entity_events.h"
 #include "Game/callback_slot.h"
 #include "Game/fsm_dispatch.h"
+#include "Game/enemy_entities.h"
+#include "globals.h"
 #include "Game/boss_entities.h"
 #include "Game/spracc_records.h"
-#include "globals.h"
+extern void SetAnimationTargetFrameIndex(Entity *e, s32 id);
+extern void SetAnimationFrameCallback(Entity *e, u32 packed);
+extern void EntitySetRenderFlags(Entity *e, u32 flags);
+extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
+typedef struct { s16 x, y; } ParticlePosition;
+#ifdef TARGET_PC
+/* The port takes the PSX argument register as a packed word. */
+#define PARTICLE_POSITION(p) ((u16)(p).x | ((u32)(p).y << 16))
+extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, u32 packedXY, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
+#else
+#define PARTICLE_POSITION(p) (p)
+extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, ParticlePosition pos, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
+#endif
+extern void SetEntityFacingDirection(Entity *e, s32 dir);
+extern void SetAnimationLoopFrame(Entity *e, u32 frame);
+extern void SetAnimationSpriteCallback(Entity *e, u32 spriteId);
+extern void SetAnimationFrameIndex(Entity *e, s32 frame);
+
+/* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
+ * an empty slot skips just this notification, not the rest of removal. */
+#define JUMP_NOTIFY(receiver, event, argReg, fnReg) do {                       \
+    Entity *dst = (Entity *)(receiver);                                       \
+    FSM_REG(GsNotifyCB, fn, "$8");                                            \
+    FSM_REG(GsNotifyCB, ft, fnReg);                                           \
+    FSM_REG(s32, slotArg, argReg);                                            \
+    s32 adj, lo, wide;                                                        \
+    s16 t, s, m = ((s16 *)&dst->eventMarker)[1];                              \
+    if (m) {                                                                  \
+        t = m;                                                                \
+        FSM_RELAY(s, t);                                                      \
+        if (m > 0) {                                                          \
+            GsNotifySlot *base =                                              \
+                *(GsNotifySlot **)((u8 *)dst + *(s16 *)&dst->eventCallback);  \
+            slotArg = base[m - 1].arg;                                        \
+            ft = base[m - 1].fn;                                              \
+            FSM_RELAY(fn, ft);                                                \
+            wide = slotArg;                                                   \
+        } else {                                                              \
+            fn = (GsNotifyCB)dst->eventCallback;                              \
+        }                                                                     \
+        lo = *(s16 *)&dst->eventMarker;                                       \
+        adj = s > 0 ? (s16)wide + lo : lo;                                    \
+        fn((u8 *)dst + adj, event, 0, e);                                     \
+    }                                                                         \
+} while (0)
+#undef JUMP_NOTIFY
+#undef PARTICLE_POSITION
+
+void SetEntityFacingDirection(Entity *e, s32 dir);
+
+INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundParticleEmitter);
+
+INCLUDE_ASM("asm/nonmatchings/bosses", ParticleEmitterTickCallback);
+
+s32 EntitySetReadyFlag(BackgroundSparkleEntity *e, u16 mode) {
+    if (mode == EVT_ANIM_END) {
+        e->contactFlag = 1;
+    }
+    return 0;
+}
+
+INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundSparkleEntity);
+
+/* Per-tick fade-in/fade-out animator for background sparkle effects.
+ * Counts down revealTimer from its initial value, and uses it to drive a
+ * triangle-wave R/G tint on the sprite context: brightness ramps up from
+ * 0x40 to 0x150 over the first 11 ticks, then back down. Blue stays
+ * pegged at 0x40 to give the sparkle a warm white-yellow tone. When
+ * revealTimer hits 0 the fade stops being touched and EntityUpdateCallback
+ * is called bare so the sparkle is just rendered statically.
+ *
+ * SHELVED (1030-byte diff, structurally complete): body matches with
+ *     u8 t;
+ *     if (e->revealTimer != 0) {
+ *         s32 fade = (s32)e->revealTimer - 1;
+ *         t = fade;                                      // forces move v0,v1
+ *         e->revealTimer = t;
+ *         if (t < 0xB) {
+ *             brightness = fade << 4;
+ *         } else {
+ *             brightness = (0x14 - fade) << 4;
+ *         }
+ *         brightness += 0x40;
+ *         u8 *color = e->sprite.base.spriteContext;
+ *         color[0x34] = brightness;
+ *         color[0x35] = brightness;
+ *         color[0x36] = 0x40;
+ *     }
+ *     EntityUpdateCallback((Entity *)e);
+ * but cc1 cross-jumps the if/else arms: it places the simple then-arm's
+ * `sll fade<<4` in the bnez delay slot and merges both arms into the
+ * fall-through common-code path, eliminating the `j L134` that TARGET
+ * keeps. Inline-asm barriers in either arm only partially help (swaps
+ * arm order, still removes the j). No clean C-level idiom defeats cc1's
+ * tail-merge for this specific shape. */
+/* BackgroundSparkleFadeTickCallback @ 0x800470F4 — ramps the sparkle's RGB
+ * tint (prim +0x34/+0x35) up then down as the 0x101 countdown decrements
+ * (level = counter*16 while counter&0xFF < 0xB, else (0x14-counter)*16; +0x40
+ * bias, blue +0x36 pinned 0x40), then runs EntityUpdateCallback. Body verified,
+ * but cc1 reorders the e[0x101] store into a branch delay slot and inverts the
+ * branch sense, and the ROM keeps a redundant `move v0,v1` copy of the stored
+ * value — scheduling/coloring wall (permuter territory). Shelved. */
+INCLUDE_ASM("asm/nonmatchings/bosses", BackgroundSparkleFadeTickCallback);
+
+s32 BackgroundSparkleContactEventHandler(BackgroundSparkleEntity *sparkle, u32 ev) {
+    if ((ev & 0xFFFF) == EVT_ANIM_END) {
+        if (sparkle->contactFlag != 0) {
+            BackgroundSparkleChildContext *child = sparkle->sprite.base.spriteContext;
+            child->activeFlag = 0;
+            SetAnimationTargetFrameIndex((Entity *)sparkle, sparkle->sprite.currentFrame);
+            EntitySetRenderFlags((Entity *)sparkle, 0);
+        }
+    }
+    return 0;
+}
+
+void InitBackgroundSparkleRevealState(BackgroundSparkleEntity *e) {
+    e->contactFlag = 1;
+    SetAnimationTargetFrameIndex((Entity *)e, -1);
+    SetAnimationFrameCallback((Entity *)e, FE_GOTO_START_LOOP);
+}
+
+void SetEntityAnimationState(BackgroundSparkleEntity *sparkle) {
+    BackgroundSparkleChildContext *child = sparkle->sprite.base.spriteContext;
+    child->activeFlag = 1;
+    sparkle->contactFlag = 0;
+    EntitySetRenderFlags((Entity *)sparkle, 1);
+    SetAnimationLoopFrame((Entity *)sparkle, FE_START_LOOP);
+    SetAnimationSpriteCallback((Entity *)sparkle, FE_GOTO_START_LOOP);
+    SetAnimationFrameIndex((Entity *)sparkle, 0);
+}
+
+void StartBackgroundSparkleFade(BackgroundSparkleEntity *e) {
+    e->revealTimer = 0x14;
+}
+u32 D_800A5B58[2] asm("D_800A5B58") = {0x32444E45, 0x00000000};
 
 extern void *g_pBlbHeapBase;
 extern void *BOSS_ENTITY_VTABLE asm("D_800112E8");
-extern void *MONKEY_MAGE_BOSS_VTABLE asm("D_80011308");
 extern void *BOSS_AUX_ENTITY_VTABLE asm("D_80011328");
 extern void *MONKEY_MAGE_AUX_VTABLE asm("D_80011348");
 extern void *BOSS_PARTICLE_SPAWN_VTABLE asm("D_80011368");
@@ -30,12 +167,8 @@ extern void MonkeyMageTickCallback(Entity *e);
 extern s32 ShrineyGuardAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 GlennYntisDamageEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 GlennYntisEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
-extern void SetAnimationLoopFrame(Entity *e, u32 frame);
-extern void SetAnimationSpriteCallback(Entity *e, u32 spriteId);
-extern void SetAnimationFrameIndex(Entity *e, s32 frame);
 extern u32  PlayEntityPositionSound(Entity *e, u32 soundId);
 extern void EntitySetCallback(Entity *e, u32 marker, EntityCallback fn);
-extern void SetEntityFacingDirection(Entity *e, s32 dir);
 extern void JoeHeadJoeMoveAndCheckAttack(Entity *e);
 extern void ShrineyGuardMoveCallback(Entity *e);
 extern void EntityTickWithTimer(Entity *e);
@@ -55,11 +188,9 @@ extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 extern void GlennYntisSelectRandomAnimState(SpriteEntity *e);
 extern void GlennYntisState_Idle(Entity *e);
 extern s32 GlennYntisAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
-extern void EntitySetRenderFlags(Entity *e, u32 flags);
 extern void MonkeyMageState_Idle(Entity *e);
 extern void CollectibleTickCallback(Entity *e);
 extern void UpdateEntitySoundPanning(Entity *e, u32 sound);
-extern void SetAnimationTargetFrameIndex(Entity *e, s32 id);
 extern Entity *CreateFadeOverlayEntity(Entity *e);
 extern void AddToZOrderList(GameState *gs, Entity *entity);
 extern PlayerState *PLAYER_STATE_DATA asm("D_800A597C");
@@ -1626,990 +1757,15 @@ void FreeEntityAllocOnly(Entity *e, u32 size) {
     FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
 }
 
-extern u8 D_8009C09C[];
-extern u8 D_8009C11C[];
-
-s16 func_8004F098(s32 arg0) {
-    char a;
-    s32 sign;
-    u32 t;
-    u32 new_var;
-    s32 r;
-    a = arg0;
-    sign = 0;
-    if ((u32)(a & 0xFF) >= 0x80) {
-        a = arg0 - 0x80;
-        sign = 1;
-    }
-    t = a & 0xFF;
-    if (t == 0x40) {
-        r = 0x100;
-    } else if (t < 0x40) {
-        r = D_8009C09C[t];
-    } else {
-        r = *(D_8009C11C - (new_var = t));
-    }
-    if ((sign & 0xFF) != 0) {
-        r = -r;
-    }
-    return (s16)r;
-}
-
-s16 func_8004F114(s32 arg0) {
-    char a;
-    s32 sign;
-    u32 t;
-    u32 new_var;
-    s32 r;
-    a = arg0 + 0x40;
-    sign = 0;
-    if ((u32)(a & 0xFF) >= 0x80) {
-        a = arg0 - 0x40;
-        sign = 1;
-    }
-    t = a & 0xFF;
-    if (t == 0x40) {
-        r = 0x100;
-    } else if (t < 0x40) {
-        r = D_8009C09C[t];
-    } else {
-        r = *(D_8009C11C - (new_var = t));
-    }
-    if ((sign & 0xFF) != 0) {
-        r = -r;
-    }
-    return (s16)r;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", func_8004F190);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", MaskAngleCosineEntry);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ScaleByCosine);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", MaskAngleMagnitudeEntry);
-
-extern s32 csqrt(s32 x);
-
-s32 CalculateVectorMagnitude(s16 x, s16 y) {
-    return (csqrt((x * x + y * y) << 12) << 4) >> 16;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitScaledEntityWithSprite);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileUpdateWithCleanup);
-
-void EntityMoveHorizontalByFacing(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 0xA;
-    } else {
-        x = *(u16 *)(e + 0x68) + 0xA;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitPhoenixHandProjectile);
-
-extern u8 D_800115A8[];
-void GenericEntityDestroyCallback(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115A8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyAIUpdateWithRandomization);
-
-s32 EntityEvent_ClearTargetOnDestroy(u8 *e, s32 eventId, s32 arg, s32 source) {
-    if ((eventId & 0xFFFF) == 0x1009) {
-        if (source == *(s32 *)(e + 0x108)) {
-            *(s32 *)(e + 0x108) = 0;
-        }
-    }
-    return 0;
-}
-
-s32 EntityEventHandler_TokenReleaseAndQueueTick(Entity *e, s32 eventId, s32 a2, s32 source) {
-    if ((eventId & 0xFFFF) == 0x1009) {
-        if (source == *(s32 *)((u8 *)e + 0x108)) {
-            *(s32 *)((u8 *)e + 0x108) = 0;
-        }
-    }
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", HomingProjectile_TrackTarget);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", FindNearestTargetEntity);
-
-extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
-
-void PhoenixHandState_Fly(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, 0x9158A0F6, 1);
-    fn = (void (*)())EntityEvent_ClearTargetOnDestroy;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-}
-
-void PhoenixHandState_Turn(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntityFacingDirection((Entity *)e, 2);
-    SetEntitySpriteId((Entity *)e, 0x9918A8E2, 1);
-    fn = (void (*)())EntityEventHandler_TokenReleaseAndQueueTick;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())PhoenixHandState_Fly;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitEntity_ScaledSprite1);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyTickWithCollisionAndOffscreen);
-
-void MoveEntityForward5px(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 5;
-    } else {
-        x = *(u16 *)(e + 0x68) + 5;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
-
-extern u8 D_80011568[];
-extern u8 D_8009BBFC[];
-extern Entity *InitEntityWithSprite(Entity *e, u8 *sprites, s32 z, s16 x, s16 y);
-extern void HomingProjectileTick(Entity *e);
-extern void EntityTick_CollisionWithTimerTransition(Entity *e);
-extern s32 ScaleXByEntityScale(Entity *e, s16 x);
-extern s32 ScaleYByEntityScale(Entity *e, s16 y);
-extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-
-/* Projectiles emitted by the green jumping skullmonkey. */
-Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scale) {
-    RenderSpriteObj *spr;
-    PadSlot slot;
-    s16 m1;
-    s32 vx, vy;
-    void (*fn)();
-
-    InitEntityWithSprite(e, D_8009BBFC, 0x3C8, x, y);
-    e->collisionVtable = D_80011568;
-    do {} while (0);
-    fn = HomingProjectileTick;
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)&e->renderMarker = slot.s;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = EntityTick_CollisionWithTimerTransition;
-    *(CallbackSlot *)&e->tickMarker = slot.s;
-    if (scale != 0x10000) {
-        e->scaleRender = scale;
-        e->scaleRender2 = scale;
-        e->scalePowerupX = scale;
-        e->scalePowerupY = scale;
-        do {} while (0);
-        fn = (void (*)())ScaleXByEntityScale;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = fn;
-        *(CallbackSlot *)&e->moveMarkerX = slot.s;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = (void (*)())ScaleYByEntityScale;
-        *(CallbackSlot *)&e->moveMarkerY = slot.s;
-    }
-    spr = e->spriteContext;
-    vx = spr->vramX;
-    vy = spr->vramY;
-    spr->tpage = GetTPage(spr->colorMode, 1, vx & ~0x3F, vy & ~0xFF);
-    *(u16 *)((u8 *)e + 0x102) = 2;
-    ((u8 *)e)[0x100] = direction;
-    ((u8 *)e)[0x104] = 20;
-    *(u16 *)((u8 *)e + 0x106) = (rand() & 7) + 300;
-    ((u8 *)e)[0x108] = 0;
-    return e;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_CollisionWithTimerTransition);
-
-s32 EntityCollision_ProcessQueueOnly(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", HomingProjectileTick);
-
-void ProjectileDeactivate(u8 *e);
-s32 EntityCollision_ProcessQueueOnly();
-
-void ProjectileEnterActiveState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    e[0x104] = 0xFF;
-    SetEntitySpriteId((Entity *)e, 0x9C6584D2, 1);
-    fn = (void (*)())EntityCollision_ProcessQueueOnly;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())ProjectileDeactivate;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-void ProjectileDeactivate(u8 *e) {
-    u8 *sc = *(u8 **)(e + 0x34);
-    sc[0xA] = 0;
-    e[0xF1] = 0;
-    e[0x108] = 1;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitEntity_ScaledAnimated1);
-
-INCLUDE_ASM("build/cxx", ProjectileEntityTick); /* src/cxx/bosses.cc */
-
-void ProjectileMoveHorizontal(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 5;
-    } else {
-        x = *(u16 *)(e + 0x68) + 5;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBadDog);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_WithParticleSpawn);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", HomingMissileTrackTarget);
-
 extern void ApplyAnimationPositionOffsets();
 extern void BadDogState_Idle();
-extern void EntityEventHandlerIdle();
-void BadDogState_Shot3(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_3, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-extern void ApplyAnimationPositionOffsets();
-extern void BadDogState_Idle();
-void BadDogState_Shot1(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-extern void ApplyAnimationPositionOffsets();
-extern void BadDogState_Idle();
-void BadDogState_Shot2(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_2, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", BadDogState_Idle);
-
-extern void HomingMissileTrackTarget();
-extern void BadDogState_Idle();
-void BadDogState_Bite(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())HomingMissileTrackTarget;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_BITE, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitHomingProjectileEntity);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickWithAutoDestroy);
-
-INCLUDE_ASM("build/cxx", ProjectileApplyVelocity); /* src/cxx/bosses.cc */
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitHamsterShieldEntity);
-
-INCLUDE_ASM("build/cxx", ProjectileTickWithLifetime); /* src/cxx/bosses.cc */
-
-/* ProjectileZOrderCallback @ 0x80052A68 - on animation event 1, moves the
- * sprite behind (0x3E7) or in front (0x3E9) depending on the event argument. */
-INCLUDE_ASM("build/cxx", ProjectileZOrderCallback); /* src/cxx/bosses.cc */
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileKeyframeEventHandler);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", HudFollowPlayerPosition);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitSimpleParameterEntity);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileTickWithCollision);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeBallFallCallback);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitSuperWillieProjectile);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PlayerDeathGrowingTick);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", DelayedDeathTimerTick);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", DeathAnimationTick);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitDirectionalPositionEntity);
-
-INCLUDE_ASM("build/cxx", EntityTickCollisionNotify); /* src/cxx/bosses.cc */
-
-INCLUDE_ASM("asm/nonmatchings/bosses", BouncingProjectileTick);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitJoeHeadJoeBallRegular);
-
-extern u8 D_80011468[];
-void DestroySoundEntity(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011468;
-    StopSPUVoice(*(s32 *)(e + 0x100));
-    *(s32 *)(e + 0x100) = -1;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u32 D_800A5CB8 asm("D_800A5CB8");
-extern EntityCallback D_800A5CBC asm("D_800A5CBC");
-void EntityCollisionStateChange(u8 *e) {
-    EntityUpdateCallback((Entity *)e);
-    if (CollisionCheckWrapper((Entity *)e, 2, 0x1000, 1)) {
-        EntitySetState((Entity *)e, D_800A5CB8, D_800A5CBC);
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", FallingSoundEntityTick);
-
-s32 JoeHeadJoeEventHandler(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
-
-extern void JoeHeadJoeBallStartRolling();
-
-void JoeHeadJoeBallRegularInitState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
-    fn = (void (*)())JoeHeadJoeEventHandler;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())EntityCollisionStateChange;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())JoeHeadJoeBallStartRolling;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeBallStartRolling);
-
-void JoeHeadJoeBallStopSound(u8 *e) {
-    StopSPUVoice(*(s32 *)(e + 0x100));
-    *(s32 *)(e + 0x100) = -1;
-}
 
 extern void JoeHeadJoeState_HideAndNotifyGameState();
 
-void JoeHeadJoeState_EnterCollisionState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
-    fn = (void (*)())JoeHeadJoeEventHandler;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())EntityCollisionStateChange;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())JoeHeadJoeState_HideAndNotifyGameState;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("build/cxx", JoeHeadJoeState_HideAndNotifyGameState); /* src/cxx/bosses.cc */
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitJoeHeadJoeBallSpiky);
-
-extern u8 D_80011448[];
-void JoeHeadJoeDestroyCallback(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011448;
-    StopSPUVoice(*(s32 *)(e + 0x104));
-    *(s32 *)(e + 0x104) = -1;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeTickWithSoundPanning);
-
-void JoeHeadJoeUpdatePosition(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) + e[0x100];
-    } else {
-        x = *(u16 *)(e + 0x68) - e[0x100];
-    }
-    *(s16 *)(e + 0x68) = x;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitJoeHeadJoeBallSpecial);
-
-extern s32 CollisionCheckWrapper(Entity *e, s32 a1, s32 a2, s32 a3);
-void JoeHeadJoeTickWithCollision(u8 *e) {
-    EntityUpdateCallback((Entity *)e);
-    CollisionCheckWrapper((Entity *)e, 2, 0x1000, 2);
-}
-
-s32 JoeHeadJoeEventHandler2(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
-
-extern u32 D_800A5CD8 asm("D_800A5CD8");
-extern EntityCallback D_800A5CDC asm("D_800A5CDC");
-s32 JoeHeadJoeEventWithStateTransition(u8 *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue((Entity *)e);
-    }
-    if ((eventId & 0xFFFF) == 0x1001) {
-        EntitySetState((Entity *)e, D_800A5CD8, D_800A5CDC);
-    }
-    return 0;
-}
-
 extern void JoeHeadJoeState_IdleAfterCollision();
-void JoeHeadJoeState_CollisionTick(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())JoeHeadJoeTickWithCollision;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x0) = slot.s;
-    } while (0);
-    fn = (void (*)())JoeHeadJoeEventWithStateTransition;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
-    fn = (void (*)())JoeHeadJoeState_IdleAfterCollision;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-extern void JoeHeadJoeClearChildFlag();
-
-void JoeHeadJoeState_IdleAfterCollision(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())EntityUpdateCallback;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x00) = slot.s;
-    } while (0);
-    fn = (void (*)())JoeHeadJoeEventHandler2;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
-    fn = (void (*)())JoeHeadJoeClearChildFlag;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-INCLUDE_ASM("build/cxx", JoeHeadJoeClearChildFlag); /* src/cxx/bosses.cc */
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitConditionalStateEntity);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeTickWithOffscreenCheck);
-
-void JoeHeadJoeApplyGravity(u8 *e) {
-    s32 vel;
-    s32 pos;
-    vel = *(s32 *)(e + 0x100) + 0x2000;
-    *(s32 *)(e + 0x100) = vel;
-    if (0x40000 < vel) {
-        *(s32 *)(e + 0x100) = 0x40000;
-    }
-    pos = ((s32)*(s16 *)(e + 0x6A) << 16) + *(u16 *)(e + 0x6E) + *(s32 *)(e + 0x100);
-    *(s16 *)(e + 0x6A) = pos >> 16;
-    *(s16 *)(e + 0x6E) = pos;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitNegativeVelocityEntity);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeTickWithPlayerMessage);
-
-void JoeHeadJoeApplyGravitySlow(u8 *e) {
-    s32 pos;
-    s32 vel;
-    pos = ((s32)*(s16 *)(e + 0x6A) << 16) + *(u16 *)(e + 0x6E);
-    vel = *(s32 *)(e + 0x100) + 0x1000;
-    pos += vel;
-    *(s32 *)(e + 0x100) = vel;
-    *(s16 *)(e + 0x6A) = pos >> 16;
-    *(s16 *)(e + 0x6E) = pos;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitEntity_ScaledSprite2);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeTickWithTimer);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeApplyPhysicsWithBounce);
-
-extern u8 D_800113C8[];
-void EntityDestroyCallback_Vt800113C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800113C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800113E8[];
-void EntityDestroyCallback_Vt800113E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800113E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011408[];
-void EntityDestroyCallback_Vt80011408(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011408;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011428[];
-void EntityDestroyCallback_Vt80011428(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011428;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011488[];
-void EntityDestroyCallback_Vt80011488(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011488;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800114A8[];
-void EntityDestroyCallback_Vt800114A8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114A8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800114C8[];
-void EntityDestroyCallback_Vt800114C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800114E8[];
-void EntityDestroyCallback_Vt800114E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011508[];
-void EntityDestroyCallback_Vt80011508(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011508;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800115E8[];
-void EntityDestroyCallback_Vt800115E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011548[];
-void EntityDestroyCallback_Vt80011548(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011548;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-void EntityDestroyCallback_Vt80011568(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011568;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_80011588[];
-void EntityDestroyCallback_Vt80011588(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011588;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-extern u8 D_800115C8[];
-void EntityDestroyCallback_Vt800115C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-void EntityDestroyCallback_Vt800115E8_800556b8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
-
-void NopStub_8005571c(void) {
-}
-
-void NopStub_80055724(void) {
-}
-
-extern u8 D_80011608[];
-extern void FreeEntityNoTeardown_80055760(u8 *e, s32 arg);
-
-void EntityDestroyCallback_Vt80011608(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011608;
-    if (flags & 1) {
-        FreeEntityNoTeardown_80055760(e, 0x1C);
-    }
-}
-
-void FreeEntityNoTeardown_80055760(u8 *e, s32 arg) {
-    FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", CalculatePathDistance);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", UpdateEntityAlongPath);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InterpolateTimedPathPosition);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitGenericSpriteEntity);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitClayballProjectile);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", GenericSpriteEntityInitCallback);
-
-extern s32 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, s32 *outAttr, s32 *outData);
-extern s32 HandleGenericTriggerZone(s32 unused, u8 zoneId, u8 *outR, u8 *outG, u8 *outB);
-
-/* If the entity has a spawn record (+0x100), test its (x,y) @ +0x8/+0xA
- * against the level's trigger zones; on a hit whose attribute resolves to an
- * RGB tint, stamp the r/g/b into the render context (+0x34) at +0x34..+0x36. */
-void EntityCheckTriggerZone(u8 *e) {
-    u8 *spawnRec = *(u8 **)(e + 0x100);
-    s32 attr, data;
-    u8 r, g, b;
-    u8 *ctx;
-
-    if (spawnRec == NULL) {
-        return;
-    }
-    if ((CheckTriggerZoneCollision(g_pGameState, *(s16 *)(spawnRec + 0x8),
-                                   *(s16 *)(spawnRec + 0xA), &attr, &data) & 0xFF) == 0) {
-        return;
-    }
-    if ((HandleGenericTriggerZone((s32)g_pGameState, (u8)attr, &r, &g, &b) & 0xFF) == 0) {
-        return;
-    }
-    ctx = *(u8 **)(e + 0x34);
-    {
-        /* copy to non-addressable temps so all three loads hoist above the
-         * stores (r/g/b are address-taken and would otherwise alias ctx) */
-        u8 rr = r, gg = g, bb = b;
-        ctx[0x34] = rr;
-        ctx[0x35] = gg;
-        ctx[0x36] = bb;
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", GenericSpriteEntityTickCallback);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityCollision_SpawnSwitchBlock);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_InterpolateTimedPath);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitClockPlatformWithTimer);
-
-INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/bosses.cc */
-
-extern u32 D_800A5CF0 asm("D_800A5CF0");
-extern EntityCallback D_800A5CF4 asm("D_800A5CF4");
-extern void GenericSpriteEntityTickCallback(Entity *e);
-extern void UpdateChildEntityOffset(Entity *e);
-void ClayballIndicatorWaitTick(u8 *e) {
-    u8 t = e[0x124];
-    if (t != 0) {
-        t = t - 1;
-        e[0x124] = t;
-        if ((t & 0xFF) == 0) {
-            EntitySetState((Entity *)e, D_800A5CF0, D_800A5CF4);
-        }
-    }
-    GenericSpriteEntityTickCallback((Entity *)e);
-    UpdateChildEntityOffset((Entity *)e);
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ClayballIndicatorExpandTick);
-
-extern u32 D_800A5CF8 asm("D_800A5CF8");
-extern EntityCallback D_800A5CFC asm("D_800A5CFC");
-void ClayballIndicatorTimerTick(u8 *e) {
-    u16 t = *(u16 *)(e + 0x134);
-    if (t != 0) {
-        t = t - 1;
-        *(u16 *)(e + 0x134) = t;
-        if ((t & 0xFFFF) == 0) {
-            EntitySetState((Entity *)e, D_800A5CF8, D_800A5CFC);
-        }
-    }
-    EntityUpdateCallback((Entity *)e);
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ClayballIndicatorEventHandler);
 
 extern void ClayballIndicatorWaitTick();
 extern void ClayballIndicatorEventHandler();
-
-void ClayballState_HideIndicatorAndWait(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    e[0x124] = 0x1E;
-    SetAnimationTargetFrameIndex((Entity *)*(void **)(e + 0x130), -1);
-    fn = (void (*)())ClayballIndicatorWaitTick;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())ClayballIndicatorEventHandler;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ClayballState_DestroyWithDebris);
-
-extern void ClayballIndicatorWaitTick();
-extern void ClayballIndicatorEventHandler();
-
-void ClayballIndicatorState_Wait(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    fn = (void (*)())ClayballIndicatorWaitTick;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())ClayballIndicatorEventHandler;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardDeactivateWithSound);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", UpdateChildEntityOffset);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitClayballOnPath);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PathFollowerEventHandler);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PathFollowerUpdatePosition);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PathFollowerUpdateWithSpeedDown);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PathFollowerUpdateWithSpeedUp);
-
-INCLUDE_ASM("asm/nonmatchings/bosses", InitClayballAtWaypoint);
-
-void PathFollowerTickWithCollision(u8 *e) {
-    EntityUpdateCallback((Entity *)e);
-    if (e[0x111] != 0) {
-        CollisionCheckWrapper((Entity *)e, 2, 0x1007, *(s32 *)(e + 0x114));
-    }
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", PathFollowerTickWithOffscreenCheck);
-
-void PathFollowerApplyFallVelocity(u8 *e) {
-    *(u16 *)(e + 0x6A) = *(u16 *)(e + 0x6A) + *(u16 *)(e + 0x128);
-    *(u16 *)(e + 0x128) = *(u16 *)(e + 0x128) + 1;
-}
-
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardEventHandler);
 
 /* bosses .sdata (0x800A5B60..0x800A5D10): {marker=0xFFFF0000, callback} descriptor
  * pairs for the Monkey Mage lightning / Monkey Mage / hazard / GlennYntis / ShrineyGuard / JoeHeadJoe / projectile
@@ -2629,23 +1785,6 @@ extern void ShrineyGuardStartLoopingAttackState();
 extern void JoeHeadJoeSelectAttackPattern();
 extern void JoeHeadJoeDeathAnimState();
 extern void KloggDefeatState();
-extern void PhoenixHandState_Fly();
-extern void PhoenixHandState_Turn();
-extern void ProjectileEnterActiveState();
-extern void BadDogState_Shot3();
-extern void BadDogState_Shot1();
-extern void BadDogState_Shot2();
-extern void BadDogState_Bite();
-extern void JoeHeadJoeBallRegularInitState();
-extern void JoeHeadJoeState_HideAndNotifyGameState();
-extern void JoeHeadJoeState_EnterCollisionState();
-extern void JoeHeadJoeBallStopSound();
-extern void JoeHeadJoeState_CollisionTick();
-extern void JoeHeadJoeState_IdleAfterCollision();
-extern void ClayballIndicatorState_Wait();
-extern void ClayballState_DestroyWithDebris();
-extern void ShrineyGuardDeactivateWithSound();
-extern void ClayballState_HideIndicatorAndWait();
 u32 D_800A5B60 asm("D_800A5B60") = 0xFFFF0000;
 EntityCallback D_800A5B64 asm("D_800A5B64") = (EntityCallback)MonkeyMageLightningState_Idle;
 u32 MONKEY_MAGE_LIGHTNING_HIT_STATE_MARKER asm("D_800A5B68") = 0xFFFF0000;
@@ -2714,222 +1853,3 @@ u32 D_800A5C60 asm("D_800A5C60") = 0xFFFF0000;
 EntityCallback D_800A5C64 asm("D_800A5C64") = (EntityCallback)KloggDefeatState;
 u32 D_800A5C68 asm("D_800A5C68") = 0xFFFF0000;
 EntityCallback D_800A5C6C asm("D_800A5C6C") = (EntityCallback)KloggState_Hit;
-u32 D_800A5C70[2] asm("D_800A5C70") = {0x32444E45, 0x00000000};
-u32 D_800A5C78 asm("D_800A5C78") = 0xFFFF0000;
-EntityCallback D_800A5C7C asm("D_800A5C7C") = (EntityCallback)PhoenixHandState_Fly;
-u32 D_800A5C80 asm("D_800A5C80") = 0xFFFF0000;
-EntityCallback D_800A5C84 asm("D_800A5C84") = (EntityCallback)PhoenixHandState_Turn;
-u32 D_800A5C88 asm("D_800A5C88") = 0xFFFF0000;
-EntityCallback D_800A5C8C asm("D_800A5C8C") = (EntityCallback)ProjectileEnterActiveState;
-u32 D_800A5C90 asm("D_800A5C90") = 0xFFFF0000;
-EntityCallback D_800A5C94 asm("D_800A5C94") = (EntityCallback)BadDogState_Shot3;
-u32 D_800A5C98 asm("D_800A5C98") = 0xFFFF0000;
-EntityCallback D_800A5C9C asm("D_800A5C9C") = (EntityCallback)BadDogState_Shot1;
-u32 D_800A5CA0 asm("D_800A5CA0") = 0xFFFF0000;
-EntityCallback D_800A5CA4 asm("D_800A5CA4") = (EntityCallback)BadDogState_Shot2;
-u32 D_800A5CA8 asm("D_800A5CA8") = 0xFFFF0000;
-EntityCallback D_800A5CAC asm("D_800A5CAC") = (EntityCallback)BadDogState_Bite;
-u32 D_800A5CB0 asm("D_800A5CB0") = 0xFFFF0000;
-EntityCallback D_800A5CB4 asm("D_800A5CB4") = (EntityCallback)JoeHeadJoeBallRegularInitState;
-u32 D_800A5CB8 asm("D_800A5CB8") = 0xFFFF0000;
-EntityCallback D_800A5CBC asm("D_800A5CBC") = (EntityCallback)JoeHeadJoeState_HideAndNotifyGameState;
-u32 D_800A5CC0 asm("D_800A5CC0") = 0xFFFF0000;
-EntityCallback D_800A5CC4 asm("D_800A5CC4") = (EntityCallback)JoeHeadJoeState_EnterCollisionState;
-u32 D_800A5CC8 asm("D_800A5CC8") = 0xFFFF0000;
-EntityCallback D_800A5CCC asm("D_800A5CCC") = (EntityCallback)JoeHeadJoeBallStopSound;
-u32 D_800A5CD0 asm("D_800A5CD0") = 0xFFFF0000;
-EntityCallback D_800A5CD4 asm("D_800A5CD4") = (EntityCallback)JoeHeadJoeState_CollisionTick;
-u32 D_800A5CD8 asm("D_800A5CD8") = 0xFFFF0000;
-EntityCallback D_800A5CDC asm("D_800A5CDC") = (EntityCallback)JoeHeadJoeState_IdleAfterCollision;
-u32 D_800A5CE0[2] asm("D_800A5CE0") = {0x32444E45, 0x00000000};
-u32 D_800A5CE8 asm("D_800A5CE8") = 0xFFFF0000;
-EntityCallback D_800A5CEC asm("D_800A5CEC") = (EntityCallback)ClayballIndicatorState_Wait;
-u32 D_800A5CF0 asm("D_800A5CF0") = 0xFFFF0000;
-EntityCallback D_800A5CF4 asm("D_800A5CF4") = (EntityCallback)ClayballState_DestroyWithDebris;
-u32 D_800A5CF8 asm("D_800A5CF8") = 0xFFFF0000;
-EntityCallback D_800A5CFC asm("D_800A5CFC") = (EntityCallback)ShrineyGuardDeactivateWithSound;
-u32 D_800A5D00 asm("D_800A5D00") = 0xFFFF0000;
-EntityCallback D_800A5D04 asm("D_800A5D04") = (EntityCallback)ClayballState_HideIndicatorAndWait;
-u32 D_800A5D08[2] asm("D_800A5D08") = {0x32444E45, 0x00000000};
-
-/* Migrated from .data blob: boss cos/sin + hitbox lookup tables
- * (D_8009BC08..D_8009C174, 1388B, 9 symbols grouped at 4-aligned anchor;
- * D_8009BC0A..D_8009C11C aliased via .set). Supersedes the C11C pilot. */
-/* group island: 0-byte pad at 0x8009BC08, 9 aliased symbol(s); anchor D_8009BC08 (1388B). */
-u8 D_8009BC08[1388] asm("D_8009BC08") = {
-    0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0xFA, 0xFF,
-    0x02, 0x00, 0xF5, 0xFF, 0x01, 0x00, 0xEF, 0xFF,
-    0x01, 0x00, 0xEA, 0xFF, 0xFF, 0xFF, 0xE8, 0xFF,
-    0xFD, 0xFF, 0xE6, 0xFF, 0xFA, 0xFF, 0xE5, 0xFF,
-    0xF8, 0xFF, 0xE4, 0xFF, 0xF6, 0xFF, 0xE4, 0xFF,
-    0xF4, 0xFF, 0xE5, 0xFF, 0xF2, 0xFF, 0xE6, 0xFF,
-    0xEF, 0xFF, 0xE7, 0xFF, 0xEE, 0xFF, 0xE9, 0xFF,
-    0xED, 0xFF, 0xEC, 0xFF, 0xEC, 0xFF, 0xEE, 0xFF,
-    0xEB, 0xFF, 0xF0, 0xFF, 0xEB, 0xFF, 0xF3, 0xFF,
-    0xEB, 0xFF, 0xF6, 0xFF, 0xEC, 0xFF, 0xF9, 0xFF,
-    0xEC, 0xFF, 0xFC, 0xFF, 0xED, 0xFF, 0xFE, 0xFF,
-    0xEE, 0xFF, 0x01, 0x00, 0xEF, 0xFF, 0x03, 0x00,
-    0xF0, 0xFF, 0x06, 0x00, 0xF1, 0xFF, 0x08, 0x00,
-    0xF2, 0xFF, 0x0B, 0x00, 0xF4, 0xFF, 0x0D, 0x00,
-    0xF5, 0xFF, 0x10, 0x00, 0xF7, 0xFF, 0x13, 0x00,
-    0xF9, 0xFF, 0x16, 0x00, 0xFD, 0xFF, 0x17, 0x00,
-    0x01, 0x00, 0x19, 0x00, 0x04, 0x00, 0x17, 0x00,
-    0x07, 0x00, 0x16, 0x00, 0x0A, 0x00, 0x13, 0x00,
-    0x0C, 0x00, 0x10, 0x00, 0x0E, 0x00, 0x0D, 0x00,
-    0x10, 0x00, 0x09, 0x00, 0x11, 0x00, 0x05, 0x00,
-    0x11, 0x00, 0x01, 0x00, 0x11, 0x00, 0xFD, 0xFF,
-    0x11, 0x00, 0xF9, 0xFF, 0x10, 0x00, 0xF5, 0xFF,
-    0x10, 0x00, 0xF1, 0xFF, 0x0F, 0x00, 0xED, 0xFF,
-    0x0D, 0x00, 0xE8, 0xFF, 0x0C, 0x00, 0xE5, 0xFF,
-    0x09, 0x00, 0xE0, 0xFF, 0x06, 0x00, 0xDE, 0xFF,
-    0x02, 0x00, 0xDB, 0xFF, 0xFD, 0xFF, 0xD9, 0xFF,
-    0xF8, 0xFF, 0xD8, 0xFF, 0xF3, 0xFF, 0xD9, 0xFF,
-    0xEE, 0xFF, 0xDA, 0xFF, 0xEA, 0xFF, 0xDB, 0xFF,
-    0xE4, 0xFF, 0xDF, 0xFF, 0xE0, 0xFF, 0xE3, 0xFF,
-    0xDE, 0xFF, 0xE8, 0xFF, 0xDC, 0xFF, 0xEE, 0xFF,
-    0xDB, 0xFF, 0xF4, 0xFF, 0xDB, 0xFF, 0xFB, 0xFF,
-    0xDB, 0xFF, 0x00, 0x00, 0xDB, 0xFF, 0x05, 0x00,
-    0xDC, 0xFF, 0x0B, 0x00, 0xDF, 0xFF, 0x10, 0x00,
-    0xE1, 0xFF, 0x16, 0x00, 0xE5, 0xFF, 0x1A, 0x00,
-    0xE9, 0xFF, 0x1F, 0x00, 0xEF, 0xFF, 0x23, 0x00,
-    0xF6, 0xFF, 0x26, 0x00, 0xFD, 0xFF, 0x27, 0x00,
-    0x05, 0x00, 0x26, 0x00, 0x0D, 0x00, 0x24, 0x00,
-    0x14, 0x00, 0x21, 0x00, 0x1B, 0x00, 0x1B, 0x00,
-    0x21, 0x00, 0x15, 0x00, 0x25, 0x00, 0x0D, 0x00,
-    0x28, 0x00, 0x05, 0x00, 0x29, 0x00, 0xFC, 0xFF,
-    0x29, 0x00, 0xF3, 0xFF, 0x28, 0x00, 0xEB, 0xFF,
-    0x26, 0x00, 0xE3, 0xFF, 0x22, 0x00, 0xDB, 0xFF,
-    0x1D, 0x00, 0xD4, 0xFF, 0x16, 0x00, 0xCF, 0xFF,
-    0x0E, 0x00, 0xCA, 0xFF, 0x06, 0x00, 0xC8, 0xFF,
-    0xFE, 0xFF, 0xC6, 0xFF, 0xF6, 0xFF, 0xC5, 0xFF,
-    0xED, 0xFF, 0xC5, 0xFF, 0xE5, 0xFF, 0xC6, 0xFF,
-    0xDE, 0xFF, 0xC8, 0xFF, 0xD7, 0xFF, 0xCC, 0xFF,
-    0xD0, 0xFF, 0xD1, 0xFF, 0xCB, 0xFF, 0xD6, 0xFF,
-    0xC4, 0xFF, 0xDC, 0xFF, 0xC0, 0xFF, 0xE3, 0xFF,
-    0xBB, 0xFF, 0xEC, 0xFF, 0xB9, 0xFF, 0xF5, 0xFF,
-    0xB9, 0xFF, 0x00, 0x00, 0xB9, 0xFF, 0x09, 0x00,
-    0xBB, 0xFF, 0x11, 0x00, 0xBD, 0xFF, 0x19, 0x00,
-    0xC1, 0xFF, 0x22, 0x00, 0xC7, 0xFF, 0x2A, 0x00,
-    0xCE, 0xFF, 0x31, 0x00, 0xD5, 0xFF, 0x37, 0x00,
-    0xDE, 0xFF, 0x3C, 0x00, 0xE9, 0xFF, 0x40, 0x00,
-    0xF3, 0xFF, 0x42, 0x00, 0xFE, 0xFF, 0x43, 0x00,
-    0x09, 0x00, 0x42, 0x00, 0x14, 0x00, 0x40, 0x00,
-    0x1E, 0x00, 0x3C, 0x00, 0x28, 0x00, 0x38, 0x00,
-    0x2F, 0x00, 0x33, 0x00, 0x38, 0x00, 0x2B, 0x00,
-    0x3E, 0x00, 0x24, 0x00, 0x46, 0x00, 0x1B, 0x00,
-    0x4B, 0x00, 0x12, 0x00, 0x4F, 0x00, 0x06, 0x00,
-    0x52, 0x00, 0xFC, 0xFF, 0x52, 0x00, 0xF0, 0xFF,
-    0x50, 0x00, 0xE5, 0xFF, 0x4D, 0x00, 0xD9, 0xFF,
-    0x48, 0x00, 0xCD, 0xFF, 0x42, 0x00, 0xC2, 0xFF,
-    0x38, 0x00, 0xB8, 0xFF, 0x2B, 0x00, 0xAE, 0xFF,
-    0x1D, 0x00, 0xA5, 0xFF, 0x0D, 0x00, 0x9E, 0xFF,
-    0xFE, 0xFF, 0x9A, 0xFF, 0xEE, 0xFF, 0x98, 0xFF,
-    0xDE, 0xFF, 0x98, 0xFF, 0xCF, 0xFF, 0x9C, 0xFF,
-    0xBF, 0xFF, 0xA1, 0xFF, 0xB2, 0xFF, 0xA9, 0xFF,
-    0xA7, 0xFF, 0xB3, 0xFF, 0x9D, 0xFF, 0xC0, 0xFF,
-    0x94, 0xFF, 0xCF, 0xFF, 0x8C, 0xFF, 0xDE, 0xFF,
-    0x87, 0xFF, 0xEF, 0xFF, 0x85, 0xFF, 0x02, 0x00,
-    0x87, 0xFF, 0x17, 0x00, 0x8B, 0xFF, 0x2A, 0x00,
-    0x93, 0xFF, 0x3E, 0x00, 0x9C, 0xFF, 0x4E, 0x00,
-    0xAA, 0xFF, 0x60, 0x00, 0xC0, 0xFF, 0x6E, 0x00,
-    0xD9, 0xFF, 0x7B, 0x00, 0xF2, 0xFF, 0x7F, 0x00,
-    0x0B, 0x00, 0x80, 0x00, 0x21, 0x00, 0x7C, 0x00,
-    0x35, 0x00, 0x76, 0x00, 0x48, 0x00, 0x6F, 0x00,
-    0x56, 0x00, 0x65, 0x00, 0x69, 0x00, 0x59, 0x00,
-    0x77, 0x00, 0x4A, 0x00, 0x85, 0x00, 0x39, 0x00,
-    0x8E, 0x00, 0x28, 0x00, 0x97, 0x00, 0x0D, 0x00,
-    0x9C, 0x00, 0xF6, 0xFF, 0x9A, 0x00, 0xDE, 0xFF,
-    0x95, 0x00, 0xC7, 0xFF, 0x8B, 0x00, 0xB0, 0xFF,
-    0x7C, 0x00, 0x98, 0xFF, 0x69, 0x00, 0x85, 0xFF,
-    0x54, 0x00, 0x76, 0xFF, 0x41, 0x00, 0x68, 0xFF,
-    0x2B, 0x00, 0x5D, 0xFF, 0x10, 0x00, 0x55, 0xFF,
-    0xF5, 0xFF, 0x50, 0xFF, 0xDB, 0xFF, 0x52, 0xFF,
-    0xC1, 0xFF, 0x58, 0xFF, 0xA3, 0xFF, 0x66, 0xFF,
-    0x87, 0xFF, 0x78, 0xFF, 0x70, 0xFF, 0x8D, 0xFF,
-    0x5E, 0xFF, 0xA3, 0xFF, 0x4E, 0xFF, 0xBC, 0xFF,
-    0x41, 0xFF, 0xDA, 0xFF, 0x3B, 0xFF, 0xF7, 0xFF,
-    0x37, 0xFF, 0x19, 0x00, 0x3E, 0xFF, 0x39, 0x00,
-    0x49, 0xFF, 0x5B, 0x00, 0x63, 0xFF, 0x77, 0x00,
-    0x7F, 0xFF, 0x90, 0x00, 0x9D, 0xFF, 0x9D, 0x00,
-    0xBA, 0xFF, 0xA8, 0x00, 0xDC, 0xFF, 0xAD, 0x00,
-    0xFF, 0xFF, 0xB0, 0x00, 0x22, 0x00, 0xAF, 0x00,
-    0x43, 0x00, 0xAA, 0x00, 0x61, 0x00, 0x9F, 0x00,
-    0x7D, 0x00, 0x91, 0x00, 0x94, 0x00, 0x80, 0x00,
-    0xAA, 0x00, 0x6C, 0x00, 0xC0, 0x00, 0x49, 0x00,
-    0xD0, 0x00, 0x26, 0x00, 0xD8, 0x00, 0x02, 0x00,
-    0x01, 0x00, 0x00, 0x00, 0xFE, 0xFF, 0xFD, 0xFF,
-    0xFB, 0xFF, 0xFA, 0xFF, 0xF8, 0xFF, 0xF7, 0xFF,
-    0xF5, 0xFF, 0xF4, 0xFF, 0xF1, 0xFF, 0xF2, 0xFF,
-    0xEE, 0xFF, 0xEF, 0xFF, 0xEA, 0xFF, 0xED, 0xFF,
-    0xE7, 0xFF, 0xEA, 0xFF, 0xE3, 0xFF, 0xE8, 0xFF,
-    0xE0, 0xFF, 0xE6, 0xFF, 0xDC, 0xFF, 0xE4, 0xFF,
-    0xD8, 0xFF, 0xE2, 0xFF, 0xD5, 0xFF, 0xE0, 0xFF,
-    0xD1, 0xFF, 0xDE, 0xFF, 0xCD, 0xFF, 0xDD, 0xFF,
-    0xC9, 0xFF, 0xDB, 0xFF, 0xC5, 0xFF, 0xDA, 0xFF,
-    0xC1, 0xFF, 0xD8, 0xFF, 0xBD, 0xFF, 0xD7, 0xFF,
-    0xB9, 0xFF, 0xD6, 0xFF, 0xB5, 0xFF, 0xD5, 0xFF,
-    0xB1, 0xFF, 0xD4, 0xFF, 0xAD, 0xFF, 0xD3, 0xFF,
-    0xA9, 0xFF, 0xD3, 0xFF, 0xA4, 0xFF, 0xD2, 0xFF,
-    0xA0, 0xFF, 0xD1, 0xFF, 0x9C, 0xFF, 0xD1, 0xFF,
-    0x98, 0xFF, 0xD1, 0xFF, 0x94, 0xFF, 0xD1, 0xFF,
-    0x8F, 0xFF, 0xD1, 0xFF, 0x8B, 0xFF, 0xD1, 0xFF,
-    0x87, 0xFF, 0xD1, 0xFF, 0x83, 0xFF, 0xD1, 0xFF,
-    0x7F, 0xFF, 0xD1, 0xFF, 0x7A, 0xFF, 0xD2, 0xFF,
-    0x76, 0xFF, 0xD3, 0xFF, 0x72, 0xFF, 0xD3, 0xFF,
-    0x6E, 0xFF, 0xD4, 0xFF, 0x6A, 0xFF, 0xD5, 0xFF,
-    0x66, 0xFF, 0xD6, 0xFF, 0x62, 0xFF, 0xD7, 0xFF,
-    0x5E, 0xFF, 0xD8, 0xFF, 0x5A, 0xFF, 0xDA, 0xFF,
-    0x56, 0xFF, 0xDB, 0xFF, 0x52, 0xFF, 0xDD, 0xFF,
-    0x4E, 0xFF, 0xDE, 0xFF, 0x4A, 0xFF, 0xE0, 0xFF,
-    0x46, 0xFF, 0xE2, 0xFF, 0x43, 0xFF, 0xE4, 0xFF,
-    0x3F, 0xFF, 0xE6, 0xFF, 0x3B, 0xFF, 0xE8, 0xFF,
-    0x38, 0xFF, 0xEA, 0xFF, 0x34, 0xFF, 0xED, 0xFF,
-    0x31, 0xFF, 0xEF, 0xFF, 0x2E, 0xFF, 0xF2, 0xFF,
-    0x2A, 0xFF, 0xF4, 0xFF, 0x27, 0xFF, 0xF7, 0xFF,
-    0x24, 0xFF, 0xFA, 0xFF, 0x21, 0xFF, 0xFD, 0xFF,
-    0x1E, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x01, 0x01, 0x01, 0x02, 0x02, 0x02, 0x03, 0x03,
-    0x03, 0x04, 0x04, 0x04, 0x05, 0x05, 0x05, 0x06,
-    0x06, 0x06, 0x06, 0x07, 0x07, 0x07, 0x08, 0x08,
-    0x08, 0x09, 0x09, 0x09, 0x09, 0x0A, 0x0A, 0x0A,
-    0x0B, 0x0B, 0x0B, 0x0C, 0x0C, 0x0C, 0x0C, 0x0D,
-    0x0D, 0x0D, 0x0E, 0x0E, 0x0E, 0x0E, 0x0F, 0x0F,
-    0x0F, 0x0F, 0x10, 0x10, 0x10, 0x11, 0x11, 0x11,
-    0x11, 0x12, 0x12, 0x12, 0x12, 0x13, 0x13, 0x13,
-    0x13, 0x14, 0x14, 0x14, 0x14, 0x15, 0x15, 0x15,
-    0x15, 0x16, 0x16, 0x16, 0x16, 0x16, 0x17, 0x17,
-    0x17, 0x17, 0x18, 0x18, 0x18, 0x18, 0x18, 0x19,
-    0x19, 0x19, 0x19, 0x1A, 0x1A, 0x1A, 0x1A, 0x1A,
-    0x1B, 0x1B, 0x1B, 0x1B, 0x1B, 0x1B, 0x1C, 0x1C,
-    0x1C, 0x1C, 0x1C, 0x1D, 0x1D, 0x1D, 0x1D, 0x1D,
-    0x1D, 0x1E, 0x1E, 0x1E, 0x1E, 0x1E, 0x1F, 0x1F,
-    0x1F, 0x1F, 0x1F, 0x1F, 0x00, 0x06, 0x0C, 0x12,
-    0x19, 0x1F, 0x25, 0x2B, 0x31, 0x38, 0x3E, 0x44,
-    0x4A, 0x50, 0x56, 0x5C, 0x61, 0x67, 0x6D, 0x73,
-    0x78, 0x7E, 0x83, 0x88, 0x8E, 0x93, 0x98, 0x9D,
-    0xA2, 0xA7, 0xAB, 0xB0, 0xB5, 0xB9, 0xBD, 0xC1,
-    0xC5, 0xC9, 0xCD, 0xD1, 0xD4, 0xD8, 0xDB, 0xDE,
-    0xE1, 0xE4, 0xE7, 0xEA, 0xEC, 0xEE, 0xF1, 0xF3,
-    0xF4, 0xF6, 0xF8, 0xF9, 0xFB, 0xFC, 0xFD, 0xFE,
-    0xFE, 0xFF, 0xFF, 0xFF, 0xA0, 0x80, 0x94, 0x06,
-    0xA0, 0x80, 0x95, 0x06, 0x00, 0x00, 0x00, 0x00,
-    0x0C, 0x22, 0x16, 0xA1, 0x2C, 0x32, 0x7C, 0x65,
-    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0xC0, 0xFF,
-    0x0D, 0x00, 0xC1, 0xFF, 0x19, 0x00, 0xC5, 0xFF,
-    0x24, 0x00, 0xCB, 0xFF, 0x2E, 0x00, 0xD3, 0xFF,
-    0x36, 0x00, 0xDC, 0xFF, 0x3C, 0x00, 0xE7, 0xFF,
-    0x3F, 0x00, 0xF3, 0xFF, 0x40, 0x00, 0x00, 0x00,
-    0x3F, 0x00, 0x0C, 0x00, 0x3C, 0x00, 0x18, 0x00,
-    0x36, 0x00, 0x23, 0x00, 0x2E, 0x00, 0x2D, 0x00,
-    0x24, 0x00, 0x35, 0x00, 0x19, 0x00, 0x3B, 0x00,
-    0x0D, 0x00, 0x3E, 0x00, 0x01, 0x00, 0x3F, 0x00,
-    0xF4, 0xFF, 0x3E, 0x00, 0xE8, 0xFF, 0x3B, 0x00,
-    0xDD, 0xFF, 0x35, 0x00, 0xD4, 0xFF, 0x2D, 0x00,
-    0xCC, 0xFF, 0x23, 0x00, 0xC6, 0xFF, 0x18, 0x00,
-    0xC2, 0xFF, 0x0C, 0x00, 0xC1, 0xFF, 0x00, 0x00,
-    0xC2, 0xFF, 0xF3, 0xFF, 0xC6, 0xFF, 0xE7, 0xFF,
-    0xCC, 0xFF, 0xDC, 0xFF, 0xD4, 0xFF, 0xD3, 0xFF,
-    0xDD, 0xFF, 0xCB, 0xFF, 0xE8, 0xFF, 0xC5, 0xFF,
-    0xF4, 0xFF, 0xC1, 0xFF,
-};
-asm(".globl D_8009BC0A\n.set D_8009BC0A, D_8009BC08 + 2\n.globl D_8009BF28\n.set D_8009BF28, D_8009BC08 + 800\n.globl D_8009C01C\n.set D_8009C01C, D_8009BC08 + 1044\n.globl D_8009C09C\n.set D_8009C09C, D_8009BC08 + 1172\n.globl D_8009C0DC\n.set D_8009C0DC, D_8009BC08 + 1236\n.globl D_8009C0E8\n.set D_8009C0E8, D_8009BC08 + 1248\n.globl D_8009C0F4\n.set D_8009C0F4, D_8009BC08 + 1260\n.globl D_8009C11C\n.set D_8009C11C, D_8009BC08 + 1300\n");

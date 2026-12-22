@@ -14,7 +14,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
-#include "../decor/fsm_event.h"
+#include "../fsm_event.h"
 #include "../anim/callbacks.h"
 
 extern void PlayerState_CooldownTick(void);
