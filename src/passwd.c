@@ -73,7 +73,7 @@ void DemoCountdownCallback(OptionsMenuEntity *e) {
     EntityUpdateCallback(&e->sprite.base);
 }
 
-INCLUDE_ASM("asm/nonmatchings/passwd", MenuInputHandler);
+INCLUDE_ASM("build/cxx", MenuInputHandler); /* src/cxx/menu_input.cc */
 
 
 /* .data island 0x8009CB00..0x8009CB7C (124B, passwd coordinate tables) migrated from asm. */

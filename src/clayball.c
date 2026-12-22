@@ -26,7 +26,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", CalculatePathDistance);
 
 INCLUDE_ASM("asm/nonmatchings/clayball", UpdateEntityAlongPath);
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InterpolateTimedPathPosition);
+INCLUDE_ASM("build/cxx", InterpolateTimedPathPosition); /* src/cxx/path_walk.cc */
 
 INCLUDE_ASM("asm/nonmatchings/clayball", InitGenericSpriteEntity);
 
