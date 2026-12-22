@@ -235,12 +235,8 @@
 #define SPR_SHRINEY_GUARD_READY            0x08192250u  /* re-aim between slams     = MEGA_TURN   */
 #define SPR_SHRINEY_GUARD_SLAM             0x085860d4u  /* slam animation           = MEGA_ROLL   */
 #define SPR_SHRINEY_GUARD_DEATH            0x0a1820d4u  /* death pose               = MEGA_DIE    */
-/* Shared engine-wide animation hashes (NOT Shriney-specific: passed to
- * SetAnimationLoopFrame / SetAnimationSpriteCallback by many enemy and boss
- * states alike — see src/enemies.c as well as the Shriney FSM). Shriney's
- * AttackEventHandler also compares arg2 against ANIM_LOOP_DEFAULT. */
-#define ANIM_LOOP_DEFAULT                  0x01084280u  /* default loop-frame keyframe hash   */
-#define ANIM_FINISHED_CB                   0x02421405u  /* default anim-finished callback hash*/
+/* The shared loop labels START_LOOP / GOTO_START_LOOP (formerly ANIM_LOOP_DEFAULT
+ * / ANIM_FINISHED_CB) are frame events: see Game/anim_frame_events.h. */
 /* Shriney-only looping-attack second-loop frame (collides in value with
  * FX_GUM_PIERCE_DN; appears only in docs/comments, no raw literal in src/). */
 #define ANIM_SHRINEY_GUARD_LOOP_KEYFRAME   0xc00200c9u  /* looping-attack second-loop frame   */

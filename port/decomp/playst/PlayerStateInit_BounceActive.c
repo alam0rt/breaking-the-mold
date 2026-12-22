@@ -8,10 +8,11 @@
  * installs the airborne slot set (tick = CooldownTick, event =
  * PlayerEntityCollisionHandler, +0x104 = JumpInputAndCounters, physics =
  * FallingPhysicsMain), the falling sprite 0x1C3AA013 with loop-frame/callback
- * anim ids (opaque hashes 0x01084280 / 0x02421405), render flags on, and the
+ * anim ids (opaque hashes FE_START_LOOP (0x01084280) / FE_GOTO_START_LOOP (0x02421405)), render flags on, and the
  * PlayerHiddenIdle callback pair D_800A5F14/18.
  * ========================================================================== */
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "globals.h"
 #include "../anim/callbacks.h"
 
@@ -42,7 +43,7 @@ void PlayerStateInit_BounceActive(void *arg0) {
 
     SetEntitySpriteId(e, 0x1C3AA013u, 1);
     EntitySetRenderFlags(e, 1);
-    SetAnimationLoopFrame(e, 0x01084280u);
-    SetAnimationSpriteCallback(e, 0x02421405u);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     EntitySetCallback((Entity *)e, D_800A5F14, (EntityCallback)D_800A5F18);
 }

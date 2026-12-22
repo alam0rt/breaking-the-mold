@@ -14,6 +14,7 @@
  * the faster fall cap.
  * ========================================================================== */
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "globals.h"
 #include <stdint.h>
 
@@ -62,7 +63,7 @@ void PlayerStateInit_Fall(void *arg0) {
     *(void **)(e + 0x20) = (void *)PlayerCallback_FallingPhysicsMain;
 
     SetEntitySpriteId(e, 0x388110, 1);
-    SetAnimationLoopFrame(e, 0x1084280);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationFrameIndex(e, 0);
 
     /* detach from the ridden/interacted entity: event 0x1005 with velY */

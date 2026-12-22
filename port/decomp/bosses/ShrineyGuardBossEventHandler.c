@@ -4,9 +4,9 @@
  * Functional-C body for ShrineyGuardBossEventHandler
  * (asm/nonmatchings/bosses/ShrineyGuardBossEventHandler.s, 0x278).
  * Event callback on the boss entity:
- *   1      (anim trigger): 0x400B43A0 spawns the directional projectile at
- *          (x +/- 0x38, y - 0x32); 0x18443181 arms the screen-shake timer
- *          (gs +0x11A = 0x14); 0x46384180 clears gs +0x170 and spawns the
+ *   1      (anim trigger): FE_START_PROJECTILE (0x400B43A0) spawns the directional projectile at
+ *          (x +/- 0x38, y - 0x32); FE_SCREEN_SHAKE (0x18443181) arms the screen-shake timer
+ *          (gs +0x11A = 0x14); FE_START_FADE (0x46384180) clears gs +0x170 and spawns the
  *          fade overlay.
  *   0x1001 (player hit while vulnerable +0x115): decrement boss HP
  *          (PlayerState +0x1D via D_800A597C); state -> death pair
@@ -16,6 +16,7 @@
  *   0x1008 (grab request): claims +0x108 with the sender if free; returns 1.
  * ========================================================================== */
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "globals.h"
 
 extern u8 *D_800A597C;   /* -> PlayerState (0x8009B1D8); +0x1D = boss HP */
@@ -46,16 +47,16 @@ void *ShrineyGuardBossEventHandler(void *entity, s32 event, s32 arg2, void *send
 
     switch (event & 0xFFFF) {
     case 1:
-        if ((u32)arg2 == 0x400B43A0u) {
+        if ((u32)arg2 == FE_START_PROJECTILE) {
             s32 dx = (e[0x74] != 0) ? 0x38 : -0x38;
             u8 *p = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
             p = (u8 *)InitDirectionalPositionEntity(
                 p, (s16)(*(s16 *)(e + 0x68) + dx),
                 (s16)(*(s16 *)(e + 0x6A) - 0x32), e[0x74] == 0);
             AddEntityToSortedRenderList(g_pGameState, p);
-        } else if ((u32)arg2 == 0x18443181u) {
+        } else if ((u32)arg2 == FE_SCREEN_SHAKE) {
             *(s16 *)(gs + 0x11A) = 0x14;
-        } else if ((u32)arg2 == 0x46384180u) {
+        } else if ((u32)arg2 == FE_START_FADE) {
             u8 *f;
             *(s32 *)(gs + 0x170) = 0;
             f = AllocateFromHeap(g_pBlbHeapBase, 0x24, 1, 0);

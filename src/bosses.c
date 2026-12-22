@@ -1,4 +1,5 @@
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "Game/asset_ids.h"
 #include "functions.h"
 #include "Game/callback_slot.h"
@@ -123,8 +124,8 @@ event_1016:
     e->readyFlag = 1;
     goto out;
 event_1:
-    if (arg2 == 0x10D86282) goto direction_one;
-    if (arg2 != 0xB0C10420) goto out;
+    if (arg2 == FE_INVULNERABLE) goto direction_one;
+    if (arg2 != FE_VULNERABLE) goto out;
     e->isInvulnerable = 0;
     goto out;
 direction_one:
@@ -150,8 +151,8 @@ event_1016:
     entity->readyFlag = 1;
     goto reset_masked;
 event_1:
-    if (arg2 == 0x10D86282) goto direction_one;
-    if (arg2 != 0xB0C10420) {
+    if (arg2 == FE_INVULNERABLE) goto direction_one;
+    if (arg2 != FE_VULNERABLE) {
         goto check_complete;
     }
     entity->isInvulnerable = 0;
@@ -311,8 +312,8 @@ void MonkeyMageState_HitRecover(Entity *e1) {
     ((SpriteRenderContextRef *)e2->base.spriteContext)->activeFlag = 1;
     ((u8 *)e2)[0x100] = 0;
     EntitySetRenderFlags((Entity *)e2, 1);
-    SetAnimationLoopFrame((Entity *)e2, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback((Entity *)e2, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame((Entity *)e2, FE_START_LOOP);
+    SetAnimationSpriteCallback((Entity *)e2, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex((Entity *)e2, 0);
     MonkeyMageState_Idle(e1);
     ((u8 *)e1)[0x111] = 2;
@@ -470,8 +471,8 @@ void CollectibleAnimState(Entity *e) {
     slot.s.fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s;
     SetEntitySpriteId(e, 0xC8F90114, 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     ((u8 *)e)[0x111] = 3;
     do {} while (0);
@@ -742,9 +743,9 @@ void GlennYntisVictoryCallback(u8 *e_raw) {
  *      0x085860D4  SLAM       — the actual slam animation (movement-driven)
  *      0x0A1820D4  DEATH      — death pose (set in ShrineyGuardDeathState)
  *  Anim helpers:
- *      SetAnimationLoopFrame(ANIM_LOOP_DEFAULT) — slam-anim loop frame id
+ *      SetAnimationLoopFrame(FE_START_LOOP) — slam-anim loop frame id
  *      SetAnimationLoopFrame(ANIM_SHRINEY_GUARD_LOOP_KEYFRAME) — looping-attack second-loop id
- *      SetAnimationSpriteCallback(ANIM_FINISHED_CB) — anim-finished callback hash
+ *      SetAnimationSpriteCallback(FE_GOTO_START_LOOP) — anim-finished callback hash
  *
  *  Health: PlayerState.boss_hp (PLAYER_STATE_DATA[+0x1D]) is set to 3 by
  *  InitShrineyGuardBoss. ShrineyGuardBossEventHandler decrements it on damage event 0x1002
@@ -793,12 +794,12 @@ void GlennYntisVictoryCallback(u8 *e_raw) {
  *      on vel == 0  → EntitySetState(D_800A5C08, ShrineyGuardReadyAttackState)
  *
  *  Magic event ARG constants (consumed by ShrineyGuardBossEventHandler, event==0x0001):
- *      0x400B43A0  spawn directional projectile  (offset ±0x38 X from facing)
- *      0x18443181  set GS+0x11A = 0x14           (intro/cinematic trigger)
- *      0x46384180  clear GS.level_active +
+ *      FE_START_PROJECTILE (0x400B43A0)  spawn directional projectile  (offset ±0x38 X from facing)
+ *      FE_SCREEN_SHAKE (0x18443181)  set GS+0x11A = 0x14           (intro/cinematic trigger)
+ *      FE_START_FADE (0x46384180)  clear GS.level_active +
  *                  CreateFadeOverlayEntity()     (level-end fade)
  *  Magic event ARG (consumed by ShrineyGuardAttackEventHandler, event==1):
- *      ANIM_LOOP_DEFAULT  player landed on head: install ShrineyGuardMoveCallback on
+ *      FE_START_LOOP  player landed on head: install ShrineyGuardMoveCallback on
  *                  +0x1C/0x20 movement slot, set readyFlag=1, stunActive=0
  *
  *  Companion entities:
@@ -871,11 +872,11 @@ void ShrineyGuardStunTickCallback(Entity *e) {
  * Guard, Glenn Yntis, Joe-Head-Joe, Klogg). Handles:
  *   event 0x0001 (script triggers) — fires several arg2-keyed magic
  *     constants:
- *       0x400B43A0 → spawn a directional projectile via
+ *       FE_START_PROJECTILE (0x400B43A0) → spawn a directional projectile via
  *                    InitDirectionalPositionEntity (X offset ±0x38 based
  *                    on facing +0x74).
- *       0x18443181 → write GS+0x11A = 0x14 (intro/cinematic flag).
- *       0x46384180 → clear GS.level_active + spawn a fade-overlay entity
+ *       FE_SCREEN_SHAKE (0x18443181) → write GS+0x11A = 0x14 (intro/cinematic flag).
+ *       FE_START_FADE (0x46384180) → clear GS.level_active + spawn a fade-overlay entity
  *                    (CreateFadeOverlayEntity), triggering the end-of-
  *                    level transition.
  *   event 0x1001 (player bounce land)  — sets readyFlag (+0x10C)=1 unless
@@ -912,7 +913,7 @@ s32 ShrineyGuardActiveEventHandler(ShrineyGuardEntity *e, u32 event, u32 arg2, u
 }
 
 /* Event handler installed by ShrineyGuardAttackAnimState (the slam-anim).
- * On event 0x0001 with arg2 == ANIM_LOOP_DEFAULT (an anim-keyframe trigger fired
+ * On event 0x0001 with arg2 == FE_START_LOOP (an anim-keyframe trigger fired
  * from inside the slam animation), it overwrites the entity's movement
  * slot (+0x1C/0x20) with ShrineyGuardMoveCallback, sets readyFlag
  * (+0x10C) = 1 and clears stunActive (+0x115). This is what kicks off
@@ -928,7 +929,7 @@ s32 ShrineyGuardAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3) {
 
     evt = event & 0xFFFF;
     ret = ShrineyGuardBossEventHandler(e, evt, arg2, arg3);
-    if (evt == 1 && arg2 == ANIM_LOOP_DEFAULT) {
+    if (evt == 1 && arg2 == FE_START_LOOP) {
         fn = ShrineyGuardMoveCallback;
         do {} while (0);
         m1 = -1;
@@ -994,7 +995,7 @@ void ShrineyGuardAttackCounterState(Entity *e) {
  * ShrineyGuardBossEventHandler on the +0x08 event slot and ShrineyGuardIdleTickCallback
  * on the +0x00 tick slot, then switches the sprite to 0x4C106054
  * (WINDUP — animation frame the player can bounce on to trigger the
- * slam via AttackEventHandler/ANIM_LOOP_DEFAULT). */
+ * slam via AttackEventHandler/FE_START_LOOP). */
 void ShrineyGuardSetAttackState(Entity *e) {
     PadSlot slot;
     s16 m1;
@@ -1020,7 +1021,7 @@ void ShrineyGuardSetAttackState(Entity *e) {
  * attack: same handler+tick install but the sprite-id is 0x40106054 (the
  * LOOP_LINK frame), and additionally calls SetAnimationLoopFrame
  * (ANIM_SHRINEY_GUARD_LOOP_KEYFRAME) with ((u8*)e)[0x111]=2 packed in the delay slot, plus
- * SetAnimationSpriteCallback(ANIM_FINISHED_CB) + SetAnimationFrameIndex(0)
+ * SetAnimationSpriteCallback(FE_GOTO_START_LOOP) + SetAnimationFrameIndex(0)
  * to drive the looping-attack second-loop, and queues
  * ShrineyGuardSetAttackState on the +0x98 queued-state slot so each loop
  * iteration falls through to a single-attack windup. */
@@ -1044,7 +1045,7 @@ void ShrineyGuardSetLoopingAttackState(Entity *e) {
     SetEntitySpriteId(e, SPR_SHRINEY_GUARD_LOOP_LINK, 1);
     ((u8 *)e)[0x111] = 2;
     SetAnimationLoopFrame(e, ANIM_SHRINEY_GUARD_LOOP_KEYFRAME);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     fn = ShrineyGuardSetAttackState;
     slot.s.markerLo = 0;
@@ -1092,10 +1093,10 @@ void ShrineyGuardIdleState(Entity *e) {
  * also re-entered each loop iteration). Installs ShrineyGuardAttack
  * EventHandler on +0x08 and EnemyUpdateWithCollisionAndDeath on +0x00,
  * sprite-id 0x085860D4 (SLAM frame), clears slamVelocity (+0x118) and
- * slamFrameCounter (+0x11C) so the upcoming AttackEventHandler/ANIM_LOOP_DEFAULT
+ * slamFrameCounter (+0x11C) so the upcoming AttackEventHandler/FE_START_LOOP
  * trigger can start the ramp from zero. Sets the anim loop frame to
- * ANIM_LOOP_DEFAULT (so the keyframe fires) and the sprite callback to
- * ANIM_FINISHED_CB (the shared anim-finished hash). */
+ * FE_START_LOOP (so the keyframe fires) and the sprite callback to
+ * FE_GOTO_START_LOOP (the shared anim-finished hash). */
 void ShrineyGuardAttackAnimState(Entity *e) {
     PadSlot slot;
     s16 m1;
@@ -1117,8 +1118,8 @@ void ShrineyGuardAttackAnimState(Entity *e) {
     SetEntitySpriteId(e, SPR_SHRINEY_GUARD_SLAM, 1);
     *(u32 *)((u8 *)e + 0x118) = 0;
     ((u8 *)e)[0x11C] = 0;
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
 }
 /* Entered from the D_800A5C08 marker (set by MoveCallback when the slam
@@ -1249,7 +1250,7 @@ s32 JoeHeadJoeDeathEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3) {
     }
     goto out;
 event_one:
-    if (arg2 == 0x46384180) {
+    if (arg2 == FE_START_FADE) {
         Entity *entity;
         g_pGameState->level_active = 0;
         entity = CreateFadeOverlayEntity((Entity *)AllocateFromHeap(g_pBlbHeapBase, 0x24, 1, 0));

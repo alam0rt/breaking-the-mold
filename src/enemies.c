@@ -1,4 +1,5 @@
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "Game/asset_ids.h"
 #include "functions.h"
 #include "Game/entity_events.h"
@@ -570,8 +571,8 @@ void EntityStateSetAttack(EnemyTimerStateEntity *e) {
     SLOT_STORE(slot.s[0], e->sprite.base.eventMarker, m1, fn);
     spriteIds = e->spriteIds;
     SetEntitySpriteId((Entity *)e, spriteIds[5], 1);
-    SetAnimationLoopFrame((Entity *)e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback((Entity *)e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame((Entity *)e, FE_START_LOOP);
+    SetAnimationSpriteCallback((Entity *)e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex((Entity *)e, 0);
 }
 
@@ -637,8 +638,8 @@ void EntityStateSetSparkle(Entity *e) {
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     spriteIds = ((EnemyTimerStateEntity *)e)->spriteIds;
     SetEntitySpriteId(e, spriteIds[0], 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
 }
 
@@ -865,7 +866,7 @@ s32 EntityEventHandlerWithCountdownToWalk(Entity *e, u16 event, u32 unused, u32 
     }
     saved = result;
     if (event == EVT_TICK && --((JumpMonkey *)e)->countdown == 0) {
-        FSM_REG(u32, tag, "$5") = 0x20140828;
+        FSM_REG(u32, tag, "$5") = FE_CONTINUE;
         FSM_KEEP_LIVE(tag);
         SetAnimationFrameCallback(e, tag);
         do {} while (0);
@@ -1064,7 +1065,7 @@ s32 EntityEventHandlerSpawnParticle(Entity *e, u32 rawEvent, u32 tag, u32 attack
         break;
     }
     if (event == EVT_TICK) EntityProcessCallbackQueue(e);
-    if (event == EVT_SPAWN && tag == 0x16287381) {
+    if (event == EVT_SPAWN && tag == FE_START_SKULL_GUTS) {
         ParticlePosition pos;
         Entity *particle;
         pos.x = e->worldX;
@@ -1444,8 +1445,8 @@ void AnimatedEntityToggleSpriteA(Entity *e) {
     ((u8 *)e)[0x110] = (entityType == 0x2F) ? 8 : 3;
     do {} while (0);
     SetEntitySpriteId(e, 0x35289FAE, 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     fn = AnimatedEntityToggleSpriteB;
     do {} while (0);
@@ -1474,8 +1475,8 @@ void AnimatedEntityToggleSpriteB(Entity *e) {
     ((u8 *)e)[0x110] = (entityType == 0x2F) ? 8 : 3;
     do {} while (0);
     SetEntitySpriteId(e, 0x212A9C2D, 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     fn = AnimatedEntityToggleSpriteA;
     do {} while (0);
@@ -1499,8 +1500,8 @@ void EnemySetLoopingAnimation(Entity *e) {
 
     ((u8 *)e)[0x110] = 1;
     SetEntitySpriteId(e, 0x212A9C2D, 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     fn = AnimatedEntityToggleSpriteA;
     do {} while (0);
@@ -1598,8 +1599,8 @@ void InitConditionalCollectibleEntity(Entity *e) {
     fn = EntityEventHandlerCountdownToWalkWithSprite;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, 0x6D209C95, 1);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     fn = CollectibleIdleState;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
@@ -1730,7 +1731,7 @@ void InitEnemyAnimatedWithDeathSpawn(Entity *e) {
     SLOT_STORE(slot.s[0], e->eventMarker, m1, eventFn);
     SetEntitySpriteId(e, spriteId, 1);
     SLOT_CLEAR(slot.s[0], e->renderMarker);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
     /* Animation-callback hash; value collides with FX_KLAY_FOOTSTEP_QUIET but
      * is unrelated (this is a generic enemy, not Klaymen). */
     SetAnimationSpriteCallback(e, 0x44D4C8D8); /* NOLINT_ASSET_ID: hash collision */
@@ -1764,8 +1765,8 @@ void InitEntityState_Animated(Entity *e) {
     SetEntitySpriteId(e, 0x611C5804, 1);
     /* @hack: SLOT_CLEAR routes the scratch-build + struct-value-store through the macro so the marker/fn write order matches the original codegen; see memories/repo/decomp-patterns.md. */
     SLOT_CLEAR(slot.s[0], e->renderMarker);
-    SetAnimationLoopFrame(e, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback(e, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame(e, FE_START_LOOP);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
     if (((u8 *)e)[0x110]) {
         nextFn = InitEnemyAnimatedWithDeathSpawn;
@@ -2212,7 +2213,7 @@ void InitPlatformEntityState(Entity *e) {
     fn = EntitySimpleEventPassthrough_V2;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
     SetEntitySpriteId(e, platRef->spawn->spriteId, 1);
-    SetAnimationLoopFrame(e, 0x20140828);
+    SetAnimationLoopFrame(e, FE_CONTINUE);
     fn = EntityHideAndDisable;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
@@ -3043,7 +3044,7 @@ s32 BackgroundSparkleContactEventHandler(BackgroundSparkleEntity *sparkle, u32 e
 void InitBackgroundSparkleRevealState(BackgroundSparkleEntity *e) {
     e->contactFlag = 1;
     SetAnimationTargetFrameIndex((Entity *)e, -1);
-    SetAnimationFrameCallback((Entity *)e, ANIM_FINISHED_CB);
+    SetAnimationFrameCallback((Entity *)e, FE_GOTO_START_LOOP);
 }
 
 void SetEntityAnimationState(BackgroundSparkleEntity *sparkle) {
@@ -3051,8 +3052,8 @@ void SetEntityAnimationState(BackgroundSparkleEntity *sparkle) {
     child->activeFlag = 1;
     sparkle->contactFlag = 0;
     EntitySetRenderFlags((Entity *)sparkle, 1);
-    SetAnimationLoopFrame((Entity *)sparkle, ANIM_LOOP_DEFAULT);
-    SetAnimationSpriteCallback((Entity *)sparkle, ANIM_FINISHED_CB);
+    SetAnimationLoopFrame((Entity *)sparkle, FE_START_LOOP);
+    SetAnimationSpriteCallback((Entity *)sparkle, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex((Entity *)sparkle, 0);
 }
 

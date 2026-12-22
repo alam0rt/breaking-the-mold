@@ -779,7 +779,7 @@ extern void SpawnEntityOrTriggerZone(Entity *e);
  *                          DECOR_TRIGGERED_STATE_MARKER,
  *                          DECOR_TRIGGERED_STATE_CALLBACK);
  *       } else if (event == 1) {
- *           if (arg2 == 0x10022814) {
+ *           if (arg2 == FE_BIRTH_CHILD) {
  *               SpawnEntityOrTriggerZone((Entity *)e);
  *           }
  *       }

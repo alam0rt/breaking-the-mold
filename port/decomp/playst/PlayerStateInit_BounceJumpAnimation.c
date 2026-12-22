@@ -6,10 +6,11 @@
  * PlayerState_CooldownTick, event +0x8 PlayerEntityCollisionHandler, input
  * +0x104 PlayerCallback_JumpInputAndCounters, movement +0x1C
  * PlayerCallback_FallingPhysicsMain), switches to the airborne sprite
- * 0x1C3AA013 with render flags, loop frame 0x1084280 and sprite callback
- * 0x2421405, then arms the hidden-idle callback pair D_800A5F14/D_800A5F18.
+ * 0x1C3AA013 with render flags, loop frame FE_START_LOOP (0x1084280) and sprite callback
+ * FE_GOTO_START_LOOP (0x2421405), then arms the hidden-idle callback pair D_800A5F14/D_800A5F18.
  * ========================================================================== */
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "globals.h"
 #include "../anim/callbacks.h"
 
@@ -43,7 +44,7 @@ void PlayerStateInit_BounceJumpAnimation(void *arg0) {
 
     SetEntitySpriteId(arg0, 0x1C3AA013, 1);
     EntitySetRenderFlags(arg0, 1);
-    SetAnimationLoopFrame(arg0, 0x1084280);
-    SetAnimationSpriteCallback(arg0, 0x2421405);
+    SetAnimationLoopFrame(arg0, FE_START_LOOP);
+    SetAnimationSpriteCallback(arg0, FE_GOTO_START_LOOP);
     EntitySetCallback((Entity *)arg0, PlayerHiddenIdleMarker, (EntityCallback)PlayerHiddenIdleFn);
 }

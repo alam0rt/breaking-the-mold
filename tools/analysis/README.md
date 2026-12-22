@@ -92,3 +92,17 @@ reproduction (if intended, re-baseline).
 - `frame_events.py` lists every animation-frame callback id in GAME.BLB with the sprite and
   frame that fires it. Run it before guessing a sound name. `--ids 0x...` filters.
 - `sq_query.c`, `stem_share.c` are the hash search tools; see `docs/reference/asset-hash-ids.md`.
+
+## Animation frame events
+
+Two scripts connect the ids tagged on animation frames to the code:
+
+- `frame_events.py` lists every id in `GAME.BLB` with the sprite, animation and frame that fires it.
+- `event_handlers.py` lists every *event* id with the functions that compare it ("handled") or pass it on
+  as a seek label ("seek/arg"). It follows each function's control flow, takes about 15 seconds, and accepts
+  `--event NAME` and `--func REGEX`.
+
+A state function's sprite plus the events its handler compares is usually enough to say what the state is.
+After names change in `docs/analysis/asset-identification/frame_event_names.csv`, regenerate
+`include/Game/anim_frame_events.h` with `event_handlers.py --header`; it refuses a name that does not hash
+to its id.

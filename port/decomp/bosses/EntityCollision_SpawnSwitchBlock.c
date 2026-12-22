@@ -4,7 +4,7 @@
  * Collision-event slot for switch-block spawner entities. Event 0x100B
  * returns the entity itself (collision identity probe); event 1 lazily
  * spawns the switch block: guarded by the live-child pointer (+0x11C), the
- * disable half-word (+0xDA), the caller's sprite id (0x1084280 spawns
+ * disable half-word (+0xDA), the caller's sprite id (FE_START_LOOP spawns
  * nothing) and the spawn-data record id (+0x120). Resolves the spawn
  * position via SetEntitySpawnData plus the +0x104/+0x106 offset, allocates
  * 0x114 bytes, runs InitSwitchBlockEntity (z 0x3BF), registers it on the
@@ -14,6 +14,7 @@
  * child's +0x111. Returns 0 from the spawn path.
  * ========================================================================== */
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "globals.h"
 #include <stdint.h>
 
@@ -36,7 +37,7 @@ s32 EntityCollision_SpawnSwitchBlock(void *arg0, s32 ev, u32 spriteId) {
     if (*(s16 *)(e + 0xDA) != 0) {
         return 0;
     }
-    if (spriteId == 0x1084280) {
+    if (spriteId == FE_START_LOOP) {
         return 0;
     }
     if (*(u16 *)(e + 0x120) == 0) {

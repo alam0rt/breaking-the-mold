@@ -1,4 +1,5 @@
 #include "common.h"
+#include "Game/anim_frame_events.h"
 #include "functions.h"
 #include "globals.h"
 #include "Game/callback_slot.h"
@@ -683,7 +684,7 @@ s32 PlayerCallback_CollisionHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg
 
 /* Bounce collision callback: forwards to PlayerEntityCollisionHandler (return
  * value passed through), drains the callback queue on event 2, and on event 1
- * with arg2 matching the bounce-source hash 0x1A800898 applies a hitstun
+ * with arg2 matching the bounce-source hash FE_OFF_THE_GROUND (0x1A800898) applies a hitstun
  * bounce: landingTimer=5, cushionVelY=-0x1200, velocityY -= 6.0 (16.16 fixed,
  * clamped to -9.0), zeroes bounceLockTimer/jumpHoldCounter/altSpeed, installs
  * PlayerCallback_FallingPhysicsMain as the render-slot FSM callback, and (if
@@ -703,7 +704,7 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     if (maskedEvent == 2) {
         EntityProcessCallbackQueue((Entity *)e);
     }
-    if (maskedEvent == 1 && arg2s == 0x1A800898) {
+    if (maskedEvent == 1 && arg2s == FE_OFF_THE_GROUND) {
         s32 v;
         FSM_REG(Entity *, held, "$4");
         e->landingTimer = 5;
@@ -768,14 +769,14 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
  * Forwards the event to PlayerEntityEventHandler (return value passed through),
  * drains the callback queue on event 2, and on event 1 dispatches the current
  * anim marker (arg2) to one of three actions:
- *   - SHOOT_PROJECTILE (0x2809A510): fire the shot
- *   - RUN_FX_SHOOT_NORMAL (0x382C92C1): spawn the muzzle flash (X +0x14, or -0x14 when
+ *   - FE_SHOOT_PROJECTILE: fire the shot
+ *   - FE_RUN_FX_SHOOT_NORMAL: spawn the muzzle flash (X +0x14, or -0x14 when
  *                 facing left; Y = worldY + shotOffsetY; sprite 0x49289C14)
- *   - GOTO_SHOOT_PROJECTILE (0x221017CA): if a shot is queued, seek back to SHOOT_PROJECTILE
+ *   - FE_GOTO_SHOOT_PROJECTILE: if a shot is queued, seek back to SHOOT_PROJECTILE
  *                 and clear the queued flag, else clear isShooting.
  *
  * SHELVED: the verified C below reproduces every instruction EXCEPT the
- * InitParticleEntity packedXY setup in the 0x382C92C1 case. The target reloads
+ * InitParticleEntity packedXY setup in the FE_RUN_FX_SHOOT_NORMAL (0x382C92C1) case. The target reloads
  * BOTH pos.x/pos.y from their stack slots (lhu 0x20/0x22) after AllocateFromHeap
  * and fills the store window with the reloads, growing the frame to 0x48; gcc
  * instead keeps pos.x live in a register and emits a 0x40 frame. This is the
@@ -799,10 +800,10 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
  *       }
  *       if (maskedEvent == 1) {
  *           switch (arg2) {
- *           case 0x2809A510:
+ *           case FE_SHOOT_PROJECTILE:
  *               PlayerFireProjectile(e);
  *               break;
- *           case 0x382C92C1:
+ *           case FE_RUN_FX_SHOOT_NORMAL:
  *               pos.x = (u16)e->sprite.base.worldX + 0x14;
  *               if (e->sprite.base.facing != 0) {
  *                   pos.x = (u16)e->sprite.base.worldX - 0x14;
@@ -813,9 +814,9 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
  *                              e->sprite.base.facing, e->sprite.base.scalePowerupX, 0x3D4, 0);
  *               AddEntityToSortedRenderList((u8 *)g_pGameState, particle);
  *               break;
- *           case 0x221017CA:
+ *           case FE_GOTO_SHOOT_PROJECTILE:
  *               if (e->shotQueued != 0) {
- *                   SetAnimationFrameCallback(e, 0x2809A510);
+ *                   SetAnimationFrameCallback(e, FE_SHOOT_PROJECTILE);
  *                   e->shotQueued = 0;
  *               } else {
  *                   e->isShooting = 0;
@@ -879,7 +880,7 @@ s32 PlayerCallback_EventHandlerAltWithQueue(PlayerEntity *e, u32 event, u32 arg2
 
 /* Player collision-damage event handler. Delegates to
  * PlayerEntityCollisionHandler, then post-processes two event types:
- *   event 1: on the specific collision id 0x50900004, clears the camera-follow
+ *   event 1: on the specific collision id FE_UNK_50900004 (0x50900004), clears the camera-follow
  *            direction and removes the climb-pole overlay (SQ_KLAY_CLIMB_POLE_TACK_ON).
  *   event 2: installs PlayerEntityCollisionHandler as the entity's event slot
  *            (direct-call marker 0xFFFF0000) and switches to the hurt sprite /
@@ -896,7 +897,7 @@ s32 PlayerCallback_ClimbPoleFallEventHandler(PlayerEntity *e, u32 event, u32 arg
 
     switch (maskedEvent) {
     case 1:
-        if (arg2 == 0x50900004) {
+        if (arg2 == FE_UNK_50900004) {
             g_pGameState->camera_follow_direction = 0;
             if (e->climbPoleTackOnEntity != NULL) {
                 RemoveEntityFromAllLists(g_pGameState, e->climbPoleTackOnEntity);
@@ -912,8 +913,8 @@ s32 PlayerCallback_ClimbPoleFallEventHandler(PlayerEntity *e, u32 event, u32 arg
         *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
     }
         SetEntitySpriteId(e, 0x388110, 1);
-        SetAnimationLoopFrame(e, 0x1084280);
-        SetAnimationFrameCallback(e, 0x1084280);
+        SetAnimationLoopFrame(e, FE_START_LOOP);
+        SetAnimationFrameCallback(e, FE_START_LOOP);
         break;
     }
     return result;
@@ -928,7 +929,7 @@ u32 PlayerRunStartFromTurnMarker asm("D_800A5DD0");
 EntityCallback PlayerRunStartFromTurnFn asm("D_800A5DD4");
 
 /* Walk-tick event handler that, on the walk-anim "run threshold" frame event
- * (event 1, arg 0x1210CD03), promotes the player into the running state when
+ * (event 1, arg FE_UNK_1210CD03 (0x1210CD03)), promotes the player into the running state when
  * the D-pad is held into the current facing direction (facing left -> bit
  * 0x8000, facing right -> bit 0x2000 of the held-button mask). Event 2
  * flushes the queued FSM callback like the other wrappers. */
@@ -941,7 +942,7 @@ s32 PlayerCallback_RunStartEventHandler(PlayerEntity *e, u16 event, u32 arg2, u3
         EntityProcessCallbackQueue((Entity *)e);
     }
     ret2 = ret;
-    if ((event == 1) && (arg2 == 0x1210CD03)) {
+    if ((event == 1) && (arg2 == FE_UNK_1210CD03)) {
         u32 dirMask = 0x2000;
         if (e->sprite.base.facing != 0) {
             dirMask = 0x8000;
@@ -955,7 +956,7 @@ s32 PlayerCallback_RunStartEventHandler(PlayerEntity *e, u16 event, u32 arg2, u3
 
 /* Event handler for the parachute-closing state (SQ_KLAY_CHUTE_CLOSE): forwards to
  * PlayerEntityCollisionHandler, then on release (event 2) flushes the queued
- * FSM callback, and on event 1 with arg 0x10022814 sets the glide entity's
+ * FSM callback, and on event 1 with arg FE_BIRTH_CHILD (0x10022814) sets the glide entity's
  * state flag. */
 s32 PlayerCallback_ChuteCloseEventHandler(PlayerEntity *e, u16 event, u32 arg2, u32 arg3) {
     s32 ret2; /* load-bearing survival copy: keeps the return value in $s2 */
@@ -966,7 +967,7 @@ s32 PlayerCallback_ChuteCloseEventHandler(PlayerEntity *e, u16 event, u32 arg2, 
         EntityProcessCallbackQueue((Entity *)e);
     }
     ret2 = ret;
-    if ((event == 1) && (arg2 == 0x10022814)) {
+    if ((event == 1) && (arg2 == FE_BIRTH_CHILD)) {
         SetEntityStateFlagWithValue(e->glideEntity, 1);
     }
     return ret2;
@@ -2051,7 +2052,7 @@ void PlayerStateInit_PushWall(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
     SetEntitySpriteId(e, 0x1E089010, 1);
-    SetAnimationSpriteCallback(e, 0x2421405);
+    SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationLoopFrame(e, 0x70D006D8);
     SetAnimationFrameIndex((Entity *)e, 0);
 }
@@ -2297,8 +2298,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ButtBounce);
  * Body shape (for a future attempt): 4 pinned fns (CooldownTick, CollisionHandler,
  * JumpInputAndCounters, FallingPhysicsMain), g_pGameState->bounce_active_flag=1,
  * 4 slots via curP.tail[1], SetEntitySpriteId(e,0x1C3AA013,1),
- * EntitySetRenderFlags(e,1), SetAnimationLoopFrame(e,0x1084280),
- * SetAnimationSpriteCallback(e,0x2421405),
+ * EntitySetRenderFlags(e,1), SetAnimationLoopFrame(e,FE_START_LOOP),
+ * SetAnimationSpriteCallback(e,FE_GOTO_START_LOOP),
  * EntitySetCallback(e, PlayerHiddenIdleMarker, PlayerHiddenIdleFn). */
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_BounceJumpAnimation);
 
@@ -3272,7 +3273,7 @@ extern u8 D_800117C4[];
  * the D_800117C4 vtable, allocSize 0x3E9, and facing byte. Unless the anchor
  * value is 0x10000 (the "no anchor" sentinel), it stashes the anchor into the
  * four words at +0x50..+0x5C and wires ScaleX/YByEntityScale as the worldX/Y
- * move-transform FSM slots. Finally installs the frame callback 0x182D840C and
+ * move-transform FSM slots. Finally installs the frame callback FE_RUN_FARTHEAD_SMOKE (0x182D840C) and
  * clears render flags. Returns the entity. */
 Entity *InitPhartHeadBodyEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor) {
     TripadSlot u;
@@ -3301,7 +3302,7 @@ Entity *InitPhartHeadBodyEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor)
         u.s.fn = fn;
         *(CallbackSlot *)&e->moveMarkerY = u.s;
     }
-    SetAnimationFrameCallback((PlayerEntity *)e, 0x182D840C);
+    SetAnimationFrameCallback((PlayerEntity *)e, FE_RUN_FARTHEAD_SMOKE);
     EntitySetRenderFlags(e, 0);
     return e;
 }
