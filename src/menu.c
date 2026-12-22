@@ -168,7 +168,7 @@ void SetupMenuIdleAnimation(Entity *entity) {
     u.s[0].markerHi = 0;
     u.s[0].fn = NULL;
     *(MenuCallbackSlot *)&entity->eventMarker = u.s[0];
-    SetEntitySpriteId(entity, 0x5C699, 1);
+    SetEntitySpriteId(entity, SPR_OPTION_MONKEY_IDLE, 1);
     fn = (void (*)(Entity *))InitRunnLevelEntity;
     u.s[0].markerLo = 0;
     u.s[0].markerHi = m1;
@@ -208,7 +208,7 @@ void InitRunnLevelEntity(Entity *entity) {
     u.s.markerHi = m1;
     u.s.fn = fn;
     *(MenuCallbackSlot *)&entity->eventMarker = u.s;
-    SetEntitySpriteId(entity, 0x305A4F5, 1);
+    SetEntitySpriteId(entity, SPR_OPTION_MONKEY_SCREECH, 1);
     fn = SetupMenuIdleAnimation;
     u.s.markerLo = 0;
     u.s.markerHi = m1;
@@ -765,5 +765,5 @@ void Menu_DecrementCounter(MenuSkullIconEntity *entity) {
 /* .data island 0x8009CBE8..0x8009CBF8 (16B, menu highlight sprite table) migrated from asm. */
 /* 3 packed 32-bit sprite ids followed by a null terminator word. */
 u32 MENU_HIGHLIGHT_SPRITE_TABLE[4] asm("D_8009CBE8") = {
-    0x39900619, 0x63848E59, 0x33808E1B, 0x00000000,
+    SPR_MENU_HIGHLIGHT_IDLE, SPR_MENU_HIGHLIGHT_ACTIVE, SPR_MENU_HIGHLIGHT_IDLE_ALT, 0x00000000,
 };

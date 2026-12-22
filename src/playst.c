@@ -508,7 +508,7 @@ void PlayerState_DebugCameraTick(PlayerEntity *e) {
         u8 *sctx; u32 marker; EntityCallback stateFn;
         FSM_REG(s32, one, "$2");
         FSM_REG(Entity *, base, "$4");
-        if (e->sprite.currentSpriteId == 0x1E28E0D4) {
+        if (e->sprite.currentSpriteId == SPR_KLAY_DIE_FALL) {
             marker = PLAYER_DEATH_STATE_MARKER;
             stateFn = PLAYER_DEATH_STATE_CALLBACK;
             sctx = e->sprite.base.spriteContext;
@@ -912,7 +912,7 @@ s32 PlayerCallback_ClimbPoleFallEventHandler(PlayerEntity *e, u32 event, u32 arg
         slot.s.fn = fn;
         *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
     }
-        SetEntitySpriteId(e, 0x388110, 1);
+        SetEntitySpriteId(e, SPR_KLAY_FALL, 1);
         SetAnimationLoopFrame(e, FE_START_LOOP);
         SetAnimationFrameCallback(e, FE_START_LOOP);
         break;
@@ -1598,7 +1598,7 @@ void PlayerStateInit_Idle(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event,  e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input,  e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x48204012, 1);
+    SetEntitySpriteId(e, SPR_KLAY_IDLE_NORMAL, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SetIdleStateCallbacks);
@@ -1632,7 +1632,7 @@ void PlayerState_IdleLookAround(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x5900C41E, 1);
+    SetEntitySpriteId(e, SPR_KLAYMEN_IDLEBLINK_ANIM, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerCallback_SetIdleStateCallbacks, e->sprite.queuedStateMarker);
 }
 
@@ -1749,7 +1749,7 @@ void PlayerStateInit_RunStart(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x292E8480, 1);
+    SetEntitySpriteId(e, SPR_KLAY_RUN_START, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Run, e->sprite.queuedStateMarker);
 }
 
@@ -1801,7 +1801,7 @@ void PlayerStateInit_RunStartFromTurn(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x292E8480, 1);
+    SetEntitySpriteId(e, SPR_KLAY_RUN_START, 1);
     SetAnimationFrameIndex((Entity *)e, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Run, e->sprite.queuedStateMarker);
 }
@@ -1858,7 +1858,7 @@ void PlayerStateInit_ContinueShootRunning(PlayerEntity *e) {
     u.s.markerHi = m1;
     u.s.fn = rfn;
     *(CallbackSlot *)&e->sprite.base.renderMarker = u.s;
-    SetAnimationSpriteFlags(e, 0x88B9833C, 1);
+    SetAnimationSpriteFlags(e, SPR_KLAY_SHOOT_RUNNING, 1);
     qfn = (void (*)())PlayerStateInit_Run;
     FSM_KEEP_LIVE(qfn);
     u.s.markerLo = 0; u.s.markerHi = -1;
@@ -1887,7 +1887,7 @@ void PlayerStateInit_Run(PlayerEntity *e) {
     void (*fn)();
     s16 m1;
     e->velocityY_fixed = 0;
-    if (e->sprite.currentSpriteId == 0x92B8480 || e->sprite.currentSpriteId == 0x88B9833C)
+    if (e->sprite.currentSpriteId == SPR_KLAY_RUN_FAST || e->sprite.currentSpriteId == SPR_KLAY_SHOOT_RUNNING)
         e->jumpParam = 0xC;
     else
         e->jumpParam = 0;
@@ -1901,7 +1901,7 @@ void PlayerStateInit_Run(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x0B2084D0, 1);
+    SetEntitySpriteId(e, SPR_KLAY_RUN_NORMAL, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RunStop);
@@ -1953,7 +1953,7 @@ void PlayerStateInit_ContinueShootStandingFromRun(PlayerEntity *e) {
     u.s.markerHi = m1;
     u.s.fn = rfn;
     *(CallbackSlot *)&e->sprite.base.renderMarker = u.s;
-    SetAnimationSpriteFlags(e, 0x8D01C734, 1);
+    SetAnimationSpriteFlags(e, SPR_KLAY_SHOOT_STANDING, 1);
     qfn = (void (*)())PlayerStateInit_Idle;
     FSM_KEEP_LIVE(qfn);
     u.s.markerLo = 0; u.s.markerHi = -1;
@@ -1988,7 +1988,7 @@ void PlayerStateInit_RunFast(PlayerEntity *e) {
     void (*fn)();
     register s16 m1 PSX_REG("$2");
     StopSPUVoice(e->soundHandle);
-    e->soundHandle = PlayEntityPositionSound((Entity *)e, 0x248E52);
+    e->soundHandle = PlayEntityPositionSound((Entity *)e, FX_KLAY_RUN_FAST);
     e->jumpParam = 0xC;
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
@@ -1999,7 +1999,7 @@ void PlayerStateInit_RunFast(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x92B8480, 1);
+    SetEntitySpriteId(e, SPR_KLAY_RUN_FAST, 1);
     EntitySetCallback((Entity *)e, PlayerRunFastEndMarker, PlayerRunFastEndFn);
 }
 
@@ -2051,9 +2051,9 @@ void PlayerStateInit_PushWall(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x1E089010, 1);
+    SetEntitySpriteId(e, SPR_KLAY_PUSH_WALL, 1);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
-    SetAnimationLoopFrame(e, 0x70D006D8);
+    SetAnimationLoopFrame(e, FX_KLAY_FOOTSTEP_LEFT_NORMAL);
     SetAnimationFrameIndex((Entity *)e, 0);
 }
 
@@ -2081,7 +2081,7 @@ void PlayerStateInit_PushWallRelease(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x1E089010, 1);
+    SetEntitySpriteId(e, SPR_KLAY_PUSH_WALL, 1);
     SetAnimationFrameIndex((Entity *)e, 0xE);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
@@ -2161,7 +2161,7 @@ void PlayerStateInit_TripGetUp(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x0A08C490, 1);
+    SetEntitySpriteId(e, SPR_KLAY_RUN_TRIP_GET_UP, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
@@ -2189,7 +2189,7 @@ void PlayerStateInit_Land(PlayerEntity *e) {
     register s16 m1 PSX_REG("$17");
     e->velocityY_fixed = 0;
     e->carryMotionX = 0;
-    spriteId = (e->sprite.currentSpriteId == 0x388110) ? 0x1C395196 : 0x3838801A;
+    spriteId = (e->sprite.currentSpriteId == SPR_KLAY_FALL) ? SPR_KLAY_LAND_FROM_FALL : SPR_KLAY_LAND_NORMAL;
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerCallback_EventHandlerWithQueue);
@@ -2254,7 +2254,7 @@ void PlayerStateInit_ContinueShootStandingFromAir(PlayerEntity *e) {
     u.s.markerHi = m1;
     u.s.fn = rfn;
     *(CallbackSlot *)&e->sprite.base.renderMarker = u.s;
-    SetAnimationSpriteFlags(e, 0x8D01C734, 1);
+    SetAnimationSpriteFlags(e, SPR_KLAY_SHOOT_STANDING, 1);
     qfn = (void (*)())PlayerStateInit_Idle;
     FSM_KEEP_LIVE(qfn);
     u.s.markerLo = 0; u.s.markerHi = -1;
@@ -2353,7 +2353,7 @@ void PlayerStateInit_ShootStanding(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x8D01C734, 1);
+    SetEntitySpriteId(e, SPR_KLAY_SHOOT_STANDING, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
     EntitySetCallback((Entity *)e, PlayerShootEndMarker, PlayerShootEndFn);
 }
@@ -2385,7 +2385,7 @@ void PlayerStateInit_ShootRunning(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x88B9833C, 1);
+    SetEntitySpriteId(e, SPR_KLAY_SHOOT_RUNNING, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Run, e->sprite.queuedStateMarker);
     EntitySetCallback((Entity *)e, PlayerShootEndMarker, PlayerShootEndFn);
 }
@@ -2416,7 +2416,7 @@ void PlayerStateInit_ShootDucking(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0xD02DC3D5, 1);
+    SetEntitySpriteId(e, SPR_KLAY_SHOOT_DUCKING, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_DuckIdle, e->sprite.queuedStateMarker);
     EntitySetCallback((Entity *)e, PlayerShootEndMarker, PlayerShootEndFn);
 }
@@ -2574,7 +2574,7 @@ void PlayerStateInit_DuckDown(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x0A3A4051, 1);
+    SetEntitySpriteId(e, SPR_KLAY_DUCK_DOWN, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_DuckIdle, e->sprite.queuedStateMarker);
 }
 
@@ -2603,7 +2603,7 @@ void PlayerStateInit_DuckIdle(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0xE0AC230, 1);
+    SetEntitySpriteId(e, SPR_KLAY_DUCK_IDLE, 1);
 }
 
 /*
@@ -2630,7 +2630,7 @@ void PlayerStateInit_DuckTurn(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x0AABC010, 1);
+    SetEntitySpriteId(e, SPR_KLAY_DUCK_TURN, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_DuckIdle, e->sprite.queuedStateMarker);
 }
 
@@ -2656,7 +2656,7 @@ void PlayerStateInit_DuckGetUp(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x1A28C11A, 1);
+    SetEntitySpriteId(e, SPR_KLAY_DUCK_GET_UP, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
@@ -2775,7 +2775,7 @@ void PlayerStateInit_ClimbPoleIdle(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x0708A4A0, 1);
+    SetEntitySpriteId(e, SPR_KLAY_CLIMB_POLE_IDLE, 1);
 }
 
 /*
@@ -2799,7 +2799,7 @@ void PlayerStateInit_ClimbPoleUp(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x052AA082, 1);
+    SetEntitySpriteId(e, SPR_KLAY_CLIMB_POLE_UP, 1);
 }
 
 extern s32 PlaySoundEffectRet(u32 soundId, s32 volume, s32 channel) asm("PlaySoundEffect");
@@ -2818,7 +2818,7 @@ void PlayerStateInit_ClimbPoleDown(PlayerEntity *e) {
     void (*fn)();
     s16 m1;
     StopSPUVoice(e->soundHandle);
-    e->soundHandle = PlaySoundEffectRet(0x421586C2, 0xA0, 0);
+    e->soundHandle = PlaySoundEffectRet(FX_KLAY_CLIMB_POLE_DOWN, 0xA0, 0);
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
     FSM_STAGE_SLOT(fn, g.event, m1, PlayerEntityEventHandlerAlt);
@@ -2828,7 +2828,7 @@ void PlayerStateInit_ClimbPoleDown(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x8569A090, 1);
+    SetEntitySpriteId(e, SPR_KLAY_CLIMB_POLE_DOWN, 1);
     EntitySetCallback((Entity *)e, PlayerClimbPoleDownEndMarker, PlayerClimbPoleDownEndFn);
 }
 
@@ -2882,7 +2882,7 @@ void PlayerStateInit_ClimbPoleFall(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x8524A880, 1);
+    SetEntitySpriteId(e, SPR_KLAY_CLIMB_POLE_FALL, 1);
     EntitySetCallback((Entity *)e, PlayerClimbPoleFallEndMarker, PlayerClimbPoleFallEndFn);
 }
 
@@ -3045,7 +3045,7 @@ void PlayerStateInit_SuperWillieLand(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x3838801A, 1);
+    SetEntitySpriteId(e, SPR_KLAY_LAND_NORMAL, 1);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_SuperWillieRecover, e->sprite.queuedStateMarker);
 }
 
@@ -3079,7 +3079,7 @@ void PlayerStateInit_SuperWillieRecover(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0x48204012, 1);
+    SetEntitySpriteId(e, SPR_KLAY_IDLE_NORMAL, 1);
     EntitySetCallback((Entity *)e, PlayerSuperWillieEndMarker, PlayerSuperWillieEndFn);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
@@ -3142,7 +3142,7 @@ void PlayerStateInit_ChuteFloat(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.event, e->sprite.base.eventMarker);
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
-    SetEntitySpriteId(e, 0xD0A5F094, 1);
+    SetEntitySpriteId(e, SPR_KLAY_FLIGHTY_FLOAT, 1);
     EntitySetCallback((Entity *)e, PlayerRestoreShrinkNextMarker, PlayerRestoreShrinkNextFn);
 }
 
@@ -3280,7 +3280,7 @@ Entity *InitPhartHeadBodyEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor)
     s16 m1;
     void (*fn)();
 
-    InitEntitySprite(e, 0x1E1000B3, 0x3E7, x, y, 0);
+    InitEntitySprite(e, SPR_KLAY_PU_FARTHEAD, 0x3E7, x, y, 0);
     e->collisionVtable = D_800117C4;
     e->allocSize = 0x3E9;
     e->facing = facing;

@@ -399,6 +399,6 @@ s32 CheckTileCollisionOverride(PlayerEntity *entity, u8 *tile) {
 /* .data island 0x8009C3A8..0x8009C3C4 (28B, player candidate sprite-id table) migrated from asm. */
 /* 7 packed 32-bit player sprite ids probed by InitPlayerSpriteAvailability. */
 u32 D_8009C3A8[7] asm("D_8009C3A8") = {
-    0x48608484, 0xF936C015, 0xFA20CD14, 0x5D2CE434,
-    0x52A08394, 0x5A204C30, 0xD305D045,
+    0x48608484, SPR_KLAY_IDLE_JUGGLE_NIPPLES, 0xFA20CD14, 0x5D2CE434,
+    SPR_KLAY_IDLE_DROP_PANTS, SPR_KLAY_IDLE_FLOWER_HEAD, SPR_KLAY_IDLE_EXPLODE_BODY,
 };

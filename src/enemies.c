@@ -1303,7 +1303,7 @@ void ShootMonkeyState_IdleHigh30(TimedCollectibleEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0x6B9A6F, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
 
 void ShootMonkeyState_IdleLow30(TimedCollectibleEntity *e) {
@@ -1317,7 +1317,7 @@ void ShootMonkeyState_IdleLow30(TimedCollectibleEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0x21A81D54, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
 
 void ShootMonkeyState_IdleHigh60(TimedCollectibleEntity *e) {
@@ -1331,7 +1331,7 @@ void ShootMonkeyState_IdleHigh60(TimedCollectibleEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0x6B9A6F, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
 
 void ShootMonkeyState_IdleLow60(TimedCollectibleEntity *e) {
@@ -1345,7 +1345,7 @@ void ShootMonkeyState_IdleLow60(TimedCollectibleEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0x21A81D54, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
 
 void ShootMonkeyState_ShootHigh(EnemyTimerStateEntity *e) {
@@ -1359,7 +1359,7 @@ void ShootMonkeyState_ShootHigh(EnemyTimerStateEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerSpawnProjectile;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0xA0299A4D, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_HIGH_1, 1);
 }
 
 void ShootMonkeyState_ShootLow(EnemyTimerStateEntity *e) {
@@ -1373,7 +1373,7 @@ void ShootMonkeyState_ShootLow(EnemyTimerStateEntity *e) {
     SLOT_STORE(slot.s, e->sprite.base.tickMarker, m1, fn);
     fn = EntityEventHandlerSpawnProjectile;
     SLOT_STORE(slot.s, e->sprite.base.eventMarker, m1, fn);
-    SetEntitySpriteId((Entity *)e, 0x21229C5C, 1);
+    SetEntitySpriteId((Entity *)e, SPR_SKULL_NORM_SHOOT_LOW_1, 1);
 }
 
 void ShootMonkeyState_Raise(Entity *e) {
@@ -1386,7 +1386,7 @@ void ShootMonkeyState_Raise(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x53209C1C, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_RAISE, 1);
 }
 
 void ShootMonkeyState_Lower(Entity *e) {
@@ -1399,7 +1399,7 @@ void ShootMonkeyState_Lower(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x20211E5F, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
 }
 
 extern AnimSequenceStep ENEMY_ANIM_SEQUENCE_3A_DATA[] asm("D_8009B5BC");
@@ -1474,7 +1474,7 @@ void HeadShooterMonkeyState_Shoot(Entity *e) {
     entityType = *(u16 *)((u8 *)def + 0x12);
     ((u8 *)e)[0x110] = (entityType == 0x2F) ? 8 : 3;
     do {} while (0);
-    SetEntitySpriteId(e, 0x212A9C2D, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
@@ -1495,7 +1495,7 @@ void HeadShooterMonkeyState_ShootFirst(Entity *e) {
     void (*fn)();
 
     ((u8 *)e)[0x110] = 1;
-    SetEntitySpriteId(e, 0x212A9C2D, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
@@ -1575,7 +1575,7 @@ void PokeMonkeyState_Idle(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0xED209C94, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_POKE_IDLE_1, 1);
     fn = PokeMonkeyState_Poke;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
@@ -1594,7 +1594,7 @@ void PokeMonkeyState_IdleAlt(Entity *e) {
     do {} while (0);
     fn = EntityEventHandlerCountdownToWalkWithSprite;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x6D209C95, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_POKE_IDLE_2, 1);
     SetAnimationLoopFrame(e, FE_START_LOOP);
     SetAnimationSpriteCallback(e, FE_GOTO_START_LOOP);
     SetAnimationFrameIndex(e, 0);
@@ -1615,7 +1615,7 @@ void PokeMonkeyState_Poke(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x6C289C1C, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_POKE, 1);
     if (rand() & 1) {
         nextFn = PokeMonkeyState_IdleAlt;
         /* @hack: per-arm fn-barrier keeps `la nextFn` inside each branch (Quirk 5/6k rand-conditional). */
@@ -1692,7 +1692,7 @@ void EatMonkeyState_Idle(Entity *e) {
     SLOT_STORE(slot.s[0], e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s[0], e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x60181A0C, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_IDLE_03, 1);
     /* @hack: SLOT_CLEAR routes the scratch-build + struct-value-store through the macro so the marker/fn write order matches the original codegen; see memories/repo/decomp-patterns.md. */
     SLOT_CLEAR(slot.s[0], e->renderMarker);
     if (((u8 *)e)[0x110]) {
@@ -1718,7 +1718,7 @@ void EatMonkeyState_Run(Entity *e) {
 
     tickFn = InitEntityWithDeathSpawn;
     eventFn = EntityEventHandlerAnimationSwitch;
-    spriteId = 0x400C9A1D;
+    spriteId = SPR_SKULL_NORM_RUN_3;
     /* @hack: triple multi-output barrier pins tickFn/eventFn/spriteId into their declared `register asm("$3"/"$9"/"$5")` slots ahead of the SLOT_STORE/SetEntitySpriteId chain (Quirk 6e + register-asm sprite-id pattern). */
     __asm__ volatile("" : "=r"(tickFn), "=r"(eventFn), "=r"(spriteId) : "0"(tickFn), "1"(eventFn), "2"(spriteId));
     ((u8 *)e)[0x111] = ((u8 *)e)[0x110];
@@ -1781,7 +1781,7 @@ Entity *InitProjectilePathEntity(Entity *e, s16 x, s16 y) {
     s16 m1;
     void (*fn)();
 
-    InitEntitySprite(e, 0xB8700CA1, 0x3DE, x, y, 1);
+    InitEntitySprite(e, SPR_OBJECT_BALL_COLLECT_ONE, 0x3DE, x, y, 1);
     e->collisionVtable = &PROJECTILE_PATH_ENTITY_VTABLE;
     do {} while (0);
     fn = ProjectilePathFollowerTick;
@@ -2431,7 +2431,7 @@ void BounceClay_IdleState(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = (void (*)())HazardEventHandler_0x1001;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0xF175320E, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_IDLE, 1);
 }
 
 /* Destroying state for a bounce-clay hazard: arms the +0x110 timer, installs
@@ -2453,7 +2453,7 @@ void BounceClay_DestroyingState(HazardTimerEntity *e) {
     SLOT_STORE(slot.s, entity->tickMarker, m1, fn);
     fn = (void (*)())EntityEventPassthrough_Event2;
     SLOT_STORE(slot.s, entity->eventMarker, m1, fn);
-    SetEntitySpriteId(entity, 0x657C322C, 1);
+    SetEntitySpriteId(entity, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     fn = BounceClay_HiddenState;
     SLOT_STORE(slot.s, spriteEntity->queuedStateMarker, m1, fn);
 }
@@ -2837,7 +2837,7 @@ void SmallBirdState_Idle(Entity *e) {
     SLOT_STORE(slot.s[0], e->tickMarker, m1, fn);
     fn = EntityEventHandlerIdle;
     SLOT_STORE(slot.s[0], e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0xB4011101, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/enemies", SmallBirdState_Turn);
@@ -2876,7 +2876,7 @@ void SmallBirdState_Run(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalkWithTimer;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0xE6830101, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_01, 1);
 }
 
 void StartAnimSequence7Frames(SpriteEntity *e) {
@@ -2917,7 +2917,7 @@ void FlyingBirdState_Fly(Entity *e) {
     do {} while (0);
     m1 = -1;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0xE4CB8330, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_FLY_01, 1);
 }
 
 void FlyingBirdState_Turn(Entity *e) {
@@ -2931,7 +2931,7 @@ void FlyingBirdState_Turn(Entity *e) {
     m1 = -1;
     /* @hack: SLOT_STORE routes the scratch-build + struct-value-store through the macro so the marker/fn write order matches the original codegen; see memories/repo/decomp-patterns.md. */
     SLOT_STORE(slot.s, entity->eventMarker, m1, fn);
-    SetEntitySpriteId(entity, 0x458B0320, 1);
+    SetEntitySpriteId(entity, SPR_SMALL_BIRD_FLY_TURN_01, 1);
     fn = FlyingBirdState_Fly;
     SLOT_STORE(slot.s, spriteEntity->queuedStateMarker, m1, fn);
 }

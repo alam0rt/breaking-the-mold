@@ -349,7 +349,7 @@ void RunnSetIdleState(u8 *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0xC01C014, 1);
+    SetEntitySpriteId((Entity *)e, SPR_KLAYMEN_YNT_SUB_IDLE, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", RunnSetInitState);
@@ -492,8 +492,8 @@ EntityCallback D_800A6038 asm("D_800A6038") = (EntityCallback)FinnSetInitState;
 /* .data island 0x8009CADC..0x8009CB00 (36B, vehicle config tables) migrated from asm. */
 /* Two null-terminated packed 32-bit lists: config at +0 and +16 (D_8009CAEC). */
 u32 D_8009CADC[9] asm("D_8009CADC") = {
-    0x0C01C014, 0x8C29E08C, 0x4D09D01C, 0x00000000,
-    0x1B280C33, 0x1B280858, 0x5A088840, 0x0AA18900,
+    SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0x00000000,
+    SPR_KLAY_CAR_DRIVE, 0x1B280858, 0x5A088840, 0x0AA18900,
     0x00000000,
 };
 asm(".globl D_8009CAEC\n.set D_8009CAEC, D_8009CADC + 16\n");

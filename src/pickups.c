@@ -91,7 +91,7 @@ void CollectibleGreenBulletsTickCallback(InteractiveDecorEntity *e) {
         CheckEntityBoxCollision((Entity *)e, 2) != 0) {
         AddGreenBullets(PLAYER_STATE_DATA, 1);
         InitDecorEntityWithScreenOffset((Entity *)e, 0x98, 0x16, 1);
-        PlayEntityPositionSound((Entity *)e, 0x02847462);
+        PlayEntityPositionSound((Entity *)e, FX_PICKUP_BULLET);
     }
 }
 
@@ -168,7 +168,7 @@ TimedPathEntity *InitYellowBirdCollectible(TimedPathEntity *e, DecorSpawnData *d
     s16 m1;
     void (*fn)();
 
-    InitEntitySprite((Entity *)e, 0xC87CA082, 0x3DE, data->x, data->y, 0);
+    InitEntitySprite((Entity *)e, SPR_OBJECT_FLIGHTY_BIRD_FLY, 0x3DE, data->x, data->y, 0);
     e->sprite.base.collisionVtable = DECOR_ENTITY_DESTRUCTOR_VTABLE;
     InitPathFollowingDecorEntity(e, data, 0);
     e->sprite.base.collisionVtable = YELLOW_BIRD_VTABLE;
@@ -602,7 +602,7 @@ void CollectibleSwirlyQTickCallback(PowerupCollectibleEntity *e) {
         AddSwirlyQs(PLAYER_STATE_DATA, 1);
         InitDecorEntityWithScreenOffset((Entity *)e, 0xD0, 0x1C, 1);
         PlayEntityPositionSound((Entity *)e,
-            (PLAYER_STATE_DATA->swirly_q_count == 3) ? 0xC2906565 : 0x42906465);
+            (PLAYER_STATE_DATA->swirly_q_count == 3) ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
     }
 }
 
@@ -830,7 +830,7 @@ void DecorPlaySoundAndAnimate(SpriteEntity *e) {
     u.s.markerHi = m1;
     u.s.fn = fn;
     *(CallbackSlot *)&e->base.eventMarker = u.s;
-    SetEntitySpriteId((Entity *)e, 0xBB781481, 1);
+    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BALL_COLLECT_BURST, 1);
     fn = (void (*)(Entity *))DecorEntityDestroyWithParticles;
     u.s.markerLo = 0;
     u.s.markerHi = m1;

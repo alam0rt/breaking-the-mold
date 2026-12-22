@@ -186,7 +186,7 @@ void MonkeyMageLightningState_Idle(Entity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->eventMarker = slot.s;
-    SetEntitySpriteId(e, 0x883D14B4, 1);
+    SetEntitySpriteId(e, SPR_BOSS_WIZARD_IDLE_LIGHTNING_01, 1);
     fn = MonkeyMageLightningState_Attack;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
@@ -1294,7 +1294,7 @@ void JoeHeadJoeState_Turn(JoeHeadJoeEntity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x8A3809F2, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_TURN, 1);
     fn = JoeHeadJoeSetIdleState;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
@@ -1328,7 +1328,7 @@ void JoeHeadJoeState_Hit(JoeHeadJoeEntity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x1A3109B2, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_HIT, 1);
     fn = JoeHeadJoeMoveAndCheckAttack;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
@@ -1361,7 +1361,7 @@ void JoeHeadJoeState_Attack1(JoeHeadJoeEntity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
-    SetEntitySpriteId((Entity *)e, 0xB081DBB, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_ATTACK_1, 1);
     fn = JoeHeadJoeSetIdleState;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
@@ -1388,7 +1388,7 @@ void JoeHeadJoeState_Attack2(JoeHeadJoeEntity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
-    SetEntitySpriteId((Entity *)e, 0xB0811BB, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_ATTACK_2, 1);
     fn = JoeHeadJoeSetIdleState;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
@@ -1934,7 +1934,7 @@ void BadDogState_Shot3(u8 *e) {
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x410818F9, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_3, 1);
     fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -1958,7 +1958,7 @@ void BadDogState_Shot1(u8 *e) {
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x410808F9, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT, 1);
     fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -1982,7 +1982,7 @@ void BadDogState_Shot2(u8 *e) {
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x410800F9, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_2, 1);
     fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -2008,7 +2008,7 @@ void BadDogState_Bite(u8 *e) {
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x40098A60, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_BITE, 1);
     fn = (void (*)())BadDogState_Idle;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -2091,7 +2091,7 @@ void JoeHeadJoeBallRegularInitState(u8 *e) {
     PadSlot slot;
     s16 m1;
     register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, 0x3A3A49B2, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
     fn = (void (*)())JoeHeadJoeEventHandler;
     __asm__ __volatile__("" : : "r"(fn));
     m1 = -1;
@@ -2124,7 +2124,7 @@ void JoeHeadJoeState_EnterCollisionState(u8 *e) {
     PadSlot slot;
     s16 m1;
     register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, 0x323AC9BE, 1);
+    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
     fn = (void (*)())JoeHeadJoeEventHandler;
     __asm__ __volatile__("" : : "r"(fn));
     m1 = -1;
@@ -2214,7 +2214,7 @@ void JoeHeadJoeState_CollisionTick(u8 *e) {
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0xA116220C, 1);
+    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
     fn = (void (*)())JoeHeadJoeState_IdleAfterCollision;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -2242,7 +2242,7 @@ void JoeHeadJoeState_IdleAfterCollision(u8 *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, 0x657C322C, 1);
+    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     fn = (void (*)())JoeHeadJoeClearChildFlag;
     __asm__ __volatile__("" : : "r"(fn));
     slot.s.markerLo = 0;
