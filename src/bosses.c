@@ -359,7 +359,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackResume);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Hit);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitMonkeyMageBoss);
+INCLUDE_ASM("build/cxx", InitMonkeyMageBoss); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageTickCallback);
 
@@ -491,11 +491,11 @@ void MonkeyMageState_DeathEnd(u8 *e_raw) {
 
 INCLUDE_ASM("asm/nonmatchings/bosses", EntitySwapChildPointer);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBonusItemEntity);
+INCLUDE_ASM("build/cxx", InitBonusItemEntity); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", BossHPBarTickCallback);
+INCLUDE_ASM("build/cxx", BossHPBarTickCallback); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitGlennYntisBoss);
+INCLUDE_ASM("build/cxx", InitGlennYntisBoss); /* src/cxx/boss_make.cc */
 
 /* Destructor referenced from boss vtables. Three-phase teardown:
  *   1. Swap collisionVtable to BOSS_SPU_STOP_PRE_VTABLE (D_800112C8) so the
@@ -543,7 +543,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDamageEventHandler);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisAttackEventHandler);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDeathEventHandler);
+INCLUDE_ASM("build/cxx", GlennYntisDeathEventHandler); /* src/cxx/boss_make.cc */
 
 /* GlennYntisState_Idle — boss idle (SQ_BOSS_YNT_IDLE_1) with looping voice.
  * Spawns a positional voice (id 0x7A318245), stashes its handle at +0x118
@@ -955,7 +955,7 @@ void GlennYntisVictoryCallback(u8 *e_raw) {
  * PLAYER_STATE_DATA[+0x1D] = 3 (boss HP), then EntitySetState into the
  * D_800A5BE8 marker which dispatches BossRandomAttackChoice. Finally sets
  * the idle timeout (+0x112) to 0xB4 (180 frames) and arms +0x115. */
-INCLUDE_ASM("asm/nonmatchings/bosses", InitShrineyGuardBoss);
+INCLUDE_ASM("build/cxx", InitShrineyGuardBoss); /* src/cxx/boss_make.cc */
 
 /* Shared enemy per-tick driver used by the Shriney Guard, Glenn Yntis and
  * other "hit-on-bounce" enemies. Runs the entity's own update callback,
@@ -1361,7 +1361,7 @@ void JoeHeadJoe_CheckAttackAndUpdate(Entity *e) {
     JoeHeadJoeUpdateWithCollisionCheck(e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeAttackEventHandler);
+INCLUDE_ASM("build/cxx", JoeHeadJoeAttackEventHandler); /* src/cxx/boss_make.cc */
 
 s32 JoeHeadJoeBounceEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -1537,7 +1537,7 @@ void KloggDeathCallback(u8 *e) {
     e[0x106] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitKloggBoss);
+INCLUDE_ASM("build/cxx", InitKloggBoss); /* src/cxx/boss_make.cc */
 
 void KloggDestroyCallback(KloggBossEntity *e, u32 flags) {
     e->sprite.base.collisionVtable = &KLOGG_BOSS_VTABLE;
@@ -1549,7 +1549,7 @@ void KloggDestroyCallback(KloggBossEntity *e, u32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", SpawnParticleAndMenuEntity);
+INCLUDE_ASM("build/cxx", SpawnParticleAndMenuEntity); /* src/cxx/boss_make.cc */
 
 void KloggUpdateWithSound(Entity *e) {
     KloggBossEntity *entity = (KloggBossEntity *)e;
@@ -1586,7 +1586,7 @@ s32 EntityCollision_EnemyHitWithCallback(Entity *e, u32 event, u32 arg2, u32 arg
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggDeathEventHandler);
+INCLUDE_ASM("build/cxx", KloggDeathEventHandler); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", KloggMoveToTargetPosition);
 

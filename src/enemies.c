@@ -268,7 +268,7 @@ s32 EntityEventHandlerIdle(Entity *e, u16 event, u32 unused, u32 attacker) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", SpawnCollectibleParticles);
+INCLUDE_ASM("build/cxx", SpawnCollectibleParticles); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", CreateCollectibleWithFlags);
 

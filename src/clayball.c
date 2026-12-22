@@ -135,7 +135,7 @@ void ClayballState_HideIndicatorAndWait(u8 *e) {
     *(CallbackSlot *)(e + 0x08) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballState_DestroyWithDebris);
+INCLUDE_ASM("build/cxx", ClayballState_DestroyWithDebris); /* src/cxx/clay_marker.cc */
 
 void ClayballIndicatorState_Wait(u8 *e) {
     PadSlot slot;
