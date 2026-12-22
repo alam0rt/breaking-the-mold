@@ -478,10 +478,10 @@ Confidence: **high**. Source: `port/decomp/passwd/MenuInputHandler.c:5`,
   `PlayerProcessTriggerZones`. Trigger case `0x2A` = crouch-slide chute (→
   `PlayerStateInit_CrouchSlide`), not "water state." Confidence **medium-high**.
   (`playst/trigger_zones.c:1`)
-- **`PlayerStateCallback_2` (0x8006864C) is the spawn-drop / falling-state init**,
+- **`PlayerStateInit_Fall` (0x8006864C) is the spawn-drop / falling-state init**,
   not "hit/damage" or "normal/idle": caps velY, installs falling FSM +
   `FallingPhysicsMain`, falling sprite `0x00388110`, dispatches event `0x1005`
-  (detach) to `+0x12C`. Confidence **high**. (`playst/PlayerStateCallback_2.c:34`)
+  (detach) to `+0x12C`. Confidence **high**. (`playst/PlayerStateInit_Fall.c:34`)
 - **Default player sprite id = `0x08208902`** (first word of `D_8009C174`, a
   0xE0-byte spriteDef blob). Availability test in `CreatePlayerEntity` = build sprite
   context, accept if `ctx+0xC (maxW)!=0 && ctx+0xE (maxH)!=0` (not `LookupSpriteById

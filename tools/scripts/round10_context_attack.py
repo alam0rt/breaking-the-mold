@@ -101,15 +101,15 @@ ACTIONS = {
 # Function-context-derived targets
 TARGETS = [
     # PlayerState_* sprites (Finn states)
-    (0x3838801a, "PlayerState_StandingIdle", ["FINN", "PLAYER"], ["IDLE", "STAND", "STANDING"]),
-    (0x00388110, "PlayerState_StandingIdle", ["FINN", "PLAYER"], ["IDLE", "STAND", "STANDING"]),
-    (0x1c395196, "PlayerState_StandingIdle/Pickup", ["FINN", "PLAYER"], ["PICKUP", "IDLE", "STAND", "GRAB"]),
-    (0x1c3aa013, "PlayerState_PickupItem", ["FINN", "PLAYER"], ["PICKUP", "GRAB", "TAKE", "GET"]),
-    (0x092b8480, "PlayerState_Jump/Falling", ["FINN", "PLAYER"], ["JUMP", "FALL", "JUMPING", "FALLING"]),
-    (0x0b2084d0, "PlayerState_Falling", ["FINN", "PLAYER"], ["FALL", "FALLING", "DROP"]),
-    (0x88b9833c, "PlayerState_Falling", ["FINN", "PLAYER"], ["FALL", "FALLING", "DROP"]),
-    (0x1e089010, "PlayerStateInit_Walking", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
-    (0x70d006d8, "PlayerStateInit_Walking (anim loop)", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
+    (0x3838801a, "PlayerStateInit_Land", ["FINN", "PLAYER"], ["IDLE", "STAND", "STANDING"]),
+    (0x00388110, "PlayerStateInit_Land", ["FINN", "PLAYER"], ["IDLE", "STAND", "STANDING"]),
+    (0x1c395196, "PlayerStateInit_Land/Pickup", ["FINN", "PLAYER"], ["PICKUP", "IDLE", "STAND", "GRAB"]),
+    (0x1c3aa013, "PlayerStateInit_Jump", ["FINN", "PLAYER"], ["PICKUP", "GRAB", "TAKE", "GET"]),
+    (0x092b8480, "PlayerStateInit_RunFast/Falling", ["FINN", "PLAYER"], ["JUMP", "FALL", "JUMPING", "FALLING"]),
+    (0x0b2084d0, "PlayerStateInit_Run", ["FINN", "PLAYER"], ["FALL", "FALLING", "DROP"]),
+    (0x88b9833c, "PlayerStateInit_Run", ["FINN", "PLAYER"], ["FALL", "FALLING", "DROP"]),
+    (0x1e089010, "PlayerStateInit_PushWall", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
+    (0x70d006d8, "PlayerStateInit_PushWall (anim loop)", ["FINN", "PLAYER"], ["WALK", "WALKING", "MOVE"]),
     (0x06e0a824, "PlayerState_StartSwimming (sound)", ["FINN", "PLAYER"], ["SWIM", "SPLASH", "WATER"]),
     
     # Joe Head Joe (boss)

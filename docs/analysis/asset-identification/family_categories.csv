@@ -40,7 +40,7 @@ n_members,n_referenced,sequence_style,token_span,stem_hash,call_kinds,category,t
 3,3,YES,2-6,0x800da112,,Boss,KloggDeathEventHandler,KLOG,0x800da102;0x800da116;0x800da152
 3,0,YES,21-25,0xb0907444,,Uncategorized,,TMPL,0xb0107444;0xb0b07444;0xb2907444
 3,0,YES,20-24,0xb0907444,,Uncategorized,,TMPL,0xb0807444;0xb0d07444;0xb1907444
-3,1,YES,24-25,0x1cf99931,,Player,PlayerStateInit_JumpFromPlatform | Callback_80069200,BOIL;BRG1;CAVE;CLOU;CRYS,0x1cf99931;0x1df99931;0x1ef99931
+3,1,YES,24-25,0x1cf99931,,Player,PlayerStateInit_ButtBounce | Callback_80069200,BOIL;BRG1;CAVE;CLOU;CRYS,0x1cf99931;0x1df99931;0x1ef99931
 3,1,YES,27-28,0x38a0c119,sprite:2,Menu/UI,InitMenuStage1,MENU,0x28a0c119;0x30a0c119;0x38a0c119
 3,3,YES,11-12,0x410808f9,sprite:6,Clayball/Projectile,Callback_80051ea4 | ProjectileState_HomingActiveVariant3 | ProjectileState_HomingActiveVariant2,FOOD;TMPL,0x410800f9;0x410808f9;0x410818f9
 3,0,YES,8-24,0x60a91c9c,,Uncategorized,,BRG1,0x60a91c9c;0x60a91d9c;0x61a91c9c

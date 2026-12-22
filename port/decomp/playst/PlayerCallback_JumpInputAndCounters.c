@@ -13,9 +13,6 @@
  *    D_800A596E (0x20, special/swirly toss).
  *  - The fsmSlot_* names come from the target state-init functions; the
  *    D_800A5E68..5E84 pair addresses were verified in the .s (gp-rel loads).
- *    The state names themselves look drift-prone (e.g. "ShrinkAndFall" is
- *    installed on jump-release-while-grounded) -- kept as-is, the pair
- *    addresses are what matter.
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"

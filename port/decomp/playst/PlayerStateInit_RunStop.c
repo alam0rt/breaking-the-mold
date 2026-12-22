@@ -1,8 +1,8 @@
 /* =============================================================================
- * PlayerEnterLandingState.c  --  functional-C body for playst.c
- * PlayerEnterLandingState (TARGET_PC)
+ * PlayerStateInit_RunStop.c  --  functional-C body for playst.c
+ * PlayerStateInit_RunStop (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/playst/PlayerEnterLandingState.s
+ * Transcribed from asm/nonmatchings/playst/PlayerStateInit_RunStop.s
  * (0x80067A34, 0x15C). Pure slot-install state: tick = PlayerTickCallback,
  * event = PlayerCallback_EventHandlerWithQueue, +0x104 = IdleInputHandler,
  * physics = HandleMovementAndCollision (or WalkingOnPlatform when riding,
@@ -19,7 +19,7 @@ extern void PlayerCallback_WalkingOnPlatform(void);
 extern void PlayerStateInit_Idle(void);
 extern void SetEntitySpriteId(void *e, u32 spriteId, s32 mode);
 
-void PlayerEnterLandingState(void *arg0) {
+void PlayerStateInit_RunStop(void *arg0) {
     u8 *e = (u8 *)arg0;
     void *physFn = (*(void **)(e + 0x12C) != NULL)
                        ? (void *)PlayerCallback_WalkingOnPlatform

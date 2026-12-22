@@ -135,14 +135,14 @@ The dense player state run begins at `0x800A5D20` and includes direct state slot
 |------|---------|
 | `0x800A5D20` | `PlayerStateInit_Idle @ 0x80066CE0` |
 | `0x800A5D80` | `PlayerState_Death @ 0x8006A0B8` |
-| `0x800A5DD0` | `PlayerState_Running @ 0x8006762C` |
+| `0x800A5DD0` | `PlayerStateInit_RunStartFromTurn @ 0x8006762C` |
 | `0x800A5E08` | `PlayerStateInit_ContinueShootRunning @ 0x80067798` |
-| `0x800A5E10` | `PlayerState_WalkingRight @ 0x8006736C` |
-| `0x800A5E18` | `PlayerState_WalkingLeft @ 0x800674CC` |
-| `0x800A5E50` | `PlayerState_Jump @ 0x80067E28` |
-| `0x800A5E58` | `PlayerState_Falling @ 0x800678D4` |
-| `0x800A5EB0` | `PlayerStateInit_DamageKnockback @ 0x8006B3F8` |
-| `0x800A5EC0` | `PlayerState_CrouchOrClimbTransition @ 0x8006B658` |
+| `0x800A5E10` | `PlayerStateInit_RunStart @ 0x8006736C` |
+| `0x800A5E18` | `PlayerStateInit_Turn @ 0x800674CC` |
+| `0x800A5E50` | `PlayerStateInit_RunFast @ 0x80067E28` |
+| `0x800A5E58` | `PlayerStateInit_Run @ 0x800678D4` |
+| `0x800A5EB0` | `PlayerStateInit_ClimbPoleUp @ 0x8006B3F8` |
+| `0x800A5EC0` | `PlayerStateInit_ClimbPoleStop @ 0x8006B658` |
 
 Player state code uses both `EntitySetState` and `EntitySetCallback`. `EntitySetCallback` appears in many init/recovery states, suggesting a secondary or follow-up callback slot around the `+0xA8/+0xAC` transition region.
 

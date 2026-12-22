@@ -25,7 +25,7 @@ extern s32  CheckTileCollisionOverride(void *entity, u8 *tile);
 extern s32  TryActivatePowerup(void *entity);
 extern s32  CheckWallCollision(void *entity, s32 dir);
 
-extern char PlayerStateInit_Walking[];
+extern char PlayerStateInit_PushWall[];
 
 /* button masks (src/gfx.c sdata island) */
 extern u16 D_800A596C_jump    asm("D_800A596C");   /* 0x40 */
@@ -61,7 +61,7 @@ static void handle_direction(u8 *e, s32 facing) {
         }
     } else if (e[0x135] == 0 &&
                (*(s16 *)(e + 0xA2) != -1 ||
-                *(void **)(e + 0xA4) != (void *)PlayerStateInit_Walking)) {
+                *(void **)(e + 0xA4) != (void *)PlayerStateInit_PushWall)) {
         e[0x74] = (u8)facing;
         SET_STATE(D_800A5E20, D_800A5E24);
     }

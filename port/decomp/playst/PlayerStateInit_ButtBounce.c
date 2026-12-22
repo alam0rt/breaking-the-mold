@@ -1,5 +1,5 @@
 /* =============================================================================
- * PlayerStateInit_JumpFromPlatform.c  --  PC-port conversion (0x80069200)
+ * PlayerStateInit_ButtBounce.c  --  PC-port conversion (0x80069200)
  * =============================================================================
  * State installer fired when the player jumps off a ridden platform:
  *   1. If a platform is latched at +0x12C, send it event 0x1005 through its
@@ -39,7 +39,7 @@ extern u32 PlayerHiddenIdleFn     asm("D_800A5F18");
         *(void **)((base) + (off) + 4) = (void *)(fn);                \
     } while (0)
 
-void PlayerStateInit_JumpFromPlatform(void *arg0) {
+void PlayerStateInit_ButtBounce(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *plat = *(u8 **)(e + 0x12C);
     u32 spriteId;

@@ -4,7 +4,7 @@
 0xc864b260	?	15	LAND_FALL_KLAY	1			0
 0x61200640	particle	11	3_98_WALK	6	EntityEventHandlerSpawnProjectile	0_WALK_TO	8
 0x40e0824c	audio	11	03_STAGE_06	3	FinnMainTickHandler	03_STAGE_RT	8
-0x0b2084d0	sprite	11	09_CANCEL_3	2	PlayerState_Falling	09_CANCEL_I	8
+0x0b2084d0	sprite	11	09_CANCEL_3	2	PlayerStateInit_Run	09_CANCEL_I	8
 0x987140d0	?	11	090_SHIELD_25	1			0
 0x60041650	?	11	DEATH_0_05	5		DEATH_00_5	11
 0x804c881c	particle	11	BIT_P1_MANA	1	EntityEventHandlerSpawnParticle		0
@@ -12,7 +12,7 @@
 0x4a60ca40	?	10	FX_KLAY_JUMP	1			0
 0x5860c640	audio	10	FX_KLAY_LAND	1	PlaySoundEffect		0
 0x462c6040	particle	9	01_HIT_GATE	2	ClayballState_DestroyWithDebris	FG_HIT_GATE	6
-0x8139a088	?	9	CLEAR_3_HURT	3	EntityTick_ShadowMirror	CLEAR_I_HURT	6
+0x8139a088	?	9	CLEAR_3_HURT	3	ClimbPoleTackOnTickCallback	CLEAR_I_HURT	6
 0x61981a0c	?	9	INTRO_60_DROP	1			0
 0x70204350	?	8	021_STAGE_U	3		09_STAGE_UP	8
 0x71030240	?	8	FX_5_STAGE	2		FX_K_STAGE	5

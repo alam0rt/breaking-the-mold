@@ -426,7 +426,7 @@ typedef struct {
                                                  * by PlayerState_IdleRandom @ 0x8005BAD0 */
     /* 0x13C */ u8       timer13C;              /* Multi-purpose timer */
     /* 0x13D */ u8       _pad13D[3];
-    /* 0x140 */ Entity  *swirlPortalEntity;     /* Child portal/trail entity cleared when player releases it */
+    /* 0x140 */ Entity  *climbPoleTackOnEntity;     /* SQ_KLAY_CLIMB_POLE_TACK_ON overlay while on a pole */
 
     /* Powerup / checkpoint (0x144-0x155) */
     /* 0x144 */ s16      phartHeadTimer;        /* Phart Head run countdown (0x4B0); while set, dying returns to the body */

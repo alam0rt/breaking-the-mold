@@ -1,7 +1,7 @@
 /* =============================================================================
- * PlayerStateCallback_2.c  --  PC-port player spawn-drop state init
+ * PlayerStateInit_Fall.c  --  PC-port player spawn-drop state init
  * =============================================================================
- * Functional-C reconstruction of PlayerStateCallback_2 (0x8006864C, 0x240;
+ * Functional-C reconstruction of PlayerStateInit_Fall (0x8006864C, 0x240;
  * export/SLES_010.90.c). The player's initial state when spawning mid-air:
  * caps velocity, installs the cooldown tick / collision / jump-input /
  * falling-physics FSM pairs, sets the falling sprite (0x388110), and if the
@@ -31,7 +31,7 @@ extern u16 D_800A5970_mask asm("D_800A5970");
 
 typedef void (*EventFn)(void *base, s32 event, s32 arg, void *src);
 
-void PlayerStateCallback_2(void *arg0) {
+void PlayerStateInit_Fall(void *arg0) {
     u8 *e = (u8 *)arg0;
     u32 cap;
     u8 *interact;

@@ -20,17 +20,17 @@ Each entity's sprite family solved from its FX action vocabulary. `stem` is the 
 | action | sprite_id | ref functions |
 |---|---|---|
 | DIE_FALL | 0x1e28e0d4 | PlayerState_FallWithRotation | PlayerTickCallback  |
-| DUCK_DOWN | 0x0a3a4051 | PlayerStateInit_FallFromLedge |
+| DUCK_DOWN | 0x0a3a4051 | PlayerStateInit_DuckDown |
 | FALL | 0x00388110 | PlayerCallback_EventHandlerAltWithQueue | PlayerSt |
 | RUN_FAST | 0x092b8480 | PlayerProcessTileCollision | PlayerStateInit_ContinueShootRunning  |
-| TURN | 0x18298210 | PlayerState_WalkingRight | PlayerState_UpdateTPage |
+| TURN | 0x18298210 | PlayerStateInit_RunStart | PlayerState_UpdateTPage |
 | WAKE_UP | 0x392cb014 | PlayerState_SuperWillieComplete | Play |
 
 ## PICKUP  (stem `0x1c288030`, sh 26) — 3 sprites; validate: PlayerStateInit(3);UniverseEnemaKillA(1);EntityTick(1)
 
 | action | sprite_id | ref functions |
 |---|---|---|
-| FARTHEAD | 0x1e1000b3 | EntityTick_ShadowMirror | PlayerStateInit_ThrowPro |
+| FARTHEAD | 0x1e1000b3 | ClimbPoleTackOnTickCallback | PlayerStateInit_ThrowPro |
 | SUPER_WILLIE | 0x1c8c2437 | UniverseEnemaKillAllEnemies | PlayerStateInit_Chec |
 | UNIVERSE_ENEMA | 0x6c22083a | PlayerState_PhartHeadComplete | UniverseEn |
 

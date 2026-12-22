@@ -56,13 +56,13 @@ similar* functions.
    PSY-Q 4.0 library code — the right move is to **port** reference libcd
    implementations, not decompile each copy. See the toolchain note in
    `docs/compiler-quirks.md` (libraries pinned to PSY-Q 4.0).
-3. **Verified twin (workflow proof).** `PlayerState_WalkingRight` and
-   `PlayerState_WalkingLeft` (0x160, 88 instrs) have an **empty** normalized-
+3. **Verified twin (workflow proof).** `PlayerStateInit_RunStart` and
+   `PlayerStateInit_Turn` (0x160, 88 instrs) have an **empty** normalized-
    skeleton diff. They differ only in: two callback symbols
-   (`PlayerCallback_EventHandlerWithQueue` ↔ `PlayerCallback_WalkToRunTransition`),
+   (`PlayerCallback_EventHandlerWithQueue` ↔ `PlayerCallback_RunStartEventHandler`),
    one 32-bit asset-hash constant (`0x292E8480` ↔ `0x18298210`, an opaque
    sprite/anim id — see the asset-hash note), and one state-transition target
-   (`PlayerState_Falling` ↔ `PlayerStateInit_Idle`). Matching either one yields
+   (`PlayerStateInit_Run` ↔ `PlayerStateInit_Idle`). Matching either one yields
    the twin by swapping four literals.
 
 ## Ranked queue (skeleton pass, game code)
@@ -73,21 +73,21 @@ members below are currently shelved (`INCLUDE_ASM`).
 <!-- BEGIN generated table: tools/analysis/cluster_families.py --md -->
 | payoff | instrs | members | segments | functions (exemplar first) |
 |-------:|-------:|--------:|----------|----------------------------|
-| 348 | 87 | 4 | playst×4 | PlayerEnterLandingState, PlayerStateInit_Falling, PlayerStateInit_TeleportLanding, PlayerState_IdleLookAround |
+| 348 | 87 | 4 | playst×4 | PlayerStateInit_RunStop, PlayerStateInit_DuckTurn, PlayerStateInit_DuckGetUp, PlayerState_IdleLookAround |
 | 342 | 114 | 3 | enemies×1,player×1,vehicle×1 | CalcEntityYFromTileHeight, PlayerApplyPositionWithCollision, CalcEntityYFromTileCollision |
 | 226 | 113 | 2 | anim×2 | UpdateParallaxScrollWithWrap_Medium, UpdateParallaxScrollWithWrap_Small |
 | 218 | 109 | 2 | player×1,vehicle×1 | IsEntityNearSoundTrigger, CheckEntityNearTileY |
 | 210 | 105 | 2 | decor×1,enemies×1 | UpdateDecorEntityTriggerColors, UpdateCollectibleTriggerZone |
 | 192 | 96 | 2 | playst×2 | PlayerStateInit_ShootDucking, PlayerStateInit_ShootRunning |
-| 192 | 96 | 2 | playst×2 | PlayerStateInit_GrowFromShrink, PlayerStateInit_ShrinkAndFall |
+| 192 | 96 | 2 | playst×2 | PlayerStateInit_ChuteTurn, PlayerStateInit_ChuteClose |
 | 192 | 96 | 2 | entity×2 | EntityBroadcastPointCollision, CheckEntityPointCollisionWithOffsets |
 | 190 | 95 | 2 | pickups×2 | TriggerCollectible100CTickCallback, CollectibleScaleResetTickCallback |
 | 188 | 94 | 2 | bosses×2 | MonkeyMageState_FallBack, MonkeyMageState_FallFront |
-| 176 | 88 | 2 | playst×2 | PlayerState_WalkingRight, PlayerState_WalkingLeft |
-| 176 | 88 | 2 | playst×2 | PlayerSetupIdleState, PlayerStateInit_FallFromLedge |
+| 176 | 88 | 2 | playst×2 | PlayerStateInit_RunStart, PlayerStateInit_Turn |
+| 176 | 88 | 2 | playst×2 | PlayerStateInit_RunStopUnused, PlayerStateInit_DuckDown |
 | 170 | 85 | 2 | playst×2 | PlayerStateInit_BounceJumpAnimation, PlayerStateInit_BounceActive |
 | 156 | 78 | 2 | playst×2 | PlayerStateInit_ContinueShootStandingFromAir, PlayerStateInit_ContinueShootStandingFromDuck |
-| 148 | 74 | 2 | playst×2 | PlayerStateInit_FallingWithInput, PlayerCallback_SetIdleStateCallbacks |
+| 148 | 74 | 2 | playst×2 | PlayerStateInit_DuckIdle, PlayerCallback_SetIdleStateCallbacks |
 | 138 | 69 | 2 | playst×2 | PlayerEvent_ZoneTriggerHandlerV2, PlayerCallback_SuperWillieRecoverEventHandler |
 | 129 | 43 | 3 | menu×3 | MenuActivateSkullIconButton, MenuActivateButtonWithReset, MenuActivateLevelSelectButton |
 | 94 | 47 | 2 | sprite×2 | FreeResourceType2, FreeMultiAllocResource |
@@ -117,7 +117,7 @@ shelved funcs inside families: 45 / 723
    literals (callback symbols, asset-hash constants, state targets). `fdiff` each;
    `make check` after the batch.
 
-## Worked example: PlayerState_WalkingRight/_WalkingLeft (2026-07-04)
+## Worked example: PlayerStateInit_RunStart/PlayerStateInit_Turn (2026-07-04)
 
 First exemplar-sweep attempt on the verified twin pair. Outcome refines the
 strategy:
@@ -131,7 +131,7 @@ strategy:
   `volatile s32 pad` to reach frame size 0x68.
 - **But the exemplar does not cleanly byte-match**: the same stack-frame slot-
   origin coin-flip (+4 leading offset) that shelves the siblings
-  `PlayerState_IdleLookAround` and `PlayerStateInit_FallingWithInput`. Frame
+  `PlayerState_IdleLookAround` and `PlayerStateInit_DuckIdle`. Frame
   *size* is reachable; the +4 slot origin is not (tried pad decl first/last,
   `PadSlot` on the first slot, six layout combinations). It's a decomp-permuter
   job. Both functions stay shelved with the verified C (see src/playst.c).

@@ -101,7 +101,7 @@ if (g_pPlayerState[0x17] & 0x01) {
 
 ---
 
-## Damage State (PlayerStateCallback_2)
+## Damage State (PlayerStateInit_Fall)
 
 ### Entry Conditions
 
@@ -114,7 +114,7 @@ Triggered when:
 
 ### Damage State Behavior
 
-**Callback**: `PlayerStateCallback_2` @ 0x8006864c
+**Callback**: `PlayerStateInit_Fall` @ 0x8006864c
 
 **Actions**:
 1. Set damage sprite (0x388110)
@@ -686,7 +686,7 @@ if (entity[0x16] == 0x8000) {
 |--------|--------|----------|
 | Lives system | ✅ 100% | g_pPlayerState[0x11] |
 | Invincibility timer | ✅ 90% | player[0x128], ~120 frames |
-| Damage state | ✅ 100% | PlayerStateCallback_2 |
+| Damage state | ✅ 100% | PlayerStateInit_Fall |
 | Death trigger | ✅ 100% | Callback_80069ef4 |
 | Respawn flow | ✅ 100% | RespawnAfterDeath |
 | Knockback values | ✅ 100% | ±2 horiz, -3 vert |

@@ -34,8 +34,8 @@ extern void HandleGenericTriggerZone(void *gs, s8 zone, u8 *r, u8 *g, u8 *b);
 
 /* state callbacks compared by address */
 extern char PlayerState_DeathStart[];
-extern char PlayerState_Jump[];
-extern char PlayerState_Falling[];
+extern char PlayerStateInit_RunFast[];
+extern char PlayerStateInit_Run[];
 
 /* crouch-slide FSM pair (strong C data in src/playst.c) */
 extern u32 D_800A5D88 asm("D_800A5D88");  extern void *D_800A5D8C asm("D_800A5D8C");
@@ -113,7 +113,7 @@ void PlayerProcessTileCollision(void *arg0) {
             e[0x1B3] = mode;
             /* mid-jump mode change with the jump voice active: swap SFX */
             if (*(s32 *)(e + 0x174) >= 0 && *(s16 *)(e + 0xA2) == -1 &&
-                *(void **)(e + 0xA4) == (void *)PlayerState_Jump &&
+                *(void **)(e + 0xA4) == (void *)PlayerStateInit_RunFast &&
                 *(u32 *)(e + 0xCC) == 0x092B8480u) {
                 u32 v = PlaySoundEffect(0x248E52, 0xA0, 0);
                 StopSPUVoice(*(s32 *)(e + 0x174));
@@ -123,8 +123,8 @@ void PlayerProcessTileCollision(void *arg0) {
         break;
     case 0x2A:                                  /* crouch-slide chute */
         if (*(s16 *)(e + 0xA2) == -1 &&
-            (*(void **)(e + 0xA4) == (void *)PlayerState_Falling ||
-             *(void **)(e + 0xA4) == (void *)PlayerState_Jump)) {
+            (*(void **)(e + 0xA4) == (void *)PlayerStateInit_Run ||
+             *(void **)(e + 0xA4) == (void *)PlayerStateInit_RunFast)) {
             EntitySetState(e, D_800A5D88, (u32)(uintptr_t)D_800A5D8C);
         }
         break;

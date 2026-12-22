@@ -1,11 +1,11 @@
 function,n_ids,cluster_class,n_pairs_in_class,n_suffix_candidates,example_pair,suffix_candidates
-EntityTick_ShadowMirror,12,0x0002404d,6,0,0x052aa082↔0x0538a2ea,
+ClimbPoleTackOnTickCallback,12,0x0002404d,6,0,0x052aa082↔0x0538a2ea,
 KloggDeathEventHandler,6,0x00000003,4,358,0x800da102↔0x800da11a,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
 KloggDeathEventHandler,6,0x00000005,3,288,0x800da102↔0x800da116,0↔2 | 0↔D | 0↔H | 1↔3 | 1↔E | 1↔I | 2↔4 | 2↔F
 ClayballState_DestroyWithDebris,5,0x00000003,3,358,0x462c6040↔0x46346040,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
 Callback_800570a4,5,0x00000003,3,358,0x462c6040↔0x46346040,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
-EntityTick_ShadowMirror,12,0x0c488923,2,0,0x0628a800↔0x2524e089,
-EntityTick_ShadowMirror,12,0x002020c3,2,2,0x0628a800↔0x8524a880,61↔ROLL | FALL↔LAND
+ClimbPoleTackOnTickCallback,12,0x0c488923,2,0,0x0628a800↔0x2524e089,
+ClimbPoleTackOnTickCallback,12,0x002020c3,2,2,0x0628a800↔0x8524a880,61↔ROLL | FALL↔LAND
 InitMenuStage1,7,0x00000003,2,358,0x3080820d↔0x3080840d,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
 KloggDeathEventHandler,6,0x00000009,2,244,0x800da116↔0x800da132,0↔3 | 0↔C | 0↔I | 1↔4 | 1↔D | 1↔J | 1↔RUN | 2↔5
 ClayballState_DestroyWithDebris,5,0x00000005,2,288,0x462c6040↔0x46386040,0↔2 | 0↔D | 0↔H | 1↔3 | 1↔E | 1↔I | 2↔4 | 2↔F
@@ -18,11 +18,11 @@ PlayerCallback_8005d404,5,0x00000003,2,358,0xb468d0c6↔0xb868d0c6,0↔1 | 0↔E
 EntityInitCallback_80070850,5,0x00000003,2,358,0xb468d0c6↔0xb868d0c6,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
 SpawnCollectibleParticles,4,0x00000003,2,358,0x5a89815f↔0x5ab9815f,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
 GlennYntisDeathEventHandler,4,0x00000003,2,358,0x18e88310↔0x18e88510,0↔1 | 0↔E | 0↔G | 1↔2 | 1↔F | 1↔H | 2↔3 | 2↔G
-EntityTick_ShadowMirror,12,0x01810441,1,1,0x052aa082↔0x0628a800,UP↔LAND
-EntityTick_ShadowMirror,12,0x01110211,1,1,0x052aa082↔0x0708a4a0,UP↔IDLE
-EntityTick_ShadowMirror,12,0x00100285,1,1,0x052aa082↔0x112ae088,21↔F17
-EntityTick_ShadowMirror,12,0x002c8039,1,0,0x052aa082↔0x2524e089,
-EntityTick_ShadowMirror,12,0x000a8413,1,0,0x052aa082↔0x8139a088,
+ClimbPoleTackOnTickCallback,12,0x01810441,1,1,0x052aa082↔0x0628a800,UP↔LAND
+ClimbPoleTackOnTickCallback,12,0x01110211,1,1,0x052aa082↔0x0708a4a0,UP↔IDLE
+ClimbPoleTackOnTickCallback,12,0x00100285,1,1,0x052aa082↔0x112ae088,21↔F17
+ClimbPoleTackOnTickCallback,12,0x002c8039,1,0,0x052aa082↔0x2524e089,
+ClimbPoleTackOnTickCallback,12,0x000a8413,1,0,0x052aa082↔0x8139a088,
 CreateMenuEntities,8,0x00155e51,1,0,0x00e2f188↔0x80e85ea0,
 CreateMenuEntities,8,0x01c07221,1,0,0x00e2f188↔0x88a28194,
 CreateMenuEntities,8,0x0cef18a9,1,0,0x00e2f188↔0x902c0002,
@@ -166,15 +166,15 @@ PlayerTickCallback,3,0x0354206d,1,0,0x40e28045↔0xe0880448,
 PlayerCallback_DeathAnimSetStateHandler,3,0x00184081,1,2,0x02a10c60↔0x02c00e64,F56↔FEET | F58↔LEGS
 PlayerCallback_DeathAnimSetStateHandler,3,0x00102881,1,1,0x02a10c60↔0x08814c64,70↔F53
 PlayerCallback_DeathAnimSetStateHandler,3,0x000520a1,1,0,0x02c00e64↔0x08814c64,
-PlayerState_Falling,3,0x0020b005,1,0,0x092b8480↔0x0b2084d0,
-PlayerState_Falling,3,0x03240f79,1,0,0x092b8480↔0x88b9833c,
-PlayerState_Falling,3,0x07320fd9,1,0,0x0b2084d0↔0x88b9833c,
-PlayerState_StandingIdle,3,0x00742187,1,0,0x00388110↔0x1c395196,
-PlayerState_StandingIdle,3,0x00002147,1,2,0x00388110↔0x3838801a,70↔LEGS | F08↔START
-PlayerState_StandingIdle,3,0x00746309,1,0,0x1c395196↔0x3838801a,
-PlayerState_PickupItem,3,0x0003f185,1,0,0x1c395196↔0x1c3aa013,
-PlayerState_PickupItem,3,0x00746309,1,0,0x1c395196↔0x3838801a,
-PlayerState_PickupItem,3,0x00492011,1,1,0x1c3aa013↔0x3838801a,50↔BOTTOM
+PlayerStateInit_Run,3,0x0020b005,1,0,0x092b8480↔0x0b2084d0,
+PlayerStateInit_Run,3,0x03240f79,1,0,0x092b8480↔0x88b9833c,
+PlayerStateInit_Run,3,0x07320fd9,1,0,0x0b2084d0↔0x88b9833c,
+PlayerStateInit_Land,3,0x00742187,1,0,0x00388110↔0x1c395196,
+PlayerStateInit_Land,3,0x00002147,1,2,0x00388110↔0x3838801a,70↔LEGS | F08↔START
+PlayerStateInit_Land,3,0x00746309,1,0,0x1c395196↔0x3838801a,
+PlayerStateInit_Jump,3,0x0003f185,1,0,0x1c395196↔0x1c3aa013,
+PlayerStateInit_Jump,3,0x00746309,1,0,0x1c395196↔0x3838801a,
+PlayerStateInit_Jump,3,0x00492011,1,1,0x1c3aa013↔0x3838801a,50↔BOTTOM
 RunnEntityDamageEffect,3,0x01b2a0a5,1,0,0x1b301085↔0x1e181d10,
 RunnEntityDamageEffect,3,0x0a162b69,1,0,0x1b301085↔0x40784034,
 RunnEntityDamageEffect,3,0x02e922f3,1,0,0x1e181d10↔0x40784034,
@@ -214,8 +214,8 @@ JoeHeadJoeBallStartRolling,2,0x2729957d,1,0,0x0239cb33↔0x70a09ce1,
 PlayerFireProjectile,2,0x04efb97d,1,0,0x3d348056↔0xca1b20cb,
 SpawnPlayerDeathEffect,2,0x1194692b,1,0,0x422a0225↔0x5860c640,
 PlayerState_PlayRandomIdleAnimation,2,0x028a2dc5,1,0,0x5900c41e↔0xd305d045,
-PlayerState_Jump,2,0x04878569,1,0,0x00248e52↔0x092b8480,
-PlayerStateInit_Walking,2,0x0ddb12d9,1,0,0x1e089010↔0x70d006d8,
+PlayerStateInit_RunFast,2,0x04878569,1,0,0x00248e52↔0x092b8480,
+PlayerStateInit_PushWall,2,0x0ddb12d9,1,0,0x1e089010↔0x70d006d8,
 PlayerState_StartSwimming,2,0x01b60a4d,1,0,0x00388110↔0x06e0a824,
 FinnDeathExplosion,2,0x01e67205,1,0,0x088c5011↔0x344210b1,
 PlatformStateInit_ResumeWithSound,2,0x015c91f3,1,0,0x3c389550↔0x40f8c274,

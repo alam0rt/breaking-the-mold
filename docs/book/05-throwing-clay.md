@@ -8,7 +8,7 @@ tags: [book, combat, projectiles, weapons, damage, death, powerups, fixed-point]
 
 > *A note on names.* The clean-room caveat holds hardest in this chapter, because
 > combat is where the older notes and the game's own menus disagree most. Names
-> like `SpawnAngledProjectile` and `PlayerState_DamageKnockback` are behaviour
+> like `SpawnAngledProjectile` and `PlayerStateInit_ClimbPoleDown` are behaviour
 > guesses; the powerup slot numbers and the trig math are read off the code and are
 > firmer. Where a value is genuinely unknown, this chapter says "unknown" rather
 > than inventing one — and where the game's *own cheat menu* mislabels things (it
@@ -165,8 +165,8 @@ life is touched. Only when both gates pass — no i-frames, no shield — does t
 counter at `[0x11]` actually drop.
 
 When a hit *does* land, Klaymen enters a **damage-knockback state**
-(`PlayerState_DamageKnockback`, `0x8006b4f4`, via the knockback physics at
-`PlayerCallback_KnockbackPhysics`, `0x80066990`). This is a *state* in the Chapter 2
+(`PlayerStateInit_ClimbPoleDown`, `0x8006b4f4`, via the knockback physics at
+`PlayerCallback_ClimbPolePhysics`, `0x80066990`). This is a *state* in the Chapter 2
 sense — `EntitySetState` swaps his tick/event pointers to the knockback code — and
 it's built on the Chapter 4 physics: a knockback velocity is loaded (away from the
 attacker, up and back), and the same fixed-point integrator that handles a jump now
@@ -235,7 +235,7 @@ KLAYMEN IS HIT   (an EVT_DAMAGE event lands in his event slot — Chapter 2)
   ├─ invincible?      i-frames running -> ignore the hit entirely
   ├─ shield up?       Halo (1) or Hamsters (≤3) -> spend that instead of a life
   ├─ else lives--     [0x11], starts at 5
-  │     ├─ lives left?  -> DamageKnockback state: launch back, flash, i-frames
+  │     ├─ lives left?  -> PlayerStateInit_Hurt: launch back, flash, i-frames
   │     │                   (Chapter 4 physics, driven by a Chapter 2 state swap)
   │     └─ lives == 0?  -> death sequence -> respawn at checkpoint (tile 0x53)
   │                          or, out of lives, -> game-over mode
@@ -270,8 +270,8 @@ same three callback slots doing yet another job.
 | Ammo / weapon counters | `g_pPlayerState[0x13…0x1C]` | — |
 | Lives counter | `g_pPlayerState[0x11]` (u8, default 5) | — |
 | Halo / Hamsters shields | `g_pPlayerState[0x17]` bit0 / `[0x1A]` | — |
-| Damage-knockback state | `PlayerState_DamageKnockback` | `0x8006b4f4` |
-| Knockback physics | `PlayerCallback_KnockbackPhysics` | `0x80066990` |
+| Damage-knockback state | `PlayerStateInit_ClimbPoleDown` | `0x8006b4f4` |
+| Knockback physics | `PlayerCallback_ClimbPolePhysics` | `0x80066990` |
 | Death (growing) tick | `PlayerDeathGrowingTick` | `0x8005334c` |
 | Spawn death effect | `SpawnPlayerDeathEffect` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |

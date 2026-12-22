@@ -715,7 +715,7 @@ family batches (`c-migration-plan.md`).
     RenderTilemapWithWrapAround (simplified: submits all row chains, single
     wrap copy), EntityCollision_HUDItemActivate (HUD widget-group reveal —
     export comment describes a different function!), CreatePlayerEntity +
-    InitPlayerSpriteAvailability + PlayerStateCallback_2 (+ strong data:
+    InitPlayerSpriteAvailability + PlayerStateInit_Fall (+ strong data:
     g_PlayerCallbackTable, D_8009C174 spawn blob, g_RunButtonMask=0x26).
   - **ABI traps found (write these down):** (1) `InitTilemapLayerRendering` is
     void in the export but its CALLER consumes $v0 as the layer pointer —
@@ -935,7 +935,7 @@ family batches (`c-migration-plan.md`).
   return-value-propagating variant of fsm_send_event). SCIE demo replay now
   runs the full 1500-frame cap, exit 0, byte-deterministic across runs modulo
   the 6 ASLR words, and shows a real pickup (SpawnCollectibleParticles) +
-  PlayerStateInit_JumpFromPlatform.
+  PlayerStateInit_ButtBounce.
   - _next:_ the effects ctor trio (InitParticleEntity 0x148,
     InitScaledMenuEntityWithChild 0x144, InitDebrisParticleEntity 0x224) +
     SpawnCollectibleParticles (asm read, transcription notes in the session-11
@@ -967,7 +967,7 @@ family batches (`c-migration-plan.md`).
     (Render_RotatingStarEffect, RenderRippleExpandEffect,
     EntityRenderWithScaledPosition) + PlayerState_IdleRandom (idle
     fidgets), + one-shots (StepAnimationSequence, RemoveFromRenderList,
-    PlayerStateInit_JumpFromPlatform).
+    PlayerStateInit_ButtBounce).
 
 - **2026-07-13 (session 12) — ZERO STUB HITS: the whole 1500-frame SCIE demo
   replay runs on converted code.** Fifteen conversions + two infra pieces
@@ -1006,13 +1006,13 @@ family batches (`c-migration-plan.md`).
     {argOff s16, mode s16, fn-or-table} marker convention factored into a
     dispatch_slot helper), CollectibleSparkleTickCallback + 
     EntityStateSetRandomBehavior (sparkle glint/behavior),
-    PlayerStateInit_JumpFromPlatform (platform 0x1005 notify + airborne
+    PlayerStateInit_ButtBounce (platform 0x1005 notify + airborne
     install). AddEntityToSortedRenderList turned out already converted.
   - **Jump layer (exposed by the installer going live — the demo player now
     jumps off the platform):** PlayerCallback_JumpTickHandler (landing
     sound, double-jump queue, coyote frames, glide handoffs, three-stage
     gravity pinning), PlayerCallback_SetIdleStateCallbacks,
-    PlayerStateInit_BounceJumpAnimation, PlayerSetupBounceAnimation
+    PlayerStateInit_BounceJumpAnimation, PlayerStateInit_Hurt
     (active/passive bounce variants), EntityEventHandler0x1001_1002_1008
     (ride-platform touch/latch events).
   - Verified: 1500-frame replay exit 0, zero unimplemented hits; frame-299/

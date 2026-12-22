@@ -77,7 +77,7 @@
 #define FSM_COMMIT_SLOT(tmp, staged, dst)                                      \
     (tmp) = (staged); *(CallbackSlot *)&(dst) = (tmp)
 
-/* "Eager KEEP_LIVE" slot variant (the PlayerStateInit_Walking sub-family): the
+/* "Eager KEEP_LIVE" slot variant (the PlayerStateInit_PushWall sub-family): the
  * fn temp is loaded on its own line and the liveness use sits INLINE between the
  * markerHi store and the fn store, with NO inter-slot do-while fence. Distinct
  * token order from FSM_STAGE_SLOT, so it is its own macro. */

@@ -116,7 +116,7 @@ cat game_watcher/logs/trace_*.jsonl | \
   jq 'select(.type == "PlayerStateChange")'
 
 # 4. Map addresses to states
-# {"callback":"0x80067e28","state":"Jump"} → PlayerState_Jump
+# {"callback":"0x80067e28","state":"Jump"} → PlayerStateInit_RunFast
 ```
 
 ---

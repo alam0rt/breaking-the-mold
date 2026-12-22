@@ -35,8 +35,8 @@ extern s16  PlayerApplyPositionWithCollision(void *e, u8 tile, s16 x, s16 y);
 extern void PlayerProcessBounceCollision(void *e, u8 tile);
 extern u8   CheckWallCollision(void *e, u8 facing);
 extern void EntitySetState(void *e, u32 marker, u32 fn);
-extern void PlayerStateInit_Walking(void);
-extern void PlayerStateInit_ResumeWalking(void);
+extern void PlayerStateInit_PushWall(void);
+extern void PlayerStateInit_PushWallRelease(void);
 
 extern u32 D_800A5D30 asm("D_800A5D30");  /* airborne/fall pair  */
 extern u32 D_800A5D34 asm("D_800A5D34");
@@ -144,8 +144,8 @@ void PlayerCallback_HandleMovementAndCollision(void *arg0) {
         if (U8AT(e, 0x135) == 0) {
             void *stateFn = *(void **)(e + 0xA4);
             if ((S16AT(e, 0xA2) != -1 ||
-                 (stateFn != (void *)PlayerStateInit_Walking &&
-                  stateFn != (void *)PlayerStateInit_ResumeWalking)) &&
+                 (stateFn != (void *)PlayerStateInit_PushWall &&
+                  stateFn != (void *)PlayerStateInit_PushWallRelease)) &&
                 !CheckWallCollision(e, U8AT(e, 0x74))) {
                 EntitySetState(e, D_800A5E20, D_800A5E24);
                 return;

@@ -1,5 +1,5 @@
 /* =============================================================================
- * PlayerSetupBounceAnimation.c  --  PC-port conversion (0x8006AF70)
+ * PlayerStateInit_Hurt.c  --  PC-port conversion (0x8006AF70)
  * =============================================================================
  * Bounce launch (spring/mushroom): seeds the bounce physics (+0x128 timer
  * 0x78, +0x124 launch speed 0x28000, vx/gravity cleared, +0x10C and the
@@ -41,7 +41,7 @@ extern u32 D_800A5F28;
         *(void **)((base) + (off) + 4) = (void *)(fn);                \
     } while (0)
 
-void PlayerSetupBounceAnimation(void *arg0) {
+void PlayerStateInit_Hurt(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *plat;
 

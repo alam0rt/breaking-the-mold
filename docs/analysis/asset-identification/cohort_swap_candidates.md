@@ -8,7 +8,7 @@ tags: [analysis, asset, identification, cohort, swap, candidates]
 
 For each named function that touches multiple asset IDs, we compute the pairwise XOR-delta rotation class and look up which suffix-token pairs would produce that class. A small number of candidates with strong semantic match to the function's name is the gold signal.
 
-## `EntityTick_ShadowMirror` (12 ids)
+## `ClimbPoleTackOnTickCallback` (12 ids)
 
 | pair (IDs) | class | popcount | suffix-pair candidates |
 |---|---|---|---|

@@ -80,8 +80,8 @@ on-screen effect → you know the semantic → collapse to a short functional vo
 | `0x221017CA` | `0x8005D130` | PlayerCallback_ShootEventHandler (also `0x8005D2B0` BounceEventHandler) |
 | `0x382C92C1` | `0x8005D12C` | PlayerCallback_ShootEventHandler (also BounceEventHandler) |
 | `0x2809A510` | `0x8005D118` | PlayerCallback_ShootEventHandler (also `0x80074568` RunnLand_HazardDamageTransition) |
-| `0x1210CD03` | `0x8005F590` | PlayerCallback_WalkToRunTransition |
-| `0x50900004` | `0x8005F47C` | PlayerCallback_CollisionDamageSetup |
+| `0x1210CD03` | `0x8005F590` | PlayerCallback_RunStartEventHandler |
+| `0x50900004` | `0x8005F47C` | PlayerCallback_ClimbPoleFallEventHandler |
 | `0x182D840C` | `0x8005DEFC` | PlayerCallback_CheckpointSaveAndSpawnHUD (also `0x8006DE60` ScaleBoundsAndCollision) |
 | `0x1A800898` | `0x8005CF7C` | PlayerBounceCallback (also `0x8006BAFC` ScaleBoundsAndCollision) |
 | `0x146CE002` | `0x80073540` | RunnLand_HazardDamageTransition  — **= FX_KLAY_DIE_EXPLODE** |

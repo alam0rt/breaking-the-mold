@@ -23,8 +23,8 @@ extern u8   EntityApplyMovementCallbacks(void *e, s16 x, s16 y);
 extern void CheckTileCollisionOverride(void *e, u8 *tile);
 extern s32  TryActivatePowerup(void *e);
 extern void EntitySetState(void *e, u32 marker, u32 fn);
-extern void PlayerState_WalkingLeft(void);
-extern void PlayerState_WalkingRight(void);
+extern void PlayerStateInit_Turn(void);
+extern void PlayerStateInit_RunStart(void);
 extern u8  *PLAYER_STATE_DATA asm("D_800A597C");
 extern u16  D_800A596C asm("D_800A596C");   /* jump button mask */
 extern u16  D_800A596E asm("D_800A596E");   /* fire button mask */
@@ -79,11 +79,11 @@ void PlayerCallback_WalkInputHandler(void *arg0) {
         }
         if (*(s16 *)(e + 0xA2) == -1) {
             void *stateFn = *(void **)(e + 0xA4);
-            if (stateFn == (void *)PlayerState_WalkingRight) {
+            if (stateFn == (void *)PlayerStateInit_RunStart) {
                 EntitySetState(e, D_800A5D20, D_800A5D24);
                 return;
             }
-            if (stateFn == (void *)PlayerState_WalkingLeft) {
+            if (stateFn == (void *)PlayerStateInit_Turn) {
                 goto full_stop;
             }
         }
@@ -93,7 +93,7 @@ void PlayerCallback_WalkInputHandler(void *arg0) {
         }
 full_stop:
         if (*(s16 *)(e + 0xA2) != -1 ||
-            *(void **)(e + 0xA4) != (void *)PlayerState_WalkingLeft) {
+            *(void **)(e + 0xA4) != (void *)PlayerStateInit_Turn) {
             EntitySetState(e, D_800A5E48, D_800A5E4C);
         }
     }

@@ -535,7 +535,7 @@ block_54:
         }
         temp_s1_3 = sp25;
         if ((temp_s1_3 == 0x5B) || (temp_a3 = e->sprite.base.worldY, (((s16) ((s32) (S16AT(g_pGameState, 0x4A) << 0x10) / (s32) e->sprite.base.scalePowerupY) < temp_a3) != 0))) {
-            if ((u16) e->powerupTimer == 0) {
+            if ((u16) e->phartHeadTimer == 0) {
                 var_a1_5 = D_800A5D98;
                 var_a2_5 = D_800A5D9C;
             } else {

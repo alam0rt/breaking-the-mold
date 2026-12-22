@@ -231,7 +231,7 @@ void ClearSaveSlotFlags(int param_1) {
 | 3969 | Level reload | `LevelLoad` event triggered (same level/stage) |
 | 4048 | Teleport | Player position transitions (garbage frame 0xEEEE) |
 | 4124 | Exit spawn | Player at teleporter exit (632, 927) |
-| 4216 | Resume gameplay | Return to IdleLook state via `PlayerState_CheckpointExit` |
+| 4216 | Resume gameplay | Return to IdleLook state via `PlayerStateInit_EnterLevel` |
 
 **Function Pseudocode** (from Ghidra):
 ```c
@@ -547,7 +547,7 @@ For a C-based reimplementation (matching original architecture):
 | `RestoreCheckpointEntities` | 0x8007EAEC | Restore checkpoint state on respawn |
 | `RespawnAfterDeath` | 0x8007CFC0 | Full respawn sequence (calls RestoreCheckpointEntities) |
 | `PlayerState_Death` | 0x8006A0B8 | Player death state (triggers respawn sequence) |
-| `PlayerState_CheckpointExit` | 0x8006A3F8 | Player state after teleporter/checkpoint exit |
+| `PlayerStateInit_EnterLevel` | 0x8006A3F8 | Player state after teleporter/checkpoint exit |
 | `PlayerState_LevelExitTeleporter` | 0x8006A214 | Level exit teleporter (NOT Ma-Bird checkpoint!) |
 | `InitCheckpointEntity` | 0x80041498 | Initialize Ma-Bird checkpoint entity |
 | `ClearSaveSlotFlags` | 0x80081E84 | Clear password/save slot flags (separate system) |

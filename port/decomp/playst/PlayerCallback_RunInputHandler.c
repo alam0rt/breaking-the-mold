@@ -1,13 +1,13 @@
 /* =============================================================================
- * PlayerCallback_WalkInputWithFall.c  --  functional-C body for playst.c
- * PlayerCallback_WalkInputWithFall (TARGET_PC)
+ * PlayerCallback_RunInputHandler.c  --  functional-C body for playst.c
+ * PlayerCallback_RunInputHandler (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/playst/PlayerCallback_WalkInputWithFall.s
- * (0x8005FF20, 0x1C0). Third sibling of the walk input family (see
- * PlayerCallback_WalkInputHandler / _WithJump): same fire/jump/powerup
- * priority; on direction release goes straight to the stop pair
- * (special-stop when +0x135), and when the direction is held but the
- * run/dash mask D_800A5970 is NOT -> the walk-downshift pair D_800A5E58/5C.
+ * Transcribed from asm/nonmatchings/playst/PlayerCallback_RunInputHandler.s
+ * (0x8005FD3C, 0x1E4). Sibling of PlayerCallback_WalkInputHandler with the
+ * same fire/jump/powerup priority; differs in the release handling (short vs
+ * full stop directly by walk timer +0x156, and the special-stop transition
+ * does not return early) and adds the run/dash mask D_800A5970 -> pair
+ * D_800A5E50/54 while the direction is still held.
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
@@ -21,20 +21,22 @@ extern u16  D_800A596C asm("D_800A596C");   /* jump button mask */
 extern u16  D_800A596E asm("D_800A596E");   /* fire button mask */
 extern u16  D_800A5970 asm("D_800A5970");   /* run/dash button mask */
 
-extern u32 D_800A5DB0 asm("D_800A5DB0");    /* jump pair          */
+extern u32 D_800A5D20 asm("D_800A5D20");    /* short-stop pair   */
+extern u32 D_800A5D24 asm("D_800A5D24");
+extern u32 D_800A5DB0 asm("D_800A5DB0");    /* jump pair         */
 extern u32 D_800A5DB4 asm("D_800A5DB4");
-extern u32 D_800A5E00 asm("D_800A5E00");    /* special-jump pair  */
+extern u32 D_800A5E00 asm("D_800A5E00");    /* special-jump pair */
 extern u32 D_800A5E04 asm("D_800A5E04");
-extern u32 D_800A5E38 asm("D_800A5E38");    /* fire pair          */
+extern u32 D_800A5E38 asm("D_800A5E38");    /* fire pair         */
 extern u32 D_800A5E3C asm("D_800A5E3C");
-extern u32 D_800A5E40 asm("D_800A5E40");    /* special-stop pair  */
+extern u32 D_800A5E40 asm("D_800A5E40");    /* special-stop pair */
 extern u32 D_800A5E44 asm("D_800A5E44");
-extern u32 D_800A5E48 asm("D_800A5E48");    /* full-stop pair     */
+extern u32 D_800A5E48 asm("D_800A5E48");    /* full-stop pair    */
 extern u32 D_800A5E4C asm("D_800A5E4C");
-extern u32 D_800A5E58 asm("D_800A5E58");    /* walk-downshift pair */
-extern u32 D_800A5E5C asm("D_800A5E5C");
+extern u32 D_800A5E50 asm("D_800A5E50");    /* dash pair         */
+extern u32 D_800A5E54 asm("D_800A5E54");
 
-void PlayerCallback_WalkInputWithFall(void *arg0) {
+void PlayerCallback_RunInputHandler(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *input = *(u8 **)(e + 0x100);            /* InputState */
     u16 held = *(u16 *)(input + 0x0);
@@ -68,13 +70,16 @@ void PlayerCallback_WalkInputWithFall(void *arg0) {
         if (!(dirMask & held)) {
             if (e[0x135] != 0) {
                 EntitySetState(e, D_800A5E40, D_800A5E44);
+            }
+            if (*(u16 *)(e + 0x156) < 0xC) {
+                EntitySetState(e, D_800A5D20, D_800A5D24);
             } else {
                 EntitySetState(e, D_800A5E48, D_800A5E4C);
             }
             return;
         }
-        if (!(D_800A5970 & held)) {
-            EntitySetState(e, D_800A5E58, D_800A5E5C);
+        if (D_800A5970 & held) {
+            EntitySetState(e, D_800A5E50, D_800A5E54);
         }
     }
 }

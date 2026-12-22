@@ -106,7 +106,7 @@ connected components, size ≥ 3) to the decompiled functions that reference its
 | `0x410808f9` | 3 | Projectile | `ProjectileState_HomingActiveVariant3` | FOOD;TMPL |
 | `0x463c6040` | 4 | Projectile | `ClayballState_DestroyWithDebris` | BOIL… |
 | `0x5a99815f` | 3 | Effect | `SpawnCollectibleParticles` | — |
-| `0x1cf99931` | 3 | Player | `PlayerStateInit_JumpFromPlatform` | — |
+| `0x1cf99931` | 3 | Player | `PlayerStateInit_ButtBounce` | — |
 | `0x3080860d`,`0x40b08011`,`0x38a0c119` | 3 | Menu/UI | `InitMenuStage1` | MENU |
 
 - **Known from visual ID** (user-confirmed, refd=0 because loaded via data tables): the

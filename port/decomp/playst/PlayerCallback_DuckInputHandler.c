@@ -1,5 +1,5 @@
 /* =============================================================================
- * PlayerCallback_FallInputHandler.c  --  PC-port conversion (playst.c)
+ * PlayerCallback_DuckInputHandler.c  --  PC-port conversion (playst.c)
  * =============================================================================
  * Input slot for the crouch/duck ("fall to ground") pose. Body taken verbatim
  * from the VERIFIED C parked at src/playst.c:1280 (shelved there over a
@@ -34,7 +34,7 @@ extern u32 PlayerFallLandFn        asm("D_800A5E9C");
 extern u32 PlayerFallLandAltMarker asm("D_800A5EA0");
 extern u32 PlayerFallLandAltFn     asm("D_800A5EA4");
 
-void PlayerCallback_FallInputHandler(PlayerEntity *e) {
+void PlayerCallback_DuckInputHandler(PlayerEntity *e) {
     u16 buttons;
     u8 tile;
     u32 marker;

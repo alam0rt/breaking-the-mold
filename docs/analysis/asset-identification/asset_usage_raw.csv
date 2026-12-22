@@ -270,13 +270,13 @@ id_hex,function,file,line_no,context
 0x02a10c60,PlayerCallback_DeathAnimSetStateHandler,export/SLES_010.90.c,74525,"InitParticleEntity(pEVar10,0x2a10c60,uStack00000050,unaff_s2->facing,"
 0x02c00e64,PlayerCallback_DeathAnimSetStateHandler,export/SLES_010.90.c,74567,"InitParticleEntity(pEVar10,0x2c00e64,_sStack00000028,unaff_s2->facing,"
 0x02841e65,SpawnUniverseEnemaGlow,export/SLES_010.90.c,75107,"InitParticleEntity(pEVar3,0x2841e65,local_20,player->facing,player->scalePowerupX,0x3d4,0"
-0x00388110,PlayerCallback_CollisionDamageSetup,export/SLES_010.90.c,75216,"SetEntitySpriteId((SpriteEntity *)entity,0x388110,1);"
+0x00388110,PlayerCallback_ClimbPoleFallEventHandler,export/SLES_010.90.c,75216,"SetEntitySpriteId((SpriteEntity *)entity,0x388110,1);"
 0x64221e61,TryActivatePowerup,export/SLES_010.90.c,75420,"PlayEntityPositionSound((Entity *)player,0x64221e61);"
 0x64221e61,PlayerPlaySoundOnDirectionInput,export/SLES_010.90.c,75458,"PlayEntityPositionSound(player,0x64221e61);"
 0x64221e61,PlayerCallback_JumpInputAndCounters,export/SLES_010.90.c,76214,"PlayEntityPositionSound((Entity *)param_1,0x64221e61);"
 0x64221e61,PlayerCallback_JumpTickHandler,export/SLES_010.90.c,76468,"PlayEntityPositionSound((Entity *)param_1,0x64221e61);"
-0x64221e61,PlayerCallback_CrouchClimbInputHandler,export/SLES_010.90.c,76897,"PlayEntityPositionSound((Entity *)pPlayer,0x64221e61);"
-0x64221e61,PlayerCallback_CrouchClimbTickHandler,export/SLES_010.90.c,77071,"PlayEntityPositionSound(entity,0x64221e61);"
+0x64221e61,PlayerCallback_ClimbPoleInputHandler,export/SLES_010.90.c,76897,"PlayEntityPositionSound((Entity *)pPlayer,0x64221e61);"
+0x64221e61,PlayerCallback_ClimbPoleMoveInputHandler,export/SLES_010.90.c,77071,"PlayEntityPositionSound(entity,0x64221e61);"
 0x50f08207,PlayerCallback_FallingPhysicsMain,export/SLES_010.90.c,81735,"PlayEntityPositionSound((Entity *)param_1,0x50f08207);"
 0x50f08207,PlayerCallback_FallingPhysicsContinue,export/SLES_010.90.c,82566,"PlayEntityPositionSound((Entity *)unaff_s0,0x50f08207);"
 0x50f08207,PlayerCallback_JumpingPhysicsMain,export/SLES_010.90.c,83302,"PlayEntityPositionSound((Entity *)unaff_s0,0x50f08207);"
@@ -285,70 +285,70 @@ id_hex,function,file,line_no,context
 0x5900c41e,PlayerState_IdleLookAround,export/SLES_010.90.c,88611,"SetEntitySpriteId((SpriteEntity *)player,0x5900c41e,1);"
 0x5900c41e,PlayerState_PlayRandomIdleAnimation,export/SLES_010.90.c,88668,uVar7 = 0x5900c41e;
 0xd305d045,PlayerState_PlayRandomIdleAnimation,export/SLES_010.90.c,88693,if (uVar7 == 0xd305d045) {
-0x292e8480,PlayerState_WalkingRight,export/SLES_010.90.c,88807,"SetEntitySpriteId((SpriteEntity *)entity,0x292e8480,1);"
-0x18298210,PlayerState_WalkingLeft,export/SLES_010.90.c,88857,"SetEntitySpriteId((SpriteEntity *)entity,0x18298210,1);"
-0x292e8480,PlayerState_Running,export/SLES_010.90.c,88910,"SetEntitySpriteId((SpriteEntity *)entity,0x292e8480,1);"
-0x092b8480,PlayerState_Falling,export/SLES_010.90.c,89015,if ((entity->currentSpriteId == 0x92b8480) || (entity->currentSpriteId == 0x88b9833c)) {
-0x88b9833c,PlayerState_Falling,export/SLES_010.90.c,89015,if ((entity->currentSpriteId == 0x92b8480) || (entity->currentSpriteId == 0x88b9833c)) {
-0x0b2084d0,PlayerState_Falling,export/SLES_010.90.c,89034,"SetEntitySpriteId((SpriteEntity *)entity,0xb2084d0,1);"
-0x282b8491,PlayerEnterLandingState,export/SLES_010.90.c,89082,"SetEntitySpriteId((SpriteEntity *)entity,0x282b8491,1);"
-0x282b8491,PlayerSetupIdleState,export/SLES_010.90.c,89136,"SetEntitySpriteId(param_1,0x282b8491,1);"
-0x00248e52,PlayerState_Jump,export/SLES_010.90.c,89220,"uVar1 = PlayEntityPositionSound((Entity *)param_1,0x248e52);"
-0x092b8480,PlayerState_Jump,export/SLES_010.90.c,89235,"SetEntitySpriteId((SpriteEntity *)param_1,0x92b8480,1);"
-0x1e089010,PlayerStateInit_Walking,export/SLES_010.90.c,89335,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e089010,1);"
-0x70d006d8,PlayerStateInit_Walking,export/SLES_010.90.c,89337,"SetAnimationLoopFrame((SpriteEntity *)pEntity,0x70d006d8);"
-0x1e089010,PlayerStateInit_ResumeWalking,export/SLES_010.90.c,89384,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e089010,1);"
-0x5a2082f2,PlayerStateInit_IdleWithZoneTrigger,export/SLES_010.90.c,89462,"SetEntitySpriteId((SpriteEntity *)pEntity,0x5a2082f2,1);"
-0x0a08c490,PlayerStateInit_IdleStanding,export/SLES_010.90.c,89511,"SetEntitySpriteId((SpriteEntity *)pEntity,0xa08c490,1);"
-0x00388110,PlayerStateCallback_2,export/SLES_010.90.c,89579,"SetEntitySpriteId((SpriteEntity *)pEntity,0x388110,1);"
-0x3838801a,PlayerState_StandingIdle,export/SLES_010.90.c,89631,nSpriteId = 0x3838801a;
-0x00388110,PlayerState_StandingIdle,export/SLES_010.90.c,89634,if (param_1->currentSpriteId == 0x388110) {
-0x1c395196,PlayerState_StandingIdle,export/SLES_010.90.c,89635,nSpriteId = 0x1c395196;
-0x1c3aa013,PlayerState_PickupItem,export/SLES_010.90.c,89762,"SetEntitySpriteId((SpriteEntity *)param_1,0x1c3aa013,1);"
-0x1c395196,PlayerState_PickupItem,export/SLES_010.90.c,89763,if ((param_1->currentSpriteId == 0x1c395196) || (param_1->currentSpriteId == 0x3838801a)) {
-0x3838801a,PlayerState_PickupItem,export/SLES_010.90.c,89763,if ((param_1->currentSpriteId == 0x1c395196) || (param_1->currentSpriteId == 0x3838801a)) {
+0x292e8480,PlayerStateInit_RunStart,export/SLES_010.90.c,88807,"SetEntitySpriteId((SpriteEntity *)entity,0x292e8480,1);"
+0x18298210,PlayerStateInit_Turn,export/SLES_010.90.c,88857,"SetEntitySpriteId((SpriteEntity *)entity,0x18298210,1);"
+0x292e8480,PlayerStateInit_RunStartFromTurn,export/SLES_010.90.c,88910,"SetEntitySpriteId((SpriteEntity *)entity,0x292e8480,1);"
+0x092b8480,PlayerStateInit_Run,export/SLES_010.90.c,89015,if ((entity->currentSpriteId == 0x92b8480) || (entity->currentSpriteId == 0x88b9833c)) {
+0x88b9833c,PlayerStateInit_Run,export/SLES_010.90.c,89015,if ((entity->currentSpriteId == 0x92b8480) || (entity->currentSpriteId == 0x88b9833c)) {
+0x0b2084d0,PlayerStateInit_Run,export/SLES_010.90.c,89034,"SetEntitySpriteId((SpriteEntity *)entity,0xb2084d0,1);"
+0x282b8491,PlayerStateInit_RunStop,export/SLES_010.90.c,89082,"SetEntitySpriteId((SpriteEntity *)entity,0x282b8491,1);"
+0x282b8491,PlayerStateInit_RunStopUnused,export/SLES_010.90.c,89136,"SetEntitySpriteId(param_1,0x282b8491,1);"
+0x00248e52,PlayerStateInit_RunFast,export/SLES_010.90.c,89220,"uVar1 = PlayEntityPositionSound((Entity *)param_1,0x248e52);"
+0x092b8480,PlayerStateInit_RunFast,export/SLES_010.90.c,89235,"SetEntitySpriteId((SpriteEntity *)param_1,0x92b8480,1);"
+0x1e089010,PlayerStateInit_PushWall,export/SLES_010.90.c,89335,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e089010,1);"
+0x70d006d8,PlayerStateInit_PushWall,export/SLES_010.90.c,89337,"SetAnimationLoopFrame((SpriteEntity *)pEntity,0x70d006d8);"
+0x1e089010,PlayerStateInit_PushWallRelease,export/SLES_010.90.c,89384,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e089010,1);"
+0x5a2082f2,PlayerStateInit_TripStunned,export/SLES_010.90.c,89462,"SetEntitySpriteId((SpriteEntity *)pEntity,0x5a2082f2,1);"
+0x0a08c490,PlayerStateInit_TripGetUp,export/SLES_010.90.c,89511,"SetEntitySpriteId((SpriteEntity *)pEntity,0xa08c490,1);"
+0x00388110,PlayerStateInit_Fall,export/SLES_010.90.c,89579,"SetEntitySpriteId((SpriteEntity *)pEntity,0x388110,1);"
+0x3838801a,PlayerStateInit_Land,export/SLES_010.90.c,89631,nSpriteId = 0x3838801a;
+0x00388110,PlayerStateInit_Land,export/SLES_010.90.c,89634,if (param_1->currentSpriteId == 0x388110) {
+0x1c395196,PlayerStateInit_Land,export/SLES_010.90.c,89635,nSpriteId = 0x1c395196;
+0x1c3aa013,PlayerStateInit_Jump,export/SLES_010.90.c,89762,"SetEntitySpriteId((SpriteEntity *)param_1,0x1c3aa013,1);"
+0x1c395196,PlayerStateInit_Jump,export/SLES_010.90.c,89763,if ((param_1->currentSpriteId == 0x1c395196) || (param_1->currentSpriteId == 0x3838801a)) {
+0x3838801a,PlayerStateInit_Jump,export/SLES_010.90.c,89763,if ((param_1->currentSpriteId == 0x1c395196) || (param_1->currentSpriteId == 0x3838801a)) {
 0x1c3aa013,PlayerState_LandingFromRide,export/SLES_010.90.c,89854,"SetEntitySpriteId((SpriteEntity *)param_1,0x1c3aa013,1);"
-0x1ef99931,PlayerStateInit_JumpFromPlatform,export/SLES_010.90.c,90082,uVar7 = 0x1ef99931;
+0x1ef99931,PlayerStateInit_ButtBounce,export/SLES_010.90.c,90082,uVar7 = 0x1ef99931;
 0x1c3aa013,PlayerStateInit_BounceJumpAnimation,export/SLES_010.90.c,90255,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1c3aa013,1);"
 0x1c3aa013,PlayerStateInit_BounceActive,export/SLES_010.90.c,90301,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1c3aa013,1);"
-0x393c80c2,PlayerSetupDeathState,export/SLES_010.90.c,90589,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
+0x393c80c2,PlayerStateInit_HurtStanding,export/SLES_010.90.c,90589,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
 0x1e28e0d4,PlayerState_DeathStart,export/SLES_010.90.c,90698,"SetEntitySpriteId((SpriteEntity *)param_1,0x1e28e0d4,1);"
 0x1b301085,PlayerState_Death,export/SLES_010.90.c,90748,"SetEntitySpriteId((SpriteEntity *)player,0x1b301085,1);"
-0x08208902,PlayerState_CheckpointExit,export/SLES_010.90.c,90897,"SetEntitySpriteId((SpriteEntity *)player,0x8208902,1);"
-0x0a3a4051,PlayerStateInit_FallFromLedge,export/SLES_010.90.c,90946,"SetEntitySpriteId((SpriteEntity *)pEntity,0xa3a4051,1);"
-0x0e0ac230,PlayerStateInit_FallingWithInput,export/SLES_010.90.c,91041,"SetEntitySpriteId((SpriteEntity *)pEntity,0xe0ac230,1);"
-0x0aabc010,PlayerStateInit_Falling,export/SLES_010.90.c,91083,"SetEntitySpriteId((SpriteEntity *)pEntity,0xaabc010,1);"
-0x1a28c11a,PlayerStateInit_TeleportLanding,export/SLES_010.90.c,91126,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1a28c11a,1);"
-0x393c80c2,PlayerSetupBounceAnimation,export/SLES_010.90.c,91589,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
-0x393c80c2,PlayerSetupBounceAnimation,export/SLES_010.90.c,91605,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
-0x0708a4a0,PlayerStateInit_ClimbIdle,export/SLES_010.90.c,91671,"SetEntitySpriteId((SpriteEntity *)pEntity,0x708a4a0,1);"
-0x052aa082,PlayerStateInit_DamageKnockback,export/SLES_010.90.c,91706,"SetEntitySpriteId((SpriteEntity *)pEntity,0x52aa082,1);"
-0x421586c2,PlayerState_DamageKnockback,export/SLES_010.90.c,91737,"uVar1 = PlaySoundEffect(0x421586c2,0xa0,'\0');"
-0x0708a4a0,PlayerState_CrouchOrClimbTransition,export/SLES_010.90.c,91821,"SetEntitySpriteId((SpriteEntity *)pEntity,0x708a4a0,1);"
-0x0628a800,PlayerStateInit_ClimbWithMirror,export/SLES_010.90.c,91885,"SetEntitySpriteId((SpriteEntity *)pEntity,0x628a800,1);"
-0x1c3aa013,PlayerStateInit_HeavyDamageLaunch,export/SLES_010.90.c,91979,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1c3aa013,1);"
+0x08208902,PlayerStateInit_EnterLevel,export/SLES_010.90.c,90897,"SetEntitySpriteId((SpriteEntity *)player,0x8208902,1);"
+0x0a3a4051,PlayerStateInit_DuckDown,export/SLES_010.90.c,90946,"SetEntitySpriteId((SpriteEntity *)pEntity,0xa3a4051,1);"
+0x0e0ac230,PlayerStateInit_DuckIdle,export/SLES_010.90.c,91041,"SetEntitySpriteId((SpriteEntity *)pEntity,0xe0ac230,1);"
+0x0aabc010,PlayerStateInit_DuckTurn,export/SLES_010.90.c,91083,"SetEntitySpriteId((SpriteEntity *)pEntity,0xaabc010,1);"
+0x1a28c11a,PlayerStateInit_DuckGetUp,export/SLES_010.90.c,91126,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1a28c11a,1);"
+0x393c80c2,PlayerStateInit_Hurt,export/SLES_010.90.c,91589,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
+0x393c80c2,PlayerStateInit_Hurt,export/SLES_010.90.c,91605,"SetEntitySpriteId((SpriteEntity *)player,0x393c80c2,1);"
+0x0708a4a0,PlayerStateInit_ClimbPoleIdle,export/SLES_010.90.c,91671,"SetEntitySpriteId((SpriteEntity *)pEntity,0x708a4a0,1);"
+0x052aa082,PlayerStateInit_ClimbPoleUp,export/SLES_010.90.c,91706,"SetEntitySpriteId((SpriteEntity *)pEntity,0x52aa082,1);"
+0x421586c2,PlayerStateInit_ClimbPoleDown,export/SLES_010.90.c,91737,"uVar1 = PlaySoundEffect(0x421586c2,0xa0,'\0');"
+0x0708a4a0,PlayerStateInit_ClimbPoleStop,export/SLES_010.90.c,91821,"SetEntitySpriteId((SpriteEntity *)pEntity,0x708a4a0,1);"
+0x0628a800,PlayerStateInit_ClimbPoleLand,export/SLES_010.90.c,91885,"SetEntitySpriteId((SpriteEntity *)pEntity,0x628a800,1);"
+0x1c3aa013,PlayerStateInit_JumpOffPole,export/SLES_010.90.c,91979,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1c3aa013,1);"
 0x04084011,PlayerStateInit_PhoenixHand,export/SLES_010.90.c,92161,"SetEntitySpriteId((SpriteEntity *)pEntity,0x4084011,1);"
 0x1e1000b3,PlayerStateInit_PhartHead,export/SLES_010.90.c,92214,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e1000b3,1);"
 0x6c22083a,UniverseEnemaActivate,export/SLES_010.90.c,92303,"SetEntitySpriteId((SpriteEntity *)pPlayer,0x6c22083a,1);"
 0x1c8c2437,PlayerStateInit_SuperWillie,export/SLES_010.90.c,92419,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1c8c2437,1);"
 0x3838801a,PlayerStateInit_SuperWillieLand,export/SLES_010.90.c,92464,"SetEntitySpriteId((SpriteEntity *)pEntity,0x3838801a,1);"
 0x48204012,PlayerStateInit_SuperWillieRecover,export/SLES_010.90.c,92509,"SetEntitySpriteId((SpriteEntity *)pEntity,0x48204012,1);"
-0x392cb014,PlayerEnterNormalState,export/SLES_010.90.c,92593,"SetEntitySpriteId((SpriteEntity *)entity,0x392cb014,1);"
+0x392cb014,PlayerStateInit_WakeUp,export/SLES_010.90.c,92593,"SetEntitySpriteId((SpriteEntity *)entity,0x392cb014,1);"
 0x1e1000b3,PlayerStateInit_ReturnToPhartHeadBody,export/SLES_010.90.c,92718,"SetEntitySpriteId((SpriteEntity *)pEntity,0x1e1000b3,1);"
 0x06e0a824,PlayerState_StartSwimming,export/SLES_010.90.c,93251,"PlayEntityPositionSound((Entity *)param_1,0x6e0a824);"
 0x00388110,PlayerState_StartSwimming,export/SLES_010.90.c,93262,"SetEntitySpriteId((SpriteEntity *)param_1,0x388110,1);"
-0x0708a4a0,EntityTick_ShadowMirror,export/SLES_010.90.c,93449,if (uVar8 == 0x708a4a0) {
-0xd70880a4,EntityTick_ShadowMirror,export/SLES_010.90.c,93450,nSpriteId = 0xd70880a4;
-0x052aa082,EntityTick_ShadowMirror,export/SLES_010.90.c,93453,if (uVar8 == 0x52aa082) {
-0x0538a2ea,EntityTick_ShadowMirror,export/SLES_010.90.c,93454,nSpriteId = 0x538a2ea;
-0x0628a800,EntityTick_ShadowMirror,export/SLES_010.90.c,93456,else if (uVar8 == 0x628a800) {
-0xa628e009,EntityTick_ShadowMirror,export/SLES_010.90.c,93457,nSpriteId = 0xa628e009;
-0x8524a880,EntityTick_ShadowMirror,export/SLES_010.90.c,93460,else if (uVar8 == 0x8524a880) {
-0x2524e089,EntityTick_ShadowMirror,export/SLES_010.90.c,93461,nSpriteId = 0x2524e089;
-0x112ae088,EntityTick_ShadowMirror,export/SLES_010.90.c,93464,if (uVar8 == 0x112ae088) {
-0x8139a088,EntityTick_ShadowMirror,export/SLES_010.90.c,93465,nSpriteId = 0x8139a088;
-0x8569a090,EntityTick_ShadowMirror,export/SLES_010.90.c,93468,else if (uVar8 == 0x8569a090) {
-0x9629a000,EntityTick_ShadowMirror,export/SLES_010.90.c,93469,nSpriteId = 0x9629a000;
+0x0708a4a0,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93449,if (uVar8 == 0x708a4a0) {
+0xd70880a4,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93450,nSpriteId = 0xd70880a4;
+0x052aa082,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93453,if (uVar8 == 0x52aa082) {
+0x0538a2ea,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93454,nSpriteId = 0x538a2ea;
+0x0628a800,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93456,else if (uVar8 == 0x628a800) {
+0xa628e009,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93457,nSpriteId = 0xa628e009;
+0x8524a880,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93460,else if (uVar8 == 0x8524a880) {
+0x2524e089,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93461,nSpriteId = 0x2524e089;
+0x112ae088,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93464,if (uVar8 == 0x112ae088) {
+0x8139a088,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93465,nSpriteId = 0x8139a088;
+0x8569a090,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93468,else if (uVar8 == 0x8569a090) {
+0x9629a000,ClimbPoleTackOnTickCallback,export/SLES_010.90.c,93469,nSpriteId = 0x9629a000;
 0x1e1000b3,InitPhartHeadBodyEntity,export/SLES_010.90.c,93541,"InitEntitySprite((SpriteEntity *)entity,0x1e1000b3,999,x,y,'\0');"
 0x40e0824c,FinnMainTickHandler,export/SLES_010.90.c,94888,param2 = 0x40e0824c;
 0x40e0824c,FinnMainTickHandler,export/SLES_010.90.c,94889,"uVar2 = PlayEntityPositionSound((Entity *)param_1,0x40e0824c);"
@@ -723,29 +723,29 @@ id_hex,function,file,line_no,context
 0x48204012,PlayerCallback_80066e38,disks/SLES_010.90.c,41995,"SetEntitySpriteId((int)param_1,0x48204012,1);"
 0x5900c41e,Callback_80066f60,disks/SLES_010.90.c,42018,"SetEntitySpriteId((int)param_1,0x5900c41e,1);"
 0x5900c41e,Callback_800670bc,disks/SLES_010.90.c,42037,iVar5 = 0x5900c41e;
-0x292e8480,PlayerState_WalkingRight,disks/SLES_010.90.c,42143,"SetEntitySpriteId((int)param_1,0x292e8480,1);"
-0x18298210,PlayerState_WalkingLeft,disks/SLES_010.90.c,42184,"SetEntitySpriteId((int)param_1,0x18298210,1);"
-0x292e8480,PlayerState_Running,disks/SLES_010.90.c,42226,"SetEntitySpriteId((int)param_1,0x292e8480,1);"
+0x292e8480,PlayerStateInit_RunStart,disks/SLES_010.90.c,42143,"SetEntitySpriteId((int)param_1,0x292e8480,1);"
+0x18298210,PlayerStateInit_Turn,disks/SLES_010.90.c,42184,"SetEntitySpriteId((int)param_1,0x18298210,1);"
+0x292e8480,PlayerStateInit_RunStartFromTurn,disks/SLES_010.90.c,42226,"SetEntitySpriteId((int)param_1,0x292e8480,1);"
 0x88b9833c,PlayerStateInit_ContinueShootRunning,disks/SLES_010.90.c,42273,"SetAnimationSpriteFlags((int)param_1,0x88b9833c,1);"
-0x092b8480,PlayerState_Falling,disks/SLES_010.90.c,42306,if ((param_1[0x33] == 0x92b8480) || (param_1[0x33] == -0x77467cc4)) {
-0x0b2084d0,PlayerState_Falling,disks/SLES_010.90.c,42325,"SetEntitySpriteId((int)param_1,0xb2084d0,1);"
+0x092b8480,PlayerStateInit_Run,disks/SLES_010.90.c,42306,if ((param_1[0x33] == 0x92b8480) || (param_1[0x33] == -0x77467cc4)) {
+0x0b2084d0,PlayerStateInit_Run,disks/SLES_010.90.c,42325,"SetEntitySpriteId((int)param_1,0xb2084d0,1);"
 0x282b8491,Callback_80067a34,disks/SLES_010.90.c,42348,"SetEntitySpriteId((int)param_1,0x282b8491,1);"
 0x8d01c734,PlayerStateInit_ContinueShootStandingFromRun,disks/SLES_010.90.c,42397,"SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
-0x00248e52,PlayerState_Jump,disks/SLES_010.90.c,42431,"uVar1 = PlayEntityPositionSound((int)param_1,0x248e52);"
-0x092b8480,PlayerState_Jump,disks/SLES_010.90.c,42446,"SetEntitySpriteId((int)param_1,0x92b8480,1);"
+0x00248e52,PlayerStateInit_RunFast,disks/SLES_010.90.c,42431,"uVar1 = PlayEntityPositionSound((int)param_1,0x248e52);"
+0x092b8480,PlayerStateInit_RunFast,disks/SLES_010.90.c,42446,"SetEntitySpriteId((int)param_1,0x92b8480,1);"
 0x1e089010,Callback_80067fc8,disks/SLES_010.90.c,42482,"SetEntitySpriteId((int)param_1,0x1e089010,1);"
 0x70d006d8,Callback_80067fc8,disks/SLES_010.90.c,42484,"SetAnimationLoopFrame((int)param_1,0x70d006d8);"
 0x1e089010,Callback_80068130,disks/SLES_010.90.c,42510,"SetEntitySpriteId((int)param_1,0x1e089010,1);"
 0x5a2082f2,EntityInitCallback_800683d4,disks/SLES_010.90.c,42550,"SetEntitySpriteId((int)param_1,0x5a2082f2,1);"
 0x0a08c490,EntityInitCallback_80068514,disks/SLES_010.90.c,42569,"SetEntitySpriteId((int)param_1,0xa08c490,1);"
-0x00388110,PlayerStateCallback_2,disks/SLES_010.90.c,42611,"SetEntitySpriteId((int)param_1,0x388110,1);"
-0x3838801a,PlayerState_StandingIdle,disks/SLES_010.90.c,42663,uVar2 = 0x3838801a;
-0x00388110,PlayerState_StandingIdle,disks/SLES_010.90.c,42666,if (param_1[0x33] == 0x388110) {
-0x1c395196,PlayerState_StandingIdle,disks/SLES_010.90.c,42667,uVar2 = 0x1c395196;
+0x00388110,PlayerStateInit_Fall,disks/SLES_010.90.c,42611,"SetEntitySpriteId((int)param_1,0x388110,1);"
+0x3838801a,PlayerStateInit_Land,disks/SLES_010.90.c,42663,uVar2 = 0x3838801a;
+0x00388110,PlayerStateInit_Land,disks/SLES_010.90.c,42666,if (param_1[0x33] == 0x388110) {
+0x1c395196,PlayerStateInit_Land,disks/SLES_010.90.c,42667,uVar2 = 0x1c395196;
 0x8d01c734,PlayerStateInit_ContinueShootStandingFromAir,disks/SLES_010.90.c,42730,"SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
-0x1c3aa013,PlayerState_PickupItem,disks/SLES_010.90.c,42792,"SetEntitySpriteId((int)param_1,0x1c3aa013,1);"
-0x1c395196,PlayerState_PickupItem,disks/SLES_010.90.c,42793,if ((param_1[0x33] == 0x1c395196) || (param_1[0x33] == 0x3838801a)) {
-0x3838801a,PlayerState_PickupItem,disks/SLES_010.90.c,42793,if ((param_1[0x33] == 0x1c395196) || (param_1[0x33] == 0x3838801a)) {
+0x1c3aa013,PlayerStateInit_Jump,disks/SLES_010.90.c,42792,"SetEntitySpriteId((int)param_1,0x1c3aa013,1);"
+0x1c395196,PlayerStateInit_Jump,disks/SLES_010.90.c,42793,if ((param_1[0x33] == 0x1c395196) || (param_1[0x33] == 0x3838801a)) {
+0x3838801a,PlayerStateInit_Jump,disks/SLES_010.90.c,42793,if ((param_1[0x33] == 0x1c395196) || (param_1[0x33] == 0x3838801a)) {
 0x1c3aa013,PlayerState_LandingFromRide,disks/SLES_010.90.c,42881,"SetEntitySpriteId((int)param_1,0x1c3aa013,1);"
 0xc8099196,Callback_80068f80,disks/SLES_010.90.c,42929,"SetAnimationSpriteFlags((int)param_1,0xc8099196,1);"
 0x1ef99931,Callback_80069200,disks/SLES_010.90.c,43025,uVar7 = 0x1ef99931;
@@ -757,15 +757,15 @@ id_hex,function,file,line_no,context
 0xd02dc3d5,Callback_80069bbc,disks/SLES_010.90.c,43295,"SetEntitySpriteId((int)param_1,0xd02dc3d5,1);"
 0x1e28e0d4,Callback_80069ef4,disks/SLES_010.90.c,43359,"SetEntitySpriteId((int)param_1,0x1e28e0d4,1);"
 0x1b301085,PlayerState_Death,disks/SLES_010.90.c,43409,"SetEntitySpriteId((int)param_1,0x1b301085,1);"
-0x08208902,PlayerState_CheckpointExit,disks/SLES_010.90.c,43543,"SetEntitySpriteId((int)param_1,0x8208902,1);"
+0x08208902,PlayerStateInit_EnterLevel,disks/SLES_010.90.c,43543,"SetEntitySpriteId((int)param_1,0x8208902,1);"
 0x0a3a4051,Callback_8006a584,disks/SLES_010.90.c,43570,"SetEntitySpriteId((int)param_1,0xa3a4051,1);"
 0xd02dc3d5,Callback_8006a6e4,disks/SLES_010.90.c,43599,"SetAnimationSpriteFlags((int)param_1,0xd02dc3d5,1);"
 0x0e0ac230,EntityInitCallback_8006a818,disks/SLES_010.90.c,43625,"SetEntitySpriteId((int)param_1,0xe0ac230,1);"
 0x0aabc010,Callback_8006a940,disks/SLES_010.90.c,43648,"SetEntitySpriteId((int)param_1,0xaabc010,1);"
 0x1a28c11a,Callback_8006aa9c,disks/SLES_010.90.c,43673,"SetEntitySpriteId((int)param_1,0x1a28c11a,1);"
 0x8d01c734,Callback_8006abf8,disks/SLES_010.90.c,43704,"SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
-0x393c80c2,PlayerSetupBounceAnimation,disks/SLES_010.90.c,43949,"SetEntitySpriteId((int)param_1,0x393c80c2,1);"
-0x393c80c2,PlayerSetupBounceAnimation,disks/SLES_010.90.c,43964,"SetEntitySpriteId((int)param_1,0x393c80c2,1);"
+0x393c80c2,PlayerStateInit_Hurt,disks/SLES_010.90.c,43949,"SetEntitySpriteId((int)param_1,0x393c80c2,1);"
+0x393c80c2,PlayerStateInit_Hurt,disks/SLES_010.90.c,43964,"SetEntitySpriteId((int)param_1,0x393c80c2,1);"
 0x0708a4a0,EntityInitCallback_8006b304,disks/SLES_010.90.c,43994,"SetEntitySpriteId((int)param_1,0x708a4a0,1);"
 0x052aa082,Callback_8006b3f8,disks/SLES_010.90.c,44011,"SetEntitySpriteId((int)param_1,0x52aa082,1);"
 0x421586c2,Callback_8006b4f4,disks/SLES_010.90.c,44023,"uVar1 = PlaySoundEffect(0x421586c2,0xa0,'\0');"

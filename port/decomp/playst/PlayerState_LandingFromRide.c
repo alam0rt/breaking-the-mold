@@ -9,7 +9,7 @@
  * -6.0; jump counter +0x11C = 5), notifies the ride entity (+0x12C) with
  * event 0x1005 through its tagged event slot (fsm_send_event) and detaches
  * it, then installs the same normal-play slot set as PlayerState_
- * CheckpointExit, the landing sprite 0x1C3AA013 at frame 1, and finally
+ * EnterLevel, the landing sprite 0x1C3AA013 at frame 1, and finally
  * EntitySetCallback with the PlayerHiddenIdle pair D_800A5F14/18.
  * ========================================================================== */
 #include "common.h"

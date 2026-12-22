@@ -117,7 +117,7 @@ dump the port's image; compare rectangles against the emulator's with a small
 - Host-only state (SDL, GL handles, FILE*) must never live in the arena; today
   it doesn't (it all sits in port/spec statics).
 - Function-pointer *comparison* semantics inside game code (e.g.
-  `stateFn == PlayerStateInit_Walking`) are unaffected — both sides are host
+  `stateFn == PlayerStateInit_PushWall`) are unaffected — both sides are host
   pointers at runtime; only the dump is translated.
 - A future 64-bit port build breaks Tier 2 (and PSX ABI struct layout
   generally); the arena design keeps that decision independent — Tier 1 math

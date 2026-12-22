@@ -9,7 +9,7 @@
  * (eventId & 0xFFFF):
  *   0x100C  PlayerEnterShrinkZone
  *   0x100D  PlayerExitShrinkZone
- *   0x100F  checkpoint-reposition  -> EntitySetState(CheckpointExit)
+ *   0x100F  checkpoint-reposition  -> EntitySetState(EnterLevel)
  *   0x1010  death-trigger          -> EntitySetState(LevelExitTeleporter) unless locked
  *   0x1017  can-act query          -> !deathMode && !stateLocked
  *   0x1007  CheckPlayerHitByEnemy
@@ -32,16 +32,16 @@ extern void CheckPlayerHitByEnemy(void *entity, void *source, int arg3);
 extern void GetEntityScreenBounds(void *ctx, void *outBounds);
 
 /* ---- state-fn identity targets (compared against entity[+0xA4]) ---------- */
-extern void PlayerStateInit_JumpFromPlatform(void);
+extern void PlayerStateInit_ButtBounce(void);
 extern void PlayerStateInit_BounceJumpAnimation(void);
 
 /* ---- FSM slot pairs (seeded in player_state_slots.c) --------------------- */
 extern u32   D_800A5DB8; /* LevelExitTeleporter marker */
 extern void *D_800A5DBC; /* LevelExitTeleporter fn     */
-extern u32   D_800A5DC0; /* CheckpointExit marker      */
-extern void *D_800A5DC4; /* CheckpointExit fn          */
-extern u32   D_800A5DC8; /* JumpFromPlatform marker    */
-extern void *D_800A5DCC; /* JumpFromPlatform fn        */
+extern u32   D_800A5DC0; /* EnterLevel marker      */
+extern void *D_800A5DC4; /* EnterLevel fn          */
+extern u32   D_800A5DC8; /* ButtBounce marker    */
+extern void *D_800A5DCC; /* ButtBounce fn        */
 extern u32   D_800A5D50; /* SetupBounceDown marker     */
 extern void *D_800A5D54; /* SetupBounceDown fn         */
 extern u32   D_800A5D58; /* QuickTurn marker           */
@@ -91,11 +91,11 @@ static void *resolve_p4_cb(u8 *p, int baseOff, void **out_ctx) {
 
 /* Shared "arm jump-from-platform" transition used by the 0x1000 and 0x100A
  * paths: bump the platform-jump counter when the player is mid jump/bounce,
- * otherwise reset it, then install the JumpFromPlatform state. */
+ * otherwise reset it, then install the ButtBounce state. */
 static void install_jump_from_platform(u8 *e) {
     void *cur = *(void **)(e + 0xA4);
     if (*(s16 *)(e + 0xA2) == -1 &&
-        (cur == (void *)PlayerStateInit_JumpFromPlatform ||
+        (cur == (void *)PlayerStateInit_ButtBounce ||
          cur == (void *)PlayerStateInit_BounceJumpAnimation)) {
         e[0x164] = (u8)(e[0x164] + 1);
     } else {

@@ -288,7 +288,7 @@ cat game_watcher/logs/trace_*.jsonl | jq 'select(.type == "PlayerStateChange")'
 {"frame":1234,"type":"PlayerStateChange","data":{"callback":"0x80067e28","state":"Jump"}}
 ```
 
-→ Now we know `0x80067e28` is `PlayerState_Jump`
+→ Now we know `0x80067e28` is `PlayerStateInit_RunFast`
 
 ### 5. Update Ghidra and documentation
 Follow Phase 5 steps above.

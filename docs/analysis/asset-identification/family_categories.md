@@ -61,7 +61,7 @@ tags: [analysis, asset, identification, family, categories]
 | 0x800da112 | 3 | 3 | 2-6 | Boss | KloggDeathEventHandler | KLOG |
 | 0xb0907444 | 3 | 0 | 21-25 | Uncategorized |  | TMPL |
 | 0xb0907444 | 3 | 0 | 20-24 | Uncategorized |  | TMPL |
-| 0x1cf99931 | 3 | 1 | 24-25 | Player | PlayerStateInit_JumpFromPlatform | Callback_80069200 | BOIL;BRG1;CAVE;CLOU;CRYS |
+| 0x1cf99931 | 3 | 1 | 24-25 | Player | PlayerStateInit_ButtBounce | Callback_80069200 | BOIL;BRG1;CAVE;CLOU;CRYS |
 | 0x38a0c119 | 3 | 1 | 27-28 | Menu/UI | InitMenuStage1 | MENU |
 | 0x410808f9 | 3 | 3 | 11-12 | Clayball/Projectile | Callback_80051ea4 | ProjectileState_HomingActiveVariant3 | P | FOOD;TMPL |
 | 0x60a91c9c | 3 | 0 | 8-24 | Uncategorized |  | BRG1 |

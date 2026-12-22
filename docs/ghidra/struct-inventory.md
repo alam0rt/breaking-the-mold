@@ -530,8 +530,8 @@ Action: labeled `0x800907EC` as `g_BlbHeapBase` with plate comment. The "+0xA084
 | Slot addr | Fn ptr | Name |
 |-----------|--------|------|
 | `0x800a5988` | `PlatformRideComplete` | menu HUD ride exit |
-| `0x800a5d30` | `PlayerStateCallback_2` | player physics step |
-| `0x800a5db0` | `PlayerState_PickupItem` | item pickup state |
+| `0x800a5d30` | `PlayerStateInit_Fall` | player physics step |
+| `0x800a5db0` | `PlayerStateInit_Jump` | item pickup state |
 | `0x800a5db8` | `PlayerState_LevelExitTeleporter` | exit teleport |
 | `0x800a5e00` | `PlayerStateInit_ContinueShootJumping` | bounce init |
 | `0x800a5f04` | `PlayerState_ClearShooting` | in-air clear |

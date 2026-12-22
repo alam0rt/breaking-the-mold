@@ -285,7 +285,7 @@ subsystems:
     description: "Player state callbacks and transitions"
     functions:
       - PlayerState_IdleRandom
-      - PlayerState_WalkingRight
+      - PlayerStateInit_RunStart
       # etc.
     
   entity_spawn:

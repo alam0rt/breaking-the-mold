@@ -58,7 +58,7 @@ Pattern: Called each frame to update entity state. Takes (entity, param2, param3
 | 0x8002cf48 | EntityTick_PathFollowUpdate | Updates entity position along path |
 | 0x80050ae4 | EntityTick_CollisionWithTimerTransition | Collision check, timer at +0x104, state transition |
 | 0x8005163c | EntityTick_WithParticleSpawn | Collision check, spawns particle on event |
-| 0x8006dbbc | EntityTick_ShadowMirror | Mirrors parent entity's sprite/animation |
+| 0x8006dbbc | ClimbPoleTackOnTickCallback | Mirrors parent entity's sprite/animation |
 | 0x8006e388 | EntityTick_FollowPlayerWithInterpolation | Follows player with position interpolation, 5-frame settle |
 | 0x80073a88 | EntityTick_ScaledSpriteWithSound | Updates sound panning and scaled sprite |
 | 0x80034ca8 | EntityTick_FrictionAndParallaxScale | Friction, parallax positioning, z-order change |

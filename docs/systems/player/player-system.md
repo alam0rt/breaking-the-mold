@@ -83,7 +83,7 @@ The player uses 4 main state callbacks that dispatch behavior:
 |-------|---------|------|---------|
 | 0 | 0x80066ce0 | `PlayerStateInit_Idle` | Normal gameplay (walking, jumping) |
 | 1 | 0x8006a310 | `PlayerState_HideAndClearBounce` | Facing left idle |
-| 2 | 0x8006864c | `PlayerStateCallback_2` | Hit/damage state |
+| 2 | 0x8006864c | `PlayerStateInit_Fall` | Hit/damage state |
 | 3 | 0x8006ae0c | `PlayerState_SetupBounceRight` | Unknown state |
 
 ### PlayerStateInit_Idle (Normal Gameplay)
@@ -94,7 +94,7 @@ Sets up movement handlers:
 - `PlayerCallback_8005f834` - Input handler
 - `PlayerCallback_8006120c` or `PlayerCallback_80061934` - Horizontal movement
 
-### PlayerStateCallback_2 (Hit/Damage)
+### PlayerStateInit_Fall (Hit/Damage)
 
 Triggered when player takes damage:
 - Sets sprite to damage animation (0x388110)
@@ -311,4 +311,4 @@ Player entity varies by level type:
 | 0x8006de98 | (create halo) | Create halo powerup entity |
 | 0x8006e1d8 | (create trail) | Create trail powerup entity |
 | 0x80066ce0 | PlayerStateInit_Idle | Normal gameplay state |
-| 0x8006864c | PlayerStateCallback_2 | Damage/hit state |
+| 0x8006864c | PlayerStateInit_Fall | Damage/hit state |

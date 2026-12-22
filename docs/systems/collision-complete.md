@@ -131,7 +131,7 @@ case 2: case 3: case 4: case 5: case 6: case 7:
         player[0x1b3] = local_30 - 2;  // Store checkpoint ID
         
         // If jumping onto checkpoint, play sound
-        if (player_state == PlayerState_Jump && sprite == 0x92b8480) {
+        if (player_state == PlayerStateInit_RunFast && sprite == 0x92b8480) {
             PlaySoundEffect(0x248e52, 0xa0, 0);  // Jump sound
         }
     }
@@ -147,7 +147,7 @@ case 2: case 3: case 4: case 5: case 6: case 7:
 ```c
 case 0x2a:
     // Only triggers if player is in air (falling or jumping)
-    if (player_state == PlayerState_Falling || player_state == PlayerState_Jump) {
+    if (player_state == PlayerStateInit_Run || player_state == PlayerStateInit_RunFast) {
         EntitySetState(player, death_callback_params);
     }
 ```

@@ -1,8 +1,8 @@
 /* =============================================================================
- * PlayerState_CheckpointExit.c  --  functional-C body for playst.c
- * PlayerState_CheckpointExit (TARGET_PC)
+ * PlayerStateInit_EnterLevel.c  --  functional-C body for playst.c
+ * PlayerStateInit_EnterLevel (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/playst/PlayerState_CheckpointExit.s
+ * Transcribed from asm/nonmatchings/playst/PlayerStateInit_EnterLevel.s
  * (0x8006A3F8, 0x18C). Player state entered when the teleporter portal
  * forwards event 0x100F (TeleporterPortalEventHandler) -- the player emerging
  * from a teleporter/checkpoint.
@@ -29,7 +29,7 @@ extern void SetEntitySpriteId(void *e, u32 spriteId, s32 mode);
 extern s32  D_800A5F14 asm("D_800A5F14");
 extern s32  D_800A5F18 asm("D_800A5F18");
 
-void PlayerState_CheckpointExit(void *arg0) {
+void PlayerStateInit_EnterLevel(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *sctx = *(u8 **)(e + 0x34);
     u8 *gs = (u8 *)g_pGameState;

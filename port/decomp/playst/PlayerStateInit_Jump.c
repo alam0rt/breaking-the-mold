@@ -1,8 +1,8 @@
 /* =============================================================================
- * PlayerState_PickupItem.c  --  functional-C body for playst.c
- * PlayerState_PickupItem (TARGET_PC)
+ * PlayerStateInit_Jump.c  --  functional-C body for playst.c
+ * PlayerStateInit_Jump (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/playst/PlayerState_PickupItem.s
+ * Transcribed from asm/nonmatchings/playst/PlayerStateInit_Jump.s
  * (0x80068B48, 0x1F0). Player state after collecting a pickup: seeds the walk
  * speed (0x3.0 with the run mask D_800A5970 held else 0x2.0, +0x8000
  * subpixel), zeroes the jump/physics scratch, installs the pickup slot set
@@ -28,7 +28,7 @@ extern u16  D_800A5970 asm("D_800A5970");   /* run/dash button mask */
 extern s32  D_800A5F14 asm("D_800A5F14");
 extern s32  D_800A5F18 asm("D_800A5F18");
 
-void PlayerState_PickupItem(void *arg0) {
+void PlayerStateInit_Jump(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *input = *(u8 **)(e + 0x100);
     void *physFn;

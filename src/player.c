@@ -15,13 +15,13 @@ extern u8 PLAYER_CALLBACK_TABLE[] asm("g_PlayerCallbackTable");
  * merge with these strong defs. */
 extern void PlayerStateInit_Idle(PlayerEntity *e);
 extern void PlayerState_HideAndClearBounce(PlayerEntity *e);
-extern void PlayerStateCallback_2(PlayerEntity *e);
+extern void PlayerStateInit_Fall(PlayerEntity *e);
 u32 D_800A5D20 asm("D_800A5D20") = 0xFFFF0000;
 EntityCallback D_800A5D24 asm("D_800A5D24") = (EntityCallback)PlayerStateInit_Idle;
 u32 D_800A5D28 asm("D_800A5D28") = 0xFFFF0000;
 EntityCallback D_800A5D2C asm("D_800A5D2C") = (EntityCallback)PlayerState_HideAndClearBounce;
 u32 D_800A5D30 asm("D_800A5D30") = 0xFFFF0000;
-EntityCallback D_800A5D34 asm("D_800A5D34") = (EntityCallback)PlayerStateCallback_2;
+EntityCallback D_800A5D34 asm("D_800A5D34") = (EntityCallback)PlayerStateInit_Fall;
 
 #define PLAYER_TILE_PASSABLE                 0x65
 #define PLAYER_TILE_SPECIAL_MARKER           0x7D

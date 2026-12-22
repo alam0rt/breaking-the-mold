@@ -126,7 +126,7 @@ void *CreatePlayerEntity(void *arg0, void *input, s16 x, s16 y, u8 facing) {
     e[0x15E] = gs->layer0_tint_g;
     e[0x15F] = gs->layer0_tint_b;
     e[0x17D] = 0;               /* rgbCooldown */
-    *(void **)(e + 0x140) = NULL;  /* swirlPortalEntity */
+    *(void **)(e + 0x140) = NULL;  /* climbPoleTackOnEntity */
     e[0x159] = 0;               /* pendingStateChange */
     e[0x164] = 0;               /* airJumpMode */
     *(s16 *)(e + 0x144) = 0;    /* powerupTimer */
@@ -134,7 +134,7 @@ void *CreatePlayerEntity(void *arg0, void *input, s16 x, s16 y, u8 facing) {
     *(s16 *)(e + 0x156) = 0;    /* jumpParam */
 
     if (gs->spawn_freeze_flag == 0) {
-        marker = D_800A5D30;    /* PlayerStateCallback_2 pair */
+        marker = D_800A5D30;    /* PlayerStateInit_Fall pair */
         fn     = D_800A5D34;
         if (facing != 0) {
             marker = D_800A5D28;    /* PlayerState_HideAndClearBounce pair */

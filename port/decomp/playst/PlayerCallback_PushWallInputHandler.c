@@ -1,5 +1,5 @@
 /* =============================================================================
- * PlayerCallback_JumpWallCollisionInput.c  --  PC-port conversion (playst.c)
+ * PlayerCallback_PushWallInputHandler.c  --  PC-port conversion (playst.c)
  * =============================================================================
  * Input slot for the pushing-against-a-wall pose. Body taken verbatim from
  * the VERIFIED C parked at src/playst.c:1180 (shelved over a one-slot codegen
@@ -36,7 +36,7 @@ extern u32 JumpLandFn            asm("D_800A5E64");
 extern u32 PICKUP_MARKER         asm("D_800A5DB0");
 extern u32 PICKUP_FN             asm("D_800A5DB4");
 
-void PlayerCallback_JumpWallCollisionInput(PlayerEntity *e) {
+void PlayerCallback_PushWallInputHandler(PlayerEntity *e) {
     u32 fwdMask;
     u32 backMask;
     u8 tile;

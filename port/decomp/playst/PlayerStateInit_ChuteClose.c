@@ -1,8 +1,8 @@
 /* =============================================================================
- * PlayerStateInit_ShrinkAndFall.c  --  PC-port player shrink-and-fall init
+ * PlayerStateInit_ChuteClose.c  --  PC-port player shrink-and-fall init
  * =============================================================================
  * Functional-C reconstruction of asm/nonmatchings/playst/
- * PlayerStateInit_ShrinkAndFall.s (0x8006D548, 0x180). Installs the shrunk
+ * PlayerStateInit_ChuteClose.s (0x8006D548, 0x180). Installs the shrunk
  * player's falling state: clears the FINN subentity state flag (+0x16C),
  * zeroes the +0x170 latch, arms the game-state shake/offset fields
  * (+0x60=1, +0x64=0x28, +0x66=-0x30), installs the cooldown tick /
@@ -21,7 +21,7 @@ extern void ClearEntityStateFlag(void *flags);
 extern void SetEntitySpriteId(void *entity, u32 spriteId, s32 flag);
 
 extern char PlayerState_CooldownTick[];
-extern char PlayerCallback_CollisionTrailEntityUpdate[];
+extern char PlayerCallback_ChuteCloseEventHandler[];
 extern char PlayerCallback_JumpInputAndCounters[];
 extern char PlayerCallback_FallingPhysicsMain[];
 extern char PlayerStateInit_BounceActive[];
@@ -29,7 +29,7 @@ extern char PlayerStateInit_BounceActive[];
 extern u32 PlayerRestoreShrinkNextMarker asm("D_800A5F5C");
 extern void *PlayerRestoreShrinkNextFn asm("D_800A5F60");
 
-void PlayerStateInit_ShrinkAndFall(void *arg0) {
+void PlayerStateInit_ChuteClose(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *gs;
 
@@ -44,7 +44,7 @@ void PlayerStateInit_ShrinkAndFall(void *arg0) {
     *(u32 *)(e + 0x00) = 0xFFFF0000u;      /* tick */
     *(void **)(e + 0x04) = (void *)PlayerState_CooldownTick;
     *(u32 *)(e + 0x08) = 0xFFFF0000u;      /* event */
-    *(void **)(e + 0x0C) = (void *)PlayerCallback_CollisionTrailEntityUpdate;
+    *(void **)(e + 0x0C) = (void *)PlayerCallback_ChuteCloseEventHandler;
     *(u32 *)(e + 0x104) = 0xFFFF0000u;     /* input */
     *(void **)(e + 0x108) = (void *)PlayerCallback_JumpInputAndCounters;
     *(u32 *)(e + 0x1C) = 0xFFFF0000u;      /* render/physics */
