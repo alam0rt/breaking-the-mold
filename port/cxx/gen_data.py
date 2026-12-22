@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Give the matched C++ the initialised ROM data it refers to.
+
+Usage: gen_data.py CXXDIR ASMDIR AUTOGLOBALS.c OUT.c
+
+Writes the splat data segments (asm/data/*.data.s, *.sdata.s) that src/cxx
+uses, each as one contiguous block, with a weak symbol at the right offset for
+every ROM name the C++ mentions. Whole segments, because splat splits arrays
+wherever something referred to their middle: a table copied label by label can
+be cut short. The output holds ROM data and is generated into the build
+directory; do not commit it.
+
+A name keeps its zero-filled storage from _autoglobals.c if the ROM has zeroes
+there too. Strong definitions in the port win as usual.
+"""
+import glob
+import os
+import re
+import sys
+
+LINE = re.compile(r'/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s*(?:[0-9A-F]+)?\s*\*/\s*\.(\w+)\s+(.*?)\s*$')
+SKIP = re.compile(r'80FEC|8E9E0')            # BLB heap, PSY-Q libraries
+
+
+def main():
+    cxxdir, asmdir, autoglobals, out = sys.argv[1:5]
+    words = set()
+    for path in glob.glob(os.path.join(cxxdir, '*.cc')) + glob.glob(os.path.join(cxxdir, '*.hh')):
+        words |= set(re.findall(r'\w+', open(path).read()))
+    backed = set(re.findall(r'\w+', open(autoglobals).read()))
+
+    segments, labels = [], {}
+    for path in sorted(glob.glob(os.path.join(asmdir, '*data.s'))):
+        if '.rodata' in path or SKIP.search(path):
+            continue
+        items, pending = [], None
+        for line in open(path):
+            m = re.match(r'\s*dlabel\s+(\w+)', line)
+            if m:
+                pending = m[1]
+                continue
+            m = LINE.search(line)
+            if not m:
+                if re.search(r'^\s*(/\*.*\*/)?\s*\.(byte|short|word|asciz|ascii|space)', line):
+                    sys.exit(f'{path}: cannot read {line!r}')
+                continue
+            address = int(m[1], 16)
+            if pending:
+                labels[pending] = address
+                pending = None
+            items.append((address, m[2], m[3]))
+        if items:
+            segments.append((items[0][0], items))
+    if not segments:
+        sys.exit(f'no data in {asmdir}: run "make extract" first')
+
+    def place(address):
+        """(segment start, offset) of a ROM address."""
+        for start, items in segments:
+            if start <= address <= items[-1][0]:
+                return start, address - start
+        return None
+
+    size = {'byte': 1, 'short': 2, 'word': 4}
+    zero = lambda v: re.fullmatch(r'0x0+|0', v)
+    wanted, used = {}, set()
+    for name in sorted(words):
+        m = re.fullmatch(r'D_(8[0-9A-F]{7})', name)
+        address = labels.get(name) or (int(m[1], 16) if m else None)
+        spot = address and place(address)
+        if not spot:
+            continue
+        after = min([a for a in labels.values() if a > address], default=address + 4)
+        items = dict(segments)[spot[0]]
+        blank = all(zero(v) for a, d, v in items if address <= a < max(after, address + 1) and d in size)
+        if blank and name in backed:
+            continue
+        wanted[name] = spot
+        used.add(spot[0])
+
+    # A table may point into another segment.
+    todo = list(used)
+    while todo:
+        for _, d, v in dict(segments)[todo.pop()]:
+            m = re.fullmatch(r'D_(8[0-9A-F]{7})', v)
+            spot = place(labels.get(v) or int(m[1], 16)) if m else None
+            if spot and spot[0] not in used:
+                used.add(spot[0])
+                todo.append(spot[0])
+
+    lines = ['.data']
+    for start, items in segments:
+        if start not in used:
+            continue
+        lines += ['.balign 16', f'cxx_rom_{start:08X}:']
+        at = start
+        for address, directive, value in items:
+            if address > at:
+                lines.append(f'.zero {address - at}')
+                at = address
+            if directive in size:
+                if re.fullmatch(r'-?(0x[0-9A-Fa-f]+|\d+)', value):
+                    pass
+                elif value.startswith('.L'):
+                    value = '0'                       # code inside a MIPS function
+                else:
+                    m = re.fullmatch(r'D_(8[0-9A-F]{7})', value)
+                    spot = place(labels.get(value) or int(m[1], 16)) if m or value in labels else None
+                    if spot:
+                        value = f'cxx_rom_{spot[0]:08X} + {spot[1]}'
+                lines.append(f'.{"long" if directive == "word" else directive} {value}')
+                at += size[directive]
+            elif directive == 'asciz':
+                lines.append(f'.asciz {value}')
+                at += len(value.encode().decode('unicode_escape')) - 1
+            else:
+                sys.exit(f'{address:08X}: directive .{directive}')
+    for name, (start, offset) in wanted.items():
+        lines += [f'.weak {name}', f'.set {name}, cxx_rom_{start:08X} + {offset}']
+    text = '/* GENERATED by port/cxx/gen_data.py. ROM data: do not commit. */\n__asm__(\n'
+    text += ''.join('  "' + l.replace('\\', '\\\\').replace('"', '\\"') + '\\n"\n' for l in lines) + '  ".text\\n");\n'
+    if not os.path.exists(out) or open(out).read() != text:
+        with open(out, 'w') as f:
+            f.write(text)
+    print(f'gen_data: {len(wanted)} ROM names in {len(used)} segments')
+
+
+if __name__ == '__main__':
+    main()

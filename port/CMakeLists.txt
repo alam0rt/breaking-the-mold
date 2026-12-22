@@ -16,6 +16,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(skullmonkeys_port C)
 
+# Use the same multilib driver (port-cc wraps gcc) for C++. The game needs a C++
+# frontend, not a separate 32-bit C++ runtime.
+set(CMAKE_CXX_COMPILER "${CMAKE_C_COMPILER}" CACHE FILEPATH "32-bit C++ compiler")
+enable_language(CXX)
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED OFF)   # decomp C is not strict C11
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -75,15 +80,17 @@ add_compile_options(-include ${CMAKE_CURRENT_SOURCE_DIR}/include/port_config.h)
 add_compile_options(
     -fno-strict-aliasing
     -fno-builtin              # game supplies its own mem*/str* in some paths
-    -fcommon                  # tentative defs merge (decomp targets gcc 2.7.2;
+    $<$<COMPILE_LANGUAGE:C>:-fcommon> # tentative defs merge (decomp targets gcc 2.7.2;
                               # modern gcc defaults to -fno-common, which turns
                               # the engine's multi-TU `T x asm("D_..")` gp-rel
                               # tentative globals into duplicate strong defs)
-    -Wno-incompatible-pointer-types
-    -Wno-int-conversion
-    -Wno-implicit-function-declaration
-    -Wno-builtin-declaration-mismatch
-    -Wno-implicit-int
+    $<$<COMPILE_LANGUAGE:C>:-Wno-incompatible-pointer-types>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-int-conversion>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-implicit-function-declaration>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-builtin-declaration-mismatch>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-implicit-int>
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>   # no C++ runtime is linked
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
 )
 
 # --- sources -----------------------------------------------------------------
@@ -102,11 +109,26 @@ file(GLOB_RECURSE DECOMP_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/decom
 # them: the full PSY-Q surface (Cd*, Spu*, Pad*, VSync*, *Callback, ...) is
 # provided by port/spec/{cd_files,spu_sdl,pad_sdl,gte,gpu_gl,bios}.c instead.
 
+add_subdirectory(cxx)
+
+# The generated weak stubs and globals go in a library so they come last: the
+# first weak definition wins, and the matched C++ (also weak) must beat a stub.
+set(FALLBACK_SRC
+    ${CMAKE_CURRENT_SOURCE_DIR}/decomp/_autostubs.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/decomp/_autoglobals.c)
+list(REMOVE_ITEM DECOMP_SRC ${FALLBACK_SRC})
+add_library(port_fallback STATIC ${FALLBACK_SRC})
+
 add_executable(skullmonkeys
+    $<TARGET_OBJECTS:game_cxx>
+    $<TARGET_OBJECTS:rom_data>
+    cxx/support.cc
     ${GAME_SRC}
     ${SPEC_SRC}
     ${DECOMP_SRC}
 )
+
+target_link_libraries(skullmonkeys PRIVATE port_fallback)
 
 # --- optional SDL2 + OpenGL --------------------------------------------------
 # host_main.c compiles with or without SDL (falls back to a windowless boot that
