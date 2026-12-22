@@ -67,7 +67,7 @@ void EntityCheckTriggerZone(u8 *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/clayball", GenericSpriteEntityTickCallback);
+INCLUDE_ASM("build/cxx", GenericSpriteEntityTickCallback); /* src/cxx/scenery.cc */
 
 INCLUDE_ASM("asm/nonmatchings/clayball", EntityCollision_SpawnSwitchBlock);
 

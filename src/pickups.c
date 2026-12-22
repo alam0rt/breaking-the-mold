@@ -41,7 +41,7 @@ TimedPathEntity *InitPathDecorNoDataWithSprite(TimedPathEntity *e, s32 x, s32 y,
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitPathFollowingDecorEntity);
+INCLUDE_ASM("build/cxx", InitPathFollowingDecorEntity); /* src/cxx/pickup_path.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", UpdateDecorEntityTriggerColors);
 
@@ -341,7 +341,7 @@ void CollectibleClaySingleTickCallback(InteractiveDecorEntity *e) {
  */
 INCLUDE_ASM("build/cxx", InitCheckpointFlag); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CheckpointSwampTickCallback);
+INCLUDE_ASM("build/cxx", CheckpointSwampTickCallback); /* src/cxx/checkpoint.cc */
 
 void CheckpointFlagState_Unchecked(Entity *e) {
     PaddedSlotPair slot;

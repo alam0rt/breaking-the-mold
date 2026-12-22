@@ -1393,7 +1393,7 @@ out:
 
 INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSelectAttackPattern);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeCheckPlayerInAttackRange);
+INCLUDE_ASM("build/cxx", JoeHeadJoeCheckPlayerInAttackRange); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSetIdleState);
 

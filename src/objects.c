@@ -160,7 +160,7 @@ void DestroyEntityWithChildRemoval(Entity *e, u32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", TextBoxTickCallback);
+INCLUDE_ASM("build/cxx", TextBoxTickCallback); /* src/cxx/bobbing.cc */
 
 Entity *InitFireBall(Entity *e, u8 *spawn) {
     CollectibleSpawnData *spawnData = (CollectibleSpawnData *)spawn;
@@ -792,13 +792,13 @@ s32 EntityNullEventHandler(void) {
 
 INCLUDE_ASM("asm/nonmatchings/objects", InitEnemySpawnerEntity);
 
-INCLUDE_ASM("asm/nonmatchings/objects", SpawnerEntityTickCallback);
+INCLUDE_ASM("build/cxx", SpawnerEntityTickCallback); /* src/cxx/drifters.cc */
 
 INCLUDE_ASM("build/cxx", InitTriggerZoneEntity); /* src/cxx/teleporter.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterTickCallback); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterActivateTickCallback);
+INCLUDE_ASM("build/cxx", TeleporterActivateTickCallback); /* src/cxx/teleport_out.cc */
 
 s32 TeleporterEventPassthrough_Event2(Entity *entity, u32 event) {
     if ((event & 0xFFFF) == EVT_ANIM_END) {

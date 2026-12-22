@@ -144,7 +144,7 @@ void ProjectilePathFollowerTick(Entity *e);
 extern u32 SOUND_EMITTER_STUN_EXPIRED_STATE_MARKER asm("D_800A5A68");
 extern EntityCallback SOUND_EMITTER_STUN_EXPIRED_STATE_CALLBACK asm("D_800A5A6C");
 
-INCLUDE_ASM("asm/nonmatchings/enemies", LineSegmentIntersectsRect);
+INCLUDE_ASM("build/cxx", LineSegmentIntersectsRect); /* src/cxx/line_box.cc */
 
 Entity *InitCollectibleEntityFromSpawn(Entity *e, CollectibleSpawnData *spawn, u32 spriteId) {
     InitEntitySprite(e, spriteId, 0x3CA,

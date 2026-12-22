@@ -36,6 +36,7 @@
  * @const KloggState_Idle D_800A5C58
  */
 #include "game.hh"
+extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
 
 struct Enemy;
 extern "C" {
@@ -429,4 +430,19 @@ Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
     mask = 4;
     p70 = 0;
     voice = PlayEntityPositionSound(this, 0x486492C4);
+}
+
+/* Turn round if the player is level and behind. */
+extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe) {
+    s16 px = g_pGameState->subject->WorldX();
+    s16 py = g_pGameState->subject->WorldY();
+    if (py == joe->y && px < joe->x && joe->flipX) {
+        JoeHeadJoeState_Turn(joe);
+        return 1;
+    }
+    if (py == joe->y && px > joe->x && !joe->flipX) {
+        JoeHeadJoeState_Turn(joe);
+        return 1;
+    }
+    return 0;
 }

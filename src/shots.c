@@ -82,7 +82,7 @@ s32 CalculateVectorMagnitude(s16 x, s16 y) {
     return (csqrt((x * x + y * y) << 12) << 4) >> 16;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitScaledEntityWithSprite);
+INCLUDE_ASM("build/cxx", InitScaledEntityWithSprite); /* src/cxx/phoenix.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", ProjectileUpdateWithCleanup);
 
@@ -107,7 +107,7 @@ void GenericEntityDestroyCallback(u8 *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", EnemyAIUpdateWithRandomization);
+INCLUDE_ASM("build/cxx", EnemyAIUpdateWithRandomization); /* src/cxx/phoenix.cc */
 
 s32 EntityEvent_ClearTargetOnDestroy(u8 *e, s32 eventId, s32 arg, s32 source) {
     if ((eventId & 0xFFFF) == 0x1009) {
@@ -666,7 +666,7 @@ void JoeHeadJoeApplyGravitySlow(u8 *e) {
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledSprite2);
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithTimer);
+INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithTimer); /* src/cxx/timed_shot.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeApplyPhysicsWithBounce);
 

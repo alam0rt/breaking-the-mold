@@ -357,7 +357,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitEntity_168254b5);
 
 INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_FrictionAndParallaxScale);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitDebrisParticleEntity);
+INCLUDE_ASM("build/cxx", InitDebrisParticleEntity); /* src/cxx/debris.cc */
 
 /* Debris particle tick: standard entity update, then once the particle
  * exits the screen vertically, notify the GameState event FSM
@@ -682,7 +682,7 @@ s32 HandleCollisionEvent0x1018(BeamEffectEntity *e, u16 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitUniverseEnemaShockEntity);
+INCLUDE_ASM("build/cxx", InitUniverseEnemaShockEntity); /* src/cxx/enema_shock.cc */
 
 void ZOrderChangeAndTimerTick(ZOrderTimerEntity *e) {
     u8 timer = e->timer;

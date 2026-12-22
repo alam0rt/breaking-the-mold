@@ -27,7 +27,7 @@ void FreeVRAMSlot(s16 *vramBase, u32 packedXY, u32 packedSize) {
                             (u8)((u32)hBlocks >> 4));
 }
 
-INCLUDE_ASM("asm/nonmatchings/vram", InitVRAMSlotTable);
+INCLUDE_ASM("build/cxx", InitVRAMSlotTable); /* src/cxx/palette_layout.cc */
 
 INCLUDE_ASM("build/cxx", AllocateCLUTSlot); /* src/cxx/palettes.cc */
 
