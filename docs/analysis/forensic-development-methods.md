@@ -35,9 +35,25 @@ Evidence:
 - Hazard NOP insertion after loads, div-by-zero guards around `div`/`divu`,
   `rem` expansion — all ASPSX quirks replicated in `tools/maspsx/maspsx.py`.
 
-**Language: pure C.** No C++ name mangling anywhere; no vtables in the C++
-sense. What looks like polymorphism is hand-rolled function-pointer dispatch
-(entity+0x18).
+**Language: C++ (compiled with gcc 2.7.2's `cc1plus`).** `src/` is written in C,
+but the binary shows several things that only a C++ compiler generates:
+
+- **Pointers to member functions.** The "FSM slot" `{s16 lo, s16 hi, fn}` is gcc
+  2.7.2's `{delta, index, pfn}`: `index < 0` calls `pfn` directly, `index > 0`
+  looks it up in the vtable, 0 is null. The `0xFFFF0000, fn` pairs in `.sdata`
+  are `&Class::Method` constants.
+- **Destructors.** `DestroyEntityAndFreeMemory` @ 0x8001CA60 stores three vtable
+  pointers in turn and ends with `if (flags & 1) free(this)`. That is three
+  nested destructors, inlined, plus gcc's hidden "delete" argument. The constant
+  3 passed when it frees the render context is the same argument in
+  `delete ctx`.
+- **Vtables.** Entity+0x18 points to 8-byte `{delta, index, pfn}` entries, the
+  first of them empty.
+
+Tested: `PlayerCallback_IdleOnPlatform`, `PlayerCallback_RidingPlatformPhysics`
+and `PlayerCallback_WalkingOnPlatform` byte-match as ordinary C++ with no
+register pins (`src/cxx/player_platform.cc`). There are no mangled names because
+the binary carries no symbols.
 
 ---
 

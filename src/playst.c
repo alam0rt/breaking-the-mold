@@ -1450,15 +1450,18 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_VerticalCollisionCheck);
  * PlayerCallback_ScaleBoundsOffset, PlayerCallback_ScaleBoundsCore
  * (j/branch-only intra-function labels with no external references;
  * merged 2026-07-03 full-ROM ref scan). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RidingPlatformPhysics);
+/* C++: src/cxx/player_platform.cc */
+INCLUDE_ASM("build/cxx", PlayerCallback_RidingPlatformPhysics);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PlatformFollowUpdate);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_WalkingOnPlatform);
+/* C++: src/cxx/player_platform.cc */
+INCLUDE_ASM("build/cxx", PlayerCallback_WalkingOnPlatform);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HandleMovementAndCollision);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_IdleOnPlatform);
+/* C++: src/cxx/player_platform.cc */
+INCLUDE_ASM("build/cxx", PlayerCallback_IdleOnPlatform);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_WalkingCollisionHandler);
 

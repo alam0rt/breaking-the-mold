@@ -68,7 +68,7 @@ EntityCallbackSlot (8 bytes):
 
 ### Vtable Progression Pattern
 
-Entities use **vtable progression** during destruction (C++ destructor chain emulation):
+Entities use **vtable progression** during destruction (an inlined C++ destructor chain):
 
 ```c
 void DestroyEntityAndFreeMemory(Entity* entity, uint flags) {

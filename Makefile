@@ -451,6 +451,24 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 	$(CPP) $(CPPFLAGS) $(DEPFLAGS) $< | $(CC1) $(CFLAGS) -o $(BUILD_DIR)/$*.s
 	$(MASPSX) $(MASPSX_FLAGS) -o $@ $(ASFLAGS) $(BUILD_DIR)/$*.s
 
+# C++ functions included into C files. The original game is C++ (its "FSM slots"
+# are gcc's pointers to member functions); src/ is still C, so each function in
+# src/cxx/*.cc is compiled with the matching cc1plus and written to
+# build/cxx/<Func>.s for INCLUDE_ASM. See tools/cxx_functions.py.
+CXX_SRCS := $(wildcard $(SRC_DIR)/cxx/*.cc)
+CXX_STAMPS := $(CXX_SRCS:$(SRC_DIR)/cxx/%.cc=$(BUILD_DIR)/cxx/%.stamp)
+
+$(BUILD_DIR)/cxx/%.stamp: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh) tools/cxx_functions.py
+	@mkdir -p $(dir $@)
+	@echo "CXX $<"
+	@$(CPP) -x c++ -P $(CPPFLAGS) $< -o $(@:.stamp=.ii)
+	@$(GCC_DIR)/cc1plus -quiet $(CFLAGS) $(@:.stamp=.ii) -o $(@:.stamp=.cc1.s)
+	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.stamp=.cc1.s) > $(@:.stamp=.maspsx.s) </dev/null
+	@$(PYTHON) tools/cxx_functions.py $< $(@:.stamp=.maspsx.s) $(BUILD_DIR)/cxx
+	@touch $@
+
+$(BUILD_DIR)/src/playst.o: $(BUILD_DIR)/cxx/player_platform.stamp
+
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script
 $(BUILD_DIR)/%.o: %.s | $(BUILD_DIR)/

@@ -17,7 +17,8 @@ PSX games like Skullmonkeys heavily use **function pointer tables** for entity b
 This was standard practice in 90s game development:
 - Entity types dispatch via `callback_table[entity_type](entity)`
 - Player states use `state_handlers[current_state](player)`
-- No virtual functions (C, not C++) - just raw pointer arithmetic
+- Entity callbacks are C++ pointers to member functions and virtual functions; see
+  "Language" in [forensic-development-methods.md](analysis/forensic-development-methods.md)
 
 ## Address Ranges in Skullmonkeys
 
