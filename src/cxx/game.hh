@@ -40,7 +40,7 @@ void EntitySetCallback(Entity *e, TickFn fn);
 void EntitySetRenderFlags(Entity *e, s32 f);
 void SetAnimationTargetFrameIndex(Entity *e, s16 frame);
 void EntityProcessCallbackQueue(Entity *e);
-void PlayEntityPositionSound(Entity *e, u32 id);
+s32 PlayEntityPositionSound(Entity *e, u32 id);
 s32 CollisionCheckWrapper(Entity *e, s32 mask, s32 ev, s32 arg);
 u8 CheckEntityBoxCollision(Entity *e, s32 mask);
 u8 IsEntityOffScreen(Entity *e);
@@ -93,9 +93,9 @@ struct Entity : EntityBase {
     TickFn render;                          /* 1C */
     CoordFn xform, yform;                   /* 24, 2C */
     SpriteContext *ctx;                     /* 34 */
-    Rect box; s16 bx0, by0, bx1, by1; u8 p48[8]; /* 38, 40 */
+    Rect box; s16 bx0, by0, bx1, by1; Rect screen; /* 38, 40, 48 */
     s32 baseScaleX, baseScaleY;             /* 50 */
-    s32 scaleX, scaleY;                     /* 58 */
+    volatile s32 scaleX, scaleY;            /* 58 */
     s32 parallax, p64; s16 x, y; u16 xf, yf; u8 p70[4]; u8 flipX, flipY, p76, p77;
     u8 p78[0x1C]; s32 p94; TickFn queued, state, onExit; /* 98, A0, A8 */
     u8 pB0[4]; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[0xA]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[0x14], pF6, pF7[9];
@@ -117,7 +117,7 @@ struct Entity : EntityBase {
     void Render() { if (render) (this->*render)(); }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[0x44 - 0x28]; s16 camX, camY; u8 p48[0x60 - 0x48]; u8 f60; u8 p61[0x84 - 0x61], level[0x146 - 0x84]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
+struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[0x44 - 0x28]; s16 camX, camY; u8 p48[0x60 - 0x48]; u8 f60; u8 p61[0x84 - 0x61], level[0x11A - 0x84], f11A, p11B[0x146 - 0x11B]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }
     u8 StageIndex() { return GetCurrentStageIndex(level); }
 };
@@ -168,6 +168,28 @@ static inline s32 SnapLeft(Entity *e, s16 x) { return (s16)(((e->ToWorldX(x) & ~
 extern "C" {
 void AddEntityToSortedRenderList(GameState *gs, Entity *e);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
+}
+
+/* A piece of debris. Leaving out the motion picks a random one. */
+enum { RANDOM_MOTION = 0x7FFFFFFF };
+struct Debris : Entity {
+    u8 p100[0xC];
+    Debris(u32 sprite, s16 x, s16 y, s32 scale, s32 vx = RANDOM_MOTION, s32 vy = RANDOM_MOTION, s32 gravity = RANDOM_MOTION);
+};
+/* A full-size sprite drawn as a layer. */
+struct LayerSprite : EntityBase {
+    u8 p1C[4];
+    struct { u8 p00[0x54], blend; } *layer; /* 20 */
+    u8 p24[0x14];
+    LayerSprite(u32 *sprites, Point pos, s16 z, u8 flag);
+};
+/* A projectile sprite. */
+struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
+extern "C" {
+void AddEntityToBothLists(GameState *gs, EntityBase *e);
+void UpdateEntitySoundPanning(Entity *e, s32 voice);
+void StopSPUVoice(s32 voice);
+extern u32 D_8009C288[], D_8009C9C4[];
 }
 
 /* A one-shot sprite effect. */

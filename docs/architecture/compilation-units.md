@@ -69,6 +69,27 @@ function names and calls, not from a mark. In the same way the last copy
 separates level, blbacc and sound from lvlload, entinit and cheats, somewhere in
 `8007BFB8-8007D1D0`.
 
+### The game was built with `-O3`
+
+Our build uses `-O2`; the original used `-O3`, which also inlines small functions
+that are not marked `inline`.
+
+- In Finn, `OnEventJump` calls `OnEventHurt`, which calls `OnEvent`. Written that
+  way, all 16 C++ functions in `finn.cc` match at `-O3`; at `-O2` two fail. Marking
+  them `inline` does not explain it: gcc moves such functions to the end of the
+  file, and in the ROM they sit in their normal places.
+- At `-O3` the pooled constants also come out in the ROM's order.
+- In the gameplay files, small functions defined earlier in the same file are almost
+  never called; the calls were inlined. The exceptions known are
+  `InitEntityDataPointers`, `SetEntityAnimationState` and `CheckTileCollisionOverride`.
+- Every C++ function matched so far (119) still matches at `-O3`. Of 1,150 C
+  functions, 2 change: `LookupSpriteById` and `FreeAllLayerRenderSlotsWrapper`.
+  Both are in ranges marked (*), so a file boundary probably separates them from
+  the function they call.
+
+The build flags have not been changed. Until they are, C++ files use inline
+helpers where the original relied on `-O3`.
+
 ### What the move corrected
 
 - `InitFadeOverlayEntity` starts at `0x80027FD8`; we had it 0x30 bytes late, in the

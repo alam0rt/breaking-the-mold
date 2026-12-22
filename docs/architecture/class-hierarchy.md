@@ -60,6 +60,21 @@ SpriteContext (`80010384`), tilemaps (`80010354`, `80010364`, `80010374`), spotl
 (`80010AE8`, `80010B00`), star (`80010B18`), VRAM overlay (`80010B68`) and quad
 (`80010B98`).
 
+## Two complete files: Runn and Finn
+
+`src/cxx/runn.cc` and `src/cxx/finn.cc` hold every function of their original files
+as classes, except the private base-class copies at the end. From them the compiler also produces, in ROM order, the generated
+destructors after the last function, the pooled constants and the vtables.
+
+- `Runn` is the player of the auto-running level: the pad moves it up and down
+  and any face button fires. `RunnDeath` is the effect that replaces
+  it: it throws debris and then ends the level.
+- `Finn` steers left and right and carries a second sprite, shown while `hurt` is
+  set. A hit from above sets `hurt`; a hit with argument 1 kills. Jumping while hurt
+  drops something and clears it.
+- `Entity::scaleX` and `scaleY` are `volatile`. `RunnDeath` stores each one and reads it
+  straight back, and all 34 other uses matched so far agree.
+
 ## Object sizes, from `new`
 
 | Class | Size | Class | Size |

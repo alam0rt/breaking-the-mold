@@ -1,3 +1,8 @@
+/*
+ * src/cxx/finn.cc holds this file as C++ classes (all but the private base-class
+ * copies at the end) and every function matches. The functions still written in
+ * C here are the ones the PC port compiles.
+ */
 #include "common.h"
 #include "functions.h"
 #include "Game/entity.h"
@@ -6,7 +11,7 @@
 
 extern u8 *g_pBlbHeapBase;
 
-INCLUDE_ASM("asm/nonmatchings/finn", CreateFinnPlayerEntity);
+INCLUDE_ASM("build/cxx", CreateFinnPlayerEntity); /* src/cxx/finn.cc */
 
 extern u8 D_80011E14[];
 void FinnDestroyWithSoundCleanup(u8 *e, s32 flags) {
@@ -18,31 +23,31 @@ void FinnDestroyWithSoundCleanup(u8 *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnMainTickCallback);
+INCLUDE_ASM("build/cxx", FinnMainTickCallback); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FINN_CollisionHandler);
+INCLUDE_ASM("build/cxx", FINN_CollisionHandler); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnCollisionEventHandler);
+INCLUDE_ASM("build/cxx", FinnCollisionEventHandler); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnCollisionEventHandler_Alt);
+INCLUDE_ASM("build/cxx", FinnCollisionEventHandler_Alt); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnDamageEventHandler);
+INCLUDE_ASM("build/cxx", FinnDamageEventHandler); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FINN_ApplyHorizontalVelocity);
+INCLUDE_ASM("build/cxx", FINN_ApplyHorizontalVelocity); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnStateIdle);
+INCLUDE_ASM("build/cxx", FinnStateIdle); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnState_Spawn);
+INCLUDE_ASM("build/cxx", FinnState_Spawn); /* src/cxx/finn.cc */
 
 /* FinnSetTurnState @ 0x80074C84 - marks the turn, installs the collision
  * handler and turn sprite, and queues FinnState_Spawn. */
 INCLUDE_ASM("build/cxx", FinnSetTurnState); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnSetInitState);
+INCLUDE_ASM("build/cxx", FinnSetInitState); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnSetActiveState);
+INCLUDE_ASM("build/cxx", FinnSetActiveState); /* src/cxx/finn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/finn", FinnAnimationEndCallback);
+INCLUDE_ASM("build/cxx", FinnAnimationEndCallback); /* src/cxx/finn.cc */
 
 /* Accessors for the input pointer at +0x100; nothing calls them. */
 void *FinnGetInput(u8 *e) {

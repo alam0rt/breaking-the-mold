@@ -293,7 +293,6 @@ void UniverseEnemaKillAllEnemies(Player *p) {
 }
 }
 
-struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
 
 extern "C" {
 u32 GetLevelFlags(void *level);

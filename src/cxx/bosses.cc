@@ -6,8 +6,6 @@
  */
 #include "game.hh"
 
-extern "C" void StopSPUVoice(s32 handle);
-
 struct MonkeyMageBase : Entity { ~MonkeyMageBase() { } };
 struct MonkeyMage : MonkeyMageBase {
     u8 p100[0x14];

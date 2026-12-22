@@ -1,3 +1,8 @@
+/*
+ * src/cxx/runn.cc holds this file as C++ classes (all but the private base-class
+ * copies at the end) and every function matches. The functions still written in
+ * C here are the ones the PC port compiles.
+ */
 #include "common.h"
 #include "functions.h"
 #include "Game/entity.h"
@@ -6,11 +11,11 @@
 
 extern u8 *g_pBlbHeapBase;
 
-INCLUDE_ASM("asm/nonmatchings/runn", InitScaledSpriteEntity);
+INCLUDE_ASM("build/cxx", InitScaledSpriteEntity); /* src/cxx/runn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/runn", BossCollision_SpawnDebrisAndLayers);
+INCLUDE_ASM("build/cxx", BossCollision_SpawnDebrisAndLayers); /* src/cxx/runn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/runn", CreateRunnPlayerEntity);
+INCLUDE_ASM("build/cxx", CreateRunnPlayerEntity); /* src/cxx/runn.cc */
 
 extern u8 D_80011DB4[];
 void EntityDestructor_WithSPUStopAndFree(u8 *e, s32 flags) {
@@ -60,9 +65,9 @@ s32 RunnEventHandler_QueueProcess(Entity *e, s32 eventId, s32 a2, s32 a3) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/runn", RunnVerticalMovementUpdate);
+INCLUDE_ASM("build/cxx", RunnVerticalMovementUpdate); /* src/cxx/runn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/runn", RunnSteeringTick);
+INCLUDE_ASM("build/cxx", RunnSteeringTick); /* src/cxx/runn.cc */
 
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 
@@ -83,11 +88,11 @@ void RunnSetIdleState(u8 *e) {
     SetEntitySpriteId((Entity *)e, SPR_KLAYMEN_YNT_SUB_IDLE, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/runn", RunnSetInitState);
+INCLUDE_ASM("build/cxx", RunnSetInitState); /* src/cxx/runn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/runn", RunnSetActiveState);
+INCLUDE_ASM("build/cxx", RunnSetActiveState); /* src/cxx/runn.cc */
 
-INCLUDE_ASM("asm/nonmatchings/runn", RunnAnimationEndCallback);
+INCLUDE_ASM("build/cxx", RunnAnimationEndCallback); /* src/cxx/runn.cc */
 
 /* Accessors for the input pointer at +0x100; nothing calls them. */
 void *RunnGetInput(u8 *e) {
@@ -98,7 +103,7 @@ void RunnSetInput(u8 *e, void *input) {
     *(void **)(e + 0x100) = input;
 }
 
-INCLUDE_ASM("asm/nonmatchings/runn", DestroyEntityWithFlags);
+INCLUDE_ASM("build/cxx", DestroyEntityWithFlags); /* src/cxx/runn.cc */
 
 void NopStub_8007408c(void) {
 }
