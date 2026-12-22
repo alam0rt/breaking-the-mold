@@ -21,6 +21,32 @@ struct FlyingBird : Entity {
     void Flap() asm("FinnSubState_AnimateAndQueueIdle");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FinnSubEvent_ProcessQueueOnReady");
 };
+FlyingBird::FlyingBird(Player *p) : Entity(D_8009C3C4, 0x3E7, 0, 0) {
+    p10D = 1;
+    idle = 1;
+    owner = p;
+    allocSize = 0x3E9;
+    SetTick((TickFn)&FlyingBird::Near);
+    SetXform(&Entity::ScaleX);
+    SetYform(&Entity::ScaleY);
+    if (g_pPlayerState->p18) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
+    s32 a = scaleX, b = scaleX, c = scaleX;
+    scaleY = a;
+    baseScaleX = b;
+    baseScaleY = c;
+    vx = 0;
+    vy = 0;
+    xf = 0;
+    yf = 0;
+    p10C = 0;
+    s32 off = owner->flipX ? 0x14 : -0x14;
+    x = owner->X() + off;
+    Rect box2 = owner->Box();
+    s32 ty = owner->Y() + (u16)box2.t;
+    ty -= 10;
+    y = ty;
+    EntitySetState(this, (TickFn)&FlyingBird::Rest);
+}
 void FlyingBird::Near() {
     s32 off = owner->flipX ? 0x14 : -0x14;
     s16 px = owner->X() + off;

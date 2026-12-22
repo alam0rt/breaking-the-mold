@@ -2930,7 +2930,7 @@ void FinnDispatchGsEventOnFlag(Entity *e) {
     fn((void *)((u8 *)gs + adj), 3, arg, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", CreateYellowBirdEntity);
+INCLUDE_ASM("build/cxx", CreateYellowBirdEntity); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_FollowPlayerWithInterpolation); /* src/cxx/playst_follow.cc */
 

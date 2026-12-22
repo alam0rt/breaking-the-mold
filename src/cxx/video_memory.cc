@@ -67,6 +67,32 @@ void ProcessPendingVRAMSlotFrees(Screen *s) {
         }
     }
 }
+s16 CalculateVRAMCoordinates(Screen *s, Corner *at, u8 deep) {
+    s16 n = s->cell;
+    s32 all = n;
+    s32 q = all / 176;
+    u8 col = all % 176;
+    u8 row = q;
+    u8 bits = deep;
+    s32 fits;
+    if (bits == 1) fits = (u8)col < 0xAF;
+    else if (bits == 2) fits = (u8)col < 0xAD;
+    else goto out;
+    if (!fits) {
+        s32 over = (u8)col - 0xB0;
+        s->cell = n - over;
+        col = 0;
+        row = q + 1;
+    }
+out:
+    u16 left = s->w;
+    at->y = (u8)row * 16;
+    at->x = left + (u8)col * 4;
+    if (deep == 0) s->cell += 1;
+    else if (deep == 1) s->cell += 2;
+    else s->cell += 4;
+    return n;
+}
 void InitHeapFreeList(Screen *s) {
     u8 *start = s->start;
     u32 n = s->bytes >> 4;

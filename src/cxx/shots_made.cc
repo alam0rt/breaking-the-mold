@@ -12,8 +12,8 @@
  * @symbol _vt.9FirstShot D_80011588
  * @symbol __8SpinShotssUci InitEntity_ScaledAnimated1
  * @symbol _vt.8SpinShot D_80011548
- * @symbol __8AimedShotssiii InitHomingProjectileEntity
- * @symbol _vt.8AimedShot D_80011508
+ * @symbol __9AimedShotssiii InitHomingProjectileEntity
+ * @symbol _vt.9AimedShot D_80011508
  * @symbol __8SoftBallssUc InitEntity_ScaledSprite2
  * @symbol _vt.8SoftBall D_800113C8
  * @symbol __9SpikyBallssUcUc InitJoeHeadJoeBallSpiky

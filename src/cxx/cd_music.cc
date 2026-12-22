@@ -63,6 +63,37 @@ static inline u8 Start() {
     if (CdControl(0x1B, &D_8009B43C[track].pos, 0) == 1) return 1;
     return 0;
 }
+static inline u8 Seek(s32 *starts) { at = starts[track]; if (CdControl(0x1B, &D_8009B43C[track].pos, 0) == 1) return 1; return 0; }
+s32 PlayCDAudioTrack(u8 a, u8 channel) {
+    if (filesFound) {
+        s32 which = a;
+        u16 whole = D_8009B3EC[which * 8 + channel];
+        u16 length;
+        track = a;
+        if (channel) length = whole - 2;
+        else length = whole - 3;
+        end = D_8009B3D8[which] + length * 8;
+        mode[0] = 0xC0;
+        CdControl(0xE, modeAt, 0);
+        s32 *starts = D_8009B3D8;
+        s32 tries = 8;
+        s32 ok;
+again:
+        ok = Seek(starts);
+        tries--;
+        if (ok) goto found;
+        if (tries) goto again;
+    }
+    return 0;
+found:
+    mode[0] = 0xC8;
+    CdControl(0xE, modeAt, 0);
+    filter[0] = 1;
+    filter[1] = channel;
+    s32 done = CdControlB(0xD, filterAt, replyAt);
+    playing = 1;
+    return done;
+}
 s32 ProcessCDStreamState() {
     if (paused) {
         CdControl(9, 0, 0);

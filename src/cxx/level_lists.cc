@@ -254,3 +254,32 @@ void SpawnEntitiesAlternateSystem(GameState *gs) {
     }
 }
 }
+
+/* Each animated tile gets its picture from one hidden sprite. */
+static inline void GetUV(SpriteContext *c, u8 *u, u8 *v) { *u = c->p30; *v = c->p31; }
+extern "C" void InitAnimatedTileEntities(GameState *gs) {
+    Entity *maker = 0;
+    SpriteContext *c = 0;
+    u8 across;
+    u8 *flags = GetTileSizeFlags(gs->level);
+    for (s16 i = 1; i < gs->f104; i++) {
+        if (flags[i - 1] & 4) {
+            u32 n = GetAnimatedTileData(gs->level, i) - 1;
+            if (!maker) {
+                maker = new HiddenActor;
+                AddEntityToSortedRenderList(gs, maker);
+                c = maker->ctx;
+                across = (u32)(c->d04 + 15) >> 4;
+            }
+            u32 row = n / across;
+            u32 col = n % across;
+            ((TileInfo *)gs->tiles)[i].tpage = c->tpage;
+            ((TileInfo *)gs->tiles)[i].clut = c->clutUsed;
+            Corner at;
+            GetUV(c, &at.u, &at.v);
+            ((TileInfo *)gs->tiles)[i].u = at.u + col * 16;
+            ((TileInfo *)gs->tiles)[i].v = at.v + row * 16;
+            ((TileInfo *)gs->tiles)[i].semi = 1;
+        }
+    }
+}

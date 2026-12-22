@@ -1467,7 +1467,7 @@ void JoeHeadJoeState_Hit(JoeHeadJoeEntity *e) {
     *(CallbackSlot *)&e->sprite.queuedStateMarker = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeMoveAndCheckAttack);
+INCLUDE_ASM("build/cxx", JoeHeadJoeMoveAndCheckAttack); /* src/cxx/boss_make.cc */
 
 void JoeHeadJoeClearVoiceAlt(JoeHeadJoeEntity *e) {
     e->voiceHandle = -1;

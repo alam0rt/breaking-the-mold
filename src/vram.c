@@ -35,7 +35,7 @@ INCLUDE_ASM("build/cxx", FreeCLUTSlot); /* src/cxx/palettes.cc */
 
 INCLUDE_ASM("build/cxx", ProcessPendingVRAMSlotFrees); /* src/cxx/video_memory.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", CalculateVRAMCoordinates);
+INCLUDE_ASM("build/cxx", CalculateVRAMCoordinates); /* src/cxx/video_memory.cc */
 
 void InitHeapConfig(HeapConfigOwner *base, u8 *ptr, u32 size) {
     base->heapStart = ptr;

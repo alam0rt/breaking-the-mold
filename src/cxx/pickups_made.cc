@@ -97,6 +97,36 @@ struct ClayPickup : Pickup {
     ClayPickup(SpawnDef *s);
     ~ClayPickup();
 };
+ClayPickup::ClayPickup(SpawnDef *s) : Pickup(0xB8700CA1, s, 1, 0) {
+    allocSize = 0x458;
+    SetTick((TickFn)&ClayPickup::Tick);
+    ctx->SetBlend(1);
+    SetAnimationFrameIndex(this, rand() & 7);
+    s32 spare[3];                           /* never used; keeps c where the ROM has it */
+    Rgb c;
+    SpriteContext *k = ctx;
+    c.r = k->r;
+    c.g = k->g;
+    c.b = k->b;
+    s16 v;
+    v = rand() % 48;
+    v = v + Low(c.r);
+    if (v < 0) v = 0;
+    else if (v > 255) v = 255;
+    c.r = v;
+    v = rand() % 48;
+    v = v + Low(c.g);
+    if (v < 0) v = 0;
+    else if (v > 255) v = 255;
+    c.g = v;
+    v = rand() % 48;
+    v = v + Low(c.b);
+    if (v < 0) v = 0;
+    else if (v > 255) v = 255;
+    SpriteContext *q = ctx;
+    c.b = v;
+    q->SetColour(c.r, c.g, c.b);
+}
 
 /* Drawn as a ring instead of a sprite. */
 struct HaloPickup : Pickup {

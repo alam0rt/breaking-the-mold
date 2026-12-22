@@ -1092,7 +1092,7 @@ INCLUDE_ASM("build/cxx", InitTileAttributeState); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", LoadEntitiesFromAsset501); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", InitAnimatedTileEntities);
+INCLUDE_ASM("build/cxx", InitAnimatedTileEntities); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", AddPreInitEntitiesToList); /* src/cxx/level_lists.cc */
 

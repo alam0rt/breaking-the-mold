@@ -307,7 +307,7 @@ INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.
  * permuter plateaus (base 1305 -> best 1035, no 0); needs targeted PERM macros on
  * the tint block's coloring. Close C parked in
  * tools/decomp-permuter/nonmatchings/InitClayballWithRandomColor. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitClayballWithRandomColor);
+INCLUDE_ASM("build/cxx", InitClayballWithRandomColor); /* src/cxx/pickups_made.cc */
 
 /* Single-hit clay-ball pickup tick. Runs the standard offscreen-cull
  * decor tick first; if the ball has either already been triggered

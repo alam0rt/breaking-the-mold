@@ -55,7 +55,7 @@ s32 CdSetModeAndSeek(void) {
     return CdControl(0x1B, &CD_TRACK_LOCATION_TABLE[track * 24], NULL) == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gamecd", PlayCDAudioTrack);
+INCLUDE_ASM("build/cxx", PlayCDAudioTrack); /* src/cxx/cd_music.cc */
 
 s32 StopCDAudio(void) {
     if (CD_AUDIO_ENABLED == 0) return 0;

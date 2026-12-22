@@ -395,7 +395,7 @@ void BadDogState_Bite(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitHomingProjectileEntity);
+INCLUDE_ASM("build/cxx", InitHomingProjectileEntity); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTickWithAutoDestroy); /* src/cxx/shots_made.cc */
 
