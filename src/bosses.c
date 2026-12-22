@@ -70,7 +70,7 @@ s32 EntitySetReadyFlag(BackgroundSparkleEntity *e, u16 mode) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundSparkleEntity);
+INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/mage_parts.cc */
 
 /* Per-tick fade-in/fade-out animator for background sparkle effects.
  * Counts down revealTimer from its initial value, and uses it to drive a
@@ -111,7 +111,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundSparkleEntity);
  * but cc1 reorders the e[0x101] store into a branch delay slot and inverts the
  * branch sense, and the ROM keeps a redundant `move v0,v1` copy of the stored
  * value — scheduling/coloring wall (permuter territory). Shelved. */
-INCLUDE_ASM("asm/nonmatchings/bosses", BackgroundSparkleFadeTickCallback);
+INCLUDE_ASM("build/cxx", BackgroundSparkleFadeTickCallback); /* src/cxx/mage_parts.cc */
 
 s32 BackgroundSparkleContactEventHandler(BackgroundSparkleEntity *sparkle, u32 ev) {
     if ((ev & 0xFFFF) == EVT_ANIM_END) {
@@ -220,7 +220,7 @@ extern EntityCallback SHRINEY_GUARD_FINISH_ATTACK_STATE_CALLBACK asm("D_800A5C1C
 extern u32   JOE_HEAD_JOE_ATTACK_TIMEOUT_STATE_MARKER asm("D_800A5C20");
 extern EntityCallback JOE_HEAD_JOE_ATTACK_TIMEOUT_STATE_CALLBACK asm("D_800A5C24");
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitMonkeyMageLightningEntity);
+INCLUDE_ASM("build/cxx", InitMonkeyMageLightningEntity); /* src/cxx/mage_parts.cc */
 
 /* Standard entity tick + ready-flag check: when +0x101 is set, notify the
  * GameState event FSM (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg

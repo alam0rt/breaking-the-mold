@@ -33,7 +33,7 @@ INCLUDE_ASM("build/cxx", AllocateCLUTSlot); /* src/cxx/palettes.cc */
 
 INCLUDE_ASM("build/cxx", FreeCLUTSlot); /* src/cxx/palettes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", ProcessPendingVRAMSlotFrees);
+INCLUDE_ASM("build/cxx", ProcessPendingVRAMSlotFrees); /* src/cxx/video_memory.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vram", CalculateVRAMCoordinates);
 
@@ -50,7 +50,7 @@ INCLUDE_ASM("build/cxx", AllocateFromHeap); /* src/cxx/heap_get.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vram", FreeFromHeap);
 
-INCLUDE_ASM("asm/nonmatchings/vram", InitHeapFreeList);
+INCLUDE_ASM("build/cxx", InitHeapFreeList); /* src/cxx/video_memory.cc */
 
 /* Fill the entire heap region with a 32-bit pattern. Uses the heap
  * start pointer + size from base+0xA640/0xA644 (HeapConfigOwner) to

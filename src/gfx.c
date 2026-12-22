@@ -104,4 +104,4 @@ void WaitForVBlankIfNeeded(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gfx", SwapBuffersAndClearOT);
+INCLUDE_ASM("build/cxx", SwapBuffersAndClearOT); /* src/cxx/video_memory.cc */

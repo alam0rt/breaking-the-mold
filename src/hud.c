@@ -47,7 +47,7 @@ HUDEntityHeader *InitHUDEntity(HUDEntityHeader *e) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud", UpdateInputState);
+INCLUDE_ASM("build/cxx", UpdateInputState); /* src/cxx/controller.cc */
 
 /* Aim the InputState's replay pointers at a demo/replay data base: frame
  * count word at +0, RLE entry array at +4. (Also used by InitHUDEntity —

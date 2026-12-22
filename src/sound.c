@@ -27,7 +27,7 @@ u8  CD_STREAM_ACTIVE asm("D_800A6085");
 u8  AUDIO_PITCHES_MUTED asm("D_800A6087");
 u8  ACTIVE_SPU_VOICE_MASK asm("D_800A6088");
 
-INCLUDE_ASM("asm/nonmatchings/sound", InitSPUDefaults);
+INCLUDE_ASM("build/cxx", InitSPUDefaults); /* src/cxx/sound_setup.cc */
 
 INCLUDE_ASM("build/cxx", UploadAudioToSPU); /* src/cxx/sound_bank.cc */
 

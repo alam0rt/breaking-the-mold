@@ -102,7 +102,7 @@ INCLUDE_ASM("build/cxx", RemoveFromZOrderList); /* src/cxx/blb.cc */
  * update list at GameState+0x1C, dispatches each entity's tick vtable,
  * fires UpdateCameraPositionSmooth once at the player anchor (state >=
  * 0x7D0), runs DeferredEntityRemoval after each, bumps frame counter +0x10C. */
-INCLUDE_ASM("asm/nonmatchings/blb", EntityTickLoopWithCamera);
+INCLUDE_ASM("build/cxx", EntityTickLoopWithCamera); /* src/cxx/level_lists.cc */
 
 /* Single-entity removal path used inside the tick loop. If the kill-request
  * fields at +0x34/+0x38 are set, drops from update / render / tick lists,
@@ -964,11 +964,11 @@ INCLUDE_ASM("build/cxx", BroadcastPointCollision); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("build/cxx", BroadcastBoxCollision); /* src/cxx/box_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayer);
+INCLUDE_ASM("build/cxx", SendMessageToPlayer); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayerVariant);
+INCLUDE_ASM("build/cxx", SendMessageToPlayerVariant); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", TestPointAgainstEntities);
+INCLUDE_ASM("build/cxx", TestPointAgainstEntities); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", CheckBoxCollision); /* src/cxx/box_events.cc */
 
@@ -1021,7 +1021,7 @@ out_of_bounds:
 
 INCLUDE_ASM("build/cxx", SpawnOnScreenEntities); /* src/cxx/spawn_near.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", CleanupDeadEntities);
+INCLUDE_ASM("build/cxx", CleanupDeadEntities); /* src/cxx/level_lists.cc */
 
 /* Screen-bounds cull test: returns 1 if the entity's world position
  * (+0x44/+0x46) is more than 16px outside the box (x1,y1,x2,y2 s16 quad),
@@ -1052,7 +1052,7 @@ s32 IsEntityOffScreen_EntityLoop(u8 *e, s16 *box) {
  * a1 with negative offsets) and hoists the count!=0 test into the loop head;
  * single-pointer C restructures the loop (different size, shifts downstream).
  * Permuter/two-IV territory — shelved. */
-INCLUDE_ASM("asm/nonmatchings/blb", CheckTriggerZoneCollision);
+INCLUDE_ASM("build/cxx", CheckTriggerZoneCollision); /* src/cxx/level_lists.cc */
 
 /* Marks the level background colour as valid (+0x130 = 1) and copies the RGB
  * triple from the level's tile header into the entity at +0x131..+0x133. */
@@ -1088,13 +1088,13 @@ void InitPlayerSpawnPosition(u8 *entity) {
 
 INCLUDE_ASM("build/cxx", InitLayersAndTileState); /* src/cxx/level_layers.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", InitTileAttributeState);
+INCLUDE_ASM("build/cxx", InitTileAttributeState); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", LoadEntitiesFromAsset501);
+INCLUDE_ASM("build/cxx", LoadEntitiesFromAsset501); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", InitAnimatedTileEntities);
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPreInitEntitiesToList);
+INCLUDE_ASM("build/cxx", AddPreInitEntitiesToList); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", LoadTileDataToVRAM); /* src/cxx/tile_loading.cc */
 
