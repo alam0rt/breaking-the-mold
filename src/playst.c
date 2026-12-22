@@ -832,7 +832,7 @@ check:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_IdleInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_IdleInputHandler); /* src/cxx/playst_input.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunStartInputHandler);
 
@@ -861,7 +861,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_RunFastInputHandler); /* src/cxx/playst_
 INCLUDE_ASM("build/cxx", PlayerCallback_PushWallInputHandler); /* src/cxx/playst_input.cc */
 
 /* PlayerCallback_JumpInputAndCounters: unit spans 0x800602E0..0x800605D8 — absorbs former split symbols PlayerCallback_JumpDirectionAndCounters (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_JumpInputAndCounters);
+INCLUDE_ASM("build/cxx", PlayerCallback_JumpInputAndCounters); /* src/cxx/playst_input.cc */
 
 
 /* PlayerCallback_JumpTickHandler: unit spans 0x800605D8..0x80060890 — absorbs former split symbols PlayerCallback_SetStateAndUpdateCounters, PlayerCallback_JumpCounterUpdate (Ghidra labels with no external references; merged 2026-07-02). */
@@ -2085,7 +2085,7 @@ void PlayerStateInit_HurtKnockbackUpLeft(PlayerEntity *e) {
     PlayerStateInit_Hurt(e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_Hurt);
+INCLUDE_ASM("build/cxx", PlayerStateInit_Hurt); /* src/cxx/playst_hurt.cc */
 
 u32 PlayerLevelExitMarker asm("D_800A5F2C");
 EntityCallback PlayerLevelExitFn asm("D_800A5F30");
@@ -2378,7 +2378,7 @@ void PlayerState_SuperWillieComplete(PlayerEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_WakeUp);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ReturnToPhartHeadBody);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ReturnToPhartHeadBody); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerEnterShrinkZone); /* src/cxx/playst.cc */
 

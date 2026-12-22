@@ -1574,7 +1574,7 @@ void KloggUpdateWithTimer(KloggBossEntity *e) {
     EntityUpdateCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggEventHandler);
+INCLUDE_ASM("build/cxx", KloggEventHandler); /* src/cxx/klogg_events.cc */
 
 s32 EntityCollision_EnemyHitWithCallback(Entity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;

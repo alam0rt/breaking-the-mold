@@ -15,6 +15,15 @@
  * @const PlayerStateInit_ContinueShootRunning D_800A5E08
  * @const PlayerStateInit_Turn D_800A5E18
  * @const PlayerStateInit_PushWallRelease D_800A5E60
+ * @const PlayerStateInit_ShootStanding D_800A5DF8
+ * @const PlayerStateInit_RunStart D_800A5E10
+ * @const PlayerStateInit_PushWall D_800A5E20
+ * @const PlayerStateInit_ContinueShootDucking D_800A5E28
+ * @const PlayerStateInit_DuckDown D_800A5E30
+ * @const PlayerStateInit_ShootJumping D_800A5E68
+ * @const PlayerStateInit_ChuteOpen D_800A5E70
+ * @const PlayerStateInit_ChuteClose D_800A5E78
+ * @const PlayerStateInit_ChuteTurn D_800A5E80
  */
 #include "game.hh"
 
@@ -32,6 +41,14 @@ struct PlayerInputStates : Player {
     void ContinueShootRunning() asm("PlayerStateInit_ContinueShootRunning");
     void Turn() asm("PlayerStateInit_Turn");
     void PushWallRelease() asm("PlayerStateInit_PushWallRelease");
+    void ShootStanding() asm("PlayerStateInit_ShootStanding");
+    void RunStart() asm("PlayerStateInit_RunStart");
+    void ContinueShootDucking() asm("PlayerStateInit_ContinueShootDucking");
+    void DuckDown() asm("PlayerStateInit_DuckDown");
+    void ShootJumping() asm("PlayerStateInit_ShootJumping");
+    void ChuteOpen() asm("PlayerStateInit_ChuteOpen");
+    void ChuteClose() asm("PlayerStateInit_ChuteClose");
+    void ChuteTurn() asm("PlayerStateInit_ChuteTurn");
 };
 
 extern "C" {
@@ -50,7 +67,99 @@ static inline u8 HasHeadroom(Player *p) {
     return tile != 0x65;
 }
 
+/* Any of the four shoulder buttons. */
+static inline u8 PressedShoulder(Player *p) {
+    u8 any = 0;
+    u16 pressed = p->pInput->pressed;
+    if (pressed & 4) any = 1;
+    else if (pressed & 1) any = 1;
+    else if (pressed & 8) any = 1;
+    else if (pressed & 2) any = 1;
+    return any;
+}
+
 extern "C" {
+void PlayerCallback_IdleInputHandler(Player *p) {
+    if (g_pPlayerState->bullets && (p->pInput->pressed & g_ShootButtonMask)) {
+        if (p->isShooting) p->shotQueued = 1;
+        else EntitySetState(p, (TickFn)&PlayerInputStates::ShootStanding);
+    } else if (p->pInput->pressed & g_JumpPressMask) {
+        if (HasHeadroom(p)) {
+            if (p->isShooting) EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootJumping);
+            else EntitySetState(p, (TickFn)&PlayerInputStates::Jump);
+        }
+    } else if (!TryActivatePowerup(p)) {
+        if (p->pInput->held & 0x2000) {
+            if (CheckWallCollision(p, 0)) {
+                if (p->isShooting) {
+                    p->flipX = 0;
+                    EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootRunning);
+                } else if (p->flipX == 0) EntitySetState(p, (TickFn)&PlayerInputStates::RunStart);
+                else {
+                    p->flipX = 0;
+                    EntitySetState(p, (TickFn)&PlayerInputStates::Turn);
+                }
+            } else if (!p->isShooting && p->state != (TickFn)&Player::PushWall) {
+                p->flipX = 0;
+                EntitySetState(p, (TickFn)&Player::PushWall);
+            }
+        } else if (p->pInput->held & 0x8000) {
+            if (CheckWallCollision(p, 1)) {
+                if (p->isShooting) {
+                    p->flipX = 1;
+                    EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootRunning);
+                } else if (p->flipX == 1) EntitySetState(p, (TickFn)&PlayerInputStates::RunStart);
+                else {
+                    p->flipX = 1;
+                    EntitySetState(p, (TickFn)&PlayerInputStates::Turn);
+                }
+            } else if (!p->isShooting && p->state != (TickFn)&Player::PushWall) {
+                p->flipX = 1;
+                EntitySetState(p, (TickFn)&Player::PushWall);
+            }
+        } else if (p->pInput->held & 0x4000) {
+            if (p->isShooting) EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootDucking);
+            else EntitySetState(p, (TickFn)&PlayerInputStates::DuckDown);
+        }
+    }
+}
+
+void PlayerCallback_JumpInputAndCounters(Player *p) {
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (!p->drifting && g_pPlayerState->bullets && (p->pInput->pressed & g_ShootButtonMask)) {
+        if (p->isShooting) p->shotQueued = 1;
+        else EntitySetState(p, (TickFn)&PlayerInputStates::ShootJumping);
+    } else if (p->pInput->pressed & g_JumpPressMask) p->timer13C = 10;
+    if (p->pInput->held & g_JumpPressMask) {
+        if (p->bird && p->velY > 0 && !p->drifting) EntitySetState(p, (TickFn)&PlayerInputStates::ChuteOpen);
+    } else if (p->drifting) EntitySetState(p, (TickFn)&PlayerInputStates::ChuteClose);
+    if (p->jumpHold) {
+        p->jumpHold--;
+        p->velX = p->altSpeed;
+    } else if (p->pInput->held & 0x2000) {
+        p->velX = p->maxVel;
+        if (p->drifting && p->flipX) {
+            p->flipX = 0;
+            EntitySetState(p, (TickFn)&PlayerInputStates::ChuteTurn);
+        } else p->flipX = 0;
+    } else if (p->pInput->held & 0x8000) {
+        p->velX = -p->maxVel;
+        if (p->drifting && !p->flipX) {
+            p->flipX = 1;
+            EntitySetState(p, (TickFn)&PlayerInputStates::ChuteTurn);
+        } else p->flipX = 1;
+    }
+    if (p->bounceLock) {
+        p->bounceLock--;
+        p->landingTimer--;
+        p->cushion = -0x1200;
+    } else if (p->landingTimer) {
+        p->landingTimer--;
+        if (p->pInput->held & g_JumpPressMask) p->cushion = -0x1200;
+        else if (p->velY < -0x48000) p->velY = -0x48000;
+    }
+}
+
 void PlayerCallback_RunFastInputHandler(Player *p) {
     u16 fwd = 0x2000;
     if (p->flipX) fwd = 0x8000;

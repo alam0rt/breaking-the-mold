@@ -585,7 +585,7 @@ void StartAnimSequence4C(SpriteEntity *e) {
     StartAnimationSequence(e, (s32)ENEMY_ANIM_SEQUENCE_4C_DATA, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitPathFollowingEnemy);
+INCLUDE_ASM("build/cxx", InitPathFollowingEnemy); /* src/cxx/path_enemy.cc */
 
 void DestroySoundEmitterEntity(SoundEmitterEntity *e, u32 flags) {
     e->sprite.base.collisionVtable = &PATH_ENEMY_SOUND_VTABLE;
@@ -1470,7 +1470,7 @@ void SoundEmitterIdleTickCallback(Entity *e) {
     CollisionCheckWrapper(e, 2, 0x1000, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityPathFollowerWithTriggerZone);
+INCLUDE_ASM("build/cxx", EntityPathFollowerWithTriggerZone); /* src/cxx/drifting.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitPokeMonkey);
 

@@ -54,7 +54,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
  * draft matches 200/200 instructions and opcode set; ~80 lines of scheduling /
  * stack-layout / coloring remain (needs permuter). Draft + analysis kept in
  * docs/analysis/decomp-drafts/RenderRotatedTexturedQuad.c. */
-INCLUDE_ASM("asm/nonmatchings/effects", RenderRotatedTexturedQuad);
+INCLUDE_ASM("build/cxx", RenderRotatedTexturedQuad); /* src/cxx/effects_turned.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitMenuSpriteEntity);
 
@@ -460,7 +460,7 @@ SpriteEntity *InitPlayerDeathParticle(SpriteEntity *e, s32 spawnArg) {
 
 INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPlayerSparkParticle);
+INCLUDE_ASM("build/cxx", InitPlayerSparkParticle); /* src/cxx/effects_spark.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", ParticleMovementAndFadeTick);
 
@@ -547,7 +547,7 @@ Entity *InitMenuItemEntity(Entity *e) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderSpotlightBeamEffect);
+INCLUDE_ASM("build/cxx", RenderSpotlightBeamEffect); /* src/cxx/effects_turned.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitMenuEntityWithChildAndParams);
 
