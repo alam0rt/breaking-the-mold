@@ -12,6 +12,8 @@
  * @symbol __8FrameRef      ZeroEntityField
  * @symbol __11OwnedSpritesssUc PrepareSpriteVRAMSlotForContext
  * @symbol __9SpriteRefUi   InitSpriteContextWrapper
+ * @symbol __11HiddenActor         InitPlayerEntity
+ * @symbol _vt.11HiddenActor       D_800103AC
  */
 #include "game.hh"
 
@@ -209,24 +211,15 @@ void CheckEntityPointCollisionWithOffsets(Entity *e, u16 mask, u16 ev, s32 arg) 
 }
 }
 
-/* A sprite that follows the camera or the level (IsFixed). */
-struct ScreenSprite : EntityBase {
-    void *frameList; SpriteContext *ctx;    /* 1C, 20 */
-    s16 dx, dy, p28, p2A, x, y; u8 frame, p31, fixed; /* 24 .. 32 */
-    void Place() asm("UpdateEntityScreenPosition");
+/* An invisible stand-in at the centre of the screen. */
+struct HiddenActor : Entity {
+    HiddenActor();
+    s16 WorldXOf(s16 v) asm("GetWorldPositionX");
+    s16 WorldYOf(s16 v) asm("GetWorldPositionY");
 };
-struct FrameEntry { s32 texture, p4, p8, pC; };
-void ScreenSprite::Place() {
-    if (ctx) {
-        if (fixed) {
-            ctx->d00 = x + dx;
-            ctx->d02 = y + dy;
-        } else {
-            s32 cx = g_pGameState->camX;
-            ctx->d00 = dx + (x - cx);
-            s32 cy = g_pGameState->camY;
-            ctx->d02 = dy + (y - cy);
-        }
-        *(s32 *)&ctx->vram = ((FrameEntry *)frameList)[frame].texture;
-    }
+HiddenActor::HiddenActor() : Entity(0x21842018, 10000, 160, 120, 0) {
+    SetTick((TickFn)&Entity::Update);
+    if (ctx) ctx->visible = 0;
+    SetXform((CoordFn)&HiddenActor::WorldXOf);
+    SetYform((CoordFn)&HiddenActor::WorldYOf);
 }

@@ -18,27 +18,6 @@ typedef struct LevelFlagsOwner {
     /* 0x84 */ u8 levelFlagsContext[1];
 } LevelFlagsOwner;
 
-typedef struct PlayerVehicleLink {
-    /* 0x000 */ u8 pad0[0x100];
-    /* 0x100 */ s32 speed;
-} PlayerVehicleLink;
-
-typedef struct PlayerVehicleHud {
-    /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ s32 speed;
-} PlayerVehicleHud;
-
-typedef struct PlayerVehicleEntity {
-    /* 0x000 */ u8 pad0[0x2C];
-    /* 0x02C */ PlayerVehicleLink *vehicle;
-    /* 0x030 */ u8 pad30[0x54];
-    /* 0x084 */ u8 levelFlagsContext[1];
-    /* 0x085 */ u8 pad85[0xBB];
-    /* 0x140 */ s32 speed;
-    /* 0x144 */ u8 pad144[8];
-    /* 0x14C */ PlayerVehicleHud *hud;
-} PlayerVehicleEntity;
-
 typedef struct AlternateEntitySlot {
     /* 0x00 */ u8 pad0[0x3C];
     /* 0x3C */ s32 spawned;

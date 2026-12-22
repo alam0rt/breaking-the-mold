@@ -88,6 +88,8 @@ struct EntityBase {
     HEAP_DELETE
     EntityBase();
     EntityBase(s16 z);
+    void SetTick(TickFn f) { tick = f; }
+    void SetEvent(EventFn f) { event = f; }
     virtual ~EntityBase() { }               /* vptr 18 */
 };
 static inline s16 Unscale(s16 v, s32 sc) { return (v << 16) / sc; }
@@ -130,8 +132,6 @@ struct Placed : EntityBase {
     Rect Box() { return box; }
     void SetXform(CoordFn f) { xform = f; }
     void SetYform(CoordFn f) { yform = f; }
-    void SetTick(TickFn f) { tick = f; }
-    void SetEvent(EventFn f) { event = f; }
     void SetRender(TickFn f) { render = f; }
     /* cc1plus here will not put a volatile access in, or move code past one
        into, a delay slot; the original compiler did in two functions. */

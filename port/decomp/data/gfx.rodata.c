@@ -9,13 +9,6 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-/* UNRESOLVED mid-function label 0x80025920 (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_80025920(void) {}
-/* UNRESOLVED mid-function label 0x80025928 (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_80025928(void) {}
-
 extern char DestroyEntity[];
 extern char DestroyEntityAndFreeMemory[];
 extern char EntityDestructor_DestroyAllChildEntities[];
@@ -37,6 +30,8 @@ extern char EntityRemoval[];
 extern char FreeResourceType4[];
 extern char FreeTextureResource[];
 extern char FreeWithCallback[];
+extern char GameStateEmpty1[];
+extern char GameStateEmpty2[];
 extern char MenuEntityDestroyCallback[];
 extern char NopStub_800207d4[];
 extern char NopStub_800207dc[];
@@ -215,7 +210,7 @@ void *g_EntityVtable_SimpleDestruct[8] = {
     0,
     (void *)DestroyEntity,
     0,
-    (void *)unresolved_80025928  /* UNRESOLVED 0x80025928 */,
+    (void *)GameStateEmpty2,
     0,
     (void *)EntityRemoval
 };
@@ -226,9 +221,9 @@ void *g_EntityVtable_LevelDestroy[8] = {
     0,
     (void *)EntityDestructor_Simple2,
     0,
-    (void *)unresolved_80025928  /* UNRESOLVED 0x80025928 */,
+    (void *)GameStateEmpty2,
     0,
-    (void *)unresolved_80025920  /* UNRESOLVED 0x80025920 */
+    (void *)GameStateEmpty1
 };
 
 void *D_8001050C[8] = {

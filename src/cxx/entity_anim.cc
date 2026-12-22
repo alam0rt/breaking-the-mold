@@ -117,11 +117,9 @@ void UpdateSpriteFrameData(Entity *e) {
     if (e->pFE) e->animFrame *= 2;
     e->box = f->box;
     e->stepDX = f->dx;
-    s32 dx = e->stepDX;
-    s32 sx = (dx * 0x10000) / e->animFrame;
+    s32 sx = ((*(s16 *)&e->stepDX) << 16) / e->animFrame;
     e->stepDY = f->dy;
-    s32 dy = e->stepDY;
-    s32 sy = (dy * 0x10000) / e->animFrame;
+    s32 sy = ((*(s16 *)&e->stepDY) << 16) / e->animFrame;
     e->stepX = sx;
     e->stepY = sy;
     *(Rect *)&e->bx0 = f->hit;
@@ -224,6 +222,38 @@ void UpdateEntityRender(Entity *e) {
             e->cleared = 1;
         }
         e->decoding = DecodeRLESpriteChecked(&e->sprite, e->anim, e->aheadStep) == 0;
+    }
+}
+
+/* Places a sprite that has no animation of its own. */
+void UpdateParallaxLayerPosition(Placed *e) {
+    if (!e->ctx) return;
+    s16 cx = e->ScrollX();
+    s16 cy = e->ScrollY();
+    if (e->baseScaleX == 0x10000) {
+        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - e->box.r - e->box.l + 1;
+        else e->ctx->d00 = e->box.l + (e->WorldX() - cx);
+    } else {
+        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - ((e->box.r * e->baseScaleX) >> 16) - ((e->box.l * e->baseScaleX) >> 16) + 1;
+        else e->ctx->d00 = e->WorldX() - cx + ((e->box.l * e->baseScaleX) >> 16);
+    }
+    if (e->baseScaleY == 0x10000) {
+        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - e->box.b - e->box.t + 1;
+        else e->ctx->d02 = e->box.t + (e->WorldY() - cy);
+    } else {
+        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - ((e->box.b * e->baseScaleY) >> 16) - ((e->box.t * e->baseScaleY) >> 16) + 1;
+        else e->ctx->d02 = e->WorldY() - cy + ((e->box.t * e->baseScaleY) >> 16);
+    }
+    e->ctx->sx = e->baseScaleX;
+    e->ctx->sy = e->baseScaleY;
+    e->ctx->p28 = e->rotation;
+    if (*(u16 *)&e->rotation) {
+        s16 px = e->WorldX() - cx;
+        s16 wy = e->WorldY();
+        s16 py = wy - cy;
+        SpriteContext *c = e->ctx;
+        c->p2A = px;
+        c->p2C = py;
     }
 }
 }

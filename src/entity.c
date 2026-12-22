@@ -160,7 +160,7 @@ void func_8001AAE4(Entity *entity, u8 direction) {
 /* True background-layer parallax: positions a layer entity by scaling
  * camera_x/y by the entity's parallax scale at +0x60/+0x64 - this is the
  * "background scrolls slower than the camera" effect. */
-INCLUDE_ASM("asm/nonmatchings/entity", UpdateParallaxLayerPosition);
+INCLUDE_ASM("build/cxx", UpdateParallaxLayerPosition); /* src/cxx/entity_anim.cc */
 
 /* Texture-callback stub: clears textureDirty if set. Almost certainly an
  * entity-vtable texture-upload slot for objects that need to participate

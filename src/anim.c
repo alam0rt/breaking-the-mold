@@ -231,7 +231,7 @@ INCLUDE_ASM("build/cxx", ApplyPendingSpriteState); /* src/cxx/entity_anim.cc */
  * render-bbox/hitbox deltas, frame timer reset, and the 16.16 per-frame
  * motion vectors frameMotionX/Y at +0xB4/+0xB8. Runs after
  * ApplyPendingSpriteState whenever the active frame changes. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateSpriteFrameData);
+INCLUDE_ASM("build/cxx", UpdateSpriteFrameData); /* src/cxx/entity_anim.cc */
 
 /* Main per-entity render+update routine (~3 KiB, the biggest function
  * in the unit). Drives the full sprite pipeline per tick:
@@ -383,104 +383,60 @@ void EntitySetCallback(Entity *entity, volatile u32 marker, EntityCallback volat
  * rendering context via InitTilemapLayerRendering, installs
  * UpdateParallaxScrollWithWrap_Standard as the per-frame tick, and wires
  * up the EntityVtable_ResourceType1 destructor slot. */
-INCLUDE_ASM("asm/nonmatchings/anim", InitLayerRenderContext_Standard);
+INCLUDE_ASM("build/cxx", InitLayerRenderContext_Standard); /* src/cxx/anim_layers.cc */
 
 /* Destructor for entities backed by a multi-allocation resource bundle
  * (sprite/anim/CLUT pack at +0x1C). Calls FreeMultiAllocResource, walks
  * the destruction-chain vtables (ResourceType1 -> Destroyed), and
  * optionally frees the entity body from the BLB heap when flag bit 0 is
  * set. Installed in the destroy slot of the standard layer vtable. */
-void EntityDestructor_FreeMultiAlloc(LayerResourceEntity *entity, s32 flags) {
-    u8 *resource;
-    resource = entity->resource;
-    entity->collisionVtable = (s32)g_EntityVtable_ResourceType1;
-    if (resource) {
-        FreeMultiAllocResource(resource, 3);
-    }
-    entity->collisionVtable = (s32)g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_FreeMultiAlloc); /* src/cxx/anim_layers.cc */
 
 /* Per-frame tick for "standard" parallax background layers. Reads camera
  * X from g_pGameState, multiplies by the layer's scroll factor, advances
  * a scroll accumulator with horizontal wrap-around, and re-blits the
  * visible tiles for the new scroll position. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateParallaxScrollWithWrap_Standard);
+INCLUDE_ASM("build/cxx", UpdateParallaxScrollWithWrap_Standard); /* src/cxx/anim_layers.cc */
 
 /* Constructor for a "medium" (<=128x128) parallax background layer.
  * Same overall shape as InitLayerRenderContext_Standard but allocates
  * the medium sprite-context size and installs
  * UpdateParallaxScrollWithWrap_Medium as the tick callback. */
-INCLUDE_ASM("asm/nonmatchings/anim", InitLayerRenderContext_Medium);
+INCLUDE_ASM("build/cxx", InitLayerRenderContext_Medium); /* src/cxx/anim_layers.cc */
 
 /* Destructor for ResourceType2-backed entities. Mirrors
  * EntityDestructor_FreeMultiAlloc but calls FreeResourceType2 on the
  * resource pointer at +0x1C. Installed in the destroy slot of the medium
  * layer vtable. */
-void EntityDestructor_FreeResourceType2(LayerResourceEntity *entity, s32 flags) {
-    u8 *resource;
-    resource = entity->resource;
-    entity->collisionVtable = (s32)g_EntityVtable_ResourceType2;
-    if (resource) {
-        FreeResourceType2(resource, 3);
-    }
-    entity->collisionVtable = (s32)g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_FreeResourceType2); /* src/cxx/anim_layers.cc */
 
 /* Medium-layer counterpart to UpdateParallaxScrollWithWrap_Standard. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateParallaxScrollWithWrap_Medium);
+INCLUDE_ASM("build/cxx", UpdateParallaxScrollWithWrap_Medium); /* src/cxx/anim_layers.cc */
 
 /* Constructor for a "small" (<=64x64) parallax background layer.
  * Installs UpdateParallaxScrollWithWrap_Small as the tick callback. */
-INCLUDE_ASM("asm/nonmatchings/anim", InitLayerRenderContext_Small);
+INCLUDE_ASM("build/cxx", InitLayerRenderContext_Small); /* src/cxx/anim_layers.cc */
 
 /* Destructor for ResourceType3-backed entities. Calls FreeResourceType3
  * on the resource pointer at +0x1C; installed in the destroy slot of
  * the small layer vtable. */
-void EntityDestructor_FreeResourceType3(LayerResourceEntity *entity, s32 flags) {
-    u8 *resource;
-    resource = entity->resource;
-    entity->collisionVtable = (s32)g_EntityVtable_ResourceType3;
-    if (resource) {
-        FreeResourceType3(resource, 3);
-    }
-    entity->collisionVtable = (s32)g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_FreeResourceType3); /* src/cxx/anim_layers.cc */
 
 /* Small-layer counterpart to UpdateParallaxScrollWithWrap_Standard. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateParallaxScrollWithWrap_Small);
+INCLUDE_ASM("build/cxx", UpdateParallaxScrollWithWrap_Small); /* src/cxx/anim_layers.cc */
 
 /* Constructor for an animated foreground sprite-layer entity (the
  * scrolling sprite strips: clouds, boats, banners, etc.). Allocates a
  * ResourceType4-backed entity, installs EntityTick_AnimationFrameAdvance
  * as the tick callback, then bootstraps the first frame by copying frame
  * metadata into +0x24..+0x2F. */
-INCLUDE_ASM("asm/nonmatchings/anim", InitLayerScrollContext);
+INCLUDE_ASM("build/cxx", InitLayerScrollContext); /* src/cxx/anim_layers.cc */
 
 /* Destructor for ResourceType4 (animated sprite-layer) entities. Frees
  * the sprite-render allocation at +0x20 directly through the BLB heap
  * (no per-resource cleanup hook), then vtable-swaps to Destroyed and
  * optionally frees the entity body. */
-void FreeResourceType4(LayerResourceEntity *entity, s32 flags) {
-    u8 *resource;
-    resource = entity->renderContext;
-    entity->collisionVtable = (s32)g_EntityVtable_ResourceType4;
-    if (resource) {
-        FreeFromHeap(g_pBlbHeapBase, resource, 0, 0);
-    }
-    entity->collisionVtable = (s32)g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", FreeResourceType4); /* src/cxx/anim_layers.cc */
 
 typedef struct {
     u32 sprite;
@@ -549,28 +505,18 @@ void EntityTick_AnimationFrameAdvance(LayerAnimation *e) {
 }
 
 /* Per-frame screen-position update for sprite-layer entities. If the
- * +0x20 render context exists and the +0x32 palette-dirty byte is clear,
- * adds world position +0x2C/+0x2E to scroll offset +0x24/+0x26 and stores
- * the result as the render context's screen XY; otherwise tails into
- * UpdateEntityScreenPositionWithPalette which additionally refreshes the
- * palette pointer. */
-INCLUDE_ASM("build/cxx", UpdateEntityScreenPosition); /* src/cxx/entity_core.cc */
+ * +0x20 render context exists and the +0x32 "fixed" flag is set,
+ * the position is relative to the screen; otherwise it is relative to the
+ * camera. */
+INCLUDE_ASM("build/cxx", UpdateEntityScreenPosition); /* src/cxx/anim_layers.cc */
 
-/* UpdateEntityScreenPositionWithPalette @ 0x8001FC88 — the camera-relative
- * branch of UpdateEntityScreenPosition (splat mis-split; the head `beqz` falls
- * through here). Body is fully derived (camera-subtract path + shared tail that
- * writes prim+0x2 and latches the e[0x30]-indexed palette pointer into
- * prim+0x10) but the MERGED function has several register-coloring/scheduling
- * divergences in the shared tail (sx colored $a0 vs $v0; an extra load-delay
- * nop the ROM keeps that cc1 fills). Permuter territory; kept as two asm
- * symbols. */
 /* Constructor for the platformer PlayerEntity (the 0x3E8/0x44C alloc).
  * Runs the base Entity init, clears the sprite sub-struct,
  * InitEntityAnimationState's it, allocates the sprite/render context
  * with the well-known player sprite ID 0x21842018 (cf. physics-constants),
  * installs EntityUpdateCallback as the per-frame tick, and wires the
  * moveCallbackX/Y FSM slots to GetWorldPositionX/Y. */
-INCLUDE_ASM("asm/nonmatchings/anim", InitPlayerEntity);
+INCLUDE_ASM("build/cxx", InitPlayerEntity); /* src/cxx/entity_core.cc */
 
 /* Runs the entity's moveCallbackX (+0x24/+0x28) and moveCallbackY
  * (+0x2C/+0x30) FSM slots in turn to transform (x, y) into world
