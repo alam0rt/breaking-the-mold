@@ -609,7 +609,7 @@ void BeamEffectDespawnEvent(BeamEffectEntity *e) {
 
 INCLUDE_ASM("build/cxx", InitScalableTimerEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", OscillateScaleAndRotationTick);
+INCLUDE_ASM("build/cxx", OscillateScaleAndRotationTick); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitFadeMenuEntityWithChild); /* src/cxx/effects_made.cc */
 

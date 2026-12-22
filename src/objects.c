@@ -107,7 +107,6 @@ void EntityTimedStateSwitchTick(Entity *e);
 void EntityUpdateWithCollisionOffscreen(Entity *e);
 void EntityConditionalActivateTick();
 void PlatformTimerTickCallback();
-s32 EntityNullEventHandler(void);
 extern u32 PLATFORM_ACTIVATE_BY_FRAME_STATE_MARKER asm("D_800A5AE8");
 extern EntityCallback PLATFORM_ACTIVATE_BY_FRAME_STATE_CALLBACK asm("D_800A5AEC");
 extern u32 HAZARD_TIMER_EXPIRED_STATE_MARKER asm("D_800A5B08");
@@ -147,7 +146,7 @@ extern EntityCallback HAZARD_READY_STATE_CALLBACK asm("D_800A5B14");
 
 void SetEntityFacingDirection(Entity *e, s32 dir);
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitTextBoxEntity);
+INCLUDE_ASM("build/cxx", InitTextBoxEntity); /* src/cxx/objects_made.cc */
 
 void DestroyEntityWithChildRemoval(Entity *e, u32 flags) {
     EntityWithChild104 *child = (EntityWithChild104 *)e;
@@ -416,9 +415,9 @@ void EntityHideAndDisable(Entity *e) {
     SLOT_CLEAR(slot.s[0], e->eventMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", EntityShowAndActivate);
+INCLUDE_ASM("build/cxx", EntityShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitEntityWithTypeBasedTimer);
+INCLUDE_ASM("build/cxx", InitEntityWithTypeBasedTimer); /* src/cxx/objects_made.cc */
 
 void InitPlatformEntityState(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
@@ -503,7 +502,7 @@ void CheckAndDisableSpawnRefOffscreen(OffscreenCullEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", PlatformEventHandlerSpawnEffect);
+INCLUDE_ASM("build/cxx", PlatformEventHandlerSpawnEffect); /* src/cxx/objects_made.cc */
 
 void PlatformHideAndDisable(Entity *e) {
     PaddedSlotPair slot;
@@ -520,9 +519,9 @@ void PlatformHideAndDisable(Entity *e) {
     SLOT_CLEAR(slot.s[0], e->eventMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", PlatformShowAndActivate);
+INCLUDE_ASM("build/cxx", PlatformShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitBouncableClayEntity);
+INCLUDE_ASM("build/cxx", InitBouncableClayEntity); /* src/cxx/objects_made.cc */
 
 /* Byte-identical duplicate of CheckAndDisableChildEntityOffscreen (the
  * original binary compiled the same code twice). */
@@ -683,7 +682,7 @@ void BounceClay_DestroyingState(HazardTimerEntity *e) {
     SLOT_STORE(slot.s, spriteEntity->queuedStateMarker, m1, fn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", HazardActiveState);
+INCLUDE_ASM("build/cxx", HazardActiveState); /* src/cxx/objects_made.cc */
 
 /* Hidden state for a bounce-clay hazard: clears the event slot, installs the
  * hazard timer tick, sets the hidden sprite + blank anim, drops render flags,
@@ -767,7 +766,7 @@ void EntityHideWithTimer(TimedByteEntity *e) {
     SLOT_STORE(slot.s[0], e->sprite.queuedStateMarker, m1, fn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitSwitchActivatedState);
+INCLUDE_ASM("build/cxx", InitSwitchActivatedState); /* src/cxx/objects_made.cc */
 
 void InitSwitchMovingState(Entity *e) {
     PadSlot slot;
@@ -780,17 +779,13 @@ void InitSwitchMovingState(Entity *e) {
     SLOT_STORE(slot.s, e->renderMarker, m1, fn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitSwitchBlockEntity);
+INCLUDE_ASM("build/cxx", InitSwitchBlockEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", TrackerEntityTickCallback); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", EntityEventHandler_SetFlag0x110);
+INCLUDE_ASM("build/cxx", EntityEventHandler_SetFlag0x110); /* src/cxx/objects_made.cc */
 
-s32 EntityNullEventHandler(void) {
-    return 0;
-}
-
-INCLUDE_ASM("asm/nonmatchings/objects", InitEnemySpawnerEntity);
+INCLUDE_ASM("build/cxx", InitEnemySpawnerEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SpawnerEntityTickCallback); /* src/cxx/drifters.cc */
 
@@ -809,11 +804,11 @@ s32 TeleporterEventPassthrough_Event2(Entity *entity, u32 event) {
 
 INCLUDE_ASM("build/cxx", TeleporterActivate); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitTeleporterActivatingState);
+INCLUDE_ASM("build/cxx", InitTeleporterActivatingState); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", CreateCameraEntity); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterTransitionTickCallback);
+INCLUDE_ASM("build/cxx", TeleporterTransitionTickCallback); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterPortalEventHandler); /* src/cxx/portal.cc */
 
@@ -824,7 +819,7 @@ INCLUDE_ASM("build/cxx", TeleporterPortalEventHandler); /* src/cxx/portal.cc */
  * (0x1A2AB594) and clears the render flags. */
 INCLUDE_ASM("build/cxx", TeleporterExitState); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitIndexedSpriteEntity);
+INCLUDE_ASM("build/cxx", InitIndexedSpriteEntity); /* src/cxx/objects_made.cc */
 
 /* CheckAndDisableChildEntityOffscreen + unconditional EntityUpdateCallback
  * tick afterwards (per-frame parent cleanup wrapper). */
@@ -882,7 +877,7 @@ void EntityOffscreenParentCleanupTick(OffscreenCullEntity *e) {
     EntityUpdateCallback((Entity *)self);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitCameraTrackingEntity);
+INCLUDE_ASM("build/cxx", InitCameraTrackingEntity); /* src/cxx/objects_made.cc */
 
 void SoundEmitterDestroyCallback(Entity *e, u32 flags) {
     e->collisionVtable = &CAMERA_TRACKING_ENTITY_VTABLE;

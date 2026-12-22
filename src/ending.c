@@ -13,6 +13,7 @@ extern s32 PlaySoundEffectRet(u32 soundId, s32 volume, s32 channel) asm("PlaySou
 extern u8 ENDING_ENTITY_VTABLE_20CC[] asm("D_800120CC");
 extern u8 ENDING_ENTITY_VTABLE_1E54[] asm("D_80011E54");
 extern u8 ENDING_ENTITY_VTABLE_1E74[] asm("D_80011E74");
+extern u8 ENDING_ENTITY_VTABLE_1EB4[] asm("D_80011EB4");
 extern u8 ENDING_ENTITY_VTABLE_2034[] asm("D_80012034");
 extern u8 ENDING_ENTITY_VTABLE_208C[] asm("D_8001208C");
 extern u8 ENDING_ENTITY_VTABLE_20AC[] asm("D_800120AC");
@@ -24,11 +25,11 @@ extern void EndingCreditsScrollTick2(EndingCreditsEntity *e);
 extern void EndingCreditsCompleteTick(EndingCreditsEntity *e);
 extern void EndingCreditsFadeOutTick(EndingCreditsEntity *e);
 
-INCLUDE_ASM("asm/nonmatchings/ending", EndingTickCallback);
+INCLUDE_ASM("build/cxx", EndingTickCallback); /* src/cxx/ending.cc */
 
-INCLUDE_ASM("asm/nonmatchings/ending", TriggerEndingSequence);
+INCLUDE_ASM("build/cxx", TriggerEndingSequence); /* src/cxx/ending.cc */
 
-INCLUDE_ASM("asm/nonmatchings/ending", EndingCreditsRevealTick);
+INCLUDE_ASM("build/cxx", EndingCreditsRevealTick); /* src/cxx/ending.cc */
 
 /* Per-tick delay handler installed at the start of the ending-credits
  * sequence. Decrements the delay counter at +0x148 and, when it reaches
@@ -193,28 +194,17 @@ u32 GetEndingEntityStateValue_80079d74(EndingEntityWithState *e) {
     return e->stateValue;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ending", func_80079D80);
+void SetEndingEntityStateValue_80079d80(EndingEntityWithState *e, u32 value) {
+    e->stateValue = value;
+}
 
-/* Destructor for the credit-scroll entity: stores the flags arg into
- * the entity's destroyFlag (+0x100) BEFORE doing anything else (cc1
- * emits this as a pre-prologue sw), then sets the collision vtable,
- * tears down the entity, and finally frees it if (flags & 1).
- *
- * SHELVED: 275-byte diff because cc1 schedules the `e->destroyFlag =
- * flags;` store AFTER the prologue saves (using $s0=flags via $s1=e)
- * instead of TARGET's pre-prologue `sw a1, 0x100(a0)` (using raw
- * argument registers). Equivalent C:
- *   void EndingEntityDestroyCallback(EndingCreditsEntity *e, u32 flags) {
- *       e->destroyFlag = flags;
- *       e->sprite.base.collisionVtable = ENDING_ENTITY_VTABLE_1EB4;
- *       DestroyEntityAndFreeMemory(&e->sprite, 0);
- *       if (flags & 1) FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
- *   }
- */
-/* EndingEntityDestroyCallback @ 0x80079D84 - stores flags to +0x100 in the
- * pre-prologue slot (raw a1 before sp adjust); cc1 schedules it after the
- * frame setup instead. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/ending", EndingEntityDestroyCallback);
+void EndingEntityDestroyCallback(SpriteEntity *entity, s32 flags) {
+    entity->base.collisionVtable = ENDING_ENTITY_VTABLE_1EB4;
+    DestroyEntityAndFreeMemory(entity, 0);
+    if (flags & 1) {
+        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
+    }
+}
 
 void EndingNoopCallback_80079dec(void) {
 }

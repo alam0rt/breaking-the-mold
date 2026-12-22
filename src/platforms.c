@@ -114,7 +114,7 @@ extern u16 CalcEntityYFromTileHeight(Entity *e, u32 tile, s16 x, s16 y);
 
 void SetEntityFacingDirection(Entity *e, s32 dir);
 
-INCLUDE_ASM("asm/nonmatchings/platforms", InitFloatingPlatformEntity);
+INCLUDE_ASM("build/cxx", InitFloatingPlatformEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", CollectibleScaledTickCallback); /* src/cxx/breakables.cc */
 
@@ -170,7 +170,7 @@ void SmallBirdState_Idle(Entity *e) {
     SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/platforms", SmallBirdState_Turn);
+INCLUDE_ASM("build/cxx", SmallBirdState_Turn); /* src/cxx/objects_made.cc */
 
 extern u8 ITEM_REVEAL_ANIM_SEQUENCE_7_FRAME_DATA[] asm("D_8009B7A4");
 extern u8 ITEM_REVEAL_ANIM_SEQUENCE_13_FRAME_DATA[] asm("D_8009B7DC");
@@ -217,7 +217,7 @@ void StartAnimSequence13Frames(SpriteEntity *e) {
     StartAnimationSequence(e, (s32)ITEM_REVEAL_ANIM_SEQUENCE_13_FRAME_DATA, 13);
 }
 
-INCLUDE_ASM("asm/nonmatchings/platforms", InitFlyingBird);
+INCLUDE_ASM("build/cxx", InitFlyingBird); /* src/cxx/objects_made.cc */
 
 void SoundEntityDestroyCallback(SoundPanningEntity *e, u32 flags) {
     e->sprite.base.collisionVtable = &ALT_PATH_FOLLOWING_ENTITY_VTABLE;
@@ -234,7 +234,7 @@ void FinnModeCollectibleTickCallback(SoundPanningEntity *e) {
     CollectibleTickFinnMode((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/platforms", EnemyPathFollowWithFacingFlip);
+INCLUDE_ASM("build/cxx", EnemyPathFollowWithFacingFlip); /* src/cxx/objects_made.cc */
 
 void FlyingBirdState_Fly(Entity *e) {
     PadSlot slot;

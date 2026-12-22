@@ -118,6 +118,21 @@ Ring::Ring(Point pos, s32 scale, u8 grow) : Burst(0x6A351094, pos, 0, scale, 200
     SetTick((TickFn)&Ring::Tick);
 }
 
+void Ring::Tick() {
+    u32 f = g_pGameState->frame;
+    s16 turn = (f << 2) & 0xFFC;
+    u16 t = f;
+    u32 a = (t << 9) & 0x3FFF;
+    rotation = turn;
+    if (a > 0x2000) a = 0x4000 - a;
+    baseScaleX = size + a;
+    u32 b = (t << 8) & 0x3FFF;
+    if (b > 0x2000) b = 0x4000 - b;
+    baseScaleY = size + b;
+    if (grows) size += 0x147;
+    Burst::Tick();
+}
+
 struct CueBurst : Burst {
     u8 cue;                                 /* 108 */
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("HandleEventAndChangeZOrder");
