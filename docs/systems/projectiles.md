@@ -637,7 +637,7 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x8005e170 | `PlayerCallback_ProjectileEventHandler` | Handle projectile collision events |
+| 0x8005e170 | `PlayerCallback_SuperWillieEventHandler` | Handle projectile collision events |
 | 0x8005e248 | `PlayerCallback_ProjectileSetStateAndSpawn` | Set state + spawn projectile |
 | 0x8003e2b0 | `EntityEventHandlerSpawnProjectile` | Event handler to spawn projectile |
 | 0x80040d74 | `EntityEventHandlerSpawnMultipleProjectiles` | Spawn circular projectile burst |

@@ -141,7 +141,7 @@ extern u32 g_MonkeyMageLightningSprites[6];             /* 0x8009BACC */
  * ENEMY SPRITE TABLES
  * ============================================================================= */
 
-/* Enemy AI sprites (3 entries) - InitEnemyEntityWithAI @ 0x8004f8dc */
+/* Enemy AI sprites (3 entries) - InitPhoenixHandProjectile @ 0x8004f8dc */
 extern u32 g_EnemyAISprites[3];               /* 0x8009BBE0 */
 
 /* Joe Head Joe ball regular sprites (4 entries) - InitJoeHeadJoeBallRegular @ 0x80053afc */

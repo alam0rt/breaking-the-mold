@@ -138,8 +138,8 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitScalableTimerEntity @ 80037ae0 (sw @ 80037b7c, base s0) -> EntityTimerTickAndNotify
 - InitScalableTimerEntity @ 80037ae0 (sw @ 80037c6c, base s0) -> OscillateScaleAndRotationTick
 - InitFadeMenuEntityWithChild @ 80037d34 (sw @ 80037df4, base s1) -> FadeAndExpireEntityTick
-- InitLoadingScreenEntity @ 8003802c (sw @ 800380bc, base s1) -> EntityTimerTickAndNotify
-- InitLoadingScreenEntity @ 8003802c (sw @ 800381e8, base s1) -> ZOrderChangeAndTimerTick
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 800380bc, base s1) -> EntityTimerTickAndNotify
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 800381e8, base s1) -> ZOrderChangeAndTimerTick
 - CreateFadeOverlayEntity @ 80038300 (sw @ 800383b4, base s1) -> EntityFadeInTickCallback
 - InitCollectibleEntity @ 8003a724 (sw @ 8003a77c, base s0) -> CollectibleTickCallback
 - EntityStateSetWalk @ 8003c080 (sw @ 8003c0c8, base a0) -> AIEntityRandomBehaviorTick
@@ -261,7 +261,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - EnemySpriteState @ 8004eac8 (sw @ 8004eb1c, base s1) -> KloggUpdateWithSound
 - KloggDefeatState @ 8004eb94 (sw @ 8004ec14, base s0) -> KloggUpdateWithSound
 - InitScaledEntityWithSprite @ 8004f520 (sw @ 8004f5cc, base s1) -> ProjectileUpdateWithCleanup
-- InitEnemyEntityWithAI @ 8004f8dc (sw @ 8004f988, base s0) -> EnemyAIUpdateWithRandomization
+- InitPhoenixHandProjectile @ 8004f8dc (sw @ 8004f988, base s0) -> EnemyAIUpdateWithRandomization
 - InitEntity_ScaledSprite1 @ 80050688 (sw @ 80050728, base s1) -> EnemyTickWithCollisionAndOffscreen
 - InitProjectileWithTimer @ 80050970 (sw @ 80050a08, base s1) -> EntityTick_CollisionWithTimerTransition
 - InitEntity_ScaledAnimated1 @ 80051228 (sw @ 800512c8, base s1) -> ProjectileEntityTick
@@ -269,7 +269,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitHomingProjectileEntity @ 80052278 (sw @ 80052334, base s3) -> EntityTickWithAutoDestroy
 - InitEntity_a89d0ad0 @ 80052678 (sw @ 8005272c, base s1) -> ProjectileTickWithLifetime
 - InitSimpleParameterEntity @ 80052f18 (sw @ 80052fb8, base s0) -> ProjectileTickWithCollision
-- InitAnimatedDirectionalEntity @ 80053268 (sw @ 80053308, base s0) -> PlayerDeathGrowingTick
+- InitSuperWillieProjectile @ 80053268 (sw @ 80053308, base s0) -> PlayerDeathGrowingTick
 - DeathAnimationTick @ 80053664 (sw @ 80053734, base a2) -> DelayedDeathTimerTick
 - InitDirectionalPositionEntity @ 80053754 (sw @ 800537cc, base s0) -> EntityTickCollisionNotify
 - InitJoeHeadJoeBallRegular @ 80053afc (sw @ 80053b70, base s0) -> EntityCollisionStateChange
@@ -468,8 +468,8 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitScrollingLayerEntity @ 80034a54 (sw @ 80034ac4, base s0) -> OverlayEntityCallback
 - InitScalableTimerEntity @ 80037ae0 (sw @ 80037ba0, base s0) -> DecorHandleCallback
 - InitFadeMenuEntityWithChild @ 80037d34 (sw @ 80037e18, base s1) -> HandleCollisionEvent0x1018
-- InitLoadingScreenEntity @ 8003802c (sw @ 800380e0, base s1) -> DecorHandleCallback
-- InitLoadingScreenEntity @ 8003802c (sw @ 800381c4, base s1) -> HandleEventAndChangeZOrder
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 800380e0, base s1) -> DecorHandleCallback
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 800381c4, base s1) -> HandleEventAndChangeZOrder
 - InitCollectibleEntity @ 8003a724 (sw @ 8003a7a0, base s0) -> EntityEventHandlerWalk
 - EntityStateSetWalk @ 8003c080 (sw @ 8003c0ec, base a0) -> EntityEventHandlerWalk
 - EntityStateSetIdle @ 8003c114 (sw @ 8003c180, base a0) -> EntityEventHandlerWithRandomWalk
@@ -565,7 +565,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - EnemyIdleTimerState @ 8004e9f4 (sw @ 8004ea74, base s0) -> KloggEventHandler
 - EnemySpriteState @ 8004eac8 (sw @ 8004eb40, base s1) -> EntityCollision_EnemyHitWithCallback
 - KloggDefeatState @ 8004eb94 (sw @ 8004ebf8, base s0) -> KloggDeathEventHandler
-- InitEnemyEntityWithAI @ 8004f8dc (sw @ 8004f9ac, base s0) -> EntityCallback_8004fd3c
+- InitPhoenixHandProjectile @ 8004f8dc (sw @ 8004f9ac, base s0) -> EntityCallback_8004fd3c
 - Callback_800505a0 @ 800505a0 (sw @ 800505e4, base s0) -> EntityCallback_8004fd3c
 - Callback_800505fc @ 800505fc (sw @ 8005064c, base s0) -> EntityCallback_8004fd68
 - Callback_80051184 @ 80051184 (sw @ 800511d0, base s0) -> EntityCollision_ProcessQueueOnly
@@ -645,12 +645,12 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - Callback_8006b7f8 @ 8006b7f8 (sw @ 8006b8e0, base s1) -> PlayerCallback_EventHandlerAltWithQueue
 - Callback_8006b974 @ 8006b974 (sw @ 8006baac, base s1) -> PlayerCallback_CollisionHandlerWithQueue
 - Callback_8006bc04 @ 8006bc04 (sw @ 8006bd04, base s0) -> PlayerCallback_CollisionDamageSetup
-- Callback_8006bdd4 @ 8006bdd4 (sw @ 8006be98, base s0) -> PlayerCallback_ThrowEventHandler
-- Callback_8006bf2c @ 8006bf2c (sw @ 8006c014, base s0) -> PlayerCallback_CheckpointEventHandler
-- UniverseEnemaActivate @ 8006c0d8 (sw @ 8006c1d4, base s0) -> PlayerCallback_DeathAnimEventHandler
-- Callback_8006c3ac @ 8006c3ac (sw @ 8006c480, base s0) -> PlayerCallback_ProjectileEventHandler
-- EntityInitCallback_8006c514 @ 8006c514 (sw @ 8006c5d4, base s0) -> PlayerCallback_ProjectileEventHandler
-- EntityInitCallback_8006c668 @ 8006c668 (sw @ 8006c728, base s0) -> PlayerCallback_BaseEventHandler
+- Callback_8006bdd4 @ 8006bdd4 (sw @ 8006be98, base s0) -> PlayerCallback_PhoenixHandEventHandler
+- Callback_8006bf2c @ 8006bf2c (sw @ 8006c014, base s0) -> PlayerCallback_PhartHeadEventHandler
+- UniverseEnemaActivate @ 8006c0d8 (sw @ 8006c1d4, base s0) -> PlayerCallback_UniverseEnemaEventHandler
+- Callback_8006c3ac @ 8006c3ac (sw @ 8006c480, base s0) -> PlayerCallback_SuperWillieEventHandler
+- EntityInitCallback_8006c514 @ 8006c514 (sw @ 8006c5d4, base s0) -> PlayerCallback_SuperWillieEventHandler
+- EntityInitCallback_8006c668 @ 8006c668 (sw @ 8006c728, base s0) -> PlayerCallback_SuperWillieRecoverEventHandler
 - EntityInitCallback_8006c7f8 @ 8006c7f8 (sw @ 8006c8c8, base s0) -> PlayerEvent_ZoneTriggerHandlerV2
 - Callback_8006c95c @ 8006c95c (sw @ 8006cc00, base s1) -> PlayerEvent_ZoneTriggerHandler
 - Callback_8006d048 @ 8006d048 (sw @ 8006d1d8, base s1) -> PlayerCallback_CollisionHandlerWithQueue
@@ -727,7 +727,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitJoeHeadJoeBoss @ 8004c0e0 (sw @ 8004c414, base s2) -> ApplyAnimationPositionOffsets
 - KloggSetMoveState @ 8004e920 (sw @ 8004e958, base s1) -> KloggMoveToTargetPosition
 - InitScaledEntityWithSprite @ 8004f520 (sw @ 8004f5a8, base s1) -> EntityMoveHorizontalByFacing
-- InitEnemyEntityWithAI @ 8004f8dc (sw @ 8004f964, base s0) -> HomingProjectile_TrackTarget
+- InitPhoenixHandProjectile @ 8004f8dc (sw @ 8004f964, base s0) -> HomingProjectile_TrackTarget
 - InitEntity_ScaledSprite1 @ 80050688 (sw @ 80050704, base s1) -> AdjustVelocityByFacing
 - InitProjectileWithTimer @ 80050970 (sw @ 800509e4, base s1) -> HomingProjectileTick
 - InitEntity_ScaledAnimated1 @ 80051228 (sw @ 800512a4, base s1) -> ProjectileMoveHorizontal
@@ -739,7 +739,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitHomingProjectileEntity @ 80052278 (sw @ 80052318, base s3) -> ProjectileApplyVelocity
 - InitEntity_a89d0ad0 @ 80052678 (sw @ 80052708, base s1) -> HudFollowPlayerPosition
 - InitSimpleParameterEntity @ 80052f18 (sw @ 80052f94, base s0) -> JoeHeadJoeBallFallCallback
-- InitAnimatedDirectionalEntity @ 80053268 (sw @ 800532e4, base s0) -> DeathAnimationTick
+- InitSuperWillieProjectile @ 80053268 (sw @ 800532e4, base s0) -> DeathAnimationTick
 - InitDirectionalPositionEntity @ 80053754 (sw @ 800537f0, base s0) -> BouncingProjectileTick
 - InitJoeHeadJoeBallRegular @ 80053afc (sw @ 80053b94, base s0) -> ApplyAnimationPositionOffsets
 - InitJoeHeadJoeBallSpiky @ 80054060 (sw @ 80054128, base s1) -> JoeHeadJoeUpdatePosition
@@ -877,7 +877,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - CreatePlayerParticleEntity @ 800362a4 (sw @ 800363ec, base s1) -> ScaleXByEntityScale
 - InitPlayerSparkParticle @ 80036828 (sw @ 80036ad0, base s1) -> GetWorldPositionX
 - InitScalableTimerEntity @ 80037ae0 (sw @ 80037bec, base s0) -> ScaleXByEntityScale
-- InitLoadingScreenEntity @ 8003802c (sw @ 8003812c, base s1) -> ScaleXByEntityScale
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 8003812c, base s1) -> ScaleXByEntityScale
 - InitScaledPlatformEntity @ 80041bd8 (sw @ 80041d10, base s2) -> ScaleXByEntityScale
 - InitDirectionalScaledEntity @ 8004245c (sw @ 80042668, base v0) -> ScaleXByEntityScale
 - InitScaledMovingEntity @ 800432f8 (sw @ 800433e4, base s0) -> ScaleXByEntityScale
@@ -890,7 +890,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitJoeHeadJoeBoss @ 8004c0e0 (sw @ 8004c1e8, base s0) -> GetWorldPositionX
 - InitKloggBoss @ 8004d88c (sw @ 8004d9a4, base s1) -> GetWorldPositionX
 - InitScaledEntityWithSprite @ 8004f520 (sw @ 8004f618, base s1) -> ScaleXByEntityScale
-- InitEnemyEntityWithAI @ 8004f8dc (sw @ 8004f9ec, base s0) -> ScaleXByEntityScale
+- InitPhoenixHandProjectile @ 8004f8dc (sw @ 8004f9ec, base s0) -> ScaleXByEntityScale
 - InitEntity_ScaledSprite1 @ 80050688 (sw @ 80050774, base s1) -> ScaleXByEntityScale
 - InitProjectileWithTimer @ 80050970 (sw @ 80050a48, base s1) -> ScaleXByEntityScale
 - InitEntity_ScaledAnimated1 @ 80051228 (sw @ 80051314, base s1) -> ScaleXByEntityScale
@@ -898,7 +898,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - CreatePlayerEntity @ 800596a4 (sw @ 80059774, base s1) -> ScaleXByEntityScale
 - PlayerState_DeathStart @ 80069ef4 (sw @ 80069fa8, base s0) -> GetWorldPositionX
 - InitHUDIconEntity_Alt @ 8006dae8 (sw @ 8006db78, base s0) -> ScaleXByEntityScale
-- InitHUDAnimatedEntity @ 8006dd98 (sw @ 8006de34, base s1) -> ScaleXByEntityScale
+- InitPhartHeadBodyEntity @ 8006dd98 (sw @ 8006de34, base s1) -> ScaleXByEntityScale
 - CreateYellowBirdEntity @ 8006e1d8 (sw @ 8006e274, base s1) -> ScaleXByEntityScale
 - InitEntity_FinnScaledSprite @ 800706ec (sw @ 800707c0, base s0) -> ScaleXByEntityScale
 - RunnEntityDamageEffect @ 80072de0 (sw @ 80072f70, base s0) -> ScaleXByEntityScale
@@ -973,7 +973,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - CreatePlayerParticleEntity @ 800362a4 (sw @ 80036410, base s1) -> ScaleYByEntityScale
 - InitPlayerSparkParticle @ 80036828 (sw @ 80036af4, base s1) -> GetWorldPositionY
 - InitScalableTimerEntity @ 80037ae0 (sw @ 80037c10, base s0) -> ScaleYByEntityScale
-- InitLoadingScreenEntity @ 8003802c (sw @ 80038150, base s1) -> ScaleYByEntityScale
+- InitUniverseEnemaShockEntity @ 8003802c (sw @ 80038150, base s1) -> ScaleYByEntityScale
 - InitScaledPlatformEntity @ 80041bd8 (sw @ 80041d2c, base s2) -> WorldToScreenYWithParallax
 - InitDirectionalScaledEntity @ 8004245c (sw @ 80042684, base v0) -> ScaleYByEntityScale
 - InitScaledMovingEntity @ 800432f8 (sw @ 80043400, base s0) -> WorldToScreenYWithParallax
@@ -986,7 +986,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitJoeHeadJoeBoss @ 8004c0e0 (sw @ 8004c20c, base s0) -> GetWorldPositionY
 - InitKloggBoss @ 8004d88c (sw @ 8004d9c8, base s1) -> GetWorldPositionY
 - InitScaledEntityWithSprite @ 8004f520 (sw @ 8004f63c, base s1) -> ScaleYByEntityScale
-- InitEnemyEntityWithAI @ 8004f8dc (sw @ 8004fa10, base s0) -> ScaleYByEntityScale
+- InitPhoenixHandProjectile @ 8004f8dc (sw @ 8004fa10, base s0) -> ScaleYByEntityScale
 - InitEntity_ScaledSprite1 @ 80050688 (sw @ 80050798, base s1) -> ScaleYByEntityScale
 - InitProjectileWithTimer @ 80050970 (sw @ 80050a6c, base s1) -> ScaleYByEntityScale
 - InitEntity_ScaledAnimated1 @ 80051228 (sw @ 80051338, base s1) -> ScaleYByEntityScale
@@ -994,7 +994,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - CreatePlayerEntity @ 800596a4 (sw @ 80059798, base s1) -> ScaleYByEntityScale
 - PlayerState_DeathStart @ 80069ef4 (sw @ 80069fc4, base s0) -> GetWorldPositionY
 - InitHUDIconEntity_Alt @ 8006dae8 (sw @ 8006db9c, base s0) -> ScaleYByEntityScale
-- InitHUDAnimatedEntity @ 8006dd98 (sw @ 8006de58, base s1) -> ScaleYByEntityScale
+- InitPhartHeadBodyEntity @ 8006dd98 (sw @ 8006de58, base s1) -> ScaleYByEntityScale
 - CreateYellowBirdEntity @ 8006e1d8 (sw @ 8006e298, base s1) -> ScaleYByEntityScale
 - InitEntity_FinnScaledSprite @ 800706ec (sw @ 800707e4, base s0) -> ScaleYByEntityScale
 - RunnEntityDamageEffect @ 80072de0 (sw @ 80072f94, base s0) -> ScaleYByEntityScale

@@ -749,7 +749,7 @@ s32 HandleCollisionEvent0x1018(BeamEffectEntity *e, u16 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitLoadingScreenEntity);
+INCLUDE_ASM("asm/nonmatchings/effects", InitUniverseEnemaShockEntity);
 
 void ZOrderChangeAndTimerTick(ZOrderTimerEntity *e) {
     u8 timer = e->timer;

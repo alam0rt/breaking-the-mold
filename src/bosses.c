@@ -1708,7 +1708,7 @@ void EntityMoveHorizontalByFacing(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitEnemyEntityWithAI);
+INCLUDE_ASM("asm/nonmatchings/bosses", InitPhoenixHandProjectile);
 
 extern u8 D_800115A8[];
 void GenericEntityDestroyCallback(u8 *e, s32 flags) {
@@ -2039,7 +2039,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileTickWithCollision);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeBallFallCallback);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitAnimatedDirectionalEntity);
+INCLUDE_ASM("asm/nonmatchings/bosses", InitSuperWillieProjectile);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", PlayerDeathGrowingTick);
 

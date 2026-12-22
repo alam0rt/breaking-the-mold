@@ -157,7 +157,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerSpawnMuzzleFlash);
  *  - if the "hit-survives" powerup bit (g_pPlayerState->powerup_flags & 1) is
  *    set, the player recoils: QuickTurn when the enemy is to the right
  *    (player.worldX < enemy.worldX), else SetupBounceDown;
- *  - with the bit clear, RespawnAtCheckpoint if a powerup timer is still
+ *  - with the bit clear, ReturnToPhartHeadBody if phartHeadTimer is still
  *    running (+0x144), else Death.
  * All four outcomes share the (0xFFFF0000 marker, callback) slot layout in
  * small-data and a single EntitySetState tail; returns 1 when a hit was
@@ -187,7 +187,7 @@ s32 PlayerProcessEnemyHit(PlayerEntity *e, Entity *enemy) {
             marker = PlayerBounceDownMarker;
             fn = PlayerBounceDownFn;
         }
-    } else if (*(u16 *)&e->powerupTimer != 0) {
+    } else if (*(u16 *)&e->phartHeadTimer != 0) {
         marker = PlayerRespawnMarker;
         fn = PlayerRespawnFn;
     } else {
@@ -236,7 +236,7 @@ void CheckPlayerHitByEnemy(PlayerEntity *e, Entity *enemy, s32 hitboxExpand) {
             if (PLAYER_STATE_DATA->powerup_flags & 1) {
                 if (playerX < enemy->worldX) { marker = PlayerQuickTurnMarker; fn = PlayerQuickTurnFn; }
                 else { marker = PlayerBounceDownMarker; fn = PlayerBounceDownFn; }
-            } else if (*(u16 *)&e->powerupTimer != 0) { marker = PlayerRespawnMarker; fn = PlayerRespawnFn; }
+            } else if (*(u16 *)&e->phartHeadTimer != 0) { marker = PlayerRespawnMarker; fn = PlayerRespawnFn; }
             else { marker = PlayerDeathMarker; fn = PlayerDeathFn; }
             EntitySetState((Entity *)e, marker, fn);
         }
@@ -317,7 +317,7 @@ void PlayerSetupCallbacksAndSprite(Entity *e, SetupSlot tick, SetupSlot event,
  *       b = e->currentRGB[2];
  *       ctx = (RenderSprite *)e->attachedEntity->spriteContext;
  *       ctx->r = r; ctx->g = g; ctx->b = b;
- *       if ((u16)e->powerupTimer != 0) {
+ *       if ((u16)e->phartHeadTimer != 0) {
  *           ((RenderSprite *)e->attachedEntity->spriteContext)->semiTransFlag2 = 1;
  *       } else {
  *           ((RenderSprite *)e->attachedEntity->spriteContext)->semiTransFlag2 = 0;
@@ -582,7 +582,7 @@ void PlayerState_UpdateAttachedEntity(PlayerEntity *e) {
         ctx[0x34] = r;
         ctx[0x35] = g;
         ctx[0x36] = b;
-        if (*(u16 *)&e->powerupTimer != 0) {
+        if (*(u16 *)&e->phartHeadTimer != 0) {
             ((u8 *)e->attachedEntity->spriteContext)[0x38] = 1;
             return;
         }
@@ -831,32 +831,28 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DeathDebrisSpawner);
 
-/* PlayerCallback_ThrowEventHandler: unit spans 0x8005DAA4..0x8005DDE0 — absorbs former split symbols PlayerCallback_ThrowSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ThrowEventHandler);
+/* PlayerCallback_PhoenixHandEventHandler: unit spans 0x8005DAA4..0x8005DDE0 — absorbs former split symbols PlayerCallback_ThrowSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PhoenixHandEventHandler);
 
 
 
-/* PlayerCallback_CheckpointEventHandler: unit spans 0x8005DDE0..0x8005E170 — absorbs former split symbols PlayerCallback_CheckpointSaveAndSpawnHUD (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_CheckpointEventHandler);
+/* PlayerCallback_PhartHeadEventHandler: unit spans 0x8005DDE0..0x8005E170 — absorbs former split symbols PlayerCallback_CheckpointSaveAndSpawnHUD (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PhartHeadEventHandler);
 
 
 
-/* PlayerCallback_ProjectileEventHandler: unit spans 0x8005E170..0x8005E450 — absorbs former split symbols PlayerCallback_ProjectileSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ProjectileEventHandler);
+/* PlayerCallback_SuperWillieEventHandler: unit spans 0x8005E170..0x8005E450 — absorbs former split symbols PlayerCallback_ProjectileSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SuperWillieEventHandler);
 
 
 
-/* PlayerCallback_BaseEventHandler: unit spans 0x8005E450..0x8005E574 — absorbs former split symbols PlayerCallback_SetStateWithQueueProcess (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_BaseEventHandler);
+/* PlayerCallback_SuperWillieRecoverEventHandler: unit spans 0x8005E450..0x8005E574 — absorbs former split symbols PlayerCallback_SetStateWithQueueProcess (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SuperWillieRecoverEventHandler);
 
 
 
-/* PlayerCallback_DeathAnimEventHandler: unit spans 0x8005E574..0x8005F29C — absorbs former split symbols PlayerCallback_DeathAnimSetStateHandler, PlayerCallback_DeathSpawnMenuEntities, func_8005EAAC, PlayerCallback_DeathSpawnMenuEntity, func_8005ECEC, PlayerCallback_AllocAndInitScrollLayer, func_8005EF68, PlayerCallback_InitScrollLayerAndAdd, func_8005F0DC, PlayerCallback_SpawnTrailParticle (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DeathAnimEventHandler);
-
-
-
-
+/* PlayerCallback_UniverseEnemaEventHandler: unit spans 0x8005E574..0x8005F29C — absorbs former split symbols PlayerCallback_DeathAnimSetStateHandler, PlayerCallback_DeathSpawnMenuEntities, func_8005EAAC, PlayerCallback_DeathSpawnMenuEntity, func_8005ECEC, PlayerCallback_AllocAndInitScrollLayer, func_8005EF68, PlayerCallback_InitScrollLayerAndAdd, func_8005F0DC, PlayerCallback_SpawnTrailParticle (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_UniverseEnemaEventHandler);
 
 
 
@@ -865,7 +861,11 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DeathAnimEventHandler);
 
 
 
-INCLUDE_ASM("asm/nonmatchings/playst", SpawnPlayerTrailParticle);
+
+
+
+
+INCLUDE_ASM("asm/nonmatchings/playst", SpawnUniverseEnemaGlow);
 
 s32 PlayerCallback_EventHandlerAltWithQueue(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -974,12 +974,12 @@ s32 PlayerCallback_CollisionTrailEntityUpdate(PlayerEntity *e, u16 event, u32 ar
 
 u32 PlayerPowerupPhoenixMarker asm("D_800A5DD8");
 EntityCallback PlayerPowerupPhoenixFn asm("D_800A5DDC");
-u32 PlayerPowerupWillieMarker asm("D_800A5DE0");
-EntityCallback PlayerPowerupWillieFn asm("D_800A5DE4");
-u32 PlayerPowerupThirdMarker asm("D_800A5DE8");
-EntityCallback PlayerPowerupThirdFn asm("D_800A5DEC");
-u32 PlayerPowerupFourthMarker asm("D_800A5DF0");
-EntityCallback PlayerPowerupFourthFn asm("D_800A5DF4");
+u32 PlayerPowerupPhartHeadMarker asm("D_800A5DE0");
+EntityCallback PlayerPowerupPhartHeadFn asm("D_800A5DE4");
+u32 PlayerPowerupUniverseEnemaMarker asm("D_800A5DE8");
+EntityCallback PlayerPowerupUniverseEnemaFn asm("D_800A5DEC");
+u32 PlayerPowerupSuperWillieMarker asm("D_800A5DF0");
+EntityCallback PlayerPowerupSuperWillieFn asm("D_800A5DF4");
 
 /*
  * Reads the freshly-pressed pad buttons and, for whichever powerup button is
@@ -1003,23 +1003,23 @@ s32 TryActivatePowerup(PlayerEntity *e) {
     } else if (buttons & 1) {
         if (e->interactEntity == NULL) {
             if (((u8 *)PLAYER_STATE_DATA)[0x15] != 0) {
-                EntitySetState((Entity *)e, PlayerPowerupWillieMarker,
-                               PlayerPowerupWillieFn);
+                EntitySetState((Entity *)e, PlayerPowerupPhartHeadMarker,
+                               PlayerPowerupPhartHeadFn);
                 return 1;
             }
         }
         avail = 1;
     } else if (buttons & 8) {
         if (((u8 *)PLAYER_STATE_DATA)[0x16] != 0) {
-            EntitySetState((Entity *)e, PlayerPowerupThirdMarker,
-                           PlayerPowerupThirdFn);
+            EntitySetState((Entity *)e, PlayerPowerupUniverseEnemaMarker,
+                           PlayerPowerupUniverseEnemaFn);
             return 1;
         }
         avail = 1;
     } else if (buttons & 2) {
         if (((u8 *)PLAYER_STATE_DATA)[0x1C] != 0) {
-            EntitySetState((Entity *)e, PlayerPowerupFourthMarker,
-                           PlayerPowerupFourthFn);
+            EntitySetState((Entity *)e, PlayerPowerupSuperWillieMarker,
+                           PlayerPowerupSuperWillieFn);
             return 1;
         }
         avail = 1;
@@ -2896,14 +2896,14 @@ void PlayerState_RemoveAttachedEntity(PlayerEntity *e) {
 }
 
 /*
- * PlayerStateInit_ThrowProjectile (0x8006BDD4, 0x158) — MATCHED 2026-07-04.
+ * PlayerStateInit_PhoenixHand (0x8006BDD4, 0x158) — MATCHED 2026-07-04.
  * Variant A installer with a NULL input slot (markerLo=0, markerHi=0, fn=NULL).
  * The zeroed input slot makes the target reserve an extra 8-byte stack scratch
- * (frame 0x70 vs 0x68); reproduced by enlarging curP.tail to [4]. event=Throw-
+ * (frame 0x70 vs 0x68); reproduced by enlarging curP.tail to [4]. event=PhoenixHand-
  * EventHandler, render Horizontal/Riding, spriteId 0x04084011, queued=Init_Idle.
  */
-extern void PlayerCallback_ThrowEventHandler();
-void PlayerStateInit_ThrowProjectile(PlayerEntity *e) {
+extern void PlayerCallback_PhoenixHandEventHandler();
+void PlayerStateInit_PhoenixHand(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     CallbackSlot scratch;
     struct { s32 pad; CallbackSlot s; s32 tail[4]; } curP;
@@ -2913,7 +2913,7 @@ void PlayerStateInit_ThrowProjectile(PlayerEntity *e) {
     e->carryMotionX = 0;
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
-    fn = (void (*)())PlayerCallback_ThrowEventHandler; FSM_KEEP_LIVE(fn);
+    fn = (void (*)())PlayerCallback_PhoenixHandEventHandler; FSM_KEEP_LIVE(fn);
     g.event.markerLo = 0; g.event.markerHi = m1; g.event.fn = fn;
     g.input.markerLo = 0; g.input.markerHi = 0; g.input.fn = (void (*)())0;
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_HorizontalWallCollision, PlayerCallback_RidingPlatformPhysics);
@@ -2925,9 +2925,9 @@ void PlayerStateInit_ThrowProjectile(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_CheckpointRestore);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_PhartHead);
 
-void PlayerState_CheckpointRestoreComplete(PlayerEntity *e) {
+void PlayerState_PhartHeadComplete(PlayerEntity *e) {
     g_pGameState->checkpoint_restore_pending = 0;
     if (e->invincibilityTimer == 0) {
         e->invincibilityTimer = 1;
@@ -2994,15 +2994,16 @@ INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaActivate);
 INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaKillAllEnemies);
 
 /*
- * PlayerStateInit_CheckpointEntry (0x8006C3AC, 0x168) — NON-MATCHING (scheduler
+ * PlayerStateInit_SuperWillie (0x8006C3AC, 0x168) — NON-MATCHING (scheduler
  * residual, candidate for permuter).
- * Enters the checkpoint cutscene state: flags the global checkpoint restore as
- * pending (g_pGameState->checkpoint_restore_pending = 1), zeroes the carried-
+ * Super Willie powerup (sprite SQ_KLAY_PU_SUPERWILLIE): sets
+ * g_pGameState->checkpoint_restore_pending = 1 (held for the whole powerup
+ * animation; cleared by PlayerState_SuperWillieComplete), zeroes the carried-
  * platform motion (e->carryMotionX), installs the four state callbacks (frame
- * 0x70; tick=PlayerTickCallback, event=PlayerCallback_ProjectileEventHandler,
+ * 0x70; tick=PlayerTickCallback, event=PlayerCallback_SuperWillieEventHandler,
  * input=NULL, render=VerticalCollisionCheck / PlatformFollowUpdate when
  * e->interactEntity != NULL), sets sprite id 0x1C8C2437, and queues
- * PlayerStateInit_ProjectileThrowAnim as the next installer.
+ * PlayerStateInit_SuperWillieLand as the next installer.
  *
  * All substantive codegen matches byte-for-byte. The only residual is a
  * ~4-instruction prologue weave: the target uses barrier-free natural gcc
@@ -3013,20 +3014,20 @@ INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaKillAllEnemies);
  * saves to land right after a1 (early) instead of woven late — the two
  * requirements are mutually exclusive in C source. Deferred to the permuter.
  */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_CheckpointEntry);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_SuperWillie);
 
 /*
- * PlayerStateInit_ProjectileThrowAnim (0x8006C514, 0x154) — MATCHED 2026-07-05.
+ * PlayerStateInit_SuperWillieLand (0x8006C514, 0x154) — MATCHED 2026-07-05.
  * Clean-template Variant B installer with a zeroed input slot (frame 0x70 via
  * curP.tail[4]). event=ProjectileEventHandler, render VerticalCollisionCheck/
- * PlatformFollowUpdate, spriteId 0x3838801A, queued=PlayerStateInit_PostThrow-
- * Recovery.
+ * PlatformFollowUpdate, spriteId 0x3838801A, queued=PlayerStateInit_SuperWillie-
+ * Recover.
  */
-extern void PlayerCallback_ProjectileEventHandler();
+extern void PlayerCallback_SuperWillieEventHandler();
 extern void PlayerCallback_VerticalCollisionCheck();
 extern void PlayerCallback_PlatformFollowUpdate();
-void PlayerStateInit_PostThrowRecovery(PlayerEntity *e);
-void PlayerStateInit_ProjectileThrowAnim(PlayerEntity *e) {
+void PlayerStateInit_SuperWillieRecover(PlayerEntity *e);
+void PlayerStateInit_SuperWillieLand(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     CallbackSlot scratch;
     struct { s32 pad; CallbackSlot s; s32 tail[4]; } curP;
@@ -3035,7 +3036,7 @@ void PlayerStateInit_ProjectileThrowAnim(PlayerEntity *e) {
     register s16 m1 PSX_REG("$17");
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
-    fn = (void (*)())PlayerCallback_ProjectileEventHandler; FSM_KEEP_LIVE(fn);
+    fn = (void (*)())PlayerCallback_SuperWillieEventHandler; FSM_KEEP_LIVE(fn);
     g.event.markerLo = 0; g.event.markerHi = m1; g.event.fn = fn;
     g.input.markerLo = 0; g.input.markerHi = 0; g.input.fn = (void (*)())0;
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_VerticalCollisionCheck, PlayerCallback_PlatformFollowUpdate);
@@ -3044,23 +3045,23 @@ void PlayerStateInit_ProjectileThrowAnim(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
     SetEntitySpriteId(e, 0x3838801A, 1);
-    FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_PostThrowRecovery, e->sprite.queuedStateMarker);
+    FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_SuperWillieRecover, e->sprite.queuedStateMarker);
 }
 
 /*
- * PlayerStateInit_PostThrowRecovery (0x8006C668, 0x164) — MATCHED 2026-07-05.
+ * PlayerStateInit_SuperWillieRecover (0x8006C668, 0x164) — MATCHED 2026-07-05.
  * Variant B installer (no prologue store → leading fence) with a zeroed input
  * slot (frame 0x70 via curP.tail[4]). event=BaseEventHandler, render Vertical-
  * CollisionCheck/PlatformFollowUpdate, spriteId 0x48204012. After the sprite id
  * it installs the deferred next-state via EntitySetCallback(e, D_800A5F54,
  * D_800A5F58), then queues PlayerStateInit_Idle.
  */
-extern void PlayerCallback_BaseEventHandler();
+extern void PlayerCallback_SuperWillieRecoverEventHandler();
 extern void PlayerCallback_VerticalCollisionCheck();
 extern void PlayerCallback_PlatformFollowUpdate();
-u32 PlayerPostThrowNextMarker asm("D_800A5F54");
-EntityCallback PlayerPostThrowNextFn asm("D_800A5F58");
-void PlayerStateInit_PostThrowRecovery(PlayerEntity *e) {
+u32 PlayerSuperWillieEndMarker asm("D_800A5F54");
+EntityCallback PlayerSuperWillieEndFn asm("D_800A5F58");
+void PlayerStateInit_SuperWillieRecover(PlayerEntity *e) {
     struct { s32 lead; CallbackSlot tick, event, input, render; } g;
     CallbackSlot scratch;
     struct { s32 pad; CallbackSlot s; s32 tail[4]; } curP;
@@ -3069,7 +3070,7 @@ void PlayerStateInit_PostThrowRecovery(PlayerEntity *e) {
     register s16 m1 PSX_REG("$17");
     do {} while (0);
     FSM_STAGE_SLOT_FIRST(fn, g.tick, m1, PlayerTickCallback);
-    fn = (void (*)())PlayerCallback_BaseEventHandler; FSM_KEEP_LIVE(fn);
+    fn = (void (*)())PlayerCallback_SuperWillieRecoverEventHandler; FSM_KEEP_LIVE(fn);
     g.event.markerLo = 0; g.event.markerHi = m1; g.event.fn = fn;
     g.input.markerLo = 0; g.input.markerHi = 0; g.input.fn = (void (*)())0;
     FSM_STAGE_RENDER(rfn, scratch, g.render, m1, e->interactEntity != NULL, PlayerCallback_VerticalCollisionCheck, PlayerCallback_PlatformFollowUpdate);
@@ -3078,11 +3079,11 @@ void PlayerStateInit_PostThrowRecovery(PlayerEntity *e) {
     FSM_COMMIT_SLOT(curP.s, g.input, e->inputStateMarker);
     FSM_COMMIT_SLOT(curP.s, g.render, e->sprite.base.renderMarker);
     SetEntitySpriteId(e, 0x48204012, 1);
-    EntitySetCallback((Entity *)e, PlayerPostThrowNextMarker, PlayerPostThrowNextFn);
+    EntitySetCallback((Entity *)e, PlayerSuperWillieEndMarker, PlayerSuperWillieEndFn);
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
-void PlayerState_ClearCheckpointAndSetInvincible(PlayerEntity *e) {
+void PlayerState_SuperWillieComplete(PlayerEntity *e) {
     g_pGameState->checkpoint_restore_pending = 0;
     if (e->invincibilityTimer == 0) {
         e->invincibilityTimer = 1;
@@ -3091,7 +3092,7 @@ void PlayerState_ClearCheckpointAndSetInvincible(PlayerEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerEnterNormalState);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RespawnAtCheckpoint);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ReturnToPhartHeadBody);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerEnterShrinkZone);
 
@@ -3273,7 +3274,7 @@ extern u8 D_800117C4[];
  * four words at +0x50..+0x5C and wires ScaleX/YByEntityScale as the worldX/Y
  * move-transform FSM slots. Finally installs the frame callback 0x182D840C and
  * clears render flags. Returns the entity. */
-Entity *InitHUDAnimatedEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor) {
+Entity *InitPhartHeadBodyEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor) {
     TripadSlot u;
     s16 m1;
     void (*fn)();
@@ -3391,7 +3392,7 @@ void EntityDestructor_FreeResourceAt24(Entity *e, s32 flags) {
  * tentative-def + initialized strong-def merges to one .sdata entry, so those
  * decls are left in place. Callbacks defined elsewhere are extern-declared; all
  * cast to EntityCallback. */
-extern void PlayerStateInit_RespawnAtCheckpoint();
+extern void PlayerStateInit_ReturnToPhartHeadBody();
 extern void PlayerState_Death();
 extern void HamsterSpriteCallback();
 extern void PlayerState_DeathStart();
@@ -3400,9 +3401,9 @@ extern void PlayerState_PickupItem();
 extern void PlayerState_LevelExitTeleporter();
 extern void PlayerState_CheckpointExit();
 extern void PlayerStateInit_JumpFromPlatform();
-extern void PlayerStateInit_CheckpointRestore();
+extern void PlayerStateInit_PhartHead();
 extern void UniverseEnemaActivate();
-extern void PlayerStateInit_CheckpointEntry();
+extern void PlayerStateInit_SuperWillie();
 extern void PlayerStateInit_ContinueShootJumping();
 extern void PlayerStateInit_ContinueShootDucking();
 extern void PlayerEnterLandingState();
@@ -3434,7 +3435,7 @@ EntityCallback D_800A5D6C asm("D_800A5D6C") = (EntityCallback)PlayerBounceCallba
 u32 D_800A5D70 asm("D_800A5D70") = 0xFFFF0000;
 EntityCallback D_800A5D74 asm("D_800A5D74") = (EntityCallback)PlayerState_SetupBounceDownFast;
 u32 PlayerRespawnMarker asm("D_800A5D78") = 0xFFFF0000;
-EntityCallback PlayerRespawnFn asm("D_800A5D7C") = (EntityCallback)PlayerStateInit_RespawnAtCheckpoint;
+EntityCallback PlayerRespawnFn asm("D_800A5D7C") = (EntityCallback)PlayerStateInit_ReturnToPhartHeadBody;
 u32 PlayerDeathMarker asm("D_800A5D80") = 0xFFFF0000;
 EntityCallback PlayerDeathFn asm("D_800A5D84") = (EntityCallback)PlayerState_Death;
 u32 D_800A5D88 asm("D_800A5D88") = 0xFFFF0000;
@@ -3458,13 +3459,13 @@ EntityCallback D_800A5DCC asm("D_800A5DCC") = (EntityCallback)PlayerStateInit_Ju
 u32 PlayerRunningStateMarker asm("D_800A5DD0") = 0xFFFF0000;
 EntityCallback PlayerRunningStateFn asm("D_800A5DD4") = (EntityCallback)PlayerState_Running;
 u32 PlayerPowerupPhoenixMarker asm("D_800A5DD8") = 0xFFFF0000;
-EntityCallback PlayerPowerupPhoenixFn asm("D_800A5DDC") = (EntityCallback)PlayerStateInit_ThrowProjectile;
-u32 PlayerPowerupWillieMarker asm("D_800A5DE0") = 0xFFFF0000;
-EntityCallback PlayerPowerupWillieFn asm("D_800A5DE4") = (EntityCallback)PlayerStateInit_CheckpointRestore;
-u32 PlayerPowerupThirdMarker asm("D_800A5DE8") = 0xFFFF0000;
-EntityCallback PlayerPowerupThirdFn asm("D_800A5DEC") = (EntityCallback)UniverseEnemaActivate;
-u32 PlayerPowerupFourthMarker asm("D_800A5DF0") = 0xFFFF0000;
-EntityCallback PlayerPowerupFourthFn asm("D_800A5DF4") = (EntityCallback)PlayerStateInit_CheckpointEntry;
+EntityCallback PlayerPowerupPhoenixFn asm("D_800A5DDC") = (EntityCallback)PlayerStateInit_PhoenixHand;
+u32 PlayerPowerupPhartHeadMarker asm("D_800A5DE0") = 0xFFFF0000;
+EntityCallback PlayerPowerupPhartHeadFn asm("D_800A5DE4") = (EntityCallback)PlayerStateInit_PhartHead;
+u32 PlayerPowerupUniverseEnemaMarker asm("D_800A5DE8") = 0xFFFF0000;
+EntityCallback PlayerPowerupUniverseEnemaFn asm("D_800A5DEC") = (EntityCallback)UniverseEnemaActivate;
+u32 PlayerPowerupSuperWillieMarker asm("D_800A5DF0") = 0xFFFF0000;
+EntityCallback PlayerPowerupSuperWillieFn asm("D_800A5DF4") = (EntityCallback)PlayerStateInit_SuperWillie;
 u32 D_800A5DF8 asm("D_800A5DF8") = 0xFFFF0000;
 EntityCallback D_800A5DFC asm("D_800A5DFC") = (EntityCallback)PlayerStateInit_ShootStanding;
 u32 D_800A5E00 asm("D_800A5E00") = 0xFFFF0000;
@@ -3549,11 +3550,11 @@ EntityCallback PlayerDamageKnockbackNextFn asm("D_800A5F38") = (EntityCallback)P
 u32 PlayerDamageRecoilNextMarker asm("D_800A5F3C") = 0xFFFF0000;
 EntityCallback PlayerDamageRecoilNextFn asm("D_800A5F40") = (EntityCallback)PlayerState_RemoveAttachedEntity;
 u32 D_800A5F44 asm("D_800A5F44") = 0xFFFF0000;
-EntityCallback D_800A5F48 asm("D_800A5F48") = (EntityCallback)PlayerState_CheckpointRestoreComplete;
+EntityCallback D_800A5F48 asm("D_800A5F48") = (EntityCallback)PlayerState_PhartHeadComplete;
 u32 D_800A5F4C asm("D_800A5F4C") = 0xFFFF0000;
 EntityCallback D_800A5F50 asm("D_800A5F50") = (EntityCallback)UniverseEnemaKillAllEnemies;
-u32 PlayerPostThrowNextMarker asm("D_800A5F54") = 0xFFFF0000;
-EntityCallback PlayerPostThrowNextFn asm("D_800A5F58") = (EntityCallback)PlayerState_ClearCheckpointAndSetInvincible;
+u32 PlayerSuperWillieEndMarker asm("D_800A5F54") = 0xFFFF0000;
+EntityCallback PlayerSuperWillieEndFn asm("D_800A5F58") = (EntityCallback)PlayerState_SuperWillieComplete;
 u32 PlayerRestoreShrinkNextMarker asm("D_800A5F5C") = 0xFFFF0000;
 EntityCallback PlayerRestoreShrinkNextFn asm("D_800A5F60") = (EntityCallback)PlayerCallback_RestoreNormalHitbox;
 

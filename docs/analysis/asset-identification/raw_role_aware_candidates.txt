@@ -22,7 +22,7 @@
 0x00248e52	audio	7	9_090_WHITE	2	PlaySoundEffect	O_090_WHITE	4
 0x408a1c10	?	7	LEFT_25_00	1			0
 0x1000c042	?	6	ANM_4_2	7		ANM_4_H	3
-0x04084011	sprite	6	DOG_0_8	8	PlayerStateInit_ThrowProjectile	DOG_0_N	3
+0x04084011	sprite	6	DOG_0_8	8	PlayerStateInit_PhoenixHand	DOG_0_N	3
 0x401106da	?	6	DEATH_AMMO_S	1			0
 0x40784034	audio	6	DROP_IDLE_A	1	RunnEntityDamageEffect		0
 0x408a6461	?	6	Q_MOSS_SHINE	1	Collectible1970IconTickCallback		0

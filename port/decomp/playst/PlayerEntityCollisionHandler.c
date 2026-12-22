@@ -46,8 +46,8 @@ extern u32   D_800A5D50; /* SetupBounceDown marker     */
 extern void *D_800A5D54; /* SetupBounceDown fn         */
 extern u32   D_800A5D58; /* QuickTurn marker           */
 extern void *D_800A5D5C; /* QuickTurn fn               */
-extern u32   D_800A5D78; /* RespawnAtCheckpoint marker */
-extern void *D_800A5D7C; /* RespawnAtCheckpoint fn     */
+extern u32   D_800A5D78; /* ReturnToPhartHeadBody marker */
+extern void *D_800A5D7C; /* ReturnToPhartHeadBody fn     */
 extern u32   D_800A5D80; /* Death marker               */
 extern void *D_800A5D84; /* Death fn                   */
 

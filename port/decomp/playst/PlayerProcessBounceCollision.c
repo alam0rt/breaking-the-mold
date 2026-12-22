@@ -9,7 +9,7 @@
  * (PlayerState +0x17 bit 0 via D_800A597C) is set, a 0xB5..0xDF tile switch
  * installs the matching bounce state (jump table D_80011844, state pairs
  * D_800A5D38..D_800A5D74 -- see src/playst.c:3421); with the flag clear the
- * tile is lethal: respawn-at-checkpoint (D_800A5D78/7C) when +0x144 is
+ * tile is lethal: return-to-Phart-Head-body (D_800A5D78/7C) when +0x144 is
  * armed, else PlayerState_Death (D_800A5D80/84).
  * ========================================================================== */
 #include "common.h"

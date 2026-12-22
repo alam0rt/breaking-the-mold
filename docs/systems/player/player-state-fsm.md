@@ -81,7 +81,7 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 
 | Slot | Handler | Notes |
 |------|---------|-------|
-| `0x800A5D78` | `PlayerStateInit_RespawnAtCheckpoint @ 0x8006C95C` | Respawn/checkpoint entry. |
+| `0x800A5D78` | `PlayerStateInit_ReturnToPhartHeadBody @ 0x8006C95C` | Respawn/checkpoint entry. |
 | `0x800A5D80` | `PlayerState_Death @ 0x8006A0B8` | Death state. |
 | `0x800A5D98` | `PlayerState_DeathStart @ 0x80069EF4` | Death start / setup. |
 | `0x800A5EA8` | `PlayerStateInit_HeavyDamageLaunch @ 0x8006B974` | Heavy damage launch. |
@@ -96,8 +96,8 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 |------|---------|-------|
 | `0x800A5DB8` | `PlayerState_LevelExitTeleporter @ 0x8006A214` | Level-exit teleporter. |
 | `0x800A5DC0` | `PlayerState_CheckpointExit @ 0x8006A3F8` | Checkpoint exit transition. |
-| `0x800A5DE0` | `PlayerStateInit_CheckpointRestore @ 0x8006BF2C` | Restore checkpoint data. |
-| `0x800A5DF0` | `PlayerStateInit_CheckpointEntry @ 0x8006C3AC` | Checkpoint entry. |
+| `0x800A5DE0` | `PlayerStateInit_PhartHead @ 0x8006BF2C` | Restore checkpoint data. |
+| `0x800A5DF0` | `PlayerStateInit_SuperWillie @ 0x8006C3AC` | Checkpoint entry. |
 | `0x800A5DF8` | `PlayerStateInit_ShootStanding @ 0x800698B8` | Teleport to idle/platform state. |
 | `0x800A5E28` | `PlayerStateInit_ContinueShootDucking @ 0x8006A6E4` | Teleport/fall variant. |
 | `0x800A5E38` | `PlayerStateInit_ShootRunning @ 0x80069A3C` | Teleport into walking. |
@@ -106,8 +106,8 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5EA0` | `PlayerStateInit_TeleportLanding @ 0x8006AA9C` | Teleport landing. |
 | `0x800A5F24` | `PlayerState_TransitionToLevelExit @ 0x8006B2DC` | Begin level-exit transition. |
 | `0x800A5F2C` | `PlayerState_LevelExitComplete @ 0x80069EA4` | Level-exit completion. |
-| `0x800A5F44` | `PlayerState_CheckpointRestoreComplete @ 0x8006C0AC` | Restore completion callback. |
-| `0x800A5F54` | `PlayerState_ClearCheckpointAndSetInvincible @ 0x8006C7CC` | Checkpoint cleanup + invincibility setup. |
+| `0x800A5F44` | `PlayerState_PhartHeadComplete @ 0x8006C0AC` | Restore completion callback. |
+| `0x800A5F54` | `PlayerState_SuperWillieComplete @ 0x8006C7CC` | Checkpoint cleanup + invincibility setup. |
 
 ### Powerup / special action / misc
 
@@ -116,7 +116,7 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5D88` | `PlayerStateInit_CrouchSlide @ 0x800682A4` | Crouch/slide entry. |
 | `0x800A5D90` | `HamsterSpriteCallback @ 0x8006D910` | Hamster shield visual callback. |
 | `0x800A5DB0` | `PlayerState_PickupItem @ 0x80068B48` | Pickup animation/state. |
-| `0x800A5DD8` | `PlayerStateInit_ThrowProjectile @ 0x8006BDD4` | Projectile throw / powerup action. |
+| `0x800A5DD8` | `PlayerStateInit_PhoenixHand @ 0x8006BDD4` | Projectile throw / powerup action. |
 | `0x800A5DE8` | `UniverseEnemaActivate @ 0x8006C0D8` | Universe Enema powerup activation. |
 | `0x800A5E40` | `PlayerStateInit_ContinueShootStandingFromRun @ 0x80067CF0` | Special movement/action branch. |
 | `0x800A5E70` | `PlayerStateInit_ExitShrinkWithRestore @ 0x8006D048` | Leave shrink mode and restore. |

@@ -2809,7 +2809,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | InitGroundPatrolEnemy 0x8002ea3c (Clay Keeper, Loud Mouth) · InitEnemyEntityWithAI 0x8004f8dc · | symbol_addrs.txt maps 0x8002EA3C to `InitPhartHeadCollectible` (a pickup-collectible init, surrounded by other Collectible* inits), NOT a ground-patrol enemy. The name… |
+| stale-name | InitGroundPatrolEnemy 0x8002ea3c (Clay Keeper, Loud Mouth) · InitPhoenixHandProjectile 0x8004f8dc · | symbol_addrs.txt maps 0x8002EA3C to `InitPhartHeadCollectible` (a pickup-collectible init, surrounded by other Collectible* inits), NOT a ground-patrol enemy. The name… |
 
 ### `docs/newly-discovered-functions-2026-01-19.md`
 

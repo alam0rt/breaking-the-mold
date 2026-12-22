@@ -98,7 +98,7 @@ unblock 84 call sites — the clear starting point.
 | 43 | 3 | `CalcEntityYFromTileCollision` |
 | 44 | 2 | `UpdateChildEntityOffset` |
 | 45 | 2 | `PlayerFireProjectile` |
-| 46 | 2 | `SpawnPlayerTrailParticle` |
+| 46 | 2 | `SpawnUniverseEnemaGlow` |
 | 47 | 2 | `SpawnEntityOrTriggerZone` |
 | 48 | 2 | `ResetPlayerUnlocksByLevel` |
 | 49 | 2 | `PlatformEntityCheckTriggerZones` |
@@ -178,7 +178,7 @@ unblock 84 call sites — the clear starting point.
 | 123 | 1 | `InitMenuStage2` |
 | 124 | 1 | `InitMenuSpriteEntity` |
 | 125 | 1 | `InitMenuEntityWithChildAndParams` |
-| 126 | 1 | `InitLoadingScreenEntity` |
+| 126 | 1 | `InitUniverseEnemaShockEntity` |
 | 127 | 1 | `InitLevelStateCollectible` |
 | 128 | 1 | `InitLayerScrollContext` |
 | 129 | 1 | `InitLayerRenderContext_Standard` |
@@ -201,13 +201,13 @@ unblock 84 call sites — the clear starting point.
 | 146 | 1 | `InitEntity_ScaledAnimated1` |
 | 147 | 1 | `InitEntity_PathDecor2` |
 | 148 | 1 | `InitEnemySpawnerEntity` |
-| 149 | 1 | `InitEnemyEntityWithAI` |
+| 149 | 1 | `InitPhoenixHandProjectile` |
 | 150 | 1 | `InitDirectionalPositionEntity` |
 | 151 | 1 | `InitCircularPlatformEntity` |
 | 152 | 1 | `InitBonusItemEntity` |
 | 153 | 1 | `InitBonusClayballEntity` |
 | 154 | 1 | `InitAnimatedTimedCollectible` |
-| 155 | 1 | `InitAnimatedDirectionalEntity` |
+| 155 | 1 | `InitSuperWillieProjectile` |
 | 156 | 1 | `HidePauseMenuHUD` |
 | 157 | 1 | `GetSpriteFrameCount` |
 | 158 | 1 | `GetNextStreamSector` |

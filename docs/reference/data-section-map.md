@@ -134,7 +134,7 @@ Bit-field encoding lookup table for the password system. Used to map PlayerState
 
 | Address | Entries | Name | Init Function |
 |---------|---------|------|---------------|
-| 0x8009BBE0 | 3 | g_EnemyAISprites | InitEnemyEntityWithAI @ 0x8004f8dc |
+| 0x8009BBE0 | 3 | g_EnemyAISprites | InitPhoenixHandProjectile @ 0x8004f8dc |
 | 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | InitJoeHeadJoeBallRegular @ 0x80053afc |
 | 0x8009BBFC | 3 | g_ProjectileSprites | InitProjectileWithTimer @ 0x80050970 |
 
@@ -143,7 +143,7 @@ Bit-field encoding lookup table for the password system. Used to map PlayerState
 **Address**: 0x8009BC08  
 **Size**: ~0x4E0 bytes (1248 bytes)  
 **Name**: g_AnimationMotionCurves  
-**Referenced by**: Animation callback at LAB_80053664 (via InitAnimatedDirectionalEntity)
+**Referenced by**: Animation callback at LAB_80053664 (via InitSuperWillieProjectile)
 
 Large table of signed 16-bit coordinate pairs (x, y deltas) forming sine/cosine motion curves.
 Used for smooth entity movement, bobbing, and oscillating animations.

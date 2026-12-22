@@ -24,7 +24,7 @@ Each entity's sprite family solved from its FX action vocabulary. `stem` is the 
 | FALL | 0x00388110 | PlayerCallback_EventHandlerAltWithQueue | PlayerSt |
 | RUN_FAST | 0x092b8480 | PlayerProcessTileCollision | PlayerStateInit_ContinueShootRunning  |
 | TURN | 0x18298210 | PlayerState_WalkingRight | PlayerState_UpdateTPage |
-| WAKE_UP | 0x392cb014 | PlayerState_ClearCheckpointAndSetInvincible | Play |
+| WAKE_UP | 0x392cb014 | PlayerState_SuperWillieComplete | Play |
 
 ## PICKUP  (stem `0x1c288030`, sh 26) — 3 sprites; validate: PlayerStateInit(3);UniverseEnemaKillA(1);EntityTick(1)
 
@@ -32,7 +32,7 @@ Each entity's sprite family solved from its FX action vocabulary. `stem` is the 
 |---|---|---|
 | FARTHEAD | 0x1e1000b3 | EntityTick_ShadowMirror | PlayerStateInit_ThrowPro |
 | SUPER_WILLIE | 0x1c8c2437 | UniverseEnemaKillAllEnemies | PlayerStateInit_Chec |
-| UNIVERSE_ENEMA | 0x6c22083a | PlayerState_CheckpointRestoreComplete | UniverseEn |
+| UNIVERSE_ENEMA | 0x6c22083a | PlayerState_PhartHeadComplete | UniverseEn |
 
 ## BOSS_HEAD  (stem `0x0a3809b2`, sh 11) — 7 sprites; validate: JoeHeadJoeReturnTo(4);JoeHeadJoeEnterAct(3);JoeHeadJoeClearVoi(2)
 

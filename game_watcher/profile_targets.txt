@@ -79,7 +79,7 @@ UpdateChildEntityOffset
 SysDeqIntRP
 StCdInterrupt
 PlayerFireProjectile
-SpawnPlayerTrailParticle
+SpawnUniverseEnemaGlow
 SpawnEntityOrTriggerZone
 SetPatchPad
 SetDefDrawEnv
@@ -199,7 +199,7 @@ InitMenuStage3
 InitMenuStage2
 InitMenuSpriteEntity
 InitMenuEntityWithChildAndParams
-InitLoadingScreenEntity
+InitUniverseEnemaShockEntity
 InitLevelStateCollectible
 InitLayerScrollContext
 InitLayerRenderContext_Standard
@@ -222,13 +222,13 @@ InitEntity_ScaledSprite1
 InitEntity_ScaledAnimated1
 InitEntity_PathDecor2
 InitEnemySpawnerEntity
-InitEnemyEntityWithAI
+InitPhoenixHandProjectile
 InitDirectionalPositionEntity
 InitCircularPlatformEntity
 InitBonusItemEntity
 InitBonusClayballEntity
 InitAnimatedTimedCollectible
-InitAnimatedDirectionalEntity
+InitSuperWillieProjectile
 HidePauseMenuHUD
 GetSpriteFrameCount
 GetNextStreamSector

@@ -89,7 +89,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `InitGroundPatrolEnemy` | 0x8002ea3c | Initialize ground-based patrol enemies (Clay Keeper, Loud Mouth) |
-| `InitEnemyEntityWithAI` | 0x8004f8dc | Generic enemy init with AI state machine |
+| `InitPhoenixHandProjectile` | 0x8004f8dc | Generic enemy init with AI state machine |
 | `EnemyAIUpdateWithRandomization` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
 | `KloggEventHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
 | `InitPathFollowingEnemy` | 0x8003c5b8 | Initialize path-following enemies |
@@ -604,7 +604,7 @@ func take_damage(amount: int) -> void:
 - ✅ **Entity struct AI offsets verified** (2026-01-16)
 - ✅ **EnemyAIUpdateWithRandomization decompiled**
 - ✅ **KloggEventHandler decompiled**
-- ✅ **InitEnemyEntityWithAI decompiled**
+- ✅ **InitPhoenixHandProjectile decompiled**
 - ✅ **InitGroundPatrolEnemy decompiled**
 
 ### In Progress (15%)

@@ -6,10 +6,10 @@ KLAY,0x18288010,21,DUCK_DOWN,0x0a3a4051,PlayerStateInit_FallFromLedge
 KLAY,0x18288010,21,FALL,0x00388110,PlayerCallback_EventHandlerAltWithQueue | PlayerSt
 KLAY,0x18288010,21,RUN_FAST,0x092b8480,PlayerProcessTileCollision | PlayerStateInit_ContinueShootRunning 
 KLAY,0x18288010,21,TURN,0x18298210,PlayerState_WalkingRight | PlayerState_UpdateTPage
-KLAY,0x18288010,21,WAKE_UP,0x392cb014,PlayerState_ClearCheckpointAndSetInvincible | Play
+KLAY,0x18288010,21,WAKE_UP,0x392cb014,PlayerState_SuperWillieComplete | Play
 PICKUP,0x1c288030,26,FARTHEAD,0x1e1000b3,EntityTick_ShadowMirror | PlayerStateInit_ThrowPro
 PICKUP,0x1c288030,26,SUPER_WILLIE,0x1c8c2437,UniverseEnemaKillAllEnemies | PlayerStateInit_Chec
-PICKUP,0x1c288030,26,UNIVERSE_ENEMA,0x6c22083a,PlayerState_CheckpointRestoreComplete | UniverseEn
+PICKUP,0x1c288030,26,UNIVERSE_ENEMA,0x6c22083a,PlayerState_PhartHeadComplete | UniverseEn
 BOSS_HEAD,0x0a3809b2,11,ATTACK1,0x0b081dbb,JoeHeadJoeReturnToIdleState | JoeHeadJoeClearVoice
 BOSS_HEAD,0x0a3809b2,11,ATTACK2,0x0b0811bb,JoeHeadJoeReturnToIdleState | JoeHeadJoeReturnToId
 BOSS_HEAD,0x0a3809b2,11,DIE,0x2b3889b2,JoeHeadJoeReturnToIdleStateAlt | JoeHeadJoeDeathAn

@@ -429,15 +429,15 @@ typedef struct {
     /* 0x140 */ Entity  *swirlPortalEntity;     /* Child portal/trail entity cleared when player releases it */
 
     /* Powerup / checkpoint (0x144-0x155) */
-    /* 0x144 */ s16      powerupTimer;          /* Powerup duration countdown */
-    /* 0x146 */ s16      savedCheckpointX;      /* Checkpoint respawn X (Ghidra nSavedCheckpointX) */
-    /* 0x148 */ s16      savedCheckpointY;      /* Checkpoint respawn Y (Ghidra nSavedCheckpointY) */
+    /* 0x144 */ s16      phartHeadTimer;        /* Phart Head run countdown (0x4B0); while set, dying returns to the body */
+    /* 0x146 */ s16      phartHeadBodyX;        /* Where the body was left during a Phart Head run */
+    /* 0x148 */ s16      phartHeadBodyY;
     /* 0x14A */ u8       savedCheckpointFacing; /* Checkpoint respawn facing (Ghidra bSavedCheckpointFacing) */
     /* 0x14B */ u8       _pad14B;
-    /* 0x14C */ void    *hudEntity;             /* HUD entity pointer (0x7530 alloc) */
-    /* 0x150 */ u8       savedRGB[3];           /* Saved RGB tint (Ghidra pSavedRGB) */
-    /* 0x153 */ u8       savedGameMode;         /* Saved game mode (Ghidra bSavedGameMode) */
-    /* 0x154 */ u8       savedShrinkMode;       /* Saved shrink mode (Ghidra bSavedShrinkMode) */
+    /* 0x14C */ void    *phartHeadBodyEntity;   /* The body left behind (InitPhartHeadBodyEntity) */
+    /* 0x150 */ u8       savedRGB[3];           /* RGB tint saved for the return to the body */
+    /* 0x153 */ u8       savedGameMode;         /* Game mode saved for the return to the body */
+    /* 0x154 */ u8       savedShrinkMode;       /* Shrink mode saved for the return to the body */
     /* 0x155 */ u8       _pad155;
 
     /* Jump/movement (0x156-0x167) */

@@ -205,7 +205,7 @@ Extracted from game code init functions:
 |-----------|----------|---------|
 | 0x168254b5 | InitEntity_168254b5 | Particles (z_order=959) |
 | 0x6a351094 | InitScalableTimerEntity | Sparkle effect |
-| 0x1e1000b3 | InitHUDAnimatedEntity | Enemy type 1 |
+| 0x1e1000b3 | InitPhartHeadBodyEntity | Enemy type 1 |
 | 0xc34aa22 | InitNegativeVelocityEntity | Flying collectible |
 
 ### Bosses
@@ -287,7 +287,7 @@ null-terminated uint32 values passed to `InitEntityWithSprite()`, `CreateCollect
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009BBE0 | 3 | g_EnemyAISprites | InitEnemyEntityWithAI @ 0x8004f8dc |
+| 0x8009BBE0 | 3 | g_EnemyAISprites | InitPhoenixHandProjectile @ 0x8004f8dc |
 | 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | InitJoeHeadJoeBallRegular @ 0x80053afc |
 | 0x8009BBFC | 3 | g_ProjectileSprites | InitProjectileWithTimer @ 0x80050970 |
 

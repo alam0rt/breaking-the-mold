@@ -276,7 +276,7 @@ same three callback slots doing yet another job.
 | Spawn death effect | `SpawnPlayerDeathEffect` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |
 | Clean up old-life entities | `CleanupRespawnEntities` | `0x8007eed8` |
-| Clear checkpoint + i-frames | `PlayerState_ClearCheckpointAndSetInvincible` | `0x8006c7cc` |
+| Clear checkpoint + i-frames | `PlayerState_SuperWillieComplete` | `0x8006c7cc` |
 | Checkpoint tile attribute | — | `0x53` |
 
 ---

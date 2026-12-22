@@ -483,7 +483,7 @@
 0x80037F60 |    28 | Game/OBJECT     | -               | FadeExpireEntityDespawnEvent
 0x80037F7C |   144 | Game/OBJECT     | -               | NotifyGameStateOneAlt2
 0x8003800C |    32 | Game/OBJECT     | -               | HandleCollisionEvent0x1018
-0x8003802C |   484 | Game/OBJECT     | -               | InitLoadingScreenEntity
+0x8003802C |   484 | Game/OBJECT     | -               | InitUniverseEnemaShockEntity
 0x80038210 |    96 | Game/OBJECT     | timer           | ZOrderChangeAndTimerTick
 0x80038270 |   144 | Game/OBJECT     | -               | HandleEventAndChangeZOrder
 0x80038300 |   216 | Game/OBJECT     | -               | CreateFadeOverlayEntity
@@ -884,7 +884,7 @@
 0x8004F520 |   484 | Game/OBJECT     | -               | InitScaledEntityWithSprite
 0x8004F704 |   424 | Game/OBJECT     | projectile      | ProjectileUpdateWithCleanup
 0x8004F8AC |    48 | Game/OBJECT     | -               | EntityMoveHorizontalByFacing
-0x8004F8DC |   536 | Game/OBJECT     | enemy           | InitEnemyEntityWithAI
+0x8004F8DC |   536 | Game/OBJECT     | enemy           | InitPhoenixHandProjectile
 0x8004FAF4 |   100 | Game/OBJECT     | -               | GenericEntityDestroyCallback
 0x8004FB58 |   484 | Game/OBJECT     | enemy           | EnemyAIUpdateWithRandomization
 0x8004FD3C |    44 | Game/OBJECT     | -               | EntityCallback_8004fd3c
@@ -924,7 +924,7 @@
 0x80052F18 |   192 | Game/OBJECT     | -               | InitSimpleParameterEntity
 0x80052FD8 |   384 | Game/OBJECT     | projectile      | ProjectileTickWithCollision
 0x80053158 |   272 | Game/OBJECT     | enemy/joe       | JoeHeadJoeBallFallCallback
-0x80053268 |   228 | Game/OBJECT     | -               | InitAnimatedDirectionalEntity
+0x80053268 |   228 | Game/OBJECT     | -               | InitSuperWillieProjectile
 0x8005334C |   416 | Game/OBJECT     | -               | PlayerDeathGrowingTick
 0x800534EC |   376 | Game/OBJECT     | timer           | DelayedDeathTimerTick
 0x80053664 |   240 | Game/OBJECT     | -               | DeathAnimationTick
@@ -1080,15 +1080,15 @@
 0x8005D0C8 |   404 | Game/PLAYER     | callback        | PlayerCallback_ShootEventHandler
 0x8005D25C |   424 | Game/PLAYER     | callback        | PlayerCallback_ShootJumpingEventHandler
 0x8005D404 |  1696 | Game/PLAYER     | callback        | PlayerCallback_DeathDebrisSpawner
-0x8005DAA4 |   208 | Game/PLAYER     | callback        | PlayerCallback_ThrowEventHandler
+0x8005DAA4 |   208 | Game/PLAYER     | callback        | PlayerCallback_PhoenixHandEventHandler
 0x8005DB74 |   588 | Game/PLAYER     | state           | PlayerCallback_ThrowSetStateAndSpawn
-0x8005DDE0 |   208 | Game/PLAYER     | callback        | PlayerCallback_CheckpointEventHandler
+0x8005DDE0 |   208 | Game/PLAYER     | callback        | PlayerCallback_PhartHeadEventHandler
 0x8005DEB0 |   672 | Game/PLAYER     | callback        | PlayerCallback_CheckpointSaveAndSpawnHUD
-0x8005E170 |   216 | Game/PLAYER     | callback        | PlayerCallback_ProjectileEventHandler
+0x8005E170 |   216 | Game/PLAYER     | callback        | PlayerCallback_SuperWillieEventHandler
 0x8005E248 |   488 | Game/PLAYER     | state           | PlayerCallback_ProjectileSetStateAndSpawn
-0x8005E450 |   192 | Game/PLAYER     | callback        | PlayerCallback_BaseEventHandler
+0x8005E450 |   192 | Game/PLAYER     | callback        | PlayerCallback_SuperWillieRecoverEventHandler
 0x8005E510 |    68 | Game/PLAYER     | state           | PlayerCallback_SetStateWithQueueProcess
-0x8005E574 |   220 | Game/PLAYER     | callback        | PlayerCallback_DeathAnimEventHandler
+0x8005E574 |   220 | Game/PLAYER     | callback        | PlayerCallback_UniverseEnemaEventHandler
 0x8005E650 |  1040 | Game/PLAYER     | state           | PlayerCallback_DeathAnimSetStateHandler
 0x8005EA80 |    44 | Game/PLAYER     | callback        | PlayerCallback_DeathSpawnMenuEntities
 0x8005EA8C |    48 | Game/PLAYER     | callback        | PlayerCallback_SetColorBlackAndSpawnMenu
@@ -1096,7 +1096,7 @@
 0x8005EF28 |    64 | Game/PLAYER     | callback        | PlayerCallback_AllocAndInitScrollLayer
 0x8005F0B8 |    36 | Game/PLAYER     | callback        | PlayerCallback_InitScrollLayerAndAdd
 0x8005F25C |    64 | Game/PLAYER     | callback        | PlayerCallback_SpawnTrailParticle
-0x8005F29C |   312 | Game/PLAYER     | -               | SpawnPlayerTrailParticle
+0x8005F29C |   312 | Game/PLAYER     | -               | SpawnUniverseEnemaGlow
 0x8005F3D4 |    92 | Game/PLAYER     | callback        | PlayerCallback_EventHandlerAltWithQueue
 0x8005F430 |   272 | Game/PLAYER     | callback        | PlayerCallback_CollisionDamageSetup
 0x8005F540 |   196 | Game/PLAYER     | callback        | PlayerCallback_WalkToRunTransition
@@ -1267,7 +1267,7 @@
 0x8006D910 |   472 | Game/PLAYER     | -               | HamsterSpriteCallback
 0x8006DAE8 |   212 | Game/PLAYER     | -               | InitHUDIconEntity_Alt
 0x8006DBBC |   476 | Game/PLAYER     | -               | EntityTick_ShadowMirror
-0x8006DD98 |   256 | Game/PLAYER     | -               | InitHUDAnimatedEntity
+0x8006DD98 |   256 | Game/PLAYER     | -               | InitPhartHeadBodyEntity
 0x8006DE98 |   240 | Game/PLAYER     | -               | CreateHaloEntity
 0x8006DF88 |   128 | Game/PLAYER     | -               | EntityDestructor_FreeResourceAt24
 0x8006E008 |   124 | Game/PLAYER     | finn            | FinnSubentityUpdatePositionFromParent

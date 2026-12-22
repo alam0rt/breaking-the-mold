@@ -130,7 +130,7 @@ void *CreatePlayerEntity(void *arg0, void *input, s16 x, s16 y, u8 facing) {
     e[0x159] = 0;               /* pendingStateChange */
     e[0x164] = 0;               /* airJumpMode */
     *(s16 *)(e + 0x144) = 0;    /* powerupTimer */
-    *(void **)(e + 0x14C) = NULL;  /* hudEntity */
+    *(void **)(e + 0x14C) = NULL;  /* phartHeadBodyEntity */
     *(s16 *)(e + 0x156) = 0;    /* jumpParam */
 
     if (gs->spawn_freeze_flag == 0) {

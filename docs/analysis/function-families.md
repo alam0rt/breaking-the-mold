@@ -88,7 +88,7 @@ members below are currently shelved (`INCLUDE_ASM`).
 | 170 | 85 | 2 | playst×2 | PlayerStateInit_BounceJumpAnimation, PlayerStateInit_BounceActive |
 | 156 | 78 | 2 | playst×2 | PlayerStateInit_ContinueShootStandingFromAir, PlayerStateInit_ContinueShootStandingFromDuck |
 | 148 | 74 | 2 | playst×2 | PlayerStateInit_FallingWithInput, PlayerCallback_SetIdleStateCallbacks |
-| 138 | 69 | 2 | playst×2 | PlayerEvent_ZoneTriggerHandlerV2, PlayerCallback_BaseEventHandler |
+| 138 | 69 | 2 | playst×2 | PlayerEvent_ZoneTriggerHandlerV2, PlayerCallback_SuperWillieRecoverEventHandler |
 | 129 | 43 | 3 | menu×3 | MenuActivateSkullIconButton, MenuActivateButtonWithReset, MenuActivateLevelSelectButton |
 | 94 | 47 | 2 | sprite×2 | FreeResourceType2, FreeMultiAllocResource |
 | 75 | 25 | 3 | menu×3 | MenuDeactivateSkullIconButton, MenuDeactivateLevelSelectButton, FINN_ClearSubentityState |
