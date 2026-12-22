@@ -7,6 +7,7 @@
 #include "game.hh"
 extern "C" {
 void EntitySetCallback(Entity *e, TickFn f);
+void SetAnimationFrameCallback(Entity *e, u32 key);
 void CleanupRespawnEntities(GameState *gs);
 void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -35,6 +36,10 @@ struct HurtPlayer : Player {
         rgb[2] = b;
         ctx->SetColour(rgb[0], rgb[1], rgb[2]);
     }
+    void JumpInput() asm("PlayerCallback_JumpTickHandler");
+    void Jump() asm("PlayerStateInit_BounceJumpAnimation");
+    void ButtBounce() asm("PlayerStateInit_ButtBounce");
+    void JumpOffPole() asm("PlayerStateInit_JumpOffPole");
     void Hurt() asm("PlayerStateInit_Hurt");
     void BackToBody() asm("PlayerStateInit_ReturnToPhartHeadBody");
 };
@@ -94,4 +99,55 @@ void HurtPlayer::BackToBody() {
     SetAnimationFrameIndex(this, -1);
     EntitySetRenderFlags(this, 0);
     SetQueued((TickFn)&HurtPlayer::WakeUp);
+}
+void HurtPlayer::ButtBounce() {
+    LeavePlatform();
+    g_pGameState->f60 = 1;
+    bounces %= 3;
+    u32 image;
+    if (bounces == 0) image = 0x1CF99931;
+    else if (bounces == 1) image = 0x1DF99931;
+    else image = 0x1EF99931;
+    if (timer13C) {
+        if (bounces == 2) landingTimer = 10;
+        else landingTimer = 5;
+        jumpBuf = 0;
+    } else {
+        landingTimer = 0;
+        jumpBuf = 5;
+    }
+    cushion = -0x1200;
+    bounceLock = 0;
+    jumpHold = 0;
+    altSpeed = 0;
+    velX = 0;
+    velY = -0x60000;
+    timer13C = 0;
+    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&HurtPlayer::JumpInput, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(this, image, 1);
+    SetQueued((TickFn)&HurtPlayer::Jump);
+    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+}
+void HurtPlayer::JumpOffPole() {
+    g_pGameState->f62 = 0;
+    if (p140) {
+        RemoveEntityFromAllLists(g_pGameState, p140);
+        p140 = 0;
+    }
+    g_pGameState->f60 = 1;
+    landingTimer = 10;
+    bounceLock = 3;
+    maxVel = 0x28000;
+    velX = 0;
+    jumpHold = 0;
+    altSpeed = 0;
+    cushion = -0x4C00;
+    velY = -0x24000;
+    timer13C = 0;
+    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(this, 0x1C3AA013, 1);
+    SetAnimationFrameCallback(this, 0x1A800898);
+    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    LeavePlatform();
 }

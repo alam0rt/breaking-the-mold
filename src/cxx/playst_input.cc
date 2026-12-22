@@ -160,6 +160,43 @@ void PlayerCallback_JumpInputAndCounters(Player *p) {
     }
 }
 
+void PlayerCallback_JumpTickHandler(Player *p) {
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (g_pPlayerState->bullets && (p->pInput->pressed & g_ShootButtonMask)) {
+        if (p->isShooting) p->shotQueued = 1;
+        else EntitySetState(p, (TickFn)&PlayerInputStates::ShootJumping);
+    } else if (p->pInput->pressed & g_JumpPressMask) p->timer13C = 10;
+    if (p->pInput->held & g_JumpPressMask) {
+        if (p->bird && p->velY > 0 && !p->drifting) EntitySetState(p, (TickFn)&PlayerInputStates::ChuteOpen);
+    } else if (p->drifting) EntitySetState(p, (TickFn)&PlayerInputStates::ChuteClose);
+    if (p->jumpHold) {
+        p->jumpHold--;
+        p->velX = p->altSpeed;
+    } else if (p->pInput->held & 0x2000) {
+        p->flipX = 0;
+        p->velX = p->maxVel;
+    } else if (p->pInput->held & 0x8000) {
+        p->flipX = 1;
+        p->velX = -p->maxVel;
+    }
+    if (p->bounceLock) {
+        p->bounceLock--;
+        p->landingTimer--;
+        p->cushion = -0x1200;
+    } else if (p->landingTimer) {
+        p->landingTimer--;
+        if (p->pInput->held & g_JumpPressMask) p->cushion = -0x1200;
+    } else if (p->jumpBuf) {
+        p->jumpBuf--;
+        if (p->pInput->pressed & g_JumpPressMask) {
+            if (p->bounces == 2) p->landingTimer = p->jumpBuf + 5;
+            else p->landingTimer = p->jumpBuf;
+            p->cushion = -0x1200;
+            p->jumpBuf = 0;
+        }
+    }
+}
+
 void PlayerCallback_RunFastInputHandler(Player *p) {
     u16 fwd = 0x2000;
     if (p->flipX) fwd = 0x8000;

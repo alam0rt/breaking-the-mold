@@ -541,7 +541,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisEventHandler);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDamageEventHandler);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisAttackEventHandler);
+INCLUDE_ASM("build/cxx", GlennYntisAttackEventHandler); /* src/cxx/glenn_events.cc */
 
 INCLUDE_ASM("build/cxx", GlennYntisDeathEventHandler); /* src/cxx/boss_make.cc */
 

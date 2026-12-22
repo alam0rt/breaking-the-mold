@@ -192,7 +192,7 @@ u8 GetMaxVRAMSlotSize(s32 base) {
     return maxSize;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vram", FreeAndCoalesceVRAMSlot);
+INCLUDE_ASM("build/cxx", FreeAndCoalesceVRAMSlot); /* src/cxx/vram_slots.cc */
 
 void StubEmpty(void) {
     s32 unused[3];

@@ -185,7 +185,7 @@ void PathFollowerApplyFallVelocity(u8 *e) {
     *(u16 *)(e + 0x128) = *(u16 *)(e + 0x128) + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardEventHandler);
+INCLUDE_ASM("build/cxx", ShrineyGuardEventHandler); /* src/cxx/sign_platform.cc */
 extern void MonkeyMageState_Idle();
 extern void ClayballIndicatorState_Wait();
 extern void ClayballState_DestroyWithDebris();
@@ -227,7 +227,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", ClayballTickWithParticleSpawn);
  * "tick" event (1 / 0x100B) and once the linked switch (0x11C) is unset,
  * resolves spawn coords via SetEntitySpawnData and lazily creates the
  * paired SwitchBlock (event 0x114 = allocate-switch). */
-INCLUDE_ASM("asm/nonmatchings/clayball", CircularPlatformEventHandler);
+INCLUDE_ASM("build/cxx", CircularPlatformEventHandler); /* src/cxx/sign_platform.cc */
 
 /* Movement callback wrapping InterpolateTimedPathPosition with an optional
  * X-axis mirror (negate sample.x when mirror flag at +0x12C ∈ {0..2}),
@@ -293,7 +293,7 @@ INCLUDE_ASM("build/cxx", ClayballResetState); /* src/cxx/clayball.cc */
  * one of three sprite ids based on def[0x12] (0x5A/0x5B/default → the
  * three switch-clayball flavours), wires it into the sorted render list,
  * and back-links it to the parent clayball at 0x11C / 0x100. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballSpawnSwitchBlock);
+INCLUDE_ASM("build/cxx", ClayballSpawnSwitchBlock); /* src/cxx/sign_platform.cc */
 
 /* Constructor for the "bonus" clayball (entity type 093). Despite the
  * name in symbol_addrs, the engine wires it up with the ShrineyGuard

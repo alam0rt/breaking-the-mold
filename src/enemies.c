@@ -597,7 +597,7 @@ void DestroySoundEmitterEntity(SoundEmitterEntity *e, u32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", SoundEmitterTickCallback);
+INCLUDE_ASM("build/cxx", SoundEmitterTickCallback); /* src/cxx/path_enemy.cc */
 
 /* Tick while a sound-emitter enemy is stunned: counts the stun timer down and,
  * at 0, transitions to the stun-expired state; then runs the normal update +
@@ -1340,7 +1340,7 @@ void StartAnimSequence9Frames(SpriteEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitHeadShooterMonkey);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnWalkingEnemy);
+INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnWalkingEnemy); /* src/cxx/dog_keeper.cc */
 
 /* Head-shooting monkey: regrow its head (SQ_SKULL_NORM_SHOOT_HEAD_REGROW_1).
  * Alternates with HeadShooterMonkeyState_Shoot (entity types 47/48).

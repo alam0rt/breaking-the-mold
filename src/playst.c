@@ -865,7 +865,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_JumpInputAndCounters); /* src/cxx/playst
 
 
 /* PlayerCallback_JumpTickHandler: unit spans 0x800605D8..0x80060890 — absorbs former split symbols PlayerCallback_SetStateAndUpdateCounters, PlayerCallback_JumpCounterUpdate (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_JumpTickHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_JumpTickHandler); /* src/cxx/playst_input.cc */
 
 
 /* Per-tick input handler while the player is falling. Reads controller
@@ -1765,7 +1765,7 @@ void PlayerState_ClearBounceAndShooting(PlayerEntity *e) {
     e->isShooting = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ButtBounce);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ButtBounce); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_BounceJumpAnimation); /* src/cxx/playst.cc */
 
@@ -2182,7 +2182,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleStop);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleLand);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_JumpOffPole);
+INCLUDE_ASM("build/cxx", PlayerStateInit_JumpOffPole); /* src/cxx/playst_hurt.cc */
 
 extern void PlayerCallback_JumpInputAndCounters();
 extern u16 g_WalkFallTurnBlockMask[] asm("D_800A5970");

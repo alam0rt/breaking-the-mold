@@ -1,0 +1,111 @@
+/*
+ * Moving platforms with a sign that shows where they go.
+ *
+ * @switch CircularPlatformEventHandler jtbl_80011728
+ * @symbol __4SignUis InitSwitchBlockEntity
+ */
+#include "game.hh"
+extern "C" {
+Point SetEntitySpawnData(GameState *gs, u16 path);
+void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
+}
+struct Sign : Entity {
+    Entity *owner; u8 p104[8]; Point off; u8 p110, look, p112[2]; /* 100, 10C, 111 */
+    Sign(u32 sprite, s16 z);
+    void SetOffset(Point p) { off = p; }
+};
+struct SignSpawn { u8 p00[0x12]; u16 type; u8 p14, channel, flags; };
+struct SignPlatform : Entity {
+    SignSpawn *spawn; Point off; u8 p108[0x12], look, p11B; Sign *sign; u16 path; u8 started, p123; /* 100, 104, 11A .. 120 */
+    Entity *rider, *carrier;                /* 124 */
+    void Move() asm("CircularPlatformUpdatePath");
+    void Tick() asm("PathFollowerTickWithCollision");
+    s32 OnSwitch(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
+    s32 OnBase(u16 ev) {
+        s32 result = 0;
+        if (ev == 0x100B) result = (s32)this;
+        return result;
+    }
+    s32 OnSign(u16 ev, s32 arg) {
+        s32 result = 0;
+        if (ev != 1) result = OnBase(ev);
+        else {
+            if (!sign && !frame && arg != 0x1084280 && path) {
+                Point at = SetEntitySpawnData(g_pGameState, path);
+                if (at.x || at.y) {
+                    at.x += off.x;
+                    at.y += off.y;
+                    sign = new Sign(arg, 0x3BF);
+                    AddEntityToSortedRenderList(g_pGameState, sign);
+                    sign->owner = this;
+                    sign->SetOffset(at);
+                    sign->look = look;
+                }
+            }
+        }
+        return result;
+    }
+    void Go() {
+        SetRender((TickFn)&SignPlatform::Move);
+        SetTick((TickFn)&SignPlatform::Tick);
+    }
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardEventHandler");
+    s32 OnRideEvent(u16 ev, s32 arg, Entity *from) asm("CircularPlatformEventHandler");
+    void ShowSign() asm("ClayballSpawnSwitchBlock");
+};
+s32 SignPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnSign(ev, arg);
+    switch (ev) {
+    case 0x1004:
+        if (spawn->channel) SendMessageToPlayer(g_pGameState, 8, 0x1014, spawn->channel, this);
+        Go();
+        rider = from;
+        if (spawn->type == 0x39) PlayEntityPositionSound(this, 0x42464CC8);
+        break;
+    case 0x1005:
+        rider = 0;
+        break;
+    case 0x1014:
+        if (arg == spawn->channel) Go();
+        break;
+    }
+    return result;
+}
+void SignPlatform::ShowSign() {
+    if (spawn->type == 0x5A) sign = new Sign(0x222222D8, 0x2EE);
+    else if (spawn->type == 0x5B) sign = new Sign(0x082E03D8, 0x2EE);
+    else sign = new Sign(0x262E0319, 0x2EE);
+    AddEntityToSortedRenderList(g_pGameState, sign);
+    sign->owner = this;
+    Point at;
+    at.x = carrier->WorldX() + 4;
+    at.y = carrier->WorldY() + 4;
+    sign->SetOffset(at);
+    sign->look = look;
+    SetEvent((EventFn)&SignPlatform::OnSwitch);
+    SetAnimationTargetFrameIndex(this, -1);
+    EntitySetRenderFlags(this, 1);
+    ctx->visible = 1;
+}
+s32 SignPlatform::OnRideEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnSign(ev, arg);
+    switch (ev) {
+    case 0x1004:
+        rider->Send(0x1004, 0, this);
+        carrier = from;
+        break;
+    case 0x1005:
+        carrier = 0;
+        break;
+    case 0x1016:
+        started = 1;
+        break;
+    case 0x1008:
+        ctx->SetColour(0x20, 0x80, 0x20);
+        break;
+    case 0x1011:
+        ctx->SetColour(0x40, 0xA0, 0);
+        break;
+    }
+    return result;
+}

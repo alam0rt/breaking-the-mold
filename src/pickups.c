@@ -92,7 +92,7 @@ void EntityTick_PathFollowUpdate(TimedPathEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/pickups", EntityTick_EasedMovementInterpolation);
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitDecorEntityWithScreenOffset);
+INCLUDE_ASM("build/cxx", InitDecorEntityWithScreenOffset); /* src/cxx/decor_fly.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", SpawnDecorParticleEffect);
 

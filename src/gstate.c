@@ -35,7 +35,7 @@ Entity *InitEntityWithTableAndSprite(Entity *e) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gstate", InitGameState);
+INCLUDE_ASM("build/cxx", InitGameState); /* src/cxx/new_game.cc */
 
 void RespawnAfterDeath(GameState *gs) {
     u8 *heap;

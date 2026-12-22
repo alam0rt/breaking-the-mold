@@ -89,7 +89,7 @@ INCLUDE_ASM("asm/nonmatchings/hud", CRT_InitStaticData1);
 
 INCLUDE_ASM("asm/nonmatchings/hud", BuildPasswordFromPlayerState);
 
-INCLUDE_ASM("asm/nonmatchings/hud", DecodePassword);
+INCLUDE_ASM("build/cxx", DecodePassword); /* src/cxx/password_decode.cc */
 
 /* Reset a PlayerState block to new-game defaults: 1 life-ish flags at +0/+1,
  * 5 at +0x11 (health?), everything else zeroed, +0x10 = 1, and the 10-byte

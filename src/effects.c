@@ -86,7 +86,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordEntity);
 
 INCLUDE_ASM("build/cxx", EntityDestructor_WithVRAMSlotFree); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", MultiPartEntityTick);
+INCLUDE_ASM("build/cxx", MultiPartEntityTick); /* src/cxx/five_part.cc */
 
 /* Wraps UpdateEntityRender with a second pass that projects the entity's
  * worldX/worldY into screen-space and writes them into the s16 pair at
