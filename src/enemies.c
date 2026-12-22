@@ -181,7 +181,7 @@ Entity *CreateCollectibleAtPosition(Entity *e, u8 *spriteDef, s16 x, s16 y) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitCollectibleEntity);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CalcEntityYFromTileHeight);
+INCLUDE_ASM("build/cxx", CalcEntityYFromTileHeight); /* src/cxx/enemies.cc */
 extern u16 CalcEntityYFromTileHeight(Entity *e, u32 tile, s16 x, s16 y);
 
 INCLUDE_ASM("asm/nonmatchings/enemies", UpdateCollectibleTriggerZone);

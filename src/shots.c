@@ -68,13 +68,13 @@ s16 func_8004F114(s32 arg0) {
     return (s16)r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", func_8004F190);
+INCLUDE_ASM("build/cxx", VectorToAngle); /* src/cxx/shots_homing.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", MaskAngleCosineEntry);
+INCLUDE_ASM("build/cxx", ScaleByCosine); /* src/cxx/shots_homing.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", ScaleByCosine);
+INCLUDE_ASM("build/cxx", ScaleBySine); /* src/cxx/shots_homing.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", MaskAngleMagnitudeEntry);
+INCLUDE_ASM("build/cxx", VectorToAngle2); /* src/cxx/shots_homing.cc */
 
 extern s32 csqrt(s32 x);
 
@@ -130,9 +130,9 @@ s32 EntityEventHandler_TokenReleaseAndQueueTick(Entity *e, s32 eventId, s32 a2, 
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", HomingProjectile_TrackTarget);
+INCLUDE_ASM("build/cxx", HomingProjectile_TrackTarget); /* src/cxx/shots_homing.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", FindNearestTargetEntity);
+INCLUDE_ASM("build/cxx", FindNearestTargetEntity); /* src/cxx/shots_homing.cc */
 
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 
@@ -251,7 +251,7 @@ s32 EntityCollision_ProcessQueueOnly(Entity *e, s32 eventId, s32 a2, s32 a3) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", HomingProjectileTick);
+INCLUDE_ASM("build/cxx", HomingProjectileTick); /* src/cxx/shots_homing.cc */
 
 void ProjectileDeactivate(u8 *e);
 s32 EntityCollision_ProcessQueueOnly();
@@ -301,7 +301,7 @@ INCLUDE_ASM("asm/nonmatchings/shots", InitBadDog);
 
 INCLUDE_ASM("asm/nonmatchings/shots", EntityTick_WithParticleSpawn);
 
-INCLUDE_ASM("asm/nonmatchings/shots", HomingMissileTrackTarget);
+INCLUDE_ASM("build/cxx", HomingMissileTrackTarget); /* src/cxx/shots_homing.cc */
 
 extern void ApplyAnimationPositionOffsets();
 extern void BadDogState_Idle();
@@ -401,7 +401,7 @@ INCLUDE_ASM("asm/nonmatchings/shots", EntityTickWithAutoDestroy);
 
 INCLUDE_ASM("build/cxx", ProjectileApplyVelocity); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitHamsterShieldEntity);
+INCLUDE_ASM("build/cxx", InitHamsterShieldEntity); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("build/cxx", ProjectileTickWithLifetime); /* src/cxx/shots.cc */
 
@@ -411,7 +411,7 @@ INCLUDE_ASM("build/cxx", ProjectileZOrderCallback); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", ProjectileKeyframeEventHandler);
 
-INCLUDE_ASM("asm/nonmatchings/shots", HudFollowPlayerPosition);
+INCLUDE_ASM("build/cxx", HudFollowPlayerPosition); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitSimpleParameterEntity);
 

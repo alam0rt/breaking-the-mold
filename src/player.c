@@ -296,7 +296,7 @@ s16 TransformYCoordWithScale(Entity *e, s32 val) {
  * player onto the floor slope at the resulting subpixel position.
  * The post-physics "snap to ground" step.
  */
-INCLUDE_ASM("asm/nonmatchings/player", PlayerApplyPositionWithCollision);
+INCLUDE_ASM("build/cxx", PlayerApplyPositionWithCollision); /* src/cxx/player.cc */
 
 /*
  * Proximity test: runs the same X+Y transform pipeline as
@@ -311,7 +311,7 @@ INCLUDE_ASM("asm/nonmatchings/player", PlayerApplyPositionWithCollision);
  * yval->$a1 / Y-survivor->$a3 / refY->$s6; natural C picks $a3/$t0/$s5).
  * Parked as a permuter base in tools/decomp-permuter/nonmatchings/
  * IsEntityNearSoundTrigger; needs a permuter run to settle the coloring. */
-INCLUDE_ASM("asm/nonmatchings/player", IsEntityNearSoundTrigger);
+INCLUDE_ASM("build/cxx", IsEntityNearSoundTrigger); /* src/cxx/player.cc */
 
 /*
  * Powerup-aware tile filter: when the player's invincibilityTimer

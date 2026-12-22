@@ -300,7 +300,7 @@ void CheckAndDisableChildEntityOffscreen(OffscreenCullEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitScaledPlatformEntity);
+INCLUDE_ASM("build/cxx", InitScaledPlatformEntity); /* src/cxx/objects.cc */
 
 void EntityConditionalActivateTick(PlatformActivationEntity *e) {
     if ((g_pGameState->frame_counter & 0x7F) == e->spawn->activateFrame) {
@@ -439,7 +439,7 @@ void InitPlatformEntityState(Entity *e) {
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitDirectionalScaledEntity);
+INCLUDE_ASM("build/cxx", InitDirectionalScaledEntity); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("build/cxx", PlatformTimerTickCallback); /* src/cxx/objects.cc */
 
@@ -704,7 +704,7 @@ void BounceClay_HiddenState(Entity *e) {
     *((u8 *)e->spriteContext + 0xA) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitFireWall);
+INCLUDE_ASM("build/cxx", InitFireWall); /* src/cxx/objects.cc */
 
 void TimedEntityTickCallback(TimedByteEntity *e) {
     if (e->timer != 0) {
@@ -782,7 +782,7 @@ void InitSwitchMovingState(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/objects", InitSwitchBlockEntity);
 
-INCLUDE_ASM("asm/nonmatchings/objects", TrackerEntityTickCallback);
+INCLUDE_ASM("build/cxx", TrackerEntityTickCallback); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/objects", EntityEventHandler_SetFlag0x110);
 
@@ -796,7 +796,7 @@ INCLUDE_ASM("asm/nonmatchings/objects", SpawnerEntityTickCallback);
 
 INCLUDE_ASM("asm/nonmatchings/objects", InitTriggerZoneEntity);
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterTickCallback);
+INCLUDE_ASM("build/cxx", TeleporterTickCallback); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/objects", TeleporterActivateTickCallback);
 
@@ -807,11 +807,11 @@ s32 TeleporterEventPassthrough_Event2(Entity *entity, u32 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterActivate);
+INCLUDE_ASM("build/cxx", TeleporterActivate); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/objects", InitTeleporterActivatingState);
 
-INCLUDE_ASM("asm/nonmatchings/objects", CreateCameraEntity);
+INCLUDE_ASM("build/cxx", CreateCameraEntity); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/objects", TeleporterTransitionTickCallback);
 

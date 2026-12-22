@@ -32,7 +32,6 @@
 #include "game.hh"
 
 extern "C" {
-u8 GetSlopeHeightAtSubpixel(GameState *gs, u8 tile, s16 x);
 void SetAnimationLoopFrame(Entity *e, u32 id);
 void SetAnimationSpriteCallback(Entity *e, u32 id);
 void SetAnimationFrameCallback(Entity *e, u32 id);

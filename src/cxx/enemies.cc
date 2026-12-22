@@ -127,3 +127,12 @@ s32 CheckEntityBehindCamera(Entity *e) {
     return e->ToWorldX(r.r) - cam < -0x140;
 }
 }
+
+/* The ground under a point: its tile's slope, in this entity's own scale. */
+extern "C" s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py) {
+    s16 wy = e->ToWorldY(py);
+    s16 gy = (wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, tile, e->ToWorldX(px));
+    gy = Unscale(gy, e->scaleY);
+    if (e->scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
+    return gy;
+}

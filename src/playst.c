@@ -890,7 +890,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ClimbPoleMoveInputHandler)
 
 
 /* PlayerCallback_DebugCameraInput: unit spans 0x80060E24..0x80061180 — absorbs former split symbols PlayerCallback_DebugCameraVertical, PlayerCallback_DebugCameraUpdate (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DebugCameraInput);
+INCLUDE_ASM("build/cxx", PlayerCallback_DebugCameraInput); /* src/cxx/playst_collide.cc */
 
 
 
@@ -920,7 +920,7 @@ void ApplyEntityPositionUpdate(SpriteEntity *e) {
 }
 
 /* PlayerCallback_HorizontalWallCollision: unit spans 0x8006120C..0x8006187C — absorbs former split symbols PlayerCallback_ProcessBounceWrapper3, func_80061774, PlayerCallback_SetStatePassthrough2 (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HorizontalWallCollision);
+INCLUDE_ASM("build/cxx", PlayerCallback_HorizontalWallCollision); /* src/cxx/playst_collide.cc */
 
 
 
@@ -941,19 +941,19 @@ INCLUDE_ASM("build/cxx", PlayerCallback_VerticalCollisionCheck); /* src/cxx/play
 /* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_RidingPlatformPhysics);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PlatformFollowUpdate);
+INCLUDE_ASM("build/cxx", PlayerCallback_PlatformFollowUpdate); /* src/cxx/playst_collide.cc */
 
 /* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_WalkingOnPlatform);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HandleMovementAndCollision);
+INCLUDE_ASM("build/cxx", PlayerCallback_HandleMovementAndCollision); /* src/cxx/playst_collide.cc */
 
 /* C++: src/cxx/playst.cc */
 INCLUDE_ASM("build/cxx", PlayerCallback_IdleOnPlatform);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_WalkingCollisionHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_WalkingCollisionHandler); /* src/cxx/playst_collide.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_FallingPhysicsMain);
+INCLUDE_ASM("build/cxx", PlayerCallback_FallingPhysicsMain); /* src/cxx/playst_collide.cc */
 
 extern s16 TransformYCoordWithScaleSnapped(Entity *e, s32 val);
 
@@ -1124,7 +1124,7 @@ void PlayerState_IdleLookAround(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerCallback_SetIdleStateCallbacks, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_PlayRandomIdleAnimation);
+INCLUDE_ASM("build/cxx", PlayerState_PlayRandomIdleAnimation); /* src/cxx/playst_collide.cc */
 
 extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 
@@ -2381,9 +2381,9 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_WakeUp);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ReturnToPhartHeadBody);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEnterShrinkZone);
+INCLUDE_ASM("build/cxx", PlayerEnterShrinkZone); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerExitShrinkZone);
+INCLUDE_ASM("build/cxx", PlayerExitShrinkZone); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteOpen);
 
@@ -2933,7 +2933,7 @@ void FinnDispatchGsEventOnFlag(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", CreateYellowBirdEntity);
 
-INCLUDE_ASM("asm/nonmatchings/playst", EntityTick_FollowPlayerWithInterpolation);
+INCLUDE_ASM("build/cxx", EntityTick_FollowPlayerWithInterpolation); /* src/cxx/playst_follow.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", FinnSubentityFollowWithDistanceCheck);
 

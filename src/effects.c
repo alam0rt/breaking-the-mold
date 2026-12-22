@@ -131,7 +131,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitHUDIconEntity);
 
 INCLUDE_ASM("asm/nonmatchings/effects", Render_RotatingStarEffect);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPathFollowEntity);
+INCLUDE_ASM("build/cxx", InitPathFollowEntity); /* src/cxx/effects_path.cc */
 
 void DestroyPathFollowEntity(PathFollowResourceEntity *e, s32 flags) {
     e->eventVtable = &PATH_ENTITY_EVENT_VTABLE;
@@ -146,7 +146,7 @@ void DestroyPathFollowEntity(PathFollowResourceEntity *e, s32 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/effects", RenderPathEntitySegments);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPathFollowEntityAlt);
+INCLUDE_ASM("build/cxx", InitPathFollowEntityAlt); /* src/cxx/effects_path.cc */
 
 void EntityDestructor_WithTextureAndMemory(EntityWithTextureMemory *e, s32 flags) {
     e->eventVtable = &VFX_ENTITY_VTABLE_10AE8;

@@ -86,6 +86,19 @@ the pooled constants and the vtables.
   drops something and clears it.
 - `Entity::scaleX` and `scaleY` are `volatile`. `RunnDeath` stores each one and reads it
   straight back, and all 34 other uses matched so far agree.
+  Two functions (`PlayerCallback_DebugCameraInput` and
+  `EntityTick_FollowPlayerWithInterpolation`) only match with plain accesses: there the
+  original moved the access into, or past, a delay slot. `PlainScaleX/Y` in `game.hh`
+  marks those places. Why they differ is not known.
+
+## Level objects and steering shots
+
+- `TeleporterGate` types 0x68 and 0x69 open only with three Swirly Qs or three 1970
+  icons (`src/cxx/objects.cc`).
+- `VectorToAngle` (`8004F190`) turns a vector into a byte angle, 256 to a full turn. It
+  exists twice, the second copy at `8004F3C4`. The names `MaskAngleCosineEntry` and
+  `MaskAngleMagnitudeEntry` were only the delay slots of their returns and are gone.
+  `ScaleBySine` (`8004F334`) had no symbol before.
 
 ## Object sizes, from `new`
 

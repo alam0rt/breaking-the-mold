@@ -279,7 +279,7 @@ INCLUDE_ASM("asm/nonmatchings/entity", IsEntityOffScreenY);
  * all four scale fields (0x50/0x54/0x58/0x5C), and pre-divides worldXY
  * by the scale so subsequent transforms round-trip. This is how the
  * zoom-camera boss levels keep entities positionally consistent. */
-INCLUDE_ASM("asm/nonmatchings/entity", SetupEntityScaleCallbacks);
+INCLUDE_ASM("build/cxx", SetupEntityScaleCallbacks); /* src/cxx/entity.cc */
 
 /* Compute SPU stereo pan from the entity's screen X (relative to camera)
  * and fire a one-shot PlaySoundEffect. Heavily used by pickups/enemies

@@ -431,3 +431,20 @@ void PlayerStateInit_RunStop(Player *p) {
     p->SetQueued((TickFn)&Player::PlayerStateInit_Idle);
 }
 }
+
+extern "C" {
+void PlayerEnterShrinkZone(Player *p) {
+    p->x = p->WorldX();
+    p->y = p->WorldY();
+    p->RescaleX(0x8000);
+    p->RescaleY(0x8000);
+    g_pPlayerState->p18 = 1;
+}
+void PlayerExitShrinkZone(Player *p) {
+    p->x = p->WorldX();
+    p->y = p->WorldY();
+    p->RescaleX(0x10000);
+    p->RescaleY(0x10000);
+    g_pPlayerState->p18 = 0;
+}
+}

@@ -21,15 +21,8 @@
 
 /* What is left of the player: throws debris, then ends the level. */
 struct RunnDeath : Entity {
-    s16 ScaleX(s16 v) asm("ScaleXByEntityScale");
-    s16 ScaleY(s16 v) asm("ScaleYByEntityScale");
     void Animate() asm("ApplyAnimationPositionOffsets");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("BossCollision_SpawnDebrisAndLayers");
-    void SetScale(s32 s) {
-        scaleX = s; x = Unscale(x, scaleX);
-        scaleY = s; y = Unscale(y, scaleY);
-        baseScaleX = s; baseScaleY = s;
-    }
     RunnDeath(s16 x, s16 y);
 };
 

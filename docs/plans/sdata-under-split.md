@@ -202,7 +202,7 @@ New failure modes vs sdata:
 4. `make config && make extract && make check` — gate on the gold SHA1.
 
 **Pilot (byte-matching `5a14b65c`):** `D_8009C11C` (owner bosses, 88-byte radius-63
-cos/sin `(x,y)` table read by `MaskAngleCosineEntry`). bosses.c already had
+cos/sin `(x,y)` table read by `VectorToAngle`). bosses.c already had
 `extern u8 D_8009C11C[]` used with u8 negative-index arithmetic, so it was defined
 as `u8 D_8009C11C[88] = { <little-endian bytes> }` at EOF (u8[] to keep the
 consumer's addressing/stride identical; s16[] would change the pointer stride and
