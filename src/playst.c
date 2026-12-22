@@ -85,42 +85,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessTileCollision);
 /* Fires one player shot. Called on the SHOOT_PROJECTILE animation event. X is
  * offset +/-0x14 by facing, Y by shotOffsetY. The projectile sprite is
  * SQ_PROJECTILE_NORMAL_BALL, or SQ_KLAY_EXPLODE_HEAD with the "Fire Klaymen's
- * Heads" cheat. Consumes one green bullet (PlayerState+0x13).
- *
- * SHELVED: the C below reproduces the exact algorithm; the position-struct
- * snapshot (sh/lh at sp+0x18/0x1A), the field reads, and the tail all match.
- * The only residual is in the two duplicated AllocateFromHeap calls: the target
- * keeps mem in v0 through both branches and emits the a0=v0 move once at the
- * merge (spriteId in t0, and sets a1=0x100 before the a0 load); gcc here emits
- * `move a0,v0` inside each branch (spriteId in v1, a1 after a0). Reordering
- * spriteId-vs-alloc only makes gcc hoist the call to a single jal (further off).
- * This is the scheduler's arg-setup/return-move placement for branch-duplicated
- * calls and is not source-reachable.
- *
- *   extern PlayerState *PLAYER_STATE_DATA asm("D_800A597C");
- *   extern Entity *InitScaledEntityWithSprite(u8 *mem, s16 x, s16 y, u8 facing,
- *                                             s32 scaleRender, u32 spriteId);
- *   void PlayerFireProjectile(PlayerEntity *e) {
- *       struct { s16 x; s16 y; } pos;
- *       u8 *mem; Entity *shot; u32 spriteId;
- *       pos.x = e->sprite.base.worldX + 0x14;
- *       if (e->sprite.base.facing != 0) {
- *           pos.x = e->sprite.base.worldX - 0x14;
- *       }
- *       pos.y = e->sprite.base.worldY + e->shotOffsetY;
- *       if (e->fireHeadsCheatFlag != 0) {
- *           mem = AllocateFromHeap(g_pBlbHeapBase, 0x100, 1, 0);
- *           spriteId = 0x3D348056;
- *       } else {
- *           mem = AllocateFromHeap(g_pBlbHeapBase, 0x100, 1, 0);
- *           spriteId = 0xCA1B20CB;
- *       }
- *       shot = InitScaledEntityWithSprite(mem, pos.x, pos.y,
- *                    e->sprite.base.facing, e->sprite.base.scaleRender, spriteId);
- *       AddEntityToSortedRenderList((u8 *)g_pGameState, shot);
- *       PLAYER_STATE_DATA->green_bullets--;
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerFireProjectile);
+ * Heads" cheat. Consumes one green bullet (PlayerState+0x13). */
+INCLUDE_ASM("build/cxx", PlayerFireProjectile); /* src/cxx/playst.cc */
 
 /* Spawns the shot's muzzle flash (sprite SQ_FX_SHOOT_NORMAL) at the gun position.
  * The puff's X is offset +0x14 from the player, or -0x14 when facing left; its
@@ -288,86 +254,16 @@ void PlayerSetupCallbacksAndSprite(Entity *e, SetupSlot tick, SetupSlot event,
  * inits it via InitParticleEntity (sprite id = arg1, facing/scale inherited),
  * copies the player's currentRGB tint into the sprite context, sets the
  * semi-transparency flag from the active powerup timer, and sorts it into the
- * render list.
- *
- * SHELVED: the verified C below matches every instruction EXCEPT the same
- * irreducible InitParticleEntity packedXY delay-slot residual seen in
- * SpawnPlayerDeathEffect. The target reloads BOTH pos.x/pos.y from their stack
- * slots (lhu 0x20/0x22) at the end and fills the jal delay slot with the final
- * `or`; gcc instead reloads pos.x early into a temp and fills the delay slot
- * with `sw scalePowerupX,0x10(sp)`. This is the scheduler's delay-slot-filler
- * choice (dbranch/sched2) and is not source-reachable -- confirmed via inline
- * pack, explicit u32 temp, and flipped operand order, all identical. Every
- * other instruction (incl. the RGB-block load ordering and the lhu powerupTimer
- * test) matches.
- *
- *   extern Entity *InitParticleEntity(u8 *mem, u32 spriteId, u32 packedXY,
- *                       u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
- *   void SpawnPlayerColoredParticle(PlayerEntity *e, u32 arg1) {
- *       struct { u16 x; u16 y; } pos;
- *       u8 *mem; Entity *particle; RenderSprite *ctx; u8 r, g, b;
- *       pos.x = (u16)e->sprite.base.worldX;
- *       pos.y = (u16)(e->sprite.base.worldY + e->attachedYOff);
- *       mem = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
- *       particle = InitParticleEntity(mem, arg1, pos.x | (pos.y << 16),
- *                      e->sprite.base.facing, e->sprite.base.scalePowerupX, 0x3E9, 0);
- *       e->attachedEntity = particle;
- *       *(PlayerEntity **)((u8 *)particle + 0x104) = e;
- *       r = e->currentRGB[0];
- *       g = e->currentRGB[1];
- *       b = e->currentRGB[2];
- *       ctx = (RenderSprite *)e->attachedEntity->spriteContext;
- *       ctx->r = r; ctx->g = g; ctx->b = b;
- *       if ((u16)e->phartHeadTimer != 0) {
- *           ((RenderSprite *)e->attachedEntity->spriteContext)->semiTransFlag2 = 1;
- *       } else {
- *           ((RenderSprite *)e->attachedEntity->spriteContext)->semiTransFlag2 = 0;
- *       }
- *       AddEntityToSortedRenderList((u8 *)g_pGameState, e->attachedEntity);
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", SpawnPlayerColoredParticle);
+ * render list. */
+INCLUDE_ASM("build/cxx", SpawnPlayerColoredParticle); /* src/cxx/playst.cc */
 
 /* Spawns the dissolving death-debris particle when the player dies. Optionally
  * plays the death sound (arg gates it), then only spawns the sprite if level
  * flag bit 14 is set. Allocates a 0x108-byte particle from the BLB heap at the
  * player's position, inits it as sprite 0x422A0225 (facing/scale inherited),
  * computes its VRAM TPage from the render context, and sorts it into the
- * render list.
- *
- * SHELVED: the verified C below reproduces the exact algorithm and matches every
- * instruction EXCEPT a 3-instruction scheduling swap in the InitParticleEntity
- * packedXY setup. The target reloads BOTH pos.x/pos.y from their stack slots
- * (lhu 0x20/0x22) after the AllocateFromHeap call and fills the jal delay slot
- * with the final `or`; gcc instead keeps pos.x in a caller-saved register and
- * fills the delay slot with the `sw scalePowerupX,0x10(sp)` stack-arg store.
- * This is an allocator register-pressure/spill decision (target's frame is 8
- * bytes larger to hold the extra reloaded value) and is not source-reachable.
- * All other instructions incl. the tricky lh-vs-lhu VRAM masking match.
- *
- *   extern Entity *InitParticleEntity(u8 *mem, u32 spriteId, u32 packedXY,
- *                       u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
- *   extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
- *   extern u32 GetLevelFlags();
- *   void SpawnPlayerDeathEffect(PlayerEntity *e, u8 playSound) {
- *       struct { u16 x; u16 y; } pos;
- *       u8 *mem; Entity *particle; RenderSprite *ctx; s32 cx, cy;
- *       if (playSound != 0) {
- *           PlayEntityPositionSound(&e->sprite.base, 0x5860C640);
- *       }
- *       if ((GetLevelFlags((u8 *)g_pGameState + 0x84) >> 14) & 1) {
- *           pos.x = (u16)e->sprite.base.worldX;
- *           pos.y = (u16)e->sprite.base.worldY;
- *           mem = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
- *           particle = InitParticleEntity(mem, 0x422A0225, pos.x | (pos.y << 16),
- *                          e->sprite.base.facing, e->sprite.base.scalePowerupX, 0x3D4, 0);
- *           ctx = (RenderSprite *)particle->spriteContext;
- *           cx = ctx->vramX;
- *           cy = ctx->vramY;
- *           ctx->tpage = GetTPage(ctx->colorMode, 1, cx & -0x40, cy & -0x100);
- *           AddEntityToSortedRenderList((u8 *)g_pGameState, particle);
- *       }
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", SpawnPlayerDeathEffect);
+ * render list. */
+INCLUDE_ASM("build/cxx", SpawnPlayerDeathEffect); /* src/cxx/playst.cc */
 
 void ApplyRandomRGBEffect(PlayerEntity *e) {
     e->baseRGB[0] = rand();
@@ -2180,7 +2076,7 @@ void PlayerStateInit_ContinueShootStandingFromAir(PlayerEntity *e) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_Jump);
+INCLUDE_ASM("build/cxx", PlayerStateInit_Jump); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LandingFromRide);
 
@@ -2197,52 +2093,11 @@ void PlayerState_ClearBounceAndShooting(PlayerEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ButtBounce);
 
-/* SHELVED: PlayerStateInit_BounceJumpAnimation / PlayerStateInit_BounceActive
- * (byte-identical twins, off 59CAC / 59E0C, size 0x154, frame 0x50).
- * These use the FULL constant-hoisting codegen: all 4 callback fns are
- * materialized up front into $a3/$t0/$t1/$t2 and the sprite id into $a1 before
- * the g_pGameState->bounce_active_flag store. R&D findings:
- *   - Register-pinning the 4 fns (register void(*)() asm("$7".."$10") +
- *     FSM_KEEP_LIVE) reproduces the eager fn loads exactly.
- *   - TWO remaining blockers prevented a match:
- *     1. `sw ra` scheduling slot: cc1 flushes ra right after the keep-live
- *        barriers, but the target delays it past sprite+gamestate+li-1.
- *     2. D_800A5F14/D_800A5F18 (PlayerHiddenIdleMarker/Fn) sdata placement:
- *        referencing them as C globals shifts them off by 4 (target gp+1472/
- *        1476, C build gp+1476/1480).
- * Body shape (for a future attempt): 4 pinned fns (CooldownTick, CollisionHandler,
- * JumpInputAndCounters, FallingPhysicsMain), g_pGameState->bounce_active_flag=1,
- * 4 slots via curP.tail[1], SetEntitySpriteId(e,0x1C3AA013,1),
- * EntitySetRenderFlags(e,1), SetAnimationLoopFrame(e,FE_START_LOOP),
- * SetAnimationSpriteCallback(e,FE_GOTO_START_LOOP),
- * EntitySetCallback(e, PlayerHiddenIdleMarker, PlayerHiddenIdleFn). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_BounceJumpAnimation);
+INCLUDE_ASM("build/cxx", PlayerStateInit_BounceJumpAnimation); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_BounceActive);
 
-/* SHELVED: PlayerStateInit_ShootJumping @ 0x80069754 (0x164, frame 0x58).
- * Up-front-fn-load aggregate installer — SAME family/wall as the BounceActive
- * twins above. Prologue: g_pGameState->bounce_active_flag=1, shotOffsetY(0x136)
- * =-0x27, isShooting(0x135)=1, shotQueued(0x134)=0. Four fixed slots
- * (tick->CooldownTick, event->ShootJumpingEventHandler, input->JumpInputAndCounters,
- * render->FallingPhysicsMain) pre-loaded into $a3/$t0/$t1/$t2, sprite id
- * 0xC8099196 into $a1, all BEFORE the flag store. SetEntitySpriteId(e,0xC8099196,
- * 1); queued store (0x98)->PlayerStateInit_BounceActive; EntitySetCallback(e,
- * D_800A5F1C, D_800A5F20).
- *
- * NEAR-MATCH (this session): the winning shape is 4 fn locals pinned to
- * $7/$8/$9/$10 (register void(*)()) + FSM_KEEP_LIVE on all four + `register s16
- * m1 asm("$17")` + curP.tail[1] (frame 0x58). That reproduces the ENTIRE body
- * and the eager fn loads exactly (a3/t0/t1/t2), leaving ONLY a 2-instruction
- * residual: the target delays `sw s1,0x4C`/`sw ra,0x50` past the a1+gamestate
- * loads (saving s1 just before `li s1,-1`), but the FSM_KEEP_LIVE fence that is
- * REQUIRED to force the eager fn loads also flushes the callee-saved reg saves
- * to the top of the prologue. Dropping the barriers fixes the save order but
- * loses the eager fn loads (a1 hoists first / per-slot v0 reloads). No C-level
- * lever separates "eager fn load" from "early reg-save flush" — this is exactly
- * the twins' blocker #1. Shelve until a prologue-scheduling permuter push cracks
- * it (fix should transfer to the whole up-front-fn sub-family). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ShootJumping);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ShootJumping); /* src/cxx/playst.cc */
 
 /* PlayerStateInit_ShootStanding @ 0x800698B8 (0x184, frame 0x68) --
  * heavy render-conditional installer (pinned m1 $17 -> s1 saved -> frame 0x68).
@@ -3088,52 +2943,8 @@ Entity *InitPhartHeadBodyEntity(Entity *e, s16 x, s16 y, s32 facing, s32 anchor)
  * renderOffsetY read comes via an 8-byte alignment-1 by-value copy of the
  * owner's render-bounds block (owner+0x38..0x3F) into a stack temp that gcc
  * keeps un-scalarised (lwl/lwr + swl/swr), reading back only the halfword at
- * +2.
- *
- * VERIFIED C (logic byte-exact; SHELVED on a stack-layout coin-flip):
- *
- *   extern void InitMenuEntityWithVtable(Entity *entity, s32 arg);
- *   extern void *InitHUDIconEntity(u8 *alloc, s32 arg);
- *   extern void FinnSubentityUpdatePositionFromParent();
- *   extern u8 D_800117A4[];
- *
- *   Entity *CreateHaloEntity(Entity *e, Entity *owner) {
- *       TripadSlot u;
- *       void (*fn)();
- *       Entity *p;
- *       InitMenuEntityWithVtable(e, 0x3E9);
- *       *(u8 **)((u8 *)e + 0x18) = D_800117A4;
- *       *(Entity **)((u8 *)e + 0x1C) = owner;
- *       fn = (void (*)())FinnSubentityUpdatePositionFromParent;
- *       u.s.markerLo = 0; u.s.markerHi = -1; u.s.fn = fn;
- *       *(CallbackSlot *)((u8 *)e + 0) = u.s;
- *       *(void **)((u8 *)e + 0x24) =
- *           InitHUDIconEntity(AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x1E8, 1, 0), 0);
- *       *(u8 *)(*(u8 **)((u8 *)e + 0x24) + 0x1E7) = 1;
- *       *(u16 *)((u8 *)e + 0x20) = *(u16 *)((u8 *)*(Entity **)((u8 *)e + 0x1C) + 0x68);
- *       {
- *           struct HaloBytes8 { u8 b[8]; } tmp;
- *           tmp = *(struct HaloBytes8 *)((u8 *)*(Entity **)((u8 *)e + 0x1C) + 0x38);
- *           *(u8 *)((u8 *)e + 0x2C) = 0;
- *           p = *(Entity **)((u8 *)e + 0x1C);
- *           *(u16 *)((u8 *)e + 0x22) =
- *               *(s16 *)((u8 *)p + 0x6A) + *(u16 *)((u8 *)&tmp + 2);
- *       }
- *       return e;
- *   }
- *
- * Residual (non-source-reachable): the callback-slot staging temp and the
- * 8-byte render-bounds copy temp have disjoint lifetimes; the original packs
- * them into ONE overlapping 12-byte scratch region (slot@sp+0x14 over the low
- * copy@sp+0x10, frame 0x30). Every local layout expressible in C gives one of:
- * two adjacent slots (frame 0x38), a single fully-coalesced slot (frame 0x28),
- * or slot@0x14 with a fresh non-overlapping copy@0x20 (frame 0x38) -- never the
- * partial 0x14/0x10 overlay. There is also a paired lh-vs-lhu sign coin-flip on
- * the owner->worldY read (immediately truncated by the sh store, so gcc is free
- * to pick either). Both are compiler stack-packing/scheduling choices with no
- * C-source lever; matching would require the permuter.
- */
-INCLUDE_ASM("asm/nonmatchings/playst", CreateHaloEntity);
+ * +2. */
+INCLUDE_ASM("build/cxx", CreateHaloEntity); /* src/cxx/playst.cc */
 
 extern u8 PLAYER_DESTRUCTOR_VTABLE_17A4[] asm("D_800117A4");
 extern u8 PLAYST_PLAYER_CALLBACK_TABLE[] asm("g_PlayerCallbackTable");

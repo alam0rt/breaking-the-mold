@@ -9,6 +9,17 @@
  * @const PlayerState_IdleLookAround D_800A5DA8
  * @const PlayerState_ClearBounceFlag D_800A5F14
  */
+/*
+ * @const PlayerState_ClearBounceAndShooting D_800A5F1C
+ * @symbol __8ParticleUiG5PointUciii  InitParticleEntity
+ * @symbol __4ShotssUciUi             InitScaledEntityWithSprite
+ */
+/*
+ * @symbol __10MenuEntityi   InitMenuEntityWithVtable
+ * @symbol __7HUDIconi       InitHUDIconEntity
+ * @symbol _vt.4Halo         D_800117A4
+ * @symbol __4HaloP6Entity   CreateHaloEntity
+ */
 #include "game.hh"
 
 extern "C" void PlayerCallback_RidingPlatformPhysics(Player *e) {
@@ -280,4 +291,99 @@ void UniverseEnemaKillAllEnemies(Player *p) {
     g_pGameState->f149 = 0;
     if (!p->invuln) p->invuln = 1;
 }
+}
+
+struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
+
+extern "C" {
+u32 GetLevelFlags(void *level);
+void SetAnimationLoopFrame(Entity *e, u32 id);
+void SetAnimationSpriteCallback(Entity *e, u32 id);
+extern u16 g_JumpButtonMask asm("D_800A5970");
+
+void PlayerFireProjectile(Player *p) {
+    Point pos;
+    pos.x = p->x + 0x14;
+    if (p->flipX) pos.x = p->x - 0x14;
+    pos.y = p->y + p->shotY;
+    if (p->fireHeads) AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, 0x3D348056));
+    else AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, 0xCA1B20CB));
+    g_pPlayerState->bullets--;
+}
+
+void SpawnPlayerDeathEffect(Player *p, u8 sound) {
+    if (sound) PlayEntityPositionSound(p, 0x5860C640);
+    if ((GetLevelFlags(g_pGameState->level) >> 14) & 1) {
+        Point pos; pos.x = p->x; pos.y = p->y;
+        Particle *q = new Particle(0x422A0225, pos, p->flipX, p->scaleX, 0x3D4, 0);
+        q->ctx->SetBlend(1);
+        AddEntityToSortedRenderList(g_pGameState, q);
+    }
+}
+
+void SpawnPlayerColoredParticle(Player *p, u32 sprite) {
+    Point pos; pos.x = p->x; pos.y = p->y + p->attachedYOff;
+    p->attached = new Particle(sprite, pos, p->flipX, p->scaleX, 0x3E9, 0);
+    ((Particle *)p->attached)->owner = p;
+    p->attached->ctx->SetColour(p->rgb[0], p->rgb[1], p->rgb[2]);
+    if (p->phartHeadTimer) p->attached->ctx->f38 = 1; else p->attached->ctx->f38 = 0;
+    AddEntityToSortedRenderList(g_pGameState, p->attached);
+}
+
+void PlayerStateInit_BounceJumpAnimation(Player *p) {
+    g_pGameState->f60 = 1;
+    p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(p, 0x1C3AA013, 1); EntitySetRenderFlags(p, 1);
+    SetAnimationLoopFrame(p, 0x1084280); SetAnimationSpriteCallback(p, 0x2421405);
+    EntitySetCallback(p, (TickFn)&Player::ClearBounceFlag);
+}
+
+void PlayerStateInit_ShootJumping(Player *p) {
+    g_pGameState->f60 = 1; p->shotY = -0x27; p->isShooting = 1; p->shotQueued = 0;
+    p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerCallback_ShootJumpingEventHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(p, 0xC8099196, 1);
+    p->SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    EntitySetCallback(p, (TickFn)&Player::PlayerState_ClearBounceAndShooting);
+}
+
+void PlayerStateInit_Jump(Player *p) {
+    g_pGameState->f60 = 1;
+    if (*(u16 *)p->pInput & g_JumpButtonMask) p->maxVel = 0x38000; else p->maxVel = 0x28000;
+    p->landingTimer = 0; p->bounceLock = 0; p->jumpHold = 0; p->altSpeed = 0; p->velX = 0; p->cushion = 0; p->timer13C = 0;
+    p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerBounceCallback, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)(p->plat ? &Player::PlayerCallback_IdleOnPlatform : &Player::PlayerCallback_WalkingCollisionHandler));
+    SetEntitySpriteId(p, 0x1C3AA013, 1);
+    if (p->spriteId == 0x1C395196 || p->spriteId == 0x3838801A) SetAnimationFrameIndex(p, 1);
+    p->SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    EntitySetCallback(p, (TickFn)&Player::ClearBounceFlag);
+}
+}
+
+struct HUDIcon : Entity { u8 p100[0xE7], isHalo; HUDIcon(s32 kind); };
+struct MenuEntity : EntityBase { MenuEntity(s32 z); };
+
+/* Callbacks are typed as Entity members, but Halo is only an EntityBase. */
+struct HaloCallbacks : Entity { void Follow() asm("FinnSubentityUpdatePositionFromParent"); };
+
+/* The halo that follows its owner; the constructor places it at the top of the owner's box. */
+struct Halo : MenuEntity {
+    Entity *owner;                          /* 1C */
+    s16 x, y;                               /* 20, 22 */
+    HUDIcon *icon;                          /* 24 */
+    s32 p28;
+    u8 done;                                /* 2C */
+    void SetTick(TickFn f) { tick = f; }
+    Halo(Entity *o);
+};
+
+Halo::Halo(Entity *o) : MenuEntity(0x3E9) {
+    owner = o;
+    SetTick((TickFn)&HaloCallbacks::Follow);
+    icon = new HUDIcon(0);
+    icon->isHalo = 1;
+    x = owner->x;
+    Rect box = owner->Box();
+    s32 top = owner->y;
+    top += (u16)box.t;
+    y = top;
+    done = 0;
 }

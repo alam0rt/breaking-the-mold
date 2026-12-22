@@ -449,12 +449,8 @@ void CollectiblePhoenixHandTickCallback(PowerupCollectibleEntity *e) {
  *   child->worldX=e->worldX-8; child->worldY=e->worldY-0x10; child->vis=0;
  *   child->tickMarker = EntityUpdateCallback;
  *   cspr=child->spriteContext; cspr->[0x37]=0; cspr->{r,g,b}={0x20,0x60,0x30};
- *   cspr->[0x08]=0x3E0; AddEntityToSortedRenderList(g_pGameState, child).
- * SHELVED: register-allocation mismatch — TARGET colours entity->$s1/data->$s0
- * (mine swaps them) and hoists all three RGB constants into saved regs $s7/$s6/$s4
- * (mine hoists two, running one saved-reg short -> frame 0x48 vs 0x50, cascading
- * across the whole body). Needs targeted reg-coloring / a permuter pass. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitPhartHeadCollectible);
+ *   cspr->[0x08]=0x3E0; AddEntityToSortedRenderList(g_pGameState, child). */
+INCLUDE_ASM("build/cxx", InitPhartHeadCollectible); /* src/cxx/pickups.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", CollectiblePhartHeadTickCallback);
 
@@ -669,39 +665,7 @@ extern s32 rand(void);
 extern u32 DECOR_RANDOM_TIMER_STATE_MARKER asm("D_800A59C8");
 extern EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC");
 
-/* SHELVED: register-allocation diff. Equivalent C is below but cc1
- * allocates `entity` to $s0 and `data` to $s1, while the original
- * assigns them in reverse ($s1/$s0). Function body is otherwise
- * byte-identical. Same family as InitSuperWillieCollectible (which
- * DOES match) but the trailing EntitySetState + rand + randomTimer
- * writes shift register pressure enough to flip the allocation.
- *
- *   DecorRandomTimerEntity *InitHamsterCollectible(
- *           DecorRandomTimerEntity *e, DecorSpawnData *data) {
- *       TripadSlot u;
- *       s16 m1;
- *       void (*fn)();
- *
- *       InitEntityWithSprite(&e->sprite, D_8009B228, 0x3DE,
- *                            data->x, data->y);
- *       e->sprite.base.collisionVtable = DECOR_ENTITY_DESTRUCTOR_VTABLE;
- *       InitPathFollowingDecorEntity((TimedPathEntity *)e, data, 0);
- *       e->sprite.base.collisionVtable = PATH_DECOR2_VTABLE;
- *       do {} while (0);
- *       fn = (void (*)())CollectibleHamsterTickCallback;
- *       do {} while (0);
- *       m1 = -1;
- *       u.s.markerLo = 0;
- *       u.s.markerHi = m1;
- *       u.s.fn = fn;
- *       *(CallbackSlot *)&e->sprite.base.tickMarker = u.s;
- *       EntitySetState((Entity *)e, DECOR_RANDOM_TIMER_STATE_MARKER,
- *                      DECOR_RANDOM_TIMER_STATE_CALLBACK);
- *       e->randomTimer = (rand() & 0x3F) + 8;
- *       return e;
- *   }
- */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitHamsterCollectible);
+INCLUDE_ASM("build/cxx", InitHamsterCollectible); /* src/cxx/pickups.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleHamsterTickCallback);
 

@@ -1,4 +1,14 @@
 /* @const DecorPlaySoundAndAnimate D_800A59D8 */
+/*
+ * @const DecorSetRandomTimer D_800A59C8
+ * @symbol __6EntityUisssi         InitEntitySprite
+ * @symbol __6EntityPUisss         InitEntityWithSprite
+ * @symbol _vt.10PathPickup        D_80010870
+ * @symbol _vt.7Hamster            D_80010690
+ * @symbol __7HamsterP9SpawnInfo   InitHamsterCollectible
+ * @symbol _vt.9PhartHead          D_80010770
+ * @symbol __9PhartHeadP9SpawnInfo InitPhartHeadCollectible
+ */
 #include "game.hh"
 
 extern "C" void DecorEntityTickWithOffscreenCheck(Entity *e);
@@ -54,4 +64,48 @@ void DecorEntityDestroyWithParticles(Entity *e) {
     g_pGameState->Send(3, 0, e);
     SpawnDecorParticleEffect(e);
 }
+}
+
+extern "C" u32 D_8009B228;
+
+struct SpawnInfo { u8 p00[8]; s16 x, y; };
+
+/* A pickup that can follow a path. */
+struct PathPickup : Entity {
+    SpawnInfo *info;                        /* 100 */
+    u8 p104[0x1C];
+    void InitPath(SpawnInfo *i, s32 flag) asm("InitPathFollowingDecorEntity");
+    void Update() asm("EntityUpdateCallback");
+    PathPickup(u32 sprite, SpawnInfo *i, s32 flag) : Entity(sprite, 0x3DE, i->x, i->y, flag) { InitPath(i, 0); }
+    PathPickup(u32 *sprites, SpawnInfo *i) : Entity(sprites, 0x3DE, i->x, i->y) { InitPath(i, 0); }
+};
+
+struct Hamster : PathPickup {
+    u8 timer;                               /* 120 */
+    void Tick() asm("CollectibleHamsterTickCallback");
+    void SetRandomTimer() asm("DecorSetRandomTimer");
+    Hamster(SpawnInfo *i);
+};
+Hamster::Hamster(SpawnInfo *i) : PathPickup(&D_8009B228, i) {
+    SetTick((TickFn)&Hamster::Tick);
+    EntitySetState(this, (TickFn)&Hamster::SetRandomTimer);
+    timer = (rand() & 0x3F) + 8;
+}
+
+struct PhartHead : PathPickup {
+    PathPickup *second;                     /* 120 */
+    void Tick() asm("CollectiblePhartHeadTickCallback");
+    PhartHead(SpawnInfo *i);
+};
+PhartHead::PhartHead(SpawnInfo *i) : PathPickup(0x8C510186, i, 0) {
+    SetTick((TickFn)&PhartHead::Tick);
+    ctx->SetColour(0x20, 0x60, 0x30);
+    ctx->SetBlend(3);
+    second = new PathPickup(0xA9240484, info, 0);
+    second->x = x - 8;
+    second->y = y - 0x10;
+    second->pF6 = 0;
+    second->SetTick((TickFn)&PathPickup::Update);
+    second->ctx->Setup(0, 0x20, 0x60, 0x30, 0x3E0);
+    AddEntityToSortedRenderList(g_pGameState, second);
 }

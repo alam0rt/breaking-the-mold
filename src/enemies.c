@@ -321,21 +321,8 @@ INCLUDE_ASM("asm/nonmatchings/enemies", CreateCollectibleWithFlags);
  * two rand() results are packed as (X | Y<<16) into one InitParticleEntity arg;
  * the spawned particle's TPage is computed via GetTPage(colorMode, 1,
  * vramX & ~0x3F, vramY & ~0xFF) using the same s32-locals idiom as
- * InitFireBall.
- *
- * SHELVED — instruction-exact (141==141) and behaviourally complete, but three
- * cc1 scheduling/coloring residuals remain that neither do-while fences, the
- * abr $a1 register-pin, nor the permuter (-j6, best score ~660) have cracked:
- *   1. the coords reload+pack (coords[0] | coords[1]<<16) is scheduled early
- *      into $t0 rather than late in the InitParticleEntity delay slot;
- *   2. the `li a1,1` (GetTPage abr arg) lands at a different point;
- *   3. a phaseTimer (+0x11C) store ordering in the transition chain,
- * plus the entity pointer colors to a different saved reg (frame 0x38 vs 0x40).
- * Structurally-correct draft parked in the (gitignored) permuter dir
- * nonmatchings/CollectibleSparkleTickCallback — a strong base for a longer /
- * multi-core permuter run. The SparkleCollectibleEntity + SpriteRenderContext
- * color-field views above are verified against the disassembly. */
-INCLUDE_ASM("asm/nonmatchings/enemies", CollectibleSparkleTickCallback);
+ * InitFireBall. */
+INCLUDE_ASM("build/cxx", CollectibleSparkleTickCallback); /* src/cxx/enemies.cc */
 
 void TimedSparkleCollectibleTick(TimedCollectibleEntity *e) {
     if (e->timer != 0) {

@@ -350,20 +350,8 @@ Entity *InitMenuButtonWithSpritePtr(Entity *entity, u8 *spriteDef, s16 x, s16 y)
  * installs vtable D_8001208C and GetWorldPositionX/Y move-callbacks,
  * adds it to the sorted render list, and stores the child pointer at
  * parent+0x100 (with parent+0x104 cleared to "inactive"). Finally
- * installs matching GetWorldPositionX/Y move-callbacks on the parent.
- *
- * SHELVED: frame + regalloc SOLVED, only constant-load scheduling remains.
- * The draft below (#if 0) matches the original's frame (0x50, via the 32-byte
- * pad struct), register allocation ($s0=-1, $s1=child, $s2=parent, $s3=fnX,
- * $s4=fnY) and all four slot marshals. The only residual diff is *where* cc1
- * materialises the constant loads: the original front-loads fnX/fnY (and the
- * g_pBlbHeapBase pointer) into the prologue region BEFORE AllocateFromHeap,
- * while our cc1 defers fnX/fnY until just before the first install; plus the
- * `parent+0x100 = child` store lands as an early `sw $s1` instead of the
- * original's `sw $a1` in the AddEntityToSortedRenderList delay slot. Same
- * registers, same count -- pure instruction scheduling, same structural class
- * as the deactivate lui-hoist. decomp-permuter candidate (reorder-only). */
-INCLUDE_ASM("asm/nonmatchings/menu", AttachCursorToButton);
+ * installs matching GetWorldPositionX/Y move-callbacks on the parent. */
+INCLUDE_ASM("build/cxx", AttachCursorToButton); /* src/cxx/menu.cc */
 #if 0
 void AttachCursorToButton(MenuButtonEntity *parent) {
     Entity *child;
@@ -594,13 +582,8 @@ void Menu_PlayConfirmSoundIfEnabled(MenuButtonEntity *entity) {
  * from the position table for the currently-selected level, gives it
  * zOrder 0x4B0, stores it at +0x114 and pushes it onto the render list.
  *
- * Level-icon child read from the position table for the selected level.
- * m2c-clean structure (params/fields confirmed). SHELVED: residual is an
- * s0/s1 swap (entity wants $s0, levelCount $s1) plus the AllocateFromHeap
- * arg-scheduling — target sets a1/a2/a3 early and fills the jal delay slot
- * with `sw s4,0x118`, cc1 groups stores and lands `move a3,zero` there (1
- * instr longer). Structurally-complete base parked in nonmatchings/; permuter. */
-INCLUDE_ASM("asm/nonmatchings/menu", InitMenuLevelSelectButton);
+ * Level-icon child read from the position table for the selected level. */
+INCLUDE_ASM("build/cxx", InitMenuLevelSelectButton); /* src/cxx/menu.cc */
 
 /* Level-select counterpart of MenuActivateButtonWithReset -- same body:
  * flashes the highlight child at +0x100 with sprite SPR_MENU_HIGHLIGHT_ACTIVE, queues
@@ -685,13 +668,8 @@ void Menu_DecrementAndPlaySound(MenuLevelSelectEntity *entity) {
  * TPage via GetTPage, sets zOrder 0x4B0, stores it at +0x10C, adds it
  * to the render list, then SetAnimationActive(child,0) and
  * SetAnimationFrameIndex(child, *(u8*)(+0x108)) so the icon starts on
- * the current value frame.
- *
- * SHELVED: same jal-delay-slot scheduling diff as
- * InitMenuLevelSelectButton -- original puts +0x108 store in the
- * AllocateFromHeap delay slot, ours would group it with the vtable
- * store. Permuter candidate; same fix should work for both. */
-INCLUDE_ASM("asm/nonmatchings/menu", InitMenuSkullIconButton);
+ * the current value frame. */
+INCLUDE_ASM("build/cxx", InitMenuSkullIconButton); /* src/cxx/menu.cc */
 
 /* Skull-icon counterpart of MenuActivateButtonWithReset -- same body:
  * flashes the +0x100 highlight with sprite SPR_MENU_HIGHLIGHT_ACTIVE, queues
