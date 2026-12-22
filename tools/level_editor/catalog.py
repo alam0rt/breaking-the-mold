@@ -35,6 +35,21 @@ except Exception:  # pragma: no cover - depends on the checkout
     HAVE_SPRITES = False
 
 
+# entity_sprite_map.json lists every sprite found near a type's init code, in
+# numeric order, and that includes sprites of neighbouring functions. For these
+# types the init function itself names the sprite (src/entinit.c, src/pickups.c),
+# so try that one first. Without this every clayball is drawn as an extra life.
+OWN_SPRITE = {
+    1: 0x98F8221E, 2: 0xE8628689, 5: 0x88783718, 7: 0xB8700CA1, 9: 0x09406D8A,
+    11: 0xA9240484, 23: 0x9158A0F6, 25: 0x8C510186, 70: 0x80E85EA0,
+}
+
+
+# Labels where the symbol name is known to mislead (see the comment on the
+# function in src/entinit.c): type 1 is a platform, not a boss.
+LABELS = {1: "Shuttle Platform (large)"}
+
+
 def _load_json(path: Path):
     try:
         return json.loads(path.read_text())
@@ -83,7 +98,7 @@ class Catalog:
             except ValueError:
                 continue
             fn = symbols.get(addr) or info.get("init_fn") or ""
-            label = _pretty(fn) or info.get("alias") or ""
+            label = LABELS.get(internal) or _pretty(fn) or info.get("alias") or ""
             category = info.get("category") or ""
             self.names[internal] = {
                 "fn": fn, "name": label,
@@ -112,7 +127,10 @@ class Catalog:
 
     def sprite_candidates(self, blb_type: int, layer: int) -> list:
         internal = self.internal_type(blb_type, layer)
-        return self.sprites.get(internal, []) if internal is not None else []
+        if internal is None:
+            return []
+        own = [OWN_SPRITE[internal]] if internal in OWN_SPRITE else []
+        return own + self.sprites.get(internal, [])
 
 
 class SpriteBank:
@@ -136,18 +154,51 @@ class SpriteBank:
                 return h
         return None
 
-    def frame(self, sprite_id: int):
-        """First frame of the first animation: (w, h, origin_x, origin_y, rgba)."""
+    def _anims(self, data, off) -> tuple:
+        header = parse_sprite_header(data, off)
+        return header, [parse_animation_entry(data, off + 12 + i * 12)
+                        for i in range(min(header["animation_count"], 256))]
+
+    def sheet(self, sprite_id: int):
+        """Every animation as a list of frame records, or None."""
+        if not HAVE_SPRITES or sprite_id not in self.index:
+            return None
+        data, off = self.index[sprite_id]
+        out = []
+        try:
+            header, anims = self._anims(data, off)
+            for anim in anims:
+                frames = []
+                for i in range(anim["frame_count"]):
+                    m = parse_frame_metadata(
+                        data, off + header["frame_meta_offset"] +
+                        (anim["frame_offset"] + i) * 36)
+                    frames.append({
+                        "hold": m["frame_delay"], "event": m["callback_id"],
+                        "ox": m["origin_x"], "oy": m["origin_y"],
+                        "w": m["render_width"], "h": m["render_height"],
+                        "dx": m["frame_delta_x"], "dy": m["frame_delta_y"]})
+                out.append({"id": f"0x{anim['animation_id']:08x}",
+                            "frames": frames})
+        except (struct.error, IndexError, KeyError):
+            return None
+        return out
+
+    def frame(self, sprite_id: int, anim_index: int = 0, frame_index: int = 0):
+        """One decoded frame: (w, h, origin_x, origin_y, rgba)."""
         if not HAVE_SPRITES or sprite_id not in self.index:
             return None
         data, off = self.index[sprite_id]
         try:
-            header = parse_sprite_header(data, off)
-            if header["animation_count"] == 0:
+            header, anims = self._anims(data, off)
+            if not 0 <= anim_index < len(anims):
                 return None
-            anim = parse_animation_entry(data, off + 12)
+            anim = anims[anim_index]
+            if not 0 <= frame_index < max(1, anim["frame_count"]):
+                return None
             meta = parse_frame_metadata(
-                data, off + header["frame_meta_offset"] + anim["frame_offset"] * 36)
+                data, off + header["frame_meta_offset"] +
+                (anim["frame_offset"] + frame_index) * 36)
             w, h = meta["render_width"], meta["render_height"]
             if not (0 < w <= 512 and 0 < h <= 512):
                 return None

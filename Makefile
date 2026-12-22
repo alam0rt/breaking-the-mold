@@ -221,6 +221,14 @@ all: $(SPLAT_CONFIG)
 	@$(MAKE) --no-print-directory build
 	@echo "Build complete!"
 
+# Level editor web app (ClayHammer at /hammer/). Edits go to disks/custom/.
+.PHONY: level-editor level-editor-test
+level-editor:
+	python3 tools/level_editor/server.py
+
+level-editor-test:
+	python3 tools/level_editor/test_blb.py
+
 # Actual build target (called after ASM exists)
 .PHONY: build
 build: $(BUILD_DIR)/$(PROJECT).bin
@@ -316,6 +324,10 @@ help:
 	@echo "  port             - Configure + build the native PC port (port/build-linux-debug/)"
 	@echo "  port-run         - Build then run the port (FRAMES=N to auto-exit)"
 	@echo "  port-clean       - Remove the port build directory"
+	@echo ""
+	@echo "Level Editor:"
+	@echo "  level-editor     - Start ClayHammer (http://127.0.0.1:8078/hammer/)"
+	@echo "  level-editor-test - Check the BLB reader/writer against every stage"
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  lint             - Run all linters"

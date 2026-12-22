@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClayHammer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="frame">
+  <div id="title"><span id="titleText">ClayHammer</span></div>
+  <div id="menubar"></div>
+  <div id="toolbar"></div>
+  <div id="work">
+    <div id="tools"></div>
+    <div id="views">
+      <div id="leftViews">
+        <div class="pane" id="paneCam"><div class="ptitle">Camera</div><canvas tabindex="0"></canvas></div>
+        <div class="split h" id="splitH"></div>
+        <div class="pane" id="paneStand"><div class="ptitle">Multiplane</div><canvas tabindex="0"></canvas></div>
+      </div>
+      <div class="split v" id="splitV"></div>
+      <div class="pane" id="paneMap"><div class="ptitle">Map</div><canvas tabindex="0"></canvas></div>
+    </div>
+    <div id="side">
+      <fieldset><legend>Layers (front first)</legend>
+        <div id="layerList" class="sunk"></div>
+        <div class="btns"><button data-act="layerProps">Properties…</button><button data-act="solo">Solo</button><button data-act="showAll">All</button></div>
+      </fieldset>
+      <div id="toolPanel"></div>
+    </div>
+  </div>
+  <div id="status">
+    <span id="stHelp"></span><span id="stSel"></span><span id="stPos"></span>
+    <span id="stZoom"></span><span id="stGrid"></span><span id="stBudget"><i></i><b></b></span>
+  </div>
+</div>
+<div id="windows"></div>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
