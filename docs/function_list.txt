@@ -259,12 +259,12 @@
 0x80025C7C |   460 | Game/ENTITY     | -               | BuildPasswordFromPlayerState
 0x80025E48 |   648 | Game/ENTITY     | -               | DecodePassword
 0x800260D0 |   140 | Game/ENTITY     | -               | initPlayerState
-0x8002615C |     8 | Game/ENTITY     | -               | ClearHamsterCount
+0x8002615C |     8 | Game/ENTITY     | -               | ClearSwirlyQCount
 0x80026164 |   112 | Game/ENTITY     | -               | ResetPlayerCollectibles
 0x800261D4 |   140 | Game/ENTITY     | -               | InitializePlayerState
 0x80026260 |    76 | Game/ENTITY     | -               | AdvanceLevelAndClearCollectibles
 0x800262AC |    32 | Game/ENTITY     | -               | DecrementPlayerLives
-0x800262CC |   208 | Game/ENTITY     | -               | AddSwirlys
+0x800262CC |   208 | Game/ENTITY     | -               | AddGreenBullets
 0x8002639C |   208 | Game/ENTITY     | -               | AddPlayerLives
 0x8002646C |   424 | Game/ENTITY     | -               | AddPlayerOrbs
 0x80026614 |   208 | Game/ENTITY     | -               | AddPhoenixHands
@@ -330,7 +330,7 @@
 0x8002D100 |   676 | Game/OBJECT     | decor           | InitDecorEntityWithScreenOffset
 0x8002D3A4 |   208 | Game/OBJECT     | decor           | SpawnDecorParticleEffect
 0x8002D474 |   212 | Game/OBJECT     | decor           | InitDecorEntityWithSprite
-0x8002D548 |   128 | Game/OBJECT     | decor           | DecorEntity_CollectWithSwirlyEffect
+0x8002D548 |   128 | Game/OBJECT     | decor           | CollectibleGreenBulletsTickCallback
 0x8002D5C8 |   260 | Game/OBJECT     | hud             | InitDecorEntityWithHUDIcon
 0x8002D6CC |   156 | Game/OBJECT     | -               | EntityDestructor_FreeRenderListAt120
 0x8002D768 |   324 | Game/OBJECT     | collectible     | CollectibleOrbTickCallback
@@ -364,8 +364,8 @@
 0x8002F690 |   172 | Game/OBJECT     | collectible     | CollectibleHealthUpTickCallback
 0x8002F73C |   168 | Game/OBJECT     | decor           | InitAnimatedDecorEntityB
 0x8002F7E4 |   140 | Game/OBJECT     | collectible     | CollectibleSuperWillieTickCallback
-0x8002F870 |   196 | Game/OBJECT     | decor           | InitEntity_PathDecor2
-0x8002F934 |   352 | Game/OBJECT     | decor           | DecorCollisionTickWithSpawnAndSound
+0x8002F870 |   196 | Game/OBJECT     | decor           | InitHamsterCollectible
+0x8002F934 |   352 | Game/OBJECT     | decor           | CollectibleHamsterTickCallback
 0x8002FA94 |   112 | Game/OBJECT     | decor           | DecorSetRandomTimer
 0x8002FB04 |   128 | Game/OBJECT     | decor           | DecorStartWithRandomTimer
 0x8002FB84 |   248 | Game/OBJECT     | decor           | InitInteractiveDecorEntity
@@ -653,9 +653,9 @@
 0x800413C0 |   100 | Game/OBJECT     | -               | EntityDestroyCallbackVtable0x80010de4_V9
 0x80041434 |    52 | Game/OBJECT     | -               | EntityDestroyCallbackSimpleFree
 0x80041468 |    48 | Game/OBJECT     | -               | FreeEntitySimple6
-0x80041498 |   396 | Game/OBJECT     | -               | InitCheckpointEntity
+0x80041498 |   396 | Game/OBJECT     | -               | InitTextBoxEntity
 0x80041624 |   124 | Game/OBJECT     | -               | DestroyEntityWithChildRemoval
-0x800416A0 |   516 | Game/OBJECT     | -               | EntityFloatingWithCollisionTick
+0x800416A0 |   516 | Game/OBJECT     | -               | TextBoxTickCallback
 0x800418A4 |   272 | Game/OBJECT     | collectible     | InitCollectibleEntity_Alt
 0x800419B4 |   192 | Game/OBJECT     | -               | EntityTimedStateSwitchTick
 0x80041A74 |    68 | Game/OBJECT     | -               | EntityUpdateWithCollisionOffscreen
@@ -1062,7 +1062,7 @@
 0x8005BB80 |    44 | Game/PLAYER     | state           | PlayerState_FrameCountTick
 0x8005BBAC |    52 | Game/PLAYER     | state           | PlayerState_CooldownTick
 0x8005BBE0 |    92 | Game/PLAYER     | state           | PlayerState_FallWithRotation
-0x8005BC3C |   292 | Game/PLAYER     | state           | PlayerState_TransitionToPickup
+0x8005BC3C |   292 | Game/PLAYER     | state           | PlayerState_DebugCameraTick
 0x8005BD60 |    84 | Game/PLAYER     | state           | PlayerState_QueuedCallbackTimer
 0x8005BDB4 |   184 | Game/PLAYER     | state           | PlayerState_UpdateAttachedEntity
 0x8005BE6C |   240 | Game/PLAYER     | -               | PlayerEvent_ZoneTriggerHandler
@@ -1264,7 +1264,7 @@
 0x8006D548 |   384 | Game/PLAYER     | -               | Callback_8006d548
 0x8006D6C8 |    92 | Game/PLAYER     | -               | Callback_8006d6c8
 0x8006D724 |   492 | Game/PLAYER     | state           | PlayerState_StartSwimming
-0x8006D910 |   472 | Game/PLAYER     | -               | HamsterSpriteCallback
+0x8006D910 |   472 | Game/PLAYER     | -               | PlayerStateInit_DebugCamera
 0x8006DAE8 |   212 | Game/PLAYER     | -               | InitHUDIconEntity_Alt
 0x8006DBBC |   476 | Game/PLAYER     | -               | ClimbPoleTackOnTickCallback
 0x8006DD98 |   256 | Game/PLAYER     | -               | InitPhartHeadBodyEntity

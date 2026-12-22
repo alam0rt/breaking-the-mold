@@ -549,7 +549,7 @@ For a C-based reimplementation (matching original architecture):
 | `PlayerState_Death` | 0x8006A0B8 | Player death state (triggers respawn sequence) |
 | `PlayerStateInit_EnterLevel` | 0x8006A3F8 | Player state after teleporter/checkpoint exit |
 | `PlayerState_LevelExitTeleporter` | 0x8006A214 | Level exit teleporter (NOT Ma-Bird checkpoint!) |
-| `InitCheckpointEntity` | 0x80041498 | Initialize Ma-Bird checkpoint entity |
+| `InitTextBoxEntity` | 0x80041498 | Info-box sign (`SQ_OBJECT_TEXT_BOX_MESSAGES`); not a checkpoint |
 | `ClearSaveSlotFlags` | 0x80081E84 | Clear password/save slot flags (separate system) |
 | `AddToZOrderList` | 0x80020F68 | Add entity to render z-order list |
 | `RemoveFromTickList` | 0x80021190 | Remove entity from tick list |

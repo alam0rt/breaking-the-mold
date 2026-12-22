@@ -507,7 +507,7 @@ After the survey, drilled into each high-xref item and applied types in Ghidra. 
 ### Findings & resolutions
 
 #### 1. PlayerState @ 0x8009B1D8 (HIGH-VALUE)
-**Status: RESOLVED.** The 30-byte `PlayerState` struct was already fully defined in `/Skullmonkeys/PlayerState` (with all 28 fields named and described — `lives`, `orb_count`, `phoenix_hands`, `phart_heads`, `universe_enemas`, `super_willies`, `swirly_q_count`, `total_swirly_qs`, `clayball_flag_0..9`, `powerup_flags`, `shrink_mode`, `icon_1970_count`, `hamster_count`, etc.). It just was **never applied** at the data address. Applied via `mcp_ghidra-new_apply_data_type(0x8009B1D8, PlayerState)`. This cleared ~25 undefined1 entries instantly. The pointer `g_pPlayerState @ 0x800A597C` was also re-typed from raw `pointer` to `PlayerState *`.
+**Status: RESOLVED.** The 30-byte `PlayerState` struct was already fully defined in `/Skullmonkeys/PlayerState` (with all 28 fields named and described — `lives`, `orb_count`, `phoenix_hands`, `phart_heads`, `universe_enemas`, `super_willies`, `green_bullets`, `total_swirly_qs`, `clayball_flag_0..9`, `powerup_flags`, `shrink_mode`, `icon_1970_count`, `swirly_q_count`, etc.). It just was **never applied** at the data address. Applied via `mcp_ghidra-new_apply_data_type(0x8009B1D8, PlayerState)`. This cleared ~25 undefined1 entries instantly. The pointer `g_pPlayerState @ 0x800A597C` was also re-typed from raw `pointer` to `PlayerState *`.
 
 **Source-header gap:** `include/Game/player_state.h` does not exist. Should be created mirroring the Ghidra struct (existing `PlayerCallbackTable` in Ghidra is unrelated — that's the FSM dispatch table at `0x800A5D20`).
 

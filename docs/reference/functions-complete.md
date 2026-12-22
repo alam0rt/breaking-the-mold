@@ -110,7 +110,7 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x80081e84 | ClearAlternateEntitySpawnFlags | Reset entity spawn flags | 100% |
 | 0x800261d4 | **InitializePlayerState** | Initialize all player state to defaults | 100% |
 | 0x80026260 | **AdvanceLevelAndClearCollectibles** | Increment progress, clear collectibles | 100% |
-| 0x8002615c | **ClearHamsterCount** | Clear hamster count | 100% |
+| 0x8002615c | **ClearSwirlyQCount** | Clear held Swirly Q count | 100% |
 | 0x80025c7c | **BuildPasswordFromPlayerState** | Generate password from state | 100% |
 | 0x80025bc0 | **EnableDemoPlaybackMode** | Enable demo mode | 100% |
 | 0x8001c4a4 | PlayEntityPositionSound | Sound with position | 100% |
@@ -183,8 +183,8 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x8006c0d8 | **UniverseEnemaActivate** | Activation callback for R1 powerup | 100% |
 | 0x8006c278 | **UniverseEnemaKillAllEnemies** | Kill phase - iterates and kills all enemies | 100% |
 | 0x80022f24 | SendMessageToPlayerVariant | Broadcast message to entities | 100% |
-| 0x8002615c | **ClearHamsterCount** | Clear hamster count on level start | 100% |
-| 0x8006d910 | **HamsterSpriteCallback** | Hamster visual sprite state callback | 100% |
+| 0x8002615c | **ClearSwirlyQCount** | Clear held Swirly Q count on level start | 100% |
+| 0x8006d910 | **PlayerStateInit_DebugCamera** | Enter the debug fly camera | 100% |
 
 ### Universe Enema (R1) - Verified
 
@@ -195,15 +195,10 @@ This document consolidates all function discoveries from systematic C code analy
 4. Sends message 0x1002 (projectile hit) to all killable entities (flag 0x04)
 5. Decrements enema count, clears screen effect
 
-### Hamster Shield - Partially Verified
+### Swirly Qs and the Hamster Shield
 
-**Storage**: `g_pPlayerState[0x1A]` (max 3)  
-**HUD Sprite**: `0x80e85ea0`  
-**Cheat**: 0x0A sets count to 3 (mislabeled as "Max Green Bullets")
-
-**⚠️ NOTE**: Hamster damage absorption was NOT found in `PlayerEntityCollisionHandler`.
-The damage check only uses `g_pPlayerState[0x17] & 1` (Halo). The hamster protection
-mechanism may use separate orbiting collision entities - needs further investigation.
+**Swirly Qs**: `g_pPlayerState[0x1A]` (max 3), HUD sprite `0x80e85ea0` (`SQ_OBJECT_CURLY_BONUS_EXIT`), cheat 0x0A.
+**Hamster shield**: entity type 81. The pickup spawns `InitHamsterShieldEntity` (`SQ_PROJECTILE_HAMSTER`); it has no PlayerState counter.
 
 **Source**: Ghidra decompilation (verified January 2026)
 

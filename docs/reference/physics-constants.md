@@ -117,7 +117,7 @@ dd if=SLES_010.90 bs=1 skip=$((0x9b0bc - 0x80010000)) count=576 of=camera_diag_a
 
 | Field | Location | Default Value | Description | Source |
 |-------|----------|---------------|-------------|--------|
-| **Max Green Bullets** | `g_pPlayerState[0x1A]` | `3` | Maximum bullet count | Line 42542 |
+| **Max Swirly Qs held** | `g_pPlayerState[0x1A]` | `3` | Maximum Swirly Q count | Line 42542 |
 
 ### Damage System
 

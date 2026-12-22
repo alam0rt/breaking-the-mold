@@ -696,7 +696,7 @@ local function read_player_state_struct()
         orb_count = read_u8(ptr + PlayerState.orb_count),
 
         -- Weapons
-        swirly_q_count = read_u8(ptr + PlayerState.swirly_q_count),
+        green_bullets = read_u8(ptr + PlayerState.green_bullets),
         phoenix_hands = read_u8(ptr + PlayerState.phoenix_hands),
         phart_heads = read_u8(ptr + PlayerState.phart_heads),
         universe_enemas = read_u8(ptr + PlayerState.universe_enemas),
@@ -712,7 +712,7 @@ local function read_player_state_struct()
 
         -- Collectibles
         icon_1970_count = read_u8(ptr + PlayerState.icon_1970_count),
-        hamster_count = read_u8(ptr + PlayerState.hamster_count),
+        swirly_q_count = read_u8(ptr + PlayerState.swirly_q_count),
         total_swirly_qs = read_u8(ptr + PlayerState.total_swirly_qs),
 
         -- Unknown
@@ -952,7 +952,7 @@ local function apply_boot_powerups()
         set_powerup(PlayerState.phart_heads, p.phart_heads or 99, "phart_heads")
         set_powerup(PlayerState.universe_enemas, p.universe_enema or 99, "universe_enema")
         set_powerup(PlayerState.super_willies, p.super_willie or 99, "super_willie")
-        set_powerup(PlayerState.swirly_q_count, p.swirly_q or 20, "swirly_q")
+        set_powerup(PlayerState.green_bullets, p.swirly_q or 20, "swirly_q")
 
         -- Passive powerups
         local flags = read_u8(player_state_ptr + PlayerState.powerup_flags) or 0
@@ -962,7 +962,7 @@ local function apply_boot_powerups()
         applied.powerup_flags = string.format("0x%02X", flags)
 
         -- Hamster
-        set_powerup(PlayerState.hamster_count, p.hamster or 3, "hamster")
+        set_powerup(PlayerState.swirly_q_count, p.hamster or 3, "hamster")
 
         -- Resources
         set_powerup(PlayerState.lives, p.lives or 9, "lives")
@@ -978,8 +978,8 @@ local function apply_boot_powerups()
         set_powerup(PlayerState.phart_heads, p.phart_heads, "phart_heads")
         set_powerup(PlayerState.universe_enemas, p.universe_enema, "universe_enema")
         set_powerup(PlayerState.super_willies, p.super_willie, "super_willie")
-        set_powerup(PlayerState.swirly_q_count, p.swirly_q, "swirly_q")
-        set_powerup(PlayerState.hamster_count, p.hamster, "hamster")
+        set_powerup(PlayerState.green_bullets, p.swirly_q, "swirly_q")
+        set_powerup(PlayerState.swirly_q_count, p.hamster, "hamster")
         set_powerup(PlayerState.lives, p.lives, "lives")
         set_powerup(PlayerState.orb_count, p.clay_orbs, "clay_orbs")
         set_powerup(PlayerState.icon_1970_count, p.icon_1970, "icon_1970")
@@ -1098,7 +1098,7 @@ local function on_entity_tick_loop(address, width, cause)
             frame_data.player_state = {
                 lives = ps.lives,
                 orb_count = ps.orb_count,
-                swirly_q_count = ps.swirly_q_count,
+                green_bullets = ps.green_bullets,
                 total_swirly_qs = ps.total_swirly_qs,
                 phoenix_hands = ps.phoenix_hands,
                 phart_heads = ps.phart_heads,
@@ -1107,7 +1107,7 @@ local function on_entity_tick_loop(address, width, cause)
                 powerup_flags = ps.powerup_flags,
                 has_halo = ps.has_halo,
                 has_yellow_bird = ps.has_yellow_bird,
-                hamster_count = ps.hamster_count,
+                swirly_q_count = ps.swirly_q_count,
                 icon_1970_count = ps.icon_1970_count,
                 shrink_mode = ps.shrink_mode,
                 level_complete = ps.level_complete,

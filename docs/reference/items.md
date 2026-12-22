@@ -60,38 +60,18 @@ parameter determines the actual visual and behavior.
 
 ### Swirly Q (Bonus Room Collectible)
 
-**Gameplay:** Collect 3 in a level to open bonus room portal. Cumulative total tracked for secret ending.
+**Gameplay:** Collect 3 in a level to open the bonus room. A game-wide total is kept for the secret ending.
 
-**Technical Details:**
-- Storage: `g_pPlayerState[0x13]` (u8, current level swirly_q_count)
-- Max via cheat: 20 (allows multiple bonus room entries)
-- Pickup Only: No button activation
-- Cheat: 0x03 @ 0x80082278 sets count to 20
-- Portal Spawn: `PlayerFireProjectile` @ 0x8005ad54 decrements count
-- Cumulative Total: `g_pPlayerState[0x1B]` (48+ for secret ending)
-- Add Function: `AddSwirlys` @ 0x800262cc
-
-**Note:** Cheat 0x03 is correctly labeled "Max Swirly Q's" in cheat lists.
-
-**Verified:** 2026-01-17 via Ghidra decompilation @ 0x800262cc
+- Storage: `g_pPlayerState[0x1A]` (`swirly_q_count`, max 3) and `[0x1B]` (`total_swirly_qs`, max 48)
+- Pickup: entity type 70, sprite `0x80e85ea0` (`SQ_OBJECT_CURLY_BONUS_EXIT`), sound `FX_PICKUP_CURLY`
+- Functions: `AddSwirlyQs` @ 0x80026954, `ClearSwirlyQCount` @ 0x8002615c, read by `TeleporterTickCallback`
+- Cheat: 0x0A "Get all Swirly Q's" sets `[0x1A]` to 3
 
 ---
 
 ### Hamsters (Orbiting Shield)
 
-**Gameplay:** Orbiting protective shield. Provides 3 extra hits of protection.
-
-**Technical Details:**
-- Storage: `g_pPlayerState[0x1A]` (u8, hamster_count)
-- Max Count: 3 (3 hamsters orbit player, each absorbs 1 hit)
-- Pickup Only: No button activation (R1 mentioned in manual but may be incorrect)
-- Cheat: 0x0A @ 0x80082380 sets count to 3
-- Clear Function: `ClearHamsterCount` @ 0x8002615c (clears on level start)
-- Time Limit: Hamsters wander off after a duration ("short attention spans")
-
-**Note:** Cheat 0x0A is MISLABELED as "Max Green Bullets" in cheat lists - it actually controls Hamsters!
-
-**Verified:** 2026-01-16 via CheckCheatCodeInput @ 0x800820b4 + ClearHamsterCount @ 0x8002615c
+See [Hamster Shield](#hamster-shield) below. They have no PlayerState counter.
 
 ---
 
@@ -100,16 +80,17 @@ parameter determines the actual visual and behavior.
 **Gameplay:** Ranged projectile weapon. Press Circle to fire at enemies.
 
 **Technical Details:**
-- Storage: **Unknown** - likely entity-based ammo system, NOT in PlayerState
+- Storage: `g_pPlayerState[0x13]` (`green_bullets`)
+- Pickup: entity type 2, sprite `SQ_OBJECT_BALL_SHOOT`, sound `FX_PICKUP_BULLET`, via `AddGreenBullets` @ 0x800262cc
+- Fired by: `PlayerFireProjectile` @ 0x8005ad54, on the `SHOOT_PROJECTILE` animation event
+- Cheat: 0x03 "Max Green Bullets" sets it to 20
 - Max Count: 20 (per game manual)
 - Button: Circle
 - Attack: Player fires green energy ball projectile
 
-**Note:** Despite the name appearing in cheat lists, the actual Green Bullet ammo storage
-is NOT at `[0x1A]` (that's Hamsters) or `[0x13]` (that's Swirly Qs). The projectile
-weapon may use a different storage mechanism or be unlimited with cooldown.
-
-**Status:** ⚠️ Needs further investigation to find actual ammo storage.
+**Correction (2026-12-22):** earlier revisions swapped `[0x13]` and `[0x1A]` and claimed the cheat names
+were wrong. The published sequences match rows 3 and 10 of ROM table `D_8009DAE0`, and those rows set
+`[0x13] = 20` and `[0x1A] = 3`.
 
 **Verified:** 2026-01-16 - storage location needs confirmation
 
@@ -240,55 +221,16 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 
 ### Hamster Shield
 
-**Gameplay (Manual Claims):** Three hamsters spin around player and absorb up to 3 enemy 
-hits, then "wander off after a limited duration".
+**Gameplay (manual):** Three hamsters circle Klaymen, killing the first three enemies they touch, then wander off.
 
-**Technical Reality - ⚠️ POSSIBLY CUT FEATURE:**
+- Pickup: entity type 81, sprite `0xa9228088` (`SQ_OBJECT_HAMSTER`)
+- `CollectibleHamsterTickCallback` @ 0x8002f934 creates `InitHamsterShieldEntity` @ 0x80052678: sprite
+  `0xa89d0ad0` (`SQ_PROJECTILE_HAMSTER`), lifetime 0x4B0 frames, following the player
+- The first entity's event handler (`ProjectileKeyframeEventHandler`) has two more spawn sites, which would make three
+- There is no PlayerState counter. An earlier "NOT IMPLEMENTED" verdict here came from treating `[0x1A]` as a
+  hamster count; that byte is the Swirly Q count.
 
-Code analysis reveals the hamster protection mechanism described in the manual was either:
-1. **Cut/unimplemented** in the PAL version
-2. **Works differently** than documented
-3. **Regional difference** (NTSC may differ)
-
-**Evidence Against Full Implementation:**
-- `PlayerEntityCollisionHandler` (0x8005c400) ONLY checks `g_pPlayerState[0x17] & 1` (Halo) 
-  for damage protection - **NO hamster count check exists**
-- `PlayerProcessBounceCollision` similarly only checks Halo bit for lethal damage
-- No orbiting entity creation found - unlike Halo (`player+0x168`) and Yellow Bird 
-  (`player+0x16c`) which have explicit entity spawning
-- Cheat 0x0A only sets `g_pPlayerState[0x1A] = 3` with no entity spawn side effects
-- Count appears used ONLY for HUD icon visibility (3 icons at `param_1+0x50`)
-- **NO PICKUP MECHANISM EXISTS** - exhaustive search found only ClearHamsterCount (sets to 0)
-  and cheat code (sets to 3). No entity pickup increments this value.
-
-**What IS Verified:**
-| Component | Details |
-|-----------|---------|
-| Storage | `g_pPlayerState[0x1A]` (u8, max 3) |
-| Cheat | 0x0A @ 0x80082370 sets count to 3 |
-| Clear Function | `ClearHamsterCount` @ 0x8002615c |
-| HUD Sprite | `0x80e85ea0` (3 icons in HUD) |
-| Callback | `HamsterSpriteCallback` @ 0x8006d910 |
-
-**Verified Functions (Ghidra):**
-| Address | Function | Purpose |
-|---------|----------|---------|
-| 0x8002615c | ClearHamsterCount | Clear hamster count on level start |
-| 0x8006d910 | HamsterSpriteCallback | Sprite state callback (HUD display only?) |
-
-**IMPORTANT:** The cheat system label "Max Green Bullets" is WRONG. Field [0x1A] is
-the Hamster count, NOT Green Bullet ammo. However, the count may only affect HUD display.
-
-**Final Verdict:** The Hamster system in PAL SLES-01090 is **NOT FULLY IMPLEMENTED**:
-1. No pickup handler exists in the code
-2. No damage absorption logic in PlayerEntityCollisionHandler
-3. No orbiting entity spawning like Halo/YellowBird
-4. Only the cheat code can set the value
-
-The game manual's description of "orbiting hamsters that absorb hits" appears to be
-either a cut feature, regional difference (NTSC may vary), or embellished documentation.
-
-**Verified:** 2026-01-16 via exhaustive Ghidra code search. Feature NOT implemented.
+**Evidence:** static analysis only, not confirmed at runtime.
 
 ---
 
@@ -319,14 +261,14 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 | 0x8001b47c | CollisionCheckWrapper | Wraps DispatchEventToCollidingEntity with entity bbox |
 | 0x8006de98 | CreateHaloEntity | Create halo powerup visual effect |
 | 0x8006e1d8 | CreateYellowBirdEntity | Create yellow bird / glide trail entity |
-| 0x8005ad54 | PlayerFireProjectile | Spawn bonus room portal (uses swirl count) |
+| 0x8005ad54 | PlayerFireProjectile | Fire a green bullet (takes one from `[0x13]`) |
 | 0x8003cfd8 | InitSpecialPickupEntity | Init special pickup (entity type 118/24) |
 | 0x800418a4 | InitCollectibleEntity_Alt | Init collectible entity (sprite 0x88210498) |
 | 0x80081504 | EntityType008_InitCallback | Item pickup init (empty stub) |
 | 0x800814A4 | EntityType095_InitCallback | "1970" icon init handler |
 | 0x800820B4 | CheckCheatCodeInput | Cheat code entry point (22 handlers) |
 | 0x800262ac | DecrementPlayerLives | Decrement lives counter |
-| 0x800262cc | AddSwirlys | Add swirly Qs (max 20), notify HUD |
+| 0x800262cc | AddGreenBullets | Add swirly Qs (max 20), notify HUD |
 | 0x8002639c | AddPlayerLives | Add lives (max 99), notify HUD |
 | 0x8002646c | AddPlayerOrbs | Add orbs, 100→1up conversion |
 | 0x80026614 | AddPhoenixHands | Add phoenix hands (max 7), notify HUD |
@@ -334,7 +276,7 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 | 0x800267b4 | AddUniverseEnemas | Add universe enemas (max 7), notify HUD |
 | 0x80026884 | Add1970Icons | Add 1970 icons (max 3), notify HUD |
 | 0x80026a48 | AddSuperWillies | Add super willies (max 7), notify HUD |
-| 0x8002615c | ClearHamsterCount | Clear hamster count on level start |
+| 0x8002615c | ClearSwirlyQCount | Clear held Swirly Q count on level start |
 | 0x80026164 | ResetPlayerCollectibles | Reset collectibles on death/level start |
 | 0x8007cfc0 | RespawnAfterDeath | Respawn player after death |
 
@@ -345,7 +287,7 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 | L2 | Phart Head | [0x15] | Ghostly scout/clone |
 | R1 | Universe Enema | [0x16] | Screen-clear attack |
 | R2 | Super Willie | [0x1C] | Auto-collect items on screen |
-| Circle | Green Bullet | [0x13]? | Projectile (storage TBD) |
+| Circle | Green Bullet | [0x13] | Projectile |
 
 **Note:** Collection handling occurs via GameState callback mechanism (message 3) invoked from ClayballTickCallback. The actual score/counter increment logic is dispatched through GameState+0xC callback table.
 
@@ -360,14 +302,14 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 | 0x05 | u8 | total_1ups | Total 1-ups collected (returned on reset) |
 | 0x11 | u8 | lives | Current lives (default: 5) |
 | 0x12 | u8 | orb_count | Clay/orb count (100 → 1up) |
-| 0x13 | u8 | swirly_q_count | **Swirly Qs** (bonus room collectible, 3 for portal, max 20) |
+| 0x13 | u8 | green_bullets | **Green Bullets** (shot ammo, max 20) |
 | 0x14 | u8 | phoenix_hands | Phoenix Hand count (max 7, L1) |
 | 0x15 | u8 | phart_heads | Phart Head count (max 7, L2) |
 | 0x16 | u8 | universe_enemas | Universe Enema count (max 7, R1) |
 | 0x17 | u8 | powerup_flags | Bit 0x01=Halo, 0x02=Yellow Bird |
 | 0x18 | u8 | shrink_mode | Player is shrunk (mini mode) |
 | 0x19 | u8 | icon_1970_count | "1970" icon count (max 3) |
-| 0x1A | u8 | hamster_count | **Hamsters** (orbiting shield, max 3 hits) |
+| 0x1A | u8 | swirly_q_count | **Swirly Qs held** (3 opens the bonus room) |
 | 0x1b | u8 | total_swirly_qs | **Total Swirly Qs** (secret ending, need 48+) |
 | 0x1C | u8 | super_willies | Super Willie count (max 7, R2) |
 
@@ -376,7 +318,7 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 ## Documentation Status
 
 - ✅ **Verified:** Clay, Halo, Energy Ball, Swirl, 1up, 1970 Icons, Fart Clone, Bird, Super Power, Head, Yellow Bird
-- ⚠️ **Partial:** Hamster Shield (gameplay confirmed, entity type/callbacks need tracing)
+- ⚠️ **Partial:** Hamster Shield (code path found, not runtime-confirmed)
 
 **Last Updated:** 2026-01-17
 **Verification Method:** Ghidra decompilation + runtime trace analysis + cheat code reverse engineering
@@ -389,10 +331,10 @@ All verified via Ghidra decompilation on 2026-01-17:
 |----------|---------|--------|-----|--------|
 | `AddPlayerLives` | 0x8002639c | 0x11 | 99 | 2 |
 | `AddPlayerOrbs` | 0x8002646c | 0x12 | 99→0 | 1 |
-| `AddSwirlys` | 0x800262cc | 0x13 | 20 | 3 |
+| `AddGreenBullets` | 0x800262cc | 0x13 | 20 | 3 |
 | `AddPhoenixHands` | 0x80026614 | 0x14 | 7 | 6 |
 | `AddPhartHeads` | 0x800266e4 | 0x15 | 7 | 7 |
 | `AddUniverseEnemas` | 0x800267b4 | 0x16 | 7 | 8 |
 | `Add1970Icons` | 0x80026884 | 0x19 | 3 | 4 |
 | `AddSuperWillies` | 0x80026a48 | 0x1C | 7 | 9 |
-| `ClearHamsterCount` | 0x8002615c | 0x1A | (clear) | - |
+| `ClearSwirlyQCount` | 0x8002615c | 0x1A | (clear) | - |

@@ -43,7 +43,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x40106054,sprite,uncracked,3,setspr:2;other:1,Boss,ShrineyGuardAttackCounterState | ShrineyGuardSetAttackState | ShrineyGuardSetLoopingAttackState,MEGA
 0x42464cc8,audio,uncracked,2,other:2,Boss,PathFollowerApplyFallVelocity | ShrineyGuardEventHandler,CRYS;CSTL;PHRO;SNOW
 0x424d1840,sprite,uncracked,2,other:1;setspr:1,Boss,MonkeyMageState_Hit | MonkeyMageState_Die,WIZZ
-0x42906465,audio,uncracked,7,other:4;sound:3,Boss,PasswordDigitSelectInactive | InitHamsterShieldCollectible | CollectibleHamsterShieldTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x42906465,audio,uncracked,7,other:4;sound:3,Boss,PasswordDigitSelectInactive | InitSwirlyQCollectible | CollectibleSwirlyQTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x486492c4,audio,uncracked,2,other:2,Boss,KloggDeathCallback | InitKloggBoss,KLOG
 0x48d81135,sprite,uncracked,3,other:2;init:1,Boss,InitBonusItemEntity | BossHPBarTickCallback | InitGlennYntisBoss,GLEN
 0x48f843d4,sprite,uncracked,3,other:3,Boss,GlennYntisDamageEventHandler,GLEN
@@ -104,20 +104,20 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x6a351094,sprite,uncracked,13,other:9;init:4,Collectible,CollectiblePhartHeadTickCallback | NotifyGameStateOneAlt | SetEntityScaleFadeIn,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x6c289c1c,sprite,uncracked,2,setspr:2,Collectible,InitConditionalCollectibleEntity | CollectibleIdleState,CSTL
 0x6d209c95,sprite,uncracked,2,setspr:2,Collectible,CollectibleWalkState | InitConditionalCollectibleEntity,CSTL
-0x80729081,sprite,uncracked,2,init:2,Collectible,FreeEntityNoTeardown_80041468 | InitCheckpointEntity,BRG1;GLID;SCIE;SNOW;TMPL;WEED
+0x80729081,sprite,uncracked,2,init:2,Collectible,FreeEntityNoTeardown_80041468 | InitTextBoxEntity,BRG1;GLID;SCIE;SNOW;TMPL;WEED
 0x81100030,sprite,uncracked,3,init:2;other:1,Collectible,Menu_DecrementAndPlaySound | InitMenuSkullIconButton | InitMenuStage3,MENU
 0x81421850,sprite,uncracked,3,other:3,Collectible,MonkeyMageState_DeathWait | MonkeyMageState_FallBack,WIZZ
 0x82421850,sprite,uncracked,2,other:2,Collectible,MonkeyMageState_DeathWait | MonkeyMageState_FallBack,WIZZ
-0x88210498,sprite,uncracked,4,init:2;setspr:2,Collectible,EntityFloatingWithCollisionTick | InitCollectibleEntity_Alt,CSTL;MOSS
-0x88329285,sprite,uncracked,2,init:2,Collectible,FreeEntityNoTeardown_80041468 | InitCheckpointEntity,BRG1;GLID;SCIE;SNOW;TMPL;WEED
+0x88210498,sprite,uncracked,4,init:2;setspr:2,Collectible,TextBoxTickCallback | InitCollectibleEntity_Alt,CSTL;MOSS
+0x88329285,sprite,uncracked,2,init:2,Collectible,FreeEntityNoTeardown_80041468 | InitTextBoxEntity,BRG1;GLID;SCIE;SNOW;TMPL;WEED
 0x88a28194,sprite,uncracked,9,other:7;init:2,Collectible,CollectibleScaleResetTickCallback | CreateMenuEntities | CollectiblePhartHeadTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x8c30008c,sprite,uncracked,8,other:7;init:1,Collectible,TriggerCollectible100CTickCallback | CollectiblePhartHeadTickCallback | CollectibleUniverseEnemaTickCallback,BRG1
 0x8c510186,sprite,uncracked,5,init:3;other:2,Collectible,UpdateHUDItemVisibility | InitEntity_8c510186 | CollectiblePhoenixHandTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x902c0002,sprite,uncracked,9,other:7;init:2,Collectible,CollectibleHamsterShieldTickCallback | CreateMenuEntities | CollectiblePhartHeadTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x902c0002,sprite,uncracked,9,other:7;init:2,Collectible,CollectibleSwirlyQTickCallback | CreateMenuEntities | CollectiblePhartHeadTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x9158a0f6,sprite,uncracked,4,init:3;other:1,Collectible,CreateMenuEntities | CollectibleExtraLifeTickCallback | InitPhoenixHandCollectible,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xa9240484,sprite,uncracked,6,init:5;other:1,Collectible,CreateMenuEntities | DecorStartAnimationAlt | InitTransparentDecorEntity,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xc0034658,audio,uncracked,2,other:2,Collectible,InitPhartHeadCollectible | CollectiblePhartHeadTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0xc2906565,audio,uncracked,2,other:2,Collectible,InitHamsterShieldCollectible | CollectibleHamsterShieldTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0xc2906565,audio,uncracked,2,other:2,Collectible,InitSwirlyQCollectible | CollectibleSwirlyQTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xc87ca082,sprite,uncracked,3,other:2;init:1,Collectible,TriggerFadeOut | InitYellowBirdCollectible | SetEntityStateFlagWithValue,GLID;SCIE;SOAR;TMPL
 0xc88a346a,audio,uncracked,2,other:2,Collectible,InitUniverseEnemaCollectible | CollectibleUniverseEnemaTickCallback,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
 0xe48744c4,audio,uncracked,2,other:2,Collectible,InitSuperWillieCollectible | CollectibleSuperWillieTickCallback,CLOU;CSTL;EVIL;MOSS;WEED
@@ -255,7 +255,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x1df99931,sprite,uncracked,1,other:1,Player,PlayerState_ClearBounceAndShooting,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1e089010,sprite,uncracked,4,other:2;setspr:2,Player,PlayerStateInit_PushWall | PlayerState_StopSoundAndClear | PlayerStateInit_PushWallRelease,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1e1000b3,sprite,uncracked,7,other:3;setspr:2;init:2,Player,ClimbPoleTackOnTickCallback | PlayerStateInit_PhoenixHand | PlayerStateInit_PhartHead,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x1e28e0d4,sprite,uncracked,6,token:3;setspr:2;other:1,Player,PlayerState_FallWithRotation | PlayerTickCallback | PlayerState_TransitionToPickup,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1e28e0d4,sprite,uncracked,6,token:3;setspr:2;other:1,Player,PlayerState_FallWithRotation | PlayerTickCallback | PlayerState_DebugCameraTick,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1ef99931,sprite,uncracked,2,other:2,Player,PlayerState_ClearBounceAndShooting | PlayerStateInit_ButtBounce,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x21842018,sprite,uncracked,3,other:1;alloc:1;setspr:1,Player,InitPlayerEntity | EntityTick_AnimationFrameAdvance,FINN
 0x282b8491,sprite,uncracked,5,setspr:3;other:2,Player,PlayerStateInit_RunStop | PlayerStateInit_Run | PlayerStateInit_RunStopUnused,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
@@ -288,7 +288,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x88b9833c,sprite,uncracked,3,other:2;token:1,Player,PlayerStateInit_RunStartFromTurn | PlayerStateInit_ContinueShootRunning | PlayerStateInit_Run,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x8d01c734,sprite,uncracked,3,other:3,Player,PlayerStateInit_RunStopUnused | PlayerStateInit_Land | PlayerStateInit_DuckGetUp,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x91a9d01d,sprite,uncracked,2,other:2,Player,PlayerCallback_EventHandlerWithQueue,PHRO;SCIE
-0xa89d0ad0,sprite,uncracked,3,init:2;other:1,Player,ProjectileApplyVelocity | InitAuraEffectAtPlayer,BRG1;CAVE;CRYS;SNOW;SOAR
+0xa89d0ad0,sprite,uncracked,3,init:2;other:1,Player,ProjectileApplyVelocity | InitHamsterShieldEntity,BRG1;CAVE;CRYS;SNOW;SOAR
 0xc8099196,sprite,uncracked,1,other:1,Player,PlayerStateInit_BounceActive,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xca1b20cb,sprite,uncracked,10,other:5;init:5,Player,ProjectileState_HomingMissileTrack | FreeEntityNoTeardown_80070548 | RunnEvent_CutsceneDebrisAndLevel,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xcc6c8070,audio,uncracked,1,other:1,Player,CreateFinnPlayerEntity,GLEN;KLOG
@@ -297,7 +297,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0xe0880448,audio,uncracked,1,other:1,Player,PlayerTickCallback,BOIL;BRG1;CAVE;CRYS;CSTL;EGGS;
 0x000cc8f8,sprite,uncracked,2,other:1;setspr:1,Projectile,ProjectileState_HomingActiveVariant3 | ProjectileHomingTickState,FOOD;TMPL
 0x006b9a6f,sprite,uncracked,8,setspr:5;other:3,Projectile,EntityEventHandlerSpawnProjectile | InitCollectibleTimer0x1e_SpriteC | InitCollectibleTimer0x1e,FOOD;SNOW
-0x02847462,audio,uncracked,2,other:2,Projectile,InitGreenBulletsCollectible | DecorEntity_CollectWithSwirlyEffect,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
+0x02847462,audio,uncracked,2,other:2,Projectile,InitGreenBulletsCollectible | CollectibleGreenBulletsTickCallback,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
 0x082c0536,sprite,uncracked,1,other:1,Projectile,EntityEventHandlerSpawnMultipleProjectiles,EVIL;SCIE
 0x082e03d8,sprite,uncracked,2,other:2,Projectile,ClayballResetState | ClayballSpawnSwitchBlock,EVIL
 0x10882010,sprite,uncracked,1,other:1,Projectile,EntityType093_BonusClayball_Init,EVIL
@@ -313,7 +313,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x46346040,sprite,uncracked,1,other:1,Projectile,ClayballState_DestroyWithDebris,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;
 0x46386040,sprite,uncracked,1,other:1,Projectile,ClayballState_DestroyWithDebris,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;
 0x463e6040,sprite,uncracked,1,other:1,Projectile,ClayballState_DestroyWithDebris,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;
-0x4a806042,audio,uncracked,6,other:6,Projectile,InitClayballWithRandomColor | InitEntity_PathDecor2 | CollectibleClaySingleTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x4a806042,audio,uncracked,6,other:6,Projectile,InitClayballWithRandomColor | InitHamsterCollectible | CollectibleClaySingleTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x61200640,audio,verified,1,token:1,Projectile,EntityEventHandlerSpawnProjectile,FOOD;SNOW
 0x78d909e0,sprite,uncracked,3,init:2;other:1,Projectile,ProjectileDeactivate | InitEntity_ScaledAnimated1,SNOW
 0x8429153c,sprite,uncracked,2,other:1;init:1,Projectile,SpawnProjectileEntityDef | InitEntityWithChildSprite,EVIL;SCIE
@@ -321,7 +321,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x9c6584d2,sprite,uncracked,1,other:1,Projectile,HomingProjectileTick,BRG1
 0xb69c8356,sprite,uncracked,1,other:1,Projectile,EntityType066_ClayballVariantC_Init,CSTL
 0xb7cce25e,sprite,uncracked,1,other:1,Projectile,EntityType067_ClayballVariantD_Init,CSTL
-0xb8700ca1,sprite,uncracked,9,init:8;other:1,Projectile,InitEntityState_Animated | CreateMenuEntities | DecorEntity_CollectWithSwirlyEffect,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0xb8700ca1,sprite,uncracked,9,init:8;other:1,Projectile,InitEntityState_Animated | CreateMenuEntities | CollectibleGreenBulletsTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xbebce258,sprite,uncracked,1,other:1,Projectile,EntityType068_ClayballVariantE_Init,CSTL;SOAR
 0xc48c7158,sprite,uncracked,1,other:1,Projectile,EntityType092_SwitchClayballC_Init,EVIL
 0xc89e9158,sprite,uncracked,1,other:1,Projectile,EntityType091_SwitchClayballB_Init,EVIL
@@ -347,7 +347,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x91106183,sprite,uncracked,1,setspr:1,Teleport/Decor,DecorStartAnimation,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x9b0ab1c6,sprite,uncracked,1,setspr:1,Teleport/Decor,TeleporterActivate,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x9b2204a0,sprite,uncracked,2,other:1;init:1,Teleport/Decor,BounceClay_HiddenState | InitScaledMovingEntity,BOIL
-0xa9228088,sprite,uncracked,2,setspr:1;other:1,Teleport/Decor,DecorCollisionTickWithSpawnAndSound,BRG1;CAVE;CRYS;SNOW;SOAR
+0xa9228088,sprite,uncracked,2,setspr:1;other:1,Teleport/Decor,CollectibleHamsterTickCallback,BRG1;CAVE;CRYS;SNOW;SOAR
 0xa9387d8c,sprite,uncracked,1,other:1,Teleport/Decor,TeleporterActivate,CLOU
 0xbb781481,sprite,uncracked,2,other:1;setspr:1,Teleport/Decor,DecorEntityCollisionHandlerExt,BOIL;CAVE;CLOU;CRYS;CSTL;EGGS;
 0xc8830661,audio,verified,1,other:1,Teleport/Decor,InitPathFollowingEntity_Alt,BRG1;SOAR

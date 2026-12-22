@@ -19,9 +19,12 @@ tags: [systems, enemies, type, 024, special, ammo]
 
 Special pickups that grant Green Bullets (ammo) or Hamsters (shield).
 
+> **Unverified**: the hamster half of this page assumed `[0x1A]` counts hamsters. It counts Swirly Qs,
+> and the hamster pickup is entity type 81.
+
 > **CORRECTION (Jan 16, 2026)**: Per official game manual:
 > - `[0x13]` = **Green Bullets** (projectile ammo, max 20, Circle button)
-> - `[0x1A]` = **Hamsters** (orbiting shield, max 3 hits)
+> - `[0x1A]` = **Swirly Qs held** (max 3); hamsters have no counter
 
 **Gameplay Function**: Green Bullet or Hamster replenishment
 
@@ -47,8 +50,7 @@ Based on game systems:
 - Purpose: Ranged attack (Circle button)
 
 **Hamsters** (Orbiting Shield):
-- Storage: `g_pPlayerState[0x1A]`
-- Max: 3
+- Storage: none (spawned entities)
 - Purpose: Provides 3 extra hits of protection
 - Time Limited: Hamsters wander off after a duration
 

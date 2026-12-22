@@ -1,7 +1,7 @@
 /* =============================================================================
- * InitCheckpointEntity.c  --  PC-port checkpoint entity constructor
+ * InitTextBoxEntity.c  --  PC-port info text-box constructor
  * =============================================================================
- * Functional-C reconstruction of asm/nonmatchings/enemies/InitCheckpointEntity.s
+ * Functional-C reconstruction of asm/nonmatchings/enemies/InitTextBoxEntity.s
  * (0x80041498, 0x18C). Builds a level checkpoint: the main sprite (0x80729081,
  * id 0x3DE) placed at the spawn position (x-0x1E, y+2), the checkpoint vtable
  * (D_800111A8), queue sort-key 0x384 (+0x10), the floating/collision tick and a
@@ -22,10 +22,10 @@ extern void  AddEntityToSortedRenderList(void *gameState, void *entity);
 extern u8   *AllocateFromHeap(u8 *heap, s32 align, s32 size, s32 flags);
 
 extern void *D_800111A8[];                                   /* checkpoint vtable */
-extern char EntityFloatingWithCollisionTick[];
+extern char TextBoxTickCallback[];
 extern char StubReturnZero[];
 
-void *InitCheckpointEntity(void *entity, void *spawnData) {
+void *InitTextBoxEntity(void *entity, void *spawnData) {
     u8 *e = (u8 *)entity;
     u8 *sd = (u8 *)spawnData;
     s16 x = (s16)(*(u16 *)(sd + 0x8) - 0x1E);
@@ -39,7 +39,7 @@ void *InitCheckpointEntity(void *entity, void *spawnData) {
     *(void **)(e + 0x100) = spawnData;
 
     *(u32 *)(e + 0x00) = 0xFFFF0000u;           /* tick slot */
-    *(void **)(e + 0x04) = (void *)EntityFloatingWithCollisionTick;
+    *(void **)(e + 0x04) = (void *)TextBoxTickCallback;
     *(u32 *)(e + 0x08) = 0xFFFF0000u;           /* event slot */
     *(void **)(e + 0x0C) = (void *)StubReturnZero;
 

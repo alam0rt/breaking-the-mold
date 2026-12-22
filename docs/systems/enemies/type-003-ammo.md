@@ -21,7 +21,7 @@ Green Bullet pickups that grant projectile ammunition.
 
 > **CORRECTION (Jan 16, 2026)**: Per official game manual:
 > - `[0x13]` = **Green Bullets** (projectile ammo, max 20, Circle button)
-> - `[0x1A]` = **Hamsters** (orbiting shield, max 3 hits)
+> - `[0x1A]` = **Swirly Qs held** (max 3); hamsters have no counter
 
 **Gameplay Function**: Replenish Green Bullets for Circle button projectile attack
 

@@ -2851,7 +2851,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | \| 0x80052678 \| InitEntity_a89d0ad0 \| Unknown entity \| | symbol_addrs.txt: address 0x80052678 is owned by InitAuraEffectAtPlayer (size 0x2D4). There is no symbol InitEntity_a89d0ad0. The doc's generic InitEntity_<hash> place… |
+| stale-name | \| 0x80052678 \| InitEntity_a89d0ad0 \| Unknown entity \| | symbol_addrs.txt: address 0x80052678 is owned by InitHamsterShieldEntity (size 0x2D4). There is no symbol InitEntity_a89d0ad0. The doc's generic InitEntity_<hash> place… |
 
 ### `docs/reference/items.md`
 
@@ -2896,7 +2896,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | \| `AdjustPlayerStats` \| 0x80026954 \| +0x1a, +0x1b \| 3, 48 \| | 0x80026954 is owned by 'AwardSwirlyQsAndHamsters' in symbol_addrs.txt; the name 'AdjustPlayerStats' does not exist anywhere in symbol_addrs.txt. The address is correct… |
+| stale-name | \| `AdjustPlayerStats` \| 0x80026954 \| +0x1a, +0x1b \| 3, 48 \| | 0x80026954 is owned by 'AddSwirlyQs' in symbol_addrs.txt; the name 'AdjustPlayerStats' does not exist anywhere in symbol_addrs.txt. The address is correct… |
 | stale-name | - **Callback**: `TriggerCollectible100DTickCallback` @ 0x8002f274 | 0x8002f274 is owned by 'CollectibleScaleResetTickCallback' in symbol_addrs.txt; the name 'TriggerCollectible100DTickCallback' does not exist in symbol_addrs.txt (its s… |
 | stale-name | \| **11** \| Extra Life (Klaymen's Head) \| `0xa9240484` \| +0x11 \| 99 \| `InitTransparentDecorEntity` \| | 'InitTransparentDecorEntity' does not exist as a symbol in symbol_addrs.txt (grep -i 'InitTransparentDecorEntity' returns nothing). Every other Init* function in this … |
 
@@ -3029,7 +3029,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 | stale-name | \| `UpdateEntityPathWithWrapping` \| 0x80055c70 \| Path with wraparound at endpoints \| | 0x80055c70 is owned by InterpolateTimedPathPosition (symbol_addrs.txt). The name UpdateEntityPathWithWrapping does not exist in symbols.txt. Same address as the Entity… |
 | stale-name | **Init Function**: `InitGroundPatrolEnemy` @ 0x8002ea3c | symbols.txt: 0x8002EA3C is owned by InitPhartHeadCollectible (symbol_addrs.txt: 'InitPhartHeadCollectible = 0x8002EA3C; // size:0x200'). The name InitGroundPatrolEnemy… |
 | stale-name | \| `EntityType027_PathEnemy_Init` \| 0x8007f354 \| Type 27 - Path enemy \| | symbols.txt: 0x8007F354 is owned by EntityType027_FlyingEnemyVariant_Init (symbol_addrs.txt: 'EntityType027_FlyingEnemyVariant_Init = 0x8007F354; // size:0x88'). Doc n… |
-| stale-name | \| `EntityType070_PathDecor_Init` \| 0x800807f8 \| Type 70 - Path decoration \| | symbols.txt: 0x800807F8 is owned by EntityType070_HamsterShield_Init (symbol_addrs.txt: 'EntityType070_HamsterShield_Init = 0x800807F8; // size:0x18'). Doc name Entity… |
+| stale-name | \| `EntityType070_PathDecor_Init` \| 0x800807f8 \| Type 70 - Path decoration \| | symbols.txt: 0x800807F8 is owned by EntityType070_SwirlyQ_Init (symbol_addrs.txt: 'EntityType070_SwirlyQ_Init = 0x800807F8; // size:0x18'). Doc name Entity… |
 | stale-address | \| `InitPathFollowEntityAlt` \| 0x800335d8 \| Alternate path init \| | symbols.txt: InitPathFollowEntityAlt = 0x800335A4 (symbol_addrs.txt size:0x13C). The cited 0x800335d8 is UNASSIGNED (no owner). Name owned by 0x800335A4, cited address… |
 | stale-name | ### Entity Processing Loop @ 0x80020b34 | symbols.txt: 0x80020B34 is owned by EntityTickLoopWithCamera (NOT EntityTickLoop; EntityTickLoop = 0x80020E1C). src/blb.c defines both as distinct functions (line 130 … |
 
@@ -3061,7 +3061,7 @@ applied; these are the judgment calls that remain. Grouped by file.
 
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
-| stale-name | \| 0x80080948 \| `EntityType079_RandomizedMenu_Init` \| Type 79 init \| \| 0x800809b8 \| `EntityType080_TimerMenu_Ini… | symbols.txt assigns these addresses to entirely different, non-menu names: 0x80080948 = EntityType081_PathDecor2_Init, 0x800809b8 = EntityType083_InteractiveDecor_Init… |
+| stale-name | \| 0x80080948 \| `EntityType079_RandomizedMenu_Init` \| Type 79 init \| \| 0x800809b8 \| `EntityType080_TimerMenu_Ini… | symbols.txt assigns these addresses to entirely different, non-menu names: 0x80080948 = EntityType081_Hamster_Init, 0x800809b8 = EntityType083_InteractiveDecor_Init… |
 
 ### `docs/systems/movie-cutscene-system.md`
 

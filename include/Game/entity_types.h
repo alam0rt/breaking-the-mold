@@ -81,7 +81,7 @@ typedef enum {
     ENTITY_TYPE_67_CLAYBALL_VARIANT_D    = 67,
     ENTITY_TYPE_68_CLAYBALL_VARIANT_E    = 68,
     ENTITY_TYPE_69_1970_ICON             = 69,
-    ENTITY_TYPE_70_HAMSTER_SHIELD        = 70,
+    ENTITY_TYPE_70_SWIRLY_Q             = 70,
     ENTITY_TYPE_71_BOSS_MONKEY_MAGE      = 71,
     ENTITY_TYPE_72_SUPER_WILLIE          = 72,
     ENTITY_TYPE_73_UNUSED                = 73,
@@ -92,7 +92,7 @@ typedef enum {
     ENTITY_TYPE_78_UNUSED                = 78,
     ENTITY_TYPE_79_ENEMY_SPAWNER         = 79,
     ENTITY_TYPE_80_TIMER_MENU            = 80,
-    ENTITY_TYPE_81_PATH_DECOR_2          = 81,
+    ENTITY_TYPE_81_HAMSTER              = 81,
     ENTITY_TYPE_82_PATH_HAZARD           = 82,
     ENTITY_TYPE_83_INTERACTIVE_DECOR     = 83,
     ENTITY_TYPE_84_PATH_ENEMY_ALT        = 84,
@@ -130,7 +130,7 @@ typedef enum {
     ENTITY_TYPE_116_PARALLAX_DECOR       = 116,
     ENTITY_TYPE_117_PARALLAX_DECOR       = 117,
     ENTITY_TYPE_118_SPECIAL_AMMO         = 118,
-    ENTITY_TYPE_119_CHECKPOINT           = 119,
+    ENTITY_TYPE_119_TEXT_BOX             = 119,
     ENTITY_TYPE_120_CHILD_SPRITE         = 120
 } EntityType;
 

@@ -79,9 +79,9 @@ CONTEXTS = {
         "actions": ["","ICON","ANIM","SPR","FX","ITEM","PICKUP","COLLECT","COLLECTED","SPIN","SPINNING","ROTATE","ROTATING","FLOAT","FLOATING"],
         "modifiers": ["","_ICON","ICON","_ANIM","ANIM","_SPR","SPR","_FX","FX","_PIC","PIC","_FRAME","FRAME","_LOOP","LOOP","_STATE","_PICKUP","PICKUP","_COLLECT","COLLECT","_BONUS","BONUS","_ITEM","ITEM"],
     },
-    # CollectibleHamsterShieldTickCallback: 0x42906465, 0xc2906565
+    # CollectibleSwirlyQTickCallback: 0x42906465, 0xc2906565
     0x42906465: {
-        "context": "CollectibleHamsterShieldTickCallback",
+        "context": "CollectibleSwirlyQTickCallback",
         "subjects": ["HAMSTER","HAMSTERSHIELD","SHIELD","COLLECTIBLE","ITEM","PICKUP","BONUS","POWERUP"],
         "actions": ["","ICON","ANIM","SPR","FX","ITEM","PICKUP","COLLECT","SPIN","SPINNING","TICK","CALLBACK","STATE","FRAME","LOOP","CYCLE","SHIMMER","GLOW","SHINE","SPARKLE","TWINKLE"],
         "modifiers": ["","_ICON","ICON","_ANIM","ANIM","_SPR","SPR","_FX","FX","_PIC","PIC","_FRAME","FRAME","_LOOP","LOOP","_STATE","_PICKUP","PICKUP","_COLLECT","COLLECT","_BONUS","BONUS","_ITEM","ITEM"],

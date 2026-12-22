@@ -2020,7 +2020,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickWithAutoDestroy);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileApplyVelocity);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitAuraEffectAtPlayer);
+INCLUDE_ASM("asm/nonmatchings/bosses", InitHamsterShieldEntity);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileTickWithLifetime);
 

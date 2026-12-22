@@ -6,7 +6,7 @@ from calchash import calcHash
 # === Visual identifications from review_sheets/sheet_00.png ===
 TARGETS = {
     0x80729081: 'sprite "CLAY BALL/COLLECT 100/OF THESE FOR/A FREE LIFE" instruction text',
-    0x88329285: 'sprite checkpoint arrow (InitCheckpointEntity)',
+    0x88329285: 'sprite checkpoint arrow (InitTextBoxEntity)',
     0xc9387d8c: 'sprite 1970 hamster icon (TeleporterActivate context, but visually = hamster)',
     0x9389b8c4: 'sprite teleporter activate (Klogg ball / teleport orb)',
     0x0bbb70ac: 'sprite teleporter activate (purple oval)',

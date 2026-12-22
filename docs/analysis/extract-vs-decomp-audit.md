@@ -38,7 +38,7 @@ Large GTE-heavy procedural rendering functions with no docs:
 | `RenderSpotlightBeamEffect` | 0x310 | Cone/beam light |
 | `RenderRippleExpandEffect` | 0x4D8 | Expanding circle/ripple |
 | `Render_RotatingStarEffect` | 0x4B8 | Spinning particle star |
-| `InitAuraEffectAtPlayer` | 0x2D4 | Player powerup aura |
+| `InitHamsterShieldEntity` | 0x2D4 | Player powerup aura |
 
 ### 2. Depth Bucket Rendering
 

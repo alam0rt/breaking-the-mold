@@ -189,13 +189,13 @@ Callback_80072de0,3,0x0a162b69,1,0,0x1b301085↔0x40784034,
 Callback_80072de0,3,0x02e922f3,1,0,0x1e181d10↔0x40784034,
 InitPhartHeadCollectible,2,0x02257505,1,0,0x8c510186↔0xa9240484,
 Collectible1970IconTickCallback,2,0x00000201,1,103,0x408a6461↔0x428a6465,0↔9 | 0↔O | 0↔F03 | 0↔F13 | 0↔F23 | 0↔F33 | 0↔F43 | 0↔F53
-CollectibleHamsterShieldTickCallback,2,0x00000201,1,103,0x42906465↔0xc2906565,0↔9 | 0↔O | 0↔F03 | 0↔F13 | 0↔F23 | 0↔F33 | 0↔F43 | 0↔F53
+CollectibleSwirlyQTickCallback,2,0x00000201,1,103,0x42906465↔0xc2906565,0↔9 | 0↔O | 0↔F03 | 0↔F13 | 0↔F23 | 0↔F33 | 0↔F43 | 0↔F53
 DecorPlaySoundAndAnimate,2,0x1558fdbd,1,0,0x40023e30↔0xbb781481,
 EntityEventHandlerSpawnProjectile,2,0x017a9a29,1,0,0x24002913↔0x61200640,
 InitPathFollowingHazard,2,0x06a598d3,1,0,0x12308128↔0x74044081,
 InitEnemyAnimatedWithDeathSpawn,2,0x04d852c5,1,0,0x400c9a1d↔0x44d4c8d8,
 EntityEventHandlerSpawnMultipleProjectiles,2,0x0698796d,1,0,0x082c0536↔0x8b603980,
-InitCheckpointEntity,2,0x00081021,1,17,0x80729081↔0x88329285,5↔OUTER | A↔F11 | C↔ANGRY | K↔OUTER | Y↔FLY | 06↔58 | 14↔BODY | 16↔68
+InitTextBoxEntity,2,0x00081021,1,17,0x80729081↔0x88329285,5↔OUTER | A↔F11 | C↔ANGRY | K↔OUTER | Y↔FLY | 06↔58 | 14↔BODY | 16↔68
 CollectibleScaledTickCallback,2,0x0369188f,1,0,0x2cda4604↔0xec000027,
 MonkeyMageState_Idle,2,0x08c385c9,1,0,0x02ed1470↔0xc0099011,
 MonkeyMageState_Hit,2,0x00482203,1,1,0x60de1050↔0xa0cc18d0,F37↔BELOW

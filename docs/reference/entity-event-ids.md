@@ -72,7 +72,7 @@ catalog expanded 2026-06-15 from the full CppExporter decompile).
 - `CircularPlatformEventHandler` @ 0x800586B4 — 1, 0x1004, 0x1005, 0x100B, 0x1008, 0x1011, 0x1016
 - `PlatformEntityOnCollision` @ 0x80071560 — 0x1000 (damage), 0x100F (attach/ride)
 - `EntityEventHandlerCountdownToWalkWithSprite` @ 0x8003F888 — 2, 0x1001, 0x1002, 0x1008
-- `AwardSwirlyQsAndHamsters` @ 0x80026954 — 0x1013
+- `AddSwirlyQs` @ 0x80026954 — 0x1013
 
 ## Token protocol (subset of the above)
 

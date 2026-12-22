@@ -118,9 +118,9 @@ for (i = 0; i < 3; i++) {
 - param_1 + 0x44/0x48/0x4c: Three icon entity pointers
 - param_1 + 0xa6: Display active flag
 
-**Green Bullets Counter** (3 orb entities):
+**Swirly Q Counter** (3 icon entities):
 ```c
-// Display green bullet count (g_pPlayerState[0x1A])
+// Display Swirly Q count (g_pPlayerState[0x1A])
 for (i = 0; i < 3; i++) {
     entity[i][0x115] = g_pPlayerState[0x1A];  // Copy count
 }
@@ -155,7 +155,7 @@ entity2[0x116] = g_pPlayerState[0x14];
 | [0x13] | entity[0x116] × 3 | **Green Bullets** (projectile ammo, max 20) |
 | [0x14] | entity[0x116] × 2 | Phoenix Hands count |
 | [0x19] | entity[0x115] × 3 | 1970 Icons count |
-| [0x1A] | entity[0x115] × 3 | **Hamsters** (shield, max 3) |
+| [0x1A] | entity[0x115] × 3 | **Swirly Qs** (max 3 = bonus room) |
 
 **Update Frequency**: Every frame when HUD active
 
@@ -175,7 +175,7 @@ entity2[0x116] = g_pPlayerState[0x14];
 | Unknown | - | Clayball counter |
 | Unknown | - | Green Bullet counter |
 | Unknown | - | 1970 icon display |
-| Unknown | - | Hamster display |
+| Unknown | - | Swirly Q display |
 | Unknown | - | Powerup icons |
 
 **Note**: Some HUD sprites need extraction from additional entity init functions
@@ -249,9 +249,9 @@ entity2[0x116] = g_pPlayerState[0x14];
 | +0xa2 | extra-life trio | — |
 | +0xa3 | orb counter | orb_count |
 | +0xa4 | **lives** counter | lives |
-| +0xa5 | swirly-Q | swirly_q_count |
+| +0xa5 | green bullets | green_bullets |
 | +0xa6 | 1970-icon | icon_1970_count |
-| +0xa7 | hamster | hamster_count |
+| +0xa7 | swirly-Q | swirly_q_count |
 | +0xa8 | phoenix-hands | phoenix_hands |
 | +0xa9 | phart-heads (4 sub-entities) | phart_heads |
 | +0xaa | universe-enemas | universe_enemas |
@@ -336,7 +336,7 @@ void UpdatePauseMenuHUD(HUDManager* hud) {
 | +0x2c, +0x30, +0x34 | Unknown HUD elements |
 | +0x38, +0x3c, +0x40 | Checkpoint counter entities (3) |
 | +0x44, +0x48, +0x4c | 1970 icon entities (3) |
-| +0x50, +0x54, +0x58 | Green bullet entities (3) |
+| +0x50, +0x54, +0x58 | Swirly Q entities (3) |
 | +0x5c, +0x60, +0x64 | Phoenix hand entities (3) |
 
 **Active Flags**:
@@ -345,7 +345,7 @@ void UpdatePauseMenuHUD(HUDManager* hud) {
 | +0xa4 | Overall HUD active |
 | +0xa5 | Checkpoint display |
 | +0xa6 | 1970 icons display |
-| +0xa7 | Green bullets display |
+| +0xa7 | Swirly Q display |
 | +0xa8 | Phoenix hands display |
 
 ---
@@ -448,14 +448,14 @@ All HUD values read from global player state:
 |--------|-------|---------|-----|
 | [0x11] | lives | Lives count | 99 |
 | [0x12] | orb_count | Clayballs | 99 (100→1up) |
-| [0x13] | swirl_count | Swirls (3 → bonus room) | 20 |
+| [0x13] | green_bullets | Green bullet ammo | 20 |
 | [0x14] | phoenix_hands | Phoenix Hand powerup | 7 |
 | [0x15] | phart_heads | Phart Head powerup | 7 |
 | [0x16] | universe_enemas | Universe Enema powerup | 7 |
 | [0x17] | powerup_flags | Halo (bit 0x01), Trail (bit 0x02) | - |
 | [0x18] | shrink_mode | Mini mode active | 1 |
 | [0x19] | icon_1970_count | 1970 icons collected | 3 |
-| [0x1A] | green_bullets | Green bullet ammo | 3 |
+| [0x1A] | swirly_q_count | Swirly Qs (3 → bonus room) | 3 |
 | [0x1C] | super_willies | Super Willie powerup | 7 |
 
 ---

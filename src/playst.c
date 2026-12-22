@@ -117,7 +117,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessTileCollision);
  *       shot = InitScaledEntityWithSprite(mem, pos.x, pos.y,
  *                    e->sprite.base.facing, e->sprite.base.scaleRender, spriteId);
  *       AddEntityToSortedRenderList((u8 *)g_pGameState, shot);
- *       PLAYER_STATE_DATA->swirly_q_count--;
+ *       PLAYER_STATE_DATA->green_bullets--;
  *   } */
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerFireProjectile);
 
@@ -473,9 +473,9 @@ void PlayerState_FallWithRotation(Entity *e) {
     PlayerTickCallback(e);
 }
 
-/* Pickup/pull-in transition tick. Unless the "pickup in progress" game flag is
- * set, transitions the player into the death FSM state (when the active sprite
- * id is the death marker 0x1E28E0D4) or the pickup state otherwise, flags the
+/* Debug fly-camera tick (g_GameFlags bit 0, toggled by cheat 14). Once the flag
+ * is cleared it leaves the mode: to the death state if the active sprite is
+ * SQ_KLAY_DIE_FALL (0x1E28E0D4), to the jump state otherwise. Flags the
  * sprite context visible (+0xA) and marks the gamestate grounded (+0x170).
  * Then dispatches the current input-state callback (standard marker decode on
  * inputStateMarker/inputStateCallback), runs the standard entity update, and
@@ -499,7 +499,7 @@ EntityCallback PLAYER_DEATH_STATE_CALLBACK asm("D_800A5D9C");
 u32 PLAYER_JUMP_STATE_MARKER asm("D_800A5DB0");
 EntityCallback PLAYER_JUMP_STATE_CALLBACK asm("D_800A5DB4");
 
-void PlayerState_TransitionToPickup(PlayerEntity *e) {
+void PlayerState_DebugCameraTick(PlayerEntity *e) {
     s16 markerHi;
     s32 markerLo;
     FSM_REG(s32, xOff, "$2");
@@ -1164,7 +1164,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunFastInputHandler);
 
 /* Per-tick input handler for the jump/wall-collision state. Picks forward/back
  * turn masks from facing (facing right -> fwd 0x8000/back 0x2000, facing left ->
- * swapped). When the FSM allows special input (PLAYER_STATE_DATA->swirly_q_count)
+ * swapped). When the FSM allows special input (PLAYER_STATE_DATA->green_bullets)
  * and the "look" mask is pressed, it either queues the special move (isShooting
  * set) or hands off to the special-look state. On the "drop" mask it probes the
  * tile above (worldY-0x40) and ducks/pickups unless blocked (tile 0x65). Otherwise
@@ -1210,7 +1210,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunFastInputHandler);
  *           backMask = 0x8000;
  *           fwdMask = 0x2000;
  *       }
- *       if (PLAYER_STATE_DATA->swirly_q_count != 0) {
+ *       if (PLAYER_STATE_DATA->green_bullets != 0) {
  *           if ((e->pInput->buttons_pressed & g_JumpLookInputMask) != 0) {
  *               if (e->isShooting != 0) {
  *                   e->shotQueued = 1;
@@ -1400,7 +1400,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HorizontalWallCollision);
  * register-allocation/coalescing residuals that no source restructuring
  * (&&, explicit two-if, ternary, goto tail-merge; u8/u32 collType) could
  * dislodge, so the original asm is retained to preserve the byte-match.
- * ALSO TRIED (2026-07-03, hard-reg-pin arsenal from PlayerState_TransitionToPickup
+ * ALSO TRIED (2026-07-03, hard-reg-pin arsenal from PlayerState_DebugCameraTick
  * et al.): pinning the boolean to $v1 with a second $v0-pinned `cond = boolVal;`
  * copy, plus FSM_KEEP_LIVE barriers on both -- cc1's compare-and-branch peephole
  * uses whichever register holds the value at the branch regardless of which
@@ -3159,7 +3159,7 @@ void PlayerCallback_RestoreNormalHitbox(PlayerEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_StartSwimming);
 
-INCLUDE_ASM("asm/nonmatchings/playst", HamsterSpriteCallback);
+INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_DebugCamera);
 
 extern Entity *InitEntityWithSprite(Entity *entity, u8 *spriteDef, s32 z, s16 x, s16 y);
 extern u8 D_8009C254[];
@@ -3394,7 +3394,7 @@ void EntityDestructor_FreeResourceAt24(Entity *e, s32 flags) {
  * cast to EntityCallback. */
 extern void PlayerStateInit_ReturnToPhartHeadBody();
 extern void PlayerState_Death();
-extern void HamsterSpriteCallback();
+extern void PlayerStateInit_DebugCamera();
 extern void PlayerState_DeathStart();
 extern void PlayerState_PlayRandomIdleAnimation();
 extern void PlayerStateInit_Jump();
@@ -3441,7 +3441,7 @@ EntityCallback PlayerDeathFn asm("D_800A5D84") = (EntityCallback)PlayerState_Dea
 u32 D_800A5D88 asm("D_800A5D88") = 0xFFFF0000;
 EntityCallback D_800A5D8C asm("D_800A5D8C") = (EntityCallback)PlayerStateInit_CrouchSlide;
 u32 D_800A5D90 asm("D_800A5D90") = 0xFFFF0000;
-EntityCallback D_800A5D94 asm("D_800A5D94") = (EntityCallback)HamsterSpriteCallback;
+EntityCallback D_800A5D94 asm("D_800A5D94") = (EntityCallback)PlayerStateInit_DebugCamera;
 u32 PLAYER_DEATH_STATE_MARKER asm("D_800A5D98") = 0xFFFF0000;
 EntityCallback PLAYER_DEATH_STATE_CALLBACK asm("D_800A5D9C") = (EntityCallback)PlayerState_DeathStart;
 u32 D_800A5DA0 asm("D_800A5DA0") = 0xFFFF0000;

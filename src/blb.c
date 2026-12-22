@@ -1336,8 +1336,8 @@ void initPlayerState(u8 *ps) {
 }
 
 /* Zeroes the player's hamster collectible counter (PlayerState+0x1A). */
-void ClearHamsterCount(PlayerState *p) {
-    p->hamster_count = 0;
+void ClearSwirlyQCount(PlayerState *p) {
+    p->swirly_q_count = 0;
 }
 
 /* NOTE: ResetPlayerCollectibles accesses the g_pPlayerState pointer at
@@ -1399,7 +1399,7 @@ void DecrementPlayerLives(PlayerState *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddSwirlys);
+INCLUDE_ASM("asm/nonmatchings/blb", AddGreenBullets);
 
 INCLUDE_ASM("asm/nonmatchings/blb", AddPlayerLives);
 
@@ -1413,7 +1413,7 @@ INCLUDE_ASM("asm/nonmatchings/blb", AddUniverseEnemas);
 
 INCLUDE_ASM("asm/nonmatchings/blb", Add1970Icons);
 
-INCLUDE_ASM("asm/nonmatchings/blb", AwardSwirlyQsAndHamsters);
+INCLUDE_ASM("asm/nonmatchings/blb", AddSwirlyQs);
 
 INCLUDE_ASM("asm/nonmatchings/blb", AddSuperWillies);
 

@@ -114,7 +114,7 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | Slot | Handler | Notes |
 |------|---------|-------|
 | `0x800A5D88` | `PlayerStateInit_CrouchSlide @ 0x800682A4` | Crouch/slide entry. |
-| `0x800A5D90` | `HamsterSpriteCallback @ 0x8006D910` | Hamster shield visual callback. |
+| `0x800A5D90` | `PlayerStateInit_DebugCamera @ 0x8006D910` | Hamster shield visual callback. |
 | `0x800A5DB0` | `PlayerStateInit_Jump @ 0x80068B48` | Pickup animation/state. |
 | `0x800A5DD8` | `PlayerStateInit_PhoenixHand @ 0x8006BDD4` | Projectile throw / powerup action. |
 | `0x800A5DE8` | `UniverseEnemaActivate @ 0x8006C0D8` | Universe Enema powerup activation. |

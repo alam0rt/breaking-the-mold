@@ -92,7 +92,7 @@ unblock 84 call sites — the clear starting point.
 | 37 | 3 | `InitClockPlatformWithTimer` |
 | 38 | 3 | `InitClayballOnPath` |
 | 39 | 3 | `InitClayballAtWaypoint` |
-| 40 | 3 | `InitAuraEffectAtPlayer` |
+| 40 | 3 | `InitHamsterShieldEntity` |
 | 41 | 3 | `FreeLayerRenderSlot` |
 | 42 | 3 | `CreatePlayerParticleEntity` |
 | 43 | 3 | `CalcEntityYFromTileCollision` |
@@ -199,7 +199,7 @@ unblock 84 call sites — the clear starting point.
 | 144 | 1 | `InitEntityType0x3DE` |
 | 145 | 1 | `InitEntity_ScaledSprite1` |
 | 146 | 1 | `InitEntity_ScaledAnimated1` |
-| 147 | 1 | `InitEntity_PathDecor2` |
+| 147 | 1 | `InitHamsterCollectible` |
 | 148 | 1 | `InitEnemySpawnerEntity` |
 | 149 | 1 | `InitPhoenixHandProjectile` |
 | 150 | 1 | `InitDirectionalPositionEntity` |
@@ -247,7 +247,7 @@ unblock 84 call sites — the clear starting point.
 | 192 | 1 | `BuildPasswordFromPlayerState` |
 | 193 | 1 | `BroadcastPointCollision` |
 | 194 | 1 | `BroadcastBoxCollision` |
-| 195 | 1 | `AwardSwirlyQsAndHamsters` |
+| 195 | 1 | `AddSwirlyQs` |
 | 196 | 1 | `AddUniverseEnemas` |
 | 197 | 1 | `AddSuperWillies` |
 | 198 | 1 | `AddPlayerLives` |
@@ -376,7 +376,7 @@ static counts once a representative trace exists — the two together (static ca
 | 79 | 1 | `DisablePAD` |
 | 80 | 1 | `data_ready_callback` |
 | 81 | 1 | `ClearTickList` |
-| 82 | 1 | `ClearHamsterCount` |
+| 82 | 1 | `ClearSwirlyQCount` |
 | 83 | 1 | `CD_vol` |
 | 84 | 1 | `CD_searchdir` |
 | 85 | 1 | `CdReset` |

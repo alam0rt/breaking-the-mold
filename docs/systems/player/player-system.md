@@ -25,14 +25,14 @@ The persistent player state struct lives at `0x8009B1D8`; `g_pPlayerState @ 0x80
 | 0x10 | u8 | level_complete | Level complete flag |
 | 0x11 | u8 | lives | Current lives (default: 5) |
 | 0x12 | u8 | orb_count | Clay/orb count (100 → 1up) |
-| 0x13 | u8 | swirly_q_count | Swirly-Qs collected this level |
+| 0x13 | u8 | green_bullets | Shot ammo (max 20) |
 | 0x14 | u8 | phoenix_hands | Phoenix Hand count (max 7, L1) |
 | 0x15 | u8 | phart_heads | Phart Head count (max 7, L2) |
 | 0x16 | u8 | universe_enemas | Universe Enema count (max 7, R1) |
 | 0x17 | u8 | **powerup_flags** | Active powerup bitmask |
 | 0x18 | u8 | **shrink_mode** | Player is shrunk (mini mode) |
 | 0x19 | u8 | icon_1970_count | "1970" icon count (max 3) |
-| 0x1A | u8 | **hamster_count** | **Hamsters** (orbiting shield, max 3 hits) |
+| 0x1A | u8 | swirly_q_count | Swirly Qs held (3 opens the bonus room) |
 | 0x1B | u8 | total_swirly_qs | Total Swirly Qs (secret ending, need 48+) |
 | 0x1C | u8 | super_willies | Super Willie count (max 7, R2) |
 | 0x1D | u8 | boss_hp | Boss HP scratch field (set by boss init, decremented on hits) |
@@ -83,7 +83,7 @@ The player uses 4 main state callbacks that dispatch behavior:
 |-------|---------|------|---------|
 | 0 | 0x80066ce0 | `PlayerStateInit_Idle` | Normal gameplay (walking, jumping) |
 | 1 | 0x8006a310 | `PlayerState_HideAndClearBounce` | Facing left idle |
-| 2 | 0x8006864c | `PlayerStateInit_Fall` | Hit/damage state |
+| 2 | 0x8006864c | `PlayerStateInit_Fall` | Falling (`SQ_KLAY_FALL_*`) |
 | 3 | 0x8006ae0c | `PlayerState_SetupBounceRight` | Unknown state |
 
 ### PlayerStateInit_Idle (Normal Gameplay)
@@ -311,4 +311,4 @@ Player entity varies by level type:
 | 0x8006de98 | (create halo) | Create halo powerup entity |
 | 0x8006e1d8 | (create trail) | Create trail powerup entity |
 | 0x80066ce0 | PlayerStateInit_Idle | Normal gameplay state |
-| 0x8006864c | PlayerStateInit_Fall | Damage/hit state |
+| 0x8006864c | PlayerStateInit_Fall | Falling state |

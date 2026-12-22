@@ -1925,7 +1925,7 @@ void FreeEntityNoTeardown_80041468(Entity *e, u32 size) {
     FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitCheckpointEntity);
+INCLUDE_ASM("asm/nonmatchings/enemies", InitTextBoxEntity);
 
 void DestroyEntityWithChildRemoval(Entity *e, u32 flags) {
     EntityWithChild104 *child = (EntityWithChild104 *)e;
@@ -1938,7 +1938,7 @@ void DestroyEntityWithChildRemoval(Entity *e, u32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityFloatingWithCollisionTick);
+INCLUDE_ASM("asm/nonmatchings/enemies", TextBoxTickCallback);
 
 Entity *InitCollectibleEntity_Alt(Entity *e, u8 *spawn) {
     CollectibleSpawnData *spawnData = (CollectibleSpawnData *)spawn;

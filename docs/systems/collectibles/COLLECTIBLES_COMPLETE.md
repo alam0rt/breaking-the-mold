@@ -24,15 +24,15 @@ Collection triggers a HUD message via `GameState+0x14C` (hud_entity_ptr).
 |--------|-------|-----|-------------|--------------|---------|
 | 0x11 | `lives` | 99 | Extra Life / 100 Orbs | `AddPlayerLives` | 0x1013,2 |
 | 0x12 | `orb_count` | 99→0 | Clay Orbs | `AddPlayerOrbs` | 0x1013,1 |
-| 0x13 | `swirly_q_count` | 20 | Swirly Q | `AddSwirlys` | 0x1013,3 |
+| 0x13 | `green_bullets` | 20 | Green Bullets (ammo) | `AddGreenBullets` | 0x1013,3 |
 | 0x14 | `phoenix_hands` | 7 | Phoenix Hand | `AddPhoenixHands` | 0x1013,6 |
 | 0x15 | `phart_heads` | 7 | Phart Head | `AddPhartHeads` | 0x1013,7 |
 | 0x16 | `universe_enemas` | 7 | Universe Enema | `AddUniverseEnemas` | 0x1013,8 |
 | 0x17 | `powerup_flags` | - | Shield/Halo (0x01 via first orb), Yellow Bird/Glide (0x02 via Type 75) | direct set | 0x1013,3 |
 | 0x18 | `shrink_mode` | 1 | Shrink Pickup | direct set | - |
 | 0x19 | `icon_1970_count` | 3 | 1970 Icon | `Add1970Icons` | 0x1013,4 |
-| 0x1a | `hamster_count` | 3 | Hamster Shields | `AdjustPlayerStats` | 0x1013,5 |
-| 0x1b | `total_swirly_qs` | 48 | Swirly Q (total) | `AdjustPlayerStats` | 0x1013,5 |
+| 0x1a | `swirly_q_count` | 3 | Swirly Q | `AddSwirlyQs` | 0x1013,5 |
+| 0x1b | `total_swirly_qs` | 48 | Swirly Q (game total) | `AddSwirlyQs` | 0x1013,5 |
 | 0x1c | `super_willies` | 7 | Super Willie | `AddSuperWillies` | 0x1013,9 |
 
 ---
@@ -123,25 +123,25 @@ When player presses R1 with `g_pPlayerState[0x16] > 0`:
 - **Sound**: 0x408a6461 (normal), 0x428a6465 (when 3rd collected)
 - **Spawns**: Sparkle particles every 8 frames
 
-### 10. Hamster Shield (Type 70)
-- **Callback**: `CollectibleHamsterShieldTickCallback` @ 0x8002f690
-- **Effect**: `AdjustPlayerStats(+1)` - increments BOTH fields:
-  - `hamster_count` (+0x1a) - orbiting hamster shields, max 3 (kill enemies on contact)
-  - `total count` (+0x1b) - global count, max 48 for secret ending tracking
-- **PlayerState**: Both +0x1a and +0x1b
-- **Sound**: 0x42906465 (normal), 0xc2906565 (when 3rd hamster - shields full)
+### 10. Swirly Q (Type 70)
+- **Callback**: `CollectibleSwirlyQTickCallback` @ 0x8002f690
+- **Effect**: `AddSwirlyQs(+1)` raises both `swirly_q_count` (+0x1a, max 3) and `total_swirly_qs` (+0x1b, max 48)
+- **Sprite**: `0x80e85ea0` (`SQ_OBJECT_CURLY_BONUS_EXIT`)
+- **Sound**: 0x42906465 (`FX_PICKUP_CURLY`), 0xc2906565 on the third
 - **HUD**: Message 0x1013, param 5
-- **Entity Type**: 70 (Layer 1, BLB type 5)
-- **Sprite**: 0x80e85ea0
-- **Manual**: "Three furry hamsters circle Klaymen, protecting him by killing the first three enemies they touch"
+- **Use**: `TeleporterTickCallback` reads +0x1a and checks for 3 before opening the bonus teleporter
 
-### 11. Swirly Q (Type 2) - Bonus Portal Counter
-- **Callback**: (uses `AddSwirlys`)
-- **Effect**: `AddSwirlys(+1)`
-- **PlayerState**: `swirly_q_count` (+0x13)
-- **Max**: 20
-- **Special**: 3 opens bonus portal via `PlayerFireProjectile`
-- **Note**: Different from Type 70 - this increments the portal counter (+0x13), not hamster shields
+### 11. Green Bullets (Type 2)
+- **Effect**: `AddGreenBullets` - shot ammo
+- **PlayerState**: `green_bullets` (+0x13), max 20
+- **Sprite / sound**: `SQ_OBJECT_BALL_SHOOT` / `FX_PICKUP_BULLET`
+- **Use**: `PlayerFireProjectile` @ 0x8005ad54 takes one per shot; the shoot input is ignored at zero
+
+### 12. Hamster Shield (Type 81)
+- **Callback**: `CollectibleHamsterTickCallback` @ 0x8002f934
+- **Effect**: spawns `InitHamsterShieldEntity` (`SQ_PROJECTILE_HAMSTER`, lifetime 0x4B0 frames). No PlayerState counter.
+- **Sprite**: `0xa9228088` (`SQ_OBJECT_HAMSTER`)
+- **Manual**: "Three furry hamsters circle Klaymen, protecting him by killing the first three enemies they touch"
 
 ---
 
@@ -186,8 +186,8 @@ if (orb_count > 99) {
 }
 ```
 
-### Swirly Q Portal Trigger
-When `swirly_q_count >= 3`, game calls `PlayerFireProjectile` @ 0x8005ad54 to create bonus portal.
+### Swirly Q Bonus Room
+`TeleporterTickCallback` checks `swirly_q_count` (+0x1A) for 3. `PlayerFireProjectile` is unrelated: it fires a shot.
 
 ### Secret Ending
 `total_swirly_qs` at +0x1b tracks ALL Swirly Qs across the entire game. At 48 (0x30), secret ending unlocks.
@@ -232,7 +232,7 @@ All Add functions notify HUD via callback at `GameState+0x14C`:
 | 2 | Lives updated |
 | 3 | Swirly Q / Halo |
 | 4 | 1970 Icon |
-| 5 | Health/Hamster |
+| 5 | Swirly Q |
 | 6 | Phoenix Hand |
 | 7 | Phart Head |
 | 8 | Universe Enema |
@@ -246,7 +246,7 @@ All Add functions notify HUD via callback at `GameState+0x14C`:
 |----------|---------|-------|-----|
 | `AddPlayerLives` | 0x8002639c | +0x11 | 99 |
 | `AddPlayerOrbs` | 0x8002646c | +0x12 | 99→0 |
-| `AddSwirlys` | 0x800262cc | +0x13 | 20 |
+| `AddGreenBullets` | 0x800262cc | +0x13 | 20 |
 | `AddPhoenixHands` | 0x80026614 | +0x14 | 7 |
 | `AddPhartHeads` | 0x800266e4 | +0x15 | 7 |
 | `AddUniverseEnemas` | 0x800267b4 | +0x16 | 7 |
@@ -260,14 +260,14 @@ All Add functions notify HUD via callback at `GameState+0x14C`:
 
 | Type | Name | Sprite ID | Storage | Max | Init Function |
 |------|------|-----------|---------|-----|---------------|
-| **2** | Green Bullets (Swirly Q) | `0xe8628689` | +0x13 | 20 | `InitGreenBulletsCollectible` |
+| **2** | Green Bullets | `0xe8628689` | +0x13 | 20 | `InitGreenBulletsCollectible` |
 | **7** | Clayball (Orb) | `0xb8700ca1` | +0x12 | 100→life | `InitClayballWithRandomColor` |
 | **11** | Extra Life (Klaymen's Head) | `0xa9240484` | +0x11 | 99 | `InitTransparentDecorEntity` |
 | **23** | Phoenix Hand (The Bird) | `0x9158a0f6` | +0x14 | 7 | `InitPhoenixHandCollectible` |
 | **25** | Phart Head | `0x8c510186` | +0x15 | 7 | `InitPhartHeadCollectible` |
 | **61** | Universe Enema (Sparkle) | `0x6a351094` | +0x16 | 7 | `InitUniverseEnemaCollectible` |
 | **69** | 1970 Icon | `0x88a28194` | +0x19 | 3 | `Init1970IconEntity` |
-| **70** | Hamster Shield | `0x80e85ea0` | +0x1A, +0x1B | 3, 48 | `InitHamsterShieldCollectible` |
+| **70** | Swirly Q | `0x80e85ea0` | +0x1A, +0x1B | 3, 48 | `InitSwirlyQCollectible` |
 | **72** | Super Willie (The Head) | `0x902c0002` | +0x1c | 7 | `InitSuperWillieCollectible` |
 | **75** | Yellow Bird (Glidey Bird) | `0xc87ca082` | +0x17 (bit 2) | - | `InitYellowBirdCollectible` |
 

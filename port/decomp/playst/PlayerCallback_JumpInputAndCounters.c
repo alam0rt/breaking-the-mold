@@ -44,7 +44,7 @@ void PlayerCallback_JumpInputAndCounters(void *arg0) {
     }
 
     /* swirly-Q air toss / special buffering */
-    if (e[0x170] == 0 && g_pPlayerState->swirly_q_count != 0 &&
+    if (e[0x170] == 0 && g_pPlayerState->green_bullets != 0 &&
         (D_800A596E_special & pressed) != 0) {
         if (e[0x135] == 0) {                     /* isShooting */
             EntitySetState(e, D_800A5E68, (u32)(uintptr_t)D_800A5E6C);

@@ -17,7 +17,7 @@ n_callers,n_members,n_cluster_edges,callers,members,labeled_roles,top_cluster_cl
 1,2,1,Collectible1970IconTickCallback,0x408a6461;0x428a6465,,0x00000201(1)
 1,2,1,EntityEventHandlerSpawnProjectile,0x24002913;0x61200640,,0x017a9a29(1)
 1,2,1,InitPathFollowingHazard,0x12308128;0x74044081,,0x06a598d3(1)
-1,2,1,InitCheckpointEntity,0x80729081;0x88329285,,0x00081021(1)
+1,2,1,InitTextBoxEntity,0x80729081;0x88329285,,0x00081021(1)
 2,2,1,MonkeyMageState_Hit;Callback_80048f40,0x60de1050;0xa0cc18d0,,0x00482203(1)
 1,2,1,MonkeyMageState_FallBack,0x424129a1;0x81421850,,0x0331f1c3(1)
 1,2,1,MonkeyMageState_FallFront,0x66017821;0x82421850,,0x038f221b(1)

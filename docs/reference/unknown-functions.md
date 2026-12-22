@@ -63,13 +63,13 @@ Based on Ghidra call graph analysis from `main`, many functions have been identi
 |---------|------|---------|
 | 0x8002639c | `AddPlayerLives` | Lives (+0x11, max 99) |
 | 0x8002646c | `AddPlayerOrbs` | Orbs/Clay (+0x12, 100→1up) |
-| 0x800262cc | `AddSwirlys` | Swirly Qs (+0x13, max 20) |
+| 0x800262cc | `AddGreenBullets` | Swirly Qs (+0x13, max 20) |
 | 0x80026614 | `AddPhoenixHands` | Phoenix Hands (+0x14, max 7, L1) |
 | 0x800266e4 | `AddPhartHeads` | Phart Heads (+0x15, max 7, L2) |
 | 0x800267b4 | `AddUniverseEnemas` | Universe Enemas (+0x16, max 7, R1) |
 | 0x80026884 | `Add1970Icons` | 1970 Icons (+0x19, max 3) |
 | 0x80026a48 | `AddSuperWillies` | Super Willies (+0x1C, max 7, R2) |
-| 0x8002615c | `ClearHamsterCount` | Clear hamster count (+0x1A) |
+| 0x8002615c | `ClearSwirlyQCount` | Clear held Swirly Q count (+0x1A) |
 
 ### UI/HUD System
 | Address | Name | Purpose |
@@ -99,12 +99,12 @@ All collectible add functions follow the same pattern:
 |--------|-----|---------|-------|--------------|
 | 0x11 | 99 | 2 | Lives | AddPlayerLives |
 | 0x12 | 99→0 | 1 | Orbs/Clay | AddPlayerOrbs |
-| 0x13 | 20 | 3 | Swirly Qs | AddSwirlys |
+| 0x13 | 20 | 3 | Green Bullets | AddGreenBullets |
 | 0x14 | 7 | 6 | Phoenix Hands (L1) | AddPhoenixHands |
 | 0x15 | 7 | 7 | Phart Heads (L2) | AddPhartHeads |
 | 0x16 | 7 | 8 | Universe Enemas (R1) | AddUniverseEnemas |
 | 0x19 | 3 | 4 | 1970 Icons | Add1970Icons |
-| 0x1A | 0 | - | Hamsters | ClearHamsterCount |
+| 0x1A | 0 | - | Swirly Qs held | ClearSwirlyQCount |
 | 0x1C | 7 | 9 | Super Willies (R2) | AddSuperWillies |
 
 ## Player State Machine Functions (0x8005xxxx-0x8006xxxx)

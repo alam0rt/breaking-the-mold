@@ -1,10 +1,10 @@
 /* =============================================================================
- * EntityFloatingWithCollisionTick.c  --  functional-C body for enemies.c
- * EntityFloatingWithCollisionTick (TARGET_PC)
+ * TextBoxTickCallback.c  --  functional-C body for enemies.c
+ * TextBoxTickCallback (TARGET_PC)
  * =============================================================================
- * Transcribed from asm/nonmatchings/enemies/EntityFloatingWithCollisionTick.s
+ * Transcribed from asm/nonmatchings/enemies/TextBoxTickCallback.s
  * (0x800416A0, 0x204). Per-frame tick for the checkpoint entity (installed by
- * InitCheckpointEntity; first reached when a level with an on-screen checkpoint
+ * InitTextBoxEntity; first reached when a level with an on-screen checkpoint
  * ticks, e.g. SCIE frame 1).
  *
  * Every second frame (GameState frame counter +0x10C & 1) it bobs the entity:
@@ -32,7 +32,7 @@ static const s16 s_floatBobTable[16] asm("D_8009B684") = {
     0,  1,  1,  1,  1,  1,  1,  1,
 };
 
-void EntityFloatingWithCollisionTick(void *arg0) {
+void TextBoxTickCallback(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *gs = (u8 *)g_pGameState;
     s32 removable;

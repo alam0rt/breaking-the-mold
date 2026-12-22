@@ -38,15 +38,15 @@ typedef struct {
     /* 0x10 */ u8  level_complete;   /* Non-zero if current level is completed */
     /* 0x11 */ u8  lives;            /* Remaining lives */
     /* 0x12 */ u8  orb_count;        /* Orbs collected */
-    /* 0x13 */ u8  swirly_q_count;   /* Swirly-Qs collected this level */
+    /* 0x13 */ u8  green_bullets;    /* Shot ammo (max 20); each shot takes one */
     /* 0x14 */ u8  phoenix_hands;    /* Phoenix Hands powerup count */
     /* 0x15 */ u8  phart_heads;      /* P-Hart Heads powerup count */
     /* 0x16 */ u8  universe_enemas;  /* Universe Enemas powerup count */
     /* 0x17 */ u8  powerup_flags;    /* Active powerup bitfield (restored on respawn) */
     /* 0x18 */ u8  shrink_mode;      /* Shrink powerup active (0=normal, 1=shrunk) */
     /* 0x19 */ u8  icon_1970_count;  /* "1970" icon collectible count */
-    /* 0x1A */ u8  hamster_count;    /* Hamster collectible count */
-    /* 0x1B */ u8  total_swirly_qs;  /* Total Swirly-Qs accumulated */
+    /* 0x1A */ u8  swirly_q_count;   /* Swirly Qs held (max 3 = bonus room) */
+    /* 0x1B */ u8  total_swirly_qs;  /* Swirly Qs collected over the whole game */
     /* 0x1C */ u8  super_willies;    /* Super Willies powerup count */
     /* 0x1D */ u8  boss_hp;          /* Boss HP (set 3-5 by boss init, decremented on hits, cleared on death) */
 } PlayerState;  /* Size: 0x1E (30 bytes) */

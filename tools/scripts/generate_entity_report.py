@@ -116,7 +116,7 @@ ENTITY_TYPES = {
     67: {"name": "Projectile Emitter B", "callback": "0x80080050", "sprite_id": 0x168254b5, "category": "Object"},
     68: {"name": "Projectile Emitter C", "callback": "0x800800c4", "sprite_id": 0x168254b5, "category": "Object"},
     69: {"name": "1970 Icon (Bonus)", "callback": "0x80080788", "sprite_id": 0x88a28194, "category": "Collectible", "verified": True, "notes": "Only 3 in entire game. Collect all 3 to unlock portal to SEVN bonus level. Uses Collectible1970IconTickCallback"},
-    70: {"name": "Hamster Shield", "callback": "0x800807f8", "sprite_id": 0x80e85ea0, "category": "Collectible", "verified": True, "notes": "Grants orbiting hamster shields (3 max) that kill enemies on contact. Storage: PlayerState+0x1A. Uses CollectibleHamsterShieldTickCallback → AdjustPlayerStats"},
+    70: {"name": "Hamster Shield", "callback": "0x800807f8", "sprite_id": 0x80e85ea0, "category": "Collectible", "verified": True, "notes": "Grants orbiting hamster shields (3 max) that kill enemies on contact. Storage: PlayerState+0x1A. Uses CollectibleSwirlyQTickCallback → AdjustPlayerStats"},
     71: {"name": "Timer Trigger", "callback": "0x80080fec", "sprite_id": 0x8c30008c, "category": "Trigger"},
     72: {"name": "Super Willie (The Head)", "callback": "0x80080868", "sprite_id": 0x902c0002, "category": "Collectible", "verified": True, "notes": "R2 weapon - spins to auto-gather all visible power-ups. Max 7. Storage: PlayerState+0x1c"},
     73: {"name": "(Unused)", "callback": "0x00000000", "category": "Unused"},

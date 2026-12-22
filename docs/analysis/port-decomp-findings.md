@@ -460,7 +460,7 @@ Confidence: **high**. Source: `port/decomp/passwd/MenuInputHandler.c:5`,
   else shrink_mode → **0x8000**; else grow toward **0x10000**; ±0x1000/frame, gated
   by disableScale `+0x178`.
 - **Hamster-shield override** (`:63`): if `(g_GameFlags & 1)` and currentSprite
-  `+0xCC != 0x1E28E0D4`, force state → `HamsterSpriteCallback` (D_800A5D90). Docs
+  `+0xCC != 0x1E28E0D4`, force state → `PlayerStateInit_DebugCamera` (D_800A5D90). Docs
   called this a "debug mode check" — likely wrong (see
   [player-state-fsm.md](../systems/player/player-state-fsm.md), which independently
   names the callback).

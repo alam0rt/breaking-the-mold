@@ -1,7 +1,7 @@
 """Look at the 1970 icon / hamster shield context.
 Two related ids:
   0x408a6461 - regular pickup sound
-  0x428a6465 - 'hamster_count == 3' = third hamster (shield activated!)
+  0x428a6465 - 'swirly_q_count == 3' = third hamster (shield activated!)
 """
 import sys, os, csv
 sys.path.insert(0, os.path.dirname(__file__))

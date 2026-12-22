@@ -328,7 +328,7 @@ Color lookup table allocation (follows VRAM pattern):
 
 | Function | Address | Size | Notes |
 |----------|---------|------|-------|
-| `AddSwirlys` | 0x800262CC | 208 | Add swirlys |
+| `AddGreenBullets` | 0x800262CC | 208 | Add swirlys |
 | `AddPlayerLives` | 0x8002639C | 208 | Add lives |
 | `AddPlayerOrbs` | 0x8002646C | 424 | Add orbs |
 | `AddPhoenixHands` | 0x80026614 | 208 | Add Phoenix Hand |
@@ -344,7 +344,7 @@ Color lookup table allocation (follows VRAM pattern):
 |----------|---------|------|-------|
 | `initPlayerState` | 0x800260D0 | 140 | Init player state |
 | `DecrementPlayerLives` | 0x800262AC | 32 | Decrement lives |
-| `ClearHamsterCount` | 0x8002615C | 8 | Clear hamster count |
+| `ClearSwirlyQCount` | 0x8002615C | 8 | Clear held Swirly Q count |
 | `ResetPlayerCollectibles` | 0x80026164 | 112 | Reset collectibles |
 | `InitializePlayerState` | 0x800261D4 | 140 | Full init |
 | `AdvanceLevelAndClearCollectibles` | 0x80026260 | 76 | Level advance |

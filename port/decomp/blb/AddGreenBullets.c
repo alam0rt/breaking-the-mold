@@ -1,7 +1,7 @@
 /* =============================================================================
- * AddSwirlys.c  --  PC-port swirly-Q pickup counter + HUD notify
+ * AddGreenBullets.c  --  PC-port swirly-Q pickup counter + HUD notify
  * =============================================================================
- * Functional-C reconstruction of asm/nonmatchings/blb/AddSwirlys.s
+ * Functional-C reconstruction of asm/nonmatchings/blb/AddGreenBullets.s
  * (0x800262CC, 0xD0). Adds `count` to the entity's swirly counter (+0x13),
  * clamping at 0x14, then dispatches HUD-reveal event 0x1013 (arg 3) to the HUD
  * entity (g_pGameState+0x14C) through its tagged event slot (marker@+0xA,
@@ -11,7 +11,7 @@
 #include "globals.h"
 #include "../decor/fsm_event.h"
 
-void AddSwirlys(void *entity, s32 count) {
+void AddGreenBullets(void *entity, s32 count) {
     u8 *e = (u8 *)entity;
     s32 total = (u8)(e[0x13] + count);
     u8 *hud;

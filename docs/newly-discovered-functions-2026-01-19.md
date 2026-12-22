@@ -99,7 +99,7 @@ Pattern: Called when entity collision event occurs. param_2 is event type (1=tou
 ### Collectible/Decor Functions
 | Address | Name | Description |
 |---------|------|-------------|
-| 0x8002d548 | DecorEntity_CollectWithSwirlyEffect | Adds swirlys, plays sound 0x2847462 |
+| 0x8002d548 | CollectibleGreenBulletsTickCallback | Adds swirlys, plays sound 0x2847462 |
 
 ### Menu/UI Functions
 | Address | Name | Description |

@@ -62,7 +62,7 @@ InitMovieStreamingBuffers
 InitClockPlatformWithTimer
 InitClayballOnPath
 InitClayballAtWaypoint
-InitAuraEffectAtPlayer
+InitHamsterShieldEntity
 FreeLayerRenderSlot
 FntOpen
 FntLoad
@@ -220,7 +220,7 @@ InitEntityWithChildSprite
 InitEntityType0x3DE
 InitEntity_ScaledSprite1
 InitEntity_ScaledAnimated1
-InitEntity_PathDecor2
+InitHamsterCollectible
 InitEnemySpawnerEntity
 InitPhoenixHandProjectile
 InitDirectionalPositionEntity
@@ -265,7 +265,7 @@ CreateResultsScreenEntity
 CreateFinnPlayerEntity
 CollectibleTickFinnMode
 ClearTickList
-ClearHamsterCount
+ClearSwirlyQCount
 CleanupRespawnEntities
 CleanupDeadEntities
 ClayballSpawnSwitchBlock
@@ -290,7 +290,7 @@ BuildPasswordFromPlayerState
 BroadcastPointCollision
 BroadcastBoxCollision
 BIOS_96_remove
-AwardSwirlyQsAndHamsters
+AddSwirlyQs
 AddUniverseEnemas
 AddSuperWillies
 AddPlayerLives

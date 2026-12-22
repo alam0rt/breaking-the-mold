@@ -8,7 +8,7 @@ tags: [book, combat, projectiles, weapons, damage, death, powerups, fixed-point]
 
 > *A note on names.* The clean-room caveat holds hardest in this chapter, because
 > combat is where the older notes and the game's own menus disagree most. Names
-> like `SpawnAngledProjectile` and `PlayerStateInit_ClimbPoleDown` are behaviour
+> like `SpawnAngledProjectile` and `PlayerStateInit_Hurt` are behaviour
 > guesses; the powerup slot numbers and the trig math are read off the code and are
 > firmer. Where a value is genuinely unknown, this chapter says "unknown" rather
 > than inventing one — and where the game's *own cheat menu* mislabels things (it
@@ -107,7 +107,7 @@ it decrements that byte.
 | Phart Head | `[0x15]` | 7 | L2 | a ghost clone that scouts ahead |
 | Universe Enema | `[0x16]` | 7 | R1 | screen-wide destruction |
 | Super Willie | `[0x1C]` | 7 | R2 | auto-collects every item on screen |
-| Hamsters | `[0x1A]` | 3 | — | orbiting shield, soaks 3 hits |
+| Hamsters | *(entities)* | 3 | — | orbit Klaymen and kill what they touch |
 | Halo | `[0x17]` bit 0 | 1 | — | one-hit shield |
 
 Firing anything is the same three-step transaction every time: **check the counter,
@@ -119,18 +119,18 @@ SpawnAngledProjectile(player, forward, speed);
 g_pPlayerState[0x13]--;                  // spend one
 ```
 
-The two *defensive* items (Hamsters, Halo) invert the pattern — they're counters
-that get decremented not when you press a button but when you'd otherwise take a
-hit, which is the bridge to the next section.
+The *defensive* items break the pattern. The Halo is a flag spent when you'd otherwise
+take a hit, which is the bridge to the next section. The Hamsters have no counter at
+all: the pickup spawns entities that orbit Klaymen for a while.
 
-> **A cautionary tale about names.** The game's own cheat menu labels two of these
-> backwards: the cheat captioned "Max Swirly Q's" actually fills your Green Bullets
-> (`[0x13] = 20`), and the one captioned "Max Green Bullets" actually gives you
-> Hamsters (`[0x1A] = 3`). This is a perfect miniature of the whole project's
-> epistemics: a label — even one shipped by the original developers, in the retail
-> binary — can simply be wrong, and the only ground truth is what the code *does*
-> with the byte. (The Swirly Q at `[0x1B]`, incidentally, isn't a weapon at all —
-> it's the counter for the secret ending; collect 48 and something changes.)
+> **A cautionary tale about names.** An earlier edition of this chapter announced that
+> the game's cheats were mislabelled: that "Max Green Bullets" really gave you
+> Hamsters. The mistake was ours. Match the published button sequences against the
+> table in the ROM and "Max Green Bullets" sets `[0x13] = 20`, while "Get all Swirly
+> Q's" sets `[0x1A] = 3`. We had two rows swapped, and then built a story on top. A
+> name is only a guess until the code confirms it, and that goes for our names first.
+> (`[0x1B]` is the running Swirly Q total for the secret ending; collect 48 and
+> something changes.)
 
 ---
 
@@ -160,13 +160,13 @@ not five.
 
 **The shield gate.** If a defensive item is up, it eats the hit instead of a life.
 A **Halo** (`[0x17]` bit 0) is a one-shot: the hit clears the bit and you're fine.
-**Hamsters** (`[0x1A]`, up to 3) are a small stack — each hit spends one before any
-life is touched. Only when both gates pass — no i-frames, no shield — does the
+**Hamsters** work differently: they are entities that kill enemies on contact, so the
+damage code never asks about them. Only when both gates pass — no i-frames, no shield — does the
 counter at `[0x11]` actually drop.
 
 When a hit *does* land, Klaymen enters a **damage-knockback state**
-(`PlayerStateInit_ClimbPoleDown`, `0x8006b4f4`, via the knockback physics at
-`PlayerCallback_ClimbPolePhysics`, `0x80066990`). This is a *state* in the Chapter 2
+(`PlayerStateInit_Hurt`, `0x8006af70`, which runs the ordinary airborne physics,
+`PlayerCallback_FallingPhysicsMain`, `0x800650c4`). This is a *state* in the Chapter 2
 sense — `EntitySetState` swaps his tick/event pointers to the knockback code — and
 it's built on the Chapter 4 physics: a knockback velocity is loaded (away from the
 attacker, up and back), and the same fixed-point integrator that handles a jump now
@@ -233,7 +233,7 @@ KLAYMEN ATTACKS
 
 KLAYMEN IS HIT   (an EVT_DAMAGE event lands in his event slot — Chapter 2)
   ├─ invincible?      i-frames running -> ignore the hit entirely
-  ├─ shield up?       Halo (1) or Hamsters (≤3) -> spend that instead of a life
+  ├─ shield up?       Halo -> spend that instead of a life
   ├─ else lives--     [0x11], starts at 5
   │     ├─ lives left?  -> PlayerStateInit_Hurt: launch back, flash, i-frames
   │     │                   (Chapter 4 physics, driven by a Chapter 2 state swap)
@@ -269,14 +269,14 @@ same three callback slots doing yet another job.
 | Projectile sprite hash | — | `0x168254b5` |
 | Ammo / weapon counters | `g_pPlayerState[0x13…0x1C]` | — |
 | Lives counter | `g_pPlayerState[0x11]` (u8, default 5) | — |
-| Halo / Hamsters shields | `g_pPlayerState[0x17]` bit0 / `[0x1A]` | — |
-| Damage-knockback state | `PlayerStateInit_ClimbPoleDown` | `0x8006b4f4` |
-| Knockback physics | `PlayerCallback_ClimbPolePhysics` | `0x80066990` |
+| Halo shield | `g_pPlayerState[0x17]` bit0 | — |
+| Damage-knockback state | `PlayerStateInit_Hurt` | `0x8006af70` |
+| Knockback physics | `PlayerCallback_FallingPhysicsMain` | `0x800650c4` |
 | Death (growing) tick | `PlayerDeathGrowingTick` | `0x8005334c` |
 | Spawn death effect | `SpawnPlayerDeathEffect` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |
 | Clean up old-life entities | `CleanupRespawnEntities` | `0x8007eed8` |
-| Clear checkpoint + i-frames | `PlayerState_SuperWillieComplete` | `0x8006c7cc` |
+| End of Super Willie + i-frames | `PlayerState_SuperWillieComplete` | `0x8006c7cc` |
 | Checkpoint tile attribute | — | `0x53` |
 
 ---

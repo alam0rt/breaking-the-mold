@@ -82,8 +82,8 @@ void UpdateHUDEntityVisibility(int param_1) {
     pPVar2 = g_pPlayerState;
     if (*(u8 *)(uintptr_t)(param_1 + 0xa5) != 0) {
         if (*(u8 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x38) + 0x110) == 0) {
-            *(u16 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x3c) + 0x116) = (u16)g_pPlayerState->swirly_q_count;
-            *(u16 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x40) + 0x116) = (u16)pPVar2->swirly_q_count;
+            *(u16 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x3c) + 0x116) = (u16)g_pPlayerState->green_bullets;
+            *(u16 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x40) + 0x116) = (u16)pPVar2->green_bullets;
         } else {
             RemoveFromRenderList(g_pGameState, *(s32 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x38) + 0x34));
             RemoveFromRenderList(g_pGameState, *(s32 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x3c) + 0x34));
@@ -124,7 +124,7 @@ void UpdateHUDEntityVisibility(int param_1) {
         if (*(u8 *)(uintptr_t)(*(s32 *)(uintptr_t)(param_1 + 0x50) + 0x110) == 0) {
             for (uVar5 = 0; (uVar5 & 0xff) < 3; uVar5 = uVar5 + 1) {
                 *(u8 *)(uintptr_t)(*(s32 *)(uintptr_t)((uVar5 & 0xff) * 4 + param_1 + 0x50) + 0x115) =
-                    g_pPlayerState->hamster_count;
+                    g_pPlayerState->swirly_q_count;
             }
         } else {
             uVar3 = 0;

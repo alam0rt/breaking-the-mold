@@ -28,7 +28,7 @@
     "parallax_layer": "Entities on the g_EntityVtable_ResourceType1/2 vtables are background parallax scroll layers, NOT sprite objects. Their +0xCC word (e.g. 0x166, 0xe1000006) is layer data, not a sprite hash -- memreport suppresses sprite_id for these.",
     "EntityUpdateCallback@0x8019f754": "IDENTIFIED: the TELEPORT sign's frame/panel sprite (0x88329285), co-located with the text entity (0x8019f5e4). Generic sprite-base entity layering the box behind the text.",
     "D_800110A8": "Teleporter entity vtable (established: entities at 0x8019f454/0x8019f244, both confirmed teleporters, dispatch through it). Rename candidate: g_EntityVtable_Teleporter.",
-    "D_800111A8": "Floating-collision entity vtable; in SCIE it backs the TELEPORT info-box sign (tick EntityFloatingWithCollisionTick). Generic 'floating w/ collision' type, not uniquely the info box.",
+    "D_800111A8": "Floating-collision entity vtable; in SCIE it backs the TELEPORT info-box sign (tick TextBoxTickCallback). Generic 'floating w/ collision' type, not uniquely the info box.",
     "D_8001050C": "Non-sprite node: its +0xCC holds 0x80020288 (= &StubReturnZero), not a sprite hash; position/tick look uninitialized. Purpose still unknown -- possibly a dead/free slot or a special controller. Do not treat +0xCC as a sprite.",
     "D_80010DC4": "Generic gameplay sprite-entity vtable -- shared by multiple entity types (observed in SCIE backing BOTH a TimedSparkleCollectible and an AIEntityRandomBehavior Skullmonkey enemy), so NOT type-specific. Classified 'generic_sprite_entity' (non-suppressing).",
     "0xe398d28d": "Collectible via TimedSparkleCollectibleTick at SCIE ~(7944,431); on-screen identity NOT yet confirmed (was off-screen). Needs a future pass.",

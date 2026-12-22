@@ -4,9 +4,9 @@
  * Functional-C reconstruction of PlayerTickCallback (0x8005B414, 0x6BC;
  * export/SLES_010.90.c 70907). The player's tick-slot callback, run once per
  * frame from EntityTickLoop. Order of operations:
- *   1. hamster-shield override: if g_GameFlags bit 0 and the current sprite
- *      (+0xCC) isn't the hamster sprite 0x1E28E0D4, switch state to the
- *      HamsterSpriteCallback pair (D_800A5D90/94).
+ *   1. debug fly camera: if g_GameFlags bit 0 and the current sprite
+ *      (+0xCC) isn't SQ_KLAY_DIE_FALL (0x1E28E0D4), switch state to the
+ *      PlayerStateInit_DebugCamera pair (D_800A5D90/94).
  *   2. dispatch the input-state FSM slot (+0x104/+0x108).
  *   3. EntityUpdateCallback (base animation tick).
  *   4. shrink hitbox override; clear pushX/pushY.

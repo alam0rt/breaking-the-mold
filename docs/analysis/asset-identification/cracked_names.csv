@@ -297,7 +297,7 @@ id_hex,id_dec,floor,type,levels,status,name,method,alts
 0x425a399c,1113209244,17,sprite,BOIL;CLOU;MOSS,candidate,SQ_SKULL_NORM_FLY_REGEN_2,sq_image_role,
 0x4260c8b5,1113639093,11,sprite,BOIL;CRYS;FOOD;HEAD;MEGA;PHRO;SCIE;SEVN;SNOW;TMPL;WEED;WIZZ,candidate,SQ_KLAY_IDLE_HEAD_BOUNCE,sq_role,
 0x428254e2,1115837666,16,audio,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;EVIL;FINN;FOOD;GLID;MOSS;PHRO;RUNN;SCIE;SEVN;SNOW;SOAR;TMPL;WEED,verified,FX_PICKUP_ONE_UP,raw_calchash_fxconv,Extra Life collectible pickup jingle - CollectibleExtraLifeTickCallback line 28480 ('life collect jingle')
-0x428a6465,1116365925,13,audio,BOIL;CLOU;TMPL,verified,FX_PICKUP_1970_03,raw_calchash_fxconv,1970 hamster shield activated (3rd hamster collected; played when hamster_count==3)
+0x428a6465,1116365925,13,audio,BOIL;CLOU;TMPL,verified,FX_PICKUP_1970_03,raw_calchash_fxconv,1970 hamster shield activated (3rd hamster collected; played when swirly_q_count==3)
 0x42906465,1116759141,12,audio,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;FOOD;GLID;MENU;MOSS;PHRO;RUNN;SCIE;SNOW;SOAR;TMPL;WEED,verified,FX_PICKUP_CURLY,fx_level_role,
 0x42c11270,1119949424,13,audio,CAVE,candidate,FX_YNT_SWARM_01,fx_level_role,
 0x42ca1c10,1120541712,13,sprite,CLOU,candidate,SQ_FLUFF_187,sq_numbered,SQ_METAL_187 also matches; EXE index 187

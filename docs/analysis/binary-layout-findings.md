@@ -134,7 +134,7 @@ This script will:
 | 0x80015434 | 8 | StubVibrateOff | Stub function |
 | 0x800195AC | 4 | FindOrderingTableEntryByValue | Tail call |
 | 0x8001A304 | 8 | CalculateParallaxXOffset | Simple calc |
-| 0x8002615C | 8 | ClearHamsterCount | Simple setter |
+| 0x8002615C | 8 | ClearSwirlyQCount | Simple setter |
 
 **Action Required:** Verify each 4-byte function is not misidentified data.
 

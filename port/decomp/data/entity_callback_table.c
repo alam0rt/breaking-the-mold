@@ -53,14 +53,14 @@ extern char EntityType066_ClayballVariantC_Init[];
 extern char EntityType067_ClayballVariantD_Init[];
 extern char EntityType068_ClayballVariantE_Init[];
 extern char EntityType069_1970Icon_Init[];
-extern char EntityType070_HamsterShield_Init[];
+extern char EntityType070_SwirlyQ_Init[];
 extern char EntityType071_Boss_MonkeyMage_Init[];
 extern char EntityType072_SuperWillie_Init[];
 extern char EntityType075_YellowBird_Init[];
 extern char EntityType076_PathEnemy_Init[];
 extern char EntityType079_EnemySpawner_Init[];
 extern char EntityType080_TimerMenu_Init[];
-extern char EntityType081_PathDecor2_Init[];
+extern char EntityType081_Hamster_Init[];
 extern char EntityType082_PathHazard_Init[];
 extern char EntityType083_InteractiveDecor_Init[];
 extern char EntityType084_PathEnemyAlt_Init[];
@@ -83,7 +83,7 @@ extern char EntityType106_107_108_FallingPlatform_Init[];
 extern char EntityType109_TimedCollectible_Init[];
 extern char EntityType112_113_114_AnimatedDecor_Init[];
 extern char EntityType115_116_117_ParallaxDecor_Init[];
-extern char EntityType119_Checkpoint_Init[];
+extern char EntityType119_TextBox_Init[];
 extern char EntityType120_ChildSprite_Init[];
 
 void *D_8009D5F8[242] = {
@@ -157,7 +157,7 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType067_ClayballVariantD_Init,
     (void *)0xFFFF0000, (void *)EntityType068_ClayballVariantE_Init,
     (void *)0xFFFF0000, (void *)EntityType069_1970Icon_Init,
-    (void *)0xFFFF0000, (void *)EntityType070_HamsterShield_Init,
+    (void *)0xFFFF0000, (void *)EntityType070_SwirlyQ_Init,
     (void *)0xFFFF0000, (void *)EntityType071_Boss_MonkeyMage_Init,
     (void *)0xFFFF0000, (void *)EntityType072_SuperWillie_Init,
     (void *)0x0, (void *)0x0,
@@ -168,7 +168,7 @@ void *D_8009D5F8[242] = {
     (void *)0x0, (void *)0x0,
     (void *)0xFFFF0000, (void *)EntityType079_EnemySpawner_Init,
     (void *)0xFFFF0000, (void *)EntityType080_TimerMenu_Init,
-    (void *)0xFFFF0000, (void *)EntityType081_PathDecor2_Init,
+    (void *)0xFFFF0000, (void *)EntityType081_Hamster_Init,
     (void *)0xFFFF0000, (void *)EntityType082_PathHazard_Init,
     (void *)0xFFFF0000, (void *)EntityType083_InteractiveDecor_Init,
     (void *)0xFFFF0000, (void *)EntityType084_PathEnemyAlt_Init,
@@ -206,6 +206,6 @@ void *D_8009D5F8[242] = {
     (void *)0xFFFF0000, (void *)EntityType115_116_117_ParallaxDecor_Init,
     (void *)0xFFFF0000, (void *)EntityType115_116_117_ParallaxDecor_Init,
     (void *)0xFFFF0000, (void *)EntityType024_118_SpecialAmmo_Init,
-    (void *)0xFFFF0000, (void *)EntityType119_Checkpoint_Init,
+    (void *)0xFFFF0000, (void *)EntityType119_TextBox_Init,
     (void *)0xFFFF0000, (void *)EntityType120_ChildSprite_Init,
 };

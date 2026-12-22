@@ -604,7 +604,7 @@
    "0x80e85ea0",
    "0x902c0002"
   ],
-  "via": "cb:EntityType070_HamsterShield_Init"
+  "via": "cb:EntityType070_SwirlyQ_Init"
  },
  "71": {
   "hashes": [
@@ -678,7 +678,7 @@
    "0xbb781481",
    "0xfa700ce7"
   ],
-  "via": "cb:EntityType081_PathDecor2_Init"
+  "via": "cb:EntityType081_Hamster_Init"
  },
  "82": {
   "hashes": [
@@ -1048,7 +1048,7 @@
    "0x88210498",
    "0x88329285"
   ],
-  "via": "cb:EntityType119_Checkpoint_Init"
+  "via": "cb:EntityType119_TextBox_Init"
  },
  "120": {
   "hashes": [

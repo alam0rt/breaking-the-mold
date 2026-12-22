@@ -100,7 +100,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - HidePauseMenuHUD @ 8002bb94 (sw @ 8002bc38, base v0) -> EntityTick_ScaleFadeIn
 - InitPathFollowingDecorEntity @ 8002c9d0 (sw @ 8002ca20, base s2) -> DecorEntityTickWithOffscreenCheck
 - InitDecorEntityWithScreenOffset @ 8002d100 (sw @ 8002d374, base s0) -> EntityUpdateCallback
-- InitGreenBulletsCollectible @ 8002d474 (sw @ 8002d4fc, base s1) -> DecorEntity_CollectWithSwirlyEffect
+- InitGreenBulletsCollectible @ 8002d474 (sw @ 8002d4fc, base s1) -> CollectibleGreenBulletsTickCallback
 - InitDecorEntityWithHUDIcon @ 8002d5c8 (sw @ 8002d650, base s0) -> CollectibleOrbTickCallback
 - InitYellowBirdCollectible @ 8002da24 (sw @ 8002daa8, base s1) -> CollectibleYellowBirdTickCallback
 - InitClayballWithRandomColor @ 8002dbdc (sw @ 8002dc6c, base s1) -> CollectibleClaySingleTickCallback
@@ -117,9 +117,9 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitSingleFrameDecorEntity @ 8002ef90 (sw @ 8002f01c, base s0) -> TriggerCollectible100CTickCallback
 - InitScaleResetCollectible @ 8002f1c8 (sw @ 8002f254, base s0) -> CollectibleScaleResetTickCallback
 - Init1970IconEntity @ 8002f400 (sw @ 8002f488, base s0) -> Collectible1970IconTickCallback
-- InitHamsterShieldCollectible @ 8002f5dc (sw @ 8002f664, base s0) -> CollectibleHamsterShieldTickCallback
+- InitSwirlyQCollectible @ 8002f5dc (sw @ 8002f664, base s0) -> CollectibleSwirlyQTickCallback
 - InitSuperWillieCollectible @ 8002f73c (sw @ 8002f7c4, base s1) -> CollectibleSuperWillieTickCallback
-- InitEntity_PathDecor2 @ 8002f870 (sw @ 8002f8f0, base s1) -> DecorCollisionTickWithSpawnAndSound
+- InitHamsterCollectible @ 8002f870 (sw @ 8002f8f0, base s1) -> CollectibleHamsterTickCallback
 - InitInteractiveDecorEntity @ 8002fb84 (sw @ 8002fc0c, base s1) -> DecorEntityTickWithCollision
 - DecorPlaySoundAndAnimate @ 8002fe20 (sw @ 8002fe64, base s1) -> DecorEntityTickWithOffscreenCheck
 - InitParticleEntity @ 80030d0c (sw @ 80030d8c, base s1) -> EntityTimerTickAndNotify
@@ -178,7 +178,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitEnemyAnimatedWithDeathSpawn @ 80040518 (sw @ 80040568, base s0) -> InitEntityWithDeathSpawn
 - InitEntityState_Animated @ 80040644 (sw @ 8004068c, base s0) -> InitEntityWithDeathSpawn
 - InitEntityWithChildSprite @ 80040abc (sw @ 80040ba4, base s1) -> CollectibleTickWithSoundPanning
-- InitCheckpointEntity @ 80041498 (sw @ 80041524, base s1) -> EntityFloatingWithCollisionTick
+- InitTextBoxEntity @ 80041498 (sw @ 80041524, base s1) -> TextBoxTickCallback
 - InitCollectibleEntity_Alt @ 800418a4 (sw @ 80041924, base s1) -> EntityTimedStateSwitchTick
 - EntityTimedStateSwitchTick @ 800419b4 (sw @ 80041a4c, base s0) -> EntityUpdateWithCollisionOffscreen
 - EntityHideAndDisable @ 8004207c (sw @ 800420c0, base s0) -> EntityConditionalActivateTick
@@ -359,7 +359,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - Callback_8006d3c8 @ 8006d3c8 (sw @ 8006d490, base s0) -> PlayerState_CooldownTick
 - Callback_8006d548 @ 8006d548 (sw @ 8006d610, base s0) -> PlayerState_CooldownTick
 - PlayerState_StartSwimming @ 8006d724 (sw @ 8006d7b8, base s0) -> PlayerTickCallback
-- HamsterSpriteCallback @ 8006d910 (sw @ 8006d9ac, base s0) -> PlayerState_TransitionToPickup
+- PlayerStateInit_DebugCamera @ 8006d910 (sw @ 8006d9ac, base s0) -> PlayerState_DebugCameraTick
 - InitHUDIconEntity_Alt @ 8006dae8 (sw @ 8006db54, base s0) -> ClimbPoleTackOnTickCallback
 - CreateHaloEntity @ 8006de98 (sw @ 8006deec, base s0) -> FinnSubentityUpdatePositionFromParent
 - CreateYellowBirdEntity @ 8006e1d8 (sw @ 8006e250, base s1) -> FinnSubentityFollowWithDistanceCheck
@@ -504,7 +504,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitEnemyAnimatedWithDeathSpawn @ 80040518 (sw @ 80040584, base s0) -> EntityEventHandlerAnimationSwitch
 - InitEntityState_Animated @ 80040644 (sw @ 800406b0, base s0) -> EntityEventHandlerTimerCountdown
 - InitEntityWithChildSprite @ 80040abc (sw @ 80040b64, base s1) -> EntityEventHandlerSpawnMultipleProjectiles
-- InitCheckpointEntity @ 80041498 (sw @ 80041548, base s1) -> StubReturnZero
+- InitTextBoxEntity @ 80041498 (sw @ 80041548, base s1) -> StubReturnZero
 - EntityShowAndActivate @ 800420f4 (sw @ 8004217c, base s0) -> EntitySimpleEventPassthrough_V2
 - InitEntityWithTypeBasedTimer @ 800421d0 (sw @ 8004231c, base s1) -> EntityEventTimerCountdownWithGameState
 - InitPlatformEntityState @ 8004239c (sw @ 800423f8, base s0) -> EntitySimpleEventPassthrough_V2
@@ -1234,5 +1234,5 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - EntityInitCallback_8006d270 @ 8006d270 (sw @ 8006d378, base s0) -> PlayerCallback_JumpInputAndCounters
 - Callback_8006d3c8 @ 8006d3c8 (sw @ 8006d4d0, base s0) -> PlayerCallback_JumpInputAndCounters
 - Callback_8006d548 @ 8006d548 (sw @ 8006d650, base s0) -> PlayerCallback_JumpInputAndCounters
-- HamsterSpriteCallback @ 8006d910 (sw @ 8006d9ec, base s0) -> PlayerCallback_DebugCameraInput
+- PlayerStateInit_DebugCamera @ 8006d910 (sw @ 8006d9ec, base s0) -> PlayerCallback_DebugCameraInput
 

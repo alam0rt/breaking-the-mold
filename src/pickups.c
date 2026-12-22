@@ -37,10 +37,10 @@ extern EntityCallback DECOR_TRIGGERED_STATE_CALLBACK asm("D_800A59DC");
 
 extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
 extern u8 GREENBULLET_VTABLE[] asm("D_80010850");
-void DecorEntity_CollectWithSwirlyEffect(InteractiveDecorEntity *e);
+void CollectibleGreenBulletsTickCallback(InteractiveDecorEntity *e);
 
 /* Type-002 green-bullets pickup: sprite hash 0xE8628689, path-following decor
- * shell, collected via DecorEntity_CollectWithSwirlyEffect; builds the GPU
+ * shell, collected via CollectibleGreenBulletsTickCallback; builds the GPU
  * tpage from the reserved VRAM rect. (Same shape as the clayball init minus the
  * random colour tint.) */
 TimedPathEntity *InitGreenBulletsCollectible(TimedPathEntity *e, DecorSpawnData *data) {
@@ -56,7 +56,7 @@ TimedPathEntity *InitGreenBulletsCollectible(TimedPathEntity *e, DecorSpawnData 
     InitPathFollowingDecorEntity(e, data, 0);
     e->sprite.base.collisionVtable = GREENBULLET_VTABLE;
     do {} while (0);
-    fn = (void (*)())DecorEntity_CollectWithSwirlyEffect;
+    fn = (void (*)())CollectibleGreenBulletsTickCallback;
     do {} while (0);
     m1 = -1;
     u.s.markerLo = 0;
@@ -72,11 +72,11 @@ TimedPathEntity *InitGreenBulletsCollectible(TimedPathEntity *e, DecorSpawnData 
 
 extern u8 CheckEntityBoxCollision(Entity *e, u16 mask);
 extern void AddPlayerOrbs(PlayerState *ps, s8 count);
-extern void AddSwirlys(PlayerState *ps, s8 count);
+extern void AddGreenBullets(PlayerState *ps, s8 count);
 extern void AddPlayerLives(PlayerState *ps, s8 count);
 extern void AddPhoenixHands(PlayerState *ps, s8 count);
 extern void AddSuperWillies(PlayerState *ps, s8 count);
-extern void AwardSwirlyQsAndHamsters(PlayerState *ps, s8 count);
+extern void AddSwirlyQs(PlayerState *ps, s8 count);
 extern void InitDecorEntityWithScreenOffset(Entity *e, s32 dx, s32 dy, s32 flag);
 extern void PlayEntityPositionSound(Entity *e, u32 soundId);
 extern PlayerState *PLAYER_STATE_DATA asm("D_800A597C");
@@ -85,11 +85,11 @@ extern PlayerState *PLAYER_STATE_DATA asm("D_800A597C");
  * variant. Same offscreen-cull + box-collision dispatch shape, but
  * grants a swirly instead of an orb, spawns the VFX at (0x98, 0x16),
  * and uses sound id 0x02847462. */
-void DecorEntity_CollectWithSwirlyEffect(InteractiveDecorEntity *e) {
+void CollectibleGreenBulletsTickCallback(InteractiveDecorEntity *e) {
     DecorEntityTickWithOffscreenCheck((Entity *)e);
     if (e->triggerState != 0 ||
         CheckEntityBoxCollision((Entity *)e, 2) != 0) {
-        AddSwirlys(PLAYER_STATE_DATA, 1);
+        AddGreenBullets(PLAYER_STATE_DATA, 1);
         InitDecorEntityWithScreenOffset((Entity *)e, 0x98, 0x16, 1);
         PlayEntityPositionSound((Entity *)e, 0x02847462);
     }
@@ -337,7 +337,7 @@ void DecorStartAnimationAlt(SpriteEntity *e) {
 void CollectibleExtraLifeTickCallback(PowerupCollectibleEntity *e);
 
 /* Extra-life (1-up) pickup init — the "transparent decor" vtable variant.
- * Twin of InitHamsterShieldCollectible (same +0xF6 visibility + spriteContext
+ * Twin of InitSwirlyQCollectible (same +0xF6 visibility + spriteContext
  * +0x37 clears) but uses the one-up sprite (SPR_PREFIX_ONE_UP) + vtable
  * override (D_800107B0) and CollectibleExtraLifeTickCallback as the tick
  * (extra-life award). Spawned by EntityType011_ExtraLife_Init.
@@ -524,7 +524,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleScaleResetTickCallback);
 
 void Collectible1970IconTickCallback(PowerupCollectibleEntity *e);
 
-/* "1970 icon" pickup constructor. Same shape as InitHamsterShieldCollectible
+/* "1970 icon" pickup constructor. Same shape as InitSwirlyQCollectible
  * (visibility/spriteContext[0x37] clears after the slot install) but with
  * sprite 0x88A28194, vtable override D_800106F0, tick
  * Collectible1970IconTickCallback. */
@@ -552,7 +552,7 @@ PowerupCollectibleEntity *Init1970IconEntity(PowerupCollectibleEntity *e, DecorS
 
 INCLUDE_ASM("asm/nonmatchings/pickups", Collectible1970IconTickCallback);
 
-void CollectibleHamsterShieldTickCallback(PowerupCollectibleEntity *e);
+void CollectibleSwirlyQTickCallback(PowerupCollectibleEntity *e);
 
 /* Hamster-shield pickup constructor. Mirrors the SuperWillie/PhoenixHand
  * shape (path-following decor, vtable override, tick install) but adds
@@ -562,8 +562,8 @@ void CollectibleHamsterShieldTickCallback(PowerupCollectibleEntity *e);
  *   - spriteContext[0x37] = 0              (clears flip/state byte on the
  *                                           render context)
  * Sprite id 0x80E85EA0, vtable override D_800106D0, tick
- * CollectibleHamsterShieldTickCallback. */
-PowerupCollectibleEntity *InitHamsterShieldCollectible(PowerupCollectibleEntity *e, DecorSpawnData *data) {
+ * CollectibleSwirlyQTickCallback. */
+PowerupCollectibleEntity *InitSwirlyQCollectible(PowerupCollectibleEntity *e, DecorSpawnData *data) {
     TripadSlot u;
     s16 m1;
     void (*fn)();
@@ -573,7 +573,7 @@ PowerupCollectibleEntity *InitHamsterShieldCollectible(PowerupCollectibleEntity 
     InitPathFollowingDecorEntity((TimedPathEntity *)e, data, 0);
     e->sprite.base.collisionVtable = HAMSTER_SHIELD_VTABLE;
     do {} while (0);
-    fn = (void (*)())CollectibleHamsterShieldTickCallback;
+    fn = (void (*)())CollectibleSwirlyQTickCallback;
     do {} while (0);
     m1 = -1;
     u.s.markerLo = 0;
@@ -585,25 +585,24 @@ PowerupCollectibleEntity *InitHamsterShieldCollectible(PowerupCollectibleEntity 
     return e;
 }
 
-/* Hamster-shield pickup -- variant of the PowerupCollectible shape that
- * awards swirly-Qs and hamsters together and picks the sound based on
- * the post-award hamster_count. When the player just hit hamster_count
- * == 3 (the cap), use the special "max-reached" sound 0xC2906565;
- * otherwise the normal pickup sound 0x42906465.
+/* Swirly Q pickup (sprite SQ_OBJECT_CURLY_BONUS_EXIT) -- variant of the
+ * PowerupCollectible shape. AddSwirlyQs raises both swirly_q_count and
+ * total_swirly_qs. On the third Swirly Q it plays 0xC2906565; otherwise the
+ * normal pickup sound 0x42906465 (FX_PICKUP_CURLY).
  *
  * Match recipe: the (cond ? a : b) ternary in the call argument lets
  * cc1 schedule the lui-of-the-default before the comparison and stick
  * the ori-of-the-default into the bne delay slot, exactly mirroring
  * TARGET's split lui/ori. */
-void CollectibleHamsterShieldTickCallback(PowerupCollectibleEntity *e) {
+void CollectibleSwirlyQTickCallback(PowerupCollectibleEntity *e) {
     DecorEntityTickWithOffscreenCheck((Entity *)e);
     if (e->triggerState != 0 ||
         CheckEntityBoxCollision((Entity *)e, 2) != 0) {
         e->labelEntity->collisionMask = 7;
-        AwardSwirlyQsAndHamsters(PLAYER_STATE_DATA, 1);
+        AddSwirlyQs(PLAYER_STATE_DATA, 1);
         InitDecorEntityWithScreenOffset((Entity *)e, 0xD0, 0x1C, 1);
         PlayEntityPositionSound((Entity *)e,
-            (PLAYER_STATE_DATA->hamster_count == 3) ? 0xC2906565 : 0x42906465);
+            (PLAYER_STATE_DATA->swirly_q_count == 3) ? 0xC2906565 : 0x42906465);
     }
 }
 
@@ -661,10 +660,10 @@ void CollectibleSuperWillieTickCallback(PowerupCollectibleEntity *e) {
 extern u8 PATH_DECOR2_VTABLE[] asm("D_80010690");
 extern u8 D_8009B228[];
 extern Entity *InitEntityWithSprite(SpriteEntity *entity, u8 *spriteDef, s32 z, s16 x, s16 y);
-extern void DecorCollisionTickWithSpawnAndSound(Entity *e);
+extern void CollectibleHamsterTickCallback(Entity *e);
 extern s32 rand(void);
 
-/* gp_rel sdata (marker, callback) state pair installed by InitEntity_PathDecor2
+/* gp_rel sdata (marker, callback) state pair installed by InitHamsterCollectible
  * -- marker is 0xFFFF0000 (direct call) and the callback is DecorSetRandomTimer.
  * Strong defs are in the end-of-file block (Phase 4); these are forward decls. */
 extern u32 DECOR_RANDOM_TIMER_STATE_MARKER asm("D_800A59C8");
@@ -677,7 +676,7 @@ extern EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC");
  * DOES match) but the trailing EntitySetState + rand + randomTimer
  * writes shift register pressure enough to flip the allocation.
  *
- *   DecorRandomTimerEntity *InitEntity_PathDecor2(
+ *   DecorRandomTimerEntity *InitHamsterCollectible(
  *           DecorRandomTimerEntity *e, DecorSpawnData *data) {
  *       TripadSlot u;
  *       s16 m1;
@@ -689,7 +688,7 @@ extern EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC");
  *       InitPathFollowingDecorEntity((TimedPathEntity *)e, data, 0);
  *       e->sprite.base.collisionVtable = PATH_DECOR2_VTABLE;
  *       do {} while (0);
- *       fn = (void (*)())DecorCollisionTickWithSpawnAndSound;
+ *       fn = (void (*)())CollectibleHamsterTickCallback;
  *       do {} while (0);
  *       m1 = -1;
  *       u.s.markerLo = 0;
@@ -702,9 +701,9 @@ extern EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC");
  *       return e;
  *   }
  */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitEntity_PathDecor2);
+INCLUDE_ASM("asm/nonmatchings/pickups", InitHamsterCollectible);
 
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorCollisionTickWithSpawnAndSound);
+INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleHamsterTickCallback);
 
 /* Re-arms the random-tick countdown (+0x120 = randomTimer) to
  * (rand() & 0x7F) + 0x30 frames (0x30..0xAF), switches sprite to

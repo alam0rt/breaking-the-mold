@@ -484,12 +484,12 @@ void EntityType069_1970Icon_Init(EntityList *list, EntitySpawnData *spawnData) {
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitHamsterShieldCollectible(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitSwirlyQCollectible(Entity *entity, EntitySpawnData *spawnData);
 
 /* Type 070: Hamster Shield defensive powerup. */
-void EntityType070_HamsterShield_Init(EntityList *list, EntitySpawnData *spawnData) {
+void EntityType070_SwirlyQ_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x120, 1, 0);
-    entity = InitHamsterShieldCollectible(entity, spawnData);
+    entity = InitSwirlyQCollectible(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -514,12 +514,12 @@ void EntityType075_YellowBird_Init(EntityList *list, EntitySpawnData *spawnData)
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitEntity_PathDecor2(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitHamsterCollectible(Entity *entity, EntitySpawnData *spawnData);
 
 /* Type 081: path-following decor sprite (alt init path). */
-void EntityType081_PathDecor2_Init(EntityList *list, EntitySpawnData *spawnData) {
+void EntityType081_Hamster_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x124, 1, 0);
-    entity = InitEntity_PathDecor2(entity, spawnData);
+    entity = InitHamsterCollectible(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }
@@ -534,12 +534,12 @@ void EntityType083_InteractiveDecor_Init(EntityList *list, EntitySpawnData *spaw
     AddToUpdateQueue(list, entity);
 }
 
-extern Entity *InitCheckpointEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitTextBoxEntity(Entity *entity, EntitySpawnData *spawnData);
 
 /* Type 119: respawn checkpoint marker. */
-void EntityType119_Checkpoint_Init(EntityList *list, EntitySpawnData *spawnData) {
+void EntityType119_TextBox_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x10C, 1, 0);
-    entity = InitCheckpointEntity(entity, spawnData);
+    entity = InitTextBoxEntity(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }

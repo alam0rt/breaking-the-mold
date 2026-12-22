@@ -19,7 +19,7 @@ This document describes projectile entities and the weapon/powerup systems.
 > **CORRECTION (Jan 16, 2026)**: Field mappings have been corrected per official game manual.
 >
 > - `[0x13]` = **Green Bullets** (projectile ammo, max 20, Circle button)
-> - `[0x1A]` = **Hamsters** (orbiting shield, max 3 hits, pickup only)
+> - `[0x1A]` = **Swirly Qs held** (max 3 = bonus room)
 > - `[0x1b]` = **Swirly Q total** (secret ending counter, need 48+)
 
 ### Weapon Systems
@@ -36,20 +36,21 @@ This document describes projectile entities and the weapon/powerup systems.
 
 | Item | Storage | Max | Purpose |
 |------|---------|-----|----------|
-| Hamsters | `[0x1A]` | 3 | Orbiting shield (3 extra hits) |
+| Hamsters | entities, no counter | 3 | Orbiting `SQ_PROJECTILE_HAMSTER` entities (`InitHamsterShieldEntity`) |
 | Halo | `[0x17]` bit 0 | 1 | Single-hit shield |
 
 ### Cheat Codes
 
 ```c
-// Cheat 0x03: "Max Swirly Q's" (MISLABELED - actually Green Bullets!)
+// Cheat 0x03: "Max Green Bullets"
 g_pPlayerState[0x13] = 0x14;  // 20 Green Bullets
 
-// Cheat 0x0A: "Max Green Bullets" (MISLABELED - actually Hamsters!)
-g_pPlayerState[0x1A] = 3;     // 3 Hamsters
+// Cheat 0x0A: "Get all Swirly Q's"
+g_pPlayerState[0x1A] = 3;     // 3 Swirly Qs
 ```
 
-**Note**: The cheat code labels in the game are backwards/confusing.
+**Note**: earlier revisions called these labels backwards. They are not: the published button
+sequences match ROM table `D_8009DAE0` rows 3 and 10 and the fields each row sets.
 
 ---
 
@@ -211,7 +212,7 @@ speed = (angle >> 9) + 0x10;  // Base 16 + angle-based variation
 **HUD Display**: Swirl icon with count  
 **Purpose**: Collect 3 to unlock bonus room portal at stage exit
 
-**Portal Spawn**: `PlayerFireProjectile` @ 0x8005ad54
+**Green bullet shot**: `PlayerFireProjectile` @ 0x8005ad54
 - Decrements `[0x13]` when portal is spawned
 - Uses sprite 0xca1b20cb or 0x3d348056
 
@@ -249,10 +250,10 @@ From player state functions (lines 21143-21927):
 // Check if Square button pressed
 if (input->buttons_pressed & 0x8000) {  // Square
     // For Green Bullets:
-    if (g_pPlayerState[0x1A] != 0) {
+    if (g_pPlayerState[0x13] != 0) {
         // Spawn energy ball projectile
         SpawnProjectileEntity(player, angle, 0x20);
-        g_pPlayerState[0x1A]--;  // Decrement green bullet count
+        g_pPlayerState[0x13]--;  // Decrement green bullet count
     }
 }
 ```
@@ -350,13 +351,13 @@ From lines 11209, 11248, 11427, 11458:
 ```c
 // Display counts on HUD
 HUD_element[0x116] = (u16)g_pPlayerState[0x13];  // Green Bullet count
-HUD_element[0x115] = g_pPlayerState[0x1A];       // Hamster count
+HUD_element[0x115] = g_pPlayerState[0x1A];       // Swirly Q count
 HUD_element[0x114] = g_pPlayerState[0x1A];       // Alt display?
 ```
 
 **HUD Fields**:
 - +0x116: Green Bullet count (projectile ammo, max 20)
-- +0x115: Hamster count (shield, max 3)
+- +0x115: Swirly Q count (max 3)
 - +0x114: Alternate display
 
 ---
@@ -499,7 +500,7 @@ g_pPlayerState[0x13]--;  // Green Bullets
 - **R2**: Super Willie (check [0x1C], max 7) - auto-collect items
 
 **Defensive Item:**
-- **Hamsters** ([0x1A], max 3) - orbiting shield, provides 3 extra hits
+- **Hamsters** (entity type 81) - orbiting `SQ_PROJECTILE_HAMSTER` entities, no PlayerState counter
 
 ---
 

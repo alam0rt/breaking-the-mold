@@ -35,7 +35,7 @@ Based on player state structure, possible items include:
 | Halo | [0x17] bit 0x01 | 1 | Protection |
 | Trail | [0x17] bit 0x02 | 1 | Visual trail |
 | 1970 Icons | [0x19] | 3 | Special collectible |
-| Green Bullets | [0x1A] | 3 | Energy Ball ammo |
+| Green Bullets | [0x13] | 20 | Energy Ball ammo |
 | Super Willies | [0x1C] | 7 | Super Power |
 
 **Note**: Entity Type 8 may represent a general "item" with sub-type determined by entity definition data.

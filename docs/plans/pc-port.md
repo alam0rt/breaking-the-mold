@@ -776,7 +776,7 @@ family batches (`c-migration-plan.md`).
     GenericSpriteEntityTickCallback + EntityTick_InterpolateTimedPath
     (platforms move), PlayerState_DeathStart + RemoveEntityFromAllLists
     (death/respawn; the player currently vanishes after falling),
-    CollectibleTickCallback/CollectibleOrbTickCallback/AddSwirlys (pickup
+    CollectibleTickCallback/CollectibleOrbTickCallback/AddGreenBullets (pickup
     collection), EntityCheckTriggerZone, sound emitter ticks. Then the
     PCSX-Redux side-by-side (framing/palette) and input smoke test.
 
@@ -865,7 +865,7 @@ family batches (`c-migration-plan.md`).
     shared tagged-slot dispatchers), the platform ride easing
     (`PlatformRideStartUp`/`StartDown`/`PlatformInterpolatePosition`,
     `EntityTick_InterpolateTimedPath`), `SoundEmitterWithPanningTick`,
-    `AddSwirlys`, `EntityCheckTriggerZone`, `IsEntityNearSoundTrigger`,
+    `AddGreenBullets`, `EntityCheckTriggerZone`, `IsEntityNearSoundTrigger`,
     `FreeTextureResource`.
   - **Grounded idle-input dispatch (fe61e0c):** `PlayerCallback_IdleInputHandler`
     + its `CheckWallCollision` dependency. The idle state now reads the pad and

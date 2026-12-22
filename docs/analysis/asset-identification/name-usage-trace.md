@@ -53,7 +53,7 @@ misnomer. Proposed renames, all currently asm-side (fix in Ghidra, then export t
 | `MonkeyMageState_Hit` | sets `WIZARD_HIT_01` | hit-reaction, not death-particle |
 | `HazardIdleWithSound` / `HazardActivateWithSound` / `CollectibleActiveState` | set `YNT_HIT_1` / `YNT_IDLE_1` / `YNT_HIT_2` | Glenn Yntis FSM states, not hazards/collectibles |
 | `EnemySpriteState` | sets `KLOGG_HIT` | Klogg hit-reaction state |
-| `DecorSetRandomTimer` / `DecorCollisionTickWithSpawnAndSound` | set `<PICKUP_PREFIX>HAMSTER`, play `FX_PICKUP_OBJECT` | hamster-powerup entity, not decor |
+| `DecorSetRandomTimer` / `CollectibleHamsterTickCallback` | set `<PICKUP_PREFIX>HAMSTER`, play `FX_PICKUP_OBJECT` | hamster-powerup entity, not decor |
 | `GlennYntisDamageEventHandler` | plays `FX_SKULL_SCREAM_01` (`0xe0c00650`) which does **not ship in GLEN** | handler is shared with (or belongs to) skullmonkey enemies in BOIL/BRG1/CRYS/…; check before trusting the Glenn binding |
 
 Note on role-vs-decode inside the Shriney FSM: `MEGA_SPIT` is the sprite the FSM uses as the

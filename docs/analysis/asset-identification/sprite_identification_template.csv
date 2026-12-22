@@ -295,9 +295,9 @@ sprite_hex,sprite_decimal,regional_fr_hex,regional_de_hex,levels,segments,repres
 0x80282799,2150115225,,,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;EVIL;FOOD;GLID;MOSS;PHRO;SCIE;SEVN;SNOW;SOAR;TMPL;WEED,primary;stage0;stage1;stage2;stage3;stage4,WEED/primary/sprites/sprite_2150115225_anim00_f11.png,264,,,,
 0x804c881c,2152499228,,,BRG1,stage0;stage2;stage3,BRG1/stage3/sprites/sprite_2152499228_anim00_f04.png,18,,,,
 0x8068815c,2154332508,,,GLEN,primary,GLEN/primary/sprites/sprite_2154332508_anim00_f07.png,8,,,,
-0x80729081,2154991745,,,BRG1;GLID;SCIE;SNOW;TMPL;WEED,stage0;stage1;stage3,WEED/stage0/sprites/sprite_2154991745_anim00_f08.png,120,Tutorial sign / hint totem; multi-frame with text: CLAY BALL/SWIRLY Q/UNIVERSE ENEMA/SUPER WILLIE/SLAPPY HAMSTER,,HIGH,Used by InitCheckpointEntity (line 46679). Parent sprite of 0x88329285 shadow
+0x80729081,2154991745,,,BRG1;GLID;SCIE;SNOW;TMPL;WEED,stage0;stage1;stage3,WEED/stage0/sprites/sprite_2154991745_anim00_f08.png,120,Tutorial sign / hint totem; multi-frame with text: CLAY BALL/SWIRLY Q/UNIVERSE ENEMA/SUPER WILLIE/SLAPPY HAMSTER,,HIGH,Used by InitTextBoxEntity (line 46679). Parent sprite of 0x88329285 shadow
 0x80b92212,2159616530,,,TMPL,primary,TMPL/primary/sprites/sprite_2159616530_anim00.png,1,,,,
-0x80e85ea0,2162712224,,,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;EVIL;FINN;FOOD;GLEN;GLID;HEAD;KLOG;MEGA;MENU;MOSS;PHRO;RUNN;SCIE;SEVN;SNOW;SOAR;TMPL;WEED;WIZZ,primary,WIZZ/primary/sprites/sprite_2162712224_anim00.png,26,Hamster Shield orbit icon (green @ symbol),,HIGH,Used by InitHamsterShieldCollectible (CollectibleHamsterShieldTickCallback line 29365)
+0x80e85ea0,2162712224,,,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;EVIL;FINN;FOOD;GLEN;GLID;HEAD;KLOG;MEGA;MENU;MOSS;PHRO;RUNN;SCIE;SEVN;SNOW;SOAR;TMPL;WEED;WIZZ,primary,WIZZ/primary/sprites/sprite_2162712224_anim00.png,26,Hamster Shield orbit icon (green @ symbol),,HIGH,Used by InitSwirlyQCollectible (CollectibleSwirlyQTickCallback line 29365)
 0x81100030,2165309488,,,MENU,stage2,MENU/stage2/sprites/sprite_2165309488_anim00_f02.png,5,"Controller mapping screen: ""3 / NOT USED / JUMP / SHOOT / FAST RUN"" (MENU)",,HIGH,Default controls display - likely WRAP-namespace UI text
 0x8139a088,2168037512,,,EGGS,stage0;stage1;stage2;stage3,EGGS/stage3/sprites/sprite_2168037512_anim00_f02.png,12,,,,
 0x81421850,2168592464,,,WIZZ,primary,WIZZ/primary/sprites/sprite_2168592464_anim00.gif,1,,,,
@@ -312,7 +312,7 @@ sprite_hex,sprite_decimal,regional_fr_hex,regional_de_hex,levels,segments,repres
 0x880161a7,2281791911,,,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;EVIL;FOOD;GLID;MOSS;PHRO;SCIE;SNOW;TMPL;WEED,primary;stage0;stage1;stage2;stage3;stage4,EVIL/primary/sprites/sprite_2281791911_anim00_f04.png,560,,,,
 0x8818a018,2283315224,,,BRG1;CAVE;CRYS;CSTL;EGGS;FOOD;GLID;HEAD;MOSS;TMPL;WEED;WIZZ,primary,HEAD/primary/sprites/sprite_2283315224_anim00.png,12,,,,
 0x88210498,2283865240,,,CSTL;MOSS,stage0;stage1;stage2;stage3;stage4,MOSS/stage4/sprites/sprite_2283865240_anim00_f11.png,160,"Klaymen on fire animation (orange flame, CSTL/MOSS)",,HIGH,
-0x88329285,2285015685,,,BRG1;GLID;SCIE;SNOW;TMPL;WEED,stage0;stage1;stage3,WEED/stage0/sprites/sprite_2285015685_anim00.png,8,Shadow/decoration for tutorial sign 0x80729081,,HIGH,Paired with 0x80729081 in InitCheckpointEntity (line 46703)
+0x88329285,2285015685,,,BRG1;GLID;SCIE;SNOW;TMPL;WEED,stage0;stage1;stage3,WEED/stage0/sprites/sprite_2285015685_anim00.png,8,Shadow/decoration for tutorial sign 0x80729081,,HIGH,Paired with 0x80729081 in InitTextBoxEntity (line 46703)
 0x883d14b4,2285704372,,,WIZZ,primary,WIZZ/primary/sprites/sprite_2285704372_anim00_f30.png,34,,,,
 0x88783718,2289579800,,,CAVE;CRYS;EGGS;FOOD;GLID;HEAD;MEGA;SCIE;TMPL;WEED,primary,MEGA/primary/sprites/sprite_2289579800_anim00.png,10,Moving Platform A (hopping/floating),,HIGH,"Per docs round 3: ""Moving-Platform-A 0x88783718"""
 0x888da193,2290983315,,,KLOG,primary,KLOG/primary/sprites/sprite_2290983315_anim00_f00.png,4,,,,

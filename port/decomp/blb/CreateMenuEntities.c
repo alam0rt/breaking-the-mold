@@ -242,12 +242,12 @@ void *CreateMenuEntities(u8 *param_1, void *param_2)
 
     /* [0xf] swirly-Q count, ones digit */
     e = mk_sprite_entity(0x120, 0x00E2F188, 0x92, -0x20, 0x28, 0xFFE0);
-    finish_digit(e, 0x92, 0x00, 10, g_pPlayerState->swirly_q_count);
+    finish_digit(e, 0x92, 0x00, 10, g_pPlayerState->green_bullets);
     *(void **)(param_1 + 0x3C) = e;
 
     /* [0x10] swirly-Q count, tens digit */
     e = mk_sprite_entity(0x120, 0x00E2F188, 0x9E, -0x20, 0x28, 0xFFE0);
-    finish_digit(e, 0x9E, 0x06, 0, g_pPlayerState->swirly_q_count);
+    finish_digit(e, 0x9E, 0x06, 0, g_pPlayerState->green_bullets);
     *(void **)(param_1 + 0x40) = e;
 
     /* [0x11..0x13] + [0x14..0x16] three rows of {1970-icon, hamster} HUD items */
@@ -264,7 +264,7 @@ void *CreateMenuEntities(u8 *param_1, void *param_2)
 
         e = mk_sprite_entity(0x118, 0x80E85EA0, 0xD0, -0x20,
                              (u16)(local_268 * 0x14 + 0x1C), 0xFFE0);
-        finish_huditem(e, g_pPlayerState->hamster_count, local_268);
+        finish_huditem(e, g_pPlayerState->swirly_q_count, local_268);
         *(void **)(param_1 + (uVar11 + 0x14) * 4) = e;
 
         local_268 = local_268 + 1;
