@@ -184,11 +184,11 @@ INCLUDE_ASM("asm/nonmatchings/enemies", InitCollectibleEntity);
 INCLUDE_ASM("build/cxx", CalcEntityYFromTileHeight); /* src/cxx/enemies.cc */
 extern u16 CalcEntityYFromTileHeight(Entity *e, u32 tile, s16 x, s16 y);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", UpdateCollectibleTriggerZone);
+INCLUDE_ASM("build/cxx", UpdateCollectibleTriggerZone); /* src/cxx/zone_tint.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", CheckCollectibleOffscreen);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CollectibleTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleTickCallback); /* src/cxx/foe_tick.cc */
 
 /* Per-frame tick for a collectible with a countdown: decrements the +0x100
  * timer and, when it hits 0, fires the queued state-transition callback, then
@@ -1208,7 +1208,7 @@ void JumpMonkey2State_JumpB(Entity *e) {
  * coloring (final (s16)val sra lands $a1 vs target $v0). Permuter. */
 INCLUDE_ASM("build/cxx", CheckEntityBehindCamera); /* src/cxx/enemies.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitSnoBloEnemy);
+INCLUDE_ASM("build/cxx", InitSnoBloEnemy); /* src/cxx/snoblo.cc */
 
 INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnProjectile); /* src/cxx/thrower.cc */
 
@@ -1430,7 +1430,7 @@ void HeadShooterMonkeyState_ShootFirst(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitTimerBasedMenuEntity);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EnemySpawnerTickCallback);
+INCLUDE_ASM("build/cxx", EnemySpawnerTickCallback); /* src/cxx/kennel.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitPathFollowingHazard);
 
@@ -1574,7 +1574,7 @@ void CollectibleFrameConditionalTick(ConditionalPhaseEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitEatMonkey);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitEntityWithDeathSpawn);
+INCLUDE_ASM("build/cxx", InitEntityWithDeathSpawn); /* src/cxx/burster.cc */
 
 void EntityTimerCountdownDeathSpawn(DeathSpawnTimerEntity *e) {
     if (e->deathTimer != 0) {

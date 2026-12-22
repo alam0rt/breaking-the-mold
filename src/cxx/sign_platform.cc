@@ -3,6 +3,7 @@
  *
  * @switch CircularPlatformEventHandler jtbl_80011728
  * @symbol __4SignUis InitSwitchBlockEntity
+ * @const ClayballState_HideIndicatorAndWait D_800A5D00
  */
 #include "game.hh"
 extern "C" {
@@ -105,6 +106,68 @@ s32 SignPlatform::OnRideEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case 0x1011:
         ctx->SetColour(0x40, 0xA0, 0);
+        break;
+    }
+    return result;
+}
+
+/* One that speeds up while it is stood on. */
+struct SpeedyPlatform : SignPlatform {
+    void Faster() asm("PathFollowerUpdateWithSpeedUp");
+    void Slower() asm("PathFollowerUpdateWithSpeedDown");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PathFollowerEventHandler");
+};
+s32 SpeedyPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnSign(ev, arg);
+    switch (ev) {
+    case 0x1004:
+        SetRender((TickFn)&SpeedyPlatform::Faster);
+        break;
+    case 0x1005:
+        SetRender((TickFn)&SpeedyPlatform::Slower);
+        break;
+    }
+    return result;
+}
+/* One that waits a while after it is left. */
+struct WaitingPlatform : Entity {
+    SignSpawn *spawn; Point off; u8 p108[0x12], look, p11B; Sign *sign; u16 path, p122; /* 100 .. 122 */
+    u16 wait; u8 ridden, p127; s32 voice;   /* 124, 126, 128 */
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardEventWithSound");
+};
+s32 WaitingPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = ((SignPlatform *)this)->OnSign(ev, arg);
+    switch (ev) {
+    case 0x1004:
+        StopSPUVoice(voice);
+        voice = -1;
+        wait = 0;
+        ridden = 1;
+        break;
+    case 0x1005:
+        wait = 300;
+        p127 = 0;
+        break;
+    }
+    return result;
+}
+
+/* One that starts when it is stood on, and remembers who by. */
+struct TouchPlatform : Entity {
+    SignSpawn *spawn; Point off; u8 p108[0x12], look, p11B; Sign *sign; u16 path, p122; /* 100 .. 122 */
+    s32 p124; Entity *rider;                /* 128 */
+    void Start() asm("ClayballState_HideIndicatorAndWait");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballIndicatorEventHandler");
+};
+s32 TouchPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = ((SignPlatform *)this)->OnSign(ev, arg);
+    switch (ev) {
+    case 0x1004:
+        rider = from;
+        EntitySetState(this, (TickFn)&TouchPlatform::Start);
+        break;
+    case 0x1005:
+        rider = 0;
         break;
     }
     return result;

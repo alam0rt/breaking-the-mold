@@ -1,7 +1,7 @@
 #include "common.h"
 #include "Game/vram_records.h"
 
-INCLUDE_ASM("asm/nonmatchings/vram", AllocateVRAMSlot);
+INCLUDE_ASM("build/cxx", AllocateVRAMSlot); /* src/cxx/vram_find.cc */
 
 extern void FreeAndCoalesceVRAMSlot(s32 base, u32 packed, u8 sizeBlocks);
 
@@ -46,7 +46,7 @@ void InitHeapConfig(HeapConfigOwner *base, u8 *ptr, u32 size) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/vram", AllocateFromHeap);
+INCLUDE_ASM("build/cxx", AllocateFromHeap); /* src/cxx/heap_get.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vram", FreeFromHeap);
 

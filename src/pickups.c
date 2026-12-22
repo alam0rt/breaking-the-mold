@@ -43,7 +43,7 @@ TimedPathEntity *InitPathDecorNoDataWithSprite(TimedPathEntity *e, s32 x, s32 y,
 
 INCLUDE_ASM("build/cxx", InitPathFollowingDecorEntity); /* src/cxx/pickup_path.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", UpdateDecorEntityTriggerColors);
+INCLUDE_ASM("build/cxx", UpdateDecorEntityTriggerColors); /* src/cxx/zone_tint.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityTickWithOffscreenCheck);
 

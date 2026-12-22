@@ -1880,7 +1880,7 @@ void PlayerState_LevelExitComplete(PlayerEntity *e) {
     e->pendingStateChange = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_DeathStart);
+INCLUDE_ASM("build/cxx", PlayerState_DeathStart); /* src/cxx/player_dying.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_Death);
 

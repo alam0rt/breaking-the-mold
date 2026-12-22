@@ -242,7 +242,7 @@ Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scal
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", EntityTick_CollisionWithTimerTransition);
+INCLUDE_ASM("build/cxx", EntityTick_CollisionWithTimerTransition); /* src/cxx/burning.cc */
 
 s32 EntityCollision_ProcessQueueOnly(Entity *e, s32 eventId, s32 a2, s32 a3) {
     if ((eventId & 0xFFFF) == 2) {

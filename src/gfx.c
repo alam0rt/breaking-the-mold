@@ -40,27 +40,20 @@ u8 *D_800A597C asm("D_800A597C") = (u8 *)0x8009B1D8;
 #endif
 
 /*
- * GetFrameReadyFlag @ 0x800131F0 (0x10 bytes).
- * Dual-purpose hand-written stub:
- *   - Called from C: returns the byte g_FrameReady in $v0 (set in the
- *     `jr $ra` delay slot via lbu %gp_rel(g_FrameReady)).
- *   - Address `GetFrameReadyFlag + 0xC` (the lbu instruction itself) is
- *     installed as the VSync interrupt callback by InitGraphicsSystem;
- *     when fired it loads g_FrameReady into $v0 and falls through into
- *     TriggerBufferSwapIfReady to perform the actual buffer swap.
- * Name is partially misleading — it's both a getter and a VSync ISR head.
+ * GetFrameReadyFlag @ 0x800131F0 (0xC bytes). Misnamed: it returns the
+ * address of D_800AE3E0, the start of free memory, which InitGraphicsSystem
+ * rounds up to 16. Hand-written, with no instruction for the delay slot of
+ * its jr: the slot is the first instruction of the function below, a load
+ * into $v0. The load is not visible until one instruction after the return,
+ * so the caller still reads the address.
  */
 INCLUDE_ASM("asm/nonmatchings/gfx", GetFrameReadyFlag);
 
 /*
- * TriggerBufferSwapIfReady @ 0x80013200 (0x40 bytes).
- * VSync callback body, entered by fallthrough from GetFrameReadyFlag+0xC
- * with $v0 already loaded with g_FrameReady. If g_FrameReady is set and no
- * swap is currently in flight (g_SwapInFlight == 0), sets g_SwapInFlight=1,
- * clears g_FrameReady, and calls SwapBuffersAndClearOT(g_pBlbHeapBase).
- * Not a normal C-callable function — relies on $v0 from the lbu prologue.
+ * TriggerBufferSwapIfReady @ 0x800131FC (0x44 bytes). The VSync callback:
+ * if a frame is ready and no swap is under way, swap the buffers.
  */
-INCLUDE_ASM("asm/nonmatchings/gfx", TriggerBufferSwapIfReady);
+INCLUDE_ASM("build/cxx", TriggerBufferSwapIfReady); /* src/cxx/graphics.cc */
 
 /*
  * func_80013240 @ 0x80013240 (4 bytes).
@@ -76,7 +69,7 @@ void SsUtReverbOn(void) {
     SetVideoMode(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/gfx", InitGraphicsSystem);
+INCLUDE_ASM("build/cxx", InitGraphicsSystem); /* src/cxx/graphics.cc */
 
 extern void builtin_delete(void *ptr);
 void ConditionalFreeMemory(void *ptr, s32 flags) {
@@ -96,7 +89,7 @@ void ClearOrderingTables(u8 *base) {
 }
 
 /* Flushes the debug-font stream, then marks the frame ready for the VSync ISR
- * (GetFrameReadyFlag+0xC -> TriggerBufferSwapIfReady) and clears the
+ * (TriggerBufferSwapIfReady) and clears the
  * swap-in-flight latch. */
 void FlushDebugFontAndEndFrame(void) {
     FntFlush(-1);

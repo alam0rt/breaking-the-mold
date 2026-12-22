@@ -110,7 +110,7 @@ void ClayballIndicatorTimerTick(u8 *e) {
     EntityUpdateCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballIndicatorEventHandler);
+INCLUDE_ASM("build/cxx", ClayballIndicatorEventHandler); /* src/cxx/sign_platform.cc */
 
 extern void ClayballIndicatorWaitTick();
 extern void ClayballIndicatorEventHandler();
@@ -161,7 +161,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", UpdateChildEntityOffset);
 
 INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballOnPath);
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerEventHandler);
+INCLUDE_ASM("build/cxx", PathFollowerEventHandler); /* src/cxx/sign_platform.cc */
 
 INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdatePosition);
 
@@ -316,7 +316,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardSoundUpdateTick);
  * sound-emitting clayball: same lazy SwitchBlock creation logic on the
  * tick events, just kept separate so the bonus/audio variant can carry
  * its own per-event behaviour without disturbing the platform path. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardEventWithSound);
+INCLUDE_ASM("build/cxx", ShrineyGuardEventWithSound); /* src/cxx/sign_platform.cc */
 
 extern u8 SOUND_CLAYBALL_SHUTDOWN_VTABLE[] asm("D_80011628");
 extern void FreeEntityNoTeardown_80059674(Entity *entity, s32 size);

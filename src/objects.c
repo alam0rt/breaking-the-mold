@@ -815,7 +815,7 @@ INCLUDE_ASM("build/cxx", CreateCameraEntity); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/objects", TeleporterTransitionTickCallback);
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterPortalEventHandler);
+INCLUDE_ASM("build/cxx", TeleporterPortalEventHandler); /* src/cxx/portal.cc */
 
 /* Teleporter "exit/settle" state: if a linked entity (+0x108) exists, hides its
  * sprite context (active byte +0xA = 0); restores the entity's render scale
