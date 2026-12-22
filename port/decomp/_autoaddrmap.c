@@ -1017,6 +1017,7 @@ extern char DestroyEntityWithData[] __attribute__((weak));
 extern char DestroyEntityWithFlags[] __attribute__((weak));
 extern char DestroyEntityWithSoundAndChild[] __attribute__((weak));
 extern char DestroyGridDistortionEffect[] __attribute__((weak));
+extern char DestroyLayerRendererObject[] __attribute__((weak));
 extern char DestroyOscillatingScaleEntity[] __attribute__((weak));
 extern char DestroyPathFollowEntity[] __attribute__((weak));
 extern char DestroyRippleExpandEffect[] __attribute__((weak));
@@ -1409,7 +1410,6 @@ extern char FindFrameIndexByValue[] __attribute__((weak));
 extern char FindFreeVRAMSlotEntry[] __attribute__((weak));
 extern char FindLayerSlotByEntityPointer[] __attribute__((weak));
 extern char FindNearestTargetEntity[] __attribute__((weak));
-extern char FindOrderingTableEntryByValue[] __attribute__((weak));
 extern char FindOrderingTableSlotById[] __attribute__((weak));
 extern char FindSaveSlotByName[] __attribute__((weak));
 extern char FindSaveSlotForCurrentLevel[] __attribute__((weak));
@@ -2347,7 +2347,6 @@ extern char RenderTilemapWithWrapAround[] __attribute__((weak));
 extern char RenderVRAMSlotOverlay[] __attribute__((weak));
 extern char Render_RotatingStarEffect[] __attribute__((weak));
 extern char ResetCallback[] __attribute__((weak));
-extern char ResetEntityScaleState[] __attribute__((weak));
 extern char ResetEntryInt[] __attribute__((weak));
 extern char ResetGameStateInputAndContext[] __attribute__((weak));
 extern char ResetGraph[] __attribute__((weak));
@@ -2714,6 +2713,8 @@ extern char SpawnProjectileEntityDef[] __attribute__((weak));
 extern char SpawnUniverseEnemaGlow[] __attribute__((weak));
 extern char SpawnerEntityTickCallback[] __attribute__((weak));
 extern char SpecialEntityDestroyCallback_2120[] __attribute__((weak));
+extern char SpriteSlotRefGetSize[] __attribute__((weak));
+extern char SpriteSlotRefIsSet[] __attribute__((weak));
 extern char SpuDataCallback[] __attribute__((weak));
 extern char SpuGetKeyStatus[] __attribute__((weak));
 extern char SpuGetVoicePitch[] __attribute__((weak));
@@ -3226,7 +3227,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ClayballTickWithParticleSpawn, 0x20Cu, 0x800584A8u },
     { CleanupDeadEntities, 0xD4u, 0x80024468u },
     { CleanupRespawnEntities, 0xF8u, 0x8007EED8u },
-    { ClearAllLayerRenderSlots, 0x88u, 0x80018D54u },
+    { ClearAllLayerRenderSlots, 0x40u, 0x80018D54u },
     { ClearAllLayerRenderSlots_CrtInit, 0x48u, 0x80019700u },
     { ClearAlternateEntitySpawnFlags, 0x3Cu, 0x80081E84u },
     { ClearContextOffsets68to7C, 0x1Cu, 0x8007A218u },
@@ -4001,6 +4002,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DestroyEntityWithFlags, 0x64u, 0x80074028u },
     { DestroyEntityWithSoundAndChild, 0x90u, 0x80040CACu },
     { DestroyGridDistortionEffect, 0x98u, 0x80035418u },
+    { DestroyLayerRendererObject, 0x48u, 0x80018D94u },
     { DestroyOscillatingScaleEntity, 0x90u, 0x80037E48u },
     { DestroyPathFollowEntity, 0xB0u, 0x80032F3Cu },
     { DestroyRippleExpandEffect, 0x90u, 0x80037318u },
@@ -4391,9 +4393,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FallingSoundEntityTick, 0xA0u, 0x80053CA4u },
     { FindFrameIndexByValue, 0xE4u, 0x8001E6ACu },
     { FindFreeVRAMSlotEntry, 0x50u, 0x80015074u },
-    { FindLayerSlotByEntityPointer, 0x54u, 0x80019558u },
+    { FindLayerSlotByEntityPointer, 0x58u, 0x80019558u },
     { FindNearestTargetEntity, 0x2D4u, 0x800502CCu },
-    { FindOrderingTableEntryByValue, 0x10u, 0x800195ACu },
     { FindOrderingTableSlotById, 0x5Cu, 0x800195B0u },
     { FindSaveSlotByName, 0xB8u, 0x8007A4C0u },
     { FindSaveSlotForCurrentLevel, 0x28u, 0x80082708u },
@@ -5331,7 +5332,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { RenderVRAMSlotOverlay, 0x38Cu, 0x80031A14u },
     { Render_RotatingStarEffect, 0x4B8u, 0x80032920u },
     { ResetCallback, 0x30u, 0x80087E18u },
-    { ResetEntityScaleState, 0x1Cu, 0x80026D90u },
     { ResetEntryInt, 0x10u, 0x80088568u },
     { ResetGameStateInputAndContext, 0x30u, 0x8007A1E8u },
     { ResetGraph, 0x11Cu, 0x80089DD8u },
@@ -5533,7 +5533,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetEntityMoveCallbackY, 0x20u, 0x800205ACu },
     { SetEntityRenderCallbackSlot, 0x20u, 0x80020724u },
     { SetEntityScaleFadeIn, 0x4Cu, 0x80026DACu },
-    { SetEntityScaleFadeOut, 0x2Cu, 0x80026D64u },
+    { SetEntityScaleFadeOut, 0x48u, 0x80026D64u },
     { SetEntityScalePowerupUniform, 0x10u, 0x80020230u },
     { SetEntityScalePowerupX, 0x10u, 0x80020228u },
     { SetEntityScalePowerupY, 0x10u, 0x80020220u },
@@ -5698,6 +5698,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SpawnUniverseEnemaGlow, 0x138u, 0x8005F29Cu },
     { SpawnerEntityTickCallback, 0x1F4u, 0x80043FB8u },
     { SpecialEntityDestroyCallback_2120, 0x34u, 0x8008284Cu },
+    { SpriteSlotRefGetSize, 0x24u, 0x80019618u },
+    { SpriteSlotRefIsSet, 0x10u, 0x8001960Cu },
     { SpuDataCallback, 0x24u, 0x8008F544u },
     { SpuGetKeyStatus, 0x2Cu, 0x8008F828u },
     { SpuGetVoicePitch, 0x1Cu, 0x80090798u },
@@ -5972,4 +5974,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2982;
+unsigned int g_port_addrmap_len = 2983;

@@ -23,7 +23,7 @@ typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
 
 struct PlayerState {
-    u8 p00[0x11];
+    u8 p00[2]; u16 total; u8 p04, p05, worlds[10], p10;
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
     u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
     u8 p18, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
@@ -75,6 +75,7 @@ struct SpriteContext : Drawable {
     u8 r, g, b, f37, f38, p39[3];           /* 34 */
     s32 VramX() { return vram.x; }
     s32 VramY() { return vram.y; }
+    void SetF37(u8 on) { f37 = on; }
     void SetBlend(s32 mode) { tpage = GetTPage(depth, mode, VramX() & ~0x3F, VramY() & ~0xFF); }
     void Setup(u8 a, u8 red, u8 green, u8 blue, s16 depthKey) { f37 = a; r = red; g = green; b = blue; z = depthKey; }
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
@@ -140,6 +141,7 @@ struct Placed : EntityBase {
     s32 &PlainScaleX() { return *(s32 *)&scaleX; }
     s32 &PlainScaleY() { return *(s32 *)&scaleY; }
     void RescaleX(s32 s) { scaleX = s; x = Unscale(x, scaleX); }
+    void SetSize(s32 s) { baseScaleX = s; baseScaleY = s; }
     void RescaleY(s32 s) { scaleY = s; y = Unscale(y, scaleY); }
     void SetScale(s32 s) { RescaleX(s); RescaleY(s); baseScaleX = s; baseScaleY = s; }
     s16 ScaleX(s16 v) asm("ScaleXByEntityScale");
@@ -167,7 +169,7 @@ struct Entity : Placed {
     void SetQueued(TickFn f) { queued = f; }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[4]; Entity *subject, *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; u8 p4C[0x60 - 0x4C]; u8 f60; u8 f61, f62, p63[0x84 - 0x63], level[0x116 - 0x84]; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; u8 p120[4], tint[3], p127[0x146 - 0x127]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
+struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[4]; Entity *subject, *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; u8 p4C[0x60 - 0x4C]; u8 f60; u8 f61, f62, p63[0x84 - 0x63], level[0x10C - 0x84]; u32 frame; u8 p110[6]; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; u8 p120[4], tint[3], p127[0x146 - 0x127]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
     u8 p150[0x11], resumed, p162[0x36], resumeMode, resumeTint[3]; /* 161, 198, 199 */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }

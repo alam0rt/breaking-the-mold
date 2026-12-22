@@ -37,6 +37,29 @@ The class names are ours. `layer.cc` also has two helpers:
 - `AnimatedPalette : EntityBase` (`D_8001048C`): owns a palette in video memory and either rotates a range
   of its colours or fades it through a list of tints. The ROM symbols call it a "menu entity", which is wrong.
 
+## The heads-up display and the results screen
+
+| Class | Vtable | What it is |
+|---|---|---|
+| `Hud : EntityBase` | `D_8001050C` | owns all the items, in nine groups; constructor `CreateMenuEntities` |
+| `HudItem : Entity` | `D_800105CC` | an icon that slides in for 120 frames, or while held, then slides out |
+| `HudDigit : HudItem` | `D_800105AC` | one decimal place of a counter that counts towards its new value |
+| `HudPiece : HudItem` | `D_8001058C` | one of three pieces (1970 icons, Swirly Qs) |
+| `HudGlow`, `HudSpin` : `HudItem` | `D_8001056C`, `D_8001054C` | the two items that wobble |
+| `PauseArt : Entity` | `D_800105EC` | the pause title and its two options; grows and shrinks |
+| `HudShade : EntityBase` | `D_8001052C` | darkens the screen while paused |
+| `ResultsScreen : Entity` | `D_80011E54` | the results screen, with the password as twelve letters |
+| `ResultDigit : Entity` | `D_80011E74` | one decimal place of a results counter |
+
+Source: `hud_items.cc` and `results.cc`. Many ROM symbols here are wrong:
+`InitCountdownTimerEntity` is the `HudItem` constructor, `InitLevelTitleEntity`
+is the `PauseArt` constructor, and the `Platform...` functions are how HUD items
+slide and wobble. They have nothing to do with platforms.
+
+`CreateMenuEntities` is 8,660 bytes because `-O3` copied the constructors into
+it for every item. The original file also defined `g_pPlayerState`: its code
+reaches the pointer through `$gp`, so `hud_items.cc` defines it too.
+
 ## Player event handlers
 
 Nine player states have their own event handler (`src/cxx/playst_events.cc`).

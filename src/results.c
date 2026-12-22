@@ -1,10 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/results", InitHUDDigitDisplay);
+INCLUDE_ASM("build/cxx", InitHUDDigitDisplay); /* src/cxx/results.cc */
 
-INCLUDE_ASM("asm/nonmatchings/results", HUDDigitDisplayTickCallback);
+INCLUDE_ASM("build/cxx", HUDDigitDisplayTickCallback); /* src/cxx/results.cc */
 
-INCLUDE_ASM("asm/nonmatchings/results", CreateResultsScreenEntity);
+INCLUDE_ASM("build/cxx", CreateResultsScreenEntity); /* src/cxx/results.cc */
 
 
 /* .data island 0x8009CB7C..0x8009CBAC (48B, HUD digit position table) migrated from asm. */
