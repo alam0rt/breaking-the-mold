@@ -11,7 +11,7 @@ void FreeSpecialEntity2120Memory(Entity *ptr, s32 size);
 /* Per-frame cheat-code detector: appends the latest pad-edge word to GameState's
  * 8-entry circular buffer (+0x17C, idx @ +0x18C) and scans g_CheatCodeTable for
  * any matching sequence, dispatching cheat side-effects (sfx + jump table). */
-INCLUDE_ASM("asm/nonmatchings/cheats", CheckCheatCodeInput);
+INCLUDE_ASM("build/cxx", CheckCheatCodeInput); /* src/cxx/cheats.cc */
 
 /* GameState accessor: read background-color RGB triple from +0x199..0x19B
  * (bg_color_r/g/b). Wrapper used by code holding GameState as an opaque u8*. */

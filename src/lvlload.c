@@ -9,13 +9,13 @@ extern s32 GetLevelFlags();
  * drives the BLB playback FSM (AdvancePlaybackSequence / SeekToLevelInSequence)
  * to stream CD sectors into the LevelDataContext (gs+0x84), dispatching each
  * mode through jtbl_80012140 until all assets are resident. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", InitializeAndLoadLevel);
+INCLUDE_ASM("build/cxx", InitializeAndLoadLevel); /* src/cxx/level_load.cc */
 
 /* Per-level setup that runs once the BLB load completes. Stops SPU/CD,
  * draws the transition curtain, reloads the debug font, restores checkpoint
  * state if active, resets BG color to 0x40 grey, clears level-clear /
  * advance / next-level flags, then calls SpawnPlayerAndEntities. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", SetupAndStartLevel);
+INCLUDE_ASM("build/cxx", SetupAndStartLevel); /* src/cxx/level_load.cc */
 
 /* Creates the full-screen transition curtain sprite shown while the next
  * level streams in. Allocates a HUD-sized (0x7530 byte) entity with sprite
@@ -27,7 +27,7 @@ INCLUDE_ASM("asm/nonmatchings/lvlload", DisplayTransitionSprite);
  * SOAR (0x10), GLIDE (0x4), else normal platformer. Also sets
  * camera_scroll_speed (gs+0x11C) and validates the spawn tile via
  * GetTileAttributeAtPosition. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", SpawnPlayerAndEntities);
+INCLUDE_ASM("build/cxx", SpawnPlayerAndEntities); /* src/cxx/level_load.cc */
 
 extern u8 DEAD_ENTITY_VTABLE[] asm("D_80012100");
 extern void DestroyEntity(GameState *entity, s32 arg);
@@ -53,7 +53,7 @@ void DestroyEntityAndFreeResources(GameState *gameState, s32 flags) {
  * menu, runs the debug frame-step cheat, and routes to
  * UnpauseGameAndRestoreEntities, SetNextLevelFlagWithFade, level-clear,
  * level-advance, or checkpoint-restore based on flag state. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", GameModeCallback);
+INCLUDE_ASM("build/cxx", GameModeCallback); /* src/cxx/level_load.cc */
 
 extern void AddToZOrderList(GameState *list, Entity *entity);
 

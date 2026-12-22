@@ -976,7 +976,7 @@ INCLUDE_ASM("asm/nonmatchings/blb", CameraFollowTargetTick);
 
 INCLUDE_ASM("build/cxx", UpdateCameraPositionSmooth); /* src/cxx/camera.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", SetCameraPositionDirect);
+INCLUDE_ASM("build/cxx", SetCameraPositionDirect); /* src/cxx/camera.cc */
 
 /* Look up the collision-attribute byte for the tile containing world pixel
  * (px,py): convert to tile coords, offset by the map origin (+0x6C/+0x6E),
