@@ -96,7 +96,7 @@ void EntityMoveHorizontalByFacing(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitPhoenixHandProjectile);
+INCLUDE_ASM("build/cxx", InitPhoenixHandProjectile); /* src/cxx/phoenix.cc */
 
 extern u8 D_800115A8[];
 void GenericEntityDestroyCallback(u8 *e, s32 flags) {

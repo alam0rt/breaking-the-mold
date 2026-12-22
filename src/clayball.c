@@ -215,7 +215,7 @@ INCLUDE_ASM("build/cxx", CircularPlatformUpdatePath); /* src/cxx/platforms_made.
  * (sprite 0x3C0): installs ClayballTickWithParticleSpawn as tick,
  * CircularPlatformEventHandler as event handler, and
  * CircularPlatformUpdateWithMirror as movement callback. */
-INCLUDE_ASM("asm/nonmatchings/clayball", InitCircularPlatformEntity);
+INCLUDE_ASM("build/cxx", InitCircularPlatformEntity); /* src/cxx/platforms_made.cc */
 
 /* Standard clayball per-tick callback: runs the sprite/animation tick,
  * then (if the "active" byte at +0x122 is set) dispatches a damage event

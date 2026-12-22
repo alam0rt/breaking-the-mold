@@ -208,6 +208,21 @@ struct RingPlatform : Platform {
     RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i);
     ~RingPlatform();
 };
+RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platform(image, px, py, 0, 0, 0) {
+    SetTick((TickFn)&RingPlatform::Tick);
+    SetEvent((EventFn)&RingPlatform::OnEvent);
+    SetRender((TickFn)&RingPlatform::Move);
+    index = i;
+    *(volatile s16 *)&count = 32;           /* the original reads it back */
+    points = D_8009C0F4;
+    home.x = x;
+    home.y = y;
+    active = 0;
+    done = 0;
+    centre = c;
+    rider = 0;
+    along = (index % 3) * (*(s16 *)&count * rate / 3);
+}
 void RingPlatform::Tick() {
     Platform::Tick();
     if (done) {

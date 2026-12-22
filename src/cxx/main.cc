@@ -7,6 +7,7 @@
 
 struct Upload : EntityBase { virtual void Decode(); virtual void Flush(); };
 extern "C" {
+u16 g_DebugMenuScrollTop = 0, g_DebugMenuCursor = 0;
 u8 g_TotalMenuItems = 0;
 u16 levelItems asm("D_800A60BC") = 0;
 u16 movieItems asm("D_800A60BE") = 0;
@@ -16,6 +17,10 @@ extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
 extern u16 shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 extern u16 g_GameFlags;
 extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
+extern char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
+void FntPrint(char *fmt, ...);
+s32 strcmp(const char *a, const char *b);
+void SetSequenceIndexByMode(u8 *data, u8 mode, u8 n);
 void SsUtReverbOn(void *heap);
 void ResetCallback();
 void LoadGameAssetLocations();
@@ -96,5 +101,42 @@ int main() {
         ProcessDebugMenuInput();
         skip = 0;
         FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+    }
+}
+
+/* The list of levels and movies, twenty at a time, and choosing one. */
+void ProcessDebugMenuInput() {
+    if (!(g_GameFlags & 0x80)) return;
+    u16 end = g_DebugMenuScrollTop + 20;
+    if (end > g_TotalMenuItems) end = g_TotalMenuItems;
+    for (u16 i = g_DebugMenuScrollTop; i < end; i++) {
+        if (i == g_DebugMenuCursor) FntPrint(g_DebugMenuArrowStr);
+        else FntPrint(g_DebugMenuIndentStr);
+        FntPrint(g_DebugMenuItemNames[i]);
+        FntPrint(g_DebugMenuNewlineStr);
+    }
+    if (!(g_pGameState->frame & 3)) {
+        if (g_pCurrentInputState->held & 0x1000) {
+            if (g_DebugMenuCursor) g_DebugMenuCursor--;
+            if (g_DebugMenuCursor < g_DebugMenuScrollTop) g_DebugMenuScrollTop = g_DebugMenuCursor;
+        }
+        if (g_pCurrentInputState->held & 0x4000) {
+            if (g_DebugMenuCursor < g_TotalMenuItems - 1) g_DebugMenuCursor++;
+            if (g_DebugMenuScrollTop < g_DebugMenuCursor - 19) g_DebugMenuScrollTop = g_DebugMenuCursor - 19;
+        }
+    }
+    if (g_pCurrentInputState->pressed & 0x40) {
+        u16 cur = g_DebugMenuCursor;
+        u8 pick = cur;
+        g_GameFlags &= ~0x80;
+        if (cur >= levelItems + 10) {
+            if (strcmp(g_DebugMenuItemNames[cur], g_DebugMenuSentinelStr) == 0) return;
+            SetSequenceIndexByMode(g_pGameState->level, 1, (u8)(pick - 10) - (u8)levelItems);
+            pick = 99;
+        } else if (cur >= 10) {
+            SetSequenceIndexByMode(g_pGameState->level, 4, pick - 10);
+            pick = 99;
+        } else pick++;
+        g_pGameState->f148 = pick;
     }
 }

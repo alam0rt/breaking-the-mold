@@ -85,7 +85,7 @@ void EnableDemoPlaybackMode(InputState *in, u8 enable) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud", CRT_InitStaticData1);
+INCLUDE_ASM("build/cxx", CRT_InitStaticData1); /* src/cxx/static_lifetimes.cc */
 
 INCLUDE_ASM("build/cxx", BuildPasswordFromPlayerState); /* src/cxx/password_build.cc */
 

@@ -143,7 +143,7 @@ void DeferredEntityRemoval(u8 *e) {
 /* Drains every entity from the update list (GameState+0x1C), firing the
  * secondary destruct vtable on each followed by the same teardown that
  * DeferredEntityRemoval performs. Used at level teardown / scene switches. */
-INCLUDE_ASM("asm/nonmatchings/blb", EntityRemoval);
+INCLUDE_ASM("build/cxx", EntityRemoval); /* src/cxx/level_lists.cc */
 
 /* Plain (no-camera) variant of the per-frame tick driver. Iterates the
  * GameState tick list at +0x1C, fetches the tick fn at vtable+0x14 and the

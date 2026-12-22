@@ -546,7 +546,7 @@ INCLUDE_ASM("build/cxx", MenuActivateButtonWithReset); /* src/cxx/menu.cc */
  * MenuDeactivate{,LevelSelect,SkullIcon}Button share this body verbatim and
  * MenuActivateButton{,WithReset} / MenuActivateLevelSelectButton the same
  * blocker, so one crack unshelves six functions. */
-INCLUDE_ASM("asm/nonmatchings/menu", FINN_ClearSubentityState);
+INCLUDE_ASM("build/cxx", FINN_ClearSubentityState); /* src/cxx/menu.cc */
 
 
 /* Conditional select-SFX helper. If entity+0x108 (the type byte set by

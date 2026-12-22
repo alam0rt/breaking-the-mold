@@ -16,10 +16,26 @@ struct DefNode { DefNode *next; SpawnDef *def; HEAP_DELETE };
 struct TickNode { TickNode *next; EntityBase *entity; HEAP_DELETE };
 struct Screen { s16 w, h; u8 p04[0xA64C]; u8 *work; };
 #define SCREEN ((Screen *)g_pBlbHeapBase)
+extern "C" void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
 /* GameState as this file sees it. */
 struct World : GameState {
     TickNode *&Ticks() { return *(TickNode **)((u8 *)this + 0x1C); }
     DefNode *&Defs() { return *(DefNode **)((u8 *)this + 0x28); }
+    /* What asked to be removed, and what draws it: 1 for nothing. */
+    EntityBase *&Leaving() { return *(EntityBase **)((u8 *)this + 0x34); }
+    void *&LeavingDrawn() { return *(void **)((u8 *)this + 0x38); }
+    void ProcessRemoval() {
+        if (!Leaving()) return;
+        if (!LeavingDrawn()) RemoveEntityFromAllLists(this, Leaving());
+        else {
+            RemoveEntityFromUpdateQueue(this, Leaving());
+            if (LeavingDrawn() != (void *)1) RemoveFromRenderList(this, LeavingDrawn());
+            RemoveFromTickList(this, Leaving());
+            delete Leaving();
+        }
+        Leaving() = 0;
+        LeavingDrawn() = 0;
+    }
     void AddTick(EntityBase *e) {
         if (!Ticks()) {
             TickNode *made = new TickNode;
@@ -113,6 +129,16 @@ void EntityTickLoopWithCamera(World *gs) {
     if (!moved) UpdateCameraPositionSmooth(gs);
     if (gs->f11A) gs->f11A--;
     gs->frame++;
+}
+/* After drawing: each one uploads what changed. It may ask to be removed. */
+struct Drawn : EntityBase { virtual void Place(); virtual void Flush(); };
+void EntityRemoval(World *gs) {
+    TickNode *n = gs->Ticks();
+    while (n) {
+        ((Drawn *)n->entity)->Flush();
+        n = n->next;
+        gs->ProcessRemoval();
+    }
 }
 void CleanupDeadEntities(World *gs) {
     DefNode *before = 0;

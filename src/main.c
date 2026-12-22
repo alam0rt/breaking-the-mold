@@ -34,7 +34,7 @@ INCLUDE_ASM("build/cxx", main); /* src/cxx/main.cc */
  *
  * See docs/analysis/prototype-debug-prints.md §5 for the global/struct naming
  * basis (this is the only intact debug HUD in retail). */
-INCLUDE_ASM("asm/nonmatchings/main", ProcessDebugMenuInput);
+INCLUDE_ASM("build/cxx", ProcessDebugMenuInput); /* src/cxx/main.cc */
 
 /* .data island 0x8009DAE0..0x8009DC40 (352B, cheat code table) migrated from asm. */
 /* 22 cheat codes, each an 8-entry sequence of PSX pad button masks, matched

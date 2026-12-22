@@ -2,10 +2,15 @@
  * The Phoenix Hand and the plain shot.
  *
  * @symbol __6EntityUisssUc InitEntitySprite
+ * @symbol __6EntityPUisss InitEntityWithSprite
+ * @symbol __7PhoenixssUci InitPhoenixHandProjectile
+ * @symbol _vt.7Phoenix D_800115A8
  * @symbol __9PlainShotssUciUi InitScaledEntityWithSprite
  * @symbol _vt.9PlainShot D_800115C8
+ * @const PhoenixHandState_Fly D_800A5C78
  */
 #include "game.hh"
+extern "C" { extern u32 D_8009BBE0[]; }
 struct Projectile : Entity {
     Projectile(u32 *sprites, s16 z, s16 px, s16 py) : Entity(sprites, z, px, py) { }
     Projectile(u32 image, s16 z, s16 px, s16 py) : Entity(image, z, px, py, 0) { }
@@ -35,6 +40,28 @@ struct PlainShot : Projectile {
     PlainShot(s16 px, s16 py, u8 left, s32 scale, u32 image);
     ~PlainShot();
 };
+Phoenix::Phoenix(s16 px, s16 py, u8 left, s32 scale) : Projectile(D_8009BBE0, 0x4B0, px, py) {
+    allocSize = 300;
+    flipX = left;
+    SetRender((TickFn)&Phoenix::Move);
+    SetTick((TickFn)&Phoenix::Tick);
+    SetEvent((EventFn)&Phoenix::OnEvent);
+    Resize(scale);
+    target = 0;
+    xf = 0;
+    yf = 0;
+    if (!left) {
+        angle = 0x20;
+        speed = 4;
+    } else {
+        angle = 0x60;
+        speed = 4;
+    }
+    turning = 2;
+    wander = 10;
+    EntitySetState(this, (TickFn)&Phoenix::Fly);
+    if (tick) (this->*tick)();
+}
 void Phoenix::Tick() {
     if (--wander == 0) {
         turning = rand() & 7;
