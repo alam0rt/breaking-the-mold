@@ -1335,7 +1335,6 @@ PlayerCallback_PhartHeadEventHandler = 0x8005DDE0; // size:0x390
 PlayerCallback_SuperWillieEventHandler = 0x8005E170; // size:0x2E0
 PlayerCallback_SuperWillieRecoverEventHandler = 0x8005E450; // size:0x124
 PlayerCallback_UniverseEnemaEventHandler = 0x8005E574; // size:0xD28
-PlayerCallback_SetColorBlackAndSpawnMenu = 0x8005EA8C; // size:0x30
 SpawnUniverseEnemaGlow = 0x8005F29C; // size:0x138
 PlayerCallback_EventHandlerAltWithQueue = 0x8005F3D4; // size:0x5C
 PlayerCallback_ClimbPoleFallEventHandler = 0x8005F430; // size:0x110

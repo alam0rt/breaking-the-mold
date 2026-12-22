@@ -169,7 +169,7 @@ struct Entity : Placed {
     void SetQueued(TickFn f) { queued = f; }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[4]; Entity *subject, *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; u8 p4C[0x60 - 0x4C]; u8 f60; u8 f61, f62, p63[0x84 - 0x63], level[0x10C - 0x84]; u32 frame; u8 p110[6]; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; u8 p120[4], tint[3], p127[0x146 - 0x127]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
+struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[4]; Entity *subject, *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 4C .. 5E */ u8 f60; u8 f61, f62, camFrozen; Point look; u8 p68[0x84 - 0x68], level[0x10C - 0x84]; u32 frame; u8 p110[6]; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; Point lead; u8 tint[3], p127[3], lookAhead, p12B[0x146 - 0x12B]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
     u8 p150[0x11], resumed, p162[0x36], resumeMode, resumeTint[3]; /* 161, 198, 199 */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }
@@ -180,7 +180,7 @@ struct Pad { u16 held, pressed; };
 struct Player : Entity {
     Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
     u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *p140; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headP18, p155; s16 p156; u8 p158, p159, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165[3];
-    struct Halo { u8 p[0x2C]; u8 done; } *halo; s32 p16C; u8 drifting, p171[3]; s32 soundHandle; u8 p178, p179[3], loops, p17D, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 p1A6, p1A8, headP1A6, headP1A8; u8 p1AE, p1AF, p1B0, fireHeads, levelExit, gameMode;
+    struct Halo { u8 p[0x2C]; u8 done; } *halo; s32 p16C; u8 drifting, p171[3]; s32 soundHandle; u8 p178, p179, trailStep, blastStep, loops, p17D, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 p1A6, p1A8, headP1A6, headP1A8; u8 p1AE, p1AF, p1B0, fireHeads, levelExit, gameMode;
     Player(Pad *p, s16 px, s16 py, u8 hidden);
     void SetInput(TickFn f) { input = f; }
     void SetHandlers(TickFn t, EventFn e, TickFn i, TickFn r) { SetTick(t); SetEvent(e); SetInput(i); SetRender(r); }

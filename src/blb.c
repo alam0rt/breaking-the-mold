@@ -974,7 +974,7 @@ INCLUDE_ASM("asm/nonmatchings/blb", CheckBoxCollision);
 
 INCLUDE_ASM("asm/nonmatchings/blb", CameraFollowTargetTick);
 
-INCLUDE_ASM("asm/nonmatchings/blb", UpdateCameraPositionSmooth);
+INCLUDE_ASM("build/cxx", UpdateCameraPositionSmooth); /* src/cxx/camera.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", SetCameraPositionDirect);
 

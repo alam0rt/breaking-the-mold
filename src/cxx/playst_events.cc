@@ -22,6 +22,13 @@
  * @switch PlayerCallback_SuperWillieEventHandler jtbl_80011C64
  * @switch PlayerCallback_SuperWillieRecoverEventHandler jtbl_80011C94
  * @switch PlayerEntityEventHandlerAlt jtbl_80011BD4
+ * @switch PlayerCallback_UniverseEnemaEventHandler jtbl_80011CC4
+ * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
+ * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __9EnemaRingG5PointiUc InitScalableTimerEntity
+ * @symbol __10EnemaShockG5Pointi InitUniverseEnemaShockEntity
+ * @symbol __10EnemaTrailsssss InitMenuEntityWithChildAndParams
+ * @symbol __9EnemaFade InitFadeMenuEntityWithChild
  */
 #include "game.hh"
 
@@ -272,5 +279,164 @@ extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32
 extern "C" s32 PlayerCallback_SuperWillieRecoverEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     if (ev == 0x1009) EntityProcessCallbackQueue(p);
+    return result;
+}
+
+
+struct EnemaRing : Entity { s16 life; u8 p102[0xE]; EnemaRing(Point pos, s32 scale, u8 high); };
+struct EnemaShock : Entity { u8 p100[0xC]; EnemaShock(Point pos, s32 scale); };
+struct EnemaTrail : EntityBase { u8 p1C[0x10]; EnemaTrail(s16 x, s16 y, s16 r, s16 g, s16 b); };
+struct EnemaFade : EntityBase { u8 p1C[0xC]; EnemaFade(); };
+struct TrailTint { s16 r, g, b; };
+
+extern "C" {
+void SpawnUniverseEnemaGlow(Player *p);
+extern TrailTint D_8009C37C[];
+extern u32 D_8009C2C0[];
+}
+
+/* Is there room left for more effects? */
+struct Heap {
+    u8 p0[0xA29E], freeSlots, pA29F[0xA64C - 0xA29F]; u16 freeBlocks;
+    u8 HasRoom() { return freeBlocks >= 0xA00 && freeSlots >= 0x10; }
+};
+#define HEAP ((Heap *)g_pBlbHeapBase)
+
+#define FLASH(image) { \
+    Point pos; \
+    pos.x = 0; \
+    pos.y = 0; \
+    AddEntityToBothLists(g_pGameState, new LayerSprite(image, pos, 9000, 1)); \
+}
+
+/* The frames of the animation carry cues: each sets off part of the effect. */
+extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
+    s32 result = PlayerEvent_ZoneTriggerHandlerV2(p, ev, arg, from);
+    if (ev == 1) {
+        switch ((u32)arg) {
+        case 0x920E2062:
+            p->SetTint(0, 0, 0);
+            p->p17D = 2;
+            break;
+        case 0x8C5E41E4:
+            p->SetTint(0xC0, 0xC0, 0xC0);
+            p->p17D = 2;
+            break;
+        case 0x89038298:
+            AddToZOrderList(g_pGameState, new EnemaFade);
+            break;
+        case 0x1023281C: {
+            SpawnUniverseEnemaGlow(p);
+            Point pos;
+            EnemaRing *ring;
+            if (!p->blastStep) {
+                pos.x = 0x2A;
+                if (p->flipX) pos.x = -0x2A;
+                pos.x += p->x;
+                pos.y = p->y - 0x1C;
+                ring = new EnemaRing(pos, p->scaleX, 0);
+                ring->ctx->SetBlend(1);
+                ring->life = 50;
+                EntitySetRenderFlags(ring, 1);
+            } else {
+                pos.x = 0x10;
+                if (p->flipX) pos.x = -0x10;
+                pos.x += p->x;
+                pos.y = p->y - 0x97;
+                ring = new EnemaRing(pos, p->scaleX, 1);
+                ring->ctx->SetBlend(1);
+                ring->life = 202;
+                EntitySetRenderFlags(ring, 1);
+            }
+            AddEntityToSortedRenderList(g_pGameState, ring);
+            p->blastStep++;
+            break;
+        }
+        case 0x10062824:
+        case 0x80062824:
+        case 0x92062824:
+        case 0x94062824:
+        case 0x98062824:
+        case 0xB0062824:
+        case 0xD0062824:
+            if (arg == 0x98062824) {
+                p->SetTint(0, 0, 0);
+                p->p17D = 2;
+            } else if (arg == 0x10062824) ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
+            if (HEAP->HasRoom()) {
+                s16 side = 0x10;
+                if (p->flipX) side = -0x10;
+                AddToZOrderList(g_pGameState, new EnemaTrail(p->ToWorldX(p->x + side), p->ToWorldY(p->y - 0x97),
+                    D_8009C37C[p->trailStep].r, D_8009C37C[p->trailStep].g, D_8009C37C[p->trailStep].b));
+            }
+            p->trailStep++;
+            break;
+        case 0x11232C94:
+            if (HEAP->HasRoom()) {
+                Point pos;
+                pos.x = 0x10;
+                if (p->flipX) pos.x = -0x10;
+                pos.x += p->x;
+                pos.y = p->y - 0x97;
+                AddEntityToSortedRenderList(g_pGameState, new EnemaShock(pos, p->scaleX));
+            }
+            break;
+        case 0x94222814:
+        case 0x94422814:
+            if (HEAP->HasRoom()) {
+                Point pos;
+                pos.x = 0x10;
+                if (p->flipX) pos.x = -0x10;
+                pos.x += p->x;
+                pos.y = p->y - 0x97;
+                Particle *puff = new Particle(0x2C00E64, pos, p->flipX, p->scaleX, 2000, 0);
+                puff->ctx->SetBlend(1);
+                puff->SetSize(0x20000);
+                if (arg == 0x94422814) puff->rotation = p->flipX ? 0xE00 : 0x200;
+                AddEntityToSortedRenderList(g_pGameState, puff);
+            }
+            FLASH(D_8009C2C0);
+            break;
+        case 0x080CA433:
+        case 0x12820D34:
+            FLASH(D_8009C288);
+            break;
+        case 0x0105080E:
+            FLASH(D_8009C2C0);
+            p->SetTint(0xFF, 0xFF, 0xFF);
+            p->p17D = 2;
+            ChangeRenderZOrder(g_pGameState, p->ctx, 9002);
+            break;
+        case 0x1C0C66F2:
+            FLASH(D_8009C288);
+            ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
+            break;
+        case 0x384D0812:
+            FLASH(D_8009C2C0);
+            break;
+        case 0x92120854: {
+            Point pos;
+            pos.x = p->x;
+            pos.y = p->y;
+            Particle *puff = new Particle(0x2A10C60, pos, p->flipX, p->scaleX, 2000, 0);
+            puff->ctx->SetBlend(1);
+            AddEntityToSortedRenderList(g_pGameState, puff);
+            break;
+        }
+        case 0x30160814:
+            if (HEAP->HasRoom()) {
+                Point pos;
+                pos.x = p->x;
+                pos.y = p->y;
+                Particle *puff = new Particle(0x8814C64, pos, p->flipX, p->scaleX, 2000, 0);
+                puff->ctx->SetBlend(1);
+                AddEntityToSortedRenderList(g_pGameState, puff);
+            }
+        case 0x10022814:
+        case 0x404082C4:
+            SpawnUniverseEnemaGlow(p);
+            break;
+        }
+    }
     return result;
 }

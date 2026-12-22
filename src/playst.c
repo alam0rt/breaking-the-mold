@@ -635,8 +635,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_SuperWillieRecoverEventHandler); /* src/
 
 
 
-/* PlayerCallback_UniverseEnemaEventHandler: unit spans 0x8005E574..0x8005F29C — absorbs former split symbols PlayerCallback_DeathAnimSetStateHandler, PlayerCallback_DeathSpawnMenuEntities, func_8005EAAC, PlayerCallback_DeathSpawnMenuEntity, func_8005ECEC, PlayerCallback_AllocAndInitScrollLayer, func_8005EF68, PlayerCallback_InitScrollLayerAndAdd, func_8005F0DC, PlayerCallback_SpawnTrailParticle (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_UniverseEnemaEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_UniverseEnemaEventHandler); /* src/cxx/playst_events.cc */
 
 
 
