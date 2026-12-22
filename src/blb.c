@@ -1161,7 +1161,161 @@ char *GetLevelNameFromGameState(GameState *gs) {
     return GetCurrentLevelDisplayName(&gs->level_context);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", GetStageIndexFromGameState);
+extern u8 GetCurrentStageIndex(LevelDataContext *ctx);
+
+u8 GetStageIndexFromGameState(GameState *gs) {
+    return GetCurrentStageIndex(&gs->level_context);
+}
+
+/* The rest of GameState's accessors. The original inlined them everywhere, so
+ * these copies are never called; they do show each field's type and use. */
+typedef struct { s16 x, y; } GsPoint;
+typedef struct { s16 x, y, w, h; } GsRect;
+
+LevelDataContext *GetGameStateLevelContext(GameState *gs) {
+    return &gs->level_context;
+}
+
+u8 GetGameStateLayer1TintB(GameState *gs) {
+    return gs->layer1_tint_b;
+}
+
+u8 GetGameStateLayer1TintG(GameState *gs) {
+    return gs->layer1_tint_g;
+}
+
+u8 GetGameStateLayer1TintR(GameState *gs) {
+    return gs->layer1_tint_r;
+}
+
+u8 GetGameStateLayer0TintB(GameState *gs) {
+    return gs->layer0_tint_b;
+}
+
+u8 GetGameStateLayer0TintG(GameState *gs) {
+    return gs->layer0_tint_g;
+}
+
+u8 GetGameStateLayer0TintR(GameState *gs) {
+    return gs->layer0_tint_r;
+}
+
+void SetGameStateGlideBossFlag(GameState *gs, u8 value) {
+    gs->glide_boss_flag = value;
+}
+
+u32 GetGameStateWorldScale(GameState *gs) {
+    return gs->camera_scroll_speed;
+}
+
+void SetGameStateWorldScale(GameState *gs, u32 value) {
+    gs->camera_scroll_speed = value;
+}
+
+void StartScreenShakeFrom20(GameState *gs) {
+    *(u8 *)&gs->screen_shake_index = 0x14;
+}
+
+void StartScreenShakeFrom29(GameState *gs) {
+    *(u8 *)&gs->screen_shake_index = 0x1D;
+}
+
+GsPoint GetGameStateSpawnPoint(GameState *gs) {
+    return *(GsPoint *)&gs->spawn_x;
+}
+
+void SetGameStateSpawnPoint(GameState *gs, GsPoint point) {
+    *(GsPoint *)&gs->spawn_x = point;
+}
+
+void SetGameStateFrameCounter(GameState *gs, u32 value) {
+    gs->frame_counter = value;
+}
+
+u32 GetGameStateFrameCounter(GameState *gs) {
+    return gs->frame_counter;
+}
+
+void SetGameStateEntityTypeTable(GameState *gs, void *table, u16 count) {
+    gs->entity_callback_table = table;
+    gs->entity_type_count = count;
+}
+
+void SetGameStateTileCollision(GameState *gs, void *tiles, GsRect area) {
+    gs->tile_collision_data_ptr = tiles;
+    *(GsRect *)&gs->tile_collision_offset_x = area;
+}
+
+void SetGameStatePlayerHitbox(GameState *gs, s16 width, s16 yOffset) {
+    gs->player_hitbox_width = width;
+    gs->player_hitbox_y_offset = yOffset;
+}
+
+void SetGameStateCameraFollowDirection(GameState *gs, u8 value) {
+    gs->camera_follow_direction = value;
+}
+
+void SetGameStateCameraModeFlags(GameState *gs, u8 value) {
+    gs->camera_mode_flags = value;
+}
+
+void SetGameStateBounceActive(GameState *gs, u8 value) {
+    gs->bounce_active_flag = value;
+}
+
+void *GetGameStateSubject(GameState *gs) {
+    return gs->player_entity_alt;
+}
+
+void SetGameStateSubject(GameState *gs, void *entity) {
+    gs->player_entity_alt = entity;
+}
+
+void SetGameStatePlayer(GameState *gs, void *entity) {
+    gs->player_entity_ptr = entity;
+}
+
+s32 GetGameStateCameraLimitY(GameState *gs) {
+    return gs->camera_limit_y;
+}
+
+s32 GetGameStateCameraLimitX(GameState *gs) {
+    return gs->camera_limit_x;
+}
+
+void SetGameStateCameraLimitY(GameState *gs, s16 value) {
+    gs->camera_limit_y = value;
+}
+
+void SetGameStateCameraLimitX(GameState *gs, s16 value) {
+    gs->camera_limit_x = value;
+}
+
+s32 GetGameStateCameraY(GameState *gs) {
+    return gs->camera_y;
+}
+
+s32 GetGameStateCameraX(GameState *gs) {
+    return gs->camera_x;
+}
+
+void SetGameStateCameraY(GameState *gs, s16 value) {
+    gs->camera_y = value;
+}
+
+void SetGameStateCameraX(GameState *gs, s16 value) {
+    gs->camera_x = value;
+}
+
+EntityListNode *GetGameStateCollisionList(GameState *gs) {
+    return gs->collision_list_head;
+}
+
+void GameStateEmpty1(GameState *gs) {
+}
+
+void GameStateEmpty2(GameState *gs) {
+}
 
 /* Forward decl: the size argument is currently ignored by the callee body. */
 extern void FreeEntityNoTeardown_80025964(u8 *entity, s32 size);

@@ -611,121 +611,110 @@ void EntityDestructor_FreeWithChildRef(SpriteEntity *entity, s32 flags) {
     }
 }
 
-/* First of three identical accessor sets covering the entity FSM/render
- * slot fields (+0x1C..+0x3B). Each tiny function exists as a standalone
- * symbol because callers hold its address (slot-installer functions wire
- * them into vtables / FSM tables so they can be invoked through a
- * uniform fn-pointer signature). Returns the renderCallback fn ptr at
- * +0x20. */
-s32 GetEntityRenderCallbackPtr(SpriteEntity *e) {
-    return (s32)e->base.renderCallback;
+/* The setters of the three tile-layer classes (standard, medium, small), all
+ * alike. They are inlined in InitLayersAndTileState, which copies the values
+ * from the level's LayerEntry (+0x10..+0x1D); these copies are never called.
+ * Which set belongs to which class is not known. */
+typedef struct LayerScrollFields {
+    /* 0x00 */ u8 pad00[0x1C];
+    /* 0x1C */ s32 field1C;
+    /* 0x20 */ s32 factorX;
+    /* 0x24 */ s32 factorY;
+    /* 0x28 */ u8 pad28[8];
+    /* 0x30 */ s16 autoSpeedX;
+    /* 0x32 */ s16 autoSpeedY;
+    /* 0x34 */ u8 pad34[6];
+    /* 0x3A */ u8 reverseX;
+    /* 0x3B */ u8 reverseY;
+} LayerScrollFields;
+
+/* Comes just before the three sets; its own class is not known. */
+s32 GetObjectField20(LayerScrollFields *o) {
+    return o->factorX;
 }
 
-/* Setter trampoline: u8 -> entity+0x3B. */
-void SetEntityStateByte3B(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[1] = value;
+void SetLayerReverseScrollY(LayerScrollFields *layer, u8 value) {
+    layer->reverseY = value;
 }
 
-/* Setter trampoline: u8 -> entity+0x3A. */
-void SetEntityStateByte3A(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[0] = value;
+void SetLayerReverseScrollX(LayerScrollFields *layer, u8 value) {
+    layer->reverseX = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x32 (moveMarkerY low half). */
-void SetEntityMoveMarkerYOffset(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[1] = value;
+void SetLayerAutoScrollSpeedY(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedY = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x30 (moveCallbackY low half). */
-void SetEntityMoveCallbackYOffset(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[0] = value;
+void SetLayerAutoScrollSpeedX(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedX = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x24 (moveMarkerX). */
-void SetEntityMoveMarkerX(SpriteEntity *e, s32 value) {
-    e->base.moveMarkerX = value;
+void SetLayerScrollFactorY(LayerScrollFields *layer, s32 value) {
+    layer->factorY = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x20 (renderCallback fn ptr). */
-void SetEntityRenderCallbackPtr(SpriteEntity *e, s32 value) {
-    e->base.renderCallback = (EntityCallback)value;
+void SetLayerScrollFactorX(LayerScrollFields *layer, s32 value) {
+    layer->factorX = value;
 }
 
-/* Getter trampoline: returns entity+0x1C (renderMarker). */
-s32 GetEntityRenderMarker(SpriteEntity *e) {
-    return e->base.renderMarker;
+s32 GetLayerField1C(LayerScrollFields *layer) {
+    return layer->field1C;
 }
 
-/* Second of three identical accessor sets (see GetEntityRenderCallbackPtr). Setter
- * trampoline: u8 -> entity+0x3B. */
-void SetEntityStateByte3B_80020124(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[1] = value;
+void SetLayerReverseScrollY_80020124(LayerScrollFields *layer, u8 value) {
+    layer->reverseY = value;
 }
 
-/* Setter trampoline: u8 -> entity+0x3A. */
-void SetEntityStateByte3A_8002012c(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[0] = value;
+void SetLayerReverseScrollX_8002012c(LayerScrollFields *layer, u8 value) {
+    layer->reverseX = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x32. */
-void SetEntityMoveMarkerYOffset_80020134(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[1] = value;
+void SetLayerAutoScrollSpeedY_80020134(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedY = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x30. */
-void SetEntityMoveCallbackYOffset_8002013c(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[0] = value;
+void SetLayerAutoScrollSpeedX_8002013c(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedX = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x24. */
-void SetEntityMoveMarkerX_80020144(SpriteEntity *e, s32 value) {
-    e->base.moveMarkerX = value;
+void SetLayerScrollFactorY_80020144(LayerScrollFields *layer, s32 value) {
+    layer->factorY = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x20. */
-void SetEntityRenderCallbackPtr_8002014c(SpriteEntity *e, s32 value) {
-    e->base.renderCallback = (EntityCallback)value;
+void SetLayerScrollFactorX_8002014c(LayerScrollFields *layer, s32 value) {
+    layer->factorX = value;
 }
 
-/* Getter trampoline: returns entity+0x1C. */
-s32 GetEntityRenderMarker_80020154(SpriteEntity *e) {
-    return e->base.renderMarker;
+s32 GetLayerField1C_80020154(LayerScrollFields *layer) {
+    return layer->field1C;
 }
 
-/* Third of three identical accessor sets (see GetEntityRenderCallbackPtr). Setter
- * trampoline: u8 -> entity+0x3B. */
-void SetEntityStateByte3B_80020160(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[1] = value;
+void SetLayerReverseScrollY_80020160(LayerScrollFields *layer, u8 value) {
+    layer->reverseY = value;
 }
 
-/* Setter trampoline: u8 -> entity+0x3A. */
-void SetEntityStateByte3A_80020168(SpriteEntity *e, u8 value) {
-    ((u8 *)&e->base.renderOffsetY)[0] = value;
+void SetLayerReverseScrollX_80020168(LayerScrollFields *layer, u8 value) {
+    layer->reverseX = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x32. */
-void SetEntityMoveMarkerYOffset_80020170(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[1] = value;
+void SetLayerAutoScrollSpeedY_80020170(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedY = value;
 }
 
-/* Setter trampoline: s16 -> entity+0x30. */
-void SetEntityMoveCallbackYOffset_80020178(SpriteEntity *e, s16 value) {
-    ((s16 *)&e->base.moveCallbackY)[0] = value;
+void SetLayerAutoScrollSpeedX_80020178(LayerScrollFields *layer, s16 value) {
+    layer->autoSpeedX = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x24. */
-void SetEntityMoveMarkerX_80020180(SpriteEntity *e, s32 value) {
-    e->base.moveMarkerX = value;
+void SetLayerScrollFactorY_80020180(LayerScrollFields *layer, s32 value) {
+    layer->factorY = value;
 }
 
-/* Setter trampoline: s32 -> entity+0x20. */
-void SetEntityRenderCallbackPtr_80020188(SpriteEntity *e, s32 value) {
-    e->base.renderCallback = (EntityCallback)value;
+void SetLayerScrollFactorX_80020188(LayerScrollFields *layer, s32 value) {
+    layer->factorX = value;
 }
 
-/* Getter trampoline: returns entity+0x1C. */
-s32 GetEntityRenderMarker_80020190(SpriteEntity *e) {
-    return e->base.renderMarker;
+s32 GetLayerField1C_80020190(LayerScrollFields *layer) {
+    return layer->field1C;
 }
 
 /* Getter: returns the entity's decoded pixel buffer pointer (+0xB0

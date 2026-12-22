@@ -1627,8 +1627,7 @@
 0x800802AC |   124 | Game/GAMELOOP   | entity_init     | EntityType093_BonusClayball_Init
 0x80080328 |   112 | Game/GAMELOOP   | entity_init     | EntityType002_Clayball_Init
 0x80080398 |   112 | Game/GAMELOOP   | entity_init     | EntityType022_EnemyCluster_Init
-0x80080408 |    24 | Game/GAMELOOP   | entity_init     | EntityType007_ItemCollectible_Init
-0x80080430 |    72 | Game/GAMELOOP   | -               | SpawnRandomColorDecorEntity
+0x80080408 |   112 | Game/GAMELOOP   | entity_init     | EntityType007_ItemCollectible_Init
 0x80080478 |   112 | Game/GAMELOOP   | entity_init     | EntityType011_Collectible_Init
 0x800804E8 |   112 | Game/GAMELOOP   | entity_init     | EntityType009_CheckpointFlag_Init
 0x80080558 |   112 | Game/GAMELOOP   | entity_init     | EntityType023_EnemyCluster_Init
@@ -1637,12 +1636,10 @@
 0x800806A8 |   112 | Game/GAMELOOP   | entity_init     | EntityType029_Enemy_Init
 0x80080718 |   112 | Game/GAMELOOP   | entity_init     | EntityType061_Sparkle_Init
 0x80080788 |   112 | Game/GAMELOOP   | entity_init     | EntityType069_FadeableDecor_Init
-0x800807F8 |    24 | Game/GAMELOOP   | entity_init     | EntityType070_PathDecor_Init
-0x80080820 |    72 | Game/GAMELOOP   | -               | SpawnPathDecor1Entity
+0x800807F8 |   112 | Game/GAMELOOP   | entity_init     | EntityType070_PathDecor_Init
 0x80080868 |   112 | Game/GAMELOOP   | entity_init     | EntityType072_AnimatedDecor_Init
 0x800808D8 |   112 | Game/GAMELOOP   | entity_init     | EntityType075_SimpleDecor_Init
-0x80080948 |    24 | Game/GAMELOOP   | menu            | EntityType079_RandomizedMenu_Init
-0x80080970 |    72 | Game/GAMELOOP   | -               | SpawnPathDecor2Entity
+0x80080948 |   112 | Game/GAMELOOP   | menu            | EntityType079_RandomizedMenu_Init
 0x800809B8 |   112 | Game/GAMELOOP   | menu            | EntityType080_TimerMenu_Init
 0x80080A28 |   112 | Game/GAMELOOP   | entity_init     | EntityType081_PathDecorAlt_Init
 0x80080A98 |    96 | Game/GAMELOOP   | entity_init     | EntityType083_InteractiveDecor_Init
@@ -1673,7 +1670,7 @@
 0x8008150C |  1696 | Game/GAMELOOP   | level           | RemapEntityTypesForLevel
 0x80081BAC |    96 | Game/GAMELOOP   | level           | LoadLevelSpriteAssets
 0x80081C0C |    40 | Game/GAMELOOP   | -               | GetSlopeHeightAtSubpixel
-0x80081C34 |   216 | Game/GAMELOOP   | -               | SetPlayerVehicleSpeed
+0x80081C34 |   216 | Game/GAMELOOP   | -               | SetGameStateInput
 0x80081D0C |   376 | Game/GAMELOOP   | -               | SpawnEntitiesAlternateSystem
 0x80081E84 |    60 | Game/GAMELOOP   | -               | ClearAlternateEntitySpawnFlags
 0x80081EC0 |    92 | Game/GAMELOOP   | -               | AddToDepthBucket

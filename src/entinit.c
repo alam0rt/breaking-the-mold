@@ -833,29 +833,28 @@ u8 GetSlopeHeightAtSubpixel(Entity *unused, u32 tileType, u32 subpixel) {
     return SLOPE_HEIGHT_TABLE[tileType & 0xFF][subpixel & 0xF];
 }
 
-/* Sets the player's current speed (entity+0x140) and propagates it to the
- * attached vehicle (entity+0x2C -> +0x100) and HUD speed slot (entity+0x14C
- * -> +0x1C). The chain of GetLevelFlags() calls is a side-effect dispatch
- * (each call also runs callback hooks on the level-flags object) that gates
- * whether the vehicle copy actually happens for special level modes. */
-void SetPlayerVehicleSpeed(PlayerVehicleEntity *entity, s32 speed) {
-    PlayerVehicleHud *other;
-    u8 *ptr;
-    entity->speed = speed;
-    if (entity->vehicle) {
-        ptr = entity->levelFlagsContext;
-        if (GetLevelFlags(ptr) & 0x400) goto store;
-        if (GetLevelFlags(ptr) & 0x200) goto store;
-        if (GetLevelFlags(ptr) & 0x2000) goto store;
-        if (GetLevelFlags(ptr) & 0x100) goto store;
-        if (GetLevelFlags(ptr) & 0x10) goto store;
-        GetLevelFlags(ptr);
+/* Points the game at a controller: stores it in GameState and passes it on to
+ * the player (+0x100) and the HUD (+0x1C). The level-flag tests change nothing,
+ * since every path hands it to the player. Inlined in the original, so this
+ * copy is never called. */
+void SetGameStateInput(GameState *gs, InputState *input) {
+    u8 *hud;
+    u8 *level;
+    gs->input_state_ptr = input;
+    if (gs->player_entity_alt) {
+        level = (u8 *)&gs->level_context;
+        if (GetLevelFlags(level) & 0x400) goto store;
+        if (GetLevelFlags(level) & 0x200) goto store;
+        if (GetLevelFlags(level) & 0x2000) goto store;
+        if (GetLevelFlags(level) & 0x100) goto store;
+        if (GetLevelFlags(level) & 0x10) goto store;
+        GetLevelFlags(level);
 store:
-        entity->vehicle->speed = entity->speed;
+        *(InputState **)((u8 *)gs->player_entity_alt + 0x100) = gs->input_state_ptr;
     }
-    other = entity->hud;
-    if (other) {
-        other->speed = entity->speed;
+    hud = gs->hud_entity_ptr;
+    if (hud) {
+        *(InputState **)(hud + 0x1C) = gs->input_state_ptr;
     }
 }
 
