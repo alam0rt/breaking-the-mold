@@ -378,7 +378,7 @@ or `reference/` doc each:
 | `prim.c` | GPU primitive pool allocator | `AllocPrim8/20/24/…` ring/pool; `rendering-order.md` covers z-order, not pool lifetime |
 | `layer.c`, `spracc.c`, `sprset.c` | Runtime render-slot / sprite-object accessors | `sprites.md` documents the on-disk RLE format, not the runtime accessor/render-slot layer |
 | `results.c` | End-of-level results / score-tally screen | `hud-system-complete.md` covers in-game HUD only |
-| `gstate.c`, `gstctor.c`, `playdtor.c`, `edtor.c` | GameState + entity construct/destruct lifecycle | `gamestate-field-analysis.md` covers struct layout, not init/teardown or the destructor dispatch table |
+| `gstate.c`, `gstctor.c`, `soar.c`, `hud.c` (destructors) | GameState + entity construct/destruct lifecycle | `gamestate-field-analysis.md` covers struct layout, not init/teardown or the destructor dispatch table |
 | `vibrate.c` | Controller vibration / rumble | not covered by `input-system-complete.md` |
 | `blbmem.c`, `blbacc.c` | Runtime BLB asset memory lifetime | `blb/` docs cover the on-disk format, not the in-RAM alloc/free path |
 | `effects.c` | Effect / particle entity dispatch | only a planning doc exists (`plans/effects-dispatch-family.md`); promote to a `systems/` doc |

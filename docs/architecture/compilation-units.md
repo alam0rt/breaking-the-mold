@@ -6,6 +6,82 @@ tags: [compilation-units, link-order, file-boundaries, ghidra, rodata, psyq, glo
 
 # Recovered Compilation-Unit Structure (SLES-01090)
 
+> **Updated 2026-12-22.** The game is C++, and the compiler left marks at the end
+> of most original source files. Section 0 gives those boundaries; `src/` and
+> `SLES_010.90.jsonnet` now follow them. Sections 1-5 are the earlier analysis
+> (2026-06/07), kept for its method and for the PSY-Q part. Where they disagree
+> with section 0, section 0 is right. File *names* are ours; only the boundaries
+> come from the binary.
+
+## 0. Original source files
+
+### The evidence
+
+Run `tools/analysis/tu_boundaries.py` (add `--compare` for the baselines).
+
+1. **Private copies of the base entity class.** gcc 2.7.2 writes a class's inline
+   virtual functions out at the end of every source file that needs them: two
+   empty functions, a 13-instruction destructor, then that file's own `operator
+   delete`. This group occurs 18 times. Nothing in one file ever uses another
+   file's copy.
+2. **File-local data.** 23 jump tables and 188 pooled member-pointer constants
+   are each used by one file only, and appear in memory in file order.
+3. **The string `"END2"`.** It occurs 17 times in `.sdata`, once per file from the
+   HUD on. Most copies are never used, which is what an inline function in a
+   shared header leaves behind. Each copy comes before its own file's constants
+   and after the previous file's.
+
+How strong is each one? Test 2 alone is weak on the exact address: random
+boundaries break it 11.4 times on average, but 7 of 500 random sets do not break
+it at all, and moving every boundary back 0x800 bytes does not either. The exact
+addresses rest on 1; 3 confirms the count and the order independently.
+
+### The files
+
+| Text range | Our file(s) | Contents |
+|---|---|---|
+| `800131F0-80020848` | gfx, prim, vram, vibrate, sprite, spracc, nullfn, layer, entity, sprset, anim | graphics and entity core (*) |
+| `80020848-80025994` | blb | world: entity lists, collision, camera |
+| `80025994-8002C808` | hud | player state, passwords, HUD, pause menu |
+| `8002C808-80030D0C` | pickups | path/decor entities, pickups |
+| `80030D0C-800389DC` | effects | particles, grid, ripple, beams |
+| `800389DC-8003A394` | gamecd, movie | CD access, movie playback (*) |
+| `8003A394-80041498` | enemies | enemies |
+| `80041498-80045EE4` | objects | text boxes, triggers, switches, fire hazards |
+| `80045EE4-80046D58` | platforms | floating platforms, flying bird |
+| `80046D58-8004F098` | bosses | bosses and their particles |
+| `8004F098-80055790` | shots | sine helpers, projectiles, Joe-Head-Joe's balls |
+| `80055790-800596A4` | clayball | path followers, clayballs, circular platform |
+| `800596A4-8006EDB8` | player, playst | the player; one original file, still two of ours |
+| `8006EDB8-80070578` | glide | Glide |
+| `80070578-80073338` | soar | Soar |
+| `80073338-80074100` | runn | Runn |
+| `80074100-80074F98` | finn | Finn |
+| `80074F98-8007A150` | menu, passwd, results, ending | menus; one original file, still four of ours |
+| `8007A150-800828B0` | level, blbacc, sound, gstate, lvlload, entinit, cheats | level data, sound, loading, spawning (*) |
+| `800828B0-` | main | `main()`, debug menu |
+
+(*) More than one original file is likely. A file that does not use the entity
+class leaves no group, so these marks cannot separate such files. For
+gamecd/movie the `"END2"` test does show a cut: enemies' copy comes after
+their data. The gamecd/movie address `80039150` and `8003A394` itself come from
+function names and calls, not from a mark. In the same way the last copy
+separates level, blbacc and sound from lvlload, entinit and cheats, somewhere in
+`8007BFB8-8007D1D0`.
+
+### What the move corrected
+
+- `InitFadeOverlayEntity` starts at `0x80027FD8`; we had it 0x30 bytes late, in the
+  middle of the function.
+- `DestroyEntityWithFlags` starts at `0x80074028`, where its vtable points; the
+  instruction before belongs to a small setter.
+- Eight tiny functions in runn and finn (`NopStub_*`, `*GetInput`, `*SetInput`)
+  were glued to the ends of their neighbours.
+- `InitEndingSequence` is not about the ending: it is a second copy of the
+  `LevelDataContext` constructor, next to `InitLevelDataContext`. Not renamed yet.
+
+---
+
 **Date:** 2026-06-14
 **Method:** Ghidra link-order analysis (rodata→text cross-reference) + ordered
 function-name clustering + PSY-Q library `*_OBJ_*` boundary markers, cross-checked

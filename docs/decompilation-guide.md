@@ -225,14 +225,14 @@ Suggested order (highest leverage first):
 3. **Entity core** — `entity.c`/`entinit.c` (spawn, the entity callback dispatch
    table, `EntitySetState`, `SetEntitySpriteId`) and the entity-vs-entity collision
    path (`DispatchEventToCollidingEntity`). Most gameplay code dispatches through here.
-4. **Player** — `player.c`/`playst.c`/`playdtor.c`. This is a large block of state
+4. **Player** — `player.c`/`playst.c`. This is a large block of state
    callbacks; use [`reference/player-callback-inventory.md`](reference/player-callback-inventory.md)
    as the worklist. Within a cluster, start with the callback that has the most
    incoming call-sites — easier to verify against the original once decomp'd.
-5. **Enemies / bosses** — `enemies.c`, `bosses.c`, `vehicle.c`, `clayball.c`. These
+5. **Enemies / bosses** — `enemies.c`, `objects.c`, `platforms.c`, `bosses.c`, `shots.c`, `clayball.c`, and the vehicles `glide.c`, `soar.c`, `runn.c`, `finn.c`. These
    depend on the entity core (3) and often the player (4).
 6. **Polish / standalone** — `hud.c`, `menu.c`, `passwd.c`, `results.c`, `ending.c`,
-   `movie.c`, `sound.c`, `effects.c`, `decor.c`, `pickups.c`. Mostly off the per-frame
+   `movie.c`, `sound.c`, `effects.c`, `pickups.c`. Mostly off the per-frame
    hot path; can land in any order.
 
 Verification gate: run `make check` (SHA1 byte-match) after each function lands,

@@ -1303,7 +1303,7 @@ add small symbols to `sbss_entries` caused linker errors:
 relocation truncated to fit: R_MIPS_GPREL16 against `g_pBlbHeapBase'
 ```
 
-This occurs in `src/Game/VEHICLE/vehicle.c` where `g_pBlbHeapBase`
+This occurs in `src/soar.c`/`src/finn.c` (formerly `vehicle.c`) where `g_pBlbHeapBase`
 (also `extern void *`, also size 4) is accessed. Even though
 `g_pBlbHeapBase` *is* in `.sdata` at `gp+0` (so the relocation should
 fit), the link fails — likely because the linker tracks small-data

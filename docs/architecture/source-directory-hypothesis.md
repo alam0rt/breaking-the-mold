@@ -103,7 +103,7 @@ src/
 
   objects/
     collectibles.c       # orbs, swirly-q, powerups, clayballs, result tallies
-    decor.c              # decorative/path decor entities
+    pickups.c            # path/decor entities and pickups (one original file)
     platforms.c          # moving/circular/path platforms
     particles.c          # debris, dust, sparkles, sprite particles
     projectiles.c        # homing/projectile spawns and movement
