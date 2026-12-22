@@ -1082,7 +1082,7 @@ void InitPlayerSpawnPosition(u8 *entity) {
     *(s16 *)(entity + 0x118) = (pos[1] << 4) + 0xF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", InitLayersAndTileState);
+INCLUDE_ASM("build/cxx", InitLayersAndTileState); /* src/cxx/level_layers.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", InitTileAttributeState);
 

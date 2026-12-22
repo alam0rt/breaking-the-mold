@@ -265,7 +265,7 @@ void SetEntityFacingDirection(Entity *e, s32 left);
 void SetupEntityScaleCallbacks(Entity *e);
 }
 /* Where and what to spawn, from the level data. */
-struct SpawnDef { u8 p00[8]; s16 x, y; s32 group; u8 p10[2]; u16 type; u8 p14[2], flags; };
+struct SpawnDef { u8 p00[8]; s16 x, y; s32 group; u16 once; u16 type; u8 p14[2], flags; };
 /* The camera position as this layer depth sees it. */
 inline s16 Placed::ScrollX() {
     if (parallax == 0x10000) return g_pGameState->camX;

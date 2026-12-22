@@ -116,7 +116,7 @@ void SetEntityFacingDirection(Entity *e, s32 dir);
 
 INCLUDE_ASM("asm/nonmatchings/platforms", InitFloatingPlatformEntity);
 
-INCLUDE_ASM("asm/nonmatchings/platforms", CollectibleScaledTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleScaledTickCallback); /* src/cxx/breakables.cc */
 
 s32 EntityEventHandlerWalkWithTimer(EnemyTimerStateEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;

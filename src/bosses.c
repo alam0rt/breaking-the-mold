@@ -374,7 +374,7 @@ void EntityTickWithShortTimer(Entity *e) {
     EntityUpdateCallback(e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageEventHandler);
+INCLUDE_ASM("build/cxx", MonkeyMageEventHandler); /* src/cxx/bosses.cc */
 
 s32 MonkeyMageEventHandlerWithComplete(Entity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -1346,7 +1346,7 @@ void JoeHeadJoeBossDestructor(JoeHeadJoeEntity *entity, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeUpdateWithCollisionCheck);
+INCLUDE_ASM("build/cxx", JoeHeadJoeUpdateWithCollisionCheck); /* src/cxx/breakables.cc */
 
 void JoeHeadJoe_CheckAttackAndUpdate(Entity *e) {
     JoeHeadJoeEntity *entity = (JoeHeadJoeEntity *)e;
