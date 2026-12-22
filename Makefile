@@ -467,7 +467,8 @@ $(BUILD_DIR)/cxx/%.stamp: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh) to
 	@$(PYTHON) tools/cxx_functions.py $< $(@:.stamp=.maspsx.s) $(BUILD_DIR)/cxx
 	@touch $@
 
-$(BUILD_DIR)/src/playst.o: $(BUILD_DIR)/cxx/player_platform.stamp
+# src/cxx/foo.cc and src/cxx/foo_*.cc are included by src/foo.c.
+$(foreach s,$(CXX_SRCS),$(eval $(BUILD_DIR)/src/$(firstword $(subst _, ,$(basename $(notdir $(s))))).o: $(BUILD_DIR)/cxx/$(basename $(notdir $(s))).stamp))
 
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script

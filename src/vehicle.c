@@ -242,7 +242,7 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", RunnEntityDamageEffect);
 /* RunnState_DeathAdvanceLevel @ 0x80072FC4 - clears tick/render slots to zero
  * + sets gs+0x146; the ROM uses a 0x20 frame with the slot scratch at sp+0x4
  * that no CallbackSlot/PadSlot/Tripad variant reproduces. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/vehicle", RunnState_DeathAdvanceLevel);
+INCLUDE_ASM("build/cxx", RunnState_DeathAdvanceLevel); /* src/cxx/vehicle.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", EntityEnterAnimatedIdleState);
 
@@ -409,7 +409,7 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FinnState_Spawn);
  * won't reproduce (pinning $2 hoists the fn load and breaks the share;
  * unpinned colors fn $v1). Permuter territory per the heterogeneous-installer
  * coloring wall. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/vehicle", FinnSetTurnState);
+INCLUDE_ASM("build/cxx", FinnSetTurnState); /* src/cxx/vehicle.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", FinnSetInitState);
 

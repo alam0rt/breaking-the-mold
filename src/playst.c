@@ -386,48 +386,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerTickCallback);
  * 0x200..0x2FF); otherwise the short timer (+0x139) decrements and, on expiry,
  * hands off to PlayerState_IdleLookAround (marker/fn @ D_800A5DA8, reroll
  * 0x30..0xAF). Both hand-offs share a single EntitySetState tail, then
- * PlayerTickCallback.
- *
- * SHELVED -- one instruction from a match. The verified C below reproduces
- * the outer/inner branch structure+polarity, the early per-arm `base =
- * &e->sprite.base` arg setup (pinned $a0, matching the target's schedule of
- * arg setup ahead of the reroll store), and every register assignment. The
- * lone residual: the long-timer reroll `(rand() & 0x100) + 0x200` -- cc1's
- * combine pass proves the AND and the added constant's bits never overlap
- * and canonicalizes the ADD into an OR (`ori`), but the target keeps a real
- * `addiu`. Confirmed NOT source-reachable: tried commuted operands, an
- * intervening named/pinned temp, a shift+multiply reformulation (folds back
- * to the same AND by constant propagation), and reordering relative to the
- * `base` assignment -- cc1 reaches the identical canonical RTL every time
- * and always emits `ori`. Equivalent C (parked in
- * nonmatchings/PlayerState_IdleRandom):
- *   extern s32 rand(void);
- *   u32 PlayerIdleAnimAMarker asm("D_800A5DA0");
- *   EntityCallback PlayerIdleAnimAFn asm("D_800A5DA4");
- *   u32 PlayerIdleAnimBMarker asm("D_800A5DA8");
- *   EntityCallback PlayerIdleAnimBFn asm("D_800A5DAC");
- *   void PlayerState_IdleRandom(PlayerEntity *e) {
- *       u32 marker; EntityCallback fn; u16 reroll;
- *       Entity *base;
- *       e->fidgetTimerLong -= 1;
- *       if (e->fidgetTimerLong == 0) {
- *           base = &e->sprite.base;
- *           reroll = (rand() & 0x100) + 0x200;  // target: addiu; cc1: ori
- *           marker = PlayerIdleAnimAMarker; fn = PlayerIdleAnimAFn;
- *           e->fidgetTimerLong = reroll;
- *       } else {
- *           e->fidgetTimerShort -= 1;
- *           if (e->fidgetTimerShort != 0) goto skip;
- *           base = &e->sprite.base;
- *           reroll = (rand() & 0x7F) + 0x30;
- *           marker = PlayerIdleAnimBMarker; fn = PlayerIdleAnimBFn;
- *           e->fidgetTimerShort = reroll;
- *       }
- *       EntitySetState(base, marker, fn);
- *   skip:
- *       PlayerTickCallback(e);
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_IdleRandom);
+ * PlayerTickCallback. */
+INCLUDE_ASM("build/cxx", PlayerState_IdleRandom); /* src/cxx/playst.cc */
 
 
 void PlayerState_FrameCountTick(PlayerEntity *e) {
@@ -1392,56 +1352,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_HorizontalWallCollision);
 /* Vertical collision resolution: probes 7px above the player's feet for a
  * ground/ceiling collision (result byte in [1,0x3B]); if none, probes 2px
  * below. On a hit, snaps worldY to the collision-adjusted value returned by
- * PlayerApplyPositionWithCollision (passing the collision type through).
- *
- * SHELVED as asm: the C below reproduces the exact 0xB8-byte algorithm but
- * gcc 2.7.2 coalesces the boolean into v0 (target keeps it in v1 with an
- * extra `move v0,v1`) and defers the call-arg (a2=worldX / a3=y) setup to the
- * merge point instead of pre-positioning it in each predecessor. Both are
- * register-allocation/coalescing residuals that no source restructuring
- * (&&, explicit two-if, ternary, goto tail-merge; u8/u32 collType) could
- * dislodge, so the original asm is retained to preserve the byte-match.
- * ALSO TRIED (2026-07-03, hard-reg-pin arsenal from PlayerState_DebugCameraTick
- * et al.): pinning the boolean to $v1 with a second $v0-pinned `cond = boolVal;`
- * copy, plus FSM_KEEP_LIVE barriers on both -- cc1's compare-and-branch peephole
- * uses whichever register holds the value at the branch regardless of which
- * named/pinned pseudo it's assigned through, and always elides the trivial
- * copy since nothing else ever needs `cond` in a distinct register. Confirms
- * the original verdict from a different angle: not source-reachable.
- *
- * extern u16 PlayerApplyPositionWithCollision(void *e, u32 collType,
- *                                             s16 x, s16 y);
- * void PlayerCallback_VerticalCollisionCheck(SpriteEntity *e) {
- *     u32 collType;
- *     s32 cond1;
- *     s32 cond2;
- *     s16 y;
- *
- *     collType = EntityApplyMovementCallbacks((Entity *)e, e->base.worldX,
- *                    (s16)(e->base.worldY - 7)) & 0xFF;
- *     cond1 = 0;
- *     if (collType != 0) {
- *         cond1 = collType < 0x3C;
- *     }
- *     if (cond1 != 0) {
- *         y = e->base.worldY - 7;
- *         goto apply;
- *     }
- *     collType = EntityApplyMovementCallbacks((Entity *)e, e->base.worldX,
- *                    (s16)(e->base.worldY + 2)) & 0xFF;
- *     cond2 = 0;
- *     if (collType != 0) {
- *         cond2 = collType < 0x3C;
- *     }
- *     if (cond2 != 0) {
- *         y = e->base.worldY + 2;
- * apply:
- *         e->base.worldY = PlayerApplyPositionWithCollision(e, collType,
- *                              e->base.worldX, y);
- *     }
- * }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_VerticalCollisionCheck);
+ * PlayerApplyPositionWithCollision (passing the collision type through). */
+INCLUDE_ASM("build/cxx", PlayerCallback_VerticalCollisionCheck); /* src/cxx/playst.cc */
 
 /* PlayerCallback_RidingPlatformPhysics: unit spans 0x80061934..0x800625B4 —
  * absorbs former split symbols PlayerCallback_ProcessBounceWrapper1,
@@ -2444,57 +2356,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_DeathStart);
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_Death);
 
-/*
- * PlayerState_LevelExitTeleporter (0x8006A214, 0xFC) — SHELVED (installer
- * frame-padding coin-flip). Verified C below reproduces the exact algorithm;
- * the compiled body is instruction-identical to the original EXCEPT the stack
- * frame: gcc-2.7.2 packs the reused 8-byte CallbackSlot staging temp tightly
- * (frame 0x30, temp@0x14, s0@0x20), while the original reserves 0x18 extra
- * bytes of dead padding (frame 0x48, temp@0x14, 28-byte gap 0x1C-0x37, s0@0x38).
- * The frame-size delta cascades into uniform s/i prologue/epilogue offset diffs;
- * there is no within-body diff. Frame padding on these marker-installer routines
- * is a non-source-reachable gcc coin-flip (see the PlayerStateInit_* family),
- * so the asm is retained to preserve the byte-match. The fn-pointer register
- * (target v1) is pinned with `register ... asm("$3")` as in
- * PlayerCallback_ClimbPoleFallEventHandler.
- *
- * void PlayerState_LevelExitTeleporter(PlayerEntity *e) {
- *     PadSlot slot;
- *     void *p;
- *     void *q;
- *
- *     *(u8 *)((u8 *)e + 0x1B2) = 1;
- *     StopCDStreaming();
- *     p = *(void **)((u8 *)e + 0x168);
- *     if (p != NULL) {
- *         *(u8 *)((u8 *)p + 0x2C) = 1;
- *         *(void **)((u8 *)e + 0x168) = NULL;
- *     }
- *     *(u8 *)((u8 *)e + 0x128) = 0;
- *     *(u32 *)((u8 *)e + 0x10C) = 0;
- *     *(u32 *)((u8 *)e + 0x110) = 0;
- *
- *     slot.s.markerLo = 0;
- *     slot.s.markerHi = -1;
- *     {
- *         register void (*fn)() asm("$3") = (void (*)())EntityUpdateCallback;
- *         slot.s.fn = fn;
- *     }
- *     *(CallbackSlot *)&e->sprite.base.tickMarker = slot.s;
- *     slot.s.markerLo = 0; slot.s.markerHi = 0; slot.s.fn = 0;
- *     *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
- *     slot.s.markerLo = 0; slot.s.markerHi = 0; slot.s.fn = 0;
- *     *(CallbackSlot *)&e->inputStateMarker = slot.s;
- *     slot.s.markerLo = 0; slot.s.markerHi = 0; slot.s.fn = 0;
- *     *(CallbackSlot *)&e->sprite.base.renderMarker = slot.s;
- *
- *     SetAnimationTargetFrameIndex((Entity *)e, e->sprite.currentFrame);
- *     EntitySetRenderFlags((Entity *)e, 0);
- *     q = *(void **)((u8 *)e + 0x34);
- *     *(u8 *)((u8 *)q + 0xA) = 0;
- * }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LevelExitTeleporter);
+INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc */
 
 extern void EntitySetCallback(Entity *e, u32 marker, EntityCallback fn);
 u32 PlayerHiddenIdleMarker asm("D_800A5F14");
@@ -2504,50 +2366,8 @@ EntityCallback PlayerHiddenIdleFn asm("D_800A5F18");
  * parks the FSM: sets bounce_active_flag, installs EntityUpdateCallback as
  * tick and PlayerEvent_ZoneTriggerHandler as event slot, zeroes the input
  * (+0x104) and render (+0x1C) slots, freezes the anim frame, hides render +
- * sprite (spriteContext->enabled=0), then EntitySetCallback(HiddenIdle pair).
- *
- * SHELVED. Corrects the prior note's diagnosis: the "4-instr prologue
- * rotation" was actually a missing 16 bytes of frame -- a SECOND, unused
- * PadSlot-sized local (`volatile PadSlot unused;`, needed to defeat dead-
- * store elimination) reproduces the target's 0x38 frame exactly, the same
- * "dead pad" idiom as PlayerStateInit_DuckIdle/PlayerStateInit_ContinueShootRunning.
- * With that fixed, the only residual is scheduling: target computes BOTH
- * fn-address temps (tick's `lui a0/addiu a0` AND event's `lui a3/addiu a3`)
- * before the g_pGameState load + `li v0,1` flag-store block; cc1 always
- * defers one of the two (whichever isn't immediately reused) until right
- * before its first use, and reuses that temp's now-dead register for the
- * -1 marker constant instead of allocating a fresh one. Pinning tickFn to
- * $a0 fixes exactly that first block, but the pinned pseudo's extended
- * hard-reg lifetime then perturbs an unrelated tail choice (ctx computed
- * into a reused $s0 instead of $v0) -- a net wash, not source-reachable
- * without a coupled pin covering both temps + the tail, which was not
- * found. Equivalent C (parked in nonmatchings/PlayerState_HideAndClearBounce):
- *   typedef void (*BareFn)();
- *   void PlayerState_HideAndClearBounce(PlayerEntity *e) {
- *       PadSlot slot;
- *       volatile PadSlot unused;
- *       BareFn tickFn, eventFn;
- *       GameState *gs;
- *       RenderSprite *ctx;
- *       tickFn = (BareFn)EntityUpdateCallback;
- *       eventFn = (BareFn)PlayerEvent_ZoneTriggerHandler;
- *       gs = g_pGameState;
- *       gs->bounce_active_flag = 1;
- *       slot.s.markerLo = 0; slot.s.markerHi = -1; slot.s.fn = tickFn;
- *       *(CallbackSlot *)&e->sprite.base.tickMarker = slot.s;
- *       slot.s.markerLo = 0; slot.s.markerHi = -1; slot.s.fn = eventFn;
- *       *(CallbackSlot *)&e->sprite.base.eventMarker = slot.s;
- *       slot.s.markerLo = 0; slot.s.markerHi = 0; slot.s.fn = 0;
- *       *(CallbackSlot *)&e->inputStateMarker = slot.s;
- *       slot.s.markerLo = 0; slot.s.markerHi = 0; slot.s.fn = 0;
- *       *(CallbackSlot *)&e->sprite.base.renderMarker = slot.s;
- *       SetAnimationTargetFrameIndex((Entity *)e, e->sprite.currentFrame);
- *       EntitySetRenderFlags((Entity *)e, 0);
- *       ctx = (RenderSprite *)e->sprite.base.spriteContext;
- *       EntitySetCallback((Entity *)e, PlayerHiddenIdleMarker, PlayerHiddenIdleFn);
- *       ctx->enabled = 0;
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_HideAndClearBounce);
+ * sprite (spriteContext->enabled=0), then EntitySetCallback(HiddenIdle pair). */
+INCLUDE_ASM("build/cxx", PlayerState_HideAndClearBounce); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_EnterLevel);
 
@@ -2940,62 +2760,7 @@ void PlayerState_PhartHeadComplete(PlayerEntity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaActivate);
 
-/*
- * UniverseEnemaKillAllEnemies (0x8006C278, 0x134) — SHELVED (register-allocation coin-flip).
- *
- * Verified C below is logically and STRUCTURALLY exact: after the `s32 off` fix
- * (forces the signed `lh` load of obj+8, killing a spurious `lhu`), the compiled
- * body is instruction-identical to the original modulo register numbers only.
- *
- * void UniverseEnemaKillAllEnemies(PlayerEntity *player) {
- *     EntityListNode *node;
- *     Entity *obj;
- *     s16 cnt;
- *     void (*fn)();
- *     s32 off;
- *     s32 rec0;
- *
- *     node = g_pGameState->collision_list_head;
- *     while (node != 0) {
- *         obj = node->entity;
- *         if (*(u16 *)((u8 *)obj + 0x12) & 4) {
- *             cnt = *(s16 *)((u8 *)obj + 0xA);
- *             if (cnt != 0) {
- *                 if (cnt > 0) {
- *                     s32 *base = *(s32 **)((u8 *)obj + *(s16 *)((u8 *)obj + 0xC));
- *                     s32 *rec = base + cnt * 2;
- *                     rec0 = rec[-2];
- *                     fn = (void (*)())rec[-1];
- *                 } else {
- *                     fn = (void (*)()) * (s32 *)((u8 *)obj + 0xC);
- *                 }
- *                 off = *(s16 *)((u8 *)obj + 8);
- *                 if (cnt > 0) {
- *                     off = (s16)rec0 + off;
- *                 }
- *                 fn((u8 *)obj + off, 0x1002, 0, player);
- *             }
- *         }
- *         node = node->next;
- *     }
- *     PLAYER_STATE_DATA->universe_enemas--;
- *     g_pGameState->checkpoint_restore_pending = 0;
- *     if (*(u8 *)((u8 *)player + 0x128) == 0) {
- *         *(u8 *)((u8 *)player + 0x128) = 1;
- *     }
- * }
- *
- * Residual (non-source-reachable): gcc-2.7.2 assigns the short-lived `rec0` to s1
- * and copies `player` into s2 *inside* the loop, leaving `fn` in caller-saved t0 —
- * 3 callee-saved regs, frame 0x28. The original copies `player` into s1 at function
- * ENTRY, then rec0->s2 and fn->s3 (with a `move t0,s3` before the call) — 4 callee-
- * saved regs, frame 0x30. This is purely which pseudo wins s1 and where the param
- * copy is inserted; no C-source lever changes it (tried u32/s16 rec0, dead-store
- * rec0=0, s32 off, struct-typed record read, for/while loop forms). Needs permuter.
- * The frame-size delta produces downstream gp-offset size-cascade i-diffs that are
- * not real within-function bugs.
- */
-INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaKillAllEnemies);
+INCLUDE_ASM("build/cxx", UniverseEnemaKillAllEnemies); /* src/cxx/playst.cc */
 
 /*
  * PlayerStateInit_SuperWillie (0x8006C3AC, 0x168) — NON-MATCHING (scheduler

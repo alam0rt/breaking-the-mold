@@ -29,7 +29,7 @@ INCLUDE_ASM("asm/nonmatchings/passwd", MenuLogoAnimEventHandler);
 
 INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuEntity);
 
-INCLUDE_ASM("asm/nonmatchings/passwd", OptionsMenuDestroyCallback);
+INCLUDE_ASM("build/cxx", OptionsMenuDestroyCallback); /* src/cxx/passwd.cc */
 
 INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuStage1);
 

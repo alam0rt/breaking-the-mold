@@ -1557,7 +1557,7 @@ void MonkeyMageDeathCallback(u8 *e) {
     g_pGameState->direct_level_load = e[0x106];
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageDestroyCallback);
+INCLUDE_ASM("build/cxx", MonkeyMageDestroyCallback); /* src/cxx/bosses.cc */
 
 void MonkeyMagePartDestroyCallback(SpriteEntity *entity, s32 flags) {
     entity->base.collisionVtable = &BOSS_SPU_CLEANUP_VTABLE;
@@ -1898,7 +1898,7 @@ void ProjectileDeactivate(u8 *e) {
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitEntity_ScaledAnimated1);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileEntityTick);
+INCLUDE_ASM("build/cxx", ProjectileEntityTick); /* src/cxx/bosses.cc */
 
 void ProjectileMoveHorizontal(u8 *e) {
     s16 x;
@@ -2050,7 +2050,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", DeathAnimationTick);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitDirectionalPositionEntity);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickCollisionNotify);
+INCLUDE_ASM("build/cxx", EntityTickCollisionNotify); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", BouncingProjectileTick);
 
@@ -2144,7 +2144,7 @@ void JoeHeadJoeState_EnterCollisionState(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeState_HideAndNotifyGameState);
+INCLUDE_ASM("build/cxx", JoeHeadJoeState_HideAndNotifyGameState); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitJoeHeadJoeBallSpiky);
 
@@ -2251,7 +2251,7 @@ void JoeHeadJoeState_IdleAfterCollision(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeClearChildFlag);
+INCLUDE_ASM("build/cxx", JoeHeadJoeClearChildFlag); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitConditionalStateEntity);
 
@@ -2497,7 +2497,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_InterpolateTimedPath);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitClockPlatformWithTimer);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityDestructor_WithChildEntityCleanup);
+INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/bosses.cc */
 
 extern u32 D_800A5CF0 asm("D_800A5CF0");
 extern EntityCallback D_800A5CF4 asm("D_800A5CF4");

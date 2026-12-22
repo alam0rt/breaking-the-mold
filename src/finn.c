@@ -258,7 +258,7 @@ void SetFinnPairValue(FinnPairEntity *e, FinnPairValue p) {
  * advanced by the offset (+ e[0x104]). Body fully derived, but cc1's root
  * register choice for the index diverges (idx->$v1 vs ROM's $a1) and cascades.
  * Permuter base kept at nonmatchings/FINNCallback_DispatchToEntityHandler. */
-INCLUDE_ASM("asm/nonmatchings/finn", FINNCallback_DispatchToEntityHandler);
+INCLUDE_ASM("build/cxx", FINNCallback_DispatchToEntityHandler); /* src/cxx/finn.cc */
 
 void GetPlayerCurrentRGB(PlayerEntity *e, u8 *o1, u8 *o2, u8 *o3) {
     *o1 = e->currentRGB[0];

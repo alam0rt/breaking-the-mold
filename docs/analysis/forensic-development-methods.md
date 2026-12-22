@@ -52,7 +52,7 @@ but the binary shows several things that only a C++ compiler generates:
 
 Tested: `PlayerCallback_IdleOnPlatform`, `PlayerCallback_RidingPlatformPhysics`
 and `PlayerCallback_WalkingOnPlatform` byte-match as ordinary C++ with no
-register pins (`src/cxx/player_platform.cc`). There are no mangled names because
+register pins (`src/cxx/playst.cc`). There are no mangled names because
 the binary carries no symbols.
 
 ---

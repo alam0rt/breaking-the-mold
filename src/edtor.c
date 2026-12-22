@@ -8,7 +8,7 @@ extern u8 ENTITY_DESTRUCTOR_TYPE0_VTABLE[] asm("D_800105CC");
 extern u8 ENTITY_DESTRUCTOR_TYPE5_VTABLE[] asm("D_800105EC");
 extern u8 ENTITY_DESTRUCTOR_SIMPLE_VTABLE[] asm("D_8001060C");
 
-INCLUDE_ASM("asm/nonmatchings/edtor", EntityDestructor_DestroyAllChildEntities);
+INCLUDE_ASM("build/cxx", EntityDestructor_DestroyAllChildEntities); /* src/cxx/edtor.cc */
 
 void func_8002C528(EditorEntity *e) {
     e->childDisabledFlag = 1;

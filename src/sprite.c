@@ -31,7 +31,7 @@ INCLUDE_ASM("asm/nonmatchings/sprite", PrepareSpriteVRAMSlotForContext);
  * here. Shelved. */
 INCLUDE_ASM("asm/nonmatchings/sprite", InitSpriteContextDefaults);
 
-INCLUDE_ASM("asm/nonmatchings/sprite", FreeTextureResource);
+INCLUDE_ASM("build/cxx", FreeTextureResource); /* src/cxx/sprite.cc */
 
 INCLUDE_ASM("asm/nonmatchings/sprite", RenderSpriteOrScaledQuad);
 

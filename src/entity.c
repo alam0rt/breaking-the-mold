@@ -473,7 +473,7 @@ extern void UpdateSpriteFrameData(SpriteEntity *entity);
  * ApplyPendingSpriteState (+ optionally UpdateSpriteFrameData). The
  * "request now, commit at one deterministic point" pattern keeps the
  * renderer from seeing half-updated state. */
-INCLUDE_ASM("asm/nonmatchings/entity", EntityUpdateCallback);
+INCLUDE_ASM("build/cxx", EntityUpdateCallback); /* src/cxx/entity.cc */
 
 /* Apply the current frame's pivot delta to worldXY then reset the delta.
  * Direction respects facing/flipY so mirroring the art doesn't translate

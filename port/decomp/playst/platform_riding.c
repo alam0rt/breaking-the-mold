@@ -4,7 +4,7 @@
  *   PlayerCallback_WalkingOnPlatform      0x80062AD4  walking on a platform
  *   PlayerCallback_IdleOnPlatform         0x80064008  jumping off a platform
  * =============================================================================
- * The byte-matching source is src/cxx/player_platform.cc (C++, cc1plus). It
+ * The byte-matching source is src/cxx/playst.cc (C++, cc1plus). It
  * cannot be compiled for the host because gcc 2.7.2's pointer-to-member layout
  * differs from the host ABI, so these are the same bodies in C. Keep the two in
  * step.

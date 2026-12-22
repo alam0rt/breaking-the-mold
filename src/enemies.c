@@ -381,12 +381,8 @@ void WalkerIdleTick(Entity *arg) {
 }
 
 /* Same 0x1001/0x1002/0x1008 switch skeleton as EntityEventHandlerIdle, plus an
- * EVT_ANIM_END countdown on +0x110 (queue at 0, SetAnimationTargetFrameIndex(-1) at 1).
- * SHELVED: register-coloring split only — TARGET births `result` in the dead
- * $a2 arg reg during the switch and copies to $s0 only across the post-tick
- * calls; cc1 here keeps `result` in $s0 throughout. Same instruction count,
- * permuter territory. */
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandler0x1001_1002_1008);
+ * EVT_ANIM_END countdown on +0x110 (queue at 0, SetAnimationTargetFrameIndex(-1) at 1). */
+INCLUDE_ASM("build/cxx", EntityEventHandler0x1001_1002_1008); /* src/cxx/enemies.cc */
 
 /* Behaviorally identical to EntityEventHandlerIdle (attack-token arbitration +
  * EVT_ANIM_END callback-queue pump) — a second copy at its own address. NAME is a
@@ -449,12 +445,8 @@ s32 EntityEventHandlerWithRandomWalk(Entity *e, u16 event, u32 unused, u32 attac
     return result;
 }
 
-/* Idle-skeleton switch + EVT_ANIM_END delay countdown (rand/SetWalk at 0,
- * SetAnimationTargetFrameIndex(-1) at 1). SHELVED: same result register-coloring split
- * as EntityEventHandler0x1001_1002_1008 — TARGET births `result` in the dead
- * $a0 arg reg during the switch and copies to $s1 across the post-tick calls;
- * cc1 keeps it in $s1 throughout. Permuter territory. */
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerWithDelayedWalk);
+/* Idle-skeleton switch + EVT_ANIM_END delay countdown (rand/SetWalk at 0, */
+INCLUDE_ASM("build/cxx", EntityEventHandlerWithDelayedWalk); /* src/cxx/enemies.cc */
 
 /* As EntityGroundSnapMovementCallback, but gated by the animation state: only
  * (re)applies the animation's position offsets when the current frame is 0 and
@@ -536,22 +528,8 @@ void WalkerState_IdleBlink(Entity *e) {
 /* Same WalkerState_Idle/Idle 3-slot install idiom (event/render-clear/tick),
  * but the event handler is chosen by rand()&1 (EntityEventHandlerWithRandomWalk
  * vs EntityEventHandlerWalk); tick is TimedSparkleCollectibleTick; sprite from
- * spriteIds[4].
- *
- * SHELVED — cc1 hoist divergence (2-instr shortfall). Target emits the naive
- * un-hoisted diamond: beqz .else (li v0,-1 = m1 in the delay slot), if-branch
- * loads RandomWalk then `j` over the else, else-branch loads Walk. With plain
- * if/else, ternary OR goto, this cc1 instead hoists the else-value (fn=Walk)
- * into the scheduling gap right after `jal rand`, then conditionally overwrites
- * with RandomWalk — no `j`, 2 instrs shorter, and the freed register cascades
- * v0/v1 -> v1/a0 coloring across every following struct-copy. The matched
- * siblings (WalkerState_Idle/Idle) only avoid this because their fn is
- * unconditional. Permuter (-j4, 240s) plateaus at score 140: its best move is
- * shoving a spurious markerLo store into the else arm to force the diamond, but
- * that is neither correct source nor a byte-match, and the permuter cannot add
- * the missing `j`+`nop`. Draft + permuter outputs kept in
- * nonmatchings/WalkerState_IdleBob. */
-INCLUDE_ASM("asm/nonmatchings/enemies", WalkerState_IdleBob);
+ * spriteIds[4]. */
+INCLUDE_ASM("build/cxx", WalkerState_IdleBob); /* src/cxx/enemies.cc */
 
 /* Walker state: second idle (spriteIds[5]). Loops from START_LOOP and arms
  * stateDelay = 3 for EntityEventHandlerWithDelayedWalk.
@@ -2596,26 +2574,8 @@ INCLUDE_ASM("asm/nonmatchings/enemies", TeleporterPortalEventHandler);
  * sprite context (active byte +0xA = 0); restores the entity's render scale
  * (0x50/0x54) from the saved value at +0x104; installs the plain update tick +
  * the portal event handler on the tick/event slots; swaps to the exit sprite
- * (0x1A2AB594) and clears the render flags.
- *
- * SHELVED (single-instruction scheduling diff): the body is fully correct and
- * every instruction matches EXCEPT the `beqz $v0` (linkedEntity null-check) delay
- * slot — cc1 fills it with the `move a0,s0` call-arg setup, while TARGET leaves it
- * `nop` and emits `move a0,s0` later (after the two fn-pointer loads). That single
- * placement shifts everything after by 4 bytes. Two named fn-ptr locals assigned
- * up front reproduce TARGET's hoist of both callback addresses (a2 + t1); a
- * do{}while(0) after the if-block did NOT stop the delay-slot fill, and the
- * permuter (-j4, 150s) floored at 230 — it can't empty a cc1-filled branch delay
- * slot. Equivalent C (parked in nonmatchings/TeleporterExitState):
- *   typedef struct { SpriteEntity sprite; u8 pad100[4]; s32 savedScale;
- *       Entity *linkedEntity; } TeleporterExitEntity;   // +0x104 / +0x108
- *   sub = e->linkedEntity;
- *   if (sub != NULL) ((u8 *)sub->spriteContext)[0xA] = 0;
- *   fnTick = EntityUpdateCallback; fnEvent = TeleporterPortalEventHandler;
- *   e->sprite.base.scaleRender = e->sprite.base.scaleRender2 = e->savedScale;
- *   <install {0,-1,fnTick} @tickMarker, {0,-1,fnEvent} @eventMarker>
- *   SetEntitySpriteId(e, 0x1A2AB594, 1); EntitySetRenderFlags(e, 0); */
-INCLUDE_ASM("asm/nonmatchings/enemies", TeleporterExitState);
+ * (0x1A2AB594) and clears the render flags. */
+INCLUDE_ASM("build/cxx", TeleporterExitState); /* src/cxx/enemies.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitIndexedSpriteEntity);
 

@@ -183,7 +183,7 @@ TimedPathEntity *InitYellowBirdCollectible(TimedPathEntity *e, DecorSpawnData *d
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleYellowBirdTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.cc */
 
 /* InitClayballWithRandomColor @ 0x8002DBDC — type-007 clayball pickup: the
  * orange-ball sprite (CONFIRMED hash 0xB8700CA1) with a random colour tint.
@@ -763,42 +763,9 @@ void DecorEntityTickWithCollision(InteractiveDecorEntity *e) {
 
 extern void SpawnEntityOrTriggerZone(Entity *e);
 
-/* SHELVED: branch-layout diff. Equivalent C:
- *
- *   Entity *DecorEntityCollisionHandler(InteractiveDecorEntity *e,
- *                                       u32 event, u32 arg2) {
- *       Entity *r = NULL;
- *       event &= 0xFFFF;
- *       if (event == 0x1016) {
- *           r = (Entity *)e;
- *           e->triggerState = 1;
- *           e->sprite.base.collisionMask = 0;
- *       }
- *       if (event == 0x1001) {
- *           EntitySetState((Entity *)e,
- *                          DECOR_TRIGGERED_STATE_MARKER,
- *                          DECOR_TRIGGERED_STATE_CALLBACK);
- *       } else if (event == 1) {
- *           if (arg2 == FE_BIRTH_CHILD) {
- *               SpawnEntityOrTriggerZone((Entity *)e);
- *           }
- *       }
- *       return r;
- *   }
- *
- * Original places the event==1 path OUT OF LINE (via beq-ahead) and
- * uses TWO registers for `r` ($v1 in the 0x1016 block, then `move s0,
- * v1` to a callee-save spill across the call sites). No source form
- * I tried (if/else-if swap, switch, goto, inverted predicates) gets
- * cc1 to pick that layout. */
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityCollisionHandler);
+INCLUDE_ASM("build/cxx", DecorEntityCollisionHandler); /* src/cxx/pickups.cc */
 
-/* SHELVED: decomp-permuter plateaued at score 825 (base 1010) after a long
- * sustained run on Sauron (64-core, j24) — no score-0 path found. The residual
- * is register-coloring/scheduling, not structure; randomization alone hasn't
- * cracked it. Parked for now; revisit with targeted PERM_* macros once the
- * exact blocking instructions are isolated. */
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityCollisionHandlerExt);
+INCLUDE_ASM("build/cxx", DecorEntityCollisionHandlerExt); /* src/cxx/pickups.cc */
 
 extern void DecorEntityCollisionHandlerExt(Entity *e);
 extern void DecorEntityDestroyWithParticles(Entity *e);
@@ -838,7 +805,7 @@ void DecorPlaySoundAndAnimate(SpriteEntity *e) {
     *(CallbackSlot *)&e->queuedStateMarker = u.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityDestroyWithParticles);
+INCLUDE_ASM("build/cxx", DecorEntityDestroyWithParticles); /* src/cxx/pickups.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", SpawnEntityOrTriggerZone);
 

@@ -1,13 +1,15 @@
 /*
- * Player per-frame callbacks for standing on, walking on and riding a platform.
- * Built with cc1plus and included into playst.c (see tools/cxx_functions.py).
+ * Player states and per-frame callbacks included into playst.c.
  *
  * The constants below are the compiler's pooled &Player::X literals, which
  * still live in the .sdata of player.c / playst.c:
  * @const PlayerStateInit_Fall     D_800A5D30
  * @const PlayerStateInit_PushWall D_800A5E20
+ * @const PlayerState_PlayRandomIdleAnimation D_800A5DA0
+ * @const PlayerState_IdleLookAround D_800A5DA8
+ * @const PlayerState_ClearBounceFlag D_800A5F14
  */
-#include "entity.hh"
+#include "game.hh"
 
 extern "C" void PlayerCallback_RidingPlatformPhysics(Player *e) {
     u8 t0, t1, t2, t3, t4;
@@ -120,7 +122,7 @@ extern "C" void PlayerCallback_WalkingOnPlatform(Player *e) {
             e->xf = 0;
             e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
             if (dx < 0) {
-                if (!e->isShooting && e->nextState != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
+                if (!e->isShooting && e->state != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
             }
             e->carryX = 0;
         } else {
@@ -128,7 +130,7 @@ extern "C" void PlayerCallback_WalkingOnPlatform(Player *e) {
             e->xf = 0;
             e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
             if (dx > 0) {
-                if (!e->isShooting && e->nextState != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
+                if (!e->isShooting && e->state != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
             }
             e->carryX = 0;
         }
@@ -210,4 +212,72 @@ extern "C" void PlayerCallback_IdleOnPlatform(Player *e) {
             PlayerProcessBounceCollision(e, t4);
         }
     }
+}
+
+extern "C" {
+void PlayerTickCallback(Player *p);
+void StopCDStreaming();
+s16 PlayerApplyPositionWithCollision(Player *p, u8 tile, s16 x, s16 y);
+
+void PlayerState_IdleRandom(Player *p) {
+    if (--p->fidgetLong == 0) {
+        p->fidgetLong = (rand() & 0x100) + 0x200;
+        EntitySetState(p, (TickFn)&Player::RandomIdle);
+    } else if (--p->fidgetShort == 0) {
+        p->fidgetShort = (rand() & 0x7F) + 0x30;
+        EntitySetState(p, (TickFn)&Player::IdleLookAround);
+    }
+    PlayerTickCallback(p);
+}
+
+void PlayerState_HideAndClearBounce(Player *p) {
+    g_pGameState->f60 = 1;
+    p->SetTick((TickFn)&Player::Update);
+    p->SetEvent((EventFn)&Player::OnZoneTrigger);
+    p->SetInput(0);
+    p->SetRender(0);
+    SetAnimationTargetFrameIndex(p, p->frame);
+    EntitySetRenderFlags(p, 0);
+    p->ctx->visible = 0;
+    EntitySetCallback(p, (TickFn)&Player::ClearBounceFlag);
+}
+
+void PlayerState_LevelExitTeleporter(Player *p) {
+    p->levelExit = 1;
+    StopCDStreaming();
+    if (p->halo) {
+        p->halo->done = 1;
+        p->halo = 0;
+    }
+    p->invuln = 0;
+    p->carryX = 0;
+    p->velY = 0;
+    p->SetTick((TickFn)&Player::Update);
+    p->SetEvent(0);
+    p->SetInput(0);
+    p->SetRender(0);
+    SetAnimationTargetFrameIndex(p, p->frame);
+    EntitySetRenderFlags(p, 0);
+    p->ctx->visible = 0;
+}
+
+void PlayerCallback_VerticalCollisionCheck(Player *p) {
+    u8 tile = EntityApplyMovementCallbacks(p, p->x, p->y - 7);
+    if (IsSolid(tile)) {
+        p->y = PlayerApplyPositionWithCollision(p, tile, p->x, p->y - 7);
+    } else {
+        tile = EntityApplyMovementCallbacks(p, p->x, p->y + 2);
+        if (IsSolid(tile)) p->y = PlayerApplyPositionWithCollision(p, tile, p->x, p->y + 2);
+    }
+}
+
+void UniverseEnemaKillAllEnemies(Player *p) {
+    for (ListNode *n = g_pGameState->updateList;; n = n->next) {
+        if (!n) break;
+        if (n->entity->mask & 4) n->entity->Send(0x1002, 0, p);
+    }
+    g_pPlayerState->universeEnemas--;
+    g_pGameState->f149 = 0;
+    if (!p->invuln) p->invuln = 1;
+}
 }

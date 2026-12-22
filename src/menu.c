@@ -407,13 +407,8 @@ void AttachCursorToButton(MenuButtonEntity *parent) {
  * idle on the next callback-queue dispatch.
  *
  * Marks parent+0x104 active, installs MenuButtonCallback on the sub-entity
- * (parent+0x100) event slot, sets sprite 0x63848E59, queues MenuSetEntityIdle2
- * at +0x98. Instruction-perfect (recipe + m1 $s1); SHELVED on the sprite-id
- * lui/ori a1 scheduling — target materializes it BEFORE the slot block, cc1
- * after, and it resists source nudges (pin $a1 + assign-in-fence) and the
- * permuter (plateau 120, same as FINN_ClearSubentityState). This is the
- * lui-hoist dead-end family, NOT the crackable prologue-fence one. */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateButton);
+ * (parent+0x100) event slot, sets sprite 0x63848E59, queues MenuSetEntityIdle2 */
+INCLUDE_ASM("build/cxx", MenuActivateButton); /* src/cxx/menu.cc */
 #if 0
 /* See git log for the C draft (TripadSlot u; ...; SetEntitySpriteId(
  * child, SPR_MENU_HIGHLIGHT_ACTIVE, 1); ...). Frame matched at 0x30, all loads/stores
@@ -422,14 +417,8 @@ INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateButton);
 
 /* Cursor-focus exit handler -- clears parent+0x104, zeroes the
  * highlight child's event-callback pair (+0x08/+0x0C), and switches
- * the child sprite to SPR_MENU_HIGHLIGHT_IDLE (idle) via SetEntitySpriteId.
- *
- * SHELVED: 2-instruction scheduling-only diff — original hoists the
- * `lui $a1` for the 0x39900619 constant ahead of the sb/lw, mine emits
- * it just before the `ori`. Same registers, same instruction count,
- * Quirk-5-shape (decomp-permuter territory). Closest C draft kept in
- * git history. */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuDeactivateButton);
+ * the child sprite to SPR_MENU_HIGHLIGHT_IDLE (idle) via SetEntitySpriteId. */
+INCLUDE_ASM("build/cxx", MenuDeactivateButton); /* src/cxx/menu.cc */
 
 /* Plays the confirm/select SFX (PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0))
  * unconditionally and sets the gp-relative debounce byte D_800A6045 to
@@ -461,10 +450,8 @@ MenuButtonEntity *InitMenuPasswordButton(MenuButtonEntity *entity, s16 x, s16 y,
  * Performs the standard activate flow (highlight sprite SPR_MENU_HIGHLIGHT_ACTIVE,
  * queue MenuSetEntityIdle2), then HIDES the +0x34 sub-entity by
  * clearing its BasicEntity.active byte (+0x0A=0) while the flash
- * animation plays.
- *
- * SHELVED: Quirk-5 lui-hoist (same family as MenuActivateButton). */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateButtonWithReset);
+ * animation plays. */
+INCLUDE_ASM("build/cxx", MenuActivateButtonWithReset); /* src/cxx/menu.cc */
 
 /* MISLABELED -- has nothing to do with the FINN vehicle. This is the
  * deactivate counterpart to MenuActivateButtonWithReset: clears
@@ -619,21 +606,14 @@ INCLUDE_ASM("asm/nonmatchings/menu", InitMenuLevelSelectButton);
  * flashes the highlight child at +0x100 with sprite SPR_MENU_HIGHLIGHT_ACTIVE, queues
  * MenuSetEntityIdle2, and hides the level-icon sub-entity at parent
  * +0x34 by clearing its active byte (+0x0A=0). (The +0x34 entity is
- * separate from the +0x114 level-icon set up at init.)
- *
- * SHELVED: Quirk-5 lui-hoist (sprite-id constant). TripadSlot version
- * matches frame + body but the `lui a1, 0x6384` is hoisted to position
- * 1 by original cc1. Same as MenuActivateButton. */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateLevelSelectButton);
+ * separate from the +0x114 level-icon set up at init.) */
+INCLUDE_ASM("build/cxx", MenuActivateLevelSelectButton); /* src/cxx/menu.cc */
 
 /* Level-select deactivate -- byte-identical to FINN_ClearSubentityState:
  * clears parent+0x104, zeroes the highlight child's event-callback
  * pair, switches to idle sprite SPR_MENU_HIGHLIGHT_IDLE, and re-shows the +0x34
- * sub-entity (+0x0A=1).
- *
- * SHELVED: same Quirk-5 lui-hoist scheduling diff as the parent
- * FINN_ClearSubentityState body. */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuDeactivateLevelSelectButton);
+ * sub-entity (+0x0A=1). */
+INCLUDE_ASM("build/cxx", MenuDeactivateLevelSelectButton); /* src/cxx/menu.cc */
 
 /* No-op stub @ 0x80075B7C (8 bytes: jr $ra; nop). Empty C body already
  * present -- likely an unused callback slot in the level-select button's
@@ -716,19 +696,14 @@ INCLUDE_ASM("asm/nonmatchings/menu", InitMenuSkullIconButton);
 /* Skull-icon counterpart of MenuActivateButtonWithReset -- same body:
  * flashes the +0x100 highlight with sprite SPR_MENU_HIGHLIGHT_ACTIVE, queues
  * MenuSetEntityIdle2, and hides the +0x34 sub-entity by clearing its
- * active byte.
- *
- * SHELVED: Quirk-5 lui-hoist (same family as MenuActivateButton). */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuActivateSkullIconButton);
+ * active byte. */
+INCLUDE_ASM("build/cxx", MenuActivateSkullIconButton); /* src/cxx/menu.cc */
 
 /* Skull-icon deactivate -- byte-identical to MenuDeactivateLevelSelectButton
  * / FINN_ClearSubentityState: clears parent+0x104, zeros the highlight
  * child's event-callback pair, switches to idle sprite SPR_MENU_HIGHLIGHT_IDLE, and
- * re-shows the +0x34 sub-entity (+0x0A=1).
- *
- * SHELVED: same Quirk-5 lui-hoist scheduling diff as the parent
- * FINN_ClearSubentityState body. */
-INCLUDE_ASM("asm/nonmatchings/menu", MenuDeactivateSkullIconButton);
+ * re-shows the +0x34 sub-entity (+0x0A=1). */
+INCLUDE_ASM("build/cxx", MenuDeactivateSkullIconButton); /* src/cxx/menu.cc */
 
 /* No-op stub @ 0x80075F24 (8 bytes: jr $ra; nop). Empty C body already
  * present -- same role as func_80075B7C, an unused callback slot in the

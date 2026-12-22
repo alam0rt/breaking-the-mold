@@ -1399,23 +1399,23 @@ void DecrementPlayerLives(PlayerState *p) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddGreenBullets);
+INCLUDE_ASM("build/cxx", AddGreenBullets); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPlayerLives);
+INCLUDE_ASM("build/cxx", AddPlayerLives); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPlayerOrbs);
+INCLUDE_ASM("build/cxx", AddPlayerOrbs); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPhoenixHands);
+INCLUDE_ASM("build/cxx", AddPhoenixHands); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPhartHeads);
+INCLUDE_ASM("build/cxx", AddPhartHeads); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddUniverseEnemas);
+INCLUDE_ASM("build/cxx", AddUniverseEnemas); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", Add1970Icons);
+INCLUDE_ASM("build/cxx", Add1970Icons); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddSwirlyQs);
+INCLUDE_ASM("build/cxx", AddSwirlyQs); /* src/cxx/blb.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddSuperWillies);
+INCLUDE_ASM("build/cxx", AddSuperWillies); /* src/cxx/blb.cc */
 
 /* ResetPlayerUnlocksByLevel @ 0x80026B18 — reads the g_pPlayerState pointer
  * (D_800A597C) gp-relatively; a plain/asm-aliased extern emits absolute
@@ -1695,7 +1695,7 @@ INCLUDE_ASM("asm/nonmatchings/blb", InitFadeOverlayEntity);
 
 INCLUDE_ASM("asm/nonmatchings/blb", EntityDestructor_RemoveFromRenderList);
 
-INCLUDE_ASM("asm/nonmatchings/blb", TriggerFadeTransition);
+INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/blb.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", CreateMenuEntities);
 

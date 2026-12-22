@@ -194,7 +194,7 @@ void *InitMenuEntityWithVtable(void *entity, s32 zOrder) {
 
 INCLUDE_ASM("asm/nonmatchings/layer", InitMenuSpriteRenderContext);
 
-INCLUDE_ASM("asm/nonmatchings/layer", MenuEntityDestroyCallback);
+INCLUDE_ASM("build/cxx", MenuEntityDestroyCallback); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("asm/nonmatchings/layer", CLUTPaletteCycleTickCallback);
 
