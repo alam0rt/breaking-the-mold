@@ -109,7 +109,7 @@ void GetEntityScreenBounds(Entity *entity, s16 *out) {
  * the four edges runs through the moveCallbackX/Y FSM (which is how a
  * moving platform transports its riders without touching their stored
  * positions). Sets boundsValid so per-frame repeats are cheap. */
-INCLUDE_ASM("asm/nonmatchings/entity", CalculateEntityScreenBounds);
+INCLUDE_ASM("build/cxx", CalculateEntityScreenBounds); /* src/cxx/entity_anim.cc */
 
 /* Render-AABB variant. Uses renderOffset/renderWidth/renderHeight and only
  * the facing/flipY flags - no moveCallback dispatch, no scale; the renderer
@@ -247,7 +247,7 @@ u8 CheckEntityBoxCollision(Entity *entity, u16 collisionMask) {
  *     IsPosition*           : raw coords, no entity (spawn-eligibility)
  *     ~16 px margin so just-off entities don't flicker visibility. --- */
 /* IsEntityOffScreen: unit spans 0x8001B92C..0x8001BEC0 — absorbs former split symbols IsEntityOffscreenLeft, IsEntityOffscreenLeftSimple (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/entity", IsEntityOffScreen);
+INCLUDE_ASM("build/cxx", IsEntityOffScreen); /* src/cxx/entity_anim.cc */
 
 
 

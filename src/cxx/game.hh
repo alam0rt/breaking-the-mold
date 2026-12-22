@@ -43,7 +43,7 @@ void EntityProcessCallbackQueue(Entity *e);
 s32 PlayEntityPositionSound(Entity *e, u32 id);
 s32 CollisionCheckWrapper(Entity *e, s32 mask, s32 ev, s32 arg);
 u8 CheckEntityBoxCollision(Entity *e, s32 mask);
-u8 IsEntityOffScreen(Entity *e);
+u8 IsEntityOffScreen(Placed *e);
 u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y);
 void GetEntityScreenBounds(Entity *e, Rect *r);
 void PlayerProcessBounceCollision(Player *e, u8 tile);
@@ -99,7 +99,7 @@ struct Placed : EntityBase {
     Rect box; s16 bx0, by0, bx1, by1; Rect screen; /* 38, 40, 48 */
     s32 baseScaleX, baseScaleY;             /* 50 */
     volatile s32 scaleX, scaleY;            /* 58 */
-    s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, p77;
+    s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, boundsValid;
     Placed(s16 z);
     /* The drawn box in level coordinates; ignores scale. */
     void GetDrawBox(Rect *r) {
@@ -146,12 +146,12 @@ struct Placed : EntityBase {
     void Render() { if (render) (this->*render)(); }
 };
 /* What an Entity knows about its sprite, and about the frame being shown. */
-struct SpriteRef { u32 *header; u8 p04[8]; Point size; u8 p10[4]; SpriteRef(); SpriteRef(u32 id); void Load(u32 id) asm("InitSpriteContext"); Point Size() { return size; } };
+struct SpriteRef { u32 *header; u8 p04[8]; Point size; u16 count; u8 blend, p13; SpriteRef(); SpriteRef(u32 id); void Load(u32 id) asm("InitSpriteContext"); Point Size() { return size; } };
 struct FrameRef { void *data; FrameRef(); };
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
-    void *pixels; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[4]; s32 pixelBytes; u8 pD8[2]; s16 frame; s16 pDC, pDE; u16 animFlags; s16 seqPos, seqLen; s16 stepDX, stepDY; s16 pEA; u16 animFrame; s16 pEE; u8 pF0, pF1, pF2, pF3[3], pF6, sharedPixels, pF8, pF9, pFA, pFB, pFC, pFD, pFE, pFF;
+    void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 pF0, pF1, pF2, newF0, newF1, newF2, pF6, sharedPixels, pF8, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, pFE, pFF;
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();

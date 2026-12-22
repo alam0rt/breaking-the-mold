@@ -42,7 +42,7 @@ Placed::Placed(s16 z) : EntityBase(z) {
     box.l = 0; box.t = 0; box.r = 0; box.b = 0;
     bx0 = 0; by0 = 0; bx1 = 0; by1 = 0;
     screen.l = 0; screen.t = 0; screen.r = 0; screen.b = 0;
-    p77 = 0;
+    boundsValid = 0;
     p70 = 0;
     baseScaleX = 0x10000;
     baseScaleY = 0x10000;
@@ -113,7 +113,7 @@ Entity::Entity(u32 *ids, s16 z, s16 px, s16 py) : Placed(0x44C) {
 
 void Entity::ResetAnimation() {
     pFE = 1;
-    pFD = 0;
+    drawAlways = 0;
     pF6 = 1;
     sharedPixels = 0;
     pF8 = 0;
@@ -121,8 +121,8 @@ void Entity::ResetAnimation() {
     yf = 0;
     spriteId = 0;
     frame = 0;
-    pDC = 0;
-    pDE = 0;
+    loopFrame = 0;
+    lastFrame = 0;
     pF0 = 0;
     pF1 = 1;
     pF2 = 1;
@@ -139,13 +139,13 @@ void Entity::ResetAnimation() {
     pixels = 0;
     pixelBytes = 0;
     anim = AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
-    *(s32 *)pD0 = 0;
-    pEA = 0;
-    pF9 = 0;
-    pEE = 0;
-    pFA = 0;
-    pFB = 0;
-    pFC = 0;
+    aheadSprite = 0;
+    aheadFrame = 0;
+    decoding = 0;
+    aheadStep = 0;
+    aheadFlipX = 0;
+    aheadFlipY = 0;
+    cleared = 0;
 }
 
 void Entity::AllocOwn(s16 z, u32 id) {

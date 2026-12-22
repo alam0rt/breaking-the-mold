@@ -8,7 +8,7 @@ extern "C" void EntityUpdateCallback(Entity *e) {
     TickEntityAnimation(e);
     e->Render();
     u16 flags = e->animFlags;
-    e->p77 = 0;
+    e->boundsValid = 0;
     if ((flags & 3) == 1) {
         u8 refresh = (flags >> 3) & 1;
         ApplyPendingSpriteState(e);

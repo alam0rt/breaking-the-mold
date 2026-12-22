@@ -185,7 +185,7 @@ void SetAnimationDirection(SpriteEntity *entity, u8 value) {
  * AdvanceAnimationFrame to step the frame and reloads metadata. First
  * stage of every sprite-entity's per-tick update, before
  * ApplyPendingSpriteState / UpdateSpriteFrameData. */
-INCLUDE_ASM("asm/nonmatchings/anim", TickEntityAnimation);
+INCLUDE_ASM("build/cxx", TickEntityAnimation); /* src/cxx/entity_anim.cc */
 
 /* Steps currentFrame (+0xDA) toward targetFrame (+0xDE) respecting
  * animDirection (+0xF0) and the animLoopFlag (+0xF1): when the target
@@ -224,7 +224,7 @@ void AdvanceAnimationFrame(SpriteEntity *e) {
  * frame, target frame, direction, loop flag, active). Resolves the
  * callback-lookup variants via FindFrameIndexByValue when bits
  * 0x200/0x400/0x800 are set, then clears animChangeFlags. */
-INCLUDE_ASM("asm/nonmatchings/anim", ApplyPendingSpriteState);
+INCLUDE_ASM("build/cxx", ApplyPendingSpriteState); /* src/cxx/entity_anim.cc */
 
 /* Loads metadata for the now-current frame from the entity's frame
  * table at +0x78 (0x24 bytes/frame): per-frame width/height/duration,
@@ -240,7 +240,7 @@ INCLUDE_ASM("asm/nonmatchings/anim", UpdateSpriteFrameData);
  * factors, triggers RLE sprite decode when needed, and submits the
  * sprite primitive. Installed as the tick slot of every sprite entity's
  * vtable -- the heart of the per-frame render loop. */
-INCLUDE_ASM("asm/nonmatchings/anim", UpdateEntityRender);
+INCLUDE_ASM("build/cxx", UpdateEntityRender); /* src/cxx/entity_anim.cc */
 
 extern u8 IsEntityOffScreen(Entity *e);
 extern void UploadCLUTToVRAM(u8 *c, u16 *palette);
