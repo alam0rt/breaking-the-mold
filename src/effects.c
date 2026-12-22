@@ -36,9 +36,9 @@ extern void UpdateEntityRender(Entity *e);
 extern void UploadEntityTextureIfDirty(Entity *e);
 extern u8 IsEntityOffScreenY(Entity *e);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitParticleEntity);
+INCLUDE_ASM("build/cxx", InitParticleEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTimerTickAndNotify);
+INCLUDE_ASM("build/cxx", EntityTimerTickAndNotify); /* src/cxx/effects_made.cc */
 
 s32 DecorHandleCallback(DecorEventEntity *e, u16 event) {
     if (event == EVT_ANIM_END && e->timer == 0) {
@@ -47,7 +47,7 @@ s32 DecorHandleCallback(DecorEventEntity *e, u16 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
+INCLUDE_ASM("build/cxx", InitBlbOverlayEntity); /* src/cxx/effects_made.cc */
 
 /* RenderRotatedTexturedQuad @ 0x800310AC — builds a rotated textured POLY_FT4
  * (corner box -> RotMatrixZ -> RotTrans) and AddPrim's it. Logic-complete C
@@ -56,7 +56,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
  * docs/analysis/decomp-drafts/RenderRotatedTexturedQuad.c. */
 INCLUDE_ASM("build/cxx", RenderRotatedTexturedQuad); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitMenuSpriteEntity);
+INCLUDE_ASM("build/cxx", InitMenuSpriteEntity); /* src/cxx/effects_made.cc */
 
 void DestroyEntityWithData(EntityWithOwnedData *e, s32 flags) {
     e->collisionVtable = &VFX_ENTITY_VTABLE_10B78;
@@ -69,7 +69,7 @@ void DestroyEntityWithData(EntityWithOwnedData *e, s32 flags) {
 
 INCLUDE_ASM("build/cxx", RandomizedEntityBehaviorTick); /* src/cxx/effects_drift.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitVRAMSlotEntity);
+INCLUDE_ASM("build/cxx", InitVRAMSlotEntity); /* src/cxx/effects_made.cc */
 
 /* Destroy callback for a VRAM-slot entity: pins the render vtable at +0x0C,
  * releases the reserved VRAM rect back to the coalescing free-list (only if a
@@ -108,9 +108,9 @@ void EntityRenderCallbackUpdateScreenPos(EntityWithRenderTarget *e) {
 
 INCLUDE_ASM("build/cxx", MultiPartEntityRenderTick); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordSymbolEntity);
+INCLUDE_ASM("build/cxx", InitPasswordSymbolEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_ParallaxScrollPosition);
+INCLUDE_ASM("build/cxx", EntityTick_ParallaxScrollPosition); /* src/cxx/effects_made.cc */
 
 u32 MultiPartEntityMessageHandler(MultiPartEffectEntity *e, s32 event) {
     switch (event & 0xFFFF) {
@@ -127,7 +127,7 @@ u32 MultiPartEntityMessageHandler(MultiPartEffectEntity *e, s32 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitHUDIconEntity);
+INCLUDE_ASM("build/cxx", InitHUDIconEntity); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", Render_RotatingStarEffect); /* src/cxx/effects_star.cc */
 
@@ -170,7 +170,7 @@ void FlushDepthBucketsGlobal(void) {
     FlushDepthBuckets(g_pGameState);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitAlternateEntity);
+INCLUDE_ASM("build/cxx", InitAlternateEntity); /* src/cxx/effects_made.cc */
 
 extern void *ALTERNATE_ENTITY_INTERMEDIATE_VTABLE asm("D_80010AB8");
 extern void RemoveFromRenderList(GameState *gs, void *slot);
@@ -213,7 +213,7 @@ void EntityTickWithSpawnBoundsCheck(SpawnBoundsEffectEntity *e) {
 
 INCLUDE_ASM("build/cxx", CalculateChildEntityRenderPos); /* src/cxx/effects_drift.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", IsEntityOutsideSpawnBounds);
+INCLUDE_ASM("build/cxx", IsEntityOutsideSpawnBounds); /* src/cxx/effects_made.cc */
 
 /* Per-frame tick: refresh the entity's VRAM texture if dirty, then if the
  * ready flag at +0x109 is set, notify the GameState event FSM
@@ -242,7 +242,7 @@ ColoredOverlayEntity *InitColoredOverlayEntity(ColoredOverlayEntity *e, u8 r, u8
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderFullScreenTileOverlay);
+INCLUDE_ASM("build/cxx", RenderFullScreenTileOverlay); /* src/cxx/effects_made.cc */
 
 /* 8-byte FSM callback slot: { markerLo, markerHi, fn }. { 0, -1, fn } means
  * "direct call fn(entity, ...)". Assigned by value into the entity's slot. */
@@ -353,9 +353,9 @@ void DispatchGsEventOnFlag34(OverlayCallbackEntity *e) {
     fn((void *)((u8 *)gs + adj), 3, arg, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitEntity_168254b5);
+INCLUDE_ASM("build/cxx", InitEntity_168254b5); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_FrictionAndParallaxScale);
+INCLUDE_ASM("build/cxx", EntityTick_FrictionAndParallaxScale); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitDebrisParticleEntity); /* src/cxx/debris.cc */
 
@@ -372,7 +372,7 @@ void DebrisParticleTickCallback(Entity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", DebrisParticlePhysicsTick);
+INCLUDE_ASM("build/cxx", DebrisParticlePhysicsTick); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
@@ -380,9 +380,9 @@ INCLUDE_ASM("build/cxx", DestroyGridDistortionEffect); /* src/cxx/warped_grid.cc
 
 INCLUDE_ASM("build/cxx", RenderGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitGridLineEntity);
+INCLUDE_ASM("build/cxx", InitGridLineEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", CheckChildEntityOffscreenDespawn);
+INCLUDE_ASM("build/cxx", CheckChildEntityOffscreenDespawn); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
 
@@ -404,7 +404,7 @@ void EntityDespawnIfFlagSet(Entity *e) {
     GS_NOTIFY_DISPATCH(0, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", CreatePlayerParticleEntity);
+INCLUDE_ASM("build/cxx", CreatePlayerParticleEntity); /* src/cxx/effects_made.cc */
 
 /* Down-counts the u8 timer at +0x80 each tick; when it reaches zero, fires
  * the GameState event FSM with EVT_GAME_NOTIFY (3, arg 0, srcEntity=e).
@@ -462,7 +462,7 @@ INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
 
 INCLUDE_ASM("build/cxx", InitPlayerSparkParticle); /* src/cxx/effects_spark.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", ParticleMovementAndFadeTick);
+INCLUDE_ASM("build/cxx", ParticleMovementAndFadeTick); /* src/cxx/effects_made.cc */
 
 extern void *RIPPLE_EXPAND_EVENT_VTABLE asm("D_800109A0");
 
@@ -483,7 +483,7 @@ RippleExpandEntity *InitRippleExpandEffect(RippleExpandEntity *e, s32 color) {
 
 INCLUDE_ASM("build/cxx", RenderRippleExpandEffect); /* src/cxx/effects_ripple.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitScaledMenuEntityWithChild);
+INCLUDE_ASM("build/cxx", InitScaledMenuEntityWithChild); /* src/cxx/effects_made.cc */
 
 extern void *SCALED_MENU_VTABLE asm("D_80010980");
 
@@ -549,7 +549,7 @@ Entity *InitMenuItemEntity(Entity *e) {
 
 INCLUDE_ASM("build/cxx", RenderSpotlightBeamEffect); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitMenuEntityWithChildAndParams);
+INCLUDE_ASM("build/cxx", InitMenuEntityWithChildAndParams); /* src/cxx/effects_made.cc */
 
 extern void *MENU_ENTITY_CHILD_PARAMS_VTABLE asm("D_80010950");
 
@@ -607,11 +607,11 @@ void BeamEffectDespawnEvent(BeamEffectEntity *e) {
     GS_NOTIFY_DISPATCH(1, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitScalableTimerEntity);
+INCLUDE_ASM("build/cxx", InitScalableTimerEntity); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", OscillateScaleAndRotationTick);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitFadeMenuEntityWithChild);
+INCLUDE_ASM("build/cxx", InitFadeMenuEntityWithChild); /* src/cxx/effects_made.cc */
 
 extern void *OSCILLATING_SCALE_VTABLE asm("D_80010910");
 
@@ -696,9 +696,9 @@ void ZOrderChangeAndTimerTick(ZOrderTimerEntity *e) {
     EntityTimerTickAndNotify((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", HandleEventAndChangeZOrder);
+INCLUDE_ASM("build/cxx", HandleEventAndChangeZOrder); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", CreateFadeOverlayEntity);
+INCLUDE_ASM("build/cxx", CreateFadeOverlayEntity); /* src/cxx/effects_made.cc */
 
 extern void *FADE_OVERLAY_VTABLE asm("D_800108D0");
 
