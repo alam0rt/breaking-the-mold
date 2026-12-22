@@ -68,6 +68,56 @@ u8 AllocateVRAMSlotAligned(VramHeap *heap, u16 *at, u8 w, u8 h, u8 depth) {
     return 0;
 }
 
+/* Looks for a slot of just this width with h rows free, and takes them. */
+u8 FindVRAMSlotBySize(VramHeap *heap, u16 *at, u8 w, u8 h) {
+    u8 x = 0;
+    u8 slot = heap->first;
+    while (slot != 0xFF) {
+        if (heap->slots[slot].width == w && heap->slots[slot].freeRows >= h) {
+            u16 bit = 1;
+            u8 run = 0;
+            u8 i;
+            u16 rows = heap->slots[slot].rows;
+            for (i = 0; i < heap->rows; i++) {
+                if (bit & rows) run = 0;
+                else {
+                    run++;
+                    if (run == h) break;
+                }
+                bit <<= 1;
+            }
+            if (i < heap->rows) {
+                if (rows == 0) heap->columnsLeft -= heap->slots[slot].width;
+                u8 top = i + 1 - h;
+                bit = 1 << top;
+                for (i = 0; i < h; i++) {
+                    rows |= bit;
+                    bit <<= 1;
+                }
+                bit = 1;
+                u8 most = 0;
+                heap->slots[slot].rows = rows;
+                at[0] = x;
+                at[1] = top;
+                /* run is not cleared first, so the count can start too high */
+                for (i = 0; i < heap->rows; i++) {
+                    if (bit & rows) run = 0;
+                    else {
+                        run++;
+                        if (run >= most) most = run;
+                    }
+                    bit <<= 1;
+                }
+                heap->slots[slot].freeRows = most;
+                return 1;
+            }
+        }
+        x += heap->slots[slot].width;
+        slot = heap->slots[slot].next;
+    }
+    return 0;
+}
+
 /* Gives rows back, and joins the slot to its neighbours if they are free too. */
 void FreeAndCoalesceVRAMSlot(VramHeap *heap, SlotPlace at, u8 h) {
     u8 before = 0xFF;

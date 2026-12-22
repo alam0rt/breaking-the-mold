@@ -129,7 +129,7 @@ void InitVRAMSlotArray(s32 base) {
     *(u8 *)(base + 0xA29E) = 0x58;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vram", FindVRAMSlotBySize);
+INCLUDE_ASM("build/cxx", FindVRAMSlotBySize); /* src/cxx/vram_slots.cc */
 
 INCLUDE_ASM("build/cxx", AllocateVRAMSlotAligned); /* src/cxx/vram_slots.cc */
 

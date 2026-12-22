@@ -299,7 +299,7 @@ void ProjectileMoveHorizontal(u8 *e) {
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitBadDog);
 
-INCLUDE_ASM("asm/nonmatchings/shots", EntityTick_WithParticleSpawn);
+INCLUDE_ASM("build/cxx", EntityTick_WithParticleSpawn); /* src/cxx/foe_deaths.cc */
 
 INCLUDE_ASM("build/cxx", HomingMissileTrackTarget); /* src/cxx/shots_homing.cc */
 
@@ -370,7 +370,7 @@ void BadDogState_Shot2(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", BadDogState_Idle);
+INCLUDE_ASM("build/cxx", BadDogState_Idle); /* src/cxx/foe_deaths.cc */
 
 extern void HomingMissileTrackTarget();
 void BadDogState_Bite(u8 *e) {

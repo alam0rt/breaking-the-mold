@@ -1,0 +1,53 @@
+/*
+ * How a dog, a boss's helper and a shot go away once they have been hit.
+ *
+ * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @const BadDogState_Bite D_800A5CA8
+ */
+#include "enemy.hh"
+struct Dog : Foe {
+    u8 p10C[8], left, before;               /* 114 */
+    void Chase() asm("HomingMissileTrackTarget");
+    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
+    void Hop() asm("BadDogState_Idle");
+    void Done() asm("BadDogState_Bite");
+    void ShotTick() asm("EntityTick_WithParticleSpawn");
+};
+void Dog::Hop() {
+    SetRender((TickFn)&Dog::Chase);
+    before = left;
+    left -= 4;
+    if (left) {
+        SetEvent((EventFn)&Dog::OnHit);
+        SetEntitySpriteId(this, 0x000CC8F8, 1);
+    } else {
+        LetGo();
+        Remove();
+        Puff(0x98004092, 5);
+    }
+}
+void Dog::ShotTick() {
+    if (before && --before == 0) EntitySetState(this, (TickFn)&Dog::Done);
+    EntityUpdateCallback(this);
+    CollisionCheckWrapper(this, 2, 0x1000, 0);
+    if (hit) {
+        LetGo();
+        Remove();
+        Puff(0x98004092, 20);
+    }
+}
+struct Helper : Foe {
+    u8 harm;                                /* 10C */
+    void Tick() asm("EnemyUpdateWithCollisionAndDeath");
+};
+void Helper::Tick() {
+    EntityUpdateCallback(this);
+    if (harm != 2) CollisionCheckWrapper(this, 2, 0x1000, harm);
+    if (hit) {
+        LetGo();
+        FreeSpawn();
+        Remove();
+        gone = 1;
+        Puff(0x98004092, 20);
+    }
+}

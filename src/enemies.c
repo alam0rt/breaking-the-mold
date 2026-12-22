@@ -203,7 +203,7 @@ void TimedCollectibleTickCallback(TimedCollectibleEntity *e) {
     CollectibleTickCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CollectibleTickFinnMode);
+INCLUDE_ASM("build/cxx", CollectibleTickFinnMode); /* src/cxx/finn_enemy.cc */
 
 /* Attack-token arbitration handler installed while the enemy is in its WALK
  * state. Despite "Walk", the body does no movement — it manages the
@@ -1736,7 +1736,7 @@ void CollectibleTickWithSoundPanning(SoundPanningEntity *e) {
     CollectibleTickCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnMultipleProjectiles);
+INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnMultipleProjectiles); /* src/cxx/bomber.cc */
 
 void EntityDestroyCallback_Vt80010C64(SpriteEntity *entity, s32 flags) {
     entity->base.collisionVtable = &PROJECTILE_PATH_ENTITY_VTABLE;

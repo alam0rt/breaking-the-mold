@@ -1,0 +1,27 @@
+#ifndef CXX_ENEMY_HH
+#define CXX_ENEMY_HH
+/*
+ * What all enemies share: where they came from, who has hold of them, and how
+ * they go away. Files using Puff need the Particle @symbol line.
+ */
+#include "game.hh"
+struct Foe : Entity {
+    SpawnDef *spawn; u8 p104[2], hit, gone; Entity *attacker; /* 100, 106, 108 */
+    void LetGo() { if (attacker) attacker->Send(0x1009, 0, this); }
+    void FreeSpawn() {
+        if (spawn && (spawn->once & 1)) {
+            spawn->flags &= ~1;
+            spawn = 0;
+        }
+    }
+    void Remove() { g_pGameState->Send(3, 0, this); }
+    void Puff(u32 image, s16 up) {
+        Point pos;
+        pos.x = x;
+        pos.y = y - up;
+        Particle *puff = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
+        puff->ctx->SetBlend(1);
+        AddEntityToSortedRenderList(g_pGameState, puff);
+    }
+};
+#endif

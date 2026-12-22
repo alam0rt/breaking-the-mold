@@ -1,0 +1,32 @@
+/*
+ * An enemy in the Finn levels: only a small player can touch it safely.
+ *
+ * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ */
+#include "game.hh"
+extern "C" void CheckCollectibleOffscreen(Entity *e);
+struct FinnEnemy : Entity {
+    SpawnDef *spawn; u8 p104[2], hit, p107; Entity *attacker; /* 100, 106, 108 */
+    void Tick() asm("CollectibleTickFinnMode");
+};
+void FinnEnemy::Tick() {
+    u8 small = g_pGameState->subject->scaleX == 0x8000;
+    if (small) mask = 4;
+    else mask = 0;
+    EntityUpdateCallback(this);
+    if (small) CollisionCheckWrapper(this, 2, 0x1000, 0);
+    else if (CheckEntityBoxCollision(this, 2)) hit = 1;
+    if (hit) {
+        if (attacker) attacker->Send(0x1009, 0, this);
+        if (spawn && (spawn->once & 1)) {
+            spawn->flags &= ~1;
+            spawn = 0;
+        }
+        g_pGameState->Send(3, 0, this);
+        Point pos;
+        pos.x = x;
+        pos.y = y - 10;
+        AddEntityToSortedRenderList(g_pGameState, new Particle(0x2CDA4604, pos, flipX, baseScaleX, 0x3D4, 0));
+    }
+    CheckCollectibleOffscreen(this);
+}

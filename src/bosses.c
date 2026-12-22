@@ -964,7 +964,7 @@ INCLUDE_ASM("build/cxx", InitShrineyGuardBoss); /* src/cxx/boss_make.cc */
  * dispatches events 0x1001/0x1002 to whoever hits the boss. Finally
  * inspects the +0x106 death flag and runs the queued callback slot at
  * +0x98/0x9C if the entity has been marked dead. */
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyUpdateWithCollisionAndDeath);
+INCLUDE_ASM("build/cxx", EnemyUpdateWithCollisionAndDeath); /* src/cxx/foe_deaths.cc */
 
 /* Per-tick callback installed by ShrineyGuardIdleState. Decrements the
  * idle-timeout byte and, when it hits 0, transitions through
@@ -1017,7 +1017,7 @@ void ShrineyGuardStunTickCallback(Entity *e) {
  *     ShrineyGuardStartLoopingAttackState). If hp==0 → EntitySetState
  *     (D_800A5BF8, ShrineyGuardDeathState).
  *   event 0x1008 (force-death/cleanup) — synchronous teardown path. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardBossEventHandler);
+INCLUDE_ASM("build/cxx", ShrineyGuardBossEventHandler); /* src/cxx/guard_events.cc */
 
 /* Wrapper-event-handler installed by ShrineyGuardReadyAttackState /
  * StartLoopAttackState / DeathState. Forwards events to ShrineyGuardBossEventHandler
@@ -1590,7 +1590,7 @@ INCLUDE_ASM("build/cxx", KloggDeathEventHandler); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", KloggMoveToTargetPosition);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggSpawnProjectilesCallback);
+INCLUDE_ASM("build/cxx", KloggSpawnProjectilesCallback); /* src/cxx/klogg_throw.cc */
 
 void KloggSetMoveState(Entity *e) {
     TripadSlot slot;

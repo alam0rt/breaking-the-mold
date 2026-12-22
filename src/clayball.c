@@ -32,7 +32,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", InitGenericSpriteEntity);
 
 INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballProjectile);
 
-INCLUDE_ASM("asm/nonmatchings/clayball", GenericSpriteEntityInitCallback);
+INCLUDE_ASM("build/cxx", GenericSpriteEntityInitCallback); /* src/cxx/way_sign.cc */
 
 extern s32 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, s32 *outAttr, s32 *outData);
 extern s32 HandleGenericTriggerZone(s32 unused, u8 zoneId, u8 *outR, u8 *outG, u8 *outB);
@@ -73,7 +73,7 @@ INCLUDE_ASM("asm/nonmatchings/clayball", EntityCollision_SpawnSwitchBlock);
 
 INCLUDE_ASM("asm/nonmatchings/clayball", EntityTick_InterpolateTimedPath);
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InitClockPlatformWithTimer);
+INCLUDE_ASM("build/cxx", InitClockPlatformWithTimer); /* src/cxx/clock_platform.cc */
 
 INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/clayball_child.cc */
 
