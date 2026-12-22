@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 955 asm-only functions */
+/* 956 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -185,6 +185,7 @@ __attribute__((weak)) void DecorEntityTickWithOffscreenCheck(void) { port_stub("
 __attribute__((weak)) void DelayedDeathTimerTick(void) { port_stub("DelayedDeathTimerTick"); }
 __attribute__((weak)) void DeliverEvent(void) { port_stub("DeliverEvent"); }
 __attribute__((weak)) void DestroyEntityWithFlags(void) { port_stub("DestroyEntityWithFlags"); }
+__attribute__((weak)) void DestroyGridDistortionEffect(void) { port_stub("DestroyGridDistortionEffect"); }
 __attribute__((weak)) void DestroyLayerRendererObject(void) { port_stub("DestroyLayerRendererObject"); }
 __attribute__((weak)) void DestroyVRAMSlotEntity(void) { port_stub("DestroyVRAMSlotEntity"); }
 __attribute__((weak)) void DisablePAD(void) { port_stub("DisablePAD"); }

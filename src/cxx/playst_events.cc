@@ -29,6 +29,7 @@
  * @symbol __10EnemaShockG5Pointi InitUniverseEnemaShockEntity
  * @symbol __10EnemaTrailsssss InitMenuEntityWithChildAndParams
  * @symbol __9EnemaFade InitFadeMenuEntityWithChild
+ * @symbol __6DebrisUissiiii InitDebrisParticleEntity
  */
 #include "game.hh"
 
@@ -437,6 +438,52 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             SpawnUniverseEnemaGlow(p);
             break;
         }
+    }
+    return result;
+}
+
+/* A piece in the player's own colour. */
+#define SHED(sprite, motion) \
+    piece = new Debris(sprite, p->x, p->y - 0x32, p->scaleX motion); \
+    piece->ctx->SetColour(p->savedR, p->savedG, p->savedB); \
+    AddEntityToSortedRenderList(g_pGameState, piece)
+#define COMMA ,
+
+/* Klaymen dies: he bursts into pieces on cue. */
+extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
+    s32 result = 0;
+    Debris *piece;
+    switch (ev) {
+    case 2:
+        if (--p->p158 == 0) g_pGameState->f146 = 1;
+        break;
+    case 1:
+        if (arg == 0x146CE002) {
+            g_pGameState->f11A = 29;
+            for (s16 i = 0; i < 2; i++) {
+                SHED(0xBE68D0C6, );
+                SHED(0xB868D0C6, );
+                SHED(0xB468D0C6, );
+            }
+            SHED(0x3D348056, COMMA 0x8000 COMMA -0xD0000 COMMA 0x400);
+        } else if (arg == 0x080CA433) {
+            SHED(0xBE68D0C6, );
+            SHED(0xB868D0C6, );
+            SHED(0xB468D0C6, );
+            Point pos;
+            pos.x = 0;
+            pos.y = 0;
+            AddEntityToBothLists(g_pGameState, new LayerSprite(D_8009C288, pos, 9000, 1));
+            pos.x = p->WorldX();
+            pos.y = p->ToWorldY(p->y - 0x32);
+            LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+            flash->layer->blend = 3;
+            AddEntityToBothLists(g_pGameState, flash);
+        }
+        break;
+    case 0x1017:
+        result = !p->p178 && !p->levelExit;
+        break;
     }
     return result;
 }

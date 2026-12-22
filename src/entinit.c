@@ -809,7 +809,7 @@ void EntityType008_KloggCatchableBall_Init(void) {
  * map to the right index in g_EntityTypeCallbackTable. Implemented as a big
  * jump table (jtbl_80012158) keyed on the raw BLB type byte; same logical
  * type can resolve to a different concrete callback in e.g. KLOG vs SOAR. */
-INCLUDE_ASM("asm/nonmatchings/entinit", RemapEntityTypesForLevel);
+INCLUDE_ASM("build/cxx", RemapEntityTypesForLevel); /* src/cxx/entity_types.cc */
 
 extern u8 *BLB_HEAP_CONTEXT asm("D_800A595C");
 extern u8 LEVEL_SPRITE_HASH_TABLE[] asm("D_8009DAB4");

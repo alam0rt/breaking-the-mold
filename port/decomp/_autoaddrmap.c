@@ -2177,7 +2177,6 @@ extern char PlayerCallback_RunFastInputHandler[] __attribute__((weak));
 extern char PlayerCallback_RunInputHandler[] __attribute__((weak));
 extern char PlayerCallback_RunStartEventHandler[] __attribute__((weak));
 extern char PlayerCallback_RunStartInputHandler[] __attribute__((weak));
-extern char PlayerCallback_SetColorBlackAndSpawnMenu[] __attribute__((weak));
 extern char PlayerCallback_SetIdleStateCallbacks[] __attribute__((weak));
 extern char PlayerCallback_ShootEventHandler[] __attribute__((weak));
 extern char PlayerCallback_ShootJumpingEventHandler[] __attribute__((weak));
@@ -5162,7 +5161,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerCallback_RunInputHandler, 0x1E4u, 0x8005FD3Cu },
     { PlayerCallback_RunStartEventHandler, 0xC4u, 0x8005F540u },
     { PlayerCallback_RunStartInputHandler, 0x224u, 0x8005FB18u },
-    { PlayerCallback_SetColorBlackAndSpawnMenu, 0x30u, 0x8005EA8Cu },
     { PlayerCallback_SetIdleStateCallbacks, 0x128u, 0x80066E38u },
     { PlayerCallback_ShootEventHandler, 0x194u, 0x8005D0C8u },
     { PlayerCallback_ShootJumpingEventHandler, 0x1A8u, 0x8005D25Cu },
@@ -5974,4 +5972,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2983;
+unsigned int g_port_addrmap_len = 2982;

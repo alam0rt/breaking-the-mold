@@ -35,6 +35,12 @@ ROM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 TABLE = r'^\s*\.section\s+\.rodata\s*\n(?:\s*\.align\s+\d+\s*\n|\s*\n)*(\$L\w+):\s*\n((?:\s*\.word\s+\$L\w+[ \t]*\n|[ \t]*\n)+)\s*\.text[ \t]*$'
 
 
+def same_place(body, a, b):
+    """True if only labels and blank lines separate labels a and b."""
+    at = sorted(body.index(f'\n{x}:') for x in (a, b))
+    return all(re.fullmatch(r'\s*(\$L\w+:)?\s*', line) for line in body[at[0]:at[1]].split('\n'))
+
+
 def use_rom_tables(body, func, tables):
     """Replace each compiled switch table by the ROM's, see @switch."""
     found = list(re.finditer(TABLE, body, re.M))
@@ -48,7 +54,8 @@ def use_rom_tables(body, func, tables):
             f.seek(int(symbol.split('_')[-1], 16) - 0x80010000 + 0x800)
             entries = struct.unpack(f'<{len(cases)}I', f.read(4 * len(cases)))
         for case, addr in zip(cases, entries):
-            if names.setdefault(addr, case) != case:
+            first = names.setdefault(addr, case)
+            if first != case and not same_place(body, first, case):
                 sys.exit(f'{func}: {symbol} sends two different cases to {addr:#x}')
         body = re.sub(re.escape(m[1]) + r'(?!\w)', symbol, body)
     for addr, case in names.items():

@@ -374,25 +374,17 @@ void DebrisParticleTickCallback(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/effects", DebrisParticlePhysicsTick);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitGridDistortionEffect);
+INCLUDE_ASM("build/cxx", InitGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
-void DestroyGridDistortionEffect(GridDistortionResourceEntity *e, s32 flags) {
-    e->eventVtable = &GRID_DISTORTION_EVENT_VTABLE;
-    FreeFromHeap(g_pBlbHeapBase, e->gridData0, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, e->gridData1, 0, 0);
-    FreeTextureResource(e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderGridDistortionEffect);
+INCLUDE_ASM("build/cxx", RenderGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitGridLineEntity);
 
 INCLUDE_ASM("asm/nonmatchings/effects", CheckChildEntityOffscreenDespawn);
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitGridSpriteContext);
+INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
 
 /* If the entity's flag at +0x7C is set, dispatch g_pGameState's event FSM
  * slot (marker +0x8/0xA, fn +0xC) with EVT_GAME_NOTIFY (3), arg 1, and the

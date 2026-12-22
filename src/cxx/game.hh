@@ -180,7 +180,7 @@ struct Pad { u16 held, pressed; };
 struct Player : Entity {
     Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
     u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *p140; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headP18, p155; s16 p156; u8 p158, p159, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165[3];
-    struct Halo { u8 p[0x2C]; u8 done; } *halo; s32 p16C; u8 drifting, p171[3]; s32 soundHandle; u8 p178, p179, trailStep, blastStep, loops, p17D, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 p1A6, p1A8, headP1A6, headP1A8; u8 p1AE, p1AF, p1B0, fireHeads, levelExit, gameMode;
+    struct Halo { u8 p[0x2C]; u8 done; } *halo; struct YellowBird *bird; u8 drifting, p171[3]; s32 soundHandle; u8 p178, p179, trailStep, blastStep, loops, p17D, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 p1A6, p1A8, headP1A6, headP1A8; u8 p1AE, p1AF, p1B0, fireHeads, levelExit, gameMode;
     Player(Pad *p, s16 px, s16 py, u8 hidden);
     void SetInput(TickFn f) { input = f; }
     void SetHandlers(TickFn t, EventFn e, TickFn i, TickFn r) { SetTick(t); SetEvent(e); SetInput(i); SetRender(r); }

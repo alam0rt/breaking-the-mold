@@ -60,5 +60,5 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
         AddToZOrderList(g_pGameState, h);
         AddToXPositionList(g_pGameState, ((PlayerHalo *)halo)->icon);
     }
-    p16C = 0; drifting = 0; attached = 0;
+    bird = 0; drifting = 0; attached = 0;
 }

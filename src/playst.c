@@ -251,7 +251,7 @@ void ApplyRandomRGBEffect(PlayerEntity *e) {
     e->damageFlag = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerTickCallback);
+INCLUDE_ASM("build/cxx", PlayerTickCallback); /* src/cxx/player_tick.cc */
 
 /* PlayerState_IdleRandom: unit spans 0x8005BAD0..0x8005BB80 — absorbs former split symbols PlayerState_SimpleTick (Ghidra labels with no external references; merged 2026-07-02).
  *
@@ -613,7 +613,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_ShootEventHandler); /* src/cxx/playst.cc
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DeathDebrisSpawner);
+INCLUDE_ASM("build/cxx", PlayerCallback_DeathDebrisSpawner); /* src/cxx/playst_events.cc */
 
 /* PlayerCallback_PhoenixHandEventHandler: unit spans 0x8005DAA4..0x8005DDE0 — absorbs former split symbols PlayerCallback_ThrowSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", PlayerCallback_PhoenixHandEventHandler); /* src/cxx/playst_events.cc */
