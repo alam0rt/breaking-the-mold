@@ -94,12 +94,13 @@ Sets up movement handlers:
 - `PlayerCallback_8005f834` - Input handler
 - `PlayerCallback_8006120c` or `PlayerCallback_80061934` - Horizontal movement
 
-### PlayerStateInit_Fall (Hit/Damage)
+### PlayerStateInit_Fall
 
-Triggered when player takes damage:
-- Sets sprite to damage animation (0x388110)
-- Applies knockback velocity
-- Sets up `PlayerCallback_800650c4` for recovery
+Falling, not damage (an earlier revision had this wrong):
+- Sets sprite 0x388110 (`SQ_KLAY_FALL`)
+- Sets up `PlayerCallback_800650c4`, the airborne physics
+
+The damage state is `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`).
 
 ## Death & Respawn
 

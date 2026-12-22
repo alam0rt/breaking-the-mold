@@ -32,6 +32,9 @@ The player is not driven by one enum field. The active behavior is a callback in
 
 These are direct `[0xFFFF0000, handler]` slots. The table below groups them by observed behavior rather than claiming original enum categories.
 
+Notes on `PlayerStateInit_*` rows come from the sprite each state loads. The section headings below predate
+those identifications, so a few rows sit under a heading that no longer fits.
+
 ### Baseline / idle / movement
 
 | Slot | Handler | Notes |

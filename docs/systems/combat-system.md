@@ -101,7 +101,11 @@ if (g_pPlayerState[0x17] & 0x01) {
 
 ---
 
-## Damage State (PlayerStateInit_Fall)
+## Damage State
+
+> **Correction**: this section describes `PlayerStateInit_Fall`, which loads `SQ_KLAY_FALL` and is the falling
+> state. The damage state is `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`). The action list and
+> pseudocode below were not re-derived from it.
 
 ### Entry Conditions
 
@@ -686,7 +690,7 @@ if (entity[0x16] == 0x8000) {
 |--------|--------|----------|
 | Lives system | ✅ 100% | g_pPlayerState[0x11] |
 | Invincibility timer | ✅ 90% | player[0x128], ~120 frames |
-| Damage state | ✅ 100% | PlayerStateInit_Fall |
+| Damage state | ⚠️ needs rework | PlayerStateInit_Hurt |
 | Death trigger | ✅ 100% | Callback_80069ef4 |
 | Respawn flow | ✅ 100% | RespawnAfterDeath |
 | Knockback values | ✅ 100% | ±2 horiz, -3 vert |

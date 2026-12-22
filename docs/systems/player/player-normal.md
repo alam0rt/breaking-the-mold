@@ -312,14 +312,14 @@ State table at 0x800a5d20:
 
 ### Verified Player States (from gameplay trace)
 
-**Standing Idle** @ 0x8006888C (`PlayerStateInit_Land`)
+**Land** @ 0x8006888C (`PlayerStateInit_Land`)
 - Entered when: No input or velocity stops
 - Sprite: 0x1c395196 (if +0xCC == 0x388110), else 0x3838801a
 - Movement callback: PlayerCallback_8006120c (or 80061934 if shrunk)
 - Next state: PlayerStateInit_Idle
 - Observed: Frame 504, 572 (after pickup)
 
-**Walking Right** @ 0x8006736C (`PlayerStateInit_RunStart`)
+**Run Start** @ 0x8006736C (`PlayerStateInit_RunStart`)
 - Entered when: Right input detected from idle
 - Sprite: 0x292e8480 (same as running - direction handled by facing flag)
 - Secondary callback: PlayerCallback_8005cc84
@@ -328,7 +328,7 @@ State table at 0x800a5d20:
 - Clears +0x156 field
 - Observed: Frame 601, 618, 641 (repeated short walk bursts)
 
-**Walking Left** @ 0x800674CC (`PlayerStateInit_Turn`)
+**Turn** @ 0x800674CC (`PlayerStateInit_Turn`)
 - Entered when: Left input detected from idle
 - Sprite: 0x18298210 (mirrored version)
 - Secondary callback: PlayerCallback_8005f540
@@ -336,7 +336,7 @@ State table at 0x800a5d20:
 - Next state: PlayerStateInit_Idle
 - Clears +0x156 field
 
-**Running** @ 0x8006762C (`PlayerStateInit_RunStartFromTurn`)
+**Run Start From Turn** @ 0x8006762C (`PlayerStateInit_RunStartFromTurn`)
 - Entered when: Sustained horizontal input from walking
 - Sprite: 0x292e8480 (running animation)
 - Movement callback: PlayerCallback_800638d0 (same as walk)
@@ -344,19 +344,17 @@ State table at 0x800a5d20:
 - Clears +0x156 field
 - Calls SetAnimationFrameIndex(entity, 1)
 
-**Jump** @ 0x80067E28 (`PlayerStateInit_RunFast`)
-- Entered when: X button pressed on ground
-- Sprite: 0x092b8480 (jump animation)
+**Run Fast** @ 0x80067E28 (`PlayerStateInit_RunFast`)
+- Sprite: 0x092b8480 (`SQ_KLAY_RUN_FAST`)
 - Secondary callback: FUN_8005c1c4
 - Movement callback: PlayerCallback_800638d0 (or 80062ad4 if shrunk)
 - Sets +0x156 = 0x0C (jump parameter)
-- Plays jump sound: FUN_8001c4a4(entity, 0x248e52)
+- Plays `FX_KLAY_RUN_FAST`: FUN_8001c4a4(entity, 0x248e52)
 - Calls FUN_8001ec18 with state table parameters
 - Observed: Frame 731 (first jump), 1064 (second jump)
 
-**Falling** @ 0x800678D4 (`PlayerStateInit_Run`)
-- Entered when: Leaving ground (after run) or apex of jump
-- Sprite: 0x0b2084d0 (falling/descending animation)
+**Run** @ 0x800678D4 (`PlayerStateInit_Run`)
+- Sprite: 0x0b2084d0 (`SQ_KLAY_RUN_NORMAL`)
 - Tick callback: PlayerCallback_8005bb80 (DIFFERENT from normal tick!)
 - Secondary callback: FUN_8005c1c4 (same as jump)
 - Movement callback: PlayerCallback_800638d0
@@ -383,14 +381,13 @@ State table at 0x800a5d20:
 - Used as "next state" target by many other states
 - Observed: Frame 604, 621 (between walk bursts)
 
-**Normal/Idle** @ 0x8006864C (`PlayerStateInit_Fall`)
+**Fall** @ 0x8006864C (`PlayerStateInit_Fall`)
 - Entered when: Respawning or returning from death
-- Sprite: 0x00388110 (idle standing)
+- Sprite: 0x00388110 (`SQ_KLAY_FALL`)
 - Observed: Frame 984 (after respawn)
 
-**Pickup Item** @ 0x80068B48 (`PlayerStateInit_Jump`)
-- Entered when: Collision with clayball or collectible
-- Sprite: 0x1c3aa013 (pickup animation)
+**Jump** @ 0x80068B48 (`PlayerStateInit_Jump`)
+- Sprite: 0x1c3aa013 (`SQ_KLAY_JUMP_NORMAL`)
 - Tick callback: PlayerCallback_8005bbac (SPECIAL - not normal tick!)
 - Movement callback: PlayerCallback_80064b40 (or 80064008 if shrunk)
 - Next state: EntityInitCallback_80069600

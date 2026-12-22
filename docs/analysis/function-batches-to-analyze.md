@@ -221,8 +221,8 @@ Search for velocity/acceleration assignments in player state callbacks:
 |----------|---------|-------|-------------------|
 | PlayerCallback_8005bad0 | 0x8005bad0 | ? | Walk speed |
 | PlayerCallback_HandleMovementAndCollision | ? | Moving | Acceleration, friction |
-| PlayerStateInit_RunFast | ? | Jump | Jump velocity |
-| PlayerStateInit_Run | ? | Fall | Gravity, terminal velocity |
+| PlayerStateInit_RunFast | ? | Run fast | Speed |
+| PlayerStateInit_Run | ? | Run | Speed |
 
 ### Strategy
 
