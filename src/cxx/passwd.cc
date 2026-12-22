@@ -19,3 +19,16 @@ OptionsMenu::~OptionsMenu() {
     case 4: SaveAudio(); break;
     }
 }
+
+struct MenuLogo : Entity { u8 step; };      /* 100 */
+extern "C" u32 D_8009CBF8[];                /* sprites, one per step */
+
+extern "C" {
+s32 MenuLogoAnimEventHandler(MenuLogo *e, u16 ev, s32 arg, Entity *from) {
+    if (ev == 2) {
+        if (++e->step < 3) SetEntitySpriteId(e, D_8009CBF8[e->step], 1);
+        else g_pGameState->Send(3, 0, e);
+    }
+    return 0;
+}
+}

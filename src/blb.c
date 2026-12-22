@@ -92,46 +92,11 @@ void RemoveFromUpdateQueue(u8 *entity) {
 /* Walks this entity's per-instance Z-order array (count at +0x114, base at
  * +0x110), fires the child destruct vtable (type 3) on each, then frees the
  * array back to the BLB heap and clears the count. */
-/* Tears down the palette-group array at +0x110/+0x114: sends each live group
- * the destruct notification (event 3) through the {adjust, handler} vtable
- * pair, then releases the array itself and zeroes the pair.
- *
- * Shelved on a one-instruction residual. The C below reproduces the function
- * exactly except for the guard's delay slot: the ROM fills it from the branch
- * target (`addiu v0, s1, 1`, retargeting the branch past it), cc1 fills it
- * from the fallthrough with the notify event id (`li a1, 3`). Everything else
- * -- register assignment, the s16 index sll/sra, the free tail -- matches.
- * Tried and rejected: a do-while fence around the call arm, an $a1 pin on the
- * event id, an explicit `next` temp (costs a callee-saved register), and an
- * early `continue` (swaps s0/s1). This is a delay-slot-filler coin flip; hand
- * it to the permuter rather than hand-grinding it.
- *
- *   void RemoveFromZOrderList(u8 *entity) {
- *       GameState *gs = (GameState *)entity;
- *       Entity **groups;
- *       Entity *group;
- *       BlbEntityDestructVtable *vtable;
- *       s16 adjust;
- *       s16 i = 0;
- *
- *       while (i < gs->palette_group_count) {
- *           groups = (Entity **)gs->palette_group_ptrs;
- *           group = groups[i];
- *           if (group != NULL) {
- *               vtable = (BlbEntityDestructVtable *)group->collisionVtable;
- *               adjust = vtable->adjust;
- *               vtable->notifyFn((u8 *)group + adjust, 3);
- *           }
- *           i = i + 1;
- *       }
- *       if (gs->palette_group_ptrs != NULL) {
- *           FreeFromHeap(g_pBlbHeapBase, gs->palette_group_ptrs, 0, 0);
- *           gs->palette_group_ptrs = NULL;
- *           gs->palette_group_count = 0;
- *       }
- *   }
+/* Tears down GameState's palette-group array at +0x110/+0x114: deletes each
+ * live group through its virtual destructor (the 3 passed as a1 is gcc's hidden
+ * "destroy and free" flag, not an event id), then frees and clears the array.
  */
-INCLUDE_ASM("asm/nonmatchings/blb", RemoveFromZOrderList);
+INCLUDE_ASM("build/cxx", RemoveFromZOrderList); /* src/cxx/blb.cc */
 
 /* Main per-frame entity tick driver (input is a GameState*). Walks the
  * update list at GameState+0x1C, dispatches each entity's tick vtable,

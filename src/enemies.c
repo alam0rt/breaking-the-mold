@@ -1251,7 +1251,7 @@ extern void CalculateEntityRenderBounds(Entity *e, s16 *bounds);
  * dispatch shape, fn $a2 / then-fn $s3), passing the render-bounds value from
  * CalculateEntityRenderBounds. Instruction-perfect; residual is a 2-instr
  * coloring (final (s16)val sra lands $a1 vs target $v0). Permuter. */
-INCLUDE_ASM("asm/nonmatchings/enemies", CheckEntityBehindCamera);
+INCLUDE_ASM("build/cxx", CheckEntityBehindCamera); /* src/cxx/enemies.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitSnoBloEnemy);
 
@@ -1757,7 +1757,7 @@ Entity *InitProjectilePathEntity(Entity *e, s16 x, s16 y) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", ProjectilePathFollowerTick);
+INCLUDE_ASM("build/cxx", ProjectilePathFollowerTick); /* src/cxx/enemies.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", SpawnProjectileEntityDef);
 
@@ -2181,7 +2181,7 @@ void InitPlatformEntityState(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitDirectionalScaledEntity);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", PlatformTimerTickCallback);
+INCLUDE_ASM("build/cxx", PlatformTimerTickCallback); /* src/cxx/enemies.cc */
 
 void PlatformCollisionTickCallback(Entity *e) {
     EntityUpdateCallback(e);
@@ -2633,7 +2633,7 @@ void SoundEmitterDestroyCallback(Entity *e, u32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", SoundEmitterWithPanningTick);
+INCLUDE_ASM("build/cxx", SoundEmitterWithPanningTick); /* src/cxx/enemies.cc */
 
 void EntityDestroyCallback_Vt80011068(SpriteEntity *entity, s32 flags) {
     entity->base.collisionVtable = &INDEXED_SPRITE_ENTITY_VTABLE;

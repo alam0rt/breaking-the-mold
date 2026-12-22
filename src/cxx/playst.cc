@@ -387,3 +387,48 @@ Halo::Halo(Entity *o) : MenuEntity(0x3E9) {
     y = top;
     done = 0;
 }
+
+extern "C" {
+s32 PlayerEntityEventHandler(Player *p, u16 ev, s32 arg, Entity *from);
+void SetAnimationFrameCallback(Entity *e, u32 id);
+}
+
+inline void MuzzleFlash(Player *p) {
+    Point pos;
+    pos.x = p->x + 0x14;
+    if (p->flipX) pos.x = p->x - 0x14;
+    pos.y = p->y + p->shotY;
+    AddEntityToSortedRenderList(g_pGameState, new Particle(0x49289C14, pos, p->flipX, p->scaleX, 0x3D4, 0));
+}
+
+extern "C" {
+void PlayerSpawnMuzzleFlash(Player *p) {
+    MuzzleFlash(p);
+}
+
+s32 PlayerCallback_ShootEventHandler(Player *p, u16 ev, s32 arg, Entity *from) {
+    s32 r = PlayerEntityEventHandler(p, ev, arg, from);
+    if (ev == 2) EntityProcessCallbackQueue(p);
+    if (ev == 1) switch ((u32)arg) {
+        case 0x2809A510:
+            PlayerFireProjectile(p);
+            break;
+        case 0x382C92C1:
+            MuzzleFlash(p);
+            break;
+        case 0x221017CA:
+            if (p->shotQueued) {
+            SetAnimationFrameCallback(p, 0x2809A510);
+            p->shotQueued = 0;
+        } else p->isShooting = 0;
+            break;
+    }
+    return r;
+}
+
+void PlayerStateInit_RunStop(Player *p) {
+    p->SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerCallback_EventHandlerWithQueue, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(p->plat ? &Player::PlayerCallback_WalkingOnPlatform : &Player::PlayerCallback_HandleMovementAndCollision));
+    SetEntitySpriteId(p, 0x282B8491, 1);
+    p->SetQueued((TickFn)&Player::PlayerStateInit_Idle);
+}
+}

@@ -90,7 +90,7 @@ s32 ClayballSpawnOnSignalHandler(SwitchClayballEntity *entity, u16 event, u32 pa
  * from all entity lists and clear the slot, and if a linked follower
  * entity at +0x124 is bound dispatch event 0x1006 ("unbind / detach")
  * to it before zeroing the link. Returns the clayball to a clean state. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballResetState);
+INCLUDE_ASM("build/cxx", ClayballResetState); /* src/cxx/clayball.cc */
 
 /* Allocates and inits the SwitchBlock paired with this clayball, picking
  * one of three sprite ids based on def[0x12] (0x5A/0x5B/default → the

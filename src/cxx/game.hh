@@ -27,7 +27,7 @@ struct PlayerState {
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
     u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
     u8 p18, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
-    u8 p1D[3], fadePending, p21[3];         /* 20 */
+    u8 bossHP, p1E[2], fadePending, p21[3];         /* 20 */
 };
 extern "C" {
 extern void *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
@@ -60,12 +60,18 @@ u8 GetCurrentStageIndex(void *level);
 #define HEAP_DELETE void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); } \
     void operator delete(void *p) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
 /* Anything on the render list; vtable pointer at +0x0C, draw first. */
-struct Drawable { s32 d00, d04; s16 z; u8 visible, p0B; virtual void Draw(); };
+struct Drawable {
+    s16 d00, d02, d04, d06, z; u8 visible, p0B;
+    Drawable() { }
+    Drawable(s16 depthKey) { z = depthKey; d00 = 0; d02 = 0; d04 = 0; d06 = 0; visible = 1; }
+    virtual void Draw();
+};
 struct SpriteContext : Drawable {
     VramRect vram;                          /* 10 */
-    u8 clut[0xC]; u16 tpage, clutUsed;      /* 18, 24, 26 */
-    u8 p28[6], ownsVram, ownsAny;           /* 2E, 2F */
-    u8 p30[2], depth, p33;                  /* 32 */
+    u8 clut[4]; s32 sx, sy;                 /* 18, 1C */
+    u16 tpage, clutUsed; s16 p28, p2A, p2C; /* 24, 26 */
+    u8 ownsVram, ownsAny;                   /* 2E, 2F */
+    u8 p30, p31, depth, p33;                  /* 32 */
     u8 r, g, b, f37, f38, p39[3];           /* 34 */
     s32 VramX() { return vram.x; }
     s32 VramY() { return vram.y; }
@@ -73,6 +79,7 @@ struct SpriteContext : Drawable {
     void Setup(u8 a, u8 red, u8 green, u8 blue, s16 depthKey) { f37 = a; r = red; g = green; b = blue; z = depthKey; }
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     HEAP_DELETE
+    SpriteContext(s16 depthKey);
     virtual ~SpriteContext();
 };
 struct EntityBase {
@@ -89,9 +96,9 @@ struct Entity : EntityBase {
     Rect box; s16 bx0, by0, bx1, by1; u8 p48[8]; /* 38, 40 */
     s32 baseScaleX, baseScaleY;             /* 50 */
     s32 scaleX, scaleY;                     /* 58 */
-    u8 p60[8]; s16 x, y; u16 xf, yf; u8 p70[4]; u8 flipX, flipY, p76, p77;
-    u8 p78[0x20]; TickFn queued, state;     /* 98, A0 */
-    u8 pA8[0xB4 - 0xA8]; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[0xA]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[0x14], pF6, pF7[9];
+    s32 parallax, p64; s16 x, y; u16 xf, yf; u8 p70[4]; u8 flipX, flipY, p76, p77;
+    u8 p78[0x1C]; s32 p94; TickFn queued, state, onExit; /* 98, A0, A8 */
+    u8 pB0[4]; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[0xA]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[0x14], pF6, pF7[9];
     Entity(u32 sprite, s16 z, s16 x, s16 y, s32 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
@@ -110,12 +117,13 @@ struct Entity : EntityBase {
     void Render() { if (render) (this->*render)(); }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[0x60 - 0x28]; u8 f60; u8 p61[0x84 - 0x61], level[0x146 - 0x84]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
+struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[0x44 - 0x28]; s16 camX, camY; u8 p48[0x60 - 0x48]; u8 f60; u8 p61[0x84 - 0x61], level[0x146 - 0x84]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }
     u8 StageIndex() { return GetCurrentStageIndex(level); }
 };
+struct Pad { u16 held, pressed; };
 struct Player : Entity {
-    void *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
+    Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
     u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[7]; u16 phartHeadTimer; u8 p146[0x14], rgb[3], p15D[0x168 - 0x15D];
     struct Halo { u8 p[0x2C]; u8 done; } *halo; u8 p16C[0x1A0 - 0x16C]; Entity *attached; u8 attachedYOff, p1A5[0x1B1 - 0x1A5], fireHeads, levelExit;
     void SetInput(TickFn f) { input = f; }
@@ -132,6 +140,12 @@ struct Player : Entity {
     void PlayerCallback_WalkingCollisionHandler() asm("PlayerCallback_WalkingCollisionHandler");
     void PlayerCallback_IdleOnPlatform() asm("PlayerCallback_IdleOnPlatform");
     void PlayerState_ClearBounceAndShooting() asm("PlayerState_ClearBounceAndShooting");
+    void PlayerTickCallback() asm("PlayerTickCallback");
+    void PlayerCallback_IdleInputHandler() asm("PlayerCallback_IdleInputHandler");
+    void PlayerCallback_HandleMovementAndCollision() asm("PlayerCallback_HandleMovementAndCollision");
+    void PlayerCallback_WalkingOnPlatform() asm("PlayerCallback_WalkingOnPlatform");
+    void PlayerStateInit_Idle() asm("PlayerStateInit_Idle");
+    s32 PlayerCallback_EventHandlerWithQueue(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_EventHandlerWithQueue");
     s32 PlayerEntityCollisionHandler(u16 ev, s32 arg, Entity *from) asm("PlayerEntityCollisionHandler");
     s32 PlayerCallback_ShootJumpingEventHandler(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_ShootJumpingEventHandler");
     s32 PlayerBounceCallback(u16 ev, s32 arg, Entity *from) asm("PlayerBounceCallback");

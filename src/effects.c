@@ -89,39 +89,7 @@ typedef struct VRAMTransferRect {
 extern void StoreImage(VRAMTransferRect *r, u_long *p);
 extern void DrawSync(s32 mode);
 
-/* SHELVED: 1-instruction diff — cc1 fuses the `sltiu`+`move a0,v0` pair
- * that TARGET emits into a single `sltiu a0,v0,1`. Specifically:
- *   TARGET:   sltiu v0,v0,1     CURRENT:  sltiu a0,v0,1
- *             move  a0,v0                 (fused into above)
- *
- * Variations tried (all produced the fused output): single-return with
- * result=0 default + conditional store, if-else with explicit result=0
- * branch, separate `cmp` and `result` locals with do-while-0 barrier
- * between them, `result = !((u16)pixel ^ 0x3C0F)` vs `result = ((..)==0)`,
- * `if (cmp == 0) result = 1;` conditional store form.
- *
- * Reads a single pixel from VRAM at the entity's allocated slot using
- * StoreImage (1x1 RECT), syncs the GPU, returns 1 iff that pixel ==
- * 0x3C0F (a sentinel "filled-slot" color in 15bpp PSX packing). Returns
- * 0 if no slot was ever allocated.
- *
- * Equivalent C body (kept for documentation - shelved to ASM include):
- *   s32 CheckVRAMSlotPixelColor(VRAMSlotEntity *e) {
- *       VRAMTransferRect r;
- *       u_long pixel;
- *       s32 result = 0;
- *       if (e->vramAllocOk != 0) {
- *           r.x = (s16)e->vramX;
- *           r.y = (s16)e->vramY;
- *           r.w = 1;
- *           r.h = 1;
- *           StoreImage(&r, &pixel);
- *           DrawSync(0);
- *           result = !((u16)pixel ^ 0x3C0F);
- *       }
- *       return result;
- *   } */
-INCLUDE_ASM("asm/nonmatchings/effects", CheckVRAMSlotPixelColor);
+INCLUDE_ASM("build/cxx", CheckVRAMSlotPixelColor); /* src/cxx/effects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordEntity);
 
@@ -147,7 +115,7 @@ void EntityRenderCallbackUpdateScreenPos(EntityWithRenderTarget *e) {
     e->renderScreenPos[1] = e->worldY - cy;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", MultiPartEntityRenderTick);
+INCLUDE_ASM("build/cxx", MultiPartEntityRenderTick); /* src/cxx/effects.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordSymbolEntity);
 
@@ -507,7 +475,7 @@ SpriteEntity *InitPlayerDeathParticle(SpriteEntity *e, s32 spawnArg) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityFadeOutTickCallback);
+INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/sprite.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitPlayerSparkParticle);
 

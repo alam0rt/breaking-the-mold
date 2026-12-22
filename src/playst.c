@@ -93,31 +93,8 @@ INCLUDE_ASM("build/cxx", PlayerFireProjectile); /* src/cxx/playst.cc */
  * Y is worldY biased by shotOffsetY. X and Y are stored into a stack struct
  * {u16 x; u16 y;} and packed as (x | y<<16) into InitParticleEntity's coord arg
  * (sprite 0x49289C14, scaleRender = scalePowerupX, args 0x3D4/0). The particle
- * is then linked into the sorted render list via g_pGameState.
- *
- * SHELVED: the equivalent C below reproduces the exact 622-instruction body and
- * all logic, but two residuals remain that are not source-reachable under
- * gcc-2.7.2's sched2 / frame allocator: (1) the caller stores the three
- * InitParticleEntity stack args before reloading pos.x/pos.y for the pack,
- * whereas cc1 reloads first (x lands in a different temp reg); (2) the frame is
- * 0x38 in the original vs 0x30 emitted here. Left as INCLUDE_ASM to preserve the
- * byte match.
- *
- *   void PlayerSpawnMuzzleFlash(PlayerEntity *e) {
- *       struct { u16 x; u16 y; } pos;
- *       u8 *mem;
- *       Entity *particle;
- *       pos.x = (u16)e->sprite.base.worldX + 0x14;
- *       if (e->sprite.base.facing != 0)
- *           pos.x = (u16)e->sprite.base.worldX - 0x14;
- *       pos.y = (u16)e->sprite.base.worldY + (u16)e->shotOffsetY;
- *       mem = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
- *       particle = InitParticleEntity(mem, 0x49289C14, pos.x | (pos.y << 16),
- *                     e->sprite.base.facing, e->sprite.base.scalePowerupX, 0x3D4, 0);
- *       AddEntityToSortedRenderList((u8 *)g_pGameState, particle);
- *   }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerSpawnMuzzleFlash);
+ * is then linked into the sorted render list via g_pGameState. */
+INCLUDE_ASM("build/cxx", PlayerSpawnMuzzleFlash); /* src/cxx/playst.cc */
 
 /* Reaction dispatch when the player overlaps an enemy. No-op (returns 0) while
  * invincible (+0x128 flash timer). Otherwise picks the next player FSM state:
@@ -629,60 +606,8 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
  *   - FE_RUN_FX_SHOOT_NORMAL: spawn the muzzle flash (X +0x14, or -0x14 when
  *                 facing left; Y = worldY + shotOffsetY; sprite 0x49289C14)
  *   - FE_GOTO_SHOOT_PROJECTILE: if a shot is queued, seek back to SHOOT_PROJECTILE
- *                 and clear the queued flag, else clear isShooting.
- *
- * SHELVED: the verified C below reproduces every instruction EXCEPT the
- * InitParticleEntity packedXY setup in the FE_RUN_FX_SHOOT_NORMAL (0x382C92C1) case. The target reloads
- * BOTH pos.x/pos.y from their stack slots (lhu 0x20/0x22) after AllocateFromHeap
- * and fills the store window with the reloads, growing the frame to 0x48; gcc
- * instead keeps pos.x live in a register and emits a 0x40 frame. This is the
- * same non-source-reachable particle reload/spill residual documented on
- * PlayerSpawnMuzzleFlash / SpawnPlayerDeathEffect — no source form (u32 temp,
- * explicit pack, flipped operands, split statements) dislodges it. Every other
- * instruction (the full BST switch, both non-particle cases, the queue drain,
- * and both callback calls) matches byte-for-byte. Retained as INCLUDE_ASM.
- *
- *   extern void PlayerFireProjectile(PlayerEntity *e);
- *   extern Entity *InitParticleEntity(u8 *mem, u32 spriteId, u32 packedXY,
- *                       u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
- *   s32 PlayerCallback_ShootEventHandler(PlayerEntity *e, u32 event,
- *                                            u32 arg2, u32 arg3) {
- *       struct { u16 x; u16 y; } pos;
- *       u8 *mem; Entity *particle; s32 result;
- *       u32 maskedEvent = event & 0xFFFF;
- *       result = PlayerEntityEventHandler(e, maskedEvent, arg2, arg3);
- *       if (maskedEvent == 2) {
- *           EntityProcessCallbackQueue((Entity *)e);
- *       }
- *       if (maskedEvent == 1) {
- *           switch (arg2) {
- *           case FE_SHOOT_PROJECTILE:
- *               PlayerFireProjectile(e);
- *               break;
- *           case FE_RUN_FX_SHOOT_NORMAL:
- *               pos.x = (u16)e->sprite.base.worldX + 0x14;
- *               if (e->sprite.base.facing != 0) {
- *                   pos.x = (u16)e->sprite.base.worldX - 0x14;
- *               }
- *               pos.y = (u16)e->sprite.base.worldY + (u16)e->shotOffsetY;
- *               mem = AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0);
- *               particle = InitParticleEntity(mem, 0x49289C14, pos.x | (pos.y << 16),
- *                              e->sprite.base.facing, e->sprite.base.scalePowerupX, 0x3D4, 0);
- *               AddEntityToSortedRenderList((u8 *)g_pGameState, particle);
- *               break;
- *           case FE_GOTO_SHOOT_PROJECTILE:
- *               if (e->shotQueued != 0) {
- *                   SetAnimationFrameCallback(e, FE_SHOOT_PROJECTILE);
- *                   e->shotQueued = 0;
- *               } else {
- *                   e->isShooting = 0;
- *               }
- *               break;
- *           }
- *       }
- *       return result;
- *   } */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootEventHandler);
+ *                 and clear the queued flag, else clear isShooting. */
+INCLUDE_ASM("build/cxx", PlayerCallback_ShootEventHandler); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
 
@@ -924,100 +849,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunInputHandler);
  * to duck/pickup unless blocked (tile 0x65). With no such input it tries a
  * powerup, then either a directional turn (unless the turn-block mask is held)
  * or a land/landAlt hand-off. All seven hand-offs share a single EntitySetState
- * tail.
- *
- * SHELVED: the C below reproduces the exact logic, but two register-allocation
- * residuals at the shared EntitySetState tail-merge are not source-reachable
- * under gcc-2.7.2's regalloc (same class as the sibling PlayerCallback_
- * DuckInputHandler, whose flip runs the OPPOSITE direction — proof it is a
- * coin-flip): (1) the original reloads the CheckTileCollisionOverride out-param
- * `tile` into v0 and tests it with `nop; xori v0,v0,0x65; beqz`, whereas cc1
- * parks tile in v1 and materialises `li v0,0x65; bne v1,v0`. That one-slot codegen
- * difference makes cc1's body 4 bytes shorter, cascading a uniform -4 offset drift
- * onto every GP-relative marker/mask load after it (and the PLAYER_STATE_DATA
- * absolute load), so the whole tail mis-diffs. (2) the shared `dirMask & held`
- * test canonicalises to `and v0,v1,s1` (held first) under cc1 but `and v0,s1,v1`
- * (dirMask first) in the original; commutative-operand order is not source-
- * reachable. Neither the goto tail-merge form nor `held & dirMask` reorderings
- * dislodge them, so the original asm is retained to preserve the byte match.
- *
- *   extern s32 CheckTileCollisionOverride(PlayerEntity *entity, u8 *tile);
- *   u32 WalkFallSpecialDuckMarker asm("D_800A5E38");
- *   EntityCallback WalkFallSpecialDuckFn asm("D_800A5E3C");
- *   u32 WalkFallDuckMarker asm("D_800A5E00");
- *   EntityCallback WalkFallDuckFn asm("D_800A5E04");
- *   u32 WalkFallPickupMarker asm("D_800A5DB0");
- *   EntityCallback WalkFallPickupFn asm("D_800A5DB4");
- *   u32 WalkFallLandMarker asm("D_800A5E40");
- *   EntityCallback WalkFallLandFn asm("D_800A5E44");
- *   u32 WalkFallLandAltMarker asm("D_800A5E48");
- *   EntityCallback WalkFallLandAltFn asm("D_800A5E4C");
- *   u32 WalkFallTurnMarker asm("D_800A5E58");
- *   EntityCallback WalkFallTurnFn asm("D_800A5E5C");
- *   extern u16 g_WalkFallLookInputMask asm("D_800A596E");
- *   extern u16 g_WalkFallDropInputMask asm("D_800A596C");
- *   extern u16 g_WalkFallTurnBlockMask asm("D_800A5970");
- *
- *   void PlayerCallback_RunFastInputHandler(PlayerEntity *e) {
- *       u32 dirMask;
- *       u8 tile;
- *       u32 marker;
- *       EntityCallback fn;
- *       u16 held;
- *
- *       dirMask = 0x2000;
- *       if (e->sprite.base.facing != 0) {
- *           dirMask = 0x8000;
- *       }
- *       if (((u8 *)PLAYER_STATE_DATA)[0x13] != 0) {
- *           if ((e->pInput->buttons_pressed & g_WalkFallLookInputMask) != 0) {
- *               if (e->isShooting != 0) {
- *                   e->shotQueued = 1;
- *                   return;
- *               }
- *               marker = WalkFallSpecialDuckMarker;
- *               fn = WalkFallSpecialDuckFn;
- *               goto setState;
- *           }
- *       }
- *       if ((e->pInput->buttons_pressed & g_WalkFallDropInputMask) != 0) {
- *           tile = EntityApplyMovementCallbacks((Entity *)e, e->sprite.base.worldX,
- *                                               (s16)(*(u16 *)&e->sprite.base.worldY - 0x40));
- *           CheckTileCollisionOverride(e, &tile);
- *           if (tile == 0x65) {
- *               return;
- *           }
- *           if (e->isShooting != 0) {
- *               marker = WalkFallDuckMarker;
- *               fn = WalkFallDuckFn;
- *           } else {
- *               marker = WalkFallPickupMarker;
- *               fn = WalkFallPickupFn;
- *           }
- *           goto setState;
- *       }
- *       if ((u8)TryActivatePowerup(e) != 0) {
- *           return;
- *       }
- *       held = e->pInput->buttons_held;
- *       if ((dirMask & held) != 0) {
- *           if ((g_WalkFallTurnBlockMask & held) != 0) {
- *               return;
- *           }
- *           marker = WalkFallTurnMarker;
- *           fn = WalkFallTurnFn;
- *       } else if (e->isShooting != 0) {
- *           marker = WalkFallLandMarker;
- *           fn = WalkFallLandFn;
- *       } else {
- *           marker = WalkFallLandAltMarker;
- *           fn = WalkFallLandAltFn;
- *       }
- *   setState:
- *       EntitySetState((Entity *)e, marker, fn);
- *   }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunFastInputHandler);
+ * tail. */
+INCLUDE_ASM("build/cxx", PlayerCallback_RunFastInputHandler); /* src/cxx/playst_input.cc */
 
 /* Per-tick input handler for the jump/wall-collision state. Picks forward/back
  * turn masks from facing (facing right -> fwd 0x8000/back 0x2000, facing left ->
@@ -1027,89 +860,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_RunFastInputHandler);
  * tile above (worldY-0x40) and ducks/pickups unless blocked (tile 0x65). Otherwise
  * it tries a powerup, then on a forward-turn press wall-checks and (if blocked)
  * flips facing + hands off to the wall-turn state, or on a back press bails, else
- * lands. All seven hand-offs share a single EntitySetState tail.
- *
- * SHELVED: the C below reproduces the exact logic (every branch, all seven
- * dispatch pairs, the facing flip, and both mask tests match byte-for-byte) EXCEPT
- * one non-source-reachable register-allocation residual at the CheckTileCollisionOverride
- * out-param reload — the identical coin-flip already documented on the sibling
- * PlayerCallback_RunFastInputHandler. The original reloads `tile` into v0 and tests
- * it with `lbu v0; nop; xori v0,v0,0x65; beqz` (4 slots), whereas cc1 parks tile
- * in v1 and materialises `lbu v1; li v0,0x65; bne v1,v0` (3 slots). That one-slot
- * codegen difference makes cc1's body 4 bytes shorter, cascading a uniform -4
- * offset drift onto every GP-relative marker/mask load after it, so the whole
- * tail mis-diffs. Neither the goto tail-merge form nor `== 0x65` / `!= 0x65`
- * reorderings dislodge it (same as the sibling), so the asm is retained.
- *
- *   extern s32 CheckWallCollision(Entity *entity, s32 dir);
- *   extern s32 CheckTileCollisionOverride(PlayerEntity *entity, u8 *tile);
- *   extern u16 g_JumpLookInputMask asm("D_800A596E");
- *   extern u16 g_JumpDropInputMask asm("D_800A596C");
- *   u32 JumpSpecialLookMarker asm("D_800A5E38");
- *   EntityCallback JumpSpecialLookFn asm("D_800A5E3C");
- *   u32 JumpDropSpecialMarker asm("D_800A5E00");
- *   EntityCallback JumpDropSpecialFn asm("D_800A5E04");
- *   u32 JumpWallSpecialMarker asm("D_800A5E08");
- *   EntityCallback JumpWallSpecialFn asm("D_800A5E0C");
- *   u32 JumpWallTurnMarker asm("D_800A5E18");
- *   EntityCallback JumpWallTurnFn asm("D_800A5E1C");
- *   u32 JumpLandSpecialMarker asm("D_800A5E40");
- *   EntityCallback JumpLandSpecialFn asm("D_800A5E44");
- *   u32 JumpLandMarker asm("D_800A5E60");
- *   EntityCallback JumpLandFn asm("D_800A5E64");
- *   (pickup pair reuses PLAYER_JUMP_STATE_MARKER/CALLBACK @ D_800A5DB0/4)
- *
- *   void PlayerCallback_PushWallInputHandler(PlayerEntity *e) {
- *       u32 fwdMask; u32 backMask; u8 tile; u32 marker; EntityCallback fn; u16 held;
- *       backMask = 0x2000;
- *       fwdMask = 0x8000;
- *       if (e->sprite.base.facing != 0) {
- *           backMask = 0x8000;
- *           fwdMask = 0x2000;
- *       }
- *       if (PLAYER_STATE_DATA->green_bullets != 0) {
- *           if ((e->pInput->buttons_pressed & g_JumpLookInputMask) != 0) {
- *               if (e->isShooting != 0) {
- *                   e->shotQueued = 1;
- *                   return;
- *               }
- *               marker = JumpSpecialLookMarker; fn = JumpSpecialLookFn;
- *               goto setState;
- *           }
- *       }
- *       if ((e->pInput->buttons_pressed & g_JumpDropInputMask) != 0) {
- *           tile = EntityApplyMovementCallbacks((Entity *)e, e->sprite.base.worldX,
- *                       (s16)(*(u16 *)&e->sprite.base.worldY - 0x40));
- *           CheckTileCollisionOverride(e, &tile);
- *           if (tile == 0x65) return;
- *           if (e->isShooting != 0) {
- *               marker = JumpDropSpecialMarker; fn = JumpDropSpecialFn;
- *           } else {
- *               marker = PLAYER_JUMP_STATE_MARKER; fn = PLAYER_JUMP_STATE_CALLBACK;
- *           }
- *           goto setState;
- *       }
- *       if ((u8)TryActivatePowerup(e) != 0) return;
- *       held = e->pInput->buttons_held;
- *       if ((fwdMask & held) != 0) {
- *           if ((u8)CheckWallCollision((Entity *)e, e->sprite.base.facing < 1) == 0) return;
- *           {
- *               u8 newFacing = e->sprite.base.facing < 1;
- *               u8 sm = e->isShooting;
- *               e->sprite.base.facing = newFacing;
- *               if (sm != 0) { marker = JumpWallSpecialMarker; fn = JumpWallSpecialFn; }
- *               else         { marker = JumpWallTurnMarker;    fn = JumpWallTurnFn; }
- *           }
- *           goto setState;
- *       }
- *       if ((backMask & held) != 0) return;
- *       if (e->isShooting != 0) { marker = JumpLandSpecialMarker; fn = JumpLandSpecialFn; }
- *       else                        { marker = JumpLandMarker;        fn = JumpLandFn; }
- *   setState:
- *       EntitySetState((Entity *)e, marker, fn);
- *   }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PushWallInputHandler);
+ * lands. All seven hand-offs share a single EntitySetState tail. */
+INCLUDE_ASM("build/cxx", PlayerCallback_PushWallInputHandler); /* src/cxx/playst_input.cc */
 
 /* PlayerCallback_JumpInputAndCounters: unit spans 0x800602E0..0x800605D8 — absorbs former split symbols PlayerCallback_JumpDirectionAndCounters (Ghidra labels with no external references; merged 2026-07-02). */
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_JumpInputAndCounters);
@@ -1125,78 +877,8 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_JumpTickHandler);
  * mask that probes the tile above (worldY-0x40) and branches to duck/pickup, a
  * left/right turn (SQUARE/CIRCLE toggle facing) — or, with no directional input,
  * a powerup activation attempt followed by a land/landAlt hand-off. All seven
- * hand-off branches share a single EntitySetState tail.
- *
- * SHELVED: the C below reproduces the exact logic, but two register-allocation /
- * scheduling residuals at the shared EntitySetState tail-merge are not
- * source-reachable under gcc-2.7.2's regalloc/sched2 (same class as
- * PlayerCallback_VerticalCollisionCheck): (1) the original defers `a0 = e`
- * (move a0,s0) to the single merge point, placing it in the EntitySetState jal
- * delay slot, whereas cc1 coalesces e into a0 early and pre-positions the move in
- * each predecessor branch (so the facing store becomes sb v0,0x74(a0) instead of
- * the original's sb v0,0x74(s0)); (2) the original parks the CheckTileCollision
- * out-param `tile` in v1 and materialises `li v0,0x65` into the lbu load-delay
- * slot for the == compare, while cc1 parks tile in v0 and stalls with a nop.
- * Neither the shared-var (goto tail-merge) form nor per-branch EntitySetState
- * calls dislodge them, so the original asm is retained to preserve the byte match.
- *
- *   extern s32 CheckTileCollisionOverride(PlayerEntity *entity, u8 *tile);
- *   extern u16 g_PlayerFallSpecialInputMask asm("D_800A596E");
- *   extern u16 g_PlayerFallLookInputMask asm("D_800A596C");
- *   u32 PlayerFallSpecialMarker   asm("D_800A5E88");
- *   EntityCallback PlayerFallSpecialFn  asm("D_800A5E8C");
- *   u32 PlayerFallDuckMarker      asm("D_800A5E00");
- *   EntityCallback PlayerFallDuckFn     asm("D_800A5E04");
- *   u32 PlayerFallPickupMarker    asm("D_800A5DB0");
- *   EntityCallback PlayerFallPickupFn   asm("D_800A5DB4");
- *   u32 PlayerFallTurnMarker      asm("D_800A5E90");
- *   EntityCallback PlayerFallTurnFn     asm("D_800A5E94");
- *   u32 PlayerFallLandMarker      asm("D_800A5E98");
- *   EntityCallback PlayerFallLandFn     asm("D_800A5E9C");
- *   u32 PlayerFallLandAltMarker   asm("D_800A5EA0");
- *   EntityCallback PlayerFallLandAltFn  asm("D_800A5EA4");
- *
- *   void PlayerCallback_DuckInputHandler(PlayerEntity *e) {
- *       u16 buttons;
- *       u8 tile;
- *       u32 marker;
- *       EntityCallback fn;
- *       if (((u8 *)PLAYER_STATE_DATA)[0x13] != 0) {
- *           if ((e->pInput->buttons_pressed & g_PlayerFallSpecialInputMask) != 0) {
- *               if (e->isShooting != 0) { e->shotQueued = 1; return; }
- *               marker = PlayerFallSpecialMarker; fn = PlayerFallSpecialFn;
- *               goto setState;
- *           }
- *       }
- *       buttons = e->pInput->buttons_pressed;
- *       if ((buttons & g_PlayerFallLookInputMask) != 0) {
- *           tile = EntityApplyMovementCallbacks((Entity *)e, e->sprite.base.worldX,
- *                      (s16)(e->sprite.base.worldY - 0x40));
- *           CheckTileCollisionOverride(e, &tile);
- *           if (tile == 0x65) return;
- *           if (e->isShooting != 0) { marker = PlayerFallDuckMarker; fn = PlayerFallDuckFn; }
- *           else { marker = PlayerFallPickupMarker; fn = PlayerFallPickupFn; }
- *           goto setState;
- *       }
- *       if ((buttons & 0x8000) != 0) {
- *           if (e->sprite.base.facing != 0) return;
- *           e->sprite.base.facing = 1;
- *           marker = PlayerFallTurnMarker; fn = PlayerFallTurnFn; goto setState;
- *       }
- *       if ((buttons & 0x2000) != 0) {
- *           if (e->sprite.base.facing == 0) return;
- *           e->sprite.base.facing = 0;
- *           marker = PlayerFallTurnMarker; fn = PlayerFallTurnFn; goto setState;
- *       }
- *       if ((u8)TryActivatePowerup(e) != 0) return;
- *       if ((e->pInput->buttons_held & 0x4000) != 0) return;
- *       if (e->isShooting != 0) { marker = PlayerFallLandMarker; fn = PlayerFallLandFn; }
- *       else { marker = PlayerFallLandAltMarker; fn = PlayerFallLandAltFn; }
- *   setState:
- *       EntitySetState((Entity *)e, marker, fn);
- *   }
- */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DuckInputHandler);
+ * hand-off branches share a single EntitySetState tail. */
+INCLUDE_ASM("build/cxx", PlayerCallback_DuckInputHandler); /* src/cxx/playst_input.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ClimbPoleInputHandler);
 
@@ -1715,7 +1397,7 @@ void PlayerStateInit_Run(PlayerEntity *e) {
     SetEntitySpriteId(e, SPR_KLAY_RUN_NORMAL, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RunStop);
+INCLUDE_ASM("build/cxx", PlayerStateInit_RunStop); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RunStopUnused);
 

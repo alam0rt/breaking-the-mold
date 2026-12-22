@@ -104,7 +104,7 @@ void EntityTickWithReadyCheck(Entity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickWithTimer);
+INCLUDE_ASM("build/cxx", EntityTickWithTimer); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningLightTickCallback);
 
@@ -2019,16 +2019,15 @@ INCLUDE_ASM("asm/nonmatchings/bosses", InitHomingProjectileEntity);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickWithAutoDestroy);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileApplyVelocity);
+INCLUDE_ASM("build/cxx", ProjectileApplyVelocity); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitHamsterShieldEntity);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileTickWithLifetime);
+INCLUDE_ASM("build/cxx", ProjectileTickWithLifetime); /* src/cxx/bosses.cc */
 
-/* ProjectileZOrderCallback @ 0x80052A68 - cc1 places the 0x291E04 (z=0x3E9)
- * arm's basic block last (beq-forward) rather than first; source restructures
- * don't reproduce that bb ordering. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileZOrderCallback);
+/* ProjectileZOrderCallback @ 0x80052A68 - on animation event 1, moves the
+ * sprite behind (0x3E7) or in front (0x3E9) depending on the event argument. */
+INCLUDE_ASM("build/cxx", ProjectileZOrderCallback); /* src/cxx/bosses.cc */
 
 INCLUDE_ASM("asm/nonmatchings/bosses", ProjectileKeyframeEventHandler);
 

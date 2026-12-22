@@ -25,7 +25,7 @@ INCLUDE_ASM("asm/nonmatchings/passwd", PasswordDigitInputHandler);
 
 INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuLogoEntity);
 
-INCLUDE_ASM("asm/nonmatchings/passwd", MenuLogoAnimEventHandler);
+INCLUDE_ASM("build/cxx", MenuLogoAnimEventHandler); /* src/cxx/passwd.cc */
 
 INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuEntity);
 

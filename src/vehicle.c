@@ -239,9 +239,8 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", PlatformStateInit_LandFromFlight);
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", RunnEntityDamageEffect);
 
-/* RunnState_DeathAdvanceLevel @ 0x80072FC4 - clears tick/render slots to zero
- * + sets gs+0x146; the ROM uses a 0x20 frame with the slot scratch at sp+0x4
- * that no CallbackSlot/PadSlot/Tripad variant reproduces. Shelved. */
+/* RunnState_DeathAdvanceLevel @ 0x80072FC4 - clears the tick and render
+ * callbacks and sets gs+0x146. */
 INCLUDE_ASM("build/cxx", RunnState_DeathAdvanceLevel); /* src/cxx/vehicle.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", EntityEnterAnimatedIdleState);
@@ -401,14 +400,8 @@ INCLUDE_ASM("asm/nonmatchings/vehicle", FinnStateIdle);
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", FinnState_Spawn);
 
-/* FinnSetTurnState / FinnSetInitState @ 0x80074C84 / 0x80074D18 — the
- * m1-in-$s1 two-slot installer sub-pattern (marker -1 held in callee-saved
- * $s1 across the SetEntitySpriteId call; slots 0x08 + 0x98). Body fully
- * derived & verified; the residual is a $v0-vs-$v1 coin-flip: the ROM reuses
- * $v0 sequentially for the byte-store value / callback fn, which cc1 2.7.2
- * won't reproduce (pinning $2 hoists the fn load and breaks the share;
- * unpinned colors fn $v1). Permuter territory per the heterogeneous-installer
- * coloring wall. Shelved. */
+/* FinnSetTurnState @ 0x80074C84 - marks the turn, installs the collision
+ * handler and turn sprite, and queues FinnState_Spawn. */
 INCLUDE_ASM("build/cxx", FinnSetTurnState); /* src/cxx/vehicle.cc */
 
 INCLUDE_ASM("asm/nonmatchings/vehicle", FinnSetInitState);

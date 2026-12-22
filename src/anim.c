@@ -344,7 +344,7 @@ INCLUDE_ASM("asm/nonmatchings/anim", EntityProcessCallbackQueue);
  * dispatches the new state-enter handler. The primary state-transition
  * primitive used by player FSM, enemy AI, bosses, menus, and pickups
  * (heavily called -- 189 refs from 146 callers). */
-INCLUDE_ASM("asm/nonmatchings/anim", EntitySetState);
+INCLUDE_ASM("build/cxx", EntitySetState); /* src/cxx/anim.cc */
 
 /* Run the old exit hook before overwriting either word. Volatile parameters
  * keep the replacement pair in the incoming argument slots across the call. */
@@ -580,7 +580,7 @@ INCLUDE_ASM("asm/nonmatchings/anim", InitPlayerEntity);
  * via GetTileAttributeAtPosition. The "what tile am I standing on / about
  * to hit" query used by player physics, bounce detection, and enemy
  * ground checks. */
-INCLUDE_ASM("asm/nonmatchings/anim", EntityApplyMovementCallbacks);
+INCLUDE_ASM("build/cxx", EntityApplyMovementCallbacks); /* src/cxx/anim.cc */
 
 /* Composite destructor for entities that own both a sprite/pixel
  * buffer (+0xB0) and a child entity reference (+0x34). Frees the pixel

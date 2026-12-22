@@ -1,6 +1,9 @@
 /*
  * @symbol __8ParticleUiG5PointUciii InitParticleEntity
  */
+/*
+ * @const PlatformShowAndActivate D_800A5AF0
+ */
 #include "game.hh"
 
 extern "C" void WalkerState_Idle(Entity *e);
@@ -113,4 +116,62 @@ extern "C" void CollectibleSparkleTickCallback(Sparkle *e) {
             else { e->phase = 0; e->timer = 0xA; }
         }
     }
+}
+
+struct TimedPlatformDef { s32 p00[3], group; };             /* 0C */
+struct TimedPlatform : Entity {
+    u8 shown, expired, p102[2];             /* 100 */
+    TimedPlatformDef *def;                  /* 104 */
+    void ShowAndActivate() asm("PlatformShowAndActivate");
+};
+struct PathShot : Entity { u8 step; };      /* 100 */
+struct SoundInfo { u8 p00[0x16], flags; };
+struct SoundEmitter : EntityBase { SoundInfo *info; s32 voice; s16 x; }; /* 1C, 20, 24 */
+
+extern "C" {
+void CheckAndDisableSpawnRefOffscreen(Entity *e);
+extern Point D_8009B634[];                  /* per-frame offsets */
+void SpawnProjectileEntityDef(Entity *e);
+void SetVoicePanning(s32 voice, s32 pan);
+u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
+void CalculateEntityRenderBounds(Entity *e, Rect *r);
+}
+
+extern "C" {
+void PlatformTimerTickCallback(TimedPlatform *e) {
+    if (e->shown) {
+        if (e->expired) g_pGameState->Send(3, 0, e);
+    } else if (g_pGameState->level[0x88] == e->def->group) EntitySetState(e, (TickFn)&TimedPlatform::ShowAndActivate);
+    EntityUpdateCallback(e);
+    CheckAndDisableSpawnRefOffscreen(e);
+}
+
+void ProjectilePathFollowerTick(PathShot *e) {
+    e->x += D_8009B634[e->step].x;
+    e->y += D_8009B634[e->step].y;
+    if (++e->step >= 20) {
+        SpawnProjectileEntityDef(e);
+        g_pGameState->Send(3, 0, e);
+    }
+}
+
+void SoundEmitterWithPanningTick(SoundEmitter *e) {
+    s32 x = e->x;
+    x -= g_pGameState->camX;
+    SetVoicePanning(e->voice, x);
+    if (e->info && IsEntityOffScreen_EntityLoop(g_pGameState, e->info)) {
+        e->info->flags &= 0xFE;
+        e->info = 0;
+        g_pGameState->Send(3, 1, (Entity *)e);
+    }
+}
+
+s32 CheckEntityBehindCamera(Entity *e) {
+    Rect r;
+    CalculateEntityRenderBounds(e, &r);
+    s16 cam;
+    if (e->parallax == 0x10000) cam = g_pGameState->camX;
+    else cam = (u32)(g_pGameState->camX * e->parallax) >> 16;
+    return e->ToWorldX(r.r) - cam < -0x140;
+}
 }
