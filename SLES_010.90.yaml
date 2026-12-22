@@ -61,7 +61,7 @@
   "subsegments":
   -
     - 2048
-    - "asm"
+    - "hasm"
     - "crt0"
   -
     - 2844

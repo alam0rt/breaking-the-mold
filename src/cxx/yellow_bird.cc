@@ -1,0 +1,51 @@
+/*
+ * The Yellow Bird, which flies behind the player's head.
+ *
+ * @symbol __6EntityPUisss InitEntityWithSprite
+ * @symbol _._6Entity DestroyEntityAndFreeMemory
+ * @symbol __10FlyingBirdP6Player CreateYellowBirdEntity
+ * @symbol _vt.10FlyingBird D_80011784
+ * @const FinnSubState_SetIdleSpriteAndPause D_800A5F64
+ */
+#include "game.hh"
+extern "C" { extern u32 D_8009C3C4[]; void SetAnimationActive(Entity *e, u8 on); }
+struct FlyingBird : Entity {
+    Player *owner;                          /* 100 */
+    s32 vx, vy; u8 p10C, p10D, idle;        /* 104, 108, 10C, 10E */
+    FlyingBird(Player *p);
+    ~FlyingBird();
+    void Near() asm("FinnSubentityFollowWithDistanceCheck");
+    void Chase() asm("EntityTick_FollowPlayerWithInterpolation");
+    void Rest() asm("FinnSubState_SetIdleSpriteAndPause");
+    void Turn() asm("FinnSubState_FaceRightAndAnimate");
+    void Flap() asm("FinnSubState_AnimateAndQueueIdle");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FinnSubEvent_ProcessQueueOnReady");
+};
+void FlyingBird::Near() {
+    s32 off = owner->flipX ? 0x14 : -0x14;
+    s16 px = owner->X() + off;
+    s32 oy = (u16)owner->Box().t;
+    s16 py = owner->Y() + oy - 10;
+    s16 dx, dy;
+    if (x < px) dx = px - x; else dx = x - px;
+    if (py > y) dy = py - y; else dy = y - py;
+    if (dx > 30 || dy > 30) SetTick((TickFn)&FlyingBird::Chase);
+    SetSize(owner->baseScaleX);
+    s32 s = owner->scaleX;
+    PlainScaleX() = s;
+    PlainScaleY() = s;
+    EntityUpdateCallback(this);
+}
+void FlyingBird::Turn() {
+    SetEntityFacingDirection(this, 2);
+    SetEvent((EventFn)&FlyingBird::OnEvent);
+    SetEntitySpriteId(this, 0x8A7CE022, 1);
+    if (!idle) SetAnimationActive(this, 0);
+    SetQueued((TickFn)&FlyingBird::Rest);
+}
+void FlyingBird::Flap() {
+    SetEvent((EventFn)&FlyingBird::OnEvent);
+    SetEntitySpriteId(this, 0x8B7CE0B2, 1);
+    if (!idle) SetAnimationActive(this, 0);
+    SetQueued((TickFn)&FlyingBird::Rest);
+}

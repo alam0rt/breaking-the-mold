@@ -84,7 +84,7 @@ s32 CalculateVectorMagnitude(s16 x, s16 y) {
 
 INCLUDE_ASM("build/cxx", InitScaledEntityWithSprite); /* src/cxx/phoenix.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", ProjectileUpdateWithCleanup);
+INCLUDE_ASM("build/cxx", ProjectileUpdateWithCleanup); /* src/cxx/shots_made.cc */
 
 void EntityMoveHorizontalByFacing(u8 *e) {
     s16 x;
@@ -170,9 +170,9 @@ void PhoenixHandState_Turn(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledSprite1);
+INCLUDE_ASM("build/cxx", InitEntity_ScaledSprite1); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", EnemyTickWithCollisionAndOffscreen);
+INCLUDE_ASM("build/cxx", EnemyTickWithCollisionAndOffscreen); /* src/cxx/shots_made.cc */
 
 void MoveEntityForward5px(u8 *e) {
     s16 x;
@@ -283,7 +283,7 @@ void ProjectileDeactivate(u8 *e) {
     e[0x108] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledAnimated1);
+INCLUDE_ASM("build/cxx", InitEntity_ScaledAnimated1); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", ProjectileEntityTick); /* src/cxx/shots.cc */
 
@@ -297,7 +297,7 @@ void ProjectileMoveHorizontal(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitBadDog);
+INCLUDE_ASM("build/cxx", InitBadDog); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_WithParticleSpawn); /* src/cxx/foe_deaths.cc */
 
@@ -397,7 +397,7 @@ void BadDogState_Bite(u8 *e) {
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitHomingProjectileEntity);
 
-INCLUDE_ASM("asm/nonmatchings/shots", EntityTickWithAutoDestroy);
+INCLUDE_ASM("build/cxx", EntityTickWithAutoDestroy); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", ProjectileApplyVelocity); /* src/cxx/shots.cc */
 
@@ -409,31 +409,31 @@ INCLUDE_ASM("build/cxx", ProjectileTickWithLifetime); /* src/cxx/shots.cc */
  * sprite behind (0x3E7) or in front (0x3E9) depending on the event argument. */
 INCLUDE_ASM("build/cxx", ProjectileZOrderCallback); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", ProjectileKeyframeEventHandler);
+INCLUDE_ASM("build/cxx", ProjectileKeyframeEventHandler); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("build/cxx", HudFollowPlayerPosition); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitSimpleParameterEntity);
+INCLUDE_ASM("build/cxx", InitSimpleParameterEntity); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", ProjectileTickWithCollision);
+INCLUDE_ASM("build/cxx", ProjectileTickWithCollision); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeBallFallCallback);
+INCLUDE_ASM("build/cxx", JoeHeadJoeBallFallCallback); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitSuperWillieProjectile);
+INCLUDE_ASM("build/cxx", InitSuperWillieProjectile); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", PlayerDeathGrowingTick);
+INCLUDE_ASM("build/cxx", PlayerDeathGrowingTick); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", DelayedDeathTimerTick);
+INCLUDE_ASM("build/cxx", DelayedDeathTimerTick); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", DeathAnimationTick);
+INCLUDE_ASM("build/cxx", DeathAnimationTick); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitDirectionalPositionEntity);
+INCLUDE_ASM("build/cxx", InitDirectionalPositionEntity); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTickCollisionNotify); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("build/cxx", BouncingProjectileTick); /* src/cxx/path_shot.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallRegular);
+INCLUDE_ASM("build/cxx", InitJoeHeadJoeBallRegular); /* src/cxx/shots_made.cc */
 
 extern u8 D_80011468[];
 void DestroySoundEntity(u8 *e, s32 flags) {
@@ -455,7 +455,7 @@ void EntityCollisionStateChange(u8 *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", FallingSoundEntityTick);
+INCLUDE_ASM("build/cxx", FallingSoundEntityTick); /* src/cxx/shots_made.cc */
 
 s32 JoeHeadJoeEventHandler(Entity *e, s32 eventId, s32 a2, s32 a3) {
     if ((eventId & 0xFFFF) == 2) {
@@ -490,7 +490,7 @@ void JoeHeadJoeBallRegularInitState(u8 *e) {
     *(CallbackSlot *)(e + 0x98) = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeBallStartRolling);
+INCLUDE_ASM("build/cxx", JoeHeadJoeBallStartRolling); /* src/cxx/shots_made.cc */
 
 void JoeHeadJoeBallStopSound(u8 *e) {
     StopSPUVoice(*(s32 *)(e + 0x100));
@@ -525,7 +525,7 @@ void JoeHeadJoeState_EnterCollisionState(u8 *e) {
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeState_HideAndNotifyGameState); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallSpiky);
+INCLUDE_ASM("build/cxx", InitJoeHeadJoeBallSpiky); /* src/cxx/shots_made.cc */
 
 extern u8 D_80011448[];
 void JoeHeadJoeDestroyCallback(u8 *e, s32 flags) {
@@ -538,7 +538,7 @@ void JoeHeadJoeDestroyCallback(u8 *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithSoundPanning);
+INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithSoundPanning); /* src/cxx/shots_made.cc */
 
 void JoeHeadJoeUpdatePosition(u8 *e) {
     s16 x;
@@ -550,7 +550,7 @@ void JoeHeadJoeUpdatePosition(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallSpecial);
+INCLUDE_ASM("build/cxx", InitJoeHeadJoeBallSpecial); /* src/cxx/shots_made.cc */
 
 extern s32 CollisionCheckWrapper(Entity *e, s32 a1, s32 a2, s32 a3);
 void JoeHeadJoeTickWithCollision(u8 *e) {
@@ -632,9 +632,9 @@ void JoeHeadJoeState_IdleAfterCollision(u8 *e) {
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeClearChildFlag); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitConditionalStateEntity);
+INCLUDE_ASM("build/cxx", InitConditionalStateEntity); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithOffscreenCheck);
+INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithOffscreenCheck); /* src/cxx/shots_made.cc */
 
 void JoeHeadJoeApplyGravity(u8 *e) {
     s32 vel;
@@ -649,9 +649,9 @@ void JoeHeadJoeApplyGravity(u8 *e) {
     *(s16 *)(e + 0x6E) = pos;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitNegativeVelocityEntity);
+INCLUDE_ASM("build/cxx", InitNegativeVelocityEntity); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithPlayerMessage);
+INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithPlayerMessage); /* src/cxx/shots_made.cc */
 
 void JoeHeadJoeApplyGravitySlow(u8 *e) {
     s32 pos;
@@ -664,11 +664,11 @@ void JoeHeadJoeApplyGravitySlow(u8 *e) {
     *(s16 *)(e + 0x6E) = pos;
 }
 
-INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledSprite2);
+INCLUDE_ASM("build/cxx", InitEntity_ScaledSprite2); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithTimer); /* src/cxx/timed_shot.cc */
 
-INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeApplyPhysicsWithBounce);
+INCLUDE_ASM("build/cxx", JoeHeadJoeApplyPhysicsWithBounce); /* src/cxx/ball_physics.cc */
 
 extern u8 D_800113C8[];
 void EntityDestroyCallback_Vt800113C8(u8 *e, s32 flags) {

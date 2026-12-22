@@ -59,9 +59,9 @@ extern void SetAnimationFrameIndex(Entity *e, s32 frame);
 
 void SetEntityFacingDirection(Entity *e, s32 dir);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundParticleEmitter);
+INCLUDE_ASM("build/cxx", InitBackgroundParticleEmitter); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ParticleEmitterTickCallback);
+INCLUDE_ASM("build/cxx", ParticleEmitterTickCallback); /* src/cxx/monkey_mage.cc */
 
 s32 EntitySetReadyFlag(BackgroundSparkleEntity *e, u16 mode) {
     if (mode == EVT_ANIM_END) {
@@ -298,7 +298,7 @@ check_complete:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningEventHandlerWithCounter);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandlerWithCounter); /* src/cxx/monkey_mage.cc */
 
 void MonkeyMageLightningState_Idle(Entity *e) {
     TripadSlot slot;
@@ -351,17 +351,17 @@ void MonkeyMageLightningState_Attack(Entity *e) {
     *(CallbackSlot *)&se->queuedStateMarker = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackWait);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_AttackWait); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Light);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Light); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackResume);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_AttackResume); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Hit);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Hit); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", InitMonkeyMageBoss); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageTickCallback);
+INCLUDE_ASM("build/cxx", MonkeyMageTickCallback); /* src/cxx/monkey_mage.cc */
 
 void EntityTickWithShortTimer(Entity *e) {
     BossTimedSpriteEntity *entity = (BossTimedSpriteEntity *)e;
@@ -425,7 +425,7 @@ void EntityFollowPathTick(FollowPathEntity *e) {
     e->nextWaypointIndex = e->nextWaypointIndex + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Idle);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Idle); /* src/cxx/monkey_mage.cc */
 
 void EntityStopSound(BossVoice144Entity *e) {
     StopSPUVoice(e->voiceHandle);
@@ -451,17 +451,17 @@ void MonkeyMageState_HitRecover(Entity *e1) {
     SetAnimationFrameIndex(e1, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Attack);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Attack); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Hit);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Hit); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Die);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Die); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_DeathWait);
+INCLUDE_ASM("build/cxx", MonkeyMageState_DeathWait); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallBack);
+INCLUDE_ASM("build/cxx", MonkeyMageState_FallBack); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallFront);
+INCLUDE_ASM("build/cxx", MonkeyMageState_FallFront); /* src/cxx/monkey_mage.cc */
 
 void MonkeyMageState_DeathEnd(u8 *e_raw) {
     Entity *entity = (Entity *)e_raw;
@@ -489,7 +489,7 @@ void MonkeyMageState_DeathEnd(u8 *e_raw) {
     e_raw[0x106] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntitySwapChildPointer);
+INCLUDE_ASM("build/cxx", EntitySwapChildPointer); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", InitBonusItemEntity); /* src/cxx/boss_make.cc */
 
@@ -537,7 +537,7 @@ void Hazard_TickWithBehaviorTransition(Entity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisEventHandler);
+INCLUDE_ASM("build/cxx", GlennYntisEventHandler); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", GlennYntisDamageEventHandler); /* src/cxx/glenn_events.cc */
 
@@ -828,7 +828,7 @@ void GlennYntisAnimStateC(ShrineyGuardEntity *e) {
     e->activeTimer = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDefeatedState);
+INCLUDE_ASM("build/cxx", GlennYntisDefeatedState); /* src/cxx/boss_states.cc */
 
 void GlennYntisVictoryCallback(u8 *e_raw) {
     Entity *entity = (Entity *)e_raw;
@@ -1085,7 +1085,7 @@ s32 ShrineyGuardAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3) {
  *     facing byte (+0x74) — 0 = move right, 1 = move left.
  * Net effect: a 25-frame acceleration ramp followed by a 53-frame decel,
  * ~78 frames total (≈1.56 s at 50 fps PAL). */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardMoveCallback);
+INCLUDE_ASM("build/cxx", ShrineyGuardMoveCallback); /* src/cxx/boss_states.cc */
 
 /* State entered from D_800A5BE8 (init) and from the idle-timeout marker.
  * Resets idleTimeout to 0x5A (90 frames ≈ 1.8 s — the time the boss
@@ -1311,7 +1311,7 @@ void ShrineyGuardReadyAttackState(Entity *e) {
  *
  * SKIP: cc1 register allocator picks v1 for fn-ptr load (v0 busy with byte
  * write constants 5/2), produces same 57 instrs but different reg choice. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardStartLoopingAttackState);
+INCLUDE_ASM("build/cxx", ShrineyGuardStartLoopingAttackState); /* src/cxx/boss_states.cc */
 
 /* Entered from ShrineyGuardBossEventHandler/event 0x1002 when boss_hp reaches 0.
  * Sprite-id 0x0A1820D4 (DEATH pose), writes g_pGameState[+0x19C] = 1 and
@@ -1321,7 +1321,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardStartLoopingAttackState);
  * EntitySetRenderFlags(e, 0) to drop visibility, and queues
  * ShrineyGuardDeathCallback on +0x98 so the next queued-state dispatch
  * actually triggers the level transition. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardDeathState);
+INCLUDE_ASM("build/cxx", ShrineyGuardDeathState); /* src/cxx/boss_states.cc */
 
 /* Final death tick: copies the cached destination-level byte (+0x110,
  * set at init from EntitySpawnData[+0xC]) into GS.direct_level_load
@@ -1391,11 +1391,11 @@ out:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSelectAttackPattern);
+INCLUDE_ASM("build/cxx", JoeHeadJoeSelectAttackPattern); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeCheckPlayerInAttackRange); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSetIdleState);
+INCLUDE_ASM("build/cxx", JoeHeadJoeSetIdleState); /* src/cxx/boss_states.cc */
 
 void JoeHeadJoeClearVoice(JoeHeadJoeEntity *e) {
     e->voiceHandle = -1;
@@ -1527,7 +1527,7 @@ void JoeHeadJoeState_Attack2(JoeHeadJoeEntity *e) {
     *(CallbackSlot *)&e->sprite.queuedStateMarker = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeDeathAnimState);
+INCLUDE_ASM("build/cxx", JoeHeadJoeDeathAnimState); /* src/cxx/boss_states.cc */
 
 void KloggDeathCallback(u8 *e) {
     Entity *entity = (Entity *)e;
@@ -1588,7 +1588,7 @@ s32 EntityCollision_EnemyHitWithCallback(Entity *e, u32 event, u32 arg2, u32 arg
 
 INCLUDE_ASM("build/cxx", KloggDeathEventHandler); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggMoveToTargetPosition);
+INCLUDE_ASM("build/cxx", KloggMoveToTargetPosition); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", KloggSpawnProjectilesCallback); /* src/cxx/klogg_throw.cc */
 
@@ -1679,7 +1679,7 @@ void KloggState_Hit(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s[0]; }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggDefeatState);
+INCLUDE_ASM("build/cxx", KloggDefeatState); /* src/cxx/boss_states.cc */
 
 void MonkeyMageDeathCallback(u8 *e) {
     Entity *entity = (Entity *)e;

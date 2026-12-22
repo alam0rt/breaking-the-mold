@@ -22,7 +22,7 @@ SECTIONS
     {
         FILL(0x00000000);
         main_TEXT_START = .;
-        build/asm/crt0.o(.text);
+        build/src/crt0.o(.text);
         build/src/crt0stub.o(.text);
         main_RODATA_START = .;
         build/asm/data/gfx.rodata.o(.rodata);
@@ -80,7 +80,7 @@ SECTIONS
         build/src/libs/libvoice.o(.rodata);
         build/src/libs/libspu2.o(.rodata);
         main_SDATA_START = .;
-        build/asm/crt0.o(.sdata);
+        build/src/crt0.o(.sdata);
         build/src/crt0stub.o(.sdata);
         build/src/gfx.o(.text);
         build/src/prim.o(.text);
@@ -136,7 +136,7 @@ SECTIONS
         main_TEXT_END = .;
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
-        build/asm/crt0.o(.data);
+        build/src/crt0.o(.data);
         build/src/crt0stub.o(.data);
         build/src/gfx.o(.data);
         build/src/hud.o(.data);
@@ -206,7 +206,7 @@ SECTIONS
         build/src/libs/libspu2.o(.data);
         main_DATA_END = .;
         main_DATA_SIZE = ABSOLUTE(main_DATA_END - main_DATA_START);
-        build/asm/crt0.o(.rodata);
+        build/src/crt0.o(.rodata);
         build/src/crt0stub.o(.rodata);
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
@@ -266,7 +266,7 @@ SECTIONS
         main_SDATA_END = .;
         main_SDATA_SIZE = ABSOLUTE(main_SDATA_END - main_SDATA_START);
         main_SBSS_START = .;
-        build/asm/crt0.o(.sbss);
+        build/src/crt0.o(.sbss);
         build/src/crt0stub.o(.sbss);
         build/src/gfx.o(.sbss);
         build/src/hud.o(.sbss);
@@ -323,7 +323,7 @@ SECTIONS
         main_SBSS_END = .;
         main_SBSS_SIZE = ABSOLUTE(main_SBSS_END - main_SBSS_START);
         main_BSS_START = .;
-        build/asm/crt0.o(.bss);
+        build/src/crt0.o(.bss);
         build/src/crt0stub.o(.bss);
         build/src/gfx.o(.bss);
         build/src/hud.o(.bss);

@@ -10,6 +10,8 @@ local subsegment(start, kind, name=null) =
   if name == null then [Hex(start), kind] else [Hex(start), kind, name];
 
 local asm(start, name) = subsegment(start, 'asm', name);
+// Handwritten assembly, kept by us at src/<name>.s.
+local hasm(start, name) = subsegment(start, 'hasm', name);
 local c(start, name) = subsegment(start, 'c', name);
 local rodata(start, name) = subsegment(start, 'rodata', name);
 local sdata(start, name) = subsegment(start, 'sdata', name);
@@ -111,7 +113,7 @@ local bss(start, kind, vram) = {
         //       tools/find-tu-boundaries.py and docs/compiler-quirks.md).
         // =================================================================
 
-        asm('800', 'crt0'),                    // hand-written memset, RLE decode
+        hasm('800', 'crt0'),                   // memset, RLE decode: src/crt0.s
         c('B1C', 'crt0stub'),
         rodata('B24', 'gfx'),                  // entity vtables (16 archetype tables)
         rodata('E2C', 'hud'),
