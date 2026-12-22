@@ -794,7 +794,7 @@ INCLUDE_ASM("asm/nonmatchings/objects", InitEnemySpawnerEntity);
 
 INCLUDE_ASM("asm/nonmatchings/objects", SpawnerEntityTickCallback);
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitTriggerZoneEntity);
+INCLUDE_ASM("build/cxx", InitTriggerZoneEntity); /* src/cxx/teleporter.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterTickCallback); /* src/cxx/objects.cc */
 

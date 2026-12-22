@@ -67,7 +67,7 @@ void SetGameMode(u8 mode) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sound", PlaySoundEffect);
+INCLUDE_ASM("build/cxx", PlaySoundEffect); /* src/cxx/sound_effects.cc */
 
 s32 PlayGameSoundById(u16 soundId, s32 channel) {
     if ((u16)(soundId - 0xC9) >= 0x1C) return -1;

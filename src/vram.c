@@ -131,7 +131,7 @@ void InitVRAMSlotArray(s32 base) {
 
 INCLUDE_ASM("asm/nonmatchings/vram", FindVRAMSlotBySize);
 
-INCLUDE_ASM("asm/nonmatchings/vram", AllocateVRAMSlotAligned);
+INCLUDE_ASM("build/cxx", AllocateVRAMSlotAligned); /* src/cxx/vram_slots.cc */
 
 /* Scans the VRAM slot table (stride-6 entries, status byte at +0xA08F) for the
  * first index in [0, 0x58) whose status is 0xFE (free). Returns that index, or

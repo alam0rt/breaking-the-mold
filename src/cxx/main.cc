@@ -1,0 +1,100 @@
+/*
+ * Starting up, and the loop that runs once a frame.
+ *
+ * @symbol __main main_8008E6E0
+ */
+#include "game.hh"
+
+struct Upload : EntityBase { virtual void Decode(); virtual void Flush(); };
+extern "C" {
+u8 g_TotalMenuItems = 0;
+u16 levelItems asm("D_800A60BC") = 0;
+u16 movieItems asm("D_800A60BE") = 0;
+Pad *g_pCurrentInputState = 0;
+extern GameState g_GameStateBase;
+extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
+extern u16 shootButton asm("D_800A596E"), runButton asm("D_800A5970");
+extern u16 g_GameFlags;
+extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
+void SsUtReverbOn(void *heap);
+void ResetCallback();
+void LoadGameAssetLocations();
+void InitGraphicsSystem(void *heap);
+void PadInit(s32 mode);
+void InitGeom();
+void SetDispMask(s32 on);
+void FntLoad(s32 x, s32 y);
+s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
+void SetDumpFnt(s32 id);
+void initPlayerState(PlayerState *p);
+void InitGameState(GameState *gs, Pad *p);
+u8 GetLevelCount(u8 *data);
+char *getLevelName(u8 *data, u8 i);
+u8 GetAssetCount(u8 *data);
+char *GetMovieEntryByIndex(u8 *data, u8 i);
+void TickCDStreamBuffer();
+u32 PadRead(s32 id);
+void UpdateInputState(Pad *p, u16 buttons);
+void EntityTickLoop(GameState *gs);
+void WaitForVBlankIfNeeded(void *heap);
+void RenderEntities(GameState *gs);
+void DrawSync(s32 mode);
+s32 VSync(s32 mode);
+void ProcessDebugMenuInput();
+void FlushDebugFontAndEndFrame(void *heap);
+}
+
+static inline void RunMode(GameState *gs) { if (gs->tick) (((Entity *)gs)->*(gs->tick))(); }
+
+int main() {
+    SsUtReverbOn(g_pBlbHeapBase);
+    ResetCallback();
+    LoadGameAssetLocations();
+    InitGraphicsSystem(g_pBlbHeapBase);
+    g_pGameState = &g_GameStateBase;
+    PadInit(0);
+    InitGeom();
+    SetDispMask(1);
+    FntLoad(0x3C0, 0x100);
+    SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
+    initPlayerState(g_pPlayerState);
+    InitGameState(&g_GameStateBase, pad1);
+    u8 *data = g_pGameState->level;
+    for (u8 i = 0; i < GetLevelCount(data); i++) {
+        levelNames[i] = getLevelName(data, i);
+        g_TotalMenuItems++;
+        levelItems++;
+    }
+    for (u8 i = 0; i < GetAssetCount(data); i++) {
+        g_DebugMenuItemNames[g_TotalMenuItems] = GetMovieEntryByIndex(data, i);
+        g_TotalMenuItems++;
+        movieItems++;
+    }
+    u8 skip = 0;
+    jumpButton = 0x40;
+    shootButton = 0x20;
+    runButton = 0x80;
+    g_pCurrentInputState = pad1;
+    for (;;) {
+        TickCDStreamBuffer();
+        if (!skip) {
+            u32 pads = PadRead(1);
+            UpdateInputState(pad1, pads);
+            UpdateInputState(pad2, pads >> 16);
+        }
+        RunMode(g_pGameState);
+        EntityTickLoop(g_pGameState);
+        WaitForVBlankIfNeeded(g_pBlbHeapBase);
+        RenderEntities(g_pGameState);
+        DrawSync(0);
+        ((Upload *)g_pGameState)->Flush();
+        DrawSync(0);
+        if (g_GameFlags & 6) {
+            u32 until = VSync(-1) + 2;
+            while ((u32)VSync(-1) < until) ;
+        }
+        ProcessDebugMenuInput();
+        skip = 0;
+        FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+    }
+}

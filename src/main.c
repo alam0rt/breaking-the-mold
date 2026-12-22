@@ -22,7 +22,7 @@
 /* Spans 0x800828B0..0x80082C10 (0x360). main() is an infinite loop, so its
  * (unreachable) register-restore epilogue at 0x80082BE8 was carved off by
  * splat as a bogus func_80082BE8 — re-absorbed by extending main's size. */
-INCLUDE_ASM("asm/nonmatchings/main", main);
+INCLUDE_ASM("build/cxx", main); /* src/cxx/main.cc */
 
 /* Debug menu / level-select overlay -- runs once per frame at end-of-tick when
  * the global debug flag bit (g_GameFlags & 0x80) is set. Renders the level-name
