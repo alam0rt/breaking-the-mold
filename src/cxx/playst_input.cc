@@ -24,6 +24,9 @@
  * @const PlayerStateInit_ChuteOpen D_800A5E70
  * @const PlayerStateInit_ChuteClose D_800A5E78
  * @const PlayerStateInit_ChuteTurn D_800A5E80
+ * @const PlayerStateInit_JumpOffPole D_800A5EA8
+ * @const PlayerStateInit_ClimbPoleUp D_800A5EB0
+ * @const PlayerStateInit_ClimbPoleDown D_800A5EB8
  */
 #include "game.hh"
 
@@ -40,6 +43,9 @@ struct PlayerInputStates : Player {
     void DuckGetUp() asm("PlayerStateInit_DuckGetUp");
     void ContinueShootRunning() asm("PlayerStateInit_ContinueShootRunning");
     void Turn() asm("PlayerStateInit_Turn");
+    void LeavePole() asm("PlayerStateInit_JumpOffPole");
+    void PoleUp() asm("PlayerStateInit_ClimbPoleUp");
+    void PoleDown() asm("PlayerStateInit_ClimbPoleDown");
     void PushWallRelease() asm("PlayerStateInit_PushWallRelease");
     void ShootStanding() asm("PlayerStateInit_ShootStanding");
     void RunStart() asm("PlayerStateInit_RunStart");
@@ -65,6 +71,12 @@ static inline u8 HasHeadroom(Player *p) {
     u8 tile = EntityApplyMovementCallbacks(p, p->x, p->y - 0x40);
     CheckTileCollisionOverride(p, &tile);
     return tile != 0x65;
+}
+
+static inline u8 IsPole(Player *p, s16 dy) {
+    u8 tile = EntityApplyMovementCallbacks(p, p->x, p->y + dy);
+    CheckTileCollisionOverride(p, &tile);
+    return tile == 0x7D;
 }
 
 /* Any of the four shoulder buttons. */
@@ -195,6 +207,20 @@ void PlayerCallback_JumpTickHandler(Player *p) {
             p->jumpBuf = 0;
         }
     }
+}
+
+void PlayerCallback_ClimbPoleInputHandler(Player *p) {
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (p->pInput->pressed & g_JumpPressMask) {
+        if (HasHeadroom(p)) {
+            if (p->pInput->held & 0x8000) SetEntityFacingDirection(p, 1);
+            else if (p->pInput->held & 0x2000) SetEntityFacingDirection(p, 0);
+            EntitySetState(p, (TickFn)&PlayerInputStates::LeavePole);
+        }
+    } else if ((p->pInput->held & 0x1000) && IsPole(p, -0x41)) EntitySetState(p, (TickFn)&PlayerInputStates::PoleUp);
+    else if ((p->pInput->held & 0x4000) && IsPole(p, 1)) EntitySetState(p, (TickFn)&PlayerInputStates::PoleDown);
+    else if (p->pInput->pressed & 0x8000) g_pGameState->f62 = !p->flipX;
+    else if (p->pInput->pressed & 0x2000) g_pGameState->f62 = p->flipX;
 }
 
 void PlayerCallback_RunFastInputHandler(Player *p) {

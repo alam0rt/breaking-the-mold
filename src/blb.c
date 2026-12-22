@@ -958,11 +958,11 @@ loop:
 
 INCLUDE_ASM("asm/nonmatchings/blb", CheckPointCollisionAndNotify);
 
-INCLUDE_ASM("asm/nonmatchings/blb", DispatchEventToCollidingEntity);
+INCLUDE_ASM("build/cxx", DispatchEventToCollidingEntity); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", BroadcastPointCollision);
 
-INCLUDE_ASM("asm/nonmatchings/blb", BroadcastBoxCollision);
+INCLUDE_ASM("build/cxx", BroadcastBoxCollision); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayer);
 

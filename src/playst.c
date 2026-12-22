@@ -877,7 +877,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_JumpTickHandler); /* src/cxx/playst_inpu
  * hand-off branches share a single EntitySetState tail. */
 INCLUDE_ASM("build/cxx", PlayerCallback_DuckInputHandler); /* src/cxx/playst_input.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ClimbPoleInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_ClimbPoleInputHandler); /* src/cxx/playst_input.cc */
 
 
 
@@ -1650,7 +1650,7 @@ void PlayerStateInit_TripGetUp(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_Fall);
+INCLUDE_ASM("build/cxx", PlayerStateInit_Fall); /* src/cxx/playst_hurt.cc */
 
 /*
  * PlayerStateInit_Land (0x8006888C, 0x180) — installer (frame 0x68, s1-pin,
@@ -1754,7 +1754,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_Jump); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LandingFromRide);
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootJumping);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootJumping); /* src/cxx/playst_hurt.cc */
 
 void PlayerState_ClearBounceFlag(PlayerEntity *e) {
     g_pGameState->bounce_active_flag = 0;

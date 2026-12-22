@@ -1210,7 +1210,7 @@ INCLUDE_ASM("build/cxx", CheckEntityBehindCamera); /* src/cxx/enemies.cc */
 
 INCLUDE_ASM("asm/nonmatchings/enemies", InitSnoBloEnemy);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnProjectile);
+INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnProjectile); /* src/cxx/thrower.cc */
 
 void ShootMonkeyState_IdleHigh30(TimedCollectibleEntity *e) {
     PadSlot slot;

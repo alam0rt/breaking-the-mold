@@ -873,7 +873,7 @@ void DecorPlaySoundAndAnimate(SpriteEntity *e) {
 
 INCLUDE_ASM("build/cxx", DecorEntityDestroyWithParticles); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", SpawnEntityOrTriggerZone);
+INCLUDE_ASM("build/cxx", SpawnEntityOrTriggerZone); /* src/cxx/item_box.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", InitEntityType0x3DE);
 

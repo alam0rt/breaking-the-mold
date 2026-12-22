@@ -2,12 +2,16 @@
  * Losing the Halo, losing a life, and going back from the Phart Head to the body.
  *
  * @const PlayerState_ClearBounceFlag D_800A5F14
+ * @const PlayerState_ClearBounceAndShooting D_800A5F1C
  * @const PlayerState_TransitionToLevelExit D_800A5F24
  */
 #include "game.hh"
 extern "C" {
 void EntitySetCallback(Entity *e, TickFn f);
 void SetAnimationFrameCallback(Entity *e, u32 key);
+extern u16 runButton asm("D_800A5970");
+void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
+void SetAnimationLoopFrame(Entity *e, u32 key);
 void CleanupRespawnEntities(GameState *gs);
 void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -40,6 +44,10 @@ struct HurtPlayer : Player {
     void Jump() asm("PlayerStateInit_BounceJumpAnimation");
     void ButtBounce() asm("PlayerStateInit_ButtBounce");
     void JumpOffPole() asm("PlayerStateInit_JumpOffPole");
+    void StopShooting() asm("PlayerState_ClearBounceAndShooting");
+    void ShootJumping() asm("PlayerStateInit_ContinueShootJumping");
+    void StartFall() asm("PlayerStateInit_Fall");
+    void SetTopSpeed() { if (pInput->held & runButton) maxVel = 0x38000; else maxVel = 0x28000; }
     void Hurt() asm("PlayerStateInit_Hurt");
     void BackToBody() asm("PlayerStateInit_ReturnToPhartHeadBody");
 };
@@ -149,5 +157,44 @@ void HurtPlayer::JumpOffPole() {
     SetAnimationFrameCallback(this, 0x1A800898);
     SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
     EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    LeavePlatform();
+}
+void HurtPlayer::ShootJumping() {
+    g_pGameState->f60 = 1;
+    shotY = -0x27;
+    SetTopSpeed();
+    velY += -0x60000;
+    landingTimer = 5;
+    cushion = -0x1200;
+    velX = 0;
+    bounceLock = 0;
+    jumpHold = 0;
+    altSpeed = 0;
+    timer13C = 0;
+    if (velY < -0x90000) velY = -0x90000;
+    SetTick((TickFn)&Player::PlayerState_CooldownTick);
+    SetEvent((EventFn)&Player::PlayerCallback_ShootJumpingEventHandler);
+    SetInput((TickFn)&Player::PlayerCallback_JumpInputAndCounters);
+    isShooting = 1;
+    SetRender((TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetAnimationSpriteFlags(this, 0xC8099196, 1);
+    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    EntitySetCallback(this, (TickFn)&HurtPlayer::StopShooting);
+    LeavePlatform();
+}
+void HurtPlayer::StartFall() {
+    SetTopSpeed();
+    landingTimer = 0;
+    bounceLock = 0;
+    jumpHold = 0;
+    altSpeed = 0;
+    cushion = 0;
+    velX = 0;
+    timer13C = 0;
+    if (velY < -0x90000) velY = -0x90000;
+    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetEntitySpriteId(this, 0x00388110, 1);
+    SetAnimationLoopFrame(this, 0x1084280);
+    SetAnimationFrameIndex(this, 0);
     LeavePlatform();
 }
