@@ -14,9 +14,8 @@ INCLUDE_ASM("build/cxx", DestroyLayerRendererObject); /* src/cxx/layer.cc */
 
 
 /* Decodes every frame of a sprite into video memory. Class SlotTable in
- * src/cxx/layer.cc; not matched yet,
- * see docs/analysis/load-sprite-frames-draft.md. */
-INCLUDE_ASM("asm/nonmatchings/layer", LoadSpriteFramesToVRAM);
+ * src/cxx/layer.cc. */
+INCLUDE_ASM("build/cxx", LoadSpriteFramesToVRAM); /* src/cxx/layer.cc */
 
 void LoadSpriteHashArrayToVRAM(u8 *heap, u8 **arr) {
     if (*arr == NULL) return;

@@ -117,7 +117,6 @@ Ring::Ring(Point pos, s32 scale, u8 grow) : Burst(0x6A351094, pos, 0, scale, 200
     if (!grow) size >>= 1;
     SetTick((TickFn)&Ring::Tick);
 }
-
 void Ring::Tick() {
     u32 f = g_pGameState->frame;
     s16 turn = (f << 2) & 0xFFC;
@@ -197,6 +196,28 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     frame = owner->frame;
     life = 24;
     p76 = 1;
+}
+struct FrameSource : SpriteRef { FrameSource(u32 id) asm("InitSpriteContextWrapper"); void Draw(u8 n, void *to, s16 pitch, u8 fx, u8 fy) asm("RenderSprite"); u8 Blend() { return blend; } };
+void Afterimage::Upload() {
+    if (p76) {
+        FrameSource s(image);
+        UploadCLUTToVRAM(ctx, *(u32 *)s.p04);
+        DrawSync(0);
+        u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->d04 * ctx->d06, 0);
+        s32 full = Width(ctx);
+        s16 w = full;
+        u8 *pixels = k;
+        s16 skip;
+        if (flipX) skip = full - box.r;
+        else skip = 0;
+        memset_entrypoint(pixels, (u16)(w * box.b), 0);
+        s.Draw(frame, pixels + skip, w, flipX, flipY);
+        if (solid) ctx->SetF37(s.Blend());
+        UploadTextureToVRAM(ctx, pixels);
+        FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
+        DrawSync(0);
+        p76 = 0;
+    }
 }
 struct Spark : Afterimage { void Tick() asm("ParticleMovementAndFadeTick"); };
 void Spark::Tick() {

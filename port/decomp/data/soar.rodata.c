@@ -9,11 +9,8 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-/* UNRESOLVED mid-function label 0x80079d88 (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_80079d88(void) {}
-
 extern char DestroyEntityWithFlags[];
+extern char EndingEntityDestroyCallback[];
 extern char EndingEntityDestroyCallback_1E54[];
 extern char EndingEntityDestroyCallback_1E74[];
 extern char EndingEntityDestroyCallback_2034[];
@@ -195,7 +192,7 @@ void *D_80011EB4[8] = {
     0,
     0,
     0,
-    (void *)unresolved_80079d88  /* UNRESOLVED 0x80079d88 */,
+    (void *)EndingEntityDestroyCallback,
     0,
     (void *)UpdateEntityRender,
     0,

@@ -25,6 +25,8 @@ void SetDefDispEnv(DispEnv *e, s32 x, s32 y, s32 w, s32 h);
 void ClearOTag(u32 *ot, s32 n);
 void InitVRAMSlotTable(Screen *s, u8 upper, u8 lower);
 void SwapBuffersAndClearOT(Screen *s);
+/* Returns its argument. Nothing calls it. */
+void *func_80013240(void *p) { return p; }
 /* Runs at every screen refresh. */
 void TriggerBufferSwapIfReady() {
     if (g_FrameReady && !g_SwapInFlight) {

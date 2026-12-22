@@ -505,7 +505,7 @@ s32 PlayerCallback_EventHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg2, u
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_AnimFrameParticleHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_AnimFrameParticleHandler); /* src/cxx/player_dust.cc */
 
 s32 PlayerCallback_CollisionHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -2549,7 +2549,7 @@ Entity *InitClimbPoleTackOnEntity(Entity *e, void *owner) {
  *       EntityUpdateCallback((Entity *)e);
  *   }
  */
-INCLUDE_ASM("asm/nonmatchings/playst", ClimbPoleTackOnTickCallback);
+INCLUDE_ASM("build/cxx", ClimbPoleTackOnTickCallback); /* src/cxx/pole_front.cc */
 
 extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z, s16 x, s16 y, s32 flags);
 extern u8 D_800117C4[];

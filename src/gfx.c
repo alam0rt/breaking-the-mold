@@ -40,29 +40,13 @@ u8 *D_800A597C asm("D_800A597C") = (u8 *)0x8009B1D8;
 #endif
 
 /*
- * GetFrameReadyFlag @ 0x800131F0 (0xC bytes). Misnamed: it returns the
- * address of D_800AE3E0, the start of free memory, which InitGraphicsSystem
- * rounds up to 16. Hand-written, with no instruction for the delay slot of
- * its jr: the slot is the first instruction of the function below, a load
- * into $v0. The load is not visible until one instruction after the return,
- * so the caller still reads the address.
- */
-INCLUDE_ASM("asm/nonmatchings/gfx", GetFrameReadyFlag);
-
-/*
  * TriggerBufferSwapIfReady @ 0x800131FC (0x44 bytes). The VSync callback:
  * if a frame is ready and no swap is under way, swap the buffers.
  */
 INCLUDE_ASM("build/cxx", TriggerBufferSwapIfReady); /* src/cxx/graphics.cc */
 
-/*
- * func_80013240 @ 0x80013240 (4 bytes).
- * Empty stub — a single `jr $ra` with no body. Likely a no-op placeholder
- * used as a default callback slot (purpose unconfirmed).
- */
-INCLUDE_ASM("asm/nonmatchings/gfx", func_80013240);
-
-INCLUDE_ASM("asm/nonmatchings/gfx", SetVideoModePAL);
+/* Returns its argument. Nothing calls it. */
+INCLUDE_ASM("build/cxx", func_80013240); /* src/cxx/graphics.cc */
 
 extern void SetVideoMode(s32 mode);
 void SsUtReverbOn(void) {

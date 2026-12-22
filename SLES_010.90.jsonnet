@@ -128,7 +128,8 @@ local bss(start, kind, vram) = {
 
         // --- .text ---
 
-        c('39F0', 'gfx'),                      // graphics init, OT clear, buffer swap
+        hasm('39F0', 'free_memory'),           // start of free memory: src/free_memory.s
+        c('39FC', 'gfx'),                      // graphics init, OT clear, buffer swap
         c('3EC8', 'prim'),                     // AllocPrim20..AllocPrim36 (7 funcs)
         c('40F0', 'vram'),                     // AllocateVRAMSlot onward
         c('5C34', 'vibrate'),
@@ -174,7 +175,7 @@ local bss(start, kind, vram) = {
         c('73690', 'gstctor'),
         c('736E0', 'emptycb'),
         c('736F0', 'blbmem'),
-        c('73754', 'libc'),
+        hasm('73754', 'bios_calls'),           // strcmp, memcpy, rand, srand: src/bios_calls.s
         c('73794', 'memmove'),
 
         // =====================================================================

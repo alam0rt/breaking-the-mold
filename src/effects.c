@@ -425,7 +425,7 @@ void EntityTimerDespawnCallback(Entity *e) {
     GS_NOTIFY_DISPATCH(0, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", UpdateAndUploadSpriteToVRAM);
+INCLUDE_ASM("build/cxx", UpdateAndUploadSpriteToVRAM); /* src/cxx/effects_made.cc */
 
 extern Entity *CreatePlayerParticleEntity(Entity *e, s32 spawnArg);
 extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
