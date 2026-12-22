@@ -82,7 +82,7 @@ members below are currently shelved (`INCLUDE_ASM`).
 | 192 | 96 | 2 | playst×2 | PlayerStateInit_GrowFromShrink, PlayerStateInit_ShrinkAndFall |
 | 192 | 96 | 2 | entity×2 | EntityBroadcastPointCollision, CheckEntityPointCollisionWithOffsets |
 | 190 | 95 | 2 | pickups×2 | TriggerCollectible100CTickCallback, CollectibleScaleResetTickCallback |
-| 188 | 94 | 2 | bosses×2 | CollectibleRiseState, CollectibleFloatState |
+| 188 | 94 | 2 | bosses×2 | MonkeyMageState_FallBack, MonkeyMageState_FallFront |
 | 176 | 88 | 2 | playst×2 | PlayerState_WalkingRight, PlayerState_WalkingLeft |
 | 176 | 88 | 2 | playst×2 | PlayerSetupIdleState, PlayerStateInit_FallFromLedge |
 | 170 | 85 | 2 | playst×2 | PlayerStateInit_BounceJumpAnimation, PlayerStateInit_BounceActive |

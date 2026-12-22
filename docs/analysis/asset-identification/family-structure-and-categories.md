@@ -135,14 +135,14 @@ mechanism**, and assigns a category from the referencing function names. Output:
 
 | category | n | example driver |
 |---|---|---|
-| Boss | 85 | `InitKloggChaseState`, `JoeHeadJoeBall*`, `GlennYntisDeathEventHandler` |
+| Boss | 85 | `MonkeyMageState_Attack`, `JoeHeadJoeBall*`, `GlennYntisDeathEventHandler` |
 | Player | 70 | `PlayerState_*`, `PlayerProcessTileCollision`, `Soar*FlightMode` |
 | Enemy | 65 | `EntityType026_FlyingEnemy_Init`, `Glider*State`, `Finn*State` |
 | Collectible | 39 | `CollectiblePhartHeadTickCallback`, `CheckpointSwampTickCallback` |
 | Projectile | 33 | `ProjectileState_HomingActiveVariant3`, `EntityEventHandlerSpawnProjectile` |
 | Menu/UI | 24 | `InitMenuStage1`, `ToggleMenuOptionState` |
 | Teleport/Decor | 22 | `TeleporterPortalEventHandler`, `DecorStartWithRandomTimer` |
-| Effect/Particle | 12 | `SpawnCollectibleParticles`, `EntityDestroyWithEffects` |
+| Effect/Particle | 12 | `SpawnCollectibleParticles`, `MonkeyMageState_Idle` |
 | Uncategorized (referenced) | 13 | generic `InitEntity*` |
 | **Table-only (no code ref)** | **293** | loaded from level/entity data tables |
 

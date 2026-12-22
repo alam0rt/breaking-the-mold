@@ -20,8 +20,8 @@
 
 /* ---- Confirmed ------------------------------------------------------------- */
 #define FE_KLAY_DIE_EXPLODE   0x146CE002u  /* == asset FX_KLAY_DIE_EXPLODE (ScummVM xref); BossCollision_SpawnDebrisAndLayers */
-#define FE_GLIDER_ENABLE      0x10D86282u  /* GliderEventHandler: entity[0x10D]=1 */
-#define FE_GLIDER_DISABLE     0xB0C10420u  /* GliderEventHandler: entity[0x10D]=0 */
+#define FE_GLIDER_ENABLE      0x10D86282u  /* MonkeyMageLightningEventHandler: entity[0x10D]=1 */
+#define FE_GLIDER_DISABLE     0xB0C10420u  /* MonkeyMageLightningEventHandler: entity[0x10D]=0 */
 
 /* ---- Unnamed (handler / hint in comment) ----------------------------------- */
 /* AnimFrameParticleHandler @0x8005CCE0 - spawn particle on tagged frame */
@@ -62,6 +62,6 @@
 #define FE_CHECKPOINT_182D840C    0x182D840Cu  /* CheckpointSaveAndSpawnHUD @0x8005DEB0 */
 #define FE_BOUNCE_1A800898        0x1A800898u  /* PlayerBounceCallback @0x8005CF24 */
 #define FE_PORTAL_4A212247        0x4A212247u  /* TeleporterPortalEventHandler @0x80045410 */
-#define FE_ENTMSG_8CAA1108        0x8CAA1108u  /* EntityMessageHandler @0x8004858C */
+#define FE_ENTMSG_8CAA1108        0x8CAA1108u  /* MonkeyMageEventHandler @0x8004858C */
 
 #endif /* ANIM_FRAME_EVENTS_H */

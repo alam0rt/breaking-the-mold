@@ -24,7 +24,7 @@ a usage conflict. Only `export/` rows were used for verdicts.
 |---|---|---|
 | `FX_KLAY_DIE_EXPLODE` | `0x146ce002` | compared as frame-event hash in `PlayerCallback_DeathDebrisSpawner`, `BossCollision_SpawnDebrisAndLayers`, `FinnDamageEventHandler` — all death/debris moments |
 | `SPR_KLOGG_SHOOT` | `0x1a2c8516` | set in `KloggSpawnProjectilesCallback` — exactly the shoot moment |
-| `SPR_KLOGG_IDLE_1` / `_DIE` | `0x193ca112` / `0x18248010` | `KloggSetMoveState`+`EnemyIdleTimerState` / `EnemyDefeatState` (Klogg FSM) |
+| `SPR_KLOGG_IDLE_1` / `_DIE` | `0x193ca112` / `0x18248010` | `KloggSetMoveState`+`EnemyIdleTimerState` / `KloggDefeatState` (Klogg FSM) |
 | `MEGA_*` (7 sprites) | — | used **exclusively** by `ShrineyGuard*State` functions in src/bosses.c; entity binding perfect (action-word vs FSM-role mapping in asset_ids.h comments) |
 | `YNT_DIE` | `0x0c78005c` | `GlennYntisDefeatedState` |
 | `FX_BOSS_HEAD_ATTACK/IDLE_*` | — | all in `JoeHeadJoe*` handlers (HEAD boss) |
@@ -47,10 +47,10 @@ misnomer. Proposed renames, all currently asm-side (fix in Ghidra, then export t
 
 | function (current) | uses | proposed direction |
 |---|---|---|
-| `InitKloggChaseState` | sets `WIZARD_ATTACK_01` (`0x022e3442`, ships **WIZZ only**) | Monkey Mage (WIZZ) state, not Klogg |
-| `CollectiblePickupState` / `CollectibleRiseState` / `CollectibleFloatState` | set `WIZARD_FALL_01/_02` (WIZZ only) | Monkey Mage fall/float states, not collectibles |
-| `EntityDestroyWithEffects` | sets `WIZARD_IDLE_01` **and** plays `FX_BOSS_WIZARD_IDLE` | Monkey Mage idle/reset state (sprite+sound co-occurrence — the trace_sound_sprite discriminator) |
-| `BossState_SpawnDeathParticle` | sets `WIZARD_HIT_01` | hit-reaction, not death-particle |
+| `MonkeyMageState_Attack` | sets `WIZARD_ATTACK_01` (`0x022e3442`, ships **WIZZ only**) | Monkey Mage (WIZZ) state, not Klogg |
+| `MonkeyMageState_DeathWait` / `MonkeyMageState_FallBack` / `MonkeyMageState_FallFront` | set `WIZARD_FALL_01/_02` (WIZZ only) | Monkey Mage fall/float states, not collectibles |
+| `MonkeyMageState_Idle` | sets `WIZARD_IDLE_01` **and** plays `FX_BOSS_WIZARD_IDLE` | Monkey Mage idle/reset state (sprite+sound co-occurrence — the trace_sound_sprite discriminator) |
+| `MonkeyMageState_Hit` | sets `WIZARD_HIT_01` | hit-reaction, not death-particle |
 | `HazardIdleWithSound` / `HazardActivateWithSound` / `CollectibleActiveState` | set `YNT_HIT_1` / `YNT_IDLE_1` / `YNT_HIT_2` | Glenn Yntis FSM states, not hazards/collectibles |
 | `EnemySpriteState` | sets `KLOGG_HIT` | Klogg hit-reaction state |
 | `DecorSetRandomTimer` / `DecorCollisionTickWithSpawnAndSound` | set `<PICKUP_PREFIX>HAMSTER`, play `FX_PICKUP_OBJECT` | hamster-powerup entity, not decor |

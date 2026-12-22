@@ -43,7 +43,7 @@ extern s32   GetWorldPositionX(Entity *entity, s16 localX);
 extern s32   GetWorldPositionY(Entity *entity, s16 localY);
 extern void  ApplyAnimationPositionOffsets(void);   /* still-asm (weak stub) */
 extern void  BossHPBarTickCallback(void);           /* still-asm (weak stub) */
-extern void  BossEventHandler(void);                /* still-asm (weak stub) */
+extern void  ShrineyGuardBossEventHandler(void);                /* still-asm (weak stub) */
 extern void  JoeHeadJoeSetIdleState(Entity *e);     /* still-asm (weak stub) */
 
 extern u8 VT_SHRINEY_GUARD[]  asm("D_800112A8");
@@ -119,7 +119,7 @@ Entity *InitShrineyGuardBoss(Entity *e, u8 *spawn) {
     boss_place(e);
 
     e->eventMarker = -0x10000;
-    e->eventCallback = (EntityCallback)BossEventHandler;
+    e->eventCallback = (EntityCallback)ShrineyGuardBossEventHandler;
     tail[0x114] = 0;
     tail[0x112] = 0;
     EntitySetState(e, BOSS_INIT_MARKER, BOSS_INIT_FN);

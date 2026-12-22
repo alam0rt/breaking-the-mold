@@ -1224,7 +1224,7 @@ because the hash skips anything that is not a letter or digit. The tags need at 
 ## Round 31: animation event names
 
 Frame callback ids that are not sounds are event names: the same hash, with no `SQ_`/`FX_` prefix. Searching bare
-words, ranked by how common they are, named 74 of 102 (65 verified, 9 candidates). Full list with the frames that
+words, ranked by how common they are, named 92 of 102 (82 verified, 10 candidates). Full list with the frames that
 send them: `docs/analysis/asset-identification/frame_event_names.csv`.
 
 - **Looping:** `START_LOOP` (0x01084280) and `GOTO_START_LOOP` (0x02421405) sit on the first and last loop frames.
@@ -1237,3 +1237,18 @@ send them: `docs/analysis/asset-identification/frame_event_names.csv`.
   in earlier notes are these. Also `START_ARM_{HIGH,MID,LOW}`, `START_EXPLOSION`, `SCREEN_SHAKE`, `FLASH_SCREEN_{WHITE,BLACK}`.
 
 The hamster card, titled SLAPPY THE HAMSTER, is `SLAPPY` (0x82090000).
+
+### Round 32: names read off the event handlers
+
+The handler that receives an id says what the name must mean, which gave 18 more:
+
+- **Boss deaths:** `START_YNT_PIECES_01/_02/_03/_HEAD` and `START_KLOGG_PIECE_01/_BIG` drop the matching `SQ_BOSS_*_PIECE_*` sprites.
+- **Universe Enema:** `BIRTH_CHILD_ENEMA`, `BIRTH_CHILD_WIPE` and `BIRTH_CHILD_BURST` spawn those effects. `FLASH_KLAY_HALF_WHITE` sets
+  Klaymen to C0C0C0; `FLASH_SCREEN_BLACK_KLAY_WHITE` and `FLASH_SCREEN_WHITE_KLAY_NORMAL` pair a full-screen layer with his colour or depth.
+- **Shooting:** `RUN_FX_SHOOT_NORMAL` (0x382c92c1) spawns `SQ_FX_SHOOT_NORMAL`, the muzzle effect (earlier notes say "dust puff").
+- **Jumping skullmonkey:** `GOTO_JUMP_IDLE_2` and `GOTO_JUMP_IDLE_2_B` lead to the sprites of those names.
+- **Sounds not in the shipped list:** `FX_BOSS_WIZARD_SCREAM`; `FX_SKULL_SHOOT_01`, which the handler also uses to launch the head.
+- **Candidate:** `SORT` (0x00180104), the renderer-type word on `SQ_POLY_SHORE_*`. Short, so a chance match is possible.
+
+Still open: 0x00784097, 0x10194025, 0x1210cd03, 0x2cca5508, 0x2d09c9e8, 0x50900004, 0x51c3884e, 0x84100084, 0x8b015a51, 0xae25c42a. Every mix of up to four words from the project's
+own names (503 words) gave only noise, so these need a word not seen elsewhere.

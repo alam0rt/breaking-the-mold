@@ -15,7 +15,7 @@ Examples of useful function names from asset_usage_by_function.csv:
 - ShrineyGuardSoundUpdateTick → 0x086e44c0 (and 3 others)
 - TeleporterActivate → 0x0bbb70ac (and 2 others)
 - ClayballState_DestroyWithDebris → 0x462c6040 (and 4 others)
-- BossState_DefeatedWithParticles → 0x424d1840 (and 1 other)
+- MonkeyMageState_Die → 0x424d1840 (and 1 other)
 - CollectibleHamsterShieldTickCallback → 0x42906465 (and 1 other)
 - InitPhartHeadCollectible → 0x8c510186 (and 1 other)
 - Collectible1970IconTickCallback → 0x408a6461 (and 1 other)

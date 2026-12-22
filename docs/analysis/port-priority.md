@@ -116,7 +116,7 @@ unblock 84 call sites — the clear starting point.
 | 61 | 2 | `GetFrameMetadata` |
 | 62 | 2 | `FinnVehicleMovementUpdate` |
 | 63 | 2 | `FinnUpdateRotationSprite` |
-| 64 | 2 | `EntityMessageHandler` |
+| 64 | 2 | `MonkeyMageEventHandler` |
 | 65 | 2 | `EnemyUpdateWithCollisionAndDeath` |
 | 66 | 2 | `DecodeStaticFrame` |
 | 67 | 2 | `DecodeNextMovieFrame` |
@@ -125,7 +125,7 @@ unblock 84 call sites — the clear starting point.
 | 70 | 2 | `CheckCheatCodeInput` |
 | 71 | 2 | `CalculateVectorMagnitude` |
 | 72 | 2 | `CalculateStereoVolume` |
-| 73 | 2 | `BossEventHandler` |
+| 73 | 2 | `ShrineyGuardBossEventHandler` |
 | 74 | 1 | `TripleLaserMonkeyDeathTick` |
 | 75 | 1 | `TriggerEndingSequence` |
 | 76 | 1 | `SpawnProjectileEntityDef` |
@@ -224,9 +224,9 @@ unblock 84 call sites — the clear starting point.
 | 169 | 1 | `FinnCheckTriggerZones` |
 | 170 | 1 | `FindNearestTargetEntity` |
 | 171 | 1 | `EntitySwapChildPointer` |
-| 172 | 1 | `EntityDestroyWithEffects` |
+| 172 | 1 | `MonkeyMageState_Idle` |
 | 173 | 1 | `EntityCheckTriggerZone` |
-| 174 | 1 | `EnemyHitMessageHandler` |
+| 174 | 1 | `KloggEventHandler` |
 | 175 | 1 | `EnemyDeathWithParticles` |
 | 176 | 1 | `EnableDemoPlaybackMode` |
 | 177 | 1 | `DisplayTransitionSprite` |

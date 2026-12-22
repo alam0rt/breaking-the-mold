@@ -16,7 +16,7 @@ ToolX tags an animation frame with a calcHash **event id**. On playback reaching
 engine sends a message: `event_id = 1` (NM_ANIMATION_START), with the hash in **`param_3` (`$a2`)**.
 The entity handler does `if (param_3 == 0x<hash>) { fire sound / projectile / hitbox / state }`.
 
-Confirmed example — `GliderEventHandler @0x80047768` (`asm/.../bosses/GliderEventHandler.s`):
+Confirmed example — `MonkeyMageLightningEventHandler @0x80047768` (`asm/.../bosses/MonkeyMageLightningEventHandler.s`):
 
 ```
 a1 (event) == 1  ->  compare a2 (param_3):
@@ -86,9 +86,9 @@ on-screen effect → you know the semantic → collapse to a short functional vo
 | `0x1A800898` | `0x8005CF7C` | PlayerBounceCallback (also `0x8006BAFC` ScaleBoundsAndCollision) |
 | `0x146CE002` | `0x80073540` | RunnLand_HazardDamageTransition  — **= FX_KLAY_DIE_EXPLODE** |
 | `0x4A212247` | `0x800454F0` | TeleporterPortalEventHandler |
-| `0x8CAA1108` | `0x8004892C` | EntityMessageHandler |
-| `0x10D86282` | `0x800477D8` | GliderEventHandler (glider ON; also EntityMessageHandler `0x80048944`) |
-| `0xB0C10420` | `0x800477E8` | GliderEventHandler (glider OFF; also EntityMessageHandler `0x80048940`) |
+| `0x8CAA1108` | `0x8004892C` | MonkeyMageEventHandler |
+| `0x10D86282` | `0x800477D8` | MonkeyMageLightningEventHandler (glider ON; also MonkeyMageEventHandler `0x80048944`) |
+| `0xB0C10420` | `0x800477E8` | MonkeyMageLightningEventHandler (glider OFF; also MonkeyMageEventHandler `0x80048940`) |
 
 **Not located as plain literals** (likely split `lui`/`ori` or loaded from a data table — find via
 the owning handler from `anim_frame_events.json`): `0x0105080E`, `0x080CA433`.

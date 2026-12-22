@@ -91,7 +91,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | `InitGroundPatrolEnemy` | 0x8002ea3c | Initialize ground-based patrol enemies (Clay Keeper, Loud Mouth) |
 | `InitEnemyEntityWithAI` | 0x8004f8dc | Generic enemy init with AI state machine |
 | `EnemyAIUpdateWithRandomization` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
-| `EnemyHitMessageHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
+| `KloggEventHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
 | `InitPathFollowingEnemy` | 0x8003c5b8 | Initialize path-following enemies |
 | `InitWalkingEnemyEntity` | 0x800514a0 | Walking enemy initialization |
 | `EntityType025_GroundPatrolEnemy_Init` | 0x800805c8 | Type 25 factory callback |
@@ -128,7 +128,7 @@ void EnemyAIUpdateWithRandomization(Entity* entity) {
 }
 ```
 
-### EnemyHitMessageHandler (0x8004ddf0)
+### KloggEventHandler (0x8004ddf0)
 
 **Message types handled:**
 - `0x1002`: Player projectile hit - decrements boss HP (g_pPlayerState[0x1D]), spawns particle, max 4 hits
@@ -603,7 +603,7 @@ func take_damage(amount: int) -> void:
 - ✅ Collision detection patterns
 - ✅ **Entity struct AI offsets verified** (2026-01-16)
 - ✅ **EnemyAIUpdateWithRandomization decompiled**
-- ✅ **EnemyHitMessageHandler decompiled**
+- ✅ **KloggEventHandler decompiled**
 - ✅ **InitEnemyEntityWithAI decompiled**
 - ✅ **InitGroundPatrolEnemy decompiled**
 

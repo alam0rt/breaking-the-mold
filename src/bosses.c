@@ -19,13 +19,13 @@ extern void *KLOGG_BOSS_VTABLE asm("D_80011268");
 extern void *JOE_HEAD_JOE_BOSS_VTABLE asm("D_80011288");
 extern void *MONKEY_MAGE_SIMPLE_ALLOC_VTABLE asm("D_800113A8");
 
-extern s32 EntityMessageHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
-extern s32 BossEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
+extern s32 MonkeyMageEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
+extern s32 ShrineyGuardBossEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 JoeHeadJoeAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void JoeHeadJoeUpdateWithCollisionCheck(Entity *e);
 extern void JoeHeadJoeSetIdleState(Entity *e);
 extern void EnemyUpdateWithCollisionAndDeath(Entity *e);
-extern void EnemyTickWithCollision(Entity *e);
+extern void MonkeyMageTickCallback(Entity *e);
 extern s32 ShrineyGuardAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 GlennYntisDamageEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern s32 GlennYntisEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
@@ -38,24 +38,24 @@ extern void SetEntityFacingDirection(Entity *e, s32 dir);
 extern void JoeHeadJoeMoveAndCheckAttack(Entity *e);
 extern void ShrineyGuardMoveCallback(Entity *e);
 extern void EntityTickWithTimer(Entity *e);
-extern void GliderStartFallState(Entity *e);
+extern void MonkeyMageLightningState_Light(Entity *e);
 extern void EntityTickWithReadyCheck(Entity *e);
-extern s32 GliderEventHandlerWithCounter();
-extern void GliderSetActiveState(Entity *e);
-extern void GliderWaitState(Entity *e);
+extern s32 MonkeyMageLightningEventHandlerWithCounter();
+extern void MonkeyMageLightningState_Attack(Entity *e);
+extern void MonkeyMageLightningState_AttackWait(Entity *e);
 extern void KloggMoveToTargetPosition(Entity *e);
 extern void KloggSpawnProjectilesCallback(Entity *e);
 extern s32 KloggDeathEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void MonkeyMageDeathCallback(u8 *e);
 void KloggDeathCallback(u8 *e);
 void GlennYntisSetPhaseFromHP();
-extern s32 EnemyHitMessageHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
+extern s32 KloggEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
 extern void GlennYntisSelectRandomAnimState(SpriteEntity *e);
 extern void HazardActivateWithSound(Entity *e);
 extern s32 GlennYntisAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3);
 extern void EntitySetRenderFlags(Entity *e, u32 flags);
-extern void EntityDestroyWithEffects(Entity *e);
+extern void MonkeyMageState_Idle(Entity *e);
 extern void CollectibleTickCallback(Entity *e);
 extern void UpdateEntitySoundPanning(Entity *e, u32 sound);
 extern void SetAnimationTargetFrameIndex(Entity *e, s32 id);
@@ -65,8 +65,8 @@ extern PlayerState *PLAYER_STATE_DATA asm("D_800A597C");
 
 /* gp_rel sdata: strong initialized defs live in the address-ordered block at the
  * end of this file (sdata-under-split Phase 4). These are forward declarations. */
-extern u32   GLIDER_WAKE_STATE_MARKER asm("D_800A5B68");
-extern EntityCallback GLIDER_WAKE_STATE_CALLBACK asm("D_800A5B6C");
+extern u32   MONKEY_MAGE_LIGHTNING_HIT_STATE_MARKER asm("D_800A5B68");
+extern EntityCallback MONKEY_MAGE_LIGHTNING_HIT_STATE_CALLBACK asm("D_800A5B6C");
 extern u32   HAZARD_TIMER_EXPIRED_STATE_MARKER asm("D_800A5B98");
 extern EntityCallback HAZARD_TIMER_EXPIRED_STATE_CALLBACK asm("D_800A5B9C");
 extern u32   HAZARD_STOP_SOUND_STATE_MARKER asm("D_800A5BC0");
@@ -88,7 +88,7 @@ extern EntityCallback SHRINEY_GUARD_FINISH_ATTACK_STATE_CALLBACK asm("D_800A5C1C
 extern u32   JOE_HEAD_JOE_ATTACK_TIMEOUT_STATE_MARKER asm("D_800A5C20");
 extern EntityCallback JOE_HEAD_JOE_ATTACK_TIMEOUT_STATE_CALLBACK asm("D_800A5C24");
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitKloggBossEntity);
+INCLUDE_ASM("asm/nonmatchings/bosses", InitMonkeyMageLightningEntity);
 
 /* Standard entity tick + ready-flag check: when +0x101 is set, notify the
  * GameState event FSM (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg
@@ -105,9 +105,9 @@ void EntityTickWithReadyCheck(Entity *e) {
 
 INCLUDE_ASM("asm/nonmatchings/bosses", EntityTickWithTimer);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderFallTickCallback);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningLightTickCallback);
 
-s32 GliderEventHandler(GliderEntity *e, u32 event, u32 arg2, u32 arg3) {
+s32 MonkeyMageLightningEventHandler(MonkeyMageLightningEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 maskedEvent = event & 0xFFFF;
     if (maskedEvent == 0x1001) goto event_1001;
     if (maskedEvent >= 0x1002) goto high_event;
@@ -117,7 +117,7 @@ high_event:
     if (maskedEvent == 0x1016) goto event_1016;
     goto out;
 event_1001:
-    EntitySetState((Entity *)e, GLIDER_WAKE_STATE_MARKER, GLIDER_WAKE_STATE_CALLBACK);
+    EntitySetState((Entity *)e, MONKEY_MAGE_LIGHTNING_HIT_STATE_MARKER, MONKEY_MAGE_LIGHTNING_HIT_STATE_CALLBACK);
     goto out;
 event_1016:
     e->readyFlag = 1;
@@ -125,16 +125,16 @@ event_1016:
 event_1:
     if (arg2 == 0x10D86282) goto direction_one;
     if (arg2 != 0xB0C10420) goto out;
-    e->directionFlag = 0;
+    e->isInvulnerable = 0;
     goto out;
 direction_one:
-    e->directionFlag = 1;
+    e->isInvulnerable = 1;
 out:
     return 0;
 }
 
-s32 GliderEventHandlerWithComplete(GliderEntity *e, u32 event, u32 arg2, u32 arg3) {
-    GliderEntity *entity = e;
+s32 MonkeyMageLightningEventHandlerWithComplete(MonkeyMageLightningEntity *e, u32 event, u32 arg2, u32 arg3) {
+    MonkeyMageLightningEntity *entity = e;
     u32 savedEvent = event;
     if ((savedEvent & 0xFFFF) == 0x1001) goto event_1001;
     if ((s32)(savedEvent & 0xFFFF) >= 0x1002) goto high_event;
@@ -144,7 +144,7 @@ high_event:
     if ((savedEvent & 0xFFFF) == 0x1016) goto event_1016;
     goto check_complete;
 event_1001:
-    EntitySetState((Entity *)entity, GLIDER_WAKE_STATE_MARKER, GLIDER_WAKE_STATE_CALLBACK);
+    EntitySetState((Entity *)entity, MONKEY_MAGE_LIGHTNING_HIT_STATE_MARKER, MONKEY_MAGE_LIGHTNING_HIT_STATE_CALLBACK);
     goto check_complete;
 event_1016:
     entity->readyFlag = 1;
@@ -154,10 +154,10 @@ event_1:
     if (arg2 != 0xB0C10420) {
         goto check_complete;
     }
-    entity->directionFlag = 0;
+    entity->isInvulnerable = 0;
     goto check_complete;
 direction_one:
-    entity->directionFlag = 1;
+    entity->isInvulnerable = 1;
 reset_masked:
 check_complete:
     if ((savedEvent & 0xFFFF) == 2) {
@@ -166,9 +166,9 @@ check_complete:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderEventHandlerWithCounter);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningEventHandlerWithCounter);
 
-void GliderStateInit_WakeUp(Entity *e) {
+void MonkeyMageLightningState_Idle(Entity *e) {
     TripadSlot slot;
     s16 m1;
     void (*fn)();
@@ -180,20 +180,20 @@ void GliderStateInit_WakeUp(Entity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s;
-    fn = (void (*)())GliderEventHandlerWithCounter;
+    fn = (void (*)())MonkeyMageLightningEventHandlerWithCounter;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->eventMarker = slot.s;
     SetEntitySpriteId(e, 0x883D14B4, 1);
-    fn = GliderSetActiveState;
+    fn = MonkeyMageLightningState_Attack;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s; }
 }
 
-void GliderSetActiveState(Entity *e) {
+void MonkeyMageLightningState_Attack(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
     TripadSlot slot;
     s16 m1;
@@ -206,30 +206,30 @@ void GliderSetActiveState(Entity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s;
-    fn = (void (*)())GliderEventHandlerWithComplete;
+    fn = (void (*)())MonkeyMageLightningEventHandlerWithComplete;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->eventMarker = slot.s;
     SetEntitySpriteId(e, 0x10057441, 1);
-    fn = GliderWaitState;
+    fn = MonkeyMageLightningState_AttackWait;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&se->queuedStateMarker = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderWaitState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackWait);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderStartFallState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Light);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderLandedState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackResume);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GliderStateInit_ResetAtSpawn);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Hit);
 
 INCLUDE_ASM("asm/nonmatchings/bosses", InitMonkeyMageBoss);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyTickWithCollision);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageTickCallback);
 
 void EntityTickWithShortTimer(Entity *e) {
     BossTimedSpriteEntity *entity = (BossTimedSpriteEntity *)e;
@@ -242,31 +242,31 @@ void EntityTickWithShortTimer(Entity *e) {
     EntityUpdateCallback(e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityMessageHandler);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageEventHandler);
 
-s32 EntityEventHandlerWithComplete(Entity *e, u32 event, u32 arg2, u32 arg3) {
+s32 MonkeyMageEventHandlerWithComplete(Entity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
     u32 maskedEvent = event & 0xFFFF;
-    result = EntityMessageHandler(e, maskedEvent, arg2, arg3);
+    result = MonkeyMageEventHandler(e, maskedEvent, arg2, arg3);
     if (maskedEvent == 2) {
         EntityProcessCallbackQueue(e);
     }
     return result;
 }
 
-s32 KloggEventHandlerWithTrigger(KloggTriggerEntity *e, u32 event, u32 arg2, u32 arg3) {
+s32 MonkeyMageIdleEventHandler(MonkeyMageEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
     u8 timer;
     u32 maskedEvent = event & 0xFFFF;
-    result = EntityMessageHandler((Entity *)e, maskedEvent, arg2, arg3);
+    result = MonkeyMageEventHandler((Entity *)e, maskedEvent, arg2, arg3);
     if (maskedEvent == 2) {
-        e->triggerActive = 1;
-        timer = e->triggerTimer - 1;
-        e->triggerTimer = timer;
+        e->isInvulnerable = 1;
+        timer = e->idleLoopsRemaining - 1;
+        e->idleLoopsRemaining = timer;
         if (timer == 0) {
             EntityProcessCallbackQueue((Entity *)e);
         } else if (timer == 1) {
-            e->triggerTarget[0x101] = 0x14;
+            e->bubbleEntity[0x101] = 0x14;
         }
     }
     return result;
@@ -293,21 +293,19 @@ void EntityFollowPathTick(FollowPathEntity *e) {
     e->nextWaypointIndex = e->nextWaypointIndex + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntityDestroyWithEffects);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Idle);
 
 void EntityStopSound(BossVoice144Entity *e) {
     StopSPUVoice(e->voiceHandle);
     e->voiceHandle = -1;
 }
 
-/* CollectibleDestroyState — destruction state for a collectible boss.
- * The original entity (e1) carries a "linked sprite" at +0x134 (e2);
- * this re-enables e2's sprite render context, clears its +0x100 status
- * byte, restores its render flags, resets the collect-anim sequence
- * (loopFrame/spriteCallback/frameIndex), then destroys e1 with its
- * VFX, sets e1 to anim frame 8, and stamps +0x111 = 2 to mark the
- * post-destroy state for the next queue tick. */
-void CollectibleDestroyState(Entity *e1) {
+/* MonkeyMageState_HitRecover — queued by MonkeyMageState_Hit once the
+ * SQ_BOSS_WIZARD_HIT_01 animation ends. Puts the invulnerability bubble
+ * (e2, linked at +0x134, sprite SQ_BOSS_WIZARD_INVULNERABLE_BUBBLE) back up:
+ * visible, looping START_LOOP..GOTO_START_LOOP from frame 0. The boss (e1)
+ * then returns to idle at anim frame 8 with +0x111 = 2. */
+void MonkeyMageState_HitRecover(Entity *e1) {
     SpriteEntity *e2 = *(SpriteEntity **)((u8 *)e1 + 0x134);
 
     ((SpriteRenderContextRef *)e2->base.spriteContext)->activeFlag = 1;
@@ -316,24 +314,24 @@ void CollectibleDestroyState(Entity *e1) {
     SetAnimationLoopFrame((Entity *)e2, ANIM_LOOP_DEFAULT);
     SetAnimationSpriteCallback((Entity *)e2, ANIM_FINISHED_CB);
     SetAnimationFrameIndex((Entity *)e2, 0);
-    EntityDestroyWithEffects(e1);
+    MonkeyMageState_Idle(e1);
     ((u8 *)e1)[0x111] = 2;
     SetAnimationFrameIndex(e1, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitKloggChaseState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Attack);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", BossState_SpawnDeathParticle);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Hit);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", BossState_DefeatedWithParticles);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Die);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", CollectiblePickupState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_DeathWait);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", CollectibleRiseState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallBack);
 
-INCLUDE_ASM("asm/nonmatchings/bosses", CollectibleFloatState);
+INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallFront);
 
-void CollectibleIdleWaitState(u8 *e_raw) {
+void MonkeyMageState_DeathEnd(u8 *e_raw) {
     Entity *entity = (Entity *)e_raw;
     PaddedSlotPair slot;
     s16 m1;
@@ -343,7 +341,7 @@ void CollectibleIdleWaitState(u8 *e_raw) {
     ((SpriteRenderContextRef *)entity->spriteContext)->activeFlag = 0;
     SetAnimationActive(entity, 0);
 
-    fn = EnemyTickWithCollision;
+    fn = MonkeyMageTickCallback;
     do {} while (0);
     m1 = -1;
     slot.s[0].markerLo = 0;
@@ -749,7 +747,7 @@ void GlennYntisVictoryCallback(u8 *e_raw) {
  *      SetAnimationSpriteCallback(ANIM_FINISHED_CB) — anim-finished callback hash
  *
  *  Health: PlayerState.boss_hp (PLAYER_STATE_DATA[+0x1D]) is set to 3 by
- *  InitShrineyGuardBoss. BossEventHandler decrements it on damage event 0x1002
+ *  InitShrineyGuardBoss. ShrineyGuardBossEventHandler decrements it on damage event 0x1002
  *  and dispatches into ShrineyGuardStartLoopingAttackState while hp>0, or
  *  ShrineyGuardDeathState when hp reaches 0. Confirmed by runtime trace
  *  game_watcher/logs/struct_watch_20260621_110109.jsonl (boss_hp 3→2→1→0,
@@ -794,7 +792,7 @@ void GlennYntisVictoryCallback(u8 *e_raw) {
  *      total slam   ≈ 78 frames (~1.56 s at 50fps) before vel reaches 0
  *      on vel == 0  → EntitySetState(D_800A5C08, ShrineyGuardReadyAttackState)
  *
- *  Magic event ARG constants (consumed by BossEventHandler, event==0x0001):
+ *  Magic event ARG constants (consumed by ShrineyGuardBossEventHandler, event==0x0001):
  *      0x400B43A0  spawn directional projectile  (offset ±0x38 X from facing)
  *      0x18443181  set GS+0x11A = 0x14           (intro/cinematic trigger)
  *      0x46384180  clear GS.level_active +
@@ -887,10 +885,10 @@ void ShrineyGuardStunTickCallback(Entity *e) {
  *     ShrineyGuardStartLoopingAttackState). If hp==0 → EntitySetState
  *     (D_800A5BF8, ShrineyGuardDeathState).
  *   event 0x1008 (force-death/cleanup) — synchronous teardown path. */
-INCLUDE_ASM("asm/nonmatchings/bosses", BossEventHandler);
+INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardBossEventHandler);
 
 /* Wrapper-event-handler installed by ShrineyGuardReadyAttackState /
- * StartLoopAttackState / DeathState. Forwards events to BossEventHandler
+ * StartLoopAttackState / DeathState. Forwards events to ShrineyGuardBossEventHandler
  * (so damage/spawn/level-end still works) but also services event 0x0002
  * which is the per-tick "anim heartbeat" — used to count down activeTimer
  * (+0x111) and call SetAnimationTargetFrameIndex(-1) to drop the current animation
@@ -899,7 +897,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", BossEventHandler);
 s32 ShrineyGuardActiveEventHandler(ShrineyGuardEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
     u32 maskedEvent = event & 0xFFFF;
-    result = BossEventHandler((Entity *)e, maskedEvent, arg2, arg3);
+    result = ShrineyGuardBossEventHandler((Entity *)e, maskedEvent, arg2, arg3);
     if (maskedEvent == 2) {
         if (e->activeTimer != 0) {
             e->activeTimer -= 1;
@@ -929,7 +927,7 @@ s32 ShrineyGuardAttackEventHandler(Entity *e, u32 event, u32 arg2, u32 arg3) {
     u32 evt;
 
     evt = event & 0xFFFF;
-    ret = BossEventHandler(e, evt, arg2, arg3);
+    ret = ShrineyGuardBossEventHandler(e, evt, arg2, arg3);
     if (evt == 1 && arg2 == ANIM_LOOP_DEFAULT) {
         fn = ShrineyGuardMoveCallback;
         do {} while (0);
@@ -993,7 +991,7 @@ void ShrineyGuardAttackCounterState(Entity *e) {
 }
 
 /* Switches the boss into its single attack-windup state: installs
- * BossEventHandler on the +0x08 event slot and ShrineyGuardIdleTickCallback
+ * ShrineyGuardBossEventHandler on the +0x08 event slot and ShrineyGuardIdleTickCallback
  * on the +0x00 tick slot, then switches the sprite to 0x4C106054
  * (WINDUP — animation frame the player can bounce on to trigger the
  * slam via AttackEventHandler/ANIM_LOOP_DEFAULT). */
@@ -1003,7 +1001,7 @@ void ShrineyGuardSetAttackState(Entity *e) {
     void (*fn)();
 
     do {} while (0);
-    fn = (void (*)())BossEventHandler;
+    fn = (void (*)())ShrineyGuardBossEventHandler;
     do {} while (0);
     m1 = -1;
     slot.s.markerLo = 0;
@@ -1169,7 +1167,7 @@ void ShrineyGuardReadyAttackState(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s[0]; }
 }
 
-/* Entered from BossEventHandler/event 0x1002 (damage but hp > 0). Sets
+/* Entered from ShrineyGuardBossEventHandler/event 0x1002 (damage but hp > 0). Sets
  * stunTimer (+0x113) = 5, clears stunActive (+0x115), sets readyFlag
  * (+0x10C) = 2 (stun lockout — prevents EnemyUpdateWithCollisionAndDeath
  * from re-firing collision until the stun expires), installs
@@ -1183,7 +1181,7 @@ void ShrineyGuardReadyAttackState(Entity *e) {
  * write constants 5/2), produces same 57 instrs but different reg choice. */
 INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardStartLoopingAttackState);
 
-/* Entered from BossEventHandler/event 0x1002 when boss_hp reaches 0.
+/* Entered from ShrineyGuardBossEventHandler/event 0x1002 when boss_hp reaches 0.
  * Sprite-id 0x0A1820D4 (DEATH pose), writes g_pGameState[+0x19C] = 1 and
  * g_pGameState[+0x19D] = entity[+0x110] (the destination-level number
  * cached at init), sets readyFlag (+0x10C) = 2 (death lockout), installs
@@ -1444,12 +1442,12 @@ void KloggUpdateWithTimer(KloggBossEntity *e) {
     EntityUpdateCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyHitMessageHandler);
+INCLUDE_ASM("asm/nonmatchings/bosses", KloggEventHandler);
 
 s32 EntityCollision_EnemyHitWithCallback(Entity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
     u32 maskedEvent = event & 0xFFFF;
-    result = EnemyHitMessageHandler(e, maskedEvent, arg2, arg3);
+    result = KloggEventHandler(e, maskedEvent, arg2, arg3);
     if (maskedEvent == 2) {
         EntityProcessCallbackQueue(e);
     }
@@ -1479,7 +1477,7 @@ void KloggSetMoveState(Entity *e) {
     slot.s.markerHi = m1;
     slot.s.fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s;
-    fn = (void (*)())EnemyHitMessageHandler;
+    fn = (void (*)())KloggEventHandler;
     slot.s.markerLo = 0;
     slot.s.markerHi = m1;
     slot.s.fn = fn;
@@ -1508,7 +1506,7 @@ void EnemyIdleTimerState(Entity *e) {
     slot.s[0].markerHi = m1;
     slot.s[0].fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s[0];
-    fn = (void (*)())EnemyHitMessageHandler;
+    fn = (void (*)())KloggEventHandler;
     slot.s[0].markerLo = 0;
     slot.s[0].markerHi = m1;
     slot.s[0].fn = fn;
@@ -1549,7 +1547,7 @@ void EnemySpriteState(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s[0]; }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EnemyDefeatState);
+INCLUDE_ASM("asm/nonmatchings/bosses", KloggDefeatState);
 
 void MonkeyMageDeathCallback(u8 *e) {
     Entity *entity = (Entity *)e;
@@ -2614,23 +2612,23 @@ void PathFollowerApplyFallVelocity(u8 *e) {
 INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardEventHandler);
 
 /* bosses .sdata (0x800A5B60..0x800A5D10): {marker=0xFFFF0000, callback} descriptor
- * pairs for the glider / hazard / GlennYntis / ShrineyGuard / JoeHeadJoe / projectile
+ * pairs for the Monkey Mage lightning / Monkey Mage / hazard / GlennYntis / ShrineyGuard / JoeHeadJoe / projectile
  * / clayball boss state machines, with three "END2" (0x32444E45) sentinel+pad
  * terminators embedded mid-table. Migrated from the pooled asm sdata blob
  * (sdata-under-split Phase 4). Address order == declaration order (cc1 2.7.2 emits
  * initialized .sdata in decl order). Eleven pairs carry friendly names
  * (forward-declared near the top of the file) used by matched code; the rest use
  * D_ names. Callbacks defined elsewhere are extern-declared; all cast to EntityCallback. */
-extern void GliderStateInit_ResetAtSpawn();
-extern void EntityDestroyWithEffects();
-extern void BossState_DefeatedWithParticles();
-extern void BossState_SpawnDeathParticle();
+extern void MonkeyMageLightningState_Hit();
+extern void MonkeyMageState_Idle();
+extern void MonkeyMageState_Die();
+extern void MonkeyMageState_Hit();
 extern void GlennYntisDefeatedState();
 extern void ShrineyGuardDeathState();
 extern void ShrineyGuardStartLoopingAttackState();
 extern void JoeHeadJoeSelectAttackPattern();
 extern void JoeHeadJoeDeathAnimState();
-extern void EnemyDefeatState();
+extern void KloggDefeatState();
 extern void EnemyStateInit_SetSpriteAndHandler();
 extern void EnemyState_TurnAroundWithToken();
 extern void ProjectileEnterActiveState();
@@ -2649,15 +2647,15 @@ extern void ClayballState_DestroyWithDebris();
 extern void ShrineyGuardDeactivateWithSound();
 extern void ClayballState_HideIndicatorAndWait();
 u32 D_800A5B60 asm("D_800A5B60") = 0xFFFF0000;
-EntityCallback D_800A5B64 asm("D_800A5B64") = (EntityCallback)GliderStateInit_WakeUp;
-u32 GLIDER_WAKE_STATE_MARKER asm("D_800A5B68") = 0xFFFF0000;
-EntityCallback GLIDER_WAKE_STATE_CALLBACK asm("D_800A5B6C") = (EntityCallback)GliderStateInit_ResetAtSpawn;
+EntityCallback D_800A5B64 asm("D_800A5B64") = (EntityCallback)MonkeyMageLightningState_Idle;
+u32 MONKEY_MAGE_LIGHTNING_HIT_STATE_MARKER asm("D_800A5B68") = 0xFFFF0000;
+EntityCallback MONKEY_MAGE_LIGHTNING_HIT_STATE_CALLBACK asm("D_800A5B6C") = (EntityCallback)MonkeyMageLightningState_Hit;
 u32 D_800A5B70 asm("D_800A5B70") = 0xFFFF0000;
-EntityCallback D_800A5B74 asm("D_800A5B74") = (EntityCallback)EntityDestroyWithEffects;
+EntityCallback D_800A5B74 asm("D_800A5B74") = (EntityCallback)MonkeyMageState_Idle;
 u32 D_800A5B78 asm("D_800A5B78") = 0xFFFF0000;
-EntityCallback D_800A5B7C asm("D_800A5B7C") = (EntityCallback)BossState_DefeatedWithParticles;
+EntityCallback D_800A5B7C asm("D_800A5B7C") = (EntityCallback)MonkeyMageState_Die;
 u32 D_800A5B80 asm("D_800A5B80") = 0xFFFF0000;
-EntityCallback D_800A5B84 asm("D_800A5B84") = (EntityCallback)BossState_SpawnDeathParticle;
+EntityCallback D_800A5B84 asm("D_800A5B84") = (EntityCallback)MonkeyMageState_Hit;
 u32 D_800A5B88 asm("D_800A5B88") = 0xFFFF0000;
 EntityCallback D_800A5B8C asm("D_800A5B8C") = (EntityCallback)EntityStopSound;
 u32 D_800A5B90 asm("D_800A5B90") = 0xFFFF0000;
@@ -2713,7 +2711,7 @@ EntityCallback D_800A5C54 asm("D_800A5C54") = (EntityCallback)JoeHeadJoeClearVoi
 u32 D_800A5C58 asm("D_800A5C58") = 0xFFFF0000;
 EntityCallback D_800A5C5C asm("D_800A5C5C") = (EntityCallback)EnemyIdleTimerState;
 u32 D_800A5C60 asm("D_800A5C60") = 0xFFFF0000;
-EntityCallback D_800A5C64 asm("D_800A5C64") = (EntityCallback)EnemyDefeatState;
+EntityCallback D_800A5C64 asm("D_800A5C64") = (EntityCallback)KloggDefeatState;
 u32 D_800A5C68 asm("D_800A5C68") = 0xFFFF0000;
 EntityCallback D_800A5C6C asm("D_800A5C6C") = (EntityCallback)EnemySpriteState;
 u32 D_800A5C70[2] asm("D_800A5C70") = {0x32444E45, 0x00000000};

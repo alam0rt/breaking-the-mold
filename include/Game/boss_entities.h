@@ -53,22 +53,30 @@ typedef struct ShrineyGuardEntity {
     /* 0x115 */ u8 stunActive;
 } ShrineyGuardEntity;
 
-typedef struct KloggTriggerEntity {
+/* Monkey Mage (wizard boss). The animation events VULNERABLE / INVULNERABLE on
+ * SQ_BOSS_WIZARD_ATTACK_01 (frames 1 and 19) flip isInvulnerable/canBeHurt in
+ * MonkeyMageEventHandler; canBeHurt gates the boss_hp decrement. */
+typedef struct MonkeyMageEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[0x110 - 0x100];
-    /* 0x110 */ u8 triggerTimer;
-    /* 0x111 */ u8 triggerActive;
-    /* 0x112 */ u8 pad112[0x134 - 0x112];
-    /* 0x134 */ u8 *triggerTarget;
-} KloggTriggerEntity;
+    /* 0x110 */ u8 idleLoopsRemaining;      /* set to 5 by MonkeyMageState_Idle */
+    /* 0x111 */ u8 isInvulnerable;
+    /* 0x112 */ u8 canBeHurt;
+    /* 0x113 */ u8 pad113[0x130 - 0x113];
+    /* 0x130 */ Entity *lightningEntity;    /* MonkeyMageLightningEntity */
+    /* 0x134 */ u8 *bubbleEntity;           /* SQ_BOSS_WIZARD_INVULNERABLE_BUBBLE */
+} MonkeyMageEntity;
 
-typedef struct GliderEntity {
+/* The Monkey Mage's lightning overlay (sprites SQ_BOSS_WIZARD_*_LIGHTNING_01 and
+ * SQ_WIZARD_LIGHT). Created by InitMonkeyMageBoss and driven by events the boss
+ * sends it. Formerly mislabelled "Glider". */
+typedef struct MonkeyMageLightningEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100;
     /* 0x101 */ u8 readyFlag;
     /* 0x102 */ u8 pad102[0x10D - 0x102];
-    /* 0x10D */ u8 directionFlag;
-} GliderEntity;
+    /* 0x10D */ u8 isInvulnerable;
+} MonkeyMageLightningEntity;
 
 typedef struct JoeHeadJoeEntity {
     /* 0x000 */ SpriteEntity sprite;

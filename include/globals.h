@@ -135,7 +135,7 @@ extern u32 g_ShrineyGuardBossSprites[9];      /* 0x8009BA88 */
 extern u32 g_JoeHeadJoeBossSprites[8];        /* 0x8009BAAC */
 
 /* Klogg boss sprites (6 entries) - InitKloggBoss @ 0x8004d88c */
-extern u32 g_KloggBossSprites[6];             /* 0x8009BACC */
+extern u32 g_MonkeyMageLightningSprites[6];             /* 0x8009BACC */
 
 /* =============================================================================
  * ENEMY SPRITE TABLES

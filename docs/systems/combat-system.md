@@ -573,7 +573,7 @@ graph TD
 
 ### Enemy HP Storage
 
-**CONFIRMED via Ghidra decompilation of `EnemyHitMessageHandler` @ 0x8004ddf0:**
+**CONFIRMED via Ghidra decompilation of `KloggEventHandler` @ 0x8004ddf0:**
 
 - **Boss/Enemy HP is stored at `g_pPlayerState[0x1D]`** (NOT in the entity itself!)
 - Each projectile hit sends message 0x1002 to enemy
@@ -614,7 +614,7 @@ From `ProjectileCollisionCallback` @ 0x80052adc:
 
 2. When projectile hits enemy:
    - Sends message `0x1002` to enemy entity
-   - Enemy's `EnemyHitMessageHandler` processes damage
+   - Enemy's `KloggEventHandler` processes damage
    - Projectile transitions to `ProjectileZOrderCallback` state
    - Hit particle spawned via `InitEntity_a89d0ad0`
 
@@ -675,7 +675,7 @@ if (entity[0x16] == 0x8000) {
 
 ### Low Priority
 
-9. ~~**Enemy damage response**~~ - ✅ RESOLVED: EnemyHitMessageHandler @ 0x8004ddf0
+9. ~~**Enemy damage response**~~ - ✅ RESOLVED: KloggEventHandler @ 0x8004ddf0
 10. ~~**Enemy death animations**~~ - ✅ RESOLVED: EnemyDeathState @ 0x8003defc
 
 ---

@@ -200,7 +200,7 @@ void BossDeathState(entity) {
 
 **Phases**: Uses `EnemyIdleTimerState` for pacing between attacks
 
-**Special**: Creates chase sequence before main boss fight (`InitKloggChaseState`)
+**Special**: `MonkeyMageState_Attack` (0x80048e2c) was once listed here as a Klogg chase; it plays `SQ_BOSS_WIZARD_ATTACK_01` and belongs to the Monkey Mage
 
 ### ShrineyGuard
 
@@ -243,7 +243,7 @@ void BossDeathState(entity) {
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `BossHPBarTickCallback` | 0x8004992c | Update HP bar display |
-| `BossEventHandler` | 0x8004b5fc | Handle damage/animation events (ShrineyGuard) |
+| `ShrineyGuardBossEventHandler` | 0x8004b5fc | Handle damage/animation events (ShrineyGuard) |
 | `JoeHeadJoeAttackEventHandler` | 0x8004ca44 | Handle ball events |
 | `JoeHeadJoeSelectAttackPattern` | 0x8004ce74 | Choose ball type based on HP |
 | `EntitySetState` | 0x8001eaac | Set entity state (tick + event handler) |
@@ -257,5 +257,5 @@ All patterns verified via Ghidra decompilation of:
 - `InitShrineyGuardBoss` (0x8004af64)
 - `InitMonkeyMageBoss` (0x80047fb8)
 - `BossHPBarTickCallback` (0x8004992c)
-- `BossEventHandler` (0x8004b5fc)
+- `ShrineyGuardBossEventHandler` (0x8004b5fc)
 - `JoeHeadJoeAttackEventHandler` (0x8004ca44)

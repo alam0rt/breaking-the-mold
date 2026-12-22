@@ -77,7 +77,7 @@ Pattern: Called when entity collision event occurs. param_2 is event type (1=tou
 | 0x80056718 | EntityCollision_SpawnSwitchBlock | Spawns switch block on touch |
 | 0x8002abc0 | EntityCollision_HUDItemActivate | Activates HUD item groups (1-9) on event 0x1013 |
 | 0x8002cef0 | EntityCollision_FlagAndDispatch | Sets flag on 0x1016, dispatches on event 2 |
-| 0x8004e0ec | EntityCollision_EnemyHitWithCallback | Wraps EnemyHitMessageHandler, event 2 triggers queue |
+| 0x8004e0ec | EntityCollision_EnemyHitWithCallback | Wraps KloggEventHandler, event 2 triggers queue |
 | 0x80050cb8 | EntityCollision_ProcessQueueOnly | Simple handler, event 2 processes queue |
 
 ### FINN/Vehicle Functions

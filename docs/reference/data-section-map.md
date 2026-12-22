@@ -127,7 +127,7 @@ Bit-field encoding lookup table for the password system. Used to map PlayerState
 | 0x8009BA64 | 9 | g_GlennYntisBossSprites | InitGlennYntisBoss @ 0x80049a54 |
 | 0x8009BA88 | 9 | g_ShrineyGuardBossSprites | InitShrineyGuardBoss @ 0x8004af64 |
 | 0x8009BAAC | 8 | g_JoeHeadJoeBossSprites | InitJoeHeadJoeBoss @ 0x8004c0e0 |
-| 0x8009BACC | 6 | g_KloggBossSprites | InitKloggBoss @ 0x8004d88c |
+| 0x8009BACC | 6 | g_MonkeyMageLightningSprites | InitMonkeyMageBoss @ 0x80047fb8 |
 | 0x8009BAF8 | 12 | g_BossSoundTable | Boss sound effect lookup |
 
 ### Enemy Sprite Tables (0x8009BBE0 - 0x8009BC08)

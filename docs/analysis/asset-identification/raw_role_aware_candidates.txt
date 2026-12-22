@@ -30,4 +30,4 @@
 0x612c8430	?	5	OUT_EXIT_ARE	1			0
 0x40c21c10	?	5	D_STAR_SET	4		LEFT_S_006	4
 0x50f08207	audio	5	WITH_EAST_012	1	PlayerCallback_FallingPhysicsMain		0
-0x18248010	sprite	5	R_R_KLAY	1	EnemyDefeatState		0
+0x18248010	sprite	5	R_R_KLAY	1	KloggDefeatState		0

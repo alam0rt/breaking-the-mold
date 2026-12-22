@@ -104,7 +104,7 @@ GetSpriteFrameDataByIndex
 GetFrameMetadata
 FinnVehicleMovementUpdate
 FinnUpdateRotationSprite
-EntityMessageHandler
+MonkeyMageEventHandler
 EnemyUpdateWithCollisionAndDeath
 DecodeStaticFrame
 DecodeNextMovieFrame
@@ -115,7 +115,7 @@ CheckCheatCodeInput
 CdRead2
 CalculateVectorMagnitude
 CalculateStereoVolume
-BossEventHandler
+ShrineyGuardBossEventHandler
 TripleLaserMonkeyDeathTick
 TriggerEndingSequence
 trapIntr
@@ -246,9 +246,9 @@ FinnHandleInput
 FinnCheckTriggerZones
 FindNearestTargetEntity
 EntitySwapChildPointer
-EntityDestroyWithEffects
+MonkeyMageState_Idle
 EntityCheckTriggerZone
-EnemyHitMessageHandler
+KloggEventHandler
 EnemyDeathWithParticles
 EnablePAD
 EnableDemoPlaybackMode

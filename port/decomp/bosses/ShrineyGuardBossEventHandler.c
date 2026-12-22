@@ -1,8 +1,8 @@
 /* =============================================================================
- * BossEventHandler.c  --  PC-port Shriney Guard / boss event dispatch
+ * ShrineyGuardBossEventHandler.c  --  PC-port Shriney Guard / boss event dispatch
  * =============================================================================
- * Functional-C body for BossEventHandler
- * (asm/nonmatchings/bosses/BossEventHandler.s, 0x278).
+ * Functional-C body for ShrineyGuardBossEventHandler
+ * (asm/nonmatchings/bosses/ShrineyGuardBossEventHandler.s, 0x278).
  * Event callback on the boss entity:
  *   1      (anim trigger): 0x400B43A0 spawns the directional projectile at
  *          (x +/- 0x38, y - 0x32); 0x18443181 arms the screen-shake timer
@@ -39,7 +39,7 @@ static void boss_take_hit(u8 *e) {
     }
 }
 
-void *BossEventHandler(void *entity, s32 event, s32 arg2, void *sender) {
+void *ShrineyGuardBossEventHandler(void *entity, s32 event, s32 arg2, void *sender) {
     u8 *e = (u8 *)entity;
     u8 *gs = (u8 *)g_pGameState;
     void *result = NULL;

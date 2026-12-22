@@ -97,7 +97,7 @@ void DestroyEntityAndFreeMemory(Entity* entity, uint flags) {
 | 0x80011288 | Boss (JoeHeadJoe) | Final boss |
 | 0x800112a8 | Boss (ShrineyGuard) | Shriney boss |
 | 0x80011308 | Boss (MonkeyMage) | Wizz boss |
-| 0x80011328 | Boss (Klogg) | Multiple bosses |
+| 0x80011328 | Monkey Mage lightning overlay | `InitMonkeyMageBoss` |
 
 ---
 
@@ -324,7 +324,7 @@ void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
     AddEntityToSortedRenderList(g_pGameState, hpBar);
     
     // 5. Set event handler for damage
-    boss->eventCallback = BossEventHandler;
+    boss->eventCallback = ShrineyGuardBossEventHandler;
     
     // 6. Set initial state
     EntitySetState(boss, INITIAL_STATE_MARKER, InitialStateCallback);
@@ -335,7 +335,7 @@ void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
 
 | Boss | Level | HP | Init Function | Vtable | Notes |
 |------|-------|----|--------------|---------| ------|
-| **Klogg** | Multiple | 5 | `InitKloggBossEntity` @ 0x80047288 | 0x80011328 | Uses `g_KloggBossSprites` |
+| **Klogg** | Multiple | 5 | `InitKloggBoss` @ 0x8004d88c | - | Vtable 0x80011328 and table 0x8009BACC belong to the Monkey Mage lightning overlay |
 | **MonkeyMage** | WIZZ (21) | 5 | `InitMonkeyMageBoss` @ 0x80047fb8 | 0x80011308 | 6 rotating platforms + force field |
 | **GlennYntis** | - | - | `InitGlennYntisBoss` @ 0x80049a54 | - | - |
 | **ShrineyGuard** | SHRI (9) | 3 | `InitShrineyGuardBoss` @ 0x8004af64 | 0x800112a8 | Lower HP, ground-based |
@@ -344,7 +344,7 @@ void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
 #### Boss Event Handler
 
 ```c
-int BossEventHandler(Entity* boss, u16 event, int param3, int param4) {
+int ShrineyGuardBossEventHandler(Entity* boss, u16 event, int param3, int param4) {
     switch(event) {
         case 0x1001:  // Ball hit (upper)
         case 0x1002:  // Ball hit (lower)
@@ -489,13 +489,13 @@ Enemies use a state machine pattern driven by the tick callback and event handle
 | Death | `EnemyDeathState` | 0x8003defc | Spawn particles, destroy |
 | Idle Timer | `EnemyIdleTimerState` | 0x8004e9f4 | Wait for timer, then activate |
 | Sprite | `EnemySpriteState` | 0x8004eac8 | Animation-only state |
-| Defeat | `EnemyDefeatState` | 0x8004eb94 | Post-death cleanup |
+| Defeat | `KloggDefeatState` | 0x8004eb94 | Post-death cleanup |
 
 ### Enemy Tick Patterns
 
 ```c
-// EnemyTickWithCollision @ 0x8004839c
-void EnemyTickWithCollision(Entity* enemy) {
+// MonkeyMageTickCallback @ 0x8004839c
+void MonkeyMageTickCallback(Entity* enemy) {
     TickEntityAnimation(enemy);
     
     // Check player collision
@@ -512,7 +512,7 @@ void EnemyTickWithCollision(Entity* enemy) {
 
 // EnemyUpdateWithCollisionAndDeath @ 0x8004b2ec
 void EnemyUpdateWithCollisionAndDeath(Entity* enemy) {
-    EnemyTickWithCollision(enemy);
+    MonkeyMageTickCallback(enemy);
     
     if (enemy->hp <= 0) {
         EnemyDeathWithParticles(enemy);
@@ -626,7 +626,7 @@ InitJoeHeadJoeBoss:   g_pPlayerState[0x1d] = 5;  // 5 hits
 Bosses track vulnerability at entity offset +0x115:
 
 ```c
-// In BossEventHandler
+// In ShrineyGuardBossEventHandler
 case 0x1001:  // Hit event
 case 0x1002:
     if (boss->vulnerableFlag) {  // +0x115 != 0
@@ -1616,9 +1616,9 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 - `SoundEmitterWithPanningTick` - Update panning based on position
 
 **Boss System** (0x80047288+):
-- `InitKloggBossEntity` - Klogg boss setup with sprites from g_KloggBossSprites
-- `KloggEventHandlerWithTrigger` - Multi-hit event handling
-- `InitKloggChaseState` - Chase state with child entity management
+- `InitMonkeyMageLightningEntity` - Monkey Mage lightning overlay setup (sprite table 0x8009BACC, all `SQ_BOSS_WIZARD_*_LIGHTNING_01`)
+- `MonkeyMageIdleEventHandler` - Monkey Mage idle events; counts idle loops before the next attack
+- `MonkeyMageState_Attack` - Monkey Mage attack (`SQ_BOSS_WIZARD_ATTACK_01`)
 
 **Menu System** (0x8007621c - 0x80076ad8):
 - `MenuEntityDestroyCallback` @ 0x80019864 - Frees CLUT slot + heap memory

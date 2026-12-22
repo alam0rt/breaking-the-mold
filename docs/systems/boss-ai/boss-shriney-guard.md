@@ -61,7 +61,7 @@ Notes:
   `shake = max(shake, 19)` on each hit; the second hit happened while the
   previous ramp was still decaying.
 - Three hits kill the boss every time. No phase transition exists — HP is
-  raw decrement, dispatched purely via `BossEventHandler` event `0x1002`.
+  raw decrement, dispatched purely via `ShrineyGuardBossEventHandler` event `0x1002`.
 
 ---
 
@@ -146,8 +146,8 @@ on the tagged marker.
 |---|---|---|---|
 | `D_800A5BE8 / EC` | `BossRandomAttackChoice` | `InitShrineyGuardBoss` | enter combat |
 | `D_800A5BF0 / F4` | `ShrineyGuardAttackCounterState` | `IdleTickCallback` (idleTimeout=0) | decide loop-or-finish |
-| `D_800A5BF8 / FC` | `ShrineyGuardDeathState` | `BossEventHandler` (hp == 0) | terminal sequence |
-| `D_800A5C00 / 04` | `ShrineyGuardStartLoopingAttackState` | `BossEventHandler` (hp > 0 after hit) | 5-frame stun |
+| `D_800A5BF8 / FC` | `ShrineyGuardDeathState` | `ShrineyGuardBossEventHandler` (hp == 0) | terminal sequence |
+| `D_800A5C00 / 04` | `ShrineyGuardStartLoopingAttackState` | `ShrineyGuardBossEventHandler` (hp > 0 after hit) | 5-frame stun |
 | `D_800A5C08 / 0C` | `ShrineyGuardReadyAttackState` | `MoveCallback` (vel == 0) | re-aim |
 | `D_800A5C10 / 14` | `ShrineyGuardAttackAnimState` | `AttackCounterState` (count < 3) | next slam |
 | `D_800A5C18 / 1C` | `ShrineyGuardIdleState` | `AttackCounterState` (count == 3) | back to idle |
@@ -185,10 +185,10 @@ on the tagged marker.
                                  ▼
                                 ...
 
-   PLAYER BOUNCE on head → event 0x1001 → BossEventHandler
+   PLAYER BOUNCE on head → event 0x1001 → ShrineyGuardBossEventHandler
        └→ if !stunActive: readyFlag := 1, dispatch queued state
 
-   PLAYER DAMAGE → event 0x1002 → BossEventHandler
+   PLAYER DAMAGE → event 0x1002 → ShrineyGuardBossEventHandler
        └→ PS.boss_hp--
           if hp > 0 → EntitySetState(D_800A5C00,
                                       ShrineyGuardStartLoopingAttackState)
@@ -210,7 +210,7 @@ In vanilla MEGA the destination is `99`, which is the engine's
 
 ## Magic event arg constants
 
-Consumed by `BossEventHandler` on `event == 0x0001` (script triggers):
+Consumed by `ShrineyGuardBossEventHandler` on `event == 0x0001` (script triggers):
 
 | `arg2` | Behaviour |
 |---|---|

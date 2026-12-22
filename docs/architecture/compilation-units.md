@@ -98,7 +98,7 @@ This single jsonnet unit is really a stack of distinct source files:
 | `0x800389DC` [N] | `cd.c` — game-level CD/BLB I/O + audio track | `LoadGameAssetLocations`, `CdBLB_ReadSectors`, `PlayCDAudioTrack`, `ProcessCDStreamState` |
 | `0x80039150` [N] | `movie.c` — STR movie streaming/decode | `PlayMovieFromCD`, `InitMovieDecoder`, `MovieFrameDecodeCallback` |
 | `0x8003A394` [N] | `enemies.c` — enemy AI, projectiles, switches, teleporters, platforms, sound-emitters | `EntityEventHandler*`, `InitSnoBloEnemy`, `LaserMonkey*`, `Init*Projectile`, `Teleporter*` |
-| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `InitKloggBossEntity`, `InitMonkeyMageBoss`, `InitGlennYntisBoss`, `InitShrineyGuardBoss`, `InitJoeHeadJoeBoss`, `HomingProjectile_TrackTarget` |
+| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `InitMonkeyMageLightningEntity`, `InitMonkeyMageBoss`, `InitGlennYntisBoss`, `InitShrineyGuardBoss`, `InitJoeHeadJoeBoss`, `HomingProjectile_TrackTarget` |
 
 > Note: the actual boss **state machines** (Shriney/Joe/Klogg/Glenn/MonkeyMage) live
 > here at `0x80047288+`, *inside* the OBJECT blob. The segment the jsonnet currently

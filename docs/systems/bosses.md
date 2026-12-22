@@ -30,7 +30,7 @@ All bosses share common patterns:
 ### HP System
 - HP stored in `g_pPlayerState[0x1D]` (byte at offset 0x1D)
 - Bosses initialize HP during `Init*Boss()` function
-- Damage handled by `BossEventHandler` (0x8004b5fc)
+- Damage handled by `ShrineyGuardBossEventHandler` (0x8004b5fc)
 - Death triggered when HP reaches 0
 
 ### Events
@@ -58,7 +58,7 @@ Each boss and sub-entity has a vtable pointer at entity+0x18:
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `BossEventHandler` | 0x8004b5fc | Common damage event handling |
+| `ShrineyGuardBossEventHandler` | 0x8004b5fc | Common damage event handling |
 | `BossRandomAttackChoice` | 0x8004ba74 | Random attack pattern selection |
 | `BossHPBarTickCallback` | 0x8004992c | HP bar HUD update |
 | `BossCollision_SpawnDebrisAndLayers` | 0x800734fc | Death explosion effects |
@@ -226,9 +226,9 @@ Final boss with butt-bounce damage mechanic. Uses position-based attack patterns
 |----------|---------|---------|
 | `InitKloggBoss` | 0x8004d88c | Initialize boss entity |
 | `EntityType103_Klogg_Init` | 0x800811ac | Entity type dispatch entry |
-| `InitKloggBossEntity` | 0x80047288 | Boss entity setup |
-| `KloggEventHandlerWithTrigger` | 0x80048ab0 | Event handler with trigger |
-| `InitKloggChaseState` | 0x80048e2c | Enter chase player state |
+| `InitMonkeyMageLightningEntity` | 0x80047288 | Monkey Mage lightning overlay setup (not Klogg) |
+| `MonkeyMageIdleEventHandler` | 0x80048ab0 | Monkey Mage idle event handler; counts 5 idle loops before attacking (not Klogg) |
+| `MonkeyMageState_Attack` | 0x80048e2c | Monkey Mage attack state (not Klogg) |
 | `KloggDeathCallback` | 0x8004d860 | Death state handler |
 | `KloggDestroyCallback` | 0x8004da64 | Entity cleanup |
 | `KloggUpdateWithSound` | 0x8004dd30 | Update with sound panning |
@@ -244,7 +244,7 @@ Final boss with butt-bounce damage mechanic. Uses position-based attack patterns
 
 ### Boss Sprite Tables
 - `g_MonkeyMageBossSprites` - Monkey Mage sprite IDs
-- `g_KloggBossSprites` - Klogg sprite IDs  
+- `g_MonkeyMageLightningSprites` - Monkey Mage lightning overlay sprite IDs  
 - `g_ShrineyGuardBossSprites` - Shriney Guard sprite IDs
 - `g_GlennYntisBossSprites` - Glenn Yntis sprite IDs
 - `g_JoeHeadJoeBossSprites` - Joe-Head-Joe sprite IDs
