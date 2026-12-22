@@ -31,13 +31,13 @@ INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuEntity);
 
 INCLUDE_ASM("build/cxx", OptionsMenuDestroyCallback); /* src/cxx/passwd.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuStage1);
+INCLUDE_ASM("build/cxx", InitMenuStage1); /* src/cxx/menu_pages.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuStage2);
+INCLUDE_ASM("build/cxx", InitMenuStage2); /* src/cxx/menu_pages.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuStage3);
+INCLUDE_ASM("build/cxx", InitMenuStage3); /* src/cxx/menu_pages.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuStage4);
+INCLUDE_ASM("build/cxx", InitMenuStage4); /* src/cxx/menu_pages.cc */
 
 void ApplyAudioSettings(OptionsMenuEntity *e) {
     SetReverbLevel(e->reverbLevel);
