@@ -78,7 +78,7 @@ v_wait
 UpdateChildEntityOffset
 SysDeqIntRP
 StCdInterrupt
-SpawnSwirlPortalEntity
+PlayerFireProjectile
 SpawnPlayerTrailParticle
 SpawnEntityOrTriggerZone
 SetPatchPad

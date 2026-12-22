@@ -39,7 +39,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x323ac9be,sprite,uncracked,3,setspr:2;other:1,Boss,JoeHeadJoeBallStopSound | JoeHeadJoeState_EnterCollisionState,HEAD
 0x34014841,audio,uncracked,3,other:3,Boss,ProjectileTickWithCollision | JoeHeadJoeBallFallCallback,KLOG;RUNN
 0x3a3a49b2,sprite,uncracked,2,other:1;setspr:1,Boss,JoeHeadJoeEventHandler | JoeHeadJoeBallRegularInitState,HEAD
-0x3d348056,sprite,uncracked,7,other:7,Boss,PlayerProcessTileCollision | SpawnSwirlPortalEntity | PlayerCallback_DeathDebrisSpawner,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x3d348056,sprite,uncracked,7,other:7,Boss,PlayerProcessTileCollision | PlayerFireProjectile | PlayerCallback_DeathDebrisSpawner,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x40106054,sprite,uncracked,3,setspr:2;other:1,Boss,ShrineyGuardAttackCounterState | ShrineyGuardSetAttackState | ShrineyGuardSetLoopingAttackState,MEGA
 0x42464cc8,audio,uncracked,2,other:2,Boss,PathFollowerApplyFallVelocity | ShrineyGuardEventHandler,CRYS;CSTL;PHRO;SNOW
 0x424d1840,sprite,uncracked,2,other:1;setspr:1,Boss,MonkeyMageState_Hit | MonkeyMageState_Die,WIZZ
@@ -225,7 +225,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x69c8f473,sprite,verified,2,other:1;setspr:1,Menu/UI,ToggleMenuSelectionHighlight | ToggleMenuOptionState,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0xe289c059,sprite,uncracked,3,init:3,Menu/UI,InitMenuStage4,MENU
 0xec95689b,sprite,uncracked,7,init:4;other:3,Menu/UI,Menu_DecrementCounter | HUDDigitDisplayTickCallback | CreateResultsScreenEntity,MENU
-0x00248e52,audio,uncracked,5,other:3;sound:1;token:1,Player,PlayerNotifyEntityRelease | PlayerProcessTileCollision | PlayerState_SpecialMove2,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x00248e52,audio,uncracked,5,other:3;sound:1;token:1,Player,PlayerNotifyEntityRelease | PlayerProcessTileCollision | PlayerStateInit_ContinueShootStandingFromRun,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x002e2414,sprite,uncracked,2,token:1;other:1,Player,CheckTileCollisionOverride | PlayerProcessBounceCollision,FOOD
 0x00388110,sprite,uncracked,9,setspr:4;other:3;token:2,Player,PlayerCallback_EventHandlerAltWithQueue | PlayerStateCallback_2 | PlayerCallback_RestoreNormalHitbox,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x02841e65,sprite,uncracked,3,other:3,Player,PlayerCallback_SpawnTrailParticle | SpawnPlayerTrailParticle,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
@@ -238,31 +238,31 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x0708a4a0,sprite,uncracked,5,other:2;setspr:2;token:1,Player,PlayerState_TransitionToLevelExit | PlayerStateInit_ClimbIdle | PlayerState_CrouchOrClimbTransition,EGGS
 0x08208902,sprite,uncracked,4,other:2;setspr:2,Player,PlayerState_HideAndClearBounce | PlayerState_CheckpointExit | PlatformState_SetBounceAndHideSprite,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x08814c64,sprite,uncracked,3,other:3,Player,PlayerCallback_SetStateWithQueueProcess | PlayerCallback_DeathAnimSetStateHandler,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
-0x092b8480,sprite,uncracked,5,token:2;other:2;setspr:1,Player,PlayerProcessTileCollision | PlayerState_JumpApex | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x092b8480,sprite,uncracked,5,token:2;other:2;setspr:1,Player,PlayerProcessTileCollision | PlayerStateInit_ContinueShootRunning | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x0a08c490,sprite,uncracked,2,setspr:2,Player,PlayerStateInit_IdleWithZoneTrigger | PlayerStateInit_IdleStanding,BRG1;CAVE;CLOU;CRYS;CSTL;EGGS;
 0x0a3a4051,sprite,uncracked,1,setspr:1,Player,PlayerStateInit_FallFromLedge,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x0aabc010,sprite,uncracked,2,other:1;setspr:1,Player,PlayerStateInit_FallingWithInput | PlayerStateInit_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x0b2084d0,sprite,uncracked,2,setspr:2,Player,PlayerState_JumpApex | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x0e0ac230,sprite,uncracked,2,other:1;setspr:1,Player,PlayerStateInit_TeleportFallVariant | PlayerStateInit_FallingWithInput,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x0b2084d0,sprite,uncracked,2,setspr:2,Player,PlayerStateInit_ContinueShootRunning | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x0e0ac230,sprite,uncracked,2,other:1;setspr:1,Player,PlayerStateInit_ContinueShootDucking | PlayerStateInit_FallingWithInput,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x18298210,sprite,uncracked,4,other:2;setspr:2,Player,PlayerState_WalkingRight | PlayerState_UpdateTPageAndHideHalo | PlayerState_WalkingLeft,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1a28c11a,sprite,uncracked,2,other:1;setspr:1,Player,PlayerStateInit_Falling | PlayerStateInit_TeleportLanding,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1b301085,sprite,uncracked,9,init:5;other:3;setspr:1,Player,FreeEntityNoTeardown_80073308 | PlayerState_DeathStart | PlayerState_Death,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x1c395196,sprite,uncracked,4,token:2;other:2,Player,PlayerStateCallback_2 | PlayerState_StandingIdle | PlayerState_SpecialMove1,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x1c3aa013,sprite,uncracked,10,setspr:6;other:4,Player,PlayerState_PickupItem | PlayerStateInit_BounceJumpAnimation | PlayerState_SpecialMove1,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1c395196,sprite,uncracked,4,token:2;other:2,Player,PlayerStateCallback_2 | PlayerState_StandingIdle | PlayerStateInit_ContinueShootStandingFromAir,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1c3aa013,sprite,uncracked,10,setspr:6;other:4,Player,PlayerState_PickupItem | PlayerStateInit_BounceJumpAnimation | PlayerStateInit_ContinueShootStandingFromAir,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1c8c2437,sprite,uncracked,2,other:1;setspr:1,Player,UniverseEnemaKillAllEnemies | PlayerStateInit_CheckpointEntry,CLOU;CRYS;CSTL;EGGS;EVIL;MOSS;
-0x1cf99931,sprite,uncracked,1,other:1,Player,PlayerState_ClearBounceAndAirFlag,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1cf99931,sprite,uncracked,1,other:1,Player,PlayerState_ClearBounceAndShooting,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1d1811b3,sprite,uncracked,6,other:3;setspr:3,Player,PlayerCallback_ThrowSetStateAndSpawn | PlayerCallback_CheckpointSaveAndSpawnHUD,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x1df99931,sprite,uncracked,1,other:1,Player,PlayerState_ClearBounceAndAirFlag,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1df99931,sprite,uncracked,1,other:1,Player,PlayerState_ClearBounceAndShooting,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1e089010,sprite,uncracked,4,other:2;setspr:2,Player,PlayerStateInit_Walking | PlayerState_StopSoundAndClear | PlayerStateInit_ResumeWalking,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1e1000b3,sprite,uncracked,7,other:3;setspr:2;init:2,Player,EntityTick_ShadowMirror | PlayerStateInit_ThrowProjectile | PlayerStateInit_CheckpointRestore,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x1e28e0d4,sprite,uncracked,6,token:3;setspr:2;other:1,Player,PlayerState_FallWithRotation | PlayerTickCallback | PlayerState_TransitionToPickup,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x1ef99931,sprite,uncracked,2,other:2,Player,PlayerState_ClearBounceAndAirFlag | PlayerStateInit_JumpFromPlatform,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x1ef99931,sprite,uncracked,2,other:2,Player,PlayerState_ClearBounceAndShooting | PlayerStateInit_JumpFromPlatform,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x21842018,sprite,uncracked,3,other:1;alloc:1;setspr:1,Player,InitPlayerEntity | EntityTick_AnimationFrameAdvance,FINN
 0x282b8491,sprite,uncracked,5,setspr:3;other:2,Player,PlayerEnterLandingState | PlayerState_Falling | PlayerSetupIdleState,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x292e8480,sprite,uncracked,6,setspr:4;other:2,Player,PlayerState_UpdateTPageAndHideHalo | PlayerState_WalkingLeft | PlayerState_WalkingRight,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x3838801a,sprite,uncracked,6,other:3;token:2;setspr:1,Player,PlayerStateCallback_2 | PlayerState_StandingIdle | PlayerState_SpecialMove1,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x3838801a,sprite,uncracked,6,other:3;token:2;setspr:1,Player,PlayerStateCallback_2 | PlayerState_StandingIdle | PlayerStateInit_ContinueShootStandingFromAir,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x392cb014,sprite,uncracked,2,other:1;setspr:1,Player,PlayerState_ClearCheckpointAndSetInvincible | PlayerEnterNormalState,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x393c80c2,sprite,uncracked,8,setspr:4;other:4,Player,PlayerState_SetupBounceDownFast | PlayerState_ClearInAirFlag | PlayerSetupBounceAnimation,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x393c80c2,sprite,uncracked,8,setspr:4;other:4,Player,PlayerState_SetupBounceDownFast | PlayerState_ClearShooting | PlayerSetupBounceAnimation,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x3da80d13,sprite,uncracked,3,init:1;other:1;setspr:1,Player,CreateFinnPlayerEntity | FinnStateIdle | FinnState_Spawn,KLOG
 0x3eb98520,sprite,uncracked,2,setspr:2,Player,SoarStateInit_BeginFlightMode | SoarState_BeginFlight,RUNN
 0x40e28045,audio,uncracked,1,other:1,Player,PlayerTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
@@ -271,7 +271,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x4260c8b5,sprite,uncracked,2,other:2,Player,PlayerCallback_EventHandlerWithQueue,BOIL;CRYS;FOOD;HEAD;MEGA;PHRO;
 0x428254e2,audio,uncracked,4,sound:2;other:2,Player,AddPlayerLives | AddPlayerOrbs | InitTransparentDecorEntity,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x48204012,sprite,uncracked,8,other:4;setspr:4,Player,PlayerStateInit_Idle | PlayerCallback_SwimmingRisingPhysics | PlayerCallback_SetIdleStateCallbacks,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
-0x49289c14,sprite,uncracked,6,other:6,Player,PlayerBounceCallback | SpawnSwirlPortalEntity | PlayerSpawnDustParticle,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x49289c14,sprite,uncracked,6,other:6,Player,PlayerBounceCallback | PlayerFireProjectile | PlayerSpawnMuzzleFlash,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x50f08207,audio,uncracked,4,other:4,Player,PlayerCallback_ProcessBounceWrapper6 | PlayerCallback_FallingPhysicsMain | PlayerCallback_FallingPhysicsContinue,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x54608016,sprite,uncracked,2,other:2,Player,PlayerCallback_EventHandlerWithQueue,BOIL;CAVE;EVIL;FOOD;HEAD;MEGA;
 0x5838cc16,sprite,uncracked,2,other:2,Player,PlayerCallback_EventHandlerWithQueue,BOIL;BRG1;CLOU;FOOD;HEAD;MEGA;
@@ -285,7 +285,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x80e85ea0,sprite,uncracked,11,other:9;init:2,Player,Collectible1970IconTickCallback | CreateMenuEntities | CollectiblePhartHeadTickCallback,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x8524a880,sprite,uncracked,3,other:2;token:1,Player,PlayerStateInit_HeavyDamageLaunch | InitShadowMirrorSubentity | EntityTick_ShadowMirror,EGGS
 0x8569a090,sprite,uncracked,4,other:2;token:2,Player,PlayerStateInit_DamageKnockback | PlayerDestroyVoiceCallback | InitShadowMirrorSubentity,EGGS
-0x88b9833c,sprite,uncracked,3,other:2;token:1,Player,PlayerState_Running | PlayerState_JumpApex | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
+0x88b9833c,sprite,uncracked,3,other:2;token:1,Player,PlayerState_Running | PlayerStateInit_ContinueShootRunning | PlayerState_Falling,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x8d01c734,sprite,uncracked,3,other:3,Player,PlayerSetupIdleState | PlayerState_StandingIdle | PlayerStateInit_TeleportLanding,BOIL;BRG1;CAVE;CLOU;CRYS;CSTL;
 0x91a9d01d,sprite,uncracked,2,other:2,Player,PlayerCallback_EventHandlerWithQueue,PHRO;SCIE
 0xa89d0ad0,sprite,uncracked,3,init:2;other:1,Player,ProjectileApplyVelocity | InitAuraEffectAtPlayer,BRG1;CAVE;CRYS;SNOW;SOAR

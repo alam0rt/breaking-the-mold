@@ -2144,7 +2144,6 @@ extern char PlayerBounceCallback[] __attribute__((weak));
 extern char PlayerBounceCallback_Primary[] __attribute__((weak));
 extern char PlayerCallback_AnimFrameParticleHandler[] __attribute__((weak));
 extern char PlayerCallback_BaseEventHandler[] __attribute__((weak));
-extern char PlayerCallback_BounceEventHandler[] __attribute__((weak));
 extern char PlayerCallback_CheckpointEventHandler[] __attribute__((weak));
 extern char PlayerCallback_CollisionDamageSetup[] __attribute__((weak));
 extern char PlayerCallback_CollisionHandlerWithQueue[] __attribute__((weak));
@@ -2172,8 +2171,9 @@ extern char PlayerCallback_RestoreNormalHitbox[] __attribute__((weak));
 extern char PlayerCallback_RidingPlatformPhysics[] __attribute__((weak));
 extern char PlayerCallback_SetColorBlackAndSpawnMenu[] __attribute__((weak));
 extern char PlayerCallback_SetIdleStateCallbacks[] __attribute__((weak));
+extern char PlayerCallback_ShootEventHandler[] __attribute__((weak));
+extern char PlayerCallback_ShootJumpingEventHandler[] __attribute__((weak));
 extern char PlayerCallback_SwimmingRisingPhysics[] __attribute__((weak));
-extern char PlayerCallback_TeleporterAnimHandler[] __attribute__((weak));
 extern char PlayerCallback_ThrowEventHandler[] __attribute__((weak));
 extern char PlayerCallback_VerticalCollisionCheck[] __attribute__((weak));
 extern char PlayerCallback_WalkInputHandler[] __attribute__((weak));
@@ -2195,6 +2195,7 @@ extern char PlayerEvent_ZoneTriggerHandler[] __attribute__((weak));
 extern char PlayerEvent_ZoneTriggerHandlerAlt[] __attribute__((weak));
 extern char PlayerEvent_ZoneTriggerHandlerV2[] __attribute__((weak));
 extern char PlayerExitShrinkZone[] __attribute__((weak));
+extern char PlayerFireProjectile[] __attribute__((weak));
 extern char PlayerNotifyEntityRelease[] __attribute__((weak));
 extern char PlayerPlaySoundOnDirectionInput[] __attribute__((weak));
 extern char PlayerProcessBounceCollision[] __attribute__((weak));
@@ -2204,15 +2205,20 @@ extern char PlayerSetupBounceAnimation[] __attribute__((weak));
 extern char PlayerSetupCallbacksAndSprite[] __attribute__((weak));
 extern char PlayerSetupDeathState[] __attribute__((weak));
 extern char PlayerSetupIdleState[] __attribute__((weak));
-extern char PlayerSpawnDustParticle[] __attribute__((weak));
+extern char PlayerSpawnMuzzleFlash[] __attribute__((weak));
 extern char PlayerStateCallback_2[] __attribute__((weak));
 extern char PlayerStateInit_BounceActive[] __attribute__((weak));
-extern char PlayerStateInit_BounceFromEnemy[] __attribute__((weak));
 extern char PlayerStateInit_BounceJumpAnimation[] __attribute__((weak));
 extern char PlayerStateInit_CheckpointEntry[] __attribute__((weak));
 extern char PlayerStateInit_CheckpointRestore[] __attribute__((weak));
 extern char PlayerStateInit_ClimbIdle[] __attribute__((weak));
 extern char PlayerStateInit_ClimbWithMirror[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootDucking[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootJumping[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootRunning[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootStandingFromAir[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootStandingFromDuck[] __attribute__((weak));
+extern char PlayerStateInit_ContinueShootStandingFromRun[] __attribute__((weak));
 extern char PlayerStateInit_CrouchSlide[] __attribute__((weak));
 extern char PlayerStateInit_DamageKnockback[] __attribute__((weak));
 extern char PlayerStateInit_DamageRecoilFall[] __attribute__((weak));
@@ -2231,22 +2237,21 @@ extern char PlayerStateInit_ProjectileThrowAnim[] __attribute__((weak));
 extern char PlayerStateInit_RespawnAtCheckpoint[] __attribute__((weak));
 extern char PlayerStateInit_RestoreNormalFromShrink[] __attribute__((weak));
 extern char PlayerStateInit_ResumeWalking[] __attribute__((weak));
+extern char PlayerStateInit_ShootDucking[] __attribute__((weak));
+extern char PlayerStateInit_ShootJumping[] __attribute__((weak));
+extern char PlayerStateInit_ShootRunning[] __attribute__((weak));
+extern char PlayerStateInit_ShootStanding[] __attribute__((weak));
 extern char PlayerStateInit_ShrinkAndFall[] __attribute__((weak));
-extern char PlayerStateInit_TeleportEntry[] __attribute__((weak));
-extern char PlayerStateInit_TeleportFallVariant[] __attribute__((weak));
-extern char PlayerStateInit_TeleportFalling[] __attribute__((weak));
-extern char PlayerStateInit_TeleportIdleOnPlatform[] __attribute__((weak));
 extern char PlayerStateInit_TeleportLanding[] __attribute__((weak));
-extern char PlayerStateInit_TeleportWalking[] __attribute__((weak));
 extern char PlayerStateInit_ThrowProjectile[] __attribute__((weak));
 extern char PlayerStateInit_Walking[] __attribute__((weak));
 extern char PlayerState_BounceLaunch[] __attribute__((weak));
 extern char PlayerState_CheckpointExit[] __attribute__((weak));
 extern char PlayerState_CheckpointRestoreComplete[] __attribute__((weak));
-extern char PlayerState_ClearBounceAndAirFlag[] __attribute__((weak));
+extern char PlayerState_ClearBounceAndShooting[] __attribute__((weak));
 extern char PlayerState_ClearBounceFlag[] __attribute__((weak));
 extern char PlayerState_ClearCheckpointAndSetInvincible[] __attribute__((weak));
-extern char PlayerState_ClearInAirFlag[] __attribute__((weak));
+extern char PlayerState_ClearShooting[] __attribute__((weak));
 extern char PlayerState_CooldownTick[] __attribute__((weak));
 extern char PlayerState_CrouchOrClimbTransition[] __attribute__((weak));
 extern char PlayerState_DamageKnockback[] __attribute__((weak));
@@ -2259,7 +2264,6 @@ extern char PlayerState_HideAndClearBounce[] __attribute__((weak));
 extern char PlayerState_IdleLookAround[] __attribute__((weak));
 extern char PlayerState_IdleRandom[] __attribute__((weak));
 extern char PlayerState_Jump[] __attribute__((weak));
-extern char PlayerState_JumpApex[] __attribute__((weak));
 extern char PlayerState_LandingFromRide[] __attribute__((weak));
 extern char PlayerState_LevelExitComplete[] __attribute__((weak));
 extern char PlayerState_LevelExitTeleporter[] __attribute__((weak));
@@ -2274,9 +2278,6 @@ extern char PlayerState_SetupBounceDownFast[] __attribute__((weak));
 extern char PlayerState_SetupBounceRight[] __attribute__((weak));
 extern char PlayerState_SetupBounceUp[] __attribute__((weak));
 extern char PlayerState_SetupBounceUpWithVelocity[] __attribute__((weak));
-extern char PlayerState_SpecialIdleAnim[] __attribute__((weak));
-extern char PlayerState_SpecialMove1[] __attribute__((weak));
-extern char PlayerState_SpecialMove2[] __attribute__((weak));
 extern char PlayerState_StandingIdle[] __attribute__((weak));
 extern char PlayerState_StartSwimming[] __attribute__((weak));
 extern char PlayerState_StopSoundAndClear[] __attribute__((weak));
@@ -2685,7 +2686,6 @@ extern char SpawnPlayerDeathEffect[] __attribute__((weak));
 extern char SpawnPlayerTrailParticle[] __attribute__((weak));
 extern char SpawnProjectileEntityDef[] __attribute__((weak));
 extern char SpawnRandomColorDecorEntity[] __attribute__((weak));
-extern char SpawnSwirlPortalEntity[] __attribute__((weak));
 extern char SpawnerEntityTickCallback[] __attribute__((weak));
 extern char SpecialEntityDestroyCallback_2120[] __attribute__((weak));
 extern char SpuDataCallback[] __attribute__((weak));
@@ -5091,7 +5091,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerBounceCallback_Primary, 0x3Cu, 0x8006AD34u },
     { PlayerCallback_AnimFrameParticleHandler, 0x1E8u, 0x8005CCE0u },
     { PlayerCallback_BaseEventHandler, 0x124u, 0x8005E450u },
-    { PlayerCallback_BounceEventHandler, 0x1A8u, 0x8005D25Cu },
     { PlayerCallback_CheckpointEventHandler, 0x390u, 0x8005DDE0u },
     { PlayerCallback_CollisionDamageSetup, 0x110u, 0x8005F430u },
     { PlayerCallback_CollisionHandlerWithQueue, 0x5Cu, 0x8005CEC8u },
@@ -5119,8 +5118,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerCallback_RidingPlatformPhysics, 0xC80u, 0x80061934u },
     { PlayerCallback_SetColorBlackAndSpawnMenu, 0x30u, 0x8005EA8Cu },
     { PlayerCallback_SetIdleStateCallbacks, 0x128u, 0x80066E38u },
+    { PlayerCallback_ShootEventHandler, 0x194u, 0x8005D0C8u },
+    { PlayerCallback_ShootJumpingEventHandler, 0x1A8u, 0x8005D25Cu },
     { PlayerCallback_SwimmingRisingPhysics, 0xA0u, 0x80066C40u },
-    { PlayerCallback_TeleporterAnimHandler, 0x194u, 0x8005D0C8u },
     { PlayerCallback_ThrowEventHandler, 0x33Cu, 0x8005DAA4u },
     { PlayerCallback_VerticalCollisionCheck, 0xB8u, 0x8006187Cu },
     { PlayerCallback_WalkInputHandler, 0x224u, 0x8005FB18u },
@@ -5142,6 +5142,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerEvent_ZoneTriggerHandlerAlt, 0x144u, 0x8005BF5Cu },
     { PlayerEvent_ZoneTriggerHandlerV2, 0x124u, 0x8005C0A0u },
     { PlayerExitShrinkZone, 0x1C8u, 0x8006CE80u },
+    { PlayerFireProjectile, 0x100u, 0x8005AD54u },
     { PlayerNotifyEntityRelease, 0xCCu, 0x8005A848u },
     { PlayerPlaySoundOnDirectionInput, 0x68u, 0x8005F7CCu },
     { PlayerProcessBounceCollision, 0x1C4u, 0x8005A630u },
@@ -5151,15 +5152,20 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerSetupCallbacksAndSprite, 0xB0u, 0x8005B114u },
     { PlayerSetupDeathState, 0x160u, 0x80069D44u },
     { PlayerSetupIdleState, 0x160u, 0x80067B90u },
-    { PlayerSpawnDustParticle, 0xC4u, 0x8005AE54u },
+    { PlayerSpawnMuzzleFlash, 0xC4u, 0x8005AE54u },
     { PlayerStateCallback_2, 0x240u, 0x8006864Cu },
     { PlayerStateInit_BounceActive, 0x154u, 0x80069600u },
-    { PlayerStateInit_BounceFromEnemy, 0x258u, 0x80068F80u },
     { PlayerStateInit_BounceJumpAnimation, 0x154u, 0x800694ACu },
     { PlayerStateInit_CheckpointEntry, 0x168u, 0x8006C3ACu },
     { PlayerStateInit_CheckpointRestore, 0x180u, 0x8006BF2Cu },
     { PlayerStateInit_ClimbIdle, 0xF4u, 0x8006B304u },
     { PlayerStateInit_ClimbWithMirror, 0x17Cu, 0x8006B7F8u },
+    { PlayerStateInit_ContinueShootDucking, 0x134u, 0x8006A6E4u },
+    { PlayerStateInit_ContinueShootJumping, 0x258u, 0x80068F80u },
+    { PlayerStateInit_ContinueShootRunning, 0x13Cu, 0x80067798u },
+    { PlayerStateInit_ContinueShootStandingFromAir, 0x13Cu, 0x80068A0Cu },
+    { PlayerStateInit_ContinueShootStandingFromDuck, 0x13Cu, 0x8006ABF8u },
+    { PlayerStateInit_ContinueShootStandingFromRun, 0x138u, 0x80067CF0u },
     { PlayerStateInit_CrouchSlide, 0x130u, 0x800682A4u },
     { PlayerStateInit_DamageKnockback, 0xFCu, 0x8006B3F8u },
     { PlayerStateInit_DamageRecoilFall, 0x17Cu, 0x8006BC04u },
@@ -5178,22 +5184,21 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerStateInit_RespawnAtCheckpoint, 0x358u, 0x8006C95Cu },
     { PlayerStateInit_RestoreNormalFromShrink, 0x158u, 0x8006D270u },
     { PlayerStateInit_ResumeWalking, 0x174u, 0x80068130u },
+    { PlayerStateInit_ShootDucking, 0x180u, 0x80069BBCu },
+    { PlayerStateInit_ShootJumping, 0x164u, 0x80069754u },
+    { PlayerStateInit_ShootRunning, 0x180u, 0x80069A3Cu },
+    { PlayerStateInit_ShootStanding, 0x184u, 0x800698B8u },
     { PlayerStateInit_ShrinkAndFall, 0x180u, 0x8006D548u },
-    { PlayerStateInit_TeleportEntry, 0x13Cu, 0x8006ABF8u },
-    { PlayerStateInit_TeleportFallVariant, 0x134u, 0x8006A6E4u },
-    { PlayerStateInit_TeleportFalling, 0x180u, 0x80069BBCu },
-    { PlayerStateInit_TeleportIdleOnPlatform, 0x184u, 0x800698B8u },
     { PlayerStateInit_TeleportLanding, 0x15Cu, 0x8006AA9Cu },
-    { PlayerStateInit_TeleportWalking, 0x180u, 0x80069A3Cu },
     { PlayerStateInit_ThrowProjectile, 0x158u, 0x8006BDD4u },
     { PlayerStateInit_Walking, 0x168u, 0x80067FC8u },
     { PlayerState_BounceLaunch, 0x4Cu, 0x8006AD70u },
     { PlayerState_CheckpointExit, 0x18Cu, 0x8006A3F8u },
     { PlayerState_CheckpointRestoreComplete, 0x2Cu, 0x8006C0ACu },
-    { PlayerState_ClearBounceAndAirFlag, 0x18u, 0x800691E8u },
+    { PlayerState_ClearBounceAndShooting, 0x18u, 0x800691E8u },
     { PlayerState_ClearBounceFlag, 0x10u, 0x800691D8u },
     { PlayerState_ClearCheckpointAndSetInvincible, 0x2Cu, 0x8006C7CCu },
-    { PlayerState_ClearInAirFlag, 0x10u, 0x80069D3Cu },
+    { PlayerState_ClearShooting, 0x10u, 0x80069D3Cu },
     { PlayerState_CooldownTick, 0x34u, 0x8005BBACu },
     { PlayerState_CrouchOrClimbTransition, 0x1A0u, 0x8006B658u },
     { PlayerState_DamageKnockback, 0x140u, 0x8006B4F4u },
@@ -5206,7 +5211,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerState_IdleLookAround, 0x15Cu, 0x80066F60u },
     { PlayerState_IdleRandom, 0xB0u, 0x8005BAD0u },
     { PlayerState_Jump, 0x168u, 0x80067E28u },
-    { PlayerState_JumpApex, 0x13Cu, 0x80067798u },
     { PlayerState_LandingFromRide, 0x248u, 0x80068D38u },
     { PlayerState_LevelExitComplete, 0x50u, 0x80069EA4u },
     { PlayerState_LevelExitTeleporter, 0xFCu, 0x8006A214u },
@@ -5221,9 +5225,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PlayerState_SetupBounceRight, 0x4Cu, 0x8006AE0Cu },
     { PlayerState_SetupBounceUp, 0x3Cu, 0x8006AE58u },
     { PlayerState_SetupBounceUpWithVelocity, 0x48u, 0x8006AE94u },
-    { PlayerState_SpecialIdleAnim, 0x164u, 0x80069754u },
-    { PlayerState_SpecialMove1, 0x13Cu, 0x80068A0Cu },
-    { PlayerState_SpecialMove2, 0x138u, 0x80067CF0u },
     { PlayerState_StandingIdle, 0x180u, 0x8006888Cu },
     { PlayerState_StartSwimming, 0x1ECu, 0x8006D724u },
     { PlayerState_StopSoundAndClear, 0x38u, 0x80067F90u },
@@ -5632,7 +5633,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SpawnPlayerTrailParticle, 0x138u, 0x8005F29Cu },
     { SpawnProjectileEntityDef, 0x1A4u, 0x80040918u },
     { SpawnRandomColorDecorEntity, 0x48u, 0x80080430u },
-    { SpawnSwirlPortalEntity, 0x100u, 0x8005AD54u },
     { SpawnerEntityTickCallback, 0x1F4u, 0x80043FB8u },
     { SpecialEntityDestroyCallback_2120, 0x34u, 0x8008284Cu },
     { SpuDataCallback, 0x24u, 0x8008F544u },

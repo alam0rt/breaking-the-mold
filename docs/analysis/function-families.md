@@ -78,7 +78,7 @@ members below are currently shelved (`INCLUDE_ASM`).
 | 226 | 113 | 2 | anim×2 | UpdateParallaxScrollWithWrap_Medium, UpdateParallaxScrollWithWrap_Small |
 | 218 | 109 | 2 | player×1,vehicle×1 | IsEntityNearSoundTrigger, CheckEntityNearTileY |
 | 210 | 105 | 2 | decor×1,enemies×1 | UpdateDecorEntityTriggerColors, UpdateCollectibleTriggerZone |
-| 192 | 96 | 2 | playst×2 | PlayerStateInit_TeleportFalling, PlayerStateInit_TeleportWalking |
+| 192 | 96 | 2 | playst×2 | PlayerStateInit_ShootDucking, PlayerStateInit_ShootRunning |
 | 192 | 96 | 2 | playst×2 | PlayerStateInit_GrowFromShrink, PlayerStateInit_ShrinkAndFall |
 | 192 | 96 | 2 | entity×2 | EntityBroadcastPointCollision, CheckEntityPointCollisionWithOffsets |
 | 190 | 95 | 2 | pickups×2 | TriggerCollectible100CTickCallback, CollectibleScaleResetTickCallback |
@@ -86,7 +86,7 @@ members below are currently shelved (`INCLUDE_ASM`).
 | 176 | 88 | 2 | playst×2 | PlayerState_WalkingRight, PlayerState_WalkingLeft |
 | 176 | 88 | 2 | playst×2 | PlayerSetupIdleState, PlayerStateInit_FallFromLedge |
 | 170 | 85 | 2 | playst×2 | PlayerStateInit_BounceJumpAnimation, PlayerStateInit_BounceActive |
-| 156 | 78 | 2 | playst×2 | PlayerState_SpecialMove1, PlayerStateInit_TeleportEntry |
+| 156 | 78 | 2 | playst×2 | PlayerStateInit_ContinueShootStandingFromAir, PlayerStateInit_ContinueShootStandingFromDuck |
 | 148 | 74 | 2 | playst×2 | PlayerStateInit_FallingWithInput, PlayerCallback_SetIdleStateCallbacks |
 | 138 | 69 | 2 | playst×2 | PlayerEvent_ZoneTriggerHandlerV2, PlayerCallback_BaseEventHandler |
 | 129 | 43 | 3 | menu×3 | MenuActivateSkullIconButton, MenuActivateButtonWithReset, MenuActivateLevelSelectButton |

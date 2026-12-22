@@ -32,7 +32,7 @@ Clean-room Ghidra MCP pass over placeholder/bad struct field names in `SLES_010.
 | `GameState` | `+0x74/+0x78` | `trigger_zone_data_ptr/trigger_zone_count` | `CheckTriggerZoneCollision @ 0x800245BC` iterates a 16-byte trigger-zone array bounded by count. |
 | `PlayerState` | `+0x02/+0x04` | `results_total_tally/world_index_tally` | `CreateResultsScreenEntity @ 0x80078200` displays and updates these results values. |
 | `PlayerEntity` | `+0x11E` | `bounceLockTimer` | Player movement/collision traces use it as a short lockout counter. |
-| `PlayerEntity` | `+0x134/+0x135` | `specialMoveQueued/specialMoveMode` | Input/state branches queue and select special movement mode. |
+| `PlayerEntity` | `+0x134/+0x135` | `shotQueued/isShooting` | Input/state branches queue and select special movement mode. |
 | `FinnPlayerEntity` | `+0x104/+0x108` | `wakeEntity_or_velocityX/velocityY_or_stateCallback` | Fields are intentionally named as overlays: wake pointer during creation, velocity/FSM storage during movement. |
 | `FinnPlayerEntity` | `+0x10C..+0x10F` | `rotationAngle/rotationSpriteBucket/rotationVelocity` | `FinnHandleInput` and `FinnUpdateRotationSprite` derive 16-way sprite bucket from heading angle. |
 | `SoarPlayerEntity` | `+0x118/+0x119` | `gravityHoldTimer/forcedGravityTimer` | `PlatformStateInit_BounceWithGravity @ 0x800727EC` sets `gravityHoldTimer` to 5; `PlatformEntityProcessInput @ 0x800720C4` decrements these while applying/capping vertical gravity response. No non-zero `forcedGravityTimer` producer was found in the checked SOAR/platform range. |

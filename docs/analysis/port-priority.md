@@ -97,7 +97,7 @@ unblock 84 call sites — the clear starting point.
 | 42 | 3 | `CreatePlayerParticleEntity` |
 | 43 | 3 | `CalcEntityYFromTileCollision` |
 | 44 | 2 | `UpdateChildEntityOffset` |
-| 45 | 2 | `SpawnSwirlPortalEntity` |
+| 45 | 2 | `PlayerFireProjectile` |
 | 46 | 2 | `SpawnPlayerTrailParticle` |
 | 47 | 2 | `SpawnEntityOrTriggerZone` |
 | 48 | 2 | `ResetPlayerUnlocksByLevel` |

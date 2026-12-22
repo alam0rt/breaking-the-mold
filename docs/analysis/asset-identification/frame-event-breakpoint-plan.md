@@ -42,7 +42,7 @@ on-screen effect → you know the semantic → collapse to a short functional vo
 **Bonus from the decomp:** the handlers are already named, so many semantics are known *now*:
 - `PlayerCallback_AnimFrameParticleHandler` events → spawn-particle-on-frame
 - `PlayerCallback_DeathAnimSetStateHandler` events → death-animation state transitions
-- `PlayerCallback_TeleporterAnimHandler` / `BounceEventHandler`, `WalkToRunTransition`,
+- `PlayerCallback_ShootEventHandler` / `BounceEventHandler`, `WalkToRunTransition`,
   `CheckpointSaveAndSpawnHUD` (`0x182D840C`), `CollisionDamageSetup` (`0x50900004`)
 
 ## Breakpoint targets (compare-site addresses, param_3 in `$a2`)
@@ -77,9 +77,9 @@ on-screen effect → you know the semantic → collapse to a short functional vo
 | `0x98062824` | `0x8005E794` | PlayerCallback_DeathAnimSetStateHandler |
 | `0xB0062824` | `0x8005E804` | PlayerCallback_DeathAnimSetStateHandler |
 | `0x1C0C66F2` | `0x8005E74C` | PlayerCallback_DeathAnimSetStateHandler |
-| `0x221017CA` | `0x8005D130` | PlayerCallback_TeleporterAnimHandler (also `0x8005D2B0` BounceEventHandler) |
-| `0x382C92C1` | `0x8005D12C` | PlayerCallback_TeleporterAnimHandler (also BounceEventHandler) |
-| `0x2809A510` | `0x8005D118` | PlayerCallback_TeleporterAnimHandler (also `0x80074568` RunnLand_HazardDamageTransition) |
+| `0x221017CA` | `0x8005D130` | PlayerCallback_ShootEventHandler (also `0x8005D2B0` BounceEventHandler) |
+| `0x382C92C1` | `0x8005D12C` | PlayerCallback_ShootEventHandler (also BounceEventHandler) |
+| `0x2809A510` | `0x8005D118` | PlayerCallback_ShootEventHandler (also `0x80074568` RunnLand_HazardDamageTransition) |
 | `0x1210CD03` | `0x8005F590` | PlayerCallback_WalkToRunTransition |
 | `0x50900004` | `0x8005F47C` | PlayerCallback_CollisionDamageSetup |
 | `0x182D840C` | `0x8005DEFC` | PlayerCallback_CheckpointSaveAndSpawnHUD (also `0x8006DE60` ScaleBoundsAndCollision) |

@@ -102,13 +102,13 @@ void *CreatePlayerEntity(void *arg0, void *input, s16 x, s16 y, u8 facing) {
     e[0x1AE] = 0;          /* damageFlag */
     e[0x1AF] = 0;          /* particleFlag */
     e[0x1B0] = 0;          /* shrinkFlag */
-    e[0x1B1] = 0;          /* portalCheatFlag */
+    e[0x1B1] = 0;          /* fireHeadsCheatFlag */
     e[0x178] = 0;          /* disableScale */
     e[0x1B2] = 0;          /* levelExitFlag */
     e[0x128] = 0;          /* invincibilityTimer */
     e[0x13C] = 0;          /* timer13C */
-    e[0x134] = 0;          /* specialMoveQueued */
-    e[0x135] = 0;          /* specialMoveMode */
+    e[0x134] = 0;          /* shotQueued */
+    e[0x135] = 0;          /* isShooting */
     gs = g_pGameState;
     *(s16 *)(e + 0x1A6) = 0;    /* scrollFlagX */
     *(s16 *)(e + 0x1A8) = 0;    /* scrollFlagY */
@@ -119,7 +119,7 @@ void *CreatePlayerEntity(void *arg0, void *input, s16 x, s16 y, u8 facing) {
     *(s16 *)(e + 0x160) = 0;    /* pushX */
     *(s16 *)(e + 0x162) = 0;    /* pushY */
     *(void **)(e + 0x12C) = NULL;  /* interactEntity */
-    *(s16 *)(e + 0x136) = 0;    /* apexVelocity */
+    *(s16 *)(e + 0x136) = 0;    /* shotOffsetY */
     *(s32 *)(e + 0xB4) = 0;     /* frameMotionX */
     *(s32 *)(e + 0xB8) = 0;     /* frameMotionY */
     e[0x15D] = gs->layer0_tint_r;   /* baseRGB */

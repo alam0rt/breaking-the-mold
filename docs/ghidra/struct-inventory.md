@@ -115,7 +115,7 @@ typedef struct PlayerEntity {
     /* State flags (0x134-0x13F) */
     /* 0x134 */ u8       flag134;            /* State flag (purpose TBD) */
     /* 0x135 */ u8       flag135;            /* State flag (purpose TBD) */
-    /* 0x136 */ s16      apexVelocity;       /* Jump apex velocity threshold */
+    /* 0x136 */ s16      shotOffsetY;       /* Jump apex velocity threshold */
     /* 0x13C */ u8       timer13C;           /* Multi-purpose timer */
     
     /* Powerup system (0x144-0x14F) */
@@ -533,8 +533,8 @@ Action: labeled `0x800907EC` as `g_BlbHeapBase` with plate comment. The "+0xA084
 | `0x800a5d30` | `PlayerStateCallback_2` | player physics step |
 | `0x800a5db0` | `PlayerState_PickupItem` | item pickup state |
 | `0x800a5db8` | `PlayerState_LevelExitTeleporter` | exit teleport |
-| `0x800a5e00` | `PlayerStateInit_BounceFromEnemy` | bounce init |
-| `0x800a5f04` | `PlayerState_ClearInAirFlag` | in-air clear |
+| `0x800a5e00` | `PlayerStateInit_ContinueShootJumping` | bounce init |
+| `0x800a5f04` | `PlayerState_ClearShooting` | in-air clear |
 | `0x800a5f14` | `PlayerState_ClearBounceFlag` | bounce flag clear |
 | `0x800a5fbc` | `RunnEntityDamageEffect` | RUNN damage |
 

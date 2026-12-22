@@ -22,7 +22,7 @@ Each entity's sprite family solved from its FX action vocabulary. `stem` is the 
 | DIE_FALL | 0x1e28e0d4 | PlayerState_FallWithRotation | PlayerTickCallback  |
 | DUCK_DOWN | 0x0a3a4051 | PlayerStateInit_FallFromLedge |
 | FALL | 0x00388110 | PlayerCallback_EventHandlerAltWithQueue | PlayerSt |
-| RUN_FAST | 0x092b8480 | PlayerProcessTileCollision | PlayerState_JumpApex  |
+| RUN_FAST | 0x092b8480 | PlayerProcessTileCollision | PlayerStateInit_ContinueShootRunning  |
 | TURN | 0x18298210 | PlayerState_WalkingRight | PlayerState_UpdateTPage |
 | WAKE_UP | 0x392cb014 | PlayerState_ClearCheckpointAndSetInvincible | Play |
 

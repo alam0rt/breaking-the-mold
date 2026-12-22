@@ -230,8 +230,8 @@ void FinnSubentityDestroyCallback_Vtable0x800117e4(SpriteEntity *entity, s32 fla
     }
 }
 
-void SetPlayerPortalCheatFlag(PlayerEntity *e) {
-    e->portalCheatFlag = 1;
+void SetPlayerFireHeadsCheatFlag(PlayerEntity *e) {
+    e->fireHeadsCheatFlag = 1;
 }
 
 void SetPlayerShrinkFlag(PlayerEntity *e) {

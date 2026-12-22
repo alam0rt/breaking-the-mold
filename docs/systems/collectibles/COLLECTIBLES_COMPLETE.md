@@ -140,7 +140,7 @@ When player presses R1 with `g_pPlayerState[0x16] > 0`:
 - **Effect**: `AddSwirlys(+1)`
 - **PlayerState**: `swirly_q_count` (+0x13)
 - **Max**: 20
-- **Special**: 3 opens bonus portal via `SpawnSwirlPortalEntity`
+- **Special**: 3 opens bonus portal via `PlayerFireProjectile`
 - **Note**: Different from Type 70 - this increments the portal counter (+0x13), not hamster shields
 
 ---
@@ -187,7 +187,7 @@ if (orb_count > 99) {
 ```
 
 ### Swirly Q Portal Trigger
-When `swirly_q_count >= 3`, game calls `SpawnSwirlPortalEntity` @ 0x8005ad54 to create bonus portal.
+When `swirly_q_count >= 3`, game calls `PlayerFireProjectile` @ 0x8005ad54 to create bonus portal.
 
 ### Secret Ending
 `total_swirly_qs` at +0x1b tracks ALL Swirly Qs across the entire game. At 48 (0x30), secret ending unlocks.

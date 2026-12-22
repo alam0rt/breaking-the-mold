@@ -1048,8 +1048,8 @@
 0x8005A7F4 |    84 | Game/PLAYER     | -               | PlayerClearSwirlPortalEntity
 0x8005A848 |   204 | Game/PLAYER     | -               | PlayerNotifyEntityRelease
 0x8005A914 |  1088 | Game/PLAYER     | collision       | PlayerProcessTileCollision
-0x8005AD54 |   256 | Game/PLAYER     | -               | SpawnSwirlPortalEntity
-0x8005AE54 |   196 | Game/PLAYER     | spawn           | PlayerSpawnDustParticle
+0x8005AD54 |   256 | Game/PLAYER     | -               | PlayerFireProjectile
+0x8005AE54 |   196 | Game/PLAYER     | spawn           | PlayerSpawnMuzzleFlash
 0x8005AF18 |   180 | Game/PLAYER     | -               | PlayerProcessEnemyHit
 0x8005AFCC |   328 | Game/PLAYER     | -               | CheckPlayerHitByEnemy
 0x8005B114 |   176 | Game/PLAYER     | callback        | PlayerSetupCallbacksAndSprite
@@ -1077,8 +1077,8 @@
 0x8005CCE0 |   488 | Game/PLAYER     | callback        | PlayerCallback_AnimFrameParticleHandler
 0x8005CEC8 |    92 | Game/PLAYER     | callback        | PlayerCallback_CollisionHandlerWithQueue
 0x8005CF24 |   420 | Game/PLAYER     | callback        | PlayerBounceCallback
-0x8005D0C8 |   404 | Game/PLAYER     | callback        | PlayerCallback_TeleporterAnimHandler
-0x8005D25C |   424 | Game/PLAYER     | callback        | PlayerCallback_BounceEventHandler
+0x8005D0C8 |   404 | Game/PLAYER     | callback        | PlayerCallback_ShootEventHandler
+0x8005D25C |   424 | Game/PLAYER     | callback        | PlayerCallback_ShootJumpingEventHandler
 0x8005D404 |  1696 | Game/PLAYER     | callback        | PlayerCallback_DeathDebrisSpawner
 0x8005DAA4 |   208 | Game/PLAYER     | callback        | PlayerCallback_ThrowEventHandler
 0x8005DB74 |   588 | Game/PLAYER     | state           | PlayerCallback_ThrowSetStateAndSpawn
@@ -1184,11 +1184,11 @@
 0x8006736C |   352 | Game/PLAYER     | state           | PlayerState_WalkingRight
 0x800674CC |   352 | Game/PLAYER     | state           | PlayerState_WalkingLeft
 0x8006762C |   364 | Game/PLAYER     | state           | PlayerState_Running
-0x80067798 |   316 | Game/PLAYER     | state           | PlayerState_JumpApex
+0x80067798 |   316 | Game/PLAYER     | state           | PlayerStateInit_ContinueShootRunning
 0x800678D4 |   352 | Game/PLAYER     | state           | PlayerState_Falling
 0x80067A34 |   348 | Game/PLAYER     | -               | Callback_80067a34
 0x80067B90 |   352 | Game/PLAYER     | state           | PlayerSetupIdleState
-0x80067CF0 |   312 | Game/PLAYER     | state           | PlayerState_SpecialMove2
+0x80067CF0 |   312 | Game/PLAYER     | state           | PlayerStateInit_ContinueShootStandingFromRun
 0x80067E28 |   360 | Game/PLAYER     | state           | PlayerState_Jump
 0x80067F90 |    56 | Game/PLAYER     | -               | Callback_80067f90
 0x80067FC8 |   360 | Game/PLAYER     | -               | Callback_80067fc8
@@ -1198,7 +1198,7 @@
 0x80068514 |   312 | Game/PLAYER     | -               | EntityInitCallback_80068514
 0x8006864C |   576 | Game/PLAYER     | state           | PlayerStateCallback_2
 0x8006888C |   384 | Game/PLAYER     | state           | PlayerState_StandingIdle
-0x80068A0C |   316 | Game/PLAYER     | state           | PlayerState_SpecialMove1
+0x80068A0C |   316 | Game/PLAYER     | state           | PlayerStateInit_ContinueShootStandingFromAir
 0x80068B48 |   496 | Game/PLAYER     | state           | PlayerState_PickupItem
 0x80068D38 |   584 | Game/PLAYER     | state           | PlayerState_LandingFromRide
 0x80068F80 |   600 | Game/PLAYER     | -               | Callback_80068f80
@@ -1208,7 +1208,7 @@
 0x8006931C |   400 | Game/PLAYER     | -               | EntityInitCallback_8006931c
 0x800694AC |   340 | Game/PLAYER     | -               | EntityInitCallback_800694ac
 0x80069600 |   340 | Game/PLAYER     | -               | EntityInitCallback_80069600
-0x80069754 |   356 | Game/PLAYER     | state           | PlayerState_SpecialIdleAnim
+0x80069754 |   356 | Game/PLAYER     | state           | PlayerStateInit_ShootJumping
 0x800698B8 |   388 | Game/PLAYER     | -               | Callback_800698b8
 0x80069A3C |   384 | Game/PLAYER     | -               | Callback_80069a3c
 0x80069BBC |   384 | Game/PLAYER     | -               | Callback_80069bbc

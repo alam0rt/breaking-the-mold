@@ -211,7 +211,7 @@ speed = (angle >> 9) + 0x10;  // Base 16 + angle-based variation
 **HUD Display**: Swirl icon with count  
 **Purpose**: Collect 3 to unlock bonus room portal at stage exit
 
-**Portal Spawn**: `SpawnSwirlPortalEntity` @ 0x8005ad54
+**Portal Spawn**: `PlayerFireProjectile` @ 0x8005ad54
 - Decrements `[0x13]` when portal is spawned
 - Uses sprite 0xca1b20cb or 0x3d348056
 

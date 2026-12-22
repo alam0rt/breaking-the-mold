@@ -58,7 +58,7 @@ InitKloggBoss,export/SLES_010.90.c,2,0x486492c4;0xcaadc032,1,0x0592a5ed(1),"0xca
 KloggEventHandler,export/SLES_010.90.c,2,0x0c3082c3;0x98004092,1,0x094650c3(1),"0x98004092: InitParticleEntity(pEVar5,0x98004092,uVar4,pEntity->facing,pEntity->scaleRender, || 0x0c3082c3: uVar7 = 0xc3082c3; || 0x98004092: iVar3 = InitParticleEntity(puVar2,0x98004092,uVar1,*(undefined1 *)(param_1 + 0x7"
 JoeHeadJoeBallFallCallback,export/SLES_010.90.c,2,0x069580a0;0x34014841,1,0x0994a647(1),"0x34014841: PlayEntityPositionSound((Entity *)entity,0x34014841); || 0x069580a0: SetEntitySpriteId(entity,0x69580a0,1);"
 JoeHeadJoeBallStartRolling,export/SLES_010.90.c,2,0x0239cb33;0x70a09ce1,1,0x2729957d(1),"0x70a09ce1: uVar1 = PlayEntityPositionSound((Entity *)pEntity,0x70a09ce1); || 0x0239cb33: SetEntitySpriteId(pEntity,0x239cb33,1);"
-SpawnSwirlPortalEntity,export/SLES_010.90.c,2,0x3d348056;0xca1b20cb,1,0x04efb97d(1),0xca1b20cb: dwSpriteHash = 0xca1b20cb; || 0x3d348056: dwSpriteHash = 0x3d348056; || 0xca1b20cb: uVar4 = 0xca1b20cb;
+PlayerFireProjectile,export/SLES_010.90.c,2,0x3d348056;0xca1b20cb,1,0x04efb97d(1),0xca1b20cb: dwSpriteHash = 0xca1b20cb; || 0x3d348056: dwSpriteHash = 0x3d348056; || 0xca1b20cb: uVar4 = 0xca1b20cb;
 SpawnPlayerDeathEffect,export/SLES_010.90.c,2,0x422a0225;0x5860c640,1,0x1194692b(1),"0x5860c640: PlayEntityPositionSound(player,0x5860c640); || 0x422a0225: InitParticleEntity(pEVar4,0x422a0225,uVar1,player->facing,player->scalePowerupX, || 0x5860c640: PlayEntityPositionSound(param_1,0x5860c640);"
 PlayerState_PlayRandomIdleAnimation,export/SLES_010.90.c,2,0x5900c41e;0xd305d045,1,0x028a2dc5(1),0x5900c41e: uVar7 = 0x5900c41e; || 0xd305d045: if (uVar7 == 0xd305d045) {
 PlayerState_Jump,export/SLES_010.90.c,2,0x00248e52;0x092b8480,1,0x04878569(1),"0x00248e52: uVar1 = PlayEntityPositionSound((Entity *)param_1,0x248e52); || 0x092b8480: SetEntitySpriteId((SpriteEntity *)param_1,0x92b8480,1); || 0x00248e52: uVar1 = PlayEntityPositionSound((int)param_1,0x248e52);"
@@ -205,7 +205,7 @@ ShrineyGuardDeactivateWithSound,export/SLES_010.90.c,1,0x222cb0e2,0,,"0x222cb0e2
 ShrineyGuardEventHandler,export/SLES_010.90.c,1,0x42464cc8,0,,"0x42464cc8: PlayEntityPositionSound(guard,0x42464cc8);"
 ClayballTickWithParticleSpawn,export/SLES_010.90.c,1,0x98004092,0,,"0x98004092: InitParticleEntity(pEVar3,0x98004092,local_38,entity->facing,entity->scaleRender"
 PlayerProcessBounceCollision,export/SLES_010.90.c,1,0x002e2414,0,,"0x002e2414: InitParticleEntity(pEVar3,0x2e2414,uVar1,player->facing,player->scalePowerupX,0x || 0x002e2414: iVar3 = InitParticleEntity(puVar2,0x2e2414,uVar4,*(undefined1 *)(param_1 + 0x74)"
-PlayerSpawnDustParticle,export/SLES_010.90.c,1,0x49289c14,0,,"0x49289c14: InitParticleEntity(pEVar2,0x49289c14,local_18,entity->facing,entity->scalePoweru"
+PlayerSpawnMuzzleFlash,export/SLES_010.90.c,1,0x49289c14,0,,"0x49289c14: InitParticleEntity(pEVar2,0x49289c14,local_18,entity->facing,entity->scalePoweru"
 PlayerState_TransitionToPickup,export/SLES_010.90.c,1,0x1e28e0d4,0,,0x1e28e0d4: if (player->currentSpriteId == 0x1e28e0d4) {
 PlayerCallback_CheckpointSaveAndSpawnHUD,export/SLES_010.90.c,1,0x1d1811b3,0,,"0x1d1811b3: SetEntitySpriteId(unaff_s0,0x1d1811b3,1);"
 SpawnPlayerTrailParticle,export/SLES_010.90.c,1,0x02841e65,0,,"0x02841e65: InitParticleEntity(pEVar3,0x2841e65,local_20,player->facing,player->scalePowerup || 0x02841e65: iVar4 = InitParticleEntity(puVar3,0x2841e65,local_20,*(undefined1 *)(param_1 + 0"
@@ -394,18 +394,18 @@ PlayerStateCallback_0,disks/SLES_010.90.c,1,0x48204012,0,,"0x48204012: SetEntity
 PlayerCallback_80066e38,disks/SLES_010.90.c,1,0x48204012,0,,"0x48204012: SetEntitySpriteId((int)param_1,0x48204012,1);"
 Callback_80066f60,disks/SLES_010.90.c,1,0x5900c41e,0,,"0x5900c41e: SetEntitySpriteId((int)param_1,0x5900c41e,1);"
 Callback_800670bc,disks/SLES_010.90.c,1,0x5900c41e,0,,0x5900c41e: iVar5 = 0x5900c41e;
-PlayerState_JumpApex,disks/SLES_010.90.c,1,0x88b9833c,0,,"0x88b9833c: SetAnimationSpriteFlags((int)param_1,0x88b9833c,1);"
+PlayerStateInit_ContinueShootRunning,disks/SLES_010.90.c,1,0x88b9833c,0,,"0x88b9833c: SetAnimationSpriteFlags((int)param_1,0x88b9833c,1);"
 Callback_80067a34,disks/SLES_010.90.c,1,0x282b8491,0,,"0x282b8491: SetEntitySpriteId((int)param_1,0x282b8491,1);"
-PlayerState_SpecialMove2,disks/SLES_010.90.c,1,0x8d01c734,0,,"0x8d01c734: SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
+PlayerStateInit_ContinueShootStandingFromRun,disks/SLES_010.90.c,1,0x8d01c734,0,,"0x8d01c734: SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
 Callback_80068130,disks/SLES_010.90.c,1,0x1e089010,0,,"0x1e089010: SetEntitySpriteId((int)param_1,0x1e089010,1);"
 EntityInitCallback_800683d4,disks/SLES_010.90.c,1,0x5a2082f2,0,,"0x5a2082f2: SetEntitySpriteId((int)param_1,0x5a2082f2,1);"
 EntityInitCallback_80068514,disks/SLES_010.90.c,1,0x0a08c490,0,,"0x0a08c490: SetEntitySpriteId((int)param_1,0xa08c490,1);"
-PlayerState_SpecialMove1,disks/SLES_010.90.c,1,0x8d01c734,0,,"0x8d01c734: SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
+PlayerStateInit_ContinueShootStandingFromAir,disks/SLES_010.90.c,1,0x8d01c734,0,,"0x8d01c734: SetAnimationSpriteFlags((int)param_1,0x8d01c734,1);"
 Callback_80068f80,disks/SLES_010.90.c,1,0xc8099196,0,,"0xc8099196: SetAnimationSpriteFlags((int)param_1,0xc8099196,1);"
 Callback_80069200,disks/SLES_010.90.c,1,0x1ef99931,0,,0x1ef99931: uVar7 = 0x1ef99931;
 EntityInitCallback_800694ac,disks/SLES_010.90.c,1,0x1c3aa013,0,,"0x1c3aa013: SetEntitySpriteId((int)param_1,0x1c3aa013,1);"
 EntityInitCallback_80069600,disks/SLES_010.90.c,1,0x1c3aa013,0,,"0x1c3aa013: SetEntitySpriteId((int)param_1,0x1c3aa013,1);"
-PlayerState_SpecialIdleAnim,disks/SLES_010.90.c,1,0xc8099196,0,,"0xc8099196: SetEntitySpriteId((int)param_1,0xc8099196,1);"
+PlayerStateInit_ShootJumping,disks/SLES_010.90.c,1,0xc8099196,0,,"0xc8099196: SetEntitySpriteId((int)param_1,0xc8099196,1);"
 Callback_800698b8,disks/SLES_010.90.c,1,0x8d01c734,0,,"0x8d01c734: SetEntitySpriteId((int)param_1,0x8d01c734,1);"
 Callback_80069a3c,disks/SLES_010.90.c,1,0x88b9833c,0,,"0x88b9833c: SetEntitySpriteId((int)param_1,0x88b9833c,1);"
 Callback_80069bbc,disks/SLES_010.90.c,1,0xd02dc3d5,0,,"0xd02dc3d5: SetEntitySpriteId((int)param_1,0xd02dc3d5,1);"

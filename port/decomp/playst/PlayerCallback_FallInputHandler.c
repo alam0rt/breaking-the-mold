@@ -42,8 +42,8 @@ void PlayerCallback_FallInputHandler(PlayerEntity *e) {
 
     if (PLAYER_STATE_DATA[0x13] != 0) {
         if ((e->pInput->buttons_pressed & g_PlayerFallSpecialInputMask) != 0) {
-            if (e->specialMoveMode != 0) {
-                e->specialMoveQueued = 1;
+            if (e->isShooting != 0) {
+                e->shotQueued = 1;
                 return;
             }
             marker = PlayerFallSpecialMarker;
@@ -59,7 +59,7 @@ void PlayerCallback_FallInputHandler(PlayerEntity *e) {
         if (tile == 0x65) {
             return;
         }
-        if (e->specialMoveMode != 0) {
+        if (e->isShooting != 0) {
             marker = PlayerFallDuckMarker;
             fn = PlayerFallDuckFn;
         } else {
@@ -92,7 +92,7 @@ void PlayerCallback_FallInputHandler(PlayerEntity *e) {
     if ((e->pInput->buttons_held & 0x4000) != 0) {
         return;
     }
-    if (e->specialMoveMode != 0) {
+    if (e->isShooting != 0) {
         marker = PlayerFallLandMarker;
         fn = PlayerFallLandFn;
     } else {

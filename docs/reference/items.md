@@ -67,7 +67,7 @@ parameter determines the actual visual and behavior.
 - Max via cheat: 20 (allows multiple bonus room entries)
 - Pickup Only: No button activation
 - Cheat: 0x03 @ 0x80082278 sets count to 20
-- Portal Spawn: `SpawnSwirlPortalEntity` @ 0x8005ad54 decrements count
+- Portal Spawn: `PlayerFireProjectile` @ 0x8005ad54 decrements count
 - Cumulative Total: `g_pPlayerState[0x1B]` (48+ for secret ending)
 - Add Function: `AddSwirlys` @ 0x800262cc
 
@@ -319,7 +319,7 @@ either a cut feature, regional difference (NTSC may vary), or embellished docume
 | 0x8001b47c | CollisionCheckWrapper | Wraps DispatchEventToCollidingEntity with entity bbox |
 | 0x8006de98 | CreateHaloEntity | Create halo powerup visual effect |
 | 0x8006e1d8 | CreateYellowBirdEntity | Create yellow bird / glide trail entity |
-| 0x8005ad54 | SpawnSwirlPortalEntity | Spawn bonus room portal (uses swirl count) |
+| 0x8005ad54 | PlayerFireProjectile | Spawn bonus room portal (uses swirl count) |
 | 0x8003cfd8 | InitSpecialPickupEntity | Init special pickup (entity type 118/24) |
 | 0x800418a4 | InitCollectibleEntity_Alt | Init collectible entity (sprite 0x88210498) |
 | 0x80081504 | EntityType008_InitCallback | Item pickup init (empty stub) |

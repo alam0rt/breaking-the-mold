@@ -44,7 +44,7 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5E18` | `PlayerState_WalkingLeft @ 0x800674CC` | Walking left. |
 | `0x800A5E20` | `PlayerStateInit_Walking @ 0x80067FC8` | Walking state initializer. |
 | `0x800A5E60` | `PlayerStateInit_ResumeWalking @ 0x80068130` | Return to walking after another state. |
-| `0x800A5E68` | `PlayerState_SpecialIdleAnim @ 0x80069754` | Special idle animation branch. |
+| `0x800A5E68` | `PlayerStateInit_ShootJumping @ 0x80069754` | Special idle animation branch. |
 | `0x800A5EEC` | `PlayerState_StandingIdle @ 0x8006888C` | Standing idle / neutral state. |
 
 ### Jumping / falling / landing
@@ -52,7 +52,7 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | Slot | Handler | Notes |
 |------|---------|-------|
 | `0x800A5DC8` | `PlayerStateInit_JumpFromPlatform @ 0x80069200` | Jump from platform/ride state. |
-| `0x800A5E08` | `PlayerState_JumpApex @ 0x80067798` | Apex/airborne transition. |
+| `0x800A5E08` | `PlayerStateInit_ContinueShootRunning @ 0x80067798` | Apex/airborne transition. |
 | `0x800A5E30` | `PlayerStateInit_FallFromLedge @ 0x8006A584` | Fall entry. |
 | `0x800A5E48` | `PlayerEnterLandingState @ 0x80067A34` | Landing transition. |
 | `0x800A5E50` | `PlayerState_Jump @ 0x80067E28` | Jump state. |
@@ -73,9 +73,9 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5D60` | `PlayerState_BounceLaunch @ 0x8006AD70` | Launching bounce. |
 | `0x800A5D68` | `PlayerBounceCallback_Primary @ 0x8006AD34` | Primary bouncy-surface callback. |
 | `0x800A5D70` | `PlayerState_SetupBounceDownFast @ 0x8006AF28` | Alternate bounce down / fast response. |
-| `0x800A5E00` | `PlayerStateInit_BounceFromEnemy @ 0x80068F80` | Bounce after enemy interaction. |
+| `0x800A5E00` | `PlayerStateInit_ContinueShootJumping @ 0x80068F80` | Bounce after enemy interaction. |
 | `0x800A5F14` | `PlayerState_ClearBounceFlag @ 0x800691D8` | Bounce flag cleanup. |
-| `0x800A5F1C` | `PlayerState_ClearBounceAndAirFlag @ 0x800691E8` | Bounce + airborne cleanup. |
+| `0x800A5F1C` | `PlayerState_ClearBounceAndShooting @ 0x800691E8` | Bounce + airborne cleanup. |
 
 ### Death / respawn / damage
 
@@ -98,11 +98,11 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5DC0` | `PlayerState_CheckpointExit @ 0x8006A3F8` | Checkpoint exit transition. |
 | `0x800A5DE0` | `PlayerStateInit_CheckpointRestore @ 0x8006BF2C` | Restore checkpoint data. |
 | `0x800A5DF0` | `PlayerStateInit_CheckpointEntry @ 0x8006C3AC` | Checkpoint entry. |
-| `0x800A5DF8` | `PlayerStateInit_TeleportIdleOnPlatform @ 0x800698B8` | Teleport to idle/platform state. |
-| `0x800A5E28` | `PlayerStateInit_TeleportFallVariant @ 0x8006A6E4` | Teleport/fall variant. |
-| `0x800A5E38` | `PlayerStateInit_TeleportWalking @ 0x80069A3C` | Teleport into walking. |
-| `0x800A5E88` | `PlayerStateInit_TeleportFalling @ 0x80069BBC` | Teleport into falling. |
-| `0x800A5E98` | `PlayerStateInit_TeleportEntry @ 0x8006ABF8` | Teleport entry setup. |
+| `0x800A5DF8` | `PlayerStateInit_ShootStanding @ 0x800698B8` | Teleport to idle/platform state. |
+| `0x800A5E28` | `PlayerStateInit_ContinueShootDucking @ 0x8006A6E4` | Teleport/fall variant. |
+| `0x800A5E38` | `PlayerStateInit_ShootRunning @ 0x80069A3C` | Teleport into walking. |
+| `0x800A5E88` | `PlayerStateInit_ShootDucking @ 0x80069BBC` | Teleport into falling. |
+| `0x800A5E98` | `PlayerStateInit_ContinueShootStandingFromDuck @ 0x8006ABF8` | Teleport entry setup. |
 | `0x800A5EA0` | `PlayerStateInit_TeleportLanding @ 0x8006AA9C` | Teleport landing. |
 | `0x800A5F24` | `PlayerState_TransitionToLevelExit @ 0x8006B2DC` | Begin level-exit transition. |
 | `0x800A5F2C` | `PlayerState_LevelExitComplete @ 0x80069EA4` | Level-exit completion. |
@@ -118,16 +118,16 @@ These are direct `[0xFFFF0000, handler]` slots. The table below groups them by o
 | `0x800A5DB0` | `PlayerState_PickupItem @ 0x80068B48` | Pickup animation/state. |
 | `0x800A5DD8` | `PlayerStateInit_ThrowProjectile @ 0x8006BDD4` | Projectile throw / powerup action. |
 | `0x800A5DE8` | `UniverseEnemaActivate @ 0x8006C0D8` | Universe Enema powerup activation. |
-| `0x800A5E40` | `PlayerState_SpecialMove2 @ 0x80067CF0` | Special movement/action branch. |
+| `0x800A5E40` | `PlayerStateInit_ContinueShootStandingFromRun @ 0x80067CF0` | Special movement/action branch. |
 | `0x800A5E70` | `PlayerStateInit_ExitShrinkWithRestore @ 0x8006D048` | Leave shrink mode and restore. |
 | `0x800A5E78` | `PlayerStateInit_ShrinkAndFall @ 0x8006D548` | Shrink/fall transition. |
 | `0x800A5E80` | `PlayerStateInit_GrowFromShrink @ 0x8006D3C8` | Grow/restore transition. |
 | `0x800A5EC0` | `PlayerState_CrouchOrClimbTransition @ 0x8006B658` | Crouch/climb transition. |
 | `0x800A5ECC` | `PlayerState_StartSwimming @ 0x8006D724` | Swimming start. |
 | `0x800A5ED4` | `PlayerStateInit_ClimbWithMirror @ 0x8006B7F8` | Climb/mirror transition. |
-| `0x800A5EE4` | `PlayerState_SpecialMove1 @ 0x80068A0C` | Special movement/action branch. |
+| `0x800A5EE4` | `PlayerStateInit_ContinueShootStandingFromAir @ 0x80068A0C` | Special movement/action branch. |
 | `0x800A5EFC` | `PlayerState_UpdateTPageAndHideHalo @ 0x800672F4` | Render/halo side-effect callback. |
-| `0x800A5F04` | `PlayerState_ClearInAirFlag @ 0x80069D3C` | Clears airborne state flag. |
+| `0x800A5F04` | `PlayerState_ClearShooting @ 0x80069D3C` | Clears airborne state flag. |
 | `0x800A5F0C` | `PlayerState_StopSoundAndClear @ 0x80067F90` | Sound cleanup + state cleanup. |
 | `0x800A5F3C` | `PlayerState_RemoveAttachedEntity @ 0x8006BD80` | Removes attached helper entity. |
 | `0x800A5F4C` | `UniverseEnemaKillAllEnemies @ 0x8006C278` | Universe Enema effect. |

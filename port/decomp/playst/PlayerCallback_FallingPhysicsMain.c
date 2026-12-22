@@ -987,7 +987,7 @@ block_323:
 block_286:
     if ((e->timer13C != 0) && (D_800A596C_j & e->pInput->buttons_held)) {
         SpawnPlayerDeathEffect(e, 1);
-        if (e->specialMoveMode != 0) {
+        if (e->isShooting != 0) {
             var_a1_5 = D_800A5E00;
             var_a2_5 = D_800A5E04;
         } else {
@@ -999,7 +999,7 @@ block_286:
         if (temp_v1_20 & 0x2000) {
             SpawnPlayerDeathEffect(e, 1);
             e->sprite.base.facing = 0;
-            if (e->specialMoveMode != 0) {
+            if (e->isShooting != 0) {
                 var_a1_5 = D_800A5E08;
                 var_a2_5 = D_800A5E0C;
             } else {
@@ -1009,14 +1009,14 @@ block_286:
         } else if (temp_v1_20 & 0x8000) {
             SpawnPlayerDeathEffect(e, 1);
             e->sprite.base.facing = 1;
-            if (e->specialMoveMode != 0) {
+            if (e->isShooting != 0) {
                 var_a1_5 = D_800A5E08;
                 var_a2_5 = D_800A5E0C;
             } else {
                 var_a1_5 = D_800A5E58;
                 var_a2_5 = D_800A5E5C;
             }
-        } else if (e->specialMoveMode != 0) {
+        } else if (e->isShooting != 0) {
             SpawnPlayerDeathEffect(e, 1);
             var_a1_5 = D_800A5EE4;
             var_a2_5 = D_800A5EE8;

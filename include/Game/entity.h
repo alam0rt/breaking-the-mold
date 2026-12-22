@@ -416,9 +416,9 @@ typedef struct {
     /* 0x132 */ s16      platformOffsetY;       /* Ridden-platform Y offset (Ghidra nPlatformOffsetY) */
 
     /* State flags (0x134-0x143) */
-    /* 0x134 */ u8       specialMoveQueued;     /* Queued special/teleport movement input */
-    /* 0x135 */ u8       specialMoveMode;       /* Special movement branch selector */
-    /* 0x136 */ s16      apexVelocity;          /* Jump apex velocity threshold */
+    /* 0x134 */ u8       shotQueued;            /* Fire pressed mid-shot; GOTO_SHOOT_PROJECTILE loops back */
+    /* 0x135 */ u8       isShooting;            /* Shoot animation in progress */
+    /* 0x136 */ s16      shotOffsetY;           /* Muzzle Y offset: -0x28, or -0x17 when ducking */
     /* 0x138 */ u8       _pad138;
     /* 0x139 */ u8       fidgetTimerShort;      /* Short-idle fidget countdown; rerolled to 0x30..0xAF
                                                  * by PlayerState_IdleRandom @ 0x8005BAD0 */
@@ -486,7 +486,7 @@ typedef struct {
     /* 0x1AE */ u8       damageFlag;            /* Taking damage flag */
     /* 0x1AF */ u8       particleFlag;          /* Particle effect active */
     /* 0x1B0 */ u8       shrinkFlag;            /* Shrink powerup active */
-    /* 0x1B1 */ u8       portalCheatFlag;       /* Portal/warp cheat flag (Ghidra bPortalCheatFlag) */
+    /* 0x1B1 */ u8       fireHeadsCheatFlag;    /* "Fire Klaymen's Heads" cheat: shots use SQ_KLAY_EXPLODE_HEAD */
     /* 0x1B2 */ u8       levelExitFlag;         /* Level-exit pending (Ghidra bLevelExitFlag) */
     /* 0x1B3 */ u8       gameMode;              /* Current game mode identifier */
 } PlayerEntity;  /* Size: 0x1B4 (436 bytes) */

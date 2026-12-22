@@ -52,8 +52,8 @@ void PlayerCallback_JumpWallCollisionInput(PlayerEntity *e) {
     }
     if (PLAYER_STATE_DATA[0x13] != 0) {
         if ((e->pInput->buttons_pressed & g_JumpLookInputMask) != 0) {
-            if (e->specialMoveMode != 0) {
-                e->specialMoveQueued = 1;
+            if (e->isShooting != 0) {
+                e->shotQueued = 1;
                 return;
             }
             marker = JumpSpecialLookMarker;
@@ -68,7 +68,7 @@ void PlayerCallback_JumpWallCollisionInput(PlayerEntity *e) {
         if (tile == 0x65) {
             return;
         }
-        if (e->specialMoveMode != 0) {
+        if (e->isShooting != 0) {
             marker = JumpDropSpecialMarker;
             fn = JumpDropSpecialFn;
         } else {
@@ -87,7 +87,7 @@ void PlayerCallback_JumpWallCollisionInput(PlayerEntity *e) {
         }
         {
             u8 newFacing = e->sprite.base.facing < 1;
-            u8 sm = e->specialMoveMode;
+            u8 sm = e->isShooting;
             e->sprite.base.facing = newFacing;
             if (sm != 0) {
                 marker = JumpWallSpecialMarker;
@@ -102,7 +102,7 @@ void PlayerCallback_JumpWallCollisionInput(PlayerEntity *e) {
     if ((backMask & held) != 0) {
         return;
     }
-    if (e->specialMoveMode != 0) {
+    if (e->isShooting != 0) {
         marker = JumpLandSpecialMarker;
         fn = JumpLandSpecialFn;
     } else {

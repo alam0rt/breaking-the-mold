@@ -93,7 +93,7 @@ The previously ambiguous `SpriteEntity+0x98..0xAC` region is now resolved enough
 1. If an `exitCallback` hook is already present at `+0xA8/+0xAC`, dispatch it through the normal marker logic.
 2. Store the new marker/callback into `+0xA8/+0xAC`.
 
-The caller set matches that interpretation: sound/voice teardown (`HazardStopSound`, `JoeHeadJoeClearVoice`, `PlatformState_StopSound`), player flag cleanup (`PlayerState_ClearInAirFlag`, `PlayerState_ClearBounceFlag`, `PlayerState_ClearBounceAndAirFlag`), hitbox restoration (`PlayerCallback_RestoreNormalHitbox`), attached-entity cleanup, checkpoint restore completion, Universe Enema delayed effect, and SOAR/platform input re-enable hooks.
+The caller set matches that interpretation: sound/voice teardown (`HazardStopSound`, `JoeHeadJoeClearVoice`, `PlatformState_StopSound`), player flag cleanup (`PlayerState_ClearShooting`, `PlayerState_ClearBounceFlag`, `PlayerState_ClearBounceAndShooting`), hitbox restoration (`PlayerCallback_RestoreNormalHitbox`), attached-entity cleanup, checkpoint restore completion, Universe Enema delayed effect, and SOAR/platform input re-enable hooks.
 
 `EntitySetState` is the heavier primitive: it clears the active state pair, runs/clears the existing exit/finalizer hook, and only if that hook did not install another state does it clear sequence/queued fields, install the new active pair, and immediately dispatch the new state enter handler.
 
@@ -136,7 +136,7 @@ The dense player state run begins at `0x800A5D20` and includes direct state slot
 | `0x800A5D20` | `PlayerStateInit_Idle @ 0x80066CE0` |
 | `0x800A5D80` | `PlayerState_Death @ 0x8006A0B8` |
 | `0x800A5DD0` | `PlayerState_Running @ 0x8006762C` |
-| `0x800A5E08` | `PlayerState_JumpApex @ 0x80067798` |
+| `0x800A5E08` | `PlayerStateInit_ContinueShootRunning @ 0x80067798` |
 | `0x800A5E10` | `PlayerState_WalkingRight @ 0x8006736C` |
 | `0x800A5E18` | `PlayerState_WalkingLeft @ 0x800674CC` |
 | `0x800A5E50` | `PlayerState_Jump @ 0x80067E28` |
