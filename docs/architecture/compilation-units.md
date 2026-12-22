@@ -71,8 +71,8 @@ separates level, blbacc and sound from lvlload, entinit and cheats, somewhere in
 
 ### The game was built with `-O3`
 
-Our build uses `-O2`; the original used `-O3`, which also inlines small functions
-that are not marked `inline`.
+`-O3` also inlines small functions that are not marked `inline`. The C++ files in
+`src/cxx/` are built with it; the C files are still built with `-O2`.
 
 - In Finn, `OnEventJump` calls `OnEventHurt`, which calls `OnEvent`. Written that
   way, all 16 C++ functions in `finn.cc` match at `-O3`; at `-O2` two fail. Marking
@@ -87,8 +87,7 @@ that are not marked `inline`.
   Both are in ranges marked (*), so a file boundary probably separates them from
   the function they call.
 
-The build flags have not been changed. Until they are, C++ files use inline
-helpers where the original relied on `-O3`.
+Before moving the C files to `-O3`, sort out those two functions.
 
 ### What the move corrected
 

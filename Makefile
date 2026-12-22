@@ -455,6 +455,9 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 # are gcc's pointers to member functions); src/ is still C, so each function in
 # src/cxx/*.cc is compiled with the matching cc1plus and written to
 # build/cxx/<Func>.s for INCLUDE_ASM. See tools/cxx_functions.py.
+# The original was built with -O3; src/*.c stays at -O2 for now. See
+# docs/architecture/compilation-units.md.
+CXXFLAGS := $(patsubst -O2,-O3,$(CFLAGS))
 CXX_SRCS := $(wildcard $(SRC_DIR)/cxx/*.cc)
 CXX_STAMPS := $(CXX_SRCS:$(SRC_DIR)/cxx/%.cc=$(BUILD_DIR)/cxx/%.stamp)
 
@@ -462,7 +465,7 @@ $(BUILD_DIR)/cxx/%.stamp: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh) to
 	@mkdir -p $(dir $@)
 	@echo "CXX $<"
 	@$(CPP) -x c++ -P $(CPPFLAGS) $< -o $(@:.stamp=.ii)
-	@$(GCC_DIR)/cc1plus -quiet $(CFLAGS) $(@:.stamp=.ii) -o $(@:.stamp=.cc1.s)
+	@$(GCC_DIR)/cc1plus -quiet $(CXXFLAGS) $(@:.stamp=.ii) -o $(@:.stamp=.cc1.s)
 	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.stamp=.cc1.s) > $(@:.stamp=.maspsx.s) </dev/null
 	@$(PYTHON) tools/cxx_functions.py $< $(@:.stamp=.maspsx.s) $(BUILD_DIR)/cxx
 	@touch $@

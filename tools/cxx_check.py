@@ -22,7 +22,7 @@ def syms():
 def compile(cc,t):
     r=sh('cpp','-x','c++','-P','-I','src/cxx','-I','include',cc,'-o',t+'/a.ii')
     if r.returncode: return r.stderr
-    r=sh('tools/gcc-2.7.2-psx/cc1plus','-quiet','-O2','-G8','-fno-builtin','-mno-abicalls','-mcpu=3000',t+'/a.ii','-o',t+'/a.s')
+    r=sh('tools/gcc-2.7.2-psx/cc1plus','-quiet','-O3','-G8','-fno-builtin','-mno-abicalls','-mcpu=3000',t+'/a.ii','-o',t+'/a.s')
     if r.returncode: return r.stderr
     warn=[l for l in r.stderr.splitlines() if 'warning' in l]
     r=sh('python3','tools/maspsx/maspsx.py','--aspsx-version=2.86','-G8','--expand-div',t+'/a.s'); open(t+'/m.s','w').write(r.stdout)

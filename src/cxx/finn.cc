@@ -42,30 +42,6 @@ struct Finn : Entity {
     Pad *GetInput() asm("FinnGetInput");
     void SetInput(Pad *pad) asm("FinnSetInput");
 
-    /* Arg 1 kills outright; anything else hurts only when it comes from above. */
-    s32 HandleHit(u16 ev, s32 arg, Entity *from) {
-        s32 result = 0;
-        if (ev == 0x1000) {
-            if (arg == 1) {
-                EntitySetState(this, (TickFn)&Finn::Die);
-                result = 1;
-            } else if (!hurt) {
-                Rect r;
-                GetEntityScreenBounds(from, &r);
-                CalculateEntityScreenBounds(this);
-                if (r.b - screen.t < 8) {
-                    EntitySetState(this, (TickFn)&Finn::Hurt);
-                    result = 1;
-                }
-            }
-        }
-        return result;
-    }
-    s32 HandleHitThenQueue(u16 ev, s32 arg, Entity *from) {
-        s32 result = HandleHit(ev, arg, from);
-        if (ev == 2) EntityProcessCallbackQueue(this);
-        return result;
-    }
 };
 extern u32 finnSprites[] asm("D_8009CAEC");
 
@@ -95,16 +71,34 @@ void Finn::Tick() {
     driver->y = y;
 }
 
+/* Arg 1 kills outright; anything else hurts only when it comes from above. */
 s32 Finn::OnEvent(u16 ev, s32 arg, Entity *from) {
-    return HandleHit(ev, arg, from);
+    s32 result = 0;
+    if (ev == 0x1000) {
+        if (arg == 1) {
+            EntitySetState(this, (TickFn)&Finn::Die);
+            result = 1;
+        } else if (!hurt) {
+            Rect r;
+            GetEntityScreenBounds(from, &r);
+            CalculateEntityScreenBounds(this);
+            if (r.b - screen.t < 8) {
+                EntitySetState(this, (TickFn)&Finn::Hurt);
+                result = 1;
+            }
+        }
+    }
+    return result;
 }
 
 s32 Finn::OnEventHurt(u16 ev, s32 arg, Entity *from) {
-    return HandleHitThenQueue(ev, arg, from);
+    s32 result = OnEvent(ev, arg, from);
+    if (ev == 2) EntityProcessCallbackQueue(this);
+    return result;
 }
 
 s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
-    s32 result = HandleHitThenQueue(ev, arg, from);
+    s32 result = OnEventHurt(ev, arg, from);
     if (ev == 1 && arg == 0x2809A510 && hurt) {
         AddEntityToSortedRenderList(g_pGameState, new FallingDrop(x, y - 0x30));
         hurt = 0;
