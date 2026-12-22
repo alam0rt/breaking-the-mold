@@ -13,6 +13,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 
 extern void PlayerState_CooldownTick(void);
 extern void PlayerEntityCollisionHandler(void);
@@ -22,7 +23,6 @@ extern void SetEntitySpriteId(void *e, u32 spriteId, s32 mode);
 extern void EntitySetRenderFlags(void *e, s32 flags);
 extern void SetAnimationLoopFrame(void *e, u32 frameId);
 extern void SetAnimationSpriteCallback(void *e, u32 frameId);
-extern void EntitySetCallback(void *e, s32 marker, s32 fn);
 extern s32  D_800A5F14 asm("D_800A5F14");
 extern s32  D_800A5F18 asm("D_800A5F18");
 
@@ -44,5 +44,5 @@ void PlayerStateInit_BounceActive(void *arg0) {
     EntitySetRenderFlags(e, 1);
     SetAnimationLoopFrame(e, 0x01084280u);
     SetAnimationSpriteCallback(e, 0x02421405u);
-    EntitySetCallback(e, D_800A5F14, D_800A5F18);
+    EntitySetCallback((Entity *)e, D_800A5F14, (EntityCallback)D_800A5F18);
 }

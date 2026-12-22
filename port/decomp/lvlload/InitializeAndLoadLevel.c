@@ -31,6 +31,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "Game/level_data_context.h"
 #include <stdint.h>
 
 /* Absolute-address globals (asm aliases so the stub generator backs them weakly). */
@@ -70,7 +71,7 @@ extern void *GetAsset602Ptr(void *ctx);
 extern s32  GetAsset601Size(void *ctx);
 extern void UploadAudioToSPU(void *a601, void *a602, s32 sz);
 extern s8   GetCurrentLevelAssetIndex(void *ctx);
-extern void LoadAssetContainer(void *ctx, s32 mode, s32 flags);
+extern void LoadAssetContainer(LevelDataContext *ctx, s32 stage, s32 flags);
 extern s32  GetPrimaryBufferSize(void *ctx);
 extern s32  GetCurrentTertiaryDataSize(void *ctx);
 extern void InitHeapConfig(void *heap, u8 *ptr, u32 size);
@@ -210,7 +211,7 @@ s32 InitializeAndLoadLevel(void *arg0, u8 mode) {
                 D_800A60A4 += 1;
             }
         }
-        LoadAssetContainer(arg, s6 & 0xFF, 1);
+        LoadAssetContainer((LevelDataContext *)arg, s6 & 0xFF, 1);
 
         {
             void *a601 = GetAsset601Ptr(ctx);
@@ -276,7 +277,7 @@ s32 InitializeAndLoadLevel(void *arg0, u8 mode) {
             gs[0x12A] = 0x28;
 
             LoadTileDataToVRAM(arg0);
-            LoadAssetContainer(ctx, s6 & 0xFF, 0);
+            LoadAssetContainer((LevelDataContext *)ctx, s6 & 0xFF, 0);
             if (scratch != NULL) {
                 FreeFromHeap(heapBase, scratch, scratchSize, 1);
             }

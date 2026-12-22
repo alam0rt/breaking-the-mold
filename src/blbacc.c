@@ -2,10 +2,17 @@
 #include "Game/level_data_context.h"
 #include "Game/blb.h"
 #include "Game/blbacc_records.h"
+#include "functions.h"
+#include "globals.h"
+#ifdef TARGET_PC
+#include <stdio.h>
+#include <stdlib.h>
+#endif
 
 void ClearSpriteContext(SpriteContext *ctx);
-void InitSpriteContext(SpriteContext *ctx);
-extern u8 DecodeRLESpriteCore(u8 *unused, u8 *src, u16 size, u8 *dst);
+s32 InitSpriteContext(SpriteContext *ctx, u32 spriteId);
+extern void *memcpy(void *dst, const void *src, u32 size);
+extern u8 DecodeRLESpriteCore(void *unused, void *state, u16 maxRows);
 
 /* Tentative defs unlock gp_rel via maspsx --use-comm-section. */
 u8 *SPRITE_TOC_TABLE asm("D_800A6060");
@@ -276,7 +283,114 @@ u32 GetCurrentTertiaryDataSize(LevelDataContext *ctx) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", LoadAssetContainer);
+typedef struct {
+    u32 count;
+    struct {
+        u32 type;
+        u32 size;
+        u32 offset;
+    } entries[1];
+} AssetContainer;
+
+typedef s32 (*ReadSectors)(u32 offset, u32 count, u8 *dst);
+
+void LoadAssetContainer(LevelDataContext *ctx, s32 stage, s32 flags) {
+    u8 secondary = flags;
+    BlbHeader *header;
+    u8 mode = ((BlbHeader *)ctx->blb_header)->sequence_modes[ctx->current_sequence_index];
+    u8 *base;
+    AssetContainer *toc;
+    u32 i;
+
+    if (mode < 3) return;
+    if (mode != 3 && !secondary) return;
+
+    /* Inlined ClearLevelDataContext: preserve navigation and backing buffers. */
+    ctx->current_sub_block = 0;
+    ctx->tile_header = 0;
+    ctx->vram_slot_config = 0;
+    ctx->palette_container = 0;
+    ctx->palette_anim = 0;
+    ctx->tilemap_container = 0;
+    ctx->layer_entries = 0;
+    ctx->tile_attributes = 0;
+    ctx->tile_pixels = 0;
+    ctx->palette_indices = 0;
+    ctx->tile_flags = 0;
+    ctx->animated_tiles = 0;
+    ctx->entities = 0;
+    ctx->vram_rects = 0;
+    ctx->vehicle_data = 0;
+    ctx->anim_offsets = 0;
+    ctx->sprites = 0;
+    ctx->sprites_size = 0;
+    ctx->audio = 0;
+    ctx->audio_size = 0;
+    ctx->palette = 0;
+    ctx->spu_samples = 0;
+    ctx->spu_samples_size = 0;
+
+    header = (BlbHeader *)ctx->blb_header;
+    if (header->sequence_modes[ctx->current_sequence_index] == 3) {
+        u8 slot = header->sequence_targets[ctx->current_sequence_index];
+        u16 offset, count;
+        if (secondary) {
+            offset = header->levels[slot].sec_sector_off[stage - 1];
+            count = header->levels[slot].sec_sector_cnt[stage - 1];
+        } else {
+            offset = header->levels[slot].tert_sector_off[stage - 1];
+            count = header->levels[slot].tert_sector_cnt[stage - 1];
+        }
+        if (!(u8)((ReadSectors)ctx->sector_read_callback)(offset, count, (u8 *)ctx->secondary_data)) {
+            if (stage != 1) LoadAssetContainer(ctx, 1, secondary);
+            return;
+        }
+        base = (u8 *)ctx->secondary_data;
+        ctx->current_sub_block = stage;
+        toc = (AssetContainer *)base;
+    } else {
+        base = (u8 *)ctx->primary_data;
+        ctx->current_sub_block = 1;
+        toc = (AssetContainer *)base;
+    }
+
+    for (i = 0; ; i++) {
+        u32 data, size;
+        if (i >= toc->count) return;
+        data = (u32)base + toc->entries[i].offset;
+        size = toc->entries[i].size;
+        switch (toc->entries[i].type) {
+        case 101: ctx->vram_slot_config = data; break;
+        case 100: ctx->tile_header = data; break;
+        case 400: ctx->palette_container = data; break;
+        case 401: ctx->palette_anim = data; break;
+        case 500: ctx->tile_attributes = data; break;
+        case 200: ctx->tilemap_container = data; break;
+        case 201: ctx->layer_entries = data; break;
+        case 503: ctx->anim_offsets = data; break;
+        case 301: ctx->palette_indices = data; break;
+        case 302: ctx->tile_flags = data; break;
+        case 303: ctx->animated_tiles = data; break;
+        case 300: ctx->tile_pixels = data; break;
+        case 502: ctx->vram_rects = data; break;
+        case 501: ctx->entities = data; break;
+        case 504: ctx->vehicle_data = data; break;
+        case 600:
+            ctx->sprites = data;
+            ctx->sprites_size = size;
+            break;
+        case 601:
+            ctx->audio = data;
+            ctx->audio_size = size;
+            break;
+        case 602: ctx->palette = data; break;
+        case 700:
+            ctx->spu_samples = data;
+            ctx->spu_samples_size = size;
+            break;
+        }
+    }
+}
 
 u8 GetCurrentStageIndex(LevelDataContext *ctx) {
     return *(u8 *)ctx;
@@ -356,7 +470,33 @@ u16 GetTileCountC(LevelDataContext *ctx) {
     return ((LevelShapeHeader *)ctx->tile_header)->tile_count_c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", CopyTilePixelData);
+s32 CopyTilePixelData(LevelDataContext *ctx, u32 index, u8 *dst, u16 stride) {
+    u8 *src, *out;
+    u16 row;
+    u32 bytes, count;
+
+    if (!index) return 0;
+    index--;
+    out = dst;
+    count = ((LevelShapeHeader *)ctx->tile_header)->tile_count_a;
+    src = (u8 *)ctx->tile_pixels;
+
+    /* Full-width rows precede the packed half-width rows. */
+    bytes = 16;
+    if (index < count) {
+        src += index * 256;
+    } else {
+        src += count * 256;
+        src += (index - count) * 128;
+        bytes = 8;
+    }
+    for (row = 0; row < 16; row++) {
+        memcpy(out, src, bytes);
+        out += stride;
+        src += bytes;
+    }
+    return 1;
+}
 
 u8 *GetAnimatedTileData(LevelDataContext *ctx, u32 idx) {
     LevelShapeHeader *header = (LevelShapeHeader *)ctx->tile_header;
@@ -492,7 +632,29 @@ u16 GetTotalSpriteCount(LevelDataContext *ctx) {
     return (u16)v1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", FindSpriteInTOC);
+/* Each TOC starts with a count followed by (id, size, offset) triples. */
+#define SEARCH_SPRITE_TOC(base)                                  \
+    if (base) {                                                  \
+        u32 *toc = (u32 *)(base);                                \
+        u16 i = 0;                                               \
+        if (*toc) {                                              \
+            u32 count = *toc;                                    \
+            do {                                                 \
+                u32 *entry = toc + i * 3;                        \
+                if (entry[1] == spriteId) {                      \
+                    return (u8 *)(base) + entry[3];              \
+                }                                                \
+                i++;                                             \
+            } while (i < count);                                 \
+        }                                                        \
+    }
+
+void *FindSpriteInTOC(LevelDataContext *ctx, u32 spriteId) {
+    SEARCH_SPRITE_TOC(ctx->container_600)
+    SEARCH_SPRITE_TOC(ctx->sprites)
+    return NULL;
+}
+#undef SEARCH_SPRITE_TOC
 
 u32 GetAsset601Size(LevelDataContext *ctx) {
     if (ctx->tile_header != 0) {
@@ -533,19 +695,43 @@ void SetSpriteTables(u8 *a, u8 *b) {
     SPRITE_DATA_TABLE = b;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", LookupSpriteById);
+/* The fallback bank stores IDs separately from its five-word records. */
+static inline void *FindSpriteInBank(u8 *bank, u32 spriteId) {
+    u32 *ids = (u32 *)(bank + 0x10);
+    u32 *records = (u32 *)(bank + (*(u32 *)(bank + 0xC) * 4 + 0x10));
+    u32 i;
+
+    for (i = 0; ; i++) {
+        if (i >= *(u32 *)(bank + 0xC)) goto miss;
+        if (ids[i] == spriteId) {
+            return bank + records[i * 5 + 2];
+        }
+    }
+miss:
+    return NULL;
+}
+
+void *LookupSpriteById(u32 spriteId) {
+    if (SPRITE_DATA_TABLE) {
+        void *sprite = FindSpriteInTOC((LevelDataContext *)SPRITE_DATA_TABLE, spriteId);
+        if (sprite) return sprite;
+    }
+
+    if (!SPRITE_TOC_TABLE) return NULL;
+    return FindSpriteInBank(SPRITE_TOC_TABLE, spriteId);
+}
 
 SpriteContext *ClearSpriteContextWrapper(SpriteContext *ctx) {
     ClearSpriteContext(ctx);
     return ctx;
 }
 
-SpriteContext *InitSpriteContextWrapper(SpriteContext *ctx) {
-    InitSpriteContext(ctx);
+SpriteContext *InitSpriteContextWrapper(SpriteContext *ctx, u32 spriteId) {
+    InitSpriteContext(ctx, spriteId);
     return ctx;
 }
 
-void ClearSpriteContext(SpriteContext *ctx) {
+static inline void ResetSpriteFields(SpriteContext *ctx) {
     ctx->frameData = 0;
     ctx->pixelBuffer = 0;
     ctx->frameMetadata = 0;
@@ -556,13 +742,131 @@ void ClearSpriteContext(SpriteContext *ctx) {
     ctx->decodeEnabled = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", InitSpriteContext);
+void ClearSpriteContext(SpriteContext *ctx) {
+    ResetSpriteFields(ctx);
+}
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", RenderSprite);
+typedef struct {
+    u32 id;
+    u16 frameCount;
+    u16 frameOffset;
+    u16 flags;
+    u16 pad;
+} SpriteIndex;
 
-INCLUDE_ASM("asm/nonmatchings/blbacc", GetFrameMetadata);
+typedef struct {
+    u16 count;
+    u16 headerSize;
+    u32 rleOffset;
+    u32 paletteOffset;
+} SpriteBank;
 
-u8 DecodeRLESpriteChecked(SpriteContext *e, u8 *src, u16 size, u8 *dst) {
-    if (e->decodeEnabled == 0) return 1;
-    return DecodeRLESpriteCore(NULL, src, size, dst);
+/* Frame fields used by the RLE decoder (0x24 bytes per frame). */
+typedef struct {
+    u8 pad00[0xA];
+    u16 width;
+    u16 height;
+    u8 pad0E[0x12];
+    u32 rleOffset;
+} DecodeFrame;
+
+s32 InitSpriteContext(SpriteContext *ctx, u32 spriteId) {
+    u8 *base;
+    SpriteBank *header;
+    SpriteIndex *entries, *entry;
+    u32 i, frame;
+
+    ResetSpriteFields(ctx);
+    base = LookupSpriteById(spriteId);
+    if (!base) {
+#ifdef TARGET_PC
+        if (getenv("PORT_SPRITE_DEBUG")) {
+            fprintf(stderr, "[port] sprite: InitSpriteContext MISS id=%08X\n", spriteId);
+        }
+#endif
+        goto miss;
+    }
+
+    header = (SpriteBank *)base;
+    entries = (SpriteIndex *)(base + sizeof(SpriteBank));
+    for (i = 0; i < header->count; i++) {
+        if (entries[i].id == spriteId) break;
+    }
+    if (i >= header->count) goto miss;
+
+    entry = (SpriteIndex *)(i * sizeof(*entry) + (u32)entries);
+    ctx->frameCount = entry->frameCount;
+    ctx->frameData = (u32)base + header->headerSize + entry->frameOffset;
+    ctx->frameMetadata = (u32)base + header->rleOffset;
+    ctx->flags = entry->flags;
+    if (header->paletteOffset) ctx->pixelBuffer = (u32)base + header->paletteOffset;
+
+    for (frame = 0; ; frame++) {
+        s16 bounds[4];
+        if (frame >= ctx->frameCount) goto ready;
+        /* The packed origin and dimensions begin six bytes into each frame. */
+        __builtin_memcpy(bounds, (void *)(frame * sizeof(DecodeFrame) + ctx->frameData + 6),
+                         sizeof(bounds));
+        if ((s16)ctx->width < bounds[2]) ctx->width = bounds[2];
+        if ((s16)ctx->height < bounds[3]) ctx->height = bounds[3];
+    }
+ready:
+    ctx->decodeEnabled = 1;
+    return 1;
+miss:
+    return 0;
+}
+
+typedef struct {
+    u32 tokenCount;
+    s32 stride;
+    u8 *output;
+    u16 *tokens;
+    u8 *pixels;
+    u16 flipX;
+} SpriteDecodeState;
+
+void GetFrameMetadata(void *context, void *state, u16 index, u8 *output,
+                      s32 stride, u8 flipX, u8 flipY);
+u8 DecodeRLESpriteChecked(void *context, void *state, u16 maxRows);
+
+void RenderSprite(void *context, u16 index, u8 *output, s32 stride, u8 flipX, u8 flipY) {
+    SpriteContext *ctx = context;
+    if (ctx->decodeEnabled) {
+        u8 *state = AllocateFromHeap(g_pBlbHeapBase, sizeof(SpriteDecodeState), 1, 0);
+        GetFrameMetadata(ctx, state, index, output, stride, flipX, flipY);
+        DecodeRLESpriteChecked(ctx, state, 0xFFFF);
+        FreeFromHeap(g_pBlbHeapBase, state, 0, 0);
+    }
+}
+
+void GetFrameMetadata(void *context, void *state, u16 index, u8 *output,
+                      s32 stride, u8 flipX, u8 flipY) {
+    SpriteContext *ctx = context;
+    SpriteDecodeState *dst = state;
+    if (ctx->decodeEnabled) {
+        DecodeFrame *frame = (DecodeFrame *)(index * sizeof(DecodeFrame) + ctx->frameData);
+        u16 width = frame->width;
+        u16 height = frame->height;
+
+        /* The token count and token stream precede the literal pixels. */
+        dst->tokens = (u16 *)(ctx->frameMetadata + frame->rleOffset);
+        dst->tokenCount = *dst->tokens;
+        dst->tokens++;
+        dst->pixels = (u8 *)(dst->tokens + dst->tokenCount);
+        dst->stride = (u16)stride;
+        dst->output = output;
+        dst->flipX = flipX;
+        if (flipY) {
+            dst->stride = -dst->stride;
+            dst->output += stride * (height - 1);
+        }
+        if (flipX) dst->output += width - 1;
+    }
+}
+
+u8 DecodeRLESpriteChecked(void *context, void *state, u16 maxRows) {
+    SpriteContext *ctx = context;
+    if (ctx->decodeEnabled == 0) return 1;
+    return DecodeRLESpriteCore(NULL, state, maxRows);
 }

@@ -21,9 +21,9 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../blbacc/sprite_context.h"
 
 extern u8  *AllocateFromHeap(u8 *heap, s32 align, s32 size, s32 flags);
-extern void InitSpriteContext(void *ctx, u32 spriteId);
 extern u8  *PrepareSpriteVRAMSlotForContext(void *ctx, s16 zOrder, s16 w, s16 h, s32 flag);
 
 void AllocSpriteRenderContext(s32 param_1, s16 zOrder, u32 spriteId) {
@@ -34,7 +34,7 @@ void AllocSpriteRenderContext(s32 param_1, s16 zOrder, u32 spriteId) {
     u8 *ctx;
     s32 area;
 
-    InitSpriteContext(e + 0x78, spriteId);
+    InitSpriteContext((SpriteContext *)(e + 0x78), spriteId);
     w = *(u16 *)(e + 0x84);
     h = *(u16 *)(e + 0x86);
     roundedW = (s16)((w + 3) & 0xFFFC);

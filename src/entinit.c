@@ -111,7 +111,7 @@ void EntityType076_PathEnemy_Init(EntityList *list, EntitySpawnData *spawnData) 
     AddToUpdateQueue(list, entity);
 }
 
-/* Types 024/118: special pickup (the "special ammo" naming is a guess). */
+/* Types 024/118: jumping skullmonkey and green death-burst variant. */
 void EntityType024_118_SpecialAmmo_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
     entity = InitSpecialPickupEntity(entity, spawnData);
@@ -607,7 +607,7 @@ void EntityType040_Mechanism_Init(EntityList *list, EntitySpawnData *spawnData) 
 
 extern Entity *InitWalkingCollectibleEnemy(Entity *entity, EntitySpawnData *spawnData);
 
-/* Type 041: walking enemy that drops a collectible on defeat ('Clay Keeper'). */
+/* Type 041: jumping skullmonkey with alternating jump animations. */
 void EntityType041_ClayKeeperEnemy_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x11C, 1, 0);
     entity = InitWalkingCollectibleEnemy(entity, spawnData);

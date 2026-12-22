@@ -18,20 +18,13 @@
  * Both then allocate the shared per-pixel work buffer at +0xB0, sized
  * roundedWidth * height, with the count cached at +0xD4.
  *
- * NOTE (PC): the ROM calls InitSpriteContextWrapper(&ctx, spriteId), but the
- * matched C for that wrapper in src/blbacc.c takes ONE parameter -- it
- * byte-matches only because $a1 passes through to InitSpriteContext untouched
- * on MIPS. On PC the second argument would be garbage, so this calls
- * InitSpriteContext(&ctx, spriteId) directly, which is what the ROM actually
- * ends up doing.
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
 #include "Game/entity.h"
-#include "Game/blbacc_records.h"
+#include "../blbacc/sprite_context.h"
 #include <stdint.h>
 
-extern s32   InitSpriteContext(void *ctx, u32 spriteId);
 extern u8   *AllocateFromHeap(void *heap, u32 size, u32 count, u8 flag);
 extern u8   *PrepareSpriteVRAMSlotForContext(void *ctx, s16 zOrder, s16 width, s16 height, u8 mode);
 extern void  GetEntitySpawnData(u8 *base, u32 layerIndex, u8 **outPtr, u16 *outWidth);
@@ -57,7 +50,7 @@ void SetupAlternateEntitySpriteContext(Entity *e) {
     u8 *c;
     s32 segs;
 
-    InitSpriteContext(&sc, D_8009B144[*(s32 *)(rec + 0)]);
+    InitSpriteContextWrapper(&sc, D_8009B144[*(s32 *)(rec + 0)]);
     src      = (u8 *)(uintptr_t)sc.frameData;
     roundedW = ((s32)sc.width + 3) & 0xFFFC;
     height   = (s16)sc.height;

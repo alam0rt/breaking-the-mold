@@ -26,16 +26,13 @@
  *   +0x08 s16  VRAM half-width   +0x0A s16 VRAM height
  *   +0x0C u16  texture page      +0x0E u8 U   +0x0F u8 V   +0x10 u8 vram-ok
  *
- * Faithfulness note: the original loads the sprite context through
- * InitSpriteContextWrapper, which relies on the sheet hash still living in $a1
- * when it tail-calls InitSpriteContext(ctx). That register passthrough does not
- * survive x86 cdecl, so we call InitSpriteContext(ctx, hash) directly here --
- * behaviourally identical. Likewise $s0 (the bit-depth flag) is written
+ * The bit-depth flag ($s0) is written
  * unconditionally to 1 in a branch-delay slot, so sprites are always 8-bit CLUT
  * (mode 1); the mode==0 / mode>=2 arms are kept for fidelity but never taken.
  * ---------------------------------------------------------------------------*/
 #include "common.h"
 #include "globals.h"
+#include "../blbacc/sprite_context.h"
 #include <stdint.h>
 
 typedef struct { s16 x, y, w, h; } PortRect;
@@ -44,21 +41,20 @@ extern void *g_pBlbHeapBase;
 
 extern u8  *AllocateFromHeap(u8 *heap, s32 elemSize, s32 count, s32 flags);
 extern void FreeFromHeap(u8 *heap, void *ptr, s32 size, s32 flags);
-extern s32  InitSpriteContext(void *ctx, u32 spriteId);
 extern s32  AllocateCLUTSlot(void *heap, u32 outXY, u8 count);
 extern u16  GetClut(int x, int y);
 extern int  LoadClut(void *clut, int x, int y);
 extern int  LoadImage(void *rect, void *data);
 extern u8   AllocateVRAMSlot(void *heap, u16 *outRect, u8 mode, s16 width, s16 height);
 extern long GetTPage(int tp, int abr, int x, int y);
-extern void RenderSprite(void *ctx, u32 frameIdx, void *dst, s32 rowStride, s32 flagH, s32 flagV);
+extern void RenderSprite(void *ctx, u16 frameIdx, u8 *dst, s32 rowStride, u8 flagH, u8 flagV);
 extern void DrawSync(int mode);
 extern void memset_entrypoint(void *dst, int count, int fill);
 
 void LoadSpriteFramesToVRAM(u8 *cacheBase, u32 hash) {
     u8  *heap;
     u8  *entry;
-    u8   ctxBuf[0x18];        /* local SpriteContext (20 bytes) */
+    SpriteContext ctx;
     void *frameMetaBase;
     void *cacheSecondary;     /* CLUT source data (ctx +0x04) */
     u8  *perFrame;
@@ -88,11 +84,11 @@ void LoadSpriteFramesToVRAM(u8 *cacheBase, u32 hash) {
 
     /* Build the sprite context and copy its summary fields into the cache. */
     *(u32 *)(entry + 0x00) = hash;
-    InitSpriteContext(ctxBuf, hash);
-    *(u16 *)(entry + 0x10) = *(u16 *)(ctxBuf + 0x10);   /* total frames */
-    *(u16 *)(entry + 0x08) = *(u16 *)(ctxBuf + 0x0C);   /* max width  */
-    *(u16 *)(entry + 0x0A) = *(u16 *)(ctxBuf + 0x0E);   /* max height */
-    *(u8  *)(entry + 0x14) = *(u8  *)(ctxBuf + 0x12);   /* lookup byte */
+    InitSpriteContextWrapper(&ctx, hash);
+    *(u16 *)(entry + 0x10) = ctx.frameCount;
+    *(u16 *)(entry + 0x08) = ctx.width;
+    *(u16 *)(entry + 0x0A) = ctx.height;
+    *(u8  *)(entry + 0x14) = ctx.flags;
 
     /* Reserve a CLUT slot and record its id. */
     bitDepth = 1;
@@ -103,7 +99,7 @@ void LoadSpriteFramesToVRAM(u8 *cacheBase, u32 hash) {
     }
 
     /* Upload the palette. bitDepth is always 1 -> LoadClut path. */
-    cacheSecondary = *(void **)(ctxBuf + 0x04);
+    cacheSecondary = (void *)ctx.pixelBuffer;
     if ((bitDepth & 0xFF) == 0) {
         PortRect clutRect;
         clutRect.x = *(s16 *)(entry + 0x0C);
@@ -121,7 +117,7 @@ void LoadSpriteFramesToVRAM(u8 *cacheBase, u32 hash) {
     perFrame = AllocateFromHeap(heap, 0x14, *(u16 *)(entry + 0x10), 0);
     *(void **)(entry + 0x04) = perFrame;
 
-    frameMetaBase = *(void **)(ctxBuf + 0x00);
+    frameMetaBase = (void *)ctx.frameData;
 
     for (fp = 0; (s16)fp < (s32)*(u16 *)(entry + 0x10); fp++) {
         u8  *frame = (u8 *)frameMetaBase + (fp & 0xFFFF) * 0x24;
@@ -154,7 +150,7 @@ void LoadSpriteFramesToVRAM(u8 *cacheBase, u32 hash) {
 
             pixBuf = AllocateFromHeap(heap, 1, roundedWi * h, 0);
             memset_entrypoint(pixBuf, (roundedWi * h) & 0xFFFC, 0);
-            RenderSprite(ctxBuf, fp & 0xFFFF, pixBuf, roundedWi, 0, 0);
+            RenderSprite(&ctx, fp & 0xFFFF, pixBuf, roundedWi, 0, 0);
 
             rect.x = vram_x;
             rect.y = vram_y;

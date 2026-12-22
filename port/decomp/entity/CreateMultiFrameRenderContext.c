@@ -16,25 +16,25 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../blbacc/sprite_context.h"
 
 extern u8  *AllocateFromHeap(u8 *heap, s32 align, s32 size, s32 flags);
-extern s32  InitSpriteContext(void *ctx, u32 spriteId);
 extern u8  *PrepareSpriteVRAMSlotForContext(void *ctx, s16 zOrder, s16 w, s16 h, s32 flag);
 
 void CreateMultiFrameRenderContext(void *entity, u16 tpage, u32 *frameList) {
     u8 *e = (u8 *)entity;
     u8 *heap = (u8 *)g_pBlbHeapBase;
     s16 maxW = 0, maxH = 0;
-    u8  scratch[0x20];      /* SpriteContext (20 bytes) */
+    SpriteContext scratch;
     u8 *ctx;
     s32 area;
 
-    InitSpriteContext(e + 0x78, frameList[0]);
+    InitSpriteContext((SpriteContext *)(e + 0x78), frameList[0]);
     for (; *frameList != 0; frameList++) {
         s16 w, h;
-        InitSpriteContext(scratch, *frameList);
-        w = *(s16 *)(scratch + 0xC);
-        h = *(s16 *)(scratch + 0xE);
+        InitSpriteContextWrapper(&scratch, *frameList);
+        w = scratch.width;
+        h = scratch.height;
         if (maxW < w) {
             maxW = w;
         }

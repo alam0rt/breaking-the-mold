@@ -18,6 +18,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 
 extern void PlayerState_CooldownTick(void);
 extern void PlayerCallback_CollisionHandlerWithQueue(void);
@@ -25,7 +26,6 @@ extern void PlayerCallback_JumpInputAndCounters(void);
 extern void PlayerCallback_FallingPhysicsMain(void);
 extern void PlayerStateInit_BounceActive(void);
 extern void SetEntitySpriteId(void *e, u32 spriteId, s32 mode);
-extern void EntitySetCallback(void *e, s32 marker, s32 fn);
 extern s32  D_800A5F14 asm("D_800A5F14");
 extern s32  D_800A5F18 asm("D_800A5F18");
 
@@ -61,5 +61,5 @@ void PlayerState_CheckpointExit(void *arg0) {
     *(u32 *)(e + 0x98) = 0xFFFF0000u;           /* bounce-init slot */
     *(void **)(e + 0x9C) = (void *)PlayerStateInit_BounceActive;
 
-    EntitySetCallback(e, D_800A5F14, D_800A5F18);
+    EntitySetCallback((Entity *)e, D_800A5F14, (EntityCallback)D_800A5F18);
 }

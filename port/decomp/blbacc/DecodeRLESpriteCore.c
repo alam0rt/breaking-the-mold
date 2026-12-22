@@ -20,7 +20,9 @@
 #include "common.h"
 #include <stdint.h>
 
-int DecodeRLESpriteCore(void *ctx, int *rle_state, short max_rows) {
+u8 DecodeRLESpriteCore(void *ctx, void *state, u16 maxRows) {
+    int *rle_state = state;
+    short max_rows = (short)maxRows;
     int rows = rle_state[0];
     unsigned short *token = (unsigned short *)rle_state[3];
     unsigned char *pixel = (unsigned char *)rle_state[4];

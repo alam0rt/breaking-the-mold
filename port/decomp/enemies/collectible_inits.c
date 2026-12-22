@@ -8,7 +8,6 @@
  *   UpdateCollectibleTriggerZone trigger-zone tint sample (== decor variant)
  *   CalcEntityYFromTileHeight    ground-snap Y from tile slope height
  *   InitCollectibleVariant       types 106/107/108 falling platform
- *   InitSpecialPickupEntity      types 024/118 special ammo
  *   InitBouncableClayEntity      type 045 bounce clay
  *   InitFloatingPlatformEntity   types 039/052 floating platform
  *   InitTriggerZoneEntity        types 085/104/105 teleporter/trigger zone
@@ -49,7 +48,6 @@ extern void AddEntityToSortedRenderList(void *gs, void *entity);
 /* still-asm callbacks installed by these inits (weak stubs until converted) */
 extern void CollectibleTickCallback();
 extern void EntityEventHandlerWalk();
-extern void ApplyAnimationPositionOffsets();
 extern void EntityPathMovementUpdate();
 extern void TeleporterTickCallback();
 extern void SoundEmitterWithPanningTick();
@@ -57,7 +55,6 @@ extern void SoundEmitterWithPanningTick();
 /* vtables (strong data from gen_port_data) */
 extern u8 COLLECTIBLE_ENTITY_VTABLE[] asm("D_80010DE4");
 extern u8 VT_COLLECTIBLE_VARIANT[]   asm("D_80010C84");
-extern u8 VT_SPECIAL_PICKUP[]        asm("D_80010D84");
 extern u8 VT_BOUNCE_CLAY[]           asm("D_80011128");
 extern u8 VT_FLOATING_PLATFORM[]     asm("D_80011208");
 extern u8 VT_TRIGGER_ZONE[]          asm("D_800110A8");
@@ -65,7 +62,6 @@ extern u8 VT_CAMERA_TRACKING[]       asm("D_80011048");
 extern u8 VT_COLLECTIBLE_CREATE[]    asm("D_80010DC4");
 
 /* sprite-def lists (strong data, sprite_def_lists.c) */
-extern u32 D_8009B4DC[];
 extern u32 D_8009B54C[];
 extern u32 D_8009B6A4[];
 extern u32 D_8009B6BC[];
@@ -77,8 +73,6 @@ extern u32 D_8009B844[];
 extern u32 FSM_800A5A50 asm("D_800A5A50"); extern EntityCallback FSM_800A5A54 asm("D_800A5A54");
 extern u32 FSM_800A5A58 asm("D_800A5A58"); extern EntityCallback FSM_800A5A5C asm("D_800A5A5C");
 extern u32 FSM_800A5A60 asm("D_800A5A60"); extern EntityCallback FSM_800A5A64 asm("D_800A5A64");
-extern u32 FSM_800A5A78 asm("D_800A5A78"); extern EntityCallback FSM_800A5A7C asm("D_800A5A7C");
-extern u32 FSM_800A5A80 asm("D_800A5A80"); extern EntityCallback FSM_800A5A84 asm("D_800A5A84");
 extern u32 FSM_800A5AC8 asm("D_800A5AC8"); extern EntityCallback FSM_800A5ACC asm("D_800A5ACC");
 extern u32 FSM_800A5B00 asm("D_800A5B00"); extern EntityCallback FSM_800A5B04 asm("D_800A5B04");
 extern u32 FSM_800A5B38 asm("D_800A5B38"); extern EntityCallback FSM_800A5B3C asm("D_800A5B3C");
@@ -173,41 +167,6 @@ Entity *InitCollectibleVariant(Entity *e, u8 *spawn) {
     }
     snap_to_ground(e);
     EntitySetState(e, FSM_800A5AC8, FSM_800A5ACC);
-    return e;
-}
-
-Entity *InitSpecialPickupEntity(Entity *e, u8 *spawn) {
-    u8 *tail = (u8 *)e;
-    u32 phase;
-    u32 marker;
-    EntityCallback fn;
-
-    InitEntityWithSprite(e, (s32)(uintptr_t)D_8009B4DC, 0x3CA,
-                         *(s16 *)(spawn + 8), (s16)(*(s16 *)(spawn + 10) - 1));
-    e->collisionVtable = COLLECTIBLE_ENTITY_VTABLE;
-    InitCollectibleEntity(e, spawn);
-    e->collisionVtable = VT_SPECIAL_PICKUP;
-    tail[0x112] = 0;
-    if (*(s16 *)(*(u8 **)(tail + 0x100) + 0x12) == 0x76) {
-        RenderSpriteObj *spr = (RenderSpriteObj *)e->spriteContext;
-        tail[0x112] = 1;
-        spr->r = 0x40;
-        spr->g = 200;
-        spr->b = 100;
-    }
-    tail[0x10D] = 1;
-    e->renderMarker = -0x10000;
-    e->renderCallback = (EntityCallback)ApplyAnimationPositionOffsets;
-    phase = *(u32 *)(*(u8 **)(tail + 0x100) + 0xC) & 0x7F;
-    tail[0x110] = (u8)phase;
-    marker = FSM_800A5A80;
-    fn = FSM_800A5A84;
-    if (((g_pGameState->frame_counter & 0x7F) - phase) < 2) {
-        marker = FSM_800A5A78;
-        fn = FSM_800A5A7C;
-    }
-    EntitySetState(e, marker, fn);
-    snap_to_ground(e);
     return e;
 }
 

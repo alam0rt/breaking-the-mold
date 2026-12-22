@@ -18,12 +18,11 @@
  * needsDecodeFlag@0xF8.
  * ---------------------------------------------------------------------------*/
 #include "common.h"
-#include <stdint.h>
+#include "../blbacc/sprite_context.h"
+#include "callbacks.h"
 
-extern s32  InitSpriteContext(void *ctx, u32 spriteId);
 extern void FindOrderingTableSlotById(void *pFrameData, u32 spriteId);
 extern u16  GetSpriteFrameCount(void *pFrameData);
-extern int  FindFrameIndexByValue(int entity, int value);
 
 #define ANIM_CHG_SPRITE        0x0004
 #define ANIM_CHG_FRAME         0x0008
@@ -41,7 +40,7 @@ void ApplyPendingSpriteState(void *entityPtr) {
         u32 id = *(u32 *)(e + 0xBC);
         *(u32 *)(e + 0xCC) = id;
         if (*(u8 *)(e + 0xF7) == 0) {
-            InitSpriteContext(e + 0x78, id);
+            InitSpriteContext((SpriteContext *)(e + 0x78), id);
             *(s16 *)(e + 0xD8) = *(u16 *)(e + 0x88);
         } else {
             FindOrderingTableSlotById(e + 0x8C, id);
@@ -61,7 +60,7 @@ void ApplyPendingSpriteState(void *entityPtr) {
                 *(s16 *)(e + 0xDA) = (s16)*(s32 *)(e + 0xC0);
             }
         } else {
-            *(s16 *)(e + 0xDA) = (s16)FindFrameIndexByValue((int)(intptr_t)e, *(s32 *)(e + 0xC0));
+            *(s16 *)(e + 0xDA) = (s16)FindFrameIndexByValue((SpriteEntity *)e, *(u32 *)(e + 0xC0));
         }
         flags = *(u16 *)(e + 0xE0);
     }
@@ -74,7 +73,7 @@ void ApplyPendingSpriteState(void *entityPtr) {
                 *(s16 *)(e + 0xDC) = (s16)*(s32 *)(e + 0xC4);
             }
         } else {
-            *(s16 *)(e + 0xDC) = (s16)FindFrameIndexByValue((int)(intptr_t)e, *(s32 *)(e + 0xC4));
+            *(s16 *)(e + 0xDC) = (s16)FindFrameIndexByValue((SpriteEntity *)e, *(u32 *)(e + 0xC4));
         }
     }
 
@@ -86,7 +85,7 @@ void ApplyPendingSpriteState(void *entityPtr) {
                 *(s16 *)(e + 0xDE) = (s16)*(s32 *)(e + 0xC8);
             }
         } else {
-            *(s16 *)(e + 0xDE) = (s16)FindFrameIndexByValue((int)(intptr_t)e, *(s32 *)(e + 0xC8));
+            *(s16 *)(e + 0xDE) = (s16)FindFrameIndexByValue((SpriteEntity *)e, *(u32 *)(e + 0xC8));
         }
     }
 

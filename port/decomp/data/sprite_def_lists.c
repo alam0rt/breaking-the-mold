@@ -23,6 +23,10 @@ u32_ D_8009B234[3] asm("D_8009B234") = {   /* InitInteractiveDecorEntity */
 u32_ D_8009B4DC[4] asm("D_8009B4DC") = {   /* type-024 special ammo */
     0x60B8BC9C, 0x60B98CBD, 0x64BB1CBE, 0
 };
+u32_ D_8009B4EC[7] asm("D_8009B4EC") = {   /* type-041 jumping skullmonkey */
+    0x60B9BCBD, 0x60A91C9C, 0x60AA1C9C, 0x60B93CBD, 0x61A91C9C,
+    0x62AA1C9C, 0
+};
 u32_ D_8009B54C[4] asm("D_8009B54C") = {   /* types 106/107/108 falling platform */
     0x60181A0C, 0x611C5804, 0x400C9A1D, 0
 };
@@ -91,6 +95,9 @@ u32_ D_8009BA88[9] asm("D_8009BA88") = {   /* Shriney Guard boss roster */
 u32_ D_8009BAAC[8] asm("D_8009BAAC") = {   /* Joe-Head-Joe boss roster */
     0x0B290BA2, 0x0B081DBB, 0x0B0811BB, 0x2B3889B2, 0x1A3109B2,
     0x8A3809F2, 0x0E3889BE, 0
+};
+u32_ D_8009BBFC[3] asm("D_8009BBFC") = {   /* jumping skullmonkey projectile (InitProjectileWithTimer) */
+    0x987140D0, 0x9C6584D2, 0
 };
 u32_ D_8009C3C4[4] asm("D_8009C3C4") = {   /* CreateYellowBirdEntity */
     0xC87CA082, 0x8A7CE022, 0x8B7CE0B2, 0

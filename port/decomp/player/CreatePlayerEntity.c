@@ -17,10 +17,10 @@
 #include "globals.h"
 #include "Game/game_state.h"
 #include "Game/player_state.h"
+#include "../blbacc/sprite_context.h"
 #include <stdint.h>
 
 extern void InitEntityWithSprite(void *entity, s32 spawnData, s16 zOrder, s16 worldX, s16 worldY);
-extern s32  InitSpriteContext(void *ctx, u32 spriteId);
 extern void EntitySetState(void *entity, u32 marker, u32 callback);
 extern void SetGameMode(u8 mode);
 extern u8  *AllocateFromHeap(u8 *heap, s32 elemSize, s32 count, s32 flags);
@@ -45,15 +45,15 @@ extern u32 D_800A5D30 asm("D_800A5D30");  extern void *D_800A5D34 asm("D_800A5D3
  * builds with nonzero max width/height) at +0x180, count at +0x19C. */
 void InitPlayerSpriteAvailability(void *arg0) {
     u8 *e = (u8 *)arg0;
-    u8  ctx[0x18];
+    SpriteContext ctx;
     s32 i;
 
     e[0x19D] = 0xFF;               /* currentSpriteIndex sentinel */
     e[0x19C] = 0;                  /* availableSpriteCount */
     for (i = 0; i < 7; i++) {
         u32 id = D_8009C3A8[i];
-        InitSpriteContext(ctx, id);
-        if (*(s16 *)(ctx + 0xC) != 0 && *(s16 *)(ctx + 0xE) != 0) {
+        InitSpriteContextWrapper(&ctx, id);
+        if (ctx.width && ctx.height) {
             *(u32 *)(e + 0x180 + (u32)e[0x19C] * 4) = id;
             e[0x19C]++;
         }

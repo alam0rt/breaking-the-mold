@@ -3,7 +3,6 @@
 #include "Game/blb.h"
 
 extern s32 strcmp(const char *s1, const char *s2);
-extern s32 LoadAssetContainer(LevelDataContext *ctx, s32 arg1, s32 arg2);
 extern char TERMINAL_LEVEL_NAME[] asm("D_800A6058");
 
 void ResetGameStateInputAndContext(LevelDataContext *ctx);

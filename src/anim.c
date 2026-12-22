@@ -2,6 +2,7 @@
 #include "functions.h"
 #include "Game/fsm_dispatch.h"
 #include "Game/anim_entities.h"
+#include "Game/sprite.h"
 
 extern u8 *g_pBlbHeapBase;
 extern u8 g_EntityVtable_Destroyed[];
@@ -19,6 +20,8 @@ extern void FreeResourceType2(u8 *ptr, s32 type);
 extern void FreeResourceType3(u8 *ptr, s32 type);
 
 typedef struct { s32 a; s32 b; } S32Pair;
+typedef void (*RenderCB)();
+typedef struct { s32 arg; RenderCB fn; } RenderFrameSlot;
 
 /* Pending-frame setter: queues `value` as the next animation frame index
  * and raises ANIM_CHG_FRAME (0x008) on animChangeFlags. The latched value
@@ -273,13 +276,38 @@ void UploadEntityTextureIfDirty(SpriteEntity *e) {
     }
 }
 
+extern void *GetSpriteFrameDataByIndex(SpriteContext **ppSprite, u16 frameIndex);
+
 /* Searches the entity's frame-metadata table for the first frame whose
  * tag/key (word at +0x00 of each entry) equals `value`, returning its
  * index, or -1 if not found. When staticSpriteFlag (+0xF7) is set it
  * walks via GetSpriteFrameDataByIndex instead of indexing pFrameTable
  * directly. Used by ApplyPendingSpriteState to resolve the callback-
  * lookup variants of the pending-frame setters. */
-INCLUDE_ASM("asm/nonmatchings/anim", FindFrameIndexByValue);
+s32 FindFrameIndexByValue(SpriteEntity *e, u32 value) {
+    s16 index;
+    if (!e->staticSpriteFlag) {
+        s32 count;
+        SpriteFrameEntry *frame;
+        index = 0;
+        count = e->curSpriteFrameCount;
+    next:
+        if (index >= count) return -1;
+        frame = (SpriteFrameEntry *)e->base.pFrameTable + (u16)index;
+        if (frame->callback_id == value) return index;
+        index++;
+        goto next;
+    } else {
+        s16 cached;
+        for (cached = 0; cached < e->curSpriteFrameCount; cached++) {
+            if (*(u32 *)GetSpriteFrameDataByIndex((SpriteContext **)&e->pFrameData,
+                                                  cached) == value) {
+                return cached;
+            }
+        }
+    }
+    return -1;
+}
 
 extern void StepAnimationSequence(u8 *entity);
 
@@ -318,23 +346,37 @@ INCLUDE_ASM("asm/nonmatchings/anim", EntityProcessCallbackQueue);
  * (heavily called -- 189 refs from 146 callers). */
 INCLUDE_ASM("asm/nonmatchings/anim", EntitySetState);
 
-/* Installs an exit/finalizer callback into the +0xA8/+0xAC slot. The
- * existing hook (if any) is dispatched and cleared before replacement.
- * Used for cleanup that must run before the next state change: stopping
- * sounds, clearing flags, restoring hitboxes, removing helper entities,
- * re-enabling input, completing checkpoint/powerup effects. */
-/* EntitySetCallback @ 0x8001EC18 (0xA8) — fires the entity's pending
- * exit-callback (InvokeEntityRenderCallback forwarder on the +0xA8/0xAA/0xAC
- * slot, fn pinned $a1, then-fn relays via $t1), then installs the new
- * (marker, fn) from arg1/arg2. SHELVED: dispatch half matches, but cc1 promotes
- * the two new-slot args to callee-saved $s1/$s2 (frame 0x28) whereas the target
- * spills them to the incoming-arg stack area and reloads after the call (frame
- * 0x20) — a 4-instr storage-strategy gap the permuter can't bridge (extra
- * instrs). Dispatch half follows the [[invoke-entity-render-callback-wall]]
- * recipe: marker s16@0xAA, table base @0xAC, lo@0xA8, fn pinned $a1 forwarded
- * as 2nd arg, then-fn relays via $t1, call fn(e+adj, fn, marker). The blocker
- * is forcing cc1 to spill the two new-slot args to stack instead of $s1/$s2. */
-INCLUDE_ASM("asm/nonmatchings/anim", EntitySetCallback);
+/* Run the old exit hook before overwriting either word. Volatile parameters
+ * keep the replacement pair in the incoming argument slots across the call. */
+void EntitySetCallback(Entity *entity, volatile u32 marker, EntityCallback volatile callback) {
+    SpriteEntity *e = (SpriteEntity *)entity;
+    s16 m = ((s16 *)&e->exitCallbackMarker)[1];
+    FSM_REG(RenderCB, fn, "$5");
+    FSM_REG(RenderCB, tableFn, "$9");
+    FSM_REG(s32, adj, "$2");
+    s32 lo;
+    FSM_REG(s32, arg, "$8");
+    s16 slot;
+
+    if (m) {
+        slot = m;
+        if (slot > 0) {
+            RenderFrameSlot *base =
+                *(RenderFrameSlot **)((u8 *)e + *(s16 *)&e->exitCallback);
+            arg = base[slot - 1].arg;
+            tableFn = base[slot - 1].fn;
+            FSM_RELAY(fn, tableFn);
+        } else {
+            fn = (RenderCB)e->exitCallback;
+        }
+        lo = ((s16 *)&e->exitCallbackMarker)[0];
+        if (slot > 0) adj = (s16)arg + lo;
+        else adj = lo;
+        fn((Entity *)((u8 *)e + adj));
+    }
+    e->exitCallbackMarker = marker;
+    e->exitCallback = callback;
+}
 
 /* Constructor for a "standard" (large, >128x128) parallax background
  * layer entity. Initializes the entity header, allocates a tilemap
@@ -440,13 +482,71 @@ void FreeResourceType4(LayerResourceEntity *entity, s32 flags) {
     }
 }
 
+typedef struct {
+    u32 sprite;
+    u8 duration;
+    u8 pad05;
+    u8 bounds[8];
+    u16 pad0E;
+} LayerFrame;
+
+typedef struct {
+    u8 pad00[8];
+    s32 eventMarker;
+    RenderCB eventCallback;
+    u8 pad10[0xC];
+    LayerFrame *frames;
+    u8 pad20[4];
+    u8 bounds[8];
+    u8 pad2C[4];
+    u8 index;
+    u8 timer;
+} LayerAnimation;
+
 /* Per-frame tick for animated sprite layers (resources using the +0x1C
  * frame table). Decrements the per-frame timer at +0x31; on rollover,
  * advances the +0x30 frame index, fires the "anim complete" callback
- * (message 2) when the new slot is empty, then reloads +0x24..+0x2F
- * from the next frame entry. The poor cousin of TickEntityAnimation,
- * specialised for the simpler layer struct. */
-INCLUDE_ASM("asm/nonmatchings/anim", EntityTick_AnimationFrameAdvance);
+ * (message 2) when the new slot is empty, then reloads +0x24..+0x2B
+ * from the selected frame. The callback can replace the frame table. */
+void EntityTick_AnimationFrameAdvance(LayerAnimation *e) {
+    if (--e->timer == 0) {
+        if (!e->frames[++e->index].sprite) {
+            s16 m = ((s16 *)&e->eventMarker)[1];
+            FSM_REG(RenderCB, fn, "$8");
+            FSM_REG(RenderCB, tableFn, "$7");
+            FSM_REG(s32, adj, "$2");
+            s32 lo;
+            FSM_REG(s32, arg, "$6");
+            s16 slot;
+
+            if (m) {
+                FSM_REG(u8 *, target, "$4");
+                FSM_REG(s32, message, "$5");
+                slot = m;
+                if (slot > 0) {
+                    RenderFrameSlot *base =
+                        *(RenderFrameSlot **)((u8 *)e + *(s16 *)&e->eventCallback);
+                    arg = base[slot - 1].arg;
+                    tableFn = base[slot - 1].fn;
+                    FSM_RELAY(fn, tableFn);
+                } else {
+                    fn = e->eventCallback;
+                }
+                lo = ((s16 *)&e->eventMarker)[0];
+                if (slot > 0) adj = (s16)arg + lo;
+                else adj = lo;
+                target = (u8 *)e + adj;
+                FSM_KEEP_LIVE(target);
+                message = 2;
+                FSM_KEEP_LIVE(message);
+                fn(target, message, 0, e);
+            }
+            e->index = 0;
+        }
+        e->timer = e->frames[e->index].duration;
+        __builtin_memcpy(e->bounds, e->frames[e->index].bounds, sizeof(e->bounds));
+    }
+}
 
 /* Per-frame screen-position update for sprite-layer entities. If the
  * +0x20 render context exists and the +0x32 palette-dirty byte is clear,
@@ -1006,9 +1106,6 @@ void SetEntityRenderCallbackSlot(SpriteEntity *e, S32Pair val) {
  *     in the `j` delay slot instead of a direct load into $a1.
  *   - the separate `s16 s = m;` copy reproduces the survivor routed through
  *     $v0 first (`move $v0,$a1; move $t0,$v0`) rather than straight to $t0. */
-typedef void (*RenderCB)();
-typedef struct { s32 arg; RenderCB fn; } RenderFrameSlot;
-
 void InvokeEntityRenderCallback(Entity *e, RenderCB a1_, s32 a2, RenderCB a3_) {
     s16 m = ((s16 *)&e->renderMarker)[1];
     FSM_REG(RenderCB, fn, "$5"); /* $a1 home */

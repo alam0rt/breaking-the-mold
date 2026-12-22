@@ -43,9 +43,9 @@ typedef s32 (*MoveFn)(void *base, s32 coord);
 
 extern u32  IsEntityOffScreen(void *entity);
 extern void SetupSpriteFromFrame(void *setupCtx, void *spriteContext, u32 frameIndex);
-extern u32  DecodeRLESpriteChecked(void *ctx, void *src, u16 size);
-extern void RenderSprite(void *ctx, u32 frameIdx, void *dst, s32 rowStride, s32 flagH, s32 flagV);
-extern void GetFrameMetadata(void *ctx, void *src, u32 frameIdx, void *dst, s32 rowStride,
+extern u8   DecodeRLESpriteChecked(void *ctx, void *src, u16 size);
+extern void RenderSprite(void *ctx, u16 frameIdx, u8 *dst, s32 rowStride, u8 flagH, u8 flagV);
+extern void GetFrameMetadata(void *ctx, void *src, u16 frameIdx, u8 *dst, s32 rowStride,
                              u8 flagH, u8 flagV);
 extern void memset_entrypoint(void *dst, int count, int fill);
 

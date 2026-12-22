@@ -18,6 +18,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 
 extern void PlayerState_CooldownTick();
 extern void PlayerCallback_CollisionHandlerWithQueue();
@@ -27,7 +28,6 @@ extern void PlayerStateInit_BounceActive();
 extern void PlayerEvent_ZoneTriggerHandlerV2();
 extern void PlayerState_LevelExitComplete();
 extern void SetEntitySpriteId(void *e, u32 spriteId, s32 flag);
-extern void EntitySetCallback(void *e, u32 marker, u32 callback);
 
 extern u8 *D_800A597C;
 extern u32 PlayerHiddenIdleMarker asm("D_800A5F14");
@@ -93,7 +93,7 @@ void PlayerSetupBounceAnimation(void *arg0) {
         SetEntitySpriteId(arg0, 0x393C80C2, 1);
 
         INSTALL_SLOT(e, 0x98, PlayerStateInit_BounceActive);
-        EntitySetCallback(arg0, PlayerHiddenIdleMarker, PlayerHiddenIdleFn);
+        EntitySetCallback((Entity *)arg0, PlayerHiddenIdleMarker, (EntityCallback)PlayerHiddenIdleFn);
     } else {
         e[0x178] = 1;
 
@@ -104,7 +104,7 @@ void PlayerSetupBounceAnimation(void *arg0) {
         INSTALL_SLOT(e, 0x1C, PlayerCallback_FallingPhysicsMain);
 
         SetEntitySpriteId(arg0, 0x393C80C2, 1);
-        EntitySetCallback(arg0, D_800A5F24, D_800A5F28);
+        EntitySetCallback((Entity *)arg0, D_800A5F24, (EntityCallback)D_800A5F28);
 
         INSTALL_SLOT(e, 0x98, PlayerState_LevelExitComplete);
     }

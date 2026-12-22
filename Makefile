@@ -490,6 +490,7 @@ DEPS := $(shell find $(BUILD_DIR) -name '*.d' 2>/dev/null)
 #
 # No overrides are active by default.
 $(BUILD_DIR)/src/anim.o: MASPSX_EXTRA_FLAGS := --expand-div
+$(BUILD_DIR)/src/enemies.o: MASPSX_EXTRA_FLAGS := --expand-div
 $(BUILD_DIR)/src/player.o: MASPSX_EXTRA_FLAGS := --expand-div
 
 # NOTE: --use-comm-section is now applied GLOBALLY (see MASPSX_FLAGS above) since

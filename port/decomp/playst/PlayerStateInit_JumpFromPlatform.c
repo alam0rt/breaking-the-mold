@@ -21,6 +21,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 
 extern void PlayerState_CooldownTick();
 extern void PlayerCallback_CollisionHandlerWithQueue();
@@ -28,7 +29,6 @@ extern void PlayerCallback_JumpTickHandler();
 extern void PlayerCallback_FallingPhysicsMain();
 extern void PlayerStateInit_BounceJumpAnimation();
 extern void SetEntitySpriteId(void *e, u32 spriteId, s32 flag);
-extern void EntitySetCallback(void *e, u32 marker, u32 callback);
 
 extern u32 PlayerHiddenIdleMarker asm("D_800A5F14");
 extern u32 PlayerHiddenIdleFn     asm("D_800A5F18");
@@ -110,5 +110,5 @@ void PlayerStateInit_JumpFromPlatform(void *arg0) {
 
     INSTALL_SLOT(e, 0x98, PlayerStateInit_BounceJumpAnimation);
 
-    EntitySetCallback(arg0, PlayerHiddenIdleMarker, PlayerHiddenIdleFn);
+    EntitySetCallback((Entity *)arg0, PlayerHiddenIdleMarker, (EntityCallback)PlayerHiddenIdleFn);
 }

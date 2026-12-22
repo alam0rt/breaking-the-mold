@@ -14,11 +14,11 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 #include <stdint.h>
 
 extern void ClearEntityStateFlag(void *flags);
 extern void SetEntitySpriteId(void *entity, u32 spriteId, s32 flag);
-extern void EntitySetCallback(void *entity, u32 marker, u32 callback);
 
 extern char PlayerState_CooldownTick[];
 extern char PlayerCallback_CollisionTrailEntityUpdate[];
@@ -55,6 +55,6 @@ void PlayerStateInit_ShrinkAndFall(void *arg0) {
     *(u32 *)(e + 0x98) = 0xFFFF0000u;      /* landing slot */
     *(void **)(e + 0x9C) = (void *)PlayerStateInit_BounceActive;
 
-    EntitySetCallback(e, PlayerRestoreShrinkNextMarker,
-                      (u32)(uintptr_t)PlayerRestoreShrinkNextFn);
+    EntitySetCallback((Entity *)e, PlayerRestoreShrinkNextMarker,
+                      (EntityCallback)PlayerRestoreShrinkNextFn);
 }

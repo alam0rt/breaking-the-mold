@@ -4,6 +4,7 @@
 #include "Game/callback_slot.h"
 #include "Game/fsm_dispatch.h"
 #include "Game/boss_entities.h"
+#include "Game/spracc_records.h"
 #include "globals.h"
 
 extern void *g_pBlbHeapBase;
@@ -1797,7 +1798,63 @@ void MoveEntityForward5px(u8 *e) {
     *(s16 *)(e + 0x68) = x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitProjectileWithTimer);
+extern u8 D_80011568[];
+extern u8 D_8009BBFC[];
+extern Entity *InitEntityWithSprite(Entity *e, u8 *sprites, s32 z, s16 x, s16 y);
+extern void HomingProjectileTick(Entity *e);
+extern void EntityTick_CollisionWithTimerTransition(Entity *e);
+extern s32 ScaleXByEntityScale(Entity *e, s16 x);
+extern s32 ScaleYByEntityScale(Entity *e, s16 y);
+extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+
+/* Projectiles emitted by the green jumping skullmonkey. */
+Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scale) {
+    RenderSpriteObj *spr;
+    PadSlot slot;
+    s16 m1;
+    s32 vx, vy;
+    void (*fn)();
+
+    InitEntityWithSprite(e, D_8009BBFC, 0x3C8, x, y);
+    e->collisionVtable = D_80011568;
+    do {} while (0);
+    fn = HomingProjectileTick;
+    m1 = -1;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = fn;
+    *(CallbackSlot *)&e->renderMarker = slot.s;
+    slot.s.markerLo = 0;
+    slot.s.markerHi = m1;
+    slot.s.fn = EntityTick_CollisionWithTimerTransition;
+    *(CallbackSlot *)&e->tickMarker = slot.s;
+    if (scale != 0x10000) {
+        e->scaleRender = scale;
+        e->scaleRender2 = scale;
+        e->scalePowerupX = scale;
+        e->scalePowerupY = scale;
+        do {} while (0);
+        fn = (void (*)())ScaleXByEntityScale;
+        slot.s.markerLo = 0;
+        slot.s.markerHi = m1;
+        slot.s.fn = fn;
+        *(CallbackSlot *)&e->moveMarkerX = slot.s;
+        slot.s.markerLo = 0;
+        slot.s.markerHi = m1;
+        slot.s.fn = (void (*)())ScaleYByEntityScale;
+        *(CallbackSlot *)&e->moveMarkerY = slot.s;
+    }
+    spr = e->spriteContext;
+    vx = spr->vramX;
+    vy = spr->vramY;
+    spr->tpage = GetTPage(spr->colorMode, 1, vx & ~0x3F, vy & ~0xFF);
+    *(u16 *)((u8 *)e + 0x102) = 2;
+    ((u8 *)e)[0x100] = direction;
+    ((u8 *)e)[0x104] = 20;
+    *(u16 *)((u8 *)e + 0x106) = (rand() & 7) + 300;
+    ((u8 *)e)[0x108] = 0;
+    return e;
+}
 
 INCLUDE_ASM("asm/nonmatchings/bosses", EntityTick_CollisionWithTimerTransition);
 
@@ -2334,7 +2391,6 @@ void EntityDestroyCallback_Vt80011548(u8 *e, s32 flags) {
     }
 }
 
-extern u8 D_80011568[];
 void EntityDestroyCallback_Vt80011568(u8 *e, s32 flags) {
     *(void **)(e + 0x18) = D_80011568;
     DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);

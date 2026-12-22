@@ -136,7 +136,15 @@ extern s32 EntityEventHandlerAnimationSwitch(Entity *e, u32 event, u32 arg2, u32
 extern void EntityFallingGravityWithCollision(Entity *e);
 extern void ApplyAnimationPositionOffsets(Entity *e);
 extern void CollectibleSparkleTickCallback(Entity *e);
-extern Entity *InitParticleEntity(u8 *mem, u32 spriteId, u32 packedXY, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
+typedef struct { s16 x, y; } ParticlePosition;
+#ifdef TARGET_PC
+/* The port takes the PSX argument register as a packed word. */
+#define PARTICLE_POSITION(p) ((u16)(p).x | ((u32)(p).y << 16))
+extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, u32 packedXY, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
+#else
+#define PARTICLE_POSITION(p) (p)
+extern Entity *InitParticleEntity(Entity *mem, u32 spriteId, ParticlePosition pos, u8 facing, s32 scaleRender, s32 arg5, s32 arg6);
+#endif
 extern void TripleLaserMonkeyDeathTick(Entity *e);
 extern s32 EntityEventHandler0x1001_1002_1008(Entity *e, u16 event, u32 arg2, u32 arg3);
 extern s32 EntityEventHandler0x1001_1002_1008_V2(Entity *e, u16 event, u32 arg2, u32 arg3);
@@ -738,9 +746,88 @@ void EnemyEnterSoundEmitterState(SoundEmitterEntity *e) {
     SLOT_STORE(slot.s, spriteEntity->queuedStateMarker, m1, fn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitSpecialPickupEntity);
+/* Types 24 and 118 share the jumping skullmonkey's sprite bank. Only
+ * type 118 receives the green tint and the three-projectile death burst. */
+typedef struct {
+    SpriteEntity sprite;
+    u8 *spawn;
+    u16 timer;
+    u8 ready;
+    u8 removalSent;
+    u32 token;
+    u8 pad10C;
+    u8 flag10D;
+    u8 pad10E[2];
+    u8 phase;
+    u8 countdown;
+    u8 deathBurst;
+} JumpMonkey;
 
-INCLUDE_ASM("asm/nonmatchings/enemies", TripleLaserMonkeyDeathTick);
+extern u8 D_8009B4DC[], D_80010D84[];
+extern u32 D_800A5A78, D_800A5A80;
+extern EntityCallback D_800A5A7C, D_800A5A84;
+extern Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scale);
+
+Entity *InitSpecialPickupEntity(Entity *e, u8 *spawn) {
+    JumpMonkey *monkey = (JumpMonkey *)e;
+    CollectibleSpawnData *pos = (CollectibleSpawnData *)spawn;
+    PadSlot slot;
+    s16 m1;
+    void (*fn)();
+    u8 tile;
+    u32 phase;
+
+    InitEntityWithSprite(e, D_8009B4DC, 0x3CA, pos->x, pos->y - 1);
+    e->collisionVtable = &COLLECTIBLE_ENTITY_VTABLE;
+    InitCollectibleEntity(e, spawn);
+    e->collisionVtable = D_80010D84;
+    monkey->deathBurst = 0;
+    if (*(u16 *)(monkey->spawn + 0x12) == 118) {
+        SpriteRenderContext *sprite = e->spriteContext;
+        monkey->deathBurst = 1;
+        sprite->colorR = 64;
+        sprite->colorG = 200;
+        sprite->colorB = 100;
+    }
+    monkey->flag10D = 1;
+    do {} while (0);
+    fn = ApplyAnimationPositionOffsets;
+    m1 = -1;
+    SLOT_STORE(slot.s, e->renderMarker, m1, fn);
+    phase = *(u32 *)(monkey->spawn + 0xC) & 0x7F;
+    monkey->phase = phase;
+    if (((g_pGameState->frame_counter & 0x7F) - phase) < 2) {
+        EntitySetState(e, D_800A5A78, D_800A5A7C);
+    } else {
+        EntitySetState(e, D_800A5A80, D_800A5A84);
+    }
+    tile = EntityApplyMovementCallbacks(e, e->worldX, (s16)(e->worldY + 2));
+    if (tile && tile < 0x3C) {
+        e->worldY = CalcEntityYFromTileHeight(e, tile, e->worldX, (s16)(e->worldY + 2));
+    }
+    return e;
+}
+
+static inline void SpawnJumpMonkeyShot(Entity *e, s16 *pos, s32 direction) {
+    Entity *shot = InitProjectileWithTimer(
+        (Entity *)AllocateFromHeap(g_pBlbHeapBase, 0x10C, 1, 0),
+        pos[0], pos[1], direction, e->scaleRender);
+    AddEntityToSortedRenderList((u8 *)g_pGameState, shot);
+}
+
+void TripleLaserMonkeyDeathTick(Entity *e) {
+    JumpMonkey *monkey = (JumpMonkey *)e;
+    s16 pos[2];
+
+    CollectibleTickCallback(e);
+    if (monkey->removalSent && monkey->ready && monkey->deathBurst) {
+        pos[1] = e->worldY;
+        pos[0] = e->worldX;
+        SpawnJumpMonkeyShot(e, pos, 0xA0);
+        SpawnJumpMonkeyShot(e, pos, 0xC0);
+        SpawnJumpMonkeyShot(e, pos, 0xE0);
+    }
+}
 
 /* Triple-laser-monkey tick: fires its queued transition once every 0x80 frames
  * (when the low 7 bits of the global frame counter match this entity's phase
@@ -752,12 +839,42 @@ void TripleLaserMonkeyConditionalTick(ConditionalPhaseEntity *e) {
     TripleLaserMonkeyDeathTick((Entity *)e);
 }
 
-/* Idle-skeleton switch + EVT_TICK predecrement of +0x111; at 0 runs
- * SetAnimationFrameCallback and installs EntityEventHandlerWalk into the
- * eventMarker slot. SHELVED: same result register-coloring split as the other
- * countdown handlers (TARGET births `result` in dead $a0, copies to $s1 across
- * the EVT_TICK call; cc1 keeps it in $s1 throughout). Permuter territory. */
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerWithCountdownToWalk);
+s32 EntityEventHandlerWithCountdownToWalk(Entity *e, u16 event, u32 unused, u32 attacker) {
+    PadSlot slot;
+    s16 m1;
+    void (*fn)();
+    JumpMonkey *monkey = (JumpMonkey *)e;
+    FSM_REG(s32, result, "$4") = 0;
+    s32 saved;
+
+    switch (event) {
+    case EVT_TOKEN_QUERY:
+        monkey->ready = 1;
+        if (attacker == monkey->token) monkey->token = 0;
+        result = (s32)e;
+        break;
+    case EVT_SET_READY:
+        monkey->ready = 1;
+        break;
+    case EVT_TOKEN_CLAIM:
+        if (!monkey->token) {
+            monkey->token = attacker;
+            result = 1;
+        }
+        break;
+    }
+    saved = result;
+    if (event == EVT_TICK && --((JumpMonkey *)e)->countdown == 0) {
+        FSM_REG(u32, tag, "$5") = 0x20140828;
+        FSM_KEEP_LIVE(tag);
+        SetAnimationFrameCallback(e, tag);
+        do {} while (0);
+        fn = EntityEventHandlerWalk;
+        m1 = -1;
+        SLOT_STORE(slot.s, e->eventMarker, m1, fn);
+    }
+    return saved;
+}
 
 void LaserMonkeyWalkState(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
@@ -771,7 +888,7 @@ void LaserMonkeyWalkState(Entity *e) {
     SLOT_STORE(slot.s, e->tickMarker, m1, fn);
     fn = EntityEventHandlerWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x60B98CBD, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_JUMP_IDLE_1, 1);
     fn = LaserMonkeyIdleState;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
@@ -790,7 +907,7 @@ void InitTripleLaserMonkeyAttackState(Entity *e) {
     do {} while (0);
     fn = EntityEventHandlerWithCountdownToWalk;
     SLOT_STORE(slot.s, e->eventMarker, m1, fn);
-    SetEntitySpriteId(e, 0x64BB1CBE, 1);
+    SetEntitySpriteId(e, SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 1);
     fn = LaserMonkeyIdleState;
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, fn);
 }
@@ -821,9 +938,97 @@ void LaserMonkeyIdleState(Entity *e) {
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, nextFn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitWalkingCollectibleEnemy);
+extern u8 D_8009B4EC[], D_80010D64[];
+extern u32 D_800A5A88;
+extern EntityCallback D_800A5A8C;
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EnemyDeathWithParticles);
+/* Type 41 uses the second jumping skullmonkey bank, alternating between
+ * two sets of jump frames each time InitEnemyFallingState runs. */
+Entity *InitWalkingCollectibleEnemy(Entity *e, u8 *spawn) {
+    CollectibleSpawnData *pos = (CollectibleSpawnData *)spawn;
+    u8 tile;
+    FSM_REG(Entity *, arg, "$4");
+    FSM_REG(u32, marker, "$5");
+    FSM_REG(EntityCallback, fn, "$6");
+
+    InitEntityWithSprite(e, D_8009B4EC, 0x3CA, pos->x, pos->y - 1);
+    e->collisionVtable = &COLLECTIBLE_ENTITY_VTABLE;
+    InitCollectibleEntity(e, spawn);
+    /* Keep the state arguments in a0-a2 across the vtable and flag stores. */
+    arg = e;
+    marker = D_800A5A88;
+    fn = D_800A5A8C;
+    e->collisionVtable = D_80010D64;
+    do {} while (0);
+    ((u8 *)e)[0x10D] = 1;
+    ((EnemyFallingEntity *)e)->fallVariant = 0;
+    EntitySetState(arg, marker, fn);
+    tile = EntityApplyMovementCallbacks(e, e->worldX, (s16)(e->worldY + 2));
+    if (tile && tile < 0x3C) {
+        e->worldY = CalcEntityYFromTileHeight(e, tile, e->worldX, (s16)(e->worldY + 2));
+    }
+    ((u8 *)e)[0x118] = 0;
+    return e;
+}
+
+extern u8 CheckEntityBehindCamera(Entity *e);
+extern void SpawnCollectibleParticles(Entity *e, s32 dx, s32 dy);
+
+/* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
+ * an empty slot skips just this notification, not the rest of removal. */
+#define JUMP_NOTIFY(receiver, event, argReg, fnReg) do {                       \
+    Entity *dst = (Entity *)(receiver);                                       \
+    FSM_REG(GsNotifyCB, fn, "$8");                                            \
+    FSM_REG(GsNotifyCB, ft, fnReg);                                           \
+    FSM_REG(s32, slotArg, argReg);                                            \
+    s32 adj, lo, wide;                                                        \
+    s16 t, s, m = ((s16 *)&dst->eventMarker)[1];                              \
+    if (m) {                                                                  \
+        t = m;                                                                \
+        FSM_RELAY(s, t);                                                      \
+        if (m > 0) {                                                          \
+            GsNotifySlot *base =                                              \
+                *(GsNotifySlot **)((u8 *)dst + *(s16 *)&dst->eventCallback);  \
+            slotArg = base[m - 1].arg;                                        \
+            ft = base[m - 1].fn;                                              \
+            FSM_RELAY(fn, ft);                                                \
+            wide = slotArg;                                                   \
+        } else {                                                              \
+            fn = (GsNotifyCB)dst->eventCallback;                              \
+        }                                                                     \
+        lo = *(s16 *)&dst->eventMarker;                                       \
+        adj = s > 0 ? (s16)wide + lo : lo;                                    \
+        fn((u8 *)dst + adj, event, 0, e);                                     \
+    }                                                                         \
+} while (0)
+
+void EnemyDeathWithParticles(Entity *e) {
+    u8 *spawn;
+    FSM_REG(Entity *, owner, "$2");
+
+    EntityUpdateCallback(e);
+    CollisionCheckWrapper(e, 2, EVT_DAMAGE, 0);
+    if (!*(Entity **)((u8 *)e + 0x108) && CheckEntityBehindCamera(e)) {
+        ((u8 *)e)[0x106] = 1;
+        ((u8 *)e)[0x118] = 1;
+    }
+    if (!((u8 *)e)[0x106]) return;
+
+    owner = *(Entity **)((u8 *)e + 0x108);
+    if (owner) {
+        JUMP_NOTIFY(owner, EVT_TOKEN_RELEASE, "$18", "$19");
+    }
+    spawn = *(u8 **)((u8 *)e + 0x100);
+    if (spawn && (*(u16 *)(spawn + 0x10) & 1)) {
+        spawn[0x16] &= ~1;
+        *(u8 **)((u8 *)e + 0x100) = 0;
+    }
+    JUMP_NOTIFY(g_pGameState, EVT_GAME_NOTIFY, "$20", "$21");
+    if (!((u8 *)e)[0x118]) {
+        SpawnCollectibleParticles(e, 0, -20);
+    }
+}
+#undef JUMP_NOTIFY
 
 void EntityTimerDeathWithParticles(TimedCollectibleEntity *e) {
     if (e->timer != 0) {
@@ -835,9 +1040,120 @@ void EntityTimerDeathWithParticles(TimedCollectibleEntity *e) {
     EnemyDeathWithParticles((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerSpawnParticle);
+s32 EntityEventHandlerSpawnParticle(Entity *e, u32 rawEvent, u32 tag, u32 attacker) {
+    u8 *tail = (u8 *)e;
+    s32 result = 0;
+    u16 event = rawEvent;
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityFallingGravityWithCollision);
+    switch (event) {
+    case EVT_TOKEN_QUERY:
+        tail[0x106] = 1;
+        if (attacker == *(u32 *)(tail + 0x108)) {
+            *(u32 *)(tail + 0x108) = 0;
+        }
+        result = (s32)e;
+        break;
+    case EVT_SET_READY:
+        tail[0x106] = 1;
+        break;
+    case EVT_TOKEN_CLAIM:
+        if (!*(u32 *)(tail + 0x108)) {
+            *(u32 *)(tail + 0x108) = attacker;
+            result = 1;
+        }
+        break;
+    }
+    if (event == EVT_TICK) EntityProcessCallbackQueue(e);
+    if (event == EVT_SPAWN && tag == 0x16287381) {
+        ParticlePosition pos;
+        Entity *particle;
+        pos.x = e->worldX;
+        pos.y = e->worldY + 31;
+        particle = InitParticleEntity((Entity *)AllocateFromHeap(g_pBlbHeapBase, 0x108, 1, 0),
+                                      SPR_SKULL_GUTS, PARTICLE_POSITION(pos), e->facing,
+                                      e->scaleRender, 0x3D4, 0);
+        AddEntityToSortedRenderList((u8 *)g_pGameState, particle);
+    }
+    return result;
+}
+#undef PARTICLE_POSITION
+
+extern u32 D_800A5A90;
+extern EntityCallback D_800A5A94;
+typedef struct { s32 arg; EntityCoordCallback fn; } JumpYSlot;
+
+void EntityFallingGravityWithCollision(Entity *e) {
+    EnemyFallingEntity *f = (EnemyFallingEntity *)e;
+    FSM_REG(s32, prev, "$17") = (u16)e->worldY;
+    FSM_REG(s32, landed, "$18");
+    FSM_REG(s32, now, "$6");
+    u8 tile;
+
+    ApplyAnimationPositionOffsets(e);
+    /* From frame 20 on, replace the animation's Y displacement with
+     * 16.16 gravity. +0x116 carries the fractional Y between frames. */
+    if (f->sprite.currentFrame >= 20) {
+        FSM_REG(u32, velocity, "$4") = f->stateBundle;
+        FSM_REG(s32, pos, "$2") = ((u32)prev << 16) + (u16)f->recoveryState + velocity;
+        FSM_REG(s32, yNext, "$3") = pos >> 16;
+        FSM_REG(u32, speed, "$2");
+        FSM_KEEP_LIVE(yNext);
+        f->recoveryState = pos;
+        /* Preserve the original velocity reload and intermediate Y store. */
+        __asm__ volatile("" ::: "memory");
+        speed = f->stateBundle;
+        e->worldY = prev;
+        __asm__ volatile("" ::: "memory");
+        e->worldY = yNext;
+        f->stateBundle = speed + 0x8000;
+        if ((s32)f->stateBundle > 0x80000) f->stateBundle = 0x80000;
+    }
+    now = e->worldY;
+    FSM_KEEP_LIVE(now);
+    if ((s16)prev < now) {
+        landed = 0;
+        FSM_KEEP_LIVE(prev);
+        tile = EntityApplyMovementCallbacks(e, e->worldX, now);
+        if (tile == 0x65) {
+            FSM_REG(EntityCoordCallback, fn, "$6");
+            FSM_REG(EntityCoordCallback, ft, "$21");
+            FSM_REG(s32, slotArg, "$20");
+            s32 adj, lo, wide;
+            s16 t, s, m = ((s16 *)&e->moveMarkerY)[1];
+            s16 y = e->worldY;
+            if (m) {
+                t = m;
+                FSM_RELAY(s, t);
+                if (m > 0) {
+                    JumpYSlot *base = *(JumpYSlot **)((u8 *)e + *(s16 *)&e->moveCallbackY);
+                    slotArg = base[m - 1].arg;
+                    ft = base[m - 1].fn;
+                    FSM_RELAY(fn, ft);
+                    wide = slotArg;
+                } else {
+                    fn = e->moveCallbackY;
+                }
+                lo = *(s16 *)&e->moveMarkerY;
+                adj = s > 0 ? (s16)wide + lo : lo;
+                y = fn((u8 *)e + adj, y);
+            }
+            e->worldY = (s32)((u32)(y & ~15) << 16) / e->scalePowerupY - 1;
+            landed = 1;
+        } else if (tile && tile < 0x3C) {
+            FSM_REG(Entity *, arg, "$4") = e;
+            landed = 1;
+            e->worldY = CalcEntityYFromTileHeight(arg, tile, e->worldX, e->worldY);
+        } else if (e->worldY > (s16)((s32)((u32)*(s16 *)((u8 *)g_pGameState + 0x4A) << 16)
+                                     / e->scalePowerupY)) {
+            ((u8 *)e)[0x106] = 1;
+            ((u8 *)e)[0x118] = 1;
+        }
+        if ((u8)landed) {
+            FSM_KEEP_LIVE(landed);
+            EntitySetState(e, D_800A5A90, D_800A5A94);
+        }
+    }
+}
 
 void EnemyPatrolState(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
@@ -865,11 +1181,11 @@ void EnemyPatrolState(Entity *e) {
     if (((u8 *)e)[0x119]) {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e), instead of hoisting a shared `lui` above the if. */
         PSX_CLOBBER("$5");
-        spriteId = 0x60B93CBD;
+        spriteId = SPR_SKULL_NORM_JUMP_IDLE_2_B;
     } else {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e), instead of hoisting a shared `lui` above the if. */
         PSX_CLOBBER("$5");
-        spriteId = 0x60B9BCBD;
+        spriteId = SPR_SKULL_NORM_JUMP_IDLE_2;
     }
     SetEntitySpriteId(callArg, spriteId, 1);
     fn = InitEnemyFallingState;
@@ -913,11 +1229,11 @@ void InitEnemyFallingState(Entity *e) {
     if (((u8 *)e)[0x119]) {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
         PSX_CLOBBER("$5");
-        spriteId = 0x60A91C9C;
+        spriteId = SPR_SKULL_NORM_JUMP_2_A;
     } else {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
         PSX_CLOBBER("$5");
-        spriteId = 0x61A91C9C;
+        spriteId = SPR_SKULL_NORM_JUMP_2_A_2;
     }
     SetEntitySpriteId(callArg, spriteId, 1);
     SetAnimationLoopFrameIndex(e, 0x17);
@@ -947,11 +1263,11 @@ void EnemyDeathState(Entity *e) {
     if (((u8 *)e)[0x119]) {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
         PSX_CLOBBER("$5");
-        spriteId = 0x60AA1C9C;
+        spriteId = SPR_SKULL_NORM_JUMP_2_B;
     } else {
         /* @hack: clobber $a1 in each arm so cc1 re-materializes the sprite-id `lui` per branch (Quirk 6e). */
         PSX_CLOBBER("$5");
-        spriteId = 0x62AA1C9C;
+        spriteId = SPR_SKULL_NORM_JUMP_2_B_2;
     }
     SetEntitySpriteId(callArg, spriteId, 1);
     fn = EnemyPatrolState;

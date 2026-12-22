@@ -4,7 +4,7 @@
  * Faithful ports (from m2c drafts, cross-checked vs the .s) of the layer.c/
  * gfx.c functions that decode a level's tile graphics and upload them into VRAM:
  *   InitMenuSpriteRenderContext, UploadTextureOrClut, SetTexturePageParams,
- *   CopyTilePixelData, CopyTextureData, LoadTileDataToVRAM.
+ *   CopyTextureData, LoadTileDataToVRAM.
  * This is the "make pixels appear" subsystem (CP-2.4). It allocates the per-tile
  * render-state array (GameState+0x108) and per-palette sprite-render-contexts
  * (GameState+0x110), uploads each palette's CLUT and each tile's pixels to the
@@ -22,6 +22,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "Game/level_data_context.h"
 #include "psyq_pc.h"
 #include <string.h>
 
@@ -70,41 +71,7 @@ void *InitMenuSpriteRenderContext(void *arg0, s8 type) {
     return arg0;
 }
 
-
-/* --- CopyTilePixelData @ layer ---------------------------------------------
- * Copy one tile's 16 rows of indexed pixels from the tile-pixel asset into a
- * staging buffer (with a destination row stride). Full-width tiles are 256
- * bytes; the overflow tiles past tile_header->count are 128 bytes (8-wide). */
-s32 CopyTilePixelData(void *ldc, s32 tileIdx, void *dst, s32 dstStride) {
-    u8 *c = (u8 *)ldc;
-    u8 *tileHeader;
-    u8 *pixBase;
-    u16 fullCount;
-    u32 idx0;
-    u8 *src;
-    s32 srcRow = 0x10;
-    s32 r;
-
-    if (tileIdx == 0) {
-        return 0;
-    }
-    idx0 = (u32)(tileIdx - 1);
-    tileHeader = *(u8 **)(c + 0x04);       /* LevelDataContext.tile_header */
-    fullCount = *(u16 *)(tileHeader + 0x10);
-    pixBase = *(u8 **)(c + 0x14);          /* LevelDataContext.tile_pixels */
-    if (idx0 < fullCount) {
-        src = pixBase + (idx0 << 8);
-    } else {
-        src = pixBase + ((u32)fullCount << 8) + ((idx0 - fullCount) << 7);
-        srcRow = 8;
-    }
-    for (r = 0; r < 0x10; r++) {
-        memcpy((u8 *)dst, src, (size_t)srcRow);
-        dst = (u8 *)dst + (dstStride & 0xFFFF);
-        src += srcRow;
-    }
-    return 1;
-}
+extern s32 CopyTilePixelData(LevelDataContext *ctx, u32 index, u8 *dst, u16 stride);
 
 /* --- CopyTextureData @ layer -----------------------------------------------
  * Back up a context's CLUT into a heap buffer (for palette animation): 0x10
@@ -182,7 +149,7 @@ void LoadTileDataToVRAM(void *arg0) {
             RECT rect;
             u8 *rs;
 
-            CopyTilePixelData(ldc, i, staging, rowBytes);
+            CopyTilePixelData((LevelDataContext *)ldc, i, staging, rowBytes);
             CalculateVRAMCoordinates(heap, &rect, is4bit);   /* fills rect.x/.y */
             rect.w = (short)(is4bit ? 8 : 4);
             rect.h = 0x10;

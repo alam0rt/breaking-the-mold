@@ -13,13 +13,13 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../anim/callbacks.h"
 #include <stdint.h>
 
 extern void EntityUpdateCallback(void *e);
 extern void PlayerEvent_ZoneTriggerHandler(void);
 extern void SetAnimationTargetFrameIndex(void *e, s16 frame);
 extern void EntitySetRenderFlags(void *e, s32 flags);
-extern void EntitySetCallback(void *entity, u32 marker, u32 callback);
 
 extern u32   PlayerHiddenIdleMarker asm("D_800A5F14");
 extern void *PlayerHiddenIdleFn     asm("D_800A5F18");
@@ -43,7 +43,6 @@ void PlayerState_HideAndClearBounce(void *arg0) {
     SetAnimationTargetFrameIndex(e, *(s16 *)(e + 0xDA));
     EntitySetRenderFlags(e, 0);
     ctx = *(u8 **)(e + 0x34);
-    EntitySetCallback(e, PlayerHiddenIdleMarker,
-                      (u32)(uintptr_t)PlayerHiddenIdleFn);
+    EntitySetCallback((Entity *)e, PlayerHiddenIdleMarker, (EntityCallback)PlayerHiddenIdleFn);
     ctx[0xA] = 0;                          /* spriteContext->enabled = 0 */
 }

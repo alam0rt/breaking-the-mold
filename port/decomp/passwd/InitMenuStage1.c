@@ -26,6 +26,7 @@
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
+#include "../blbacc/sprite_context.h"
 #include <stdint.h>
 
 extern u8  *AllocateFromHeap(u8 *heap, s32 align, s32 size, s32 flags);
@@ -34,8 +35,6 @@ extern void *InitEntityWithSprite(void *e, s32 spawnData, s16 zOrder, s16 worldX
 extern void  AddEntityToSortedRenderList(void *gs, void *entity);
 extern void  EntitySetState(void *e, u32 marker, void *fn);
 extern void  AttachCursorToButton(void *e);
-extern void  InitSpriteContext(void *ctx, u32 spriteId);
-extern void  InitSpriteContextWrapper(void *out, u32 spriteId);
 extern void *InitParticleEntity(void *e, u32 spriteId, u32 packedXY, u8 facing,
                                 s32 scale, s16 z, u8 flag);
 
@@ -118,23 +117,15 @@ void InitMenuStage1(s32 param_1) {
     /* ---- 4. sprite-scan: spawn the first present logo/particle ---- */
     {
         u32 *scan = D_8009CC08;
-        u8  wrap[0x20];                      /* InitSpriteContextWrapper output */
-        InitSpriteContext(menu + 0x78, scan[0]);
+        SpriteContext wrap;
+        InitSpriteContext((SpriteContext *)(menu + 0x78), scan[0]);
         for (;;) {
             u32 hash = scan[0];
             if (hash == 0) {
                 return;
             }
-            InitSpriteContextWrapper(wrap, hash);
-            /* "present" test: the wrapper's dims (its +0xC word, copied to a
-             * s16 pair) must be non-zero. */
-            {
-                s16 dimA = *(s16 *)&wrap[0xC];
-                s16 dimB = *(s16 *)(&wrap[0xC] + 2);
-                if (dimA != 0 && dimB != 0) {
-                    break;
-                }
-            }
+            InitSpriteContextWrapper(&wrap, hash);
+            if (wrap.width && wrap.height) break;
             scan++;
         }
         {
