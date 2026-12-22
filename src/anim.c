@@ -1,183 +1,56 @@
 #include "common.h"
-#include "functions.h"
-#include "Game/fsm_dispatch.h"
-#include "Game/anim_entities.h"
-#include "Game/sprite.h"
-
-extern u8 *g_pBlbHeapBase;
-extern u8 g_EntityVtable_Destroyed[];
-extern u8 g_EntityVtable_ResourceType1[];
-extern u8 g_EntityVtable_ResourceType2[];
-extern u8 g_EntityVtable_ResourceType3[];
-extern u8 g_EntityVtable_ResourceType4[];
-extern u8 g_EntityVtable_SpriteBase[];
-extern u8 g_EntityVtable_PartialDestroy[];
-extern u8 g_EntityVtable_SimpleDestruct[];
-extern u8 g_EntityVtable_LevelDestroy[];
-
-extern void FreeMultiAllocResource(u8 *ptr, s32 type);
-extern void FreeResourceType2(u8 *ptr, s32 type);
-extern void FreeResourceType3(u8 *ptr, s32 type);
-
-typedef struct { s32 a; s32 b; } S32Pair;
-typedef void (*RenderCB)();
-typedef struct { s32 arg; RenderCB fn; } RenderFrameSlot;
 
 /* Pending-frame setter: queues `value` as the next animation frame index
  * and raises ANIM_CHG_FRAME (0x008) on animChangeFlags. The latched value
  * is committed into +0xDA currentFrame on the next entity tick by
  * ApplyPendingSpriteState. Bit 0x200 is cleared so the value is taken
  * as a literal index (not a callback-resolved key). */
-void SetAnimationFrameIndex(SpriteEntity *entity, u32 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags;
-
-    entity->pendingFrame = (u16)value;
-    newFlags = (flags | 0x8) & 0xFDFF;
-    entity->animChangeFlags = newFlags;
-    if (((flags | 0x8) & 3) == 0) {
-        entity->animChangeFlags = newFlags | 0x1;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationFrameIndex); /* src/cxx/anim_basics.cc */
 
 /* Pending-frame setter, callback variant: same as SetAnimationFrameIndex
  * but also sets bit 0x200, telling ApplyPendingSpriteState to resolve
  * the stored value via FindFrameIndexByValue rather than using it as a
  * literal index. Lets gameplay code reference frames by symbolic tag. */
-void SetAnimationFrameCallback(SpriteEntity *entity, u32 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags = flags | 0x208;
-
-    entity->pendingFrame = value;
-    entity->animChangeFlags = newFlags;
-    if ((newFlags & 3) == 0) {
-        entity->animChangeFlags = flags | 0x209;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationFrameCallback); /* src/cxx/anim_basics.cc */
 
 /* Writes pendingLoopFrame (+0xC4, flag ANIM_CHG_LOOP_FRAME 0x010). Queues
  * the frame the animation loops back to. If a sprite change is also queued
  * (bit 0x004), the value is mirrored into pendingFrame so the new sprite
  * starts at this loop point. Literal-index variant of SetAnimationLoopFrame. */
-void SetAnimationLoopFrameIndex(SpriteEntity *entity, u32 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 orFlags = flags | 0x10;
-    u16 newFlags = orFlags & 0xFBFF;
-
-    entity->pendingLoopFrame = (u16)value;
-    entity->animChangeFlags = newFlags;
-    if (orFlags & 0x4) {
-        /* @hack: volatile reload forces cc1 to re-fetch animChangeFlags after the store above, matching the target's lhu-after-sh sequence. */
-        u16 flags2 = *(volatile u16 *)&entity->animChangeFlags;
-        u32 loopVal = entity->pendingLoopFrame;
-        entity->pendingFrame = loopVal;
-        entity->animChangeFlags = (flags2 | 0x8) & 0xFDFF;
-    }
-    {
-        u16 flags3 = entity->animChangeFlags;
-        if ((flags3 & 3) == 0) {
-            entity->animChangeFlags = flags3 | 0x1;
-        }
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationLoopFrameIndex); /* src/cxx/anim_basics.cc */
 
 /* Pending-loop-frame setter, callback variant: writes pendingLoopFrame
  * (+0xC4) and sets bits 0x410 (LOOP_FRAME | callback-lookup), so
  * ApplyPendingSpriteState resolves the value via callback. Mirrors the
  * sprite-change-primes-pendingFrame branch from SetAnimationLoopFrameIndex. */
-void SetAnimationLoopFrame(SpriteEntity *entity, u32 value) {
-    u16 flags = entity->animChangeFlags;
-
-    entity->pendingLoopFrame = value;
-    flags |= 0x410;
-    entity->animChangeFlags = flags;
-    if (flags & 0x4) {
-        /* @hack: volatile reload forces cc1 to re-fetch animChangeFlags after the store above, matching the target's lhu-after-sh sequence. */
-        u16 flags2 = *(volatile u16 *)&entity->animChangeFlags;
-        u32 loopVal = entity->pendingLoopFrame;
-        entity->pendingFrame = loopVal;
-        entity->animChangeFlags = flags2 | 0x208;
-    }
-    {
-        u16 flags3 = entity->animChangeFlags;
-        if ((flags3 & 3) == 0) {
-            entity->animChangeFlags = flags3 | 0x1;
-        }
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationLoopFrame); /* src/cxx/anim_basics.cc */
 
 /* Writes pendingTargetFrame (+0xC8, flag ANIM_CHG_TARGET_FRAME 0x020). Queues
  * the end/stop (target) frame for the current animation as a literal index
  * (-1 = last frame). Literal-index variant of SetAnimationSpriteCallback; NOT a
  * sprite-id setter (that is SetEntitySpriteId @0x8001D080, +0xBC/flag 0x004). */
-void SetAnimationTargetFrameIndex(SpriteEntity *entity, u32 spriteId) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags;
-
-    entity->pendingTargetFrame = (u16)spriteId;
-    newFlags = (flags | 0x20) & 0xF7FF;
-    entity->animChangeFlags = newFlags;
-    if (((flags | 0x20) & 3) == 0) {
-        entity->animChangeFlags = newFlags | 0x1;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationTargetFrameIndex); /* src/cxx/anim_basics.cc */
 
 /* NB: name MISLEADING -- same pendingTargetFrame slot as SetAnimationTargetFrameIndex,
  * but with ANIM_CHG_TARGET_BY_VALUE (0x800) set so the stored value is
  * treated as a lookup key resolved via callback rather than a literal
  * frame index. Likely should be SetAnimationTargetFrameByValue. */
-void SetAnimationSpriteCallback(SpriteEntity *entity, u8 *callback) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags = flags | 0x820;
-
-    entity->pendingTargetFrame = (u32)callback;
-    entity->animChangeFlags = newFlags;
-    if ((newFlags & 3) == 0) {
-        entity->animChangeFlags = flags | 0x821;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationSpriteCallback); /* src/cxx/anim_basics.cc */
 
 /* Pending-anim-active setter: queues an on/off toggle for the animation
  * state machine (+0xF5 pendingAnimActive, flag ANIM_CHG_ANIM_ACTIVE 0x100).
  * When committed to +0xF2 animActive, TickEntityAnimation gates the
  * frame-advance loop on it. */
-void SetAnimationActive(SpriteEntity *entity, u8 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags = flags | 0x100;
-
-    entity->pendingAnimActive = value;
-    entity->animChangeFlags = newFlags;
-    if ((newFlags & 3) == 0) {
-        entity->animChangeFlags = flags | 0x101;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationActive); /* src/cxx/anim_basics.cc */
 
 /* NB: name MISLEADING -- writes to pendingLoopFlag (+0xF4, flag
  * ANIM_CHG_LOOP_FLAG 0x080), the "loop animation on completion" toggle,
  * not any render flags. Likely should be SetAnimationLoopFlag. */
-void EntitySetRenderFlags(SpriteEntity *entity, u8 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags = flags | 0x80;
-
-    entity->pendingLoopFlag = value;
-    entity->animChangeFlags = newFlags;
-    if ((newFlags & 3) == 0) {
-        entity->animChangeFlags = flags | 0x81;
-    }
-}
+INCLUDE_ASM("build/cxx", EntitySetRenderFlags); /* src/cxx/anim_basics.cc */
 
 /* Pending-direction setter (+0xF3 pendingDirection, flag
  * ANIM_CHG_DIRECTION 0x040). 0 = forward playback, 1 = reverse. */
-void SetAnimationDirection(SpriteEntity *entity, u8 value) {
-    u16 flags = entity->animChangeFlags;
-    u16 newFlags = flags | 0x40;
-
-    entity->pendingDirection = value;
-    entity->animChangeFlags = newFlags;
-    if ((newFlags & 3) == 0) {
-        entity->animChangeFlags = flags | 0x41;
-    }
-}
+INCLUDE_ASM("build/cxx", SetAnimationDirection); /* src/cxx/anim_basics.cc */
 
 /* Per-entity animation tick. Gated by animActive (+0xF2); decrements
  * frameCountdown (+0xEE) and, on zero, fires the "anim complete" callback
@@ -192,31 +65,7 @@ INCLUDE_ASM("build/cxx", TickEntityAnimation); /* src/cxx/entity_anim.cc */
  * is reached it returns to loopFrame (+0xDC) if looping is enabled,
  * otherwise stops. Wraps at the total frameCount boundary. The actual
  * frame-index integrator driving every sprite animation. */
-void AdvanceAnimationFrame(SpriteEntity *e) {
-    s16 current = e->currentFrame;
-    s16 target = e->targetFrame;
-
-    if (current == target) {
-        if (e->animLoopFlag != 0) {
-            e->currentFrame = e->loopFrame;
-        }
-        return;
-    }
-
-    if (e->animDirection == 0) {
-        s16 newVal = current + 1;
-        e->currentFrame = newVal;
-        if (newVal >= e->curSpriteFrameCount) {
-            e->currentFrame = 0;
-        }
-    } else {
-        s16 newVal = current - 1;
-        e->currentFrame = newVal;
-        if (newVal < 0) {
-            e->currentFrame = e->curSpriteFrameCount - 1;
-        }
-    }
-}
+INCLUDE_ASM("build/cxx", AdvanceAnimationFrame); /* src/cxx/anim_basics.cc */
 
 /* Commit half of the request-now/apply-later animation pipeline. Walks
  * the bits set in animChangeFlags by the SetAnimation* setters and copies
@@ -242,41 +91,12 @@ INCLUDE_ASM("build/cxx", UpdateSpriteFrameData); /* src/cxx/entity_anim.cc */
  * vtable -- the heart of the per-frame render loop. */
 INCLUDE_ASM("build/cxx", UpdateEntityRender); /* src/cxx/entity_anim.cc */
 
-extern u8 IsEntityOffScreen(Entity *e);
-extern void UploadCLUTToVRAM(u8 *c, u16 *palette);
-extern void UploadTextureToVRAM(u8 *c, u_long *pixels);
-extern void DrawSync(s32 mode);
-
 /* Flushes the entity's dirty CLUT (+0xF8, palette @ +0x7C) and dirty
  * texture (+0x76, pixel buffer @ +0xB0) to VRAM through the sprite render
  * context, skipping off-screen entities (unless force-rendered @ +0xFD)
  * and static sprites (+0xF7, which live in the shared sheet cache).
  * Called once per frame from each entity's render path. */
-void UploadEntityTextureIfDirty(SpriteEntity *e) {
-    if (e->base.spriteContext == NULL) {
-        return;
-    }
-    if (e->needsDecodeFlag != 0) {
-        if ((e->alwaysRenderFlag != 0 ||
-             IsEntityOffScreen((Entity *)e) == 0) &&
-            e->staticSpriteFlag == 0) {
-            UploadCLUTToVRAM(e->base.spriteContext, e->base.pPaletteData);
-            DrawSync(0);
-            e->needsDecodeFlag = 0;
-        }
-    }
-    if (e->base.textureDirty != 0) {
-        if (e->alwaysRenderFlag != 0 || IsEntityOffScreen((Entity *)e) == 0) {
-            if (e->staticSpriteFlag == 0) {
-                UploadTextureToVRAM(e->base.spriteContext, e->pPixelBuffer);
-                DrawSync(0);
-            }
-            e->base.textureDirty = 0;
-        }
-    }
-}
-
-extern void *GetSpriteFrameDataByIndex(SpriteContext **ppSprite, u16 frameIndex);
+INCLUDE_ASM("build/cxx", UploadEntityTextureIfDirty); /* src/cxx/anim_basics.cc */
 
 /* Searches the entity's frame-metadata table for the first frame whose
  * tag/key (word at +0x00 of each entry) equals `value`, returning its
@@ -284,44 +104,14 @@ extern void *GetSpriteFrameDataByIndex(SpriteContext **ppSprite, u16 frameIndex)
  * walks via GetSpriteFrameDataByIndex instead of indexing pFrameTable
  * directly. Used by ApplyPendingSpriteState to resolve the callback-
  * lookup variants of the pending-frame setters. */
-s32 FindFrameIndexByValue(SpriteEntity *e, u32 value) {
-    s16 index;
-    if (!e->staticSpriteFlag) {
-        s32 count;
-        SpriteFrameEntry *frame;
-        index = 0;
-        count = e->curSpriteFrameCount;
-    next:
-        if (index >= count) return -1;
-        frame = (SpriteFrameEntry *)e->base.pFrameTable + (u16)index;
-        if (frame->callback_id == value) return index;
-        index++;
-        goto next;
-    } else {
-        s16 cached;
-        for (cached = 0; cached < e->curSpriteFrameCount; cached++) {
-            if (*(u32 *)GetSpriteFrameDataByIndex((SpriteContext **)&e->pFrameData,
-                                                  cached) == value) {
-                return cached;
-            }
-        }
-    }
-    return -1;
-}
-
-extern void StepAnimationSequence(u8 *entity);
+INCLUDE_ASM("build/cxx", FindFrameIndexByValue); /* src/cxx/anim_basics.cc */
 
 /* Begins playback of a scripted animation callback sequence. Zeroes
  * sequenceStep (+0xE2), records sequenceLength (+0xE4) and the table
  * pointer (+0x94), then dispatches the first entry via
  * StepAnimationSequence. Used for death/transformation/cutscene scripts
  * where a single state plays a series of [marker, fn] entries in turn. */
-void StartAnimationSequence(u8 *entity, s32 animData, s16 startFrame) {
-    *(s16 *)&entity[0xE2] = 0;
-    *(s16 *)&entity[0xE4] = startFrame;
-    *(s32 *)&entity[0x94] = animData;
-    StepAnimationSequence(entity);
-}
+INCLUDE_ASM("build/cxx", StartAnimationSequence); /* src/cxx/anim_basics.cc */
 
 /* Advances the active animation sequence: drains any pending exit/
  * finalizer hook (+0xA8), copies the current sequence-table entry into
@@ -348,35 +138,7 @@ INCLUDE_ASM("build/cxx", EntitySetState); /* src/cxx/anim.cc */
 
 /* Run the old exit hook before overwriting either word. Volatile parameters
  * keep the replacement pair in the incoming argument slots across the call. */
-void EntitySetCallback(Entity *entity, volatile u32 marker, EntityCallback volatile callback) {
-    SpriteEntity *e = (SpriteEntity *)entity;
-    s16 m = ((s16 *)&e->exitCallbackMarker)[1];
-    FSM_REG(RenderCB, fn, "$5");
-    FSM_REG(RenderCB, tableFn, "$9");
-    FSM_REG(s32, adj, "$2");
-    s32 lo;
-    FSM_REG(s32, arg, "$8");
-    s16 slot;
-
-    if (m) {
-        slot = m;
-        if (slot > 0) {
-            RenderFrameSlot *base =
-                *(RenderFrameSlot **)((u8 *)e + *(s16 *)&e->exitCallback);
-            arg = base[slot - 1].arg;
-            tableFn = base[slot - 1].fn;
-            FSM_RELAY(fn, tableFn);
-        } else {
-            fn = (RenderCB)e->exitCallback;
-        }
-        lo = ((s16 *)&e->exitCallbackMarker)[0];
-        if (slot > 0) adj = (s16)arg + lo;
-        else adj = lo;
-        fn((Entity *)((u8 *)e + adj));
-    }
-    e->exitCallbackMarker = marker;
-    e->exitCallback = callback;
-}
+INCLUDE_ASM("build/cxx", EntitySetCallback); /* src/cxx/anim_basics.cc */
 
 /* Constructor for a "standard" (large, >128x128) parallax background
  * layer entity. Initializes the entity header, allocates a tilemap
@@ -438,71 +200,12 @@ INCLUDE_ASM("build/cxx", InitLayerScrollContext); /* src/cxx/anim_layers.cc */
  * optionally frees the entity body. */
 INCLUDE_ASM("build/cxx", FreeResourceType4); /* src/cxx/anim_layers.cc */
 
-typedef struct {
-    u32 sprite;
-    u8 duration;
-    u8 pad05;
-    u8 bounds[8];
-    u16 pad0E;
-} LayerFrame;
-
-typedef struct {
-    u8 pad00[8];
-    s32 eventMarker;
-    RenderCB eventCallback;
-    u8 pad10[0xC];
-    LayerFrame *frames;
-    u8 pad20[4];
-    u8 bounds[8];
-    u8 pad2C[4];
-    u8 index;
-    u8 timer;
-} LayerAnimation;
-
 /* Per-frame tick for animated sprite layers (resources using the +0x1C
  * frame table). Decrements the per-frame timer at +0x31; on rollover,
  * advances the +0x30 frame index, fires the "anim complete" callback
  * (message 2) when the new slot is empty, then reloads +0x24..+0x2B
  * from the selected frame. The callback can replace the frame table. */
-void EntityTick_AnimationFrameAdvance(LayerAnimation *e) {
-    if (--e->timer == 0) {
-        if (!e->frames[++e->index].sprite) {
-            s16 m = ((s16 *)&e->eventMarker)[1];
-            FSM_REG(RenderCB, fn, "$8");
-            FSM_REG(RenderCB, tableFn, "$7");
-            FSM_REG(s32, adj, "$2");
-            s32 lo;
-            FSM_REG(s32, arg, "$6");
-            s16 slot;
-
-            if (m) {
-                FSM_REG(u8 *, target, "$4");
-                FSM_REG(s32, message, "$5");
-                slot = m;
-                if (slot > 0) {
-                    RenderFrameSlot *base =
-                        *(RenderFrameSlot **)((u8 *)e + *(s16 *)&e->eventCallback);
-                    arg = base[slot - 1].arg;
-                    tableFn = base[slot - 1].fn;
-                    FSM_RELAY(fn, tableFn);
-                } else {
-                    fn = e->eventCallback;
-                }
-                lo = ((s16 *)&e->eventMarker)[0];
-                if (slot > 0) adj = (s16)arg + lo;
-                else adj = lo;
-                target = (u8 *)e + adj;
-                FSM_KEEP_LIVE(target);
-                message = 2;
-                FSM_KEEP_LIVE(message);
-                fn(target, message, 0, e);
-            }
-            e->index = 0;
-        }
-        e->timer = e->frames[e->index].duration;
-        __builtin_memcpy(e->bounds, e->frames[e->index].bounds, sizeof(e->bounds));
-    }
-}
+INCLUDE_ASM("build/cxx", EntityTick_AnimationFrameAdvance); /* src/cxx/anim_basics.cc */
 
 /* Per-frame screen-position update for sprite-layer entities. If the
  * +0x20 render context exists and the +0x32 "fixed" flag is set,
@@ -532,307 +235,160 @@ INCLUDE_ASM("build/cxx", EntityApplyMovementCallbacks); /* src/cxx/anim.cc */
  * child's own destructor through its vtable before vtable-swapping self
  * to Destroyed and optionally freeing the entity body. Used by the
  * player entity and other sprite-with-shadow / sprite-with-halo setups. */
-void EntityDestructor_FreeWithChildRef(SpriteEntity *entity, s32 flags) {
-    SpriteRenderContext *child;
-    SpriteContextCallbackTable *childCallbacks;
-    u8 *resource;
-
-    resource = entity->pPixelBuffer;
-    entity->base.collisionVtable = g_EntityVtable_SpriteBase;
-    if (resource) {
-        FreeFromHeap(g_pBlbHeapBase, resource, 0, 0);
-    }
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)entity->pSpriteAsset, 4, 0);
-    child = entity->base.spriteContext;
-    entity->base.collisionVtable = g_EntityVtable_PartialDestroy;
-    if (child) {
-        childCallbacks = child->callbacks;
-        childCallbacks->releaseVRAMSlot(&((u8 *)child)[childCallbacks->callbackTargetOffset], 3);
-    }
-    entity->base.collisionVtable = g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_FreeWithChildRef); /* src/cxx/anim_basics.cc */
 
 /* The setters of the three tile-layer classes (standard, medium, small), all
  * alike. They are inlined in InitLayersAndTileState, which copies the values
  * from the level's LayerEntry (+0x10..+0x1D); these copies are never called.
  * Which set belongs to which class is not known. */
-typedef struct LayerScrollFields {
-    /* 0x00 */ u8 pad00[0x1C];
-    /* 0x1C */ s32 field1C;
-    /* 0x20 */ s32 factorX;
-    /* 0x24 */ s32 factorY;
-    /* 0x28 */ u8 pad28[8];
-    /* 0x30 */ s16 autoSpeedX;
-    /* 0x32 */ s16 autoSpeedY;
-    /* 0x34 */ u8 pad34[6];
-    /* 0x3A */ u8 reverseX;
-    /* 0x3B */ u8 reverseY;
-} LayerScrollFields;
 
 /* Comes just before the three sets; its own class is not known. */
-s32 GetObjectField20(LayerScrollFields *o) {
-    return o->factorX;
-}
+INCLUDE_ASM("build/cxx", GetObjectField20); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollY(LayerScrollFields *layer, u8 value) {
-    layer->reverseY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollY); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollX(LayerScrollFields *layer, u8 value) {
-    layer->reverseX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollX); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedY(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedX(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorY(LayerScrollFields *layer, s32 value) {
-    layer->factorY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorY); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorX(LayerScrollFields *layer, s32 value) {
-    layer->factorX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorX); /* src/cxx/anim_basics.cc */
 
-s32 GetLayerField1C(LayerScrollFields *layer) {
-    return layer->field1C;
-}
+INCLUDE_ASM("build/cxx", GetLayerField1C); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollY_80020124(LayerScrollFields *layer, u8 value) {
-    layer->reverseY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollY_80020124); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollX_8002012c(LayerScrollFields *layer, u8 value) {
-    layer->reverseX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollX_8002012c); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedY_80020134(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY_80020134); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedX_8002013c(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX_8002013c); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorY_80020144(LayerScrollFields *layer, s32 value) {
-    layer->factorY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorY_80020144); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorX_8002014c(LayerScrollFields *layer, s32 value) {
-    layer->factorX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorX_8002014c); /* src/cxx/anim_basics.cc */
 
-s32 GetLayerField1C_80020154(LayerScrollFields *layer) {
-    return layer->field1C;
-}
+INCLUDE_ASM("build/cxx", GetLayerField1C_80020154); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollY_80020160(LayerScrollFields *layer, u8 value) {
-    layer->reverseY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollY_80020160); /* src/cxx/anim_basics.cc */
 
-void SetLayerReverseScrollX_80020168(LayerScrollFields *layer, u8 value) {
-    layer->reverseX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerReverseScrollX_80020168); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedY_80020170(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY_80020170); /* src/cxx/anim_basics.cc */
 
-void SetLayerAutoScrollSpeedX_80020178(LayerScrollFields *layer, s16 value) {
-    layer->autoSpeedX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX_80020178); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorY_80020180(LayerScrollFields *layer, s32 value) {
-    layer->factorY = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorY_80020180); /* src/cxx/anim_basics.cc */
 
-void SetLayerScrollFactorX_80020188(LayerScrollFields *layer, s32 value) {
-    layer->factorX = value;
-}
+INCLUDE_ASM("build/cxx", SetLayerScrollFactorX_80020188); /* src/cxx/anim_basics.cc */
 
-s32 GetLayerField1C_80020190(LayerScrollFields *layer) {
-    return layer->field1C;
-}
+INCLUDE_ASM("build/cxx", GetLayerField1C_80020190); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns the entity's decoded pixel buffer pointer (+0xB0
  * pPixelBuffer). Used by render code to access the RLE-decoded bitmap. */
-s32 GetEntityPixelBuffer(SpriteEntity *e) {
-    return (s32)e->pPixelBuffer;
-}
+INCLUDE_ASM("build/cxx", GetEntityPixelBuffer); /* src/cxx/anim_basics.cc */
 
 /* Setter: u8 -> entity+0xF6 (visibility byte, 0 = visible).
  * The render-time "hide this entity this frame" toggle. */
-void SetEntityHidden(SpriteEntity *e, u8 value) {
-    e->visibility = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityHidden); /* src/cxx/anim_basics.cc */
 
 /* Installs an 8-byte [marker, fn] pair into the queued-state slot at
  * SpriteEntity+0x98 (queuedStateMarker/queuedStateCallback). Promoted
  * into the active slot by EntityProcessCallbackQueue on the next tick. */
-void QueueEntityStateCallback(SpriteEntity *e, S32Pair val) {
-    *(S32Pair *)&e->queuedStateMarker = val;
-}
+INCLUDE_ASM("build/cxx", QueueEntityStateCallback); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns currentFrame at +0xDA (the active animation frame
  * index). The "what frame am I on" query for gameplay logic. */
-s16 GetEntityCurrentFrame(SpriteEntity *e) {
-    return e->currentFrame;
-}
+INCLUDE_ASM("build/cxx", GetEntityCurrentFrame); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns currentSpriteId at +0xCC (the active sprite-bank hash). */
-s32 GetEntityCurrentSpriteId(SpriteEntity *e) {
-    return (s32)e->currentSpriteId;
-}
+INCLUDE_ASM("build/cxx", GetEntityCurrentSpriteId); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns targetX at +0x70. */
-u16 GetEntityTargetX(SpriteEntity *e) {
-    return e->base.targetX;
-}
+INCLUDE_ASM("build/cxx", GetEntityTargetX); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns targetY at +0x72. */
-u16 GetEntityTargetY(SpriteEntity *e) {
-    return e->base.targetY;
-}
+INCLUDE_ASM("build/cxx", GetEntityTargetY); /* src/cxx/anim_basics.cc */
 
 /* Setter: u16 -> entity+0x72 (targetY). */
-void SetEntityTargetY(SpriteEntity *e, u16 value) {
-    e->base.targetY = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityTargetY); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scalePowerupY at +0x5C (16.16 fixed-point shrink/grow
  * Y scale). */
-s32 GetEntityScalePowerupY(SpriteEntity *e) {
-    return e->base.scalePowerupY;
-}
+INCLUDE_ASM("build/cxx", GetEntityScalePowerupY); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scalePowerupX at +0x58 (16.16 fixed-point shrink/grow
  * X scale). */
-s32 GetEntityScalePowerupX(SpriteEntity *e) {
-    return e->base.scalePowerupX;
-}
+INCLUDE_ASM("build/cxx", GetEntityScalePowerupX); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x5C (scalePowerupY). */
-void SetEntityScalePowerupY(SpriteEntity *e, s32 value) {
-    e->base.scalePowerupY = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScalePowerupY); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x58 (scalePowerupX). */
-void SetEntityScalePowerupX(SpriteEntity *e, s32 value) {
-    e->base.scalePowerupX = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScalePowerupX); /* src/cxx/anim_basics.cc */
 
 /* Setter: writes the same scalar to both scalePowerupX (+0x58) and
  * scalePowerupY (+0x5C) -- uniform powerup scale. */
-void SetEntityScalePowerupUniform(SpriteEntity *e, s32 value) {
-    e->base.scalePowerupX = value;
-    e->base.scalePowerupY = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScalePowerupUniform); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scaleRender2 at +0x54 (secondary render scale). */
-s32 GetEntityScaleRender2(SpriteEntity *e) {
-    return e->base.scaleRender2;
-}
+INCLUDE_ASM("build/cxx", GetEntityScaleRender2); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scaleRender at +0x50 (primary render scale). */
-s32 GetEntityScaleRender(SpriteEntity *e) {
-    return e->base.scaleRender;
-}
+INCLUDE_ASM("build/cxx", GetEntityScaleRender); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x54 (scaleRender2). */
-void SetEntityScaleRender2(SpriteEntity *e, s32 value) {
-    e->base.scaleRender2 = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScaleRender2); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x50 (scaleRender). */
-void SetEntityScaleRender(SpriteEntity *e, s32 value) {
-    e->base.scaleRender = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScaleRender); /* src/cxx/anim_basics.cc */
 
 /* Setter: writes the same scalar to both scaleRender (+0x50) and
  * scaleRender2 (+0x54) -- uniform render scale. */
-void SetEntityScaleRenderUniform(SpriteEntity *e, s32 value) {
-    e->base.scaleRender = value;
-    e->base.scaleRender2 = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityScaleRenderUniform); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns flipY at +0x75. */
-u8 GetEntityFlipY(SpriteEntity *e) {
-    return e->base.flipY;
-}
+INCLUDE_ASM("build/cxx", GetEntityFlipY); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns facing at +0x74 (0 = right, 1 = left). */
-u8 GetEntityFacing(SpriteEntity *e) {
-    return e->base.facing;
-}
+INCLUDE_ASM("build/cxx", GetEntityFacing); /* src/cxx/anim_basics.cc */
 
 /* No-op callback that returns 0. Installed in unused FSM slots (event
  * handler, state callbacks) so dispatch sites can call unconditionally
  * without a null check. Default eventCallback for freshly initialised
  * entities. */
-s32 StubReturnZero(void) {
-    return 0;
-}
+INCLUDE_ASM("build/cxx", StubReturnZero); /* src/cxx/anim_basics.cc */
 
 /* Atomic position setter: writes worldX (+0x68) and worldY (+0x6A) in
  * one call. */
-void SetEntityWorldPosition(SpriteEntity *e, s16 x, s16 y) {
-    e->base.worldX = x;
-    e->base.worldY = y;
-}
+INCLUDE_ASM("build/cxx", SetEntityWorldPosition); /* src/cxx/anim_basics.cc */
 
 /* Setter: s16 -> entity+0x6A (worldY). */
-void SetEntityWorldY(SpriteEntity *e, s16 value) {
-    e->base.worldY = value;
-}
+INCLUDE_ASM("build/cxx", SetEntityWorldY); /* src/cxx/anim_basics.cc */
 
 /* Setter: s16 -> entity+0x68 (worldX). */
-void SetEntityWorldX(SpriteEntity *e, s16 value) {
-    e->base.worldX = value;
-}
-
-typedef struct Vec4s16 {
-    s16 x;  /* 0x0 */
-    s16 y;  /* 0x2 */
-    s16 w;  /* 0x4 */
-    s16 h;  /* 0x6 */
-} Vec4s16;
+INCLUDE_ASM("build/cxx", SetEntityWorldX); /* src/cxx/anim_basics.cc */
 
 /* In-place scales a screen-space Vec4s16 (x,y,w,h) by the entity's
  * powerup-scale fractions: x/w divided by scalePowerupX (+0x58),
  * y/h divided by scalePowerupY (+0x5C). The (val << 16) / scale pattern
  * is the inverse of a 16.16 multiply. Used to project a sprite
  * rectangle into a shrunken/grown bounding box. */
-void ScaleRectByEntityPowerup(SpriteEntity *e, Vec4s16 *v) {
-    v->x = (v->x << 16) / e->base.scalePowerupX;
-    v->w = (v->w << 16) / e->base.scalePowerupX;
-    v->y = (v->y << 16) / e->base.scalePowerupY;
-    v->h = (v->h << 16) / e->base.scalePowerupY;
-}
+INCLUDE_ASM("build/cxx", ScaleRectByEntityPowerup); /* src/cxx/anim_basics.cc */
 
 /* Inverse-scale a single Y coordinate by scalePowerupY (+0x5C). */
-s32 InverseScaleYByEntityPowerup(SpriteEntity *e, s32 value) {
-    return (value << 16) / e->base.scalePowerupY;
-}
+INCLUDE_ASM("build/cxx", InverseScaleYByEntityPowerup); /* src/cxx/anim_basics.cc */
 
 /* Inverse-scale a single X coordinate by scalePowerupX (+0x58). */
-s32 InverseScaleXByEntityPowerup(SpriteEntity *e, s32 value) {
-    return (value << 16) / e->base.scalePowerupX;
-}
+INCLUDE_ASM("build/cxx", InverseScaleXByEntityPowerup); /* src/cxx/anim_basics.cc */
 
 /* Copies 8 bytes from src+0x38 into dst -- the render-bounds block
  * (renderOffsetX/Y + renderWidth/Height). Returns dst. "Snapshot the
  * sprite's render bbox" helper. */
-Vec4s16 *CopyEntityRenderBounds(Vec4s16 *dst, Entity *src) {
-    __builtin_memcpy(dst, &src->renderOffsetX, 8);
-    return dst;
-}
+INCLUDE_ASM("build/cxx", CopyEntityRenderBounds); /* src/cxx/anim_basics.cc */
 
 /* The public "where is this entity Y" query. Dispatches through the
  * moveCallbackY FSM slot (+0x2C/+0x30) so the answer respects any
@@ -840,102 +396,28 @@ Vec4s16 *CopyEntityRenderBounds(Vec4s16 *dst, Entity *src) {
  * back to the raw worldY (+0x6A) if no callback is installed. Adds the
  * marker low s16 as an offset before calling. Same FSM-slot dispatch +
  * register-pin match as TransformYCoord, but val is the loaded worldY. */
-typedef s16 (*XformCB)();
-typedef struct { s32 arg; XformCB fn; } XformSlot;
 
-s16 GetEntityYPosition(Entity *e) {
-    s16 m = ((s16 *)&e->moveMarkerY)[1];
-    s32 val = *(u16 *)&e->worldY;
-    FSM_REG(XformCB, fn, "$6"); /* $a2 home */
-    FSM_REG(XformCB, ft, "$9"); /* $t1 then-fn (relays) */
-    FSM_REG(s32, r, "$2");      /* $v0 home: forces move v0,a1; sll v0,v0 */
-    s32 arg;
-    s32 adj;
-    s32 lo;
-    s16 s;
-    if (m != 0) {
-        s = m;
-        if (s > 0) {
-            XformSlot *base =
-                *(XformSlot **)((u8 *)e + *(s16 *)&e->moveCallbackY);
-            arg = base[s - 1].arg;
-            ft = base[s - 1].fn;
-            FSM_RELAY(fn, ft); /* emits move $a2,$t1 */
-        } else {
-            fn = (XformCB)e->moveCallbackY;
-        }
-        lo = ((s16 *)&e->moveMarkerY)[0];
-        if (s > 0) {
-            adj = (s16)arg + lo;
-        } else {
-            adj = lo;
-        }
-        return (s16)fn((u8 *)e + adj, (s16)val);
-    }
-    r = val;
-    FSM_KEEP_LIVE(r); /* materialize r in $v0 -> sll v0,v0 */
-    return (s16)r;
-}
+INCLUDE_ASM("build/cxx", GetEntityYPosition); /* src/cxx/anim_basics.cc */
 
 /* The public "where is this entity X" query. Mirror of GetEntityYPosition
  * over the moveCallbackX FSM slot (+0x24/+0x28); returns the raw worldX
  * (+0x68) when no callback is installed. */
-s16 GetEntityXPosition(Entity *e) {
-    s16 m = ((s16 *)&e->moveMarkerX)[1];
-    s32 val = *(u16 *)&e->worldX;
-    FSM_REG(XformCB, fn, "$6"); /* $a2 home */
-    FSM_REG(XformCB, ft, "$9"); /* $t1 then-fn (relays) */
-    FSM_REG(s32, r, "$2");      /* $v0 home: forces move v0,a1; sll v0,v0 */
-    s32 arg;
-    s32 adj;
-    s32 lo;
-    s16 s;
-    if (m != 0) {
-        s = m;
-        if (s > 0) {
-            XformSlot *base =
-                *(XformSlot **)((u8 *)e + *(s16 *)&e->moveCallbackX);
-            arg = base[s - 1].arg;
-            ft = base[s - 1].fn;
-            FSM_RELAY(fn, ft); /* emits move $a2,$t1 */
-        } else {
-            fn = (XformCB)e->moveCallbackX;
-        }
-        lo = ((s16 *)&e->moveMarkerX)[0];
-        if (s > 0) {
-            adj = (s16)arg + lo;
-        } else {
-            adj = lo;
-        }
-        return (s16)fn((u8 *)e + adj, (s16)val);
-    }
-    r = val;
-    FSM_KEEP_LIVE(r); /* materialize r in $v0 -> sll v0,v0 */
-    return (s16)r;
-}
+INCLUDE_ASM("build/cxx", GetEntityXPosition); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns worldY at +0x6A (raw, no callback dispatch). */
-s16 GetEntityWorldYRaw(SpriteEntity *e) {
-    return e->base.worldY;
-}
+INCLUDE_ASM("build/cxx", GetEntityWorldYRaw); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns worldX at +0x68 (raw, no callback dispatch). */
-s16 GetEntityWorldXRaw(SpriteEntity *e) {
-    return e->base.worldX;
-}
+INCLUDE_ASM("build/cxx", GetEntityWorldXRaw); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns spriteContext at +0x34 (entity's BasicEntity render
  * context, i.e. the +0x10-byte sprite buffer used by the renderer). */
-s32 GetEntitySpriteContext(SpriteEntity *e) {
-    return (s32)e->base.spriteContext;
-}
+INCLUDE_ASM("build/cxx", GetEntitySpriteContext); /* src/cxx/anim_basics.cc */
 
 /* Installs an 8-byte [marker, fn] pair into the moveCallbackY FSM slot
  * at entity+0x2C/+0x30. Subsequent GetEntityYPosition / TransformYCoord
  * calls will route through this callback. */
-void SetEntityMoveCallbackY(SpriteEntity *e, S32Pair val) {
-    *(S32Pair *)&e->base.moveMarkerY = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityMoveCallbackY); /* src/cxx/anim_basics.cc */
 
 /* Y-coordinate transformer. Dispatches an arbitrary Y value through the
  * moveCallbackY FSM slot (+0x2C/+0x30) and returns the transformed value;
@@ -949,80 +431,20 @@ void SetEntityMoveCallbackY(SpriteEntity *e, S32Pair val) {
  * a volatile barrier on `ft` to block the coalesce, and a separate `s16 s = m;`
  * to route the survivor through $v0. The 2-arg callback signature
  * (s16 (*)(u8*, s16)) and the s16 passthrough/return are the only differences. */
-s16 TransformYCoord(Entity *e, s16 val) {
-    s16 m = ((s16 *)&e->moveMarkerY)[1];
-    FSM_REG(XformCB, fn, "$6"); /* $a2 home */
-    FSM_REG(XformCB, ft, "$9"); /* $t1 then-fn (relays) */
-    s32 arg;
-    s32 adj;
-    s32 lo;
-    s16 s;
-    if (m != 0) {
-        s = m;
-        if (s > 0) {
-            XformSlot *base =
-                *(XformSlot **)((u8 *)e + *(s16 *)&e->moveCallbackY);
-            arg = base[s - 1].arg;
-            ft = base[s - 1].fn;
-            FSM_RELAY(fn, ft); /* emits move $a2,$t1 */
-        } else {
-            fn = (XformCB)e->moveCallbackY;
-        }
-        lo = ((s16 *)&e->moveMarkerY)[0];
-        if (s > 0) {
-            adj = (s16)arg + lo;
-        } else {
-            adj = lo;
-        }
-        return (s16)fn((u8 *)e + adj, (s16)val);
-    }
-    return val;
-}
+INCLUDE_ASM("build/cxx", TransformYCoord); /* src/cxx/anim_basics.cc */
 
 /* Installs an 8-byte [marker, fn] pair into the moveCallbackX FSM slot
  * at entity+0x24/+0x28. Counterpart to SetEntityMoveCallbackY for the X axis. */
-void SetEntityMoveCallbackX(SpriteEntity *e, S32Pair val) {
-    *(S32Pair *)&e->base.moveMarkerX = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityMoveCallbackX); /* src/cxx/anim_basics.cc */
 
 /* X-coordinate transformer; mirror of TransformYCoord over the
  * moveCallbackX FSM slot (+0x24/+0x28). Same register-pinning match recipe. */
-s16 TransformXCoord(Entity *e, s16 val) {
-    s16 m = ((s16 *)&e->moveMarkerX)[1];
-    FSM_REG(XformCB, fn, "$6"); /* $a2 home */
-    FSM_REG(XformCB, ft, "$9"); /* $t1 then-fn (relays) */
-    s32 arg;
-    s32 adj;
-    s32 lo;
-    s16 s;
-    if (m != 0) {
-        s = m;
-        if (s > 0) {
-            XformSlot *base =
-                *(XformSlot **)((u8 *)e + *(s16 *)&e->moveCallbackX);
-            arg = base[s - 1].arg;
-            ft = base[s - 1].fn;
-            FSM_RELAY(fn, ft); /* emits move $a2,$t1 */
-        } else {
-            fn = (XformCB)e->moveCallbackX;
-        }
-        lo = ((s16 *)&e->moveMarkerX)[0];
-        if (s > 0) {
-            adj = (s16)arg + lo;
-        } else {
-            adj = lo;
-        }
-        return (s16)fn((u8 *)e + adj, (s16)val);
-    }
-    return val;
-}
+INCLUDE_ASM("build/cxx", TransformXCoord); /* src/cxx/anim_basics.cc */
 
 /* Installs an 8-byte [marker, fn] pair into the renderCallback FSM slot
  * at entity+0x1C/+0x20. The function called by
  * InvokeEntityRenderCallback / the render-list walker each frame. */
-void SetEntityRenderCallbackSlot(SpriteEntity *e, S32Pair val) {
-    *(S32Pair *)&e->base.renderMarker = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityRenderCallbackSlot); /* src/cxx/anim_basics.cc */
 
 /* Dispatches the entity's render callback through the FSM slot at
  * +0x1C/+0x20: resolves the marker (direct call or slot-table entry),
@@ -1039,69 +461,29 @@ void SetEntityRenderCallbackSlot(SpriteEntity *e, S32Pair val) {
  *     in the `j` delay slot instead of a direct load into $a1.
  *   - the separate `s16 s = m;` copy reproduces the survivor routed through
  *     $v0 first (`move $v0,$a1; move $t0,$v0`) rather than straight to $t0. */
-void InvokeEntityRenderCallback(Entity *e, RenderCB a1_, s32 a2, RenderCB a3_) {
-    s16 m = ((s16 *)&e->renderMarker)[1];
-    FSM_REG(RenderCB, fn, "$5"); /* $a1 home */
-    FSM_REG(RenderCB, ft, "$7"); /* $a3 then-fn (relays) */
-    s32 adj;
-    s32 lo;
-    s16 s;
-    if (m == 0) {
-        return;
-    }
-    s = m;
-    if (s > 0) {
-        RenderFrameSlot *base =
-            *(RenderFrameSlot **)((u8 *)e + *(s16 *)&e->renderCallback);
-        a2 = base[s - 1].arg;
-        ft = base[s - 1].fn;
-        FSM_RELAY(fn, ft); /* emits move $a1,$a3 */
-    } else {
-        fn = (RenderCB)e->renderCallback;
-    }
-    lo = ((s16 *)&e->renderMarker)[0];
-    if (s > 0) {
-        adj = (s16)a2 + lo;
-    } else {
-        adj = lo;
-    }
-    fn((Entity *)((u8 *)e + adj), fn, a2, ft);
-}
+INCLUDE_ASM("build/cxx", InvokeEntityRenderCallback); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns the low 16 bits of moveMarkerY at +0x2C as u16
  * (the FSM marker's offset half). */
-u16 GetEntityMoveMarkerYOffset(SpriteEntity *e) {
-    return e->base.moveMarkerY;
-}
+INCLUDE_ASM("build/cxx", GetEntityMoveMarkerYOffset); /* src/cxx/anim_basics.cc */
 
 /* Empty function (jr ra / nop). Acts as a no-op tick/event slot;
  * compiled body intentionally bare so dispatch sites that always call
  * the slot have a safe default. */
-void NopStub_800207d4(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_800207d4); /* src/cxx/anim_basics.cc */
 
 /* Empty function (jr ra / nop). Second of two no-op default slots
  * adjacent in the rom; likely installed in a different vtable entry. */
-void NopStub_800207dc(void) {
-}
-
-void FreeEntityNoTeardown_80020818(Entity *entity, s32 size);
+INCLUDE_ASM("build/cxx", NopStub_800207dc); /* src/cxx/anim_basics.cc */
 
 /* Minimal entity destructor: swap the vtable at +0x18 to Destroyed and,
  * if flag bit 0 is set, free the body via FreeEntityNoTeardown_80020818.
  * Used by entities that hold no owned resources beyond their own struct
  * (HUD helpers, particle slots, etc.). */
-void EntityDestructor_Simple(Entity *entity, s32 flags) {
-    entity->collisionVtable = (void *)g_EntityVtable_Destroyed;
-    if (flags & 1) {
-        FreeEntityNoTeardown_80020818(entity, 0x1C);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_Simple); /* src/cxx/anim_basics.cc */
 
 /* Thin shim around FreeFromHeap(g_pBlbHeapBase, entity, 0, 0). The
  * `size` arg is ignored -- naming reflects that it doesn't run any
  * destructor chain, just releases the bytes. Tail end of
  * EntityDestructor_Simple and friends. */
-void FreeEntityNoTeardown_80020818(Entity *entity, s32 size) {
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)entity, 0, 0);
-}
+INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_80020818); /* src/cxx/anim_basics.cc */

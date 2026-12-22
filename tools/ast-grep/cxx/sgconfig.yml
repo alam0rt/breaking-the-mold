@@ -1,0 +1,5 @@
+# Workarounds in matched C that stand in for C++. Separate from `make
+# lint-clarity` because `@hack` tags silence that one, and here tagged hacks are
+# the point. Run with: python3 tools/analysis/cxx_candidates.py
+ruleDirs:
+  - rules

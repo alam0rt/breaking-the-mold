@@ -1,0 +1,12 @@
+id: cxx-register-pin
+language: C
+severity: hint
+message: "Register pin: usually imitates what cc1plus does for a member-pointer call or an inline method."
+rule:
+  any:
+    - kind: call_expression
+      has: { field: function, regex: '^(FSM_REG|PSX_REG|FSM_REG_INIT)$' }
+    - kind: macro_type_specifier
+      regex: '^(FSM_REG|PSX_REG)'
+    - kind: declaration
+      regex: 'asm\("\$[0-9a-z]+"\)|PSX_REG\('

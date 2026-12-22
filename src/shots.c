@@ -1,72 +1,9 @@
 #include "common.h"
-#include "Game/anim_frame_events.h"
-#include "Game/asset_ids.h"
-#include "functions.h"
-#include "Game/callback_slot.h"
-#include "Game/fsm_dispatch.h"
-#include "Game/boss_entities.h"
-#include "Game/spracc_records.h"
-#include "globals.h"
+#include "Game/entity.h"
 
-extern void *g_pBlbHeapBase;
-extern void SetEntityFacingDirection(Entity *e, s32 dir);
-extern void EntitySetState(Entity *e, u32 marker, EntityCallback fn);
-extern void MonkeyMageState_Idle(Entity *e);
+INCLUDE_ASM("build/cxx", func_8004F098); /* src/cxx/shots_basics.cc */
 
-extern u8 D_8009C09C[];
-extern u8 D_8009C11C[];
-
-s16 func_8004F098(s32 arg0) {
-    char a;
-    s32 sign;
-    u32 t;
-    u32 new_var;
-    s32 r;
-    a = arg0;
-    sign = 0;
-    if ((u32)(a & 0xFF) >= 0x80) {
-        a = arg0 - 0x80;
-        sign = 1;
-    }
-    t = a & 0xFF;
-    if (t == 0x40) {
-        r = 0x100;
-    } else if (t < 0x40) {
-        r = D_8009C09C[t];
-    } else {
-        r = *(D_8009C11C - (new_var = t));
-    }
-    if ((sign & 0xFF) != 0) {
-        r = -r;
-    }
-    return (s16)r;
-}
-
-s16 func_8004F114(s32 arg0) {
-    char a;
-    s32 sign;
-    u32 t;
-    u32 new_var;
-    s32 r;
-    a = arg0 + 0x40;
-    sign = 0;
-    if ((u32)(a & 0xFF) >= 0x80) {
-        a = arg0 - 0x40;
-        sign = 1;
-    }
-    t = a & 0xFF;
-    if (t == 0x40) {
-        r = 0x100;
-    } else if (t < 0x40) {
-        r = D_8009C09C[t];
-    } else {
-        r = *(D_8009C11C - (new_var = t));
-    }
-    if ((sign & 0xFF) != 0) {
-        r = -r;
-    }
-    return (s16)r;
-}
+INCLUDE_ASM("build/cxx", func_8004F114); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", VectorToAngle); /* src/cxx/shots_homing.cc */
 
@@ -76,226 +13,56 @@ INCLUDE_ASM("build/cxx", ScaleBySine); /* src/cxx/shots_homing.cc */
 
 INCLUDE_ASM("build/cxx", VectorToAngle2); /* src/cxx/shots_homing.cc */
 
-extern s32 csqrt(s32 x);
-
-s32 CalculateVectorMagnitude(s16 x, s16 y) {
-    return (csqrt((x * x + y * y) << 12) << 4) >> 16;
-}
+INCLUDE_ASM("build/cxx", CalculateVectorMagnitude); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitScaledEntityWithSprite);
 
 INCLUDE_ASM("asm/nonmatchings/shots", ProjectileUpdateWithCleanup);
 
-void EntityMoveHorizontalByFacing(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 0xA;
-    } else {
-        x = *(u16 *)(e + 0x68) + 0xA;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
+INCLUDE_ASM("build/cxx", EntityMoveHorizontalByFacing); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitPhoenixHandProjectile);
 
-extern u8 D_800115A8[];
-void GenericEntityDestroyCallback(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115A8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", GenericEntityDestroyCallback); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", EnemyAIUpdateWithRandomization);
 
-s32 EntityEvent_ClearTargetOnDestroy(u8 *e, s32 eventId, s32 arg, s32 source) {
-    if ((eventId & 0xFFFF) == 0x1009) {
-        if (source == *(s32 *)(e + 0x108)) {
-            *(s32 *)(e + 0x108) = 0;
-        }
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", EntityEvent_ClearTargetOnDestroy); /* src/cxx/shots_basics.cc */
 
-s32 EntityEventHandler_TokenReleaseAndQueueTick(Entity *e, s32 eventId, s32 a2, s32 source) {
-    if ((eventId & 0xFFFF) == 0x1009) {
-        if (source == *(s32 *)((u8 *)e + 0x108)) {
-            *(s32 *)((u8 *)e + 0x108) = 0;
-        }
-    }
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", EntityEventHandler_TokenReleaseAndQueueTick); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", HomingProjectile_TrackTarget); /* src/cxx/shots_homing.cc */
 
 INCLUDE_ASM("build/cxx", FindNearestTargetEntity); /* src/cxx/shots_homing.cc */
 
-extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
+INCLUDE_ASM("build/cxx", PhoenixHandState_Fly); /* src/cxx/shots_basics.cc */
 
-void PhoenixHandState_Fly(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, 0x9158A0F6, 1);
-    fn = (void (*)())EntityEvent_ClearTargetOnDestroy;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-}
-
-void PhoenixHandState_Turn(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntityFacingDirection((Entity *)e, 2);
-    SetEntitySpriteId((Entity *)e, 0x9918A8E2, 1);
-    fn = (void (*)())EntityEventHandler_TokenReleaseAndQueueTick;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())PhoenixHandState_Fly;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", PhoenixHandState_Turn); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledSprite1);
 
 INCLUDE_ASM("asm/nonmatchings/shots", EnemyTickWithCollisionAndOffscreen);
 
-void MoveEntityForward5px(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 5;
-    } else {
-        x = *(u16 *)(e + 0x68) + 5;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
-
-extern u8 D_80011568[];
-extern u8 D_8009BBFC[];
-extern Entity *InitEntityWithSprite(Entity *e, u8 *sprites, s32 z, s16 x, s16 y);
-extern void HomingProjectileTick(Entity *e);
-extern void EntityTick_CollisionWithTimerTransition(Entity *e);
-extern s32 ScaleXByEntityScale(Entity *e, s16 x);
-extern s32 ScaleYByEntityScale(Entity *e, s16 y);
-extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+INCLUDE_ASM("build/cxx", MoveEntityForward5px); /* src/cxx/shots_basics.cc */
 
 /* Projectiles emitted by the green jumping skullmonkey. */
-Entity *InitProjectileWithTimer(Entity *e, s16 x, s16 y, s32 direction, s32 scale) {
-    RenderSpriteObj *spr;
-    PadSlot slot;
-    s16 m1;
-    s32 vx, vy;
-    void (*fn)();
-
-    InitEntityWithSprite(e, D_8009BBFC, 0x3C8, x, y);
-    e->collisionVtable = D_80011568;
-    do {} while (0);
-    fn = HomingProjectileTick;
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)&e->renderMarker = slot.s;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = EntityTick_CollisionWithTimerTransition;
-    *(CallbackSlot *)&e->tickMarker = slot.s;
-    if (scale != 0x10000) {
-        e->scaleRender = scale;
-        e->scaleRender2 = scale;
-        e->scalePowerupX = scale;
-        e->scalePowerupY = scale;
-        do {} while (0);
-        fn = (void (*)())ScaleXByEntityScale;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = fn;
-        *(CallbackSlot *)&e->moveMarkerX = slot.s;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = (void (*)())ScaleYByEntityScale;
-        *(CallbackSlot *)&e->moveMarkerY = slot.s;
-    }
-    spr = e->spriteContext;
-    vx = spr->vramX;
-    vy = spr->vramY;
-    spr->tpage = GetTPage(spr->colorMode, 1, vx & ~0x3F, vy & ~0xFF);
-    *(u16 *)((u8 *)e + 0x102) = 2;
-    ((u8 *)e)[0x100] = direction;
-    ((u8 *)e)[0x104] = 20;
-    *(u16 *)((u8 *)e + 0x106) = (rand() & 7) + 300;
-    ((u8 *)e)[0x108] = 0;
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitProjectileWithTimer); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", EntityTick_CollisionWithTimerTransition);
 
-s32 EntityCollision_ProcessQueueOnly(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", EntityCollision_ProcessQueueOnly); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", HomingProjectileTick); /* src/cxx/shots_homing.cc */
 
-void ProjectileDeactivate(u8 *e);
-s32 EntityCollision_ProcessQueueOnly();
+INCLUDE_ASM("build/cxx", ProjectileEnterActiveState); /* src/cxx/shots_basics.cc */
 
-void ProjectileEnterActiveState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    e[0x104] = 0xFF;
-    SetEntitySpriteId((Entity *)e, 0x9C6584D2, 1);
-    fn = (void (*)())EntityCollision_ProcessQueueOnly;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())ProjectileDeactivate;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-
-void ProjectileDeactivate(u8 *e) {
-    u8 *sc = *(u8 **)(e + 0x34);
-    sc[0xA] = 0;
-    e[0xF1] = 0;
-    e[0x108] = 1;
-}
+INCLUDE_ASM("build/cxx", ProjectileDeactivate); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledAnimated1);
 
 INCLUDE_ASM("build/cxx", ProjectileEntityTick); /* src/cxx/shots.cc */
 
-void ProjectileMoveHorizontal(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) - 5;
-    } else {
-        x = *(u16 *)(e + 0x68) + 5;
-    }
-    *(s16 *)(e + 0x68) = x;
-}
+INCLUDE_ASM("build/cxx", ProjectileMoveHorizontal); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitBadDog);
 
@@ -303,97 +70,13 @@ INCLUDE_ASM("build/cxx", EntityTick_WithParticleSpawn); /* src/cxx/foe_deaths.cc
 
 INCLUDE_ASM("build/cxx", HomingMissileTrackTarget); /* src/cxx/shots_homing.cc */
 
-extern void ApplyAnimationPositionOffsets();
-extern void BadDogState_Idle();
-extern void EntityEventHandlerIdle();
-void BadDogState_Shot3(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_3, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-void BadDogState_Shot1(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
-void BadDogState_Shot2(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())ApplyAnimationPositionOffsets;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_SHOT_2, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", BadDogState_Shot3); /* src/cxx/shots_basics.cc */
+INCLUDE_ASM("build/cxx", BadDogState_Shot1); /* src/cxx/shots_basics.cc */
+INCLUDE_ASM("build/cxx", BadDogState_Shot2); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", BadDogState_Idle); /* src/cxx/foe_deaths.cc */
 
-extern void HomingMissileTrackTarget();
-void BadDogState_Bite(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())HomingMissileTrackTarget;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x1C) = slot.s;
-    } while (0);
-    fn = (void (*)())EntityEventHandlerIdle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_BAD_DOG_BITE, 1);
-    fn = (void (*)())BadDogState_Idle;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", BadDogState_Bite); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitHomingProjectileEntity);
 
@@ -435,200 +118,43 @@ INCLUDE_ASM("build/cxx", BouncingProjectileTick); /* src/cxx/path_shot.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallRegular);
 
-extern u8 D_80011468[];
-void DestroySoundEntity(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011468;
-    StopSPUVoice(*(s32 *)(e + 0x100));
-    *(s32 *)(e + 0x100) = -1;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroySoundEntity); /* src/cxx/shots_basics.cc */
 
-extern u32 D_800A5CB8 asm("D_800A5CB8");
-extern EntityCallback D_800A5CBC asm("D_800A5CBC");
-void EntityCollisionStateChange(u8 *e) {
-    EntityUpdateCallback((Entity *)e);
-    if (CollisionCheckWrapper((Entity *)e, 2, 0x1000, 1)) {
-        EntitySetState((Entity *)e, D_800A5CB8, D_800A5CBC);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityCollisionStateChange); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", FallingSoundEntityTick);
 
-s32 JoeHeadJoeEventHandler(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeEventHandler); /* src/cxx/shots_basics.cc */
 
-extern void JoeHeadJoeBallStartRolling();
-
-void JoeHeadJoeBallRegularInitState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
-    fn = (void (*)())JoeHeadJoeEventHandler;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())EntityCollisionStateChange;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())JoeHeadJoeBallStartRolling;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeBallRegularInitState); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeBallStartRolling);
 
-void JoeHeadJoeBallStopSound(u8 *e) {
-    StopSPUVoice(*(s32 *)(e + 0x100));
-    *(s32 *)(e + 0x100) = -1;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeBallStopSound); /* src/cxx/shots_basics.cc */
 
-extern void JoeHeadJoeState_HideAndNotifyGameState();
-
-void JoeHeadJoeState_EnterCollisionState(u8 *e) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    SetEntitySpriteId((Entity *)e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
-    fn = (void (*)())JoeHeadJoeEventHandler;
-    __asm__ __volatile__("" : : "r"(fn));
-    m1 = -1;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    fn = (void (*)())EntityCollisionStateChange;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x00) = slot.s;
-    fn = (void (*)())JoeHeadJoeState_HideAndNotifyGameState;
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeState_EnterCollisionState); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeState_HideAndNotifyGameState); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallSpiky);
 
-extern u8 D_80011448[];
-void JoeHeadJoeDestroyCallback(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011448;
-    StopSPUVoice(*(s32 *)(e + 0x104));
-    *(s32 *)(e + 0x104) = -1;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeDestroyCallback); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithSoundPanning);
 
-void JoeHeadJoeUpdatePosition(u8 *e) {
-    s16 x;
-    if (e[0x74] != 0) {
-        x = *(u16 *)(e + 0x68) + e[0x100];
-    } else {
-        x = *(u16 *)(e + 0x68) - e[0x100];
-    }
-    *(s16 *)(e + 0x68) = x;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeUpdatePosition); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitJoeHeadJoeBallSpecial);
 
-extern s32 CollisionCheckWrapper(Entity *e, s32 a1, s32 a2, s32 a3);
-void JoeHeadJoeTickWithCollision(u8 *e) {
-    EntityUpdateCallback((Entity *)e);
-    CollisionCheckWrapper((Entity *)e, 2, 0x1000, 2);
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithCollision); /* src/cxx/shots_basics.cc */
 
-s32 JoeHeadJoeEventHandler2(Entity *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue(e);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeEventHandler2); /* src/cxx/shots_basics.cc */
 
-extern u32 D_800A5CD8 asm("D_800A5CD8");
-extern EntityCallback D_800A5CDC asm("D_800A5CDC");
-s32 JoeHeadJoeEventWithStateTransition(u8 *e, s32 eventId, s32 a2, s32 a3) {
-    if ((eventId & 0xFFFF) == 2) {
-        EntityProcessCallbackQueue((Entity *)e);
-    }
-    if ((eventId & 0xFFFF) == 0x1001) {
-        EntitySetState((Entity *)e, D_800A5CD8, D_800A5CDC);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeEventWithStateTransition); /* src/cxx/shots_basics.cc */
 
-extern void JoeHeadJoeState_IdleAfterCollision();
-void JoeHeadJoeState_CollisionTick(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())JoeHeadJoeTickWithCollision;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x0) = slot.s;
-    } while (0);
-    fn = (void (*)())JoeHeadJoeEventWithStateTransition;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
-    fn = (void (*)())JoeHeadJoeState_IdleAfterCollision;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeState_CollisionTick); /* src/cxx/shots_basics.cc */
 
-extern void JoeHeadJoeClearChildFlag();
-
-void JoeHeadJoeState_IdleAfterCollision(u8 *e) {
-    TripadSlot slot;
-    s16 m1;
-    void (*fn)();
-    do {
-        fn = (void (*)())EntityUpdateCallback;
-        __asm__ __volatile__("" : : "r"(fn));
-        m1 = -1;
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = fn;
-        *(CallbackSlot *)(e + 0x00) = slot.s;
-    } while (0);
-    fn = (void (*)())JoeHeadJoeEventHandler2;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x08) = slot.s;
-    SetEntitySpriteId((Entity *)e, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
-    fn = (void (*)())JoeHeadJoeClearChildFlag;
-    __asm__ __volatile__("" : : "r"(fn));
-    slot.s.markerLo = 0;
-    slot.s.markerHi = m1;
-    slot.s.fn = fn;
-    *(CallbackSlot *)(e + 0x98) = slot.s;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeState_IdleAfterCollision); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeClearChildFlag); /* src/cxx/shots.cc */
 
@@ -636,33 +162,13 @@ INCLUDE_ASM("asm/nonmatchings/shots", InitConditionalStateEntity);
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithOffscreenCheck);
 
-void JoeHeadJoeApplyGravity(u8 *e) {
-    s32 vel;
-    s32 pos;
-    vel = *(s32 *)(e + 0x100) + 0x2000;
-    *(s32 *)(e + 0x100) = vel;
-    if (0x40000 < vel) {
-        *(s32 *)(e + 0x100) = 0x40000;
-    }
-    pos = ((s32)*(s16 *)(e + 0x6A) << 16) + *(u16 *)(e + 0x6E) + *(s32 *)(e + 0x100);
-    *(s16 *)(e + 0x6A) = pos >> 16;
-    *(s16 *)(e + 0x6E) = pos;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeApplyGravity); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitNegativeVelocityEntity);
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithPlayerMessage);
 
-void JoeHeadJoeApplyGravitySlow(u8 *e) {
-    s32 pos;
-    s32 vel;
-    pos = ((s32)*(s16 *)(e + 0x6A) << 16) + *(u16 *)(e + 0x6E);
-    vel = *(s32 *)(e + 0x100) + 0x1000;
-    pos += vel;
-    *(s32 *)(e + 0x100) = vel;
-    *(s16 *)(e + 0x6A) = pos >> 16;
-    *(s16 *)(e + 0x6E) = pos;
-}
+INCLUDE_ASM("build/cxx", JoeHeadJoeApplyGravitySlow); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/shots", InitEntity_ScaledSprite2);
 
@@ -670,162 +176,44 @@ INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeTickWithTimer);
 
 INCLUDE_ASM("asm/nonmatchings/shots", JoeHeadJoeApplyPhysicsWithBounce);
 
-extern u8 D_800113C8[];
-void EntityDestroyCallback_Vt800113C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800113C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800113C8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800113E8[];
-void EntityDestroyCallback_Vt800113E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800113E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800113E8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011408[];
-void EntityDestroyCallback_Vt80011408(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011408;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011408); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011428[];
-void EntityDestroyCallback_Vt80011428(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011428;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011428); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011488[];
-void EntityDestroyCallback_Vt80011488(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011488;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011488); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800114A8[];
-void EntityDestroyCallback_Vt800114A8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114A8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800114A8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800114C8[];
-void EntityDestroyCallback_Vt800114C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800114C8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800114E8[];
-void EntityDestroyCallback_Vt800114E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800114E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800114E8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011508[];
-void EntityDestroyCallback_Vt80011508(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011508;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011508); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800115E8[];
-void EntityDestroyCallback_Vt800115E8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800115E8); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011548[];
-void EntityDestroyCallback_Vt80011548(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011548;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011548); /* src/cxx/shots_basics.cc */
 
-void EntityDestroyCallback_Vt80011568(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011568;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011568); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011588[];
-void EntityDestroyCallback_Vt80011588(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011588;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011588); /* src/cxx/shots_basics.cc */
 
-extern u8 D_800115C8[];
-void EntityDestroyCallback_Vt800115C8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115C8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800115C8); /* src/cxx/shots_basics.cc */
 
-void EntityDestroyCallback_Vt800115E8_800556b8(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_800115E8;
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt800115E8_800556b8); /* src/cxx/shots_basics.cc */
 
-void NopStub_8005571c(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_8005571c); /* src/cxx/shots_basics.cc */
 
-void NopStub_80055724(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_80055724); /* src/cxx/shots_basics.cc */
 
-extern u8 D_80011608[];
-extern void FreeEntityNoTeardown_80055760(u8 *e, s32 arg);
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011608); /* src/cxx/shots_basics.cc */
 
-void EntityDestroyCallback_Vt80011608(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011608;
-    if (flags & 1) {
-        FreeEntityNoTeardown_80055760(e, 0x1C);
-    }
-}
+INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_80055760); /* src/cxx/shots_basics.cc */
 
-void FreeEntityNoTeardown_80055760(u8 *e, s32 arg) {
-    FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-}
-
-extern void ClayballIndicatorWaitTick();
-extern void ClayballIndicatorEventHandler();
-extern void MonkeyMageState_Idle();
 extern void PhoenixHandState_Fly();
 extern void PhoenixHandState_Turn();
 extern void ProjectileEnterActiveState();
@@ -834,9 +222,11 @@ extern void BadDogState_Shot1();
 extern void BadDogState_Shot2();
 extern void BadDogState_Bite();
 extern void JoeHeadJoeBallRegularInitState();
+extern void JoeHeadJoeState_HideAndNotifyGameState();
 extern void JoeHeadJoeState_EnterCollisionState();
 extern void JoeHeadJoeBallStopSound();
 extern void JoeHeadJoeState_CollisionTick();
+extern void JoeHeadJoeState_IdleAfterCollision();
 u32 D_800A5C70[2] asm("D_800A5C70") = {0x32444E45, 0x00000000};
 u32 D_800A5C78 asm("D_800A5C78") = 0xFFFF0000;
 EntityCallback D_800A5C7C asm("D_800A5C7C") = (EntityCallback)PhoenixHandState_Fly;
