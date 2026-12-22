@@ -38,7 +38,7 @@ s32 CheckTileCollisionOverride(PlayerEntity *entity, u8 *tile);
  * PlayerTickCallback, position/scale callbacks, and seeds soundHandle
  * (+0x174) to -1.
  */
-INCLUDE_ASM("asm/nonmatchings/player", CreatePlayerEntity);
+INCLUDE_ASM("build/cxx", CreatePlayerEntity); /* src/cxx/player_create.cc */
 
 /*
  * Probes the (up to 7) per-pose player sprite contexts via

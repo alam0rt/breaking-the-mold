@@ -8,6 +8,11 @@
  * @symbol __7HamsterP9SpawnInfo   InitHamsterCollectible
  * @symbol _vt.9PhartHead          D_80010770
  * @symbol __9PhartHeadP9SpawnInfo InitPhartHeadCollectible
+ * @symbol _._6Entity              DestroyEntityAndFreeMemory
+ * @symbol _vt.14CheckpointFlag    D_800107D0
+ * @symbol __14CheckpointFlagP9SpawnInfo InitCheckpointFlag
+ * @const CheckpointFlagState_Checked D_800A59A8
+ * @const CheckpointFlagState_Unchecked D_800A59B0
  */
 #include "game.hh"
 
@@ -108,4 +113,32 @@ PhartHead::PhartHead(SpawnInfo *i) : PathPickup(0x8C510186, i, 0) {
     second->SetTick((TickFn)&PathPickup::Update);
     second->ctx->Setup(0, 0x20, 0x60, 0x30, 0x3E0);
     AddEntityToSortedRenderList(g_pGameState, second);
+}
+
+extern "C" { u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y); extern u32 D_8009B214[]; }
+
+/* Stands on the ground, and is already reached if the player last restarted here. */
+struct CheckpointFlag : PathPickup {
+    u8 reached, p121;                       /* 120 */
+    void Tick() asm("CheckpointSwampTickCallback");
+    void Reached() asm("CheckpointFlagState_Checked");
+    void Waiting() asm("CheckpointFlagState_Unchecked");
+    CheckpointFlag(SpawnInfo *i);
+};
+CheckpointFlag::CheckpointFlag(SpawnInfo *i) : PathPickup(D_8009B214, i) {
+    mask = 0;
+    x = Unscale(info->x + 8, scaleX);
+    y = Unscale(info->y + 0x10, scaleY);
+    SetTick((TickFn)&CheckpointFlag::Tick);
+    u8 t = EntityApplyMovementCallbacks(this, x, y + 2);
+    if (t != 0 && t < 0x3C) {
+        s16 wy = ToWorldY(y + 2);
+        y = Unscale((wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, t, WorldX()), scaleY);
+        if (scaleX == 0xC000 && ((y & 3) == 1 || (y & 3) == 2)) y++;
+    }
+    Point at = g_pGameState->checkpoint;
+    reached = at.x == ToWorldX(x) && at.y == ToWorldY(y);
+    p121 = 1;
+    if (reached) EntitySetState(this, (TickFn)&CheckpointFlag::Reached);
+    else EntitySetState(this, (TickFn)&CheckpointFlag::Waiting);
 }

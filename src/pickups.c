@@ -338,10 +338,8 @@ void CollectibleClaySingleTickCallback(InteractiveDecorEntity *e) {
  * FSM (jalr through the +0x24/+0x28/+0x2C/+0x30 transform slots), a slope-height
  * check (GetSlopeHeightAtSubpixel), and EntitySetState to the checked or unchecked state
  * (D_800A59A8/.. or D_800A59B0/..).
- * SHELVED (not attempted): too large/complex for the loop — signed-div trap guards
- * (need per-TU --expand-div), the known-hard FSM-slot jalr dispatch family, and
- * slope physics. Sprite list recorded above for viewer coverage. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitCheckpointFlag);
+ */
+INCLUDE_ASM("build/cxx", InitCheckpointFlag); /* src/cxx/pickups.cc */
 
 INCLUDE_ASM("asm/nonmatchings/pickups", CheckpointSwampTickCallback);
 

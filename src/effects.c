@@ -199,7 +199,7 @@ void DestroyCompoundEntity(CompoundEntity *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", SetupAlternateEntitySpriteContext);
+INCLUDE_ASM("build/cxx", SetupAlternateEntitySpriteContext); /* src/cxx/effects_path.cc */
 
 void EntityTickWithSpawnBoundsCheck(SpawnBoundsEffectEntity *e) {
     EntityUpdateCallback((Entity *)e);
