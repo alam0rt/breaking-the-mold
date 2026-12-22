@@ -129,7 +129,7 @@ u32 MultiPartEntityMessageHandler(MultiPartEffectEntity *e, s32 event) {
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitHUDIconEntity);
 
-INCLUDE_ASM("asm/nonmatchings/effects", Render_RotatingStarEffect);
+INCLUDE_ASM("build/cxx", Render_RotatingStarEffect); /* src/cxx/effects_star.cc */
 
 INCLUDE_ASM("build/cxx", InitPathFollowEntity); /* src/cxx/effects_path.cc */
 
@@ -144,7 +144,7 @@ void DestroyPathFollowEntity(PathFollowResourceEntity *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderPathEntitySegments);
+INCLUDE_ASM("build/cxx", RenderPathEntitySegments); /* src/cxx/effects_strips.cc */
 
 INCLUDE_ASM("build/cxx", InitPathFollowEntityAlt); /* src/cxx/effects_path.cc */
 
@@ -158,7 +158,7 @@ void EntityDestructor_WithTextureAndMemory(EntityWithTextureMemory *e, s32 flags
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderRopeSegments);
+INCLUDE_ASM("build/cxx", RenderRopeSegments); /* src/cxx/effects_strips.cc */
 
 Entity *InitEntityWithCallbackVtable(Entity *e, s16 val) {
     InitBasicEntityWithVtable(e, val);
@@ -481,7 +481,7 @@ RippleExpandEntity *InitRippleExpandEffect(RippleExpandEntity *e, s32 color) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderRippleExpandEffect);
+INCLUDE_ASM("build/cxx", RenderRippleExpandEffect); /* src/cxx/effects_ripple.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitScaledMenuEntityWithChild);
 

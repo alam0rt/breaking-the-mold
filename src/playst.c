@@ -82,7 +82,7 @@ void PlayerNotifyEntityRelease(PlayerEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessTileCollision);
+INCLUDE_ASM("build/cxx", PlayerProcessTileCollision); /* src/cxx/player_zones.cc */
 
 /* Fires one player shot. Called on the SHOOT_PROJECTILE animation event. X is
  * offset +/-0x14 by facing, Y by shotOffsetY. The projectile sprite is
