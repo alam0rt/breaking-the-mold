@@ -34,7 +34,7 @@ the player's current mode.
 |---------|------|------|
 | 0x80066CE0 | `PlayerStateInit_Idle` | Respawn state |
 | 0x8006A310 | `PlayerState_HideAndClearBounce` | Special mode |
-| 0x8006864C | `PlayerStateInit_Fall` | Normal gameplay (main) |
+| 0x8006864C | `PlayerStateInit_Fall` | Fall (`SQ_KLAY_FALL`). |
 | 0x8006AE0C | `PlayerState_SetupBounceRight` | Alt state |
 
 ### PlayerState_* handlers (16)
@@ -45,20 +45,20 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 
 | State | Table slot | Description |
 |-------|------------|-------------|
-| `PlayerStateInit_Land` | 0x800a5ef0 | Idle, no input |
-| `PlayerStateInit_RunStart` | 0x800a5e14 | Horizontal walk (+x) |
-| `PlayerStateInit_Turn` | 0x800a5e1c | Horizontal walk (-x) |
-| `PlayerStateInit_RunStartFromTurn` | 0x800a5dd4 | Run-speed locomotion |
+| `PlayerStateInit_Land` | 0x800a5ef0 | Land (`SQ_KLAY_LAND_NORMAL` / `_LAND_FROM_FALL`). |
+| `PlayerStateInit_RunStart` | 0x800a5e14 | Start running (`SQ_KLAY_RUN_START`). |
+| `PlayerStateInit_Turn` | 0x800a5e1c | Turn around (`SQ_KLAY_TURN`). |
+| `PlayerStateInit_RunStartFromTurn` | 0x800a5dd4 | Start running after a turn (`SQ_KLAY_RUN_START`). |
 | `PlayerState_QuickTurn` | 0x800a5d5c | Direction reversal animation |
-| `PlayerStateInit_RunFast` | 0x800a5e54 | Rising jump |
-| `PlayerStateInit_ContinueShootRunning` | 0x800a5e0c | Peak of jump |
-| `PlayerStateInit_Run` | 0x800a5e5c | Falling (any cause) |
+| `PlayerStateInit_RunFast` | 0x800a5e54 | Run fast (`SQ_KLAY_RUN_FAST`). |
+| `PlayerStateInit_ContinueShootRunning` | 0x800a5e0c | Shot in progress, now running (`SQ_KLAY_SHOOT_RUNNING`). |
+| `PlayerStateInit_Run` | 0x800a5e5c | Run (`SQ_KLAY_RUN_NORMAL`). |
 | `PlayerState_LandingFromRide` | 0x800a5ee0 | Dismount transition |
-| `PlayerStateInit_Jump` | 0x800a5db4 | Item collect animation |
-| `PlayerStateInit_ShootJumping` | 0x800a5e6c | Idle variant |
-| `PlayerStateInit_ContinueShootStandingFromAir` | 0x800a5ee8 | Context-specific move |
-| `PlayerStateInit_ContinueShootStandingFromRun` | 0x800a5e44 | Context-specific move |
-| `PlayerStateInit_EnterLevel` | 0x800a5dc4 | Leaving checkpoint |
+| `PlayerStateInit_Jump` | 0x800a5db4 | Jump (`SQ_KLAY_JUMP_NORMAL`). |
+| `PlayerStateInit_ShootJumping` | 0x800a5e6c | Shoot in the air (`SQ_KLAY_SHOOT_JUMPING`). |
+| `PlayerStateInit_ContinueShootStandingFromAir` | 0x800a5ee8 | Shot in progress, landed. |
+| `PlayerStateInit_ContinueShootStandingFromRun` | 0x800a5e44 | Shot in progress, stopped running. |
+| `PlayerStateInit_EnterLevel` | 0x800a5dc4 | Appear at level start or teleporter arrival (`SQ_KLAY_ENTER_LEVEL`). |
 | `PlayerState_LevelExitTeleporter` | 0x800a5dbc | Portal exit |
 | `PlayerState_Death` | 0x800a5d84 | Death animation |
 
@@ -74,7 +74,7 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 | — | `PlayerProcessBounceCollision` | Bounce-physics resolution |
 | — | `PlayerCallback_HandleMovementAndCollision` | Movement integrator |
 | — | `PlayerBounceCallback_Primary` | Primary bounce state handler |
-| — | `PlayerStateInit_Hurt` | Configure bounce-state animation |
+| — | `PlayerStateInit_Hurt` | Hurt (`SQ_KLAY_HURT_NORMAL`). |
 
 ---
 

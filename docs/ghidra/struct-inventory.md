@@ -530,11 +530,11 @@ Action: labeled `0x800907EC` as `g_BlbHeapBase` with plate comment. The "+0xA084
 | Slot addr | Fn ptr | Name |
 |-----------|--------|------|
 | `0x800a5988` | `PlatformRideComplete` | menu HUD ride exit |
-| `0x800a5d30` | `PlayerStateInit_Fall` | player physics step |
-| `0x800a5db0` | `PlayerStateInit_Jump` | item pickup state |
+| `0x800a5d30` | `PlayerStateInit_Fall` | Fall (`SQ_KLAY_FALL`). |
+| `0x800a5db0` | `PlayerStateInit_Jump` | Jump (`SQ_KLAY_JUMP_NORMAL`). |
 | `0x800a5db8` | `PlayerState_LevelExitTeleporter` | exit teleport |
-| `0x800a5e00` | `PlayerStateInit_ContinueShootJumping` | bounce init |
-| `0x800a5f04` | `PlayerState_ClearShooting` | in-air clear |
+| `0x800a5e00` | `PlayerStateInit_ContinueShootJumping` | Shot in progress, now airborne (`SQ_KLAY_SHOOT_JUMPING`). |
+| `0x800a5f04` | `PlayerState_ClearShooting` | Clears `isShooting`. |
 | `0x800a5f14` | `PlayerState_ClearBounceFlag` | bounce flag clear |
 | `0x800a5fbc` | `RunnEntityDamageEffect` | RUNN damage |
 
