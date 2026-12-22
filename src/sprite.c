@@ -19,7 +19,7 @@ BasicPrimObject *InitBasicEntityWithVtable(BasicPrimObject *p, u16 val) {
     return p;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sprite", PrepareSpriteVRAMSlotForContext);
+INCLUDE_ASM("build/cxx", PrepareSpriteVRAMSlotForContext); /* src/cxx/sprite.cc */
 
 /* InitSpriteContextDefaults @ 0x80015614 — zero-init a sprite render context +
  * install default vtable (+0xC), 1.0 scale (0x10000 @ +0x1C/+0x20), white tint
@@ -28,7 +28,7 @@ INCLUDE_ASM("build/cxx", InitSpriteContextDefaults); /* src/cxx/sprite.cc */
 
 INCLUDE_ASM("build/cxx", FreeTextureResource); /* src/cxx/sprite.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderSpriteOrScaledQuad);
+INCLUDE_ASM("build/cxx", RenderSpriteOrScaledQuad); /* src/cxx/sprite.cc */
 
 /* PSY-Q RECT (libgpu): 8-byte rectangle for VRAM transfers (same local
  * definition pattern as layer.c / effects.c). */
@@ -114,9 +114,9 @@ void UploadCLUTToVRAM(u8 *c, u16 *palette) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sprite", InitTilemapLayerRendering);
+INCLUDE_ASM("build/cxx", InitTilemapLayerRendering); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", FreeMultiAllocResource);
+INCLUDE_ASM("build/cxx", FreeMultiAllocResource); /* src/cxx/tile_grids.cc */
 
 void RenderTilemapLayerWithScroll(TilemapLayerRenderObject *e) {
     u8 idx;
@@ -128,23 +128,23 @@ void RenderTilemapLayerWithScroll(TilemapLayerRenderObject *e) {
     e->frameScroll[idx].y = -e->scrollY >> 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderTilemapHorizontalScroll);
+INCLUDE_ASM("build/cxx", RenderTilemapHorizontalScroll); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderTilemapVerticalScroll);
+INCLUDE_ASM("build/cxx", RenderTilemapVerticalScroll); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", SetupTilemapPrimitives);
+INCLUDE_ASM("build/cxx", SetupTilemapPrimitives); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderTilemapSprites16x16);
+INCLUDE_ASM("build/cxx", RenderTilemapSprites16x16); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", InitTilemapLayer16x16);
+INCLUDE_ASM("build/cxx", InitTilemapLayer16x16); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", FreeResourceType2);
+INCLUDE_ASM("build/cxx", FreeResourceType2); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderTilemapPrimitivesWithBounds);
+INCLUDE_ASM("build/cxx", RenderTilemapPrimitivesWithBounds); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", InitTileLayerPrimitives);
+INCLUDE_ASM("build/cxx", InitTileLayerPrimitives); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", FreeResourceType3);
+INCLUDE_ASM("build/cxx", FreeResourceType3); /* src/cxx/tile_grids.cc */
 
-INCLUDE_ASM("asm/nonmatchings/sprite", RenderTilemapWithWrapAround);
+INCLUDE_ASM("build/cxx", RenderTilemapWithWrapAround); /* src/cxx/tile_grids.cc */
 

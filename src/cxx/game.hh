@@ -69,7 +69,7 @@ struct Drawable {
 struct SpriteContext : Drawable {
     VramRect vram;                          /* 10 */
     u8 clut[4]; s32 sx, sy;                 /* 18, 1C */
-    u16 tpage, clutUsed; s16 p28, p2A, p2C; /* 24, 26 */
+    u16 tpage, clutUsed; u16 p28; s16 p2A, p2C; /* 24, 26 */
     u8 ownsVram, ownsAny;                   /* 2E, 2F */
     u8 p30, p31, depth, p33;                  /* 32 */
     u8 r, g, b, f37, f38, p39[3];           /* 34 */
@@ -80,6 +80,8 @@ struct SpriteContext : Drawable {
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     HEAP_DELETE
     SpriteContext(s16 depthKey);
+    SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits);
+    void Draw() asm("RenderSpriteOrScaledQuad");
     virtual ~SpriteContext();
 };
 struct EntityBase {
@@ -147,7 +149,7 @@ struct Placed : EntityBase {
 };
 /* What an Entity knows about its sprite, and about the frame being shown. */
 struct SpriteRef { u32 *header; u8 p04[8]; Point size; u16 count; u8 blend, p13; SpriteRef(); SpriteRef(u32 id); void Load(u32 id) asm("InitSpriteContext"); Point Size() { return size; } };
-struct FrameRef { void *data; FrameRef(); };
+struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm("FindOrderingTableSlotById"); u8 IsSet() asm("SpriteSlotRefIsSet"); Point Size() asm("SpriteSlotRefGetSize"); };
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */

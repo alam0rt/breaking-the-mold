@@ -16,6 +16,7 @@ Comment lines in the source tell it how compiler names map to project symbols:
       Point a pooled &Class::Method literal ($LCn) at the existing small-data
       symbol. A literal used without such a line is an error, not a silent
       extra constant.
+      Also covers a function's only other literal (an initialised local table).
   @switch <function> <jtbl symbol>
       Use the switch table that splat extracted into asm/data instead of the
       compiler's own. The case labels its entries name are defined in the
@@ -70,6 +71,12 @@ def main():
     pattern = r'^(\$LC\d+):\s*\n\s*\.(?:half|short)\s+0\s*\n\s*\.(?:half|short)\s+(?:-1|65535|0xffff)\s*\n\s*\.word\s+(\S+)'
     for label, func in re.findall(pattern, text, re.M):
         literals[label] = consts.get(func)
+
+    # A function's only other literal, such as an initialised local table.
+    for body, func in re.findall(r'^(\s*\.ent\s+(\S+).*?^\s*\.end\s+\2\s*?$)', text, re.M | re.S):
+        labels = set(re.findall(r'\$LC\d+', body))
+        if func in consts and len(labels) == 1:
+            literals.setdefault(labels.pop(), consts[func])
 
     os.makedirs(outdir, exist_ok=True)
     bodies = re.findall(r'^(\s*\.ent\s+(\S+).*?^\s*\.end\s+\2\s*?$)', text, re.M | re.S)

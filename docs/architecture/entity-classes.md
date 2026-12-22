@@ -16,6 +16,27 @@ turn. `InitEntityStruct` stores `Destroyed` then `PartialDestroy`, and the
 sprite constructors go on to store `SpriteBase`. `InitMenuEntityWithVtable` is
 the `EntityBase` constructor compiled on its own.
 
+## Things that draw
+
+These are not entities. They derive from `Drawable` (position, sort depth, visible flag, vtable at +0x0C)
+and turn themselves into drawing packets.
+
+| Class | Vtable | What it is | File |
+|---|---|---|---|
+| `Drawable` | `D_8001039C` | base class | `game.hh` |
+| `SpriteContext` | `D_80010384` | one sprite: a plain packet if unscaled and unturned, a quad otherwise | `sprite.cc` |
+| `BigGrid` | `D_80010374` | large tile layers: packets for one screen of tiles, 21 wide, refilled as the view scrolls | `tile_grids.cc` |
+| `MidGrid` | `D_80010364` | every tile has a packet, sorted by texture page (44 lists); culled as a whole | `tile_grids.cc` |
+| `SmallGrid` | `D_80010354` | every tile has a packet, one chain per column (or row), so the layer can wrap around | `tile_grids.cc` |
+
+Each grid keeps two copies of its packets, one per screen buffer, and moves them with a drawing offset.
+The class names are ours. `layer.cc` also has two helpers:
+
+- `SlotTable`: 20 sprites kept decoded in video memory. `FrameRef` looks one up by sprite id. Its loader,
+  `LoadSpriteFramesToVRAM`, is not matched yet.
+- `AnimatedPalette : EntityBase` (`D_8001048C`): owns a palette in video memory and either rotates a range
+  of its colours or fades it through a list of tints. The ROM symbols call it a "menu entity", which is wrong.
+
 ## Player event handlers
 
 Nine player states have their own event handler (`src/cxx/playst_events.cc`).
