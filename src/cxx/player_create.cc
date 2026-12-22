@@ -44,7 +44,7 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
     p1A6 = 0; p1A8 = 0; carryX = 0; velY = 0; velX = 0; cushion = 0;
     push = 0; driftY = 0; plat = 0; shotY = 0; stepX = 0; stepY = 0;
     savedR = g_pGameState->tint[0]; savedG = g_pGameState->tint[1]; savedB = g_pGameState->tint[2];
-    p17D = 0; p140 = 0; p159 = 0; bounces = 0; phartHeadTimer = 0; p14C = 0; p156 = 0;
+    p17D = 0; p140 = 0; p159 = 0; bounces = 0; phartHeadTimer = 0; headBody = 0; p156 = 0;
     if (g_pGameState->resumed) {
         gameMode = g_pGameState->resumeMode;
         SetGameMode(gameMode);

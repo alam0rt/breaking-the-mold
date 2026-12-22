@@ -1,7 +1,7 @@
 # Functions nothing calls
 
 A scan of the whole ROM (direct calls, address loads, data pointers) finds that 320 of the
-1,898 game functions are never reached. PSY-Q library code is not counted.
+1,848 game functions are never reached. PSY-Q library code is not counted.
 
 ## Nearly all are leftovers of inlining
 

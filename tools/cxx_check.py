@@ -50,6 +50,8 @@ def main(cc,verbose=(),quiet=False,only=()):
             open(T+'.t','wb').write(tg); open(T+'.b','wb').write(b)
             D=lambda p:[re.sub(r'\s+',' ',l.split(':',1)[1]).strip() for l in sh(M+'objdump','-Dz','-b','binary','-m','mips:3000','-EL','--no-show-raw-insn',f'--adjust-vma={a}',p).stdout.splitlines() if re.match(r'\s*8\w+:',l)]
             A,B=D(T+'.t'),D(T+'.b'); ok=b==tg
+            moved=[l for l in sh(M+'nm',T+'.elf').stdout.splitlines() if (m:=re.search(r'\.L(8\w{7})$',l)) and int(l.split()[0][-8:],16)!=int(m[1],16)]
+            if moved: ok=False; P(f'  switch cases out of place in {n}: {len(moved)}')
             sm=difflib.SequenceMatcher(None,[re.sub(r'0x8[0-9a-f]{7}$','@',x) for x in A],[re.sub(r'0x8[0-9a-f]{7}$','@',x) for x in B],autojunk=False)
             same=sum(m.size for m in sm.get_matching_blocks()); res=(ok,same,len(A),len(B))
             P(f"  {'MATCH ' if ok else '      '}{n}: {same}/{len(A)} (mine {len(B)})")

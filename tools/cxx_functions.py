@@ -16,19 +16,51 @@ Comment lines in the source tell it how compiler names map to project symbols:
       Point a pooled &Class::Method literal ($LCn) at the existing small-data
       symbol. A literal used without such a line is an error, not a silent
       extra constant.
+  @switch <function> <jtbl symbol>
+      Use the switch table that splat extracted into asm/data instead of the
+      compiler's own. The case labels its entries name are defined in the
+      function, so a wrong case order changes the table and fails the SHA1.
+      One line per switch, in the order they appear in the function.
 
 Functions left with a mangled name (out-of-line copies of inline methods) are
 skipped. Local labels are renamed so they cannot collide with the C file's.
 """
 import os
 import re
+import struct
 import sys
+
+ROM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bin/SLES_010.90')
+TABLE = r'^\s*\.section\s+\.rodata\s*\n(?:\s*\.align\s+\d+\s*\n|\s*\n)*(\$L\w+):\s*\n((?:\s*\.word\s+\$L\w+[ \t]*\n|[ \t]*\n)+)\s*\.text[ \t]*$'
+
+
+def use_rom_tables(body, func, tables):
+    """Replace each compiled switch table by the ROM's, see @switch."""
+    found = list(re.finditer(TABLE, body, re.M))
+    if len(found) != len(tables):
+        sys.exit(f'{func} has {len(found)} switch tables but {len(tables)} "@switch" lines')
+    body = re.sub(TABLE, '', body, flags=re.M)
+    names = {}
+    for m, symbol in zip(found, tables):
+        cases = re.findall(r'\$L\w+', m[2])
+        with open(ROM, 'rb') as f:
+            f.seek(int(symbol.split('_')[-1], 16) - 0x80010000 + 0x800)
+            entries = struct.unpack(f'<{len(cases)}I', f.read(4 * len(cases)))
+        for case, addr in zip(cases, entries):
+            if names.setdefault(addr, case) != case:
+                sys.exit(f'{func}: {symbol} sends two different cases to {addr:#x}')
+        body = re.sub(re.escape(m[1]) + r'(?!\w)', symbol, body)
+    for addr, case in names.items():
+        label = f'.L{addr:08X}'
+        body = re.sub(rf'^{re.escape(case)}:', f'.globl {label}\n{label}:\n{case}:', body, flags=re.M)
+    return body
 
 
 def main():
     source, asm_path, outdir = sys.argv[1:4]
     src = open(source).read()
     consts = dict(re.findall(r'@const\s+(\S+)\s+(\w+)', src))
+    switches = re.findall(r'@switch\s+(\S+)\s+(\w+)', src)
     symbols = dict(re.findall(r'@symbol\s+(\S+)\s+(\w+)', src))
     text = open(asm_path).read()
     for old in sorted(symbols, key=len, reverse=True):
@@ -50,6 +82,7 @@ def main():
             if not literals.get(label):
                 sys.exit(f'{source}: {func} uses literal {label} with no "@const <function> <symbol>"')
             body = re.sub(re.escape(label) + r'\b', literals[label], body)
+        body = use_rom_tables(body, func, [t for f, t in switches if f == func])
         body = re.sub(r'\$L(\w+)', rf'$Lcxx_{func}_\1', body)
         with open(os.path.join(outdir, func + '.s'), 'w') as f:
             f.write(f'.set reorder\n.set at\n.globl {func}\n{body}\n')

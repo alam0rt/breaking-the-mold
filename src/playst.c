@@ -481,19 +481,19 @@ s32 PlayerEvent_ZoneTriggerHandler(PlayerEntity *e, u32 event, u32 arg2,
 
 
 /* PlayerEvent_ZoneTriggerHandlerAlt: unit spans 0x8005BF5C..0x8005C0A0 — absorbs former split symbols PlayerState_SetAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEvent_ZoneTriggerHandlerAlt);
+INCLUDE_ASM("build/cxx", PlayerEvent_ZoneTriggerHandlerAlt); /* src/cxx/playst_events.cc */
 
 
 /* PlayerEvent_ZoneTriggerHandlerV2: unit spans 0x8005C0A0..0x8005C1C4 — absorbs former split symbols PlayerCallback_SetStateAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEvent_ZoneTriggerHandlerV2);
+INCLUDE_ASM("build/cxx", PlayerEvent_ZoneTriggerHandlerV2); /* src/cxx/playst_events.cc */
 
 
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEntityEventHandler);
+INCLUDE_ASM("build/cxx", PlayerEntityEventHandler); /* src/cxx/playst_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEntityCollisionHandler);
+INCLUDE_ASM("build/cxx", PlayerEntityCollisionHandler); /* src/cxx/playst_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerEntityEventHandlerAlt);
+INCLUDE_ASM("build/cxx", PlayerEntityEventHandlerAlt); /* src/cxx/playst_events.cc */
 
 s32 PlayerCallback_EventHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -616,22 +616,22 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
 INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_DeathDebrisSpawner);
 
 /* PlayerCallback_PhoenixHandEventHandler: unit spans 0x8005DAA4..0x8005DDE0 — absorbs former split symbols PlayerCallback_ThrowSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PhoenixHandEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_PhoenixHandEventHandler); /* src/cxx/playst_events.cc */
 
 
 
 /* PlayerCallback_PhartHeadEventHandler: unit spans 0x8005DDE0..0x8005E170 — absorbs former split symbols PlayerCallback_CheckpointSaveAndSpawnHUD (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_PhartHeadEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_PhartHeadEventHandler); /* src/cxx/playst_events.cc */
 
 
 
 /* PlayerCallback_SuperWillieEventHandler: unit spans 0x8005E170..0x8005E450 — absorbs former split symbols PlayerCallback_ProjectileSetStateAndSpawn (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SuperWillieEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_SuperWillieEventHandler); /* src/cxx/playst_events.cc */
 
 
 
 /* PlayerCallback_SuperWillieRecoverEventHandler: unit spans 0x8005E450..0x8005E574 — absorbs former split symbols PlayerCallback_SetStateWithQueueProcess (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SuperWillieRecoverEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_SuperWillieRecoverEventHandler); /* src/cxx/playst_events.cc */
 
 
 
