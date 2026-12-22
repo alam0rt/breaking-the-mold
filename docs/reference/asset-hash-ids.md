@@ -928,15 +928,312 @@ Structure found, text still unknown:
 |---|---|
 | Suffix hash `0x01340009`, the "no head" Klay variant | `h(N) ^ rotl(0x01340009, shift(N))` gives all six headless ids in `EntityTick_ShadowMirror` from `SQ_KLAY_CLIMB_POLE_{UP,DOWN,IDLE,BLINK,FALL,LAND}`, and 0x3da80d13 from `SQ_KLAY_CAR_DRIVE` |
 | Shared-container ids | Unrelated actors share the low 24 bits (`2c8430`, `ee0118`, `af8200`, `2a8850`, `4ec094`, `3ea110`) and differ only in bit 27, 28 or 29, as a final counter character would |
-| Weapon platforms 0xbebce258, 0xb7cce25e, 0xb69c8356 | Fit SMALL/MEDIUM/LARGE on state `(0xb69c6254, 2)`; stem not found, no usable `SQ_SHUTTLE_` + word(s) match |
+| Weapon platforms 0xbebce258, 0xb7cce25e, 0xb69c8356 | Solved in Round 26: `SQ_SHUTTLE_ALL_SPIKE_{SMALL,MEDIUM,LARGE}` |
 | GLEN 0x0c01c014, 0x4d09d01c, 0x8c29e08c | Weak fit to IDLE/DIE/SHOT_1 on state `(0x0d09c09c, 26)` |
-| Counter families | Dummy sprites `(0x40ca0c10, 6)`, suns `(0x08ce0610, 17)`, pipe textures `(0x081c8300, 9)` |
+| Counter families | Dummy sprites `(0x40ca0c10, 6)`, suns `(0x08ce0610, 17)` (solved in Round 26: `SQ_FLARE_DISC_N`), pipe textures `(0x081c8300, 9)` |
 
 A last sweep (`tools/analysis/stem_share.c`) tried every dictionary word and two-word stem for pairs of
-the remaining ids and returned only chance-level noise. The type500/700 ids look like per-level data and
-may never have had names. More names will need new evidence (other builds, tools or text), not a wider
+the remaining ids and returned only chance-level noise. (Round 26 corrects this section on type500/700: type 700 ids are names.) More names will need new evidence (other builds, tools or text), not a wider
 word search: wider searches mostly add collisions.
 
 The 236 verified names that had no constant yet were added to `include/Game/asset_ids.h`
 (`SPR_<X>` is `SQ_<X>`). Candidates were left out. `src/` still uses raw literals for many of them;
 `tools/check_asset_ids.py` lists each one.
+
+## Round 26 (2026-12-14): demo names, the manual, and code-only siblings
+
+**Demo recordings (asset 700) have real names.** Earlier notes called these ids raw data. The header is
+`{count, id, size, offset}`, so the id is a name hash. All eight share one prefix state,
+`(0x10010000, 28)`, which spells `PL`:
+
+| Level | Id | Name |
+|---|---|---|
+| BOIL, MENU | 0x50412804 | `PL_BOIL3` |
+| WEED | 0x31190002 | `PL_WEEDS` |
+| SCIE | 0x1847c001 | `PL_SCIENCE` |
+| BRG1 | 0x72000210 | `PL_BRIDGE` |
+| CAVE | 0x10050221 | `PL_MINE` |
+| TMPL | 0x5024100c | `PL_TEMPLE3` |
+| GLID | 0x0101820a | `PL_GLIDE2` |
+| FOOD | 0x10031015 | `PL_FOOD2` |
+
+A trailing `2` or `3` hashes the same as `H` or `I`; the digit reading is assumed.
+
+**Asset 500 "ids" are not names.** They are the collision map's `width | height << 16`, read as an id by
+mistake. Seven match a map exactly (PHRO stage 0 is 428x55 = 0x003701ac). The zero row is probably
+empty tile bytes. All eight are now marked `not_a_name`.
+
+Other methods that worked:
+
+- **Manual wording:** `FX_KLAY_PHOENIX_HANDS`.
+- **Code-only siblings.** A guessed stem also predicts ids that the code uses but no level ships.
+  `SQ_SHUTTLE_SPIKEY_{MEDIUM,SMALL}` (0x93c9a20f, 0x9ab9a209), `SQ_SHUTTLE_NULL_MEDIUM` (0xdcb92390) and
+  `SQ_KLAY_RUN_TRIP` (0x4a298690) were all predicted this way.
+- **Stems shared by two or more ids:** `SQ_SHUTTLE_ALL_SPIKE_*`, `SQ_OBJECT_BUBBLE_BOUNCE_{BURST,IDLE,RISE}`,
+  `FX_MENU_TOGGLE_{UP_DOWN,LEFT_RIGHT}`.
+- **Single hits confirmed by image or code:** `SQ_GUN_SMOKE_01` (spawned at the muzzle with the bullet),
+  `SQ_WIZARD_LIGHT`, `SQ_LOADING_SPRITE`, `SQ_SKULL_DRIVEY_RUN_BOMBER`, `SQ_OBJECT_RICOCHET_1`,
+  `FX_BOSS_KLOGG_KLAY_DIE`.
+- **Known name plus one letter:** the anim ids 0x60a91d9c and 0x60aa1e9c are `SQ_SKULL_NORM_JUMP_2_A_X` and
+  `SQ_SKULL_NORM_JUMP_2_B_X`. They were the only hits when every known name was tried with every letter.
+  Graded candidate: what `X` means is unknown, and there is no image, level or code use to check.
+
+`SQ_OBJECT_BUBBLE_BOUNCE_RISE` (0xa116220c, HEAD) is the same clay ball; `JoeHeadJoeState_CollisionTick` plays it
+and then hands over to the state that plays `_BURST`.
+
+`FX_AMBIENT_LAVA_LAMP` (0x80808846) ships only in SEVN, the 1970s level. It came from trying every known prefix
+with every pair of words from a 1,000-word curated list; the other 170 or so hits were chance phrases.
+
+**Sounds used by one function.** `ShrineyGuardSoundUpdateTick` (the name is a wrong guess) plays four EVIL
+sounds in a fixed order: on, loop, wind-down, off. The four ids share the state `(0x004ec4c0, 0)`, which spells
+`FX_SHUTTLE_HOLOGRAM`: `_ON` (0x204e44c0), `_READY` (0x11eac4c0), `_TIMER` (0x205e40c2) and `_OFF`
+(0x086e44c0). The entity's sprite is `SQ_SHUTTLE_SWITCH`.
+
+`FX_SHUTTLE_CASTLE` (0x42464cc8) follows from that prefix. It plays when a path-following platform of type
+0x39 is landed on, and `SQ_SHUTTLE_*` sprites are platforms.
+
+**The "suns" are lens flares:** `SQ_FLARE_DISC_1` to `_6`, from the state `(0x08ce0610, 17)`.
+
+**The 23 localized sprite ids are one numbered series, `PREFIX_NN_TAG`, with `NN` = `00` to `22`.** The words are
+not known, so the rows stay `uncracked`. Only the tag changes between the English, French and German discs.
+
+- What they are: each of the 23 shares its container with 1-5 ordinary sprites of the
+  same level (`container_aliases.csv`), e.g. `0x53af8200` with `SQ_KLAY_LAND_NORMAL`,
+  `SQ_KLAY_LAND_FROM_FALL` and `SQ_KLAY_SHOOT_STANDING`. Where frames were extracted (18 of 23)
+  the images are identical, so `PREFIX` probably names a combined sprite bank rather than one
+  animation. The word itself is still unknown.
+- State after `PREFIX`: `(0x422e8010, 21)`.
+- Tag hashes: English `0x00181020`, French `0x10614610`, German `0x58601180`.
+- These constants generate all 23 English ids exactly, with no gaps and no repeats. Inverting every bit of the
+  prefix and tag hashes fits equally well, but would need tags of at least 24 characters.
+
+| NN | Ids in order | Content |
+|---|---|---|
+| 00-01 | 4a1ea052 4a4ec094 | GLEN boss |
+| 02-03 | 4aee0118 4baf8200 | MEGA boss |
+| 04-06 | 492c8430 4c2a8850 46269090 | WIZZ boss |
+| 07-09 | 523ea110 7a0ec210 2a6e0410 | EGGS, body parts |
+| 10-14 | 524ec094 52ee0118 53af8200 512c8430 542a8850 | Klaymen, most levels |
+| 15-16 | 5e269090 4a3ea110 | MENU doors |
+| 17 | 620ec210 | springy bird, most levels |
+| 18-22 | 326e0410 92af8810 62ee0118 63af8200 612c8430 | FOOD, TMPL, BRG1 and SNOW enemies |
+
+The order follows the game, not the pictures, and the art has no text in it. Why these sprites differ per language
+is unknown. No prefix was found with a known stem plus three curated words, and no shared wording around
+`EN`/`FR`/`DE`-style codes fits all three tags.
+
+**No other series varies in the middle.** A word-free test for `PREFIX + one changing character + fixed ending`
+(groups of four or more, odd steps between the first two) over all 650 ids found only this series, the particles
+and the pipe textures. It also shows that 0x081c8302 is an ordinary pipe texture: the seven last characters
+sit at offsets 0, 1, 2, 3, 4, 6 and 17 from the first.
+
+`0xc9387d8c` and `0xa9387d8c` (spinning and still "1970" text, CLOU) differ only in bits 29 and 30, so their names
+probably differ only in the last letter, by one step. No stem was found.
+
+**Tally: 539 of 650 real ids named** (460 verified + 77 candidate + 2 ScummVM); 111 uncracked (87 sprite,
+24 audio). The table has 658 rows; the other 8 are the asset 500 rows.
+
+Three- and four-word searches over the remaining ids returned only chance-level phrases.
+The bubble-growing sprite 0xe7443a6f belongs with `SQ_OBJECT_BUBBLE_BOUNCE_*`, but its last word is unknown.
+
+Also tried: for the dummy, sun, pipe, GLEN and headless-Klay states, every pair of words from a
+149,000-word dictionary, and for all but dummy every shortest letter path that reaches the state. An earlier version
+of this note said none gave a credible name. That was wrong for the suns, where `FLARE_DISC` was missed, so
+the other states may deserve a second look too.
+
+## Round 27: Klaymen overlays and the Ynt boss
+
+**`TACK_ON` is a plausible reading of `0x01340009`.** The six set bits allow a six-letter
+spelling: `TACKON` visits bits 20, 21, 24, 3, 18 and 0. Appending it to each of the seven
+Round 25 stems gives the matching sprite id. The extracted first frames explain the term:
+the six EGGS pole sprites show isolated hands and feet, and the KLOG car sprite shows a
+small dome. These are extra pieces, not copies of the base sprites with the head removed.
+The seven matches establish the shared suffix hash, not seven independent votes for its
+spelling. Other strings, including `CONTAC`, give the same value.
+
+**`SQ_BOSS_YNT_AGRO_1` (0xc8f90114)** is a weaker candidate. Removing `SQ_BOSS_YNT`
+leaves `0x04010302`, which admits `AGROG` (`G` and `1` are equivalent). The GLEN frames
+show the boss raising its claws and stamping, unlike `SQ_BOSS_YNT_IDLE_1`. The numbered
+form follows that sibling, but no `AGRO_2` appears in the catalogue.
+
+**Tally: 547/650 named** (460 verified, 85 candidate, 2 ScummVM); 103 uncracked
+(79 sprite, 24 audio). All eight additions are candidates.
+
+## Round 28: long endings on known stems
+
+`REGEN` accounts for five of the ten set bits left after `SQ_OBJECT_BUBBLE_BOUNCE`
+in `0xe7443a6f`. The other five spell `ERATE` at that position. Trying one word from
+[words_alpha.txt](https://github.com/dwyl/english-words/blob/master/words_alpha.txt)
+after each known stem also found two more sprite names:
+
+| ID | Name | Independent evidence |
+|---|---|---|
+| `0xe7443a6f` | `SQ_OBJECT_BUBBLE_BOUNCE_REGENERATE` | Four frames grow from a speck to a ball. `BounceClay_DestroyingState` plays `BURST` then queues `BounceClay_HiddenState`, which selects this sprite at frame zero. |
+| `0x5a2082f2` | `SQ_KLAY_RUN_TRIP_STUNNED` | Klaymen lies upside down. In `src/playst.c` both this sprite and the code-only `RUN_TRIP` queue the state that plays `RUN_TRIP_GET_UP`. |
+| `0x80729081` | `SQ_OBJECT_TEXT_BOX_MESSAGES` | The 15 frames include pickup instructions for clay balls, bullets, Swirly Qs and more. `SQ_OBJECT_TEXT_BOX` has its own ID. |
+
+Four sound matches remain **candidates**. Bank membership and waveform measurements
+support the readings but don't identify a sound uniquely:
+
+- `FX_SKULL_RIP` shares exactly the four tileset banks of `FX_SKULL_EAT` (PHRO 0–1 and SCIE 2–3).
+- `FX_KLAY_GRUNTING` is a half-second pitched sound in the same 19 levels as `FX_KLAY_FART`.
+- `FX_AMBIENT_RATTLESNAKE` is a noisy 0.875-second burst in WEED's shared bank.
+- `FX_AMBIENT_RAINSTORM` is sustained noise for 2.114 seconds in CLOU 3 and WEED 1–3.
+
+**Tally: 554/650 named** (463 verified, 89 candidate, 2 ScummVM); 96 uncracked
+(76 sprite, 20 audio).
+
+## Round 29: 58 additional matches and the indexed sprite table
+
+**The apparent `_01` to `_13` series is part of a three-digit counter.**
+`InitIndexedSpriteEntity` loads a word at `0x8009b430 + 4 * entityDef[0x0c]`
+using a 32-bit index (`0x80045694`–`0x800456c4`). Index 181 points to
+file offset `0x8bf04`. All **40** consecutive words there match `SQ_FLUFF_181`
+through `SQ_FLUFF_220`, including the transition from 199 to 200. The catalogue
+contains 181–184 and 186–193. The frames are tiny specks. The name is a candidate:
+`SQ_METAL` reaches exactly the same state `(0x00ca0c10, 23)` as `SQ_FLUFF`.
+
+**Pipe textures:** `SQ_POLY_SHORE_1` through `_7` and `_X` match the table at
+`0x8bad8`. `_6` (`0x083c8300`) is absent from the catalogue but occurs between
+`_5` and `_7` at `0x8bb94`. `_X` is the striped texture `0x081c8302`.
+The `SQ_` convention favors this reading over `STAGE_SKIN`, but both have state
+`(0x081c8300, 9)`. Neither counter series proves its own spelling.
+
+### Cross-checks for individual names
+
+- The four sprites together at `0x8ba14` fit `SQ_OBJECT_FLAG_CHECK_AGAIN`,
+  `_CHECKED`, `_CHECK_ONCE`, `_UNCHECKED` in that order. The two `CHECK_*`
+  animations show the flag springing up; the other two are single frames.
+- `SQ_OBJECT_LEVEL_EXIT_BALL_IDLE` and `_BURST` show a stationary ball and
+  fragments respectively. `_SPLOOSH` is a possible name for the ball closing
+  around Klaymen. `SQ_OBJECT_LEVEL_EXIT_NUMBERS` has the digits 1–5;
+  `SQ_OBJECT_BALL_COLLECT_5_BALLS` builds up to five red balls.
+  `SQ_OBJECT_LEVEL_EXIT_CURLY_TACK_ON` and `_1970_TACK_ON_{1,2}` reuse the
+  earlier overlay suffix. The latter two show still and spinning text.
+- `SQ_KLAY_IDLE_SWITCH_HEAD_ARM` shows the head and hand trading places.
+  `FX_KLAY_IDLE_SUCK_HEAD_IN` and `FX_KLAY_IDLE_BURST_HEAD_OUT` share its
+  exact ten-level distribution. `FX_KLAY_IDLE_EXPLODE_FUSE` is in the PHRO
+  and SCIE shared banks alongside the exploding idle animation.
+- `FX_BOSS_YNT_AGRO_STOMP` and `_SQUEAL` independently support the unusual
+  `AGRO` spelling in `SQ_BOSS_YNT_AGRO_1`, now verified. The stomp has two
+  low-frequency impacts; the squeal has much higher zero-crossing activity.
+- `SQ_BOSS_KLOGG_DROP_BAD` is spiked; `_GOOD` is smooth. Both IDs occur in
+  `KloggSpawnProjectilesCallback`. `SQ_BOSS_WIZARD_INVULNERABLE_BUBBLE` is the
+  expanding ring initialized by `InitMonkeyMageBoss`.
+- `SQ_OPTION_ICON_NOT_SELECTED` precedes `_SELECTED` and `_DANCE` at `0x8d3e8`.
+  `InitMenuStage4` positions `SQ_OPTION_SOUND_NEEDLE` from setting-indexed
+  coordinates. At `0x8d324` the first five positions have y=107 and x=196–260.
+- `FX_SKULL_BOMBER_STICK` plays when a projectile stops at ground height
+  and changes to `SQ_SKULL_DRIVEY_RUN_PROJECTILE_2` (`0x80053238`).
+  `FX_SKULL_SHOOT_COCKING_01` shares FOOD and SNOW with `FX_SKULL_FIRE_01`
+  and the high/low firing animations. `FX_PICKUP_SECRET_AREA` plays once
+  per trigger `0x32`–`0x3b` (`0x8005acb4`–`0x8005ad00`).
+- `FX_AMBIENT_THERMAL_BLUE` immediately follows `FX_AMBIENT_THERMAL` in the
+  ambient table. `FX_AMBIENT_SHUTTLE_STONE` fits `0x8d9f0` but the object
+  is uncertain. `FX_BOSS_WIZARD_RESUME` fits a WIZZ animation name, but the
+  sound also ships in EVIL and SCIE. These remain candidates.
+
+The compound search used the catalogue vocabulary plus the
+[10,000 common words](https://github.com/first20hours/google-10000-english)
+and [English subtitle frequencies](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/en/en_50k.txt).
+Matches without supporting evidence were discarded.
+
+### Open IDs
+
+**612/650 named** (488 verified, 122 candidates, 2 ScummVM); **38 uncracked**
+(33 sprites, 5 sounds). The 23 localized sprite banks still follow Round 26.
+The other 15 are:
+
+| IDs | Evidence |
+|---|---|
+| `0x0c01c014`, `0x8c29e08c`, `0x4d09d01c` | GLEN gun craft, in table order at `0x8d2dc`. `IDLE`, `SHOT_1`, `DIE` fit `(0x0d09c09c, 26)`. |
+| `0x987140d0`, `0x9c6584d2` | BRG1 glowing projectile and fragments, adjacent at `0x8c3fc`. Appending `DISSIPATE` to the first ID at shift 14 gives the second. |
+| `0x21842018`, `0x8508000a` | FINN map with a moving dot; curved texture following the numbered pipe table. |
+| `0x518b11b2`, `0x52186e1c` | FOOD fork-like sprite and opening toothed plant with tongue. The latter has a 28-frame GIF, not individual PNGs. |
+| `0x81100030` | MENU controller layouts, including FAST RUN, SHOOT, JUMP and NOT USED. |
+| `0x40e9a362`, `0x9d4dc260`, `0x506e8654` | Widespread sounds; the last shares the level set of `SQ_KLAY_PU_FARTHEAD`. |
+| `0x50408b61`, `0x60830860` | The first shares EVIL, GLEN and SCIE with `SQ_OBJECT_RICOCHET_1`; the second is a sustained sound in RUNN and SNOW. |
+
+## Round 30: names from animation frames, 8 more
+
+**Animation frames say which sprite plays each sound.** The first word of a frame's metadata is a
+callback id, and for sounds it is the `FX_` id itself. `tools/analysis/frame_events.py` lists them all.
+This settled every audio id that was still open:
+
+| Id | Name | Played by |
+|---|---|---|
+| `0x40e9a362` | `FX_KLAY_HEEL_CLICK` | `SQ_KLAY_BUTT_BOUNCE_3` frames 5 and 10, the two frames where his heels meet. Also reused by two `SQ_YNT_NORM_*` animations |
+| `0x506e8654` | `FX_KLAY_SPROING` | `SQ_KLAY_PU_FARTHEAD` frame 20, where he snaps upright |
+| `0x50408b61` | `FX_BOSS_YNT_RICHOCHET` | `SQ_OBJECT_RICOCHET_1` frame 0. The misspelling is in the original |
+| `0x9d4dc260` | `FX_LEVEL_EXIT_BALL_SPLOOSH` | `SQ_OBJECT_LEVEL_EXIT_BALL_SPLOOSH` frame 1, so both names are now verified |
+
+`docs/systems/sprites.md` called the animation entry's `+0x06` field a frame index. It is a byte offset
+(`SQ_KLAY_BUTT_BOUNCE_2` starts at 396 = 11 x 36, after an 11-frame animation).
+
+**The GLEN gun craft is `SQ_KLAYMEN_YNT_SUB_{IDLE,SHOT_1,DIE}`.** The stem reaches the state
+`(0x0d09c09c, 26)` found in Round 25, a 37-bit match made only of words that belong to the level. This is
+the first id that spells out `KLAYMEN`; every other one uses `KLAY`.
+
+**The `SQ_FLUFF_NNN` specks are ambient sound emitters.** Eight of the twelve in the catalogue play an
+`FX_AMBIENT_*` sound from their frames: 181 WIND, 184 CAVERN, 186 CRYSTAL, 188 DRIP, 190 LIGHTNING, 191 MUD,
+192 RATTLESNAKE, 193 SPARKS. That favors `FLUFF` over `METAL`, but the hashes cannot separate them.
+`0x60830860` (RUNN, SNOW) is `FX_` + the same stem + `_001`. It stays a candidate: the stem is ambiguous,
+and no frame or EXE reference to the sound was found.
+
+**Promoted to verified**, because the matching sprite plays them: `FX_OBJECT_SPLASH`, `FX_OBJECT_FIREBALL`,
+`FX_OBJECT_FIREBALL_SCREAM`, `FX_OBJECT_FIREWALL`, `FX_OBJECT_REAPPEAR`, `FX_BOSS_MEGA_SPIT`,
+`FX_BOSS_MEGA_DIE`, `FX_SKULL_RIP`, `FX_KLAY_GRUNTING`.
+
+**Tried without success**
+
+- Build-tagged banks (called "localized" in earlier rounds, see below): no dictionary word triple, and no common language code plus one shared ending word, fits
+  the English, French and German tags together, whatever text comes before them. No credible prefix of up to
+  three common words was found either.
+- The seven sprites below: known stems plus two words, with and without `_1`, `_2`, `_01` or `_IDLE`.
+
+### Open IDs (replaces the Round 29 list)
+
+**620/650 named** (505 verified, 113 candidates, 2 ScummVM); **30 uncracked**, all sprites: the 23 build-tagged
+banks and these seven.
+
+| Id | Evidence |
+|---|---|
+| `0x987140d0`, `0x9c6584d2` | BRG1 glowing ball and its fragments; the second fits the first + `DISSIPATE` |
+| `0x21842018` | FINN map with a moving dot |
+| `0x8508000a` | Curved pipe texture |
+| `0x518b11b2` | FOOD opening and closing claw |
+| `0x52186e1c` | FOOD toothed plant; plays `FX_SKULL_LAND_02` as it shuts and `FX_OBJECT_SMOKE` with the tongue |
+| `0x81100030` | MENU controller layouts |
+
+**The 23 "localized" banks are probably not localized.** Their names never appear in the game, the images are
+the same as the ordinary sprites they share a container with, and the English tag is also used by the US, beta,
+demo and Japanese data. The consecutive `00`-`22` numbering also looks machine-made. The likelier reading is a development artifact: a combined bank
+named by the build, with a tag that changed when the French and German discs were built. Read "language tag" in
+Rounds 6 and 26 as "build tag". This is an inference; the tag text is still unknown.
+
+Build stamps were tried as the tag for 1996-1998: Unix times (decimal and hex), 18 date formats, and 6 date-time
+formats to the second. No format gave plausible values for all three tags. Partial hits mean little, because digit
+strings collide heavily under this hash. With unknown text allowed before the tag, no three dates in one format and
+no three numbers of up to 5 digits fit either.
+
+**Unproven explanation:** the tool may have left `PREFIX_NN` unterminated, so the hash ran on into leftover memory.
+That would give every bank in a build the same meaningless tag. A lone null or other junk byte cannot be the cause,
+because the hash skips anything that is not a letter or digit. The tags need at least 4 (English), 8 (French) and
+8 (German) characters. If this is right there is no real tag to recover, so treat these 23 as closed.
+
+## Round 31: animation event names
+
+Frame callback ids that are not sounds are event names: the same hash, with no `SQ_`/`FX_` prefix. Searching bare
+words, ranked by how common they are, named 74 of 102 (65 verified, 9 candidates). Full list with the frames that
+send them: `docs/analysis/asset-identification/frame_event_names.csv`.
+
+- **Looping:** `START_LOOP` (0x01084280) and `GOTO_START_LOOP` (0x02421405) sit on the first and last loop frames.
+- **Text cards:** the ids on `SQ_OBJECT_TEXT_BOX_MESSAGES` spell the title drawn on each card (`CLAY_BALL`, `SWIRLY_Q`,
+  `PHART_HEAD`, `MA_BIRD`, `HALO`), which confirms the method independently. Exit numbers are `ONE` to `FIVE`.
+- **Spawning:** `BIRTH_CHILD` (0x10022814) and `BIRTH_CHILD_{ARM,HEAD,SMOKE,NIPPLES,SHOCK,BOLT_n,BEAM_n}`. This solves
+  the `..062824` family: `BIRTH_CHILD_BEAM_1` to `_7`.
+- **Shooting:** `SHOOT_PROJECTILE`, `GOTO_SHOOT_PROJECTILE`, `START_PROJECTILE`, `LAUNCH_PROJECTILE`, `BIRTH_PROJECTILE`.
+- **Bosses:** `VULNERABLE` (0xb0c10420) and `INVULNERABLE` (0x10d86282) bracket attacks. The tokens labelled "glider ON/OFF"
+  in earlier notes are these. Also `START_ARM_{HIGH,MID,LOW}`, `START_EXPLOSION`, `SCREEN_SHAKE`, `FLASH_SCREEN_{WHITE,BLACK}`.
+
+The hamster card, titled SLAPPY THE HAMSTER, is `SLAPPY` (0x82090000).

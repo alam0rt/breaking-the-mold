@@ -63,7 +63,7 @@ Offset  Size  Type    Description
 ------  ----  ----    -----------
 0x00    4     u32     Animation ID
 0x04    2     u16     Frame count
-0x06    2     u16     Frame data offset (index into frames)
+0x06    2     u16     Frame data offset (BYTES into the frame table, i.e. first frame x 36)
 0x08    2     u16     Flags (bit 0 = has frame callback)
 0x0A    2     u16     Extra (usually 0)
 ```

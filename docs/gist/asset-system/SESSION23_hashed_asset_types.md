@@ -26,7 +26,10 @@ third hashed class: **ToolX animation-sequence assets (Asset 503)**.
 - They interleave in the BRG1 monkey cluster: each sprite has a paired anim-sequence asset
   one bit away (the sprite-vs-sequence token in the name). Same calcHash scheme, distinct type.
 
-## type500 / type700 are NOT hashes (confirmed)
+> **Corrected 2026-12-14:** type 700 ids ARE name hashes (demo recordings, `PL_<LEVEL>`). Type 500 is a
+> tile map header, not an id. See Round 26 in `docs/reference/asset-hash-ids.md`.
+
+## type500 / type700 are NOT hashes (superseded for type 700)
 - mean popcount 7-8 (vs ~11-13 for real hashes), low-entropy structured values
   (0x006E0046, 0x00C60046, 0x10050221). Match BLB Asset 500 (tile-attribute map) / 700 (legacy
   SPU) = raw per-level data. The `alts` column shows prior hash-crack attempts produced garbage

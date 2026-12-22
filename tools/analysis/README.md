@@ -86,3 +86,9 @@ reproduction (if intended, re-baseline).
 - `run_analyze.sh` — the two-track runner (committed)
 - `warnings.baseline.txt` — advisory warning snapshot (committed)
 - `asserts/` — generated per-header assert TUs (gitignored; `make analyze` writes them)
+
+## Asset-name helpers (not part of `make analyze`)
+
+- `frame_events.py` lists every animation-frame callback id in GAME.BLB with the sprite and
+  frame that fires it. Run it before guessing a sound name. `--ids 0x...` filters.
+- `sq_query.c`, `stem_share.c` are the hash search tools; see `docs/reference/asset-hash-ids.md`.

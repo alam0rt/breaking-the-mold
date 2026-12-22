@@ -527,4 +527,45 @@
 #define SPR_YNT_STRONG_FLY_1                       0xb12c0854u
 #define SPR_YNT_STRONG_FLY_TURN                    0xb92c4850u
 
+/* ---- Cracked names from cracked_names.csv, "verified" grade only ------------
+ * Hash-exact, and consistent with family, image or levels; original spelling not
+ * proven. SPR_<X> is calcHash("SQ_<X>"); FX_<X> is calcHash("FX_<X>"). */
+#define FX_AMBIENT_LAVA_LAMP                       0x80808846u
+#define FX_BIRD_SQUAWK_01                          0xc305034bu
+#define FX_BOSS_KLOGG_KLAY_DIE                     0x0c3082c3u
+#define FX_KLAY_PHOENIX_HANDS                      0xc92884e2u
+#define FX_MENU_TOGGLE_UP_DOWN                     0x646c2cc0u
+#define FX_SHUTTLE_CASTLE                          0x42464cc8u
+#define FX_SHUTTLE_HOLOGRAM_OFF                    0x086e44c0u
+#define FX_SHUTTLE_HOLOGRAM_ON                     0x204e44c0u
+#define FX_SHUTTLE_HOLOGRAM_READY                  0x11eac4c0u
+#define FX_SHUTTLE_HOLOGRAM_TIMER                  0x205e40c2u
+
+#define SPR_FLARE_DISC_1                           0x09ce0610u
+#define SPR_FLARE_DISC_2                           0x0ace0610u
+#define SPR_FLARE_DISC_3                           0x0cce0610u
+#define SPR_FLARE_DISC_4                           0x00ce0610u
+#define SPR_FLARE_DISC_5                           0x18ce0610u
+#define SPR_FLARE_DISC_6                           0x28ce0610u
+#define SPR_GUN_SMOKE_01                           0x24002913u
+#define SPR_KLAY_RUN_TRIP_GET_UP                   0x0a08c490u
+#define SPR_LOADING_SPRITE                         0x8ab92024u
+#define SPR_OBJECT_BUBBLE_BOUNCE_BURST             0x657c322cu
+#define SPR_OBJECT_BUBBLE_BOUNCE_IDLE              0xf175320eu
+#define SPR_OBJECT_BUBBLE_BOUNCE_RISE              0xa116220cu
+#define SPR_OBJECT_RICOCHET_1                      0x8b603980u
+#define SPR_SKULL_DRIVEY_RUN_BOMBER                0x12308128u
+#define SPR_SKULL_DRIVEY_RUN_PROJECTILE            0x069480a0u
+#define SPR_SKULL_DRIVEY_RUN_PROJECTILE_2          0x069580a0u
+#define SPR_WIZARD_LIGHT                           0xca282402u
+
+/* ---- Round 30: named from the animation frames that play them --------------- */
+#define FX_BOSS_YNT_RICHOCHET                      0x50408b61u  /* sic */
+#define FX_KLAY_HEEL_CLICK                         0x40e9a362u
+#define FX_KLAY_SPROING                            0x506e8654u
+#define FX_LEVEL_EXIT_BALL_SPLOOSH                 0x9d4dc260u
+#define SPR_KLAYMEN_YNT_SUB_DIE                    0x4d09d01cu
+#define SPR_KLAYMEN_YNT_SUB_IDLE                   0x0c01c014u
+#define SPR_KLAYMEN_YNT_SUB_SHOT_1                 0x8c29e08cu
+
 #endif /* ASSET_IDS_H */
