@@ -1,14 +1,14 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/movie", PlayMovieFromCD);
+INCLUDE_ASM("build/cxx", PlayMovieFromCD); /* src/cxx/movie.cc */
 
 INCLUDE_ASM("asm/nonmatchings/movie", PlayMovieFromBLBSectors);
 
 INCLUDE_ASM("asm/nonmatchings/movie", DisplayLoadingScreen);
 
-INCLUDE_ASM("asm/nonmatchings/movie", SetupMovieDisplay);
+INCLUDE_ASM("build/cxx", SetupMovieDisplay); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", InitMovieStreamingBuffers);
+INCLUDE_ASM("build/cxx", InitMovieStreamingBuffers); /* src/cxx/movie.cc */
 
 extern void DecDCTReset(s32 mode);
 extern void DecDCToutCallback(void (*cb)(void));
@@ -33,13 +33,13 @@ INCLUDE_ASM("asm/nonmatchings/movie", MovieFrameDecodeCallback);
 void StubMovieStreamCallback(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/movie", DecodeNextMovieFrame);
+INCLUDE_ASM("build/cxx", DecodeNextMovieFrame); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", GetNextStreamSector);
+INCLUDE_ASM("build/cxx", GetNextStreamSector); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", DecodeStaticFrame);
+INCLUDE_ASM("build/cxx", DecodeStaticFrame); /* src/cxx/movie.cc */
 
-INCLUDE_ASM("asm/nonmatchings/movie", WaitForDecodeBufferSync);
+INCLUDE_ASM("build/cxx", WaitForDecodeBufferSync); /* src/cxx/movie.cc */
 
 extern s32 CdControl(s32 cmd, u8 *param, u8 *result);
 extern s32 CdRead2(s32 mode);
@@ -54,7 +54,7 @@ void SeekAndStartCDRead(u8 *loc) {
     } while (CdRead2(0x1E0) == 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/movie", SetMovieDisplayEnvironment);
+INCLUDE_ASM("build/cxx", SetMovieDisplayEnvironment); /* src/cxx/movie.cc */
 
 
 /* .data island 0x8009B4CC..0x8009B4DC (16B, movie halfword scratch table) migrated from asm. */
