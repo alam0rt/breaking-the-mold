@@ -141,8 +141,7 @@ Now the receiving end. Here Skullmonkeys makes a choice that shapes its whole fe
 he has *lives* (a single byte at `g_pPlayerState[0x11]`, starting at 5, max 99), and
 the rule is brutally simple: **one hit is one life.** Touch an enemy, catch a
 fireball, land on a spike — the distinction between "a little hurt" and "dead"
-doesn't exist. You were fine, and now you have one fewer life and you're being
-knocked backwards.
+doesn't exist. Unless something shields you, the hit kills you.
 
 That "hit" arrives the way *everything* arrives in this engine: as an **event**
 (Chapter 2's mailbox). When an enemy's body overlaps Klaymen, the collision walk
@@ -150,29 +149,29 @@ dispatches a damage event into his event slot, and his handler decides what it
 means. And the *first* thing it checks is whether the hit counts at all — because of
 the two gates that stand between a collision and a lost life:
 
-**The mercy-frame gate.** After any hit, an **invincibility timer** runs, and while
+**The mercy-frame gate.** After a hit you survive, an **invincibility timer** runs, and while
 it's nonzero, incoming damage is simply ignored. This is the exact same mechanism
 Chapter 4 met from the *tile* side — where a death tile is quietly rewritten to the
 safe-zone value `0x65` during i-frames. Here it's the entity side of the same lie:
 the hit is real, the timer says "not now," and the hit evaporates. It's why you can
-run through a cluster of enemies right after getting tagged and only lose one life,
-not five.
+lose your Halo in a cluster of enemies and still get clear of the rest.
 
 **The shield gate.** If a defensive item is up, it eats the hit instead of a life.
-A **Halo** (`[0x17]` bit 0) is a one-shot: the hit clears the bit and you're fine.
+A **Halo** (`[0x17]` bit 0) is a one-shot: the hit clears the bit, knocks you back, and you live.
+If you're out on a **Phart Head** run instead, a hit just sends you back to your body.
 **Hamsters** work differently: they are entities that kill enemies on contact, so the
-damage code never asks about them. Only when both gates pass — no i-frames, no shield — does the
-counter at `[0x11]` actually drop.
+damage code never asks about them. If nothing stops the hit,
+Klaymen goes straight to `PlayerState_Death` (`0x8006a0b8`). The counter at `[0x11]` drops a
+little later, when he respawns.
 
-When a hit *does* land, Klaymen enters a **damage-knockback state**
+When the Halo takes a hit, Klaymen enters a **damage-knockback state**
 (`PlayerStateInit_Hurt`, `0x8006af70`, which runs the ordinary airborne physics,
 `PlayerCallback_FallingPhysicsMain`, `0x800650c4`). This is a *state* in the Chapter 2
 sense — `EntitySetState` swaps his tick/event pointers to the knockback code — and
 it's built on the Chapter 4 physics: a knockback velocity is loaded (away from the
 attacker, up and back), and the same fixed-point integrator that handles a jump now
-handles being launched. Control is taken away for the duration; the i-frame timer is
-armed; the sprite flashes (an RGB modulation, so you can *see* you're briefly
-untouchable); and when the arc finishes he lands and control returns. Damage,
+handles being launched. The player keeps control on the way down, and the i-frame timer is
+armed for 120 frames. Damage,
 mechanically, is just another movement state that you didn't ask for.
 
 > **What's honestly unknown here.** The *amount* of damage per source is barely
@@ -187,8 +186,7 @@ mechanically, is just another movement state that you didn't ask for.
 
 ## Section 4 — Dying, and coming back
 
-When the last gate falls and it was your *last* life — or you hit an instant-death
-zone, which skips the whole lives dance — Klaymen dies, and death is its own little
+When a hit gets past every gate — or you touch an instant-death zone — Klaymen dies, and death is its own little
 state sequence, exactly the scripted `[marker, fn]` runs from Chapter 2.
 
 The death itself is a state (`PlayerDeathGrowingTick`, `0x8005334c`) that plays the
@@ -206,8 +204,7 @@ decrement lives, clean up the entities the old life left lying around
 bullets and particles persisting), and re-place Klaymen at the last **checkpoint**.
 Checkpoints, recall from Chapter 4, are just tile attribute `0x53` — stepping on one
 armed a respawn position — so "coming back" is: read the saved checkpoint, set
-position, arm a fresh stretch of invincibility (`PlayerState_ClearCheckpointAndSet‑
-Invincible`, `0x8006c7cc`), and swap the tick pointer back to the normal player
+position, and swap the tick pointer back to the normal player
 state. The world, meanwhile, never stopped — the tick list kept walking (Chapter 2);
 only Klaymen's own entity cycled through death and rebirth.
 
@@ -233,12 +230,11 @@ KLAYMEN ATTACKS
 
 KLAYMEN IS HIT   (an EVT_DAMAGE event lands in his event slot — Chapter 2)
   ├─ invincible?      i-frames running -> ignore the hit entirely
-  ├─ shield up?       Halo -> spend that instead of a life
-  ├─ else lives--     [0x11], starts at 5
-  │     ├─ lives left?  -> PlayerStateInit_Hurt: launch back, flash, i-frames
-  │     │                   (Chapter 4 physics, driven by a Chapter 2 state swap)
-  │     └─ lives == 0?  -> death sequence -> respawn at checkpoint (tile 0x53)
-  │                          or, out of lives, -> game-over mode
+  ├─ Halo?            spend it -> PlayerStateInit_Hurt: launch back, i-frames
+  │                     (Chapter 4 physics, driven by a Chapter 2 state swap)
+  ├─ Phart Head run?  back to the body
+  ├─ none of these -> PlayerState_Death -> respawn at checkpoint (tile 0x53)
+  │                     lives-- happens here, at [0x11]; none left -> game over
   └─ world keeps ticking throughout — only Klaymen's entity cycles
 ```
 
@@ -276,7 +272,7 @@ same three callback slots doing yet another job.
 | Spawn death effect | `SpawnPlayerDeathEffect` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |
 | Clean up old-life entities | `CleanupRespawnEntities` | `0x8007eed8` |
-| End of Super Willie + i-frames | `PlayerState_SuperWillieComplete` | `0x8006c7cc` |
+| Death state | `PlayerState_Death` | `0x8006a0b8` |
 | Checkpoint tile attribute | — | `0x53` |
 
 ---

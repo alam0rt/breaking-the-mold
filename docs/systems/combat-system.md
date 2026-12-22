@@ -67,86 +67,46 @@ if (entity[0x16] == 0x8000) {
 **Storage**: `player[0x128]` (u8)  
 **Unit**: Frames @ 60fps
 
-**Duration** (estimated from player-normal.md line 156):
-```c
-// Invincibility countdown
-if (player->invincibilityTimer > 0) {
-    player->invincibilityTimer--;
-}
-```
+**Duration**: `PlayerStateInit_Hurt` sets it to 0x78 (120) frames.
 
-**Typical Value**: ~120 frames (2 seconds) after taking damage
+### What a hit does
 
-### Invincibility Sources
-
-1. **After Taking Damage**: Set to ~120 frames
-2. **Halo Powerup**: Infinite invincibility while active
-3. **Respawn**: Brief invincibility after respawning
-
-### Invincibility Check
+There are no hit points. `PlayerProcessEnemyHit`, `CheckPlayerHitByEnemy`, `PlayerEntityCollisionHandler` (event 0x1000) and
+`PlayerProcessBounceCollision` (bounce and spike tiles) share this logic. The timer check is in the enemy paths.
 
 ```c
-// Before applying damage
-if (player[0x128] != 0) {
-    return;  // Invincible - no damage
-}
-
-// Also check halo powerup
-if (g_pPlayerState[0x17] & 0x01) {
-    return;  // Halo active - no damage
-}
-
-// Apply damage...
+if (player->invincibilityTimer != 0) return;             // +0x128: ignore the hit
+if (g_pPlayerState->powerup_flags & 1)                   // Halo
+    EntitySetState(player, <knockback state by side>);   // ends in PlayerStateInit_Hurt
+else if (player->phartHeadTimer != 0)                    // +0x144: Phart Head run
+    EntitySetState(player, PlayerStateInit_ReturnToPhartHeadBody);
+else
+    EntitySetState(player, PlayerState_Death);
 ```
+
+The Halo does not make Klaymen invincible: it absorbs one hit and is lost.
 
 ---
 
 ## Damage State
 
-> **Correction**: this section describes `PlayerStateInit_Fall`, which loads `SQ_KLAY_FALL` and is the falling
-> state. The damage state is `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`). The action list and
-> pseudocode below were not re-derived from it.
+**Function**: `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`, 0x393c80c2)
 
-### Entry Conditions
+It is called by eight small knockback states (0x8006AD34-0x8006AF28), which first set the
+launch velocity and, for sideways ones, the facing. The two used for enemy hits, 0x8006ADBC and 0x8006AEDC, launch Klaymen up at
+`velocityY_fixed = -0x24000` and sideways, away from the enemy, at `altSpeed = +/-0x28000` (16.16: 2.25 and
+2.5 pixels per frame).
 
-From player-system.md (lines 87-92):
+`PlayerStateInit_Hurt` then:
 
-Triggered when:
-1. Enemy collision with player
-2. Hazard contact
-3. Damage trigger zone
+1. Sets the invincibility timer (+0x128) to 0x78.
+2. Leaves any platform he is riding (sends it event 0x1005).
+3. If the Halo bit is set, clears it and installs the normal airborne handlers, so the player keeps control.
+4. If it is not set, sets +0x178, installs no input handler, and queues `PlayerState_LevelExitComplete`, which
+   sets `level_clear_pending`. The hit paths above only choose a knockback state when the Halo is on, so when this
+   branch is reached is not established.
 
-### Damage State Behavior
-
-**Callback**: `PlayerStateInit_Fall` @ 0x8006864c
-
-**Actions**:
-1. Set damage sprite (0x388110)
-2. Apply knockback velocity
-3. Start invincibility timer
-4. Set recovery callback (`PlayerCallback_800650c4`)
-5. Decrement lives if no invincibility
-
-```c
-void PlayerStateCallback_2_Hit(Entity* player) {
-    // Check invincibility
-    if (player[0x128] != 0) return;
-    if (g_pPlayerState[0x17] & 0x01) return;  // Halo
-    
-    // Apply damage
-    SetEntitySpriteId(player, 0x388110, 1);  // Damage animation
-    
-    // Knockback
-    player[0x160] = (player[0x74] == 0) ? -2 : 2;  // Opposite direction
-    player[0x162] = -3;  // Slight upward bounce
-    
-    // Invincibility
-    player[0x128] = 120;  // 2 seconds @ 60fps
-    
-    // Decrement lives
-    DecrementPlayerLives(g_pPlayerState);
-}
-```
+It never touches the life counter.
 
 ---
 
@@ -157,7 +117,7 @@ void PlayerStateCallback_2_Hit(Entity* player) {
 **Function**: `Callback_80069ef4` (death state entry)
 
 **Triggers**:
-1. Lives reach 0
+1. Any hit without a Halo, outside a Phart Head run (`PlayerState_Death` @ 0x8006a0b8, `SQ_KLAY_DIE_EXPLODE`)
 2. Death zone (trigger 0x2A) while airborne
 3. Fall off bottom of screen
 4. Instant death hazards
@@ -200,6 +160,8 @@ void Callback_80069ef4(Entity* player) {
 
 ### Decrement Lives
 
+The only caller found is `RespawnAfterDeath`: the life is taken on respawn, not when the hit lands.
+
 From player-system.md (lines 146-154):
 
 ```c
@@ -236,27 +198,8 @@ void DecrementPlayerLives(PlayerState* state) {
 
 ## Knockback Physics
 
-### Knockback Velocity
-
-From player damage state:
-
-```c
-// Horizontal knockback (opposite to facing direction)
-if (player_facing_left) {
-    player[0x160] = 2;   // Push right
-} else {
-    player[0x160] = -2;  // Push left
-}
-
-// Vertical knockback (slight upward)
-player[0x162] = -3;  // Upward bounce
-```
-
-**Values**:
-- Horizontal: ±2 pixels/frame
-- Vertical: -3 pixels/frame (upward)
-
-**Duration**: Applied once, then cleared by physics update.
+See [Damage State](#damage-state). An earlier revision gave ±2 / -3 pixels per frame through +0x160 and +0x162; the
+knockback states write `altSpeed` and `velocityY_fixed` instead.
 
 ---
 
@@ -324,33 +267,7 @@ every_frame {
 
 ## Combat Flow Diagram
 
-```mermaid
-graph TD
-    EnemyCollision[Enemy Collision Detected]
-    CheckInvinc[Check Invincibility]
-    CheckHalo[Check Halo Powerup]
-    ApplyDamage[Apply Damage State]
-    Knockback[Apply Knockback]
-    DecrLives[Decrement Lives]
-    StartInvinc[Start Invincibility Timer]
-    CheckDeath[Check if Dead]
-    Death[Trigger Death State]
-    Respawn[Respawn at Checkpoint]
-    Continue[Continue Gameplay]
-    
-    EnemyCollision --> CheckInvinc
-    CheckInvinc -->|Timer > 0| Continue
-    CheckInvinc -->|Timer == 0| CheckHalo
-    CheckHalo -->|Halo Active| Continue
-    CheckHalo -->|No Halo| ApplyDamage
-    ApplyDamage --> Knockback
-    ApplyDamage --> DecrLives
-    ApplyDamage --> StartInvinc
-    DecrLives --> CheckDeath
-    CheckDeath -->|Lives > 0| Continue
-    CheckDeath -->|Lives == 0| Death
-    Death --> Respawn
-```
+See [Damage State Flow](#damage-state-flow).
 
 ---
 
@@ -358,9 +275,8 @@ graph TD
 
 ### Standard Enemy Hit
 
-**Damage**: 1 life lost  
-**Invincibility**: 120 frames (2 seconds)  
-**Knockback**: ±2 horizontal, -3 vertical
+**With a Halo**: Halo lost, knockback, 120 frames of invincibility  
+**Without**: death; one life is taken on respawn
 
 ### Death Zones
 
@@ -410,11 +326,11 @@ graph TD
 #define PLAYER_MAX_LIVES     99
 
 // Invincibility
-#define INVINCIBILITY_DURATION 120  // Frames @ 60fps = 2 seconds
+#define INVINCIBILITY_DURATION 120  // Frames
 
 // Knockback
-#define KNOCKBACK_HORIZONTAL  2    // Pixels/frame
-#define KNOCKBACK_VERTICAL    -3   // Pixels/frame (upward)
+#define KNOCKBACK_HORIZONTAL  0x28000   // 16.16 pixels/frame
+#define KNOCKBACK_VERTICAL    -0x24000  // 16.16 pixels/frame (upward)
 
 // Damage
 typedef struct {
@@ -442,35 +358,27 @@ class_name CombatSystem
 # Constants
 const DEFAULT_LIVES = 5
 const INVINCIBILITY_DURATION = 2.0  # seconds
-const KNOCKBACK_HORIZONTAL = 2.0 * 60  # px/sec
-const KNOCKBACK_VERTICAL = -3.0 * 60   # px/sec
+const KNOCKBACK_HORIZONTAL = 2.5 * 60  # px/sec at 60 updates/sec
+const KNOCKBACK_VERTICAL = -2.25 * 60
 
 var player_lives: int = DEFAULT_LIVES
 var invincibility_timer: float = 0.0
 var has_halo: bool = false
 
 func can_take_damage() -> bool:
-    return invincibility_timer <= 0.0 and not has_halo
+    return invincibility_timer <= 0.0
 
-func apply_damage(player: CharacterBody2D, facing_left: bool) -> void:
+func apply_damage(player: CharacterBody2D, enemy_x: float) -> void:
     if not can_take_damage():
         return
-    
-    # Apply knockback
-    var knockback_x = KNOCKBACK_HORIZONTAL if facing_left else -KNOCKBACK_HORIZONTAL
-    player.velocity = Vector2(knockback_x, KNOCKBACK_VERTICAL)
-    
-    # Start invincibility
+    if not has_halo:
+        trigger_death(player)  # the life is taken on respawn
+        return
+    has_halo = false
+    var dir = -1.0 if player.position.x < enemy_x else 1.0
+    player.velocity = Vector2(dir * KNOCKBACK_HORIZONTAL, KNOCKBACK_VERTICAL)
     invincibility_timer = INVINCIBILITY_DURATION
-    
-    # Decrement lives
-    player_lives -= 1
-    
-    # Check death
-    if player_lives <= 0:
-        trigger_death(player)
-    else:
-        trigger_damage_flash(player)
+    trigger_damage_flash(player)
 
 func trigger_damage_flash(player: Node2D) -> void:
     # Red flash effect
@@ -496,8 +404,8 @@ func _process(delta: float) -> void:
 
 ### Sources of Invincibility
 
-1. **Post-Damage**: 120 frames (2 seconds) after taking damage
-2. **Halo Powerup**: Infinite until powerup deactivated
+1. **After losing a Halo**: 120 frames
+2. **Halo**: not invincibility; it absorbs one hit
 3. **Respawn**: Brief invincibility after death (duration unknown)
 
 ### Invincibility Bypass
@@ -522,24 +430,20 @@ case 0x2A:  // Death zone
 
 ```mermaid
 graph TD
-    Normal[Normal State<br/>Callback_0]
-    Damage[Damage State<br/>Callback_2]
-    Recovery[Recovery<br/>Callback_800650c4]
-    Death[Death State<br/>Callback_80069ef4]
-    
-    Normal -->|Enemy Hit + No Invinc| Damage
-    Damage -->|Apply Damage| Recovery
-    Recovery -->|Timer Expires| Normal
-    Normal -->|Lives == 0| Death
-    Damage -->|Lives == 0| Death
+    Normal[Normal play]
+    Hurt[PlayerStateInit_Hurt]
+    Body[PlayerStateInit_ReturnToPhartHeadBody]
+    Death[PlayerState_Death]
+    Respawn[RespawnAfterDeath]
+
+    Normal -->|Hit, Halo on| Hurt
+    Hurt -->|Lands| Normal
+    Normal -->|Hit, Phart Head run| Body
+    Body --> Normal
+    Normal -->|Hit, neither| Death
+    Death --> Respawn
+    Respawn -->|One life taken| Normal
 ```
-
-### State Transitions
-
-1. **Normal → Damage**: Enemy collision, no invincibility
-2. **Damage → Recovery**: Damage applied, knockback started
-3. **Recovery → Normal**: Invincibility timer expires
-4. **Any → Death**: Lives reach 0 or instant death trigger
 
 ---
 
@@ -640,9 +544,9 @@ if (entity[0x16] == 0x8000) {
 
 **Effect**: **Half damage** when shrunk (smaller hitbox + damage reduction)
 
-### Halo Complete Protection
+### Halo Protection
 
-**Effect**: **No damage** while halo active (g_pPlayerState[0x17] & 0x01)
+**Effect**: the next hit costs the Halo (g_pPlayerState[0x17] & 0x01) instead of killing Klaymen
 
 **Bypass**: Death zones (0x2A) may still work (needs verification)
 
@@ -655,7 +559,6 @@ if (entity[0x16] == 0x8000) {
 | Sound ID | Event | Source |
 |----------|-------|--------|
 | 0x4810c2c4 | Death | Death state entry |
-| 0x388110 | Damage sprite | Damage animation (not a sound) |
 | 0x40e28045 | Powerup end | Invincibility/powerup expires |
 | 0xe0880448 | Halo activate | Halo powerup picked up |
 
@@ -665,7 +568,7 @@ if (entity[0x16] == 0x8000) {
 
 ### High Priority
 
-1. **Exact invincibility duration** - Estimated 120, need code confirmation
+1. ~~**Exact invincibility duration**~~ - ✅ RESOLVED: 0x78 frames, set by `PlayerStateInit_Hurt`
 2. **Enemy HP values** - How much health do enemies have?
 3. ~~**Projectile damage values**~~ - ✅ RESOLVED: All projectiles deal 1 damage (decrement by 1)
 4. **Damage modifier usage** - When/how is entity+0x16 set to 0x8000?
@@ -689,11 +592,11 @@ if (entity[0x16] == 0x8000) {
 | Aspect | Status | Evidence |
 |--------|--------|----------|
 | Lives system | ✅ 100% | g_pPlayerState[0x11] |
-| Invincibility timer | ✅ 90% | player[0x128], ~120 frames |
-| Damage state | ⚠️ needs rework | PlayerStateInit_Hurt |
+| Invincibility timer | ✅ 100% | player[0x128], 0x78 frames |
+| Damage state | ✅ static analysis | PlayerStateInit_Hurt |
 | Death trigger | ✅ 100% | Callback_80069ef4 |
 | Respawn flow | ✅ 100% | RespawnAfterDeath |
-| Knockback values | ✅ 100% | ±2 horiz, -3 vert |
+| Knockback values | ✅ static analysis | ±0x28000 horizontal, -0x24000 vertical |
 | Halo protection | ✅ 100% | Bit 0x01 check |
 | Damage calculation | ✅ 80% | entity[0x44], modifier[0x16] |
 | Enemy HP | ✅ 100% | g_pPlayerState[0x1D] |
