@@ -1,3 +1,8 @@
+/*
+ * src/cxx/soar.cc holds this file as C++ classes (all but the private base-class
+ * copies at the end) and every function matches. The functions still written in
+ * C here are the ones the PC port compiles.
+ */
 #include "common.h"
 #include "functions.h"
 #include "Game/callback_slot.h"
@@ -11,7 +16,7 @@ extern void ApplyAnimationPositionOffsets(Entity *e);
 extern void EntityUpdateCallback(Entity *e);
 extern void FinnExitMoveRightTickCallback(Entity *e);
 
-INCLUDE_ASM("asm/nonmatchings/soar", InitEntity_FinnSpawnCountdown);
+INCLUDE_ASM("build/cxx", InitEntity_FinnSpawnCountdown); /* src/cxx/soar.cc */
 
 /* Per-frame tick: decrements the u8 spawn-countdown at +0x100. When it
  * reaches 0, swaps the entity's render slot to FinnExitMoveRightTickCallback
@@ -55,7 +60,7 @@ void FinnExitMoveRightTickCallback(Entity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/soar", InitEntity_FinnScaledSprite);
+INCLUDE_ASM("build/cxx", InitEntity_FinnScaledSprite); /* src/cxx/soar.cc */
 
 void RunnRender_AnimOffsetWithSlide(SpriteEntity *e) {
     ApplyAnimationPositionOffsets((Entity *)e);
@@ -64,9 +69,9 @@ void RunnRender_AnimOffsetWithSlide(SpriteEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/soar", RunnEvent_CutsceneDebrisAndLevel);
+INCLUDE_ASM("build/cxx", RunnEvent_CutsceneDebrisAndLevel); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", CreateSoarPlayerEntity);
+INCLUDE_ASM("build/cxx", CreateSoarPlayerEntity); /* src/cxx/soar.cc */
 extern void PlatformState_SetBounceAndHideSprite();
 u32 D_800A5F9C[2] asm("D_800A5F9C") = {0x32444E45, 0x00000000};
 u32 D_800A5FA4 asm("D_800A5FA4") = 0xFFFF0000;
@@ -105,7 +110,7 @@ extern s32 PlatformEntityOnCollision(Entity *entity, u32 event, u32 arg2, u32 ar
  * -> table of (fn,arg) pairs indexed by count) and ultimately calls
  * GetSlopeHeightAtSubpixel on the active GameState.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", CalcEntityYFromTileCollision);
+INCLUDE_ASM("build/cxx", CalcEntityYFromTileCollision); /* src/cxx/soar.cc */
 
 /*
  * CheckEntityNearTileY @ 0x80071228
@@ -115,7 +120,7 @@ INCLUDE_ASM("asm/nonmatchings/soar", CalcEntityYFromTileCollision);
  * its bbox anchor points. Same callback-table dispatch shape, also
  * routed through GetSlopeHeightAtSubpixel.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", CheckEntityNearTileY);
+INCLUDE_ASM("build/cxx", CheckEntityNearTileY); /* src/cxx/soar.cc */
 
 /*
  * PlatformTick_MainWithSoundAndTimers @ 0x800713F4
@@ -130,7 +135,7 @@ INCLUDE_ASM("asm/nonmatchings/soar", CheckEntityNearTileY);
  * PlatformEntityProcessInput (if inputEnabled),
  * PlatformEntityCheckTriggerZones, and EntityUpdateCallback.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformTick_MainWithSoundAndTimers);
+INCLUDE_ASM("build/cxx", PlatformTick_MainWithSoundAndTimers); /* src/cxx/soar.cc */
 
 /*
  * PlatformEntityOnCollision @ 0x80071560
@@ -141,7 +146,7 @@ INCLUDE_ASM("asm/nonmatchings/soar", PlatformTick_MainWithSoundAndTimers);
  * state pair at gp-rel D_800A5FBC/D_800A5FC0 via EntitySetState. Other
  * events fall through and return 0.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformEntityOnCollision);
+INCLUDE_ASM("build/cxx", PlatformEntityOnCollision); /* src/cxx/soar.cc */
 
 /*
  * PlatformEvent_CollisionAndQueue @ 0x800716F0
@@ -205,7 +210,7 @@ void FinnAdvanceXByVelocity(FinnPlayerEntity *entity) {
  * EntitySetState into the death/respawn state pair at gp-rel
  * D_800A5FBC/D_800A5FC0.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformEntityTickMoving);
+INCLUDE_ASM("build/cxx", PlatformEntityTickMoving); /* src/cxx/soar.cc */
 
 /*
  * PlatformSpeedRampTick @ 0x80071A30
@@ -216,68 +221,16 @@ INCLUDE_ASM("asm/nonmatchings/soar", PlatformEntityTickMoving);
  * bleeds down by 0x8000/tick with a 0x50000 floor. Then chains into
  * PlatformEntityTickMoving for the actual movement pass.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformSpeedRampTick);
+INCLUDE_ASM("build/cxx", PlatformSpeedRampTick); /* src/cxx/soar.cc */
 
 /*
  * RunnPhysicsAndTileCollisionTick @ 0x80071AD4
  *
- * RUNN auto-scroller per-frame physics + tile probe pass. Integrates
- * worldX:fracX (0x68:0x6C) with velocityX (+0x104), worldY:fracY
- * (0x6A:0x6E) with velocityY (+0x108, ramped by 0x5000/tick and capped
- * at 0x80000), then probes ground/wall via EntityApplyMovementCallbacks
- * at multiple Y offsets. Branches to hazard, landing, or fall handlers
- * based on the returned material codes. This is the physics half of the
- * RUNN tick; rendering happens elsewhere.
+ * Soar's flight: moves, applies lift or gravity, dies on tile 0xB5 or below the
+ * level, and lands on solid ground at or just ahead of the player. It used to be
+ * cut into five "functions" here; they were branch targets inside this one.
  */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnPhysicsAndTileCollisionTick);
-
-/*
- * RunnState_DieAndAdvanceLevel @ 0x80071D10
- *
- * Tiny tail-call helper: hands the entity off to EntitySetState with
- * the death-and-advance state pair at gp-rel D_800A5FCC/D_800A5FD0,
- * then jumps to RunnState_SelectNextByInput. Reached by fall-through
- * from RunnPhysicsAndTileCollisionTick when a probe returns material
- * 0x5B.
- */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnState_DieAndAdvanceLevel);
-
-/*
- * RunnPhysicsLandingDispatch @ 0x80071D28 (RUNN landing-dispatch tail)
- *
- * Continuation of the RUNN physics path: if the latest probe returned
- * material 0xB5 it routes into the hazard-damage transition; otherwise
- * it walks downward through CheckEntityNearTileY + more
- * EntityApplyMovementCallbacks probes to decide between
- * RunnLand_GroundContactAndWallCheck and the fall path. Tightly coupled
- * to its caller (RunnPhysicsAndTileCollisionTick) via saved registers
- * ($s0..$s5).
- */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnPhysicsLandingDispatch);
-
-/*
- * RunnLand_GroundContactAndWallCheck @ 0x80071E2C
- *
- * RUNN landing/ground handler: snaps worldY onto the slope via
- * CalcEntityYFromTileCollision, then probes 0xC pixels ahead with
- * EntityApplyMovementCallbacks for a wall. Material 0xB5 -> hazard
- * transition through the gp-rel D_800A5FBC/D_800A5FC0 state pair;
- * otherwise jumps to SoarState_SelectNextByInput (shared selector with
- * SOAR, despite "Runn" in the name).
- */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnLand_GroundContactAndWallCheck);
-
-/*
- * RunnLand_HazardDamageTransition @ 0x80071E84 (4 bytes - likely a
- * spurious splat split)
- *
- * Splat exposed this as a 4-instruction "function" but it is really the
- * fall-through tail of RunnLand_GroundContactAndWallCheck that
- * decrements worldY before continuing into the RunnLand_HazardDamageAlt
- * label (which calls EntitySetState). Likely should be merged back into
- * its caller once that function is decompiled.
- */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnLand_HazardDamageTransition);
+INCLUDE_ASM("build/cxx", RunnPhysicsAndTileCollisionTick); /* src/cxx/soar.cc */
 
 void RunnRender_ApplyGravityAndVelocity(u8 *arg) {
     register u8 *e PSX_REG("$5") = arg;
@@ -296,26 +249,26 @@ void RunnRender_ApplyGravityAndVelocity(u8 *arg) {
     *(u16 *)(e + 0x6C) = accX;
 }
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformEntityProcessInput);
+INCLUDE_ASM("build/cxx", PlatformEntityProcessInput); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformEntityCheckTriggerZones);
+INCLUDE_ASM("build/cxx", PlatformEntityCheckTriggerZones); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformStateInit_ResumeWithSound);
+INCLUDE_ASM("build/cxx", PlatformStateInit_ResumeWithSound); /* src/cxx/soar.cc */
 
 void PlatformState_StopSound(u8 *e) {
     StopSPUVoice(*(s32 *)(e + 0x10C));
     *(s32 *)(e + 0x10C) = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformStateInit_BounceWithGravity);
+INCLUDE_ASM("build/cxx", PlatformStateInit_BounceWithGravity); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformStateInit_IdleNoGravity);
+INCLUDE_ASM("build/cxx", PlatformStateInit_IdleNoGravity); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformState_SetBounceAndHideSprite);
+INCLUDE_ASM("build/cxx", PlatformState_SetBounceAndHideSprite); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", SoarStateInit_BeginFlightMode);
+INCLUDE_ASM("build/cxx", SoarStateInit_BeginFlightMode); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", SoarState_BeginFlight);
+INCLUDE_ASM("build/cxx", SoarState_BeginFlight); /* src/cxx/soar.cc */
 
 extern void SendMessageToPlayer(void *gs, s32 a, s32 b, s32 c, s32 d);
 void PlatformState_EnablePlayerInput(u8 *e) {
@@ -323,17 +276,31 @@ void PlatformState_EnablePlayerInput(u8 *e) {
     SendMessageToPlayer(g_pGameState, 4, 0x100F, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformStateInit_LandFromFlight);
+INCLUDE_ASM("build/cxx", PlatformStateInit_LandFromFlight); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", RunnEntityDamageEffect);
+INCLUDE_ASM("build/cxx", RunnEntityDamageEffect); /* src/cxx/soar.cc */
 
 /* RunnState_DeathAdvanceLevel @ 0x80072FC4 - clears the tick and render
  * callbacks and sets gs+0x146. */
 INCLUDE_ASM("build/cxx", RunnState_DeathAdvanceLevel); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", EntityEnterAnimatedIdleState);
+INCLUDE_ASM("build/cxx", EntityEnterAnimatedIdleState); /* src/cxx/soar.cc */
 
-INCLUDE_ASM("asm/nonmatchings/soar", PlatformStateInit_FadeAndTimer);
+INCLUDE_ASM("build/cxx", PlatformStateInit_FadeAndTimer); /* src/cxx/soar.cc */
+
+/* Accessors for the input pointer at +0x100, and a tile test; nothing calls
+ * them (the tile test is inlined where it is used). */
+void *SoarGetInput(u8 *e) {
+    return *(void **)(e + 0x100);
+}
+
+void SoarSetInput(u8 *e, void *input) {
+    *(void **)(e + 0x100) = input;
+}
+
+s32 SoarIsSolidTile(u8 *e, u8 tile) {
+    return tile != 0 && tile < 0x3C;
+}
 
 extern u8 D_80011D54[];
 void RunnDestroyCallback_Vtable0x80011d54(u8 *e, s32 flags) {
@@ -344,10 +311,13 @@ void RunnDestroyCallback_Vtable0x80011d54(u8 *e, s32 flags) {
     }
 }
 
-/* RunnDestroyCallback_Vtable0x80011d74 @ 0x80073260 - two trailing jr-ra
- * stubs are merged into this label (fragment merge); body would be 0x10
- * short. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/soar", RunnDestroyCallback_Vtable0x80011d74);
+INCLUDE_ASM("build/cxx", RunnDestroyCallback_Vtable0x80011d74); /* src/cxx/soar.cc */
+
+void NopStub_800732c4(void) {
+}
+
+void NopStub_800732cc(void) {
+}
 
 extern u8 D_80011D94[];
 extern void FreeEntityNoTeardown_80073308(u8 *e, s32 arg);

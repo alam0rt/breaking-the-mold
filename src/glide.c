@@ -1,3 +1,8 @@
+/*
+ * src/cxx/glide.cc holds this file as C++ classes (all but the private base-class
+ * copies at the end) and every function matches. The functions still written in
+ * C here are the ones the PC port compiles.
+ */
 #include "common.h"
 #include "functions.h"
 #include "Game/callback_slot.h"
@@ -21,7 +26,7 @@ extern void FinnTick_LevelExitCountdown(Entity *e);
 extern u32 FINN_DEATH_EXPLOSION_STATE_MARKER asm("D_800A5F8C");
 extern EntityCallback FINN_DEATH_EXPLOSION_STATE_CALLBACK asm("D_800A5F90");
 
-INCLUDE_ASM("asm/nonmatchings/glide", CreateGlidePlayerEntity);
+INCLUDE_ASM("build/cxx", CreateGlidePlayerEntity); /* src/cxx/glide.cc */
 
 extern void StopSPUVoice(s32 voice);
 extern u8 FINN_SOUND_CLEANUP_VTABLE[] asm("D_80011CF4");
@@ -64,9 +69,9 @@ s32 FinnSubtileTest_DiffGe15(Entity *e) {
 }
 
 /* FinnMainTickHandler: unit spans 0x8006EFC8..0x8006F0A8 — absorbs former split symbols FinnTick_NormalMovementAndInput (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/glide", FinnMainTickHandler);
+INCLUDE_ASM("build/cxx", FinnMainTickHandler); /* src/cxx/glide.cc */
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnTick_LevelExitCountdown);
+INCLUDE_ASM("build/cxx", FinnTick_LevelExitCountdown); /* src/cxx/glide.cc */
 
 s32 FinnEvent_DamageToDeathExplosion(Entity *e, u32 ev, u32 a2, u32 a3) {
     if ((ev & 0xFFFF) == EVT_DAMAGE) {
@@ -93,11 +98,11 @@ s32 FinnEvent_QueueOnAnimReady(Entity *e, u32 ev) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnVehicleMovementUpdate);
+INCLUDE_ASM("build/cxx", FinnVehicleMovementUpdate); /* src/cxx/glide.cc */
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnHandleInput);
+INCLUDE_ASM("build/cxx", FinnHandleInput); /* src/cxx/glide.cc */
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnUpdateRotationSprite);
+INCLUDE_ASM("build/cxx", FinnUpdateRotationSprite); /* src/cxx/glide.cc */
 
 extern void FinnMainTickHandler();
 extern u32 FINN_ROTATION_SPRITE_TABLE[] asm("D_8009CA7C");
@@ -133,7 +138,7 @@ void FinnStateInit_SetSpriteByAngle(FinnAngleEntity *e) {
     SetEntitySpriteId((Entity *)e, FINN_ROTATION_SPRITE_TABLE[bucket], 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnDeathExplosion);
+INCLUDE_ASM("build/cxx", FinnDeathExplosion); /* src/cxx/glide.cc */
 
 void RunnState_SetAdvanceLevelAndHide(Entity *e) {
     g_pGameState->advance_level_flag = 1;
@@ -166,9 +171,9 @@ s32 IsTileTypeSolidOrHazard(s32 unused, u8 *tilePtr) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/glide", FinnCheckTriggerZones);
+INCLUDE_ASM("build/cxx", FinnCheckTriggerZones); /* src/cxx/glide.cc */
 
-INCLUDE_ASM("asm/nonmatchings/glide", SpawnAngledProjectile);
+INCLUDE_ASM("build/cxx", SpawnAngledProjectile); /* src/cxx/glide.cc */
 
 u32 GetFinnStateValue_800704F0(FinnStateValueEntity *e) {
     return e->stateValue;

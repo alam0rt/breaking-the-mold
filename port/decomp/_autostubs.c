@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 972 asm-only functions */
+/* 962 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -316,7 +316,6 @@ __attribute__((weak)) void FreeAndCoalesceVRAMSlot(void) { port_stub("FreeAndCoa
 __attribute__((weak)) void FreeCLUTSlot(void) { port_stub("FreeCLUTSlot"); }
 __attribute__((weak)) void FreeEntityNoTeardown_80025964(void) { port_stub("FreeEntityNoTeardown_80025964"); }
 __attribute__((weak)) void FreeEntityNoTeardown_80055760(void) { port_stub("FreeEntityNoTeardown_80055760"); }
-__attribute__((weak)) void FreeEntityNoTeardown_80073308(void) { port_stub("FreeEntityNoTeardown_80073308"); }
 __attribute__((weak)) void FreeFromHeap(void) { port_stub("FreeFromHeap"); }
 __attribute__((weak)) void FreeLayerRenderSlot(void) { port_stub("FreeLayerRenderSlot"); }
 __attribute__((weak)) void FreeMultiAllocResource(void) { port_stub("FreeMultiAllocResource"); }
@@ -629,9 +628,7 @@ __attribute__((weak)) void PlatformStateInit_FadeAndTimer(void) { port_stub("Pla
 __attribute__((weak)) void PlatformStateInit_IdleNoGravity(void) { port_stub("PlatformStateInit_IdleNoGravity"); }
 __attribute__((weak)) void PlatformStateInit_LandFromFlight(void) { port_stub("PlatformStateInit_LandFromFlight"); }
 __attribute__((weak)) void PlatformStateInit_ResumeWithSound(void) { port_stub("PlatformStateInit_ResumeWithSound"); }
-__attribute__((weak)) void PlatformState_EnablePlayerInput(void) { port_stub("PlatformState_EnablePlayerInput"); }
 __attribute__((weak)) void PlatformState_SetBounceAndHideSprite(void) { port_stub("PlatformState_SetBounceAndHideSprite"); }
-__attribute__((weak)) void PlatformState_StopSound(void) { port_stub("PlatformState_StopSound"); }
 __attribute__((weak)) void PlatformTick_MainWithSoundAndTimers(void) { port_stub("PlatformTick_MainWithSoundAndTimers"); }
 __attribute__((weak)) void PlatformTimerTickCallback(void) { port_stub("PlatformTimerTickCallback"); }
 __attribute__((weak)) void PlayCDAudioTrack(void) { port_stub("PlayCDAudioTrack"); }
@@ -755,20 +752,13 @@ __attribute__((weak)) void ResetPlayerCollectibles(void) { port_stub("ResetPlaye
 __attribute__((weak)) void ResetPlayerUnlocksByLevel(void) { port_stub("ResetPlayerUnlocksByLevel"); }
 __attribute__((weak)) void ReturnFromException(void) { port_stub("ReturnFromException"); }
 __attribute__((weak)) void RunnAnimationEndCallback(void) { port_stub("RunnAnimationEndCallback"); }
-__attribute__((weak)) void RunnDestroyCallback_Simple(void) { port_stub("RunnDestroyCallback_Simple"); }
-__attribute__((weak)) void RunnDestroyCallback_Vtable0x80011d54(void) { port_stub("RunnDestroyCallback_Vtable0x80011d54"); }
 __attribute__((weak)) void RunnDestroyCallback_Vtable0x80011d74(void) { port_stub("RunnDestroyCallback_Vtable0x80011d74"); }
 __attribute__((weak)) void RunnEntityDamageEffect(void) { port_stub("RunnEntityDamageEffect"); }
 __attribute__((weak)) void RunnEvent_CutsceneDebrisAndLevel(void) { port_stub("RunnEvent_CutsceneDebrisAndLevel"); }
-__attribute__((weak)) void RunnLand_GroundContactAndWallCheck(void) { port_stub("RunnLand_GroundContactAndWallCheck"); }
-__attribute__((weak)) void RunnLand_HazardDamageTransition(void) { port_stub("RunnLand_HazardDamageTransition"); }
 __attribute__((weak)) void RunnPhysicsAndTileCollisionTick(void) { port_stub("RunnPhysicsAndTileCollisionTick"); }
-__attribute__((weak)) void RunnPhysicsLandingDispatch(void) { port_stub("RunnPhysicsLandingDispatch"); }
-__attribute__((weak)) void RunnRender_ApplyGravityAndVelocity(void) { port_stub("RunnRender_ApplyGravityAndVelocity"); }
 __attribute__((weak)) void RunnSetActiveState(void) { port_stub("RunnSetActiveState"); }
 __attribute__((weak)) void RunnSetInitState(void) { port_stub("RunnSetInitState"); }
 __attribute__((weak)) void RunnState_DeathAdvanceLevel(void) { port_stub("RunnState_DeathAdvanceLevel"); }
-__attribute__((weak)) void RunnState_DieAndAdvanceLevel(void) { port_stub("RunnState_DieAndAdvanceLevel"); }
 __attribute__((weak)) void RunnSteeringTick(void) { port_stub("RunnSteeringTick"); }
 __attribute__((weak)) void RunnVerticalMovementUpdate(void) { port_stub("RunnVerticalMovementUpdate"); }
 __attribute__((weak)) void SENDPAD_OBJ_B4(void) { port_stub("SENDPAD_OBJ_B4"); }

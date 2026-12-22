@@ -96,9 +96,9 @@ struct Entity : EntityBase {
     Rect box; s16 bx0, by0, bx1, by1; Rect screen; /* 38, 40, 48 */
     s32 baseScaleX, baseScaleY;             /* 50 */
     volatile s32 scaleX, scaleY;            /* 58 */
-    s32 parallax, p64; s16 x, y; u16 xf, yf; u8 p70[4]; u8 flipX, flipY, p76, p77;
+    s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, p77;
     u8 p78[0x1C]; s32 p94; TickFn queued, state, onExit; /* 98, A0, A8 */
-    u8 pB0[4]; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[0xA]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[0x14], pF6, pF7[9];
+    u8 pB0[4]; s32 stepX, stepY; u8 pBC[0x10]; u32 spriteId; u8 pD0[0xA]; s16 frame; u8 pDC[4]; u16 animFlags; u8 pE2[0xA]; u16 animFrame; u8 pEE[8], pF6, pF7[9];
     Entity(u32 sprite, s16 z, s16 x, s16 y, s32 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
@@ -117,8 +117,9 @@ struct Entity : EntityBase {
     void Render() { if (render) (this->*render)(); }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[0x44 - 0x28]; s16 camX, camY; u8 p48[0x60 - 0x48]; u8 f60; u8 p61[0x84 - 0x61], level[0x11A - 0x84], f11A, p11B[0x146 - 0x11B]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
+struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList; u8 p28[8]; Entity *player; u8 p34[0x44 - 0x34]; s16 camX, camY, levelRight, levelBottom; u8 p4C[0x60 - 0x4C]; u8 f60; u8 p61[0x84 - 0x61], level[0x11A - 0x84], f11A, p11B[0x146 - 0x11B]; u8 f146, f147, f148, f149, f14A, f14B; Entity *hud;
     s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }
+    s32 CamX() { return camX; }
     u8 StageIndex() { return GetCurrentStageIndex(level); }
 };
 struct Pad { u16 held, pressed; };
@@ -190,11 +191,24 @@ void AddEntityToBothLists(GameState *gs, EntityBase *e);
 void UpdateEntitySoundPanning(Entity *e, s32 voice);
 void StopSPUVoice(s32 voice);
 extern u32 D_8009C288[], D_8009C9C4[];
+extern u16 jumpButton asm("D_800A596C");
+void AddToZOrderList(GameState *gs, EntityBase *e);
+void ChangeRenderZOrder(GameState *gs, SpriteContext *ctx, s32 z);
+s32 csin(s32 a);
+s32 ccos(s32 a);
+void InitSpriteContext(void *anim, u32 sprite);
+void UpdateSpriteFrameData(Entity *e);
+u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *zone, s32 *arg);
+u8 HandleGenericTriggerZone(GameState *gs, u8 zone, u8 *r, u8 *g, u8 *b);
+void SetSpawnOffsetGroup1(GameState *gs, s32 n);
+void SetSpawnOffsetGroup2(GameState *gs, s32 n);
 }
+/* Fades the screen out. */
+struct FadeOverlay : EntityBase { u8 p1C[8]; FadeOverlay(); };
 
 /* A one-shot sprite effect. */
 struct Particle : Entity {
-    s32 p100;
+    s16 p100, p102;
     Entity *owner;                          /* 104 */
     Particle(u32 sprite, Point pos, u8 flip, s32 scale, s32 z, s32 flag);
 };

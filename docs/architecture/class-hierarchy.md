@@ -60,12 +60,24 @@ SpriteContext (`80010384`), tilemaps (`80010354`, `80010364`, `80010374`), spotl
 (`80010AE8`, `80010B00`), star (`80010B18`), VRAM overlay (`80010B68`) and quad
 (`80010B98`).
 
-## Two complete files: Runn and Finn
+## Four complete files: Glide, Soar, Runn and Finn
 
-`src/cxx/runn.cc` and `src/cxx/finn.cc` hold every function of their original files
-as classes, except the private base-class copies at the end. From them the compiler also produces, in ROM order, the generated
-destructors after the last function, the pooled constants and the vtables.
+`src/cxx/glide.cc`, `soar.cc`, `runn.cc` and `finn.cc` hold every function of their
+original files as classes, except the private base-class copies at the end. From them the
+compiler also produces, in ROM order, the generated destructors after the last function,
+the pooled constants and the vtables.
 
+- `Glide` turns and thrusts. It stops at the edge of solid tiles and loses half its
+  speed bouncing off others; four small tests say which side of a diagonal tile it is
+  on. One sprite covers each of 16 headings. Dying throws eight pieces of `Shrapnel`.
+- `Soar` runs by itself; the pad jumps and nudges the speed. Holding jump lifts for a
+  few frames, and a jump pressed in the air counts for ten frames after. Leaving the
+  level with fewer than three Swirly Qs sends the player to level 0x63 through zone
+  0x2D. `SoarLaunch` waits 0xAA frames and slides off to the right; `SoarDeath` is
+  Soar's version of `RunnDeath`.
+- `Soar::Fly` had been cut into five functions plus some branch labels
+  (`RunnPhysicsLandingDispatch`, `RunnLand_*`, `RunnState_SelectNextByInput`...). They
+  were all branch targets inside one function and those names are gone.
 - `Runn` is the player of the auto-running level: the pad moves it up and down
   and any face button fires. `RunnDeath` is the effect that replaces
   it: it throws debris and then ends the level.

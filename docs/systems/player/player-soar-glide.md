@@ -140,7 +140,7 @@ The SOAR player reuses platform/RUNN tick and input helpers, so offsets `+0x118.
 | `+0x118` | `gravityHoldTimer` | Set to `5` by `PlatformStateInit_BounceWithGravity @ 0x800727EC`; decremented by `PlatformEntityProcessInput @ 0x800720C4` while applying/capping vertical gravity response. |
 | `+0x119` | `forcedGravityTimer` | Auxiliary gravity countdown decremented by `PlatformEntityProcessInput` when non-zero. No non-zero producer found in the checked SOAR/platform range, so the name is conservative. |
 | `+0x11A` | `jumpTransitionLock` | If clear, jump/confirm input enters `PlatformStateInit_BounceWithGravity`; if set, the same input refreshes `jumpHoldTimer` instead. |
-| `+0x11B` | `jumpHoldTimer` | Set to `10` while jump is held under the lock; decremented by `PlatformTick_MainWithSoundAndTimers @ 0x800713F4`; checked by `SoarState_SelectNextByInput @ 0x80071FD8`. |
+| `+0x11B` | `jumpHoldTimer` | Set to `10` while jump is held under the lock; decremented by `PlatformTick_MainWithSoundAndTimers @ 0x800713F4`; checked on landing, at the end of `RunnPhysicsAndTileCollisionTick @ 0x80071AD4`. |
 | `+0x11C` | `pendingLevelLoadId` | Trigger-zone code stores the direct-level-load id here; copied to `GameState.direct_level_load` when `levelLoadTimer` reaches zero. |
 | `+0x11D` | `inputEnabled` | Set by `PlatformState_EnablePlayerInput @ 0x80072CAC`; the main platform tick only calls `PlatformEntityProcessInput` while this is non-zero. |
 | `+0x11E` | `stateReturnTimer` | Countdown to `EntityEnterAnimatedIdleState`; trigger-zone reset paths set it to `0x5A` frames. |

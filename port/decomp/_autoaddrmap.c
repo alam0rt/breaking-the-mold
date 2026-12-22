@@ -2053,6 +2053,8 @@ extern char NopStub_80046ce4[] __attribute__((weak));
 extern char NopStub_80046cec[] __attribute__((weak));
 extern char NopStub_8005571c[] __attribute__((weak));
 extern char NopStub_80055724[] __attribute__((weak));
+extern char NopStub_800732c4[] __attribute__((weak));
+extern char NopStub_800732cc[] __attribute__((weak));
 extern char NopStub_8007408c[] __attribute__((weak));
 extern char NopStub_80074094[] __attribute__((weak));
 extern char NopStub_80074f24[] __attribute__((weak));
@@ -2356,12 +2358,7 @@ extern char RunnEventHandler_TouchTrigger[] __attribute__((weak));
 extern char RunnEventHandler_TriggerWithCallback[] __attribute__((weak));
 extern char RunnEvent_CutsceneDebrisAndLevel[] __attribute__((weak));
 extern char RunnGetInput[] __attribute__((weak));
-extern char RunnLand_GroundContactAndWallCheck[] __attribute__((weak));
-extern char RunnLand_HazardDamageAlt[] __attribute__((weak));
-extern char RunnLand_HazardDamageTransition[] __attribute__((weak));
-extern char RunnLand_WallCollisionAndStep[] __attribute__((weak));
 extern char RunnPhysicsAndTileCollisionTick[] __attribute__((weak));
-extern char RunnPhysicsLandingDispatch[] __attribute__((weak));
 extern char RunnRender_AnimOffsetWithSlide[] __attribute__((weak));
 extern char RunnRender_ApplyGravityAndVelocity[] __attribute__((weak));
 extern char RunnSetActiveState[] __attribute__((weak));
@@ -2369,10 +2366,7 @@ extern char RunnSetIdleState[] __attribute__((weak));
 extern char RunnSetInitState[] __attribute__((weak));
 extern char RunnSetInput[] __attribute__((weak));
 extern char RunnState_DeathAdvanceLevel[] __attribute__((weak));
-extern char RunnState_DieAndAdvanceLevel[] __attribute__((weak));
-extern char RunnState_SelectNextByInput[] __attribute__((weak));
 extern char RunnState_SetAdvanceLevelAndHide[] __attribute__((weak));
-extern char RunnState_TransitionWrapper[] __attribute__((weak));
 extern char RunnSteeringTick[] __attribute__((weak));
 extern char RunnVerticalMovementUpdate[] __attribute__((weak));
 extern char SENDPAD_OBJ_B4[] __attribute__((weak));
@@ -2662,9 +2656,11 @@ extern char SmallBirdState_RunDelay1[] __attribute__((weak));
 extern char SmallBirdState_RunDelay2[] __attribute__((weak));
 extern char SmallBirdState_RunDelay3[] __attribute__((weak));
 extern char SmallBirdState_Turn[] __attribute__((weak));
+extern char SoarGetInput[] __attribute__((weak));
+extern char SoarIsSolidTile[] __attribute__((weak));
+extern char SoarSetInput[] __attribute__((weak));
 extern char SoarStateInit_BeginFlightMode[] __attribute__((weak));
 extern char SoarState_BeginFlight[] __attribute__((weak));
-extern char SoarState_SelectNextByInput[] __attribute__((weak));
 extern char SoundEmitterDestroyCallback[] __attribute__((weak));
 extern char SoundEmitterIdleTickCallback[] __attribute__((weak));
 extern char SoundEmitterStunnedTickCallback[] __attribute__((weak));
@@ -5008,6 +5004,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { NopStub_80046cec, 0x10u, 0x80046CECu },
     { NopStub_8005571c, 0x10u, 0x8005571Cu },
     { NopStub_80055724, 0x10u, 0x80055724u },
+    { NopStub_800732c4, 0x10u, 0x800732C4u },
+    { NopStub_800732cc, 0x10u, 0x800732CCu },
     { NopStub_8007408c, 0x10u, 0x8007408Cu },
     { NopStub_80074094, 0x10u, 0x80074094u },
     { NopStub_80074f24, 0x10u, 0x80074F24u },
@@ -5311,12 +5309,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { RunnEventHandler_TriggerWithCallback, 0x60u, 0x80073AFCu },
     { RunnEvent_CutsceneDebrisAndLevel, 0x518u, 0x80070850u },
     { RunnGetInput, 0x10u, 0x80074014u },
-    { RunnLand_GroundContactAndWallCheck, 0x58u, 0x80071E2Cu },
-    { RunnLand_HazardDamageAlt, 0x10u, 0x80071E88u },
-    { RunnLand_HazardDamageTransition, 0x10u, 0x80071E84u },
-    { RunnLand_WallCollisionAndStep, 0x14u, 0x80071FBCu },
-    { RunnPhysicsAndTileCollisionTick, 0x23Cu, 0x80071AD4u },
-    { RunnPhysicsLandingDispatch, 0x104u, 0x80071D28u },
+    { RunnPhysicsAndTileCollisionTick, 0x580u, 0x80071AD4u },
     { RunnRender_AnimOffsetWithSlide, 0x4Cu, 0x80070804u },
     { RunnRender_ApplyGravityAndVelocity, 0x70u, 0x80072054u },
     { RunnSetActiveState, 0x110u, 0x80073EDCu },
@@ -5324,10 +5317,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { RunnSetInitState, 0xFCu, 0x80073DE0u },
     { RunnSetInput, 0x10u, 0x80074020u },
     { RunnState_DeathAdvanceLevel, 0x58u, 0x80072FC4u },
-    { RunnState_DieAndAdvanceLevel, 0x18u, 0x80071D10u },
-    { RunnState_SelectNextByInput, 0x10u, 0x80071FD0u },
     { RunnState_SetAdvanceLevelAndHide, 0x30u, 0x80070064u },
-    { RunnState_TransitionWrapper, 0x30u, 0x80072024u },
     { RunnSteeringTick, 0xA4u, 0x80073CE8u },
     { RunnVerticalMovementUpdate, 0x160u, 0x80073B88u },
     { SENDPAD_OBJ_B4, 0x10u, 0x80087BB8u },
@@ -5617,9 +5607,11 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SmallBirdState_RunDelay2, 0x24u, 0x800466D8u },
     { SmallBirdState_RunDelay3, 0x24u, 0x800466FCu },
     { SmallBirdState_Turn, 0xD4u, 0x800465E0u },
+    { SoarGetInput, 0x10u, 0x800731D0u },
+    { SoarIsSolidTile, 0x18u, 0x800731E4u },
+    { SoarSetInput, 0x10u, 0x800731DCu },
     { SoarStateInit_BeginFlightMode, 0x108u, 0x80072A98u },
     { SoarState_BeginFlight, 0x10Cu, 0x80072BA0u },
-    { SoarState_SelectNextByInput, 0x4Cu, 0x80071FD8u },
     { SoundEmitterDestroyCallback, 0x70u, 0x8004591Cu },
     { SoundEmitterIdleTickCallback, 0xB0u, 0x8003F350u },
     { SoundEmitterStunnedTickCallback, 0x64u, 0x8003CBD0u },
@@ -5914,4 +5906,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2953;
+unsigned int g_port_addrmap_len = 2949;

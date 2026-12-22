@@ -9,12 +9,6 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-/* UNRESOLVED mid-function label 0x800732c4 (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_800732c4(void) {}
-/* UNRESOLVED mid-function label 0x800732cc (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_800732cc(void) {}
 /* UNRESOLVED mid-function label 0x80079d88 (splat left it un-named);
  * faithful behaviour is a bare return. */
 static void unresolved_80079d88(void) {}
@@ -56,6 +50,8 @@ extern char Menu_IncrementSelection[];
 extern char Menu_PlayConfirmSound[];
 extern char Menu_PlayConfirmSoundIfEnabled[];
 extern char Menu_PlaySelectSoundIfEnabled[];
+extern char NopStub_800732c4[];
+extern char NopStub_800732cc[];
 extern char NopStub_8007408c[];
 extern char NopStub_80074094[];
 extern char NopStub_80074f24[];
@@ -102,9 +98,9 @@ void *D_80011D94[8] = {
     0,
     (void *)RunnDestroyCallback_Simple,
     0,
-    (void *)unresolved_800732cc  /* UNRESOLVED 0x800732cc */,
+    (void *)NopStub_800732cc,
     0,
-    (void *)unresolved_800732c4  /* UNRESOLVED 0x800732c4 */
+    (void *)NopStub_800732c4
 };
 
 void *D_80011DB4[8] = {

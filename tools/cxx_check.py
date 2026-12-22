@@ -45,7 +45,7 @@ def main(cc,verbose=(),quiet=False,only=()):
             r2=sh(M+'ld','-nostdlib','-T',T+'.ld','-o',T+'.elf',T+'.o')
             if r.returncode or r2.returncode: P('  ERR '+n+' '+(r.stderr+r2.stderr)[-400:]); return n,None,L
             sh(M+'objcopy','-O','binary','-j','.text',T+'.elf',T+'.bin'); b=open(T+'.bin','rb').read()
-            sz=sizes[n]; tg=rom[a-0x80010000+0x800:][:sz]
+            sz=sizes.get(n) or min(v for v in S.values() if v>a)-a; tg=rom[a-0x80010000+0x800:][:sz]
             while len(b)>sz and b[-4:]==b'\0'*4: b=b[:-4]
             open(T+'.t','wb').write(tg); open(T+'.b','wb').write(b)
             D=lambda p:[re.sub(r'\s+',' ',l.split(':',1)[1]).strip() for l in sh(M+'objdump','-Dz','-b','binary','-m','mips:3000','-EL','--no-show-raw-insn',f'--adjust-vma={a}',p).stdout.splitlines() if re.match(r'\s*8\w+:',l)]

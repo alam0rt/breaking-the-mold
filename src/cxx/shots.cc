@@ -23,7 +23,6 @@ void ProjectileEntityTick(Entity *e) {
 struct LimitedShot : Entity { u8 linger, p101[5]; u16 life; u8 dead; }; /* 100, 106, 108 */
 struct MovingShot : Entity { s32 vx, vy; };                 /* 100, 104: 16.16 */
 
-extern "C" void ChangeRenderZOrder(GameState *gs, void *ctx, s32 z);
 
 extern "C" {
 void ProjectileTickWithLifetime(LimitedShot *e) {
