@@ -188,3 +188,5 @@ void *g_PlayerCallbackTable[16] = {
     0,
     (void *)FinnNoopCallback_8006ED44
 };
+
+asm(".globl D_80011824\n.set D_80011824, g_PlayerCallbackTable + 32");

@@ -1,13 +1,9 @@
 #include "common.h"
 
-extern void ClearOTag(u32 *ot, s32 n);
-extern u32 *FntFlush(s32 id);
-extern void VSync(s32 mode);
-
-extern u8 D_800907EC[];
-extern u8 D_8009AE58[];
-extern u8 D_8009B14C[];
-extern u8 D_8009B160[];
+extern void D_800907EC();
+extern void D_8009AE58();
+extern void D_8009B14C();
+extern void D_8009B160();
 
 /* gfx .sdata (0x800A5954..0x800A5980): the shared engine-globals island at the
  * very base of sdata (gp_value points at g_pBlbHeapBase). Migrated from the
@@ -48,44 +44,22 @@ INCLUDE_ASM("build/cxx", TriggerBufferSwapIfReady); /* src/cxx/graphics.cc */
 /* Returns its argument. Nothing calls it. */
 INCLUDE_ASM("build/cxx", func_80013240); /* src/cxx/graphics.cc */
 
-extern void SetVideoMode(s32 mode);
-void SsUtReverbOn(void) {
-    SetVideoMode(1);
-}
+INCLUDE_ASM("build/cxx", SsUtReverbOn); /* src/cxx/gfx_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitGraphicsSystem); /* src/cxx/graphics.cc */
 
-extern void builtin_delete(void *ptr);
-void ConditionalFreeMemory(void *ptr, s32 flags) {
-    if (flags & 1) {
-        builtin_delete(ptr);
-    }
-}
+INCLUDE_ASM("build/cxx", ConditionalFreeMemory); /* src/cxx/gfx_basics.cc */
 
 /* Resets both double-buffers' ordering tables (OT head ptrs at base+0x74 and
  * base+0x50B4) and re-arms the swap latch: frame not ready, swap in flight. */
-void ClearOrderingTables(u8 *base) {
-    u32 *ot0 = *(u32 **)(base + 0x74); /* named temp: hoists the load above the flag stores */
-    g_FrameReady = 0;
-    g_SwapInFlight = 1;
-    ClearOTag(ot0, 1);
-    ClearOTag(*(u32 **)(base + 0x50B4), 1);
-}
+INCLUDE_ASM("build/cxx", ClearOrderingTables); /* src/cxx/gfx_basics.cc */
 
 /* Flushes the debug-font stream, then marks the frame ready for the VSync ISR
  * (TriggerBufferSwapIfReady) and clears the
  * swap-in-flight latch. */
-void FlushDebugFontAndEndFrame(void) {
-    FntFlush(-1);
-    g_FrameReady = 1;
-    g_SwapInFlight = 0;
-}
+INCLUDE_ASM("build/cxx", FlushDebugFontAndEndFrame); /* src/cxx/gfx_basics.cc */
 
 /* If no buffer swap is currently in flight, blocks for one vblank. */
-void WaitForVBlankIfNeeded(void) {
-    if (g_SwapInFlight == 0) {
-        VSync(0);
-    }
-}
+INCLUDE_ASM("build/cxx", WaitForVBlankIfNeeded); /* src/cxx/gfx_basics.cc */
 
 INCLUDE_ASM("build/cxx", SwapBuffersAndClearOT); /* src/cxx/video_memory.cc */
