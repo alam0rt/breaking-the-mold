@@ -589,27 +589,290 @@ s32 cmp(const char *s1, const char *s2) {
     return strncmp(s1, s2, 12) == 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_newmedia);
+/* The disc's path table (one entry per directory) and the last directory read. */
+typedef struct { s32 index, parent; u32 sector; char name[32]; } CdPath;
+typedef struct { u8 b[4]; } Bytes4;
+#define COPY4(to, from) (*(Bytes4 *)(to) = *(Bytes4 *)(from))     /* the disc's numbers are not aligned */
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_searchdir);
+extern CdPath CD_paths[128] asm("D_800A6790");
+extern u8 CD_buffer[2048] asm("D_800A7D90");
+extern s32 CD_cachedDir asm("D_8009E228");
+extern char msgVolumeRead[] asm("D_80012A74");
+extern char volumeId[] asm("D_80012AA0");
+extern char msgVolumeFormat[] asm("D_80012AA8");
+extern char msgPathRead[] asm("D_80012AD8");
+extern char msgPathSearch[] asm("D_80012AFC");
+extern char msgPathEntry[] asm("D_80012B1C");
+extern char msgPathCount[] asm("D_80012B30");
+extern char msgNoDirectory[] asm("D_80012B54");
+extern char msgDirSearch[] asm("D_80012B74");
+extern s32 nameThisDir[] asm("D_80012B90");
+extern s32 nameParentDir[] asm("D_80012B94");
+extern char msgDirEntry[] asm("D_80012B98");
+extern char msgDirCount[] asm("D_80012BB4");
+extern s32 cd_read(s32 sectors, s32 sector, u8 *to);
+extern s32 strncmp(const char *s1, const char *s2, s32 n);
+extern s32 strcmp(const char *s1, const char *s2);
+extern void *memcpy(void *to, const void *from, s32 n);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_cachefile);
+s32 CD_newmedia(void) {
+    u32 sector;
+    u8 *p;
+    s32 i, skip;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", cd_read);
+    if (cd_read(1, 16, CD_buffer) != 1) {
+        if (CD_debug > 0) printf(msgVolumeRead);
+        return 0;
+    }
+    if (strncmp(CD_buffer + 1, volumeId, 5) != 0) {
+        if (CD_debug > 0) printf(msgVolumeFormat);
+        return 0;
+    }
+    COPY4(&sector, CD_buffer + 140);
+    if (cd_read(1, sector, CD_buffer) != 1) {
+        if (CD_debug > 0) printf(msgPathRead, sector);
+        return 0;
+    }
+    if (CD_debug > 1) printf(msgPathSearch);
+    p = CD_buffer;
+    for (i = 0; p < CD_buffer + 2048; ) {
+        if (p[0] == 0) break;
+        COPY4(&CD_paths[i].sector, p + 2);
+        CD_paths[i].parent = p[6];
+        CD_paths[i].index = i + 1;
+        memcpy(CD_paths[i].name, p + 8, p[0]);
+        CD_paths[i].name[p[0]] = 0;
+        skip = (p[0] & 1) + 8;
+        p += p[0] + skip;
+        if (CD_debug > 1) printf(msgPathEntry, CD_paths[i].sector, CD_paths[i].index, CD_paths[i].parent, CD_paths[i].name);
+        if (++i >= 128) break;
+    }
+    if (i < 128) CD_paths[i].parent = 0;
+    CD_cachedDir = 0;
+    if (CD_debug > 1) printf(msgPathCount, i);
+    return 1;
+}
+
+s32 CD_searchdir(s32 parent, char *name) {
+    s32 i;
+
+    for (i = 0; i < 128; i++) {
+        if (CD_paths[i].parent == 0) break;
+        if (CD_paths[i].parent == parent && strcmp(name, CD_paths[i].name) == 0) return i + 1;
+    }
+    return -1;
+}
+
+s32 CD_cachefile(s32 dir) {
+    u32 sector;
+    u8 *p;
+    s32 i;
+
+    if (dir == CD_cachedDir) return 1;
+    if (cd_read(1, (CD_paths + dir - 1)->sector, CD_buffer) != 1) {
+        if (CD_debug > 0) printf(msgNoDirectory);
+        return -1;
+    }
+    if (CD_debug > 1) printf(msgDirSearch);
+    p = CD_buffer;
+    for (i = 0; p < CD_buffer + 2048; ) {
+        if (p[0] == 0) break;
+        COPY4(&sector, p + 2);
+        CdIntToPos(sector, &CD_files[i].pos);
+        COPY4(&CD_files[i].size, p + 10);
+        switch (i) {
+        case 0: __builtin_memcpy(CD_files[0].name, nameThisDir, 2); break;
+        case 1: __builtin_memcpy(CD_files[1].name, nameParentDir, 3); break;
+        default:
+            memcpy(CD_files[i].name, p + 33, p[32]);
+            CD_files[i].name[p[32]] = 0;
+            break;
+        }
+        if (CD_debug > 1) printf(msgDirEntry, CD_files[i].pos.minute, CD_files[i].pos.second, CD_files[i].pos.sector, CD_files[i].size, CD_files[i].name);
+        p += p[0];
+        if (++i >= 64) break;
+    }
+    CD_cachedDir = dir;
+    if (i < 64) CD_files[i].name[0] = 0;
+    if (CD_debug > 1) printf(msgDirCount, i);
+    return 1;
+}
+
+extern s32 CdRead(s32 sectors, u32 *to, s32 mode);
+extern s32 CdReadSync(s32 mode, u8 *result);
+
+s32 cd_read(s32 sectors, s32 sector, u8 *to) {
+    CdlLOC pos;
+
+    CdIntToPos(sector, &pos);
+    CdControl(CdlSetloc, (u8 *)&pos, 0);
+    CdRead(sectors, (u32 *)to, 0x80);
+    return CdReadSync(0, 0) == 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", strncmp);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", cb_read);
+/* The read in progress. */
+extern volatile struct {
+    s32 sectors;
+    u32 *start, *to;
+    s32 mode;
+    s32 words;               /* in one sector */
+    s32 left;                /* sectors; below 0: try again */
+    s32 lastTime, startTime; /* in frames */
+    s32 pos;
+    CdlCB oldSync, oldReady;
+    CallbackToken oldData;
+    s32 useDma;
+    u8 *result;
+} CD_reading asm("D_8009E234");
+extern char msgSector[] asm("D_80012BD4");
+extern char msgShellOpen[] asm("D_80012BEC");
+extern char msgRetry[] asm("D_80012C04");
+extern s32 cd_read_retry(s32 again);
+extern void cb_data(void);
+enum { CdlReadN = 6, CdlPause = 9 };
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", cb_data);
+static inline void EndRead(void) {
+    CdSyncCallback(CD_reading.oldSync);
+    CdReadyCallback(CD_reading.oldReady);
+    if (CD_reading.useDma & 1) CdDataCallback(CD_reading.oldData);
+    CdControlF(CdlPause, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", cd_read_retry);
+void cb_read(u8 intr, u8 *result) {
+    CdlLOC pos[3];
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadBreak);
+    CD_reading.result = result;
+    if (intr == 1) {
+        if (CD_reading.left > 0) {
+            if (CD_reading.words == 512) {
+                if (CD_reading.useDma & 1) {
+                    CdDataCallback(0);
+                    CdGetSector2((u8 *)pos, 3);
+                    CdDataSync(0);
+                    CdDataCallback((CallbackToken)cb_data);
+                } else {
+                    CdGetSector((u8 *)pos, 3);
+                }
+                if (CdPosToInt(pos) != CD_reading.pos) {
+                    BIOS_puts(msgSector);
+                    CD_reading.left = -1;
+                }
+            }
+            if (CD_reading.useDma & 1) {
+                CdGetSector2((u8 *)CD_reading.to, CD_reading.words);
+            } else {
+                CdGetSector((u8 *)CD_reading.to, CD_reading.words);
+                CD_reading.to += CD_reading.words;
+                CD_reading.left--;
+                CD_reading.pos++;
+            }
+        }
+    } else {
+        CD_reading.left = -1;
+    }
+    CD_reading.lastTime = VSync(-1);
+    if (CD_reading.left < 0) cd_read_retry(1);
+    if (VSync(-1) > CD_reading.startTime + 1200) CD_reading.left = -1;
+    if (CD_reading.left == 0 || VSync(-1) > CD_reading.startTime + 1200) {
+        EndRead();
+        if (CD_cbread) CD_cbread(CD_reading.left == 0 ? CdlComplete : CdlDiskError, result);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdRead);
+void cb_data(void) {
+    CD_reading.to += CD_reading.words;
+    CD_reading.left--;
+    CD_reading.pos++;
+    if (CD_reading.left == 0) {
+        EndRead();
+        if (CD_cbread) CD_cbread(CdlComplete, CD_reading.result);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadSync);
+s32 cd_read_retry(s32 again) {
+    u8 param[8];
+    u8 mode;
+
+    CdSyncCallback(0);
+    CdReadyCallback(0);
+    if (CD_reading.useDma & 1) CdDataCallback(0);
+    if (CdStatus() & 0x10) {
+        if ((VSync(-1) & 63) == 0) BIOS_puts(msgShellOpen);
+        CdControlF(CdlNop, 0);
+        CD_reading.startTime = VSync(-1);
+        CD_reading.left = -1;
+        return CD_reading.left;
+    }
+    if (again) {
+        BIOS_puts(msgRetry);
+        CdControl(CdlPause, 0, 0);
+        if (CdControl(CdlSetloc, CdLastPos(), 0) == 0) {
+            CD_reading.left = -1;
+            return CD_reading.left;
+        }
+    }
+    CdFlush();
+    mode = CD_reading.mode;
+    param[0] = mode;
+    if (mode != ((s32 (*)(void))CdMode)() || again) {
+        if (CdControl(CdlSetmode, param, 0) == 0) {
+            CD_reading.left = -1;
+            return CD_reading.left;
+        }
+    }
+    CD_reading.pos = CdPosToInt((CdlLOC *)CdLastPos());
+    CdReadyCallback(cb_read);
+    if (CD_reading.useDma & 1) CdDataCallback((CallbackToken)cb_data);
+    CD_reading.to = CD_reading.start;
+    CdControlF(CdlReadN, 0);
+    CD_reading.left = CD_reading.sectors;
+    CD_reading.lastTime = VSync(-1);
+    return CD_reading.left;
+}
+
+void CdReadBreak(void) {
+    if (CD_reading.useDma & 1) CdDataSync(0);
+    CD_reading.left = 0;
+    EndRead();
+}
+
+s32 CdRead(s32 sectors, u32 *to, s32 mode) {
+    CD_reading.mode = mode;
+    switch (CD_reading.mode & 0x30) {
+    case 0: CD_reading.words = 512; break;
+    case 0x20: CD_reading.words = 585; break;
+    default: CD_reading.words = 582; break;
+    }
+    CD_reading.mode |= 0x20;
+    CD_reading.start = to;
+    CD_reading.sectors = sectors;
+    CD_reading.oldSync = CdSyncCallback(0);
+    CD_reading.oldReady = CdReadyCallback(0);
+    if (CD_reading.useDma & 1) CD_reading.oldData = CdDataCallback(0);
+    CD_reading.startTime = VSync(-1);
+    if (CdStatus() & 0xE0) CdControlB(CdlPause, 0, 0);
+    return cd_read_retry(0) > 0;
+}
+
+s32 CdReadSync(s32 mode, u8 *result) {
+    s32 left;
+
+    for (;;) {
+        if (VSync(-1) > CD_reading.startTime + 1200) {
+            left = -1;
+        } else if (CD_reading.left < 0 || VSync(-1) > CD_reading.lastTime + 60) {
+            cd_read_retry(1);
+            left = CD_reading.sectors;
+        } else {
+            left = CD_reading.left;
+        }
+        if (mode || left <= 0) break;
+    }
+    CdReady(1, result);
+    return left;
+}
 
 CdlCB CdReadCallback(CdlCB func) {
     CdlCB old = CD_cbread;
@@ -786,9 +1049,48 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", SENDPAD_OBJ_B4);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", remove_ChgclrPAD);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", VSync);
+extern volatile u32 *GPU_stat asm("D_8009E350");
+extern volatile u32 *HBlankCounter asm("D_8009E354");
+extern u32 lastHBlank asm("D_8009E358");
+extern s32 lastVBlank asm("D_8009E35C");
+extern volatile s32 Vcount asm("D_8009F474");
+extern char msgVSync[] asm("D_80012C34");
+extern void v_wait(s32 until, s32 frames);
+extern void ChangeClearPAD(s32 on);
+extern void ChangeClearRCnt(s32 counter, s32 on);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", v_wait);
+s32 VSync(s32 mode) {
+    u32 status = *GPU_stat;
+    s32 lines = (*HBlankCounter - lastHBlank) & 0xFFFF;
+
+    if (mode < 0) return Vcount;
+    if (mode == 1) return lines;
+    v_wait(mode > 0 ? lastVBlank + (mode - 1) : lastVBlank, mode > 0 ? mode - 1 : 0);
+    status = *GPU_stat;
+    v_wait(Vcount + 1, 1);
+    if (status & 0x400000) {
+        if ((s32)(status ^ *GPU_stat) >= 0) {
+            do {
+            } while (!((status ^ *GPU_stat) & 0x80000000));
+        }
+    }
+    lastVBlank = Vcount;
+    lastHBlank = *HBlankCounter;
+    return lines;
+}
+
+void v_wait(s32 until, s32 frames) {
+    volatile s32 tries = frames << 15;
+
+    while (Vcount < until) {
+        if (--tries == -1) {
+            BIOS_puts(msgVSync);
+            ChangeClearPAD(0);
+            ChangeClearRCnt(3, 0);
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", ChangeClearRCnt);
 
@@ -833,21 +1135,148 @@ u16 CheckCallback(void) {
     return CALLBACK_PENDING_FLAG[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", GetIntrMask);
+/* The interrupt handlers (intr.c, version 1.76). */
+extern volatile u16 *I_stat asm("D_8009F444");
+extern volatile u16 *I_mask asm("D_8009F448");
+extern volatile u32 *D_pcr asm("D_8009F44C");
+extern s32 intrTimeout asm("D_8009F450");
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetIntrMask);
+extern struct {
+    u16 started, inside;
+    void (*handler[11])(void);
+    u16 enabled, savedMask;
+    u32 savedPcr;
+    s32 context[12];
+    s32 stack[1024];
+} intrEnv asm("D_8009E3B8");
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", startIntr);
+u16 GetIntrMask(void) {
+    return *I_mask;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", trapIntr);
+u16 SetIntrMask(u16 mask) {
+    u16 old = *I_mask;
+    *I_mask = mask;
+    return old;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", setIntr);
+extern s32 setjmp(s32 *context);
+extern void HookEntryInt(s32 *context);
+extern void ResetEntryInt(void);
+extern void BIOS_96_remove(void);
+extern void ExitCriticalSection(void);
+extern void EnterCriticalSection(void);
+extern void ReturnFromException(void);
+extern void trapIntr(void);
+extern CallbackFunc startIntrVSync(void);
+extern CallbackFunc startIntrDMA(void);
+extern void memclr_1(s32 *to, s32 words);
+extern CallbackFunc *callbackTable asm("D_8009F440");
+extern char msgUnexpected[] asm("D_80012C78");
+extern char msgIntrTimeout[] asm("D_80012C94");
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", stopIntr);
+void *startIntr(void) {
+    if (intrEnv.started) return 0;
+    *I_stat = *I_mask = 0;
+    *D_pcr = 0x33333333;
+    memclr_1((s32 *)&intrEnv, sizeof(intrEnv) / 4);
+    if (setjmp(intrEnv.context)) trapIntr();
+    intrEnv.context[1] = (s32)&intrEnv.stack[1004];
+    HookEntryInt(intrEnv.context);
+    intrEnv.started = 1;
+    callbackTable[5] = startIntrVSync();
+    callbackTable[1] = startIntrDMA();
+    /* It takes no argument, but the table is left in $a0 as if it did. */
+    ((void (*)(CallbackFunc *))BIOS_96_remove)(callbackTable);
+    ExitCriticalSection();
+    return &intrEnv;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", restartIntr);
+void trapIntr(void) {
+    u16 waiting;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", memclr_1);
+    if (!intrEnv.started) {
+        printf(msgUnexpected, *I_stat);
+        ReturnFromException();
+    }
+    intrEnv.inside = 1;
+    while ((waiting = intrEnv.enabled & *I_stat & *I_mask) != 0) {
+        for (i = 0; waiting && i < 11; i++, waiting >>= 1) {
+            if (waiting & 1) {
+                *I_stat = ~(1 << i);
+                if (intrEnv.handler[i]) intrEnv.handler[i]();
+            }
+        }
+    }
+    if (*I_stat & *I_mask) {
+        if (intrTimeout++ > 2048) {
+            printf(msgIntrTimeout, *I_stat, *I_mask);
+            intrTimeout = 0;
+            *I_stat = 0;
+        }
+    } else {
+        intrTimeout = 0;
+    }
+    intrEnv.inside = 0;
+    ReturnFromException();
+}
+
+void *setIntr(s32 i, void (*func)(void)) {
+    void (*old)(void) = intrEnv.handler[i];
+    s32 mask;
+
+    if (func != old && intrEnv.started) {
+        mask = *I_mask;
+        *I_mask = 0;
+        if (func) {
+            intrEnv.handler[i] = func;
+            mask |= 1 << i;
+            intrEnv.enabled |= 1 << i;
+        } else {
+            intrEnv.handler[i] = 0;
+            mask &= ~(1 << i);
+            intrEnv.enabled &= ~(1 << i);
+        }
+        if (i == 0) {
+            ChangeClearPAD(func == 0);
+            ChangeClearRCnt(3, func == 0);
+        }
+        if (i == 4) ChangeClearRCnt(0, func == 0);
+        if (i == 5) ChangeClearRCnt(1, func == 0);
+        if (i == 6) ChangeClearRCnt(2, func == 0);
+        *I_mask = mask;
+    }
+    return old;
+}
+
+void *stopIntr(void) {
+    if (!intrEnv.started) return 0;
+    EnterCriticalSection();
+    intrEnv.savedMask = *I_mask;
+    intrEnv.savedPcr = *D_pcr;
+    *I_stat = *I_mask = 0;
+    *D_pcr &= 0x77777777;
+    ResetEntryInt();
+    intrEnv.started = 0;
+    return &intrEnv;
+}
+
+void *restartIntr(void) {
+    if (intrEnv.started) return 0;
+    HookEntryInt(intrEnv.context);
+    intrEnv.started = 1;
+    *I_mask = intrEnv.savedMask;
+    *D_pcr = intrEnv.savedPcr;
+    ExitCriticalSection();
+    return &intrEnv;
+}
+
+void memclr_1(s32 *to, s32 words) {
+    s32 i;
+
+    for (i = words - 1; i != -1; i--) *to++ = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", setjmp);
 
@@ -861,23 +1290,101 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", ResetEntryInt);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", HookEntryInt);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", startIntrVSync);
+extern void (*vsyncCallback[8])(void) asm("D_8009F454");
+extern volatile u32 *HBlankMode asm("D_8009F478");
+extern void trapIntrVSync(void);
+extern void setIntrVSync(s32 i, void (*func)(void));
+extern void memclr_2(s32 *to, s32 words);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", trapIntrVSync);
+CallbackFunc startIntrVSync(void) {
+    *HBlankMode = 0x107;
+    Vcount = 0;
+    memclr_2((s32 *)vsyncCallback, 8);
+    InterruptCallback(0, trapIntrVSync);
+    return (CallbackFunc)setIntrVSync;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", setIntrVSync);
+void trapIntrVSync(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", memclr_2);
+    Vcount++;
+    for (i = 0; i < 8; i++) {
+        if (vsyncCallback[i]) vsyncCallback[i]();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", startIntrDMA);
+void setIntrVSync(s32 i, void (*func)(void)) {
+    if (func != vsyncCallback[i]) vsyncCallback[i] = func;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", trapIntrDMA);
+void memclr_2(s32 *to, s32 words) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", setIntrDMA);
+    for (i = words - 1; i != -1; i--) *to++ = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", memclr_3);
+extern volatile u32 *D_icr asm("D_8009F47C");
+extern void (*dmaCallback[8])(void) asm("D_8009F480");
+extern volatile u32 *D_madr asm("D_8009F4A0");
+extern char msgDmaError[] asm("D_80012CB0");
+extern char msgDmaAddress[] asm("D_80012CCC");
+extern void trapIntrDMA(void);
+extern void *setIntrDMA(s32 i, void (*func)(void));
+extern void memclr_3(s32 *to, s32 words);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetVideoMode);
+CallbackFunc startIntrDMA(void) {
+    memclr_3((s32 *)dmaCallback, 8);
+    *D_icr = 0;
+    InterruptCallback(3, trapIntrDMA);
+    return (CallbackFunc)setIntrDMA;
+}
+
+void trapIntrDMA(void) {
+    u32 waiting;
+    s32 i;
+
+    while ((waiting = (*D_icr >> 24) & 127) != 0) {
+        for (i = 0; waiting && i < 7; i++, waiting >>= 1) {
+            if (waiting & 1) {
+                *D_icr &= (1 << (i + 24)) | 0xFFFFFF;
+                if (dmaCallback[i]) dmaCallback[i]();
+            }
+        }
+    }
+    if ((*D_icr & 0xFF000000) == 0x80000000 || (*D_icr & 0x8000)) {
+        printf(msgDmaError, *D_icr);
+        for (i = 0; i < 7; i++) printf(msgDmaAddress, i, D_madr[i * 4]);
+    }
+}
+
+void *setIntrDMA(s32 i, void (*func)(void)) {
+    void (*old)(void) = dmaCallback[i];
+
+    if (func != old) {
+        if (func) {
+            dmaCallback[i] = func;
+            *D_icr = (*D_icr & 0xFFFFFF) | 0x800000 | (1 << (i + 16));
+        } else {
+            dmaCallback[i] = 0;
+            *D_icr = ((*D_icr & 0xFFFFFF) | 0x800000) & ~(1 << (i + 16));
+        }
+    }
+    return old;
+}
+
+void memclr_3(s32 *to, s32 words) {
+    s32 i;
+
+    for (i = words - 1; i != -1; i--) *to++ = 0;
+}
+
+extern s32 videoMode asm("D_8009F4A4");
+
+s32 SetVideoMode(s32 mode) {
+    s32 old = videoMode;
+    videoMode = mode;
+    return old;
+}
 
 extern s32 VIDEO_MODE_WORD[] asm("D_8009F4A4");
 
@@ -885,23 +1392,272 @@ s32 GetVideoMode(void) {
     return VIDEO_MODE_WORD[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", LoadTPage);
+typedef struct { s16 x, y, w, h; } RECT;
+extern s32 LoadImage(RECT *rect, void *pixels);
+extern u16 GetTPage(s32 mode, s32 blend, s32 x, s32 y);
+extern u16 GetClut(s32 x, s32 y);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", LoadClut);
+u16 LoadTPage(void *pixels, s32 mode, s32 blend, s32 x, s32 y, s32 w, s32 h) {
+    RECT rect;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", LoadClut2);
+    rect.x = x;
+    rect.y = y;
+    rect.h = h;
+    switch (mode) {
+    case 0: rect.w = w / 4; break;
+    case 1: rect.w = w / 2; break;
+    case 2: rect.w = w; break;
+    }
+    LoadImage(&rect, pixels);
+    return GetTPage(mode, blend, x, y);
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetDefDrawEnv);
+u16 LoadClut(void *colors, s32 x, s32 y) {
+    RECT rect;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetDefDispEnv);
+    rect.x = x;
+    rect.y = y;
+    rect.w = 256;
+    rect.h = 1;
+    LoadImage(&rect, colors);
+    return GetClut(x, y);
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetDumpFnt);
+u16 LoadClut2(void *colors, s32 x, s32 y) {
+    RECT rect;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", FntLoad);
+    rect.x = x;
+    rect.y = y;
+    rect.w = 16;
+    rect.h = 1;
+    LoadImage(&rect, colors);
+    return GetClut(x, y);
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", FntOpen);
+typedef struct {
+    RECT clip;
+    s16 ofs[2];
+    RECT tw;
+    u16 tpage;
+    u8 dtd, dfe, isbg, r0, g0, b0;
+    u32 packet[16];
+} DRAWENV;
+typedef struct {
+    RECT disp, screen;
+    u8 isinter, isrgb24, pad0, pad1;
+} DISPENV;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", FntFlush);
+extern s32 GetVideoMode(void);
+
+DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h) {
+    s32 pal = GetVideoMode();
+
+    env->clip.x = x;
+    env->clip.y = y;
+    env->clip.w = w;
+    env->tw.x = 0;
+    env->tw.y = 0;
+    env->tw.w = 0;
+    env->tw.h = 0;
+    env->r0 = 0;
+    env->g0 = 0;
+    env->b0 = 0;
+    env->dtd = 1;
+    env->clip.h = h;
+    env->dfe = pal ? h <= 288 : h <= 256;
+    env->ofs[0] = x;
+    env->ofs[1] = y;
+    env->tpage = 10;
+    env->isbg = 0;
+    return env;
+}
+
+DISPENV *SetDefDispEnv(DISPENV *env, s32 x, s32 y, s32 w, s32 h) {
+    env->disp.x = x;
+    env->disp.y = y;
+    env->disp.w = w;
+    env->disp.h = h;
+    env->screen.x = 0;
+    env->screen.y = 0;
+    env->screen.w = 0;
+    env->screen.h = 0;
+    env->isinter = env->isrgb24 = 0;
+    env->pad0 = env->pad1 = 0;
+    return env;
+}
+
+/* The debug font: up to eight text windows. */
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, w, h; } TILE;
+typedef struct { u32 tag; u32 code[2]; } DR_MODE;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } SPRT_8;
+typedef struct {
+    TILE tile;
+    DR_MODE mode;
+    s32 max;
+    SPRT_8 *sprites;
+    char *text;
+    s32 length;
+    s32 fits;                /* the background follows the text */
+} FntStream;
+
+extern FntStream fntStream[8] asm("D_8009F4A8");
+extern s32 fntCount asm("D_8009F628");
+extern s32 fntDump asm("D_8009F62C");
+extern u32 fntPixels[] asm("D_8009F630");
+extern s32 fntUsed asm("D_800A0030");
+extern void *GPU_printf asm("D_800A0084");
+extern u16 fntTPage asm("D_800ACA10");
+extern u16 fntClut asm("D_800ACA14");
+extern char fntText[1024] asm("D_800A8610");
+extern SPRT_8 fntSprites[1024] asm("D_800A8A10");
+extern s32 FntPrint();
+extern void memset_1(void *to, s32 value, s32 size);
+extern void SetDrawMode(DR_MODE *mode, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
+extern void SetTile(void *prim);
+extern void SetSprt8(void *prim);
+extern void SetSemiTrans(void *prim, s32 on);
+extern void TermPrim(void *prim);
+extern void AddPrim(void *ot, void *prim);
+extern void DrawOTag(void *ot);
+
+void SetDumpFnt(s32 id) {
+    if (id >= 0 && fntCount >= id) {
+        fntDump = id;
+        GPU_printf = FntPrint;
+    }
+}
+
+void FntLoad(s32 x, s32 y) {
+    fntClut = LoadClut2(fntPixels, x, y + 128);
+    fntTPage = LoadTPage(fntPixels + 128, 0, 0, x, y, 128, 32);
+    fntCount = 0;
+    memset_1(fntStream, 0, sizeof(fntStream));
+}
+
+s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 background, s32 max) {
+    RECT tw;
+    SPRT_8 *sprite;
+    s32 i;
+
+    if (fntCount >= 8) return -1;
+    if (fntCount == 0) fntUsed = 0;
+    fntStream[fntCount].fits = w == 0;
+    if (fntUsed + max > 1024) max = 1024 - fntUsed;
+    tw.x = 0;
+    tw.y = 0;
+    tw.w = 256;
+    tw.h = 256;
+    SetDrawMode(&fntStream[fntCount].mode, 0, 0, fntTPage, &tw);
+    if (background) {
+        SetTile(&fntStream[fntCount].tile);
+        ((TILE *)&fntStream[fntCount])->r0 = 0;
+        ((TILE *)&fntStream[fntCount])->g0 = 0;
+        ((TILE *)&fntStream[fntCount])->b0 = 0;
+        SetSemiTrans(&fntStream[fntCount].tile, background == 2);
+    }
+    ((TILE *)&fntStream[fntCount])->x0 = x;
+    ((TILE *)&fntStream[fntCount])->y0 = y;
+    ((TILE *)&fntStream[fntCount])->w = w;
+    ((TILE *)&fntStream[fntCount])->h = h;
+    fntStream[fntCount].max = max;
+    fntStream[fntCount].length = 0;
+    fntStream[fntCount].text = &fntText[fntUsed];
+    fntStream[fntCount].sprites = &fntSprites[fntUsed];
+    fntStream[fntCount].text[0] = 0;
+    sprite = fntStream[fntCount].sprites;
+    for (i = 0; i < max; i++, sprite++) {
+        SetSprt8(sprite);
+        sprite->clut = fntClut;
+    }
+    fntUsed += max;
+    return fntCount++;
+}
+
+void *FntFlush(s32 id) {
+    DR_MODE *ot;
+    s32 widest = 0;
+    s32 x, y, right, bottom, left, fits, newLine, c;
+    s32 r = 128, g = 128, b = 128;
+    FntStream *s;
+    SPRT_8 *sprite;
+    char *p;
+
+    if (id < 0 || id >= fntCount) {
+        id = fntDump;
+        if (fntStream[id].text == 0) return 0;
+    }
+    s = &fntStream[id];
+    ot = &s->mode;
+    p = s->text;
+    left = s->max;
+    x = s->tile.x0;
+    y = s->tile.y0;
+    right = x + s->tile.w;
+    bottom = y + s->tile.h;
+    sprite = s->sprites;
+    fits = s->fits;
+    TermPrim(ot);
+    while (*p && left) {
+        newLine = 0;
+        switch (*p) {
+        case '~':
+            p++;
+            if (*p == 'c') {
+                r = (*++p - '0') * 16;
+                g = (*++p - '0') * 16;
+                b = (*++p - '0') * 16;
+            }
+            break;
+        case '\t':
+            x += 32;
+            if (x >= right && !fits) newLine = 1;
+            break;
+        case '\n':
+            newLine = 1;
+            break;
+        default:
+            c = *p >= 'a' && *p <= 'z' ? *p - 64 : *p - 32;
+            {
+                u8 u = c % 16 * 8, v = c / 16 * 8;
+
+                sprite->u0 = u;
+                sprite->v0 = v;
+            }
+            sprite->x0 = x;
+            sprite->y0 = y;
+            sprite->r0 = r;
+            sprite->g0 = g;
+            sprite->b0 = b;
+            AddPrim(ot, sprite++);
+            x += 8;
+            if (x >= right && !fits) newLine = 1;
+            break;
+        case ' ':
+            x += 8;
+            if (x >= right && !fits) newLine = 1;
+            break;
+        }
+        if (newLine) {
+            if (widest < x) widest = x;
+            y += 8;
+            x = s->tile.x0;
+            if (y >= bottom) break;
+        }
+        p++;
+        left--;
+    }
+    if (s->tile.code) {
+        AddPrim(ot, s);
+        if (fits) {
+            s->tile.w = widest - s->tile.x0;
+            s->tile.h = y - (s16)(s->tile.y0 - 8);
+        }
+    }
+    DrawOTag(ot);
+    s->length = 0;
+    s->text[0] = 0;
+    return ot;
+}
 
 /* .data island 0x8009E1C4 (28B, libcd) migrated from asm. */
 /* CD test-parameter scratch: 7 s32 slots, index 0 is the parameter count
