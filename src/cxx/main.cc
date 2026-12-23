@@ -2,16 +2,23 @@
  * Starting up, and the loop that runs once a frame.
  *
  * @symbol __main main_8008E6E0
+ * @symbol __9GameState InitEntityWithTableAndSprite
+ * @symbol _._9GameState DestroyEntityAndFreeResources
+ * @symbol _GLOBAL_.I.g_GameStateBase ConstructStaticGameState
+ * @symbol _GLOBAL_.D.g_GameStateBase DestroyStaticGameState
  */
 #include "game.hh"
 
-struct Upload : EntityBase { virtual void Decode(); virtual void Flush(); };
 extern "C" {
+#ifdef TARGET_PC
+extern GameState g_GameStateBase;
+#else
+GameState g_GameStateBase;
+#endif
 u8 g_TotalMenuItems = 0;
 u16 levelItems asm("D_800A60BC") = 0;
 u16 movieItems asm("D_800A60BE") = 0;
 Pad *g_pCurrentInputState = 0;
-extern GameState g_GameStateBase;
 extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
 extern u16 shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 extern u16 g_GameFlags;
@@ -35,7 +42,6 @@ char *GetMovieEntryByIndex(u8 *data, u8 i);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
-void EntityTickLoop(GameState *gs);
 void WaitForVBlankIfNeeded(void *heap);
 void RenderEntities(GameState *gs);
 void DrawSync(s32 mode);
@@ -44,7 +50,7 @@ void ProcessDebugMenuInput();
 void FlushDebugFontAndEndFrame(void *heap);
 }
 
-static inline void RunMode(GameState *gs) { if (gs->tick) (((Entity *)gs)->*(gs->tick))(); }
+static inline void RunMode(GameState *gs) { if (gs->tick) (gs->*(gs->tick))(); }
 
 int main() {
     SsUtReverbOn(g_pBlbHeapBase);
@@ -83,11 +89,11 @@ int main() {
             UpdateInputState(pad2, pads >> 16);
         }
         RunMode(g_pGameState);
-        EntityTickLoop(g_pGameState);
+        g_pGameState->PlaceEntities();
         WaitForVBlankIfNeeded(g_pBlbHeapBase);
         RenderEntities(g_pGameState);
         DrawSync(0);
-        ((Upload *)g_pGameState)->Flush();
+        g_pGameState->Flush();
         DrawSync(0);
         if (g_GameFlags & 6) {
             u32 until = VSync(-1) + 2;

@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 956 asm-only functions */
+/* 913 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -92,7 +92,6 @@ __attribute__((weak)) void CalculateEntityScreenBounds(void) { port_stub("Calcul
 __attribute__((weak)) void CalculatePathDistance(void) { port_stub("CalculatePathDistance"); }
 __attribute__((weak)) void CalculateStereoVolume(void) { port_stub("CalculateStereoVolume"); }
 __attribute__((weak)) void CalculateVRAMCoordinates(void) { port_stub("CalculateVRAMCoordinates"); }
-__attribute__((weak)) void CameraFollowTargetTick(void) { port_stub("CameraFollowTargetTick"); }
 __attribute__((weak)) void CdComstr(void) { port_stub("CdComstr"); }
 __attribute__((weak)) void CdControl(void) { port_stub("CdControl"); }
 __attribute__((weak)) void CdControlB(void) { port_stub("CdControlB"); }
@@ -142,6 +141,7 @@ __attribute__((weak)) void ClayballTickWithParticleSpawn(void) { port_stub("Clay
 __attribute__((weak)) void CleanupDeadEntities(void) { port_stub("CleanupDeadEntities"); }
 __attribute__((weak)) void CleanupRespawnEntities(void) { port_stub("CleanupRespawnEntities"); }
 __attribute__((weak)) void ClearAllLayerRenderSlots(void) { port_stub("ClearAllLayerRenderSlots"); }
+__attribute__((weak)) void ClearAllLayerRenderSlots_CrtInit(void) { port_stub("ClearAllLayerRenderSlots_CrtInit"); }
 __attribute__((weak)) void ClearOrderingTables(void) { port_stub("ClearOrderingTables"); }
 __attribute__((weak)) void ClimbPoleTackOnTickCallback(void) { port_stub("ClimbPoleTackOnTickCallback"); }
 __attribute__((weak)) void Collectible1970IconTickCallback(void) { port_stub("Collectible1970IconTickCallback"); }
@@ -157,6 +157,7 @@ __attribute__((weak)) void CollectibleTickFinnMode(void) { port_stub("Collectibl
 __attribute__((weak)) void CollectibleUniverseEnemaTickCallback(void) { port_stub("CollectibleUniverseEnemaTickCallback"); }
 __attribute__((weak)) void CollectibleYellowBirdTickCallback(void) { port_stub("CollectibleYellowBirdTickCallback"); }
 __attribute__((weak)) void ConditionalFreeMemory(void) { port_stub("ConditionalFreeMemory"); }
+__attribute__((weak)) void ConstructStaticGameState(void) { port_stub("ConstructStaticGameState"); }
 __attribute__((weak)) void CopyTextureData(void) { port_stub("CopyTextureData"); }
 __attribute__((weak)) void CreateCameraEntity(void) { port_stub("CreateCameraEntity"); }
 __attribute__((weak)) void CreateCollectibleWithFlags(void) { port_stub("CreateCollectibleWithFlags"); }
@@ -187,6 +188,7 @@ __attribute__((weak)) void DeliverEvent(void) { port_stub("DeliverEvent"); }
 __attribute__((weak)) void DestroyEntityWithFlags(void) { port_stub("DestroyEntityWithFlags"); }
 __attribute__((weak)) void DestroyGridDistortionEffect(void) { port_stub("DestroyGridDistortionEffect"); }
 __attribute__((weak)) void DestroyLayerRendererObject(void) { port_stub("DestroyLayerRendererObject"); }
+__attribute__((weak)) void DestroyStaticGameState(void) { port_stub("DestroyStaticGameState"); }
 __attribute__((weak)) void DestroyVRAMSlotEntity(void) { port_stub("DestroyVRAMSlotEntity"); }
 __attribute__((weak)) void DisablePAD(void) { port_stub("DisablePAD"); }
 __attribute__((weak)) void DispatchEventToCollidingEntity(void) { port_stub("DispatchEventToCollidingEntity"); }
@@ -214,7 +216,6 @@ __attribute__((weak)) void EntityDestructor_FreeMultiAlloc(void) { port_stub("En
 __attribute__((weak)) void EntityDestructor_FreeResourceType2(void) { port_stub("EntityDestructor_FreeResourceType2"); }
 __attribute__((weak)) void EntityDestructor_FreeResourceType3(void) { port_stub("EntityDestructor_FreeResourceType3"); }
 __attribute__((weak)) void EntityDestructor_RemoveFromRenderList(void) { port_stub("EntityDestructor_RemoveFromRenderList"); }
-__attribute__((weak)) void EntityDestructor_Simple2(void) { port_stub("EntityDestructor_Simple2"); }
 __attribute__((weak)) void EntityDestructor_WithChildEntityCleanup(void) { port_stub("EntityDestructor_WithChildEntityCleanup"); }
 __attribute__((weak)) void EntityDestructor_WithVRAMSlotFree(void) { port_stub("EntityDestructor_WithVRAMSlotFree"); }
 __attribute__((weak)) void EntityEnterAnimatedIdleState(void) { port_stub("EntityEnterAnimatedIdleState"); }
@@ -289,9 +290,9 @@ __attribute__((weak)) void FlushDebugFontAndEndFrame(void) { port_stub("FlushDeb
 __attribute__((weak)) void FntFlush(void) { port_stub("FntFlush"); }
 __attribute__((weak)) void FntLoad(void) { port_stub("FntLoad"); }
 __attribute__((weak)) void FntOpen(void) { port_stub("FntOpen"); }
+__attribute__((weak)) void FreeAllLayerRenderSlotsWrapper(void) { port_stub("FreeAllLayerRenderSlotsWrapper"); }
 __attribute__((weak)) void FreeAndCoalesceVRAMSlot(void) { port_stub("FreeAndCoalesceVRAMSlot"); }
 __attribute__((weak)) void FreeCLUTSlot(void) { port_stub("FreeCLUTSlot"); }
-__attribute__((weak)) void FreeEntityNoTeardown_80025964(void) { port_stub("FreeEntityNoTeardown_80025964"); }
 __attribute__((weak)) void FreeFromHeap(void) { port_stub("FreeFromHeap"); }
 __attribute__((weak)) void FreeLayerRenderSlot(void) { port_stub("FreeLayerRenderSlot"); }
 __attribute__((weak)) void FreeMultiAllocResource(void) { port_stub("FreeMultiAllocResource"); }
@@ -300,34 +301,14 @@ __attribute__((weak)) void FreeResourceType3(void) { port_stub("FreeResourceType
 __attribute__((weak)) void FreeResourceType4(void) { port_stub("FreeResourceType4"); }
 __attribute__((weak)) void FreeTextureResource(void) { port_stub("FreeTextureResource"); }
 __attribute__((weak)) void GameModeCallback(void) { port_stub("GameModeCallback"); }
-__attribute__((weak)) void GameStateEmpty1(void) { port_stub("GameStateEmpty1"); }
-__attribute__((weak)) void GameStateEmpty2(void) { port_stub("GameStateEmpty2"); }
 __attribute__((weak)) void GenericSpriteEntityInitCallback(void) { port_stub("GenericSpriteEntityInitCallback"); }
 __attribute__((weak)) void GenericSpriteEntityTickCallback(void) { port_stub("GenericSpriteEntityTickCallback"); }
-__attribute__((weak)) void GetEntitySpawnData(void) { port_stub("GetEntitySpawnData"); }
+__attribute__((weak)) void GetCameraSpeedFalling(void) { port_stub("GetCameraSpeedFalling"); }
+__attribute__((weak)) void GetCameraSpeedMoving(void) { port_stub("GetCameraSpeedMoving"); }
+__attribute__((weak)) void GetCameraSpeedSlow(void) { port_stub("GetCameraSpeedSlow"); }
 __attribute__((weak)) void GetFrameReadyFlag(void) { port_stub("GetFrameReadyFlag"); }
-__attribute__((weak)) void GetGameStateCameraLimitX(void) { port_stub("GetGameStateCameraLimitX"); }
-__attribute__((weak)) void GetGameStateCameraLimitY(void) { port_stub("GetGameStateCameraLimitY"); }
-__attribute__((weak)) void GetGameStateCameraX(void) { port_stub("GetGameStateCameraX"); }
-__attribute__((weak)) void GetGameStateCameraY(void) { port_stub("GetGameStateCameraY"); }
-__attribute__((weak)) void GetGameStateCollisionList(void) { port_stub("GetGameStateCollisionList"); }
-__attribute__((weak)) void GetGameStateFrameCounter(void) { port_stub("GetGameStateFrameCounter"); }
-__attribute__((weak)) void GetGameStateLayer0TintB(void) { port_stub("GetGameStateLayer0TintB"); }
-__attribute__((weak)) void GetGameStateLayer0TintG(void) { port_stub("GetGameStateLayer0TintG"); }
-__attribute__((weak)) void GetGameStateLayer0TintR(void) { port_stub("GetGameStateLayer0TintR"); }
-__attribute__((weak)) void GetGameStateLayer1TintB(void) { port_stub("GetGameStateLayer1TintB"); }
-__attribute__((weak)) void GetGameStateLayer1TintG(void) { port_stub("GetGameStateLayer1TintG"); }
-__attribute__((weak)) void GetGameStateLayer1TintR(void) { port_stub("GetGameStateLayer1TintR"); }
-__attribute__((weak)) void GetGameStateLevelContext(void) { port_stub("GetGameStateLevelContext"); }
-__attribute__((weak)) void GetGameStateSpawnPoint(void) { port_stub("GetGameStateSpawnPoint"); }
-__attribute__((weak)) void GetGameStateSubject(void) { port_stub("GetGameStateSubject"); }
-__attribute__((weak)) void GetGameStateWorldScale(void) { port_stub("GetGameStateWorldScale"); }
 __attribute__((weak)) void GetIntrMask(void) { port_stub("GetIntrMask"); }
-__attribute__((weak)) void GetLevelAssetIndexFromGameState(void) { port_stub("GetLevelAssetIndexFromGameState"); }
-__attribute__((weak)) void GetLevelNameFromGameState(void) { port_stub("GetLevelNameFromGameState"); }
 __attribute__((weak)) void GetNextStreamSector(void) { port_stub("GetNextStreamSector"); }
-__attribute__((weak)) void GetStageIndexFromGameState(void) { port_stub("GetStageIndexFromGameState"); }
-__attribute__((weak)) void GetTileAttributeAtPosition(void) { port_stub("GetTileAttributeAtPosition"); }
 __attribute__((weak)) void GlennYntisAttackEventHandler(void) { port_stub("GlennYntisAttackEventHandler"); }
 __attribute__((weak)) void GlennYntisDamageEventHandler(void) { port_stub("GlennYntisDamageEventHandler"); }
 __attribute__((weak)) void GlennYntisDeathEventHandler(void) { port_stub("GlennYntisDeathEventHandler"); }
@@ -411,6 +392,7 @@ __attribute__((weak)) void InitGridDistortionEffect(void) { port_stub("InitGridD
 __attribute__((weak)) void InitGridLineEntity(void) { port_stub("InitGridLineEntity"); }
 __attribute__((weak)) void InitGridSpriteContext(void) { port_stub("InitGridSpriteContext"); }
 __attribute__((weak)) void InitHUDDigitDisplay(void) { port_stub("InitHUDDigitDisplay"); }
+__attribute__((weak)) void InitHUDEntity(void) { port_stub("InitHUDEntity"); }
 __attribute__((weak)) void InitHUDIconEntity(void) { port_stub("InitHUDIconEntity"); }
 __attribute__((weak)) void InitHUDItemEntity(void) { port_stub("InitHUDItemEntity"); }
 __attribute__((weak)) void InitHamsterCollectible(void) { port_stub("InitHamsterCollectible"); }
@@ -463,7 +445,6 @@ __attribute__((weak)) void InitPhartHeadCollectible(void) { port_stub("InitPhart
 __attribute__((weak)) void InitPhoenixHandProjectile(void) { port_stub("InitPhoenixHandProjectile"); }
 __attribute__((weak)) void InitPlayerEntity(void) { port_stub("InitPlayerEntity"); }
 __attribute__((weak)) void InitPlayerSparkParticle(void) { port_stub("InitPlayerSparkParticle"); }
-__attribute__((weak)) void InitPlayerSpawnPosition(void) { port_stub("InitPlayerSpawnPosition"); }
 __attribute__((weak)) void InitPlayerSpriteAvailability(void) { port_stub("InitPlayerSpriteAvailability"); }
 __attribute__((weak)) void InitPokeMonkey(void) { port_stub("InitPokeMonkey"); }
 __attribute__((weak)) void InitSPUDefaults(void) { port_stub("InitSPUDefaults"); }
@@ -499,7 +480,6 @@ __attribute__((weak)) void IsEntityOffScreen(void) { port_stub("IsEntityOffScree
 __attribute__((weak)) void IsEntityOffScreenLeft(void) { port_stub("IsEntityOffScreenLeft"); }
 __attribute__((weak)) void IsEntityOffScreenRight(void) { port_stub("IsEntityOffScreenRight"); }
 __attribute__((weak)) void IsEntityOffScreenY(void) { port_stub("IsEntityOffScreenY"); }
-__attribute__((weak)) void IsEntityOffScreen_EntityLoop(void) { port_stub("IsEntityOffScreen_EntityLoop"); }
 __attribute__((weak)) void IsEntityOutsideSpawnBounds(void) { port_stub("IsEntityOutsideSpawnBounds"); }
 __attribute__((weak)) void IsVSync(void) { port_stub("IsVSync"); }
 __attribute__((weak)) void JoeHeadJoeApplyPhysicsWithBounce(void) { port_stub("JoeHeadJoeApplyPhysicsWithBounce"); }
@@ -525,13 +505,11 @@ __attribute__((weak)) void KloggMoveToTargetPosition(void) { port_stub("KloggMov
 __attribute__((weak)) void KloggSpawnProjectilesCallback(void) { port_stub("KloggSpawnProjectilesCallback"); }
 __attribute__((weak)) void LevelDataParser(void) { port_stub("LevelDataParser"); }
 __attribute__((weak)) void LineSegmentIntersectsRect(void) { port_stub("LineSegmentIntersectsRect"); }
-__attribute__((weak)) void LoadBGColorFromTileHeader(void) { port_stub("LoadBGColorFromTileHeader"); }
 __attribute__((weak)) void LoadBLBHeader(void) { port_stub("LoadBLBHeader"); }
 __attribute__((weak)) void LoadClut(void) { port_stub("LoadClut"); }
 __attribute__((weak)) void LoadClut2(void) { port_stub("LoadClut2"); }
 __attribute__((weak)) void LoadEntitiesFromAsset501(void) { port_stub("LoadEntitiesFromAsset501"); }
 __attribute__((weak)) void LoadGameAssetLocations(void) { port_stub("LoadGameAssetLocations"); }
-__attribute__((weak)) void LoadSecondaryColorFromTileHeader(void) { port_stub("LoadSecondaryColorFromTileHeader"); }
 __attribute__((weak)) void LoadSpriteFramesToVRAM(void) { port_stub("LoadSpriteFramesToVRAM"); }
 __attribute__((weak)) void LoadTPage(void) { port_stub("LoadTPage"); }
 __attribute__((weak)) void LoadTileDataToVRAM(void) { port_stub("LoadTileDataToVRAM"); }
@@ -796,28 +774,9 @@ __attribute__((weak)) void SetDefDrawEnv(void) { port_stub("SetDefDrawEnv"); }
 __attribute__((weak)) void SetDumpFnt(void) { port_stub("SetDumpFnt"); }
 __attribute__((weak)) void SetEntityScaleFadeIn(void) { port_stub("SetEntityScaleFadeIn"); }
 __attribute__((weak)) void SetEntityScaleFadeOut(void) { port_stub("SetEntityScaleFadeOut"); }
-__attribute__((weak)) void SetEntitySpawnData(void) { port_stub("SetEntitySpawnData"); }
-__attribute__((weak)) void SetGameStateBounceActive(void) { port_stub("SetGameStateBounceActive"); }
-__attribute__((weak)) void SetGameStateCameraFollowDirection(void) { port_stub("SetGameStateCameraFollowDirection"); }
-__attribute__((weak)) void SetGameStateCameraLimitX(void) { port_stub("SetGameStateCameraLimitX"); }
-__attribute__((weak)) void SetGameStateCameraLimitY(void) { port_stub("SetGameStateCameraLimitY"); }
-__attribute__((weak)) void SetGameStateCameraModeFlags(void) { port_stub("SetGameStateCameraModeFlags"); }
-__attribute__((weak)) void SetGameStateCameraX(void) { port_stub("SetGameStateCameraX"); }
-__attribute__((weak)) void SetGameStateCameraY(void) { port_stub("SetGameStateCameraY"); }
-__attribute__((weak)) void SetGameStateEntityTypeTable(void) { port_stub("SetGameStateEntityTypeTable"); }
-__attribute__((weak)) void SetGameStateFrameCounter(void) { port_stub("SetGameStateFrameCounter"); }
-__attribute__((weak)) void SetGameStateGlideBossFlag(void) { port_stub("SetGameStateGlideBossFlag"); }
-__attribute__((weak)) void SetGameStatePlayer(void) { port_stub("SetGameStatePlayer"); }
-__attribute__((weak)) void SetGameStatePlayerHitbox(void) { port_stub("SetGameStatePlayerHitbox"); }
-__attribute__((weak)) void SetGameStateSpawnPoint(void) { port_stub("SetGameStateSpawnPoint"); }
-__attribute__((weak)) void SetGameStateSubject(void) { port_stub("SetGameStateSubject"); }
-__attribute__((weak)) void SetGameStateTileCollision(void) { port_stub("SetGameStateTileCollision"); }
-__attribute__((weak)) void SetGameStateWorldScale(void) { port_stub("SetGameStateWorldScale"); }
 __attribute__((weak)) void SetIntrMask(void) { port_stub("SetIntrMask"); }
 __attribute__((weak)) void SetMovieDisplayEnvironment(void) { port_stub("SetMovieDisplayEnvironment"); }
 __attribute__((weak)) void SetPatchPad(void) { port_stub("SetPatchPad"); }
-__attribute__((weak)) void SetSpawnOffsetGroup1(void) { port_stub("SetSpawnOffsetGroup1"); }
-__attribute__((weak)) void SetSpawnOffsetGroup2(void) { port_stub("SetSpawnOffsetGroup2"); }
 __attribute__((weak)) void SetVideoMode(void) { port_stub("SetVideoMode"); }
 __attribute__((weak)) void SetVideoModePAL(void) { port_stub("SetVideoModePAL"); }
 __attribute__((weak)) void SetupAlternateEntitySpriteContext(void) { port_stub("SetupAlternateEntitySpriteContext"); }
@@ -865,8 +824,6 @@ __attribute__((weak)) void StGetNext(void) { port_stub("StGetNext"); }
 __attribute__((weak)) void StSetStream(void) { port_stub("StSetStream"); }
 __attribute__((weak)) void StUnSetRing(void) { port_stub("StUnSetRing"); }
 __attribute__((weak)) void StartPAD2(void) { port_stub("StartPAD2"); }
-__attribute__((weak)) void StartScreenShakeFrom20(void) { port_stub("StartScreenShakeFrom20"); }
-__attribute__((weak)) void StartScreenShakeFrom29(void) { port_stub("StartScreenShakeFrom29"); }
 __attribute__((weak)) void StepAnimationSequence(void) { port_stub("StepAnimationSequence"); }
 __attribute__((weak)) void StopPAD(void) { port_stub("StopPAD"); }
 __attribute__((weak)) void StopPAD2(void) { port_stub("StopPAD2"); }

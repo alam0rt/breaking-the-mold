@@ -26,6 +26,22 @@ GAME.BLB (PAL: ~48 MB)
         └── Tertiary (per-stage sprites, entities, audio)
 ```
 
+## Unpacking and rebuilding
+
+`python3 tools/blb_project.py unpack GAME.BLB DIR --previews` turns the file into a folder of
+level lists, sprites (PNG frames plus `sprite.json`), sounds and pictures; `pack`
+builds it back. `check` does both and compares: all six distinct releases come back
+byte for byte. What that shows about the original tool:
+
+- The header, tables of contents, sector numbers and memory figures are all computed.
+- Order on disc: pictures and credits, then for each level its loading picture, shared
+  block, and a tileset and map per stage. Password screens sit between levels.
+- Within a block, sprite ids with identical contents share one copy of the data. No
+  sprite is in both a level's shared block and one of its stages.
+- Sprite frames were compressed into one buffer that was never cleared: the padding
+  after a frame holds bytes of an earlier one. A lone transparent pixel stays in its run.
+- Between 5 and 11 sprites per release do not follow these rules and are kept raw.
+
 ## Game Structure
 
 Skullmonkeys contains **90 stages** across **26 level themes**:

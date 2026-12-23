@@ -2,7 +2,7 @@
 # port/CMakeLists.txt  --  native 32-bit PC build of the Skullmonkeys decomp
 # =============================================================================
 # This is ADDITIVE and invisible to the MIPS byte-match build (`make check`).
-# It compiles the shared game C (../src/*.c) with the TARGET_PC pivot injected
+# It compiles the shared game C and selected C++ helpers with TARGET_PC injected
 # via `-include port_config.h`, links it against the SPEC/HAL layer (port/spec)
 # and the generated weak stubs/globals (port/decomp), and produces `skullmonkeys`.
 #
@@ -15,6 +15,11 @@
 # =============================================================================
 cmake_minimum_required(VERSION 3.20)
 project(skullmonkeys_port C)
+
+# Use the same multilib driver (port-cc wraps gcc) for .cc files. The shared
+# helpers need a C++ frontend, not a separate 32-bit C++ runtime.
+set(CMAKE_CXX_COMPILER "${CMAKE_C_COMPILER}" CACHE FILEPATH "32-bit C++ compiler")
+enable_language(CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED OFF)   # decomp C is not strict C11
@@ -75,15 +80,15 @@ add_compile_options(-include ${CMAKE_CURRENT_SOURCE_DIR}/include/port_config.h)
 add_compile_options(
     -fno-strict-aliasing
     -fno-builtin              # game supplies its own mem*/str* in some paths
-    -fcommon                  # tentative defs merge (decomp targets gcc 2.7.2;
+    $<$<COMPILE_LANGUAGE:C>:-fcommon> # tentative defs merge (decomp targets gcc 2.7.2;
                               # modern gcc defaults to -fno-common, which turns
                               # the engine's multi-TU `T x asm("D_..")` gp-rel
                               # tentative globals into duplicate strong defs)
-    -Wno-incompatible-pointer-types
-    -Wno-int-conversion
-    -Wno-implicit-function-declaration
-    -Wno-builtin-declaration-mismatch
-    -Wno-implicit-int
+    $<$<COMPILE_LANGUAGE:C>:-Wno-incompatible-pointer-types>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-int-conversion>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-implicit-function-declaration>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-builtin-declaration-mismatch>
+    $<$<COMPILE_LANGUAGE:C>:-Wno-implicit-int>
 )
 
 # --- sources -----------------------------------------------------------------
@@ -106,7 +111,10 @@ add_executable(skullmonkeys
     ${GAME_SRC}
     ${SPEC_SRC}
     ${DECOMP_SRC}
+    decomp/hud/hud_counters.cc
 )
+target_compile_features(skullmonkeys PRIVATE cxx_std_11)
+target_include_directories(skullmonkeys PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${REPO_ROOT}/src/cxx>)
 
 # --- optional SDL2 + OpenGL --------------------------------------------------
 # host_main.c compiles with or without SDL (falls back to a windowless boot that

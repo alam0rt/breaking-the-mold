@@ -3,6 +3,8 @@
  *
  * @symbol __9SlotTable          ClearAllLayerRenderSlots
  * @symbol _._9SlotTable         DestroyLayerRendererObject
+ * @symbol _GLOBAL_.I.__9SlotTable ClearAllLayerRenderSlots_CrtInit
+ * @symbol _GLOBAL_.D.__9SlotTable FreeAllLayerRenderSlotsWrapper
  * @symbol __builtin_delete      builtin_delete
  * @symbol __8FrameRefUi         FindLayerSlotByEntityPointer
  * @symbol __9SpriteRefUi        InitSpriteContextWrapper
@@ -58,6 +60,10 @@ SlotTable::SlotTable() {
 }
 
 SlotTable::~SlotTable() { FreeAll(); }
+
+#ifndef TARGET_PC
+SlotTable spriteSlots asm("D_8009AE58");
+#endif
 
 void SlotTable::Free(u8 n) {
     if (slots[n].clutId) FreeCLUTSlot(g_pBlbHeapBase, &slots[n].clut);

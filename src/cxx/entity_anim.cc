@@ -139,121 +139,121 @@ void RenderSprite(SpriteRef *s, u16 frame, u8 *dst, s16 stride, s32 flipX, s32 f
 void GetFrameMetadata(SpriteRef *s, void *state, u16 frame, u8 *dst, s32 stride, s32 flipX, s32 flipY);
 void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
 void memset_entrypoint(void *p, s32 size, s32 v);
+}
 
 /* Places the sprite on screen and keeps its pixels up to date. After showing
  * a frame it starts decoding the next one, a few rows per call. */
-void UpdateEntityRender(Entity *e) {
-    s16 cx = e->ScrollX();
-    s16 cy = e->ScrollY();
-    if (!e->ctx) return;
-    if (e->baseScaleX == 0x10000) {
-        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - ((u16)(e->box.r + 3) & 0xFFFC) - e->box.l + 1;
-        else e->ctx->d00 = e->box.l + (e->WorldX() - cx);
+void Entity::Place() {
+    s16 cx = ScrollX();
+    s16 cy = ScrollY();
+    if (!ctx) return;
+    if (baseScaleX == 0x10000) {
+        if (flipX) ctx->d00 = WorldX() - cx - ((u16)(box.r + 3) & 0xFFFC) - box.l + 1;
+        else ctx->d00 = box.l + (WorldX() - cx);
     } else {
-        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - ((((e->box.r + 3) & ~3) * e->baseScaleX) >> 16) - ((e->box.l * e->baseScaleX) >> 16) + 1;
-        else e->ctx->d00 = e->WorldX() - cx + ((e->box.l * e->baseScaleX) >> 16);
+        if (flipX) ctx->d00 = WorldX() - cx - ((((box.r + 3) & ~3) * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
+        else ctx->d00 = WorldX() - cx + ((box.l * baseScaleX) >> 16);
     }
-    if (e->baseScaleY == 0x10000) {
-        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - e->box.b - e->box.t + 1;
-        else e->ctx->d02 = e->box.t + (e->WorldY() - cy);
+    if (baseScaleY == 0x10000) {
+        if (flipY) ctx->d02 = WorldY() - cy - box.b - box.t + 1;
+        else ctx->d02 = box.t + (WorldY() - cy);
     } else {
-        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - ((e->box.b * e->baseScaleY) >> 16) - ((e->box.t * e->baseScaleY) >> 16) + 1;
-        else e->ctx->d02 = e->WorldY() - cy + ((e->box.t * e->baseScaleY) >> 16);
+        if (flipY) ctx->d02 = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
+        else ctx->d02 = WorldY() - cy + ((box.t * baseScaleY) >> 16);
     }
-    e->ctx->sx = e->baseScaleX;
-    e->ctx->sy = e->baseScaleY;
-    e->ctx->p28 = e->rotation;
-    if (*(u16 *)&e->rotation) {
-        s16 px = e->WorldX() - cx;
-        s16 wy = e->WorldY();
+    ctx->sx = baseScaleX;
+    ctx->sy = baseScaleY;
+    ctx->p28 = rotation;
+    if (*(u16 *)&rotation) {
+        s16 px = WorldX() - cx;
+        s16 wy = WorldY();
         s16 py = wy - cy;
-        SpriteContext *c = e->ctx;
+        SpriteContext *c = ctx;
         c->p2A = px;
         c->p2C = py;
     }
-    if (e->sharedPixels) {
-        if (!e->p76) return;
-        if (!e->drawAlways && IsEntityOffScreen(e)) return;
-        SetupSpriteFromFrame(&e->frames, e->ctx, e->frame);
-        if (e->pF6) { u8 b = ((u8 *)e->frames.data)[0x14]; e->ctx->f37 = b; }
-        e->p76 = 0;
-        e->pF8 = 0;
+    if (sharedPixels) {
+        if (!p76) return;
+        if (!drawAlways && IsEntityOffScreen(this)) return;
+        SetupSpriteFromFrame(&frames, ctx, frame);
+        if (pF6) { u8 b = ((u8 *)frames.data)[0x14]; ctx->f37 = b; }
+        p76 = 0;
+        pF8 = 0;
         return;
     }
-    if (!e->pixels) return;
-    if (!e->drawAlways && IsEntityOffScreen(e)) return;
-    if (e->p76) {
-        if (e->aheadSprite == e->spriteId && e->aheadFrame == e->frame && e->aheadFlipX == e->flipX && e->aheadFlipY == e->flipY) {
-            if (e->decoding) {
-                if (!e->cleared) {
-                    Frame *f = (Frame *)e->sprite.header + (u16)e->aheadFrame;
-                    memset_entrypoint(e->pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
-                    e->cleared = 1;
+    if (!pixels) return;
+    if (!drawAlways && IsEntityOffScreen(this)) return;
+    if (p76) {
+        if (aheadSprite == spriteId && aheadFrame == frame && aheadFlipX == flipX && aheadFlipY == flipY) {
+            if (decoding) {
+                if (!cleared) {
+                    Frame *f = (Frame *)sprite.header + (u16)aheadFrame;
+                    memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
+                    cleared = 1;
                 }
-                DecodeRLESpriteChecked(&e->sprite, e->anim, 0xFFFF);
-                e->decoding = 0;
-                if (e->pF6) { u8 b = e->sprite.blend; e->ctx->f37 = b; }
+                DecodeRLESpriteChecked(&sprite, anim, 0xFFFF);
+                decoding = 0;
+                if (pF6) { u8 b = sprite.blend; ctx->f37 = b; }
             }
         } else {
-            s16 w = (u16)(e->box.r + 3) & 0xFFFC;
-            s16 off = e->flipX ? w - e->box.r : 0;
-            memset_entrypoint(e->pixels, (w * e->box.b) & 0xFFFC, 0);
-            RenderSprite(&e->sprite, e->frame, (u8 *)e->pixels + off, w, e->flipX, e->flipY);
-            if (e->pF6) { u8 b = e->sprite.blend; e->ctx->f37 = b; }
+            s16 w = (u16)(box.r + 3) & 0xFFFC;
+            s16 off = flipX ? w - box.r : 0;
+            memset_entrypoint(pixels, (w * box.b) & 0xFFFC, 0);
+            RenderSprite(&sprite, frame, (u8 *)pixels + off, w, flipX, flipY);
+            if (pF6) { u8 b = sprite.blend; ctx->f37 = b; }
         }
-        e->aheadSprite = e->spriteId;
-        e->aheadFrame = e->frame + 1;
-        if (e->aheadFrame >= e->sprite.count) e->aheadFrame = 0;
-        Frame *n = (Frame *)e->sprite.header + (u16)e->aheadFrame;
-        if (e->animFrame) e->aheadStep = n->box.b / e->animFrame;
-        else e->aheadStep = n->box.b;
-        if (e->aheadStep < 5) e->aheadStep = 5;
-        e->cleared = 0;
-        e->aheadFlipX = e->flipX;
-        e->aheadFlipY = e->flipY;
+        aheadSprite = spriteId;
+        aheadFrame = frame + 1;
+        if (aheadFrame >= sprite.count) aheadFrame = 0;
+        Frame *n = (Frame *)sprite.header + (u16)aheadFrame;
+        if (animFrame) aheadStep = n->box.b / animFrame;
+        else aheadStep = n->box.b;
+        if (aheadStep < 5) aheadStep = 5;
+        cleared = 0;
+        aheadFlipX = flipX;
+        aheadFlipY = flipY;
         s16 w = (u16)(n->box.r + 3) & 0xFFFC;
-        s16 off = e->flipX ? w - n->box.r : 0;
-        GetFrameMetadata(&e->sprite, e->anim, e->aheadFrame, (u8 *)e->pixels + off, w, e->aheadFlipX, e->aheadFlipY);
-        e->decoding = 1;
-    } else if (e->decoding) {
-        if (!e->cleared) {
-            Frame *f = (Frame *)e->sprite.header + (u16)e->aheadFrame;
-            memset_entrypoint(e->pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
-            e->cleared = 1;
+        s16 off = flipX ? w - n->box.r : 0;
+        GetFrameMetadata(&sprite, anim, aheadFrame, (u8 *)pixels + off, w, aheadFlipX, aheadFlipY);
+        decoding = 1;
+    } else if (decoding) {
+        if (!cleared) {
+            Frame *f = (Frame *)sprite.header + (u16)aheadFrame;
+            memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
+            cleared = 1;
         }
-        e->decoding = DecodeRLESpriteChecked(&e->sprite, e->anim, e->aheadStep) == 0;
+        decoding = DecodeRLESpriteChecked(&sprite, anim, aheadStep) == 0;
     }
 }
 
 /* Places a sprite that has no animation of its own. */
-void UpdateParallaxLayerPosition(Placed *e) {
-    if (!e->ctx) return;
-    s16 cx = e->ScrollX();
-    s16 cy = e->ScrollY();
-    if (e->baseScaleX == 0x10000) {
-        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - e->box.r - e->box.l + 1;
-        else e->ctx->d00 = e->box.l + (e->WorldX() - cx);
+void Placed::Place() {
+    if (!ctx) return;
+    s16 cx = ScrollX();
+    s16 cy = ScrollY();
+    if (baseScaleX == 0x10000) {
+        if (flipX) ctx->d00 = WorldX() - cx - box.r - box.l + 1;
+        else ctx->d00 = box.l + (WorldX() - cx);
     } else {
-        if (e->flipX) e->ctx->d00 = e->WorldX() - cx - ((e->box.r * e->baseScaleX) >> 16) - ((e->box.l * e->baseScaleX) >> 16) + 1;
-        else e->ctx->d00 = e->WorldX() - cx + ((e->box.l * e->baseScaleX) >> 16);
+        if (flipX) ctx->d00 = WorldX() - cx - ((box.r * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
+        else ctx->d00 = WorldX() - cx + ((box.l * baseScaleX) >> 16);
     }
-    if (e->baseScaleY == 0x10000) {
-        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - e->box.b - e->box.t + 1;
-        else e->ctx->d02 = e->box.t + (e->WorldY() - cy);
+    if (baseScaleY == 0x10000) {
+        if (flipY) ctx->d02 = WorldY() - cy - box.b - box.t + 1;
+        else ctx->d02 = box.t + (WorldY() - cy);
     } else {
-        if (e->flipY) e->ctx->d02 = e->WorldY() - cy - ((e->box.b * e->baseScaleY) >> 16) - ((e->box.t * e->baseScaleY) >> 16) + 1;
-        else e->ctx->d02 = e->WorldY() - cy + ((e->box.t * e->baseScaleY) >> 16);
+        if (flipY) ctx->d02 = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
+        else ctx->d02 = WorldY() - cy + ((box.t * baseScaleY) >> 16);
     }
-    e->ctx->sx = e->baseScaleX;
-    e->ctx->sy = e->baseScaleY;
-    e->ctx->p28 = e->rotation;
-    if (*(u16 *)&e->rotation) {
-        s16 px = e->WorldX() - cx;
-        s16 wy = e->WorldY();
+    ctx->sx = baseScaleX;
+    ctx->sy = baseScaleY;
+    ctx->p28 = rotation;
+    if (*(u16 *)&rotation) {
+        s16 px = WorldX() - cx;
+        s16 wy = WorldY();
         s16 py = wy - cy;
-        SpriteContext *c = e->ctx;
+        SpriteContext *c = ctx;
         c->p2A = px;
         c->p2C = py;
     }
-}
 }

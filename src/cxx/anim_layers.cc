@@ -210,17 +210,6 @@ void SmallLayer::Scroll() {
 }
 
 /* An animated strip placed in the level or fixed to the screen. */
-struct StripFrame { s32 texture; u8 duration, p5; Rect box; u16 pE; };
-struct StripContext : SpriteContext { u8 p3C[0x1C]; StripContext(s16 z); };
-struct ScreenSprite : EntityBase {
-    StripFrame *frames; SpriteContext *ctx; /* 1C, 20 */
-    Rect box; s16 x, y; u8 frame, timer, fixed; /* 24, 2C, 30 */
-    ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen);
-    ~ScreenSprite();
-    void Place() asm("UpdateEntityScreenPosition");
-    void Tick() asm("EntityTick_AnimationFrameAdvance");
-};
-
 ScreenSprite::ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen) : EntityBase(0x44C) {
     x = px;
     fixed = onScreen;

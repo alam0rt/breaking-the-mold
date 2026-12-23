@@ -29,7 +29,7 @@
  * @const PlatformState_StopSound               D_800A5FE4
  * @const PlatformState_EnablePlayerInput       D_800A5FEC
  */
-#include "game.hh"
+#include "vehicle.hh"
 
 extern "C" {
 void SetAnimationLoopFrame(Entity *e, u32 id);
@@ -97,7 +97,10 @@ struct Soar : Entity {
     void SetInput(Pad *pad) asm("SoarSetInput");
     u8 IsSolidTile(u8 tile) asm("SoarIsSolidTile");
 };
-extern u32 soarSprites[] asm("D_8009CABC");
+u32 soarSprites[] asm("D_8009CABC") = {
+    SPR_KLAY_DRIVEY_RUN_NORMAL, 0x1E181D10, SPR_KLAY_DRIVEY_JUMP_NORMAL, SPR_KLAY_ENTER_LEVEL,
+    SPR_KLAY_DRIVEY_RUN_START, 0x5238CD10, 0x04835000, 0
+};
 
 SoarLaunch::SoarLaunch(s16 px, s16 py) : Entity(0xCA1B20CB, 0x7D0, px, py, 0) {
     SetAnimationTargetFrameIndex(this, frame);
@@ -163,7 +166,7 @@ s32 SoarDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
             pos.x = x;
             pos.y = y - 0x32;
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
-            flash->layer->blend = 3;
+            flash->ctx->blend = 3;
             AddEntityToBothLists(g_pGameState, flash);
         }
         break;

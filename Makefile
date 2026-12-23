@@ -451,29 +451,37 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 	$(CPP) $(CPPFLAGS) $(DEPFLAGS) $< | $(CC1) $(CFLAGS) -o $(BUILD_DIR)/$*.s
 	$(MASPSX) $(MASPSX_FLAGS) -o $@ $(ASFLAGS) $(BUILD_DIR)/$*.s
 
-# C++ functions included into C files. The original game is C++ (its "FSM slots"
-# are gcc's pointers to member functions); src/ is still C, so each function in
-# src/cxx/*.cc is compiled with the matching cc1plus and written to
-# build/cxx/<Func>.s for INCLUDE_ASM. See tools/cxx_functions.py.
+# Whole C++ units occupy the original splat object slots. Their C counterparts
+# are PC-only. The remaining fragments still feed INCLUDE_ASM("build/cxx", ...).
 # The original was built with -O3; src/*.c stays at -O2 for now. See
 # docs/architecture/compilation-units.md.
 CXXFLAGS := $(patsubst -O2,-O3,$(CFLAGS))
-CXX_SRCS := $(wildcard $(SRC_DIR)/cxx/*.cc)
+CXX_UNITS := glide soar runn finn
+CXX_OBJS := $(addprefix $(BUILD_DIR)/src/,$(addsuffix .o,$(CXX_UNITS)))
+CXX_SRCS := $(filter-out $(addprefix $(SRC_DIR)/cxx/,$(addsuffix .cc,$(CXX_UNITS))),$(wildcard $(SRC_DIR)/cxx/*.cc))
 CXX_STAMPS := $(CXX_SRCS:$(SRC_DIR)/cxx/%.cc=$(BUILD_DIR)/cxx/%.stamp)
 
-$(BUILD_DIR)/cxx/%.stamp: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh) tools/cxx_functions.py
+$(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
 	@mkdir -p $(dir $@)
 	@echo "CXX $<"
-	@$(CPP) -x c++ -P $(CPPFLAGS) $< -o $(@:.stamp=.ii)
-	@$(GCC_DIR)/cc1plus -quiet $(CXXFLAGS) $(@:.stamp=.ii) -o $(@:.stamp=.cc1.s)
-	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.stamp=.cc1.s) > $(@:.stamp=.maspsx.s) </dev/null
-	@$(PYTHON) tools/cxx_functions.py $< $(@:.stamp=.maspsx.s) $(BUILD_DIR)/cxx
+	@$(CPP) -x c++ -P $(CPPFLAGS) -MMD -MP -MF $(@:.maspsx.s=.d) -MT $@ $< -o $(@:.maspsx.s=.ii)
+	@$(GCC_DIR)/cc1plus -quiet $(CXXFLAGS) $(@:.maspsx.s=.ii) -o $(@:.maspsx.s=.cc1.s)
+	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.maspsx.s=.cc1.s) > $@ </dev/null
+
+.PRECIOUS: $(BUILD_DIR)/cxx/%.maspsx.s
+$(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py
+	@mkdir -p $(dir $@)
+	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< --whole > $(BUILD_DIR)/cxx/$*.s
+	@$(AS) $(ASFLAGS) -O1 -o $@ $(BUILD_DIR)/cxx/$*.s
+
+$(BUILD_DIR)/cxx/%.stamp: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py
+	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< $(BUILD_DIR)/cxx
 	@touch $@
 
 # A .cc file may feed any number of C files, so each C file that includes C++
 # output waits for all of it.
 CXX_USERS := $(shell grep -l '"build/cxx"' $(SRC_DIR)/*.c)
-$(CXX_USERS:%.c=$(BUILD_DIR)/%.o): $(CXX_STAMPS)
+$(filter-out $(CXX_OBJS),$(CXX_USERS:%.c=$(BUILD_DIR)/%.o)): $(CXX_STAMPS)
 
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script
@@ -548,7 +556,11 @@ $(BUILD_DIR)/$(PROJECT).bin: $(BUILD_DIR)/$(PROJECT).elf
 # -----------------------------------------------------------------------------
 
 # Check if build matches expected SHA1 hash from config
-check: all
+.PHONY: check-cxx
+check-cxx: all
+	@$(PYTHON) tools/analysis/cxx_units.py $(CXX_UNITS)
+
+check: check-cxx
 	@echo "Verifying build against expected SHA1..."
 	@ACTUAL=$$(sha1sum $(BUILD_DIR)/$(PROJECT).bin | cut -d' ' -f1); \
 	echo "Expected: $(EXPECTED_SHA1)"; \
@@ -641,18 +653,9 @@ endif
 # Progress
 # -----------------------------------------------------------------------------
 
-progress:
-	@PURE_ASM=$$(find $(ASM_DIR) -name '*.s' -not -path '*/nonmatchings/*' -exec grep -h '^\s*[ga]label ' {} + 2>/dev/null | awk '{print $$2}' | sort -u | wc -l); \
-	NM_FUNCS=$$(find $(ASM_DIR)/nonmatchings -name '*.s' -exec grep -h '^\s*[ga]label ' {} + 2>/dev/null | awk '{print $$2}' | sort -u | wc -l); \
-	DECOMPILED=$$(grep -r '^[a-zA-Z_].*(.*).*{' $(SRC_DIR) --include='*.c' 2>/dev/null | grep -v 'INCLUDE_ASM\|extern\|typedef\|struct ' | wc -l); \
-	PORT_SEEDS=$$(python3 tools/count_port_seeds.py 2>/dev/null); \
-	TOTAL=$$((PURE_ASM + NM_FUNCS + DECOMPILED)); \
-	echo "Decompilation Progress"; \
-	echo "====================="; \
-	echo "Fully decompiled:  $$DECOMPILED / $$TOTAL ($$(python3 -c "print(f'{100*$$DECOMPILED/$$TOTAL:.1f}%')" 2>/dev/null))"; \
-	echo "INCLUDE_ASM stubs: $$NM_FUNCS / $$TOTAL ($$(python3 -c "print(f'{100*$$NM_FUNCS/$$TOTAL:.1f}%')" 2>/dev/null))"; \
-	echo "Pure asm:          $$PURE_ASM / $$TOTAL ($$(python3 -c "print(f'{100*$$PURE_ASM/$$TOTAL:.1f}%')" 2>/dev/null))"; \
-	echo "Port seeds ready:  $$PORT_SEEDS shelved funcs have a port/decomp body (prime decomp targets)"
+progress: all
+	@$(PYTHON) tools/analysis/cxx_units.py --progress $(CXX_UNITS)
+	@echo "Port seeds ready: $$($(PYTHON) tools/count_port_seeds.py)"
 
 # -----------------------------------------------------------------------------
 # Cleanup

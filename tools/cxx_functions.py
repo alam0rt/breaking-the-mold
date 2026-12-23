@@ -2,6 +2,10 @@
 """Turn a maspsx'd cc1plus .s into one includable .s per function.
 
 Usage: cxx_functions.py SOURCE.cc IN.s OUTDIR
+       cxx_functions.py SOURCE.cc IN.s --whole > OUT.s
+
+Whole objects need only symbol names reconciled with the mixed-language
+link. Keep all compiler sections and local functions, including switches.
 
 The original game was C++, but the translation units in src/ are still C. This
 lets a function be written in C++ (src/cxx/*.cc) and dropped into its C file at
@@ -78,6 +82,15 @@ def main():
     pattern = r'^(\$LC\d+):\s*\n\s*\.(?:half|short)\s+0\s*\n\s*\.(?:half|short)\s+(?:-1|65535|0xffff)\s*\n\s*\.word\s+(\S+)'
     for label, func in re.findall(pattern, text, re.M):
         literals[label] = consts.get(func)
+    if outdir == '--whole':
+        # Preserve the names the per-function checker uses for the pooled
+        # constants, without substituting external data for their definitions.
+        text = re.sub(r'\$LC\d+\b', lambda m: literals.get(m[0]) or m[0], text)
+        # cc1plus gives the size of each extern variable, which makes GNU as reach
+        # small ones through $gp. The ROM does that only within the defining file.
+        text = re.sub(r'^\s*\.extern\s.*\n', '', text, flags=re.M)
+        sys.stdout.write(text)
+        return
 
     # A function's only other literal, such as an initialised local table.
     for body, func in re.findall(r'^(\s*\.ent\s+(\S+).*?^\s*\.end\s+\2\s*?$)', text, re.M | re.S):

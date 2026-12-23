@@ -5,7 +5,7 @@
  * @symbol __4RunnP3Padss         CreateRunnPlayerEntity
  * @symbol __4SoarP3Padss         CreateSoarPlayerEntity
  * @symbol __5GlideP3Padss        CreateGlidePlayerEntity
- * @symbol __4MenuP3PadPUcUc      InitMenuEntity
+ * @symbol __11OptionsMenuP3PadPUcUc InitMenuEntity
  * @symbol __13ResultsScreenP3PadUc CreateResultsScreenEntity
  * @symbol __6PlayerP3PadssUc     CreatePlayerEntity
  * @symbol __10Teleporterssi      CreateCameraEntity
@@ -14,7 +14,7 @@
  * @symbol __6EntityUisssUc       InitEntitySprite
  * @switch InitializeAndLoadLevel jtbl_80012140
  */
-#include "game.hh"
+#include "menu.hh"
 
 /* The parts of the main block used here. */
 struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1; u8 p5060[0xA08A - 0x5060]; u16 fA08A; u8 pA08C[0xA64C - 0xA08C]; u16 fA64C, fA64E;
@@ -126,15 +126,8 @@ void EntityTickLoopWithCamera(GameState *gs);
 u8 SetupAndStartLevel(GameState *gs, u8 which);
 }
 
-struct GameTick : EntityBase {
-    void Tick() asm("GameModeCallback");
-    s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
-};
-#define MODE(gs) ((GameTick *)gs)
-
 struct Controlled : Entity { Pad *pad; };
 struct Finn : Controlled { u8 p104[0x10]; Finn(Pad *pad, s16 x, s16 y); };
-struct Menu : Controlled { u8 p104[0x3C]; Menu(Pad *pad, u8 *password, u8 stage); };
 struct ResultsScreen : Controlled { u8 p104[0x54]; ResultsScreen(Pad *pad, u8 last); };
 struct Runn : Controlled { u8 p104[0xC]; Runn(Pad *pad, s16 x, s16 y); };
 struct Soar : Controlled { u8 p104[0x24]; Soar(Pad *pad, s16 x, s16 y); };
@@ -237,10 +230,10 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     InitVRAMSlotTable(g_pBlbHeapBase, a, b);
     gs->f104 = 0;
     gs->tiles = 0;
-    MODE(gs)->SetTick((TickFn)&GameTick::Tick);
-    MODE(gs)->SetEvent((EventFn)&GameTick::Event);
-    *(s32 *)&gs->p10[0xC] = 0;
-    *(s32 *)&gs->p10[0x10] = 0;
+    gs->SetTick((TickFn)&GameState::Tick);
+    gs->SetEvent((EventFn)&GameState::Event);
+    gs->ticking = 0;
+    gs->drawing = 0;
     gs->updateList = 0;
     gs->defs = 0;
     gs->subject = 0;
@@ -259,8 +252,8 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     gs->f11A = 0;
     gs->lastSeen.x = 0;
     gs->lastSeen.y = 0;
-    *(s32 *)&gs->p34[0] = 0;
-    *(s32 *)&gs->p34[4] = 0;
+    gs->pendingRemoval = 0;
+    gs->pendingDrawable = 0;
     gs->f74 = 0;
     gs->f78 = 0;
     gs->makers = 0;
@@ -341,7 +334,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->vehicleData = GetVehicleDataPtr(gs->level);
     gs->f168 = GetTileHeaderField16(gs->level);
     ClearAlternateEntitySpawnFlags(gs);
-    MODE(gs)->SetTick((TickFn)&GameTick::Tick);
+    gs->SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(gs);
     gs->makers = D_8009D5F8;
     gs->makerCount = 121;
@@ -398,7 +391,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     } else if (GetLevelFlags(gs->level) & 0x200) {
         gs->look.x = 0;
         gs->look.y = 0;
-        e = new Menu(D_800A5964, gs->password, gs->menuStage);
+        e = (Controlled *)(Entity *)new OptionsMenu(D_800A5964, gs->password, gs->menuStage);
         e->pad = gs->pad;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);

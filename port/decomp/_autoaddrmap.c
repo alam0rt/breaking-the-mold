@@ -154,7 +154,6 @@ extern char CalculateVRAMCoordinates[] __attribute__((weak));
 extern char CalculateVectorMagnitude[] __attribute__((weak));
 extern char Callback_8009c270[] __attribute__((weak));
 extern char Callback_8009c2a8[] __attribute__((weak));
-extern char CameraFollowTargetTick[] __attribute__((weak));
 extern char CatPrim[] __attribute__((weak));
 extern char CdBLB_ReadSectors[] __attribute__((weak));
 extern char CdComstr[] __attribute__((weak));
@@ -1523,6 +1522,9 @@ extern char GetAsset601Size[] __attribute__((weak));
 extern char GetAsset602Ptr[] __attribute__((weak));
 extern char GetAssetCount[] __attribute__((weak));
 extern char GetAssetHeaderPtr[] __attribute__((weak));
+extern char GetCameraSpeedFalling[] __attribute__((weak));
+extern char GetCameraSpeedMoving[] __attribute__((weak));
+extern char GetCameraSpeedSlow[] __attribute__((weak));
 extern char GetClut[] __attribute__((weak));
 extern char GetCurrentLevelAssetIndex[] __attribute__((weak));
 extern char GetCurrentLevelDisplayName[] __attribute__((weak));
@@ -3138,7 +3140,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { CalculateVectorMagnitude, 0x48u, 0x8004F4D8u },
     { Callback_8009c270, 0x10u, 0x8009C270u },
     { Callback_8009c2a8, 0x10u, 0x8009C2A8u },
-    { CameraFollowTargetTick, 0x10u, 0x800233BCu },
     { CatPrim, 0x24u, 0x80089888u },
     { CdBLB_ReadSectors, 0x74u, 0x80038BA0u },
     { CdComstr, 0x2Cu, 0x80083244u },
@@ -3184,7 +3185,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { CheckAndDisableChildEntityOffscreen, 0x120u, 0x80041AB8u },
     { CheckAndDisableSpawnDataOffscreen, 0x120u, 0x80041EA4u },
     { CheckAndDisableSpawnRefOffscreen, 0x120u, 0x80042800u },
-    { CheckBoxCollision, 0x228u, 0x80023194u },
+    { CheckBoxCollision, 0x100u, 0x80023194u },
     { CheckBoxOverlap, 0x8Cu, 0x8001B3F0u },
     { CheckCallback, 0x10u, 0x80087F6Cu },
     { CheckCheatCodeInput, 0x60Cu, 0x800820B4u },
@@ -4507,6 +4508,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetAsset602Ptr, 0x28u, 0x8007BAA0u },
     { GetAssetCount, 0x14u, 0x8007ACDCu },
     { GetAssetHeaderPtr, 0x10u, 0x8007BAE4u },
+    { GetCameraSpeedFalling, 0x64u, 0x800232F8u },
+    { GetCameraSpeedMoving, 0x64u, 0x8002335Cu },
+    { GetCameraSpeedSlow, 0x64u, 0x80023294u },
     { GetClut, 0x18u, 0x80089720u },
     { GetCurrentLevelAssetIndex, 0x44u, 0x8007AA4Cu },
     { GetCurrentLevelDisplayName, 0x4Cu, 0x8007AA90u },
@@ -5972,4 +5976,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2982;
+unsigned int g_port_addrmap_len = 2984;

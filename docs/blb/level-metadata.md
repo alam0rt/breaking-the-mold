@@ -25,7 +25,7 @@ Offset   Size   Description
 
 # Stage configuration (0x0E-0x1D)
 0x0E     u16    Stage count (1-6)
-0x10     u16[6] Tertiary data offsets (×32 = size for stage i)
+0x10     u16[6] Memory kept while playing stage i (×32 bytes)
 0x1C     u16    Padding
 
 # Secondary sectors (0x1E-0x39)
@@ -49,17 +49,15 @@ Offset   Size   Description
 
 ### Primary Buffer Size (0x04) - VERIFIED
 
-Returned by `GetPrimaryBufferSize()` @ 0x8007a5cc.
+Peak memory needed while loading the level, returned by `GetPrimaryBufferSize()`
+@ 0x8007a5cc. It can be computed exactly in all six distinct releases:
 
-Used for memory allocation:
-```c
-bufferSize = GetPrimaryBufferSize(ctx);
-tertiarySize = GetCurrentTertiaryDataSize(ctx);
-remaining = bufferSize - ALIGN16(tertiarySize);
+```
+max(primary bytes, audio offset (0x08) + largest stage block, rounded up to 4) + 2048
 ```
 
-- For mode 6: Returns fixed 0x7d000 (512KB)
-- Range: ~510KB to ~1.3MB depending on level complexity
+A stage's tileset and map are each loaded over the audio, once that has gone to the
+sound chip. For mode 6 the function returns a fixed 0x7d000.
 
 ### Entry[1] Offset (0x08) - VERIFIED
 
@@ -82,12 +80,11 @@ Read by `GetLevelFlagByIndex` @ 0x8007aa28.
 
 Number of stages in this level (1-6). Used to index the sector arrays.
 
-### Tertiary Data Offsets (0x10-0x1B)
+### Memory kept per stage (0x10-0x1B) - VERIFIED
 
-Six u16 values. Shifted left by 5 to get tertiary data size:
-```c
-size = tert_data_off[stage_index] << 5;
-```
+*(Corrected 2026-12-23; this was called "tertiary data offsets".)* Six u16 values
+in units of 32 bytes: audio offset (0x08) + map block size, rounded up. This is what
+stays in memory while the stage is played: the shared sprites and the map.
 
 ### Sector Arrays
 

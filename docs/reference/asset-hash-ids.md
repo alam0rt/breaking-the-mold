@@ -1193,13 +1193,12 @@ and no frame or EXE reference to the sound was found.
 
 ### Open IDs (replaces the Round 29 list)
 
-**620/650 named** (505 verified, 113 candidates, 2 ScummVM); **30 uncracked**, all sprites: the 23 build-tagged
-banks and these seven.
+**621/650 named** (506 verified, 113 candidates, 2 ScummVM); **29 uncracked**, all sprites: the 23 build-tagged
+banks and these six. (`0x21842018` was solved in Round 34.)
 
 | Id | Evidence |
 |---|---|
 | `0x987140d0`, `0x9c6584d2` | BRG1 glowing ball and its fragments; the second fits the first + `DISSIPATE` |
-| `0x21842018` | FINN map with a moving dot |
 | `0x8508000a` | Curved pipe texture |
 | `0x518b11b2` | FOOD opening and closing claw |
 | `0x52186e1c` | FOOD toothed plant; plays `FX_SKULL_LAND_02` as it shuts and `FX_OBJECT_SMOKE` with the tongue |
@@ -1262,3 +1261,13 @@ the 11 stages that ship the sound (EVIL stage 4 has the sound only) and in no ot
 
 Enemy, pickup and boss state functions were renamed after the sprite each one installs, e.g.
 the `Collectible*State` functions were the poking skullmonkey (`PokeMonkeyState_*`).
+
+### Round 34 (2026-12-23): a name from a prototype debug string
+
+`0x21842018` = `SQ_TILE_ANIM_001`, verified. The prototype prints `No tile anim seq!!` when this sprite cannot be
+loaded, and "seq" is the developers' word for a sprite (`SQ_`). Its only user is `InitAnimatedTileEntities`, which cuts
+it into 16x16 tiles; the sheet is 64x112, exactly 4x7 tiles. The search that found it tried 25,984 names, so about
+0.000006 chance hits were expected. The hash ignores underscores, so `SQ_TILEANIM_001` fits equally well.
+
+The other debug-string words (master, overlay, resident, hold, event, layer, sublevel, pirate) were tried in names of
+up to three words on all 30 open sprites and gave nothing else. Those words describe code, not art.

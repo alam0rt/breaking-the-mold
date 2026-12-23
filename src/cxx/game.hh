@@ -14,7 +14,7 @@
  * they are what reproduces the original register use and stack copies.
  */
 typedef signed char s8; typedef short s16; typedef int s32; typedef unsigned short u16; typedef unsigned char u8; typedef unsigned int u32;
-struct EntityBase; struct Placed; struct Entity; struct GameState; struct Player;
+struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
 struct Rect { s16 l, t, r, b; };
 struct Point { s16 x, y; };
 struct VramRect { s16 x, y, w, h; };
@@ -22,13 +22,17 @@ typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
 
-struct Pad { u16 held, pressed; u8 p04, playing, p06[2]; void *recording; };
+struct Pad {
+    u16 held, pressed; u8 recordActive, playing, p06[2];
+    u16 *frameCount; void *replay; u16 index, timer; /* 08, 0C, 10, 12 */
+    Pad();
+};
 struct PlayerState {
     u8 p00[2]; u16 total; u8 p04, p05, worlds[10], p10;
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
     u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
     u8 p18, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
-    u8 bossHP, p1E[2], fadePending, p21[3];         /* 20 */
+    u8 bossHP, p1E[6];
 };
 extern "C" {
 extern void *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
@@ -53,12 +57,13 @@ void FreeVRAMSlot(void *heap, VramRect r);
 void *AllocateFromHeap(void *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
 void FreeCLUTSlot(void *heap, void *slot);
-void RemoveFromRenderList(GameState *gs, void *p);
-void RemoveFromTickList(GameState *gs, void *p);
-void RemoveEntityFromUpdateQueue(GameState *gs, void *p);
+void RemoveFromRenderList(World *gs, void *p);
+void RemoveFromTickList(World *gs, void *p);
+void RemoveEntityFromUpdateQueue(World *gs, void *p);
 u8 GetCurrentStageIndex(void *level);
 }
-#define HEAP_DELETE void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); } \
+#define HEAP_NEW void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+#define HEAP_DELETE HEAP_NEW \
     void operator delete(void *p) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
 /* Anything on the render list; vtable pointer at +0x0C, draw first. */
 struct Drawable {
@@ -89,12 +94,18 @@ struct SpriteContext : Drawable {
 struct EntityBase {
     TickFn tick; EventFn event;             /* 00, 08 */
     s16 allocSize; u16 mask; u8 active, p15[3];
-    HEAP_DELETE
     EntityBase();
     EntityBase(s16 z);
     void SetTick(TickFn f) { tick = f; }
     void SetEvent(EventFn f) { event = f; }
+    s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (this->*event)(ev, arg, from); return 0; }
     virtual ~EntityBase() { }               /* vptr 18 */
+    virtual void Place() { }                /* vtable +10, before drawing */
+    virtual void Flush() { }                /* vtable +18, after drawing */
+    /* Defined after the destructor: gcc emits a local sized delete for it,
+       but inlines the same operation into later derived destructors. */
+    HEAP_NEW
+    void operator delete(void *p, u32) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
 };
 static inline s16 Unscale(s16 v, s32 sc) { return (v << 16) / sc; }
 /* Something with a place in the level: position, scale and bounds. */
@@ -107,6 +118,8 @@ struct Placed : EntityBase {
     volatile s32 scaleX, scaleY;            /* 58 */
     s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, boundsValid;
     Placed(s16 z);
+    void Place() asm("UpdateParallaxLayerPosition");
+    void Flush() asm("func_8001B344");
     /* The drawn box in level coordinates; ignores scale. */
     void GetDrawBox(Rect *r) {
         if (flipX) {
@@ -126,7 +139,6 @@ struct Placed : EntityBase {
     }
     s16 ScrollX();
     s16 ScrollY();
-    s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (this->*event)(ev, arg, from); return 0; }
     s16 ToWorldX(s16 v) { if (xform) return (this->*xform)(v); return v; }
     s16 ToWorldY(s16 v) { if (yform) return (this->*yform)(v); return v; }
     s32 X() { return x; }
@@ -160,6 +172,8 @@ struct Entity : Placed {
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
+    void Place() asm("UpdateEntityRender");
+    void Flush() asm("UploadEntityTextureIfDirty");
     void ResetAnimation() asm("InitEntityAnimationState");
     void AllocShared(s16 z) asm("AllocateSpriteContext");
     void AllocOwn(s16 z, u32 sprite) asm("AllocSpriteRenderContext");
@@ -170,12 +184,31 @@ struct Entity : Placed {
     void SetQueued(TickFn f) { queued = f; }
 };
 struct ListNode { ListNode *next; Entity *entity; };
-struct GameState { TickFn tick; EventFn event; u8 p10[0x14]; ListNode *updateList, *defs; Entity *subject, *player; u8 p34[8]; u8 *buffer; u8 p40[4]; s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 4C .. 5E */ u8 f60; u8 f61, f62, camFrozen; Point look; u8 p68[0xC]; void *f74; u16 f78; void *makers; u16 makerCount, p82; /* 74, 7C */ u8 level[0x80]; u16 f104; void *tiles; u32 frame; s32 f110; u8 f114; Point checkpoint; /* 116 */ u8 f11A, p11B; s32 worldScale; Point lead; u8 tint[3], p127[3], lookAhead, p12B[9]; void *f134; s32 f138; ListNode *savedDefs; Pad *pad; u8 f144, f145, f146, f147, f148, f149, f14A, f14B; Entity *hud;
+/* 800104CC and 80012100 share Flush, but each uses its own file's empty Place. */
+struct World : EntityBase {
+    struct TickNode { TickNode *next; EntityBase *entity; };
+    TickNode *ticking; void *drawing;        /* 1C, 20 */
+    ListNode *updateList, *defs; Entity *subject, *player;
+    EntityBase *pendingRemoval; void *pendingDrawable; /* 34, 38 */
+    u8 *buffer; u8 p40[4]; s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 4C .. 5E */
+    u8 f60; u8 f61, f62, camFrozen; Point look; u8 p68[0xC]; void *f74; u16 f78; void *makers; u16 makerCount, p82; /* 74, 7C */
+    u8 level[0x80]; u16 f104; void *tiles; u32 frame; s32 f110; u8 f114; Point checkpoint; u8 f11A, p11B; s32 worldScale; Point lead; u8 tint[3], p127[3], lookAhead, p12B[9];
+    ~World();
+    void ProcessRemoval() asm("DeferredEntityRemoval");
+    void PlaceEntities() asm("EntityTickLoop");
+    void Flush() asm("EntityRemoval");
+};
+struct GameState : World {
+    void *f134; s32 f138; ListNode *savedDefs; Pad *pad; u8 f144, f145, f146, f147, f148, f149, f14A, f14B; Entity *hud;
     u8 paused, unpauseAtZero, demo, p153[0xD], pauseTimer, resumed; void *vehicleData; u16 f168; void *pool; /* 150, 160, 164 */
     u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, f18D, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
     u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
-    s32 Send(u16 ev, s32 arg, Entity *from) { if (event) return (((Entity *)this)->*event)(ev, arg, from); return 0; }
+    GameState();
+    ~GameState();
+    void Start(Pad *p) asm("InitGameState");
+    void Tick() asm("GameModeCallback");
+    s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
     s32 CamX() { return camX; }
     u8 StageIndex() { return GetCurrentStageIndex(level); }
 };
@@ -233,11 +266,21 @@ struct Debris : Entity {
     u8 p100[0xC];
     Debris(u32 sprite, s16 x, s16 y, s32 scale, s32 vx = RANDOM_MOTION, s32 vy = RANDOM_MOTION, s32 gravity = RANDOM_MOTION);
 };
-/* A full-size sprite drawn as a layer. */
-struct LayerSprite : EntityBase {
-    u8 p1C[4];
-    struct { u8 p00[0x54], blend; } *layer; /* 20 */
-    u8 p24[0x14];
+/* InitScrollingLayerEntity calls the ScreenSprite constructor, then
+   replaces just the destructor and Flush slots (800103CC -> 80010A88). */
+struct StripFrame { s32 texture; u8 duration, p5; Rect box; u16 pE; };
+struct StripContext : SpriteContext { u8 p3C[0x18], blend, p55[3]; StripContext(s16 z); };
+struct ScreenSprite : EntityBase {
+    StripFrame *frames; StripContext *ctx; /* 1C, 20 */
+    Rect box; s16 x, y; u8 frame, timer, fixed; /* 24, 2C, 30 */
+    ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen);
+    ~ScreenSprite();
+    void Place() asm("UpdateEntityScreenPosition");
+    void Tick() asm("EntityTick_AnimationFrameAdvance");
+};
+struct LayerSprite : ScreenSprite {
+    u8 done;                               /* 34 */
+    void Flush() asm("DispatchGsEventOnFlag34");
     LayerSprite(u32 *sprites, Point pos, s16 z, u8 flag);
 };
 /* A projectile sprite. */

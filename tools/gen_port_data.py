@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import struct
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -117,6 +118,19 @@ def parse_file(path: str):
                     raise SystemExit(f"{path}: non-pointer data in {cur_label}: {line!r}")
     return blocks
 
+def vehicle_tables():
+    """The four native PSX C++ objects no longer have splat .rodata files.
+
+    The host uses the original slot layout, not the host compiler's vtables.
+    Give the existing address resolver the same words splat used to supply.
+    """
+    with open(os.path.join(REPO, "bin", "SLES_010.90"), "rb") as rom:
+        rom.seek(0x24F4)
+        for addr in range(0x80011CF4, 0x80011E54, 32):
+            words = struct.unpack("<8I", rom.read(32))
+            yield f"D_{addr:08X}", "words", [hex(w) for w in words]
+
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -129,6 +143,8 @@ def main() -> int:
 
     for path in args.files:
         blocks = parse_file(path)
+        if os.path.basename(path) == "soar.rodata.s":
+            blocks = [*vehicle_tables(), *blocks]
         if not blocks:
             continue
         base = os.path.splitext(os.path.basename(path))[0]  # e.g. gfx.rodata

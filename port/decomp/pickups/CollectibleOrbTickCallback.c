@@ -26,10 +26,10 @@ extern void EntityUpdateCallback(void *e);
 extern unsigned int IsEntityOffScreen(void *e);
 extern unsigned int IsEntityOffScreen_EntityLoop(void *gs, void *rec);
 extern u8   CheckEntityBoxCollision(void *e, s32 mode);
-extern void AddPlayerOrbs(void *ps, u8 count);
+extern void AddPlayerOrbs(PlayerState *ps, s8 count);
 extern void SpawnDecorParticleEffect(void *e);
 
-extern u8 *PLAYER_STATE_PTR asm("D_800A597C");
+extern PlayerState *PLAYER_STATE_PTR asm("D_800A597C");
 
 void CollectibleOrbTickCallback(void *arg0) {
     u8 *e = (u8 *)arg0;
@@ -57,11 +57,11 @@ void CollectibleOrbTickCallback(void *arg0) {
     }
 
     if (e[0x11D] != 0 || (CheckEntityBoxCollision(e, 2) & 0xFF) != 0) {
-        u8 *ps = PLAYER_STATE_PTR;
-        if (ps[0x17] & 1) {
+        PlayerState *ps = PLAYER_STATE_PTR;
+        if (ps->powerup_flags & 1) {
             AddPlayerOrbs(ps, 5);
         } else {
-            ps[0x17] |= 1;
+            ps->powerup_flags |= 1;
         }
         (*(u8 **)(e + 0x120))[0xA] = 0;
         e[0x124] = 1;

@@ -6,37 +6,47 @@ tags: [analysis, forensic, development, methods]
 
 # Forensic Analysis: Skullmonkeys Development Methods
 
-Inferred purely from the decompiled C (`docs/ghidra/SLES_010.90.c`, ~64k lines) plus
-secondary sources (`src/Game/RENDER.c`, `include/common.h`, `symbol_addrs.txt`).
-Anything marked *inferred* is a best-guess reconstruction, not a citation from
-published documentation.
+Sections 1–2 distinguish evidence in the PAL executable from properties of
+the reconstruction. The later design and production notes are hypotheses:
+recovered names and source file boundaries are not original symbols or build records.
 
 ---
 
 ## 1. Compiler & Toolchain
 
-**Compiler: GCC 2.7.2 PSX (confirmed).**
+**GCC 2.7.2 PSX is compatible; the original build is not identified.**
+Run `python3 tools/analysis/build_history.py` in the development shell from
+the repository root with the existing `build/SLES_010.90.elf`. The probe
+uses that ELF for symbol addresses only, links each callback at its PAL
+address, and compares all instructions, including relocated calls, against
+`bin/SLES_010.90`. `--identify-only` omits compilation and needs no ELF.
 
-Evidence:
-- Register allocation patterns (preference for `$v0`/`$v1`, aggressive `$s0-$s7`
-  reuse, conservative stack frames) match GCC 2.7.2 output, not 2.5.7.
-- Struct padding follows 2.7.2's alignment rules (4-byte for 32-bit members,
-  no 8-byte alignment for doubles since there are no doubles).
-- Prologue/epilogue shape (`addiu $sp, -N` / `sw $ra, K($sp)` with
-  post-increment register save order) is 2.7.2-characteristic.
-- Matches the byte-match invariant in `CLAUDE.md` — `tools/gcc-2.7.2-psx/cc1`
-  is the toolchain that reproduces the ROM.
+Results for `src/cxx/playst.cc` with the project's C++ flags (`-O3 -G8
+-fno-builtin -mno-abicalls -mcpu=3000`), GNU as/ld 2.46 and maspsx:
 
-**Assembler: ASPSX 2.86** (Sony's PSY-Q assembler, emulated by `maspsx`).
+| PSX cc1plus | maspsx profile | RidingPlatformPhysics | WalkingOnPlatform | IdleOnPlatform |
+|---|---|---:|---:|---:|
+| 2.7.2 | 2.86 (default) | exact 3200 B | exact 3580 B | exact 2872 B |
+| 2.7.2 | 2.56 | exact 3200 B | exact 3580 B | exact 2872 B |
+| 2.8.1 | 2.86 | differs 3152 B | differs 3552 B | differs 2820 B |
 
-Evidence:
-- GP-relative addressing with `$gp = 0x800A5954`, `-G8` threshold (8-byte
-  symbols become GP-relative).
-- Hazard NOP insertion after loads, div-by-zero guards around `div`/`divu`,
-  `rem` expansion — all ASPSX quirks replicated in `tools/maspsx/maspsx.py`.
+2.5.7 and 2.6.3 reject member-pointer conversions in the recovered translation
+unit, not necessarily in the historical source. The CDK cc1plus was not
+executable. The 2.7.2 PSX banner identifies a rebuild compiled by GCC 9.4.0.
+These samples cannot distinguish the two assembler profiles. Neither profile
+runs Sony's assembler, and GNU ld resolving known addresses does not identify
+the original linker, link order, or control file.
 
-**Language: C++ (compiled with gcc 2.7.2's `cc1plus`).** `src/` is written in C,
-but the binary shows several things that only a C++ compiler generates:
+**Historical environment.** The supplied Win32 `CC1PSX.EXE` contains
+`2.7.2.SN32.3.7.0002` (SHA1 `728ce58aac328cbeba82a66348b71f9f79f2965a`).
+This is the **C** compiler, not the C++ frontend. It was inspected, not run:
+neither Wine nor DOSBox was on PATH. No matching historical C++ frontend,
+CCPSX driver, ASPSX, PSYLINK or SDK library archives were found with the
+supplied tools and headers. Replaying a period build would need those
+components, a compatible host and a reconstructed link description; the
+current reproducible path is a compatibility toolchain, not that environment.
+
+**Language: evidence for C++** includes:
 
 - **Pointers to member functions.** The "FSM slot" `{s16 lo, s16 hi, fn}` is gcc
   2.7.2's `{delta, index, pfn}`: `index < 0` calls `pfn` directly, `index > 0`
@@ -59,7 +69,23 @@ the binary carries no symbols.
 
 ## 2. SDK & Standard Library
 
-**Sony PSY-Q SDK** (1997–1998 vintage):
+**Sony runtime libraries.** PAL file offsets `0x3190`, `0x3444` and
+`0x3648` contain RCS IDs for `bios.c` 1.86 (1997-03-28), `intr.c` 1.76
+(1997-02-12) and `sys.c` 1.129 (1996-12-25). The Sony copyright at
+`0x8EB60` ends in 1997. These date components, not the game build.
+
+The [earlier signature survey](../compiler-quirks.md) favors **4.0**
+(108 matches vs 87 for 3.7 and 47 for 4.1). These are prior results,
+not fresh measurements: the external signature packs were absent. Supply
+`--signatures PATH` pointing at the version directories to rerun
+`tools/psyq-version-detect.py`. The separate `psyq-version-compare.py`
+currently has a syntax error at line 121; do not treat its historical
+pairwise counts as independently reproduced. Library matches cannot establish
+which assembler or compiler built game code.
+
+In contrast, `disks/psyq/readme.txt` identifies **4.7, February 2000**.
+Counting physical headers, 55 carry 4.7 markers, five 4.6 and one none.
+These are reference headers, not evidence for a 4.7 retail build.
 
 | Library | Usage |
 |---------|-------|
@@ -69,15 +95,65 @@ the binary carries no symbols.
 | `libspu` | SPU voice allocation, ADPCM sample bank upload |
 | `libpad` | Controller polling, digital/analog input |
 | `libetc` | VSync, hsync, interrupt hooks |
-| `libpress` | Pad-sequence recognition (used for cheat codes) |
+| `libpress` | The supplied header declares DCT decompression, not cheat recognition; linkage unconfirmed |
 
-**No libc**: `memset` is hand-written inline MIPS (see lines ~1890-1920 of the
-Ghidra export). No `malloc`/`free` — all heap goes through the custom arena
-allocator (see §3).
+Custom allocation or inlined memory operations do not rule out linked libc routines.
 
 **No floating-point.** Every physics/camera/animation value is S16.15 or S32.16
 fixed-point (0x10000 scale). The PS1 has no FPU; using floats would have been a
 performance trap.
+
+### Comparing the releases
+
+`python3 tools/analysis/compare_releases.py` pairs the functions, vtables and
+strings of the PAL game with four other executables (`--help` lists the options).
+Pairing in library code is less reliable than in game code.
+
+| Build | EXE date | Functions | Paired with PAL | Vtables |
+|---|---|---:|---:|---:|
+| PAL retail, SLES-01090 | 1997-12-16 16:06 | 1841 | | 176 |
+| Prototype, SLUS-006.01 | 1997-12-16 12:23 | 1877 | 1834 (1753 same) | 176 |
+| Japan, SLPS-01501 | | 1983 | 1755 | 177 |
+| Demo disc, `N2` | 1998-07-21 | 1988 | 1744 | 177 |
+| Demo disc, `N1` | 1998-07-22 | 2106 | 3, all trivial | 0 |
+
+- **Debug and release builds came from one source tree.** The prototype is dated
+  under four hours before the PAL game and has the same classes. The differences
+  are mostly debug code: text, timing, overlays, and one extra virtual function per
+  entity class. See [`prototype-debug-prints.md`](prototype-debug-prints.md).
+- **PAL is a conditional build.** `RespawnAfterDeath` in the prototype, Japanese and
+  demo builds reduces a level height of 256 to 240 when the level has flag 0x40.
+  The PAL build lacks this, as its screen is 256 lines high. `InitGameState` also
+  reads the level flags in those three builds and not in PAL.
+- **The Japanese version probably added vibration.** 40 calls to a new function
+  (Japan `8007C278`) sit in hit, death, pickup and landing code. It checks a flag,
+  makes a library call, and stores four bytes that look like two motor values and
+  two durations, larger for deaths than for pickups. Not traced to the pad driver. PAL has
+  no counterpart; `StubVibrateOff` is misnamed (see below).
+- **It also added memory-card saves**, in a new block of code between Finn and the menus,
+  with one new class, a changed password button and the save name
+  `BISLPS-01501NH00`. The demo's `N2` contains that code and name too, so it was
+  built from the later Japanese source.
+- **`N1`**, a different game on that disc, shares no recognizable game code.
+- **Level data:** the PAL and US retail BLB files are identical. The French, German, Japanese
+  and beta files differ; beta and PAL differ in only about 13 sectors.
+
+### Global constructors
+
+`main` first calls a gcc startup routine (`8008E6E0`) that runs a list of four
+constructors at `800907D0`; `8008E750` runs three destructors from `800907E0`.
+Each entry is one source file with global objects:
+
+| Constructor | Destructor | Global |
+|---|---|---|
+| `StubVibrateOff` | `StubEmpty` | unknown; both functions are empty |
+| `80019700` | `FreeAllLayerRenderSlotsWrapper` | the layer render slots |
+| `CRT_InitStaticData1` | none | two pads, `8009B14C` and `8009B160` |
+| `ConstructStaticGameState` | `DestroyStaticGameState` | the `GameState` |
+
+So the two "stubs" are not vibration code. They are probably what gcc wrote for a
+global object whose constructor and destructor do nothing. The Japanese build has a fifth
+constructor (Japan `8002C520`) in the HUD file, filling in a small record of byte values.
 
 ---
 
@@ -89,8 +165,7 @@ performance trap.
 - **Vtable pointer at entity+0x18** — per-type callback set (init/tick/draw)
 - **Global dispatch table at `0x8009d5f8`** — 121 entity types indexed by
   internal ID (after layer-dependent remapping)
-- **Component composition via callbacks**, not inheritance. Same tick logic can
-  be attached to wildly different entity types.
+- Callback composition can coexist with C++ inheritance and virtual dispatch.
 
 **Memory management:**
 
@@ -184,7 +259,7 @@ But logic is 100% native code.
 - **CD subsystem `printf` calls** shipped in the retail ROM (strings like
   `"CD: …"` in the string table)
 - **Hidden debug menu** gated by `g_GameFlags & 0x80` — accessible via cheat
-- **22 cheat codes** recognized by libpress pad-sequence matching
+- Cheat codes are not evidence of `libpress` use.
 - **Hidden credits slideshow** (Asset 700 has the replay data for it)
 
 ---
@@ -230,8 +305,8 @@ But logic is 100% native code.
 
 Skullmonkeys is a textbook late-PS1 licensed 2D platformer:
 
-- **GCC 2.7.2 + PSY-Q** toolchain (confirmed by byte-match invariant)
-- **Monolithic C** with hand-rolled vtables for entity polymorphism
+- **GCC 2.7.2-compatible C++** with Sony runtime library evidence favoring 4.0
+- **Member-function pointers and virtual dispatch** for entity behavior
 - **Fixed-point math, no floats** (PS1 constraint)
 - **BLB asset archive** with strong TOC-based pipeline — significant tooling
   investment

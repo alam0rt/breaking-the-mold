@@ -30,39 +30,93 @@ unless marked "retail". The prototype is *not* symbol-rich — no `.SYM`, no
 
   No other HUD survives.
 
-## Shared debug globals (prototype)
+*(Corrected 2026-12-23: proto `0x8008cd78` pairs with retail `FntPrint`, so the
+sites marked "printf" below print on screen, not to a console. The strings are
+still absent from retail.)*
 
-Both proto HUD overlays gate and read through the same two globals:
+## Shared debug globals
 
-- `0x800AAE54` — debug-flag word; bit `0x40` enables the memory/render HUD
-  (`lhu; andi v0,0x40; beqz skip`). *(Doc previously said `0x800Bae54` — was a
-  typo; re-verified from proto disasm at `0x80085D44`: `lui v0,0x800b; lhu
-  v0,-20908(v0)` → `0x800AAE54`.)*
-- `0x800AAE50` — base pointer to a per-frame stats/context struct. HUD reads are
-  double-buffered: `base + (frame_parity * 0x10000)` (`lui at,0x1; addu`).
-  *(Same vaddr-prefix typo correction.)*
+*(Corrected 2026-12-23. This page used to say that these were separate from the
+retail globals.)* They are the same variables, in the same `$gp` slots:
 
-Retail analogues of these two globals are the highest-value thing to find — they
-are written by normal render/heap code and give meaning to otherwise-opaque
-retail globals. **Not yet located in retail** (BSS shifted between proto and
-retail; the proto `0x800AAE5x` cluster is the heap/render-stats system which was
-likely `#ifdef`-compiled out, so the retail BSS slot may not exist at all).
+| Prototype | Retail | Name | Role |
+|---|---|---|---|
+| `0x800AAE50` (`$gp+0`) | `0x800A5954` | `g_pBlbHeapBase` | graphics context and heap; the counters below are fields of it |
+| `0x800AAE54` (`$gp+4`) | `0x800A5958` | `g_GameFlags` | debug flags |
+
+### What the debug flags do
+
+`ProcessDebugMenuInput` (proto `0x80086248`) toggles these while pad bit `0x100`
+is held. "Pad" is the bit tested in the new-presses word.
+
+| Flag | Pad | Effect in the prototype | In retail |
+|---|---|---|---|
+| `0x001` | `0x0010` | player debug camera, tile-cell overlay | camera only, cheat 14 |
+| `0x002` | `0x0008` | `main` waits two vertical blanks per frame; clears `0x004` | yes, by cheat |
+| `0x004` | `0x0002` | frame-step loop in `main`; clears `0x002` | the wait test (`& 6`) remains, not the loop |
+| `0x008` | `0x0040` | a cross at each entity's position | no |
+| `0x010` | `0x0080` | each entity's `+0x48` rectangle | no |
+| `0x020` | `0x0020` | each entity's sprite box; also read by `LoadTileDataToVRAM` | no |
+| `0x040` | `0x0004` | memory, layer and timing text; clears `0x080` | no |
+| `0x080` | `0x0001` | level menu; clears `0x040` | yes, by cheat |
+| `0x100` | `0x1000` | two extra drawing passes in `FlushDebugFontAndEndFrame` (`80016288`, `800165FC`), not examined | no |
+
+Pad `0x4000` in the same function fills the player's inventory: 99 lives, 20 orbs,
+7 of several power-ups.
+
+### A virtual function that only the debug build has
+
+Every prototype entity vtable has one more entry than its retail twin: 4 against
+3, and 11 against 10 for menu buttons. The extra one sits between `Place` and `Flush`. The
+base version (proto `0x800204AC`) draws the overlays for `0x008`, `0x010` and
+`0x020`. The player overrides it (proto `0x8005D8F8`) to draw the tile cells around it.
+
+### Frame timing text
+
+With `0x040` set, `main` times each part of the frame. The letters are in the
+binary; what they stand for is not.
+
+| Text | Printed after |
+|---|---|
+| `A=` | the tick |
+| `R=` | the `Place` pass (`EntityTickLoop`) |
+| `FW=` | `WaitForVBlank` |
+| `D=` | `RenderEntities` |
+| `BW=`, `B=` | `DrawSync` |
+| `L=` | the `Flush` pass |
+
+### Loading-screen entries `PIRA` and `LEGL`
+
+Decoded from the PAL data file: `PIRA` (sector 2) is an anti-piracy warning
+("PIRACY harms Consumers as well as legitimate Developers..."), and `LEGL`
+(sector 12) is the copyright and trademark notice. An earlier version of this page
+paired each name with the next entry's picture; see `../blb/header.md`.
+
+### Error messages, by retail function
+
+| Message | Retail function |
+|---|---|
+| `MISSING SEQ $%x` | `ApplyPendingSpriteState` |
+| `hold count = 0`, `dBuffer too small!!` | `UpdateSpriteFrameData`, `UpdateEntityRender` |
+| `event not found` | `FindFrameIndexByValue` |
+| `No tile anim seq!!` | `InitPlayerEntity` |
+| `Overlay has no size!` | `AllocSpriteRenderContext`, `CreateMultiFrameRenderContext` |
+| `Too many resident seqs!` | `LoadSpriteFramesToVRAM` |
+| `Master has no size!!` | `CreatePlayerParticleEntity`, the Afterimage constructor |
+| `sndEfx Overflow` | `UploadAudioToSPU` |
+| `Invalid level (num == 0)`, `(num > SubLevels)` | `SetupAndStartLevel` |
+
+These give some of the developers' own words: a sprite animation is a **seq**, a
+frame has a **hold count**, and frames kept in VRAM are **resident**.
 
 ## Recovered call sites
 
-### 1. Audio — `"MISSING SEQ $%x"`  (printf)
-- Proto format string: `0x80010578` (file off `0xd78`).
-- Proto call site: `0x8001F388`, inside a sound-sequence loader (error path,
-  not gated by the HUD flag — prints whenever a load fails).
-- Disasm confirms object struct (`s1`): `+0xCC` = sequence id (`%x` arg),
-  `+0xD8` = loaded / handle flag (`sh` at +0xD8 right after `jal 0x1b310` /
-  `jal 0x1b39c` populate it; checked `!=0` to skip the error). The cleanup
-  path after the print calls `subsys_a(s1)` then `subsys_b(s1)` with the
-  global `*0x800AAE50` as `a0`, then spins on `subsys_yield()`.
-- Naming leads: the host fn is a "load sound sequence" routine; `+0xCC`/`+0xD8`
-  are sequence-id and load-state fields. Retail status: format string is
-  stripped, but the host function logic survives — find the retail loader by
-  the `+0xCC`/`+0xD8` access pattern and the call to the audio yield helper.
+### 1. Sprite sequences — `"MISSING SEQ $%x"`  (printf)
+*(Corrected 2026-12-23: this was described as an audio loader.)*
+- Proto format string `0x80010578`, call site `0x8001F388`.
+- Retail host: `ApplyPendingSpriteState`. The "sequence" is a sprite animation:
+  entity `+0xCC` is the sprite id it prints, and `+0xD8` is the frame count, which
+  is 0 when the sprite was not found.
 
 ### 2. Renderer HUD — `"Layers = %d, AL# = %d"` + `"TUs = %d, (%d%%)"`  (printf)
 - One function. `Layers`/`AL#` at `0x80023220`, `TUs`/`%` at `0x8002325C`.
@@ -76,6 +130,8 @@ likely `#ifdef`-compiled out, so the retail BSS slot may not exist at all).
 
 ### 3. Heap HUD — `"ram u=%d mu=%d f=%d"`, `"FC8B=%d, CA=%d"`, `"ProgEnd = 0x%x"`  (printf)
 - One function (`0x80085D44`–`0x80085DF4`), gated by `0x800AAE54 & 0x40`.
+- *(Corrected 2026-12-23: the struct is not double-buffered. `lui at,0x1; addu`
+  only builds a large field offset, so read `base + parity*0x10000` below as `base`.)*
 - Heap accounted in **16-byte units** (`<<4`). Stats struct fields (relative to
   `base + parity*0x10000`):
   - `+0xC094` lw — heap top / limit (`v1`)
@@ -120,8 +176,8 @@ one function:
 
 - Retail host: `ProcessDebugMenuInput` (`0x80082C10`, size `0x280`), called
   once per frame from `main` near the end of the tick.
-- Gate: `g_GameFlags & 0x80` (retail debug-flag word at `0x800A5958`, distinct
-  from the proto's `0x800AAE54`).
+- Gate: `g_GameFlags & 0x80` (retail debug-flag word at `0x800A5958`, the same
+  variable as the proto's `0x800AAE54`).
 - Render loop (visible window of up to 20 items starting at scroll-top):
   ```
   FntPrint(cursor==i ? "> " : "  ");   /* D_800A6114 / D_800A6118 */
@@ -158,12 +214,8 @@ one function:
 
 1. **DONE 2026-06-21** — Locate the retail debug HUD that survives → it's
    `ProcessDebugMenuInput` (§5). 13 retail globals named.
-2. Locate retail analogues of `0x800AAE50` / `0x800AAE54` (proto stats base +
-   debug flag) — would unlock #2 and #3 as global/struct documentation. May
-   not exist in retail at all if the heap/render HUD was stripped at link
-   time, not just at compile time.
-3. Find the retail sound-sequence loader for #1 by signature: callee that
-   `sh`'s into `+0xD8` and `lw`'s sequence-id from `+0xCC`; calls a pair of
-   audio-subsystem helpers with `*g_pAudioCtx` then spins on a yield helper.
+2. **DONE 2026-12-23** — `0x800AAE50` / `0x800AAE54` are `g_pBlbHeapBase` /
+   `g_GameFlags`.
+3. **DONE 2026-12-23** — #1 is `ApplyPendingSpriteState`.
 4. Add a `DEBUG`-guarded print macro + debug make target; re-add #4 first (it
    maps to an already-matched function), then the reconstructed HUD fns.

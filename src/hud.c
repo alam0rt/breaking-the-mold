@@ -27,10 +27,10 @@ void (*D_800A5994)(Entity *) asm("D_800A5994") = PlatformRideStartUp;
 u32 D_800A5998 asm("D_800A5998") = 0xFFFF0000;
 void (*D_800A599C)(Entity *) asm("D_800A599C") = PlatformRideStartDown;
 
+#ifdef TARGET_PC
 extern void InitEntityDataPointers(InputState *in, void *dataBase);
 
-/* Zeroes a HUD entity's header counters and installs its data pointers off the
- * fixed HUD data base at 0x80780000. Returns the entity. */
+/* First six bytes of the pad state, followed by the replay fields. */
 typedef struct HUDEntityHeader {
     s16 field_0x0; /* 0x0 */
     s16 field_0x2; /* 0x2 */
@@ -46,12 +46,14 @@ HUDEntityHeader *InitHUDEntity(HUDEntityHeader *e) {
     InitEntityDataPointers((InputState *)e, (void *)0x80780000);
     return e;
 }
+#else
+INCLUDE_ASM("build/cxx", InitHUDEntity); /* Pad::Pad in src/cxx/static_lifetimes.cc */
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/hud", UpdateInputState);
 
 /* Aim the InputState's replay pointers at a demo/replay data base: frame
- * count word at +0, RLE entry array at +4. (Also used by InitHUDEntity —
- * the "HUDEntityHeader" there is really this InputState.) */
+ * count word at +0, RLE entry array at +4. */
 void InitEntityDataPointers(InputState *in, void *dataBase) {
     in->pFrameCount = dataBase;
     in->pReplayBuffer = (u8 *)dataBase + 4;
@@ -85,7 +87,7 @@ void EnableDemoPlaybackMode(InputState *in, u8 enable) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud", CRT_InitStaticData1);
+INCLUDE_ASM("build/cxx", CRT_InitStaticData1); /* src/cxx/static_lifetimes.cc */
 
 INCLUDE_ASM("asm/nonmatchings/hud", BuildPasswordFromPlayerState);
 
@@ -257,7 +259,7 @@ INCLUDE_ASM("build/cxx", InitFadeOverlayEntity); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", EntityDestructor_RemoveFromRenderList); /* src/cxx/hud_items.cc */
 
-INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/hud.cc */
+INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", CreateMenuEntities); /* src/cxx/hud_items.cc */
 
