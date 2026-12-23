@@ -51,8 +51,15 @@ The settings and all button bindings are in `skullmonkeys.ini`, which the first
 run writes (on Linux in `~/.local/share/skullmonkeys/`; the log prints the path).
 `PORT_CONFIG=path` uses another file. Quick keys that a binding also uses do both.
 
+The results screen after each world saves the game by itself. "Load game" on the
+title menu lists the saves, newest first; left and right change the slot, and Erase
+has to be pressed twice. There are 32 slots: a new game takes a free one, or the
+oldest if none is free, and a loaded game goes on in its own. They are in
+`skullmonkeys.sav`, beside the settings; `PORT_SAVES=path` uses another file. A
+damaged file is renamed to `.bad`. Passwords still work, from the same page.
+
 A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
-`PORT_TRACE_*`) reads no settings unless `PORT_CONFIG` names a file, and never
+`PORT_TRACE_*`) reads no settings or saves unless `PORT_CONFIG` or `PORT_SAVES` names a file, and never
 freezes for a lost focus, so that it gives the
 same result everywhere. None of the settings may change what the game computes.
 
@@ -118,8 +125,11 @@ port/
     port_runtime.c      port_stub(), logging, weak port_game_main
     host_main.c         SDL window + real main(); drives the game boot
     host_options.c      the settings file (skullmonkeys.ini)
+    saves.c             the file with the saved games
+    native_art.c        sprites for the load page, made from the disc's own art
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface
     (gpu_gl.c, gte.c, spu_sdl.c, cd_files.c, pad_sdl.c, bios.c — Phase 1)
+  cxx/                  builds ../src/cxx for the host; extra/ is the port's own C++
   decomp/
     _autostubs.c        GENERATED weak function stubs
     _autoglobals.c      GENERATED weak global backing storage

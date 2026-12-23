@@ -31,6 +31,9 @@ add_custom_command(
             ${REPO_ROOT}/port/decomp/_autoglobals.c)
 add_library(rom_data OBJECT ${CMAKE_CURRENT_BINARY_DIR}/rom_data.c)
 
+# Before the rule below: what the port adds has to win over the game's own.
+add_subdirectory(extra)
+
 find_program(OBJCOPY NAMES objcopy REQUIRED)
 find_program(NM NAMES nm REQUIRED)
 set(CMAKE_CXX_COMPILE_OBJECT ${CMAKE_CXX_COMPILE_OBJECT}

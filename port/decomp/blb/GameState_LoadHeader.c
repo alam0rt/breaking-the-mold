@@ -17,11 +17,12 @@
 #include <stdlib.h>
 #include "common.h"
 #include "globals.h"
+#include "port_saves.h"
 
 extern void InitSPUDefaults(void);
 extern s32  CdBLB_ReadSectors(u16 sector_offset, u16 num_sectors, u8 *buffer);
 extern void LevelData_Init(void *ctx, u8 *buffer, void *readCb);
-extern void SetSpriteTables(int a0, void *ctx);
+extern void SetSpriteTables(void *common, void *ctx);
 /* Fixed-address sentinel word at 0x801FC400 (declared via asm alias so the port
  * stub generator backs it with weak storage). */
 extern u32  D_801FC400 asm("D_801FC400");
@@ -32,7 +33,10 @@ extern u32  D_801FC400 asm("D_801FC400");
  * on PC cdecl that passthrough breaks, so World_LoadHeader installs THIS proper
  * 3-arg wrapper instead (LevelDataContext.sector_read_callback @ +0x64). */
 static s32 port_blb_read_sectors(u32 sector, u32 count, u8 *dst) {
-    return CdBLB_ReadSectors((u16)sector, (u16)count, dst);
+    u16 real = port_load_page_sector((u16)sector);
+    s32 ok = CdBLB_ReadSectors(real, (u16)count, dst);
+    if (ok) port_load_page_edit((u16)sector, dst);
+    return ok;
 }
 
 /* Dump-parity: this static stands in for BLB_ReadSectorsWrapper (0x80020848),
@@ -86,5 +90,6 @@ void World_LoadHeader(void *arg0) {
     port_trace_map_add((void *)port_blb_read_sectors, 0x24,
                        PSX_BLB_READ_SECTORS_WRAPPER);
     LevelData_Init(gs + 0x84, *(u8 **)(gs + 0x40), (void *)port_blb_read_sectors);
-    SetSpriteTables(0, gs + 0x84);
+    port_load_page_header(buffer);
+    SetSpriteTables(port_art_table(), gs + 0x84);
 }

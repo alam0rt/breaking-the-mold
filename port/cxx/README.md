@@ -20,6 +20,11 @@ code uses, `support.cc` the few functions it needs.
 C++ definitions are weak. A C function of the same name in `port/decomp` wins.
 Delete the C function to switch to the C++.
 
+`extra/` has C++ that only the port has (`load_game.cc`: the page with the saved
+games). It is written against the headers in `src/cxx` and translated the same way,
+but its definitions are ordinary ones, so they win too. A new class there needs a
+vtable written out, and an `@symbol` line in a comment for each compiler name.
+
 ## Checks
 
 - `check_layout.py`: every class size and field offset, cc1plus against the host.

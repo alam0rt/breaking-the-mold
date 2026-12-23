@@ -119,6 +119,7 @@ add_library(port_fallback STATIC ${FALLBACK_SRC})
 add_executable(skullmonkeys
     $<TARGET_OBJECTS:game_cxx>
     $<TARGET_OBJECTS:rom_data>
+    $<TARGET_OBJECTS:game_cxx_extra>
     cxx/support.cc
     ${GAME_SRC}
     ${SPEC_SRC}

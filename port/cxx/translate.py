@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Rewrite src/cxx/*.{cc,hh} so a modern 32-bit compiler keeps the PSX ABI.
 
-Usage: translate.py SRCDIR OUTDIR
+Usage: translate.py SRCDIR OUTDIR [FILE.cc ...]
+
+With files, only those are translated, together with the headers of SRCDIR that
+they include. That is for the port's own C++ (port/cxx/extra).
 
 The sources are written for gcc 2.7.2 and matched against the ROM, and stay
 untouched. The C half of the port shares objects, vtables and function names
@@ -451,10 +454,14 @@ def include_order(src, headers):
 def main():
     src, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
-    names = sorted(os.listdir(src))
+    paths = {n: os.path.join(src, n) for n in os.listdir(src)}
+    if sys.argv[3:]:
+        paths = {n: p for n, p in paths.items() if n.endswith('.hh')}
+        paths.update({os.path.basename(p): p for p in sys.argv[3:]})
+    names = sorted(paths)
     headers = include_order(src, [n for n in names if n.endswith('.hh')])
     shared, shared_methods, inside = {}, {}, {}
-    includes = {n: re.findall(r'^#include "(\w+\.hh)"', open(os.path.join(src, n)).read(), re.M) for n in names if n.endswith(('.cc', '.hh'))}
+    includes = {n: re.findall(r'^#include "(\w+\.hh)"', open(paths[n]).read(), re.M) for n in names if n.endswith(('.cc', '.hh'))}
 
     def reach(name, seen):
         for other in includes[name]:
@@ -463,7 +470,7 @@ def main():
                 reach(other, seen)
         return seen
     for name in headers + [n for n in names if n.endswith('.cc')]:
-        path = os.path.abspath(os.path.join(src, name))
+        path = os.path.abspath(paths[name])
         text = open(path).read()
         if name.endswith('.hh'):
             # Header classes always store the vptr; PsxVt_<Class> is per file.

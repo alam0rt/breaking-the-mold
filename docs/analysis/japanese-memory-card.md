@@ -86,7 +86,9 @@ gp+1866 is the panel's mode: 1 load, 2 save after the ending, 3 save after a wor
 
 ## In the PC port
 
-Everything that is saved exists in PAL's `PlayerState`, except the Easy flag, so the
-rules and the format carry over. The Sony library does not: the port would write the
-8 KB block to an ordinary file. The screen's art has Japanese text and is in the
-Japanese data file only, so it would need art or text of its own.
+The port saves by the same rules and with the same record fields, plus `levelsDone`
+and a number that says which save is newest (`port/include/port_saves.h`). It writes
+an ordinary file, not a memory card image, and all 32 slots are in use. The screens
+are in English and are put together from the PAL disc's own art when the game runs
+(`port/spec/native_art.c`), so none of the Japanese data is needed. Not carried over:
+Easy mode, and saving a finished game.
