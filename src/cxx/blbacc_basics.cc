@@ -9,22 +9,12 @@
  */
 #include "game.hh"
 
-struct Cell { u16 x, y; };
-/* Asset 100. */
-struct TileHeader {
-    u8 back[4], second[4]; Cell size, start; /* 00 .. 0C */
-    u16 bigTiles, smallTiles, movingTiles, p16, flags, p1A, p1C, objects, secrets; /* 10 .. 20 */
-};
 /* Most assets hold several things, and start with a list of them. */
 struct Contents {
     u32 count;
     struct Item { u32 number, size, offset; } items[1];
     u8 *Get(u32 n) { return (u8 *)this + items[n].offset; }
 };
-struct LayerEntry { u8 p00[0x2C], colours[0x30]; };  /* 92 bytes */
-struct TileAttributes { Cell p00, size; u8 kinds[1]; };
-struct SwitchMap { Cell at; u16 width; u8 tiles[1]; };
-
 /* A sprite file has a list of its animations, then their frames. */
 struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
 struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
@@ -33,33 +23,31 @@ struct Unpacker {
     u32 runs; s32 stride; u8 *to; u16 *run; u8 *pixels; u16 flipX;
     void *operator new(u32 size);
 };
-extern "C" {
-void *memcpy(void *to, const void *from, u32 size);
-u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
-void ClearSpriteContext(SpriteRef *s);
-void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
-u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows);
-void *FindSpriteInTOC(LevelData *r, u32 id);
-void *LookupSpriteById(u32 id);
-u8 *commonSprites asm("D_800A6060") = 0;
-LevelData *levelSprites asm("D_800A6064") = 0;
+extern "C" void *memcpy(void *to, const void *from, u32 size);
+extern "C" u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
+extern "C" void ClearSpriteContext(SpriteRef *s);
+extern "C" void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
+extern "C" u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows);
+extern "C" void *LookupSpriteById(u32 id);
+extern "C" u8 *commonSprites asm("D_800A6060") = 0;
+extern "C" LevelData *levelSprites asm("D_800A6064") = 0;
 
-u8 GetLevelCount(LevelData *r) { return r->header->levelCount; }
-u8 GetLevelAssetIndex(LevelData *r, u8 n) { return r->header->levels[n].index; }
-char *GetLevelIdByIndex(LevelData *r, u8 n) { return r->header->levels[n].id; }
-char *getLevelName(LevelData *r, u8 n) { return r->header->levels[n].name; }
-u8 GetLevelFlagByIndex(LevelData *r, u8 n) { return r->header->levels[n].hasPassword; }
-u8 GetCurrentLevelAssetIndex(LevelData *r) {
-    if (r->header->stepKind[r->step] == STEP_LEVEL) return r->header->levels[r->header->stepArg[r->step]].index;
+u8 LevelData::LevelCount() { return header->levelCount; }
+u8 LevelData::LevelNumber(u8 n) { return header->levels[n].index; }
+char *LevelData::LevelId(u8 n) { return header->levels[n].id; }
+char *LevelData::LevelName(u8 n) { return header->levels[n].name; }
+u8 LevelData::LevelHasPassword(u8 n) { return header->levels[n].hasPassword; }
+u8 LevelData::Level() {
+    if (header->stepKind[step] == STEP_LEVEL) return header->levels[header->stepArg[step]].index;
     return 0;
 }
-char *GetCurrentLevelDisplayName(LevelData *r) {
-    if (r->header->stepKind[r->step] != STEP_LEVEL) return 0;
-    return r->header->levels[r->header->stepArg[r->step]].id;
+char *LevelData::Id() {
+    if (header->stepKind[step] != STEP_LEVEL) return 0;
+    return header->levels[header->stepArg[step]].id;
 }
-char *GetCurrentSequenceLevelName(LevelData *r) {
-    Header *h = r->header;
-    u8 step = r->step;
+char *LevelData::Name() {
+    Header *h = header;
+    u8 step = this->step;
     u8 kind = h->stepKind[step];
     u8 level;
     if (kind < STEP_LEVEL) return 0;
@@ -68,181 +56,181 @@ char *GetCurrentSequenceLevelName(LevelData *r) {
     else return 0;
     return h->levels[level].name;
 }
-u8 GetLoadingScreenMinDisplayTime(LevelData *r) {
-    u8 kind = r->header->stepKind[r->step];
-    if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return r->header->sectors[r->header->stepArg[r->step]].minSeconds;
+u8 LevelData::MinSeconds() {
+    u8 kind = header->stepKind[step];
+    if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return header->sectors[header->stepArg[step]].minSeconds;
     return 0;
 }
-u8 GetLoadingScreenMaxDisplayTime(LevelData *r) {
-    u8 kind = r->header->stepKind[r->step];
-    if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return r->header->sectors[r->header->stepArg[r->step]].maxSeconds;
+u8 LevelData::MaxSeconds() {
+    u8 kind = header->stepKind[step];
+    if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return header->sectors[header->stepArg[step]].maxSeconds;
     return 0;
 }
-u16 GetCurrentSectorOffset(LevelData *r) {
-    switch (r->header->stepKind[r->step]) {
-    case STEP_SCREEN: case STEP_SCREEN2: return r->header->sectors[r->header->stepArg[r->step]].sector;
-    case STEP_CREDITS: return r->header->credits[r->header->stepArg[r->step]].sector;
+u16 LevelData::Sector() {
+    switch (header->stepKind[step]) {
+    case STEP_SCREEN: case STEP_SCREEN2: return header->sectors[header->stepArg[step]].sector;
+    case STEP_CREDITS: return header->credits[header->stepArg[step]].sector;
     }
     return 0;
 }
-u16 GetCurrentSectorCount(LevelData *r) {
-    switch (r->header->stepKind[r->step]) {
-    case STEP_SCREEN: case STEP_SCREEN2: return r->header->sectors[r->header->stepArg[r->step]].sectors;
-    case STEP_CREDITS: return r->header->credits[r->header->stepArg[r->step]].sectors;
+u16 LevelData::Sectors() {
+    switch (header->stepKind[step]) {
+    case STEP_SCREEN: case STEP_SCREEN2: return header->sectors[header->stepArg[step]].sectors;
+    case STEP_CREDITS: return header->credits[header->stepArg[step]].sectors;
     }
     return 0;
 }
-u8 GetAssetCount(LevelData *r) { return r->header->movieCount; }
-char *GetMovieEntryByIndex(LevelData *r, u8 n) { return r->header->movies[n].id; }
-char *GetMovieShortNameByIndex(LevelData *r, u8 n) { return r->header->movies[n].shortName; }
-char *GetCurrentMovieReserved(LevelData *r) {
-    if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
-    return r->header->movies[r->header->stepArg[r->step]].id;
+u8 LevelData::MovieCount() { return header->movieCount; }
+char *LevelData::MovieId(u8 n) { return header->movies[n].id; }
+char *LevelData::MovieShortName(u8 n) { return header->movies[n].shortName; }
+char *LevelData::Movie() {
+    if (header->stepKind[step] != STEP_MOVIE) return 0;
+    return header->movies[header->stepArg[step]].id;
 }
-char *GetMovieDataForLevel(LevelData *r) {
-    if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
-    return r->header->movies[r->header->stepArg[r->step]].shortName;
+char *LevelData::MovieShort() {
+    if (header->stepKind[step] != STEP_MOVIE) return 0;
+    return header->movies[header->stepArg[step]].shortName;
 }
-char *GetCurrentMovieFilename(LevelData *r) {
-    if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
-    return r->header->movies[r->header->stepArg[r->step]].path;
+char *LevelData::MoviePath() {
+    if (header->stepKind[step] != STEP_MOVIE) return 0;
+    return header->movies[header->stepArg[step]].path;
 }
-u16 GetMovieFrameField00(LevelData *r) {
-    if (r->header->stepKind[r->step] == STEP_MOVIE) return r->header->movies[r->header->stepArg[r->step]].reserved;
+s32 LevelData::MovieReserved() {
+    if (header->stepKind[step] == STEP_MOVIE) return header->movies[header->stepArg[step]].reserved;
     return 0;
 }
-u16 GetMovieSectorCount(LevelData *r) {
-    if (r->header->stepKind[r->step] == STEP_MOVIE) return r->header->movies[r->header->stepArg[r->step]].sectors;
+s32 LevelData::MovieSectors() {
+    if (header->stepKind[step] == STEP_MOVIE) return header->movies[header->stepArg[step]].sectors;
     return 0;
 }
 /* The four-letter name of whatever this step is. */
-char *GetCurrentModeReservedData(LevelData *r) {
-    switch (r->header->stepKind[r->step]) {
-    case STEP_LEVEL: return r->header->levels[r->header->stepArg[r->step]].id;
-    case STEP_MOVIE: return r->header->movies[r->header->stepArg[r->step]].id;
-    case STEP_SCREEN: case STEP_SCREEN2: return r->header->sectors[r->header->stepArg[r->step]].code;
-    case STEP_CREDITS: return r->header->credits[r->header->stepArg[r->step]].name;
+char *LevelData::StepId() {
+    switch (header->stepKind[step]) {
+    case STEP_LEVEL: return header->levels[header->stepArg[step]].id;
+    case STEP_MOVIE: return header->movies[header->stepArg[step]].id;
+    case STEP_SCREEN: case STEP_SCREEN2: return header->sectors[header->stepArg[step]].code;
+    case STEP_CREDITS: return header->credits[header->stepArg[step]].name;
     }
     return 0;
 }
-u8 GetCurrentLevelExtraFlag(LevelData *r) {
-    u8 kind = r->header->stepKind[r->step];
+u8 LevelData::IsExtra() {
+    u8 kind = header->stepKind[step];
     if (kind == STEP_AGAIN) return 1;
     if (kind != STEP_LEVEL) return 0;
-    return r->header->levels[r->header->stepArg[r->step]].p0E;
+    return header->levels[header->stepArg[step]].p0E;
 }
-u32 GetCurrentTertiaryDataSize(LevelData *r) {
-    u8 kind = r->header->stepKind[r->step];
+u32 LevelData::StageSize() {
+    u8 kind = header->stepKind[step];
     if (kind == STEP_AGAIN) return 500 * 1024;
-    if (kind == STEP_LEVEL) if (r->stage) return r->header->levels[r->header->stepArg[r->step]].stageSize[r->stage - 1] << 5;
+    if (kind == STEP_LEVEL) if (stage) return header->levels[header->stepArg[step]].stageSize[stage - 1] << 5;
     return 0;
 }
 /* Finds the assets of a stage. A stage that cannot be read is replaced by the
  * first one. */
-void LoadAssetContainer(LevelData *r, s32 stage, u8 second) {
-    if (r->header->stepKind[r->step] < STEP_LEVEL) return;
-    if (r->header->stepKind[r->step] != STEP_LEVEL && !second) return;
-    r->stage = 0;
-    r->tileHeader = 0;
-    r->vramSlots = 0;
-    r->palettes = 0;
-    r->paletteAnims = 0;
-    r->tilemaps = 0;
-    r->layers = 0;
-    r->tileAttributes = 0;
-    r->tilePixels = 0;
-    r->tilePalettes = 0;
-    r->tileFlags = 0;
-    r->animatedTiles = 0;
-    r->spawns = 0;
-    r->zones = 0;
-    r->vehicle = 0;
-    r->animOffsets = 0;
-    r->stageSprites = 0;
-    r->stageSpritesSize = 0;
-    r->stageSounds = 0;
-    r->stageSoundsSize = 0;
-    r->stagePalette = 0;
-    r->demo = 0;
-    r->demoSize = 0;
+void LevelData::LoadStage(s32 stage, u8 second) {
+    if (header->stepKind[step] < STEP_LEVEL) return;
+    if (header->stepKind[step] != STEP_LEVEL && !second) return;
+    this->stage = 0;
+    tileHeader = 0;
+    texturePages = 0;
+    palettes = 0;
+    paletteAnims = 0;
+    tilemaps = 0;
+    layers = 0;
+    tileKinds = 0;
+    tilePixels = 0;
+    tilePalettes = 0;
+    tileFlags = 0;
+    movingTiles = 0;
+    objects = 0;
+    zones = 0;
+    paths = 0;
+    switchMaps = 0;
+    stageSprites = 0;
+    stageSpritesSize = 0;
+    stageSounds = 0;
+    stageSoundsSize = 0;
+    stagePalette = 0;
+    demo = 0;
+    demoSize = 0;
     u8 *start;
     Contents *c;
-    if (r->header->stepKind[r->step] == STEP_LEVEL) {
-        u8 level = r->header->stepArg[r->step];
+    if (header->stepKind[step] == STEP_LEVEL) {
+        u8 level = header->stepArg[step];
         u16 sector, count;
         if (second) {
-            sector = r->header->levels[level].secondSector[stage - 1];
-            count = r->header->levels[level].secondSectors[stage - 1];
+            sector = header->levels[level].secondSector[stage - 1];
+            count = header->levels[level].secondSectors[stage - 1];
         } else {
-            sector = r->header->levels[level].stageSector[stage - 1];
-            count = r->header->levels[level].stageSectors[stage - 1];
+            sector = header->levels[level].stageSector[stage - 1];
+            count = header->levels[level].stageSectors[stage - 1];
         }
-        if (!r->read(sector, count, r->secondary)) {
-            if (stage != 1) LoadAssetContainer(r, 1, second);
+        if (!read(sector, count, secondary)) {
+            if (stage != 1) LoadStage(1, second);
             return;
         }
-        start = (u8 *)r->secondary;
-        r->stage = stage;
+        start = (u8 *)secondary;
+        this->stage = stage;
         c = (Contents *)start;
     } else {
-        start = (u8 *)r->primary;
-        r->stage = 1;
+        start = (u8 *)primary;
+        this->stage = 1;
         c = (Contents *)start;
     }
     for (u32 i = 0; i < c->count; i++) {
         u8 *data = start + c->items[i].offset;
         u32 size = c->items[i].size;
         switch (c->items[i].number) {
-        case 101: r->vramSlots = data; break;
-        case 100: r->tileHeader = (TileHeader *)data; break;
-        case 400: r->palettes = data; break;
-        case 401: r->paletteAnims = data; break;
-        case 500: r->tileAttributes = data; break;
-        case 200: r->tilemaps = data; break;
-        case 201: r->layers = data; break;
-        case 503: r->animOffsets = data; break;
-        case 301: r->tilePalettes = data; break;
-        case 302: r->tileFlags = data; break;
-        case 303: r->animatedTiles = data; break;
-        case 300: r->tilePixels = data; break;
-        case 502: r->zones = data; break;
-        case 501: r->spawns = data; break;
-        case 504: r->vehicle = data; break;
-        case 600: r->stageSprites = data; r->stageSpritesSize = size; break;
-        case 601: r->stageSounds = data; r->stageSoundsSize = size; break;
-        case 602: r->stagePalette = data; break;
-        case 700: r->demo = data; r->demoSize = size; break;
+        case 101: texturePages = (s32 *)data; break;
+        case 100: tileHeader = (TileHeader *)data; break;
+        case 400: palettes = (Contents *)data; break;
+        case 401: paletteAnims = (PaletteMotion *)data; break;
+        case 500: tileKinds = (TileAttributes *)data; break;
+        case 200: tilemaps = (Contents *)data; break;
+        case 201: layers = (LayerDef *)data; break;
+        case 503: switchMaps = (Contents *)data; break;
+        case 301: tilePalettes = data; break;
+        case 302: tileFlags = data; break;
+        case 303: movingTiles = (void **)data; break;
+        case 300: tilePixels = data; break;
+        case 502: zones = (Zone *)data; break;
+        case 501: objects = (SpawnDef *)data; break;
+        case 504: paths = (PathDef *)data; break;
+        case 600: stageSprites = data; stageSpritesSize = size; break;
+        case 601: stageSounds = data; stageSoundsSize = size; break;
+        case 602: stagePalette = data; break;
+        case 700: demo = data; demoSize = size; break;
         }
     }
 }
-u8 GetCurrentStageIndex(LevelData *r) { return r->stage & 0xFF; }
-void *GetAsset101Entry(LevelData *r, u16 n) {
-    if (r->vramSlots) if (n < 2) return ((void **)r->vramSlots)[n];
+u8 LevelData::Stage() { return stage & 0xFF; }
+s32 LevelData::TexturePages(u16 n) {
+    if (texturePages) if (n < 2) return texturePages[n];
     return 0;
 }
-Cell GetLevelDimensions(LevelData *r) { return r->tileHeader->size; }
-Cell GetSpawnPosition(LevelData *r) { return r->tileHeader->start; }
-u16 GetLevelFlags(LevelData *r) { return r->tileHeader->flags; }
-u16 GetTileHeaderWorldIndex(LevelData *r) { return r->tileHeader->secrets; }
-u16 GetTileHeaderField1A(LevelData *r) { return r->tileHeader->p1A; }
-u8 *GetTileHeaderPtr(LevelData *r) { return r->tileHeader->back; }
-u8 *GetSecondaryColorPtr(LevelData *r) { return r->tileHeader->second; }
-u8 GetPaletteGroupCount(LevelData *r) { return r->palettes ? *(u8 *)r->palettes : 0; }
-u8 *GetPaletteDataPtr(LevelData *r, u8 n) {
-    if (!r->palettes) return 0;
-    return ((Contents *)r->palettes)->Get(n);
+Point LevelData::MapSize() { return tileHeader->size; }
+Point LevelData::Start() { return tileHeader->start; }
+u16 LevelData::Flags() { return tileHeader->flags; }
+u16 LevelData::Secrets() { return tileHeader->secrets; }
+u16 LevelData::BonusTarget() { return tileHeader->bonusTarget; }
+u8 *LevelData::BackColour() { return tileHeader->back; }
+u8 *LevelData::SecondColour() { return tileHeader->second; }
+u8 LevelData::PaletteCount() { return palettes ? *(u8 *)palettes : 0; }
+u16 *LevelData::Palette(u8 n) {
+    if (!palettes) return 0;
+    return (u16 *)palettes->Get(n);
 }
-void *GetPaletteAnimData(LevelData *r) { return r->paletteAnims; }
-s32 GetTotalTileCount(LevelData *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles + r->tileHeader->movingTiles; }
-s32 GetBaseTileCount(LevelData *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles; }
-u16 GetTileCountC(LevelData *r) { return r->tileHeader->movingTiles; }
+PaletteMotion *LevelData::PaletteAnims() { return paletteAnims; }
+s32 LevelData::TileCount() { return tileHeader->bigTiles + tileHeader->smallTiles + tileHeader->movingTiles; }
+s32 LevelData::StillTileCount() { return tileHeader->bigTiles + tileHeader->smallTiles; }
+u16 LevelData::MovingTileCount() { return tileHeader->movingTiles; }
 /* Big tiles are 16 pixels wide and small ones 8; all are 16 high. */
-s32 CopyTilePixelData(LevelData *r, u32 tile, u8 *to, u16 stride) {
+s32 LevelData::CopyTile(u32 tile, u8 *to, u16 stride) {
     if (!tile) return 0;
     tile--;
     u8 *out = to;
-    u32 big = r->tileHeader->bigTiles;
-    u8 *from = (u8 *)r->tilePixels;
+    u32 big = tileHeader->bigTiles;
+    u8 *from = tilePixels;
     u32 width = 16;
     if (tile < big) {
         from += tile * 256;
@@ -258,85 +246,84 @@ s32 CopyTilePixelData(LevelData *r, u32 tile, u8 *to, u16 stride) {
     }
     return 1;
 }
-void *GetAnimatedTileData(LevelData *r, u32 tile) {
-    u16 still = r->tileHeader->bigTiles + r->tileHeader->smallTiles;
+void *LevelData::MovingTile(u32 tile) {
+    u16 still = tileHeader->bigTiles + tileHeader->smallTiles;
     tile--;
-    if (tile >= still) if (r->animatedTiles) return ((void **)r->animatedTiles)[tile - still];
+    if (tile >= still) if (movingTiles) return movingTiles[tile - still];
     return 0;
 }
-void *GetPaletteIndices(LevelData *r) { return r->tilePalettes; }
-void *GetTileSizeFlags(LevelData *r) { return r->tileFlags; }
-u16 GetLayerCount(LevelData *r) { return *(u16 *)r->tilemaps; }
-u8 *GetTilemapDataPtr(LevelData *r, u16 n) { return ((Contents *)r->tilemaps)->Get(n); }
-LayerEntry *GetLayerEntry(LevelData *r, u16 n) { return &((LayerEntry *)r->layers)[n]; }
-u8 *GetLayerEntryField2C(LevelData *r, u16 n) { return ((LayerEntry *)r->layers)[n].colours; }
-s32 HasTileAttributes(LevelData *r) { return r->tileAttributes != 0; }
-Cell GetTileAttributeUnknown(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->p00; }
-Cell GetTileAttributeDimensions(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->size; }
-u8 *GetTileAttributeData(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->kinds; }
-u16 GetEntityCount(LevelData *r) { return r->tileHeader->objects; }
-void *GetEntityDataPtr(LevelData *r) { return r->spawns; }
-u16 GetAsset100Field1C(LevelData *r) { return r->tileHeader->p1C; }
-void *GetLevelDataContextField3C(LevelData *r) { return r->zones; }
+u8 *LevelData::TilePalettes() { return tilePalettes; }
+u8 *LevelData::TileFlags() { return tileFlags; }
+u16 LevelData::LayerCount() { return *(u16 *)tilemaps; }
+u16 *LevelData::Tilemap(u16 n) { return (u16 *)tilemaps->Get(n); }
+LayerDef *LevelData::Layer(u16 n) { return &layers[n]; }
+u8 *LevelData::LayerColours(u16 n) { return (u8 *)&layers[n].tint; }
+u8 LevelData::HasTileKinds() { return tileKinds != 0; }
+Point LevelData::TileKindsAt() { return tileKinds->p00; }
+Point LevelData::TileKindsSize() { return tileKinds->size; }
+u8 *LevelData::TileKinds() { return tileKinds->kinds; }
+u16 LevelData::ObjectCount() { return tileHeader->objects; }
+SpawnDef *LevelData::Objects() { return objects; }
+u16 LevelData::ZoneCount() { return tileHeader->zones; }
+Zone *LevelData::Zones() { return zones; }
 /* The parts of the map that a switch turns on; numbered from 1. */
-u16 GetAnimTilemapLayerCount(LevelData *r) {
-    if (r->animOffsets) return *(u16 *)r->animOffsets;
+u16 LevelData::SwitchMapCount() {
+    if (switchMaps) return *(u16 *)switchMaps;
     return 0;
 }
-u16 GetTilemapLayerWidth(LevelData *r, u16 n) {
+u16 LevelData::SwitchMapWidth(u16 n) {
     n--;
-    if (r->animOffsets) return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->width;
+    if (switchMaps) return ((SwitchMap *)switchMaps->Get(n))->width;
     return 0;
 }
-u8 *GetTilemapLayerDataPtr(LevelData *r, u16 n) {
+u8 *LevelData::SwitchMapTiles(u16 n) {
     n--;
-    if (r->animOffsets) return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->tiles;
+    if (switchMaps) return ((SwitchMap *)switchMaps->Get(n))->tiles;
     return 0;
 }
-Cell CopyTilemapLayerIndex(LevelData *r, u16 n) {
-    if (r->animOffsets) {
+Point LevelData::SwitchMapAt(u16 n) {
+    if (switchMaps) {
         n--;
-        return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->at;
+        return ((SwitchMap *)switchMaps->Get(n))->at;
     } else {
-        Cell none;
+        Point none;
         none.x = 0;
         none.y = 0;
         return none;
     }
 }
-u16 GetTileHeaderField16(LevelData *r) { return r->tileHeader->p16; }
-void *GetVehicleDataPtr(LevelData *r) { return r->vehicle; }
-u16 GetTotalSpriteCount(LevelData *r) {
+u16 LevelData::PathCount() { return tileHeader->paths; }
+PathDef *LevelData::Paths() { return paths; }
+u16 LevelData::SpriteCount() {
     s32 n = 0;
-    if (r->sprites) n = *(u16 *)r->sprites;
-    if (r->stageSprites) n += ((Contents *)r->stageSprites)->count;
+    if (sprites) n = *(u16 *)sprites;
+    if (stageSprites) n += ((Contents *)stageSprites)->count;
     return (u16)n;
 }
-u32 GetAsset601Size(LevelData *r) {
-    if (r->tileHeader) return r->stageSoundsSize;
-    return r->soundsSize;
+u32 LevelData::SoundsSize() {
+    if (tileHeader) return stageSoundsSize;
+    return soundsSize;
 }
-void *GetAsset601Ptr(LevelData *r) {
-    if (r->tileHeader) return r->stageSounds;
-    return r->sounds;
+void *LevelData::Sounds() {
+    if (tileHeader) return stageSounds;
+    return sounds;
 }
-void *GetAsset602Ptr(LevelData *r) {
-    if (r->tileHeader) return r->stagePalette;
-    return r->palette;
+void *LevelData::SoundPalette() {
+    if (tileHeader) return stagePalette;
+    return palette;
 }
 /* A demo recording starts after 16 bytes. */
-u8 *GetDemoDataPtr(LevelData *r) {
-    if (r->demo) return (u8 *)r->demo + 16;
+u8 *LevelData::Demo() {
+    if (demo) return (u8 *)demo + 16;
     return 0;
 }
-u32 GetAssetHeaderPtr(LevelData *r) {
-    if (r->demoSize) return r->demoSize - 16;
+u32 LevelData::DemoSize() {
+    if (demoSize) return demoSize - 16;
     return 0;
 }
-void SetSpriteTables(u8 *common, LevelData *level) {
+extern "C" void SetSpriteTables(u8 *common, LevelData *level) {
     commonSprites = common;
     levelSprites = level;
-}
 }
 SpriteRef::SpriteRef() { ClearSpriteContext(this); }
 SpriteRef::SpriteRef(u32 id) { Load(id); }
@@ -414,7 +401,6 @@ extern "C" u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows) {
 }
 /* These two come before their callers in the original, which did not copy them
  * into those; this compiler would. */
-extern "C" {
 static inline void *FindCommon(u8 *b, u32 id) {
     u32 *ids = (u32 *)(b + 16);
     u32 *items = (u32 *)(b + (*(u32 *)(b + 12) * 4 + 16)); /* five words each */
@@ -426,9 +412,9 @@ static inline void *FindCommon(u8 *b, u32 id) {
 none:
     return 0;
 }
-void *LookupSpriteById(u32 id) {
+extern "C" void *LookupSpriteById(u32 id) {
     if (levelSprites) {
-        void *found = FindSpriteInTOC(levelSprites, id);
+        void *found = levelSprites->FindSprite(id);
         if (found) return found;
     }
     if (!commonSprites) return 0;
@@ -450,9 +436,8 @@ struct Row { u32 before, number, size, offset; };
             } while (i < count); \
         } \
     }
-void *FindSpriteInTOC(LevelData *r, u32 id) {
-    SEARCH(r->sprites)
-    SEARCH(r->stageSprites)
+void *LevelData::FindSprite(u32 id) {
+    SEARCH(sprites)
+    SEARCH(stageSprites)
     return 0;
-}
 }

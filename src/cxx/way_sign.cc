@@ -12,7 +12,7 @@ void Platform::Setup(u16 way, u8 push, u8 hurt) {
     SetTick((TickFn)&Platform::Tick);
     SetEvent((EventFn)&Platform::OnEvent);
     ctx->SetBlend(1);
-    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(&g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) SetupEntityScaleCallbacks(this);
     path = way;
     rate = 8;
     squash = 0;

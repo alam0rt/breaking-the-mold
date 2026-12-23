@@ -28,7 +28,6 @@ extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
 extern char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
 void FntPrint(char *fmt, ...);
 s32 strcmp(const char *a, const char *b);
-void SetSequenceIndexByMode(LevelData *data, u8 mode, u8 n);
 void SsUtReverbOn(void *heap);
 void ResetCallback();
 void LoadGameAssetLocations();
@@ -38,10 +37,6 @@ void SetDispMask(s32 on);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
 void SetDumpFnt(s32 id);
-u8 GetLevelCount(LevelData *data);
-char *getLevelName(LevelData *data, u8 i);
-u8 GetAssetCount(LevelData *data);
-char *GetMovieEntryByIndex(LevelData *data, u8 i);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
@@ -64,13 +59,13 @@ int main() {
     initPlayerState(g_pPlayerState);
     g_GameStateBase.Start(pad1);
     LevelData *data = &g_pGameState->level;
-    for (u8 i = 0; i < GetLevelCount(data); i++) {
-        levelNames[i] = getLevelName(data, i);
+    for (u8 i = 0; i < data->LevelCount(); i++) {
+        levelNames[i] = data->LevelName(i);
         g_TotalMenuItems++;
         levelItems++;
     }
-    for (u8 i = 0; i < GetAssetCount(data); i++) {
-        g_DebugMenuItemNames[g_TotalMenuItems] = GetMovieEntryByIndex(data, i);
+    for (u8 i = 0; i < data->MovieCount(); i++) {
+        g_DebugMenuItemNames[g_TotalMenuItems] = data->MovieId(i);
         g_TotalMenuItems++;
         movieItems++;
     }
@@ -130,10 +125,10 @@ void ProcessDebugMenuInput() {
         g_GameFlags &= ~0x80;
         if (cur >= levelItems + 10) {
             if (strcmp(g_DebugMenuItemNames[cur], g_DebugMenuSentinelStr) == 0) return;
-            SetSequenceIndexByMode(&g_pGameState->level, 1, (u8)(pick - 10) - (u8)levelItems);
+            g_pGameState->level.SeekKind(1, (u8)(pick - 10) - (u8)levelItems);
             pick = 99;
         } else if (cur >= 10) {
-            SetSequenceIndexByMode(&g_pGameState->level, 4, pick - 10);
+            g_pGameState->level.SeekKind(4, pick - 10);
             pick = 99;
         } else pick++;
         g_pGameState->nextLevel = pick;

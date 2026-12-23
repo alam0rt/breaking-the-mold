@@ -8,7 +8,7 @@ GameState *g_pGameState = 0;
 extern u32 magicCopy asm("D_801FC400");
 void InitSPUDefaults();
 u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
-u8 BLB_ReadSectorsWrapper(u32 sector, u32 count);
+u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
 void InitLevelDataContext(LevelData *level, void *header, u8 (*read)(u32, u32));
 void SetSpriteTables(void *a, LevelData *level);
 void LoadBLBHeader(GameState *gs) {
@@ -28,7 +28,7 @@ void LoadBLBHeader(GameState *gs) {
     gs->header = SCREEN->work;
     gs->buffer = gs->header + 0x1000;
     CdBLB_ReadSectors(0, 2, gs->header);
-    InitLevelDataContext(&gs->level, gs->header, BLB_ReadSectorsWrapper);
+    gs->level.Init((Header *)gs->header, BLB_ReadSectorsWrapper);
     SetSpriteTables(0, &gs->level);
 }
 }

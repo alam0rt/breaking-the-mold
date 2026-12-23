@@ -312,7 +312,7 @@ void PlayerFireProjectile(Player *p) {
 
 void SpawnPlayerDeathEffect(Player *p, u8 sound) {
     if (sound) PlayEntityPositionSound(p, FX_KLAY_LAND);
-    if ((GetLevelFlags(&g_pGameState->level) >> 14) & 1) {
+    if (g_pGameState->level.Dust()) {
         Point pos; pos.x = p->x; pos.y = p->y;
         Particle *q = new Particle(SPR_FX_CLOUD_PUFF, pos, p->flipX, p->scaleX, 0x3D4, 0);
         q->ctx->SetBlend(1);

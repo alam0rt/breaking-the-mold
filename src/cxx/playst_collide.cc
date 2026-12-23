@@ -32,7 +32,6 @@ s32 CheckWallCollision(Player *p, u8 left);
 s32 CheckPlayerHitByEnemy(Player *p, Entity *from, s32 arg);
 void PlayerEnterShrinkZone(Player *p); void PlayerExitShrinkZone(Player *p);
 void SetCameraPositionDirect(GameState *gs, s32 x, s32 y);
-char *GetCurrentLevelDisplayName(void *level);
 void FntPrint(char *fmt, ...);
 extern char fmtS[] asm("g_FntFmt_PercentS"), fmtPos[] asm("g_FntFmt_StagePos");
 extern u16 runButton asm("D_800A5970");
@@ -101,7 +100,7 @@ extern "C" void PlayerCallback_DebugCameraInput(Player *p) {
     if (p->pInput->held & 0x1000) p->y -= Unscale(step, p->PlainScaleY());
     else if (p->pInput->held & 0x4000) p->y += Unscale(step, p->PlainScaleY());
     SetCameraPositionDirect(g_pGameState, 0, 0);
-    FntPrint(fmtS, GetCurrentLevelDisplayName(&g_pGameState->level));
+    FntPrint(fmtS, g_pGameState->level.Id());
     FntPrint(fmtPos, g_pGameState->StageIndex(), p->WorldX() >> 4, p->WorldY() >> 4);
 }
 extern "C" void PlayerCallback_PlatformFollowUpdate(Player *e) {

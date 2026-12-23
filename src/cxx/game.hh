@@ -349,7 +349,6 @@ typedef Link<Entity> SolidNode;
 typedef Link<Drawable> DrawNode;
 typedef Link<SpawnDef> DefNode;
 typedef void (World::*MakeFn)(SpawnDef *);
-struct Color { u8 r, g, b; };
 struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
 struct Zone { Rect area; u32 kind; s32 arg; };
 /* The level: what is in it, and in which order it is updated, drawn and
@@ -414,7 +413,7 @@ struct GameState : World {
     u8 resumeSmall; Entity *hud;            /* 14B, 14C */
     u8 paused, unpauseAtZero, demo, p153;   /* 150 */
     u32 pausedFrame; u8 pausedFrozen; TickNode *pausedTicking; u8 pauseTimer, resumed; /* 154 .. 160 */
-    void *vehicleData; u16 pathCount; void *pool; /* 164 .. 16C */
+    PathDef *paths; u16 pathCount; void *pool; /* 164 .. 16C */
     u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
     u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }

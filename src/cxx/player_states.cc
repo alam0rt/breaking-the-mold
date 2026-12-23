@@ -113,7 +113,7 @@ struct StatePlayer : Player {
     }
 };
 void StatePlayer::HitTile(u8 tile) {
-    if (tile == 0xDE && (u16)GetLevelFlags(&g_pGameState->level) >> 15) {
+    if (tile == 0xDE && g_pGameState->level.Splashes()) {
         Point pos;
         pos.x = x;
         pos.y = y;

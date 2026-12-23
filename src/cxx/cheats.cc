@@ -10,14 +10,13 @@
 extern "C" {
 extern u16 g_GameFlags;
 extern u16 g_CheatCodeTable[22][8] asm("D_8009DAE0");
-u8 GetCurrentLevelAssetIndex(LevelData *level);
 void ResetPlayerUnlocksByLevel(PlayerState *s, u8 level);
 void ApplyRandomRGBEffect(Player *p);
 }
 /* Not a menu, results, underwater, running, flying or gliding level. */
 static inline u8 IsPlatformLevel(LevelData *level) {
-    return !(GetLevelFlags(level) & 0x400) && !(GetLevelFlags(level) & 0x200) && !(GetLevelFlags(level) & 0x2000)
-        && !(GetLevelFlags(level) & 0x100) && !(GetLevelFlags(level) & 0x10) && !(GetLevelFlags(level) & 4);
+    return !(level->Flags() & LEVEL_FINN) && !(level->Flags() & LEVEL_MENU) && !(level->Flags() & LEVEL_RESULTS)
+        && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);
 }
 
 extern "C" u8 CheckCheatCodeInput(GameState *gs) {
@@ -57,30 +56,30 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
                 g_pPlayerState->swirlyQs = 3;
                 g_pPlayerState->swirlyQTotal = 48;
             }
-            ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
             break;
         case 3: g_pPlayerState->bullets = 20; break;
         case 4: g_pPlayerState->powerups |= 1; break;
         case 5: g_pPlayerState->lives = 99; break;
         case 6:
             g_pPlayerState->universeEnemas = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
             break;
         case 7:
             g_pPlayerState->phoenixHands = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
             break;
         case 8:
             g_pPlayerState->superWillies = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
             break;
         case 9:
             g_pPlayerState->phartHeads = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
             break;
         case 10: g_pPlayerState->swirlyQs = 3; break;
         case 11: g_pPlayerState->icons1970 = 3; break;
-        case 12: gs->nextLevel = GetCurrentStageIndex(&gs->level) + 1; return 1;
+        case 12: gs->nextLevel = gs->level.Stage() + 1; return 1;
         case 13: gs->nextLevel = 99; return 1;
         case 14: g_GameFlags ^= 1; return 1;
         case 15: gs->frameStep = !gs->frameStep; return 1;

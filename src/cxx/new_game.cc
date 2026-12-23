@@ -6,25 +6,18 @@ extern "C" {
 extern u8 D_8009D5F8[];
 void LoadBLBHeader(GameState *gs);
 void InitializeAndLoadLevel(GameState *gs, u8 level);
-u8 GetCurrentLevelAssetIndex(LevelData *level);
 void RemapEntityTypesForLevel(GameState *gs);
-void *GetVehicleDataPtr(LevelData *level);
-u16 GetTileHeaderField16(LevelData *level);
 void ClearAlternateEntitySpawnFlags(GameState *gs);
 void StartCDAudioForLevel(u8 level, u8 stage);
-u8 GetLevelCount(LevelData *level);
-u8 GetLevelFlagByIndex(LevelData *level, u8 i);
-u8 GetLevelAssetIndex(LevelData *level, u8 i);
-u8 GetTileHeaderWorldIndex(LevelData *level);
 void SpawnPlayerAndEntities(GameState *gs);
 }
 void GameState::Start(Pad *p) {
     LoadBLBHeader(g_pGameState);
     InitializeAndLoadLevel(this, 99);
-    u8 world = GetCurrentLevelAssetIndex(&g_pGameState->level);
+    u8 world = g_pGameState->level.Level();
     if (world) {
         g_pPlayerState->p00[0] = world;
-        g_pPlayerState->p00[1] = GetCurrentStageIndex(&level);
+        g_pPlayerState->p00[1] = level.Stage();
     } else {
         g_pPlayerState->p00[0] = 1;
         g_pPlayerState->p00[1] = 1;
@@ -58,22 +51,22 @@ void GameState::Start(Pad *p) {
     pauseTimer = 0;
     SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(this);
-    vehicleData = GetVehicleDataPtr(&level);
-    pathCount = GetTileHeaderField16(&level);
+    paths = level.Paths();
+    pathCount = level.PathCount();
     ClearAlternateEntitySpawnFlags(this);
     makers = (MakeFn *)D_8009D5F8;
     makerCount = 121;
-    StartCDAudioForLevel(GetCurrentLevelAssetIndex(&level), GetCurrentStageIndex(&level));
+    StartCDAudioForLevel(level.Level(), level.Stage());
     menuStage = 0;
-    for (u8 i = 0; i < GetLevelCount(&level); i++) {
-        if (menuStage < 10 && GetLevelFlagByIndex(&level, i)) {
-            u8 n = GetLevelAssetIndex(&level, i);
+    for (u8 i = 0; i < level.LevelCount(); i++) {
+        if (menuStage < 10 && level.LevelHasPassword(i)) {
+            u8 n = level.LevelNumber(i);
             if (n) {
                 password[menuStage] = n;
                 menuStage++;
             }
         }
     }
-    g_pPlayerState->secrets = GetTileHeaderWorldIndex(&level);
+    g_pPlayerState->secrets = level.Secrets();
     SpawnPlayerAndEntities(this);
 }

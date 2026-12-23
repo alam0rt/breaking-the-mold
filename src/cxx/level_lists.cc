@@ -58,15 +58,6 @@ struct LevelLists : GameState {
 extern "C" {
 u8 CheckPointInBox(Entity *e, s16 x, s16 y);
 void UpdateCameraPositionSmooth(GameState *gs);
-u16 GetEntityCount(LevelData *level);
-SpawnDef *GetEntityDataPtr(LevelData *level);
-u8 *GetTileSizeFlags(LevelData *level);
-u32 GetAnimatedTileData(LevelData *level, s32 i);
-PaletteMotion *GetPaletteAnimData(LevelData *level);
-u8 HasTileAttributes(LevelData *level);
-Point GetTileAttributeUnknown(LevelData *level);
-Point GetTileAttributeDimensions(LevelData *level);
-u8 *GetTileAttributeData(LevelData *level);
 
 void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && gs->subject) {
@@ -139,9 +130,9 @@ void LoadEntitiesFromAsset501(LevelLists *gs) {
         FreeFromHeap(g_pBlbHeapBase, n, 8, 0);
         } while (gs->defs);
     }
-    u16 count = GetEntityCount(&gs->level);
+    u16 count = gs->level.ObjectCount();
     if (count) {
-        SpawnDef *from = GetEntityDataPtr(&gs->level);
+        SpawnDef *from = gs->level.Objects();
         for (u16 i = 0; i < count; i++) {
             SpawnDef *f = (SpawnDef *)(i * sizeof(SpawnDef) + (u32)from);
             SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SpawnDef), 1, 0);
@@ -154,7 +145,7 @@ void LoadEntitiesFromAsset501(LevelLists *gs) {
     }
 }
 void AddPreInitEntitiesToList(LevelLists *gs) {
-    PaletteMotion *motion = GetPaletteAnimData(&gs->level);
+    PaletteMotion *motion = gs->level.PaletteAnims();
     if (motion) {
         for (s16 i = 0; i < gs->paletteCount; i++) {
             PaletteMotion *m = motion + i;
@@ -163,15 +154,15 @@ void AddPreInitEntitiesToList(LevelLists *gs) {
     }
 }
 void InitTileAttributeState(GameState *gs) {
-    if (HasTileAttributes(&gs->level)) {
-        Point at = GetTileAttributeUnknown(&gs->level);
-        Point size = GetTileAttributeDimensions(&gs->level);
+    if (gs->level.HasTileKinds()) {
+        Point at = gs->level.TileKindsAt();
+        Point size = gs->level.TileKindsSize();
         VramRect r;
         r.x = at.x;
         r.y = at.y;
         r.w = size.x;
         r.h = size.y;
-        gs->SetAttributes(GetTileAttributeData(&gs->level), r);
+        gs->SetAttributes(gs->level.TileKinds(), r);
     } else gs->attributes = 0;
 }
 u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *kind, s32 *arg) {
@@ -208,7 +199,7 @@ again:
 }
 void SpawnEntitiesAlternateSystem(GameState *gs) {
     u32 odd = gs->frame & 1;
-    PathDef *d = (PathDef *)gs->vehicleData + odd;
+    PathDef *d = gs->paths + odd;
     for (u16 i = odd; i < gs->pathCount; d += 2, i += 2) {
     u32 sx = (u32)(gs->camX * d->parallaxX) >> 16;
     u32 sy = (u32)(gs->camY * d->parallaxY) >> 16;
@@ -233,10 +224,10 @@ extern "C" void InitAnimatedTileEntities(GameState *gs) {
     Entity *maker = 0;
     SpriteContext *c = 0;
     u8 across;
-    u8 *flags = GetTileSizeFlags(&gs->level);
+    u8 *flags = gs->level.TileFlags();
     for (s16 i = 1; i < gs->tileCount; i++) {
         if (flags[i - 1] & 4) {
-            u32 n = GetAnimatedTileData(&gs->level, i) - 1;
+            u32 n = gs->level.MovingTile(i) - 1;
             if (!maker) {
                 maker = new HiddenActor;
                 gs->Add(maker);

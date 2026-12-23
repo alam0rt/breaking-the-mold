@@ -7,7 +7,6 @@
 #include "results.hh"
 extern "C" {
 extern char D_800A603C[];
-void FindSaveSlotByName(void *level, char *name);
 }
 void ResultsScreen::Reveal() {
     if ((g_pGameState->frame & 3) == 0) {
@@ -41,7 +40,7 @@ void ResultsScreen::Tick() {
             g_pGameState->nextLevel = 99;
             if (ending) initPlayerState(g_pPlayerState);
         } else if (secret) {
-            FindSaveSlotByName(&g_pGameState->level, D_800A603C);
+            g_pGameState->level.SeekMovie(D_800A603C);
             g_pGameState->nextLevel = 99;
         }
     }

@@ -228,7 +228,7 @@ ElectroBeam::ElectroBeam(u32 sprite, s16 z) : Entity(sprite, z, 160, 120, 0) {
     fromOff.y = 0;
     toOff.x = 0;
     toOff.y = 0;
-    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(&g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) SetupEntityScaleCallbacks(this);
     SetTick((TickFn)&ElectroBeam::Tick);
     SetEvent((EventFn)&ElectroBeam::OnEvent);
     squash = 1;

@@ -112,7 +112,7 @@ extern "C" void RemapEntityTypesForLevel(GameState *gs) {
             case 61: def->type = 94; break;
             case 62: def->group = 201; def->type = 95; break;
             case 81: def->type = 65; break;
-            case 167: if (GetLevelFlags(&gs->level) & 0x2000) gs->bossPlayer = 1; break;
+            case 167: if (gs->level.Flags() & LEVEL_RESULTS) gs->bossPlayer = 1; break;
             default: def->type = 8; break;
             }
             break;

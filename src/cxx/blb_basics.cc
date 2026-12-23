@@ -19,19 +19,9 @@
 #include "screen.hh"
 #include "layers.hh"
 
-struct TilePos { u16 x, y; };
 extern "C" {
 u8 CdBLB_ReadSectors(u16 sector, u16 count);
 void FreeBuffer(void *p) asm("builtin_delete");
-u8 *GetTileHeaderPtr(LevelData *l);
-u8 *GetSecondaryColorPtr(LevelData *l);
-TilePos GetSpawnPosition(LevelData *l);
-void *GetTilemapLayerDataPtr(LevelData *l, u16 layer);
-u16 GetTilemapLayerWidth(LevelData *l, u16 layer);
-Point CopyTilemapLayerIndex(LevelData *l, u16 layer);
-u8 GetCurrentLevelAssetIndex(LevelData *l);
-char *GetCurrentLevelDisplayName(LevelData *l);
-u8 StageIndexOf(LevelData *l) asm("GetCurrentStageIndex");
 
 u8 BLB_ReadSectorsWrapper(u16 sector, u16 count) { return CdBLB_ReadSectors(sector, count); }
 }
@@ -316,28 +306,28 @@ u8 IsEntityOffScreen_EntityLoop(GameState *w, void *area) {
     return off;
 }
 void LoadBGColorFromTileHeader(World *w) {
-    u8 *c = GetTileHeaderPtr(&w->level);
+    u8 *c = w->level.BackColour();
     w->newBackground = 1;
     w->back[0] = c[0];
     w->back[1] = c[1];
     w->back[2] = c[2];
 }
 void LoadSecondaryColorFromTileHeader(World *w) {
-    u8 *c = GetSecondaryColorPtr(&w->level);
+    u8 *c = w->level.SecondColour();
     w->tint1[0] = c[0];
     w->tint1[1] = c[1];
     w->tint1[2] = c[2];
 }
 void InitPlayerSpawnPosition(World *w) {
-    TilePos p = GetSpawnPosition(&w->level);
-    w->spawnPoint.x = p.x * 16 + 8;
-    w->spawnPoint.y = p.y * 16 + 15;
+    Point p = w->level.Start();
+    w->spawnPoint.x = (u16)p.x * 16 + 8;
+    w->spawnPoint.y = (u16)p.y * 16 + 15;
 }
 void GetEntitySpawnData(GameState *w, u16 layer, void *data, void *width) {
-    *(void **)data = GetTilemapLayerDataPtr(&w->level, layer);
-    *(u16 *)width = GetTilemapLayerWidth(&w->level, layer);
+    *(void **)data = w->level.SwitchMapTiles(layer);
+    *(u16 *)width = w->level.SwitchMapWidth(layer);
 }
-Point SetEntitySpawnData(World *w, u16 layer) { return CopyTilemapLayerIndex(&w->level, layer); }
+Point SetEntitySpawnData(World *w, u16 layer) { return w->level.SwitchMapAt(layer); }
 void SetLead1(World *w, u8 dir) asm("SetSpawnOffsetGroup1");
 void SetLead1(World *w, u8 dir) {
     switch (dir) {
@@ -354,9 +344,9 @@ void SetLead2(World *w, u8 dir) {
     case 2: w->lead.y = 0x30; break;
     }
 }
-u8 GetLevelAssetIndexFromGameState(World *w) { return GetCurrentLevelAssetIndex(&w->level); }
-char *GetLevelNameFromGameState(World *w) { return GetCurrentLevelDisplayName(&w->level); }
-u8 GetStageIndexFromGameState(World *w) { return StageIndexOf(&w->level); }
+u8 GetLevelAssetIndexFromGameState(World *w) { return w->level.Level(); }
+char *GetLevelNameFromGameState(World *w) { return w->level.Id(); }
+u8 GetStageIndexFromGameState(World *w) { return w->level.Stage(); }
 LevelData *GetGameStateLevelContext(World *w) { return &w->level; }
 u8 GetGameStateLayer1TintB(World *w) { return w->tint1[2]; }
 u8 GetGameStateLayer1TintG(World *w) { return w->tint1[1]; }

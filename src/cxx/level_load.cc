@@ -37,36 +37,10 @@ void srand(u32 seed);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 n);
 void SetDumpFnt(s32 id);
-u16 GetTileHeaderField1A(LevelData *level);
-u16 GetTileHeaderField16(LevelData *level);
-u8 GetTileHeaderWorldIndex(LevelData *level);
-u8 GetCurrentLevelAssetIndex(LevelData *level);
-u8 AdvancePlaybackSequence(LevelData *level);
-u8 PeekNextPlaybackMode(LevelData *level);
-void SeekToLevelInSequence(LevelData *level, u8 which, u8 stage, u8 last);
-u16 GetCurrentSectorOffset(LevelData *level);
-u16 GetCurrentSectorCount(LevelData *level);
-u8 GetLoadingScreenMinDisplayTime(LevelData *level);
-u8 GetLoadingScreenMaxDisplayTime(LevelData *level);
 u8 DisplayLoadingScreen(u16 sector, u16 count, u8 *buffer, u8 least, u8 most);
-char *GetCurrentMovieReserved(LevelData *level);
-char *GetCurrentModeReservedData(LevelData *level);
-char *GetCurrentMovieFilename(LevelData *level);
-s32 GetMovieFrameField00(LevelData *level);
-s32 GetMovieSectorCount(LevelData *level);
 u8 PlayMovieFromCD(char *name, s32 frames, s32 sectors, u8 *buffer);
 u8 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *buffer);
-void LevelDataParser(LevelData *level, u8 *buffer);
-void LoadAssetContainer(LevelData *level, u8 stage, u8 first);
-void *GetAsset601Ptr(LevelData *level);
-void *GetAsset602Ptr(LevelData *level);
-u32 GetAsset601Size(LevelData *level);
 void UploadAudioToSPU(void *samples, void *table, u32 size);
-s32 GetPrimaryBufferSize(LevelData *level);
-s32 GetCurrentTertiaryDataSize(LevelData *level);
-s32 GetAsset101Entry(LevelData *level, s32 i);
-void *GetVehicleDataPtr(LevelData *level);
-void *GetDemoDataPtr(LevelData *level);
 void StartCDAudioForLevel(u8 level, u8 stage);
 void PopSPUUploadBlock();
 void StopAllSPUVoices();
@@ -105,7 +79,6 @@ void PauseGameWithFadeOut(GameState *gs);
 void SetNextLevelFlagWithFade(GameState *gs);
 u8 ToggleMenuOptionState(Entity *hud);
 void ToggleMenuSelectionHighlight(Entity *hud);
-void AdvanceLevelSequence(LevelData *level);
 void RespawnAfterDeath(GameState *gs);
 void ClearEntitiesAndFadeToBlack(GameState *gs);
 void SpawnEntitiesAlternateSystem(GameState *gs);
@@ -115,11 +88,11 @@ u8 SetupAndStartLevel(GameState *gs, u8 which);
 }
 
 static inline void UploadSounds(LevelData *level) {
-    UploadAudioToSPU(GetAsset601Ptr(level), GetAsset602Ptr(level), GetAsset601Size(level));
+    UploadAudioToSPU(level->Sounds(), level->SoundPalette(), level->SoundsSize());
 }
 static inline u8 ShowLoading(GameState *gs) {
-    return DisplayLoadingScreen(GetCurrentSectorOffset(&gs->level), GetCurrentSectorCount(&gs->level), gs->buffer,
-        GetLoadingScreenMinDisplayTime(&gs->level), GetLoadingScreenMaxDisplayTime(&gs->level));
+    return DisplayLoadingScreen(gs->level.Sector(), gs->level.Sectors(), gs->buffer,
+        gs->level.MinSeconds(), gs->level.MaxSeconds());
 }
 
 /* Load a stage. 99 goes on with the running order of the disc: films, loading
@@ -138,10 +111,10 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
         stage = 1;
         u8 mode;
         do {
-            mode = AdvancePlaybackSequence(&gs->level);
+            mode = gs->level.Advance();
             switch (mode) {
             case 0:
-                SeekToLevelInSequence(&gs->level, 0, 1, 0);
+                gs->level.SeekLevel(0, 1, 0);
                 break;
             case 4:
             case 5:
@@ -149,36 +122,36 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
                 WaitForVBlankIfNeeded(g_pBlbHeapBase);
                 skipped = !ShowLoading(gs);
                 if (skipped) {
-                    SeekToLevelInSequence(&gs->level, 0, 1, 0);
-                    mode = AdvancePlaybackSequence(&gs->level);
+                    gs->level.SeekLevel(0, 1, 0);
+                    mode = gs->level.Advance();
                     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
                     WaitForVBlankIfNeeded(g_pBlbHeapBase);
                     ShowLoading(gs);
-                    SeekToLevelInSequence(&gs->level, g_pPlayerState->p00[0], 0, 0);
+                    gs->level.SeekLevel(g_pPlayerState->p00[0], 0, 0);
                     stage = g_pPlayerState->p00[1];
                     InitializePlayerState(g_pPlayerState);
                 }
                 break;
             case 1:
-                if (strcmp(GetCurrentMovieReserved(&gs->level), D_800A608C) == 0 && g_pPlayerState->swirlyQTotal < 48) break;
-                if (PlayMovieFromCD(GetCurrentMovieFilename(&gs->level), GetMovieFrameField00(&gs->level), GetMovieSectorCount(&gs->level), gs->buffer)) break;
-                if (strcmp(GetCurrentModeReservedData(&gs->level), D_800A6094) != 0) break;
-                AdvancePlaybackSequence(&gs->level);
-                AdvancePlaybackSequence(&gs->level);
-                AdvancePlaybackSequence(&gs->level);
+                if (strcmp(gs->level.Movie(), D_800A608C) == 0 && g_pPlayerState->swirlyQTotal < 48) break;
+                if (PlayMovieFromCD(gs->level.MoviePath(), gs->level.MovieReserved(), gs->level.MovieSectors(), gs->buffer)) break;
+                if (strcmp(gs->level.StepId(), D_800A6094) != 0) break;
+                gs->level.Advance();
+                gs->level.Advance();
+                gs->level.Advance();
                 break;
             case 2:
-                if (PlayMovieFromBLBSectors(GetCurrentSectorOffset(&gs->level), GetCurrentSectorCount(&gs->level), gs->buffer)) break;
-                if (strcmp(GetCurrentModeReservedData(&gs->level), D_800A609C) != 0) break;
-                AdvancePlaybackSequence(&gs->level);
+                if (PlayMovieFromBLBSectors(gs->level.Sector(), gs->level.Sectors(), gs->buffer)) break;
+                if (strcmp(gs->level.StepId(), D_800A609C) != 0) break;
+                gs->level.Advance();
                 break;
             }
         } while (mode != 3 && mode != 6);
-        LevelDataParser(&gs->level, gs->buffer);
+        gs->level.LoadLevel(gs->buffer);
         UploadSounds(&gs->level);
     }
     /* The menu's title page takes turns between three backgrounds. */
-    if (GetCurrentLevelAssetIndex(&gs->level) == 0 && stage == 1) {
+    if (gs->level.Level() == 0 && stage == 1) {
         s32 turn = D_800A60A4;
         if (turn == 4) {
             stage = 5;
@@ -189,10 +162,10 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
             D_800A60A4 = turn + 1;
         }
     }
-    LoadAssetContainer(&gs->level, stage, 1);
+    gs->level.LoadStage(stage, 1);
     UploadSounds(&gs->level);
-    s32 whole = GetPrimaryBufferSize(&gs->level);
-    s32 kept = (GetCurrentTertiaryDataSize(&gs->level) + 15) & ~15;
+    s32 whole = gs->level.LevelSize();
+    s32 kept = (gs->level.StageSize() + 15) & ~15;
     if (kept == 0) kept = whole;
     s32 spare = whole - kept;
     u8 *start = gs->buffer + kept;
@@ -201,8 +174,8 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     void *hold = 0;
     if (spare) hold = AllocateFromHeap(g_pBlbHeapBase, 1, spare, 1);
     ClearHeapBlocks(g_pBlbHeapBase, 0xEEEEEEEE);
-    s32 a = GetAsset101Entry(&gs->level, 0);
-    s32 b = GetAsset101Entry(&gs->level, 1);
+    s32 a = gs->level.TexturePages(0);
+    s32 b = gs->level.TexturePages(1);
     if (!a && !b) b = 2;
     InitVRAMSlotTable(g_pBlbHeapBase, a, b);
     gs->tileCount = 0;
@@ -245,7 +218,7 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     gs->lead.y = 0;
     gs->lookAhead = 40;
     LoadTileDataToVRAM(gs);
-    LoadAssetContainer(&gs->level, stage, 0);
+    gs->level.LoadStage(stage, 0);
     if (hold) FreeFromHeap(g_pBlbHeapBase, hold, spare, 1);
     ClearHeapBlocks(g_pBlbHeapBase, 0xEEEEEEEE);
     SCREEN->lowest = SCREEN->unitsLeft;
@@ -267,11 +240,11 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     ClearOrderingTables(g_pBlbHeapBase);
     DrawSync(0);
     if (stage == 98) {
-        AdvancePlaybackSequence(&gs->level);
-        AdvancePlaybackSequence(&gs->level);
+        gs->level.Advance();
+        gs->level.Advance();
         stage = 99;
     }
-    if (stage < 98 || (stage == 99 && PeekNextPlaybackMode(&gs->level) == 6)) DisplayTransitionSprite(gs);
+    if (stage < 98 || (stage == 99 && gs->level.NextKind() == 6)) DisplayTransitionSprite(gs);
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
     if (gs->worldFrozen) {
@@ -303,25 +276,25 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     ResetPlayerCollectibles(g_pPlayerState);
     if (stage >= 98) ClearSwirlyQCount(g_pPlayerState);
     u8 skipped = InitializeAndLoadLevel(gs, stage);
-    u8 level = GetCurrentLevelAssetIndex(&g_pGameState->level);
+    u8 level = g_pGameState->level.Level();
     if (level) {
         g_pPlayerState->p00[0] = level;
-        g_pPlayerState->p00[1] = GetCurrentStageIndex(&gs->level);
+        g_pPlayerState->p00[1] = gs->level.Stage();
     }
-    gs->vehicleData = GetVehicleDataPtr(&gs->level);
-    gs->pathCount = GetTileHeaderField16(&gs->level);
+    gs->paths = gs->level.Paths();
+    gs->pathCount = gs->level.PathCount();
     ClearAlternateEntitySpawnFlags(gs);
     gs->SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(gs);
     gs->makers = (MakeFn *)D_8009D5F8;
     gs->makerCount = 121;
-    StartCDAudioForLevel(GetCurrentLevelAssetIndex(&gs->level), GetCurrentStageIndex(&gs->level));
+    StartCDAudioForLevel(gs->level.Level(), gs->level.Stage());
     if (gs->demo) {
         D_800A596C[0] = 0x40;
         D_800A596E[0] = 0x20;
         D_800A5970[0] = 0x80;
         srand(1);
-        InitEntityDataPointers(gs->pad, GetDemoDataPtr(&gs->level));
+        InitEntityDataPointers(gs->pad, gs->level.Demo());
         EnableDemoPlaybackMode(gs->pad, 1);
         Entity *sign = new Entity(SPR_OPTION_DEMO_TEXT, 30000, 160, 32, 0);
         sign->SetXform(&Placed::FixedX);
@@ -329,9 +302,9 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         sign->ctx->SetBlend(1);
         gs->Add(sign);
     }
-    g_pPlayerState->secrets += GetTileHeaderWorldIndex(&gs->level);
-    bool normal = !(GetLevelFlags(&gs->level) & 0x200) && !(GetLevelFlags(&gs->level) & 0x2000);
-    if (normal) ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
+    g_pPlayerState->secrets += gs->level.Secrets();
+    bool normal = !(gs->level.Flags() & LEVEL_MENU) && !(gs->level.Flags() & LEVEL_RESULTS);
+    if (normal) ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
     SpawnPlayerAndEntities(gs);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     return skipped;
@@ -339,23 +312,23 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
 
 /* The level's flags say what sort of player it has. */
 extern "C" void SpawnPlayerAndEntities(GameState *gs) {
-    gs->bonusLevel = (GetLevelFlags(&gs->level) >> 1) & 1;
-    gs->bonusTarget = GetTileHeaderField1A(&gs->level);
+    gs->bonusLevel = (gs->level.Flags() & LEVEL_BONUS) != 0;
+    gs->bonusTarget = gs->level.BonusTarget();
     gs->canPause = 1;
-    if (GetCurrentLevelAssetIndex(&gs->level) == 0) gs->canPause = 0;
-    if (GetLevelFlags(&gs->level) & 0x80) gs->worldScale = 0x8000;
-    else if (GetLevelFlags(&gs->level) & 8) gs->worldScale = 0xC000;
+    if (gs->level.Level() == 0) gs->canPause = 0;
+    if (gs->level.Flags() & LEVEL_TINY) gs->worldScale = 0x8000;
+    else if (gs->level.Flags() & LEVEL_SMALL) gs->worldScale = 0xC000;
     else gs->worldScale = 0x10000;
     u8 tile = GetTileAttributeAtPosition(gs, gs->spawnPoint.x, gs->spawnPoint.y + 1);
     if (tile != 0x65 && tile && tile < 0x3C)
         gs->spawnPoint.y = ((gs->spawnPoint.y + 1) & ~0xF) - (GetSlopeHeightAtSubpixel(gs, tile, gs->spawnPoint.x) - 15);
-    bool needsPool = (GetLevelFlags(&gs->level) & 0x20) || (GetLevelFlags(&gs->level) & 4);
+    bool needsPool = (gs->level.Flags() & LEVEL_POLYGONS) || (gs->level.Flags() & LEVEL_GLIDE);
     if (needsPool) {
         if (!gs->pool) gs->pool = AllocateFromHeap(g_pBlbHeapBase, 4, 0x100, 0);
         ClearEntityPoolArray(gs);
     }
     Entity *e;
-    if (GetLevelFlags(&gs->level) & 0x400) {
+    if (gs->level.Flags() & LEVEL_FINN) {
         gs->look.x = 0;
         gs->look.y = -80;
         e = new Finn(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
@@ -365,14 +338,14 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         gs->lookAhead = 0;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
-    } else if (GetLevelFlags(&gs->level) & 0x200) {
+    } else if (gs->level.Flags() & LEVEL_MENU) {
         gs->look.x = 0;
         gs->look.y = 0;
         e = new OptionsMenu(D_800A5964, gs->password, gs->menuStage);
         ((OptionsMenu *)e)->pad = gs->pad;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
-    } else if (GetLevelFlags(&gs->level) & 0x2000) {
+    } else if (gs->level.Flags() & LEVEL_RESULTS) {
         gs->look.x = 0;
         gs->look.y = 0;
         e = new ResultsScreen(D_800A5964, gs->bossPlayer);
@@ -382,14 +355,14 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         gs->lookAhead = 0;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
-    } else if (GetLevelFlags(&gs->level) & 0x100) {
+    } else if (gs->level.Flags() & LEVEL_RUNN) {
         gs->look.x = 40;
         gs->look.y = -48;
         e = new Runn(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
         ((Runn *)e)->input = gs->pad;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
-    } else if (GetLevelFlags(&gs->level) & 0x10) {
+    } else if (gs->level.Flags() & LEVEL_SOAR) {
         gs->look.x = 40;
         gs->look.y = -96;
         e = new Soar(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y - 0x80);
@@ -397,7 +370,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         gs->player = e;
         gs->Add(new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
         SetCameraPositionDirect(gs, 0, 0x80);
-    } else if (GetLevelFlags(&gs->level) & 4) {
+    } else if (gs->level.Flags() & LEVEL_GLIDE) {
         gs->look.x = 0;
         gs->look.y = 0;
         e = new Glide(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
@@ -410,10 +383,10 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     } else {
         gs->look.x = 40;
         gs->look.y = -48;
-        e = new Player(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y, !((GetLevelFlags(&gs->level) >> 12) & 1));
+        e = new Player(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y, (gs->level.Flags() & LEVEL_NO_TELEPORTER) == 0);
         ((Player *)e)->pInput = gs->pad;
         gs->player = e;
-        if (!gs->resumed && !(GetLevelFlags(&gs->level) & 0x1000)) {
+        if (!gs->resumed && !(gs->level.Flags() & LEVEL_NO_TELEPORTER)) {
             gs->Add(new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y, 0));
             SetCameraPositionDirect(gs, 0, 0x60);
         } else {
@@ -423,14 +396,14 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     gs->Add(e);
     gs->subject = e;
     LoadLevelSpriteAssets(gs);
-    if (GetLevelFlags(&gs->level) & 1) {
+    if (gs->level.Flags() & LEVEL_FRAME_DRIFT) {
         FrameDrift *m = new FrameDrift;
         gs->AddTicking(m);
         gs->AddDrawing(m->effect);
     }
     gs->hud = (Entity *)new Hud(gs->pad);
     gs->AddTicking(gs->hud);
-    if (GetCurrentLevelAssetIndex(&gs->level)) gs->hud->Send(EV_COUNTER, 2, 0);
+    if (gs->level.Level()) gs->hud->Send(EV_COUNTER, 2, 0);
 }
 
 static inline void BackToTitle(GameState *gs) {
@@ -470,13 +443,13 @@ void GameState::Tick() {
             if (bonusLevel) {
                 SetupAndStartLevel(this, bonusTarget);
             } else if (!g_pPlayerState->lives) {
-                AdvanceLevelSequence(&level);
+                level.SeekLast();
                 BackToTitle(this);
             } else {
                 RespawnAfterDeath(this);
             }
         } else if (quit) {
-            SeekToLevelInSequence(&level, 0, 1, 0);
+            level.SeekLevel(0, 1, 0);
             BackToTitle(this);
         }
         if (nextLevel) SetupAndStartLevel(this, nextLevel);
@@ -486,7 +459,7 @@ void GameState::Tick() {
     }
     if (demo && !pad->playing) {
         demo = 0;
-        SeekToLevelInSequence(&level, 0, 1, 0);
+        level.SeekLevel(0, 1, 0);
         BackToTitle(this);
     }
     if (!paused && !worldFrozen) {

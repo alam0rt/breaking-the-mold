@@ -26,8 +26,6 @@ void AddPreInitEntitiesToList(GameState *w);
 void InitAnimatedTileEntities(GameState *w);
 void InitLayersAndTileState(GameState *w);
 void SpawnPlayerAndEntities(GameState *w);
-void AdvanceLevelSequence(LevelData *l);
-void SeekToLevelInSequence(LevelData *l, s32 level, s32 stage, s32 mode);
 u8 SetupAndStartLevel(GameState *w, s32 stage);
 
 void RespawnAfterDeath(GameState *w) {
@@ -71,8 +69,8 @@ void RespawnAfterDeath(GameState *w) {
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
 }
 void StartLevelWithResetOrAdvance(GameState *w, u8 next) {
-    if (next) AdvanceLevelSequence(&w->level);
-    else SeekToLevelInSequence(&w->level, 0, 1, 0);
+    if (next) w->level.SeekLast();
+    else w->level.SeekLevel(0, 1, 0);
     if (!SetupAndStartLevel(w, 99)) initPlayerState(g_pPlayerState);
 }
 }

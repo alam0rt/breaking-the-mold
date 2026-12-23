@@ -440,7 +440,6 @@ void EntityType008_KloggCatchableBall_Init(World *w, SpawnDef *s) { }
 }
 
 struct Prim { Prim *next; u8 p04[0x22]; u16 depth; };   /* a polygon; its page field is used for the depth */
-struct Placement { u8 p00[0x3C]; s32 made; };           /* 64 bytes, in vehicle levels */
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 extern u32 levelSprites[] asm("D_8009DAB4");
@@ -450,7 +449,7 @@ void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
 
 void LoadLevelSpriteAssets(World *w) {
     LoadSpriteHashArrayToVRAM(textures, levelSprites);
-    if (GetLevelFlags(&w->level) & 4) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
+    if (w->level.Flags() & LEVEL_GLIDE) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
 u8 SlopeHeight(World *w, u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
@@ -460,20 +459,20 @@ void SetGameStateInput(GameState *gs, Pad *pad) {
     if (gs->subject) {
         LevelData *level = &gs->level;
         /* A class of player for each; all have the pad in the same place. */
-        if (GetLevelFlags(level) & 0x400) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (GetLevelFlags(level) & 0x200) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (GetLevelFlags(level) & 0x2000) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (GetLevelFlags(level) & 0x100) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (GetLevelFlags(level) & 0x10) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (GetLevelFlags(level) & 4) ((Player *)gs->subject)->pInput = gs->pad;
+        if (level->Flags() & LEVEL_FINN) ((Player *)gs->subject)->pInput = gs->pad;
+        else if (level->Flags() & LEVEL_MENU) ((Player *)gs->subject)->pInput = gs->pad;
+        else if (level->Flags() & LEVEL_RESULTS) ((Player *)gs->subject)->pInput = gs->pad;
+        else if (level->Flags() & LEVEL_RUNN) ((Player *)gs->subject)->pInput = gs->pad;
+        else if (level->Flags() & LEVEL_SOAR) ((Player *)gs->subject)->pInput = gs->pad;
+        else if (level->Flags() & LEVEL_GLIDE) ((Player *)gs->subject)->pInput = gs->pad;
         else ((Player *)gs->subject)->pInput = gs->pad;
     }
     if (gs->hud) ((Hud *)gs->hud)->pad = gs->pad;
 }
 void ClearAlternateEntitySpawnFlags(GameState *gs) {
-    Placement *p = (Placement *)gs->vehicleData;
+    PathDef *p = gs->paths;
     for (s16 i = 0; i < gs->pathCount; i++) {
-        p->made = 0;
+        p->shown = 0;
         p++;
     }
 }
@@ -506,7 +505,7 @@ void FlushDepthBuckets(GameState *w) {
 void ClearEntityPoolArray(GameState *w) { for (s16 i = 0; i < 256; i++) ((Prim **)w->pool)[i] = 0; }
 s32 IsNormalPlatformLevel(World *w) {
     LevelData *level = &w->level;
-    return !(GetLevelFlags(level) & 0x400) && !(GetLevelFlags(level) & 0x200) && !(GetLevelFlags(level) & 0x2000)
-        && !(GetLevelFlags(level) & 0x100) && !(GetLevelFlags(level) & 0x10) && !(GetLevelFlags(level) & 4);
+    return !(level->Flags() & LEVEL_FINN) && !(level->Flags() & LEVEL_MENU) && !(level->Flags() & LEVEL_RESULTS)
+        && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);
 }
 }

@@ -4,15 +4,13 @@
 #include "level_data.hh"
 struct Asset { u32 type, size, offset; };
 struct AssetList { u16 count, p02; Asset assets[1]; };
-extern "C" {
-void LoadAssetContainer(LevelData *l, s32 stage, s32 first);
-u8 LevelDataParser(LevelData *l, void *to) {
-    Header *h = l->header;
-    s32 step = l->step;
-    l->primary = 0; l->secondary = 0; l->sprites = 0; l->sounds = 0; l->soundsSize = 0; l->palette = 0;
-    l->stage = 0; l->tileHeader = 0; l->vramSlots = 0; l->palettes = 0; l->paletteAnims = 0; l->tilemaps = 0; l->layers = 0; l->tileAttributes = 0;
-    l->tilePixels = 0; l->tilePalettes = 0; l->tileFlags = 0; l->animatedTiles = 0; l->spawns = 0; l->zones = 0; l->vehicle = 0; l->animOffsets = 0;
-    l->stageSprites = 0; l->stageSpritesSize = 0; l->stageSounds = 0; l->stageSoundsSize = 0; l->stagePalette = 0; l->demo = 0; l->demoSize = 0;
+u8 LevelData::LoadLevel(void *to) {
+    Header *h = header;
+    s32 step = this->step;
+    primary = 0; secondary = 0; sprites = 0; sounds = 0; soundsSize = 0; palette = 0;
+    stage = 0; tileHeader = 0; texturePages = 0; palettes = 0; paletteAnims = 0; tilemaps = 0; layers = 0; tileKinds = 0;
+    tilePixels = 0; tilePalettes = 0; tileFlags = 0; movingTiles = 0; objects = 0; zones = 0; paths = 0; switchMaps = 0;
+    stageSprites = 0; stageSpritesSize = 0; stageSounds = 0; stageSoundsSize = 0; stagePalette = 0; demo = 0; demoSize = 0;
     u8 kind = h->stepKind[step];
     if (kind > STEP_CREDITS) {
         u16 sector = 0, sectors = 0;
@@ -27,23 +25,22 @@ u8 LevelDataParser(LevelData *l, void *to) {
             sectors = h->bonus[slot].sectors;
             break;
         }
-        if (!l->read(sector, sectors, to)) return 0;
-        l->primary = (AssetList *)to;
-        if (l->header->stepKind[l->step] == STEP_LEVEL) l->secondary = (u8 *)to + l->header->levels[slot].secondOffset;
-        else l->secondary = 0;
-        AssetList *list = l->primary;
+        if (!read(sector, sectors, to)) return 0;
+        primary = (AssetList *)to;
+        if (header->stepKind[this->step] == STEP_LEVEL) secondary = (u8 *)to + header->levels[slot].secondOffset;
+        else secondary = 0;
+        AssetList *list = primary;
         for (u16 i = 0; i < list->count; i++) {
-            u8 *data = (u8 *)l->primary + list->assets[i].offset;
+            u8 *data = (u8 *)primary + list->assets[i].offset;
             u32 size = list->assets[i].size;
             switch (list->assets[i].type) {
-            case 600: l->sprites = data; break;
-            case 601: l->sounds = data; l->soundsSize = size; break;
-            case 602: l->palette = data; break;
+            case 600: sprites = data; break;
+            case 601: sounds = data; soundsSize = size; break;
+            case 602: palette = data; break;
             }
         }
-        if (l->header->stepKind[l->step] != STEP_LEVEL) LoadAssetContainer(l, 1, 1);
+        if (header->stepKind[this->step] != STEP_LEVEL) LoadStage(1, 1);
         return 1;
     }
     return 0;
-}
 }

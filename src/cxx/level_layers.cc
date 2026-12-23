@@ -8,34 +8,18 @@
 #include "layers.hh"
 
 
-/* One layer in the level file. */
-struct LayerDef {
-    Rect area; s16 w, h, z; u16 tiles;      /* 00, 08 */
-    s32 scrollX, scrollY; s16 speedX, speedY; u8 fromRight, fromBottom; /* 10, 18, 1C */
-    u8 limitTop, limitBottom, limitLeft, limitRight, repeatX, stretchX; u16 repeatY, kind, skip, p2A; /* 1E, 24 */
-    Color tint; u8 p2F;                            /* 2C: then the palette */
-};
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 
-extern "C" {
-Point GetLevelDimensions(LevelData *level);
-u16 GetAsset100Field1C(LevelData *level);
-Zone *GetLevelDataContextField3C(LevelData *level);
-u16 GetLayerCount(LevelData *level);
-LayerDef *GetLayerEntry(LevelData *level, u16 i);
-u16 *GetTilemapDataPtr(LevelData *level, u16 i);
-}
-
 extern "C" void InitLayersAndTileState(GameState *gs) {
     u8 rowsOnScreen = SCREEN->h >> 4;
-    Point size = GetLevelDimensions(&gs->level);
+    Point size = gs->level.MapSize();
     gs->levelRight = size.x << 4;
     gs->levelBottom = size.y << 4;
-    gs->zoneCount = GetAsset100Field1C(&gs->level);
-    gs->zones = GetLevelDataContextField3C(&gs->level);
-    for (u16 i = 0; i < GetLayerCount(&gs->level); i++) {
-        LayerDef *def = GetLayerEntry(&gs->level, i);
+    gs->zoneCount = gs->level.ZoneCount();
+    gs->zones = gs->level.Zones();
+    for (u16 i = 0; i < gs->level.LayerCount(); i++) {
+        LayerDef *def = gs->level.Layer(i);
         if (i == 0) {
             gs->tint[0] = def->tint.r;
             gs->tint[1] = def->tint.g;
@@ -65,15 +49,15 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
         if (((wrapX && w != 0x40) || (wrapY && h != 0x40)) && w != 0x80) middling = 0;
         Layer *layer;
         if (small) {
-            SmallLayer *l = new SmallLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            SmallLayer *l = new SmallLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             gs->AddLayer(l);
             layer = l;
         } else if (middling) {
-            MidLayer *l = new MidLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            MidLayer *l = new MidLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             gs->AddLayer(l);
             layer = l;
         } else {
-            BigLayer *l = new BigLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, wrapX, wrapY, def->kind);
+            BigLayer *l = new BigLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, wrapX, wrapY, def->kind);
             gs->AddLayer(l);
             layer = l;
         }
