@@ -1,3 +1,6 @@
+/*
+ * @symbol __9SpriteRefUi InitSpriteContextWrapper
+ */
 #include "game.hh"
 
 extern "C" void CheckTileCollisionOverride(Entity *e, u8 *t);
@@ -19,10 +22,9 @@ s32 CheckWallCollision(Player *p, u8 left) {
 }
 }
 
-struct SpriteLookup { u8 p00[0xC]; Point size; u8 p10[8]; Point Size() { return size; } };
 struct SpriteAvailability { u8 p00[0x180]; u32 ids[7]; u8 count, current; }; /* 180, 19C, 19D */
 
-extern "C" { extern u32 D_8009C3A8[]; void InitSpriteContextWrapper(SpriteLookup *s, u32 id); }
+extern "C" { extern u32 D_8009C3A8[]; }
 
 static inline s32 NumSprites() { return 7; }
 
@@ -32,8 +34,7 @@ void InitPlayerSpriteAvailability(SpriteAvailability *p) {
     p->count = 0;
     u32 *id = D_8009C3A8;
     for (s16 i = 0; i < NumSprites(); id++, i++) {
-        SpriteLookup s;
-        InitSpriteContextWrapper(&s, *id);
+        SpriteRef s(*id);
         if (s.Size().x && s.Size().y) {
             p->ids[p->count] = *id;
             p->count++;

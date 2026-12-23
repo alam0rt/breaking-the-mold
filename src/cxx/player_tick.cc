@@ -1,7 +1,7 @@
 /*
  * What the player does every frame, whatever its state.
  *
- * @symbol __10PlayerHaloP6Entity CreateHaloEntity
+ * @symbol __4HaloP6Entity        CreateHaloEntity
  * @symbol __10PlayerBirdP6Player CreateYellowBirdEntity
  * @symbol __10AfterimageP6Entity CreatePlayerParticleEntity
  * @const PlayerStateInit_DebugCamera D_800A5D90
@@ -10,16 +10,12 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "effects.hh"
-#include "pickup.hh"
+#include "player_parts.hh"
 
 extern "C" {
 extern u16 g_GameFlags;
 void PlayerProcessTileCollision(Player *p);
 }
-struct PlayerHalo : EntityBase {
-    u8 p1C[8]; struct Icon : Drawable { u8 p10[0x1D0], p1E0; } *icon; u8 p28[4], done, p2D[3];
-    PlayerHalo(Entity *owner);
-};
 
 struct PlayerTick : Player {
     void DebugCamera() asm("PlayerStateInit_DebugCamera");
@@ -30,7 +26,6 @@ struct PlayerTick : Player {
         rgb[2] = b;
         ctx->SetColour(rgb[0], rgb[1], rgb[2]);
     }
-    PlayerHalo *&Ring() { return *(PlayerHalo **)&halo; }
 };
 
 static inline s16 Clamp(s16 v) {
@@ -70,17 +65,17 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
             p->mustDie = 0;
             EntitySetState(p, (TickFn)&PlayerTick::StartDying);
         }
-        if (!p->Ring()) {
+        if (!p->halo) {
             if (g_pPlayerState->powerups & 1) {
-                p->Ring() = new PlayerHalo(p);
+                p->halo = new Halo(p);
                 PlayEntityPositionSound(p, FX_PICKUP_SHIELD);
-                p->Ring()->icon->p1E0 = 32;
-                AddToZOrderList(g_pGameState, p->Ring());
-                AddToXPositionList(g_pGameState, p->Ring()->icon);
+                p->halo->star->size = 32;
+                AddToZOrderList(g_pGameState, p->halo);
+                AddToXPositionList(g_pGameState, p->halo->star);
             }
         } else if (!(g_pPlayerState->powerups & 1)) {
-            p->Ring()->done = 1;
-            p->Ring() = 0;
+            p->halo->done = 1;
+            p->halo = 0;
         }
         if (!p->bird) {
             if (g_pPlayerState->powerups & 2) {

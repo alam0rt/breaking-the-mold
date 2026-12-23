@@ -1,25 +1,23 @@
 /*
  * The classes every entity is built on: EntityBase, Placed and Entity.
  *
- * @symbol _vt.10EntityBase g_EntityVtable_Destroyed
- * @symbol _vt.6Placed      g_EntityVtable_PartialDestroy
- * @symbol _vt.6Entity      g_EntityVtable_SpriteBase
- * @symbol __10EntityBases InitMenuEntityWithVtable
- * @symbol __6Placeds       InitEntityStruct
- * @symbol __6EntityUisssUc InitEntitySprite
- * @symbol __6EntityPUisss  InitEntityWithSprite
- * @symbol __9SpriteRef     ClearSpriteContextWrapper
- * @symbol __8FrameRef      ZeroEntityField
- * @symbol __11OwnedSpritesssUc PrepareSpriteVRAMSlotForContext
- * @symbol __9SpriteRefUi   InitSpriteContextWrapper
- * @symbol __11HiddenActor         InitPlayerEntity
- * @symbol _vt.11HiddenActor       D_800103AC
+ * @symbol _vt.10EntityBase       g_EntityVtable_Destroyed
+ * @symbol _vt.6Placed            g_EntityVtable_PartialDestroy
+ * @symbol _vt.6Entity            g_EntityVtable_SpriteBase
+ * @symbol __10EntityBases        InitMenuEntityWithVtable
+ * @symbol __6Placeds             InitEntityStruct
+ * @symbol __6EntityUisssUc       InitEntitySprite
+ * @symbol __6EntityPUisss        InitEntityWithSprite
+ * @symbol __9SpriteRef           ClearSpriteContextWrapper
+ * @symbol __8FrameRef            ZeroEntityField
+ * @symbol __13SpriteContextsssUc PrepareSpriteVRAMSlotForContext
+ * @symbol __9SpriteRefUi         InitSpriteContextWrapper
+ * @symbol __11HiddenActor        InitPlayerEntity
+ * @symbol _vt.11HiddenActor      D_800103AC
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "screen.hh"
-
-struct OwnedSprite : SpriteContext { OwnedSprite(s16 z, s16 w, s16 h, u8 f); };
 
 EntityBase::EntityBase(s16 z) {
     tick = 0;
@@ -154,7 +152,7 @@ void Entity::AllocOwn(s16 z, u32 id) {
     sprite.Load(id);
     s16 w = (u16)(sprite.Size().x + 3) & 0xFFFC;
     s16 h = sprite.Size().y;
-    ctx = new OwnedSprite(z, w, h, 1);
+    ctx = new SpriteContext(z, w, h, 1);
     pixelBytes = ctx->width * ctx->height;
     pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
@@ -171,7 +169,7 @@ void Entity::AllocForAll(s16 z, u32 *ids) {
         ids++;
     }
     s16 ww = (u16)(w + 3) & 0xFFFC;
-    ctx = new OwnedSprite(z, ww, h, 1);
+    ctx = new SpriteContext(z, ww, h, 1);
     pixelBytes = ctx->width * ctx->height;
     pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
@@ -211,10 +209,6 @@ void CheckEntityPointCollisionWithOffsets(Entity *e, u16 mask, u16 ev, s32 arg) 
 }
 }
 
-/* An invisible stand-in at the centre of the screen. */
-struct HiddenActor : Entity {
-    HiddenActor();
-};
 HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
     SetTick((TickFn)&Entity::Update);
     if (ctx) ctx->visible = 0;

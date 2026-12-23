@@ -1,95 +1,80 @@
 /*
- * The ending's scrolling credits, and the destructors and small functions the
- * ending's classes share.
+ * Counting up on the results screen, and destructors and small functions of
+ * the results screen and the menu.
  *
- * @symbol _vt.7Credits     D_80011E54
- * @symbol _._7Credits      EndingEntityDestroyCallback_1E54
- * @symbol _vt.5Extra       D_80011E74
- * @symbol _._5Extra        EndingEntityDestroyCallback_1E74
- * @symbol _vt.6Finale      D_80011EB4
- * @symbol _._6Finale       EndingEntityDestroyCallback
- * @symbol _._6Entity       DestroyEntityAndFreeMemory
- * @symbol _vt.5Plain       D_800120CC
- * @symbol _._5Plain        EndingEntityDestroyCallback_20CC
- * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_8007a120
+ * @symbol _vt.13ResultsScreen D_80011E54
+ * @symbol _._13ResultsScreen  EndingEntityDestroyCallback_1E54
+ * @symbol _vt.11ResultDigit   D_80011E74
+ * @symbol _._11ResultDigit    EndingEntityDestroyCallback_1E74
+ * @symbol _vt.8MenuLogo       D_80011EB4
+ * @symbol _._8MenuLogo        EndingEntityDestroyCallback
+ * @symbol _._6Entity          DestroyEntityAndFreeMemory
+ * @symbol _vt.5Plain          D_800120CC
+ * @symbol _._5Plain           EndingEntityDestroyCallback_20CC
+ * @symbol __dl__5PlainPvUi    FreeEntityNoTeardown_8007a120
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "results.hh"
+#include "menu.hh"
 
 extern "C" u8 fadeSteps[] asm("D_8009CBBC");
 
-struct Credits : Entity {
-    u8 p100[0x36]; u16 lines1; u8 p138[8]; u16 lines3, lines2, scroll; u8 p146[2]; /* 136, 140 */
-    u8 delay, done, step, p14B, stay, p14D[3]; s32 sound; /* 148, 150 */
-    ~Credits();
-    void Tick() asm("EndingTickCallback");
-    void Scroll1() asm("EndingCreditsScrollTick");
-    void Scroll2() asm("EndingCreditsScrollTick2");
-    void Scroll3() asm("EndingCreditsCompleteTick");
-    void SlideOut() asm("EndingCreditsFadeOutTick");
-};
-
-extern "C" void EndingTickCallback(Credits *e);
-
-extern "C" void EndingCreditsDelayTick(Credits *e) {
-    if (--e->delay == 0) {
-        e->SetTick((TickFn)&Credits::Scroll1);
+extern "C" void EndingCreditsDelayTick(ResultsScreen *e) {
+    if (--e->wait == 0) {
+        e->SetTick((TickFn)&ResultsScreen::AddSecrets);
         e->sound = PlaySoundEffect(0x121941C4, 0xA0, 0);
     }
-    EndingTickCallback(e);
+    e->Tick();
 }
-/* Three stretches, one line every four frames. */
-void Credits::Scroll1() {
+/* Everything found is added to the total, one point every four frames. */
+void ResultsScreen::AddSecrets() {
     if (!(g_pGameState->frame & 3)) {
-        if (lines1) { lines1--; scroll++; }
-        else SetTick((TickFn)&Credits::Scroll2);
+        if (secretPoints) { secretPoints--; total++; }
+        else SetTick((TickFn)&ResultsScreen::AddLevels);
     }
     Tick();
 }
-void Credits::Scroll2() {
+void ResultsScreen::AddLevels() {
     if (!(g_pGameState->frame & 3)) {
-        if (lines2) { lines2--; scroll++; }
-        else SetTick((TickFn)&Credits::Scroll3);
+        if (levelPoints) { levelPoints--; total++; }
+        else SetTick((TickFn)&ResultsScreen::AddLives);
     }
     Tick();
 }
-void Credits::Scroll3() {
+void ResultsScreen::AddLives() {
     if (!(g_pGameState->frame & 3)) {
-        if (lines3) { lines3--; scroll++; }
+        if (lifePoints) { lifePoints--; total++; }
         else {
             StopSPUVoice(sound);
             sound = -1;
             PlaySoundEffect(FX_PICKUP_PRESENT_BALL, 0xA0, 0);
             done = 1;
-            if (!stay) {
-                SetTick((TickFn)&Credits::SlideOut);
+            if (!ending) {
+                SetTick((TickFn)&ResultsScreen::SlideOut);
                 PlaySoundEffect(0x02990901, 0xA0, 0);
-            } else SetTick((TickFn)&Credits::Tick);
+            } else SetTick((TickFn)&ResultsScreen::Tick);
         }
     }
     Tick();
 }
-void Credits::SlideOut() {
+void ResultsScreen::SlideOut() {
     x += fadeSteps[step];
     step++;
     if (step >= 32) {
         done = 1;
-        SetTick((TickFn)&Credits::Tick);
+        SetTick((TickFn)&ResultsScreen::Tick);
     }
     Tick();
 }
 
-/* The destructors and leftovers, in ROM order. */
-struct Extra : Entity { ~Extra(); };
-struct Finale : Entity { ~Finale(); };
-struct WithState : Entity { u32 value; };
-Credits::~Credits() { }
-Extra::~Extra() { }
-extern "C" u32 GetEndingEntityStateValue_80079d74(WithState *e) { return e->value; }
-extern "C" void SetEndingEntityStateValue_80079d80(WithState *e, u32 value) { e->value = value; }
-Finale::~Finale() { }
+ResultsScreen::~ResultsScreen() { }
+ResultDigit::~ResultDigit() { }
+Pad *ResultsScreen::GetInput() { return pad; }
+void ResultsScreen::SetInput(Pad *p) { pad = p; }
+MenuLogo::~MenuLogo() { }
 extern "C" void EndingNoopCallback_80079dec(void) { }
-extern "C" u32 GetEndingEntityStateValue_80079f84(WithState *e) { return e->value; }
+Pad *OptionsMenu::GetInput() { return pad; }
 extern "C" void EndingNoopCallback_80079f90(void) { }
 extern "C" void EndingNoopCallback_80079f98(void) { }
 extern "C" void EndingNoopCallback_80079fa0(void) { }

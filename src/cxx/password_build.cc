@@ -3,9 +3,8 @@
  * and a checksum.
  */
 #include "game.hh"
-struct BitPlace { u8 byte, bit; };
+#include "password.hh"
 extern "C" {
-extern BitPlace D_8009B198[32];
 void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count) {
     u8 values[8];
     u8 now = p->p00[0];
@@ -24,7 +23,7 @@ void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count) {
     u8 n = 0;
     world = 0;
     for (u8 i = 0; i < 32; i++) {
-        if (values[D_8009B198[i].byte] >> D_8009B198[i].bit & 1) letters[n] |= 1 << world;
+        if (values[passwordBits[i].item] >> passwordBits[i].bit & 1) letters[n] |= 1 << world;
         world++;
         if (world >= 3) {
             world = 0;

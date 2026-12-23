@@ -3,8 +3,8 @@
  * and the assets of the stage being played. Below that, the sprites: finding
  * one by its number, and unpacking its frames.
  *
- * @symbol __9SpriteRef     ClearSpriteContextWrapper
- * @symbol __9SpriteRefUi   InitSpriteContextWrapper
+ * @symbol __9SpriteRef   ClearSpriteContextWrapper
+ * @symbol __9SpriteRefUi InitSpriteContextWrapper
  * @switch GetCurrentModeReservedData jtbl_800120EC
  */
 #include "game.hh"
@@ -13,7 +13,7 @@ struct Cell { u16 x, y; };
 /* Asset 100. */
 struct TileHeader {
     u8 back[4], second[4]; Cell size, start; /* 00 .. 0C */
-    u16 bigTiles, smallTiles, movingTiles, p16, flags, p1A, p1C, objects, world; /* 10 .. 20 */
+    u16 bigTiles, smallTiles, movingTiles, p16, flags, p1A, p1C, objects, secrets; /* 10 .. 20 */
 };
 /* Most assets hold several things, and start with a list of them. */
 struct Contents {
@@ -223,7 +223,7 @@ void *GetAsset101Entry(LevelData *r, u16 n) {
 Cell GetLevelDimensions(LevelData *r) { return r->tileHeader->size; }
 Cell GetSpawnPosition(LevelData *r) { return r->tileHeader->start; }
 u16 GetLevelFlags(LevelData *r) { return r->tileHeader->flags; }
-u16 GetTileHeaderWorldIndex(LevelData *r) { return r->tileHeader->world; }
+u16 GetTileHeaderWorldIndex(LevelData *r) { return r->tileHeader->secrets; }
 u16 GetTileHeaderField1A(LevelData *r) { return r->tileHeader->p1A; }
 u8 *GetTileHeaderPtr(LevelData *r) { return r->tileHeader->back; }
 u8 *GetSecondaryColorPtr(LevelData *r) { return r->tileHeader->second; }

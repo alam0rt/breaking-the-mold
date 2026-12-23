@@ -37,7 +37,6 @@ void Add1970Icons(PlayerState *p, s32 n);
 void UpdateEntityRender(Entity *e);
 }
 static inline s32 CamY() { return g_pGameState->camY; }
-struct Rgb { u8 r, g, b; };
 static inline s32 Low(s32 v) { return v - 24; }
 inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
 inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
@@ -69,7 +68,7 @@ ClayPickup::ClayPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 
     ctx->SetBlend(1);
     SetAnimationFrameIndex(this, rand() & 7);
     s32 spare[3];                           /* never used; keeps c where the ROM has it */
-    Rgb c;
+    Color c;
     SpriteContext *k = ctx;
     c.r = k->r;
     c.g = k->g;

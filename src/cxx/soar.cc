@@ -2,22 +2,22 @@
  * The Soar level: the auto-running player on the ground and in the air, its
  * launch sequence and its death.
  *
- * @symbol __6EntityUisssUc     InitEntitySprite
- * @symbol __6EntityPUisss     InitEntityWithSprite
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii   InitDebrisParticleEntity
+ * @symbol __6EntityUisssUc             InitEntitySprite
+ * @symbol __6EntityPUisss              InitEntityWithSprite
+ * @symbol _._6Entity                   DestroyEntityAndFreeMemory
+ * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __11FadeOverlay     CreateFadeOverlayEntity
- * @symbol _vt.10SoarLaunch    D_80011D74
- * @symbol __10SoarLaunchss    InitEntity_FinnSpawnCountdown
- * @symbol _._10SoarLaunch     RunnDestroyCallback_Vtable0x80011d74
- * @symbol _vt.9SoarDeath      D_80011D54
- * @symbol __9SoarDeathss      InitEntity_FinnScaledSprite
- * @symbol _._9SoarDeath       RunnDestroyCallback_Vtable0x80011d54
- * @symbol _vt.4Soar           D_80011D34
- * @symbol __4SoarP3Padss      CreateSoarPlayerEntity
- * @symbol _._4Soar            EntityDestructor_WithSPUVoiceStopAt10c
+ * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
+ * @symbol __11FadeOverlay              CreateFadeOverlayEntity
+ * @symbol _vt.10SoarLaunch             D_80011D74
+ * @symbol __10SoarLaunchss             InitEntity_FinnSpawnCountdown
+ * @symbol _._10SoarLaunch              RunnDestroyCallback_Vtable0x80011d74
+ * @symbol _vt.9SoarDeath               D_80011D54
+ * @symbol __9SoarDeathss               InitEntity_FinnScaledSprite
+ * @symbol _._9SoarDeath                RunnDestroyCallback_Vtable0x80011d54
+ * @symbol _vt.4Soar                    D_80011D34
+ * @symbol __4SoarP3Padss               CreateSoarPlayerEntity
+ * @symbol _._4Soar                     EntityDestructor_WithSPUVoiceStopAt10c
  * @const PlatformState_SetBounceAndHideSprite  D_800A5FA4
  * @const EntityEnterAnimatedIdleState          D_800A5FAC
  * @const SoarStateInit_BeginFlightMode         D_800A5FB4
@@ -34,65 +34,6 @@
 #include "events.hh"
 
 
-/* Waits, then slides off to the right. */
-struct SoarLaunch : Entity {
-    u8 countdown;                           /* 100 */
-    SoarLaunch(s16 x, s16 y);
-    void Tick() asm("FinnSpawnCountdownTickCallback");
-    void MoveRight() asm("FinnExitMoveRightTickCallback");
-};
-
-/* What is left of the player: throws debris, then ends the level. */
-struct SoarDeath : Entity {
-    s16 ScaleX(s16 v) asm("ScaleXByEntityScale");
-    s16 ScaleY(s16 v) asm("ScaleYByEntityScale");
-    void Animate() asm("ApplyAnimationPositionOffsets");
-    void Slide() asm("RunnRender_AnimOffsetWithSlide");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("RunnEvent_CutsceneDebrisAndLevel");
-    SoarDeath(s16 x, s16 y);
-};
-
-struct Soar : Entity {
-    Pad *input; s32 velX, velY, voice;      /* 100, 104, 108, 10C */
-    s16 screenX; s32 lift;                  /* 110, 114 */
-    u8 jumpTime, launchTime;                /* 118, 119 */
-    u8 airborne, jumpBuffer, nextLevel, active; /* 11A, 11B, 11C, 11D */
-    u16 leaveTimer, exitTimer;              /* 11E, 120 */
-    u8 r, g, b;                             /* 122 */
-    Soar(Pad *pad, s16 x, s16 y);
-    ~Soar();
-    s16 GroundY(u8 tile, s16 x, s16 y) asm("CalcEntityYFromTileCollision");
-    u8 NearGround(u8 tile, s16 x, s16 y, s16 at) asm("CheckEntityNearTileY");
-    void Tick() asm("PlatformTick_MainWithSoundAndTimers");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlatformEntityOnCollision");
-    s32 OnEventQueue(u16 ev, s32 arg, Entity *from) asm("PlatformEvent_CollisionAndQueue");
-    s32 OnEventDying(u16 ev, s32 arg, Entity *from) asm("PlatformEvent_QueueOnAnimReady");
-    void AdvanceX() asm("FinnAdvanceXByVelocity");
-    void Run() asm("PlatformEntityTickMoving");
-    void RunAhead() asm("PlatformSpeedRampTick");
-    void Fly() asm("RunnPhysicsAndTileCollisionTick");
-    void Tumble() asm("RunnRender_ApplyGravityAndVelocity");
-    void Steer() asm("PlatformEntityProcessInput");
-    void CheckZones() asm("PlatformEntityCheckTriggerZones");
-    void StartRun() asm("PlatformStateInit_ResumeWithSound");
-    void StopSound() asm("PlatformState_StopSound");
-    void Jump() asm("PlatformStateInit_BounceWithGravity");
-    void Fall() asm("PlatformStateInit_IdleNoGravity");
-    void Wait() asm("PlatformState_SetBounceAndHideSprite");
-    void Drop() asm("SoarStateInit_BeginFlightMode");
-    void Touchdown() asm("SoarState_BeginFlight");
-    void EnableInput() asm("PlatformState_EnablePlayerInput");
-    void Land() asm("PlatformStateInit_LandFromFlight");
-    void Die() asm("RunnEntityDamageEffect");
-    void EndLevel() asm("RunnState_DeathAdvanceLevel");
-    void Leave() asm("EntityEnterAnimatedIdleState");
-    void FadeOut() asm("PlatformStateInit_FadeAndTimer");
-    void Update() asm("EntityUpdateCallback");
-    void Animate() asm("ApplyAnimationPositionOffsets");
-    Pad *GetInput() asm("SoarGetInput");
-    void SetInput(Pad *pad) asm("SoarSetInput");
-    u8 IsSolidTile(u8 tile) asm("SoarIsSolidTile");
-};
 u32 soarSprites[] asm("D_8009CABC") = {
     SPR_KLAY_DRIVEY_RUN_NORMAL, SPR_KLAY_DRIVEY_DIE, SPR_KLAY_DRIVEY_JUMP_NORMAL, SPR_KLAY_ENTER_LEVEL,
     SPR_KLAY_DRIVEY_RUN_START, SPR_KLAY_DRIVEY_STOP, SPR_OBJECT_DRIVEY_IDLE, 0

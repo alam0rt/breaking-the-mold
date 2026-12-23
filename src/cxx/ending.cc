@@ -1,53 +1,45 @@
 /*
- * The ending screens: pictures appear one by one, then wait for a button.
+ * The screen after each level: the letters of the password appear one by one,
+ * then it waits for a button.
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "results.hh"
 extern "C" {
 extern char D_800A603C[];
 void FindSaveSlotByName(void *level, char *name);
 }
-struct Ending : Entity {
-    Pad *pad; Entity *pictures[12];         /* 100, 104 */
-    u8 shown, count; s16 p136; u8 p138[8]; s16 p140, p142, p144, p146; /* 134 .. 146 */
-    u8 wait, done, p14A[2], complete, p14D[3]; s32 voice; u16 delay; /* 148 .. 154 */
-    void Tick() asm("EndingTickCallback");
-    void Reveal() asm("EndingCreditsRevealTick");
-    void Pause() asm("EndingCreditsDelayTick");
-    void FadeOut() asm("EndingCreditsFadeOutTick");
-    void Finish() asm("TriggerEndingSequence");
-};
-void Ending::Reveal() {
+void ResultsScreen::Reveal() {
     if ((g_pGameState->frame & 3) == 0) {
-        if (shown < count) {
+        if (lettersShown < letterCount) {
             PlaySoundEffect(FX_MENU_PASSWORD, 160, 0);
-            pictures[shown]->ctx->visible = 1;
-            shown++;
+            letters[lettersShown]->ctx->visible = 1;
+            lettersShown++;
         } else {
             wait = 60;
-            SetTick((TickFn)&Ending::Pause);
+            SetTick((TickFn)&ResultsScreen::Pause);
         }
     }
     Tick();
 }
 
-void Ending::Tick() {
+void ResultsScreen::Tick() {
     u8 restart = 0;
     u8 secret = 0;
     if (delay) delay--;
     if (pad->pressed & 0x800) {
         if (done) restart = 1;
-        else Finish();
-    } else if ((pad->pressed & 0x10) && complete && g_pPlayerState->swirlyQTotal >= 48) {
+        else Skip();
+    } else if ((pad->pressed & 0x10) && ending && g_pPlayerState->swirlyQTotal >= 48) {
         if (done) {
             restart = 0;
             secret = 1;
-        } else Finish();
+        } else Skip();
     }
     if (!delay) {
         if (restart) {
             g_pGameState->nextLevel = 99;
-            if (complete) initPlayerState(g_pPlayerState);
+            if (ending) initPlayerState(g_pPlayerState);
         } else if (secret) {
             FindSaveSlotByName(&g_pGameState->level, D_800A603C);
             g_pGameState->nextLevel = 99;
@@ -56,23 +48,23 @@ void Ending::Tick() {
     EntityUpdateCallback(this);
 }
 
-void Ending::Finish() {
+void ResultsScreen::Skip() {
     done = 1;
-    if (!complete) {
-        SetTick((TickFn)&Ending::FadeOut);
+    if (!ending) {
+        SetTick((TickFn)&ResultsScreen::SlideOut);
         PlaySoundEffect(0x02990901, 160, 0);
         u8 i = 0;
         while (1) {
-            if (i >= count) break;
-            pictures[i]->ctx->visible = 1;
+            if (i >= letterCount) break;
+            letters[i]->ctx->visible = 1;
             i++;
         }
-    } else SetTick((TickFn)&Ending::Tick);
-    p136 = 0;
-    p142 = 0;
-    p140 = 0;
-    p144 = p146;
-    StopSPUVoice(voice);
-    voice = -1;
+    } else SetTick((TickFn)&ResultsScreen::Tick);
+    secretPoints = 0;
+    levelPoints = 0;
+    lifePoints = 0;
+    total = newTotal;
+    StopSPUVoice(sound);
+    sound = -1;
     PlaySoundEffect(FX_PICKUP_PRESENT_BALL, 160, 0);
 }

@@ -2,15 +2,15 @@
  * The Glide level: the player's craft, which turns, thrusts and bounces off
  * walls.
  *
- * @symbol __6EntityPUisss     InitEntityWithSprite
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
+ * @symbol __6EntityPUisss              InitEntityWithSprite
+ * @symbol _._6Entity                   DestroyEntityAndFreeMemory
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __11FadeOverlay     CreateFadeOverlayEntity
- * @symbol __8Shrapnelissii    InitShrapnel
- * @symbol _vt.5Glide          D_80011CF4
- * @symbol __5GlideP3Padss     CreateGlidePlayerEntity
- * @symbol _._5Glide           FinnEntityDestroyWithSoundCleanup
+ * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
+ * @symbol __11FadeOverlay              CreateFadeOverlayEntity
+ * @symbol __8Shrapnelissii             InitShrapnel
+ * @symbol _vt.5Glide                   D_80011CF4
+ * @symbol __5GlideP3Padss              CreateGlidePlayerEntity
+ * @symbol _._5Glide                    FinnEntityDestroyWithSoundCleanup
  * @const FinnStateInit_SetSpriteByAngle  D_800A5F84
  * @const FinnDeathExplosion              D_800A5F8C
  * @const FinnStateInit_SetTimerAndTick   D_800A5F94
@@ -21,38 +21,6 @@
 #include "effects.hh"
 
 
-struct Glide : Entity {
-    Pad *input; s32 velX, velY;             /* 100, 104, 108 */
-    s16 angle; u8 heading; s8 turn;         /* 10C, 10E, 10F */
-    u8 thrusting, turning, timer, touching; /* 110, 111, 112, 113 */
-    s32 voice;                              /* 114 */
-    u8 exitTimer, exitLevel, fading;        /* 118, 119, 11A */
-    Glide(Pad *pad, s16 x, s16 y);
-    ~Glide();
-    /* Which side of a diagonal tile the craft is on. */
-    s32 AboveRising() asm("FinnSubtileTest_SumLt16");
-    s32 BelowRising() asm("FinnSubtileTest_SumGe15");
-    s32 BelowFalling() asm("FinnSubtileTest_DiffLt16");
-    s32 AboveFalling() asm("FinnSubtileTest_DiffGe15");
-    void Tick() asm("FinnMainTickHandler");
-    void TickExit() asm("FinnTick_LevelExitCountdown");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FinnEvent_DamageToDeathExplosion");
-    s32 OnEventQueue(u16 ev, s32 arg, Entity *from) asm("FINNEventHandler_DeathExplosion");
-    s32 OnEventDying(u16 ev, s32 arg, Entity *from) asm("FinnEvent_QueueOnAnimReady");
-    void Move() asm("FinnVehicleMovementUpdate");
-    void Steer() asm("FinnHandleInput");
-    void TurnSprite() asm("FinnUpdateRotationSprite");
-    void Fly() asm("FinnStateInit_SetSpriteByAngle");
-    void Die() asm("FinnDeathExplosion");
-    void EndLevel() asm("RunnState_SetAdvanceLevelAndHide");
-    void Exit() asm("FinnStateInit_SetTimerAndTick");
-    u8 IsBouncy(u8 *tile) asm("IsTileTypeSolidOrHazard");
-    void CheckZones() asm("FinnCheckTriggerZones");
-    void Throw(u16 dir, s32 speed) asm("SpawnAngledProjectile");
-    void Update() asm("EntityUpdateCallback");
-    Pad *GetInput() asm("GetFinnStateValue_800704F0");
-    void SetInput(Pad *pad) asm("SetFinnStateValue_800704FC");
-};
 u32 glideSprites[] asm("D_8009CA34") = { GLIDE_HEADINGS, SPR_SUB_DIE, 0 };
 u32 glideHeadings[] asm("D_8009CA7C") = { GLIDE_HEADINGS };
 

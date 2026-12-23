@@ -2,33 +2,33 @@
  * Menu buttons extend Entity's three slots by seven input operations.
  * PAL stores these tables in reverse class order, 80011ED4..8001208B.
  *
- * @symbol __6EntityUisssUc InitEntitySprite
- * @symbol __6EntityPUisss InitEntityWithSprite
- * @symbol _._6Entity DestroyEntityAndFreeMemory
- * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __9SpriteRefUi InitSpriteContextWrapper
- * @symbol _vt.10MenuCursor D_800120AC
- * @symbol _vt.9Highlight D_8001208C
- * @symbol _vt.10MenuButton D_80012034
- * @symbol _vt.10PageButton D_80011FDC
- * @symbol _vt.17LevelSelectButton D_80011F84
- * @symbol _vt.15SkullIconButton D_80011F2C
- * @symbol _vt.15PasswordDisplay D_80011ED4
- * @symbol _vt.8MenuLogo D_80011EB4
- * @symbol _vt.11OptionsMenu D_80011E94
- * @symbol __17LevelSelectButtonUissP5PointUcPUcP11OptionsMenu InitMenuLevelSelectButton
- * @symbol __15SkullIconButtonssPUc InitMenuSkullIconButton
- * @symbol __15PasswordDisplayssPUcT3 InitPasswordDisplayEntity
- * @symbol __8MenuLogo InitMenuLogoEntity
- * @symbol __11OptionsMenuP3PadPUcUc InitMenuEntity
- * @symbol _._11OptionsMenu OptionsMenuDestroyCallback
- * @symbol _._15PasswordDisplay EndingEntityDestroyCallback_2034
- * @symbol _._15SkullIconButton EndingEntityDestroyCallback_2034_V2
- * @symbol _._17LevelSelectButton EndingEntityDestroyCallback_2034_V3
- * @symbol _._10PageButton EndingEntityDestroyCallback_2034_V4
- * @symbol _._10MenuButton EndingEntityDestroyCallback_2034_V5
- * @symbol _._9Highlight EndingEntityDestroyCallback_208C
- * @symbol _._10MenuCursor EndingEntityDestroyCallback_20AC
+ * @symbol __6EntityUisssUc                               InitEntitySprite
+ * @symbol __6EntityPUisss                                InitEntityWithSprite
+ * @symbol _._6Entity                                     DestroyEntityAndFreeMemory
+ * @symbol __8ParticleUiG5PointUcisUc                     InitParticleEntity
+ * @symbol __9SpriteRefUi                                 InitSpriteContextWrapper
+ * @symbol _vt.12OptionMonkey                             D_800120AC
+ * @symbol _vt.9Highlight                                 D_8001208C
+ * @symbol _vt.10MenuButton                               D_80012034
+ * @symbol _vt.10PageButton                               D_80011FDC
+ * @symbol _vt.12SliderButton                             D_80011F84
+ * @symbol _vt.12ColourButton                             D_80011F2C
+ * @symbol _vt.15PasswordDisplay                          D_80011ED4
+ * @symbol _vt.8MenuLogo                                  D_80011EB4
+ * @symbol _vt.11OptionsMenu                              D_80011E94
+ * @symbol __12SliderButtonUissP5PointUcPUcP11OptionsMenu InitMenuLevelSelectButton
+ * @symbol __12ColourButtonssPUc                          InitMenuSkullIconButton
+ * @symbol __15PasswordDisplayssPUcT3                     InitPasswordDisplayEntity
+ * @symbol __8MenuLogo                                    InitMenuLogoEntity
+ * @symbol __11OptionsMenuP3PadPUcUc                      InitMenuEntity
+ * @symbol _._11OptionsMenu                               OptionsMenuDestroyCallback
+ * @symbol _._15PasswordDisplay                           EndingEntityDestroyCallback_2034
+ * @symbol _._12ColourButton                              EndingEntityDestroyCallback_2034_V2
+ * @symbol _._12SliderButton                              EndingEntityDestroyCallback_2034_V3
+ * @symbol _._10PageButton                                EndingEntityDestroyCallback_2034_V4
+ * @symbol _._10MenuButton                                EndingEntityDestroyCallback_2034_V5
+ * @symbol _._9Highlight                                  EndingEntityDestroyCallback_208C
+ * @symbol _._12OptionMonkey                              EndingEntityDestroyCallback_20AC
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "menu.hh"
@@ -43,43 +43,22 @@ u8 D_800A6043 = 0, D_800A6045 = 0;
 extern u8 D_800A607E, D_800A607F, D_800A6080;
 struct TitleButton { s16 x, y; u8 page, p05; };
 extern TitleButton D_8009CB0C[];
-extern Point D_8009CB24[], D_8009CB38[], D_8009CB4C[], D_800A6048[];
+extern Point D_8009CB24[], D_8009CB38[], D_800A6048[];
 u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n);
 void SeekToLevelInSequence(LevelData *level, u8 which, u8 stage, u8 last);
 }
 
-struct MenuCursor : Entity {
-    u8 p100[4];
-    void Idle() asm("SetupMenuIdleAnimation");
-    MenuCursor(s16 x, s16 y) : Entity(&D_8009CBDC, 0x7D0, x, y) {
-        SetXform(&Placed::FixedX);
-        SetYform(&Placed::FixedY);
-        EntitySetState(this, (TickFn)&MenuCursor::Idle);
-    }
-};
-
-struct Highlight : Entity {
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MenuButtonCallback");
-    void Idle() asm("MenuSetEntityIdle2");
-    Highlight(s16 x, s16 y) : Entity(&D_8009CBE8, 0x7D0, x, y) {
-        SetXform(&Placed::FixedX);
-        SetYform(&Placed::FixedY);
-    }
-};
-
-struct MenuButton : Entity {
-    Highlight *highlight;                   /* 100 */
-    u8 active, p105[3];                     /* 104 */
-    MenuButton(s16 x, s16 y) : Entity(SPR_MENU_BUTTON_NAV, 0x3E8, x, y, 0) { AttachCursor(); }
-    void AttachCursor() asm("AttachCursorToButton");
-    virtual void Select() asm("MenuActivateButton");            /* 20 */
-    virtual void Deselect() asm("MenuDeactivateButton");        /* 28 */
-    virtual void Confirm(u8 start) asm("EndingNoopCallback_80079fa8");
-    virtual void Cancel() asm("Menu_PlayConfirmSound");         /* 38 */
-    virtual void Right() asm("EndingNoopCallback_80079fa0");
-    virtual void Left() asm("EndingNoopCallback_80079f98");
-    virtual void Press(u8 button) asm("EndingNoopCallback_80079f90"); /* 50 */
-};
+inline OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(&D_8009CBDC, 2000, px, py) {
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
+    EntitySetState(this, (TickFn)&OptionMonkey::Idle);
+}
+inline Highlight::Highlight(s16 px, s16 py) : Entity(&D_8009CBE8, 2000, px, py) {
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
+}
+inline MenuButton::MenuButton(s16 px, s16 py) : Entity(SPR_MENU_BUTTON_NAV, 1000, px, py, 0) { AttachCursor(); }
+inline PageButton::PageButton(s16 px, s16 py, u8 confirm, u8 cancel) : MenuButton(px, py) { back = cancel; page = confirm; }
 
 void MenuButton::AttachCursor() {
     highlight = new Highlight(x + 0x6A, y + 0xE);
@@ -94,7 +73,7 @@ void MenuButton::Select() {
     active = 1;
     h->SetEvent((EventFn)&Highlight::OnEvent);
     SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
-    h->SetQueued((TickFn)&Highlight::Idle);
+    h->SetQueued((TickFn)&Highlight::RestAfter);
 }
 
 void MenuButton::Deselect() {
@@ -103,15 +82,6 @@ void MenuButton::Deselect() {
     h->SetEvent(0);
     SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
-
-struct PageButton : MenuButton {
-    u8 page, back;                          /* 108 */
-    PageButton(s16 x, s16 y, u8 p, u8 b) : MenuButton(x, y) { back = b; page = p; }
-    void Select() asm("MenuActivateButtonWithReset");
-    void Deselect() asm("FINN_ClearSubentityState");
-    void Confirm(u8 start) asm("Menu_PlaySelectSoundIfEnabled");
-    void Cancel() asm("Menu_PlayConfirmSoundIfEnabled");
-};
 
 void PageButton::Select() {
     MenuButton::Select();
@@ -123,93 +93,51 @@ void PageButton::Deselect() {
     ctx->visible = 1;
 }
 
-/* An audio setting. The label moves along a row of points. */
-struct LevelSelectButton : MenuButton {
-    Point *points;                          /* 108 */
-    u8 count, p10D[3];
-    u8 *selection;                          /* 110 */
-    Entity *label;                          /* 114 */
-    OptionsMenu *menu;                      /* 118 */
-    LevelSelectButton(u32 sprite, s16 x, s16 y, Point *pts, u8 n, u8 *sel, OptionsMenu *m);
-    void Select() asm("MenuActivateLevelSelectButton");
-    void Deselect() asm("MenuDeactivateLevelSelectButton");
-    void Confirm(u8 start) asm("func_80075B7C");
-    void Right() asm("Menu_IncrementSelection");
-    void Left() asm("Menu_DecrementAndPlaySound");
-};
-
-LevelSelectButton::LevelSelectButton(u32 sprite, s16 x, s16 y, Point *pts, u8 n, u8 *sel, OptionsMenu *m) : MenuButton(x, y) {
-    count = n; points = pts; selection = sel; menu = m;
-    label = new Entity(sprite, 0x7D0, points[*selection].x, points[*selection].y, 0);
-    label->allocSize = 0x4B0;
-    AddEntityToSortedRenderList(g_pGameState, label);
+SliderButton::SliderButton(u32 image, s16 px, s16 py, Point *pts, u8 n, u8 *setting, OptionsMenu *m) : MenuButton(px, py) {
+    count = n; points = pts; value = setting; menu = m;
+    needle = new Entity(image, 0x7D0, points[*value].x, points[*value].y, 0);
+    needle->allocSize = 0x4B0;
+    AddEntityToSortedRenderList(g_pGameState, needle);
 }
 
-void LevelSelectButton::Select() {
+void SliderButton::Select() {
     MenuButton::Select();
     ctx->visible = 0;
 }
 
-void LevelSelectButton::Deselect() {
+void SliderButton::Deselect() {
     MenuButton::Deselect();
     ctx->visible = 1;
 }
 
-struct SkullIconButton : MenuButton {
-    u8 *selection;                          /* 108 */
-    Entity *icon;                           /* 10C */
-    SkullIconButton(s16 x, s16 y, u8 *sel);
-    void Select() asm("MenuActivateSkullIconButton");
-    void Deselect() asm("MenuDeactivateSkullIconButton");
-    void Confirm(u8 start) asm("func_80075F24");
-    void Right() asm("Menu_CycleOptionAndPlaySound");
-    void Left() asm("Menu_DecrementCounter");
-};
-
-SkullIconButton::SkullIconButton(s16 x, s16 y, u8 *sel) : MenuButton(x, y) {
-    selection = sel;
-    icon = new Entity(SPR_MENU_SKULL_ICON, 0x7D0, 0xE8, 0xAC, 0);
-    icon->ctx->SetBlend(2);
-    icon->allocSize = 0x4B0;
-    AddEntityToSortedRenderList(g_pGameState, icon);
-    SetAnimationActive(icon, 0);
-    SetAnimationFrameIndex(icon, *selection);
+ColourButton::ColourButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
+    value = setting;
+    picture = new Entity(SPR_MENU_SKULL_ICON, 0x7D0, 0xE8, 0xAC, 0);
+    picture->ctx->SetBlend(2);
+    picture->allocSize = 0x4B0;
+    AddEntityToSortedRenderList(g_pGameState, picture);
+    SetAnimationActive(picture, 0);
+    SetAnimationFrameIndex(picture, *value);
 }
 
-void SkullIconButton::Select() {
+void ColourButton::Select() {
     MenuButton::Select();
     ctx->visible = 0;
 }
 
-void SkullIconButton::Deselect() {
+void ColourButton::Deselect() {
     MenuButton::Deselect();
     ctx->visible = 1;
 }
-
-struct PasswordDisplay : MenuButton {
-    Entity *letters[12], *cursor;           /* 108, 138 */
-    u8 *count, *buttons;                    /* 13C, 140 */
-    PasswordDisplay(s16 x, s16 y, u8 *b, u8 *n);
-    void Select() asm("PasswordDigitSelectActive");
-    void Deselect() asm("PasswordDigitSelectInactive");
-    void Confirm(u8 start) asm("PasswordSubmitEventHandler");
-    void Cancel() asm("EndingNoopCallback_80079dec");
-    void Left() asm("PasswordBackspaceHandler");
-    void Press(u8 button) asm("PasswordDigitInputHandler");
-    void MoveCursor() {
-        cursor->x = D_8009CB4C[(u8)(*count % 12)].x;
-        cursor->y = D_8009CB4C[(u8)(*count % 12)].y;
-    }
-};
 
 PasswordDisplay::PasswordDisplay(s16 x, s16 y, u8 *b, u8 *n) : MenuButton(x, y) {
     buttons = b;
     count = n;
-    cursor = new Entity(SPR_OPTION_PASSWORD_CURSOR, 0x7D0, D_8009CB4C[*count % 12].x, D_8009CB4C[*count % 12].y, 0);
+    cursor = new Entity(SPR_OPTION_PASSWORD_CURSOR, 0x7D0, passwordPlaces[*count % 12].x, passwordPlaces[*count % 12].y, 0);
     cursor->ctx->visible = 0;
     AddEntityToSortedRenderList(g_pGameState, cursor);
     for (u8 i = 0; i < 12; i++) {
-        letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 0x7D0, D_8009CB4C[i].x, D_8009CB4C[i].y, 0);
+        letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 0x7D0, passwordPlaces[i].x, passwordPlaces[i].y, 0);
         AddEntityToSortedRenderList(g_pGameState, letters[i]);
         if (i < *count) SetAnimationFrameIndex(letters[i], buttons[i]);
         else letters[i]->ctx->visible = 0;
@@ -270,13 +198,6 @@ void PasswordDisplay::Press(u8 button) {
     }
 }
 
-struct MenuLogo : Entity {
-    u8 step;                                /* 100 */
-    MenuLogo();
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MenuLogoAnimEventHandler");
-    ~MenuLogo();
-};
-
 MenuLogo::MenuLogo() : Entity(D_8009CBF8, 0x44C, 0x9F, 0xA8) {
     SetEvent((EventFn)&MenuLogo::OnEvent);
     step = 0;
@@ -314,12 +235,19 @@ OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLL
     if (count) items[current]->Select();
 }
 
+OptionMonkey::~OptionMonkey() { }
+Highlight::~Highlight() { }
+MenuButton::~MenuButton() { }
+PageButton::~PageButton() { }
+SliderButton::~SliderButton() { }
+ColourButton::~ColourButton() { }
+PasswordDisplay::~PasswordDisplay() { }
 OptionsMenu::~OptionsMenu() {
     u8 page = g_pGameState->StageIndex();
     if (page > 4) page = 1;
     switch (page) {
     case 3: SaveBackgroundColour(); break;
-    case 4: SaveAudio(); break;
+    case 4: ApplyAudio(); break;
     }
 }
 
@@ -337,7 +265,7 @@ void OptionsMenu::Title() {
     AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_02, 0x7D0, 0xA0, 0xA8, 0));
     AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_03, 0x7D0, 0xA0, 0xA8, 0));
     AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_SKULL_01, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new MenuCursor(0xA0, 0xA8));
+    AddEntityToSortedRenderList(g_pGameState, new OptionMonkey(0xA0, 0xA8));
     for (u8 i = 0; i < 4; i++) Add(new PageButton(D_8009CB0C[i].x, D_8009CB0C[i].y, D_8009CB0C[i].page, 0));
     /* The logo in the middle: the first of three that this disc has. */
     u32 *id = D_8009CC08;
@@ -366,7 +294,7 @@ void OptionsMenu::Password() {
 }
 
 void OptionsMenu::SoundMode() {
-    Add(new SkullIconButton(0x5F, 0x9B, &D_800A6042));
+    Add(new ColourButton(0x5F, 0x9B, &D_800A6042));
     Add(new PageButton(0x59, 0xB7, 1, 1));
     current = 1;
 }
@@ -375,9 +303,9 @@ void OptionsMenu::Options() {
     effects = D_800A607F;
     music = D_800A6080;
     mode = D_800A607E - 1;
-    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, D_800A6048, 2, &mode, this));
-    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, D_8009CB24, 5, &music, this));
-    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, D_8009CB38, 5, &effects, this));
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, D_800A6048, 2, &mode, this));
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, D_8009CB24, 5, &music, this));
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, D_8009CB38, 5, &effects, this));
     Add(new PageButton(0x29, 0xA2, 1, 1));
     current = 3;
 }

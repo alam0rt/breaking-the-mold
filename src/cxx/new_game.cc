@@ -74,6 +74,6 @@ void GameState::Start(Pad *p) {
             }
         }
     }
-    g_pPlayerState->p04 = GetTileHeaderWorldIndex(&level);
+    g_pPlayerState->secrets = GetTileHeaderWorldIndex(&level);
     SpawnPlayerAndEntities(this);
 }

@@ -1,30 +1,30 @@
 /*
  * The heads-up display: icons and counters that slide in from the screen edge.
  *
- * @symbol __6EntityUisssUc                  InitEntitySprite
- * @symbol __6EntityPUisss                   InitEntityWithSprite
- * @symbol __10EntityBases                   InitMenuEntityWithVtable
- * @symbol _vt.6Entity                       g_EntityVtable_Destroyed
- * @symbol _vt.10EntityBase                  D_8001060C
- * @symbol _vt.7HudItem                      D_800105CC
- * @symbol _vt.8HudDigit                     D_800105AC
- * @symbol _vt.8HudPiece                     D_8001058C
- * @symbol _vt.7HudGlow                      D_8001056C
- * @symbol _vt.7HudSpin                      D_8001054C
- * @symbol _vt.8PauseArt                     D_800105EC
- * @symbol _vt.3Hud                          D_8001050C
- * @symbol _vt.8HudShade                     D_8001052C
- * @symbol __8HudDigitsssUsUsSc              InitDigitDisplayEntity
- * @symbol __8HudPiecessUiUcUc               InitHUDItemEntity
- * @symbol __7HudGlow                        InitEntity_8c510186
- * @symbol __7HudSpin                        InitTimerDisplayEntity
- * @symbol __8HudShade                       InitFadeOverlayEntity
- * @symbol _._8HudShade                      EntityDestructor_RemoveFromRenderList
- * @symbol __12ColorOverlayUcUcUcis          InitColoredOverlayEntity
- * @symbol __3HudPv                          CreateMenuEntities
- * @symbol __7HudItemsssUiUc                 InitCountdownTimerEntity
- * @symbol __8PauseArtPUis                   InitLevelTitleEntity
- * @symbol _._3Hud                           EntityDestructor_DestroyAllChildEntities
+ * @symbol __6EntityUisssUc         InitEntitySprite
+ * @symbol __6EntityPUisss          InitEntityWithSprite
+ * @symbol __10EntityBases          InitMenuEntityWithVtable
+ * @symbol _vt.6Entity              g_EntityVtable_Destroyed
+ * @symbol _vt.10EntityBase         D_8001060C
+ * @symbol _vt.7HudItem             D_800105CC
+ * @symbol _vt.8HudDigit            D_800105AC
+ * @symbol _vt.8HudPiece            D_8001058C
+ * @symbol _vt.7HudGlow             D_8001056C
+ * @symbol _vt.7HudSpin             D_8001054C
+ * @symbol _vt.8PauseArt            D_800105EC
+ * @symbol _vt.3Hud                 D_8001050C
+ * @symbol _vt.8HudShade            D_8001052C
+ * @symbol __8HudDigitsssUsUsSc     InitDigitDisplayEntity
+ * @symbol __8HudPiecessUiUcUc      InitHUDItemEntity
+ * @symbol __7HudGlow               InitEntity_8c510186
+ * @symbol __7HudSpin               InitTimerDisplayEntity
+ * @symbol __8HudShade              InitFadeOverlayEntity
+ * @symbol _._8HudShade             EntityDestructor_RemoveFromRenderList
+ * @symbol __12ColorOverlayUcUcUcis InitColoredOverlayEntity
+ * @symbol __3HudP3Pad              CreateMenuEntities
+ * @symbol __7HudItemsssUiUc        InitCountdownTimerEntity
+ * @symbol __8PauseArtPUis          InitLevelTitleEntity
+ * @symbol _._3Hud                  EntityDestructor_DestroyAllChildEntities
  * @switch EntityCollision_HUDItemActivate   jtbl_8001062C
  * @const PlatformRideComplete               D_800A5988
  * @const PlatformRideStartUp                D_800A5990
@@ -34,6 +34,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
+#include "hud.hh"
 
 extern "C" {
 void AddToZOrderList(GameState *gs, EntityBase *e);
@@ -42,109 +43,18 @@ extern u32 D_8009B174[], D_8009B180[], D_8009B18C[];
 /* This file owns the pointer, so it reaches it through $gp. */
 PlayerState *g_pPlayerState = 0;
 
-/* Slides between a shown and a hidden height. */
-struct HudItem : Entity {
-    s16 toY, fromY, deltaY, shownY, hiddenY; /* 100 .. 108 */
-    u8 duration, step; u16 timer;           /* 10A, 10B, 10C */
-    u8 shown, arrived, gone, held;          /* 10E .. 111 */
-    s32 Ignore(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
-    void Tick() asm("EntityTick_PlatformRideIdle");
-    void SlideIn() asm("PlatformRideStartUp");
-    void SlideOut() asm("PlatformRideStartDown");
-    void Stop() asm("PlatformRideComplete");
-    HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share);
-    /* Slide in while the timer runs or the item is held, then back out. */
-    void Slide() {
-        if ((timer || held) && !shown) EntitySetState(this, (TickFn)&HudItem::SlideIn);
-        else if (!timer && !held && shown) EntitySetState(this, (TickFn)&HudItem::SlideOut);
-        if (timer && !held) timer--;
-    }
-    void Move() asm("PlatformInterpolatePosition");
-    void Wake() asm("func_80027210");
-    void Hold() asm("func_80027234");
-    void Release() asm("func_80027240");
-    ~HudItem();
-};
-/* One decimal place of a counter that counts towards its new value. */
-struct HudDigit : HudItem {
-    u16 value, target, place; u8 countdown; s8 shift; u16 baseX; /* 114 .. 11C */
-    void Tick() asm("EntityTick_DigitDisplayUpdate");
-    void Show() asm("UpdateDigitDisplay");
-    void CountTo(u16 n) { target = n; }
-    void SetNow(u16 n) { value = n; }
-    HudDigit(s16 px, s16 inY, s16 outY, u16 n, u16 unit, s8 s);
-    ~HudDigit();
-};
-/* One of up to three pieces of a set. */
-struct HudPiece : HudItem {
-    u8 have, target, index, countdown;      /* 114 .. 117 */
-    void Tick() asm("EntityTick_HUDItemUpdate");
-    void Show() asm("UpdateHUDItemVisibility");
-    void CountTo(u16 n) { target = n; }
-    void SetNow(u16 n) { have = n; }
-    HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i);
-    ~HudPiece();
-};
-struct HudGlow : HudItem {
-    void Tick() asm("PlatformOscillateWithBobbingTick");
-    HudGlow();
-    ~HudGlow();
-};
-struct HudSpin : HudItem {
-    void Tick() asm("PlatformOscillateWithRotationTick");
-    HudSpin();
-    ~HudSpin();
-};
-struct ColorOverlay : Drawable {
-    u8 p10[0x34];
-    HEAP_DELETE
-    ColorOverlay(u8 r, u8 g, u8 b, s32 mode, s16 depth);
-    ~ColorOverlay();
-};
-/* Darkens the screen behind the pause menu. */
-struct HudShade : EntityBase {
-    ColorOverlay *overlay; u8 on, p21[3];   /* 1C, 20 */
-    HudShade();
-    void Lift() { on = 1; overlay->visible = 0; }
-    void Flush() asm("TriggerFadeTransition");
-    ~HudShade();
-};
-struct PauseArt : Entity {
-    u8 p100, p101;
-    void Grow() asm("EntityTick_ScaleFadeOut");
-    void Shrink() asm("EntityTick_ScaleFadeIn");
-    void Appear() asm("SetEntityScaleFadeOut");
-    void Vanish() asm("SetEntityScaleFadeIn");
-    PauseArt(u32 *sprites, s16 py);
-    ~PauseArt();
-};
-struct Hud : EntityBase {
-    void *input;                            /* 1C */
-    HudItem *a[9], *b[3], *c[3], *d[13];    /* 20, 44, 50, 5C */
-    HudShade *shade;                        /* 90 */
-    PauseArt *e[3];                         /* 94 */
-    u8 option, confirming, flags[11];       /* A0, A1, A2: which groups are up */
-    void Tick() asm("HUD_UpdateVisibilityWrapper");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_HUDItemActivate");
-    void PauseOn() asm("ShowPauseMenuHUD");
-    void PauseOff() asm("HidePauseMenuHUD");
-    void Refresh() asm("UpdateHUDEntityVisibility");
-    Hud(void *pad);
-    ~Hud();
-};
-
 PauseArt::PauseArt(u32 *sprites, s16 py) : Entity(sprites, 10010, 160, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     active = 0;
     ctx->SetBlend(1);
-    p101 = 1;
+    hidden = 1;
 }
 
 /* Grow to full size over twenty frames. */
 void PauseArt::Grow() {
-    p101 = 0;
-    if (--p100) {
+    hidden = 0;
+    if (--left) {
         SetSize(baseScaleX + 0xCCC);
     } else {
         SetSize(0x10000);
@@ -154,24 +64,24 @@ void PauseArt::Grow() {
 }
 /* Shrink to nothing over twenty frames. */
 void PauseArt::Shrink() {
-    if (--p100) {
+    if (--left) {
         SetSize(baseScaleX - 0xCCC);
     } else {
         SetSize(0);
         SetTick((TickFn)&Entity::Update);
-        p101 = 1;
+        hidden = 1;
     }
     Update();
 }
 void PauseArt::Appear() {
     SetTick((TickFn)&PauseArt::Grow);
     SetSize(0);
-    p100 = 20;
+    left = 20;
 }
 void PauseArt::Vanish() {
     SetTick((TickFn)&PauseArt::Shrink);
     SetSize(0x10000);
-    p100 = 20;
+    left = 20;
 }
 
 HudItem::HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share) : Entity(id, 10000, px, outY, share) {
@@ -386,60 +296,60 @@ void HudShade::Flush() {
     if (on) g_pGameState->Send(EV_GAME, 1, (Entity *)this);
 }
 
-Hud::Hud(void *pad) : EntityBase(30000) {
+Hud::Hud(Pad *p) : EntityBase(30000) {
     SpriteContext *sc;
-    input = pad;
+    pad = p;
     SetTick((TickFn)&Hud::Tick);
     SetEvent((EventFn)&Hud::OnEvent);
-    a[0] = new HudItem(24, 22, -32, SPR_OBJECT_BALL_COLLECT_ONE, 1);
-    a[0]->ctx->SetBlend(1);
-    a[1] = new HudDigit(37, 32, -32, g_pPlayerState->orbs, 10, 0);
-    a[2] = new HudDigit(49, 32, -32, g_pPlayerState->orbs, 0, 12);
-    a[3] = new HudItem(280, 15, -32, SPR_PREFIX_ONE_UP, 1);
-    a[4] = new HudDigit(255, 32, -32, g_pPlayerState->lives, 10, 0);
-    a[5] = new HudDigit(267, 32, -32, g_pPlayerState->lives, 0, 0);
-    a[3]->pF6 = 0;
-    sc = a[3]->ctx;
+    clay = new HudItem(24, 22, -32, SPR_OBJECT_BALL_COLLECT_ONE, 1);
+    clay->ctx->SetBlend(1);
+    clayTens = new HudDigit(37, 32, -32, g_pPlayerState->orbs, 10, 0);
+    clayOnes = new HudDigit(49, 32, -32, g_pPlayerState->orbs, 0, 12);
+    life = new HudItem(280, 15, -32, SPR_PREFIX_ONE_UP, 1);
+    lifeTens = new HudDigit(255, 32, -32, g_pPlayerState->lives, 10, 0);
+    lifeOnes = new HudDigit(267, 32, -32, g_pPlayerState->lives, 0, 0);
+    life->pF6 = 0;
+    sc = life->ctx;
     sc->seeThrough = 0;
-    a[6] = new HudItem(152, 22, -32, SPR_OBJECT_BALL_SHOOT, 1);
-    a[6]->ctx->SetBlend(1);
-    a[7] = new HudDigit(146, 40, -32, g_pPlayerState->bullets, 10, 0);
-    a[8] = new HudDigit(158, 40, -32, g_pPlayerState->bullets, 0, 6);
+    bullet = new HudItem(152, 22, -32, SPR_OBJECT_BALL_SHOOT, 1);
+    bullet->ctx->SetBlend(1);
+    bulletTens = new HudDigit(146, 40, -32, g_pPlayerState->bullets, 10, 0);
+    bulletOnes = new HudDigit(158, 40, -32, g_pPlayerState->bullets, 0, 6);
     for (u8 i = 0; i < 3; i++) {
-        b[i] = new HudPiece(96, i * 16 + 22, SPR_OBJECT_1970S_LEVEL, g_pPlayerState->icons1970, i);
-        c[i] = new HudPiece(208, i * 20 + 28, SPR_OBJECT_CURLY_BONUS_EXIT, g_pPlayerState->swirlyQs, i);
+        icons1970[i] = new HudPiece(96, i * 16 + 22, SPR_OBJECT_1970S_LEVEL, g_pPlayerState->icons1970, i);
+        swirlyQs[i] = new HudPiece(208, i * 20 + 28, SPR_OBJECT_CURLY_BONUS_EXIT, g_pPlayerState->swirlyQs, i);
     }
-    d[0] = new HudItem(24, 200, SCREEN->h + 32, SPR_PROJECTILE_PHOENIX_FLY, 1);
-    d[0]->SetSize(0x8000);
-    d[1] = new HudDigit(37, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 10, 0);
-    d[2] = new HudDigit(49, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 0, 12);
-    d[4] = new HudGlow;
-    d[3] = new HudItem(14, 136, SCREEN->h + 32, SPR_PREFIX_ONE_UP, 1);
-    d[3]->pF6 = 0;
-    sc = d[3]->ctx;
+    phoenixHand = new HudItem(24, 200, SCREEN->h + 32, SPR_PROJECTILE_PHOENIX_FLY, 1);
+    phoenixHand->SetSize(0x8000);
+    phoenixTens = new HudDigit(37, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 10, 0);
+    phoenixOnes = new HudDigit(49, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 0, 12);
+    phartHead = new HudGlow;
+    phartBody = new HudItem(14, 136, SCREEN->h + 32, SPR_PREFIX_ONE_UP, 1);
+    phartBody->pF6 = 0;
+    sc = phartBody->ctx;
     sc->Setup(0, 0x20, 0x60, 0x30, 10010);
-    d[5] = new HudDigit(37, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 10, 0);
-    d[6] = new HudDigit(49, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 0, 12);
-    d[7] = new HudSpin;
-    d[8] = new HudDigit(255, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 10, 0);
-    d[9] = new HudDigit(267, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 0, 0);
-    d[10] = new HudItem(280, 136, SCREEN->h + 32, SPR_PREFIX_WILLIE, 1);
-    d[11] = new HudDigit(255, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 10, 0);
-    d[12] = new HudDigit(267, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 0, 0);
-    e[0] = new PauseArt(D_8009B174, 120);
-    e[1] = new PauseArt(D_8009B180, 120);
-    e[2] = new PauseArt(D_8009B18C, 120);
-    flags[1] = 0;
-    flags[2] = 0;
-    flags[3] = 0;
-    flags[4] = 0;
-    flags[5] = 0;
-    flags[6] = 0;
-    flags[7] = 0;
-    flags[8] = 0;
-    flags[9] = 0;
-    flags[0] = 0;
-    flags[10] = 0;
+    phartTens = new HudDigit(37, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 10, 0);
+    phartOnes = new HudDigit(49, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 0, 12);
+    enema = new HudSpin;
+    enemaTens = new HudDigit(255, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 10, 0);
+    enemaOnes = new HudDigit(267, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 0, 0);
+    willie = new HudItem(280, 136, SCREEN->h + 32, SPR_PREFIX_WILLIE, 1);
+    willieTens = new HudDigit(255, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 10, 0);
+    willieOnes = new HudDigit(267, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 0, 0);
+    title = new PauseArt(D_8009B174, 120);
+    choices[0] = new PauseArt(D_8009B180, 120);
+    choices[1] = new PauseArt(D_8009B18C, 120);
+    up[HUD_CLAY] = 0;
+    up[HUD_LIVES] = 0;
+    up[HUD_BULLETS] = 0;
+    up[HUD_ICONS_1970] = 0;
+    up[HUD_SWIRLY_QS] = 0;
+    up[HUD_PHOENIX_HANDS] = 0;
+    up[HUD_PHART_HEADS] = 0;
+    up[HUD_ENEMAS] = 0;
+    up[HUD_WILLIES] = 0;
+    up[HUD_PAUSE] = 0;
+    up[HUD_HELD] = 0;
 }
 
 static inline void Hide(Entity *e) { RemoveFromRenderList(g_pGameState, e->ctx); }
@@ -449,132 +359,132 @@ void Hud::Tick() { Refresh(); }
 
 /* Take away what has slid out; pass the counters on to what is still there. */
 void Hud::Refresh() {
-    if (flags[0] && e[0]->p101) {
-        Hide(e[0]); Stop(e[0]);
-        Hide(e[1]); Stop(e[1]);
-        Hide(e[2]); Stop(e[2]);
-        flags[0] = 0;
+    if (up[HUD_PAUSE] && title->hidden) {
+        Hide(title); Stop(title);
+        Hide(choices[0]); Stop(choices[0]);
+        Hide(choices[1]); Stop(choices[1]);
+        up[HUD_PAUSE] = 0;
     }
-    if (flags[1]) {
-        if (a[0]->gone) {
-            Hide(a[0]);
-            Hide(a[1]);
-            Hide(a[2]);
-            Stop(a[0]);
-            Stop(a[1]);
-            Stop(a[2]);
-            flags[1] = 0;
+    if (up[HUD_CLAY]) {
+        if (clay->gone) {
+            Hide(clay);
+            Hide(clayTens);
+            Hide(clayOnes);
+            Stop(clay);
+            Stop(clayTens);
+            Stop(clayOnes);
+            up[HUD_CLAY] = 0;
         } else {
-            ((HudDigit *)a[1])->CountTo(g_pPlayerState->orbs);
-            ((HudDigit *)a[2])->CountTo(g_pPlayerState->orbs);
+            clayTens->CountTo(g_pPlayerState->orbs);
+            clayOnes->CountTo(g_pPlayerState->orbs);
         }
     }
-    if (flags[2]) {
-        if (a[3]->gone) {
-            Hide(a[3]);
-            Hide(a[4]);
-            Hide(a[5]);
-            Stop(a[3]);
-            Stop(a[4]);
-            Stop(a[5]);
-            flags[2] = 0;
+    if (up[HUD_LIVES]) {
+        if (life->gone) {
+            Hide(life);
+            Hide(lifeTens);
+            Hide(lifeOnes);
+            Stop(life);
+            Stop(lifeTens);
+            Stop(lifeOnes);
+            up[HUD_LIVES] = 0;
         } else {
-            ((HudDigit *)a[4])->CountTo(g_pPlayerState->lives);
-            ((HudDigit *)a[5])->CountTo(g_pPlayerState->lives);
+            lifeTens->CountTo(g_pPlayerState->lives);
+            lifeOnes->CountTo(g_pPlayerState->lives);
         }
     }
-    if (flags[3]) {
-        if (a[6]->gone) {
-            Hide(a[6]);
-            Hide(a[7]);
-            Hide(a[8]);
-            Stop(a[6]);
-            Stop(a[7]);
-            Stop(a[8]);
-            flags[3] = 0;
+    if (up[HUD_BULLETS]) {
+        if (bullet->gone) {
+            Hide(bullet);
+            Hide(bulletTens);
+            Hide(bulletOnes);
+            Stop(bullet);
+            Stop(bulletTens);
+            Stop(bulletOnes);
+            up[HUD_BULLETS] = 0;
         } else {
-            ((HudDigit *)a[7])->CountTo(g_pPlayerState->bullets);
-            ((HudDigit *)a[8])->CountTo(g_pPlayerState->bullets);
+            bulletTens->CountTo(g_pPlayerState->bullets);
+            bulletOnes->CountTo(g_pPlayerState->bullets);
         }
     }
-    if (flags[4]) {
-        if (b[0]->gone) {
+    if (up[HUD_ICONS_1970]) {
+        if (icons1970[0]->gone) {
             for (u8 i = 0; i < 3; i++) {
-                Hide(b[i]);
-                Stop(b[i]);
+                Hide(icons1970[i]);
+                Stop(icons1970[i]);
             }
-            flags[4] = 0;
+            up[HUD_ICONS_1970] = 0;
         } else {
-            for (u8 i = 0; i < 3; i++) ((HudPiece *)b[i])->CountTo(g_pPlayerState->icons1970);
+            for (u8 i = 0; i < 3; i++) icons1970[i]->CountTo(g_pPlayerState->icons1970);
         }
     }
-    if (flags[5]) {
-        if (c[0]->gone) {
+    if (up[HUD_SWIRLY_QS]) {
+        if (swirlyQs[0]->gone) {
             for (u8 i = 0; i < 3; i++) {
-                Hide(c[i]);
-                Stop(c[i]);
+                Hide(swirlyQs[i]);
+                Stop(swirlyQs[i]);
             }
-            flags[5] = 0;
+            up[HUD_SWIRLY_QS] = 0;
         } else {
-            for (u8 i = 0; i < 3; i++) ((HudPiece *)c[i])->CountTo(g_pPlayerState->swirlyQs);
+            for (u8 i = 0; i < 3; i++) swirlyQs[i]->CountTo(g_pPlayerState->swirlyQs);
         }
     }
-    if (flags[6]) {
-        if (d[0]->gone) {
-            Hide(d[0]);
-            Hide(d[1]);
-            Hide(d[2]);
-            Stop(d[0]);
-            Stop(d[1]);
-            Stop(d[2]);
-            flags[6] = 0;
+    if (up[HUD_PHOENIX_HANDS]) {
+        if (phoenixHand->gone) {
+            Hide(phoenixHand);
+            Hide(phoenixTens);
+            Hide(phoenixOnes);
+            Stop(phoenixHand);
+            Stop(phoenixTens);
+            Stop(phoenixOnes);
+            up[HUD_PHOENIX_HANDS] = 0;
         } else {
-            ((HudDigit *)d[1])->CountTo(g_pPlayerState->phoenixHands);
-            ((HudDigit *)d[2])->CountTo(g_pPlayerState->phoenixHands);
+            phoenixTens->CountTo(g_pPlayerState->phoenixHands);
+            phoenixOnes->CountTo(g_pPlayerState->phoenixHands);
         }
     }
-    if (flags[7]) {
-        if (d[3]->gone) {
-            Hide(d[3]);
-            Hide(d[4]);
-            Hide(d[5]);
-            Hide(d[6]);
-            Stop(d[3]);
-            Stop(d[4]);
-            Stop(d[5]);
-            Stop(d[6]);
-            flags[7] = 0;
+    if (up[HUD_PHART_HEADS]) {
+        if (phartBody->gone) {
+            Hide(phartBody);
+            Hide(phartHead);
+            Hide(phartTens);
+            Hide(phartOnes);
+            Stop(phartBody);
+            Stop(phartHead);
+            Stop(phartTens);
+            Stop(phartOnes);
+            up[HUD_PHART_HEADS] = 0;
         } else {
-            ((HudDigit *)d[5])->CountTo(g_pPlayerState->phartHeads);
-            ((HudDigit *)d[6])->CountTo(g_pPlayerState->phartHeads);
+            phartTens->CountTo(g_pPlayerState->phartHeads);
+            phartOnes->CountTo(g_pPlayerState->phartHeads);
         }
     }
-    if (flags[8]) {
-        if (d[7]->gone) {
-            Hide(d[7]);
-            Hide(d[8]);
-            Hide(d[9]);
-            Stop(d[7]);
-            Stop(d[8]);
-            Stop(d[9]);
-            flags[8] = 0;
+    if (up[HUD_ENEMAS]) {
+        if (enema->gone) {
+            Hide(enema);
+            Hide(enemaTens);
+            Hide(enemaOnes);
+            Stop(enema);
+            Stop(enemaTens);
+            Stop(enemaOnes);
+            up[HUD_ENEMAS] = 0;
         } else {
-            ((HudDigit *)d[8])->CountTo(g_pPlayerState->universeEnemas);
-            ((HudDigit *)d[9])->CountTo(g_pPlayerState->universeEnemas);
+            enemaTens->CountTo(g_pPlayerState->universeEnemas);
+            enemaOnes->CountTo(g_pPlayerState->universeEnemas);
         }
     }
-    if (flags[9]) {
-        if (d[10]->gone) {
-            Hide(d[10]);
-            Hide(d[11]);
-            Hide(d[12]);
-            Stop(d[10]);
-            Stop(d[11]);
-            Stop(d[12]);
-            flags[9] = 0;
+    if (up[HUD_WILLIES]) {
+        if (willie->gone) {
+            Hide(willie);
+            Hide(willieTens);
+            Hide(willieOnes);
+            Stop(willie);
+            Stop(willieTens);
+            Stop(willieOnes);
+            up[HUD_WILLIES] = 0;
         } else {
-            ((HudDigit *)d[11])->CountTo(g_pPlayerState->superWillies);
-            ((HudDigit *)d[12])->CountTo(g_pPlayerState->superWillies);
+            willieTens->CountTo(g_pPlayerState->superWillies);
+            willieOnes->CountTo(g_pPlayerState->superWillies);
         }
     }
 }
@@ -583,98 +493,98 @@ void Hud::Refresh() {
 s32 Hud::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_COUNTER) {
         switch (arg) {
-        case 1:
-            if (!flags[1]) {
-                AddEntityToSortedRenderList(g_pGameState, a[0]);
-                AddEntityToSortedRenderList(g_pGameState, a[1]);
-                AddEntityToSortedRenderList(g_pGameState, a[2]);
-                flags[1] = 1;
+        case HUD_CLAY:
+            if (!up[HUD_CLAY]) {
+                AddEntityToSortedRenderList(g_pGameState, clay);
+                AddEntityToSortedRenderList(g_pGameState, clayTens);
+                AddEntityToSortedRenderList(g_pGameState, clayOnes);
+                up[HUD_CLAY] = 1;
             }
-            a[0]->Wake();
-            a[1]->Wake();
-            a[2]->Wake();
+            clay->Wake();
+            clayTens->Wake();
+            clayOnes->Wake();
             break;
-        case 2:
-            if (!flags[2]) {
-                AddEntityToSortedRenderList(g_pGameState, a[3]);
-                AddEntityToSortedRenderList(g_pGameState, a[4]);
-                AddEntityToSortedRenderList(g_pGameState, a[5]);
-                flags[2] = 1;
+        case HUD_LIVES:
+            if (!up[HUD_LIVES]) {
+                AddEntityToSortedRenderList(g_pGameState, life);
+                AddEntityToSortedRenderList(g_pGameState, lifeTens);
+                AddEntityToSortedRenderList(g_pGameState, lifeOnes);
+                up[HUD_LIVES] = 1;
             }
-            a[3]->Wake();
-            a[4]->Wake();
-            a[5]->Wake();
+            life->Wake();
+            lifeTens->Wake();
+            lifeOnes->Wake();
             break;
-        case 3:
-            if (!flags[3]) {
-                AddEntityToSortedRenderList(g_pGameState, a[6]);
-                AddEntityToSortedRenderList(g_pGameState, a[7]);
-                AddEntityToSortedRenderList(g_pGameState, a[8]);
-                flags[3] = 1;
+        case HUD_BULLETS:
+            if (!up[HUD_BULLETS]) {
+                AddEntityToSortedRenderList(g_pGameState, bullet);
+                AddEntityToSortedRenderList(g_pGameState, bulletTens);
+                AddEntityToSortedRenderList(g_pGameState, bulletOnes);
+                up[HUD_BULLETS] = 1;
             }
-            a[6]->Wake();
-            a[7]->Wake();
-            a[8]->Wake();
+            bullet->Wake();
+            bulletTens->Wake();
+            bulletOnes->Wake();
             break;
-        case 4:
-            if (!flags[4]) {
-                for (u8 i = 0; i < 3; i++) AddEntityToSortedRenderList(g_pGameState, b[i]);
-                flags[4] = 1;
+        case HUD_ICONS_1970:
+            if (!up[HUD_ICONS_1970]) {
+                for (u8 i = 0; i < 3; i++) AddEntityToSortedRenderList(g_pGameState, icons1970[i]);
+                up[HUD_ICONS_1970] = 1;
             }
-            for (u8 i = 0; i < 3; i++) b[i]->Wake();
+            for (u8 i = 0; i < 3; i++) icons1970[i]->Wake();
             break;
-        case 5:
-            if (!flags[5]) {
-                for (u8 i = 0; i < 3; i++) AddEntityToSortedRenderList(g_pGameState, c[i]);
-                flags[5] = 1;
+        case HUD_SWIRLY_QS:
+            if (!up[HUD_SWIRLY_QS]) {
+                for (u8 i = 0; i < 3; i++) AddEntityToSortedRenderList(g_pGameState, swirlyQs[i]);
+                up[HUD_SWIRLY_QS] = 1;
             }
-            for (u8 i = 0; i < 3; i++) c[i]->Wake();
+            for (u8 i = 0; i < 3; i++) swirlyQs[i]->Wake();
             break;
-        case 6:
-            if (!flags[6]) {
-                AddEntityToSortedRenderList(g_pGameState, d[0]);
-                AddEntityToSortedRenderList(g_pGameState, d[1]);
-                AddEntityToSortedRenderList(g_pGameState, d[2]);
-                flags[6] = 1;
+        case HUD_PHOENIX_HANDS:
+            if (!up[HUD_PHOENIX_HANDS]) {
+                AddEntityToSortedRenderList(g_pGameState, phoenixHand);
+                AddEntityToSortedRenderList(g_pGameState, phoenixTens);
+                AddEntityToSortedRenderList(g_pGameState, phoenixOnes);
+                up[HUD_PHOENIX_HANDS] = 1;
             }
-            d[0]->Wake();
-            d[1]->Wake();
-            d[2]->Wake();
+            phoenixHand->Wake();
+            phoenixTens->Wake();
+            phoenixOnes->Wake();
             break;
-        case 7:
-            if (!flags[7]) {
-                AddEntityToSortedRenderList(g_pGameState, d[3]);
-                AddEntityToSortedRenderList(g_pGameState, d[4]);
-                AddEntityToSortedRenderList(g_pGameState, d[5]);
-                AddEntityToSortedRenderList(g_pGameState, d[6]);
-                flags[7] = 1;
+        case HUD_PHART_HEADS:
+            if (!up[HUD_PHART_HEADS]) {
+                AddEntityToSortedRenderList(g_pGameState, phartBody);
+                AddEntityToSortedRenderList(g_pGameState, phartHead);
+                AddEntityToSortedRenderList(g_pGameState, phartTens);
+                AddEntityToSortedRenderList(g_pGameState, phartOnes);
+                up[HUD_PHART_HEADS] = 1;
             }
-            d[3]->Wake();
-            d[4]->Wake();
-            d[5]->Wake();
-            d[6]->Wake();
+            phartBody->Wake();
+            phartHead->Wake();
+            phartTens->Wake();
+            phartOnes->Wake();
             break;
-        case 8:
-            if (!flags[8]) {
-                AddEntityToSortedRenderList(g_pGameState, d[7]);
-                AddEntityToSortedRenderList(g_pGameState, d[8]);
-                AddEntityToSortedRenderList(g_pGameState, d[9]);
-                flags[8] = 1;
+        case HUD_ENEMAS:
+            if (!up[HUD_ENEMAS]) {
+                AddEntityToSortedRenderList(g_pGameState, enema);
+                AddEntityToSortedRenderList(g_pGameState, enemaTens);
+                AddEntityToSortedRenderList(g_pGameState, enemaOnes);
+                up[HUD_ENEMAS] = 1;
             }
-            d[7]->Wake();
-            d[8]->Wake();
-            d[9]->Wake();
+            enema->Wake();
+            enemaTens->Wake();
+            enemaOnes->Wake();
             break;
-        case 9:
-            if (!flags[9]) {
-                AddEntityToSortedRenderList(g_pGameState, d[10]);
-                AddEntityToSortedRenderList(g_pGameState, d[11]);
-                AddEntityToSortedRenderList(g_pGameState, d[12]);
-                flags[9] = 1;
+        case HUD_WILLIES:
+            if (!up[HUD_WILLIES]) {
+                AddEntityToSortedRenderList(g_pGameState, willie);
+                AddEntityToSortedRenderList(g_pGameState, willieTens);
+                AddEntityToSortedRenderList(g_pGameState, willieOnes);
+                up[HUD_WILLIES] = 1;
             }
-            d[10]->Wake();
-            d[11]->Wake();
-            d[12]->Wake();
+            willie->Wake();
+            willieTens->Wake();
+            willieOnes->Wake();
             break;
         }
     }
@@ -682,216 +592,216 @@ s32 Hud::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 
 void Hud::PauseOn() {
-    AddEntityToSortedRenderList(g_pGameState, e[0]);
-    AddEntityToSortedRenderList(g_pGameState, e[1]);
-    AddEntityToSortedRenderList(g_pGameState, e[2]);
-    option = 0;
-    confirming = 0;
-    e[1]->ctx->SetColour(0x80, 0x80, 0x80);
-    e[2]->ctx->SetColour(0x40, 0x40, 0x40);
-    e[0]->Appear();
-    e[1]->Appear();
-    e[2]->Appear();
-    flags[0] = 1;
+    AddEntityToSortedRenderList(g_pGameState, title);
+    AddEntityToSortedRenderList(g_pGameState, choices[0]);
+    AddEntityToSortedRenderList(g_pGameState, choices[1]);
+    choice = 0;
+    asking = 0;
+    choices[0]->ctx->SetColour(0x80, 0x80, 0x80);
+    choices[1]->ctx->SetColour(0x40, 0x40, 0x40);
+    title->Appear();
+    choices[0]->Appear();
+    choices[1]->Appear();
+    up[HUD_PAUSE] = 1;
     shade = new HudShade;
     AddToZOrderList(g_pGameState, shade);
-    if (!flags[1]) {
-        AddEntityToSortedRenderList(g_pGameState, a[0]);
-        AddEntityToSortedRenderList(g_pGameState, a[1]);
-        AddEntityToSortedRenderList(g_pGameState, a[2]);
-        ((HudDigit *)a[1])->SetNow(g_pPlayerState->orbs);
-        ((HudDigit *)a[2])->SetNow(g_pPlayerState->orbs);
-        flags[1] = 1;
+    if (!up[HUD_CLAY]) {
+        AddEntityToSortedRenderList(g_pGameState, clay);
+        AddEntityToSortedRenderList(g_pGameState, clayTens);
+        AddEntityToSortedRenderList(g_pGameState, clayOnes);
+        clayTens->SetNow(g_pPlayerState->orbs);
+        clayOnes->SetNow(g_pPlayerState->orbs);
+        up[HUD_CLAY] = 1;
     } else {
-        AddToZOrderList(g_pGameState, a[0]);
-        AddToZOrderList(g_pGameState, a[1]);
-        AddToZOrderList(g_pGameState, a[2]);
+        AddToZOrderList(g_pGameState, clay);
+        AddToZOrderList(g_pGameState, clayTens);
+        AddToZOrderList(g_pGameState, clayOnes);
     }
-    if (!flags[2]) {
-        AddEntityToSortedRenderList(g_pGameState, a[3]);
-        AddEntityToSortedRenderList(g_pGameState, a[4]);
-        AddEntityToSortedRenderList(g_pGameState, a[5]);
-        ((HudDigit *)a[4])->SetNow(g_pPlayerState->lives);
-        ((HudDigit *)a[5])->SetNow(g_pPlayerState->lives);
-        flags[2] = 1;
+    if (!up[HUD_LIVES]) {
+        AddEntityToSortedRenderList(g_pGameState, life);
+        AddEntityToSortedRenderList(g_pGameState, lifeTens);
+        AddEntityToSortedRenderList(g_pGameState, lifeOnes);
+        lifeTens->SetNow(g_pPlayerState->lives);
+        lifeOnes->SetNow(g_pPlayerState->lives);
+        up[HUD_LIVES] = 1;
     } else {
-        AddToZOrderList(g_pGameState, a[3]);
-        AddToZOrderList(g_pGameState, a[4]);
-        AddToZOrderList(g_pGameState, a[5]);
+        AddToZOrderList(g_pGameState, life);
+        AddToZOrderList(g_pGameState, lifeTens);
+        AddToZOrderList(g_pGameState, lifeOnes);
     }
-    if (!flags[3]) {
-        AddEntityToSortedRenderList(g_pGameState, a[6]);
-        AddEntityToSortedRenderList(g_pGameState, a[7]);
-        AddEntityToSortedRenderList(g_pGameState, a[8]);
-        ((HudDigit *)a[7])->SetNow(g_pPlayerState->bullets);
-        ((HudDigit *)a[8])->SetNow(g_pPlayerState->bullets);
-        flags[3] = 1;
+    if (!up[HUD_BULLETS]) {
+        AddEntityToSortedRenderList(g_pGameState, bullet);
+        AddEntityToSortedRenderList(g_pGameState, bulletTens);
+        AddEntityToSortedRenderList(g_pGameState, bulletOnes);
+        bulletTens->SetNow(g_pPlayerState->bullets);
+        bulletOnes->SetNow(g_pPlayerState->bullets);
+        up[HUD_BULLETS] = 1;
     } else {
-        AddToZOrderList(g_pGameState, a[6]);
-        AddToZOrderList(g_pGameState, a[7]);
-        AddToZOrderList(g_pGameState, a[8]);
+        AddToZOrderList(g_pGameState, bullet);
+        AddToZOrderList(g_pGameState, bulletTens);
+        AddToZOrderList(g_pGameState, bulletOnes);
     }
-    if (!flags[4]) {
+    if (!up[HUD_ICONS_1970]) {
         for (u8 i = 0; i < 3; i++) {
-            AddEntityToSortedRenderList(g_pGameState, b[i]);
-            ((HudPiece *)b[i])->SetNow(g_pPlayerState->icons1970);
+            AddEntityToSortedRenderList(g_pGameState, icons1970[i]);
+            icons1970[i]->SetNow(g_pPlayerState->icons1970);
         }
-        flags[4] = 1;
+        up[HUD_ICONS_1970] = 1;
     } else {
-        for (u8 i = 0; i < 3; i++) AddToZOrderList(g_pGameState, b[i]);
+        for (u8 i = 0; i < 3; i++) AddToZOrderList(g_pGameState, icons1970[i]);
     }
-    if (!flags[5]) {
+    if (!up[HUD_SWIRLY_QS]) {
         for (u8 i = 0; i < 3; i++) {
-            AddEntityToSortedRenderList(g_pGameState, c[i]);
-            ((HudPiece *)c[i])->SetNow(g_pPlayerState->swirlyQs);
+            AddEntityToSortedRenderList(g_pGameState, swirlyQs[i]);
+            swirlyQs[i]->SetNow(g_pPlayerState->swirlyQs);
         }
-        flags[5] = 1;
+        up[HUD_SWIRLY_QS] = 1;
     } else {
-        for (u8 i = 0; i < 3; i++) AddToZOrderList(g_pGameState, c[i]);
+        for (u8 i = 0; i < 3; i++) AddToZOrderList(g_pGameState, swirlyQs[i]);
     }
-    if (!flags[6]) {
-        AddEntityToSortedRenderList(g_pGameState, d[0]);
-        AddEntityToSortedRenderList(g_pGameState, d[1]);
-        AddEntityToSortedRenderList(g_pGameState, d[2]);
-        ((HudDigit *)d[1])->SetNow(g_pPlayerState->phoenixHands);
-        ((HudDigit *)d[2])->SetNow(g_pPlayerState->phoenixHands);
-        flags[6] = 1;
+    if (!up[HUD_PHOENIX_HANDS]) {
+        AddEntityToSortedRenderList(g_pGameState, phoenixHand);
+        AddEntityToSortedRenderList(g_pGameState, phoenixTens);
+        AddEntityToSortedRenderList(g_pGameState, phoenixOnes);
+        phoenixTens->SetNow(g_pPlayerState->phoenixHands);
+        phoenixOnes->SetNow(g_pPlayerState->phoenixHands);
+        up[HUD_PHOENIX_HANDS] = 1;
     } else {
-        AddToZOrderList(g_pGameState, d[0]);
-        AddToZOrderList(g_pGameState, d[1]);
-        AddToZOrderList(g_pGameState, d[2]);
+        AddToZOrderList(g_pGameState, phoenixHand);
+        AddToZOrderList(g_pGameState, phoenixTens);
+        AddToZOrderList(g_pGameState, phoenixOnes);
     }
-    if (!flags[7]) {
-        AddEntityToSortedRenderList(g_pGameState, d[3]);
-        AddEntityToSortedRenderList(g_pGameState, d[4]);
-        AddEntityToSortedRenderList(g_pGameState, d[5]);
-        AddEntityToSortedRenderList(g_pGameState, d[6]);
-        ((HudDigit *)d[5])->SetNow(g_pPlayerState->phartHeads);
-        ((HudDigit *)d[6])->SetNow(g_pPlayerState->phartHeads);
-        flags[7] = 1;
+    if (!up[HUD_PHART_HEADS]) {
+        AddEntityToSortedRenderList(g_pGameState, phartBody);
+        AddEntityToSortedRenderList(g_pGameState, phartHead);
+        AddEntityToSortedRenderList(g_pGameState, phartTens);
+        AddEntityToSortedRenderList(g_pGameState, phartOnes);
+        phartTens->SetNow(g_pPlayerState->phartHeads);
+        phartOnes->SetNow(g_pPlayerState->phartHeads);
+        up[HUD_PHART_HEADS] = 1;
     } else {
-        AddToZOrderList(g_pGameState, d[3]);
-        AddToZOrderList(g_pGameState, d[4]);
-        AddToZOrderList(g_pGameState, d[5]);
-        AddToZOrderList(g_pGameState, d[6]);
+        AddToZOrderList(g_pGameState, phartBody);
+        AddToZOrderList(g_pGameState, phartHead);
+        AddToZOrderList(g_pGameState, phartTens);
+        AddToZOrderList(g_pGameState, phartOnes);
     }
-    if (!flags[8]) {
-        AddEntityToSortedRenderList(g_pGameState, d[7]);
-        AddEntityToSortedRenderList(g_pGameState, d[8]);
-        AddEntityToSortedRenderList(g_pGameState, d[9]);
-        ((HudDigit *)d[8])->SetNow(g_pPlayerState->universeEnemas);
-        ((HudDigit *)d[9])->SetNow(g_pPlayerState->universeEnemas);
-        flags[8] = 1;
+    if (!up[HUD_ENEMAS]) {
+        AddEntityToSortedRenderList(g_pGameState, enema);
+        AddEntityToSortedRenderList(g_pGameState, enemaTens);
+        AddEntityToSortedRenderList(g_pGameState, enemaOnes);
+        enemaTens->SetNow(g_pPlayerState->universeEnemas);
+        enemaOnes->SetNow(g_pPlayerState->universeEnemas);
+        up[HUD_ENEMAS] = 1;
     } else {
-        AddToZOrderList(g_pGameState, d[7]);
-        AddToZOrderList(g_pGameState, d[8]);
-        AddToZOrderList(g_pGameState, d[9]);
+        AddToZOrderList(g_pGameState, enema);
+        AddToZOrderList(g_pGameState, enemaTens);
+        AddToZOrderList(g_pGameState, enemaOnes);
     }
-    if (!flags[9]) {
-        AddEntityToSortedRenderList(g_pGameState, d[10]);
-        AddEntityToSortedRenderList(g_pGameState, d[11]);
-        AddEntityToSortedRenderList(g_pGameState, d[12]);
-        ((HudDigit *)d[11])->SetNow(g_pPlayerState->superWillies);
-        ((HudDigit *)d[12])->SetNow(g_pPlayerState->superWillies);
-        flags[9] = 1;
+    if (!up[HUD_WILLIES]) {
+        AddEntityToSortedRenderList(g_pGameState, willie);
+        AddEntityToSortedRenderList(g_pGameState, willieTens);
+        AddEntityToSortedRenderList(g_pGameState, willieOnes);
+        willieTens->SetNow(g_pPlayerState->superWillies);
+        willieOnes->SetNow(g_pPlayerState->superWillies);
+        up[HUD_WILLIES] = 1;
     } else {
-        AddToZOrderList(g_pGameState, d[10]);
-        AddToZOrderList(g_pGameState, d[11]);
-        AddToZOrderList(g_pGameState, d[12]);
+        AddToZOrderList(g_pGameState, willie);
+        AddToZOrderList(g_pGameState, willieTens);
+        AddToZOrderList(g_pGameState, willieOnes);
     }
-    a[0]->Hold();
-    a[1]->Hold();
-    a[2]->Hold();
-    a[3]->Hold();
-    a[4]->Hold();
-    a[5]->Hold();
-    a[6]->Hold();
-    a[7]->Hold();
-    a[8]->Hold();
+    clay->Hold();
+    clayTens->Hold();
+    clayOnes->Hold();
+    life->Hold();
+    lifeTens->Hold();
+    lifeOnes->Hold();
+    bullet->Hold();
+    bulletTens->Hold();
+    bulletOnes->Hold();
     for (u8 i = 0; i < 3; i++) {
-        b[i]->Hold();
-        c[i]->Hold();
+        icons1970[i]->Hold();
+        swirlyQs[i]->Hold();
     }
-    d[0]->Hold();
-    d[1]->Hold();
-    d[2]->Hold();
-    d[3]->Hold();
-    d[4]->Hold();
-    d[5]->Hold();
-    d[6]->Hold();
-    d[7]->Hold();
-    d[8]->Hold();
-    d[9]->Hold();
-    d[10]->Hold();
-    d[11]->Hold();
-    d[12]->Hold();
-    flags[10] = 1;
+    phoenixHand->Hold();
+    phoenixTens->Hold();
+    phoenixOnes->Hold();
+    phartBody->Hold();
+    phartHead->Hold();
+    phartTens->Hold();
+    phartOnes->Hold();
+    enema->Hold();
+    enemaTens->Hold();
+    enemaOnes->Hold();
+    willie->Hold();
+    willieTens->Hold();
+    willieOnes->Hold();
+    up[HUD_HELD] = 1;
 }
 
 void Hud::PauseOff() {
     shade->Lift();
-    e[0]->Vanish();
-    e[1]->Vanish();
-    e[2]->Vanish();
-    a[0]->Release();
-    a[1]->Release();
-    a[2]->Release();
-    a[3]->Release();
-    a[4]->Release();
-    a[5]->Release();
-    a[6]->Release();
-    a[7]->Release();
-    a[8]->Release();
+    title->Vanish();
+    choices[0]->Vanish();
+    choices[1]->Vanish();
+    clay->Release();
+    clayTens->Release();
+    clayOnes->Release();
+    life->Release();
+    lifeTens->Release();
+    lifeOnes->Release();
+    bullet->Release();
+    bulletTens->Release();
+    bulletOnes->Release();
     for (u8 i = 0; i < 3; i++) {
-        b[i]->Release();
-        c[i]->Release();
+        icons1970[i]->Release();
+        swirlyQs[i]->Release();
     }
-    d[0]->Release();
-    d[1]->Release();
-    d[2]->Release();
-    d[3]->Release();
-    d[4]->Release();
-    d[5]->Release();
-    d[6]->Release();
-    d[7]->Release();
-    d[8]->Release();
-    d[9]->Release();
-    d[10]->Release();
-    d[11]->Release();
-    d[12]->Release();
-    flags[10] = 0;
+    phoenixHand->Release();
+    phoenixTens->Release();
+    phoenixOnes->Release();
+    phartBody->Release();
+    phartHead->Release();
+    phartTens->Release();
+    phartOnes->Release();
+    enema->Release();
+    enemaTens->Release();
+    enemaOnes->Release();
+    willie->Release();
+    willieTens->Release();
+    willieOnes->Release();
+    up[HUD_HELD] = 0;
 }
 
 Hud::~Hud() {
-    delete a[0];
-    delete a[1];
-    delete a[2];
-    delete a[3];
-    delete a[4];
-    delete a[5];
-    delete a[6];
-    delete a[7];
-    delete a[8];
+    delete clay;
+    delete clayTens;
+    delete clayOnes;
+    delete life;
+    delete lifeTens;
+    delete lifeOnes;
+    delete bullet;
+    delete bulletTens;
+    delete bulletOnes;
     for (u8 i = 0; i < 3; i++) {
-        delete b[i];
-        delete c[i];
+        delete icons1970[i];
+        delete swirlyQs[i];
     }
-    delete d[0];
-    delete d[1];
-    delete d[2];
-    delete d[3];
-    delete d[4];
-    delete d[5];
-    delete d[6];
-    delete d[7];
-    delete d[8];
-    delete d[9];
-    delete d[10];
-    delete d[11];
-    delete d[12];
-    delete e[0];
-    delete e[1];
-    delete e[2];
+    delete phoenixHand;
+    delete phoenixTens;
+    delete phoenixOnes;
+    delete phartBody;
+    delete phartHead;
+    delete phartTens;
+    delete phartOnes;
+    delete enema;
+    delete enemaTens;
+    delete enemaOnes;
+    delete willie;
+    delete willieTens;
+    delete willieOnes;
+    delete title;
+    delete choices[0];
+    delete choices[1];
 }
 
 extern "C" {
@@ -899,9 +809,9 @@ void ResetPlayerCollectibles(PlayerState *p) {
     g_pPlayerState->small = 0;
     p->powerups &= ~2;
     for (s16 i = 0; i < 10; i++) {
-        if (p->worlds[i]) {
-            p->p05++;
-            p->worlds[i] = 0;
+        if (p->secretSeen[i]) {
+            p->secretsFound++;
+            p->secretSeen[i] = 0;
         }
     }
 }

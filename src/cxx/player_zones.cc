@@ -91,9 +91,9 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     }
     default:
         if (zone - 50 < 10) {
-            u8 world = zone - 50;
-            if (!g_pPlayerState->worlds[world]) {
-                g_pPlayerState->worlds[world] = 1;
+            u8 secret = zone - 50;
+            if (!g_pPlayerState->secretSeen[secret]) {
+                g_pPlayerState->secretSeen[secret] = 1;
                 PlayEntityPositionSound(p, FX_PICKUP_SECRET_AREA);
             }
         } else if (!p->keepTint) {

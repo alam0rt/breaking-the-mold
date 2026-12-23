@@ -11,19 +11,20 @@
  */
 /*
  * @const PlayerState_ClearBounceAndShooting D_800A5F1C
- * @symbol __8ParticleUiG5PointUcisUc  InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __4ShotssUciUi             InitScaledEntityWithSprite
  */
 /*
- * @symbol __10MenuEntityi   InitMenuEntityWithVtable
- * @symbol __4Stari          InitHUDIconEntity
- * @symbol _vt.4Halo         D_800117A4
- * @symbol __4HaloP6Entity   CreateHaloEntity
+ * @symbol __10EntityBases            InitMenuEntityWithVtable
+ * @symbol __4Stari                   InitHUDIconEntity
+ * @symbol _vt.4Halo                  D_800117A4
+ * @symbol __4HaloP6Entity            CreateHaloEntity
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"
+#include "player_parts.hh"
 
 extern "C" void PlayerCallback_RidingPlatformPhysics(Player *e) {
     u8 t0, t1, t2, t3, t4;
@@ -357,27 +358,9 @@ void PlayerStateInit_Jump(Player *p) {
 }
 }
 
-struct MenuEntity : EntityBase { MenuEntity(s32 z); };
-
-/* Callbacks are typed as Entity members, but Halo is only an EntityBase. */
-struct HaloCallbacks : Entity { void Follow() asm("FinnSubentityUpdatePositionFromParent"); };
-
-/* The halo that follows its owner; the constructor places it at the top of the owner's box. */
-struct Halo : MenuEntity {
-    Entity *owner;                          /* 1C */
-    s16 x, y;                               /* 20, 22 */
-    Star *star;                          /* 24 */
-    s32 p28;
-    u8 done;                                /* 2C */
-    void SetTick(TickFn f) { tick = f; }
-    void Place() asm("FinnRenderCallback_ProjectToScreen");
-    void Flush() asm("FinnDispatchGsEventOnFlag");
-    Halo(Entity *o);
-};
-
-Halo::Halo(Entity *o) : MenuEntity(0x3E9) {
+Halo::Halo(Entity *o) : EntityBase(1001) {
     owner = o;
-    SetTick((TickFn)&HaloCallbacks::Follow);
+    SetTick((TickFn)&Halo::Follow);
     star = new Star(0);
     star->moving = 1;
     x = owner->x;

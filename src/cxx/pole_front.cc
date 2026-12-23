@@ -3,13 +3,7 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
-struct PoleFront : Entity {
-    Player *player;                         /* 100 */
-    void Tick() asm("ClimbPoleTackOnTickCallback");
-    void ShowFrame(s16 f) { if (frame != f) SetAnimationFrameIndex(this, f); }
-    void SetGhost(u8 v) { ctx->ghost = v; }
-    void SetTint(u8 r, u8 g, u8 b) { ctx->SetColour(r, g, b); }
-};
+#include "player_parts.hh"
 void PoleFront::Tick() {
     flipX = player->flipX;
     x = player->x;

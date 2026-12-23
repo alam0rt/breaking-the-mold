@@ -20,6 +20,9 @@
 #include "screen.hh"
 #include "effects.hh"
 #include "object.hh"
+#include "vehicle.hh"
+#include "results.hh"
+#include "hud.hh"
 
 
 extern "C" {
@@ -114,14 +117,6 @@ void SpawnOnScreenEntities(GameState *gs);
 void EntityTickLoopWithCamera(GameState *gs);
 u8 SetupAndStartLevel(GameState *gs, u8 which);
 }
-
-struct Controlled : Entity { Pad *pad; };
-struct Finn : Controlled { u8 p104[0x10]; Finn(Pad *pad, s16 x, s16 y); };
-struct ResultsScreen : Controlled { u8 p104[0x54]; ResultsScreen(Pad *pad, u8 last); };
-struct Runn : Controlled { u8 p104[0xC]; Runn(Pad *pad, s16 x, s16 y); };
-struct Soar : Controlled { u8 p104[0x24]; Soar(Pad *pad, s16 x, s16 y); };
-struct Glide : Controlled { u8 p104[0x18]; Glide(Pad *pad, s16 x, s16 y); };
-struct Hud : EntityBase { u8 p1C[0x94]; Hud(Pad *pad); };
 
 static inline void UploadSounds(LevelData *level) {
     UploadAudioToSPU(GetAsset601Ptr(level), GetAsset602Ptr(level), GetAsset601Size(level));
@@ -338,7 +333,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         sign->ctx->SetBlend(1);
         AddEntityToSortedRenderList(gs, sign);
     }
-    g_pPlayerState->p04 += GetTileHeaderWorldIndex(&gs->level);
+    g_pPlayerState->secrets += GetTileHeaderWorldIndex(&gs->level);
     bool normal = !(GetLevelFlags(&gs->level) & 0x200) && !(GetLevelFlags(&gs->level) & 0x2000);
     if (normal) ResetPlayerUnlocksByLevel(g_pPlayerState, GetCurrentLevelAssetIndex(&g_pGameState->level));
     SpawnPlayerAndEntities(gs);
@@ -363,12 +358,12 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         if (!gs->pool) gs->pool = AllocateFromHeap(g_pBlbHeapBase, 4, 0x100, 0);
         ClearEntityPoolArray(gs);
     }
-    Controlled *e;
+    Entity *e;
     if (GetLevelFlags(&gs->level) & 0x400) {
         gs->look.x = 0;
         gs->look.y = -80;
         e = new Finn(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
-        e->pad = gs->pad;
+        ((Finn *)e)->input = gs->pad;
         gs->lead.x = 0;
         gs->lead.y = 0;
         gs->lookAhead = 0;
@@ -377,15 +372,15 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     } else if (GetLevelFlags(&gs->level) & 0x200) {
         gs->look.x = 0;
         gs->look.y = 0;
-        e = (Controlled *)(Entity *)new OptionsMenu(D_800A5964, gs->password, gs->menuStage);
-        e->pad = gs->pad;
+        e = new OptionsMenu(D_800A5964, gs->password, gs->menuStage);
+        ((OptionsMenu *)e)->pad = gs->pad;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
     } else if (GetLevelFlags(&gs->level) & 0x2000) {
         gs->look.x = 0;
         gs->look.y = 0;
         e = new ResultsScreen(D_800A5964, gs->bossPlayer);
-        e->pad = gs->pad;
+        ((ResultsScreen *)e)->pad = gs->pad;
         gs->lead.x = 0;
         gs->lead.y = 0;
         gs->lookAhead = 0;
@@ -395,14 +390,14 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         gs->look.x = 40;
         gs->look.y = -48;
         e = new Runn(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
-        e->pad = gs->pad;
+        ((Runn *)e)->input = gs->pad;
         gs->player = e;
         SetCameraPositionDirect(gs, 0, 0);
     } else if (GetLevelFlags(&gs->level) & 0x10) {
         gs->look.x = 40;
         gs->look.y = -96;
         e = new Soar(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y - 0x80);
-        e->pad = gs->pad;
+        ((Soar *)e)->input = gs->pad;
         gs->player = e;
         AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
         SetCameraPositionDirect(gs, 0, 0x80);
@@ -410,7 +405,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         gs->look.x = 0;
         gs->look.y = 0;
         e = new Glide(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y);
-        e->pad = gs->pad;
+        ((Glide *)e)->input = gs->pad;
         gs->lead.x = 0;
         gs->lead.y = 0;
         gs->lookAhead = 0;
@@ -419,8 +414,8 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     } else {
         gs->look.x = 40;
         gs->look.y = -48;
-        e = (Controlled *)new Player(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y, !((GetLevelFlags(&gs->level) >> 12) & 1));
-        e->pad = gs->pad;
+        e = new Player(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y, !((GetLevelFlags(&gs->level) >> 12) & 1));
+        ((Player *)e)->pInput = gs->pad;
         gs->player = e;
         if (!gs->resumed && !(GetLevelFlags(&gs->level) & 0x1000)) {
             AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y, 0));

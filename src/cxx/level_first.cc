@@ -1,60 +1,47 @@
 /*
  * Reading the first part of a level from the disc.
  */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
+#include "level_data.hh"
 struct Asset { u32 type, size, offset; };
 struct AssetList { u16 count, p02; Asset assets[1]; };
-struct LevelEntry { u16 sector, sectors; u8 p04[4]; u32 second; u8 p0C[0x64]; };
-struct Extra { u16 sector, sectors; };
-struct DiscHeader {
-    LevelEntry levels[26]; u8 pB60[0xECC - 0xB60]; Extra extras[26]; u8 pF34[2];
-    u8 kinds[0x5C], slots[0x5C];            /* F36, F92 */
-};
-struct Level {
-    void *f00, *f04, *f08, *f0C, *f10, *f14, *f18, *f1C, *f20, *f24, *f28, *f2C, *f30, *f34, *f38, *f3C, *f40, *f44, *f48, *f4C, *f50, *f54, *f58;
-    DiscHeader *header; u8 place, p61[3];   /* 5C, 60 */
-    u8 (*read)(u16 sector, u16 sectors, void *to); /* 64 */
-    AssetList *first; u8 *second;           /* 68, 6C */
-    void *sprites, *sounds; u32 soundSize; void *soundSettings; /* 70, 74, 78, 7C */
-};
 extern "C" {
-void LoadAssetContainer(Level *l, s32 a, s32 b);
-u8 LevelDataParser(Level *l, void *to) {
-    DiscHeader *h = l->header;
-    s32 place = l->place;
-    l->first = 0; l->second = 0; l->sprites = 0; l->sounds = 0; l->soundSize = 0; l->soundSettings = 0;
-    l->f00 = 0; l->f04 = 0; l->f08 = 0; l->f20 = 0; l->f24 = 0; l->f0C = 0; l->f10 = 0; l->f2C = 0;
-    l->f14 = 0; l->f18 = 0; l->f1C = 0; l->f28 = 0; l->f38 = 0; l->f3C = 0; l->f34 = 0; l->f30 = 0;
-    l->f40 = 0; l->f44 = 0; l->f48 = 0; l->f4C = 0; l->f50 = 0; l->f54 = 0; l->f58 = 0;
-    u8 kind = ((u8 *)h + place)[0xF36];
-    if (kind > 2) {
+void LoadAssetContainer(LevelData *l, s32 stage, s32 first);
+u8 LevelDataParser(LevelData *l, void *to) {
+    Header *h = l->header;
+    s32 step = l->step;
+    l->primary = 0; l->secondary = 0; l->sprites = 0; l->sounds = 0; l->soundsSize = 0; l->palette = 0;
+    l->stage = 0; l->tileHeader = 0; l->vramSlots = 0; l->palettes = 0; l->paletteAnims = 0; l->tilemaps = 0; l->layers = 0; l->tileAttributes = 0;
+    l->tilePixels = 0; l->tilePalettes = 0; l->tileFlags = 0; l->animatedTiles = 0; l->spawns = 0; l->zones = 0; l->vehicle = 0; l->animOffsets = 0;
+    l->stageSprites = 0; l->stageSpritesSize = 0; l->stageSounds = 0; l->stageSoundsSize = 0; l->stagePalette = 0; l->demo = 0; l->demoSize = 0;
+    u8 kind = h->stepKind[step];
+    if (kind > STEP_CREDITS) {
         u16 sector = 0, sectors = 0;
-        u8 slot = ((u8 *)h + place)[0xF92];
+        u8 slot = h->stepArg[step];
         switch (kind) {
-        case 3:
+        case STEP_LEVEL:
             sector = h->levels[slot].sector;
             sectors = h->levels[slot].sectors;
             break;
-        case 6:
-            sector = h->extras[slot].sector;
-            sectors = h->extras[slot].sectors;
+        case STEP_AGAIN:
+            sector = h->bonus[slot].sector;
+            sectors = h->bonus[slot].sectors;
             break;
         }
         if (!l->read(sector, sectors, to)) return 0;
-        l->first = (AssetList *)to;
-        if (l->header->kinds[l->place] == 3) l->second = (u8 *)to + l->header->levels[slot].second;
-        else l->second = 0;
-        AssetList *list = l->first;
+        l->primary = (AssetList *)to;
+        if (l->header->stepKind[l->step] == STEP_LEVEL) l->secondary = (u8 *)to + l->header->levels[slot].secondOffset;
+        else l->secondary = 0;
+        AssetList *list = l->primary;
         for (u16 i = 0; i < list->count; i++) {
-            u8 *data = (u8 *)l->first + list->assets[i].offset;
+            u8 *data = (u8 *)l->primary + list->assets[i].offset;
             u32 size = list->assets[i].size;
             switch (list->assets[i].type) {
             case 600: l->sprites = data; break;
-            case 601: l->sounds = data; l->soundSize = size; break;
-            case 602: l->soundSettings = data; break;
+            case 601: l->sounds = data; l->soundsSize = size; break;
+            case 602: l->palette = data; break;
             }
         }
-        if (l->header->kinds[l->place] != 3) LoadAssetContainer(l, 1, 1);
+        if (l->header->stepKind[l->step] != STEP_LEVEL) LoadAssetContainer(l, 1, 1);
         return 1;
     }
     return 0;

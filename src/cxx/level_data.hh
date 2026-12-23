@@ -10,7 +10,7 @@
 struct LevelEntry {                         /* 70 bytes, hex */
     u16 sector, sectors;                    /* 00 */
     u32 bufferSize;                         /* 04 */
-    u8 p08[4], index, hasPassword, p0E, p0F; /* 0C */
+    u32 secondOffset; u8 index, hasPassword, p0E, p0F; /* 0C */
     /* One of each for every stage. */
     u16 stageSize[6], p1C;                  /* 10: in units of 32 bytes */
     u16 secondSector[6], p2A, secondSectors[6], p38; /* 1E, 2C */
@@ -26,7 +26,7 @@ struct Header {
     LevelEntry levels[26];
     MovieEntry movies[13];                  /* B60 */
     SectorEntry sectors[32];                /* CCC: loading screens and the like */
-    u8 pECC[0x4C]; CreditsEntry credits[2]; /* F18 */
+    struct { u16 sector, sectors; } bonus[19]; CreditsEntry credits[2]; /* F18 */
     u8 stepCount, levelCount, movieCount, sectorCount, pF34[2]; /* F30 */
     u8 stepKind[0x5C], stepArg[0x6E];       /* F36, F92 */
 };

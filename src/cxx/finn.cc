@@ -21,27 +21,6 @@
 #include "shot.hh"
 
 
-struct Finn : Entity {
-    Pad *input; Entity *driver; s32 velX; u8 hurt; s32 voice; /* 100, 104, 108, 10C, 110 */
-    Finn(Pad *pad, s16 x, s16 y);
-    ~Finn();
-    void Tick() asm("FinnMainTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FINN_CollisionHandler");
-    s32 OnEventHurt(u16 ev, s32 arg, Entity *from) asm("FinnCollisionEventHandler");
-    s32 OnEventJump(u16 ev, s32 arg, Entity *from) asm("FinnCollisionEventHandler_Alt");
-    s32 OnEventDying(u16 ev, s32 arg, Entity *from) asm("FinnDamageEventHandler");
-    void Move() asm("FINN_ApplyHorizontalVelocity");
-    void Steer() asm("FinnStateIdle");
-    void Drive() asm("FinnState_Spawn");
-    void Hurt() asm("FinnSetTurnState");
-    void Jump() asm("FinnSetInitState");
-    void Die() asm("FinnSetActiveState");
-    void EndLevel() asm("FinnAnimationEndCallback");
-    void Update() asm("EntityUpdateCallback");
-    Pad *GetInput() asm("FinnGetInput");
-    void SetInput(Pad *pad) asm("FinnSetInput");
-
-};
 u32 finnSprites[] asm("D_8009CAEC") = {
     SPR_KLAY_CAR_DRIVE, SPR_KLAY_CAR_CATCH, SPR_KLAY_CAR_SHOOT, SPR_KLAY_CAR_EXPLODE, 0
 };

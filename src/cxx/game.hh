@@ -20,13 +20,17 @@ typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
 
+/* A recording: which buttons, for how many frames. */
+struct PadStep { u16 buttons, frames; };
 struct Pad {
-    u16 held, pressed; u8 recordActive, playing, p06[2];
-    u16 *frameCount; void *replay; u16 index, timer; /* 08, 0C, 10, 12 */
+    u16 held, pressed; u8 recording, playing, p06[2];
+    u16 *count; PadStep *steps; u16 index, timer; /* 08, 0C, 10, 12 */
     Pad();
 };
 struct PlayerState {
-    u8 p00[2]; u16 total; u8 p04, p05, worlds[10], p10;
+    u8 p00[2]; u16 total;
+    u8 secrets, secretsFound, secretSeen[10]; /* 04: of this level */
+    u8 levelsDone;                          /* 10 */
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
     u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
     u8 small, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
@@ -203,7 +207,7 @@ struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
     void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 pF0, pF1, pF2, newF0, newF1, newF2, pF6, sharedPixels, pF8, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, pFE, pFF;
-    Entity(s16 order) asm("InitFullEntityWithAnimation");
+    Entity(s16 z);
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
@@ -218,10 +222,15 @@ struct Entity : Placed {
     void StepSequence() asm("StepAnimationSequence");
     void SetQueued(TickFn f) { queued = f; }
 };
+/* An invisible stand-in at the centre of the screen, where a level has no player. */
+struct HiddenActor : Entity {
+    HiddenActor();
+    ~HiddenActor();
+};
 struct Player : Entity {
     Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
     u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *poleFront; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headSmall, p155; s16 runTicks; u8 deathLoops, mustDie, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165; u16 wakeTimer;
-    struct Halo { u8 p[0x2C]; u8 done; } *halo; struct PlayerBird *bird; u8 drifting, p171[3]; s32 soundHandle; u8 dying, glowStep, trailStep, blastStep, loops, tintHold, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 leadX, leadY, headLeadX, headLeadY; u8 keepTint, afterimages, tiny, fireHeads, levelExit, gameMode;
+    struct Halo *halo; struct PlayerBird *bird; u8 drifting, p171[3]; s32 soundHandle; u8 dying, glowStep, trailStep, blastStep, loops, tintHold, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 leadX, leadY, headLeadX, headLeadY; u8 keepTint, afterimages, tiny, fireHeads, levelExit, gameMode;
     Player(Pad *p, s16 px, s16 py, u8 hidden);
     void SetInput(TickFn f) { input = f; }
     void SetHandlers(TickFn t, EventFn e, TickFn i, TickFn r) { SetTick(t); SetEvent(e); SetInput(i); SetRender(r); }

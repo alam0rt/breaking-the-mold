@@ -4,7 +4,7 @@
  *
  * @switch PlayerProcessBounceCollision D_80011844
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __6TackOnP6Player InitClimbPoleTackOnEntity
+ * @symbol __9PoleFrontP6Player       InitClimbPoleTackOnEntity
  * @const PlayerState_ClearShooting D_800A5F04
  * @const PlayerState_ClearBounceFlag D_800A5F14
  * @const PlayerState_PhartHeadComplete D_800A5F44
@@ -26,6 +26,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "player_parts.hh"
 extern "C" {
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 void ClearEntityStateFlag(void *e);
@@ -33,7 +34,6 @@ void PlayerFireProjectile(Player *p);
 void SendMessageToPlayerVariant(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
 extern Point D_8009C2E0[];
 }
-struct TackOn : Entity { s32 p100; TackOn(Player *p); };
 static inline u8 Wall(u8 tile) { return tile == 0x65; }
 struct StatePlayer : Player {
     /* states */
@@ -255,7 +255,7 @@ void StatePlayer::ChuteClose() {
 }
 void StatePlayer::PoleLand() {
     if (!poleFront) {
-        poleFront = new TackOn(this);
+        poleFront = new PoleFront(this);
         AddEntityToSortedRenderList(g_pGameState, poleFront);
     }
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnPoleQueue, (TickFn)&StatePlayer::PoleInput, (TickFn)&StatePlayer::PoleMove);

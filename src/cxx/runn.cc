@@ -1,18 +1,18 @@
 /*
  * The Runn level: the auto-running player and its death.
  *
- * @symbol __6EntityUisssUc     InitEntitySprite
- * @symbol __6EntityPUisss     InitEntityWithSprite
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii   InitDebrisParticleEntity
+ * @symbol __6EntityUisssUc             InitEntitySprite
+ * @symbol __6EntityPUisss              InitEntityWithSprite
+ * @symbol _._6Entity                   DestroyEntityAndFreeMemory
+ * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __4ShotssUciUi      InitScaledEntityWithSprite
- * @symbol _vt.4Runn           D_80011DB4
- * @symbol __4RunnP3Padss      CreateRunnPlayerEntity
- * @symbol _._4Runn            EntityDestructor_WithSPUStopAndFree
- * @symbol _vt.9RunnDeath      D_80011DD4
- * @symbol __9RunnDeathss      InitScaledSpriteEntity
- * @symbol _._9RunnDeath       DestroyEntityWithFlags
+ * @symbol __4ShotssUciUi               InitScaledEntityWithSprite
+ * @symbol _vt.4Runn                    D_80011DB4
+ * @symbol __4RunnP3Padss               CreateRunnPlayerEntity
+ * @symbol _._4Runn                     EntityDestructor_WithSPUStopAndFree
+ * @symbol _vt.9RunnDeath               D_80011DD4
+ * @symbol __9RunnDeathss               InitScaledSpriteEntity
+ * @symbol _._9RunnDeath                DestroyEntityWithFlags
  * @const RunnSetIdleState     D_800A5FFC
  * @const RunnSetActiveState   D_800A6004
  * @const RunnSetInitState     D_800A600C
@@ -21,32 +21,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-/* What is left of the player: throws debris, then ends the level. */
-struct RunnDeath : Entity {
-    void Animate() asm("ApplyAnimationPositionOffsets");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("BossCollision_SpawnDebrisAndLayers");
-    RunnDeath(s16 x, s16 y);
-};
-
-struct Runn : Entity {
-    Pad *input; s32 velY; u8 shooting; s32 voice;       /* 100, 104, 108, 10C */
-    Runn(Pad *pad, s16 x, s16 y);
-    ~Runn();
-    void Tick() asm("EntityTick_ScaledSpriteWithSound");
-    s32 OnEventIdle(u16 ev, s32 arg, Entity *from) asm("RunnEventHandler_TouchTrigger");
-    s32 OnEventShoot(u16 ev, s32 arg, Entity *from) asm("RunnEventHandler_TriggerWithCallback");
-    s32 OnEventDying(u16 ev, s32 arg, Entity *from) asm("RunnEventHandler_QueueProcess");
-    void Move() asm("RunnVerticalMovementUpdate");
-    void Steer() asm("RunnSteeringTick");
-    void Idle() asm("RunnSetIdleState");
-    void Shoot() asm("RunnSetInitState");
-    void Die() asm("RunnSetActiveState");
-    void Hide() asm("RunnAnimationEndCallback");
-    void Update() asm("EntityUpdateCallback");
-    void Animate() asm("ApplyAnimationPositionOffsets");
-    Pad *GetInput() asm("RunnGetInput");
-    void SetInput(Pad *pad) asm("RunnSetInput");
-};
 u32 runnSprites[] asm("D_8009CADC") = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
 };

@@ -2,34 +2,22 @@
  * The pad's demo recorder, the player's totals, and the pause menu's choices.
  *
  * @symbol _._6Entity       DestroyEntityAndFreeMemory
- * @symbol _vt.5ItemA       D_800105CC
- * @symbol _._5ItemA        EntityDestructor_Type0
- * @symbol _vt.5ItemB       D_800105CC
- * @symbol _._5ItemB        EntityDestructor_Type1
- * @symbol _vt.5ItemC       D_800105CC
- * @symbol _._5ItemC        EntityDestructor_Type2
- * @symbol _vt.5ItemD       D_800105CC
- * @symbol _._5ItemD        EntityDestructor_Type3
- * @symbol _vt.5ItemE       D_800105CC
- * @symbol _._5ItemE        EntityDestructor_Type4
- * @symbol _vt.5ItemF       D_800105EC
- * @symbol _._5ItemF        EntityDestructor_Type5
+ * @symbol _._7HudSpin      EntityDestructor_Type0
+ * @symbol _._7HudGlow      EntityDestructor_Type1
+ * @symbol _._8HudPiece     EntityDestructor_Type2
+ * @symbol _._8HudDigit     EntityDestructor_Type3
+ * @symbol _vt.7HudItem     D_800105CC
+ * @symbol _._7HudItem      EntityDestructor_Type4
+ * @symbol _vt.8PauseArt    D_800105EC
+ * @symbol _._8PauseArt     EntityDestructor_Type5
  * @symbol _vt.5Plain       D_8001060C
  * @symbol _._5Plain        EntityDestructor_Type6_Simple
  * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_8002c7d8
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "hud.hh"
 
-/* A pad, and the recording it is being written to or played back from:
- * run lengths, in memory only development machines had. */
-struct PadState {
-    u16 held, pressed;
-    u8 recording, playing; u16 p06;         /* 04 */
-    u16 *count;                             /* 08 */
-    struct Run { u16 buttons, frames; } *runs; /* 0C */
-    u16 index, timer;                       /* 10 */
-};
 struct Totals : PlayerState {
     void Reset() {
         p00[0] = 1;
@@ -47,31 +35,23 @@ struct Totals : PlayerState {
         powerups = 0;
         small = 0;
         bossHP = 0;
-        p10 = 1;
+        levelsDone = 1;
         total = 0;
-        p04 = 0;
-        p05 = 0;
-        for (s16 i = 0; i < 10; i++) worlds[i] = 0;
+        secrets = 0;
+        secretsFound = 0;
+        for (s16 i = 0; i < 10; i++) secretSeen[i] = 0;
     }
 };
-struct PauseMenu {
-    u8 p00[0x94];
-    Entity *title, *items[2];               /* 94, 98 */
-    u8 choice, asking;                      /* A0 */
-    void Light(u8 which, u8 level) { items[which]->ctx->SetColour(level, level, level); }
-};
-struct Removable { u8 p00[0x1C]; Drawable *shape; u8 removed; }; /* 1C, 20 */
 
 extern "C" {
-void InitEntityDataPointers(PadState *p, void *where);
-void UpdateHUDEntityVisibility(PauseMenu *m);
+void InitEntityDataPointers(Pad *p, void *where);
 }
 extern "C" {
-void InitEntityDataPointers(PadState *p, void *where) {
+void InitEntityDataPointers(Pad *p, void *where) {
     p->count = (u16 *)where;
-    p->runs = (PadState::Run *)((u8 *)where + 4);
+    p->steps = (PadStep *)((u8 *)where + 4);
 }
-void EnableDemoRecordingMode(PadState *p, u8 on) {
+void EnableDemoRecordingMode(Pad *p, u8 on) {
     if (!p->playing) {
         p->recording = on;
         if (on) {
@@ -82,13 +62,13 @@ void EnableDemoRecordingMode(PadState *p, u8 on) {
         }
     }
 }
-void EnableDemoPlaybackMode(PadState *p, u8 on) {
+void EnableDemoPlaybackMode(Pad *p, u8 on) {
     if (!p->playing || !on) {
         p->playing = on;
         if (on) {
             p->recording = 0;
             p->index = 0;
-            p->timer = p->runs->frames;
+            p->timer = p->steps->frames;
         }
     }
 }
@@ -96,66 +76,61 @@ void initPlayerState(PlayerState *s) { ((Totals *)s)->Reset(); }
 void ClearSwirlyQCount(Totals *t) { t->swirlyQs = 0; }
 void InitializePlayerState(Totals *t) { t->Reset(); }
 void MarkLevelCompleteAndClearCollectibles(Totals *t) {
-    t->p05 = 0;
-    t->p04 = 0;
-    t->p10++;
-    for (s16 i = 0; i < 10; i++) t->worlds[i] = 0;
+    t->secretsFound = 0;
+    t->secrets = 0;
+    t->levelsDone++;
+    for (s16 i = 0; i < 10; i++) t->secretSeen[i] = 0;
 }
 void DecrementPlayerLives(Totals *t) {
     t->powerups = 0;
     t->bossHP = 0;
     if (t->lives) t->lives--;
 }
-void ToggleMenuSelectionHighlight(PauseMenu *m) {
+void ToggleMenuSelectionHighlight(Hud *m) {
     PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 1);
     m->choice = (m->choice + 1) & 1;
     m->Light(m->choice, 0x80);
     m->Light((m->choice + 1) & 1, 0x40);
 }
 /* Quitting asks first. 1 = carry on playing, 2 = quit the game. */
-s32 ToggleMenuOptionState(PauseMenu *m) {
+s32 ToggleMenuOptionState(Hud *m) {
     PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);
     if (!m->asking) {
         if (!m->choice) return 1;
         m->asking = 1;
         m->choice = 1;
         SetEntitySpriteId(m->title, SPR_QUIT_GAME, 1);
-        SetEntitySpriteId(m->items[0], SPR_YES, 1);
-        SetEntitySpriteId(m->items[1], SPR_NO, 1);
-        m->items[0]->ctx->SetColour(0x40, 0x40, 0x40);
-        m->items[1]->ctx->SetColour(0x80, 0x80, 0x80);
+        SetEntitySpriteId(m->choices[0], SPR_YES, 1);
+        SetEntitySpriteId(m->choices[1], SPR_NO, 1);
+        m->choices[0]->ctx->SetColour(0x40, 0x40, 0x40);
+        m->choices[1]->ctx->SetColour(0x80, 0x80, 0x80);
     } else {
         if (!m->choice) return 2;
         m->asking = 0;
         m->choice = 0;
         SetEntitySpriteId(m->title, SPR_PAUSED, 1);
-        SetEntitySpriteId(m->items[0], SPR_CONTINUE, 1);
-        SetEntitySpriteId(m->items[1], SPR_QUIT, 1);
-        m->items[0]->ctx->SetColour(0x80, 0x80, 0x80);
-        m->items[1]->ctx->SetColour(0x40, 0x40, 0x40);
+        SetEntitySpriteId(m->choices[0], SPR_CONTINUE, 1);
+        SetEntitySpriteId(m->choices[1], SPR_QUIT, 1);
+        m->choices[0]->ctx->SetColour(0x80, 0x80, 0x80);
+        m->choices[1]->ctx->SetColour(0x40, 0x40, 0x40);
     }
     return 0;
 }
-void func_8002C528(Removable *r) {
-    r->removed = 1;
-    r->shape->visible = 0;
+void func_8002C528(HudShade *r) {
+    r->on = 1;
+    r->overlay->visible = 0;
 }
 }
-struct ItemA : Entity { ~ItemA(); };
-ItemA::~ItemA() { }
-struct ItemB : Entity { ~ItemB(); };
-ItemB::~ItemB() { }
-struct ItemC : Entity { ~ItemC(); };
-ItemC::~ItemC() { }
-struct ItemD : Entity { ~ItemD(); };
-ItemD::~ItemD() { }
-struct ItemE : Entity { ~ItemE(); };
-ItemE::~ItemE() { }
-struct ItemF : Entity { ~ItemF(); };
-ItemF::~ItemF() { }
 extern "C" {
 void func_8002C794(void) { }
 void func_8002C79C(void) { }
 }
+
+HudItem::~HudItem() { }
+HudDigit::~HudDigit() { }
+HudPiece::~HudPiece() { }
+HudGlow::~HudGlow() { }
+HudSpin::~HudSpin() { }
+PauseArt::~PauseArt() { }
 
 #include "plain.hh"

@@ -1,19 +1,18 @@
 /*
  * The player's constructor.
  *
- * @symbol __6EntityPUisss InitEntityWithSprite
- * @symbol _._6Entity DestroyEntityAndFreeMemory
- * @symbol _vt.6Player g_PlayerCallbackTable
+ * @symbol __6EntityPUisss    InitEntityWithSprite
+ * @symbol _._6Entity         DestroyEntityAndFreeMemory
+ * @symbol _vt.6Player        g_PlayerCallbackTable
  * @symbol __6PlayerP3PadssUc CreatePlayerEntity
- * @symbol __10PlayerHaloP6Entity CreateHaloEntity
+ * @symbol __4HaloP6Entity    CreateHaloEntity
  * @const PlayerStateInit_Idle D_800A5D20
  * @const PlayerState_HideAndClearBounce D_800A5D28
  * @const PlayerStateInit_Fall D_800A5D30
  */
 #include "game.hh"
+#include "player_parts.hh"
 extern "C" { extern u32 D_8009C174[]; void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); }
-/* The same object as Halo in playst.cc. */
-struct PlayerHalo : EntityBase { Entity *owner; s16 x, y; void *icon; s32 p28; u8 done; PlayerHalo(Entity *o); };
 /* Names for the callbacks the constructor installs. */
 struct NewPlayer : Entity {
     void Draw() asm("ApplyEntityPositionUpdate");
@@ -55,10 +54,9 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
     else EntitySetState(this, (TickFn)&NewPlayer::Fall);
     halo = 0;
     if (g_pPlayerState->powerups & 1) {
-        PlayerHalo *h = new PlayerHalo(this);
-        halo = (Halo *)h;
-        AddToZOrderList(g_pGameState, h);
-        AddToXPositionList(g_pGameState, ((PlayerHalo *)halo)->icon);
+        halo = new Halo(this);
+        AddToZOrderList(g_pGameState, halo);
+        AddToXPositionList(g_pGameState, halo->star);
     }
     bird = 0; drifting = 0; attached = 0;
 }

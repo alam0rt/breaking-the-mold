@@ -64,6 +64,7 @@
 #include "pickup.hh"
 #include "platform.hh"
 #include "effects.hh"
+#include "hud.hh"
 
 /* The sprites each kind is shown with; 0 ends a list. */
 extern "C" {
@@ -440,7 +441,6 @@ void EntityType008_KloggCatchableBall_Init(World *w, SpawnDef *s) { }
 
 struct Prim { Prim *next; u8 p04[0x22]; u16 depth; };   /* a polygon; its page field is used for the depth */
 struct Placement { u8 p00[0x3C]; s32 made; };           /* 64 bytes, in vehicle levels */
-struct PauseMenu { u8 p00[0x1C]; Pad *pad; };
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 extern u32 levelSprites[] asm("D_8009DAB4");
@@ -468,7 +468,7 @@ void SetGameStateInput(GameState *gs, Pad *pad) {
         else if (GetLevelFlags(level) & 4) ((Player *)gs->subject)->pInput = gs->pad;
         else ((Player *)gs->subject)->pInput = gs->pad;
     }
-    if (gs->hud) ((struct PauseMenu *)gs->hud)->pad = gs->pad;
+    if (gs->hud) ((Hud *)gs->hud)->pad = gs->pad;
 }
 void ClearAlternateEntitySpawnFlags(GameState *gs) {
     Placement *p = (Placement *)gs->vehicleData;

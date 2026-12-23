@@ -2,37 +2,25 @@
  * The small functions every entity shares: scaling, bounds, facing, collision
  * checks, panned sounds, pixel buffers and the base destructors.
  *
- * @symbol _vt.10EntityBase    g_EntityVtable_Destroyed
- * @symbol _vt.10WithSprite    g_EntityVtable_PartialDestroy
- * @symbol _vt.8Animated       g_EntityVtable_SpriteBase
- * @symbol _vt.6Entity         g_EntityVtable_SpriteBase
- * @symbol _vt.11BlankEntity   g_EntityVtable_SpriteBase
- * @symbol __11BlankEntitys    InitFullEntityWithAnimation
- * @symbol _._10WithSprite     FreeWithCallback
- * @symbol _._8Animated        DestroyEntityAndFreeMemory
- * @symbol __6Placeds          InitEntityStruct
- * @symbol __9SpriteRef        ClearSpriteContextWrapper
- * @symbol __8FrameRef         ZeroEntityField
- * @symbol __11OwnedSpritesssUc PrepareSpriteVRAMSlotForContext
- * @symbol __13SpriteContexts  InitSpriteContextDefaults
+ * @symbol _vt.10EntityBase       g_EntityVtable_Destroyed
+ * @symbol _vt.6Placed            g_EntityVtable_PartialDestroy
+ * @symbol _vt.6Entity            g_EntityVtable_SpriteBase
+ * @symbol __6Entitys             InitFullEntityWithAnimation
+ * @symbol _._6Placed             FreeWithCallback
+ * @symbol _._6Entity             DestroyEntityAndFreeMemory
+ * @symbol __6Placeds             InitEntityStruct
+ * @symbol __9SpriteRef           ClearSpriteContextWrapper
+ * @symbol __8FrameRef            ZeroEntityField
+ * @symbol __13SpriteContextsssUc PrepareSpriteVRAMSlotForContext
+ * @symbol __13SpriteContexts     InitSpriteContextDefaults
  */
 #include "game.hh"
 
-/* Placed and Entity as their destructors see them. */
-struct WithSprite : EntityBase {
-    u8 p1C[0x18]; SpriteContext *ctx; u8 p38[0x40]; /* 34 */
-    ~WithSprite() { delete ctx; }
-};
-struct Animated : WithSprite {
-    u8 p78[0x18]; void *asset; u8 p94[0x1C]; void *pixels; /* 90, B0 */
-    ~Animated();
-};
-Animated::~Animated() {
+Placed::~Placed() { delete ctx; }
+Entity::~Entity() {
     if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, asset, 4, 0);
+    FreeFromHeap(g_pBlbHeapBase, anim, 4, 0);
 }
-
-struct OwnedSprite : SpriteContext { OwnedSprite(s16 z, s16 w, s16 h, u8 f); };
 
 extern "C" {
 void SetVoicePanning(s32 voice, s32 pan);
@@ -74,7 +62,7 @@ s16 Placed::ParallaxX(s16 v) {
 
 extern "C" {
 
-void CreateEntityRenderContext(Entity *e, s16 w, s16 h, s16 z, u8 f) { e->ctx = new OwnedSprite(w, (u16)(h + 3) & 0xFFFC, z, f); }
+void CreateEntityRenderContext(Entity *e, s16 w, s16 h, s16 z, u8 f) { e->ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f); }
 
 void GetEntityScreenBounds(Entity *e, Rect *r) {
     CalculateEntityScreenBounds(e);
@@ -148,17 +136,12 @@ void ApplyAnimationPositionOffsets(Entity *e) {
     *(s16 *)&e->stepDY = 0;
 }
 void InitEntitySpriteAndPixelBuffer(Entity *e, s16 w, s16 h, s16 z, u8 f) {
-    e->ctx = new OwnedSprite(w, (u16)(h + 3) & 0xFFFC, z, f);
+    e->ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f);
     e->pixelBytes = e->ctx->width * e->ctx->height;
     e->pixels = AllocateFromHeap(g_pBlbHeapBase, 1, e->pixelBytes, 0);
 }
 }
 void Entity::AllocShared(s16 z) { ctx = new SpriteContext(z); }
 
-/* An Entity with no sprite yet. */
-struct BlankEntity : Placed {
-    SpriteRef sprite; FrameRef frames;
-    BlankEntity(s16 z);
-    void ResetAnimation() asm("InitEntityAnimationState");
-};
-BlankEntity::BlankEntity(s16 z) : Placed(z) { ResetAnimation(); }
+/* With no sprite yet. */
+Entity::Entity(s16 z) : Placed(z) { ResetAnimation(); }

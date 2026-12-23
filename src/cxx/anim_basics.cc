@@ -2,14 +2,14 @@
  * Changing an entity's animation, the animated strip's clock, and the small
  * accessors of Entity and the tile layers.
  *
- * @symbol _vt.10EntityBase g_EntityVtable_Destroyed
- * @symbol _vt.10WithSprite g_EntityVtable_PartialDestroy
- * @symbol _vt.8Animated    g_EntityVtable_SpriteBase
- * @symbol _vt.6Hidden      D_800103AC
- * @symbol _._6Hidden       EntityDestructor_FreeWithChildRef
- * @symbol _vt.5Plain       g_EntityVtable_Destroyed
- * @symbol _._5Plain        EntityDestructor_Simple
- * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_80020818
+ * @symbol _vt.10EntityBase  g_EntityVtable_Destroyed
+ * @symbol _vt.6Placed       g_EntityVtable_PartialDestroy
+ * @symbol _vt.6Entity       g_EntityVtable_SpriteBase
+ * @symbol _vt.11HiddenActor D_800103AC
+ * @symbol _._11HiddenActor  EntityDestructor_FreeWithChildRef
+ * @symbol _vt.5Plain        g_EntityVtable_Destroyed
+ * @symbol _._5Plain         EntityDestructor_Simple
+ * @symbol __dl__5PlainPvUi  FreeEntityNoTeardown_80020818
  */
 #include "game.hh"
 #include "layers.hh"
@@ -146,20 +146,12 @@ void ScreenSprite::Tick() {
     }
 }
 
-/* Placed and Entity as their destructors see them. */
-struct WithSprite : EntityBase {
-    u8 p1C[0x18]; SpriteContext *ctx; u8 p38[0x40]; /* 34 */
-    ~WithSprite() { delete ctx; }
-};
-struct Animated : WithSprite {
-    u8 p78[0x18]; void *asset; u8 p94[0x1C]; void *pixels; /* 90, B0 */
-    ~Animated() {
-        if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-        FreeFromHeap(g_pBlbHeapBase, asset, 4, 0);
-    }
-};
-struct Hidden : Animated { ~Hidden(); };
-Hidden::~Hidden() { }
+inline Placed::~Placed() { delete ctx; }
+inline Entity::~Entity() {
+    if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
+    FreeFromHeap(g_pBlbHeapBase, anim, 4, 0);
+}
+HiddenActor::~HiddenActor() { }
 
 extern "C" {
 s32 GetObjectField20(Layer *l) { return l->scrollX; }

@@ -62,18 +62,6 @@ struct YellowBird : Pickup {
     ~YellowBird();
     void Tick() asm("CollectibleYellowBirdTickCallback");
 };
-/* The bird it brings, which flies behind the player's head. */
-struct PlayerBird : Entity {
-    Player *owner; s32 vx, vy; u8 p10C, p10D, idle, p10F; /* 100, 104, 108, 10E */
-    PlayerBird(Player *p);
-    ~PlayerBird();
-    void Near() asm("FinnSubentityFollowWithDistanceCheck");
-    void Chase() asm("EntityTick_FollowPlayerWithInterpolation");
-    void Rest() asm("FinnSubState_SetIdleSpriteAndPause");
-    void Turn() asm("FinnSubState_FaceRightAndAnimate");
-    void Flap() asm("FinnSubState_AnimateAndQueueIdle");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FinnSubEvent_ProcessQueueOnReady");
-};
 struct ExtraLife : Pickup {
     ExtraLife(SpawnDef *d);
     ~ExtraLife();

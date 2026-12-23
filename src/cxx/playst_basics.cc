@@ -3,23 +3,23 @@
  * the Flighty Bird, the body left behind by a Phart Head, and the overlay
  * shown on climbing poles.
  *
- * @symbol __6EntityUisssUc  InitEntitySprite
- * @symbol __6EntityPUisss   InitEntityWithSprite
- * @symbol _._6Entity        DestroyEntityAndFreeMemory
- * @symbol _vt.10EntityBase  D_80011824
- * @symbol _vt.6TackOn       D_800117E4
- * @symbol __6TackOnP6Player InitClimbPoleTackOnEntity
- * @symbol _._6TackOn        FinnSubentityDestroyCallback_Vtable0x800117e4
- * @symbol _vt.8LeftBody     D_800117C4
- * @symbol __8LeftBodyssUci  InitPhartHeadBodyEntity
- * @symbol _._8LeftBody      FinnSubentityDestroyCallback_Vtable0x800117c4
- * @symbol _vt.4Halo         D_800117A4
- * @symbol _._4Halo          EntityDestructor_FreeResourceAt24
- * @symbol _vt.8Follower     D_80011784
- * @symbol _._8Follower      FinnSubentityDestroyCallback_Vtable0x80011784
- * @symbol _vt.5Plain        D_80011824
- * @symbol _._5Plain         FinnSubentityDestroyCallback_Simple
- * @symbol __dl__5PlainPvUi  FreeEntityNoTeardown_8006ed88
+ * @symbol __6EntityUisssUc     InitEntitySprite
+ * @symbol __6EntityPUisss      InitEntityWithSprite
+ * @symbol _._6Entity           DestroyEntityAndFreeMemory
+ * @symbol _vt.10EntityBase     D_80011824
+ * @symbol _vt.9PoleFront       D_800117E4
+ * @symbol __9PoleFrontP6Player InitClimbPoleTackOnEntity
+ * @symbol _._9PoleFront        FinnSubentityDestroyCallback_Vtable0x800117e4
+ * @symbol _vt.8LeftBody        D_800117C4
+ * @symbol __8LeftBodyssUci     InitPhartHeadBodyEntity
+ * @symbol _._8LeftBody         FinnSubentityDestroyCallback_Vtable0x800117c4
+ * @symbol _vt.4Halo            D_800117A4
+ * @symbol _._4Halo             EntityDestructor_FreeResourceAt24
+ * @symbol _vt.10PlayerBird     D_80011784
+ * @symbol _._10PlayerBird      FinnSubentityDestroyCallback_Vtable0x80011784
+ * @symbol _vt.5Plain           D_80011824
+ * @symbol _._5Plain            FinnSubentityDestroyCallback_Simple
+ * @symbol __dl__5PlainPvUi     FreeEntityNoTeardown_8006ed88
  * @switch PlayerEvent_ZoneTriggerHandler jtbl_80011AE4
  * @const PlayerStateInit_Fall D_800A5D30
  * @const PlayerStateInit_HitKnockbackRight D_800A5D50
@@ -50,8 +50,8 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"
+#include "player_parts.hh"
 
-struct Follower;
 extern "C" {
 extern u16 g_GameFlags;
 extern u16 runButton asm("D_800A5970");
@@ -62,8 +62,8 @@ s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
 void PlayerTickCallback(Player *p);
 void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
-void ClearEntityStateFlag(Follower *f);
-void SetEntityStateFlagWithValue(Follower *f, u8 quiet);
+void ClearEntityStateFlag(PlayerBird *f);
+void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet);
 }
 
 struct PlayerBasics : Player {
@@ -315,7 +315,7 @@ s32 PlayerBasics::OnRunStart(u16 ev, s32 arg, Entity *from) {
 }
 extern "C" s32 PlayerCallback_ChuteCloseEventHandler(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerCallback_CollisionHandlerWithQueue(p, ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x10022814) SetEntityStateFlagWithValue((Follower *)p->bird, 1);
+    if (ev == EV_ANIM_CUE && arg == 0x10022814) SetEntityStateFlagWithValue(p->bird, 1);
     return result;
 }
 
@@ -703,7 +703,7 @@ void PlayerBasics::WillieDone() {
     if (!invuln) invuln = 1;
 }
 extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
-    ClearEntityStateFlag((Follower *)p->bird);
+    ClearEntityStateFlag(p->bird);
     p->drifting = 1;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
@@ -712,24 +712,17 @@ extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
     EntitySetCallback(p, P(NormalHitbox));
 }
 void PlayerBasics::NormalHitbox() {
-    SetEntityStateFlagWithValue((Follower *)bird, 0);
+    SetEntityStateFlagWithValue(bird, 0);
     drifting = 0;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x30;
 }
 
-/* Drawn over the player on a climbing pole. */
-struct TackOn : Entity {
-    Player *owner;                          /* 100 */
-    void Tick() asm("ClimbPoleTackOnTickCallback");
-    TackOn(Player *p);
-    ~TackOn();
-};
-TackOn::TackOn(Player *p) : Entity(tackOnSprites, 0x424, 0, 0) {
-    owner = p;
+PoleFront::PoleFront(Player *p) : Entity(tackOnSprites, 0x424, 0, 0) {
+    player = p;
     allocSize = 1001;
-    SetTick((TickFn)&TackOn::Tick);
+    SetTick((TickFn)&PoleFront::Tick);
     SetXform(&Placed::ScaleX);
     SetYform(&Placed::ScaleY);
 }
@@ -749,7 +742,6 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
     EntitySetRenderFlags(this, 0);
 }
 
-struct Halo : EntityBase { Entity *owner; s16 x, y; Star *star; s32 scale; u8 done; ~Halo(); }; /* 1C .. 2C */
 Halo::~Halo() { FreeFromHeap(g_pBlbHeapBase, star, 0, 0); }
 static inline s32 CamY() { return g_pGameState->camY; }
 extern "C" {
@@ -774,39 +766,37 @@ void FinnRenderCallback_ProjectToScreen(Halo *h) {
 void FinnDispatchGsEventOnFlag(Halo *h) { if (h->done) g_pGameState->Send(EV_GAME, (s32)h->star, (Entity *)h); }
 }
 
-/* The Flighty Bird: trails behind the player until it is needed. */
-struct Follower : Entity { u8 p100[13], show, shown, quiet; ~Follower(); }; /* 10D .. 10F */
 extern "C" {
-s32 FinnSubEvent_ProcessQueueOnReady(Follower *f, u16 ev) {
+s32 FinnSubEvent_ProcessQueueOnReady(PlayerBird *f, u16 ev) {
     if (ev == EV_ANIM_END) EntityProcessCallbackQueue(f);
     return 0;
 }
 /* Called without a bird too. On the PlayStation that writes to address 0,
  * which is harmless there. */
-void ClearEntityStateFlag(Follower *f) {
+void ClearEntityStateFlag(PlayerBird *f) {
 #ifdef TARGET_PC
     if (!f) return;
 #endif
     f->show = 0;
 }
-void SetEntityStateFlagWithValue(Follower *f, u8 quiet) {
+void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet) {
     f->quiet = quiet;
     f->show = 1;
 }
-void FinnSubState_SetIdleSpriteAndPause(Follower *f) {
+void FinnSubState_SetIdleSpriteAndPause(PlayerBird *f) {
     f->SetEvent(0);
     SetEntitySpriteId(f, SPR_OBJECT_FLIGHTY_BIRD_FLY, 1);
     if (!f->shown) SetAnimationActive(f, 0);
 }
 }
-Follower::~Follower() { }
+PlayerBird::~PlayerBird() { }
 extern "C" {
 void SetFinnPointerSmallFlag(Halo *h) { h->done = 1; }
 void ArmFinnPointerTargetTimer(Halo *h) { h->star->size = 0x20; }
 Star *GetFinnPointerTarget(Halo *h) { return h->star; }
 }
 LeftBody::~LeftBody() { }
-TackOn::~TackOn() { }
+PoleFront::~PoleFront() { }
 extern "C" {
 void SetPlayerFireHeadsCheatFlag(Player *p) { p->fireHeads = 1; }
 void SetPlayerShrinkFlag(Player *p) { p->tiny = 1; }

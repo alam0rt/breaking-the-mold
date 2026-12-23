@@ -1,12 +1,11 @@
 /*
  * The level's lists: what ticks, what can be hit, and what is still to be made.
  *
- * @symbol __11HiddenActor     InitPlayerEntity
+ * @symbol __11HiddenActor         InitPlayerEntity
  * @symbol __10PathEntityP7PathDef InitAlternateEntity
  */
 #include "layers.hh"
 #include "effects.hh"
-struct HiddenActor : Entity { HiddenActor(); };
 struct TexturePlace { u8 u, v; };
 /* Functions of GameState that this file has inline. */
 struct LevelLists : GameState {

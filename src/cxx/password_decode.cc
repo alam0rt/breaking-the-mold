@@ -2,9 +2,8 @@
  * Reading a password: twelve buttons of three bits, the last of them a check sum.
  */
 #include "game.hh"
-struct BitPlace { u8 item, bit; };
+#include "password.hh"
 extern "C" {
-extern BitPlace D_8009B198[];
 extern u8 D_800A5980[];
 u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n) {
     u8 code[12];
@@ -18,7 +17,7 @@ u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n) {
     for (u8 i = 0; i < 8; i++) item[i] = 0;
     u8 at = 0, bit = 0;
     for (u8 i = 0; i < 32; i++) {
-        if ((code[at] >> bit) & 1) item[D_8009B198[i].item] |= 1 << D_8009B198[i].bit;
+        if ((code[at] >> bit) & 1) item[passwordBits[i].item] |= 1 << passwordBits[i].bit;
         bit++;
         if (bit >= 3) {
             bit = 0;
