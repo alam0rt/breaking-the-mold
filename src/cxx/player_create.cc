@@ -30,7 +30,7 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
     SetTick((TickFn)&NewPlayer::Tick);
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ScaleY);
-    if (g_pPlayerState->p18) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
+    if (g_pPlayerState->small) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
     x = Unscale(x, scaleX);
     scaleY = scaleX;
     s16 ny = Unscale(y, scaleY);
@@ -39,12 +39,12 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
     baseScaleX = b0; baseScaleY = b1;
     if (scaleX == 0xC000 && ((ny & 3) == 1 || (ny & 3) == 2)) y = ny + 1;
     InitPlayerSpriteAvailability(this);
-    gameMode = 0xFF; p1AE = 0; p1AF = 0; p1B0 = 0; fireHeads = 0; p178 = 0; levelExit = 0;
+    gameMode = 0xFF; keepTint = 0; afterimages = 0; tiny = 0; fireHeads = 0; dying = 0; levelExit = 0;
     invuln = 0; timer13C = 0; shotQueued = 0; isShooting = 0;
-    p1A6 = 0; p1A8 = 0; carryX = 0; velY = 0; velX = 0; cushion = 0;
+    leadX = 0; leadY = 0; carryX = 0; velY = 0; velX = 0; cushion = 0;
     push = 0; driftY = 0; plat = 0; shotY = 0; stepX = 0; stepY = 0;
     savedR = g_pGameState->tint[0]; savedG = g_pGameState->tint[1]; savedB = g_pGameState->tint[2];
-    p17D = 0; p140 = 0; p159 = 0; bounces = 0; phartHeadTimer = 0; headBody = 0; p156 = 0;
+    tintHold = 0; poleFront = 0; mustDie = 0; bounces = 0; phartHeadTimer = 0; headBody = 0; runTicks = 0;
     if (g_pGameState->resumed) {
         gameMode = g_pGameState->resumeMode;
         SetGameMode(gameMode);

@@ -59,7 +59,7 @@ void RespawnAfterDeath(Lists *w) {
         w->spawns = w->keptSpawns;
         w->keptSpawns = 0;
     }
-    g_pPlayerState->p18 = w->f14B;
+    g_pPlayerState->small = w->resumeSmall;
     w->levelOver = 0;
     w->quit = 0;
     w->playerDead = 0;

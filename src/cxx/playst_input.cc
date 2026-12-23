@@ -316,7 +316,7 @@ void PlayerCallback_RunInputHandler(Player *p) {
         s32 held = p->pInput->held;
         if (!(forward & held)) {
             if (p->isShooting) EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
-            if ((u16)p->p156 < 12) EntitySetState(p, (TickFn)&Player::PlayerStateInit_Idle);
+            if ((u16)p->runTicks < 12) EntitySetState(p, (TickFn)&Player::PlayerStateInit_Idle);
             else EntitySetState(p, (TickFn)&PlayerInputStates::RunStop);
         } else if (g_RunButtonMask & held) EntitySetState(p, (TickFn)&PlayerInputStates::RunFast);
     }
@@ -335,7 +335,7 @@ void PlayerCallback_RunStartInputHandler(Player *p) {
     } else if (!TryActivatePowerup(p) && !(forward & p->pInput->held)) {
         if (p->isShooting) EntitySetState(p, (TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
         else if (p->state == (TickFn)&PlayerInputStates::RunStart) EntitySetState(p, (TickFn)&Player::PlayerStateInit_Idle);
-        else if (p->state != (TickFn)&PlayerInputStates::Turn && (u16)p->p156 < 12) EntitySetState(p, (TickFn)&Player::PlayerStateInit_Idle);
+        else if (p->state != (TickFn)&PlayerInputStates::Turn && (u16)p->runTicks < 12) EntitySetState(p, (TickFn)&Player::PlayerStateInit_Idle);
         else if (p->state != (TickFn)&PlayerInputStates::Turn) EntitySetState(p, (TickFn)&PlayerInputStates::RunStop);
     }
 }

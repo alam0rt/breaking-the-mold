@@ -442,13 +442,13 @@ void PlayerEnterShrinkZone(Player *p) {
     p->y = p->WorldY();
     p->RescaleX(0x8000);
     p->RescaleY(0x8000);
-    g_pPlayerState->p18 = 1;
+    g_pPlayerState->small = 1;
 }
 void PlayerExitShrinkZone(Player *p) {
     p->x = p->WorldX();
     p->y = p->WorldY();
     p->RescaleX(0x10000);
     p->RescaleY(0x10000);
-    g_pPlayerState->p18 = 0;
+    g_pPlayerState->small = 0;
 }
 }

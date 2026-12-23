@@ -43,8 +43,8 @@ void SetGameStateAlternateEntityList(GameState *gs, void *list, u16 count) {
     gs->pathCount = count;
 }
 Entity *GetGameStateHudEntityPtr(GameState *gs) { return gs->hud; }
-u8 GetGameStateCheckpointPowerupState(GameState *gs) { return gs->f14B; }
-void SetGameStateCheckpointPowerupState(GameState *gs, u8 on) { gs->f14B = on; }
+u8 GetGameStateCheckpointPowerupState(GameState *gs) { return gs->resumeSmall; }
+void SetGameStateCheckpointPowerupState(GameState *gs, u8 on) { gs->resumeSmall = on; }
 void SetGameStateLevelClearPending(GameState *gs, u8 on) { gs->playerDead = on; }
 u8 GetGameStateCheckpointRestorePending(GameState *gs) { return gs->freezeWorld; }
 void SetGameStateCheckpointRestorePending(GameState *gs, u8 on) { gs->freezeWorld = on; }

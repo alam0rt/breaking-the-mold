@@ -900,7 +900,7 @@ Hud::~Hud() {
 
 extern "C" {
 void ResetPlayerCollectibles(PlayerState *p) {
-    g_pPlayerState->p18 = 0;
+    g_pPlayerState->small = 0;
     p->powerups &= ~2;
     for (s16 i = 0; i < 10; i++) {
         if (p->worlds[i]) {

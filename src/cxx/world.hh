@@ -61,7 +61,7 @@ struct Lists : EntityBase {
     /* What the player left behind on turning into a Phart Head. */
     EntityLink *savedUpdates; u32 savedFrame; /* 134 */
     SpawnLink *keptSpawns; Pad *pad;        /* 13C */
-    u8 playerDead, deathShown, levelOver, quit, nextLevel, freezeWorld, worldFrozen, f14B; /* 144 */
+    u8 playerDead, deathShown, levelOver, quit, nextLevel, freezeWorld, worldFrozen, resumeSmall; /* 144 */
     struct PauseMenu *menu;                 /* 14C */
     u8 paused, unpausing, f152, f153;       /* 150 */
     u32 pausedFrame; u8 pausedFrozen, p159[3]; /* 154 */

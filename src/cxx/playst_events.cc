@@ -64,7 +64,7 @@ struct PlayerHits : Player {
         case EV_SHRINK: PlayerEnterShrinkZone(this); break;
         case EV_UNSHRINK: PlayerExitShrinkZone(this); break;
         case EV_DISAPPEAR:
-            if (!p178 && !levelExit) EntitySetState(this, (TickFn)&PlayerHits::LeaveLevel);
+            if (!dying && !levelExit) EntitySetState(this, (TickFn)&PlayerHits::LeaveLevel);
             break;
         case EV_APPEAR:
             x = from->x;
@@ -72,7 +72,7 @@ struct PlayerHits : Player {
             EntitySetState(this, (TickFn)&PlayerHits::EnterLevel);
             break;
         case EV_CAN_LEAVE:
-            result = !p178 && !levelExit;
+            result = !dying && !levelExit;
             break;
         }
         return result;
@@ -139,11 +139,11 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
                 p->headPos.y = Unscale(from->WorldY(), p->scaleY);
                 p->headR = p->savedR; p->headG = p->savedG; p->headB = p->savedB;
                 p->headMode = p->gameMode;
-                p->headP1A6 = p->p1A6;
-                p->headP1A8 = p->p1A8;
-                p->headP18 = g_pPlayerState->p18;
+                p->headLeadX = p->leadX;
+                p->headLeadY = p->leadY;
+                p->headSmall = g_pPlayerState->small;
             }
-            g_pGameState->f14B = g_pPlayerState->p18;
+            g_pGameState->resumeSmall = g_pPlayerState->small;
             g_pGameState->resumeMode = p->gameMode;
             g_pGameState->SetResumeTint(p->savedR, p->savedG, p->savedB);
             result = 1;
@@ -170,9 +170,9 @@ extern "C" s32 PlayerEntityEventHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entit
     s32 result = p->OnZone(ev, arg, from);
     if (ev == EV_HURT && arg != 2 && !p->invuln) {
         g_pGameState->lookBehind = 0;
-        if (p->p140) {
-            RemoveEntityFromAllLists(g_pGameState, p->p140);
-            p->p140 = 0;
+        if (p->poleFront) {
+            RemoveEntityFromAllLists(g_pGameState, p->poleFront);
+            p->poleFront = 0;
         }
         result = p->Hurt(from);
     }
@@ -237,9 +237,9 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             p->headPos.y = p->y;
             p->headR = p->savedR; p->headG = p->savedG; p->headB = p->savedB;
             p->headMode = p->gameMode;
-            p->headP1A6 = p->p1A6;
-            p->headP1A8 = p->p1A8;
-            p->headP18 = g_pPlayerState->p18;
+            p->headLeadX = p->leadX;
+            p->headLeadY = p->leadY;
+            p->headSmall = g_pPlayerState->small;
             Point pos;
             if (!p->flipX) p->x = p->x + 0x3E; else p->x = p->x - 0x3E;
             p->y -= 0x11;
@@ -319,11 +319,11 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
         switch ((u32)arg) {
         case 0x920E2062:
             p->SetTint(0, 0, 0);
-            p->p17D = 2;
+            p->tintHold = 2;
             break;
         case 0x8C5E41E4:
             p->SetTint(0xC0, 0xC0, 0xC0);
-            p->p17D = 2;
+            p->tintHold = 2;
             break;
         case 0x89038298:
             AddToZOrderList(g_pGameState, new EnemaFade);
@@ -364,7 +364,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
         case 0xD0062824:
             if (arg == 0x98062824) {
                 p->SetTint(0, 0, 0);
-                p->p17D = 2;
+                p->tintHold = 2;
             } else if (arg == 0x10062824) ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
             if (HEAP->HasRoom()) {
                 s16 side = 0x10;
@@ -407,7 +407,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
         case 0x0105080E:
             FLASH(D_8009C2C0);
             p->SetTint(0xFF, 0xFF, 0xFF);
-            p->p17D = 2;
+            p->tintHold = 2;
             ChangeRenderZOrder(g_pGameState, p->ctx, 9002);
             break;
         case 0x1C0C66F2:
@@ -457,7 +457,7 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
     Debris *piece;
     switch (ev) {
     case EV_ANIM_END:
-        if (--p->p158 == 0) g_pGameState->levelOver = 1;
+        if (--p->deathLoops == 0) g_pGameState->levelOver = 1;
         break;
     case EV_ANIM_CUE:
         if (arg == FX_KLAY_DIE_EXPLODE) {
@@ -484,7 +484,7 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
         }
         break;
     case EV_CAN_LEAVE:
-        result = !p->p178 && !p->levelExit;
+        result = !p->dying && !p->levelExit;
         break;
     }
     return result;

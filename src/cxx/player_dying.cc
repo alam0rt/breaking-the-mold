@@ -13,7 +13,7 @@ struct DyingPlayer : Player {
 };
 void DyingPlayer::Start() {
     g_pGameState->canPause = 0;
-    p178 = 1;
+    dying = 1;
     StopSPUVoice(soundHandle);
     soundHandle = PlaySoundEffect(0x4810C2C4, 0xA0, 0);
     SetSize(0x30000);
@@ -29,5 +29,5 @@ void DyingPlayer::Start() {
     velY = 0;
     SetHandlers((TickFn)&DyingPlayer::Spin, (EventFn)&DyingPlayer::OnEvent, 0, 0);
     SetEntitySpriteId(this, SPR_KLAY_DIE_FALL, 1);
-    p158 = 1;
+    deathLoops = 1;
 }

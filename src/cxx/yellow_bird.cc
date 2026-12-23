@@ -30,7 +30,7 @@ FlyingBird::FlyingBird(Player *p) : Entity(D_8009C3C4, 0x3E7, 0, 0) {
     SetTick((TickFn)&FlyingBird::Near);
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ScaleY);
-    if (g_pPlayerState->p18) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
+    if (g_pPlayerState->small) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
     s32 a = scaleX, b = scaleX, c = scaleX;
     scaleY = a;
     baseScaleX = b;

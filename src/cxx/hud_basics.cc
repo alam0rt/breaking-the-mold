@@ -45,7 +45,7 @@ struct Totals : PlayerState {
         swirlyQs = 0;
         swirlyQTotal = 0;
         powerups = 0;
-        p18 = 0;
+        small = 0;
         bossHP = 0;
         p10 = 1;
         total = 0;

@@ -156,9 +156,9 @@ typedef PlayerBasics PB;
 extern "C" {
 void PlayerClearClimbPoleTackOn(PB *p) {
     g_pGameState->lookBehind = 0;
-    if (p->p140) {
-        RemoveEntityFromAllLists(g_pGameState, p->p140);
-        p->p140 = 0;
+    if (p->poleFront) {
+        RemoveEntityFromAllLists(g_pGameState, p->poleFront);
+        p->poleFront = 0;
     }
 }
 void PlayerNotifyEntityRelease(PB *p) {
@@ -195,10 +195,10 @@ extern "C" void ApplyRandomRGBEffect(PB *p) {
     p->savedR = rand();
     p->savedG = rand();
     p->savedB = rand();
-    p->p1AE = 1;
+    p->keepTint = 1;
 }
 void PlayerBasics::CountTick() {
-    p156++;
+    runTicks++;
     PlayerTickCallback();
 }
 extern "C" void PlayerState_CooldownTick(PB *p) {
@@ -217,7 +217,7 @@ extern "C" void PlayerState_DebugCameraTick(PB *p) {
             p->ctx->visible = 1;
             EntitySetState(p, P(StartDying));
         } else {
-            p->p178 = 0;
+            p->dying = 0;
             p->ctx->visible = 1;
             EntitySetState(p, P(Jump));
         }
@@ -251,7 +251,7 @@ extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *fr
         PlayerExitShrinkZone(p);
         break;
     case EV_DISAPPEAR:
-        if (!p->p178 && !p->levelExit) EntitySetState(p, P(LeaveLevel));
+        if (!p->dying && !p->levelExit) EntitySetState(p, P(LeaveLevel));
         break;
     case EV_APPEAR:
         p->x = from->x;
@@ -259,7 +259,7 @@ extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *fr
         EntitySetState(p, P(EnterLevel));
         break;
     case EV_CAN_LEAVE:
-        result = !p->p178 && !p->levelExit;
+        result = !p->dying && !p->levelExit;
         break;
     }
     return result;
@@ -426,17 +426,17 @@ extern "C" void PlayerState_UpdateTPageAndHideHalo(PB *p) {
     }
 }
 extern "C" void PlayerStateInit_RunStart(PB *p) {
-    p->p156 = 0;
+    p->runTicks = 0;
     p->SetState(P(PlayerTickCallback), EV(PlayerCallback_EventHandlerWithQueue), P(RunStartInput), WALK(p), SPR_KLAY_RUN_START);
     p->SetQueued(P(Run));
 }
 extern "C" void PlayerStateInit_Turn(PB *p) {
-    p->p156 = 0;
+    p->runTicks = 0;
     p->SetState(P(PlayerTickCallback), EV(OnRunStart), P(RunStartInput), WALK(p), SPR_KLAY_TURN);
     p->SetQueued(P(PlayerStateInit_Idle));
 }
 void PlayerBasics::RunOutOfTurn() {
-    p156 = 0;
+    runTicks = 0;
     SetState(P(PlayerTickCallback), EV(OnRunStart), P(RunStartInput), WALK(this), SPR_KLAY_RUN_START);
     SetAnimationFrameIndex(this, 1);
     SetQueued(P(Run));
@@ -444,7 +444,7 @@ void PlayerBasics::RunOutOfTurn() {
 extern "C" void PlayerStateInit_ContinueShootRunning(PB *p) {
     p->shotY = -0x28;
     p->velY = 0;
-    p->p156 = 0;
+    p->runTicks = 0;
     p->isShooting = 1;
     p->SetTick(P(PlayerTickCallback));
     p->SetEvent(EV(OnShoot));
@@ -457,8 +457,8 @@ extern "C" void PlayerStateInit_ContinueShootRunning(PB *p) {
 }
 void PlayerBasics::Run() {
     velY = 0;
-    if (spriteId == SPR_KLAY_RUN_FAST || spriteId == SPR_KLAY_SHOOT_RUNNING) p156 = 12;
-    else p156 = 0;
+    if (spriteId == SPR_KLAY_RUN_FAST || spriteId == SPR_KLAY_SHOOT_RUNNING) runTicks = 12;
+    else runTicks = 0;
     velY = 0;
     SetState(P(CountTick), EV(OnEvent), P(RunInput), WALK(this), SPR_KLAY_RUN_NORMAL);
 }
@@ -478,7 +478,7 @@ extern "C" void PlayerStateInit_ContinueShootStandingFromRun(PB *p) {
 extern "C" void PlayerStateInit_RunFast(PB *p) {
     StopSPUVoice(p->soundHandle);
     p->soundHandle = PlayEntityPositionSound(p, FX_KLAY_RUN_FAST);
-    p->p156 = 12;
+    p->runTicks = 12;
     p->SetState(P(PlayerTickCallback), EV(OnEvent), P(RunFastInput), WALK(p), SPR_KLAY_RUN_FAST);
     EntitySetCallback(p, P(StopRunSound));
 }
@@ -487,7 +487,7 @@ void PlayerBasics::StopRunSound() {
     soundHandle = -1;
 }
 extern "C" void PlayerStateInit_PushWall(PB *p) {
-    p->p156 = 12;
+    p->runTicks = 12;
     p->velY = 0;
     p->SetState(P(PlayerTickCallback), EV(OnEvent), P(PushInput), WALK(p), SPR_KLAY_PUSH_WALL);
     SetAnimationSpriteCallback(p, 0x02421405);
@@ -495,7 +495,7 @@ extern "C" void PlayerStateInit_PushWall(PB *p) {
     SetAnimationFrameIndex(p, 0);
 }
 extern "C" void PlayerStateInit_PushWallRelease(PB *p) {
-    p->p156 = 12;
+    p->runTicks = 12;
     p->velY = 0;
     p->SetState(P(PlayerTickCallback), EV(PlayerCallback_EventHandlerWithQueue), P(PlayerCallback_IdleInputHandler), STAND(p), SPR_KLAY_PUSH_WALL);
     SetAnimationFrameIndex(p, 14);
@@ -570,7 +570,7 @@ void PlayerBasics::ExitDone() {
     SetAnimationTargetFrameIndex(this, frame);
     EntitySetRenderFlags(this, 0);
     g_pGameState->playerDead = 1;
-    p159 = 1;
+    mustDie = 1;
 }
 extern "C" void PlayerStateInit_DuckDown(PB *p) {
     p->carryX = 0;
@@ -815,8 +815,8 @@ LeftBody::~LeftBody() { }
 TackOn::~TackOn() { }
 extern "C" {
 void SetPlayerFireHeadsCheatFlag(Player *p) { p->fireHeads = 1; }
-void SetPlayerShrinkFlag(Player *p) { p->p1B0 = 1; }
-void SetPlayerParticleFlag(Player *p) { p->p1AF = 1; }
+void SetPlayerShrinkFlag(Player *p) { p->tiny = 1; }
+void SetPlayerParticleFlag(Player *p) { p->afterimages = 1; }
 u8 IsNonzeroAndBelow60(Player *p, u8 tile) { return IsSolid(tile); }
 void SetFinnPairValue(Player *p, TickFn input) { p->input = input; }
 void GetPlayerCurrentRGB(Player *p, u8 *r, u8 *g, u8 *b) {

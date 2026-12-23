@@ -40,7 +40,7 @@ void GameState::Start(Pad *p) {
     SetResumeTint(0x40, 0x40, 0x40);
     pool = 0;
     pad = p;
-    f14B = 0;
+    resumeSmall = 0;
     savedDefs = 0;
     f134 = 0;
     playerDead = 0;

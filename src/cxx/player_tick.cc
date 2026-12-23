@@ -45,7 +45,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
     if ((g_GameFlags & 1) && p->spriteId != SPR_KLAY_DIE_FALL) EntitySetState(p, (TickFn)&PlayerTick::DebugCamera);
     if (p->input) (p->*(p->input))();
     p->Update();
-    if (p->p1B0) {
+    if (p->tiny) {
         p->bx0 = -5;
         p->by0 = -10;
         p->bx1 = 10;
@@ -68,8 +68,8 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
                 p->headBody = 0;
             }
         }
-        if (p->p159) {
-            p->p159 = 0;
+        if (p->mustDie) {
+            p->mustDie = 0;
             EntitySetState(p, (TickFn)&PlayerTick::StartDying);
         }
         if (!p->Ring()) {
@@ -98,17 +98,17 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         }
     }
     /* Grow or shrink towards the size the level asks for. */
-    if (!p->p178) {
-        if (p->p1B0) {
+    if (!p->dying) {
+        if (p->tiny) {
             if (p->baseScaleX > 0x4000) p->SetSize(p->baseScaleX - 0x1000);
-        } else if (g_pPlayerState->p18) {
+        } else if (g_pPlayerState->small) {
             if (p->baseScaleX > 0x8000) p->SetSize(p->baseScaleX - 0x1000);
         } else if (g_pGameState->worldScale == 0x10000) {
             if (p->baseScaleX < 0x10000) p->SetSize(p->baseScaleX + 0x1000);
         }
     }
     /* Flash while invulnerable; stay green without a body. */
-    if (p->p17D) p->p17D--;
+    if (p->tintHold) p->tintHold--;
     else if (p->invuln) {
         s16 r, g, b;
         s16 pulse = ((g_pGameState->frame & 3) << 5) - 0x30;
@@ -134,7 +134,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         p->ctx->ghost = 0;
         p->SetTint(p->savedR, p->savedG, p->savedB);
     }
-    if (p->p1AF && !(g_pGameState->frame & 7)) {
+    if (p->afterimages && !(g_pGameState->frame & 7)) {
         Afterimage *copy = new Afterimage(p);
         AddToZOrderList(g_pGameState, copy);
         AddToXPositionList(g_pGameState, copy->ctx);

@@ -174,7 +174,7 @@ void StatePlayer::Enema() {
     SendMessageToPlayerVariant(g_pGameState, 0x40, EV_ENEMA, 0, this);
     g_pGameState->freezeWorld = 1;
     carryX = 0;
-    p179 = 0;
+    glowStep = 0;
     trailStep = 0;
     blastStep = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnEnema, 0, (TickFn)(plat ? &StatePlayer::Follow : &StatePlayer::Ground));
@@ -258,9 +258,9 @@ void StatePlayer::ChuteClose() {
     EntitySetCallback(this, (TickFn)&StatePlayer::NormalHitbox);
 }
 void StatePlayer::PoleLand() {
-    if (!p140) {
-        p140 = new TackOn(this);
-        AddEntityToSortedRenderList(g_pGameState, p140);
+    if (!poleFront) {
+        poleFront = new TackOn(this);
+        AddEntityToSortedRenderList(g_pGameState, poleFront);
     }
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnPoleQueue, (TickFn)&StatePlayer::PoleInput, (TickFn)&StatePlayer::PoleMove);
     SetEntitySpriteId(this, SPR_KLAY_CLIMB_POLE_LAND, 1);
@@ -295,12 +295,12 @@ void StatePlayer::HurtStanding() {
 }
 void StatePlayer::Die() {
     g_pGameState->canPause = 0;
-    p178 = 1;
+    dying = 1;
     ctx->SetBlend(1);
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnDead, 0, (TickFn)&StatePlayer::Draw);
     SetEntitySpriteId(this, SPR_KLAY_DIE_EXPLODE, 1);
     invuln = 0;
-    p158 = 1;
+    deathLoops = 1;
 }
 void StatePlayer::Bounce() {
     g_pGameState->bouncing = 1;
@@ -339,14 +339,14 @@ void StatePlayer::ShootDucking() {
 }
 void StatePlayer::ShowGlow() {
     Point pos;
-    pos.x = D_8009C2E0[p179].x;
+    pos.x = D_8009C2E0[glowStep].x;
     if (flipX) pos.x = -pos.x;
     pos.x += x;
-    pos.y = y + D_8009C2E0[p179].y;
+    pos.y = y + D_8009C2E0[glowStep].y;
     Particle *glow = new Particle(SPR_FX_UNIVERSE_ENEMA_GLOW, pos, flipX, scaleX, 0x3D4, 0);
     glow->ctx->SetBlend(1);
     AddEntityToSortedRenderList(g_pGameState, glow);
-    p179++;
+    glowStep++;
 }
 void StatePlayer::IdleHandlers() {
     SetHandlers((TickFn)&StatePlayer::IdleTick, (EventFn)&StatePlayer::OnIdle, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(plat ? &StatePlayer::Ride : &StatePlayer::Walls));

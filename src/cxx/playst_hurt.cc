@@ -90,7 +90,7 @@ void HurtPlayer::Hurt() {
         SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
         EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
     } else {
-        p178 = 1;
+        dying = 1;
         SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnClipEnd, 0, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
         SetEntitySpriteId(this, SPR_KLAY_HURT_NORMAL, 1);
         EntitySetCallback(this, (TickFn)&HurtPlayer::ToExit);
@@ -104,19 +104,19 @@ void HurtPlayer::BackToBody() {
     y = headPos.y;
     invuln = 0x78;
     headBody = 0;
-    if (!p1AE) {
+    if (!keepTint) {
         savedR = headR;
         savedG = headG;
         savedB = headB;
     }
-    g_pPlayerState->p18 = headP18;
-    if (g_pPlayerState->p18) Scale(0x8000);
+    g_pPlayerState->small = headSmall;
+    if (g_pPlayerState->small) Scale(0x8000);
     else Scale(g_pGameState->worldScale);
     SetGameMode(gameMode = headMode);
-    SetSpawnOffsetGroup1(g_pGameState, (u8)headP1A6);
-    SetSpawnOffsetGroup2(g_pGameState, (u8)headP1A8);
-    p1A6 = headP1A6;
-    p1A8 = headP1A8;
+    SetSpawnOffsetGroup1(g_pGameState, (u8)headLeadX);
+    SetSpawnOffsetGroup2(g_pGameState, (u8)headLeadY);
+    leadX = headLeadX;
+    leadY = headLeadY;
     SetCameraPositionDirect(g_pGameState, 0, 0);
     ctx->ghost = 0;
     SetTint(savedR, savedG, savedB);
@@ -161,9 +161,9 @@ void HurtPlayer::ButtBounce() {
 }
 void HurtPlayer::JumpOffPole() {
     g_pGameState->lookBehind = 0;
-    if (p140) {
-        RemoveEntityFromAllLists(g_pGameState, p140);
-        p140 = 0;
+    if (poleFront) {
+        RemoveEntityFromAllLists(g_pGameState, poleFront);
+        poleFront = 0;
     }
     g_pGameState->bouncing = 1;
     landingTimer = 10;
@@ -262,9 +262,9 @@ void HurtPlayer::Elevator() {
     LeavePlatform();
 }
 void HurtPlayer::DebugCamera() {
-    if (p140) {
-        RemoveEntityFromAllLists(g_pGameState, p140);
-        p140 = 0;
+    if (poleFront) {
+        RemoveEntityFromAllLists(g_pGameState, poleFront);
+        poleFront = 0;
     }
     SetHandlers((TickFn)&HurtPlayer::DebugTick, 0, (TickFn)&HurtPlayer::DebugInput, 0);
     SetEntitySpriteId(this, SPR_OBJECT_CURLY_BONUS_EXIT, 1);

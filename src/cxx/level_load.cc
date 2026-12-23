@@ -314,7 +314,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->resumed = 0;
     gs->resumeMode = 0;
     gs->SetResumeTint(0x40, 0x40, 0x40);
-    gs->f14B = 0;
+    gs->resumeSmall = 0;
     gs->levelOver = 0;
     gs->quit = 0;
     gs->nextLevel = 0;

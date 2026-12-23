@@ -51,27 +51,27 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     case 65: p->driftY = -4; break;
     case 81:
         SetSpawnOffsetGroup1(g_pGameState, 1);
-        p->p1A6 = 1;
+        p->leadX = 1;
         break;
     case 101:
         SetSpawnOffsetGroup1(g_pGameState, 0);
-        p->p1A6 = 0;
+        p->leadX = 0;
         break;
     case 121:
         SetSpawnOffsetGroup1(g_pGameState, 2);
-        p->p1A6 = 2;
+        p->leadX = 2;
         break;
     case 82:
         SetSpawnOffsetGroup2(g_pGameState, 1);
-        p->p1A8 = 1;
+        p->leadY = 1;
         break;
     case 102:
         SetSpawnOffsetGroup2(g_pGameState, 0);
-        p->p1A8 = 0;
+        p->leadY = 0;
         break;
     case 122:
         SetSpawnOffsetGroup2(g_pGameState, 2);
-        p->p1A8 = 2;
+        p->leadY = 2;
         break;
     case 2:
     case 3:
@@ -97,7 +97,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
                 g_pPlayerState->worlds[world] = 1;
                 PlayEntityPositionSound(p, FX_PICKUP_SECRET_AREA);
             }
-        } else if (!p->p1AE) {
+        } else if (!p->keepTint) {
             HandleGenericTriggerZone(g_pGameState, zone, &p->savedR, &p->savedG, &p->savedB);
         }
         break;

@@ -90,7 +90,7 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
             if (IsPlatformLevel(gs->level)) ApplyRandomRGBEffect(((Player *)gs->subject));
             return 1;
         case 17:
-            if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->p1AF = 1;
+            if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->afterimages = 1;
             return 1;
         case 18:
             g_GameFlags ^= 2;
@@ -98,7 +98,7 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
             return 1;
         case 19: gs->addPlayer = 1; return 1;
         case 20:
-            if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->p1B0 = 1;
+            if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->tiny = 1;
             return 1;
         case 21:
             if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->fireHeads = 1;
