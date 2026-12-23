@@ -13,14 +13,14 @@ s32 HeadShooter::OnThrowEvent(u16 ev, s32 arg, Entity *from) {
     case EV_ANIM_END:
         if (shots) {
             if (--shots == 0) SetAnimationTargetFrameIndex(this, -1);
-        } else EntityProcessCallbackQueue(this);
+        } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
         if (arg == 0x7048025C) {
             Point pos;
             pos.x = x - 0x23;
             pos.y = y - 0x14;
-            AddEntityToSortedRenderList(g_pGameState, new BadDog(ToWorldX(pos.x), ToWorldY(pos.y), !flipX, which, baseScaleX));
+            g_pGameState->Add(new BadDog(ToWorldX(pos.x), ToWorldY(pos.y), !flipX, which, baseScaleX));
             if (++which >= 3) which = 0;
         }
         break;

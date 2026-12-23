@@ -7,7 +7,7 @@ static inline s32 CamY(GameState *g) { return g->camY; }
 void Pickup::FlyTo(s16 tx, s16 ty, u8 burst) {
     if (burst) Sparkle();
     mask = 0x10;
-    ChangeRenderZOrder(g_pGameState, ctx, 0x2706);
+    g_pGameState->ChangeDepth(ctx, 0x2706);
     to.x = tx;
     to.y = ty;
     x = WorldX() - g_pGameState->CamX();

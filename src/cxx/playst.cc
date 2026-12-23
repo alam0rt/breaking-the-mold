@@ -230,7 +230,6 @@ void Player::PlayerCallback_IdleOnPlatform() {
 }
 
 extern "C" {
-void PlayerTickCallback(Player *p);
 void StopCDStreaming();
 s16 PlayerApplyPositionWithCollision(Player *p, u8 tile, s16 x, s16 y);
 
@@ -242,7 +241,7 @@ void PlayerState_IdleRandom(Player *p) {
         p->fidgetShort = (rand() & 0x7F) + 0x30;
         EntitySetState(p, (TickFn)&Player::IdleLookAround);
     }
-    PlayerTickCallback(p);
+    p->PlayerTickCallback();
 }
 
 void PlayerState_HideAndClearBounce(Player *p) {
@@ -306,8 +305,8 @@ void PlayerFireProjectile(Player *p) {
     pos.x = p->x + 0x14;
     if (p->flipX) pos.x = p->x - 0x14;
     pos.y = p->y + p->shotY;
-    if (p->fireHeads) AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_KLAY_EXPLODE_HEAD));
-    else AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_PROJECTILE_NORMAL_BALL));
+    if (p->fireHeads) g_pGameState->Add(new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_KLAY_EXPLODE_HEAD));
+    else g_pGameState->Add(new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_PROJECTILE_NORMAL_BALL));
     g_pPlayerState->bullets--;
 }
 
@@ -317,7 +316,7 @@ void SpawnPlayerDeathEffect(Player *p, u8 sound) {
         Point pos; pos.x = p->x; pos.y = p->y;
         Particle *q = new Particle(SPR_FX_CLOUD_PUFF, pos, p->flipX, p->scaleX, 0x3D4, 0);
         q->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, q);
+        g_pGameState->Add(q);
     }
 }
 
@@ -327,7 +326,7 @@ void SpawnPlayerColoredParticle(Player *p, u32 sprite) {
     ((Particle *)p->attached)->owner = p;
     p->attached->ctx->SetColour(p->rgb[0], p->rgb[1], p->rgb[2]);
     if (p->phartHeadTimer) p->attached->ctx->ghost = 1; else p->attached->ctx->ghost = 0;
-    AddEntityToSortedRenderList(g_pGameState, p->attached);
+    g_pGameState->Add(p->attached);
 }
 
 void PlayerStateInit_BounceJumpAnimation(Player *p) {
@@ -380,7 +379,7 @@ inline void MuzzleFlash(Player *p) {
     pos.x = p->x + 0x14;
     if (p->flipX) pos.x = p->x - 0x14;
     pos.y = p->y + p->shotY;
-    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_SHOOT_NORMAL, pos, p->flipX, p->scaleX, 0x3D4, 0));
+    g_pGameState->Add(new Particle(SPR_FX_SHOOT_NORMAL, pos, p->flipX, p->scaleX, 0x3D4, 0));
 }
 
 extern "C" {
@@ -390,7 +389,7 @@ void PlayerSpawnMuzzleFlash(Player *p) {
 
 s32 PlayerCallback_ShootEventHandler(Player *p, u16 ev, s32 arg, Entity *from) {
     s32 r = PlayerEntityEventHandler(p, ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) p->ProcessQueue();
     if (ev == EV_ANIM_CUE) switch ((u32)arg) {
         case 0x2809A510:
             PlayerFireProjectile(p);

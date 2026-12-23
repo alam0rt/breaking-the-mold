@@ -47,7 +47,7 @@ void PathEntity::MakeStrip() {
         ctx = r;
         r->lit = first->event == 0x1498810C;
         back = new RopeBack(def->z - 1);
-        AddToXPositionList(g_pGameState, back);
+        g_pGameState->AddDrawing(back);
         isRope = 1;
     } else {
         Ribbon *r = new Ribbon(def->backZ < def->z, def->path, def->backPath, def->z, w, s.Size().y, 1);

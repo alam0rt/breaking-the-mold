@@ -182,7 +182,7 @@ s32 SideBlast::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
         if (second) done = 1;
-        EntityProcessCallbackQueue(this);
+        ProcessQueue();
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
@@ -192,12 +192,12 @@ s32 SideBlast::OnEvent(u16 ev, s32 arg, Entity *from) {
             at.x = x;
             at.y = y;
             Particle *p = new Particle(0xFC209480, at, flipX, baseScaleX, 0x3D4, 0);
-            AddEntityToSortedRenderList(g_pGameState, p);
+            g_pGameState->Add(p);
             p->ctx->SetBlend(1);
             break;
         }
         case 0x6C1951CD:
-            if (!second) AddEntityToSortedRenderList(g_pGameState, new SideBlast(spawn, 1));
+            if (!second) g_pGameState->Add(new SideBlast(spawn, 1));
             break;
         }
         break;
@@ -214,7 +214,7 @@ TextBox::TextBox(SpawnDef *s) : Entity(SPR_OBJECT_TEXT_BOX_MESSAGES, 0x3DE, s->x
     if ((u32)spawn->group < 15) SetAnimationFrameIndex(this, spawn->group);
     SetAnimationActive(this, 0);
     back = new Entity(SPR_OBJECT_TEXT_BOX, 0x3DD, spawn->x - 30, spawn->y + 2, 0);
-    AddEntityToSortedRenderList(g_pGameState, back);
+    g_pGameState->Add(back);
     read = 0;
     step = 0;
 }

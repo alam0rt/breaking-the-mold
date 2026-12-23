@@ -81,7 +81,7 @@ void Glide::Tick() {
 void Glide::TickExit() {
     if (--exitTimer == 0) g_pGameState->nextLevel = exitLevel;
     else if (!fading && exitTimer < 0x21) {
-        AddToZOrderList(g_pGameState, new FadeOverlay);
+        g_pGameState->AddTicking(new FadeOverlay);
         fading = 1;
     }
     if (voice >= 0) {
@@ -103,12 +103,12 @@ s32 Glide::OnEvent(u16 ev, s32 arg, Entity *from) {
 
 s32 Glide::OnEventQueue(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_HURT) EntitySetState(this, (TickFn)&Glide::Die);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 
 s32 Glide::OnEventDying(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 
@@ -295,9 +295,9 @@ void Glide::Die() {
     pos.y = y;
     LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
     flash->ctx->blend = 3;
-    AddEntityToBothLists(g_pGameState, flash);
-    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_WATER_BUBBLE_EXPLODE, pos, 0, 0x10000, 0x3D4, 0));
-    ChangeRenderZOrder(g_pGameState, ctx, 0x3C5);
+    g_pGameState->AddSprite(flash);
+    g_pGameState->Add(new Particle(SPR_FX_WATER_BUBBLE_EXPLODE, pos, 0, 0x10000, 0x3D4, 0));
+    g_pGameState->ChangeDepth(ctx, 0x3C5);
     for (u16 dir = 0; dir < 0x1000; dir += 0x200) Throw(dir, (dir >> 9) + 0x10);
     SetTick((TickFn)&Glide::Update);
     SetEvent((EventFn)&Glide::OnEventDying);
@@ -351,7 +351,7 @@ void Glide::Throw(u16 dir, s32 speed) {
     s32 a = 0xC00 - dir;
     s32 dy = -((csin(a) * speed) >> 12);
     s32 dx = (ccos(a) * speed) >> 12;
-    AddEntityToSortedRenderList(g_pGameState, new Shrapnel(parallax, x + dx, y + dy, (dx << 16) >> 6, (dy << 16) >> 6));
+    g_pGameState->Add(new Shrapnel(parallax, x + dx, y + dy, (dx << 16) >> 6, (dy << 16) >> 6));
 }
 
 Pad *Glide::GetInput() { return input; }

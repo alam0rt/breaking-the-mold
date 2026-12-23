@@ -13,7 +13,7 @@ struct DustPlayer : Player {
 #define DUST_SIDE (((u8 *)this)[0x1A4])
 s32 DustPlayer::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnBase(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     switch (ev) {
     case EV_GONE:
         if (from == DUST) DUST = 0;

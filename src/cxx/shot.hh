@@ -5,7 +5,7 @@
 #define SHOT_HH
 #include "enemy.hh"
 
-static inline void Remove(Entity *e) { g_pGameState->Send(EV_GAME, 0, e); }
+static inline void Remove(Entity *e) { g_pGameState->Send(EV_REMOVE, 0, e); }
 static inline void Resize(Entity *e, s32 s) {
     if (s != 0x10000) {
         e->SetSize(s);

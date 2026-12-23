@@ -11,7 +11,7 @@
 inline VRAM_OVERLAY_DTOR
 
 PasswordSign::~PasswordSign() {
-    RemoveFromRenderList(g_pGameState, overlay);
+    g_pGameState->RemoveDrawing(overlay);
     delete overlay;
 }
 
@@ -39,5 +39,5 @@ extern "C" u8 CheckVRAMSlotPixelColor(VRAMOverlay *o) {
 void PasswordSign::Flush() {
     Entity::Flush();
     hit = overlay->HitsKeyColour();
-    if (dead) g_pGameState->Send(EV_GAME, 0, this);
+    if (dead) g_pGameState->Send(EV_REMOVE, 0, this);
 }

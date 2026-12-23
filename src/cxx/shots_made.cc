@@ -49,12 +49,11 @@
 extern "C" {
 extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
 extern Point D_8009BC08[];
-void AddToUpdateQueue(GameState *gs, Entity *e);
 u8 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 }
 BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(D_8009BBC8, px, py) {
     allocSize = 0x38E;
-    AddToUpdateQueue(g_pGameState, this);
+    g_pGameState->AddSolid(this);
     SetTick((TickFn)&BadDog::Tick);
     SetEntityFacingDirection(this, !left);
     Resize(this, scale);
@@ -175,8 +174,8 @@ void WillieShot::Tick() {
     bx1 = (box.r * baseScaleX) >> 16;
     by1 = (box.b * baseScaleY) >> 16;
     Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, EV_TAKE, 0);
-    if (hit && RemoveCheckpointEntityById(g_pGameState, hit)) AddToZOrderList(g_pGameState, hit);
-    if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) AddEntityToSortedRenderList(g_pGameState, (Entity *)new DeathTrail(this));
+    if (hit && RemoveCheckpointEntityById(g_pGameState, hit)) g_pGameState->AddTicking(hit);
+    if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new DeathTrail(this));
 }
 void WillieShot::WaitTick() {
     EntityUpdateCallback(this);
@@ -223,7 +222,7 @@ void SplitBall::Tick() {
 SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(D_8009C0E8, 0x3CA, px, py) {
     allocSize = 0x38E;
     flipX = left;
-    AddToUpdateQueue(g_pGameState, this);
+    g_pGameState->AddSolid(this);
     SetupEntityScaleCallbacks(this);
     SetRender((TickFn)&RoundBall::MovePath);
     EntitySetState(this, (TickFn)&SpecialBall::Start);

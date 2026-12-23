@@ -151,38 +151,38 @@ void Player::PlayerCallback_WalkingCollisionHandler() {
     if (Lethal(&t4)) { PlayerProcessBounceCollision(this, t4); return; }
     if (IsSolid(t4)) y = PlayerApplyPositionWithCollision(this, t4, x, y + 2);
 }
-extern "C" void PlayerCallback_HorizontalWallCollision(Player *e) {
+void PlayerMoves::Walls() {
     u8 t0, t1, t2, t3, t4;
     s16 step = 1;
-    e->x += e->push;
-    if (e->push < 0) step = -1;
-    t0 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0xF);
-    t1 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x10);
-    t2 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x20);
-    t3 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x30);
-    if (e->Lethal(&t0)) { PlayerProcessBounceCollision(e, t0); return; }
-    if (e->Lethal(&t1)) { PlayerProcessBounceCollision(e, t1); return; }
-    if (e->Lethal(&t2)) { PlayerProcessBounceCollision(e, t2); return; }
-    if (e->Lethal(&t3)) { PlayerProcessBounceCollision(e, t3); return; }
+    x += push;
+    if (push < 0) step = -1;
+    t0 = EntityApplyMovementCallbacks(this, x + step, y - 0xF);
+    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
+    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
+    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    if (Lethal(&t0)) { PlayerProcessBounceCollision(this, t0); return; }
+    if (Lethal(&t1)) { PlayerProcessBounceCollision(this, t1); return; }
+    if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
+    if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
-        if (e->push < 0) e->x = TransformXCoordWithScaleSnapped(e, e->x + step);
-        else e->x = SnapLeft(e, e->x + step) - 1;
-        e->xf = 0;
-        if (EntityApplyMovementCallbacks(e, e->x, e->y) == 0x53) { EntitySetState(e, (TickFn)&PlayerMoves::Elevator); return; }
-    } else e->carryX = e->push << 16;
-    t4 = EntityApplyMovementCallbacks(e, e->x, e->y - 7);
-    if (t4 == 0x53) { EntitySetState(e, (TickFn)&PlayerMoves::Elevator); return; }
-    if (IsSolid(t4)) { e->y = PlayerApplyPositionWithCollision(e, t4, e->x, e->y - 7); return; }
-    t4 = EntityApplyMovementCallbacks(e, e->x, e->y + 2);
-    if (e->Lethal(&t4)) { PlayerProcessBounceCollision(e, t4); return; }
-    if (IsSolid(t4)) { e->y = PlayerApplyPositionWithCollision(e, t4, e->x, e->y + 2); return; }
+        if (push < 0) x = TransformXCoordWithScaleSnapped(this, x + step);
+        else x = SnapLeft(this, x + step) - 1;
+        xf = 0;
+        if (EntityApplyMovementCallbacks(this, x, y) == 0x53) { EntitySetState(this, (TickFn)&PlayerMoves::Elevator); return; }
+    } else carryX = push << 16;
+    t4 = EntityApplyMovementCallbacks(this, x, y - 7);
+    if (t4 == 0x53) { EntitySetState(this, (TickFn)&PlayerMoves::Elevator); return; }
+    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y - 7); return; }
+    t4 = EntityApplyMovementCallbacks(this, x, y + 2);
+    if (Lethal(&t4)) { PlayerProcessBounceCollision(this, t4); return; }
+    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y + 2); return; }
     if (t4 == 0) {
-        t4 = EntityApplyMovementCallbacks(e, e->x, e->y + 0x10);
-        if (IsSolid(t4)) { e->y = PlayerApplyPositionWithCollision(e, t4, e->x, e->y + 0x10); return; }
+        t4 = EntityApplyMovementCallbacks(this, x, y + 0x10);
+        if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y + 0x10); return; }
         s16 d = 0xC;
-        if (e->flipX) d = -0xC;
-        t4 = EntityApplyMovementCallbacks(e, e->x + d, e->y + 2);
-        if (t4 == 0) EntitySetState(e, (TickFn)&Player::Fall);
+        if (flipX) d = -0xC;
+        t4 = EntityApplyMovementCallbacks(this, x + d, y + 2);
+        if (t4 == 0) EntitySetState(this, (TickFn)&Player::Fall);
     }
 }
 void Player::PlayerCallback_HandleMovementAndCollision() {

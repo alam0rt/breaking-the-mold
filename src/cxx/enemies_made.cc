@@ -37,7 +37,6 @@
 #include "enemy.hh"
 extern "C" {
 extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
-void AddToEntityDefList(GameState *gs, void *d);
 }
 inline Enemy::Enemy(SpawnDef *s, u32 image) : Entity(image, 0x3CA, s->x, s->y - 1, 0) { Setup(s); }
 inline Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
@@ -64,11 +63,11 @@ void Enemy::DropFarAway() {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         gone = 1;
     }
 }
-struct AreaDef { Rect area; s16 x, y; u32 group; u8 p10[2]; u16 type; u8 p14[2], flags; HEAP_DELETE AreaDef() { flags = 2; } };
+struct AreaDef : SpawnDef { HEAP_DELETE AreaDef() { flags = 2; } };
 void Enemy::ThrowPart() {
     s16 px = ToWorldX(x);
     s16 py = ToWorldY(y);
@@ -85,7 +84,7 @@ void Enemy::ThrowPart() {
     d->x = px;
     d->y = py;
     d->type = 7;
-    AddToEntityDefList(g_pGameState, d);
+    g_pGameState->AddDef(d);
 }
 
 Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(s, pics) {
@@ -128,7 +127,7 @@ HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
     part->SetRender((TickFn)&Enemy::MovePath);
     SetEntityFacingDirection(part, 1);
     SetupEntityScaleCallbacks(part);
-    AddEntityToSortedRenderList(g_pGameState, part);
+    g_pGameState->Add(part);
     dropped.x = 0;
     dropped.y = 0;
     voice = PlayEntityPositionSound(this, FX_SKULL_ROBOT_HOVER);
@@ -174,7 +173,7 @@ HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, D_8009B524) {
 s32 EatMonkey::OnEatEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END && left) {
-        if (--left == 0) EntityProcessCallbackQueue(this);
+        if (--left == 0) ProcessQueue();
     }
     return result;
 }
@@ -184,7 +183,7 @@ s32 EatMonkey::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     case EV_ANIM_END:
         if (left) {
             if (--left == 0) SetAnimationTargetFrameIndex(this, -1);
-        } else EntityProcessCallbackQueue(this);
+        } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
         if (arg == 0x01084280) SetRender((TickFn)&Enemy::MovePath);

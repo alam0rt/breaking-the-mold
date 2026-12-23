@@ -50,12 +50,12 @@
     if (off) { \
         (e)->spawn->flags &= 0xFE; \
         (e)->spawn = 0; \
-        g_pGameState->Send(EV_GAME, 0, e); \
+        g_pGameState->Send(EV_REMOVE, 0, e); \
     } \
 }
 
 TextBox::~TextBox() {
-    RemoveEntityFromAllLists(g_pGameState, back);
+    g_pGameState->Remove(back);
     back = 0;
 }
 
@@ -73,7 +73,6 @@ FireBall::FireBall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_BALL, 0x3CA, d->x, d->y
     p70 = 0;
 }
 
-extern "C" void EntityUpdateWithCollisionWrapper(Entity *e);
 
 /* Flares up every 80 frames. */
 void FireBall::WaitTick() {
@@ -108,8 +107,8 @@ void FireVent::BurnTick() {
 }
 extern "C" void CheckAndDisableSpawnDataOffscreen(FireVent *e) REMOVE_OFFSCREEN(e)
 
-extern "C" s32 EntitySimpleEventPassthrough_V2(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 FireVent::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 s32 FireVent::OnBurnEvent(u16 ev, s32 arg, Entity *from) {
@@ -166,8 +165,8 @@ s32 Bubble::OnGrowEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
-extern "C" s32 EntityEventPassthrough_Event2(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 Bubble::OnBurstEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void Bubble::Follow() {
@@ -206,15 +205,15 @@ void FireWall::BurnTick() {
     if (timer && --timer == 0) ProcessQueue();
     MoveTick();
 }
-extern "C" void EntityUpdateWithCollisionWrapper(Entity *e) {
-    EntityUpdateCallback(e);
-    CollisionCheckWrapper(e, 2, EV_HURT, 1);
+void FireWall::MoveTick() {
+    Update();
+    CollisionCheckWrapper(this, 2, EV_HURT, 1);
 }
 s32 FireWall::OnBurnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END && (spawn->type == 0x22 || spawn->type == 0x23 || spawn->type == 0x24)) g_pGameState->shake = 0x14;
     return 0;
 }
-extern "C" void EntityIncrementWorldX(Entity *e) { e->x++; }
+void FireWall::Drift() { x++; }
 void FireWall::Hide() {
     timer = 30;
     ctx->visible = 0;
@@ -227,8 +226,8 @@ void FireWall::Move() {
     SetTick((TickFn)&FireWall::MoveTick);
     SetRender((TickFn)&FireWall::Drift);
 }
-extern "C" s32 TeleporterEventPassthrough_Event2(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 TeleporterIn::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void Decoration::Tick() {

@@ -117,7 +117,7 @@ void StatePlayer::HitTile(u8 tile) {
         Point pos;
         pos.x = x;
         pos.y = y;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_SPLASH, pos, flipX, scaleX, 0x3E9, 0));
+        g_pGameState->Add(new Particle(SPR_FX_SPLASH, pos, flipX, scaleX, 0x3E9, 0));
     }
     if (g_pPlayerState->powerups & 1) {
         switch (tile) {
@@ -149,7 +149,7 @@ s32 StatePlayer::OnShootJumping(u16 ev, s32 arg, Entity *from) {
             pos.x = x + 0x14;
             if (flipX) pos.x = x - 0x14;
             pos.y = y + shotY;
-            AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_SHOOT_NORMAL, pos, flipX, scaleX, 0x3D4, 0));
+            g_pGameState->Add(new Particle(SPR_FX_SHOOT_NORMAL, pos, flipX, scaleX, 0x3D4, 0));
             break;
         }
         case 0x221017CA:
@@ -256,7 +256,7 @@ void StatePlayer::ChuteClose() {
 void StatePlayer::PoleLand() {
     if (!poleFront) {
         poleFront = new PoleFront(this);
-        AddEntityToSortedRenderList(g_pGameState, poleFront);
+        g_pGameState->Add(poleFront);
     }
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnPoleQueue, (TickFn)&StatePlayer::PoleInput, (TickFn)&StatePlayer::PoleMove);
     SetEntitySpriteId(this, SPR_KLAY_CLIMB_POLE_LAND, 1);
@@ -341,7 +341,7 @@ void StatePlayer::ShowGlow() {
     pos.y = y + D_8009C2E0[glowStep].y;
     Particle *glow = new Particle(SPR_FX_UNIVERSE_ENEMA_GLOW, pos, flipX, scaleX, 0x3D4, 0);
     glow->ctx->SetBlend(1);
-    AddEntityToSortedRenderList(g_pGameState, glow);
+    g_pGameState->Add(glow);
     glowStep++;
 }
 void StatePlayer::IdleHandlers() {

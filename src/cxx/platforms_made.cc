@@ -78,7 +78,7 @@ s32 Platform::OnEvent(u16 ev, s32 arg, Entity *from) {
                 at.x += home.x;
                 at.y += home.y;
                 beam = new ElectroBeam(arg, 0x3BF);
-                AddEntityToSortedRenderList(g_pGameState, beam);
+                g_pGameState->Add(beam);
                 beam->from = this;
                 beam->SetEnd(at);
                 beam->squash = squash;
@@ -134,7 +134,7 @@ StepPlatform::StepPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, image,
 void StepPlatform::DropTick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) {
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         if (beam) {
             beam->Send(EV_GONE, 0, this);
             beam = 0;
@@ -172,13 +172,13 @@ RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platfor
 void RingPlatform::Tick() {
     Platform::Tick();
     if (done) {
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Point at;
         at.x = x + 0x22;
         at.y = y + 0x10;
         Particle *p = new Particle(SPR_FX_EXPLODE_NORMAL, at, flipX, baseScaleX, 0x3D4, 0);
         p->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, p);
+        g_pGameState->Add(p);
         if (rider) rider->Send(EV_CARRIER_GONE, 0, this);
     }
 }

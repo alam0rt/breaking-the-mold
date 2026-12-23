@@ -6,5 +6,5 @@
 #include "enemy.hh"
 void EatMonkey::EatTick() {
     Enemy::Tick();
-    if (hit && gone) AddEntityToSortedRenderList(g_pGameState, new ThrownBall(ToWorldX(x - 8), ToWorldY(y - 28)));
+    if (hit && gone) g_pGameState->Add(new ThrownBall(ToWorldX(x - 8), ToWorldY(y - 28)));
 }

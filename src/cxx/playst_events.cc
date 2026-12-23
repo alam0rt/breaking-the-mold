@@ -157,13 +157,13 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
 /* The clip has ended; go on once it has played often enough. */
 extern "C" s32 PlayerEvent_ZoneTriggerHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == EV_ANIM_END && (!p->loops || --p->loops == 0)) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END && (!p->loops || --p->loops == 0)) p->ProcessQueue();
     return result;
 }
 
 extern "C" s32 PlayerEvent_ZoneTriggerHandlerV2(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) p->ProcessQueue();
     return result;
 }
 
@@ -172,7 +172,7 @@ extern "C" s32 PlayerEntityEventHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entit
     if (ev == EV_HURT && arg != 2 && !p->invuln) {
         g_pGameState->lookBehind = 0;
         if (p->poleFront) {
-            RemoveEntityFromAllLists(g_pGameState, p->poleFront);
+            g_pGameState->Remove(p->poleFront);
             p->poleFront = 0;
         }
         result = p->Hurt(from);
@@ -212,7 +212,7 @@ extern "C" s32 PlayerCallback_PhoenixHandEventHandler(PlayerHits *p, u16 ev, s32
             pos.x = p->x + 0x2A;
             if (p->flipX) pos.x = p->x - 0x2A;
             pos.y = p->y - 0x47;
-            AddEntityToSortedRenderList(g_pGameState, new Phoenix(pos.x, pos.y, p->flipX, p->scaleX));
+            g_pGameState->Add(new Phoenix(pos.x, pos.y, p->flipX, p->scaleX));
             g_pPlayerState->phoenixHands--;
             p->SetInput((TickFn)&Player::PlayerCallback_IdleInputHandler);
             p->SetEvent((EventFn)&Player::PlayerCallback_EventHandlerWithQueue);
@@ -230,7 +230,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
         if (arg == 0x182D840C) {
             if (p->headBody) {
                 p->headBody->ctx->visible = 0;
-                RemoveEntityFromAllLists(g_pGameState, p->headBody);
+                g_pGameState->Remove(p->headBody);
                 RemoveCheckpointEntityById(g_pGameState, p->headBody);
                 p->headBody = 0;
             }
@@ -251,11 +251,11 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             p->SetTint(0x20, 0x60, 0x30);
             p->phartHeadTimer = 0x4B0;
             p->headBody = new PhartBody(p->headPos.x, p->headPos.y, p->flipX, p->scaleX);
-            AddEntityToSortedRenderList(g_pGameState, p->headBody);
+            g_pGameState->Add(p->headBody);
         }
         break;
     case EV_ANIM_END:
-        EntityProcessCallbackQueue(p);
+        p->ProcessQueue();
         break;
     }
     return result;
@@ -269,12 +269,12 @@ extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32
             Point pos;
             pos.x = p->WorldX();
             pos.y = p->ToWorldY(p->y - 0x46);
-            AddEntityToSortedRenderList(g_pGameState, new WillieBlast(pos.x, pos.y, p->flipX));
+            g_pGameState->Add(new WillieBlast(pos.x, pos.y, p->flipX));
             g_pPlayerState->superWillies--;
         }
         break;
     case EV_ANIM_END:
-        EntityProcessCallbackQueue(p);
+        p->ProcessQueue();
         break;
     }
     return result;
@@ -282,7 +282,7 @@ extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32
 
 extern "C" s32 PlayerCallback_SuperWillieRecoverEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == EV_GONE) EntityProcessCallbackQueue(p);
+    if (ev == EV_GONE) p->ProcessQueue();
     return result;
 }
 
@@ -301,7 +301,7 @@ extern u32 D_8009C2C0[];
     Point pos; \
     pos.x = 0; \
     pos.y = 0; \
-    AddEntityToBothLists(g_pGameState, new LayerSprite(image, pos, 9000, 1)); \
+    g_pGameState->AddSprite(new LayerSprite(image, pos, 9000, 1)); \
 }
 
 /* The frames of the animation carry cues: each sets off part of the effect. */
@@ -318,7 +318,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             p->tintHold = 2;
             break;
         case 0x89038298:
-            AddToZOrderList(g_pGameState, new EnemaFade);
+            g_pGameState->AddTicking(new EnemaFade);
             break;
         case 0x1023281C: {
             SpawnUniverseEnemaGlow(p);
@@ -343,7 +343,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 ring->life = 202;
                 EntitySetRenderFlags(ring, 1);
             }
-            AddEntityToSortedRenderList(g_pGameState, ring);
+            g_pGameState->Add(ring);
             p->blastStep++;
             break;
         }
@@ -357,11 +357,11 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             if (arg == 0x98062824) {
                 p->SetTint(0, 0, 0);
                 p->tintHold = 2;
-            } else if (arg == 0x10062824) ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
+            } else if (arg == 0x10062824) g_pGameState->ChangeDepth(p->ctx, 1000);
             if (SCREEN->HasRoom()) {
                 s16 side = 0x10;
                 if (p->flipX) side = -0x10;
-                AddToZOrderList(g_pGameState, new EnemaTrail(p->ToWorldX(p->x + side), p->ToWorldY(p->y - 0x97),
+                g_pGameState->AddTicking(new EnemaTrail(p->ToWorldX(p->x + side), p->ToWorldY(p->y - 0x97),
                     D_8009C37C[p->trailStep].r, D_8009C37C[p->trailStep].g, D_8009C37C[p->trailStep].b));
             }
             p->trailStep++;
@@ -373,7 +373,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 if (p->flipX) pos.x = -0x10;
                 pos.x += p->x;
                 pos.y = p->y - 0x97;
-                AddEntityToSortedRenderList(g_pGameState, new EnemaShock(pos, p->scaleX));
+                g_pGameState->Add(new EnemaShock(pos, p->scaleX));
             }
             break;
         case 0x94222814:
@@ -388,7 +388,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 puff->ctx->SetBlend(1);
                 puff->SetSize(0x20000);
                 if (arg == 0x94422814) puff->rotation = p->flipX ? 0xE00 : 0x200;
-                AddEntityToSortedRenderList(g_pGameState, puff);
+                g_pGameState->Add(puff);
             }
             FLASH(D_8009C2C0);
             break;
@@ -400,11 +400,11 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             FLASH(D_8009C2C0);
             p->SetTint(0xFF, 0xFF, 0xFF);
             p->tintHold = 2;
-            ChangeRenderZOrder(g_pGameState, p->ctx, 9002);
+            g_pGameState->ChangeDepth(p->ctx, 9002);
             break;
         case 0x1C0C66F2:
             FLASH(D_8009C288);
-            ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
+            g_pGameState->ChangeDepth(p->ctx, 1000);
             break;
         case 0x384D0812:
             FLASH(D_8009C2C0);
@@ -415,7 +415,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             pos.y = p->y;
             Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_BURST, pos, p->flipX, p->scaleX, 2000, 0);
             puff->ctx->SetBlend(1);
-            AddEntityToSortedRenderList(g_pGameState, puff);
+            g_pGameState->Add(puff);
             break;
         }
         case 0x30160814:
@@ -425,7 +425,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 pos.y = p->y;
                 Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_WIPE, pos, p->flipX, p->scaleX, 2000, 0);
                 puff->ctx->SetBlend(1);
-                AddEntityToSortedRenderList(g_pGameState, puff);
+                g_pGameState->Add(puff);
             }
         case 0x10022814:
         case 0x404082C4:
@@ -440,7 +440,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
 #define SHED(sprite, motion) \
     piece = new Debris(sprite, p->x, p->y - 0x32, p->scaleX motion); \
     piece->ctx->SetColour(p->savedR, p->savedG, p->savedB); \
-    AddEntityToSortedRenderList(g_pGameState, piece)
+    g_pGameState->Add(piece)
 #define COMMA ,
 
 /* Klaymen dies: he bursts into pieces on cue. */
@@ -467,12 +467,12 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            AddEntityToBothLists(g_pGameState, new LayerSprite(D_8009C288, pos, 9000, 1));
+            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 9000, 1));
             pos.x = p->WorldX();
             pos.y = p->ToWorldY(p->y - 0x32);
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
-            AddEntityToBothLists(g_pGameState, flash);
+            g_pGameState->AddSprite(flash);
         }
         break;
     case EV_CAN_LEAVE:

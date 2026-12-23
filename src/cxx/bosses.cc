@@ -14,7 +14,6 @@
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
-void EntitySwapChildPointer(Entity *e);
 }
 
 inline Enemy::~Enemy() { }
@@ -23,9 +22,9 @@ MonkeyMage::~MonkeyMage() {
     voice = -1;
     for (s16 i = 0; i < NumSkulls(); i++) {
         if (skulls[i]) {
-            RemoveFromTickList(g_pGameState, skulls[i]);
-            RemoveFromRenderList(g_pGameState, skulls[i]->ctx);
-            RemoveEntityFromUpdateQueue(g_pGameState, skulls[i]);
+            g_pGameState->RemoveTicking(skulls[i]);
+            g_pGameState->RemoveDrawing(skulls[i]->ctx);
+            g_pGameState->RemoveSolid(skulls[i]);
             delete skulls[i];
         }
     }
@@ -88,8 +87,8 @@ struct TimedEffect : Entity { u8 p100, expired, timer; };   /* 101, 102 */
 
 extern "C" {
 void EntityTickWithTimer(TimedEffect *e) {
-    if (e->timer && --e->timer == 0) EntityProcessCallbackQueue(e);
+    if (e->timer && --e->timer == 0) e->ProcessQueue();
     EntityUpdateCallback(e);
-    if (e->expired) g_pGameState->Send(EV_GAME, 0, e);
+    if (e->expired) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 }

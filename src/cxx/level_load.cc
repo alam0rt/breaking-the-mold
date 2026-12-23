@@ -78,9 +78,6 @@ void ResetPlayerUnlocksByLevel(PlayerState *s, u8 level);
 void FreeAllLayerRenderSlots(void *slots);
 void InitEntityDataPointers(Pad *pad, void *data);
 void EnableDemoPlaybackMode(Pad *pad, s32 on);
-void RemoveFromUpdateQueue(GameState *gs);
-void RemoveFromZOrderList(GameState *gs);
-void ClearEntityDefList(GameState *gs);
 void LoadTileDataToVRAM(GameState *gs);
 void InitPlayerSpawnPosition(GameState *gs);
 void LoadBGColorFromTileHeader(GameState *gs);
@@ -93,7 +90,6 @@ void InitLayersAndTileState(GameState *gs);
 void DisplayTransitionSprite(GameState *gs);
 void RestoreCheckpointEntities(GameState *gs);
 void SaveCheckpointState(GameState *gs);
-void FreeEntityLists(GameState *gs);
 void ClearAlternateEntitySpawnFlags(GameState *gs);
 void RemapEntityTypesForLevel(GameState *gs);
 void SpawnPlayerAndEntities(GameState *gs);
@@ -133,9 +129,9 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
     u8 skipped = 0;
-    RemoveFromUpdateQueue(gs);
-    RemoveFromZOrderList(gs);
-    ClearEntityDefList(gs);
+    gs->FreeTiles();
+    gs->FreePalettes();
+    gs->ClearDefs();
     PopSPUUploadBlock();
     if (stage == 99) {
         PopSPUUploadBlock();
@@ -301,7 +297,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->deathShown = 0;
     gs->worldFrozen = 0;
     gs->frame = 0;
-    FreeEntityLists(gs);
+    gs->FreeLists();
     FreeAllLayerRenderSlots(D_800A595C);
     SCREEN->nextCell = 0;
     ResetPlayerCollectibles(g_pPlayerState);
@@ -331,7 +327,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         sign->SetXform(&Placed::FixedX);
         sign->SetYform(&Placed::FixedY);
         sign->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(gs, sign);
+        gs->Add(sign);
     }
     g_pPlayerState->secrets += GetTileHeaderWorldIndex(&gs->level);
     bool normal = !(GetLevelFlags(&gs->level) & 0x200) && !(GetLevelFlags(&gs->level) & 0x2000);
@@ -399,7 +395,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         e = new Soar(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y - 0x80);
         ((Soar *)e)->input = gs->pad;
         gs->player = e;
-        AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
+        gs->Add(new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
         SetCameraPositionDirect(gs, 0, 0x80);
     } else if (GetLevelFlags(&gs->level) & 4) {
         gs->look.x = 0;
@@ -418,22 +414,22 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         ((Player *)e)->pInput = gs->pad;
         gs->player = e;
         if (!gs->resumed && !(GetLevelFlags(&gs->level) & 0x1000)) {
-            AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y, 0));
+            gs->Add(new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y, 0));
             SetCameraPositionDirect(gs, 0, 0x60);
         } else {
             SetCameraPositionDirect(gs, 0, 0);
         }
     }
-    AddEntityToSortedRenderList(gs, e);
+    gs->Add(e);
     gs->subject = e;
     LoadLevelSpriteAssets(gs);
     if (GetLevelFlags(&gs->level) & 1) {
         FrameDrift *m = new FrameDrift;
-        AddToZOrderList(gs, m);
-        AddToXPositionList(gs, m->effect);
+        gs->AddTicking(m);
+        gs->AddDrawing(m->effect);
     }
     gs->hud = (Entity *)new Hud(gs->pad);
-    AddToZOrderList(gs, gs->hud);
+    gs->AddTicking(gs->hud);
     if (GetCurrentLevelAssetIndex(&gs->level)) gs->hud->Send(EV_COUNTER, 2, 0);
 }
 

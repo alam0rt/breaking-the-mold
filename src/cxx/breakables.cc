@@ -30,8 +30,8 @@ void JoeHeadJoe::Tick() {
         pos.y = y - 20;
         Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, burst);
-        AddToZOrderList(g_pGameState, new SmokeRing(ToWorldX(pos.x), ToWorldY(pos.y), 0x3D3, baseScaleX));
+        g_pGameState->Add(burst);
+        g_pGameState->AddTicking(new SmokeRing(ToWorldX(pos.x), ToWorldY(pos.y), 0x3D3, baseScaleX));
     }
     DropFarAway();
 }
@@ -51,7 +51,7 @@ void SmallBird::Tick() {
         Point pos;
         pos.x = x;
         pos.y = y;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SMALL_BIRD_SQUISH_01, pos, flipX, baseScaleX, 0x3D4, 0));
+        g_pGameState->Add(new Particle(SPR_SMALL_BIRD_SQUISH_01, pos, flipX, baseScaleX, 0x3D4, 0));
     }
     if (hit) {
         LetGo();
@@ -60,7 +60,7 @@ void SmallBird::Tick() {
         Point pos;
         pos.x = x;
         pos.y = y - 10;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SMALL_EXPLODE_01, pos, flipX, baseScaleX, 0x3D4, 0));
+        g_pGameState->Add(new Particle(SPR_SMALL_EXPLODE_01, pos, flipX, baseScaleX, 0x3D4, 0));
     }
     DropFarAway();
 }

@@ -38,7 +38,6 @@ void SetDispMask(s32 on);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
 void SetDumpFnt(s32 id);
-void InitGameState(GameState *gs, Pad *p);
 u8 GetLevelCount(LevelData *data);
 char *getLevelName(LevelData *data, u8 i);
 u8 GetAssetCount(LevelData *data);
@@ -46,7 +45,6 @@ char *GetMovieEntryByIndex(LevelData *data, u8 i);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
-void RenderEntities(GameState *gs);
 void ProcessDebugMenuInput();
 }
 
@@ -64,7 +62,7 @@ int main() {
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
     initPlayerState(g_pPlayerState);
-    InitGameState(&g_GameStateBase, pad1);
+    g_GameStateBase.Start(pad1);
     LevelData *data = &g_pGameState->level;
     for (u8 i = 0; i < GetLevelCount(data); i++) {
         levelNames[i] = getLevelName(data, i);
@@ -91,7 +89,7 @@ int main() {
         RunMode(g_pGameState);
         g_pGameState->PlaceEntities();
         WaitForVBlankIfNeeded(g_pBlbHeapBase);
-        RenderEntities(g_pGameState);
+        g_pGameState->Render();
         DrawSync(0);
         g_pGameState->Flush();
         DrawSync(0);

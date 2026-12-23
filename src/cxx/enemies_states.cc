@@ -59,9 +59,6 @@ void ApplyAnimationPositionOffsets(Entity *e);
 void SetAnimationLoopFrameIndex(Entity *e, s16 frame);
 void StartAnimationSequence(Entity *e, u32 *states, s16 count);
 u8 CheckEntityBehindCamera(Entity *e);
-void CollectibleTickCallback(Entity *e);
-void CollectibleSparkleTickCallback(Entity *e);
-void InitEntityWithDeathSpawn(Entity *e);
 }
 
 /* Play the start once, then loop between two marked frames. */
@@ -93,9 +90,9 @@ s32 Enemy::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 
-extern "C" void TimedSparkleCollectibleTick(Enemy *e) {
-    if (e->timer && --e->timer == 0) EntityProcessCallbackQueue(e);
-    CollectibleSparkleTickCallback(e);
+void Walker::SparkleTimerTick() {
+    if (timer && --timer == 0) ProcessQueue();
+    SparkleTick();
 }
 void Walker::IdleTick() {
     if (wait && --wait == 0) {
@@ -106,9 +103,9 @@ void Walker::IdleTick() {
     if (timer && --timer == 0) ProcessQueue();
     SparkleTick();
 }
-extern "C" s32 EntityEventHandler0x1001_1002_1008_V2(Enemy *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->TakeEvent(ev, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 Walker::OnTurnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 s32 Walker::OnBlinkEvent(u16 ev, s32 arg, Entity *from) {
@@ -183,9 +180,9 @@ extern "C" void WalkerState_Run(Walker *e) {
     SetEntitySpriteId(e, e->images[0], 1);
     LOOP_BETWEEN_MARKS(e, 0x02421405);
 }
-extern "C" void StartAnimSequence4A(Entity *e) { StartAnimationSequence(e, walkSequenceA, 4); }
-extern "C" void StartAnimSequence4B(Entity *e) { StartAnimationSequence(e, walkSequenceB, 4); }
-extern "C" void StartAnimSequence4C(Entity *e) { StartAnimationSequence(e, walkSequenceC, 4); }
+void Walker::WalkA() { StartAnimationSequence(this, walkSequenceA, 4); }
+void Walker::WalkB() { StartAnimationSequence(this, walkSequenceB, 4); }
+void Walker::WalkC() { StartAnimationSequence(this, walkSequenceC, 4); }
 
 PathEnemy::~PathEnemy() { StopSPUVoice(voice); }
 void PathEnemy::StunnedTick() {
@@ -193,8 +190,8 @@ void PathEnemy::StunnedTick() {
     Update();
     DropFarAway();
 }
-extern "C" s32 EntitySimpleEventPassthrough(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 PathEnemy::OnRecoverEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void PathEnemy::Fly() {
@@ -223,7 +220,6 @@ JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
     else EntitySetState(this, (TickFn)&JumpMonkey::Idle);
     StandOnFloor();
 }
-extern "C" void JumpMonkeyTick(JumpMonkey *e);
 void JumpMonkey::WaitTick() {
     if ((g_pGameState->frame & 0x7F) == phase) ProcessQueue();
     JumpTick();
@@ -234,9 +230,9 @@ void JumpMonkey::JumpTick() {
         Point at;
         at.y = y;
         at.x = x;
-        AddEntityToSortedRenderList(g_pGameState, new TimedShot(at.x, at.y, 0xA0, baseScaleX));
-        AddEntityToSortedRenderList(g_pGameState, new TimedShot(at.x, at.y, 0xC0, baseScaleX));
-        AddEntityToSortedRenderList(g_pGameState, new TimedShot(at.x, at.y, 0xE0, baseScaleX));
+        g_pGameState->Add(new TimedShot(at.x, at.y, 0xA0, baseScaleX));
+        g_pGameState->Add(new TimedShot(at.x, at.y, 0xC0, baseScaleX));
+        g_pGameState->Add(new TimedShot(at.x, at.y, 0xE0, baseScaleX));
     }
 }
 s32 JumpMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
@@ -275,7 +271,6 @@ HoleMonkey::HoleMonkey(SpawnDef *s) : Enemy(s, jumpMonkey2Sprites) {
     StandOnFloor();
     fell = 0;
 }
-extern "C" void EnemyDeathWithParticles(HoleMonkey *e);
 void HoleMonkey::WaitTick() {
     if (timer && --timer == 0) ProcessQueue();
     FallTick();
@@ -293,7 +288,7 @@ void HoleMonkey::FallTick() {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         if (!fell) Explode(0, -20);
     }
 }
@@ -320,7 +315,7 @@ s32 HoleMonkey::OnJumpEvent(u16 ev, s32 arg, Entity *from) {
         Point pos;
         pos.x = x;
         pos.y = y + 31;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SKULL_GUTS, pos, flipX, baseScaleX, 0x3D4, 0));
+        g_pGameState->Add(new Particle(SPR_SKULL_GUTS, pos, flipX, baseScaleX, 0x3D4, 0));
     }
     return result;
 }
@@ -429,9 +424,9 @@ extern "C" void ShootMonkeyState_Lower(SnoBlo *e) {
     SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
 }
 
-extern "C" void StartAnimSequence3A(Entity *e) { StartAnimationSequence(e, shootSequenceA, 3); }
-extern "C" void StartAnimSequence3B(Entity *e) { StartAnimationSequence(e, shootSequenceB, 3); }
-extern "C" void StartAnimSequence9Frames(Entity *e) { StartAnimationSequence(e, shootSequenceC, 9); }
+void SnoBlo::ShootA() { StartAnimationSequence(this, shootSequenceA, 3); }
+void SnoBlo::ShootB() { StartAnimationSequence(this, shootSequenceB, 3); }
+void SnoBlo::ShootC() { StartAnimationSequence(this, shootSequenceC, 9); }
 
 void HeadShooter::Regrow() {
     if (spawn->type == 0x2F) shots = 8;
@@ -494,7 +489,7 @@ extern "C" void CollectibleFrameConditionalTick(PokeMonkey *e) {
         SetAnimationFrameIndex(e, 0);
         e->SetTick((TickFn)&PokeMonkey::Tick);
     }
-    CollectibleTickCallback(e);
+    e->Tick();
 }
 
 extern "C" void EatMonkeyState_IdleEat(EatMonkey *e);
@@ -525,7 +520,7 @@ void EatMonkey::Run() {
     SetQueued((TickFn)&EatMonkey::Pick);
     EntitySetCallback(this, (TickFn)&EatMonkey::Turn);
 }
-extern "C" void EntitySetFacingRight(Entity *e) { SetEntityFacingDirection(e, 2); }
+void EatMonkey::Turn() { SetEntityFacingDirection(this, 2); }
 extern "C" void EatMonkeyState_IdleEat(EatMonkey *e) {
     e->left = (rand() & 3) + 2;
     e->SetTick((TickFn)&EatMonkey::EatTick);
@@ -546,7 +541,7 @@ ThrownBall::~ThrownBall() { }
 
 HoverRobot::~HoverRobot() {
     StopSPUVoice(voice);
-    RemoveEntityFromAllLists(g_pGameState, part);
+    g_pGameState->Remove(part);
     part = 0;
 }
 void HoverRobot::Tick() {

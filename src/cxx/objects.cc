@@ -39,7 +39,7 @@ void TeleporterOut::Burst() {
 
 void SideBlast::WaitTick() {
     if (second) {
-        if (done) g_pGameState->Send(EV_GAME, 0, this);
+        if (done) g_pGameState->Send(EV_REMOVE, 0, this);
     } else if ((u8)g_pGameState->frame == spawn->group) EntitySetState(this, (TickFn)&SideBlast::Burn);
     Update();
     DropFarAway();
@@ -52,7 +52,7 @@ void SoundSpot::Tick() {
     if (spawn && IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) {
         spawn->flags &= 0xFE;
         spawn = 0;
-        g_pGameState->Send(EV_GAME, 1, (Entity *)this);
+        g_pGameState->Send(EV_REMOVE, 1, (Entity *)this);
     }
 }
 
@@ -162,9 +162,9 @@ void TeleporterIn::Tick() {
         if (off) {
             spawn->flags &= 0xFE;
             spawn = 0;
-            g_pGameState->Send(EV_GAME, 0, this);
+            g_pGameState->Send(EV_REMOVE, 0, this);
             if (sign) {
-                RemoveEntityFromAllLists(g_pGameState, sign);
+                g_pGameState->Remove(sign);
                 sign = 0;
             }
         }
@@ -261,5 +261,5 @@ void ElectroBeam::Tick() {
     baseScaleY = (len << 16) / box.b;
     if (squash) baseScaleX = (box.b << 14) / len;
     else baseScaleX = 0x10000;
-    if (gone) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }

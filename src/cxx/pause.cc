@@ -25,7 +25,7 @@ extern "C" void PauseGameAndShowMenu(GameState *gs) {
     gs->camFrozen = 1;
     gs->pausedTicking = gs->ticking;
     gs->ticking = 0;
-    AddToZOrderList(gs, gs->hud);
+    gs->AddTicking(gs->hud);
     before = 0;
     ShowPauseMenuHUD(gs->hud);
     TickNode *gone = 0;
@@ -33,7 +33,7 @@ extern "C" void PauseGameAndShowMenu(GameState *gs) {
     while (1) {
         if (n == 0) return;
         if (n->item->mask == 0x10) {
-            AddToZOrderList(gs, (Entity *)n->item);
+            gs->AddTicking((Entity *)n->item);
             if (!before) gs->pausedTicking = n->next;
             else before->next = n->next;
             gone = n;

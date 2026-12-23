@@ -382,16 +382,15 @@ measured:
 missing:
     return 0;
 }
-extern "C" {
-void RenderSprite(SpriteRef *s, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
-    if (s->found) {
+void SpriteRef::Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
+    if (found) {
         Unpacker *u = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
-        GetFrameMetadata(s, u, frame, to, stride, flipX, flipY);
-        DecodeRLESpriteChecked(s, u, 0xFFFF);
+        GetFrameMetadata(this, u, frame, to, stride, flipX, flipY);
+        DecodeRLESpriteChecked(this, u, 0xFFFF);
         FreeFromHeap(g_pBlbHeapBase, u, 0, 0);
     }
 }
-void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
+extern "C" void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
     if (s->found) {
         u16 width = s->frames[frame].box.r;
         u16 height = s->frames[frame].box.b;
@@ -409,10 +408,9 @@ void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, 
         if (flipX) u->to += width - 1;
     }
 }
-u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows) {
+extern "C" u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows) {
     if (!s->found) return 1;
     return DecodeRLESpriteCore(0, u, rows);
-}
 }
 /* These two come before their callers in the original, which did not copy them
  * into those; this compiler would. */

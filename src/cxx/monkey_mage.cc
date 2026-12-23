@@ -24,11 +24,11 @@ void DeathSmoke::Tick() {
         pos.x = x - 5;
         pos.y = y - 0x2F;
         Particle *puff = new Particle(SPR_BOSS_WIZARD_STAR_BURST, pos, 0, 0x10000, 0x3D4, 0);
-        AddEntityToSortedRenderList(g_pGameState, puff);
+        g_pGameState->Add(puff);
         puff->ctx->SetBlend(1);
     }
     EntityUpdateCallback(this);
-    if (done) g_pGameState->Send(EV_GAME, 0, this);
+    if (done) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 DeathSmoke::DeathSmoke(Point pos) : Entity(SPR_BOSS_WIZARD_SCEPTRE_2, 0x3D6, pos.x, pos.y, 0) {
     allocSize = 0x447;
@@ -109,13 +109,13 @@ s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 s32 Staff::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 s32 Staff::OnCountEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     result = OnEvent(ev, arg, from);
-    if (ev == EV_ANIM_END && --count == 0) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END && --count == 0) ProcessQueue();
     return result;
 }
 void MonkeyMage::Tick() {
@@ -152,7 +152,7 @@ void MonkeyMage::Hit() {
     Point pos;
     pos.x = x;
     pos.y = y;
-    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_BOSS_WIZARD_SCEPTRE, pos, 0, 0x10000, 0x3D4, 0));
+    g_pGameState->Add(new Particle(SPR_BOSS_WIZARD_SCEPTRE, pos, 0, 0x10000, 0x3D4, 0));
     open = 0;
     touchHarm = 2;
     SetTick((TickFn)&MonkeyMage::Tick);
@@ -166,7 +166,7 @@ void MonkeyMage::Dying() {
     Point pos;
     pos.x = x;
     pos.y = y;
-    AddEntityToSortedRenderList(g_pGameState, new DeathSmoke(pos));
+    g_pGameState->Add(new DeathSmoke(pos));
     open = 0;
     touchHarm = 2;
     SetTick((TickFn)&MonkeyMage::Tick);
@@ -178,7 +178,7 @@ void MonkeyMage::Dying() {
 }
 void MonkeyMage::FallFront() {
     voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_FRONT);
-    ChangeRenderZOrder(g_pGameState, ctx, 2000);
+    g_pGameState->ChangeDepth(ctx, 2000);
     SetSize(0x20000);
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
@@ -195,7 +195,7 @@ void MonkeyMage::FallFront() {
 }
 void MonkeyMage::FallBack() {
     voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_BACK);
-    ChangeRenderZOrder(g_pGameState, ctx, 900);
+    g_pGameState->ChangeDepth(ctx, 900);
     SetSize(0x10000);
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
@@ -220,7 +220,7 @@ void MonkeyMage::Gone() {
     SetRender(0);
     if (falls == 5) {
         g_pGameState->canPause = 0;
-        AddToZOrderList(g_pGameState, new FadeOverlay);
+        g_pGameState->AddTicking(new FadeOverlay);
     }
     if (falls >= 6) SetQueued((TickFn)&MonkeyMage::Beaten);
     else if (falls & 1) SetQueued((TickFn)&MonkeyMage::FallBack);

@@ -61,7 +61,7 @@ struct Enemy : Entity {
             spawn = 0;
         }
     }
-    void Remove() { g_pGameState->Send(EV_GAME, 0, this); }
+    void Remove() { g_pGameState->Send(EV_REMOVE, 0, this); }
     void Puff(u32 image, s16 up) {
         Point pos;
         pos.x = x;

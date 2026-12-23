@@ -79,7 +79,7 @@ void Particle::Tick() {
     }
     if (done) {
         if (owner) owner->Send(EV_GONE, 0, this);
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
     }
 }
 
@@ -114,7 +114,7 @@ static inline s32 ParticleEvent(Particle *e, u16 ev) {
 s32 EnemaShock::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = ParticleEvent(this, ev);
     if (ev == EV_ANIM_CUE && arg == 0x291E04) {
-        ChangeRenderZOrder(g_pGameState, ctx, 0x2329);
+        g_pGameState->ChangeDepth(ctx, 0x2329);
         raiseIn = 4;
     }
     return result;
@@ -229,7 +229,7 @@ void Chunk::Tick() {
         SetSize(0x40000);
         growth = -growth;
     }
-    if (baseScaleX <= 0x2000) g_pGameState->Send(EV_GAME, 0, this);
+    if (baseScaleX <= 0x2000) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
 static inline s32 CamY() { return g_pGameState->camY; }
@@ -257,7 +257,7 @@ void SignTop::Tick() {
     dy -= CamY();
     y = CamY() + Scaled(dy, nearness, 120);
     EntityUpdateCallback(this);
-    if (gone) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
 Shrapnel::Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy) : Entity(SPR_LEVEL_FLAG2_EXTRA, 959, px, py, 1) {
@@ -284,8 +284,8 @@ void Shrapnel::Tick() {
     y = Project(at.y, g_pGameState->camY, nearness, 120);
     nearness += 0x200;
     SetSize((u32)nearness >> 1);
-    ChangeRenderZOrder(g_pGameState, ctx, (s16)(nearness >> 6));
-    if (--left == 0) g_pGameState->Send(EV_GAME, 0, this);
+    g_pGameState->ChangeDepth(ctx, (s16)(nearness >> 6));
+    if (--left == 0) g_pGameState->Send(EV_REMOVE, 0, this);
     EntityUpdateCallback(this);
 }
 
@@ -312,13 +312,13 @@ inline Shade::Shade(u8 red, u8 green, u8 blue, u8 how, s16 z) : PlainObject(z) {
 FadeDown::FadeDown() : EntityBase(1100) {
     level = 0;
     shade = new Shade(level, level, level, 2, 20000);
-    AddToXPositionList(g_pGameState, shade);
+    g_pGameState->AddDrawing(shade);
     SetTick((TickFn)&FadeDown::Tick);
 }
 EnemaFade::EnemaFade() : EntityBase(1100) {
     level = 255;
     shade = new Shade(level, level, level, 1, 9000);
-    AddToXPositionList(g_pGameState, shade);
+    g_pGameState->AddDrawing(shade);
     left = 80;
     SetTick((TickFn)&EnemaFade::Tick);
     SetEvent((EventFn)&EnemaFade::OnEvent);
@@ -333,7 +333,7 @@ SmokeRing::SmokeRing(s16 px, s16 py, s16 unused, s32 scale) : EntityBase(1100) {
     else if (scale == 0x8000) n = 2;
     ring = new Ripple(n);
     ring->moving = 1;
-    AddToXPositionList(g_pGameState, ring);
+    g_pGameState->AddDrawing(ring);
     SetTick((TickFn)&SmokeRing::Tick);
     at.x = px;
     at.y = py;
@@ -343,7 +343,7 @@ SmokeRing::SmokeRing(s16 px, s16 py, s16 unused, s32 scale) : EntityBase(1100) {
 inline Beam::Beam() : PlainObject(3000) { }
 EnemaTrail::EnemaTrail(s16 px, s16 py, s16 turn, s16 speed, s16 time) : EntityBase(1100) {
     beam = new Beam;
-    AddToXPositionList(g_pGameState, beam);
+    g_pGameState->AddDrawing(beam);
     left = time;
     at.x = px;
     at.y = py;

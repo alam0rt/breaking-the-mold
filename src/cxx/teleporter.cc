@@ -35,11 +35,11 @@ TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y -
         ctx->SetColour(0x38, 0x38, 0x60);
         sign = new Entity(D_8009B6CC, 0x3CB, s->x, s->y - 1);
         SetupEntityScaleCallbacks(sign);
-        AddEntityToSortedRenderList(g_pGameState, sign);
+        g_pGameState->Add(sign);
     } else if (spawn->type == 0x69) {
         ctx->SetColour(0x40, 0x40, 0x60);
         sign = new Entity(D_8009B6D8, 0x3CB, s->x, s->y - 1);
         SetupEntityScaleCallbacks(sign);
-        AddEntityToSortedRenderList(g_pGameState, sign);
+        g_pGameState->Add(sign);
     }
 }

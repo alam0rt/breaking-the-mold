@@ -34,7 +34,6 @@ void AddPlayerOrbs(PlayerState *p, s32 n);
 void AddUniverseEnemas(PlayerState *p, s32 n);
 void AddPhartHeads(PlayerState *p, s32 n);
 void Add1970Icons(PlayerState *p, s32 n);
-void UpdateEntityRender(Entity *e);
 }
 static inline s32 CamY() { return g_pGameState->camY; }
 static inline s32 Low(s32 v) { return v - 24; }
@@ -46,13 +45,13 @@ void Pickup::Tick() {
     s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
     if (far) {
         FreeSpawn();
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         gone = 1;
     }
 }
 /* Eases from one place to another in 33 steps. */
 void Pickup::Fly() {
-    if (step > 0x20) g_pGameState->Send(EV_GAME, 0, this);
+    if (step > 0x20) g_pGameState->Send(EV_REMOVE, 0, this);
     else {
         s16 dx = to.x - from.x;
         x = from.x + ((-D_8009B240[step].x * dx) >> 7);
@@ -99,11 +98,11 @@ HaloPickup::HaloPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 
     ctx->visible = 0;
     ring = new Star(1);
     ring->moving = 1;
-    AddToXPositionList(g_pGameState, ring);
+    g_pGameState->AddDrawing(ring);
     done = 0;
 }
 void HaloPickup::Place() {
-    UpdateEntityRender(this);
+    Entity::Place();
     if (PlainScaleX() == 0x10000) {
         ring->drawX = x - g_pGameState->CamX();
         ring->drawY = y - CamY();
@@ -148,7 +147,7 @@ void Shrink::Tick() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
         g_pGameState->subject->Send(EV_SHRINK, 0, this);
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
         PlayEntityPositionSound(this, FX_PICKUP_SHRINK);
     }
@@ -157,7 +156,7 @@ void Grow::Tick() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
         g_pGameState->subject->Send(EV_UNSHRINK, 0, this);
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
         PlayEntityPositionSound(this, FX_PICKUP_GROW);
     }
@@ -169,8 +168,8 @@ void Hamster::Tick() {
     }
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
-        AddEntityToSortedRenderList(g_pGameState, new HamsterShield(1));
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Add(new HamsterShield(1));
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
         PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
     }
@@ -178,8 +177,8 @@ void Hamster::Tick() {
 void Icon1970::Tick() {
     if ((g_pGameState->frame & 7) == 0 && spriteId) {
         Spark *s = new Spark(this);
-        AddToZOrderList(g_pGameState, s);
-        AddToXPositionList(g_pGameState, s->ctx);
+        g_pGameState->AddTicking(s);
+        g_pGameState->AddDrawing(s->ctx);
     }
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
@@ -227,11 +226,11 @@ void PhartHead::Tick() {
     baseScaleY = b + 0x10000;
     Pickup::Tick();
     if (gone) {
-        RemoveEntityFromAllLists(g_pGameState, body);
+        g_pGameState->Remove(body);
         body = 0;
     } else if (taken || CheckEntityBoxCollision(this, 2)) {
         if (taken && g_pGameState->worldFrozen) {
-            if (RemoveCheckpointEntityById(g_pGameState, body)) AddToZOrderList(g_pGameState, body);
+            if (RemoveCheckpointEntityById(g_pGameState, body)) g_pGameState->AddTicking(body);
         }
         spawn->type = 7;
         AddPhartHeads(g_pPlayerState, 1);
@@ -246,5 +245,5 @@ void Pickup::Sparkle() {
     at.y = y;
     Particle *p = new Particle(SPR_FX_PICKUP_SPARKLE, at, flipX, scaleX, 0x3D4, 1);
     p->ctx->SetBlend(1);
-    AddEntityToSortedRenderList(g_pGameState, p);
+    g_pGameState->Add(p);
 }

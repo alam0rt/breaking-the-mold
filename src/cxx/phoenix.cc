@@ -41,9 +41,9 @@ void Phoenix::Tick() {
         wander = (rand() & 0x1F) + 0x20;
     }
     EntityUpdateCallback(this);
-    if (!target && IsEntityOffScreen(this)) g_pGameState->Send(EV_GAME, 0, this);
+    if (!target && IsEntityOffScreen(this)) g_pGameState->Send(EV_REMOVE, 0, this);
     Entity *hit = (Entity *)CollisionCheckWrapper(this, 4, EV_SHOT, 0);
-    if (hit && hit == target) g_pGameState->Send(EV_GAME, 0, this);
+    if (hit && hit == target) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 PlainShot::PlainShot(s16 px, s16 py, u8 left, s32 scale, u32 image) : Entity(image, 0x406, px, py, 0) {
     allocSize = 100;

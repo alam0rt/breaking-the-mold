@@ -33,7 +33,7 @@ struct Afterimage : Placed {
     void MakeContext(s16 z, s16 w, s16 h, s32 mode) asm("CreateEntityRenderContext");
     void Age() {
         if (life) {
-            if (--life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this);
+            if (--life == 0) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this);
         }
     }
     Afterimage(Entity *of);

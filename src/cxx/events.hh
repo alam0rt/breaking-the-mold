@@ -10,7 +10,7 @@
 /* From an entity's own animation, and to the game. */
 #define EV_ANIM_CUE       1       /* a marked frame; arg = the mark, often a sound id */
 #define EV_ANIM_END       2
-#define EV_GAME           3
+#define EV_REMOVE         3       /* to the game: take the sender out; arg = its shape, 0 = an Entity, 1 = no shape */
 
 #define EV_HURT           0x1000  /* touched something harmful; arg = how, 2 = harmless */
 #define EV_STOMPED        0x1001  /* the player landed on it */

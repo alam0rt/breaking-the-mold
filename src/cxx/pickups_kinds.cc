@@ -56,6 +56,7 @@
  */
 #include "game.hh"
 #include "pickup.hh"
+#include "effects.hh"
 #include "asset_names.hh"
 #include "events.hh"
 
@@ -105,10 +106,10 @@ void GreenBullet::Tick() {
 }
 
 HaloPickup::~HaloPickup() {
-    RemoveFromRenderList(g_pGameState, ring);
+    g_pGameState->RemoveDrawing(ring);
     FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
 }
-void HaloPickup::Flush() { if (done) g_pGameState->Send(EV_GAME, 0, this); }
+void HaloPickup::Flush() { if (done) g_pGameState->Send(EV_REMOVE, 0, this); }
 
 YellowBird::YellowBird(SpawnDef *d) : Pickup(d, SPR_OBJECT_FLIGHTY_BIRD_FLY, 0, 0) {
     SetTick((TickFn)&YellowBird::Tick);

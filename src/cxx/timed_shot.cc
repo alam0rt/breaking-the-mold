@@ -6,7 +6,7 @@
 #include "shot.hh"
 void SoftBall::Tick() {
     EntityUpdateCallback(this);
-    if (--life == 0) g_pGameState->Send(EV_GAME, 0, this);
-    else if (IsEntityOffScreen(this)) g_pGameState->Send(EV_GAME, 0, this);
-    else if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) g_pGameState->Send(EV_GAME, 0, this);
+    if (--life == 0) g_pGameState->Send(EV_REMOVE, 0, this);
+    else if (IsEntityOffScreen(this)) g_pGameState->Send(EV_REMOVE, 0, this);
+    else if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
 }

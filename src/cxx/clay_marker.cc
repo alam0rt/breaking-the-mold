@@ -6,7 +6,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "platform.hh"
-#define PIECE(sprite) AddEntityToSortedRenderList(g_pGameState, new Debris(sprite, x + at.x, y + at.y, baseScaleX))
+#define PIECE(sprite) g_pGameState->Add(new Debris(sprite, x + at.x, y + at.y, baseScaleX))
 void ClockPlatform::Shatter() {
     if (hand) hand->ctx->visible = 0;
     Point pos;
@@ -14,7 +14,7 @@ void ClockPlatform::Shatter() {
     pos.y = y + at.y;
     Particle *burst = new Particle(SPR_SHUTTLE_EXPLODE, pos, flipX, baseScaleX, 0x3D4, 0);
     burst->ctx->SetBlend(1);
-    AddEntityToSortedRenderList(g_pGameState, burst);
+    g_pGameState->Add(burst);
     PIECE(SPR_SHUTTLE_EXPLODE_PIECE_01);
     PIECE(SPR_SHUTTLE_EXPLODE_PIECE_02);
     PIECE(FX_PLAYER_SWIM_PRE);

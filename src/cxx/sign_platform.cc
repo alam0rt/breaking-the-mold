@@ -28,7 +28,7 @@ static inline s32 PlatformEvent(Platform *e, u16 ev, s32 arg) {
                 at.x += e->home.x;
                 at.y += e->home.y;
                 e->beam = new ElectroBeam(arg, 0x3BF);
-                AddEntityToSortedRenderList(g_pGameState, e->beam);
+                g_pGameState->Add(e->beam);
                 e->beam->from = e;
                 e->beam->SetEnd(at);
                 e->beam->squash = e->squash;
@@ -63,7 +63,7 @@ void SwitchedPlatform::Show() {
     if (spawn->type == 0x5A) beam = new ElectroBeam(SPR_ELECTRO_BEAM_LARGE, 0x2EE);
     else if (spawn->type == 0x5B) beam = new ElectroBeam(SPR_ELECTRO_BEAM_MEDIUM, 0x2EE);
     else beam = new ElectroBeam(SPR_ELECTRO_BEAM_SMALL, 0x2EE);
-    AddEntityToSortedRenderList(g_pGameState, beam);
+    g_pGameState->Add(beam);
     beam->from = this;
     Point at;
     at.x = source->WorldX() + 4;

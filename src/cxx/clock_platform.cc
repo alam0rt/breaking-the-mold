@@ -46,6 +46,6 @@ ClockPlatform::ClockPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, imag
     EntitySetRenderFlags(hand, 0);
     hand->active = 0;
     SetupEntityScaleCallbacks(hand);
-    AddEntityToSortedRenderList(g_pGameState, hand);
+    g_pGameState->Add(hand);
     size = baseScaleX;
 }

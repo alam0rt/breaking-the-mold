@@ -21,7 +21,6 @@ u16 GetClut(s32 x, s32 y);
 void LoadImage(void *rect, void *pixels);
 u16 LoadClut(void *colours, s32 x, s32 y);
 void memset_entrypoint(void *p, s32 size, s32 v);
-void RenderSprite(SpriteRef *s, u16 frame, u8 *dst, s16 stride, s32 flipX, s32 flipY);
 void memmove(void *d, void *s, s32 n);
 }
 
@@ -105,7 +104,7 @@ void SlotTable::Load(u32 id) {
                 s32 wide = t >> 16;
                 u8 *buf = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, wide * f->box.b, 0);
                 memset_entrypoint(buf, (u16)(all * (u16)f->box.b), 0);
-                RenderSprite(&r, n, buf, wide, 0, 0);
+                r.Draw(n, buf, wide, 0, 0);
                 to.x = p->vram.x;
                 to.y = p->vram.y;
                 t = 0; /* no code, but keeps the two shifts apart */

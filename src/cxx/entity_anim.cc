@@ -132,7 +132,6 @@ void UpdateSpriteFrameData(Entity *e) {
 }
 
 u8 DecodeRLESpriteChecked(SpriteRef *s, void *state, u16 rows);
-void RenderSprite(SpriteRef *s, u16 frame, u8 *dst, s16 stride, s32 flipX, s32 flipY);
 void GetFrameMetadata(SpriteRef *s, void *state, u16 frame, u8 *dst, s32 stride, s32 flipX, s32 flipY);
 void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
 void memset_entrypoint(void *p, s32 size, s32 v);
@@ -196,7 +195,7 @@ void Entity::Place() {
             s16 w = (u16)(box.r + 3) & 0xFFFC;
             s16 off = flipX ? w - box.r : 0;
             memset_entrypoint(pixels, (w * box.b) & 0xFFFC, 0);
-            RenderSprite(&sprite, frame, (u8 *)pixels + off, w, flipX, flipY);
+            sprite.Draw(frame, (u8 *)pixels + off, w, flipX, flipY);
             if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
         }
         aheadSprite = spriteId;

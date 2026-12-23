@@ -68,7 +68,7 @@ void PathEnemy::Tick() {
                 spawn->flags &= ~1;
                 spawn = 0;
             }
-            g_pGameState->Send(EV_GAME, 0, this);
+            g_pGameState->Send(EV_REMOVE, 0, this);
         } else {
             StopSPUVoice(voice);
             voice = -1;
@@ -80,5 +80,5 @@ void PathEnemy::Tick() {
         }
         Explode(0, -0x14);
     }
-    CheckCollectibleOffscreen(this);
+    DropFarAway();
 }

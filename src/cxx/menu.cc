@@ -62,7 +62,7 @@ inline PageButton::PageButton(s16 px, s16 py, u8 confirm, u8 cancel) : MenuButto
 
 void MenuButton::AttachCursor() {
     highlight = new Highlight(x + 0x6A, y + 0xE);
-    AddEntityToSortedRenderList(g_pGameState, highlight);
+    g_pGameState->Add(highlight);
     active = 0;
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
@@ -97,7 +97,7 @@ SliderButton::SliderButton(u32 image, s16 px, s16 py, Point *pts, u8 n, u8 *sett
     count = n; points = pts; value = setting; menu = m;
     needle = new Entity(image, 0x7D0, points[*value].x, points[*value].y, 0);
     needle->allocSize = 0x4B0;
-    AddEntityToSortedRenderList(g_pGameState, needle);
+    g_pGameState->Add(needle);
 }
 
 void SliderButton::Select() {
@@ -115,7 +115,7 @@ ColourButton::ColourButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
     picture = new Entity(SPR_MENU_SKULL_ICON, 0x7D0, 0xE8, 0xAC, 0);
     picture->ctx->SetBlend(2);
     picture->allocSize = 0x4B0;
-    AddEntityToSortedRenderList(g_pGameState, picture);
+    g_pGameState->Add(picture);
     SetAnimationActive(picture, 0);
     SetAnimationFrameIndex(picture, *value);
 }
@@ -135,10 +135,10 @@ PasswordDisplay::PasswordDisplay(s16 x, s16 y, u8 *b, u8 *n) : MenuButton(x, y) 
     count = n;
     cursor = new Entity(SPR_OPTION_PASSWORD_CURSOR, 0x7D0, passwordPlaces[*count % 12].x, passwordPlaces[*count % 12].y, 0);
     cursor->ctx->visible = 0;
-    AddEntityToSortedRenderList(g_pGameState, cursor);
+    g_pGameState->Add(cursor);
     for (u8 i = 0; i < 12; i++) {
         letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 0x7D0, passwordPlaces[i].x, passwordPlaces[i].y, 0);
-        AddEntityToSortedRenderList(g_pGameState, letters[i]);
+        g_pGameState->Add(letters[i]);
         if (i < *count) SetAnimationFrameIndex(letters[i], buttons[i]);
         else letters[i]->ctx->visible = 0;
         SetAnimationActive(letters[i], 0);
@@ -206,7 +206,7 @@ MenuLogo::MenuLogo() : Entity(D_8009CBF8, 0x44C, 0x9F, 0xA8) {
 s32 MenuLogo::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) {
         if (++step < 3) SetEntitySpriteId(this, D_8009CBF8[step], 1);
-        else g_pGameState->Send(EV_GAME, 0, this);
+        else g_pGameState->Send(EV_REMOVE, 0, this);
     }
     return 0;
 }
@@ -253,19 +253,19 @@ OptionsMenu::~OptionsMenu() {
 
 inline void OptionsMenu::Add(MenuButton *b) {
     items[count] = b;
-    AddEntityToSortedRenderList(g_pGameState, items[count]);
+    g_pGameState->Add(items[count]);
     count++;
 }
 
 static inline bool Exists(SpriteRef &s) { return s.Size().x != 0 && s.Size().y != 0; }
 
 void OptionsMenu::Title() {
-    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_CLOCK_01, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_01, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_02, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_03, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_SKULL_01, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new OptionMonkey(0xA0, 0xA8));
+    g_pGameState->Add(new Entity(SPR_OPTION_CLOCK_01, 0x7D0, 0xA0, 0xA8, 0));
+    g_pGameState->Add(new Entity(SPR_OPTION_GEAR_01, 0x7D0, 0xA0, 0xA8, 0));
+    g_pGameState->Add(new Entity(SPR_OPTION_GEAR_02, 0x7D0, 0xA0, 0xA8, 0));
+    g_pGameState->Add(new Entity(SPR_OPTION_GEAR_03, 0x7D0, 0xA0, 0xA8, 0));
+    g_pGameState->Add(new Entity(SPR_OPTION_SKULL_01, 0x7D0, 0xA0, 0xA8, 0));
+    g_pGameState->Add(new OptionMonkey(0xA0, 0xA8));
     for (u8 i = 0; i < 4; i++) Add(new PageButton(D_8009CB0C[i].x, D_8009CB0C[i].y, D_8009CB0C[i].page, 0));
     /* The logo in the middle: the first of three that this disc has. */
     u32 *id = D_8009CC08;
@@ -277,12 +277,12 @@ void OptionsMenu::Title() {
     }
     if (*id) {
         if (*id == SPR_OPTION_WILLIE_01) {
-            AddEntityToSortedRenderList(g_pGameState, new MenuLogo);
+            g_pGameState->Add(new MenuLogo);
         } else {
             Point pos;
             pos.x = 0x9F;
             pos.y = 0xA8;
-            AddEntityToSortedRenderList(g_pGameState, new Particle(*id, pos, 0, 0x10000, 0x3D4, 0));
+            g_pGameState->Add(new Particle(*id, pos, 0, 0x10000, 0x3D4, 0));
         }
     }
 }

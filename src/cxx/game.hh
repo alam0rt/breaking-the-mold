@@ -16,6 +16,7 @@
 #include "types.hh"
 #include "level_data.hh"
 struct Screen; struct Drawable; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
+struct BigLayer; struct MidLayer; struct SmallLayer;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
@@ -198,7 +199,7 @@ struct SpriteRef {
     SpriteRef();
     SpriteRef(u32 id);
     s32 Load(u32 id) asm("InitSpriteContext");
-    void Draw(u8 frame, void *to, s16 pitch, u8 flipX, u8 flipY) asm("RenderSprite");
+    void Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("RenderSprite");
     Point Size() { return size; }
     u8 Blend() { return blend; }
 };
@@ -351,8 +352,6 @@ typedef void (World::*MakeFn)(SpawnDef *);
 struct Color { u8 r, g, b; };
 struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
 struct Zone { Rect area; u32 kind; s32 arg; };
-struct Layered : EntityBase { Drawable *shape; };             /* 1C */
-struct Layered20 : EntityBase { s32 p1C; Drawable *shape; };  /* 20 */
 /* The level: what is in it, and in which order it is updated, drawn and
    tested for collisions. 800104CC and 80012100 share Flush, but each uses its
    own file's empty Place. */
@@ -383,10 +382,10 @@ struct World : EntityBase {
     void PlaceEntities() asm("EntityTickLoop");
     void Render() asm("RenderEntities");
     void Add(Placed *e) asm("AddEntityToSortedRenderList");
-    void AddLayer1(Layered *e) asm("AddLayerToRenderList_Standard");
-    void AddLayer2(Layered *e) asm("AddLayerToRenderList_Medium");
-    void AddLayer3(Layered *e) asm("AddLayerToRenderList_Small");
-    void AddLayer4(Layered20 *e) asm("AddEntityToBothLists");
+    void AddLayer(BigLayer *e) asm("AddLayerToRenderList_Standard");
+    void AddLayer(MidLayer *e) asm("AddLayerToRenderList_Medium");
+    void AddLayer(SmallLayer *e) asm("AddLayerToRenderList_Small");
+    void AddSprite(LayerSprite *e) asm("AddEntityToBothLists");
     void AddTicking(EntityBase *e) asm("AddToZOrderList");
     void AddDrawing(Drawable *d) asm("AddToXPositionList");
     void AddSolid(EntityBase *e) asm("AddToUpdateQueue");

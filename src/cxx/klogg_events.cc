@@ -29,7 +29,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         else EntitySetState(this, (TickFn)&Klogg::Hit);
         Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, burst);
+        g_pGameState->Add(burst);
         result = (s32)this;
         break;
     }

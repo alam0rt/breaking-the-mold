@@ -28,7 +28,7 @@ u32 finnSprites[] asm("D_8009CAEC") = {
 Finn::Finn(Pad *pad, s16 px, s16 py) : Entity(finnSprites, 0x3E8, px, py) {
     driver = new Entity(SPR_KLAY_CAR_DRIVE_TACK_ON, 0x3E9, px, py, 0);
     driver->ctx->visible = 0;
-    AddEntityToSortedRenderList(g_pGameState, driver);
+    g_pGameState->Add(driver);
     allocSize = 0x3E8;
     input = pad;
     velX = 0;
@@ -73,14 +73,14 @@ s32 Finn::OnEvent(u16 ev, s32 arg, Entity *from) {
 
 s32 Finn::OnEventHurt(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 
 s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEventHurt(ev, arg, from);
     if (ev == EV_ANIM_CUE && arg == 0x2809A510 && hurt) {
-        AddEntityToSortedRenderList(g_pGameState, new FallingDrop(x, y - 0x30));
+        g_pGameState->Add(new FallingDrop(x, y - 0x30));
         hurt = 0;
     }
     return result;
@@ -89,30 +89,30 @@ s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
 s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
-        EntityProcessCallbackQueue(this);
+        ProcessQueue();
         break;
     case EV_ANIM_CUE:
         if (arg == FX_KLAY_DIE_EXPLODE) {
             g_pGameState->shake = 0x1D;
             for (s16 i = 0; i < 2; i++) {
-                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
+                g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+                g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+                g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             }
-            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
+            g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
         } else if (arg == 0x80CA433) {
-            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
+            g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+            g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+            g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            AddEntityToBothLists(g_pGameState, new LayerSprite(D_8009C288, pos, 0x2710, 1));
+            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 0x2710, 1));
             pos.x = x;
             pos.y = y - 0x32;
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
-            AddEntityToBothLists(g_pGameState, flash);
+            g_pGameState->AddSprite(flash);
             SendMessageToPlayer(g_pGameState, 4, 0x1019, 1, this);
         }
         break;

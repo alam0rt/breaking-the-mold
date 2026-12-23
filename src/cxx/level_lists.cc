@@ -11,11 +11,11 @@ struct TexturePlace { u8 u, v; };
 struct LevelLists : GameState {
     void ProcessRemoval() {
         if (!removing) return;
-        if (!removingShape) RemoveEntityFromAllLists(this, removing);
+        if (!removingShape) Remove((Placed *)removing);
         else {
-            RemoveEntityFromUpdateQueue(this, removing);
-            if (removingShape != (Drawable *)1) RemoveFromRenderList(this, removingShape);
-            RemoveFromTickList(this, removing);
+            RemoveSolid(removing);
+            if (removingShape != (Drawable *)1) RemoveDrawing(removingShape);
+            RemoveTicking(removing);
             delete removing;
         }
         removing = 0;
@@ -58,7 +58,6 @@ struct LevelLists : GameState {
 extern "C" {
 u8 CheckPointInBox(Entity *e, s16 x, s16 y);
 void UpdateCameraPositionSmooth(GameState *gs);
-void DeferredEntityRemoval(GameState *gs);
 u16 GetEntityCount(LevelData *level);
 SpawnDef *GetEntityDataPtr(LevelData *level);
 u8 *GetTileSizeFlags(LevelData *level);
@@ -107,7 +106,7 @@ void EntityTickLoopWithCamera(LevelLists *gs) {
         }
         if (e->tick) (e->*e->tick)();
         n = n->next;
-        DeferredEntityRemoval(gs);
+        gs->World::ProcessRemoval();
     }
     if (!moved) UpdateCameraPositionSmooth(gs);
     if (gs->shake) gs->shake--;
@@ -195,7 +194,7 @@ again:
         if (e->mask == 8) gone = (u16)e->p70 == 1 ? e : 0;
         if (e->mask == 0x20 && (u16)e->p70 == 1) gone = e;
         n = n->next;
-        RemoveEntityFromAllLists(gs, gone);
+        gs->Remove((Placed *)gone);
         goto again;
     }
     DefNode *d = gs->defs;
@@ -221,7 +220,7 @@ void SpawnEntitiesAlternateSystem(GameState *gs) {
     r.r = w + sx + 16;
     r.b = h + sy + 16;
         if (d->area.l < r.r && r.l < d->area.r && !d->shown && d->area.t < r.b && r.t < d->area.b) {
-            AddEntityToSortedRenderList(gs, new PathEntity(d));
+            gs->Add(new PathEntity(d));
             d->shown = 1;
         }
     }
@@ -240,7 +239,7 @@ extern "C" void InitAnimatedTileEntities(GameState *gs) {
             u32 n = GetAnimatedTileData(&gs->level, i) - 1;
             if (!maker) {
                 maker = new HiddenActor;
-                AddEntityToSortedRenderList(gs, maker);
+                gs->Add(maker);
                 c = maker->ctx;
                 across = (u32)(c->width + 15) >> 4;
             }

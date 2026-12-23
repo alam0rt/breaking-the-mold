@@ -27,7 +27,7 @@ void BoltLight::Tick() {
         fading = 1;
         p10D = 1;
     }
-    if (left && --left == 0) EntityProcessCallbackQueue(this);
+    if (left && --left == 0) ProcessQueue();
     EntityUpdateCallback(this);
-    if (done) g_pGameState->Send(EV_GAME, 0, this);
+    if (done) g_pGameState->Send(EV_REMOVE, 0, this);
 }

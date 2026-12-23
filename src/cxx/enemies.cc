@@ -38,7 +38,6 @@ s32 Walker::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 
-extern "C" void CollectibleTickCallback(Entity *e);
 
 /* phase: 0 fade in, 1 lit, 2 fade out, 3 dark */
 void Walker::SparkleTick() {
@@ -49,7 +48,7 @@ void Walker::SparkleTick() {
                 Point pos; s32 r = rand() & 0x1F; s16 px = x - 0x10; pos.x = px + r; pos.y = y - (rand() & 0x1F);
                 Particle *q = new Particle(SPR_OBJECT_SPARKS, pos, flipX, baseScaleX, 0x3D4, 0);
                 q->ctx->SetBlend(1);
-                AddEntityToSortedRenderList(g_pGameState, q);
+                g_pGameState->Add(q);
                 sparkWait = (rand() & 7) + 4;
             }
         }
@@ -68,7 +67,6 @@ struct PathShot : Entity { u8 step; };      /* 100 */
 
 extern "C" {
 extern Point D_8009B634[];                  /* per-frame offsets */
-void SpawnProjectileEntityDef(Entity *e);
 void CalculateEntityRenderBounds(Entity *e, Rect *r);
 }
 
@@ -78,8 +76,8 @@ void ProjectilePathFollowerTick(PathShot *e) {
     e->x += D_8009B634[e->step].x;
     e->y += D_8009B634[e->step].y;
     if (++e->step >= 20) {
-        SpawnProjectileEntityDef(e);
-        g_pGameState->Send(EV_GAME, 0, e);
+        ((Enemy *)e)->ThrowPart();
+        g_pGameState->Send(EV_REMOVE, 0, e);
     }
 }
 

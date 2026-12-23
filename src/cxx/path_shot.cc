@@ -15,7 +15,7 @@ void SlideShot::Move() {
     y = homeY + at.y;
     step++;
     if (step >> 1 == 60) {
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         g_pGameState->subject->Send(EV_GONE, 0, this);
     }
 }

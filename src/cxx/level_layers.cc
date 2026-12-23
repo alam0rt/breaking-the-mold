@@ -25,9 +25,6 @@ Zone *GetLevelDataContextField3C(LevelData *level);
 u16 GetLayerCount(LevelData *level);
 LayerDef *GetLayerEntry(LevelData *level, u16 i);
 u16 *GetTilemapDataPtr(LevelData *level, u16 i);
-void AddLayerToRenderList_Small(GameState *gs, SmallLayer *l);
-void AddLayerToRenderList_Medium(GameState *gs, MidLayer *l);
-void AddLayerToRenderList_Standard(GameState *gs, BigLayer *l);
 }
 
 extern "C" void InitLayersAndTileState(GameState *gs) {
@@ -69,15 +66,15 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
         Layer *layer;
         if (small) {
             SmallLayer *l = new SmallLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
-            AddLayerToRenderList_Small(gs, l);
+            gs->AddLayer(l);
             layer = l;
         } else if (middling) {
             MidLayer *l = new MidLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
-            AddLayerToRenderList_Medium(gs, l);
+            gs->AddLayer(l);
             layer = l;
         } else {
             BigLayer *l = new BigLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, wrapX, wrapY, def->kind);
-            AddLayerToRenderList_Standard(gs, l);
+            gs->AddLayer(l);
             layer = l;
         }
         layer->scrollX = def->scrollX;

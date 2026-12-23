@@ -51,13 +51,12 @@
 #include "events.hh"
 #include "shot.hh"
 
-extern "C" {
 extern u8 quarterSine[] asm("D_8009C09C");
 extern u32 timedShotSprites[] asm("D_8009BBFC");
-s32 csqrt(s32 x);
+extern "C" s32 csqrt(s32 x);
 
 /* A full turn is 256; the result is in 1/256. */
-s16 func_8004F098(u8 a) {
+extern "C" s16 func_8004F098(u8 a) {
     u8 neg = 0;
     if (a >= 0x80) { a -= 0x80; neg = 1; }
     s16 r;
@@ -67,10 +66,9 @@ s16 func_8004F098(u8 a) {
     if (neg) r = -r;
     return r;
 }
-s16 func_8004F114(u8 a) { return func_8004F098(a + 0x40); }
-s32 CalculateVectorMagnitude(s16 x, s16 y) { return (csqrt((x * x + y * y) << 12) << 4) >> 16; }
-void EntityMoveHorizontalByFacing(Entity *e) { if (e->flipX) e->x -= 10; else e->x += 10; }
-}
+extern "C" s16 func_8004F114(u8 a) { return func_8004F098(a + 0x40); }
+extern "C" s32 CalculateVectorMagnitude(s16 x, s16 y) { return (csqrt((x * x + y * y) << 12) << 4) >> 16; }
+void PlainShot::Move() { if (flipX) x -= 10; else x += 10; }
 
 Phoenix::~Phoenix() { }
 s32 Phoenix::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -92,7 +90,7 @@ void Phoenix::Turn() {
     SetEvent((EventFn)&Phoenix::OnTurnEvent);
     SetQueued((TickFn)&Phoenix::Fly);
 }
-extern "C" void MoveEntityForward5px(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
+void DartShot::Move() { if (flipX) x -= 5; else x += 5; }
 
 TimedShot::TimedShot(s16 px, s16 py, u8 a, s32 s) : Entity(timedShotSprites, 0x3C8, px, py) {
     SetRender((TickFn)&TimedShot::Move);
@@ -110,8 +108,8 @@ TimedShot::TimedShot(s16 px, s16 py, u8 a, s32 s) : Entity(timedShotSprites, 0x3
     life = (rand() & 7) + 300;
     gone = 0;
 }
-extern "C" s32 EntityCollision_ProcessQueueOnly(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 TimedShot::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void TimedShot::GoOut() {
@@ -125,7 +123,7 @@ void TimedShot::Vanish() {
     pF1 = 0;
     gone = 1;
 }
-extern "C" void ProjectileMoveHorizontal(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
+void Snowball::Move() { if (flipX) x -= 5; else x += 5; }
 
 void BadDog::ShotA() {
     SetRender((TickFn)&BadDog::MovePath);
@@ -157,8 +155,8 @@ void RoundBall::Tick() {
     Update();
     if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) EntitySetState(this, (TickFn)&RoundBall::Hide);
 }
-extern "C" s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 RoundBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void RoundBall::Start() {
@@ -181,12 +179,12 @@ void RoundBall::Burst() {
 SpikyBall::~SpikyBall() { StopSPUVoice(voice); voice = -1; }
 
 void SpikyBall::Move() { if (flipX) x += speed; else x -= speed; }
-extern "C" void JoeHeadJoeTickWithCollision(Entity *e) {
-    EntityUpdateCallback(e);
-    CollisionCheckWrapper(e, 2, EV_HURT, 2);
+void SpecialBall::Tick() {
+    Update();
+    CollisionCheckWrapper(this, 2, EV_HURT, 2);
 }
-extern "C" s32 JoeHeadJoeEventHandler2(Entity *e, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 SpecialBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 s32 SpecialBall::OnHitEvent(u16 ev, s32 arg, Entity *from) {

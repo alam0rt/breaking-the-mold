@@ -13,7 +13,7 @@ void Platform::Tick() {
     if (gone) {
         spawn->flags &= ~1;
         spawn = 0;
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         if (beam) {
             beam->Send(EV_GONE, 0, this);
             beam = 0;

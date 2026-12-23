@@ -96,7 +96,7 @@ void HurtPlayer::Hurt() {
 }
 void HurtPlayer::BackToBody() {
     CleanupRespawnEntities(g_pGameState);
-    RemoveEntityFromAllLists(g_pGameState, headBody);
+    g_pGameState->Remove(headBody);
     x = headPos.x;
     y = headPos.y;
     invuln = 0x78;
@@ -159,7 +159,7 @@ void HurtPlayer::ButtBounce() {
 void HurtPlayer::JumpOffPole() {
     g_pGameState->lookBehind = 0;
     if (poleFront) {
-        RemoveEntityFromAllLists(g_pGameState, poleFront);
+        g_pGameState->Remove(poleFront);
         poleFront = 0;
     }
     g_pGameState->bouncing = 1;
@@ -260,7 +260,7 @@ void HurtPlayer::Elevator() {
 }
 void HurtPlayer::DebugCamera() {
     if (poleFront) {
-        RemoveEntityFromAllLists(g_pGameState, poleFront);
+        g_pGameState->Remove(poleFront);
         poleFront = 0;
     }
     SetHandlers((TickFn)&HurtPlayer::DebugTick, 0, (TickFn)&HurtPlayer::DebugInput, 0);

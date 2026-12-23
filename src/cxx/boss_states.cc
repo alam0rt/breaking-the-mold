@@ -36,7 +36,7 @@ s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
         }
         Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, burst);
+        g_pGameState->Add(burst);
         result = (s32)this;
     }
     if (!result) result = OnEvent(ev, arg, from);
@@ -82,7 +82,7 @@ void Klogg::MoveToTarget() {
     }
     return;
 arrived:
-    EntityProcessCallbackQueue(this);
+    ProcessQueue();
 }
 void ShrineyGuard::Dying() {
     BossBeaten(g_pGameState, level);

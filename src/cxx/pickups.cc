@@ -25,7 +25,7 @@ void YellowBird::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         g_pPlayerState->powerups |= 2;
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
         PlayEntityPositionSound(this, FX_PICKUP_GLIDEY);
     }
@@ -39,7 +39,7 @@ s32 PresentBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 void PresentBall::Vanish() {
-    g_pGameState->Send(EV_GAME, 0, this);
+    g_pGameState->Send(EV_REMOVE, 0, this);
     Sparkle();
 }
 
@@ -63,7 +63,7 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     body->pF6 = 0;
     body->SetTick((TickFn)&Pickup::PlainTick);
     body->ctx->Setup(0, 0x20, 0x60, 0x30, 0x3E0);
-    AddEntityToSortedRenderList(g_pGameState, body);
+    g_pGameState->Add(body);
 }
 
 extern "C" { u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y); extern u32 D_8009B214[]; }

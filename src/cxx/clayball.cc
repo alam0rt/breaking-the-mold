@@ -6,7 +6,7 @@
 
 void SwitchedPlatform::Hide() {
     if (beam) {
-        RemoveEntityFromAllLists(g_pGameState, beam);
+        g_pGameState->Remove(beam);
         beam = 0;
     }
     if (rider) {

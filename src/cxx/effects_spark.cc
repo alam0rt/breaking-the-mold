@@ -16,7 +16,7 @@ Ghost::Ghost(Entity *of) : Afterimage(of) {
     ctx->SetBlend(1);
 }
 void Ghost::Tick() {
-    if (life && --life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this);
+    if (life && --life == 0) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this);
     if (shade) shade -= 2;
     ctx->SetColour(shade, shade, shade);
 }

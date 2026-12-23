@@ -13,11 +13,11 @@ void World::FreePalettes() {
 void World::ProcessRemoval() {
     if (!removing) return;
     if (!removingShape) {
-        RemoveEntityFromAllLists((GameState *)this, removing);
+        Remove((Placed *)removing);
     } else {
-        RemoveEntityFromUpdateQueue(this, removing);
-        if (removingShape != (Drawable *)1) RemoveFromRenderList(this, removingShape);
-        RemoveFromTickList(this, removing);
+        RemoveSolid(removing);
+        if (removingShape != (Drawable *)1) RemoveDrawing(removingShape);
+        RemoveTicking(removing);
         delete removing;
     }
     removing = 0;

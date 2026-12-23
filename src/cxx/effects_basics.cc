@@ -65,9 +65,6 @@
 extern "C" {
 void FlushDepthBuckets(GameState *gs);
 u8 IsEntityOffScreenY(Placed *e);
-void EntityTimerTickAndNotify(Entity *e);
-void UpdateEntityRender(Entity *e);
-void UploadEntityTextureIfDirty(Entity *e);
 }
 
 static inline s32 CamY() { return g_pGameState->camY; }
@@ -113,7 +110,7 @@ extern "C" void FlushDepthBucketsGlobal(void) { FlushDepthBuckets(g_pGameState);
 
 PathEntity::~PathEntity() {
     if (back) {
-        RemoveFromRenderList(g_pGameState, back);
+        g_pGameState->RemoveDrawing(back);
         FreeFromHeap(g_pBlbHeapBase, back, 0, 0);
     }
 }
@@ -128,7 +125,7 @@ void PathEntity::Tick() {
 }
 void PathEntity::Flush() {
     Entity::Flush();
-    if (gone) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
 Shade::Shade(u8 red, u8 green, u8 blue, u8 k, s16 z) : PlainObject(z) {
@@ -160,14 +157,14 @@ s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
     }
     return 0;
 }
-extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EV_GAME, (s32)e->strip, (Entity *)e); }
+extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EV_REMOVE, (s32)e->strip, (Entity *)e); }
 extern "C" void DebrisParticleTickCallback(Entity *e) {
     EntityUpdateCallback(e);
-    if (IsEntityOffScreenY(e)) g_pGameState->Send(EV_GAME, 0, e);
+    if (IsEntityOffScreenY(e)) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 
-extern "C" void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_GAME, 0, (Entity *)e); }
-void Afterimage::Tick() { if (life && --life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this); }
+extern "C" void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)e); }
+void Afterimage::Tick() { if (life && --life == 0) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this); }
 
 Ripple::Ripple(u8 size) : PlainObject(0x3CA) {
     moving = 0;
@@ -177,7 +174,7 @@ Ripple::Ripple(u8 size) : PlainObject(0x3CA) {
     seed = g_pGameState->frame;
 }
 SmokeRing::~SmokeRing() {
-    RemoveFromRenderList(g_pGameState, ring);
+    g_pGameState->RemoveDrawing(ring);
     FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
 }
 void SmokeRing::Tick() {
@@ -191,11 +188,11 @@ extern "C" void RippleEffectRenderCallback(SmokeRing *e) {
     e->ring->drawY = e->at.y - CamY();
     e->ring->moving = 1;
 }
-extern "C" void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
+extern "C" void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
 
 Beam::Beam() : PlainObject(3000) { }
 EnemaTrail::~EnemaTrail() {
-    RemoveFromRenderList(g_pGameState, beam);
+    g_pGameState->RemoveDrawing(beam);
     FreeFromHeap(g_pBlbHeapBase, beam, 0, 0);
 }
 void EnemaTrail::Tick() {
@@ -210,10 +207,10 @@ extern "C" void BeamEffectRenderCallback(EnemaTrail *e) {
     e->beam->drawY = e->at.y - CamY();
     e->beam->angle = e->angle;
 }
-extern "C" void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
+extern "C" void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
 
 EnemaFade::~EnemaFade() {
-    RemoveFromRenderList(g_pGameState, shade);
+    g_pGameState->RemoveDrawing(shade);
     FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
 }
 void EnemaFade::Tick() {
@@ -227,18 +224,18 @@ void EnemaFade::Tick() {
         done = 1;
     }
 }
-extern "C" void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
+extern "C" void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
 s32 EnemaFade::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ENEMA) done = 1;
     return 0;
 }
 void EnemaShock::Tick() {
-    if (raiseIn && --raiseIn == 0) ChangeRenderZOrder(g_pGameState, ctx, 0x3D4);
+    if (raiseIn && --raiseIn == 0) g_pGameState->ChangeDepth(ctx, 0x3D4);
     Particle::Tick();
 }
 
 FadeDown::~FadeDown() {
-    RemoveFromRenderList(g_pGameState, shade);
+    g_pGameState->RemoveDrawing(shade);
     FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
 }
 void FadeDown::Tick() {

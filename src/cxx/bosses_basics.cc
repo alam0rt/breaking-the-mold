@@ -44,10 +44,7 @@
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
-void CollectibleTickCallback(Entity *e);
-void EnemyUpdateWithCollisionAndDeath(Entity *e);
 void JoeHeadJoeCheckPlayerInAttackRange(Entity *e);
-void JoeHeadJoeUpdateWithCollisionCheck(Entity *e);
 }
 
 /* Play the start once, then loop between two marked frames. */
@@ -83,7 +80,7 @@ void Shield::Glow() { glow = 20; }
 
 void Staff::Tick() {
     Update();
-    if (gone) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 void Staff::Idle() {
     SetTick((TickFn)&Staff::Tick);
@@ -344,7 +341,7 @@ s32 JoeHeadJoe::OnDyingEvent(u16 ev, s32 arg, Entity *from) {
     case EV_ANIM_CUE:
         if (arg == 0x46384180) {
             g_pGameState->canPause = 0;
-            AddToZOrderList(g_pGameState, new FadeOverlay);
+            g_pGameState->AddTicking(new FadeOverlay);
         }
         break;
     }

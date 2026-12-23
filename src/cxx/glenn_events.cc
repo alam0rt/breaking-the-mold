@@ -19,7 +19,7 @@ s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
         if (y - pos.y < 40) pos.x = pos.x + 32;
         Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, burst);
+        g_pGameState->Add(burst);
         result = (s32)this;
     }
     if (!result) result = OnEvent(ev, arg, from);
@@ -30,7 +30,7 @@ s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
         } else if (repeats) {
             repeats--;
             PickAttack();
-        } else EntityProcessCallbackQueue(this);
+        } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
@@ -46,7 +46,7 @@ s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
             else trail = SPR_BOSS_YNT_ARM_LOW;
             pos.x = x;
             pos.y = y;
-            AddEntityToSortedRenderList(g_pGameState, new Particle(trail, pos, flipX, baseScaleX, 0x3C9, 0));
+            g_pGameState->Add(new Particle(trail, pos, flipX, baseScaleX, 0x3C9, 0));
             break;
         }
         }
@@ -75,14 +75,14 @@ s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
         }
         Particle *burst = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, burst);
+        g_pGameState->Add(burst);
         result = (s32)this;
     }
     if (!result) result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) {
         if (loops) {
             if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
-        } else EntityProcessCallbackQueue(this);
+        } else ProcessQueue();
     }
     return result;
 }

@@ -59,7 +59,6 @@ extern u32 tackOnSprites[] asm("D_8009C254");
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
-void PlayerTickCallback(Player *p);
 void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
 void ClearEntityStateFlag(PlayerBird *f);
@@ -152,7 +151,7 @@ extern "C" {
 void PlayerClearClimbPoleTackOn(PB *p) {
     g_pGameState->lookBehind = 0;
     if (p->poleFront) {
-        RemoveEntityFromAllLists(g_pGameState, p->poleFront);
+        g_pGameState->Remove(p->poleFront);
         p->poleFront = 0;
     }
 }
@@ -198,13 +197,13 @@ void PlayerBasics::CountTick() {
 }
 extern "C" void PlayerState_CooldownTick(PB *p) {
     if (p->timer13C) p->timer13C--;
-    PlayerTickCallback(p);
+    p->PlayerTickCallback();
 }
 extern "C" void PlayerState_FallWithRotation(PB *p) {
     if (p->baseScaleX) p->SetSize(p->baseScaleX - 0xC00);
     p->rotation += 0x20;
     if ((u16)p->rotation >= 0x1000) p->rotation -= 0x1000;
-    PlayerTickCallback(p);
+    p->PlayerTickCallback();
 }
 extern "C" void PlayerState_DebugCameraTick(PB *p) {
     if (!(g_GameFlags & 1)) {
@@ -223,11 +222,11 @@ extern "C" void PlayerState_DebugCameraTick(PB *p) {
     if (p->invuln) p->invuln--;
 }
 extern "C" void PlayerState_QueuedCallbackTimer(PB *p) {
-    if (p->wakeTimer && --p->wakeTimer == 0) EntityProcessCallbackQueue(p);
-    PlayerTickCallback(p);
+    if (p->wakeTimer && --p->wakeTimer == 0) p->ProcessQueue();
+    p->PlayerTickCallback();
 }
 extern "C" void PlayerState_UpdateAttachedEntity(PB *p) {
-    PlayerTickCallback(p);
+    p->PlayerTickCallback();
     if (p->attached) {
         p->attached->x = p->x;
         p->attached->y = p->y + p->attachedYOff;
@@ -261,12 +260,12 @@ extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *fr
 }
 extern "C" s32 PlayerCallback_EventHandlerWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnEvent(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) p->ProcessQueue();
     return result;
 }
 extern "C" s32 PlayerCallback_CollisionHandlerWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->PlayerEntityCollisionHandler(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) p->ProcessQueue();
     return result;
 }
 extern "C" s32 PlayerBounceCallback(PB *p, u16 ev, s32 arg, Entity *from) {
@@ -286,7 +285,7 @@ extern "C" s32 PlayerBounceCallback(PB *p, u16 ev, s32 arg, Entity *from) {
 }
 extern "C" s32 PlayerCallback_EventHandlerAltWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnPole(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) p->ProcessQueue();
     return result;
 }
 s32 PlayerBasics::OnPoleFall(u16 ev, s32 arg, Entity *from) {
@@ -762,7 +761,7 @@ void Halo::Place() {
     }
     star->moving = 1;
 }
-void Halo::Flush() { if (done) g_pGameState->Send(EV_GAME, (s32)star, (Entity *)this); }
+void Halo::Flush() { if (done) g_pGameState->Send(EV_REMOVE, (s32)star, (Entity *)this); }
 
 s32 PlayerBird::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();

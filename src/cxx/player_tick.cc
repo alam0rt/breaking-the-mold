@@ -57,7 +57,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
             p->SetTint(p->savedR, p->savedG, p->savedB);
             if (p->headBody) {
                 p->headBody->ctx->visible = 0;
-                RemoveEntityFromAllLists(g_pGameState, p->headBody);
+                g_pGameState->Remove(p->headBody);
                 p->headBody = 0;
             }
         }
@@ -70,8 +70,8 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
                 p->halo = new Halo(p);
                 PlayEntityPositionSound(p, FX_PICKUP_SHIELD);
                 p->halo->star->size = 32;
-                AddToZOrderList(g_pGameState, p->halo);
-                AddToXPositionList(g_pGameState, p->halo->star);
+                g_pGameState->AddTicking(p->halo);
+                g_pGameState->AddDrawing(p->halo->star);
             }
         } else if (!(g_pPlayerState->powerups & 1)) {
             p->halo->done = 1;
@@ -80,12 +80,12 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         if (!p->bird) {
             if (g_pPlayerState->powerups & 2) {
                 p->bird = new PlayerBird(p);
-                AddToZOrderList(g_pGameState, p->bird);
-                AddToXPositionList(g_pGameState, p->bird->ctx);
+                g_pGameState->AddTicking(p->bird);
+                g_pGameState->AddDrawing(p->bird->ctx);
             }
         } else if (!(g_pPlayerState->powerups & 2)) {
-            RemoveFromTickList(g_pGameState, p->bird);
-            RemoveFromRenderList(g_pGameState, p->bird->ctx);
+            g_pGameState->RemoveTicking(p->bird);
+            g_pGameState->RemoveDrawing(p->bird->ctx);
             delete p->bird;
             p->bird = 0;
         }
@@ -129,7 +129,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
     }
     if (p->afterimages && !(g_pGameState->frame & 7)) {
         Afterimage *copy = new Afterimage(p);
-        AddToZOrderList(g_pGameState, copy);
-        AddToXPositionList(g_pGameState, copy->ctx);
+        g_pGameState->AddTicking(copy);
+        g_pGameState->AddDrawing(copy->ctx);
     }
 }

@@ -9,8 +9,8 @@
 void TimedShot::Tick() {
     EntityUpdateCallback(this);
     if (straight == 0 || --straight == 0) {
-        if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) g_pGameState->Send(EV_GAME, 0, this);
+        if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
     }
-    if (gone) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
     else if (life && --life == 0) EntitySetState(this, (TickFn)&TimedShot::GoOut);
 }

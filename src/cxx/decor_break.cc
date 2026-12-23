@@ -8,8 +8,6 @@
 #include "pickup.hh"
 extern "C" {
 extern Point D_8009B2C4[];
-void AddToUpdateQueue(GameState *gs, Entity *e);
-void AddToEntityDefList(GameState *gs, SpawnDef *d);
 }
 /* When hit it stops being solid; when its clip ends it leaves five clayballs. */
 s32 FiveClay::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -28,11 +26,11 @@ s32 FiveClay::OnEvent(u16 ev, s32 arg, Entity *from) {
             r->t = d->y - 16;
             r->b = d->y + 16;
             Entity *e = new ClayPickup(d);
-            AddEntityToSortedRenderList(g_pGameState, e);
-            AddToUpdateQueue(g_pGameState, e);
-            AddToEntityDefList(g_pGameState, d);
+            g_pGameState->Add(e);
+            g_pGameState->AddSolid(e);
+            g_pGameState->AddDef(d);
         }
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
     }
     return result;
 }

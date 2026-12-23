@@ -59,8 +59,8 @@ void SmallBird::Run() {
     SetEvent((EventFn)&SmallBird::OnRunEvent);
     SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_01, 1);
 }
-extern "C" void StartAnimSequence7Frames(Entity *e) { StartAnimationSequence(e, revealSequence7, 7); }
-extern "C" void StartAnimSequence13Frames(Entity *e) { StartAnimationSequence(e, revealSequence13, 13); }
+void SmallBird::WalkB() { StartAnimationSequence(this, revealSequence7, 7); }
+void SmallBird::WalkA() { StartAnimationSequence(this, revealSequence13, 13); }
 Enemy::~Enemy() { }
 FlyingBird::~FlyingBird() { StopSPUVoice(voice); }
 void FlyingBird::Tick() {

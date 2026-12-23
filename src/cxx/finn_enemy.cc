@@ -20,11 +20,11 @@ void Enemy::FinnTick() {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->Send(EV_REMOVE, 0, this);
         Point pos;
         pos.x = x;
         pos.y = y - 10;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SMALL_EXPLODE_01, pos, flipX, baseScaleX, 0x3D4, 0));
+        g_pGameState->Add(new Particle(SPR_SMALL_EXPLODE_01, pos, flipX, baseScaleX, 0x3D4, 0));
     }
-    CheckCollectibleOffscreen(this);
+    DropFarAway();
 }

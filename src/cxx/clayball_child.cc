@@ -10,8 +10,8 @@
 inline Platform::~Platform() { }
 ClockPlatform::~ClockPlatform() {
     if (hand) {
-        RemoveFromRenderList(g_pGameState, hand->ctx);
-        RemoveFromTickList(g_pGameState, hand);
+        g_pGameState->RemoveDrawing(hand->ctx);
+        g_pGameState->RemoveTicking(hand);
         delete hand;
         hand = 0;
     }

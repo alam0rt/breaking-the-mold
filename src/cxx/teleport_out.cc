@@ -14,7 +14,7 @@ void TeleporterIn::LeaveTick() {
         if (left <= 32) {
             if (!faded) {
                 g_pGameState->canPause = 0;
-                AddToZOrderList(g_pGameState, new FadeOverlay);
+                g_pGameState->AddTicking(new FadeOverlay);
                 faded = 1;
             }
         } else if (left <= 48) {
@@ -24,7 +24,7 @@ void TeleporterIn::LeaveTick() {
                 pos.y = y;
                 Particle *flash = new Particle(SPR_FX_EXIT_DISAPPEAR, pos, flipX, size, 0x3D4, 0);
                 flash->ctx->SetBlend(1);
-                AddEntityToSortedRenderList(g_pGameState, flash);
+                g_pGameState->Add(flash);
                 flashed = 1;
             }
         } else if (left <= 77) SetSize((left - 48) * (size / 30));

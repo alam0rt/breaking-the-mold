@@ -25,9 +25,9 @@ PasswordSign::PasswordSign(SpawnDef *s) : Entity(SPR_FLARE_DISC_6, 0x2BC, s->x, 
     hit = 0;
     for (u8 i = 0; i < 5; i++) {
         parts[i] = new SignTop(D_8009B3B4[i], D_8009B3A0[i], x, y, i == 0);
-        AddEntityToSortedRenderList(g_pGameState, parts[i]);
+        g_pGameState->Add(parts[i]);
     }
     overlay = new VRAMOverlay;
-    AddToXPositionList(g_pGameState, overlay);
+    g_pGameState->AddDrawing(overlay);
     dead = 0;
 }

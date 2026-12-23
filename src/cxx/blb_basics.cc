@@ -17,6 +17,7 @@
 #include "game.hh"
 #include "events.hh"
 #include "screen.hh"
+#include "layers.hh"
 
 struct TilePos { u16 x, y; };
 extern "C" {
@@ -59,10 +60,11 @@ void World::Render() {
     while (u) u = u->next;
     for (DrawNode *l = drawing; l; l = l->next) l->item->Draw();
 }
-extern "C" s32 EntityDestructCallback(World *w, u16 ev, Drawable *shape, EntityBase *e) {
-    if (ev == EV_GAME) {
-        w->removing = e;
-        w->removingShape = shape;
+/* Something asks to be taken out: an Entity sends 0, others 1 or their shape. */
+s32 GameState::Event(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_REMOVE) {
+        removing = from;
+        removingShape = (Drawable *)arg;
     }
     return 0;
 }
@@ -179,21 +181,21 @@ void World::Add(Placed *e) {
     AddTicking(e);
     AddDrawing(e->ctx);
 }
-void World::AddLayer1(Layered *e) {
+void World::AddLayer(BigLayer *e) {
     AddTicking(e);
-    AddDrawing(e->shape);
+    AddDrawing(e->grid);
 }
-void World::AddLayer2(Layered *e) {
+void World::AddLayer(MidLayer *e) {
     AddTicking(e);
-    AddDrawing(e->shape);
+    AddDrawing(e->grid);
 }
-void World::AddLayer3(Layered *e) {
+void World::AddLayer(SmallLayer *e) {
     AddTicking(e);
-    AddDrawing(e->shape);
+    AddDrawing(e->grid);
 }
-void World::AddLayer4(Layered20 *e) {
+void World::AddSprite(LayerSprite *e) {
     AddTicking(e);
-    AddDrawing(e->shape);
+    AddDrawing(e->ctx);
 }
 u8 World::RemoveTicking(EntityBase *e) {
     TickNode *prev = 0;

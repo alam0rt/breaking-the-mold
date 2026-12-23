@@ -55,8 +55,8 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
     halo = 0;
     if (g_pPlayerState->powerups & 1) {
         halo = new Halo(this);
-        AddToZOrderList(g_pGameState, halo);
-        AddToXPositionList(g_pGameState, halo->star);
+        g_pGameState->AddTicking(halo);
+        g_pGameState->AddDrawing(halo->star);
     }
     bird = 0; drifting = 0; attached = 0;
 }

@@ -13,5 +13,5 @@ void Enemy::Tick() {
         gone = 1;
         Explode(0, -0x14);
     }
-    CheckCollectibleOffscreen(this);
+    DropFarAway();
 }

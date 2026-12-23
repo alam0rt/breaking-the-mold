@@ -27,18 +27,18 @@ s32 SnoBlo::OnShootEvent(u16 ev, s32 arg, Entity *from) {
         }
         break;
     }
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) ProcessQueue();
     if (ev == EV_ANIM_CUE && arg == FX_SKULL_FIRE_01) {
         Point pos;
         pos.y = y - height;
         if (flipX == 1) pos.x = x + 0x23;
         else pos.x = x - 0x23;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_GUN_SMOKE_01, pos, flipX, baseScaleX, 0x3D4, 0));
+        g_pGameState->Add(new Particle(SPR_GUN_SMOKE_01, pos, flipX, baseScaleX, 0x3D4, 0));
         if (frozen) {
             if (flipX == 1) pos.x = x + 0x37;
             else pos.x = x - 0x37;
-            AddEntityToSortedRenderList(g_pGameState, new Snowball(pos.x, pos.y, !flipX, baseScaleX));
-        } else AddEntityToSortedRenderList(g_pGameState, new DartShot(pos.x, pos.y, !flipX, baseScaleX));
+            g_pGameState->Add(new Snowball(pos.x, pos.y, !flipX, baseScaleX));
+        } else g_pGameState->Add(new DartShot(pos.x, pos.y, !flipX, baseScaleX));
     }
     return result;
 }
