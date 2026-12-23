@@ -146,7 +146,7 @@ def promo_materials(folder):
     return detail(clay, 8), detail(fur, 12), shirt / shirt[0]
 
 
-def restore_sprite_detail(source, image):
+def restore_detail(source, image, *, backdrop=False):
     """Restore source contrast lost to denoising without changing the matte."""
     pixels = np.array(image)
     rgb = pixels[:, :, :3].astype(np.float32)
@@ -166,12 +166,18 @@ def restore_sprite_detail(source, image):
     correction = Image.fromarray(correction).resize(image.size, Image.Resampling.BICUBIC)
 
     # Normalize the blur by coverage so transparent pixels can't create halos.
+    radius = 2.8 if backdrop else 1.55
+
     def blur(values):
         plane = Image.fromarray(np.rint(values).astype('uint8'))
-        return np.asarray(plane.filter(ImageFilter.GaussianBlur(1.55)), dtype=np.float32)
+        return np.asarray(plane.filter(ImageFilter.GaussianBlur(radius)), dtype=np.float32)
 
     local = blur(light * alpha) / np.maximum(blur(pixels[:, :, 3]) / 255, .1)
-    detail = .95 * np.asarray(correction) + .7 * (light - local).clip(-24, 24)
+    contrast = light - local
+    detail = .95 * np.asarray(correction) + .7 * contrast.clip(-24, 24)
+    if backdrop:
+        # Keep clouds and distant gradients soft without suppressing hard edges.
+        detail *= (np.abs(contrast) / 9).clip(.35, 1)
     rgb += (detail * np.minimum(alpha * 2, 1))[:, :, None]
     pixels[:, :, :3] = np.rint(rgb.clip(0, 255))
     return Image.fromarray(pixels)
@@ -288,7 +294,7 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             info['images'] = []
             manifest['sprites'].append(info)
-        high = restore_sprite_detail(low, upscale(model, low, sprite=True))
+        high = restore_detail(low, upscale(model, low, sprite=True))
         if materials:
             high = apply_material(high, info['name'], *materials)
             info['material'] = 'promo_cd'
@@ -309,7 +315,7 @@ def main():
     (out / 'backgrounds').mkdir(exist_ok=True)
     for code, number, index, name, (x, y) in LAYERS:
         low, meta = backdrop(blb, code, number, index)
-        high = upscale(model, low, sprite=False)
+        high = restore_detail(low, upscale(model, low, sprite=False), backdrop=True)
         meta['file'] = f'backgrounds/{code}-{number}-{index}.png'
         high.save(out / meta['file'])
         manifest['backgrounds'].append(meta)
