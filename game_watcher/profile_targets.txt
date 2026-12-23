@@ -10,7 +10,7 @@ AddEntityToBothLists
 InitMenuEntityWithVtable
 CD_cw
 SetDefDispEnv
-PlayerProcessBounceCollision
+Player_HitTile
 ExitCriticalSection
 EnterCriticalSection
 PlayerExitShrinkZone

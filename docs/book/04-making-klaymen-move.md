@@ -7,7 +7,7 @@ tags: [book, player, physics, movement, collision, camera, fixed-point]
 # Making Klaymen Move
 
 > *A note on names.* Same clean-room caveat as the earlier chapters: names like
-> `velocityY_fixed`, `carryMotionX`, and `PlayerCallback_FallingPhysicsMain` are
+> `velocityY_fixed`, `carryMotionX`, and `Player_AirMove` are
 > inferred from behaviour and can be wrong. The byte offsets, the fixed-point
 > arithmetic, and the tile-attribute numbers are read off the running machine and
 > off the disassembly — those are the parts to trust. Where this chapter is
@@ -91,7 +91,7 @@ Hold this picture; the next section is what happens when you get the *type* of t
 
 ## Section 2 — Gravity, and the bug at the corner of the map
 
-When Klaymen is not on the ground he runs `PlayerCallback_FallingPhysicsMain`
+When Klaymen is not on the ground he runs `Player_AirMove`
 (`0x800650c4`) — at `0x18cc` bytes, the single largest function in the player code,
 because "being in the air" is where most of the interesting physics happens.
 Stripped to its spine, the vertical half is exactly the accumulator idiom from
@@ -117,7 +117,7 @@ That ramp is only expressible *because* the velocity is 16.16: `0.3125` isn't a
 whole number, and without the fractional bits it would round to 0 and Klaymen would
 hang in the air.
 
-> These are the values read from `PlayerCallback_FallingPhysicsMain` itself. An
+> These are the values read from `Player_AirMove` itself. An
 > older note (the [Physics Quick Reference](../PHYSICS_QUICK_REFERENCE.md)) lists
 > gravity as `0x8000` — but that's from a *different*, generic-entity fall routine
 > (`EntityFallingGravityWithCollision`), not Klaymen's airborne path. When the two
@@ -187,12 +187,12 @@ chosen around the body:
   `Y-32`, `Y-48` — so a wall stops you whether it's knee-high or head-high, and a
   one-tile gap you could squeeze through doesn't read as a wall.
 
-The tool that answers each probe is `EntityApplyMovementCallbacks`
+The tool that answers each probe is `Entity_TileAt`
 (`0x8001fea8`) → `GetTileAttributeAtPosition` (`0x800241f4`): hand it a world (x, y)
 and it returns the **collision attribute byte** of the tile there. The airborne
 function calls it many times per frame — one call per probe point, at several
 heights — which is why "check the floor" in the code is a little ladder of nearly
-identical `EntityApplyMovementCallbacks(e, x, y - 0x10)`, `… y - 0x20`, `… y - 0x30`
+identical `Entity_TileAt(e, x, y - 0x10)`, `… y - 0x20`, `… y - 0x30`
 calls, each testing a different rung of the body.
 
 Why probe *through* the movement callbacks and not read the tilemap directly? Two
@@ -330,14 +330,14 @@ chapter well enough to write it.
 
 | The mechanism | Function / field | Address |
 |---------------|------------------|---------|
-| Airborne physics core | `PlayerCallback_FallingPhysicsMain` | `0x800650c4` |
+| Airborne physics core | `Player_AirMove` | `0x800650c4` |
 | Player per-frame tick | `PlayerTickCallback` | `0x8005b414` |
 | Apply position + collision | `Player_GroundY` | `0x8005a218` |
 | Whole-pixel X / Y position | `Entity +0x68 / +0x6A` | — |
 | **Sub-pixel** X / Y fraction (mislabelled "velocity") | `Entity +0x6C / +0x6E` | — |
 | Real velocity (16.16) X / Y | `Entity +0x114 / +0x110` | — |
 | Platform-momentum carry | `Entity +0x10C` (`carryMotionX`) | — |
-| Probe a tile through move-FSM | `EntityApplyMovementCallbacks` | `0x8001fea8` |
+| Probe a tile through move-FSM | `Entity_TileAt` | `0x8001fea8` |
 | Tile attribute lookup | `GetTileAttributeAtPosition` | `0x800241f4` |
 | Slope height table | `g_SlopeHeightTable` | `0x8009d228` |
 | Semi-solid / one-way override | `CheckTileCollisionOverride` | `0x8005a5c4` |

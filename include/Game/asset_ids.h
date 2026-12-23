@@ -159,9 +159,9 @@
 
 /* Role-named audio (ids verified, exact asset names still uncracked).
  * FX_BUTTON_UNPAUSE: trigger-context cracked in SESSION10 usage notes
- * (PauseGameWithFadeOut). FX_MENU_CYCLE: only call sites are the four
+ * (GameState_StartUnpause). FX_MENU_CYCLE: only call sites are the four
  * menu cycle up/down handlers in src/menu.c. */
-#define FX_BUTTON_UNPAUSE                  0x4c60f249u  /* PauseGameWithFadeOut */
+#define FX_BUTTON_UNPAUSE                  0x4c60f249u  /* GameState_StartUnpause */
 #define FX_MENU_CYCLE                      0x686c1c97u  /* level/option cycle */
 
 /* ---- Sprites (Asset 600). SPR_PREFIX_* uses the SQ_OBJECT prefix. --------- */

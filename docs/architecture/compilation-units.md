@@ -182,8 +182,8 @@ gap (supporting).
 One large engine unit (≈ `entity.c`), possibly split as entity + animation +
 collision + entity-list in the original. Anchors: `InitEntityStruct`, parallax /
 world↔screen transforms, `CheckBoxCollision`, `TickEntityAnimation`,
-`UpdateEntityRender`, `EntitySetState`, `EntityTickLoop`, `RenderEntities`,
-`AddTo*List`, `LoadBLBHeader`.
+`UpdateEntityRender`, `EntitySetState`, `World_PlaceEntities`, `RenderEntities`,
+`AddTo*List`, `GameState_LoadHeader`.
 
 ### OBJECT blob  (jsonnet `OBJECT`, `0x8002A378–0x80058168`, ~188 KB → ~8 files)
 
@@ -234,7 +234,7 @@ Another multi-file blob:
 | `0x80075FF4` [N] | `password.c` — password entry UI | `InitPasswordDisplayEntity`, `PasswordDigitInputHandler` |
 | `0x80077FE8` [N] | `hud_results.c` — HUD digits + results screen | `InitHUDDigitDisplay`, `CreateResultsScreenEntity` |
 | `0x8007963C` [N] | `ending.c` — ending/credits | `EndingTickCallback`, `EndingCredits*` |
-| `0x8007A1BC` [N] | `level.c` — level-data context + playback sequence | `InitLevelDataContext`, `AdvancePlaybackSequence`, `LevelDataParser`, `LoadLevelByWorldIndex` |
+| `0x8007A1BC` [N] | `level.c` — level-data context + playback sequence | `InitLevelDataContext`, `AdvancePlaybackSequence`, `LevelData_LoadLevel`, `LoadLevelByWorldIndex` |
 | `0x8007A9B0` [N] | `blb_accessors.c` — BLB/level/tile/sprite TOC accessors | `GetLevelCount`, `GetTilemapDataPtr`, `FindSpriteInTOC` (~120 tiny accessors) |
 | `0x8007BFB8` [N] | `sound.c` — SPU upload, SFX, voice/volume/reverb, CD audio | `InitSPUDefaults`, `PlaySoundEffect`, `StartCDAudioForLevel` |
 | `0x8007CCFC` [N] | `gamestate.c` — `InitGameState`, respawn, level start | `InitGameState`, `RespawnAfterDeath`, `StartLevelWithResetOrAdvance` |

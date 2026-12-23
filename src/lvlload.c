@@ -72,7 +72,7 @@ INCLUDE_ASM("build/cxx", PauseGameAndShowMenu); /* src/cxx/pause.cc */
  * fade_out_active (+0x151), hides the pause menu HUD, and arms the 22-frame
  * fade countdown (+0x160 = 0x16). GameModeCallback completes the transition
  * when the countdown reaches 0. */
-INCLUDE_ASM("build/cxx", PauseGameWithFadeOut); /* src/cxx/lvlload_basics.cc */
+INCLUDE_ASM("build/cxx", GameState_StartUnpause); /* src/cxx/lvlload_basics.cc */
 
 /* Triggers a fade-out and queues advance-to-next-level: sets fade_out_active
  * (+0x151), starts the 22-frame fade countdown (+0x160), and sets

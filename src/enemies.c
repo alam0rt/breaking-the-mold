@@ -76,7 +76,7 @@ extern void SnoBlo_Raise();
 /* gp_rel sdata: strong initialized defs live in the end-of-file block (Phase 4). */
 
 /* One entry of a scripted animation callback sequence played by
- * StartAnimationSequence / StepAnimationSequence (SpriteEntity+0x94). Each
+ * Entity_StartSequence / StepAnimationSequence (SpriteEntity+0x94). Each
  * step installs (marker, fn) into the entity's active-state slot in turn.
  * marker is always 0xFFFF0000 for these enemy sequences. */
 
@@ -102,7 +102,7 @@ INCLUDE_ASM("build/cxx", Enemy_Setup); /* src/cxx/enemies_made.cc */
 
 INCLUDE_ASM("build/cxx", CalcEntityYFromTileHeight); /* src/cxx/enemies.cc */
 
-INCLUDE_ASM("build/cxx", UpdateCollectibleTriggerZone); /* src/cxx/zone_tint.cc */
+INCLUDE_ASM("build/cxx", Enemy_TakeZoneColour); /* src/cxx/zone_tint.cc */
 
 INCLUDE_ASM("build/cxx", Enemy_DropFarAway); /* src/cxx/enemies_made.cc */
 
@@ -284,7 +284,7 @@ INCLUDE_ASM("build/cxx", JumpMonkeyState_IdleLook); /* src/cxx/enemies_states.cc
 INCLUDE_ASM("build/cxx", JumpMonkeyState_Jump); /* src/cxx/enemies_states.cc */
 
 /* Type 41 uses the second jumping skullmonkey bank, alternating between
- * two sets of jump frames each time JumpMonkey2State_JumpA runs. */
+ * two sets of jump frames each time HoleMonkey_Jump runs. */
 INCLUDE_ASM("build/cxx", InitJumpMonkey2); /* src/cxx/enemies_states.cc */
 
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
@@ -300,7 +300,7 @@ INCLUDE_ASM("build/cxx", EntityFallingGravityWithCollision); /* src/cxx/enemies_
 
 INCLUDE_ASM("build/cxx", HoleMonkey_Idle); /* src/cxx/enemies_states.cc */
 
-INCLUDE_ASM("build/cxx", JumpMonkey2State_JumpA); /* src/cxx/enemies_states.cc */
+INCLUDE_ASM("build/cxx", HoleMonkey_Jump); /* src/cxx/enemies_states.cc */
 
 INCLUDE_ASM("build/cxx", HoleMonkey_Land); /* src/cxx/enemies_states.cc */
 

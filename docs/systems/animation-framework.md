@@ -261,9 +261,9 @@ struct SequenceEntry {
 
 ### Key Functions
 
-**StartAnimationSequence @ 0x8001E790**
+**Entity_StartSequence @ 0x8001E790**
 ```c
-void StartAnimationSequence(Entity* entity, SequenceEntry* table, s16 length) {
+void Entity_StartSequence(Entity* entity, SequenceEntry* table, s16 length) {
     entity->sequence_step = 0;
     entity->sequence_length = length;
     entity->sequence_table = table;
@@ -310,7 +310,7 @@ SequenceEntry death_seq[] = {
     {0x00, RemoveEntity},           // Step 6: Delete entity
 };
 
-StartAnimationSequence(entity, death_seq, 7);
+Entity_StartSequence(entity, death_seq, 7);
 ```
 
 ## Layer 5: Callback Dispatch (3-Level Priority)
@@ -427,7 +427,7 @@ All setters follow the pattern: set pending field, OR flag into +0xE0, mark stat
 | 0x8001D4BC | AdvanceAnimationFrame | Advance current_frame toward target |
 | 0x8001D548 | ApplyPendingSpriteState | Apply buffered state changes |
 | 0x8001D748 | UpdateSpriteFrameData | Load frame metadata to entity |
-| 0x8001E790 | StartAnimationSequence | Start sequence playback |
+| 0x8001E790 | Entity_StartSequence | Start sequence playback |
 | 0x8001E7B8 | StepAnimationSequence | Execute one sequence step |
 | 0x8001E928 | EntityProcessCallbackQueue | Multi-priority callback dispatch |
 | 0x8001EAAC | EntitySetState | State machine transition |

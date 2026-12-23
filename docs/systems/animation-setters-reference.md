@@ -216,14 +216,14 @@ void SetAnimationSpriteId(Entity* entity, u32 sprite_id) {
 
 ---
 
-### 7. FUN_8001d1f0 - SetAnimationSpriteCallback
+### 7. FUN_8001d1f0 - Entity_SetLastByCue
 
 **Address**: 0x8001d1f0 (line 5902)
 
 **Purpose**: Set sprite lookup callback function
 
 ```c
-void SetAnimationSpriteCallback(Entity* entity, void* callback) {
+void Entity_SetLastByCue(Entity* entity, void* callback) {
     u16 flags = entity[0xE0];
     entity[200] = callback;  // Store callback at offset 200
     entity[0xE0] = flags | 0x820;  // Set flags 0x800 | 0x20
@@ -290,7 +290,7 @@ void SetAnimationActive(Entity* entity, u8 active) {
 **Combined Flags**:
 - 0x208 (0x200 | 0x08): SetAnimationFrameCallback
 - 0x410 (0x400 | 0x10): SetAnimationLoopFrame  
-- 0x820 (0x800 | 0x20): SetAnimationSpriteCallback
+- 0x820 (0x800 | 0x20): Entity_SetLastByCue
 
 **Immediate Apply Flag**: 0x01 (set when no buffering active)
 
@@ -307,7 +307,7 @@ void SetAnimationActive(Entity* entity, u8 active) {
 
 ### Offset +0xC8 (offset 200) (Two Uses)
 1. Sprite ID (via SetAnimationSpriteId, flag 0x20)
-2. Sprite callback (via SetAnimationSpriteCallback, flag 0x820)
+2. Sprite callback (via Entity_SetLastByCue, flag 0x820)
 
 **Resolution**: Flags 0x20 and 0x800 distinguish between sprite ID and callback
 
@@ -325,7 +325,7 @@ SetAnimationFrameIndex(entity, 5);
 ### Sprite Switch with Callback
 ```c
 // Change to different sprite with custom loader
-SetAnimationSpriteCallback(entity, MyCustomSpriteLoader);
+Entity_SetLastByCue(entity, MyCustomSpriteLoader);
 // Loader will be called to find sprite data
 ```
 
@@ -400,7 +400,7 @@ graph TD
 | 0x8001d0f0 | FUN_8001d0f0 | SetAnimationFrameCallback | 0x208 |
 | 0x8001d170 | FUN_8001d170 | SetAnimationLoopFrame | 0x410 |
 | 0x8001d1c0 | FUN_8001d1c0 | SetAnimationSpriteId | 0x20 |
-| 0x8001d1f0 | FUN_8001d1f0 | SetAnimationSpriteCallback | 0x820 |
+| 0x8001d1f0 | FUN_8001d1f0 | Entity_SetLastByCue | 0x820 |
 | 0x8001d218 | SetAnimationActive | SetAnimationActive | 0x100 |
 
 ---

@@ -380,7 +380,7 @@ Based on typical PSX games, slopes use sequential values within the solid range:
 
 ```c
 u8 GetTileAttributeAtPosition(GameState* ctx, s16 pixel_x, s16 pixel_y) {
-    // ctx offsets (from InitTileAttributeState):
+    // ctx offsets (from GameState_LoadTileKinds):
     //   +0x68 = tile data pointer
     //   +0x6c = offset_x (u16)
     //   +0x6e = offset_y (u16)
@@ -569,7 +569,7 @@ const TILE_SPAWN_ZONE: int = 0x65
 | 0x800226f8 | DispatchEventToCollidingEntity | Entity-to-entity collision |
 | 0x8001b3f0 | CheckBoxOverlap | Bounding box overlap test |
 | 0x800245bc | CheckTriggerZoneCollision | Filter solid vs triggers |
-| 0x80024cf4 | InitTileAttributeState | Load Asset 500 data |
+| 0x80024cf4 | GameState_LoadTileKinds | Load Asset 500 data |
 | 0x80025664 | World_SetLeadX | Spawn zone group 1 control |
 | 0x800256b8 | World_SetLeadY | Spawn zone group 2 control |
 | 0x8007ee6c | HandleGenericTriggerZone | Generic trigger handler |

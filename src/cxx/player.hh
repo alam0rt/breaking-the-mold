@@ -135,7 +135,7 @@ struct Player : Entity {
     u8 UsePowerup() asm("TryActivatePowerup");
     void NoPowerup() asm("Player_NoPowerup");
     /* movement */
-    void AirMove() asm("PlayerCallback_FallingPhysicsMain");
+    void AirMove() asm("Player_AirMove");
     void GroundMove() asm("PlayerCallback_HandleMovementAndCollision");
     void WalkMove() asm("PlayerCallback_WalkingCollisionHandler");
     void WallMove() asm("PlayerCallback_HorizontalWallCollision");
@@ -146,7 +146,7 @@ struct Player : Entity {
     void StickToGround() asm("PlayerCallback_VerticalCollisionCheck");
     void ElevatorMove() asm("PlayerCallback_ElevatorPhysics");
     void PoleMove() asm("PlayerCallback_ClimbPolePhysics");
-    void HitTile(u8 tile) asm("PlayerProcessBounceCollision");
+    void HitTile(u8 tile) asm("Player_HitTile");
     void CheckTiles() asm("PlayerProcessTileCollision");
     s32 Headroom40() asm("CheckCollisionAbove40");
     s32 Headroom41() asm("CheckCollisionAbove41");

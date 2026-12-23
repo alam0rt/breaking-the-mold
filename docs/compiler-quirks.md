@@ -1290,7 +1290,7 @@ It just continues without parsing the size, so the symbol never enters
 `%gp_rel` substitution in `process_lines` (~line 925) sees an unknown
 symbol and emits `lui+sw` instead of `sw $r, %gp_rel(X)($gp)`.
 
-This *initially* looks like why `LoadBLBHeader` fails to match: the
+This *initially* looks like why `GameState_LoadHeader` fails to match: the
 target uses `sw $s0, %gp_rel(g_pGameState)($gp)` for one store, GCC
 emits `.extern g_pGameState, 4` + raw `sw $s0, g_pGameState`, and
 maspsx never classifies it as small data.
@@ -1312,7 +1312,7 @@ against a symbol the linker doesn't believe is small-data fails the
 check.
 
 In the ORIGINAL binary:
-- `g_pGameState` uses GP-rel for **exactly ONE** store in `LoadBLBHeader`
+- `g_pGameState` uses GP-rel for **exactly ONE** store in `GameState_LoadHeader`
   and `lui+lw` everywhere else
 - `g_pBlbHeapBase` uses `lui+lw` **everywhere** (no GP-rel)
 

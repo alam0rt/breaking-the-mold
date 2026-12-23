@@ -36,7 +36,7 @@ are trigger zones dispatched by `PlayerProcessTileCollision @ 0x8005a914`.
 |---------|------|
 | 0x800241f4 | `GetTileAttributeAtPosition` |
 | 0x800245bc | `CheckTriggerZoneCollision` |
-| 0x80024cf4 | `InitTileAttributeState` |
+| 0x80024cf4 | `GameState_LoadTileKinds` |
 | 0x8005a5c4 | `CheckTileCollisionOverride` (semi-solid) |
 | 0x8005a914 | `PlayerProcessTileCollision` |
 | 0x80059bc8 | `CheckWallCollision` |

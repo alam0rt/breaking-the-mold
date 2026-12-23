@@ -411,7 +411,7 @@ So: `LevelDataContext+0x3C` contains the **trigger zone definitions** (not anima
 - `InitTriggerZoneEntity @ 0x800441AC`
 - `PlatformEntityCheckTriggerZones @ 0x800722EC`
 - `SpawnEntityOrTriggerZone @ 0x8002FF88`
-- `UpdateCollectibleTriggerZone @ 0x8003A9B4`
+- `Enemy_TakeZoneColour @ 0x8003A9B4`
 - `EntityType085_104_105_TriggerZone_Init @ 0x800812EC`
 
 ---

@@ -31,9 +31,9 @@ Key functions for Skullmonkeys (PAL SLES-01090).
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800208B0 | LoadBLBHeader | Load header at boot |
+| 0x800208B0 | GameState_LoadHeader | Load header at boot |
 | 0x8007A1BC | InitLevelDataContext | Init context struct |
-| 0x8007A62C | LevelDataParser | Parse primary segment |
+| 0x8007A62C | LevelData_LoadLevel | Parse primary segment |
 | 0x8007B074 | LoadAssetContainer | Parse secondary/tertiary |
 | 0x8007D1D0 | InitializeAndLoadLevel | Full level load |
 | 0x8007D8A0 | SetupAndStartLevel | Full level setup: load, spawn, audio, remap |
@@ -132,7 +132,7 @@ LookupSpriteById(sprite_id) @ 0x8007bb10
 | 0x8001D748 | UpdateSpriteFrameData | Update frame dimensions |
 | 0x8001EAAC | EntitySetState | State machine transitions |
 | 0x8001FCFC | InitPlayerEntity | Player setup |
-| 0x80020E1C | EntityTickLoop | Main entity update loop |
+| 0x80020E1C | World_PlaceEntities | Main entity update loop |
 | 0x800223BC | FreeEntityLists | Free all entities in +0x1C, +0x20, +0x24 lists |
 | 0x80024468 | CleanupDeadEntities | Remove entities with death flag (bit 2) |
 | 0x80024F34 | InitAnimatedTileEntities | Create entities for animated tiles |
@@ -140,7 +140,7 @@ LookupSpriteById(sprite_id) @ 0x8007bb10
 ### Entity List Management
 
 GameState uses several linked lists for entity management:
-- **+0x1C**: Tick list (z-sorted, for EntityTickLoop)
+- **+0x1C**: Tick list (z-sorted, for World_PlaceEntities)
 - **+0x20**: Render list (z-sorted, for RenderEntities)
 - **+0x24**: Update queue (priority sorted)
 - **+0x28**: Entity definition list (loaded from Asset 501)
@@ -248,7 +248,7 @@ The sprite ID in the function name **IS** the sprite ID passed to InitEntitySpri
 |---------|------|---------|
 | 0x800828B0 | main | Main game loop |
 | 0x8007CD34 | InitGameState | One-time game initialization |
-| 0x80020E1C | EntityTickLoop | Per-frame entity updates (+0x1C list) |
+| 0x80020E1C | World_PlaceEntities | Per-frame entity updates (+0x1C list) |
 | 0x80020E80 | RenderEntities | Draw entities via +0x20 render list |
 | 0x8008150C | RemapEntityTypesForLevel | Entity type translation table |
 | 0x80081E84 | ClearSaveSlotFlags | Reset save slot state |
@@ -299,7 +299,7 @@ The sprite ID in the function name **IS** the sprite ID passed to InitEntitySpri
 |---------|------|---------|
 | 0x8007B3F0 | GetCurrentStageIndex | Current stage index |
 | 0x8007B3FC | GetAsset101Entry | VRAM slot config (bank_a/b counts) |
-| 0x8007B490 | GetTileHeaderWorldIndex | World index at +0x20 (was misnamed GetTileHeaderField08) |
+| 0x8007B490 | LevelData_Secrets | World index at +0x20 (was misnamed GetTileHeaderField08) |
 | 0x8007B4A4 | GetTileHeaderField1A | Header field at +0x1A |
 | 0x8007B910 | GetTileHeaderField16 | Header field at +0x16 |
 | 0x8007B924 | GetVehicleDataPtr | Asset 504 pointer (FINN/RUNN) |
@@ -312,7 +312,7 @@ The sprite ID in the function name **IS** the sprite ID passed to InitEntitySpri
 | 0x8007B758 | GetTileAttributeUnknown | Reads header bytes 0-3 (two u16, unknown purpose) |
 | 0x8007B778 | GetTileAttributeDimensions | Reads header bytes 4-7 (width/height in tiles) |
 | 0x8007B79C | GetTileAttributeData | Returns pointer to collision data (header+8) |
-| 0x80024CF4 | InitTileAttributeState | Copies Asset 500 header to GameState |
+| 0x80024CF4 | GameState_LoadTileKinds | Copies Asset 500 header to GameState |
 
 ## VRAM/Texture Management
 
@@ -361,7 +361,7 @@ See [Normal Player Documentation](../systems/player/player-normal.md) for detail
 | 0x80074C84 | (inline) | FINN state turn |
 | 0x80074D18 | (inline) | FINN state special |
 | 0x80074DB0 | (inline) | FINN state swim |
-| 0x8001FEA8 | EntityApplyMovementCallbacks | X/Y movement dispatch |
+| 0x8001FEA8 | Entity_TileAt | X/Y movement dispatch |
 | 0x800241F4 | GetTileAttributeAtPosition | Tile collision lookup |
 
 See [FINN Player Documentation](../systems/player/player-finn.md) for details.

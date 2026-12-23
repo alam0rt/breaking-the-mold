@@ -368,7 +368,7 @@ The bouncing-on-boss loop cycles four `tickCallback` values per bounce:
 | `0x8006120C` | `PlayerCallback_HorizontalWallCollision` |
 | `0x800638D0` | `PlayerCallback_HandleMovementAndCollision` |
 | `0x80064B40` | `PlayerCallback_WalkingCollisionHandler` |
-| `0x800650C4` | `PlayerCallback_FallingPhysicsMain` |
+| `0x800650C4` | `Player_AirMove` |
 
 **Update**: this nukes 5 of the "UNKNOWN renderCallback" entries from the
 GLEN-trace section above — all five appear in `symbol_addrs.txt`.

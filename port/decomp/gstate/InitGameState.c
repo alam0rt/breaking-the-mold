@@ -12,7 +12,7 @@
  * regardless of GameState struct-header naming. arg0 = GameState*, arg1 = the
  * active input-state pointer (D_800A5964), stashed at +0x140.
  *
- * Still-asm callees below (LoadBLBHeader, InitializeAndLoadLevel,
+ * Still-asm callees below (GameState_LoadHeader, InitializeAndLoadLevel,
  * SpawnPlayerAndEntities, RemapEntityTypesForLevel, ...) resolve to weak stubs
  * until converted -- the first one reached is the next Phase-2 task.
  * ========================================================================== */
@@ -30,7 +30,7 @@ extern void *GameModeCallback;
 extern u8 D_8009D5F8[] asm("D_8009D5F8");
 
 /* Level-load callees (mix of matched C in blbacc.c and still-asm). */
-extern void LoadBLBHeader(void *gs);
+extern void GameState_LoadHeader(void *gs);
 extern void InitializeAndLoadLevel(void *gs, int arg);
 extern s8   GetCurrentLevelAssetIndex(void *ctx);
 extern s8   GetCurrentStageIndex(void *ctx);
@@ -38,7 +38,7 @@ extern s8   GetLevelAssetIndex(void *ctx, u32 idx);
 extern s32  GetLevelCount(void *ctx);
 extern s32  GetLevelFlagByIndex(void *ctx, u32 idx);
 extern s16  GetTileHeaderField16(void *ctx);
-extern s8   GetTileHeaderWorldIndex(void *ctx);
+extern s8   LevelData_Secrets(void *ctx);
 extern s32  GetVehicleDataPtr(void *ctx);
 extern void RemapEntityTypesForLevel(void *gs);
 extern void ClearAlternateEntitySpawnFlags(void *gs);
@@ -53,7 +53,7 @@ void InitGameState(void *arg0, s32 arg1) {
     s32 i;
     u32 sub;
 
-    LoadBLBHeader(g_pGameState);
+    GameState_LoadHeader(g_pGameState);
     InitializeAndLoadLevel(arg0, 0x63);
 
     assetIdx = GetCurrentLevelAssetIndex((u8 *)g_pGameState + 0x84);
@@ -108,7 +108,7 @@ void InitGameState(void *arg0, s32 arg1) {
         }
     }
 
-    RESPAWN_PLAYER_STATE[4] = (u8)GetTileHeaderWorldIndex(gs + 0x84);
+    RESPAWN_PLAYER_STATE[4] = (u8)LevelData_Secrets(gs + 0x84);
 
     /* PORT_DEMO hook (game_boot.c): SetupAndStartLevel's demo branch runs
      * srand(1) + playback-enable + the "demo" banner spawn BETWEEN the level

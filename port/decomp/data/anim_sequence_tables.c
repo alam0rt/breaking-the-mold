@@ -2,7 +2,7 @@
  * anim_sequence_tables.c  --  PC-port strong backing for animation sequences
  * =============================================================================
  * Scripted {marker 0xFFFF0000, fn} sequence tables consumed by
- * StartAnimationSequence / StepAnimationSequence: the entity plays one entry
+ * Entity_StartSequence / StepAnimationSequence: the entity plays one entry
  * per step, and the final entry restarts the sequence, so these loop forever.
  * Both drive the "item reveal" flicker (SmallBirdState_RunDelay1/2/3 alternating
  * with SmallBirdState_Turn).

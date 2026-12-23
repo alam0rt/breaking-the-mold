@@ -35,18 +35,18 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x8001d0f0 | SetAnimationFrameCallback | Set frame callback | 100% |
 | 0x8001d170 | SetAnimationLoopFrame | Set loop target | 100% |
 | 0x8001d1c0 | SetAnimationTargetFrameIndex | Set target frame (index) | 100% |
-| 0x8001d1f0 | SetAnimationSpriteCallback | Set sprite lookup callback | 100% |
+| 0x8001d1f0 | Entity_SetLastByCue | Set sprite lookup callback | 100% |
 | 0x8001d218 | SetAnimationActive | Enable/disable animation | 100% |
 | 0x8001d240 | Entity_SetLoops | Set render flags | 100% |
 | 0x8001d290 | TickEntityAnimation | Main animation tick | 100% |
 | 0x8001d4bc | AdvanceAnimationFrame | Frame advancement logic | 100% |
 | 0x8001d554 | ApplyPendingSpriteState | Apply buffered state | 100% |
 | 0x8001d748 | UpdateSpriteFrameData | Load frame metadata | 100% |
-| 0x8001e790 | StartAnimationSequence | Start sequence playback | 100% |
+| 0x8001e790 | Entity_StartSequence | Start sequence playback | 100% |
 | 0x8001e7b8 | StepAnimationSequence | Execute sequence step | 100% |
 | 0x8001e928 | EntityProcessCallbackQueue | Callback dispatch | 100% |
 | 0x8001eaac | EntitySetState | State machine transition | 100% |
-| 0x8001ec18 | EntitySetCallback | Set entity callback | 100% |
+| 0x8001ec18 | Entity_SetOnExit | Set entity callback | 100% |
 
 **Source**: animation-setters-reference.md, animation-framework.md
 
@@ -90,7 +90,7 @@ This document consolidates all function discoveries from systematic C code analy
 |---------|------|---------|------------|
 | 0x80020974 | **World_AddTicking** | Add entity to z-order list | 100% |
 | 0x80020a1c | **AddToUpdateQueue** | Add entity to update queue | 100% |
-| 0x80020a74 | **RemoveFromZOrderList** | Remove entity from z-order list | 100% |
+| 0x80020a74 | **World_FreePalettes** | Remove entity from z-order list | 100% |
 | 0x8001ca60 | **DestroyEntityAndFreeMemory** | Entity destructor | 100% |
 | 0x8001aab4 | **SetEntityFacingDirection** | Set/toggle facing (mode 2=toggle) | 95% |
 | 0x8001c364 | **SetupEntityScaleCallbacks** | Configure shrink/grow scaling | 100% |

@@ -64,7 +64,7 @@ int InitMonkeyMageBoss(Entity* bossMain, EntityDef* definition) {
     bossMain[0x140] = uVar7;  // Store something
     
     // Step 5: Apply movement callbacks (collision/position adjust)
-    u8 tileAttr = EntityApplyMovementCallbacks(
+    u8 tileAttr = Entity_TileAt(
         bossMain, bossMain[0x68], bossMain[0x6A] + 2
     );
     
@@ -327,7 +327,7 @@ graph TD
 
 ```c
 // Each frame
-EntityTickLoop() {
+World_PlaceEntities() {
     // Boss main entity tick
     boss->callback_at_0x18(boss);  // Update boss logic
     

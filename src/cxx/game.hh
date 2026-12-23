@@ -322,21 +322,21 @@ struct Entity : Placed {
     void StepSequence() asm("StepAnimationSequence");
     void SetQueued(TickFn f) { queued = f; }
     /* The kind of tile at a point. */
-    u8 TileAt(s16 x, s16 y) asm("EntityApplyMovementCallbacks");
+    u8 TileAt(s16 x, s16 y) asm("Entity_TileAt");
     void SetState(TickFn fn) asm("EntitySetState");
     void SetFrame(s16 frame) asm("SetAnimationFrameIndex");
     void SetFrameByCue(s32 event) asm("SetAnimationFrameCallback");
     void SetLoopFrame(u16 frame) asm("SetAnimationLoopFrameIndex");
     void SetLoopByCue(s32 event) asm("SetAnimationLoopFrame");
     void SetLastFrame(s16 frame) asm("SetAnimationTargetFrameIndex");
-    void SetLastByCue(s32 event) asm("SetAnimationSpriteCallback");
+    void SetLastByCue(s32 event) asm("Entity_SetLastByCue");
     void SetAnimating(u8 on) asm("SetAnimationActive");
     void SetLoops(u8 on) asm("Entity_SetLoops");
     void SetBackwards(u8 back) asm("SetAnimationDirection");
     void NextFrame() asm("AdvanceAnimationFrame");
     s16 FindCue(s32 event) asm("FindFrameIndexByValue");
-    void StartSequence(TickFn *states, s16 count) asm("StartAnimationSequence");
-    void SetOnExit(TickFn fn) asm("EntitySetCallback");
+    void StartSequence(TickFn *states, s16 count) asm("Entity_StartSequence");
+    void SetOnExit(TickFn fn) asm("Entity_SetOnExit");
     void *Pixels() asm("GetEntityPixelBuffer");
     void SetUseBlend(u8 v) asm("Entity_SetUseBlend");
     void QueueState(TickFn fn) asm("QueueEntityStateCallback");
@@ -461,7 +461,7 @@ struct World : EntityBase {
     ~World();
     void Flush() asm("World_Flush");
     void ProcessRemoval() asm("DeferredEntityRemoval");
-    void PlaceEntities() asm("EntityTickLoop");
+    void PlaceEntities() asm("World_PlaceEntities");
     void Render() asm("RenderEntities");
     void Add(Placed *e) asm("AddEntityToSortedRenderList");
     void AddLayer(BigLayer *e) asm("AddLayerToRenderList_Standard");
@@ -484,7 +484,7 @@ struct World : EntityBase {
     void ClearDefs() asm("ClearEntityDefList");
     void FreeLists() asm("FreeEntityLists");
     void FreeTiles() asm("RemoveFromUpdateQueue");
-    void FreePalettes() asm("RemoveFromZOrderList");
+    void FreePalettes() asm("World_FreePalettes");
     void SetAttributes(u8 *kinds, VramRect r) { attributes = kinds; attributeArea = r; }
     s32 TileAt(s16 px, s16 py) asm("GetTileAttributeAtPosition");
     void LoadBackColour() asm("LoadBGColorFromTileHeader");
@@ -601,11 +601,11 @@ struct GameState : World {
     void AddPolygon(PolyGT4 *p) asm("AddToDepthBucket");
     void DrawPolygons() asm("FlushDepthBuckets");
     void ClearPolygons() asm("ClearEntityPoolArray");
-    void LoadHeader() asm("LoadBLBHeader");
+    void LoadHeader() asm("GameState_LoadHeader");
     void Respawn() asm("RespawnAfterDeath");
     void StartOver(u8 next) asm("StartLevelWithResetOrAdvance");
     void MakeLayers() asm("InitLayersAndTileState");
-    void LoadTileKinds() asm("InitTileAttributeState");
+    void LoadTileKinds() asm("GameState_LoadTileKinds");
     u8 FindZone(s16 x, s16 y, u32 *kind, s32 *arg) asm("CheckTriggerZoneCollision");
     void MakePathEntities() asm("SpawnEntitiesAlternateSystem");
     void MakeMovingTiles() asm("InitAnimatedTileEntities");
@@ -615,7 +615,7 @@ struct GameState : World {
     void Freeze() asm("SaveCheckpointState");
     void Unfreeze() asm("RestoreCheckpointEntities");
     u8 KeepTicking(EntityBase *e) asm("RemoveCheckpointEntityById");
-    void StartUnpause() asm("PauseGameWithFadeOut");
+    void StartUnpause() asm("GameState_StartUnpause");
     void QuitLevel() asm("SetNextLevelFlagWithFade");
     void Unpause() asm("UnpauseGameAndRestoreEntities");
     void Clear() asm("ClearEntitiesAndFadeToBlack");

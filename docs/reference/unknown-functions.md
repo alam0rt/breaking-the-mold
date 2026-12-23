@@ -142,7 +142,7 @@ Many `PlayerCallback_*` functions are state machine handlers. See `docs/systems/
 - FUN_80039c4c through FUN_8003a9b4 - CD streaming/movie playback
 
 ### 0x8007bxxx-0x8007cxxx - BLB/Level System
-- FUN_8007bfb8 - BLB sector calculation (called from LoadBLBHeader)
+- FUN_8007bfb8 - BLB sector calculation (called from GameState_LoadHeader)
 - FUN_8007c2e0 - Level state cleanup
 
 ### 0x80081xxx - Entity Type System

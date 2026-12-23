@@ -33,10 +33,10 @@ The BLB format contains several fields that are **written but never read** at ru
 **Written** (lines 40729, 41133):
 ```c
 // Store world index from tile header
-g_pPlayerState[4] = GetTileHeaderWorldIndex(ctx);
+g_pPlayerState[4] = LevelData_Secrets(ctx);
 
 // Accumulate across level transitions
-g_pPlayerState[4] = g_pPlayerState[4] + GetTileHeaderWorldIndex(ctx);
+g_pPlayerState[4] = g_pPlayerState[4] + LevelData_Secrets(ctx);
 ```
 
 **Read**: **NEVER** - No code reads g_pPlayerState[4]
@@ -69,7 +69,7 @@ g_pPlayerState[4] = g_pPlayerState[4] + GetTileHeaderWorldIndex(ctx);
 **Analysis of all 98 stages with Asset 500**:
 - **Most stages**: offset_x = 0, offset_y = 0
 - **Some stages**: Non-zero values (ranges 0-21)
-- **Usage**: Read by InitTileAttributeState, stored at ctx+0x6c/0x6e
+- **Usage**: Read by GameState_LoadTileKinds, stored at ctx+0x6c/0x6e
 
 ### Code Usage
 

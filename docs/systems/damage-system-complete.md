@@ -314,7 +314,7 @@ void UniverseEnemaActivate(Entity* player) {
     SetEntitySpriteId(player, 0x6c22083a, 1);
     
     // Transition to kill phase
-    EntitySetCallback(player, NULL, UniverseEnemaKillAllEnemies);
+    Entity_SetOnExit(player, NULL, UniverseEnemaKillAllEnemies);
 }
 
 // Phase 2: UniverseEnemaKillAllEnemies @ 0x8006c278

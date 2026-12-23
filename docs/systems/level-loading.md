@@ -14,11 +14,11 @@ The game uses a state machine to load levels with three phases: header, level, a
 
 ### Phase 1: Header Loading (Boot)
 
-**Function**: `LoadBLBHeader` @ 0x800208b0 (VERIFIED)
+**Function**: `GameState_LoadHeader` @ 0x800208b0 (VERIFIED)
 
 ```c
 // From Ghidra decompilation
-void LoadBLBHeader(int state) {
+void GameState_LoadHeader(int state) {
     // Initialize state structure
     g_pGameState = state;
     
@@ -48,7 +48,7 @@ Loading sequence:
 1. Reset state buffers
 2. Advance playback sequence
 3. Display loading screen (`DisplayLoadingScreen`)
-4. Parse level data (`LevelDataParser`)
+4. Parse level data (`LevelData_LoadLevel`)
 5. Upload audio to SPU (`UploadAudioToSPU`)
 6. Load secondary container (`LoadAssetContainer`)
 7. Calculate buffer sizes
@@ -159,12 +159,12 @@ levelEntry = header + (levelIndex * 0x70);
 ## Sector Calculation (VERIFIED)
 
 ```c
-// Mode 3 (normal level) - from LevelDataParser
+// Mode 3 (normal level) - from LevelData_LoadLevel
 levelEntry = header + (levelIndex * 0x70);
 sectorOffset = *(u16 *)(levelEntry + 0x00);
 sectorCount = *(u16 *)(levelEntry + 0x02);
 
-// Mode 6 (special) - from LevelDataParser
+// Mode 6 (special) - from LevelData_LoadLevel
 addr = header + (levelIndex * 4) + 0xECC;
 sectorOffset = *(u16 *)(addr + 0x00);
 sectorCount = *(u16 *)(addr + 0x02);  // Actually at 0xECE
@@ -173,7 +173,7 @@ sectorCount = *(u16 *)(addr + 0x02);  // Actually at 0xECE
 ## Sector Read Callback Chain
 
 ```
-LoadAssetContainer / LevelDataParser
+LoadAssetContainer / LevelData_LoadLevel
         └─► sector_read_callback(sectorOffset, sectorCount, buffer)
             │ (function pointer at ctx+0x64)
             └─► BLB_ReadSectorsWrapper @ 0x80020848 (thin wrapper)
@@ -198,12 +198,12 @@ MENU (headerOffset=0x0A)
 ```
 BLB File
   │
-  ├─► LoadBLBHeader (0x800208B0)
+  ├─► GameState_LoadHeader (0x800208B0)
   │     └─► Read header → InitLevelDataContext
   │
   └─► InitializeAndLoadLevel (0x8007D1D0)
         │
-        ├─► LevelDataParser (0x8007A62C)
+        ├─► LevelData_LoadLevel (0x8007A62C)
         │     └─► Primary segment → ctx+0x68 to +0x7C
         │
         ├─► LoadAssetContainer [Secondary]
@@ -223,9 +223,9 @@ BLB File
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `LoadBLBHeader` | 0x800208b0 | Load header at boot |
+| `GameState_LoadHeader` | 0x800208b0 | Load header at boot |
 | `InitializeAndLoadLevel` | 0x8007d1d0 | Full level load |
-| `LevelDataParser` | 0x8007a62c | Parse primary segment |
+| `LevelData_LoadLevel` | 0x8007a62c | Parse primary segment |
 | `LoadAssetContainer` | 0x8007b074 | Parse secondary/tertiary |
 | `CdBLB_ReadSectors` | 0x80038ba0 | Low-level CD read |
 | `InitLevelDataContext` | 0x8007a1bc | Init context struct |

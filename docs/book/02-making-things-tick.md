@@ -7,7 +7,7 @@ tags: [book, tick, frame, entities, fsm, ai, game-loop]
 # Making Things Tick
 
 > *A note on names.* As in the last chapter, this is a clean-room reconstruction:
-> every function and field name — `EntityTickLoop`, `tickMarker`, `ai_timer` — is
+> every function and field name — `World_PlaceEntities`, `tickMarker`, `ai_timer` — is
 > inferred from behaviour and may be wrong. The control flow and the byte offsets
 > are read off the running machine and are the parts to trust.
 
@@ -47,7 +47,7 @@ while (true) {
     UpdateInputState(p2, padData >> 16);
 
     GameModeCallback(...);         // (1) the mode's per-frame logic
-    EntityTickLoop(gameState);     // (2) give every live entity its turn
+    World_PlaceEntities(gameState);     // (2) give every live entity its turn
     WaitForVBlankIfNeeded(...);    // (3) sync to the display
     RenderEntities(gameState);     // (4) draw entities  -> ordering table
     DrawSync(0);
@@ -78,7 +78,7 @@ time.** Everything that moves, moves per tick.
 
 ## Section 2 — Who gets a turn?
 
-The loop above calls `EntityTickLoop` and waves a hand at "every live entity." But
+The loop above calls `World_PlaceEntities` and waves a hand at "every live entity." But
 the engine holds no master array of entities. Instead it threads each live entity
 onto **intrusive linked lists** hanging off the `GameState`, and — this is the
 trick — it keeps *three* of them, because the same entity needs to be visited in
@@ -86,17 +86,17 @@ three different orders for three different jobs:
 
 | List | `GameState` | Visited in | Used for |
 |------|-------------|-----------|----------|
-| **Tick list** | `+0x1C` | insertion order | per-frame updates (`EntityTickLoop`) |
+| **Tick list** | `+0x1C` | insertion order | per-frame updates (`World_PlaceEntities`) |
 | **Render list** | `+0x20` | **z-order** (priority-sorted) | drawing (`RenderEntities`) |
 | **Collision list** | `+0x24` | spatial | collision / event broadcast |
 
 The render list is the one we met last chapter — kept sorted by priority so a
 single walk paints back-to-front. The **tick list** is the one that matters here.
-`EntityTickLoop` (`0x80020e1c`) is almost insultingly simple: walk the list, and
+`World_PlaceEntities` (`0x80020e1c`) is almost insultingly simple: walk the list, and
 for each node, fire its tick callback.
 
 ```c
-void EntityTickLoop(GameState *state) {
+void World_PlaceEntities(GameState *state) {
     Entity *e = state->tick_list_head;       // +0x1C
     while (e != NULL) {
         if (e->tick_fn != NULL)              // the +0x04 slot
@@ -112,7 +112,7 @@ were added. To stop being updated, you come off the list.
 
 This bluntness has a lovely consequence the engine exploits directly: **pausing
 the game is just hiding the list.** When you hit Start, the pause handler saves the
-tick-list head into a holding field and sets the head to null — `EntityTickLoop`
+tick-list head into a holding field and sets the head to null — `World_PlaceEntities`
 now walks an empty list and the entire world freezes mid-step. The pause menu's
 *own* entities are spliced onto the (now otherwise empty) list, so they keep
 animating while everything behind them holds its breath. Unpause swaps the saved
@@ -124,7 +124,7 @@ different list.
 
 ## Section 3 — An entity's turn: state is a function pointer
 
-So `EntityTickLoop` calls `e->tick_fn(e)`. What is that function, and how does an
+So `World_PlaceEntities` calls `e->tick_fn(e)`. What is that function, and how does an
 entity decide what to do this frame?
 
 Here we meet the single most important idiom in the engine, the one the FSM notes
@@ -141,7 +141,7 @@ An entity carries several of these, each a different *channel* of behaviour:
 
 | Slot | Offset | Channel |
 |------|--------|---------|
-| tick | `+0x00 / +0x04` | per-frame update (what `EntityTickLoop` calls) |
+| tick | `+0x00 / +0x04` | per-frame update (what `World_PlaceEntities` calls) |
 | event | `+0x08 / +0x0C` | messages: damage, pickups, collisions, *and the clock* |
 | render | `+0x1C / +0x20` | screen-position / texture bridge, run during the tick |
 | move X / Y | `+0x24…+0x30` | coordinate transforms (platform-riding, scaling) |
@@ -329,7 +329,7 @@ Trace a single tick end to end and the whole machine is visible at once:
 TICK N
   ├─ read controllers           input becomes "held" + "just-pressed" bits
   ├─ GameModeCallback           level transitions, pause, death, checkpoints
-  ├─ EntityTickLoop             walk the tick list; for each entity:
+  ├─ World_PlaceEntities             walk the tick list; for each entity:
   │     ├─ run its tick slot    physics / AI / animation timers
   │     │     ├─ timer hits 0?  roll the dice, pick a new behaviour
   │     │     ├─ wall / ledge?  flip facing
@@ -354,7 +354,7 @@ RNG seed as the recording. Pin the seed and the input, and the world is a
 foregone conclusion.
 
 The second is **uniformity**. Player, enemy, pickup, particle, boss, menu cursor,
-even the camera — to `EntityTickLoop` they are identical: a node on a list with a
+even the camera — to `World_PlaceEntities` they are identical: a node on a list with a
 function pointer to call. There is no privileged "player update" path and no
 special-cased enemy manager. Klaymen is the same kind of object as the sparkle
 he leaves behind; he merely has more interesting functions in his slots. That
@@ -376,14 +376,14 @@ and the monkeys go right back to rolling their dice.
 |---------------|------------------|---------|
 | The main loop (one tick) | `main` | `0x800828b0` |
 | Per-frame mode logic | `GameModeCallback` | `0x8007e654` |
-| The scheduler | `EntityTickLoop` | `0x80020e1c` |
+| The scheduler | `World_PlaceEntities` | `0x80020e1c` |
 | Tick list / render list / collision list | `GameState +0x1C / +0x20 / +0x24` | — |
 | Tick callback slot | `Entity +0x00 / +0x04` | — |
 | Event handler slot | `Entity +0x08 / +0x0C` | — |
 | Default sprite-entity tick | `EntityUpdateCallback` | `0x8001cb88` |
 | Animation frame advance | `TickEntityAnimation` | `0x8001d290` |
 | Install a new state | `EntitySetState` | `0x8001eaac` |
-| Install an exit/finalizer hook | `EntitySetCallback` | `0x8001ec18` |
+| Install an exit/finalizer hook | `Entity_SetOnExit` | `0x8001ec18` |
 | Step a scripted state sequence | `EntityProcessCallbackQueue` | `0x8001e928` |
 | Randomized enemy AI tick | `Phoenix_Tick` | `0x8004fb58` |
 | Draw the settled world | `RenderEntities` | `0x80020e80` |

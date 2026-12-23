@@ -30,7 +30,7 @@ typedef struct LevelShapeHeader {
     /* 0x1A */ u16 field1A;                 /* GetTileHeaderField1A */
     /* 0x1C */ u16 field1C;                 /* GetAsset100Field1C */
     /* 0x1E */ u16 entity_count;            /* GetEntityCount */
-    /* 0x20 */ u16 world_index;             /* GetTileHeaderWorldIndex */
+    /* 0x20 */ u16 world_index;             /* LevelData_Secrets */
 } LevelShapeHeader;
 
 typedef struct LevelListEntry {

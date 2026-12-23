@@ -110,7 +110,7 @@ struct LevelData {
     u8 FullSizeObjects() { return (Flags() & LEVEL_FULL_SIZE_OBJECTS) != 0; }
     u8 Dust() { return (Flags() & LEVEL_DUST) != 0; }
     u8 Splashes() { return (Flags() & LEVEL_SPLASHES) != 0; }
-    u16 Secrets() asm("GetTileHeaderWorldIndex");
+    u16 Secrets() asm("LevelData_Secrets");
     u16 BonusTarget() asm("GetTileHeaderField1A");
     u8 *BackColour() asm("GetTileHeaderPtr");
     u8 *SecondColour() asm("GetSecondaryColorPtr");
@@ -164,6 +164,6 @@ struct LevelData {
     u32 LevelSize() asm("GetPrimaryBufferSize");
     u8 LoadByIndex(void *to, u8 level) asm("LoadLevelByWorldIndex");
     u8 LoadByNumber(void *to, u8 level) asm("LoadLevelByWorldId");
-    u8 LoadLevel(void *to) asm("LevelDataParser");
+    u8 LoadLevel(void *to) asm("LevelData_LoadLevel");
 };
 #endif

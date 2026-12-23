@@ -71,7 +71,7 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 | — | `PlayerTickCallback` | Per-frame player entity tick (top of player update chain) |
 | — | `Player_GroundY` | Commit new position, clipping against tiles |
 | — | `PlayerProcessTileCollision` | Switch-statement on tile trigger attributes (see `systems/collision-complete.md`) |
-| — | `PlayerProcessBounceCollision` | Bounce-physics resolution |
+| — | `Player_HitTile` | Bounce-physics resolution |
 | — | `PlayerCallback_HandleMovementAndCollision` | Movement integrator |
 | — | `PlayerStateInit_HurtKnockbackUp` | Primary bounce state handler |
 | — | `PlayerStateInit_Hurt` | Hurt (`SQ_KLAY_HURT_NORMAL`). |

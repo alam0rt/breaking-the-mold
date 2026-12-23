@@ -73,7 +73,7 @@ INCLUDE_ASM("build/cxx", GetSpawnPosition); /* src/cxx/blbacc_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetLevelFlags); /* src/cxx/blbacc_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetTileHeaderWorldIndex); /* src/cxx/blbacc_basics.cc */
+INCLUDE_ASM("build/cxx", LevelData_Secrets); /* src/cxx/blbacc_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetTileHeaderField1A); /* src/cxx/blbacc_basics.cc */
 

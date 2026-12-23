@@ -67,7 +67,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | `+0x04` | 4 | callback_main | Main update callback (EntityUpdateCallback) |
 | `+0x08` | 2 | x_position | X position (for spatial sorting) |
 | `+0x0A` | 2 | y_position | Y position (for spatial sorting) |
-| `+0x18` | 4 | tick_callback | Per-frame vtable pointer (see EntityTickLoop) |
+| `+0x18` | 4 | tick_callback | Per-frame vtable pointer (see World_PlaceEntities) |
 | `+0x68` | 2 | world_x_pos | **World X position (gameplay/physics)** |
 | `+0x6A` | 2 | world_y_pos | **World Y position (gameplay/physics)** |
 | `+0x74` | 1 | facing_left | Direction flag (0=right, 1=left) |

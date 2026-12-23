@@ -132,7 +132,7 @@ Entity* CreatePlayerEntity(void* buffer, void* inputController,
 
 **Function**: `PlayerTickCallback` @ 0x8005b414
 
-Called every frame by EntityTickLoop:
+Called every frame by World_PlaceEntities:
 
 ```c
 void PlayerTickCallback(Entity* player) {

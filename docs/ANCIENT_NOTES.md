@@ -89,7 +89,7 @@ The GAME.BLB file offset is found by `CdSearchFile` and stored in `g_GameBLBSect
 
 Interesting structures start at 0x1000 and 0x6000. The latter has different content however.
 
-### Runtime structures touched by `LoadBLBHeader`
+### Runtime structures touched by `GameState_LoadHeader`
 
 - `D_800A5960` always points at the live `GameState` blob (defaulting to `D_8009DC40` in `main`). The offsets we care about are:
     - `+0x3C` (`headerMirror`): pointer to `headerBuffer + 0x1000`. The engine seems to use this as a scratch page when the active BLB window advances.
@@ -112,10 +112,10 @@ These offsets are relative to `cdRequest` (i.e., `GameState+0x84`):
 `func_8007BB00(flag, cdRequest)` simply stores the flag in sdata global `D_800A6060` and the cdRequest pointer in `D_800A6064`, allowing background systems to poll / invoke the callback later.
     - `+0x11C` (`headerBufferSize`): length of the allocation reserved for header streaming (initialised to `0x10000`).
     - `+0x12C` (`headerMagic`): set to `0x01234567` and mirrored to the BSS word `D_801FC400`, providing a simple "header is ready" sentinel for other subsystems.
-- `D_800A5954` points at a 0xA650-byte engine context block (`D_800907EC`). Offset `+0xA650` inside that block is a `void *` pointing at the persistent BLB header buffer in main RAM; this is now expressed as `engine->blbHeaderBufferBase` in `LoadBLBHeader`.
-- `D_801FC400` is a standalone word in the high BSS. `LoadBLBHeader` writes the same `0x01234567` magic there immediately after populating `GameState+0x12C`, which is how other high-level systems detect whether the BLB header contents in RAM are valid.
+- `D_800A5954` points at a 0xA650-byte engine context block (`D_800907EC`). Offset `+0xA650` inside that block is a `void *` pointing at the persistent BLB header buffer in main RAM; this is now expressed as `engine->blbHeaderBufferBase` in `GameState_LoadHeader`.
+- `D_801FC400` is a standalone word in the high BSS. `GameState_LoadHeader` writes the same `0x01234567` magic there immediately after populating `GameState+0x12C`, which is how other high-level systems detect whether the BLB header contents in RAM are valid.
 
-The `main` loop’s hot path repeatedly dereferences `D_800A5960 + 0x84` to enumerate level assets (`func_8007A9B0`, `getLevelName`, `func_8007ACF0`, etc.), confirming that everything relying on BLB metadata shares a single in-memory window managed by `LoadBLBHeader`.
+The `main` loop’s hot path repeatedly dereferences `D_800A5960 + 0x84` to enumerate level assets (`func_8007A9B0`, `getLevelName`, `func_8007ACF0`, etc.), confirming that everything relying on BLB metadata shares a single in-memory window managed by `GameState_LoadHeader`.
 
 
 ## Memory addresses
@@ -429,7 +429,7 @@ are read at offsets determined by an internal counter:
 | 5 | 0xF3B | 0xF97 | Movie accessors (movie 3) |
 | ... | ... | ... | ... |
 | 9 | 0xF3F | 0xF9B | Credits (before menu) |
-| 12 | 0xF40 | 0xF9C | func_8007A62C (LevelDataParser, level mode) |
+| 12 | 0xF40 | 0xF9C | func_8007A62C (LevelData_LoadLevel, level mode) |
 
 ### Key Observations
 
@@ -454,7 +454,7 @@ are read at offsets determined by an internal counter:
 
 ### Observed Startup Sequence
 
-1. `LoadBLBHeader` reads sectors 0-1 (header) to 0x800AE3E0
+1. `GameState_LoadHeader` reads sectors 0-1 (header) to 0x800AE3E0
 2. `func_8007ABCC`/`func_8007AC54` read 0xF36, 0xF92 (credits window 0)
 3. `CdBLB_ReadSectors` loads bytes 0x1000-0x5000 (sector 2+)
 4. After some processing, window advances:

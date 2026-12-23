@@ -70,7 +70,7 @@ typedef struct {
     /* 0x63 */ u8   pad63;
     /* 0x64 */ u32  sector_read_callback;   /* BLB sector read callback: (sectorOffset, sectorCount, dst) */
 
-    /* Loaded Data Pointers (indices 26-31, set by LevelDataParser) */
+    /* Loaded Data Pointers (indices 26-31, set by LevelData_LoadLevel) */
     /* 0x68 */ u32  primary_data;           /* Primary asset container base */
     /* 0x6C */ u32  secondary_data;         /* Secondary/tertiary container base */
     /* 0x70 */ u32  container_600;          /* Asset 600 container (from mode 6) */

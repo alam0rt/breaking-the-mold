@@ -13,5 +13,5 @@ static inline void TakeZoneTint(Entity *e) {
 }
 extern "C" {
 void UpdateDecorEntityTriggerColors(Entity *e) { TakeZoneTint(e); }
-void UpdateCollectibleTriggerZone(Entity *e) { TakeZoneTint(e); }
+void Enemy_TakeZoneColour(Entity *e) { TakeZoneTint(e); }
 }

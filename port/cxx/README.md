@@ -32,7 +32,7 @@ still in `src/*.c`, wins. Delete the C function to switch to the C++.
 | Function | Reason |
 |---|---|
 | `UpdateSpriteFrameData`, `CheckPointCollisionAndNotify`, `DispatchEventToCollidingEntity`, `SetupAlternateEntitySpriteContext` | Guards for null or bad pointers that are harmless on the PlayStation |
-| `FreeTextureResource`, `InitGameState`, `LoadBLBHeader` | Call the port's own hooks |
+| `FreeTextureResource`, `InitGameState`, `GameState_LoadHeader` | Call the port's own hooks |
 | `gfx/render_core.c`, `sound/`, `gamecd/`, `lvlload/movie_stub.c`, `hud/UpdateInputState.c` | Replace console hardware: screen, sound, CD, movies, pads |
 | `vram/vram_alloc.c` | Not compared with the C++ yet |
 | `RenderGridDistortionEffect` | Framebuffer offset differs |

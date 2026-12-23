@@ -181,7 +181,7 @@ The `entity_type` at offset +0x12 is preserved from BLB and read by init helpers
 4. Enemy_Setup(entity, entity_def, z_order) [for collectibles]
 5. Read entity_def+0x12 for type-specific setup
 6. EntitySetState(entity, state_id, state_callback)
-7. EntityApplyMovementCallbacks(entity, x, y+2)
+7. Entity_TileAt(entity, x, y+2)
 8. CalcEntityYFromTileHeight(entity, ...) [for ground collision]
 9. AddEntityToSortedRenderList(game_state, entity)
 10. AddToUpdateQueue(game_state, entity) [for entities that tick]

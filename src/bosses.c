@@ -297,7 +297,7 @@ INCLUDE_ASM("build/cxx", GlennYntisVictoryCallback); /* src/cxx/bosses_basics.cc
  *  Anim helpers:
  *      SetAnimationLoopFrame(FE_START_LOOP) — slam-anim loop frame id
  *      SetAnimationLoopFrame(ANIM_SHRINEY_GUARD_LOOP_KEYFRAME) — looping-attack second-loop id
- *      SetAnimationSpriteCallback(FE_GOTO_START_LOOP) — anim-finished callback hash
+ *      Entity_SetLastByCue(FE_GOTO_START_LOOP) — anim-finished callback hash
  *
  *  Health: PlayerState.boss_hp (PLAYER_STATE_DATA[+0x1D]) is set to 3 by
  *  InitShrineyGuardBoss. ShrineyGuardBossEventHandler decrements it on damage event 0x1002
@@ -477,7 +477,7 @@ INCLUDE_ASM("build/cxx", ShrineyGuardSetAttackState); /* src/cxx/bosses_basics.c
  * attack: same handler+tick install but the sprite-id is 0x40106054 (the
  * LOOP_LINK frame), and additionally calls SetAnimationLoopFrame
  * (ANIM_SHRINEY_GUARD_LOOP_KEYFRAME) with ((u8*)e)[0x111]=2 packed in the delay slot, plus
- * SetAnimationSpriteCallback(FE_GOTO_START_LOOP) + SetAnimationFrameIndex(0)
+ * Entity_SetLastByCue(FE_GOTO_START_LOOP) + SetAnimationFrameIndex(0)
  * to drive the looping-attack second-loop, and queues
  * ShrineyGuardSetAttackState on the +0x98 queued-state slot so each loop
  * iteration falls through to a single-attack windup. */

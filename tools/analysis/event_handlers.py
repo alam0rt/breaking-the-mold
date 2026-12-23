@@ -148,7 +148,7 @@ def write_header(events):
  * it to the entity's event slot as (event 1, arg = id) when the frame is shown.
  * The same ids are labels to seek to: SetAnimationFrameCallback starts at the
  * frame carrying the id, SetAnimationLoopFrame loops back to it, and
- * SetAnimationSpriteCallback stops at it.
+ * Entity_SetLastByCue stops at it.
  *
  * Every named id below hashes back to its value. The comment is one sprite and
  * frame that fires it. */

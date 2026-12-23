@@ -487,7 +487,7 @@ Step back and the whole world is one loop. The main loop (`0x800828b0`) runs, ea
 frame:
 
 ```
-EntityTickLoop          // advance every entity: physics, AI, animation timers
+World_PlaceEntities          // advance every entity: physics, AI, animation timers
 WaitForVBlankIfNeeded   // sync to the display (unless told to run free)
 RenderEntities          // walk the z-sorted list; each entity -> OT
 DrawSync(0)             // let the GPU catch up

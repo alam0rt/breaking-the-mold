@@ -111,7 +111,7 @@ extern void *LevelData_MovieId(void *ctx, u8 index);
 extern void TickCDStreamBuffer(void);
 extern u_long PadRead(int id);
 extern void UpdateInputState(void *input, u16 raw);
-extern void EntityTickLoop(void *gs);
+extern void World_PlaceEntities(void *gs);
 extern void WaitForVBlankIfNeeded(void *base);
 extern void RenderEntities(void *gs);
 extern void DrawSync(int mode);
@@ -344,7 +344,7 @@ void port_game_boot_frame(void) {
                      *(void **)(pl + 0x04), *(void **)(pl + 0x20));
         }
     }
-    EntityTickLoop(gs);
+    World_PlaceEntities(gs);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
     RenderEntities(gs);
     DrawSync(0);

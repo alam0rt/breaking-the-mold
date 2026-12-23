@@ -14,15 +14,15 @@ tags: [systems, player, state, fsm]
 
 The normal platformer player uses the same 8-byte `FSMStateSlot` pattern described in `../fsm-callback-patterns.md`. Its primary contiguous state table begins at `0x800A5D20` and contains 53 direct slots before the late-player/cleanup run that begins at `0x800A5ECC`.
 
-The player is not driven by one enum field. The active behavior is a callback installed through `EntitySetState`, while many state-init functions install secondary callbacks with `EntitySetCallback`. Input, physics, animation, collision, and powerup effects are layered through callbacks and fields in `PlayerEntity`.
+The player is not driven by one enum field. The active behavior is a callback installed through `EntitySetState`, while many state-init functions install secondary callbacks with `Entity_SetOnExit`. Input, physics, animation, collision, and powerup effects are layered through callbacks and fields in `PlayerEntity`.
 
 ## Core structures involved
 
 | Struct / region | Important fields | Role |
 |-----------------|------------------|------|
-| `Entity+0x00/+0x04` | `tickMarker`, `tickCallback` | Per-frame dispatch through `EntityTickLoop`. |
+| `Entity+0x00/+0x04` | `tickMarker`, `tickCallback` | Per-frame dispatch through `World_PlaceEntities`. |
 | `Entity+0x08/+0x0C` | `eventMarker`, `eventCallback` | Collision/trigger/damage event handler. |
-| `SpriteEntity+0x98..0xAC` | `queuedState*`, `activeState*`, `exitCallback*` pairs | Used by `EntitySetState`, `EntityProcessCallbackQueue`, and `EntitySetCallback`; `+0xA8/+0xAC` is an exit/finalizer hook, not the primary state pair. |
+| `SpriteEntity+0x98..0xAC` | `queuedState*`, `activeState*`, `exitCallback*` pairs | Used by `EntitySetState`, `EntityProcessCallbackQueue`, and `Entity_SetOnExit`; `+0xA8/+0xAC` is an exit/finalizer hook, not the primary state pair. |
 | `PlayerEntity+0x100` | `pInput` | Active controller input pointer. |
 | `PlayerEntity+0x104/+0x108` | `inputStateMarker`, `inputStateCallback` | Player-specific input/secondary state slot. |
 | `PlayerEntity+0x110/+0x114` | fixed-point Y/X velocity | Main platformer movement accumulators. |
@@ -68,7 +68,7 @@ those identifications, so a few rows sit under a heading that no longer fits.
 | Slot | Handler | Notes |
 |------|---------|-------|
 | `0x800A5D30` | `PlayerStateInit_Fall @ 0x8006864C` | Fall (`SQ_KLAY_FALL`). |
-| `0x800A5D38` | `PlayerStateInit_HurtKnockbackDownRight @ 0x8006AE0C` | Selected by `PlayerProcessBounceCollision`. |
+| `0x800A5D38` | `PlayerStateInit_HurtKnockbackDownRight @ 0x8006AE0C` | Selected by `Player_HitTile`. |
 | `0x800A5D40` | `PlayerStateInit_HurtKnockbackDown @ 0x8006AE58` | Bounce up setup. |
 | `0x800A5D48` | `PlayerStateInit_HurtKnockbackDownLeft @ 0x8006AE94` | Bounce up with extra velocity. |
 | `0x800A5D50` | `PlayerStateInit_HitKnockbackRight @ 0x8006ADBC` | Bounce down setup. |
@@ -139,8 +139,8 @@ those identifications, so a few rows sit under a heading that no longer fits.
 ## Transition patterns observed
 
 1. **Input-driven transitions:** grounded/airborne state handlers inspect `PlayerEntity.pInput` and choose a new state slot with `EntitySetState`.
-2. **Collision-byte transitions:** `PlayerProcessBounceCollision @ 0x8005A630` maps tile/collision bytes to bounce state slots.
-3. **Animation/timer finalizers:** many state init functions call `EntitySetCallback`, installing an exit/finalizer hook in `SpriteEntity+0xA8/+0xAC`. That hook runs before being replaced, before `EntitySetState` installs a new state, and before a callback sequence step. Player examples clear airborne/bounce flags, stop sounds, restore hitboxes, remove attached helper entities, or complete checkpoint/powerup effects.
+2. **Collision-byte transitions:** `Player_HitTile @ 0x8005A630` maps tile/collision bytes to bounce state slots.
+3. **Animation/timer finalizers:** many state init functions call `Entity_SetOnExit`, installing an exit/finalizer hook in `SpriteEntity+0xA8/+0xAC`. That hook runs before being replaced, before `EntitySetState` installs a new state, and before a callback sequence step. Player examples clear airborne/bounce flags, stop sounds, restore hitboxes, remove attached helper entities, or complete checkpoint/powerup effects.
 4. **Event-handler transitions:** trigger zones, hazards, pickups, and checkpoints call `EntitySetState` from event handlers rather than directly changing an enum.
 5. **Powerup overlay transitions:** shrink, hamster, halo, Universe Enema, and projectile actions use the same player state mechanism but also modify persistent `PlayerState` fields and child entities.
 
@@ -157,5 +157,5 @@ Older player docs sometimes describe “4 main state callbacks” or model `Play
 
 - Build an edge graph by decompiling every `EntitySetState` caller in the `0x80058000-0x8006DFFF` range.
 - Rename ambiguous handlers such as `PlayerStateInit_Fall` after tracing their installed sub-callbacks.
-- Build a focused `EntitySetCallback` table for the player range that separates flag cleanup, sound cleanup, hitbox restoration, and delayed powerup effects.
+- Build a focused `Entity_SetOnExit` table for the player range that separates flag cleanup, sound cleanup, hitbox restoration, and delayed powerup effects.
 - Merge this table with runtime traces from `game_watcher.lua` to separate frequent gameplay states from rare cutscene/death/checkpoint states.

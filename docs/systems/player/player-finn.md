@@ -230,7 +230,7 @@ Position update callback that:
 | 0x8006FE94 | FinnDeathExplosion | Death/explosion state |
 | 0x80070128 | FinnCheckTriggerZones | Trigger zone collision detection |
 | 0x80074b54 | FinnStateIdle | Idle state handler |
-| 0x8001fea8 | EntityApplyMovementCallbacks | X/Y movement dispatch |
+| 0x8001fea8 | Entity_TileAt | X/Y movement dispatch |
 | 0x800241f4 | GetTileAttributeAtPosition | Collision lookup |
 | 0x8001eaac | EntitySetState | State machine dispatch | |
 

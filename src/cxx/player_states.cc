@@ -2,7 +2,7 @@
  * Player states: each one sets the four handlers, a sprite, and what comes
  * after it.
  *
- * @switch PlayerProcessBounceCollision D_80011844
+ * @switch Player_HitTile D_80011844
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __9PoleFrontP6Player       InitClimbPoleTackOnEntity
  * @const PlayerState_ClearShooting D_800A5F04

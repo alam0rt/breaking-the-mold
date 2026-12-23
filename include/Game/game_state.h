@@ -21,7 +21,7 @@
  *   - SetupAndStartLevel @ 0x8007D8A0 (level loading, player type selection)
  *   - SpawnPlayerAndEntities @ 0x8007DF38 (player/camera creation)
  *   - SaveCheckpointState @ 0x8007EAAC (checkpoint backup)
- *   - EntityTickLoop @ 0x80020E1C (entity updates via tick_list_head)
+ *   - World_PlaceEntities @ 0x80020E1C (entity updates via tick_list_head)
  * 
  * Player type selection based on level flags (SpawnPlayerAndEntities):
  *   0x0400 -> FINN vehicle
@@ -56,7 +56,7 @@ typedef struct {
     /* 0x18 */ void *postRenderCallbackContext;
     
     /* Entity lists (0x1C-0x33) */
-    /* 0x1C */ EntityListNode *tick_list_head;   /* Z-sorted entity tick list (iterated by EntityTickLoop) */
+    /* 0x1C */ EntityListNode *tick_list_head;   /* Z-sorted entity tick list (iterated by World_PlaceEntities) */
     /* 0x20 */ EntityListNode *render_list_head; /* Z-sorted entity render list */
     /* 0x24 */ EntityListNode *collision_list_head; /* Entity collision/update queue */
     /* 0x28 */ EntityListNode *entity_spawn_list;   /* Raw 24-byte entity defs from Asset 501 */
@@ -112,7 +112,7 @@ typedef struct {
     /* 0x64 */ s16  player_hitbox_width;         /* 0x28 for normal, 0 for boss/glide */
     /* 0x66 */ s16  player_hitbox_y_offset;      /* 0xFFD0 (-48) normal, 0xFFB0 (-80) FINN, 0 glide */
     
-    /* Tile collision state (0x68-0x73) - from InitTileAttributeState @ 0x80024cf4 */
+    /* Tile collision state (0x68-0x73) - from GameState_LoadTileKinds @ 0x80024cf4 */
     /* 0x68 */ void *tile_collision_data_ptr;    /* Tile collision attribute array (from Asset 500) */
     /* 0x6C */ s16  tile_collision_offset_x;     /* Tile collision offset X (tiles) */
     /* 0x6E */ s16  tile_collision_offset_y;     /* Tile collision offset Y (tiles) */

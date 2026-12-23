@@ -16,7 +16,7 @@
  * (left <= x < right, top <= y < bottom), copying attr_data/extra_data to
  * the caller. 10 call sites: EntityCheckTriggerZone @ 0x80056478,
  * FinnCheckTriggerZones @ 0x80070128, HandleGenericTriggerZone @ 0x8007EE6C,
- * PlatformEntityCheckTriggerZones @ 0x800722EC, UpdateCollectibleTriggerZone
+ * PlatformEntityCheckTriggerZones @ 0x800722EC, Enemy_TakeZoneColour
  * @ 0x8003A9B4, etc. Used for doors, switches, warps, and hazards.
  * ============================================================================= */
 typedef struct {

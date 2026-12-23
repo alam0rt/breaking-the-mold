@@ -14,7 +14,7 @@
  * cover offsets not yet traced. Used exclusively by src/blb.c.
  *
  * NOTE: the "BLB entity" passed to DestroyEntity / RemoveFromUpdateQueue /
- * EntityTickLoop / RemoveFromZOrderList / RenderEntities is actually the
+ * World_PlaceEntities / World_FreePalettes / RenderEntities is actually the
  * central GameState scene object (see Game/game_state.h) -- every field those
  * functions touch (postRenderCallbackContext @0x18, previous_spawn_list @0x3C,
  * tick_list_head @0x1C, tile_render_state_count/ptr @0x104/0x108,
@@ -37,7 +37,7 @@ typedef struct {
     /* 0xA08A */ s16 queueBusyLatch;
 } BlbHeapHeader;
 
-/* BLB entity vtable subset. Only the two fields used by EntityTickLoop are
+/* BLB entity vtable subset. Only the two fields used by World_PlaceEntities are
  * named; the full table has more slots but they aren't read in this file. */
 typedef struct {
     /* 0x00 */ u8   _pad00[0x10];

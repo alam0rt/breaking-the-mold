@@ -50,7 +50,7 @@ typedef struct EnemyTimerStateEntity {
 } EnemyTimerStateEntity;
 
 /* Falling-enemy state slab. The +0x110 word is cleared atomically (treated
- * as a single u32 by JumpMonkey2State_JumpA even though +0x111-0x113 are
+ * as a single u32 by HoleMonkey_Jump even though +0x111-0x113 are
  * never used as a single 32-bit value elsewhere) and +0x116 holds a
  * recovery/state s16 zeroed in the same sequence. */
 typedef struct EnemyFallingEntity {

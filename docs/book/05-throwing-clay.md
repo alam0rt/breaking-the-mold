@@ -166,7 +166,7 @@ little later, when he respawns.
 
 When the Halo takes a hit, Klaymen enters a **damage-knockback state**
 (`PlayerStateInit_Hurt`, `0x8006af70`, which runs the ordinary airborne physics,
-`PlayerCallback_FallingPhysicsMain`, `0x800650c4`). This is a *state* in the Chapter 2
+`Player_AirMove`, `0x800650c4`). This is a *state* in the Chapter 2
 sense — `EntitySetState` swaps his tick/event pointers to the knockback code — and
 it's built on the Chapter 4 physics: a knockback velocity is loaded (away from the
 attacker, up and back), and the same fixed-point integrator that handles a jump now
@@ -267,7 +267,7 @@ same three callback slots doing yet another job.
 | Lives counter | `g_pPlayerState[0x11]` (u8, default 5) | — |
 | Halo shield | `g_pPlayerState[0x17]` bit0 | — |
 | Damage-knockback state | `PlayerStateInit_Hurt` | `0x8006af70` |
-| Knockback physics | `PlayerCallback_FallingPhysicsMain` | `0x800650c4` |
+| Knockback physics | `Player_AirMove` | `0x800650c4` |
 | Death (growing) tick | `WillieShot_Tick` | `0x8005334c` |
 | Spawn death effect | `Player_ShowDust` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |

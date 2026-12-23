@@ -89,7 +89,7 @@ Entity* CreateRunnPlayerEntity(Entity* buffer, void* inputController,
 ```c
 void RunnPlayerTick(Entity* player) {
     // Apply movement callbacks (collision detection)
-    EntityApplyMovementCallbacks(player, player->x, player->y);
+    Entity_TileAt(player, player->x, player->y);
     
     // Check input for horizontal adjustment
     if (input->buttons & 0x1000) {  // Triangle - Move left

@@ -14,7 +14,7 @@
  * in sound.c) the prototype here matches that definition exactly. Argument
  * types are all register-width (pointers / s32), so substituting these
  * prototypes for the old per-file externs is codegen-identical - the one
- * exception is EntityApplyMovementCallbacks, whose s16 params are preserved
+ * exception is Entity_TileAt, whose s16 params are preserved
  * verbatim because narrowing the param type would change caller codegen.
  * ============================================================================= */
 
@@ -33,7 +33,7 @@ extern void EntityProcessCallbackQueue(Entity *entity);
 extern void EntityUpdateCallback(Entity *entity);
 extern void FreeEntityLists(Entity *entity);
 extern s32  RemoveFromTickList(u8 *gs, void *child); /* returns 1 if unlinked */
-extern u8   EntityApplyMovementCallbacks(Entity *entity, s16 x, s16 y);
+extern u8   Entity_TileAt(Entity *entity, s16 x, s16 y);
 extern void AddEntityToSortedRenderList(u8 *list, Entity *entity);
 
 /* ---- Render primitives ----------------------------------------------------- */

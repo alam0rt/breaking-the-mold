@@ -124,7 +124,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x70 | tile_collision_width | s16 | Collision map width (tiles) |
 | 0x72 | tile_collision_height | s16 | Collision map height (tiles) |
 
-**Source:** `InitTileAttributeState` @ 0x80024cf4, `GetTileAttributeAtPosition` @ 0x800241f4
+**Source:** `GameState_LoadTileKinds` @ 0x80024cf4, `GetTileAttributeAtPosition` @ 0x800241f4
 
 ### Trigger Zones / Entity Callbacks (0x74-0x7F)
 | Offset | Name | Type | Purpose |
@@ -291,7 +291,7 @@ Called via complex pointer indirection in main() game loop.
 | UpdateCameraPositionSmooth | 0x800233c0 | 0x30, 0x44-0x67, 0x11A, 0x120, 0x122, 0x12A |
 | SetCameraPositionDirect | 0x80023dbc | 0x44-0x5E, 0x11A, 0x120, 0x122, 0x12A |
 | InitLayersAndTileState | 0x80024778 | 0x48, 0x4A, 0x58-0x5B, 0x74, 0x78, 0x108, 0x124-0x126 |
-| InitTileAttributeState | 0x80024cf4 | 0x68-0x72 (tile collision) |
+| GameState_LoadTileKinds | 0x80024cf4 | 0x68-0x72 (tile collision) |
 | GetTileAttributeAtPosition | 0x800241f4 | 0x68, 0x6C, 0x6E, 0x70, 0x72 (tile collision lookup) |
 | AddLayerToRenderList_* | 0x80021590+ | 0x1C, 0x20 |
 | AddEntityToBothLists | 0x80021b48 | 0x1C, 0x20 |

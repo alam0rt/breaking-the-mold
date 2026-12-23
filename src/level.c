@@ -28,7 +28,7 @@ INCLUDE_ASM("build/cxx", PeekNextPlaybackMode); /* src/cxx/level_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetPrimaryBufferSize); /* src/cxx/level_basics.cc */
 
-INCLUDE_ASM("build/cxx", LevelDataParser); /* src/cxx/level_first.cc */
+INCLUDE_ASM("build/cxx", LevelData_LoadLevel); /* src/cxx/level_first.cc */
 
 INCLUDE_ASM("build/cxx", LoadLevelByWorldIndex); /* src/cxx/level_basics.cc */
 

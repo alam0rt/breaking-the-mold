@@ -156,7 +156,7 @@ Primary TOC (3 entries):
 |----------|---------|---------|
 | `GetPrimaryBufferSize` | 0x8007a5cc | Returns buffer size field |
 | `GetLevelFlagByIndex` | 0x8007aa28 | Returns password-selectable flag |
-| `LevelDataParser` | 0x8007a62c | Parses level metadata |
+| `LevelData_LoadLevel` | 0x8007a62c | Parses level metadata |
 
 ## Related Documentation
 

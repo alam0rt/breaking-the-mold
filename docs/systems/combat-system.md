@@ -72,7 +72,7 @@ if (entity[0x16] == 0x8000) {
 ### What a hit does
 
 There are no hit points. `PlayerProcessEnemyHit`, `CheckPlayerHitByEnemy`, `PlayerEntityCollisionHandler` (event 0x1000) and
-`PlayerProcessBounceCollision` (bounce and spike tiles) share this logic. The timer check is in the enemy paths.
+`Player_HitTile` (bounce and spike tiles) share this logic. The timer check is in the enemy paths.
 
 ```c
 if (player->invincibilityTimer != 0) return;             // +0x128: ignore the hit

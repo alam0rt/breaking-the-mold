@@ -342,8 +342,8 @@ triggers it.
 **Status**: 🟢 OPEN (polish)  
 1-byte field, values 0-6 observed; 0 on boss levels, varies per stage on regular levels.
 Theory: visual-effect or music-variation index. The accessor is
-`GetTileHeaderWorldIndex @ 0x8007B490` (the old analysis called this
-`GetTileHeaderField08` / `GetTileHeaderWorldIndex` — the former name is wrong; field is
+`LevelData_Secrets @ 0x8007B490` (the old analysis called this
+`GetTileHeaderField08` / `LevelData_Secrets` — the former name is wrong; field is
 at struct +0x20). To close: trace the accessor's callers (incl. `InitGameState`) and
 see what consumes the value.
 

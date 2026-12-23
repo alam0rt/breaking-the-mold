@@ -144,7 +144,7 @@
 0x8001D118 |    88 | Game/ENTITY     | -               | SetAnimationLoopFrameIndex
 0x8001D170 |    80 | Game/ENTITY     | animation       | SetAnimationLoopFrame
 0x8001D1C0 |    48 | Game/ENTITY     | animation       | SetAnimationTargetFrameIndex
-0x8001D1F0 |    40 | Game/ENTITY     | animation       | SetAnimationSpriteCallback
+0x8001D1F0 |    40 | Game/ENTITY     | animation       | Entity_SetLastByCue
 0x8001D218 |    40 | Game/ENTITY     | animation       | SetAnimationActive
 0x8001D240 |    40 | Game/ENTITY     | render          | Entity_SetLoops
 0x8001D290 |   556 | Game/ENTITY     | animation       | TickEntityAnimation
@@ -154,11 +154,11 @@
 0x8001D988 |  3120 | Game/ENTITY     | render          | UpdateEntityRender
 0x8001E5B8 |   244 | Game/ENTITY     | -               | UploadEntityTextureIfDirty
 0x8001E6AC |   228 | Game/ENTITY     | -               | FindFrameIndexByValue
-0x8001E790 |    40 | Game/ENTITY     | animation       | StartAnimationSequence
+0x8001E790 |    40 | Game/ENTITY     | animation       | Entity_StartSequence
 0x8001E7B8 |   368 | Game/ENTITY     | animation       | StepAnimationSequence
 0x8001E928 |   388 | Game/ENTITY     | callback        | EntityProcessCallbackQueue
 0x8001EAAC |   364 | Game/ENTITY     | state           | EntitySetState
-0x8001EC18 |   168 | Game/ENTITY     | callback        | EntitySetCallback
+0x8001EC18 |   168 | Game/ENTITY     | callback        | Entity_SetOnExit
 0x8001ECC0 |   436 | Game/ENTITY     | -               | InitLayerRenderContext_Standard
 0x8001EE74 |   120 | Game/ENTITY     | -               | EntityDestructor_FreeMultiAlloc
 0x8001EEEC |   612 | Game/ENTITY     | -               | UpdateParallaxScrollWithWrap_Standard
@@ -173,7 +173,7 @@
 0x8001FB0C |   308 | Game/ENTITY     | tick            | EntityTick_AnimationFrameAdvance
 0x8001FC88 |   104 | Game/ENTITY     | -               | UpdateEntityScreenPositionWithPalette
 0x8001FCF0 |   440 | Game/ENTITY     | init            | InitPlayerEntity
-0x8001FEA8 |   360 | Game/ENTITY     | callback        | EntityApplyMovementCallbacks
+0x8001FEA8 |   360 | Game/ENTITY     | callback        | Entity_TileAt
 0x80020010 |   204 | Game/ENTITY     | -               | EntityDestructor_FreeWithChildRef
 0x80020288 |     8 | Game/ENTITY     | -               | StubReturnZero
 0x80020450 |   156 | Game/ENTITY     | -               | GetEntityYPosition
@@ -185,14 +185,14 @@
 0x80020818 |    48 | Game/ENTITY     | -               | FreeEntitySimple
 0x80020848 |    36 | Game/ENTITY     | -               | BLB_ReadSectorsWrapper
 0x8002086C |    68 | Game/ENTITY     | init            | InitEntityWithTable
-0x800208B0 |   196 | Game/ENTITY     | -               | LoadBLBHeader
+0x800208B0 |   196 | Game/ENTITY     | -               | GameState_LoadHeader
 0x80020974 |   168 | Game/ENTITY     | -               | DestroyEntity
 0x80020A1C |    88 | Game/ENTITY     | -               | RemoveFromUpdateQueue
-0x80020A74 |   192 | Game/ENTITY     | -               | RemoveFromZOrderList
+0x80020A74 |   192 | Game/ENTITY     | -               | World_FreePalettes
 0x80020B34 |   320 | Game/ENTITY     | tick            | EntityTickLoopWithCamera
 0x80020C74 |   180 | Game/ENTITY     | -               | DeferredEntityRemoval
 0x80020D28 |   244 | Game/ENTITY     | -               | World_Flush
-0x80020E1C |   100 | Game/ENTITY     | tick            | EntityTickLoop
+0x80020E1C |   100 | Game/ENTITY     | tick            | World_PlaceEntities
 0x80020E80 |   200 | Game/ENTITY     | -               | RenderEntities
 0x80020F48 |     4 | Game/ENTITY     | callback        | EntityDestructCallback
 0x80020F68 |   276 | Game/ENTITY     | -               | World_AddTicking
@@ -236,7 +236,7 @@
 0x800246D0 |    80 | Game/ENTITY     | -               | LoadSecondaryColorFromTileHeader
 0x80024720 |    88 | Game/ENTITY     | -               | InitPlayerSpawnPosition
 0x80024778 |  1404 | Game/ENTITY     | -               | InitLayersAndTileState
-0x80024CF4 |   208 | Game/ENTITY     | -               | InitTileAttributeState
+0x80024CF4 |   208 | Game/ENTITY     | -               | GameState_LoadTileKinds
 0x80024DC4 |   368 | Game/ENTITY     | -               | GameState_LoadObjects
 0x80024F34 |   404 | Game/ENTITY     | -               | InitAnimatedTileEntities
 0x800250C8 |   376 | Game/ENTITY     | -               | AddPreInitEntitiesToList
@@ -534,7 +534,7 @@
 0x8003A6C8 |    92 | Game/OBJECT     | collectible     | CreateCollectibleAtPosition
 0x8003A724 |   176 | Game/OBJECT     | collectible     | Enemy_Setup
 0x8003A7D4 |   480 | Game/OBJECT     | -               | CalcEntityYFromTileHeight
-0x8003A9B4 |   444 | Game/OBJECT     | collectible     | UpdateCollectibleTriggerZone
+0x8003A9B4 |   444 | Game/OBJECT     | collectible     | Enemy_TakeZoneColour
 0x8003AB70 |   344 | Game/OBJECT     | collectible     | Enemy_DropFarAway
 0x8003ACC8 |   472 | Game/OBJECT     | collectible     | Enemy_Tick
 0x8003AEA0 |    84 | Game/OBJECT     | collectible     | TimedCollectibleTickCallback
@@ -587,7 +587,7 @@
 0x8003D970 |   360 | Game/OBJECT     | -               | HoleMonkey_OnJumpEvent
 0x8003DAD8 |   584 | Game/OBJECT     | -               | EntityFallingGravityWithCollision
 0x8003DD20 |   232 | Game/OBJECT     | enemy           | HoleMonkey_Idle
-0x8003DE08 |   244 | Game/OBJECT     | enemy           | JumpMonkey2State_JumpA
+0x8003DE08 |   244 | Game/OBJECT     | enemy           | HoleMonkey_Jump
 0x8003DEFC |   220 | Game/OBJECT     | enemy           | HoleMonkey_Land
 0x8003DFD8 |   292 | Game/OBJECT     | -               | CheckEntityBehindCamera
 0x8003E0FC |   436 | Game/OBJECT     | -               | InitTempestPulsingMonkey
@@ -1043,7 +1043,7 @@
 0x8005A218 |   480 | Game/PLAYER     | collision       | Player_GroundY
 0x8005A3F8 |   460 | Game/PLAYER     | -               | Player_NearGround
 0x8005A5C4 |   108 | Game/PLAYER     | -               | CheckTileCollisionOverride
-0x8005A630 |   452 | Game/PLAYER     | collision       | PlayerProcessBounceCollision
+0x8005A630 |   452 | Game/PLAYER     | collision       | Player_HitTile
 0x8005A7F4 |    84 | Game/PLAYER     | -               | PlayerClearClimbPoleTackOn
 0x8005A848 |   204 | Game/PLAYER     | -               | Player_LetGoOfPlatform
 0x8005A914 |  1088 | Game/PLAYER     | collision       | PlayerProcessTileCollision
@@ -1152,7 +1152,7 @@
 0x80064B04 |    60 | Game/PLAYER     | callback        | PlayerCallback_ProcessBounceWrapper5
 0x80064B40 |  1308 | Game/PLAYER     | callback        | PlayerCallback_WalkingCollisionHandler
 0x8006505C |    48 | Game/PLAYER     | callback        | PlayerCallback_ProcessBounceWrapper6
-0x800650C4 |   176 | Game/PLAYER     | callback        | PlayerCallback_FallingPhysicsMain
+0x800650C4 |   176 | Game/PLAYER     | callback        | Player_AirMove
 0x80065174 |   652 | Game/PLAYER     | callback        | PlayerCallback_FallingPhysicsContinue
 0x80065400 |    16 | Game/PLAYER     | callback        | PlayerCallback_ProcessBounceWrapper7
 0x800655D4 |   936 | Game/PLAYER     | callback        | PlayerCallback_JumpingPhysicsMain
@@ -1472,7 +1472,7 @@
 0x8007A578 |    28 | Game/GAMELOOP   | level           | AdvanceLevelSequence
 0x8007A594 |    56 | Game/GAMELOOP   | playback        | PeekNextPlaybackMode
 0x8007A5CC |    96 | Game/GAMELOOP   | -               | GetPrimaryBufferSize
-0x8007A62C |   596 | Game/GAMELOOP   | level           | LevelDataParser
+0x8007A62C |   596 | Game/GAMELOOP   | level           | LevelData_LoadLevel
 0x8007A880 |   140 | Game/GAMELOOP   | level           | LoadLevelByWorldIndex
 0x8007A90C |   164 | Game/GAMELOOP   | level           | LoadLevelByWorldId
 0x8007A9B0 |    20 | Game/GAMELOOP   | level           | GetLevelCount
@@ -1501,7 +1501,7 @@
 0x8007B434 |    36 | Game/GAMELOOP   | level           | GetLevelDimensions
 0x8007B458 |    36 | Game/GAMELOOP   | -               | GetSpawnPosition
 0x8007B47C |    20 | Game/GAMELOOP   | level           | GetLevelFlags
-0x8007B490 |    20 | Game/GAMELOOP   | -               | GetTileHeaderWorldIndex
+0x8007B490 |    20 | Game/GAMELOOP   | -               | LevelData_Secrets
 0x8007B4A4 |    20 | Game/GAMELOOP   | -               | GetTileHeaderField1A
 0x8007B4B8 |    12 | Game/GAMELOOP   | -               | GetTileHeaderPtr
 0x8007B4C4 |    12 | Game/GAMELOOP   | -               | GetSecondaryColorPtr
@@ -1578,7 +1578,7 @@
 0x8007EAEC |   140 | Game/GAMELOOP   | checkpoint      | RestoreCheckpointEntities
 0x8007EB78 |   144 | Game/GAMELOOP   | checkpoint      | RemoveCheckpointEntityById
 0x8007EC08 |   300 | Game/GAMELOOP   | menu            | PauseGameAndShowMenu
-0x8007ED34 |    80 | Game/GAMELOOP   | -               | PauseGameWithFadeOut
+0x8007ED34 |    80 | Game/GAMELOOP   | -               | GameState_StartUnpause
 0x8007ED84 |    24 | Game/GAMELOOP   | level           | SetNextLevelFlagWithFade
 0x8007ED9C |   108 | Game/GAMELOOP   | -               | UnpauseGameAndRestoreEntities
 0x8007EE08 |   100 | Game/GAMELOOP   | -               | ClearEntitiesAndFadeToBlack

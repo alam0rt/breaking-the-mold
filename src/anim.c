@@ -27,7 +27,7 @@ INCLUDE_ASM("build/cxx", SetAnimationLoopFrame); /* src/cxx/anim_basics.cc */
 
 /* Writes pendingTargetFrame (+0xC8, flag ANIM_CHG_TARGET_FRAME 0x020). Queues
  * the end/stop (target) frame for the current animation as a literal index
- * (-1 = last frame). Literal-index variant of SetAnimationSpriteCallback; NOT a
+ * (-1 = last frame). Literal-index variant of Entity_SetLastByCue; NOT a
  * sprite-id setter (that is SetEntitySpriteId @0x8001D080, +0xBC/flag 0x004). */
 INCLUDE_ASM("build/cxx", SetAnimationTargetFrameIndex); /* src/cxx/anim_basics.cc */
 
@@ -35,7 +35,7 @@ INCLUDE_ASM("build/cxx", SetAnimationTargetFrameIndex); /* src/cxx/anim_basics.c
  * but with ANIM_CHG_TARGET_BY_VALUE (0x800) set so the stored value is
  * treated as a lookup key resolved via callback rather than a literal
  * frame index. Likely should be SetAnimationTargetFrameByValue. */
-INCLUDE_ASM("build/cxx", SetAnimationSpriteCallback); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_SetLastByCue); /* src/cxx/anim_basics.cc */
 
 /* Pending-anim-active setter: queues an on/off toggle for the animation
  * state machine (+0xF5 pendingAnimActive, flag ANIM_CHG_ANIM_ACTIVE 0x100).
@@ -111,7 +111,7 @@ INCLUDE_ASM("build/cxx", FindFrameIndexByValue); /* src/cxx/anim_basics.cc */
  * pointer (+0x94), then dispatches the first entry via
  * StepAnimationSequence. Used for death/transformation/cutscene scripts
  * where a single state plays a series of [marker, fn] entries in turn. */
-INCLUDE_ASM("build/cxx", StartAnimationSequence); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_StartSequence); /* src/cxx/anim_basics.cc */
 
 /* Advances the active animation sequence: drains any pending exit/
  * finalizer hook (+0xA8), copies the current sequence-table entry into
@@ -138,7 +138,7 @@ INCLUDE_ASM("build/cxx", EntitySetState); /* src/cxx/anim.cc */
 
 /* Run the old exit hook before overwriting either word. Volatile parameters
  * keep the replacement pair in the incoming argument slots across the call. */
-INCLUDE_ASM("build/cxx", EntitySetCallback); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_SetOnExit); /* src/cxx/anim_basics.cc */
 
 /* Constructor for a "standard" (large, >128x128) parallax background
  * layer entity. Initializes the entity header, allocates a tilemap
@@ -227,7 +227,7 @@ INCLUDE_ASM("build/cxx", InitPlayerEntity); /* src/cxx/entity_core.cc */
  * via GetTileAttributeAtPosition. The "what tile am I standing on / about
  * to hit" query used by player physics, bounce detection, and enemy
  * ground checks. */
-INCLUDE_ASM("build/cxx", EntityApplyMovementCallbacks); /* src/cxx/anim.cc */
+INCLUDE_ASM("build/cxx", Entity_TileAt); /* src/cxx/anim.cc */
 
 /* Composite destructor for entities that own both a sprite/pixel
  * buffer (+0xB0) and a child entity reference (+0x34). Frees the pixel

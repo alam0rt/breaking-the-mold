@@ -104,7 +104,7 @@ For code using `ctx[N]` notation:
 
 ## Population Flow
 
-1. **LevelDataParser** @ 0x8007A62C:
+1. **LevelData_LoadLevel** @ 0x8007A62C:
    - Clears all fields
    - Parses primary TOC
    - Populates [0x1A-0x1F] from primary segment

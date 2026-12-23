@@ -74,7 +74,7 @@ extern void PlayerBird_Rest();
 extern void PlayerBird_Flap();
 extern void PlayerBird_Turn();
 
-INCLUDE_ASM("build/cxx", PlayerProcessBounceCollision); /* src/cxx/player_states.cc */
+INCLUDE_ASM("build/cxx", Player_HitTile); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerClearClimbPoleTackOn); /* src/cxx/playst_basics.cc */
 
@@ -287,7 +287,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_CollisionHandlerWithQueue); /* src/cxx/p
  * with arg2 matching the bounce-source hash FE_OFF_THE_GROUND (0x1A800898) applies a hitstun
  * bounce: landingTimer=5, cushionVelY=-0x1200, velocityY -= 6.0 (16.16 fixed,
  * clamped to -9.0), zeroes bounceLockTimer/jumpHoldCounter/altSpeed, installs
- * PlayerCallback_FallingPhysicsMain as the render-slot FSM callback, and (if
+ * Player_AirMove as the render-slot FSM callback, and (if
  * an entity is attached via interactEntity) fires its move-Y FSM slot with
  * event 0x1005 ("released") forwarding the (possibly halved) velocity, same
  * as Player_LetGoOfPlatform. */
@@ -458,7 +458,7 @@ INCLUDE_ASM("build/cxx", Player_StandOnPlatform);
 
 INCLUDE_ASM("build/cxx", PlayerCallback_WalkingCollisionHandler); /* src/cxx/playst_collide.cc */
 
-INCLUDE_ASM("build/cxx", PlayerCallback_FallingPhysicsMain); /* src/cxx/playst_collide.cc */
+INCLUDE_ASM("build/cxx", Player_AirMove); /* src/cxx/playst_collide.cc */
 
 /* Inlined tile-override check (mirrors CheckTileCollisionOverride in player.c):
  * destructible tiles are phased through while invincible (rewriting the probe
@@ -581,7 +581,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_RunStartFromTurn); /* src/cxx/playst_ba
  * PlayerCallback_RunStartInputHandler, render(0x1C) if/else on interactEntity
  * (WalkingOnPlatform / HandleMovementAndCollision), SetAnimationSpriteFlags(
  * e,0x88B9833C,1), queued(0x98)->PlayerStateInit_Run, then
- * EntitySetCallback(e, D_800A5F04, D_800A5F08).
+ * Entity_SetOnExit(e, D_800A5F04, D_800A5F08).
  * KEY LEVER: `register s16 m1 asm("$6")` pins the held -1 to $a2 across the four
  * fixed slots (cracks the coin-flip that had shelved this). Tick fn via `rfn`
  * temp before m1=-1 (prologue const order); render fn via per-arm `rfn`/
@@ -612,7 +612,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_RunStopUnused); /* src/cxx/player_state
  * PlayerCallback_IdleInputHandler, render(0x1C) if/else on interactEntity
  * (RidingPlatformPhysics / HorizontalWallCollision), SetAnimationSpriteFlags(
  * e,0x8D01C734,1), queued(0x98)->PlayerStateInit_Idle, then
- * EntitySetCallback(e, D_800A5F04, D_800A5F08).
+ * Entity_SetOnExit(e, D_800A5F04, D_800A5F08).
  * KEY LEVER: `register s16 m1 asm("$6")` pins the held -1 to $a2 across the four
  * fixed slots (cracks the $a2-vs-$v1 coin-flip that shelved this for months).
  * Tick fn via `rfn` temp before m1=-1 (prologue const order); render fn via
@@ -629,7 +629,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootStandingFromRun); /* src/c
  * PlayerCallback_RunFastInputHandler, render(0x1C) default->HandleMovementAndCollision
  * overridden to WalkingOnPlatform when interactEntity!=NULL. No queued store;
  * ends with SetEntitySpriteId(e,0x92B8480,1) then
- * EntitySetCallback(e, D_800A5F0C, D_800A5F10). Held -1 is a caller-saved TEMP
+ * Entity_SetOnExit(e, D_800A5F0C, D_800A5F10). Held -1 is a caller-saved TEMP
  * ($v0 pin) because it dies before the SetEntitySpriteId call (no queued store
  * to keep it live -- contrast RunStart which needs the $s1 pin). */
 INCLUDE_ASM("build/cxx", PlayerStateInit_RunFast); /* src/cxx/playst_basics.cc */
@@ -643,7 +643,7 @@ INCLUDE_ASM("build/cxx", PlayerState_StopSoundAndClear); /* src/cxx/playst_basic
  * TickCallback, event=PlayerEntityEventHandler, input=PushWallInputHandler,
  * render=HandleMovementAndCollision / WalkingOnPlatform when riding an interact
  * entity), then sets sprite id 0x1E089010 and arms the walk animation via three
- * tail calls (SetAnimationSpriteCallback / SetAnimationLoopFrame /
+ * tail calls (Entity_SetLastByCue / SetAnimationLoopFrame /
  * SetAnimationFrameIndex).
  *
  * Register/scheduling notes (this variant has no queued store, so the shared
@@ -719,7 +719,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_Land); /* src/cxx/playst_basics.cc */
  * render(0x1C) if/else on interactEntity (RidingPlatformPhysics /
  * HorizontalWallCollision). SetAnimationSpriteFlags(e,0x8D01C734,1), then a
  * FRESH -1 for queued(0x98)->PlayerStateInit_Idle, then
- * EntitySetCallback(e, D_800A5F04, D_800A5F08).
+ * Entity_SetOnExit(e, D_800A5F04, D_800A5F08).
  * KEY LEVER: `register s16 m1 asm("$6")` pins -1 to $a2 -- this cracks the
  * $a2-vs-$v1 held-constant coin-flip that had shelved the ContinueShootStandingFromRun twin.
  * The tick fn goes through an `rfn` temp (loaded before m1=-1) so the tick
@@ -751,7 +751,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ShootJumping); /* src/cxx/playst.cc */
 /* PlayerStateInit_ShootStanding @ 0x800698B8 (0x184, frame 0x68) --
  * heavy render-conditional installer (pinned m1 $17 -> s1 saved -> frame 0x68).
  * Variant A 4-store prologue, queued=PlayerStateInit_Idle, trailing deferred
- * install EntitySetCallback(e, D_800A5F04, D_800A5F08). curP.tail[3]. */
+ * install Entity_SetOnExit(e, D_800A5F04, D_800A5F08). curP.tail[3]. */
 INCLUDE_ASM("build/cxx", PlayerStateInit_ShootStanding); /* src/cxx/playst_basics.cc */
 
 /* PlayerStateInit_ShootRunning @ 0x80069A3C (0x180, frame 0x68) -- sibling of
@@ -784,7 +784,7 @@ INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc 
  * parks the FSM: sets bounce_active_flag, installs EntityUpdateCallback as
  * tick and PlayerEvent_ZoneTriggerHandler as event slot, zeroes the input
  * (+0x104) and render (+0x1C) slots, freezes the anim frame, hides render +
- * sprite (spriteContext->enabled=0), then EntitySetCallback(HiddenIdle pair). */
+ * sprite (spriteContext->enabled=0), then Entity_SetOnExit(HiddenIdle pair). */
 INCLUDE_ASM("build/cxx", PlayerState_HideAndClearBounce); /* src/cxx/playst.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_EnterLevel); /* src/cxx/player_states.cc */
@@ -866,7 +866,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleUp); /* src/cxx/playst_basics.
  * Damage-knockback installer: silences the active SPU voice, retriggers the
  * knockback sound effect, installs the four state callbacks (frame 0x50 via
  * curP tail[1], same as the lightweight ClimbPoleDown twin) and queues the
- * deferred next-state install via EntitySetCallback(D_800A5F34/D_800A5F38).
+ * deferred next-state install via Entity_SetOnExit(D_800A5F34/D_800A5F38).
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleDown); /* src/cxx/playst_basics.cc */
 
@@ -943,7 +943,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_SuperWillieLand); /* src/cxx/playst_bas
  * Variant B installer (no prologue store → leading fence) with a zeroed input
  * slot (frame 0x70 via curP.tail[4]). event=SuperWillieRecoverEventHandler, render Vertical-
  * CollisionCheck/PlatformFollowUpdate, spriteId 0x48204012. After the sprite id
- * it installs the deferred next-state via EntitySetCallback(e, D_800A5F54,
+ * it installs the deferred next-state via Entity_SetOnExit(e, D_800A5F54,
  * D_800A5F58), then queues PlayerStateInit_Idle.
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_SuperWillieRecover); /* src/cxx/playst_basics.cc */

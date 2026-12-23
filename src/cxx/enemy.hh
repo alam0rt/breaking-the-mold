@@ -25,7 +25,7 @@ struct Enemy : Entity {
     s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("Enemy_OnEndEvent");
     void MovePath() asm("ApplyAnimationPositionOffsets");
     void DropFarAway() asm("Enemy_DropFarAway");
-    void TakeZoneColour() asm("UpdateCollectibleTriggerZone");
+    void TakeZoneColour() asm("Enemy_TakeZoneColour");
     void ThrowPart() asm("Enemy_ThrowPart");
     void Explode(s16 dx, s16 dy) asm("Enemy_Explode");
     /* What being shot, stomped or picked as a target does to most of them. */
@@ -138,7 +138,7 @@ struct HoleMonkey : Enemy {
     void Fall() asm("EntityFallingGravityWithCollision");
     s32 OnJumpEvent(u16 ev, s32 arg, Entity *from) asm("HoleMonkey_OnJumpEvent");
     void Idle() asm("HoleMonkey_Idle");
-    void Jump() asm("JumpMonkey2State_JumpA");
+    void Jump() asm("HoleMonkey_Jump");
     void Land() asm("HoleMonkey_Land");
 };
 /* Shoots high and low. A frozen one throws snowballs. */

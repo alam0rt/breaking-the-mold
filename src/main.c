@@ -10,7 +10,7 @@
  * initPlayerState -> InitGameState -> level/asset/movie name table build.
  * Frame loop: TickCDStreamBuffer -> PadRead+UpdateInputState (pads 1 & 2) ->
  * GameMode FSM dispatch (event_marker/event_callback @ +0x00..+0x04) ->
- * EntityTickLoop -> WaitForVBlankIfNeeded -> RenderEntities -> DrawSync(0) ->
+ * World_PlaceEntities -> WaitForVBlankIfNeeded -> RenderEntities -> DrawSync(0) ->
  * postRenderCallbackContext dispatch ((**(ctx+0x1C))(ctx,0)) -> DrawSync(0) ->
  * optional VSync stall when g_GameFlags & 6 -> ProcessDebugMenuInput ->
  * FlushDebugFontAndEndFrame (which performs the OT flush + buffer swap).

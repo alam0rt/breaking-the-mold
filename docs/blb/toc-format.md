@@ -136,7 +136,7 @@ void parse_container(uint8_t* asset_data) {
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `LoadAssetContainer` | 0x8007b074 | Parses segment TOC, populates ctx |
-| `LevelDataParser` | 0x8007a62c | Parses primary segment TOC |
+| `LevelData_LoadLevel` | 0x8007a62c | Parses primary segment TOC |
 | `FindSpriteInTOC` | 0x8007b968 | Searches sprite container by ID |
 
 ## Tilemap Sub-TOC (Asset 200)

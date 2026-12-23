@@ -6,7 +6,7 @@
 /* =============================================================================
  * BLB Header (0x1000 bytes / 2 CD sectors)
  *
- * Loaded into blbHeaderBufferBase @ 0x800AE3E0 by LoadBLBHeader @ 0x800208B0
+ * Loaded into blbHeaderBufferBase @ 0x800AE3E0 by GameState_LoadHeader @ 0x800208B0
  * and pointed to by LevelDataContext.blb_header (kept as u32 for legacy
  * arithmetic in src/blbacc.c -- cast through BlbHeader* at use sites).
  *

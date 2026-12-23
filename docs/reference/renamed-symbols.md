@@ -12,7 +12,11 @@ Ghidra project still use the old names.
 | Address | Old name | Name now |
 |---|---|---|
 | 0x8001AB14 | UpdateParallaxLayerPosition | Placed_Place |
+| 0x8001D1F0 | SetAnimationSpriteCallback | Entity_SetLastByCue |
 | 0x8001D240 | EntitySetRenderFlags | Entity_SetLoops |
+| 0x8001E790 | StartAnimationSequence | Entity_StartSequence |
+| 0x8001EC18 | EntitySetCallback | Entity_SetOnExit |
+| 0x8001FEA8 | EntityApplyMovementCallbacks | Entity_TileAt |
 | 0x800200DC | GetObjectField20 | AnimatedPalette_Shown |
 | 0x800200E8 | SetLayerReverseScrollY | SmallLayer_SetFromBottom |
 | 0x800200F0 | SetLayerReverseScrollX | SmallLayer_SetFromRight |
@@ -52,10 +56,14 @@ Ghidra project still use the old names.
 | 0x800202AC | ScaleRectByEntityPowerup | Placed_UnscaleRect |
 | 0x800203AC | InverseScaleYByEntityPowerup | Placed_UnscaleY |
 | 0x800203E8 | InverseScaleXByEntityPowerup | Placed_UnscaleX |
+| 0x800208B0 | LoadBLBHeader | GameState_LoadHeader |
+| 0x80020A74 | RemoveFromZOrderList | World_FreePalettes |
 | 0x80020D28 | EntityRemoval | World_Flush |
+| 0x80020E1C | EntityTickLoop | World_PlaceEntities |
 | 0x80020F68 | AddToZOrderList | World_AddTicking |
 | 0x80022D94 | SendMessageToPlayer | GameState_SendToSubject |
 | 0x80022F24 | SendMessageToPlayerVariant | GameState_SendToAll |
+| 0x80024CF4 | InitTileAttributeState | GameState_LoadTileKinds |
 | 0x80024DC4 | LoadEntitiesFromAsset501 | GameState_LoadObjects |
 | 0x80025664 | SetSpawnOffsetGroup1 | World_SetLeadX |
 | 0x800256B8 | SetSpawnOffsetGroup2 | World_SetLeadY |
@@ -78,6 +86,7 @@ Ghidra project still use the old names.
 | 0x80037D34 | InitFadeMenuEntityWithChild | EnemaFade_Init |
 | 0x8003A5F8 | CreateCollectibleFromSpawn | Enemy_Init |
 | 0x8003A724 | InitCollectibleEntity | Enemy_Setup |
+| 0x8003A9B4 | UpdateCollectibleTriggerZone | Enemy_TakeZoneColour |
 | 0x8003AB70 | CheckCollectibleOffscreen | Enemy_DropFarAway |
 | 0x8003ACC8 | CollectibleTickCallback | Enemy_Tick |
 | 0x8003AEF4 | CollectibleTickFinnMode | Enemy_FinnTick |
@@ -106,6 +115,7 @@ Ghidra project still use the old names.
 | 0x8003D91C | EntityTimerDeathWithParticles | HoleMonkey_WaitTick |
 | 0x8003D970 | EntityEventHandlerSpawnParticle | HoleMonkey_OnJumpEvent |
 | 0x8003DD20 | JumpMonkey2State_Idle | HoleMonkey_Idle |
+| 0x8003DE08 | JumpMonkey2State_JumpA | HoleMonkey_Jump |
 | 0x8003DEFC | JumpMonkey2State_JumpB | HoleMonkey_Land |
 | 0x8003E2B0 | EntityEventHandlerSpawnProjectile | SnoBlo_OnShootEvent |
 | 0x8003E508 | ShootMonkeyState_IdleHigh30 | SnoBlo_WaitHigh30 |
@@ -184,6 +194,7 @@ Ghidra project still use the old names.
 | 0x800591D8 | ShrineyGuardEventWithSound | TimedSwitch_OnEvent |
 | 0x8005A218 | PlayerApplyPositionWithCollision | Player_GroundY |
 | 0x8005A3F8 | IsEntityNearSoundTrigger | Player_NearGround |
+| 0x8005A630 | PlayerProcessBounceCollision | Player_HitTile |
 | 0x8005A848 | PlayerNotifyEntityRelease | Player_LetGoOfPlatform |
 | 0x8005B1C4 | SpawnPlayerColoredParticle | Player_ShowAttached |
 | 0x8005B2D4 | SpawnPlayerDeathEffect | Player_ShowDust |
@@ -194,6 +205,7 @@ Ghidra project still use the old names.
 | 0x8005F7CC | PlayerPlaySoundOnDirectionInput | Player_NoPowerup |
 | 0x800605D8 | PlayerCallback_JumpTickHandler | Player_JumpInput |
 | 0x80064008 | PlayerCallback_IdleOnPlatform | Player_StandOnPlatform |
+| 0x800650C4 | PlayerCallback_FallingPhysicsMain | Player_AirMove |
 | 0x800672F4 | PlayerState_UpdateTPageAndHideHalo | Player_HideGlow |
 | 0x8006C95C | PlayerStateInit_ReturnToPhartHeadBody | Player_BackToBody |
 | 0x8006DBBC | ClimbPoleTackOnTickCallback | PoleFront_Tick |
@@ -225,7 +237,10 @@ Ghidra project still use the old names.
 | 0x8007A014 | EndingEntityDestroyCallback_208C | Highlight_Destroy |
 | 0x8007A078 | EndingEntityDestroyCallback_20AC | OptionMonkey_Destroy |
 | 0x8007A4C0 | FindSaveSlotByName | LevelData_SeekMovie |
+| 0x8007A62C | LevelDataParser | LevelData_LoadLevel |
 | 0x8007ACDC | GetAssetCount | LevelData_MovieCount |
 | 0x8007ACF0 | GetMovieEntryByIndex | LevelData_MovieId |
+| 0x8007B490 | GetTileHeaderWorldIndex | LevelData_Secrets |
+| 0x8007ED34 | PauseGameWithFadeOut | GameState_StartUnpause |
 | 0x8007EED8 | CleanupRespawnEntities | GameState_RemoveHeadThings |
 | 0x80082748 | GetLevelDebugFlag | GameState_HasSplashes |

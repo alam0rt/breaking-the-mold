@@ -170,7 +170,7 @@ int main(void) {
             (*pcVar12)((int)g_pGameState + offset);  // Execute mode handler
         }
         
-        EntityTickLoop(g_pGameState); // Update all entities
+        World_PlaceEntities(g_pGameState); // Update all entities
         WaitForVBlankIfNeeded(blbHeaderBufferBase);  // Conditional VSync
         RenderEntities(g_pGameState); // Draw entities
         DrawSync(0);                    // Wait for GPU
@@ -251,7 +251,7 @@ The primary mode handler manages:
 
 ## Game State Tick Specification
 
-**For building replay/validation tools, capture the following state at EntityTickLoop entry:**
+**For building replay/validation tools, capture the following state at World_PlaceEntities entry:**
 
 This section documents the complete game state required for deterministic replay and validation.
 
@@ -367,7 +367,7 @@ void UpdateCameraPositionSmooth(GameState* state) {
 
 ### Entity State
 
-Entities are stored in linked lists in GameState. The `EntityTickLoop` @ 0x80020e1c
+Entities are stored in linked lists in GameState. The `World_PlaceEntities` @ 0x80020e1c
 iterates the tick list at GameState+0x1C and calls each entity's update callback.
 
 **Entity Lists:**
@@ -397,7 +397,7 @@ iterates the tick list at GameState+0x1C and calls each entity's update callback
 
 **Entity Iteration:**
 ```c
-void EntityTickLoop(GameState* state) {
+void World_PlaceEntities(GameState* state) {
     Entity* entity = state->entity_tick_list_head;  // +0x1C
     
     while (entity != NULL) {
@@ -421,7 +421,7 @@ void EntityTickLoop(GameState* state) {
    - Writes to: Various GameState fields depending on current mode
    - Examples: Level transitions, checkpoint handling, respawn logic
 
-3. **EntityTickLoop** (0x80020e1c)
+3. **World_PlaceEntities** (0x80020e1c)
    - Writes to: Entity structures (position, velocity, state, animation)
    - Does NOT directly write to GameState base structure
 
@@ -450,8 +450,8 @@ To replay a level deterministically, capture the following per frame:
 3. BLB metadata (level ID, stage index)
 
 **Capture Points:**
-- **Before EntityTickLoop**: Input state is finalized
-- **After EntityTickLoop**: All entity updates complete
+- **Before World_PlaceEntities**: Input state is finalized
+- **After World_PlaceEntities**: All entity updates complete
 - **After RenderEntities**: Background color flag cleared
 
 **Implementation Notes:**
@@ -465,7 +465,7 @@ To replay a level deterministically, capture the following per frame:
 | Address | Name | Purpose | Reads From | Writes To |
 |---------|------|---------|------------|-----------|
 | 0x800259d4 | UpdateInputState | Process controller input | PadRead result | g_pPlayer1Input |
-| 0x80020e1c | EntityTickLoop | Update all entities | GS+0x1C (tick list) | Entity structures |
+| 0x80020e1c | World_PlaceEntities | Update all entities | GS+0x1C (tick list) | Entity structures |
 | 0x80020e80 | RenderEntities | Render frame | GS+0x20 (render list) | GS+0x130 (bg flag) |
 | 0x800233c0 | UpdateCameraPositionSmooth | Update camera scroll | Player entity, level bounds | GS+0x38, GS+0x3C |
 | 0x8007e654 | InitialModeHandler | Level loading/respawn logic | Various | GS mode fields |
@@ -476,7 +476,7 @@ Called once at startup to initialize the game:
 
 ```c
 void InitGameState(GameState* state, void* inputState) {
-    LoadBLBHeader(g_pGameState);
+    GameState_LoadHeader(g_pGameState);
     InitializeAndLoadLevel(state, 99);  // 99 = MENU level
     
     // Set player state from level data
@@ -525,8 +525,8 @@ void InitGameState(GameState* state, void* inputState) {
     
     // Copy world index from tile header to player state
     // NOTE: GetTileHeaderField08 was MISNAMED - actually reads offset 0x20
-    // Renamed to GetTileHeaderWorldIndex (2026-01-13)
-    g_pPlayerState[4] = GetTileHeaderWorldIndex(state + 0x21);
+    // Renamed to LevelData_Secrets (2026-01-13)
+    g_pPlayerState[4] = LevelData_Secrets(state + 0x21);
     
     SpawnPlayerAndEntities(state);
 }
@@ -968,7 +968,7 @@ void AttachCursorToButton(Entity* button) {
 
 ### Player Tick Callback @ 0x8005b414
 
-Main per-frame player update function. Called via EntityTickLoop:
+Main per-frame player update function. Called via World_PlaceEntities:
 
 ```c
 void PlayerTickCallback(Entity* player) {
@@ -1028,12 +1028,12 @@ Scale is determined by level flags in SpawnPlayerAndEntities:
 
 Additionally, if `PlayerState[0x18]` is set, scale defaults to 0x8000 regardless of level flags.
 
-## Entity Tick Loop (`EntityTickLoop` @ 0x80020e1c)
+## Entity Tick Loop (`World_PlaceEntities` @ 0x80020e1c)
 
 Called every frame to update all active entities:
 
 ```c
-void EntityTickLoop(GameState* state) {
+void World_PlaceEntities(GameState* state) {
     LevelDataContext* ctx = state + 0x84;
     Entity* entity = *(Entity**)(ctx + 0x1C);  // Head of linked list
     
@@ -1159,7 +1159,7 @@ Used during level transitions.
 | 0x8007cd34 | `InitGameState` | One-time game initialization |
 | 0x8007df38 | `SpawnPlayerAndEntities` | Player creation dispatcher |
 | 0x8007b47c | `GetLevelFlags` | Read level type flags |
-| 0x80020e1c | `EntityTickLoop` | Per-frame entity updates |
+| 0x80020e1c | `World_PlaceEntities` | Per-frame entity updates |
 | 0x800143f0 | `AllocateFromHeap` | Memory allocation |
 | 0x800145a4 | `FreeFromHeap` | Memory deallocation |
 | 0x800213a8 | `AddEntityToSortedRenderList` | Render list management |
@@ -1234,7 +1234,7 @@ The game includes a complete pause system with audio muting, entity backup, and 
 
 **Exiting Pause (menu selection confirmed):**
 
-1. `PauseGameWithFadeOut @ 0x8007ED34` called
+1. `GameState_StartUnpause @ 0x8007ED34` called
 2. Plays pause sound (ID 0x4C60F249, volume 0xA0)
 3. Sets fade-out flag (state+0x151 = 1)
 4. Calls fade function @ 0x8002BB94 (hides HUD)

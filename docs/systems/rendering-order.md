@@ -10,7 +10,7 @@ tags: [systems, rendering, order]
 
 This document describes how layers and entities are rendered and ordered in Skullmonkeys (PAL SLES-01090).
 
-**Last Verification**: January 16, 2026 - Confirmed all function addresses, added comprehensive Ghidra comments, discovered dual EntityTickLoop functions.
+**Last Verification**: January 16, 2026 - Confirmed all function addresses, added comprehensive Ghidra comments, discovered dual World_PlaceEntities functions.
 
 ## Executive Summary
 
@@ -126,7 +126,7 @@ if (*(short *)(new_item + 0x10) <= *(short *)(existing_item + 0x10)) {
 ### Main Loop Render Order (main @ 0x800828b0)
 
 ```
-1. EntityTickLoop(g_pGameState)         // Update entities via +0x1C list
+1. World_PlaceEntities(g_pGameState)         // Update entities via +0x1C list
 2. WaitForVBlankIfNeeded()                // Conditional VSync (skipped if g_SkipVSync)
 3. RenderEntities(g_pGameState)         // Draw entities via +0x20 list
 4. DrawSync(0)                            // Wait for GPU
@@ -230,7 +230,7 @@ These findings were verified through:
 - `AddLayerToRenderList_Small` @ 0x80021960
 - `InitEntitySprite` @ 0x8001c720
 - `RenderEntities` @ 0x80020e80
-- `EntityTickLoop` @ 0x80020e1c (simple version from main)
+- `World_PlaceEntities` @ 0x80020e1c (simple version from main)
 - `EntityTickLoopWithCamera` @ 0x80020b34 (extended version from GameModeCallback)
 - `UpdateCameraPositionSmooth` @ 0x800233c0 (smooth scrolling camera)
 - `SetCameraPositionDirect` @ 0x80023dbc (instant camera set)

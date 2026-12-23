@@ -16,7 +16,7 @@ Bounce is triggered through the tile/entity collision system in `PlayerCallback_
 
 ### Collision Flow
 
-1. **EntityApplyMovementCallbacks** checks for collision at various Y offsets below the player (y+2, y-7, y+0x10)
+1. **Entity_TileAt** checks for collision at various Y offsets below the player (y+2, y-7, y+0x10)
 2. Returns a collision type byte indicating the surface type
 3. **FUN_8005a630** @ `0x8005A630` processes the collision value and triggers state transitions
 
@@ -236,7 +236,7 @@ This function applies movement callbacks and adjusts the player's Y position bas
 ## Summary
 
 **Bounce Flow:**
-1. `EntityApplyMovementCallbacks` detects collision below player → returns collision type byte
+1. `Entity_TileAt` detects collision below player → returns collision type byte
 2. `FUN_8005a630` checks collision type (0xDE, 0xDF, 0xDD, etc.) → calls EntitySetState with bounce callback
 3. `Callback_8006ad34` sets upward velocity (0xFFFDC000) → calls FUN_8006af70
 4. `FUN_8006af70` sets up animation, checks `g_pPlayerState[0x17]` flag:

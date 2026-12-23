@@ -34,7 +34,7 @@
 
 /* Scratch buffer returned by the GetFrameReadyFlag *function entry* (see below).
  * InitGraphicsSystem aligns it up and stores it at base+0xA650 as the BLB header
- * read destination (LoadBLBHeader reads 0x1000 bytes into it, and the level
+ * read destination (GameState_LoadHeader reads 0x1000 bytes into it, and the level
  * loader carves a ~1 MB sub-heap starting just after it -- see the InitHeapConfig
  * call in InitializeAndLoadLevel: `size = 0x801FC000 - (buf+off)`). On PSX this
  * is the fixed RAM address 0x800AE3E0 inside the flat 2 MB map; on PC it lives
@@ -149,7 +149,7 @@ void InitGraphicsSystem(void *base) {
     u8 *ctx1 = b + GPU_CTX1_OFF;
 
     /* BLB-header read buffer: align the GetFrameReadyFlag scratch pointer up to
-     * 16 and stash it at base+0xA650 (LoadBLBHeader reads it via gs+0x40). */
+     * 16 and stash it at base+0xA650 (GameState_LoadHeader reads it via gs+0x40). */
     *(s32 *)(b + GG_BLBBUF_OFF) = (GetFrameReadyFlag() + 0xF) & ~0xF;
 
     ResetGraph(0);

@@ -215,7 +215,7 @@ struct Entity {
     /* 0x68 */ s16             worldX;           /* World X position (pixels) */
     /* 0x6A */ s16             worldY;           /* World Y position (pixels) */
     /* 0x6C */ s16             velocityX;        /* NAME LIKELY WRONG: not velocity. The PC-port
-                                                  * reconstruction of PlayerCallback_FallingPhysicsMain
+                                                  * reconstruction of Player_AirMove
                                                   * (port/decomp/playst/, commit ea21e59) shows 0x6C is the
                                                   * SUB-PIXEL half of the 32-bit X position accumulator:
                                                   * pos = (worldX<<16)|frac; sra->worldX, sh 0x6C->frac.
@@ -308,10 +308,10 @@ typedef struct {
     /* 0x94 */ void    *sequenceTable;      /* Animation callback sequence table; entries are [marker, fn] */
 
     /* Animated state / callback queue (0x98-0xAF).
-     * Verified through StartAnimationSequence @ 0x8001E790,
+     * Verified through Entity_StartSequence @ 0x8001E790,
      * StepAnimationSequence @ 0x8001E7B8, EntityProcessCallbackQueue
      * @ 0x8001E928, EntitySetState @ 0x8001EAAC, and
-     * EntitySetCallback @ 0x8001EC18. EntitySetCallback installs the
+     * Entity_SetOnExit @ 0x8001EC18. Entity_SetOnExit installs the
      * exit/finalizer hook at +0xA8/+0xAC; replacing it or changing state
      * dispatches the existing hook first. */
     /* 0x98 */ s32      queuedStateMarker;   /* Queued next-state marker consumed by EntityProcessCallbackQueue */
@@ -729,7 +729,7 @@ typedef struct {
  * function pointer array (4 bytes each) for bounce/collision handlers.
  * 
  * The dense array at 0x40 contains 16 function pointers indexed by
- * collision/bounce type. Used by PlayerProcessBounceCollision.
+ * collision/bounce type. Used by Player_HitTile.
  * ----------------------------------------------------------------------------- */
 typedef struct {
     /* 0x00-0x1F: Base callbacks (same as EntityCallbackTableBase) */
@@ -746,7 +746,7 @@ typedef struct {
     /* 0x38 */ EntityCallbackSlot state_38;     /* 0x8006ed44 */
     
     /* 0x40-0x7F: Dense function pointer array (4 bytes each, NOT slots!) */
-    /* Used by PlayerProcessBounceCollision for indexed dispatch */
+    /* Used by Player_HitTile for indexed dispatch */
     /* 0x40 */ void *bounceHandlers[16];        /* 16 × 4 = 0x40 bytes */
 } PlayerCallbackTable;  /* Size: 0x80 (128 bytes) */
 

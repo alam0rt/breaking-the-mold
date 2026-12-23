@@ -1,7 +1,7 @@
 /* =============================================================================
- * LoadBLBHeader.c  --  PC-port BLB header bootstrap (TARGET_PC)
+ * GameState_LoadHeader.c  --  PC-port BLB header bootstrap (TARGET_PC)
  * =============================================================================
- * PC replacement for asm/nonmatchings/blb/LoadBLBHeader.s (0x800208B0),
+ * PC replacement for asm/nonmatchings/blb/GameState_LoadHeader.s (0x800208B0),
  * transcribed from the disassembly. Bootstraps the level: inits SPU defaults,
  * clears the GameState scratch fields, writes the 0x01234567 sentinels, reads
  * the first two GAME.BLB header sectors (0x1000 bytes) into the scratch buffer
@@ -29,7 +29,7 @@ extern u32  D_801FC400 asm("D_801FC400");
 /* PC BLB sector-read callback: the 3-arg reader the asset loader expects
  * (sectorOffset, sectorCount, dst). The decomp's BLB_ReadSectorsWrapper is a
  * MIPS-only 2-arg trampoline that relied on the caller pre-latching $a2=dst;
- * on PC cdecl that passthrough breaks, so LoadBLBHeader installs THIS proper
+ * on PC cdecl that passthrough breaks, so GameState_LoadHeader installs THIS proper
  * 3-arg wrapper instead (LevelDataContext.sector_read_callback @ +0x64). */
 static s32 port_blb_read_sectors(u32 sector, u32 count, u8 *dst) {
     return CdBLB_ReadSectors((u16)sector, (u16)count, dst);
@@ -42,7 +42,7 @@ static s32 port_blb_read_sectors(u32 sector, u32 count, u8 *dst) {
 extern void port_trace_map_add(void *host, unsigned size, unsigned psx_addr);
 #define PSX_BLB_READ_SECTORS_WRAPPER 0x80020848u
 
-void LoadBLBHeader(void *arg0) {
+void GameState_LoadHeader(void *arg0) {
     u8 *gs = (u8 *)arg0;
     u8 *buffer;
 

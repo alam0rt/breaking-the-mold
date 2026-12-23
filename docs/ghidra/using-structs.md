@@ -157,7 +157,7 @@ TileHeader* GetTileHeader(LevelDataContext *ctx) {
 
 **Original:**
 ```c
-void EntityTickLoop(void *gs) {
+void World_PlaceEntities(void *gs) {
     s32 entity = *(s32 *)((u8 *)gs + 0x1C);
     while (entity != 0) {
         // Process entity...
@@ -168,7 +168,7 @@ void EntityTickLoop(void *gs) {
 
 **After typing `gs` as `GameState *`:**
 ```c
-void EntityTickLoop(GameState *gs) {
+void World_PlaceEntities(GameState *gs) {
     Entity *entity = gs->entityTickList;
     while (entity != NULL) {
         // Process entity...

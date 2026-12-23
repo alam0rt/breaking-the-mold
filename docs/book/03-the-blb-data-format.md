@@ -319,10 +319,10 @@ game also stores the order in which to play it.
 
 | The piece | Doc / function | Address |
 |-----------|----------------|---------|
-| Header bootstrap (read 2 sectors) | `LoadBLBHeader` | `0x800208b0` |
+| Header bootstrap (read 2 sectors) | `GameState_LoadHeader` | `0x800208b0` |
 | Header in RAM (PAL) | — | `0x800AE3E0` |
 | BLB start sector | — | `0x146` (stored at `0x800A59F0`) |
-| Parse a level's primary block | `LevelDataParser` | `0x8007a62c` |
+| Parse a level's primary block | `LevelData_LoadLevel` | `0x8007a62c` |
 | Parse a tileset/map block's TOC | `LoadAssetContainer` | `0x8007b074` |
 | Find a sprite in a container sub-TOC | `FindSpriteInTOC` | `0x8007b968` |
 | Low-level CD read | `CdBLB_ReadSectors` | `0x80038ba0` |

@@ -4,7 +4,7 @@
  * pair, the same shape as the {argOffset, tickFn} pair BlbEntityVtable names
  * at +0x10/+0x14. The handler is invoked as fn(entity + adjust, eventId). */
 
-/* u32->u16 trampoline around CdBLB_ReadSectors. Installed by LoadBLBHeader
+/* u32->u16 trampoline around CdBLB_ReadSectors. Installed by GameState_LoadHeader
  * as the streaming-read callback in InitLevelDataContext so the asset
  * loader can call back into the CD layer with a stable signature. */
 INCLUDE_ASM("build/cxx", BLB_ReadSectorsWrapper); /* src/cxx/blb_basics.cc */
@@ -18,7 +18,7 @@ INCLUDE_ASM("build/cxx", InitEntityWithTable); /* src/cxx/blb_basics.cc */
  * the BLB heap, stashes the GameState ptr, writes the 0x01234567 sentinel
  * into GameState+0x12C, then hands off to InitLevelDataContext (with
  * BLB_ReadSectorsWrapper as the I/O callback) and SetSpriteTables. */
-INCLUDE_ASM("build/cxx", LoadBLBHeader); /* src/cxx/game_state_setup.cc */
+INCLUDE_ASM("build/cxx", GameState_LoadHeader); /* src/cxx/game_state_setup.cc */
 
 /* GameState teardown. Swaps the polymorphic vtable slot (+0x18) to
  * SimpleDestruct for cleanup, drops from update / Z-order / def lists, deletes
@@ -39,7 +39,7 @@ INCLUDE_ASM("build/cxx", RemoveFromUpdateQueue); /* src/cxx/blb_basics.cc */
  * live group through its virtual destructor (the 3 passed as a1 is gcc's hidden
  * "destroy and free" flag, not an event id), then frees and clears the array.
  */
-INCLUDE_ASM("build/cxx", RemoveFromZOrderList); /* src/cxx/blb.cc */
+INCLUDE_ASM("build/cxx", World_FreePalettes); /* src/cxx/blb.cc */
 
 /* Main per-frame entity tick driver (input is a GameState*). Walks the
  * update list at GameState+0x1C, dispatches each entity's tick vtable,
@@ -62,7 +62,7 @@ INCLUDE_ASM("build/cxx", World_Flush); /* src/cxx/blb.cc */
 /* Plain (no-camera) variant of the per-frame tick driver. Iterates the
  * GameState tick list at +0x1C, fetches the tick fn at vtable+0x14 and the
  * arg-offset at vtable+0x10, and invokes tick_fn(entity + offset). */
-INCLUDE_ASM("build/cxx", EntityTickLoop); /* src/cxx/blb.cc */
+INCLUDE_ASM("build/cxx", World_PlaceEntities); /* src/cxx/blb.cc */
 
 /* Per-frame entity render pass. If the dirty flag at +0x130 is set, copies
  * the queued backdrop RGB at +0x131..+0x133 into both GPU draw-env buffers
@@ -72,7 +72,7 @@ INCLUDE_ASM("build/cxx", RenderEntities); /* src/cxx/blb_basics.cc */
 
 /* Default destruct vtable entry. When dispatched with type 3 (the "request
  * kill" code used by DeferredEntityRemoval / World_Flush /
- * RemoveFromZOrderList) it stashes arg3/arg2 into the entity's +0x34/+0x38
+ * World_FreePalettes) it stashes arg3/arg2 into the entity's +0x34/+0x38
  * kill-request slots; for any other type it returns 0 with no effect. */
 INCLUDE_ASM("build/cxx", EntityDestructCallback); /* src/cxx/blb_basics.cc */
 
@@ -271,7 +271,7 @@ INCLUDE_ASM("build/cxx", InitPlayerSpawnPosition); /* src/cxx/blb_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitLayersAndTileState); /* src/cxx/level_layers.cc */
 
-INCLUDE_ASM("build/cxx", InitTileAttributeState); /* src/cxx/level_lists.cc */
+INCLUDE_ASM("build/cxx", GameState_LoadTileKinds); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", GameState_LoadObjects); /* src/cxx/level_lists.cc */
 

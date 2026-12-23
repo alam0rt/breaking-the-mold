@@ -123,7 +123,7 @@ Edit `CONFIG` table in `game_watcher.lua`:
 ### Watcher Categories
 ```lua
 watch_frame_state = true      -- Full state dumps each frame
-watch_entity_tick = true      -- EntityTickLoop tracking
+watch_entity_tick = true      -- World_PlaceEntities tracking
 watch_entity_callbacks = true -- Entity state changes
 watch_player = true           -- Player-specific tracking
 watch_animation = true        -- Sprite/animation changes
@@ -304,7 +304,7 @@ All addresses verified against Ghidra decompilation (SLES-01090):
 | `BLBHeader` | 0x800AE3E0 | Loaded BLB header (4KB) |
 | `EntityCallbackTable` | 0x8009D5F8 | 121 entity type callbacks |
 | `InitializeAndLoadLevel` | 0x8007D1D0 | Main level loader |
-| `EntityTickLoop` | 0x80020E1C | Main entity update |
+| `World_PlaceEntities` | 0x80020E1C | Main entity update |
 | `LoadAssetContainer` | 0x8007B074 | BLB asset loader |
 | `UploadAudioToSPU` | 0x8007C088 | SPU sample upload |
 

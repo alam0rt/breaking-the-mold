@@ -171,7 +171,7 @@ void Enemy_Setup(Entity* entity, EntityDef* def, s16 z) {
     entity->eventCallback = Enemy_OnEvent;
     entity->collisionMask = 4;  // Player collision
     SetupEntityScaleCallbacks(entity);
-    UpdateCollectibleTriggerZone(entity, def, z);
+    Enemy_TakeZoneColour(entity, def, z);
 }
 ```
 
@@ -407,7 +407,7 @@ void EntityDestructor_TypeN(Entity* entity, uint flags) {
 void EntityDestructor_DestroyAllChildEntities(Entity* entity, uint flags) {
     entity->vtable = 0x800104cc;
     RemoveEntityFromUpdateQueue(entity);
-    RemoveFromZOrderList(entity);
+    World_FreePalettes(entity);
     ClearEntityDefList(entity);
     FreeEntityLists(entity);
     
@@ -485,7 +485,7 @@ Enemies use a state machine pattern driven by the tick callback and event handle
 | State | Function | Address | Behavior |
 |-------|----------|---------|----------|
 | Patrol | `HoleMonkey_Idle` | 0x8003dd20 | Walk in direction, check edges |
-| Falling | `JumpMonkey2State_JumpA` | 0x8003de08 | Apply gravity, check ground |
+| Falling | `HoleMonkey_Jump` | 0x8003de08 | Apply gravity, check ground |
 | Death | `HoleMonkey_Land` | 0x8003defc | Spawn particles, destroy |
 | Idle Timer | `KloggState_Idle` | 0x8004e9f4 | Wait for timer, then activate |
 | Sprite | `KloggState_Hit` | 0x8004eac8 | Animation-only state |
@@ -780,7 +780,7 @@ a
        ├─ Checkpoint save/restore
        ├─ FUN_80081d0c()              - Spawn entities (alternate system)
        ├─ SpawnOnScreenEntities()     - Spawn from Asset 501
-       └─ EntityTickLoop()            - Update entity callbacks
+       └─ World_PlaceEntities()            - Update entity callbacks
 5. WaitForVBlankIfNeeded()       - VSync if needed
 6. RenderEntities()              - Draw all entities
 7. DrawSync(0)                   - Wait for GPU
@@ -839,7 +839,7 @@ void GameModeCallback(GameState* state) {
     
     // Entity processing (only if not paused)
     if (!state[0x190]) {
-        EntityTickLoop(state);           // Update all entities
+        World_PlaceEntities(state);           // Update all entities
         UpdateCameraPositionSmooth(state);     // Camera scroll
     }
 }
@@ -850,7 +850,7 @@ void GameModeCallback(GameState* state) {
 Iterates entity tick list and calls callbacks:
 
 ```c
-void EntityTickLoop(GameState* state) {
+void World_PlaceEntities(GameState* state) {
     Entity* entity = *(state + 0x1C);  // Tick list head
     
     while (entity != NULL) {
@@ -989,7 +989,7 @@ Full main loop with all discovered functions:
 | 4 | GameModeCallback | 0x8007e654 | Level coordinator |
 | 4a | └─ SpawnEntitiesAlternateSystem | 0x80081d0c | Spawn from 128-byte array |
 | 4b | └─ SpawnOnScreenEntities | 0x80024288 | Spawn from Asset 501 |
-| 4c | └─ EntityTickLoop | 0x80020b34 | Update entity callbacks |
+| 4c | └─ World_PlaceEntities | 0x80020b34 | Update entity callbacks |
 | 5 | WaitForVBlankIfNeeded | 0x8001352c | Conditional VSync |
 | 6 | RenderEntities | 0x80020e80 | Entity rendering |
 | 7 | DrawSync | PSY-Q | Wait for GPU |
@@ -1124,7 +1124,7 @@ Fields beyond the 128-byte base are entity-type-specific:
    AddToXPositionList(GameState, entity) @ 0x8002107c - X-sorted at +0x20
 
 5. TICK LOOP
-   EntityTickLoop (0x80020e1c)
+   World_PlaceEntities (0x80020e1c)
    └── For each entity in tick_list_head:
        └── entity->tickCallback(entity)
            ├── TickEntityAnimation() @ 0x8001d290
@@ -1291,12 +1291,12 @@ or hook the callback invocation to record:
 This captures ALL entity spawning with complete type information, allowing cross-reference
 with player interactions (pickups, collisions, etc.).
 
-## Entity Tick Loop (EntityTickLoop @ 0x80020e1c)
+## Entity Tick Loop (World_PlaceEntities @ 0x80020e1c)
 
 Called each frame from main loop:
 
 ```c
-void EntityTickLoop(GameState* state) {
+void World_PlaceEntities(GameState* state) {
     Entity* entity = state->entity_list;  // +0x1C
     
     while (entity != NULL) {
@@ -1317,7 +1317,7 @@ void EntityTickLoop(GameState* state) {
 | `InitEntityStruct` | 0x8001a0c8 | Zero and init 128-byte (0x80) base structure |
 | `InitEntityWithSprite` | 0x8001c868 | Full entity+sprite initialization |
 | `InitEntitySprite` | 0x8001c720 | Core entity sprite init |
-| `EntityTickLoop` | 0x80020e1c | Main update loop |
+| `World_PlaceEntities` | 0x80020e1c | Main update loop |
 | `EntityUpdateCallback` | 0x8001cb88 | Default entity tick callback |
 | `EntitySetState` | 0x8001eaac | State machine transitions |
 
@@ -1443,7 +1443,7 @@ Entities that move along predefined path data. Used for platforms, enemies, and 
 
 | Offset | Field | Description |
 |--------|-------|-------------|
-| +0x1C | tickListHead | Entity tick list (z-sorted, iterated by EntityTickLoop) |
+| +0x1C | tickListHead | Entity tick list (z-sorted, iterated by World_PlaceEntities) |
 | +0x20 | renderListHead | Entity render list (z-sorted, iterated by RenderEntities) |
 | +0x24 | updateQueueHead | Collision/update queue list |
 | +0x28 | entityDefListHead | Entity definition pool (raw defs from Asset 501) |

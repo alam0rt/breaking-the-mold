@@ -30,7 +30,7 @@ src/
 │   └── initialization.c          # System initialization
 │
 ├── blb/                          # BLB file handling @ 0x8007A9B0 - 0x8007B073
-│   ├── blb_header.c              # Header parsing (LoadBLBHeader @ 0x800208B0)
+│   ├── blb_header.c              # Header parsing (GameState_LoadHeader @ 0x800208B0)
 │   ├── blb_accessors.c           # Generic accessors (LevelData_MovieCount, GetLevelCount)
 │   ├── level_accessors.c         # Level-specific (StateAccessors.c @ 0x8007A9B0-0x8007ABCB)
 │   ├── movie_accessors.c         # Movie-specific (BLBHeaderAccessors.c @ 0x8007AE14-0x8007B073)
@@ -50,7 +50,7 @@ src/
 │
 ├── entities/                     # Entity system @ 0x80020E1C - 0x800250C8
 │   ├── entity_core.c             # Lists, Add/Remove functions
-│   ├── entity_tick.c             # EntityTickLoop @ 0x80020E1C, callbacks
+│   ├── entity_tick.c             # World_PlaceEntities @ 0x80020E1C, callbacks
 │   ├── entity_render.c           # RenderEntities @ 0x80020E80
 │   ├── entity_collision.c        # DispatchEventToCollidingEntity @ 0x800226F8, BBox overlap
 │   ├── entity_spawn.c            # LoadEntities @ 0x80024DC4, SpawnPlayer, RemapTypes @ 0x8008150C
@@ -151,8 +151,8 @@ Update documentation to reference new structure:
 
 1. **Binary Matching Requirement**: Any reorganization of source files MUST maintain exact binary matching (SHA1: 5a14b65cb44813bfed1ee53c6a3f4456bc230f97). Changing file paths changes linker order, which breaks matching.
 
-2. **Splat Subdirectory Support**: Splat DOES support subdirectories in segment names (e.g., `blb/LoadBLBHeader`). However:
-   - INCLUDE_ASM paths must match exactly: `INCLUDE_ASM("asm/pal/nonmatchings/blb/LoadBLBHeader", LoadBLBHeader)`
+2. **Splat Subdirectory Support**: Splat DOES support subdirectories in segment names (e.g., `blb/GameState_LoadHeader`). However:
+   - INCLUDE_ASM paths must match exactly: `INCLUDE_ASM("asm/pal/nonmatchings/blb/GameState_LoadHeader", GameState_LoadHeader)`
    - Object file paths in linker script will reflect the subdirectory structure
    - ALL files using INCLUDE_ASM must be updated when moving files
 

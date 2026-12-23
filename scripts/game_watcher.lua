@@ -25,7 +25,7 @@
 local CONFIG = {
     -- Master enable/disable for watcher categories
     watch_frame_state = false,      -- Full state dump each frame
-    watch_entity_tick = false,      -- EntityTickLoop breakpoint
+    watch_entity_tick = false,      -- World_PlaceEntities breakpoint
     watch_entity_callbacks = false, -- Individual entity callbacks
     watch_player = true,           -- Player-specific state changes
     watch_animation = false,        -- Sprite/animation changes
@@ -829,7 +829,7 @@ local function safe_breakpoint_handler(handler_name, handler_func)
     end
 end
 
--- Read complete GameState for replay (called at EntityTickLoop)
+-- Read complete GameState for replay (called at World_PlaceEntities)
 local function read_game_state_tick()
     local gs_base = ADDR.GameState
 
@@ -1006,7 +1006,7 @@ local function apply_boot_powerups()
     return false
 end
 
--- Called when EntityTickLoop starts - dump full frame state for replay
+-- Called when World_PlaceEntities starts - dump full frame state for replay
 local function on_entity_tick_loop(address, width, cause)
     -- ALWAYS try to apply boot powerups on first valid tick (regardless of watch settings)
     if not state.powerups_applied then
@@ -1383,8 +1383,8 @@ local function on_upload_audio(address, width, cause)
 end
 
 -- Called when InitLevelDataContext completes (CRITICAL: BLB header is now loaded and safe to modify)
--- This is called from LoadBLBHeader @ 0x800208B0 AFTER the header is read from disc
--- Call chain: main → InitGameState → LoadBLBHeader → InitLevelDataContext → [HERE]
+-- This is called from GameState_LoadHeader @ 0x800208B0 AFTER the header is read from disc
+-- Call chain: main → InitGameState → GameState_LoadHeader → InitLevelDataContext → [HERE]
 -- At this point: BLB header is in RAM, no videos have played, safe to patch level indices
 local function on_header_loaded(address, width, cause)
     print(string.format("[BP-BOOT] on_header_loaded fired @ 0x%08X", address))
@@ -1546,9 +1546,9 @@ local function setup_breakpoints()
 
     -- Set up boot-time level override guard
     -- This breakpoint fires AFTER InitLevelDataContext completes, when BLB header is safely loaded
-    -- Call chain: main → InitGameState @ 0x8007CD34 → LoadBLBHeader @ 0x800208B0 →
+    -- Call chain: main → InitGameState @ 0x8007CD34 → GameState_LoadHeader @ 0x800208B0 →
     --             InitLevelDataContext @ 0x8007A1BC → [return address]
-    -- Return address is 0x80020950 (inside LoadBLBHeader, right after jal InitLevelDataContext)
+    -- Return address is 0x80020950 (inside GameState_LoadHeader, right after jal InitLevelDataContext)
     -- Disassembly: 0x80020948: jal 0x8007a1bc
     --              0x8002094C: move a0,s1 (delay slot)
     --              0x80020950: clear a0  ← BREAKPOINT HERE
@@ -1563,7 +1563,7 @@ local function setup_breakpoints()
             CONFIG.boot_level_override.stage or 0))
         print("  [!] Setting breakpoint at InitLevelDataContext return (0x80020950)")
 
-        -- Breakpoint at return address in LoadBLBHeader (0x80020950 = offset +0xA0 from function start)
+        -- Breakpoint at return address in GameState_LoadHeader (0x80020950 = offset +0xA0 from function start)
         -- This is right after: jal InitLevelDataContext (0x80020948) + delay slot (0x8002094C)
         state.breakpoints.header_loaded = PCSX.addBreakpoint(
             0x80020950, 'Exec', 4,
@@ -1572,19 +1572,19 @@ local function setup_breakpoints()
     end
     --]]
 
-    -- EntityTickLoop - main game tick (full state dump)
+    -- World_PlaceEntities - main game tick (full state dump)
     -- Also needed for boot powerup application even if not watching frames
     local need_tick_loop = CONFIG.watch_frame_state or CONFIG.boot_all_powerups or 
                            (CONFIG.boot_powerups and next(CONFIG.boot_powerups))
     if need_tick_loop then
         state.breakpoints.tick_loop = PCSX.addBreakpoint(
             ADDR.FN_EntityTickLoop, 'Exec', 4,
-            'EntityTickLoop', safe_breakpoint_handler('EntityTickLoop', on_entity_tick_loop)
+            'World_PlaceEntities', safe_breakpoint_handler('World_PlaceEntities', on_entity_tick_loop)
         )
         if CONFIG.watch_frame_state then
-            print("  [x] Frame state capture (EntityTickLoop)")
+            print("  [x] Frame state capture (World_PlaceEntities)")
         else
-            print("  [x] EntityTickLoop (for boot powerups only)")
+            print("  [x] World_PlaceEntities (for boot powerups only)")
         end
     end
 
