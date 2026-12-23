@@ -288,7 +288,7 @@ void ClockPlatform::Tick() {
 }
 
 void ClockPlatform::GrowTick() {
-    SetSize(baseScaleX + size / 30);
+    SetBaseScale(baseScaleX + size / 30);
     Entity::Update();
     if (baseScaleX >= size) {
         PlaceHand();
@@ -296,7 +296,7 @@ void ClockPlatform::GrowTick() {
         hand->SetFrame(0);
         hand->SetLoops(0);
         hand->ctx->visible = 1;
-        SetSize(size);
+        SetBaseScale(size);
         SetTick((TickFn)&ClockPlatform::Tick);
         SetEvent((EventFn)&ClockPlatform::OnEvent);
     }
@@ -377,7 +377,7 @@ void ClockPlatform::Idle() {
 }
 void ClockPlatform::Grow() {
     Play(FX_OBJECT_REAPPEAR);
-    SetSize(0);
+    SetBaseScale(0);
     ctx->visible = 1;
     if (points) SetRender((TickFn)&Platform::MoveTimed);
     SetEvent(0);
@@ -385,7 +385,7 @@ void ClockPlatform::Grow() {
 }
 void ClockPlatform::PlaceHand() {
     if (hand) {
-        if (PlainScaleX() != 0xC000) {
+        if (PlainScaleX(this) != 0xC000) {
             hand->x = x + at.x;
             hand->y = y + at.y;
         } else {

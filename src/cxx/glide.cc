@@ -292,7 +292,7 @@ void Glide::Die() {
     SetSprite(SPR_SUB_DIE, 1);
     rotation = angle;
     SetLoops(0);
-    SetQueued((TickFn)&Glide::EndLevel);
+    QueueState((TickFn)&Glide::EndLevel);
 }
 
 void Glide::EndLevel() {

@@ -245,13 +245,13 @@ void Staff::Idle() {
     SetTick((TickFn)&Staff::Tick);
     SetEvent((EventFn)&Staff::OnCountEvent);
     SetSprite(SPR_BOSS_WIZARD_IDLE_LIGHTNING_01, 1);
-    SetQueued((TickFn)&Staff::Attack);
+    QueueState((TickFn)&Staff::Attack);
 }
 void Staff::Attack() {
     SetTick((TickFn)&Staff::Tick);
     SetEvent((EventFn)&Staff::OnEndEvent);
     SetSprite(SPR_BOSS_WIZARD_ATTACK_LIGHTNING_01, 1);
-    SetQueued((TickFn)&Staff::AttackWait);
+    QueueState((TickFn)&Staff::AttackWait);
 }
 void Staff::AttackWait() {
     timer = 0x19;
@@ -260,7 +260,7 @@ void Staff::AttackWait() {
     SetLastFrame(frame);
     SetLoops(0);
     ctx->visible = 0;
-    SetQueued((TickFn)&Staff::Light);
+    QueueState((TickFn)&Staff::Light);
 }
 void Staff::Light() {
     harm = 2;
@@ -278,7 +278,7 @@ void Staff::Light() {
     SetSprite(SPR_WIZARD_LIGHT, 1);
     SetLastFrame(0);
     SetLoops(0);
-    SetQueued((TickFn)&Staff::Resume);
+    QueueState((TickFn)&Staff::Resume);
 }
 void Staff::Resume() {
     if (skull) {
@@ -290,7 +290,7 @@ void Staff::Resume() {
     SetEvent((EventFn)&Staff::OnEndEvent);
     SetSprite(SPR_BOSS_WIZARD_ATTACK_RESUME_01, 1);
     count = 5;
-    SetQueued((TickFn)&Staff::Idle);
+    QueueState((TickFn)&Staff::Idle);
 }
 void Staff::Hit() {
     GoHome();
@@ -298,7 +298,7 @@ void Staff::Hit() {
     SetEvent((EventFn)&Staff::OnEndEvent);
     SetSprite(SPR_BOSS_WIZARD_HIT_LIGHTNING_01, 1);
     count = 4;
-    SetQueued((TickFn)&Staff::Idle);
+    QueueState((TickFn)&Staff::Idle);
 }
 MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, mageSprites) {
     voice = -1;
@@ -441,7 +441,7 @@ void MonkeyMage::Idle() {
     SetTick((TickFn)&MonkeyMage::Tick);
     SetEvent((EventFn)&MonkeyMage::OnIdleEvent);
     SetSprite(SPR_WIZARD_IDLE_01, 1);
-    SetQueued((TickFn)&MonkeyMage::Attack);
+    QueueState((TickFn)&MonkeyMage::Attack);
     SetOnExit((TickFn)&MonkeyMage::StopVoice);
 }
 void MonkeyMage::StopVoice() {
@@ -460,7 +460,7 @@ void MonkeyMage::Attack() {
     SetTick((TickFn)&MonkeyMage::Tick);
     SetEvent((EventFn)&MonkeyMage::OnEndEvent);
     SetSprite(SPR_WIZARD_ATTACK_01, 1);
-    SetQueued((TickFn)&MonkeyMage::Idle);
+    QueueState((TickFn)&MonkeyMage::Idle);
 }
 void MonkeyMage::Hit() {
     Point pos;
@@ -472,7 +472,7 @@ void MonkeyMage::Hit() {
     SetTick((TickFn)&MonkeyMage::Tick);
     SetEvent((EventFn)&MonkeyMage::OnEndEvent);
     SetSprite(SPR_WIZARD_HIT_01, 1);
-    SetQueued((TickFn)&MonkeyMage::Recover);
+    QueueState((TickFn)&MonkeyMage::Recover);
 }
 void MonkeyMage::Dying() {
     BossBeaten(g_pGameState, level);
@@ -488,7 +488,7 @@ void MonkeyMage::Dying() {
     SetRender((TickFn)&DeathSmoke::MovePath);
     SetSprite(SPR_WIZARD_DIE_01, 1);
     falls = 0;
-    SetQueued((TickFn)&MonkeyMage::Gone);
+    QueueState((TickFn)&MonkeyMage::Gone);
 }
 void MonkeyMage::Gone() {
     ctx->visible = 0;
@@ -502,14 +502,14 @@ void MonkeyMage::Gone() {
         g_pGameState->canPause = 0;
         g_pGameState->AddTicking(new FadeOverlay);
     }
-    if (falls >= 6) SetQueued((TickFn)&MonkeyMage::Beaten);
-    else if (falls & 1) SetQueued((TickFn)&MonkeyMage::FallBack);
-    else SetQueued((TickFn)&MonkeyMage::FallFront);
+    if (falls >= 6) QueueState((TickFn)&MonkeyMage::Beaten);
+    else if (falls & 1) QueueState((TickFn)&MonkeyMage::FallBack);
+    else QueueState((TickFn)&MonkeyMage::FallFront);
 }
 void MonkeyMage::FallBack() {
     voice = Play(FX_BOSS_WIZARD_FALL_BACK);
     g_pGameState->ChangeDepth(ctx, 900);
-    SetSize(0x10000);
+    SetBaseScale(0x10000);
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     ctx->visible = 1;
@@ -521,12 +521,12 @@ void MonkeyMage::FallBack() {
     step = 0;
     path = mageFallBackPath;
     SetRender((TickFn)&MonkeyMage::Follow);
-    SetQueued((TickFn)&MonkeyMage::Gone);
+    QueueState((TickFn)&MonkeyMage::Gone);
 }
 void MonkeyMage::FallFront() {
     voice = Play(FX_BOSS_WIZARD_FALL_FRONT);
     g_pGameState->ChangeDepth(ctx, 2000);
-    SetSize(0x20000);
+    SetBaseScale(0x20000);
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     ctx->visible = 1;
@@ -538,7 +538,7 @@ void MonkeyMage::FallFront() {
     step = 0;
     path = mageFallPath;
     SetRender((TickFn)&MonkeyMage::Follow);
-    SetQueued((TickFn)&MonkeyMage::Gone);
+    QueueState((TickFn)&MonkeyMage::Gone);
 }
 void MonkeyMage::Beaten() {
     g_pGameState->nextLevel = level;
@@ -621,7 +621,6 @@ void GlennYntis::IdleTick() {
 s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
     s32 result;
     Point pos;
-    Rect unused;
     if (ev == EV_SHOT) {
         pos.x = from->x;
         pos.y = from->Y();
@@ -643,7 +642,6 @@ s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
 s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
-    Rect a, b;
     if (ev == EV_SHOT) {
         u32 image;
         pos.x = from->X();
@@ -674,7 +672,6 @@ s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
 s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
-    Rect a, b;
     if (ev == EV_SHOT) {
         pos.x = from->X();
         pos.y = from->Y();
@@ -776,7 +773,7 @@ void GlennYntis::ShotLow() {
     SetSprite(SPR_BOSS_YNT_AGRO_1, 1);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_START);
     loops = 3;
-    SetQueued((TickFn)&GlennYntis::Attacks);
+    QueueState((TickFn)&GlennYntis::Attacks);
 }
 void GlennYntis::ShotHigh() {
     voice = Play(FX_BOSS_YNT_IDLE_02);
@@ -785,7 +782,7 @@ void GlennYntis::ShotHigh() {
     SetSprite(SPR_YNT_HIT_1, 1);
     loops = 0;
     repeats = 0;
-    SetQueued((TickFn)&GlennYntis::Idle);
+    QueueState((TickFn)&GlennYntis::Idle);
     SetOnExit((TickFn)&GlennYntis::StopHitSound);
 }
 void GlennYntis::StopHitSound() {
@@ -798,24 +795,24 @@ void GlennYntis::Hurt() {
     SetSprite(SPR_YNT_HIT_2, 1);
     loops = 0;
     repeats = 0;
-    SetQueued((TickFn)&GlennYntis::Attacks);
+    QueueState((TickFn)&GlennYntis::Attacks);
 }
 void GlennYntis::Attacks() {
     repeats = 5 - g_pPlayerState->bossHP;
     PickAttack();
-    SetQueued((TickFn)&GlennYntis::Idle);
+    QueueState((TickFn)&GlennYntis::Idle);
 }
 void GlennYntis::AfterIdle() {
     repeats = 0;
     PickAttack();
-    SetQueued((TickFn)&GlennYntis::Idle);
+    QueueState((TickFn)&GlennYntis::Idle);
 }
 void GlennYntis::PickAttack() {
     u32 r = rand() & 7;
     if (r < 3) SetState((TickFn)&GlennYntis::AttackB);
     else if (r < 6) SetState((TickFn)&GlennYntis::AttackA);
     else SetState((TickFn)&GlennYntis::AttackC);
-    SetQueued((TickFn)&GlennYntis::Idle);
+    QueueState((TickFn)&GlennYntis::Idle);
 }
 void GlennYntis::AttackA() {
     SetEvent((EventFn)&GlennYntis::OnAttackEvent);
@@ -843,7 +840,7 @@ void GlennYntis::Dying() {
     SetTick((TickFn)&GlennYntis::Tick);
     SetSprite(SPR_YNT_DIE, 1);
     SetRender(0);
-    SetQueued((TickFn)&GlennYntis::Beaten);
+    QueueState((TickFn)&GlennYntis::Beaten);
 }
 void GlennYntis::Beaten() {
     g_pGameState->nextLevel = level;
@@ -861,7 +858,7 @@ ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, shrineySprites) {
     y = WorldY();
     scaleX = 0x10000;
     scaleY = 0x10000;
-    SetSize(0x10000);
+    SetBaseScale(0x10000);
     SetXform(0);
     SetYform(0);
     level = spawn->group;
@@ -993,14 +990,14 @@ void ShrineyGuard::WindUpTwice() {
     SetSprite(SPR_SHRINEY_GUARD_LOOP_LINK, 1);
     loops = 2;
     LOOP_BETWEEN_MARKS(this, FX_GUM_PIERCE_DN);
-    SetQueued((TickFn)&ShrineyGuard::WindUp);
+    QueueState((TickFn)&ShrineyGuard::WindUp);
 }
 void ShrineyGuard::Spit() {
     SetEvent((EventFn)&ShrineyGuard::OnLoopEvent);
     loops = 0;
     SetTick((TickFn)&ShrineyGuard::Tick);
     SetSprite(SPR_SHRINEY_GUARD_IDLE, 1);
-    SetQueued((TickFn)&ShrineyGuard::Choose);
+    QueueState((TickFn)&ShrineyGuard::Choose);
 }
 void ShrineyGuard::Roll() {
     SetEvent((EventFn)&ShrineyGuard::OnRollEvent);
@@ -1019,7 +1016,7 @@ void ShrineyGuard::Stop() {
     SetTick((TickFn)&ShrineyGuard::Tick);
     SetSprite(SPR_SHRINEY_GUARD_READY, 1);
     SetRender(0);
-    SetQueued((TickFn)&ShrineyGuard::Choose);
+    QueueState((TickFn)&ShrineyGuard::Choose);
 }
 void ShrineyGuard::Hurt() {
     stun = 5;
@@ -1030,7 +1027,7 @@ void ShrineyGuard::Hurt() {
     SetTick((TickFn)&ShrineyGuard::StunTick);
     SetSprite(SPR_SHRINEY_GUARD_LOOP_START, 1);
     SetRender(0);
-    SetQueued((TickFn)&ShrineyGuard::NextRoll);
+    QueueState((TickFn)&ShrineyGuard::NextRoll);
 }
 void ShrineyGuard::Dying() {
     BossBeaten(g_pGameState, level);
@@ -1042,7 +1039,7 @@ void ShrineyGuard::Dying() {
     SetSprite(SPR_SHRINEY_GUARD_DEATH, 1);
     SetRender(0);
     SetLoops(0);
-    SetQueued((TickFn)&ShrineyGuard::Beaten);
+    QueueState((TickFn)&ShrineyGuard::Beaten);
 }
 void ShrineyGuard::Beaten() {
     g_pGameState->nextLevel = level;
@@ -1057,7 +1054,7 @@ JoeHeadJoe::JoeHeadJoe(SpawnDef *s) : Enemy(s, joeSprites) {
     y = WorldY();
     scaleX = 0x10000;
     scaleY = 0x10000;
-    SetSize(0x10000);
+    SetBaseScale(0x10000);
     SetXform(0);
     SetYform(0);
     level = spawn->group;
@@ -1091,7 +1088,7 @@ void JoeHeadJoe::Tick() {
         Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         g_pGameState->Add(burst);
-        g_pGameState->AddTicking(new SmokeRing(ToWorldX(pos.x), ToWorldY(pos.y), 0x3D3, baseScaleX));
+        g_pGameState->AddTicking(new SmokeRing(TransformX(pos.x), TransformY(pos.y), 0x3D3, baseScaleX));
     }
     DropFarAway();
 }
@@ -1214,7 +1211,7 @@ void JoeHeadJoe::Turn() {
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
     SetSprite(SPR_BOSS_JOEHEAD_TURN, 1);
-    SetQueued((TickFn)&JoeHeadJoe::Idle);
+    QueueState((TickFn)&JoeHeadJoe::Idle);
 }
 void JoeHeadJoe::Hit() {
     walking = 0;
@@ -1222,7 +1219,7 @@ void JoeHeadJoe::Hit() {
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
     SetSprite(SPR_BOSS_JOEHEAD_HIT, 1);
-    SetQueued((TickFn)&JoeHeadJoe::Walk);
+    QueueState((TickFn)&JoeHeadJoe::Walk);
 }
 
 void JoeHeadJoe::Walk() {
@@ -1247,7 +1244,7 @@ void JoeHeadJoe::Walk() {
         SetTick((TickFn)&JoeHeadJoe::Tick);
         SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
         SetSprite(SPR_BOSS_JOEHEAD_WALK, 1);
-        SetQueued((TickFn)&JoeHeadJoe::Idle);
+        QueueState((TickFn)&JoeHeadJoe::Idle);
         voice = Play(FX_SKULL_GRUNT_01);
         SetOnExit((TickFn)&JoeHeadJoe::WalkVoiceOver);
     }
@@ -1258,14 +1255,14 @@ void JoeHeadJoe::RollBall() {
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
     SetSprite(SPR_BOSS_JOEHEAD_ATTACK_1, 1);
-    SetQueued((TickFn)&JoeHeadJoe::Idle);
+    QueueState((TickFn)&JoeHeadJoe::Idle);
 }
 void JoeHeadJoe::ThrowBall() {
     walking = 0;
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
     SetSprite(SPR_BOSS_JOEHEAD_ATTACK_2, 1);
-    SetQueued((TickFn)&JoeHeadJoe::Idle);
+    QueueState((TickFn)&JoeHeadJoe::Idle);
 }
 void JoeHeadJoe::Dying() {
     BossBeaten(g_pGameState, level);
@@ -1274,7 +1271,7 @@ void JoeHeadJoe::Dying() {
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnDyingEvent);
     SetSprite(SPR_BOSS_JOEHEAD_DIE, 1);
-    SetQueued((TickFn)&JoeHeadJoe::Beaten);
+    QueueState((TickFn)&JoeHeadJoe::Beaten);
 }
 /* Joe-Head-Joe's despite the name: Klogg's voice is at 110. */
 void JoeHeadJoe::Beaten() {
@@ -1311,7 +1308,7 @@ void Klogg::Burst(s16 dx, s16 dy) {
     Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
     burst->ctx->SetBlend(1);
     g_pGameState->Add(burst);
-    g_pGameState->AddTicking(new SmokeRing(ToWorldX(pos.x), ToWorldY(pos.y), 0x3D3, baseScaleX));
+    g_pGameState->AddTicking(new SmokeRing(TransformX(pos.x), TransformY(pos.y), 0x3D3, baseScaleX));
 }
 void Klogg::Tick() {
     PanVoice(voice);
@@ -1451,7 +1448,7 @@ void Klogg::Throw() {
     if (kind == 1) g_pGameState->Add(new SplitBall(SPR_BOSS_KLOGG_DROP_BAD, x + 0x30, y - 0x20, 1));
     else if (kind == 2) g_pGameState->Add(new SplitBall(SPR_BOSS_KLOGG_DROP_GOOD, x + 0x30, y - 0x20, 0));
     SetRender(0);
-    SetQueued((TickFn)&Klogg::Move);
+    QueueState((TickFn)&Klogg::Move);
     move++;
     if (kloggMoves[stage][move].left == 3) move = 0;
     SetTick((TickFn)&Klogg::Tick);
@@ -1463,7 +1460,7 @@ void Klogg::Move() {
     SetTick((TickFn)&Klogg::Tick);
     SetEvent((EventFn)&Klogg::OnEvent);
     SetSprite(SPR_KLOGG_IDLE_1, 1);
-    SetQueued((TickFn)&Klogg::Throw);
+    QueueState((TickFn)&Klogg::Throw);
 }
 void Klogg::Idle() {
     timer = 180;
@@ -1471,14 +1468,14 @@ void Klogg::Idle() {
     SetTick((TickFn)&Klogg::IdleTick);
     SetEvent((EventFn)&Klogg::OnEvent);
     SetSprite(SPR_KLOGG_IDLE_1, 1);
-    SetQueued((TickFn)&Klogg::Move);
+    QueueState((TickFn)&Klogg::Move);
 }
 void Klogg::Hit() {
     SetRender(0);
     SetTick((TickFn)&Klogg::Tick);
     SetEvent((EventFn)&Klogg::OnEndEvent);
     SetSprite(SPR_KLOGG_HIT, 1);
-    SetQueued((TickFn)&Klogg::Move);
+    QueueState((TickFn)&Klogg::Move);
 }
 void Klogg::Dying() {
     BossBeaten(g_pGameState, level);
@@ -1487,7 +1484,7 @@ void Klogg::Dying() {
     SetTick((TickFn)&Klogg::Tick);
     SetSprite(SPR_KLOGG_DIE, 1);
     SetRender(0);
-    SetQueued((TickFn)&Klogg::Beaten);
+    QueueState((TickFn)&Klogg::Beaten);
 }
 /* Klogg's despite the name. */
 void Klogg::Beaten() {

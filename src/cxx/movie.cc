@@ -25,12 +25,12 @@ u32 *slices[2] asm("D_800A5A24") = {0, 0};
 s32 codeBuffer asm("D_800A5A2C") = 0;
 u32 *codes[2] asm("D_800A5A30") = {0, 0};
 s32 screen asm("D_800A5A38") = 0;
-VramRect slice asm("D_800A5A3C") = {0, 0, 0, 0};
+SonyRect slice asm("D_800A5A3C") = {0, 0, 0, 0};
 u8 *work asm("D_800A5A44") = 0;
 /* The same as slice. Our assembler would take the address of a small variable
    from $gp, which the original one never does. */
-extern VramRect sliceInMemory;
-extern VramRect areas[2] asm("D_8009B4CC");
+extern SonyRect sliceInMemory;
+extern SonyRect areas[2] asm("D_8009B4CC");
 extern u8 musicVolume asm("D_800A6080");
 extern s32 streamPending asm("D_800ACB78");
 
@@ -58,8 +58,8 @@ s32 VSync(s32 mode);
 void SetDispMask(s32 on);
 DispEnv *SetDefDispEnv(DispEnv *env, s32 x, s32 y, s32 w, s32 h);
 DispEnv *PutDispEnv(DispEnv *env);
-s32 ClearImage(VramRect *r, u8 red, u8 green, u8 blue);
-s32 LoadImage(VramRect *r, u32 *p);
+s32 ClearImage(SonyRect *r, u8 red, u8 green, u8 blue);
+s32 LoadImage(SonyRect *r, u32 *p);
 void SeekAndStartCDRead(CdLoc *loc);
 void InitMovieDecoder(CdLoc *loc, void (*f)());
 void InitMovieStreamingBuffers(s16 height, u8 colour24, u8 second);
@@ -74,7 +74,7 @@ void WaitForDecodeBufferSync();
 s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
     DispEnv env;
     CdFile file;
-    VramRect r;
+    SonyRect r;
     CdLoc loc;
     u8 completed = 1;
     u8 held = (u16)PadRead(1) != 0;
@@ -162,7 +162,7 @@ s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
 
 s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
     DispEnv env;
-    VramRect r;
+    SonyRect r;
     u32 pad;
     s32 any;
     u8 first = 1;
@@ -358,7 +358,7 @@ void MovieFrameDecodeCallback() {
         streamPending = 0;
     }
     s32 old = sliceBuffer;
-    VramRect r = sliceInMemory;
+    SonyRect r = sliceInMemory;
     sliceBuffer = sliceBuffer == 0;
     slice.x += slice.w;
     if (slice.x < areas[screen].x + areas[screen].w) {
@@ -393,7 +393,7 @@ u32 *GetNextStreamSector() {
     }
     if (header->frame >= lastFrame) finished = 1;
     if (frameWidth != header->width || frameHeight != header->height) {
-        VramRect r;
+        SonyRect r;
         r.x = 0;
         r.y = 0;
         r.w = 0x1E0;
@@ -433,7 +433,7 @@ void WaitForDecodeBufferSync() {
 
 void SetMovieDisplayEnvironment() {
     DispEnv env;
-    VramRect r;
+    SonyRect r;
     VSync(0);
     SetDefDispEnv(&env, 0, 0, 0x140, 0x100);
     env.isrgb24 = 0;

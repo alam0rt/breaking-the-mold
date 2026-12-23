@@ -250,7 +250,7 @@ void Phoenix::Turn() {
     SetFlipX(2);
     SetSprite(SPR_PROJECTILE_PHOENIX_TURN, 1);
     SetEvent((EventFn)&Phoenix::OnTurnEvent);
-    SetQueued((TickFn)&Phoenix::Fly);
+    QueueState((TickFn)&Phoenix::Fly);
 }
 DartShot::DartShot(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_UNNAMED_DART, 0x3C8, px, py, 0) {
     SetRender((TickFn)&DartShot::Move);
@@ -317,7 +317,7 @@ void TimedShot::GoOut() {
     straight = 0xFF;
     SetSprite(SPR_UNNAMED_SHOT_END, 1);
     SetEvent((EventFn)&TimedShot::OnEndEvent);
-    SetQueued((TickFn)&TimedShot::Vanish);
+    QueueState((TickFn)&TimedShot::Vanish);
 }
 void TimedShot::Vanish() {
     ctx->visible = 0;
@@ -391,19 +391,19 @@ void BadDog::ShotA() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT_3, 1);
-    SetQueued((TickFn)&BadDog::Idle);
+    QueueState((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotB() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT, 1);
-    SetQueued((TickFn)&BadDog::Idle);
+    QueueState((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotC() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT_2, 1);
-    SetQueued((TickFn)&BadDog::Idle);
+    QueueState((TickFn)&BadDog::Idle);
 }
 void BadDog::Idle() {
     SetRender((TickFn)&BadDog::Chase);
@@ -422,7 +422,7 @@ void BadDog::Bite() {
     SetRender((TickFn)&BadDog::Chase);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_BITE, 1);
-    SetQueued((TickFn)&BadDog::Idle);
+    QueueState((TickFn)&BadDog::Idle);
 }
 AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Entity(SPR_PROJECTILE_NORMAL_BALL, 0x3DE, px, py, 0) {
     allocSize = 100;
@@ -552,7 +552,7 @@ WillieShot::WillieShot(s16 px, s16 py, u8 left) : Entity(SPR_PROJECTILE_SUPER_WI
     ctx->seeThrough = 0;
 }
 void WillieShot::Tick() {
-    SetSize(baseScaleX + 0x270);
+    SetBaseScale(baseScaleX + 0x270);
     Entity::Update();
     bx0 = (box.l * baseScaleX) >> 16;
     by0 = (box.t * baseScaleY) >> 16;
@@ -634,14 +634,14 @@ void RoundBall::Start() {
     SetSprite(SPR_BOSS_JOEHEAD_EYEBALLS, 1);
     SetEvent((EventFn)&RoundBall::OnEndEvent);
     SetTick((TickFn)&RoundBall::Tick);
-    SetQueued((TickFn)&RoundBall::Roll);
+    QueueState((TickFn)&RoundBall::Roll);
 }
 void RoundBall::Roll() {
     voice = Play(FX_BOSS_HEAD_EYE_ROLL);
     SetSprite(SPR_BOSS_JOEHEAD_EYE_ROLL, 1);
     SetEvent((EventFn)&RoundBall::OnNothing);
     SetTick((TickFn)&RoundBall::RollTick);
-    SetQueued((TickFn)&RoundBall::Burst);
+    QueueState((TickFn)&RoundBall::Burst);
     SetOnExit((TickFn)&RoundBall::StopSound);
 }
 void RoundBall::StopSound() {
@@ -652,7 +652,7 @@ void RoundBall::Burst() {
     SetSprite(SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
     SetEvent((EventFn)&RoundBall::OnEndEvent);
     SetTick((TickFn)&RoundBall::Tick);
-    SetQueued((TickFn)&RoundBall::Hide);
+    QueueState((TickFn)&RoundBall::Hide);
 }
 void RoundBall::Hide() {
     ctx->visible = 0;
@@ -704,13 +704,13 @@ void SpecialBall::Start() {
     SetTick((TickFn)&SpecialBall::Tick);
     SetEvent((EventFn)&SpecialBall::OnHitEvent);
     SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
-    SetQueued((TickFn)&SpecialBall::Burst);
+    QueueState((TickFn)&SpecialBall::Burst);
 }
 void SpecialBall::Burst() {
     SetTick((TickFn)&SpecialBall::PlainTick);
     SetEvent((EventFn)&SpecialBall::OnEndEvent);
     SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
-    SetQueued((TickFn)&SpecialBall::Gone);
+    QueueState((TickFn)&SpecialBall::Gone);
 }
 
 void SpecialBall::Gone() {

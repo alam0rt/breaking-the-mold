@@ -9,6 +9,10 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
+/* UNRESOLVED mid-function label 0x80018d4c (splat left it un-named);
+ * faithful behaviour is a bare return. */
+static void unresolved_80018d4c(void) {}
+
 extern char BLBEntityDestroyCallback_2758[];
 extern char BeamEffectDespawnEvent[];
 extern char BeamEffectRenderCallback[];
@@ -17,6 +21,8 @@ extern char DestroyBoxClay[];
 extern char DestroyCheckpointFlag[];
 extern char DestroyClayPickup[];
 extern char DestroyCompoundEntity[];
+extern char DestroyEntity[];
+extern char DestroyEntityAndFreeMemory[];
 extern char DestroyEntityAndFreeResources[];
 extern char DestroyEntityWithChildRemoval[];
 extern char DestroyEntityWithData[];
@@ -127,9 +133,15 @@ extern char EntityDestroyWithFreeCallback3[];
 extern char EntityDestroyWithFreeCallback4[];
 extern char EntityDestroy_SmallClayballHelper[];
 extern char EntityDestructor_DestroyAllChildEntities[];
+extern char EntityDestructor_FreeMultiAlloc[];
 extern char EntityDestructor_FreeResourceAt24[];
+extern char EntityDestructor_FreeResourceType2[];
+extern char EntityDestructor_FreeResourceType3[];
+extern char EntityDestructor_FreeWithChildRef[];
 extern char EntityDestructor_RemoveFromRenderList[];
+extern char EntityDestructor_Simple[];
 extern char EntityDestructor_Simple13[];
+extern char EntityDestructor_Simple2[];
 extern char EntityDestructor_Type0[];
 extern char EntityDestructor_Type1[];
 extern char EntityDestructor_Type2[];
@@ -161,6 +173,11 @@ extern char FinnNoopCallback_8007050C[];
 extern char FinnRenderCallback_ProjectToScreen[];
 extern char FinnSubentityDestroyCallback_Simple[];
 extern char FlushDepthBucketsGlobal[];
+extern char FreeResourceType4[];
+extern char FreeTextureResource[];
+extern char FreeWithCallback[];
+extern char GameStateEmpty1[];
+extern char GameStateEmpty2[];
 extern char GenericEntityDestroyCallback[];
 extern char HaloPickup_Flush[];
 extern char Highlight_Destroy[];
@@ -181,6 +198,7 @@ extern char MenuButton_Destroy[];
 extern char MenuDeactivateButton[];
 extern char MenuDeactivateLevelSelectButton[];
 extern char MenuDeactivateSkullIconButton[];
+extern char MenuEntityDestroyCallback[];
 extern char Menu_CycleOptionAndPlaySound[];
 extern char Menu_DecrementAndPlaySound[];
 extern char Menu_DecrementCounter[];
@@ -197,6 +215,8 @@ extern char MonkeyMagePartDestroyCallback[];
 extern char MonkeyMagePlatformDestroyCallback[];
 extern char MonkeyMageSimpleDestroyCallback[];
 extern char MultiPartEntityRenderTick[];
+extern char NopStub_800207d4[];
+extern char NopStub_800207dc[];
 extern char NopStub_80038968[];
 extern char NopStub_80038970[];
 extern char NopStub_80041424[];
@@ -224,6 +244,7 @@ extern char PasswordDigitSelectInactive[];
 extern char PasswordDisplay_Destroy[];
 extern char PasswordSubmitEventHandler[];
 extern char PathEntity_Place[];
+extern char Placed_Flush[];
 extern char Placed_Place[];
 extern char PlayerBird_Destroy[];
 extern char PoleFront_Destroy[];
@@ -234,6 +255,10 @@ extern char RenderRippleExpandEffect[];
 extern char RenderRopeSegments[];
 extern char RenderRotatedTexturedQuad[];
 extern char RenderSpotlightBeamEffect[];
+extern char RenderSpriteOrScaledQuad[];
+extern char RenderTilemapLayerWithScroll[];
+extern char RenderTilemapPrimitivesWithBounds[];
+extern char RenderTilemapWithWrapAround[];
 extern char RenderVRAMSlotOverlay[];
 extern char Render_RotatingStarEffect[];
 extern char ResultDigit_Destroy[];
@@ -248,12 +273,178 @@ extern char SliderButton_Destroy[];
 extern char SoundEmitterDestroyCallback[];
 extern char SoundEntityDestroyCallback[];
 extern char SpecialEntityDestroyCallback_2120[];
+extern char SubmitPrimitiveBufferToGPU[];
 extern char TriggerFadeTransition[];
 extern char UpdateAndUploadSpriteToVRAM[];
 extern char UpdateEntityRender[];
 extern char UpdateEntityScreenPosition[];
 extern char UploadEntityTextureIfDirty[];
 extern char World_Flush[];
+
+void *D_80010344[4] = {
+    0,
+    0,
+    0,
+    (void *)SubmitPrimitiveBufferToGPU
+};
+
+void *D_80010354[4] = {
+    0,
+    0,
+    0,
+    (void *)RenderTilemapWithWrapAround
+};
+
+void *D_80010364[4] = {
+    0,
+    0,
+    0,
+    (void *)RenderTilemapPrimitivesWithBounds
+};
+
+void *D_80010374[4] = {
+    0,
+    0,
+    0,
+    (void *)RenderTilemapLayerWithScroll
+};
+
+void *D_80010384[6] = {
+    0,
+    0,
+    0,
+    (void *)RenderSpriteOrScaledQuad,
+    0,
+    (void *)FreeTextureResource
+};
+
+void *D_8001039C[4] = {
+    0,
+    0,
+    0,
+    (void *)unresolved_80018d4c  /* UNRESOLVED 0x80018d4c */
+};
+
+void *D_800103AC[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_FreeWithChildRef,
+    0,
+    (void *)UpdateEntityRender,
+    0,
+    (void *)UploadEntityTextureIfDirty
+};
+
+void *g_EntityVtable_ResourceType4[8] = {
+    0,
+    0,
+    0,
+    (void *)FreeResourceType4,
+    0,
+    (void *)UpdateEntityScreenPosition,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_ResourceType3[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_FreeResourceType3,
+    0,
+    (void *)NopStub_800207dc,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_ResourceType2[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_FreeResourceType2,
+    0,
+    (void *)NopStub_800207dc,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_ResourceType1[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_FreeMultiAlloc,
+    0,
+    (void *)NopStub_800207dc,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_SpriteBase[8] = {
+    0,
+    0,
+    0,
+    (void *)DestroyEntityAndFreeMemory,
+    0,
+    (void *)UpdateEntityRender,
+    0,
+    (void *)UploadEntityTextureIfDirty
+};
+
+void *g_EntityVtable_PartialDestroy[8] = {
+    0,
+    0,
+    0,
+    (void *)FreeWithCallback,
+    0,
+    (void *)Placed_Place,
+    0,
+    (void *)Placed_Flush
+};
+
+void *D_8001048C[8] = {
+    0,
+    0,
+    0,
+    (void *)MenuEntityDestroyCallback,
+    0,
+    (void *)NopStub_800207dc,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_Destroyed[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_Simple,
+    0,
+    (void *)NopStub_800207dc,
+    0,
+    (void *)NopStub_800207d4
+};
+
+void *g_EntityVtable_SimpleDestruct[8] = {
+    0,
+    0,
+    0,
+    (void *)DestroyEntity,
+    0,
+    (void *)GameStateEmpty2,
+    0,
+    (void *)World_Flush
+};
+
+void *g_EntityVtable_LevelDestroy[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_Simple2,
+    0,
+    (void *)GameStateEmpty2,
+    0,
+    (void *)GameStateEmpty1
+};
 
 void *D_8001050C[8] = {
     0,

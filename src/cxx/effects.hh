@@ -18,7 +18,7 @@ struct Particle : Entity {
     Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag);
 };
 /* The last frame shown, drawn again a little turned and out of place. */
-struct TurnedFrame : PlainObject {
+struct TurnedFrame : Drawable {
     u8 colour[3], shade; u16 turn; u8 dx, dy, w, h; /* 10 .. 19 */
     void Draw() asm("RenderRotatedTexturedQuad");
     TurnedFrame();
@@ -37,7 +37,7 @@ struct FrameDrift : EntityBase {
 /* Shows a one-pixel copy of the screen in a spare corner of texture memory, so
    the game can tell what was drawn at that place. */
 extern "C" void StoreImage(VramRect *r, void *p);
-struct VRAMOverlay : PlainObject {
+struct VRAMOverlay : Drawable {
     u8 allocated, p11; u16 tpage; u8 u, v;  /* 10, 12, 14 */
     VramRect vram; u8 p1E[2];               /* 16 */
     DrArea fullArea[2], area[2]; DrOffset noOffset[2], offset[2]; /* 20, 38, 50, 68 */
@@ -66,7 +66,7 @@ struct SignTop : Entity {
     SignTop(u32 sprite, u32 depth, s16 px, s16 py, u8 spin);
 };
 /* A turning star of eight points, drawn round the player and round halos. */
-struct Star : PlainObject {
+struct Star : Drawable {
     PolyG3 points[2][8]; DrMode mode[2];    /* 10, 1D0 */
     u8 size, innerW, innerH, outerW, outerH, dropY, seed, moving; /* 1E0 */
     void Draw() asm("Render_RotatingStarEffect");
@@ -102,7 +102,7 @@ struct Ribbon : SpriteContext {
     void SetLit(u8 on) { lit = on; }
 };
 /* Goes just behind a rope and draws everything queued up to there. */
-struct RopeBack : PlainObject { RopeBack(s16 z); void Draw() asm("FlushDepthBucketsGlobal"); };
+struct RopeBack : Drawable { RopeBack(s16 z); void Draw() asm("FlushDepthBucketsGlobal"); };
 /* A rope or ribbon hung along a path; it takes the place of the usual sprite. */
 struct PathEntity : Entity {
     PathDef *def; RopeBack *back; u8 isRope, gone; /* 100, 104, 108 */
@@ -116,7 +116,7 @@ struct PathEntity : Entity {
 };
 
 /* Covers the screen with one colour, blended. */
-struct Shade : PlainObject {
+struct Shade : Drawable {
     TilePrim tile[2]; DrMode mode[2]; u8 r, g, b, blend; /* 10, 30, 40 */
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     Shade(u8 red, u8 green, u8 blue, u8 how, s16 z);
@@ -195,7 +195,7 @@ struct Spark : Afterimage {
     Spark(Entity *of);
 };
 /* A ring of light that spreads out; smaller things make coarser ones. */
-struct Ripple : PlainObject {
+struct Ripple : Drawable {
     PolyG3 spokes[2][16]; DrMode mode[2];   /* 10, 390 */
     s16 radius, speed, growth; u8 seed, moving; /* 3A0, 3A6 */
     void Draw() asm("RenderRippleExpandEffect");
@@ -212,7 +212,7 @@ struct SmokeRing : EntityBase {
 };
 
 /* A cone of light. */
-struct Beam : PlainObject {
+struct Beam : Drawable {
     PolyG3 halves[2][2]; DrMode mode[2]; s16 angle; /* 10, 80, 90 */
     void Draw() asm("RenderSpotlightBeamEffect");
     Beam();

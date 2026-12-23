@@ -2740,7 +2740,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { CalcEntityYFromTileHeight, 0x1E0u, 0x8003A7D4u },
     { CalculateEntityRenderBounds, 0xE0u, 0x8001A9D4u },
     { CalculateEntityScreenBounds, 0x538u, 0x8001A49Cu },
-    { CalculateParallaxXOffset, 0x44u, 0x8001A304u },
+    { CalculateParallaxXOffset, 0x54u, 0x8001A304u },
     { CalculatePathDistance, 0x128u, 0x80055790u },
     { CalculateStereoVolume, 0x210u, 0x8007C818u },
     { CalculateVRAMCoordinates, 0x12Cu, 0x80014278u },

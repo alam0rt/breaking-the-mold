@@ -150,14 +150,14 @@ void Finn::Hurt() {
     hurt = 1;
     SetEvent((EventFn)&Finn::OnEventHurt);
     SetSprite(SPR_KLAY_CAR_CATCH, 1);
-    SetQueued((TickFn)&Finn::Drive);
+    QueueState((TickFn)&Finn::Drive);
 }
 
 void Finn::Jump() {
     driver->ctx->visible = 0;
     SetEvent((EventFn)&Finn::OnEventJump);
     SetSprite(SPR_KLAY_CAR_SHOOT, 1);
-    SetQueued((TickFn)&Finn::Drive);
+    QueueState((TickFn)&Finn::Drive);
 }
 
 void Finn::Die() {
@@ -167,7 +167,7 @@ void Finn::Die() {
     SetEvent((EventFn)&Finn::OnEventDying);
     SetTick((TickFn)&Finn::Update);
     SetSprite(SPR_KLAY_CAR_EXPLODE, 1);
-    SetQueued((TickFn)&Finn::EndLevel);
+    QueueState((TickFn)&Finn::EndLevel);
 }
 
 void Finn::EndLevel() {

@@ -197,7 +197,7 @@ void FireVent::Smoke() {
     SetTick((TickFn)&FireVent::SmokeTick);
     SetEvent((EventFn)&FireVent::OnEndEvent);
     SetSprite(images[0], 1);
-    SetQueued((TickFn)&FireVent::Burn);
+    QueueState((TickFn)&FireVent::Burn);
 }
 
 void FireVent::Burn() {
@@ -221,14 +221,14 @@ void FireVent::Burn() {
     SetLoopByCue(CUE_LOOP_START);
     SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
-    SetQueued((TickFn)&FireVent::GoOut);
+    QueueState((TickFn)&FireVent::GoOut);
 }
 void FireVent::GoOut() {
     SetTick((TickFn)&FireVent::BurnTick);
     SetEvent((EventFn)&FireVent::OnEndEvent);
     SetSprite(images[1], 1);
     SetLoopByCue(CUE_END_WAIT);
-    SetQueued((TickFn)&FireVent::Hide);
+    QueueState((TickFn)&FireVent::Hide);
 }
 
 SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(SPR_UNNAMED_SIDE_BLAST, 0x3CA, d->x, d->y - 1, 0) {
@@ -247,7 +247,7 @@ SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(SPR_UNNAMED_SIDE_BLAST, 0x3CA,
         allocSize = 0x384;
     }
     ctx->SetBlend(1);
-    SetScale(g_pGameState->worldScale * 2);
+    Rescale(this, g_pGameState->worldScale * 2);
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ScaleY);
     mask = 0;
@@ -311,7 +311,7 @@ void SideBlast::Burn() {
     SetTick((TickFn)&SideBlast::BurnTick);
     SetEvent((EventFn)&SideBlast::OnEvent);
     SetSprite(SPR_UNNAMED_SIDE_BLAST, 1);
-    SetQueued((TickFn)&SideBlast::Hide);
+    QueueState((TickFn)&SideBlast::Hide);
 }
 
 Bubble::Bubble(SpawnDef *s) : Entity(bubbleSprites, 0x3CA, s->x, s->y) {
@@ -390,14 +390,14 @@ void Bubble::Burst() {
     SetTick((TickFn)&Bubble::HiddenTick);
     SetEvent((EventFn)&Bubble::OnBurstEvent);
     SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
-    SetQueued((TickFn)&Bubble::Hide);
+    QueueState((TickFn)&Bubble::Hide);
 }
 void Bubble::Grow() {
     SetTick((TickFn)&Bubble::Tick);
     SetEvent((EventFn)&Bubble::OnGrowEvent);
     SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
     ctx->visible = 1;
-    SetQueued((TickFn)&Bubble::Idle);
+    QueueState((TickFn)&Bubble::Idle);
 }
 void Bubble::Hide() {
     SetEvent(0);
@@ -412,7 +412,7 @@ FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y
     allocSize = 0x384;
     spawn = d;
     s32 s = g_pGameState->worldScale * 2;
-    RescaleX(s);
+    RescaleX(this, s);
     y = 0;
     baseScaleX = s;
     baseScaleY = 0x20000;
@@ -448,7 +448,7 @@ void FireWall::Hide() {
     SetLoops(0);
     SetTick((TickFn)&FireWall::WaitTick);
     SetEvent(0);
-    SetQueued((TickFn)&FireWall::Burn);
+    QueueState((TickFn)&FireWall::Burn);
 }
 void FireWall::Burn() {
     timer = 30;
@@ -460,7 +460,7 @@ void FireWall::Burn() {
     SetLoopByCue(CUE_LOOP_START);
     SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
-    SetQueued((TickFn)&FireWall::Move);
+    QueueState((TickFn)&FireWall::Move);
 }
 void FireWall::Move() {
     SetTick((TickFn)&FireWall::MoveTick);
@@ -648,12 +648,12 @@ void TeleporterIn::LeaveTick() {
                 g_pGameState->Add(flash);
                 flashed = 1;
             }
-        } else if (left <= 77) SetSize((left - 48) * (size / 30));
+        } else if (left <= 77) SetBaseScale((left - 48) * (size / 30));
     } else {
         u8 mode = spawn->group;
         NEXT_MODE = mode;
     }
-    if (sign) sign->SetSize(baseScaleX);
+    if (sign) sign->SetBaseScale(baseScaleX);
     Entity::Update();
 }
 s32 TeleporterIn::OnEndEvent(u16 ev, s32 arg, Entity *from) {
@@ -675,7 +675,7 @@ void TeleporterIn::Swallow() {
         else if (spawn->type == 0x69) sign->SetSprite(SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 1);
         else sign->ctx->visible = 0;
     }
-    SetQueued((TickFn)&TeleporterIn::Leave);
+    QueueState((TickFn)&TeleporterIn::Leave);
 }
 void TeleporterIn::Leave() {
     left = 108;
@@ -721,10 +721,10 @@ TeleporterOut::TeleporterOut(s16 px, s16 py, s32 s) : Entity(teleporterImages, 0
 void TeleporterOut::Tick() {
     if (left) {
         left--;
-        if (left < 32) SetSize((shrinkSizes[left & 7] * size) >> 8);
-        else if (left >= 60) SetSize(size - (left - 60) * (size / 30));
+        if (left < 32) SetBaseScale((shrinkSizes[left & 7] * size) >> 8);
+        else if (left >= 60) SetBaseScale(size - (left - 60) * (size / 30));
     } else SetState((TickFn)&TeleporterOut::Burst);
-    if (glow) glow->SetSize(baseScaleX);
+    if (glow) glow->SetBaseScale(baseScaleX);
     Entity::Update();
 }
 s32 TeleporterOut::OnBurstEvent(u16 ev, s32 arg, Entity *from) {

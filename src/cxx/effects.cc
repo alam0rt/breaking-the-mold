@@ -60,7 +60,7 @@ Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : 
     if (scale != 0x10000) {
         scaleX = scale;
         scaleY = scale;
-        SetSize(scale);
+        SetBaseScale(scale);
         SetXform(&Placed::ScaleX);
         SetYform(&Placed::ScaleY);
     }
@@ -84,7 +84,7 @@ s32 Particle::OnEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 
-TurnedFrame::TurnedFrame() : PlainObject(-30000) {
+TurnedFrame::TurnedFrame() : Drawable(-30000) {
     Cover(0, 0, SCREEN->w, SCREEN->h);
     colour[0] = 20;
     colour[1] = 1;
@@ -240,7 +240,7 @@ void FrameDrift::Tick() {
         }
     }
 }
-VRAMOverlay::VRAMOverlay() : PlainObject(1999) {
+VRAMOverlay::VRAMOverlay() : Drawable(1999) {
     allocated = g_pBlbHeapBase->TakeTexture(&vram, 2, 8, 16);
     if (allocated) {
         tpage = GetTPage(2, 0, vram.X() & ~0x3F, vram.Y() & ~0xFF);
@@ -378,8 +378,8 @@ void FivePart::Tick() {
 
 void PasswordSign::Place() {
     Entity::Place();
-    overlay->drawX = x - g_pGameState->CamX();
-    overlay->drawY = y - g_pGameState->CamY();
+    overlay->drawX = x - g_pGameState->CameraX();
+    overlay->drawY = y - g_pGameState->CameraY();
 }
 
 void PasswordSign::Flush() {
@@ -402,13 +402,13 @@ SignTop::SignTop(u32 sprite, u32 depth, s16 px, s16 py, u8 spin) : Entity(sprite
 static inline s32 Scaled(s16 d, s32 near, s32 half) { return ((d * near) >> 16) + half; }
 void SignTop::Tick() {
     s16 dx = at.x - 160;
-    dx -= g_pGameState->CamX();
+    dx -= g_pGameState->CameraX();
     s16 dy;
-    x = g_pGameState->CamX() + Scaled(dx, nearness, 160);
+    x = g_pGameState->CameraX() + Scaled(dx, nearness, 160);
     if (spins) rotation = (dx << 2) & 0xFFC;
     dy = at.y - 120;
-    dy -= g_pGameState->CamY();
-    y = g_pGameState->CamY() + Scaled(dy, nearness, 120);
+    dy -= g_pGameState->CameraY();
+    y = g_pGameState->CameraY() + Scaled(dy, nearness, 120);
     Update();
     if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
@@ -427,7 +427,7 @@ s32 SignTop::OnEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 
-Star::Star(s32 small) : PlainObject(999) {
+Star::Star(s32 small) : Drawable(999) {
     size = 2;
     seed = g_pGameState->frame;
     moving = 0;
@@ -738,7 +738,7 @@ void Ribbon::Draw() {
         u += step;
     }
 }
-RopeBack::RopeBack(s16 z) : PlainObject(z) { }
+RopeBack::RopeBack(s16 z) : Drawable(z) { }
 void RopeBack::Draw() { g_pGameState->DrawPolygons(); }
 
 PathEntity::PathEntity(PathDef *d) : Entity(1100) {
@@ -807,11 +807,11 @@ void PathEntity::Place() {
     if (def->backParallaxY == 0x10000) sy = g_pGameState->camY;
     else sy = (g_pGameState->camY * def->backParallaxX) >> 16;
     if (isRope) {
-        ((Rope *)ctx)->backX = ToWorldX(def->backAt.x) - sx;
-        ((Rope *)ctx)->backY = ToWorldY(def->backAt.y) - sy;
+        ((Rope *)ctx)->backX = TransformX(def->backAt.x) - sx;
+        ((Rope *)ctx)->backY = TransformY(def->backAt.y) - sy;
     } else {
-        ((Ribbon *)ctx)->backX = ToWorldX(def->backAt.x) - sx;
-        ((Ribbon *)ctx)->backY = ToWorldY(def->backAt.y) - sy;
+        ((Ribbon *)ctx)->backX = TransformX(def->backAt.x) - sx;
+        ((Ribbon *)ctx)->backY = TransformY(def->backAt.y) - sy;
     }
 }
 u8 PathEntity::Outside() {
@@ -830,7 +830,7 @@ void PathEntity::Flush() {
     if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
-Shade::Shade(u8 red, u8 green, u8 blue, u8 k, s16 z) : PlainObject(z) {
+Shade::Shade(u8 red, u8 green, u8 blue, u8 k, s16 z) : Drawable(z) {
     SetColour(red, green, blue);
     blend = k;
 }
@@ -894,7 +894,7 @@ void Shrapnel::Tick() {
     x = Project(at.x, g_pGameState->camX, nearness, 160);
     y = Project(at.y, g_pGameState->camY, nearness, 120);
     nearness += 0x200;
-    SetSize((u32)nearness >> 1);
+    SetBaseScale((u32)nearness >> 1);
     g_pGameState->ChangeDepth(ctx, (s16)(nearness >> 6));
     if (--left == 0) g_pGameState->Send(EV_REMOVE, 0, this);
     Update();
@@ -912,7 +912,7 @@ Debris::Debris(u32 image, s16 px, s16 py, s32 scale, s32 dx, s32 dy, s32 g) : En
     yf = 0;
     SetTick((TickFn)&Debris::Tick);
     SetRender((TickFn)&Debris::Move);
-    SetSize(scale);
+    SetBaseScale(scale);
     scaleX = scale;
     scaleY = scale;
     SetXform(&Placed::ScaleX);
@@ -938,7 +938,7 @@ void Debris::Move() {
     xf = fx;
     yf = fy;
     if (baseScaleX > 0x40000) {
-        SetSize(0x40000);
+        SetBaseScale(0x40000);
         gravity = -gravity;
     }
     if (baseScaleX <= 0x2000) g_pGameState->Send(EV_REMOVE, 0, this);
@@ -1137,11 +1137,11 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     solid = 1;
     x = owner->x;
     y = owner->y;
-    SetSize(owner->baseScaleX);
-    s32 s = owner->PlainScaleX();
+    SetBaseScale(owner->baseScaleX);
+    s32 s = PlainScaleX(owner);
     scaleX = s;
     scaleY = s;
-    if (PlainScaleX() != 0x10000) {
+    if (PlainScaleX(this) != 0x10000) {
         CoordFn f;
         SetXform(&Placed::ScaleX);
         SetYform(&Placed::ScaleY);
@@ -1195,8 +1195,8 @@ Spark::Spark(Entity *of) : Afterimage(of) {
     solid = 0;
     ctx->SetSeeThrough(1);
     ctx->SetBlend(1);
-    s16 sx = ScrollX();
-    s16 sy = ScrollY();
+    s16 sx = ScrollX(this);
+    s16 sy = ScrollY(this);
     x = WorldX() - sx;
     y = WorldY() - sy;
     SetXform(&Placed::FixedX);
@@ -1216,7 +1216,7 @@ void Spark::Tick() {
     ctx->SetColour(colour[0], colour[1], colour[2]);
 }
 
-Ripple::Ripple(u8 size) : PlainObject(0x3CA) {
+Ripple::Ripple(u8 size) : Drawable(0x3CA) {
     moving = 0;
     radius = size;
     speed = size;
@@ -1325,13 +1325,13 @@ void SmokeRing::Tick() {
     }
 }
 void SmokeRing::Place() {
-    ring->drawX = at.x - g_pGameState->CamX();
-    ring->drawY = at.y - g_pGameState->CamY();
+    ring->drawX = at.x - g_pGameState->CameraX();
+    ring->drawY = at.y - g_pGameState->CameraY();
     ring->moving = 1;
 }
 void SmokeRing::Flush() { if (done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this); }
 
-Beam::Beam() : PlainObject(3000) { }
+Beam::Beam() : Drawable(3000) { }
 
 void Beam::Draw() {
     if (visible) {
@@ -1409,8 +1409,8 @@ void EnemaTrail::Tick() {
     }
 }
 void EnemaTrail::Place() {
-    beam->drawX = at.x - g_pGameState->CamX();
-    beam->drawY = at.y - g_pGameState->CamY();
+    beam->drawX = at.x - g_pGameState->CameraX();
+    beam->drawY = at.y - g_pGameState->CameraY();
     beam->angle = angle;
 }
 void EnemaTrail::Flush() { if (done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this); }
@@ -1468,7 +1468,7 @@ s32 EnemaFade::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 EnemaShock::EnemaShock(Point pos, s32 scale) : Particle(SPR_FX_UNIVERSE_ENEMA_SHOCK, pos, 0, scale, 0x7D0, 0) {
     ctx->SetBlend(1);
-    SetSize(0x40000);
+    SetBaseScale(0x40000);
     SetEvent((EventFn)&EnemaShock::OnEvent);
     SetTick((TickFn)&EnemaShock::Tick);
     raiseIn = 0;

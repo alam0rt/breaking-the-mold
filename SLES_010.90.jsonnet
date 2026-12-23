@@ -116,7 +116,9 @@ local bss(start, kind, vram) = {
 
         hasm('800', 'crt0'),                   // memset, RLE decode: src/crt0.s
         c('B1C', 'crt0stub'),
-        rodata('B24', 'gfx'),                  // entity vtables (16 archetype tables)
+        subsegment('B24', '.rodata', 'drawable'),
+        subsegment('BAC', '.rodata', 'entity'),
+        subsegment('CCC', '.rodata', 'world'),
         subsegment('D0C', '.rodata', 'hud'),
         subsegment('E50', '.rodata', 'pickups'),
         subsegment('10B0', '.rodata', 'effects'),
@@ -143,20 +145,13 @@ local bss(start, kind, vram) = {
         // --- .text ---
 
         hasm('39F0', 'free_memory'),           // start of free memory: src/free_memory.s
-        c('39FC', 'gfx'),                      // graphics init, OT clear, buffer swap
-        c('3EC8', 'prim'),                     // AllocPrim20..AllocPrim36 (7 funcs)
-        c('40F0', 'vram'),                     // AllocateVRAMSlot onward
-        c('5C34', 'vibrate'),
-        c('5C3C', 'sprite'),                   // render init, tilemap, sprite context
-        c('909C', 'spracc'),
-        c('954C', 'nullfn'),
-        c('9554', 'layer'),                    // menu entity init, sprite object
-        c('A8C8', 'entity'),                   // entity system core
-        c('D880', 'sprset'),
-        c('D8C0', 'anim'),                     // 0x8001D8C0 anim/sprite setters body
+        c('39FC', 'screen'),          // 0x800131FC buffers, texture memory, palettes, heap     [T]
+        c('5C3C', 'drawable'),        // 0x8001543C sprites, tile grids, lists of shapes        [T]
+        c('9554', 'sprite_slots'),    // 0x80018D54 sprites kept in video memory                [T]
+        c('9F48', 'entity'),          // 0x80019748 the classes entities are built on           [T]
         // [T] = original C++ source-file boundary (hard): the compiler's private
         // copies of inline functions end here. See tools/analysis/tu_boundaries.py.
-        c('11048', 'blb'),            // 0x80020848 world: entity lists, collision, camera       [T]
+        c('11048', 'world'),          // 0x80020848 world: entity lists, collision, camera       [T]
         c('16194', 'pad'),            // 0x80025994 the two controllers
         c('1647C', 'hud'),            // 0x80025C7C counters, pause menu, passwords
         c('1D008', 'pickups'),        // 0x8002C808 path/decor entities, pickups                 [T]
@@ -196,14 +191,9 @@ local bss(start, kind, vram) = {
         // =====================================================================
         // .data section: 0x80090FEC - 0x800A5953
         // =====================================================================
-        data('80FEC', 'data'),         // 0x800907EC zero region up to first table
-        // Phase 4 .data migration: carve per-TU pure-data islands (every member
-        // >8 bytes, non-zero, single-owner, no relocs) out of the pooled blob
-        // into build/src/<TU>.o(.data). Gaps and mixed/zero/tiny runs stay asm.
-        dotdata('8B640', 'vram'),      // 0x8009AE40 (24B)  -> build/src/vram.o(.data)
-        data('8B658', 'data'),         // 0x8009AE58 layer scratch buffer + gap (asm)
-        dotdata('8B838', 'blb'),       // 0x8009B038 (268B) -> build/src/blb.o(.data)
-        data('8B944', 'data'),         // 0x8009B144 gap (asm)
+        dotdata('80FEC', 'screen'),       // 0x800907EC the Screen, 0xA654 bytes
+        dotdata('8B658', 'sprite_slots'), // 0x8009AE58
+        dotdata('8B838', 'world'),        // 0x8009B038 camera tables
         dotdata('8B94C', 'pad'), // 0x8009B14C
         dotdata('8B974', 'hud'), // 0x8009B174
         dotdata('8B9F8', 'pickups'), // 0x8009B1F8
@@ -241,7 +231,10 @@ local bss(start, kind, vram) = {
         // engine-globals block and the interleaved ending..main tail stay in
         // unnamed shared pieces (cannot be attributed to a single TU).
         // =====================================================================
-        dotsdata('96154', 'gfx'),      // 0x800A5954 shared engine globals -> MIGRATED to build/src/gfx.o(.sdata)
+        dotsdata('96154', 'screen'),       // 0x800A5954
+        dotsdata('9615C', 'sprite_slots'), // 0x800A595C
+        dotsdata('96160', 'world'),        // 0x800A5960
+        dotsdata('96164', 'pad'),          // 0x800A5964
         // Each original file from the HUD on starts with its own copy of the
         // string "END2" (from an inline function in a shared header).
         dotsdata('96174', 'hud'),      // 0x800A5974

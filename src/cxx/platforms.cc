@@ -86,7 +86,7 @@ void SmallBird::Turn() {
     SetTick((TickFn)&SmallBird::Tick);
     SetEvent((EventFn)&SmallBird::OnEndEvent);
     SetSprite(SPR_SMALL_BIRD_RUN_TURN_01, 1);
-    SetQueued((TickFn)&SmallBird::Idle);
+    QueueState((TickFn)&SmallBird::Idle);
 }
 void SmallBird::Run1() {
     delay = 1;
@@ -156,5 +156,5 @@ void FlyingBird::Turn() {
     SetFlipX(2);
     SetEvent((EventFn)&FlyingBird::OnEndEvent);
     SetSprite(SPR_SMALL_BIRD_FLY_TURN_01, 1);
-    SetQueued((TickFn)&FlyingBird::Fly);
+    QueueState((TickFn)&FlyingBird::Fly);
 }

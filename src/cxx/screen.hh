@@ -37,6 +37,8 @@ struct Screen {
     u16 firstRun, spareRun, unitsLeft, lowest; /* A648 */
     u8 *work;                               /* A650: for loading */
 
+    Screen() { }
+    ~Screen() { }
     void SetBackground(u8 r, u8 g, u8 b) {
         frames[0].draw.r0 = r; frames[0].draw.g0 = g; frames[0].draw.b0 = b;
         frames[1].draw.r0 = r; frames[1].draw.g0 = g; frames[1].draw.b0 = b;
@@ -66,7 +68,6 @@ struct Screen {
     void InitSlots() asm("InitVRAMSlotArray");
     u8 FreeSlot() asm("FindFreeVRAMSlotEntry");
     u8 WidestSlot() asm("GetMaxVRAMSlotSize");
-    void Nothing() asm("StubEmpty");
     u8 TakeTexture(VramRect *r, u8 depth, s16 w, s16 h) asm("AllocateVRAMSlot");
     u8 TakeAligned(Point *at, u8 w, u8 h, u8 depth) asm("AllocateVRAMSlotAligned");
     u8 TakeColumns(Point *at, u8 w, u8 h) asm("FindVRAMSlotBySize");

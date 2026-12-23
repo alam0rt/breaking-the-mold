@@ -49,7 +49,6 @@ if(PYTHON3)
     # rather than weak-zeroed slots. Only pure pointer-table .s files here.
     execute_process(
         COMMAND ${PYTHON3} ${REPO_ROOT}/tools/gen_port_data.py
-                ${REPO_ROOT}/asm/data/gfx.rodata.s
                 cxx
                 --out ${CMAKE_CURRENT_SOURCE_DIR}/decomp/data
         WORKING_DIRECTORY ${REPO_ROOT}

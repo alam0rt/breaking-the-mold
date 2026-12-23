@@ -70,8 +70,16 @@
     - "crt0stub"
   -
     - 2852
-    - "rodata"
-    - "gfx"
+    - ".rodata"
+    - "drawable"
+  -
+    - 2988
+    - ".rodata"
+    - "entity"
+  -
+    - 3276
+    - ".rodata"
+    - "world"
   -
     - 3340
     - ".rodata"
@@ -167,51 +175,23 @@
   -
     - 14844
     - "c"
-    - "gfx"
-  -
-    - 16072
-    - "c"
-    - "prim"
-  -
-    - 16624
-    - "c"
-    - "vram"
-  -
-    - 23604
-    - "c"
-    - "vibrate"
+    - "screen"
   -
     - 23612
     - "c"
-    - "sprite"
-  -
-    - 37020
-    - "c"
-    - "spracc"
-  -
-    - 38220
-    - "c"
-    - "nullfn"
+    - "drawable"
   -
     - 38228
     - "c"
-    - "layer"
+    - "sprite_slots"
   -
-    - 43208
+    - 40776
     - "c"
     - "entity"
   -
-    - 55424
-    - "c"
-    - "sprset"
-  -
-    - 55488
-    - "c"
-    - "anim"
-  -
     - 69704
     - "c"
-    - "blb"
+    - "world"
   -
     - 90516
     - "c"
@@ -338,21 +318,16 @@
     - "libs/libspu2"
   -
     - 528364
-    - "data"
-  -
-    - 570944
     - ".data"
-    - "vram"
+    - "screen"
   -
     - 570968
-    - "data"
+    - ".data"
+    - "sprite_slots"
   -
     - 571448
     - ".data"
-    - "blb"
-  -
-    - 571716
-    - "data"
+    - "world"
   -
     - 571724
     - ".data"
@@ -457,7 +432,19 @@
   -
     - 614740
     - ".sdata"
-    - "gfx"
+    - "screen"
+  -
+    - 614748
+    - ".sdata"
+    - "sprite_slots"
+  -
+    - 614752
+    - ".sdata"
+    - "world"
+  -
+    - 614756
+    - ".sdata"
+    - "pad"
   -
     - 614772
     - ".sdata"

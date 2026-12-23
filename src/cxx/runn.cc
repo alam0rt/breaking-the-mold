@@ -15,7 +15,7 @@ u32 runnSprites[] asm("D_8009CADC") = {
 RunnDeath::RunnDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, py, 0) {
     SetXform(&Placed::ScaleX);
     SetYform(&Placed::ScaleY);
-    SetScale(0xC000);
+    Rescale(this, 0xC000);
     allocSize = 0x442;
     SetEvent((EventFn)&RunnDeath::OnEvent);
     SetLoops(0);
@@ -142,7 +142,7 @@ void Runn::Shoot() {
     shooting = 1;
     SetEvent((EventFn)&Runn::OnEventShoot);
     SetSprite(SPR_KLAYMEN_YNT_SUB_SHOT_1, 1);
-    SetQueued((TickFn)&Runn::Idle);
+    QueueState((TickFn)&Runn::Idle);
 }
 
 void Runn::Die() {
@@ -152,7 +152,7 @@ void Runn::Die() {
     SetSprite(SPR_KLAYMEN_YNT_SUB_DIE, 1);
     SetRender((TickFn)&Runn::Animate);
     SetTick((TickFn)&Runn::Update);
-    SetQueued((TickFn)&Runn::Hide);
+    QueueState((TickFn)&Runn::Hide);
 }
 
 void Runn::Hide() {

@@ -151,9 +151,9 @@ PauseArt::PauseArt(u32 *sprites, s16 py) : Entity(sprites, 10010, 160, py) {
 void PauseArt::Grow() {
     hidden = 0;
     if (--left) {
-        SetSize(baseScaleX + 0xCCC);
+        SetBaseScale(baseScaleX + 0xCCC);
     } else {
-        SetSize(0x10000);
+        SetBaseScale(0x10000);
         SetTick((TickFn)&Entity::Update);
     }
     Update();
@@ -161,9 +161,9 @@ void PauseArt::Grow() {
 /* Shrink to nothing over twenty frames. */
 void PauseArt::Shrink() {
     if (--left) {
-        SetSize(baseScaleX - 0xCCC);
+        SetBaseScale(baseScaleX - 0xCCC);
     } else {
-        SetSize(0);
+        SetBaseScale(0);
         SetTick((TickFn)&Entity::Update);
         hidden = 1;
     }
@@ -171,12 +171,12 @@ void PauseArt::Shrink() {
 }
 void PauseArt::Appear() {
     SetTick((TickFn)&PauseArt::Grow);
-    SetSize(0);
+    SetBaseScale(0);
     left = 20;
 }
 void PauseArt::Vanish() {
     SetTick((TickFn)&PauseArt::Shrink);
-    SetSize(0x10000);
+    SetBaseScale(0x10000);
     left = 20;
 }
 
@@ -228,7 +228,7 @@ void HudItem::SlideIn() {
     deltaY = toY - y;
     SetRender((TickFn)&HudItem::Move);
     shown = 1;
-    SetQueued((TickFn)&HudItem::Stop);
+    QueueState((TickFn)&HudItem::Stop);
 }
 void HudItem::SlideOut() {
     arrived = 0;
@@ -240,7 +240,7 @@ void HudItem::SlideOut() {
     deltaY = toY - y;
     SetRender((TickFn)&HudItem::Move);
     shown = 0;
-    SetQueued((TickFn)&HudItem::Stop);
+    QueueState((TickFn)&HudItem::Stop);
 }
 static inline void Stop(Entity *e) { g_pGameState->RemoveTicking(e); }
 void HudItem::Stop() {
@@ -423,14 +423,14 @@ Hud::Hud(Pad *p) : EntityBase(30000) {
         swirlyQs[i] = new HudPiece(208, i * 20 + 28, SPR_OBJECT_CURLY_BONUS_EXIT, g_pPlayerState->swirlyQs, i);
     }
     phoenixHand = new HudItem(24, 200, SCREEN->h + 32, SPR_PROJECTILE_PHOENIX_FLY, 1);
-    phoenixHand->SetSize(0x8000);
+    phoenixHand->SetBaseScale(0x8000);
     phoenixTens = new HudDigit(37, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 10, 0);
     phoenixOnes = new HudDigit(49, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 0, 12);
     phartHead = new HudGlow;
     phartBody = new HudItem(14, 136, SCREEN->h + 32, SPR_PREFIX_ONE_UP, 1);
     phartBody->useBlend = 0;
     sc = phartBody->ctx;
-    sc->Setup(0, 0x20, 0x60, 0x30, 10010);
+    SetStyle(sc, 0, 0x20, 0x60, 0x30, 10010);
     phartTens = new HudDigit(37, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 10, 0);
     phartOnes = new HudDigit(49, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 0, 12);
     enema = new HudSpin;

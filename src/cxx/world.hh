@@ -9,6 +9,7 @@
 #ifndef WORLD_HH
 #define WORLD_HH
 #include "entity.hh"
+#include "layers.hh"
 #include "level_data.hh"
 
 struct BigLayer; struct MidLayer; struct SmallLayer; struct World;
@@ -28,7 +29,6 @@ typedef Link<Entity> SolidNode;
 typedef Link<Drawable> DrawNode;
 typedef Link<SpawnDef> DefNode;
 typedef void (World::*MakeFn)(SpawnDef *);
-struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
 struct Zone { Rect area; u32 kind; s32 arg; };
 /* The level: what is in it, and in which order it is updated, drawn and
    tested for collisions. 800104CC and 80012100 share Flush, but each uses its
@@ -63,7 +63,7 @@ struct World : EntityBase {
     void AddLayer(BigLayer *e) asm("AddLayerToRenderList_Standard");
     void AddLayer(MidLayer *e) asm("AddLayerToRenderList_Medium");
     void AddLayer(SmallLayer *e) asm("AddLayerToRenderList_Small");
-    void AddSprite(struct LayerSprite *e) asm("AddEntityToBothLists");
+    void AddSprite(struct ScreenSprite *e) asm("AddEntityToBothLists");
     void AddTicking(EntityBase *e) asm("World_AddTicking");
     void AddDrawing(Drawable *d) asm("AddToXPositionList");
     void AddSolid(EntityBase *e) asm("AddToUpdateQueue");
@@ -81,7 +81,6 @@ struct World : EntityBase {
     void FreeLists() asm("FreeEntityLists");
     void FreeTiles() asm("RemoveFromUpdateQueue");
     void FreePalettes() asm("World_FreePalettes");
-    void SetAttributes(u8 *kinds, VramRect r) { attributes = kinds; attributeArea = r; }
     s32 TileAt(s16 px, s16 py) asm("GetTileAttributeAtPosition");
     void LoadBackColour() asm("LoadBGColorFromTileHeader");
     void LoadSecondColour() asm("LoadSecondaryColorFromTileHeader");
@@ -93,40 +92,6 @@ struct World : EntityBase {
     char *LevelId() asm("GetLevelNameFromGameState");
     u8 Stage() asm("GetStageIndexFromGameState");
     LevelData *Data() asm("GetGameStateLevelContext");
-    u8 Tint1B() asm("GetGameStateLayer1TintB");
-    u8 Tint1G() asm("GetGameStateLayer1TintG");
-    u8 Tint1R() asm("GetGameStateLayer1TintR");
-    u8 TintB() asm("GetGameStateLayer0TintB");
-    u8 TintG() asm("GetGameStateLayer0TintG");
-    u8 TintR() asm("GetGameStateLayer0TintR");
-    void SetLookAhead(u8 on) asm("SetGameStateGlideBossFlag");
-    s32 Scale() asm("GetGameStateWorldScale");
-    void SetScale(s32 scale) asm("SetGameStateWorldScale");
-    void Shake() asm("StartScreenShakeFrom20");
-    void ShakeHard() asm("StartScreenShakeFrom29");
-    Point SpawnPoint() asm("GetGameStateSpawnPoint");
-    void SetSpawnPoint(Point p) asm("SetGameStateSpawnPoint");
-    void SetFrame(u32 frame) asm("SetGameStateFrameCounter");
-    u32 Frame() asm("GetGameStateFrameCounter");
-    void SetTileKinds(u8 *tiles, VramRect area) asm("SetGameStateTileCollision");
-    void SetLook(s16 x, s16 y) asm("World_SetLook");
-    void SetLookBehind(u8 dir) asm("SetGameStateCameraFollowDirection");
-    void SetCamLow(u8 mode) asm("SetGameStateCameraModeFlags");
-    void SetBouncing(u8 on) asm("SetGameStateBounceActive");
-    Entity *Subject() asm("GetGameStateSubject");
-    void SetSubject(Entity *e) asm("SetGameStateSubject");
-    void SetPlayer(Entity *e) asm("SetGameStatePlayer");
-    s16 LevelBottom() asm("GetGameStateCameraLimitY");
-    s16 LevelRight() asm("GetGameStateCameraLimitX");
-    void SetLevelBottom(s16 v) asm("SetGameStateCameraLimitY");
-    void SetLevelRight(s16 v) asm("SetGameStateCameraLimitX");
-    s16 CameraY() asm("GetGameStateCameraY");
-    s16 CameraX() asm("GetGameStateCameraX");
-    void SetCameraY(s16 v) asm("SetGameStateCameraY");
-    void SetCameraX(s16 v) asm("SetGameStateCameraX");
-    SolidNode *Solids() asm("GetGameStateCollisionList");
-    void Nothing1() asm("GameStateEmpty1");
-    void Nothing2() asm("GameStateEmpty2");
     void LoadHeader() asm("GameState_LoadHeader");
     void TickAll() asm("EntityTickLoopWithCamera");
     s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
@@ -154,21 +119,54 @@ struct World : EntityBase {
     void AddPalettes() asm("AddPreInitEntitiesToList");
     void LoadTiles() asm("LoadTileDataToVRAM");
     void SwitchMap(u16 layer, void *data, void *width) asm("GetEntitySpawnData");
-    s32 CamX() { return camX; }
-    s32 CamY() { return camY; }
-    u8 StageIndex() { return level.Stage(); }
-    void SetMakers(void *makers, u16 count) asm("World_SetMakers");
+    /* What is written in the class. The compiler left a copy of each at the end of
+       world.cc, so this is all of it, in its order. */
+    SolidNode *Solids() { return solids; }
+    void SetCameraX(s16 v) { camX = v; }
+    void SetCameraY(s16 v) { camY = v; }
+    s16 CameraX() { return camX; }
+    s16 CameraY() { return camY; }
+    void SetLevelRight(s16 v) { levelRight = v; }
+    void SetLevelBottom(s16 v) { levelBottom = v; }
+    s16 LevelRight() { return levelRight; }
+    s16 LevelBottom() { return levelBottom; }
+    void SetPlayer(Entity *e) { player = e; }
+    void SetSubject(Entity *e) { subject = e; }
+    Entity *Subject() { return subject; }
+    void SetBouncing(u8 on) { bouncing = on; }
+    void SetCamLow(u8 on) { camLow = on; }
+    void SetLookBehind(u8 on) { lookBehind = on; }
+    void SetLook(s16 x, s16 y) { look.x = x; look.y = y; }
+    void SetTileKinds(u8 *kinds, VramRect area) { attributes = kinds; attributeArea = area; }
+    void SetMakers(void *list, u16 count) { makers = (MakeFn *)list; makerCount = count; }
+    u32 Frame() { return frame; }
+    void SetFrame(u32 to) { frame = to; }
+    void SetSpawnPoint(Point p) { spawnPoint = p; }
+    Point SpawnPoint() { return spawnPoint; }
+    void ShakeHard() { shake = 29; }
+    void Shake() { shake = 20; }
+    void SetScale(s32 scale) { worldScale = scale; }
+    s32 Scale() { return worldScale; }
+    void SetLookAhead(u8 on) { lookAhead = on; }
+    u8 TintR() { return tint[0]; }
+    u8 TintG() { return tint[1]; }
+    u8 TintB() { return tint[2]; }
+    u8 Tint1R() { return tint1[0]; }
+    u8 Tint1G() { return tint1[1]; }
+    u8 Tint1B() { return tint1[2]; }
 };
 /* The level being played. It is the GameState, which this file knows nothing of. */
 extern "C" World *g_pWorld asm("g_pGameState");
+extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
+static inline u8 StageIndex(World *const w) { return w->level.Stage(); }
 /* The camera position as this layer depth sees it. */
-inline s16 Placed::ScrollX() {
-    if (parallax == 0x10000) return g_pWorld->camX;
-    return (g_pWorld->camX * parallax) >> 16;
+static inline s16 ScrollX(Placed *const e) {
+    if (e->parallax == 0x10000) return g_pWorld->camX;
+    return (g_pWorld->camX * e->parallax) >> 16;
 }
-inline s16 Placed::ScrollY() {
-    if (parallaxY == 0x10000) return g_pWorld->camY;
-    return (g_pWorld->camY * parallaxY) >> 16;
+static inline s16 ScrollY(Placed *const e) {
+    if (e->parallaxY == 0x10000) return g_pWorld->camY;
+    return (g_pWorld->camY * e->parallaxY) >> 16;
 }
 
 #endif

@@ -8,6 +8,8 @@ struct Color { u8 r, g, b; };
 struct VramRect {
     s16 x, y, w, h;
 #ifdef __cplusplus
+    VramRect() { }
+    VramRect(s16 left, s16 top, s16 wide, s16 high) { x = left; y = top; w = wide; h = high; }
     s32 X() { return x; }
     s32 Y() { return y; }
 #endif

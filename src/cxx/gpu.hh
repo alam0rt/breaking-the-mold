@@ -6,8 +6,9 @@
  */
 #include "types.hh"
 
-struct DrawEnv { VramRect clip; s16 ofs[2]; VramRect tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; u32 dr[16]; };
-struct DispEnv { VramRect disp, screen; u8 isinter, isrgb24, pad[2]; };
+struct SonyRect { s16 x, y, w, h; };
+struct DrawEnv { SonyRect clip; s16 ofs[2]; SonyRect tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; u32 dr[16]; };
+struct DispEnv { SonyRect disp, screen; u8 isinter, isrgb24, pad[2]; };
 
 struct DrMode { u32 tag, code[1]; };
 struct DrArea { u32 tag, code[2]; };
@@ -63,6 +64,7 @@ void SetShadeTex(void *p, s32 off);
 void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
 void SetDrawOffset(void *p, void *xy);
 void SetDrawArea(void *p, VramRect *r);
+s32 DrawSync(s32 mode);
 void AddPrim(void *list, void *p);
 void AddPrims(void *list, void *first, void *last);
 void CatPrim(void *a, void *b);

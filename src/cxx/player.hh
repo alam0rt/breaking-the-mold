@@ -222,8 +222,8 @@ static inline u8 Lethal(Player *const player, u8 *t) {
     return 0;
 }
 /* The bottom of the tile under a point, or over one. */
-static inline s16 SnapUp(Player *const player, s16 v) { return Unscale(player->ToWorldY(v) | 0xF, player->scaleY); }
-static inline s32 SnapLeft(Player *const player, s16 v) { return (s16)(((player->ToWorldX(v) & ~0xF) << 16) / player->scaleX); }
+static inline s16 SnapUp(Player *const player, s16 v) { return Unscale(player->TransformY(v) | 0xF, player->scaleY); }
+static inline s32 SnapLeft(Player *const player, s16 v) { return (s16)(((player->TransformX(v) & ~0xF) << 16) / player->scaleX); }
 /* The tile above (or below) the player's feet; a lethal one counts as open to an
    invulnerable player. */
 static inline u8 TileFrom(Player *const player, s16 dy) {
@@ -280,7 +280,7 @@ static inline void LeavePlatformUnscaled(Player *const player) {
         s16 speed = player->velY;
         /* No code comes from these two: speed is 0 on the only path here. */
         if (player->flipX) speed = speed >> 1;
-        if (player->PlainScaleX() == 0x8000) speed = speed >> 1;
+        if (PlainScaleX(player) == 0x8000) speed = speed >> 1;
         player->plat->Send(EV_RIDER_OFF, speed, player);
         player->plat = 0;
     }

@@ -63,7 +63,7 @@ struct Staff : Entity {
     void Resume() asm("MonkeyMageLightningState_AttackResume");
     void Hit() asm("MonkeyMageLightningState_Hit");
     void GoHome() {
-        SetSize(0x10000);
+        SetBaseScale(0x10000);
         x = homeX;
         y = homeY;
     }

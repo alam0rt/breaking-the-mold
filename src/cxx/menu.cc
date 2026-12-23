@@ -83,13 +83,13 @@ void OptionMonkey::Idle() {
     SetTick((TickFn)&OptionMonkey::Tick);
     SetEvent(0);
     SetSprite(SPR_OPTION_MONKEY_IDLE, 1);
-    SetQueued((TickFn)&OptionMonkey::Screech);
+    QueueState((TickFn)&OptionMonkey::Screech);
 }
 void OptionMonkey::Screech() {
     SetTick((TickFn)&OptionMonkey::PlainTick);
     SetEvent((EventFn)&OptionMonkey::OnEvent);
     SetSprite(SPR_OPTION_MONKEY_SCREECH, 1);
-    SetQueued((TickFn)&OptionMonkey::Idle);
+    QueueState((TickFn)&OptionMonkey::Idle);
 }
 Highlight::Highlight(s16 px, s16 py) : Entity(highlightSprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
@@ -102,7 +102,7 @@ s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
 void Highlight::Point() {
     SetEvent((EventFn)&Highlight::OnEvent);
     SetSprite(SPR_MENU_HIGHLIGHT_ACTIVE, 1);
-    SetQueued((TickFn)&Highlight::RestAfter);
+    QueueState((TickFn)&Highlight::RestAfter);
 }
 void Highlight::Rest() {
     SetEvent(0);
@@ -128,7 +128,7 @@ void MenuButton::Select() {
     active = 1;
     h->SetEvent((EventFn)&Highlight::OnEvent);
     h->SetSprite(SPR_MENU_HIGHLIGHT_ACTIVE, 1);
-    h->SetQueued((TickFn)&Highlight::RestAfter);
+    h->QueueState((TickFn)&Highlight::RestAfter);
 }
 
 void MenuButton::Deselect() {
@@ -336,7 +336,7 @@ OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLL
     demoCount = n;
     SetTick((TickFn)&OptionsMenu::Tick);
     ApplyControls();
-    u8 page = g_pGameState->StageIndex();
+    u8 page = StageIndex(g_pGameState);
     if (page > 4) page = 1;
     switch (page) {
     case 2: Password(); break;
@@ -349,7 +349,7 @@ OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLL
 }
 
 OptionsMenu::~OptionsMenu() {
-    u8 page = g_pGameState->StageIndex();
+    u8 page = StageIndex(g_pGameState);
     if (page > 4) page = 1;
     switch (page) {
     case 3: SaveControls(); break;
@@ -429,7 +429,7 @@ void OptionsMenu::ApplyControls() {
 }
 
 void OptionsMenu::Tick() {
-    u8 page = g_pGameState->StageIndex();
+    u8 page = StageIndex(g_pGameState);
     if (page > 4) page = 1;
     if (pad->held) idleFrames = 0;
     else if (page == 1 && ++idleFrames > 1800 && demoCount) {

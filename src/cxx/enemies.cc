@@ -113,8 +113,8 @@ void Enemy::Setup(SpawnDef *s) {
 
 /* The ground under a point: its tile's slope, in this entity's own scale. */
 extern "C" s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py) {
-    s16 wy = e->ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->ToWorldX(px));
+    s16 wy = e->TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->TransformX(px));
     gy = Unscale(gy, e->scaleY);
     if (e->scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
@@ -190,7 +190,7 @@ void Enemy::Explode(s16 dx, s16 dy) {
     Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
     burst->ctx->SetBlend(1);
     g_pGameState->Add(burst);
-    g_pGameState->AddTicking(new SmokeRing(ToWorldX(pos.x), ToWorldY(pos.y), 0x3D3, baseScaleX));
+    g_pGameState->AddTicking(new SmokeRing(TransformX(pos.x), TransformY(pos.y), 0x3D3, baseScaleX));
     if (hasDebris) {
         PIECE(SPR_SKULL_EXPLODE_PIECE_02);
         PIECE(SPR_SKULL_EXPLODE_PIECE_03);
@@ -477,7 +477,7 @@ void PathEnemy::Recover() {
     SetEvent((EventFn)&PathEnemy::OnRecoverEvent);
     SetTick((TickFn)&PathEnemy::StunnedTick);
     SetSprite(images[2], 1);
-    SetQueued((TickFn)&PathEnemy::Fly);
+    QueueState((TickFn)&PathEnemy::Fly);
 }
 void PathEnemy::Fly() {
     SetEvent((EventFn)&PathEnemy::OnEvent);
@@ -489,7 +489,7 @@ void PathEnemy::Turn() {
     SetEvent((EventFn)&PathEnemy::OnEndEvent);
     SetTick((TickFn)&PathEnemy::Tick);
     SetSprite(images[1], 1);
-    SetQueued((TickFn)&PathEnemy::Fly);
+    QueueState((TickFn)&PathEnemy::Fly);
 }
 
 JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
@@ -532,21 +532,21 @@ void JumpMonkey::Idle() {
     SetTick((TickFn)&JumpMonkey::WaitTick);
     SetEvent((EventFn)&JumpMonkey::OnEvent);
     SetSprite(SPR_SKULL_NORM_JUMP_IDLE_1, 1);
-    SetQueued((TickFn)&JumpMonkey::Jump);
+    QueueState((TickFn)&JumpMonkey::Jump);
 }
 void JumpMonkey::Look() {
     SetTick((TickFn)&JumpMonkey::WaitTick);
     looks = 3;
     SetEvent((EventFn)&JumpMonkey::OnLookEvent);
     SetSprite(SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 1);
-    SetQueued((TickFn)&JumpMonkey::Jump);
+    QueueState((TickFn)&JumpMonkey::Jump);
 }
 void JumpMonkey::Jump() {
     SetTick((TickFn)&JumpMonkey::JumpTick);
     SetEvent((EventFn)&JumpMonkey::OnEndEvent);
     SetSprite(SPR_SKULL_NORM_JUMP_01, 1);
-    if (rand() & 1) SetQueued((TickFn)&JumpMonkey::Look);
-    else SetQueued((TickFn)&JumpMonkey::Idle);
+    if (rand() & 1) QueueState((TickFn)&JumpMonkey::Look);
+    else QueueState((TickFn)&JumpMonkey::Idle);
 }
 
 HoleMonkey::HoleMonkey(SpawnDef *s) : Enemy(s, jumpMonkey2Sprites) {
@@ -619,7 +619,7 @@ void HoleMonkey::Fall() {
     if (y > before) {
         u8 tile = TileAt(x, y);
         if (tile == 0x65) {
-            y = ((ToWorldY(y) & ~0xF) << 16) / scaleY - 1;
+            y = ((TransformY(y) & ~0xF) << 16) / scaleY - 1;
             landed = 1;
         } else if (tile && tile < 0x3C) {
             y = CalcEntityYFromTileHeight(this, tile, x, y);
@@ -638,7 +638,7 @@ void HoleMonkey::Idle() {
     SetEvent((EventFn)&HoleMonkey::OnEvent);
     if (other) SetSprite(SPR_SKULL_NORM_JUMP_IDLE_2_B, 1);
     else SetSprite(SPR_SKULL_NORM_JUMP_IDLE_2, 1);
-    SetQueued((TickFn)&HoleMonkey::Jump);
+    QueueState((TickFn)&HoleMonkey::Jump);
 }
 void HoleMonkey::Jump() {
     yPart = 0;
@@ -659,7 +659,7 @@ void HoleMonkey::Land() {
     SetEvent((EventFn)&HoleMonkey::OnEndEvent);
     if (other) SetSprite(SPR_SKULL_NORM_JUMP_2_B, 1);
     else SetSprite(SPR_SKULL_NORM_JUMP_2_B_2, 1);
-    SetQueued((TickFn)&HoleMonkey::Idle);
+    QueueState((TickFn)&HoleMonkey::Idle);
 }
 
 extern "C" u8 CheckEntityBehindCamera(Entity *e) {
@@ -668,7 +668,7 @@ extern "C" u8 CheckEntityBehindCamera(Entity *e) {
     s16 cam;
     if (e->parallax == 0x10000) cam = g_pGameState->camX;
     else cam = (u32)(g_pGameState->camX * e->parallax) >> 16;
-    return e->ToWorldX(r.r) - cam < -0x140;
+    return e->TransformX(r.r) - cam < -0x140;
 }
 SnoBlo::SnoBlo(SpawnDef *s) : Enemy(s, snoBloSprites) {
     hasDebris = 1;
@@ -810,7 +810,7 @@ s32 HeadShooter::OnThrowEvent(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = x - 0x23;
             pos.y = y - 0x14;
-            g_pGameState->Add(new BadDog(ToWorldX(pos.x), ToWorldY(pos.y), !flipX, which, baseScaleX));
+            g_pGameState->Add(new BadDog(TransformX(pos.x), TransformY(pos.y), !flipX, which, baseScaleX));
             if (++which >= 3) which = 0;
         }
         break;
@@ -823,20 +823,20 @@ void HeadShooter::Regrow() {
     else shots = 3;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_REGROW_1, 1);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
-    SetQueued((TickFn)&HeadShooter::Shoot);
+    QueueState((TickFn)&HeadShooter::Shoot);
 }
 void HeadShooter::Shoot() {
     if (spawn->type == 0x2F) shots = 8;
     else shots = 3;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
-    SetQueued((TickFn)&HeadShooter::Regrow);
+    QueueState((TickFn)&HeadShooter::Regrow);
 }
 void HeadShooter::ShootFirst() {
     shots = 1;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
-    SetQueued((TickFn)&HeadShooter::Regrow);
+    QueueState((TickFn)&HeadShooter::Regrow);
 }
 
 EnemySpawner::EnemySpawner(SpawnDef *s) : EntityBase(900) {
@@ -849,7 +849,7 @@ EnemySpawner::EnemySpawner(SpawnDef *s) : EntityBase(900) {
 }
 void EnemySpawner::Tick() {
     if (--wait == 0) {
-        PlaySoundEffect(FX_SKULL_FIRE_02, at.x - g_pGameState->CamX(), 0);
+        PlaySoundEffect(FX_SKULL_FIRE_02, at.x - g_pGameState->CameraX(), 0);
         Point pos;
         pos.x = at.x - 0x23;
         pos.y = at.y - 0x14;
@@ -939,7 +939,7 @@ void PokeMonkey::Idle() {
     SetTick((TickFn)&PokeMonkey::WaitTick);
     SetEvent((EventFn)&PokeMonkey::OnEvent);
     SetSprite(SPR_SKULL_NORM_POKE_IDLE_1, 1);
-    SetQueued((TickFn)&PokeMonkey::Poke);
+    QueueState((TickFn)&PokeMonkey::Poke);
 }
 void PokeMonkey::Look() {
     SetTick((TickFn)&PokeMonkey::WaitTick);
@@ -947,14 +947,14 @@ void PokeMonkey::Look() {
     SetEvent((EventFn)&PokeMonkey::OnLookEvent);
     SetSprite(SPR_SKULL_NORM_POKE_IDLE_2, 1);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
-    SetQueued((TickFn)&PokeMonkey::Poke);
+    QueueState((TickFn)&PokeMonkey::Poke);
 }
 void PokeMonkey::Poke() {
     SetTick((TickFn)&PokeMonkey::Tick);
     SetEvent((EventFn)&PokeMonkey::OnEndEvent);
     SetSprite(SPR_SKULL_NORM_POKE, 1);
-    if (rand() & 1) SetQueued((TickFn)&PokeMonkey::Look);
-    else SetQueued((TickFn)&PokeMonkey::Idle);
+    if (rand() & 1) QueueState((TickFn)&PokeMonkey::Look);
+    else QueueState((TickFn)&PokeMonkey::Idle);
 }
 
 TimedMine::TimedMine(SpawnDef *s) : Enemy(s, SPR_UNNAMED_TIMED_MINE) {
@@ -989,7 +989,7 @@ EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, eatMonkeySprites) {
 }
 void EatMonkey::EatTick() {
     Enemy::Tick();
-    if (hit && gone) g_pGameState->Add(new ThrownBall(ToWorldX(x - 8), ToWorldY(y - 28)));
+    if (hit && gone) g_pGameState->Add(new ThrownBall(TransformX(x - 8), TransformY(y - 28)));
 }
 
 void EatMonkey::WaitTick() {
@@ -1027,8 +1027,8 @@ void EatMonkey::Idle() {
     SetEvent((EventFn)&EatMonkey::OnEvent);
     SetSprite(SPR_SKULL_NORM_IDLE_03, 1);
     SetRender(0);
-    if (laps) SetQueued((TickFn)&EatMonkey::Run);
-    else SetQueued((TickFn)&EatMonkey::Pick);
+    if (laps) QueueState((TickFn)&EatMonkey::Run);
+    else QueueState((TickFn)&EatMonkey::Pick);
 }
 void EatMonkey::Run() {
     left = laps;
@@ -1037,7 +1037,7 @@ void EatMonkey::Run() {
     SetSprite(SPR_SKULL_NORM_RUN_3, 1);
     SetRender(0);
     LOOP_BETWEEN_MARKS(this, FX_KLAY_FOOTSTEP_QUIET);
-    SetQueued((TickFn)&EatMonkey::Pick);
+    QueueState((TickFn)&EatMonkey::Pick);
     SetOnExit((TickFn)&EatMonkey::Turn);
 }
 void EatMonkey::Turn() { SetFlipX(2); }
@@ -1048,8 +1048,8 @@ void EatMonkey::Eat() {
     SetSprite(SPR_SKULL_NORM_IDLE_EAT_03, 1);
     SetRender(0);
     LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
-    if (laps) SetQueued((TickFn)&EatMonkey::Run);
-    else SetQueued((TickFn)&EatMonkey::Pick);
+    if (laps) QueueState((TickFn)&EatMonkey::Run);
+    else QueueState((TickFn)&EatMonkey::Pick);
 }
 
 ThrownBall::ThrownBall(s16 px, s16 py) : Entity(SPR_OBJECT_BALL_COLLECT_ONE, 0x3DE, px, py, 1) {
@@ -1067,8 +1067,8 @@ void ThrownBall::Follow() {
     }
 }
 void Enemy::ThrowPart() {
-    s16 px = ToWorldX(x);
-    s16 py = ToWorldY(y);
+    s16 px = TransformX(x);
+    s16 py = TransformY(y);
     /* The two tests leave no code; without them d is folded into k. */
     AreaDef *k = new AreaDef;
     AreaDef *d = k;

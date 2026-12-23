@@ -8,7 +8,7 @@
 static inline void Remove(Entity *e) { g_pGameState->Send(EV_REMOVE, 0, e); }
 static inline void Resize(Entity *e, s32 s) {
     if (s != 0x10000) {
-        e->SetSize(s);
+        e->SetBaseScale(s);
         e->scaleX = s;
         e->scaleY = s;
         e->SetXform(&Placed::ScaleX);

@@ -123,16 +123,16 @@ Soar::~Soar() {
 }
 
 s16 Soar::GroundY(u8 tile, s16 px, s16 py) {
-    s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    s16 wy = TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, TransformX(px));
     gy = Unscale(gy, scaleY);
     if (scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
 }
 
 u8 Soar::NearGround(u8 tile, s16 px, s16 py, s16 at) {
-    s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    s16 wy = TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, TransformX(px));
     gy = Unscale(gy, scaleY);
     return (u16)(at - gy) < 10;
 }
@@ -142,7 +142,7 @@ void Soar::Tick() {
     if (leaveTimer && --leaveTimer == 0) SetState((TickFn)&Soar::Leave);
     if (exitTimer && --exitTimer == 0) g_pGameState->nextLevel = nextLevel;
     if (jumpBuffer) jumpBuffer--;
-    screenX = WorldX() - g_pGameState->CamX();
+    screenX = WorldX() - g_pGameState->CameraX();
     if (active) Steer();
     CheckZones();
     Entity::Update();
@@ -456,7 +456,7 @@ void Soar::Drop() {
     SetTick((TickFn)&Soar::Tick);
     active = 0;
     SetSprite(SPR_KLAY_ENTER_LEVEL, 1);
-    SetQueued((TickFn)&Soar::Touchdown);
+    QueueState((TickFn)&Soar::Touchdown);
 }
 
 void Soar::Touchdown() {
@@ -471,7 +471,7 @@ void Soar::Touchdown() {
     SetTick((TickFn)&Soar::Tick);
     active = 0;
     SetSprite(SPR_KLAY_DRIVEY_RUN_START, 1);
-    SetQueued((TickFn)&Soar::StartRun);
+    QueueState((TickFn)&Soar::StartRun);
     SetOnExit((TickFn)&Soar::EnableInput);
 }
 
@@ -489,7 +489,7 @@ void Soar::Land() {
     SetSprite(SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
     SetFrameByCue(FX_KLAY_DRIVEY_LAND);
     SetLastFrame(-1);
-    SetQueued((TickFn)&Soar::StartRun);
+    QueueState((TickFn)&Soar::StartRun);
 }
 
 void Soar::Die() {
@@ -515,7 +515,7 @@ void Soar::Leave() {
     SetTick((TickFn)&Soar::Tick);
     active = 0;
     SetSprite(SPR_KLAY_DRIVEY_STOP, 1);
-    SetQueued((TickFn)&Soar::FadeOut);
+    QueueState((TickFn)&Soar::FadeOut);
 }
 
 void Soar::FadeOut() {

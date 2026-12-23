@@ -4,17 +4,17 @@
  */
 #ifndef DRAWABLE_HH
 #define DRAWABLE_HH
+#include "gpu.hh"
 #include "sprite.hh"
 
 extern "C" s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
 /* Anything on the render list; vtable pointer at +0x0C, draw first. */
 struct Drawable {
     s16 drawX, drawY, width, height, z; u8 visible, p0B;
-    Drawable() { }
-    Drawable(s16 depthKey) { z = depthKey; drawX = 0; drawY = 0; width = 0; height = 0; visible = 1; }
+    Drawable(s16 depthKey);
     HEAP_DELETE
     void Cover(s16 l, s16 t, s16 wide, s16 high) { drawX = l; drawY = t; width = wide; height = high; }
-    virtual void Draw();
+    virtual void Draw() { }
 };
 struct SpriteContext : Drawable {
     VramRect vram;                          /* 10 */
@@ -23,38 +23,48 @@ struct SpriteContext : Drawable {
     u8 ownsVram, ownsAny;                   /* 2E, 2F */
     u8 texU, texV, depth, shaded;                  /* 32 */
     u8 r, g, b, seeThrough, ghost, p39[3];           /* 34 */
-    void SetSeeThrough(u8 on) { seeThrough = on; }
-    void SetBlend(s32 mode) { tpage = GetTPage(depth, mode, vram.X() & ~0x3F, vram.Y() & ~0xFF); }
-    void Setup(u8 a, u8 red, u8 green, u8 blue, s16 depthKey) { seeThrough = a; r = red; g = green; b = blue; z = depthKey; }
-    void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     SpriteContext(s16 depthKey);
     SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits);
     void Draw() asm("RenderSpriteOrScaledQuad");
     virtual ~SpriteContext();
-    u16 Clut() asm("GetRenderSpriteClut");
-    void GetTexturePlace(u8 *u, u8 *v) asm("GetRenderSpriteTexPageBytes");
-    u16 TexturePage() asm("GetRenderSpriteTPage");
-    u8 SeeThrough() asm("GetRenderSpriteSemiTrans");
-    u8 Ghost() asm("GetRenderSpriteSemiTrans2");
-    void SetSeeThroughTo(u8 on) asm("SetRenderSpriteSemiTrans");
-    void SetGhost(u8 on) asm("SetRenderSpriteSemiTrans2");
-    void SetPivot(s16 x, s16 y) asm("SetRenderSpriteRotationPivot");
-    u16 Angle() asm("GetRenderSpriteRotation");
-    void SetAngle(u16 angle) asm("SetRenderSpriteRotation");
-    s32 ScaleY() asm("GetRenderSpriteScaleY");
-    s32 ScaleX() asm("GetRenderSpriteScaleX");
-    void SetScaleY(s32 scale) asm("SetRenderSpriteScaleY");
-    void SetScaleX(s32 scale) asm("SetRenderSpriteScaleX");
-    void SetScale(s32 scale) asm("SetRenderSpriteScaleUniform");
-    void SetShaded(u8 on) asm("SetRenderSpriteColorModulate");
-    void GetColour(u8 *r, u8 *g, u8 *b) asm("GetRenderSpriteColor");
-    void SetColourTo(u8 r, u8 g, u8 b) asm("SetRenderSpriteColor");
-    void SetClut(u16 clut) asm("SetRenderSpriteClut");
-    void SetTexture(u16 tpage, u8 u, u8 v) asm("SetRenderSpriteTPageAndTexBytes");
-    void SetBlendMode(u8 mode) asm("SetSpriteTPageFromVRAMCoords");
+    /* What is written in the class. The compiler left a copy of each at the end of
+       sprite_context.cc, so this is all of it, in its order. */
+    void SetBlend(u8 mode) { tpage = GetTPage(depth, mode, vram.X() & ~0x3F, vram.Y() & ~0xFF); }
+    void SetTexture(u16 page, u8 u, u8 v) {
+        ownsVram = 1;
+        tpage = (page & 0xFF9F) | (tpage & 0x60);
+        texU = u;
+        texV = v;
+    }
+    void SetClut(u16 clut) { clutUsed = clut; }
+    void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
+    void GetColour(u8 *red, u8 *green, u8 *blue) { *red = r; *green = g; *blue = b; }
+    void SetShaded(u8 on) { shaded = on; }
+    void SetScale(s32 scale) { sx = scale; sy = scale; }
+    void SetScaleX(s32 scale) { sx = scale; }
+    void SetScaleY(s32 scale) { sy = scale; }
+    s32 ScaleX() { return sx; }
+    s32 ScaleY() { return sy; }
+    void SetAngle(u16 to) { angle = to; }
+    u16 Angle() { return angle; }
+    void SetPivot(s16 x, s16 y) { pivotX = x; pivotY = y; }
+    void SetGhost(u8 on) { ghost = on; }
+    void SetSeeThrough(u8 on) { seeThrough = on; }
+    u8 Ghost() { return ghost; }
+    u8 SeeThrough() { return seeThrough; }
+    u16 TexturePage() { return tpage; }
+    void GetTexturePlace(u8 *u, u8 *v) { *u = texU; *v = texV; }
+    u16 Clut() { return clutUsed; }
     void UploadPixels(void *pixels) asm("UploadTextureToVRAM");
     void UploadPalette(void *palette) asm("UploadCLUTToVRAM");
 };
+static inline void SetStyle(SpriteContext *const c, u8 seeThrough, u8 r, u8 g, u8 b, s16 z) {
+    c->seeThrough = seeThrough;
+    c->r = r;
+    c->g = g;
+    c->b = b;
+    c->z = z;
+}
 /* A sprite of which every picture is in video memory at once. */
 struct FrameRef {
     void *data;

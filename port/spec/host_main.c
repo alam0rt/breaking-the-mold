@@ -13,6 +13,7 @@
  * before the flake ships SDL2 (CP-0.7). With SDL present a real window opens;
  * without it, main() still links and drives the boot (and aborts on first stub).
  * ========================================================================== */
+#include <stdlib.h>
 #include <stdio.h>
 
 #include "port_runtime.h"
@@ -101,6 +102,9 @@ int main(int argc, char **argv) {
 #if HOST_USE_SDL
     host_sdl_shutdown();
 #endif
-    return 0;
+    /* On the console main never returns, so the destructors of the game's global
+     * objects never run. They must not here either: the heap they free into is gone. */
+    fflush(NULL);
+    _Exit(0);
 }
 

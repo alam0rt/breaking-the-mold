@@ -324,27 +324,27 @@ static inline s16 Snap(s32 v, s32 scale) {
     if (scale == 0xC000 && (u32)((v & 3) - 1) < 2) v++;
     return v;
 }
-s16 Player::SnapY(s16 v) { return Snap(Divide(TileStart(ToWorldY(v)), scaleY), scaleX); }
-s16 Player::SnapDownX(s16 v) { return Unscale(ToWorldX(v) & ~0xF, scaleX); }
+s16 Player::SnapY(s16 v) { return Snap(Divide(TileStart(TransformY(v)), scaleY), scaleX); }
+s16 Player::SnapDownX(s16 v) { return Unscale(TransformX(v) & ~0xF, scaleX); }
 
 static inline s32 Quotient(s16 v, s32 scale) { return (v << 16) / scale; }
 s16 Player::SnapUpX(s16 v) {
-    s16 to = TileStart(ToWorldX(v)) + 0x10;
+    s16 to = TileStart(TransformX(v)) + 0x10;
     s32 scale = scaleX;
     return Snap(Quotient(to, scale), scale);
 }
-s16 Player::SnapDownY(s16 v) { return Unscale(ToWorldY(v) | 0xF, scaleY); }
+s16 Player::SnapDownY(s16 v) { return Unscale(TransformY(v) | 0xF, scaleY); }
 
 s16 Player::GroundY(u8 tile, s16 px, s16 py) {
-    s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    s16 wy = TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, TransformX(px));
     gy = Unscale(gy, scaleY);
     if (scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
 }
 u8 Player::NearGround(u8 tile, s16 px, s16 py, s16 at) {
-    s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    s16 wy = TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, TransformX(px));
     gy = Unscale(gy, scaleY);
     return (u16)(at - gy) < 10;
 }
@@ -609,11 +609,11 @@ void Player::Tick() {
     /* Grow or shrink towards the size the level asks for. */
     if (!dying) {
         if (tiny) {
-            if (baseScaleX > 0x4000) SetSize(baseScaleX - 0x1000);
+            if (baseScaleX > 0x4000) SetBaseScale(baseScaleX - 0x1000);
         } else if (g_pPlayerState->small) {
-            if (baseScaleX > 0x8000) SetSize(baseScaleX - 0x1000);
+            if (baseScaleX > 0x8000) SetBaseScale(baseScaleX - 0x1000);
         } else if (g_pGameState->worldScale == 0x10000) {
-            if (baseScaleX < 0x10000) SetSize(baseScaleX + 0x1000);
+            if (baseScaleX < 0x10000) SetBaseScale(baseScaleX + 0x1000);
         }
     }
     /* Flash while invulnerable; stay green without a body. */
@@ -669,7 +669,7 @@ void Player::CooldownTick() {
     Tick();
 }
 void Player::SpinTick() {
-    if (baseScaleX) SetSize(baseScaleX - 0xC00);
+    if (baseScaleX) SetBaseScale(baseScaleX - 0xC00);
     rotation += 0x20;
     if ((u16)rotation >= 0x1000) rotation -= 0x1000;
     Tick();
@@ -869,7 +869,7 @@ s32 Player::OnFrame(u16 ev, s32 arg, Entity *from) {
             return result;
         case CUE_ARM_WAVE:
             attachedYOff = 0;
-            if (PlainScaleY() != 0x10000) {
+            if (PlainScaleY(this) != 0x10000) {
                 attachedYOff = 2;
                 if (scaleX == 0xC000) {
                     s32 step = ((u16)y + 2) & 3;
@@ -990,7 +990,7 @@ s32 Player::OnDead(u16 ev, s32 arg, Entity *from) {
             pos.y = 0;
             g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             pos.x = WorldX();
-            pos.y = ToWorldY(y - 0x32);
+            pos.y = TransformY(y - 0x32);
             LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
@@ -1010,7 +1010,7 @@ s32 Player::OnPhoenix(u16 ev, s32 arg, Entity *from) {
         LeavePlatform(this);
         velY += arg;
         SetRender((TickFn)&Player::WallMove);
-        SetQueued((TickFn)&Player::Fall);
+        QueueState((TickFn)&Player::Fall);
         break;
     case EV_ANIM_CUE:
         if (arg == CUE_SHOOT) {
@@ -1074,7 +1074,7 @@ s32 Player::OnWillie(u16 ev, s32 arg, Entity *from) {
         if (arg == CUE_LET_GO) {
             Point pos;
             pos.x = WorldX();
-            pos.y = ToWorldY(y - 0x46);
+            pos.y = TransformY(y - 0x46);
             g_pGameState->Add(new WillieBlast(pos.x, pos.y, flipX));
             g_pPlayerState->superWillies--;
         }
@@ -1149,7 +1149,7 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
             if (SCREEN->HasRoom()) {
                 s16 side = 0x10;
                 if (flipX) side = -0x10;
-                g_pGameState->AddTicking(new EnemaTrail(ToWorldX(x + side), ToWorldY(y - 0x97),
+                g_pGameState->AddTicking(new EnemaTrail(TransformX(x + side), TransformY(y - 0x97),
                     trailTints[trailStep].r, trailTints[trailStep].g, trailTints[trailStep].b));
             }
             trailStep++;
@@ -1174,7 +1174,7 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 pos.y = y - 0x97;
                 Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_BOLT, pos, flipX, scaleX, 2000, 0);
                 puff->ctx->SetBlend(1);
-                puff->SetSize(0x20000);
+                puff->SetBaseScale(0x20000);
                 if (arg == CUE_ENEMA_BOLT_DOWN) puff->rotation = flipX ? 0xE00 : 0x200;
                 g_pGameState->Add(puff);
             }
@@ -1588,13 +1588,13 @@ void Player::DebugInput() {
     s32 step = 4;
     if (pInput->held & runButton) step = 0x10;
     else if (pInput->held & jumpButton) step = 1;
-    if (pInput->held & PADLleft) x -= Unscale(step, PlainScaleX());
-    else if (pInput->held & PADLright) x += Unscale(step, PlainScaleX());
-    if (pInput->held & PADLup) y -= Unscale(step, PlainScaleY());
-    else if (pInput->held & PADLdown) y += Unscale(step, PlainScaleY());
+    if (pInput->held & PADLleft) x -= Unscale(step, PlainScaleX(this));
+    else if (pInput->held & PADLright) x += Unscale(step, PlainScaleX(this));
+    if (pInput->held & PADLup) y -= Unscale(step, PlainScaleY(this));
+    else if (pInput->held & PADLdown) y += Unscale(step, PlainScaleY(this));
     g_pGameState->PlaceCamera(0, 0);
     FntPrint(debugIdCell, g_pGameState->level.Id());
-    FntPrint("%d:(%d,%d)\n", g_pGameState->StageIndex(), WorldX() >> 4, WorldY() >> 4);
+    FntPrint("%d:(%d,%d)\n", StageIndex(g_pGameState), WorldX() >> 4, WorldY() >> 4);
 }
 
 void Entity::MoveByStep() {
@@ -1656,14 +1656,14 @@ void Player::RidePlatform() {
     u8 t0, t1, t2, t3, t4;
     s16 dx, dy;
     if (scaleX != 0xC000) {
-        dx = Unscale(plat->ToWorldX(plat->x), scaleX) + offX - x;
-        dy = Unscale(plat->ToWorldY(plat->y), scaleY) + offY - y;
+        dx = Unscale(plat->TransformX(plat->x), scaleX) + offX - x;
+        dy = Unscale(plat->TransformY(plat->y), scaleY) + offY - y;
     } else {
         s16 ax = plat->WorldX();
-        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
+        s16 px = Unscale(ax + TransformX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
         s16 ay = plat->WorldY();
-        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
+        s16 py = Unscale(ay + TransformY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
         dx = px - x;
         dy = py - y;
@@ -1688,11 +1688,11 @@ void Player::RidePlatform() {
         if (dx > 0) {
             x = SnapLeft(this, x) - 1;
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
         } else if (dx < 0) {
             x = SnapUpX(x);
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
         }
     }
     y += dy;
@@ -1724,10 +1724,10 @@ void Player::FollowPlatform() {
         dy = Unscale(plat->WorldY(), scaleY) + offY - y;
     } else {
         s16 ax = plat->WorldX();
-        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
+        s16 px = Unscale(ax + TransformX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
         s16 ay = plat->WorldY();
-        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
+        s16 py = Unscale(ay + TransformY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
         dx = px - x;
         dy = py - y;
@@ -1751,14 +1751,14 @@ void Player::WalkOnPlatform() {
     y = fy >> 16;
     yf = fy;
     if (scaleX != 0xC000) {
-        dx = Unscale(plat->ToWorldX(plat->x), scaleX) + offX - x;
-        dy = Unscale(plat->ToWorldY(plat->y), scaleY) + offY - y;
+        dx = Unscale(plat->TransformX(plat->x), scaleX) + offX - x;
+        dy = Unscale(plat->TransformY(plat->y), scaleY) + offY - y;
     } else {
         s16 ax = plat->WorldX();
-        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
+        s16 px = Unscale(ax + TransformX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
         s16 ay = plat->WorldY();
-        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
+        s16 py = Unscale(ay + TransformY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
         dx = px - x;
         dy = py - y;
@@ -1781,7 +1781,7 @@ void Player::WalkOnPlatform() {
         if (flipX) {
             x = SnapUpX(x + step);
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
             if (dx < 0) {
                 if (!isShooting && state != (TickFn)&Player::PushWall) SetState((TickFn)&Player::PushWall);
             }
@@ -1789,7 +1789,7 @@ void Player::WalkOnPlatform() {
         } else {
             x = SnapLeft(this, x + step) - 1;
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
             if (dx > 0) {
                 if (!isShooting && state != (TickFn)&Player::PushWall) SetState((TickFn)&Player::PushWall);
             }
@@ -1870,14 +1870,14 @@ void Player::StandOnPlatform() {
     x = fx >> 16;
     xf = fx;
     if (scaleX != 0xC000) {
-        dx = Unscale(plat->ToWorldX(plat->x), scaleX) + offX - x;
-        dy = Unscale(plat->ToWorldY(plat->y), scaleY) + offY - y;
+        dx = Unscale(plat->TransformX(plat->x), scaleX) + offX - x;
+        dy = Unscale(plat->TransformY(plat->y), scaleY) + offY - y;
     } else {
         s16 ax = plat->WorldX();
-        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
+        s16 px = Unscale(ax + TransformX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
         s16 ay = plat->WorldY();
-        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
+        s16 py = Unscale(ay + TransformY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
         dx = px - x;
         dy = py - y;
@@ -1902,11 +1902,11 @@ void Player::StandOnPlatform() {
         if (dx > 0) {
             x = SnapLeft(this, x) - 1;
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
         } else if (dx < 0) {
             x = SnapUpX(x);
             xf = 0;
-            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
+            offX = x - (plat->TransformX(plat->x) << 16) / scaleX;
         }
     }
     y += dy;
@@ -2113,7 +2113,7 @@ void Player::AirMove() {
         if (flipX) d = -0xC;
         Lift *on = (Lift *)HitAtPoint(8, EV_FIND_PLATFORM, 0);
         if (!on) {
-            s32 px = ToWorldX(x + d);
+            s32 px = TransformX(x + d);
             on = (Lift *)g_pGameState->SendAt(px, WorldY(), 8, EV_FIND_PLATFORM, 0, this);
         }
         if (on) {
@@ -2215,7 +2215,7 @@ void Player::IdleHandlers() {
 }
 void Player::IdleLookAround() {
     Setup(P(Tick), EV(OnEventClip), P(IdleInput), STAND(this), SPR_KLAYMEN_IDLEBLINK_ANIM);
-    SetQueued(P(IdleHandlers));
+    QueueState(P(IdleHandlers));
 }
 
 void Player::RandomIdle() {
@@ -2232,7 +2232,7 @@ void Player::RandomIdle() {
     if (id == SPR_KLAY_IDLE_EXPLODE_BODY) ctx->SetBlend(1);
     SetHandlers(this, (TickFn)&Player::AttachedTick, (EventFn)&Player::OnFrame, (TickFn)&Player::IdleInput, (TickFn)(plat ? &Player::RidePlatform : &Player::WallMove));
     SetSprite(id, 1);
-    SetQueued((TickFn)&Player::IdleHandlers);
+    QueueState((TickFn)&Player::IdleHandlers);
     SetOnExit((TickFn)&Player::HideGlow);
 }
 void Player::HideGlow() {
@@ -2247,18 +2247,18 @@ void Player::HideGlow() {
 void Player::RunStart() {
     runTicks = 0;
     Setup(P(Tick), EV(OnEventClip), P(RunStartInput), WALK(this), SPR_KLAY_RUN_START);
-    SetQueued(P(Run));
+    QueueState(P(Run));
 }
 void Player::Turn() {
     runTicks = 0;
     Setup(P(Tick), EV(OnRunStart), P(RunStartInput), WALK(this), SPR_KLAY_TURN);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::RunOutOfTurn() {
     runTicks = 0;
     Setup(P(Tick), EV(OnRunStart), P(RunStartInput), WALK(this), SPR_KLAY_RUN_START);
     SetFrame(1);
-    SetQueued(P(Run));
+    QueueState(P(Run));
 }
 void Player::ContinueShootRunning() {
     shotY = -0x28;
@@ -2271,7 +2271,7 @@ void Player::ContinueShootRunning() {
     if (plat) SetRender(P(WalkOnPlatform));
     else SetRender(P(GroundMove));
     SwapSprite(SPR_KLAY_SHOOT_RUNNING, 1);
-    SetQueued(P(Run));
+    QueueState(P(Run));
     SetOnExit(P(StopShooting));
 }
 void Player::Run() {
@@ -2285,13 +2285,13 @@ void Player::Run() {
 void Player::RunStop() {
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnEventClip, (TickFn)&Player::IdleInput, (TickFn)(plat ? &Player::WalkOnPlatform : &Player::GroundMove));
     SetSprite(SPR_KLAY_RUN_STOP, 1);
-    SetQueued((TickFn)&Player::Idle);
+    QueueState((TickFn)&Player::Idle);
 }
 void Player::RunStopUnused() {
     carryX = 0;
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnEventClip, (TickFn)&Player::IdleInput, (TickFn)(plat ? &Player::RidePlatform : &Player::WallMove));
     SetSprite(SPR_KLAY_RUN_STOP, 1);
-    SetQueued((TickFn)&Player::Idle);
+    QueueState((TickFn)&Player::Idle);
 }
 void Player::ContinueShootStandingFromRun() {
     shotY = -0x28;
@@ -2303,7 +2303,7 @@ void Player::ContinueShootStandingFromRun() {
     if (plat) SetRender(P(RidePlatform));
     else SetRender(P(WallMove));
     SwapSprite(SPR_KLAY_SHOOT_STANDING, 1);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
     SetOnExit(P(StopShooting));
 }
 void Player::RunFast() {
@@ -2330,20 +2330,20 @@ void Player::PushWallRelease() {
     velY = 0;
     Setup(P(Tick), EV(OnEventClip), P(IdleInput), STAND(this), SPR_KLAY_PUSH_WALL);
     SetFrame(14);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::CrouchSlide() {
     Setup(P(Tick), EV(OnEventClip), 0, P(GroundMove), SPR_UNNAMED_CROUCH_SLIDE);
-    SetQueued(P(GetUp));
+    QueueState(P(GetUp));
 }
 void Player::Stunned() {
     loops = 3;
     Setup(P(Tick), EV(OnStunned), P(IdleInput), P(GroundMove), SPR_KLAY_RUN_TRIP_STUNNED);
-    SetQueued(P(GetUp));
+    QueueState(P(GetUp));
 }
 void Player::GetUp() {
     Setup(P(Tick), EV(OnEventClip), P(IdleInput), P(GroundMove), SPR_KLAY_RUN_TRIP_GET_UP);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::Fall() {
     SetTopSpeed(this);
@@ -2366,7 +2366,7 @@ void Player::Land() {
     carryX = 0;
     u32 image = spriteId == SPR_KLAY_FALL ? SPR_KLAY_LAND_FROM_FALL : SPR_KLAY_LAND_NORMAL;
     Setup(P(Tick), EV(OnEventClip), P(IdleInput), STAND(this), image);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::ContinueShootStandingFromAir() {
     shotY = -0x28;
@@ -2379,7 +2379,7 @@ void Player::ContinueShootStandingFromAir() {
     if (plat) SetRender(P(RidePlatform));
     else SetRender(P(WallMove));
     SwapSprite(SPR_KLAY_SHOOT_STANDING, 1);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
     SetOnExit(P(StopShooting));
 }
 
@@ -2390,7 +2390,7 @@ void Player::Jump() {
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnBounce, (TickFn)&Player::AirInput, (TickFn)(plat ? &Player::StandOnPlatform : &Player::WalkMove));
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     if (spriteId == SPR_KLAY_LAND_FROM_FALL || spriteId == SPR_KLAY_LAND_NORMAL) SetFrame(1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void Player::LandFromRide() {
@@ -2408,7 +2408,7 @@ void Player::LandFromRide() {
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrame(1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void Player::ContinueShootJumping() {
@@ -2430,7 +2430,7 @@ void Player::ContinueShootJumping() {
     isShooting = 1;
     SetRender((TickFn)&Player::AirMove);
     SwapSprite(SPR_KLAY_SHOOT_JUMPING, 1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::StopBouncingAndShooting);
     LeavePlatform(this);
 }
@@ -2464,7 +2464,7 @@ void Player::ButtBounce() {
     timer13C = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::JumpInput, (TickFn)&Player::AirMove);
     SetSprite(image, 1);
-    SetQueued((TickFn)&Player::BounceJump);
+    QueueState((TickFn)&Player::BounceJump);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 
@@ -2489,7 +2489,7 @@ void Player::ShootJumping() {
     g_pGameState->bouncing = 1; shotY = -0x27; isShooting = 1; shotQueued = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnShootJumping, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_SHOOT_JUMPING, 1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::StopBouncingAndShooting);
 }
 void Player::ShootStanding() {
@@ -2498,7 +2498,7 @@ void Player::ShootStanding() {
     shotQueued = 0;
     carryX = 0;
     Setup(P(Tick), EV(OnShoot), P(IdleInput), STAND(this), SPR_KLAY_SHOOT_STANDING);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
     SetOnExit(P(StopShooting));
 }
 void Player::ShootRunning() {
@@ -2506,7 +2506,7 @@ void Player::ShootRunning() {
     isShooting = 1;
     shotQueued = 0;
     Setup(P(Tick), EV(OnShoot), P(RunStartInput), WALK(this), SPR_KLAY_SHOOT_RUNNING);
-    SetQueued(P(Run));
+    QueueState(P(Run));
     SetOnExit(P(StopShooting));
 }
 void Player::ShootDucking() {
@@ -2514,7 +2514,7 @@ void Player::ShootDucking() {
     isShooting = 1;
     shotQueued = 0;
     Setup(P(Tick), EV(OnShoot), P(DuckInput), STAND(this), SPR_KLAY_SHOOT_DUCKING);
-    SetQueued(P(DuckIdle));
+    QueueState(P(DuckIdle));
     SetOnExit(P(StopShooting));
 }
 void Player::StopShooting() { isShooting = 0; }
@@ -2523,7 +2523,7 @@ void Player::HurtStanding() {
     invuln = 0x78;
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnEventClip, 0, (TickFn)(plat ? &Player::RidePlatform : &Player::WallMove));
     SetSprite(SPR_KLAY_HURT_NORMAL, 1);
-    SetQueued((TickFn)&Player::Idle);
+    QueueState((TickFn)&Player::Idle);
 }
 void Player::ExitDone() {
     SetLastFrame(frame);
@@ -2536,7 +2536,7 @@ void Player::StartDying() {
     dying = 1;
     StopSPUVoice(soundHandle);
     soundHandle = PlaySoundEffect(FX_UNNAMED_DYING, 0xA0, 0);
-    SetSize(0x30000);
+    SetBaseScale(0x30000);
     scaleX = 0x10000;
     scaleY = 0x10000;
     g_pGameState->playerDead = 1;
@@ -2597,13 +2597,13 @@ void Player::EnterLevel() {
     g_pGameState->bouncing = 1;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_ENTER_LEVEL, 1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void Player::DuckDown() {
     carryX = 0;
     Setup(P(Tick), EV(OnEventClip), P(DuckInput), STAND(this), SPR_KLAY_DUCK_DOWN);
-    SetQueued(P(DuckIdle));
+    QueueState(P(DuckIdle));
 }
 void Player::ContinueShootDucking() {
     shotY = -0x17;
@@ -2614,17 +2614,17 @@ void Player::ContinueShootDucking() {
     if (plat) SetRender((TickFn)&Player::RidePlatform);
     else SetRender((TickFn)&Player::WallMove);
     SwapSprite(SPR_KLAY_SHOOT_DUCKING, 1);
-    SetQueued((TickFn)&Player::DuckIdle);
+    QueueState((TickFn)&Player::DuckIdle);
     SetOnExit((TickFn)&Player::StopShooting);
 }
 void Player::DuckIdle() { Setup(P(Tick), EV(OnEvent), P(DuckInput), STAND(this), SPR_KLAY_DUCK_IDLE); }
 void Player::DuckTurn() {
     Setup(P(Tick), EV(OnEventClip), P(DuckInput), STAND(this), SPR_KLAY_DUCK_TURN);
-    SetQueued(P(DuckIdle));
+    QueueState(P(DuckIdle));
 }
 void Player::DuckGetUp() {
     Setup(P(Tick), EV(OnEventClip), P(IdleInput), STAND(this), SPR_KLAY_DUCK_GET_UP);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::ContinueShootStandingFromDuck() {
     shotY = -0x28;
@@ -2637,7 +2637,7 @@ void Player::ContinueShootStandingFromDuck() {
     if (plat) SetRender((TickFn)&Player::RidePlatform);
     else SetRender((TickFn)&Player::WallMove);
     SwapSprite(SPR_KLAY_SHOOT_STANDING, 1);
-    SetQueued((TickFn)&Player::Idle);
+    QueueState((TickFn)&Player::Idle);
     SetOnExit((TickFn)&Player::StopShooting);
 }
 
@@ -2725,14 +2725,14 @@ void Player::HurtState() {
         g_pPlayerState->powerups &= ~HAS_HALO;
         SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
         SetSprite(SPR_KLAY_HURT_NORMAL, 1);
-        SetQueued((TickFn)&Player::Bounce);
+        QueueState((TickFn)&Player::Bounce);
         SetOnExit((TickFn)&Player::ClearBounceFlag);
     } else {
         dying = 1;
         SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnClipEnd, 0, (TickFn)&Player::AirMove);
         SetSprite(SPR_KLAY_HURT_NORMAL, 1);
         SetOnExit((TickFn)&Player::ToExit);
-        SetQueued((TickFn)&Player::ExitDone);
+        QueueState((TickFn)&Player::ExitDone);
     }
 }
 void Player::ToExit() { SetState(P(ExitDone)); }
@@ -2754,7 +2754,7 @@ void Player::PoleStop() {
         SetRender(0);
         SetEvent((EventFn)&Player::OnPoleEventClip);
         SetInput((TickFn)&Player::PoleInput);
-        SetQueued((TickFn)&Player::PoleIdle);
+        QueueState((TickFn)&Player::PoleIdle);
     }
 }
 void Player::GrabPole() {
@@ -2764,7 +2764,7 @@ void Player::GrabPole() {
     }
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnPoleEventClip, (TickFn)&Player::PoleInput, (TickFn)&Player::PoleMove);
     SetSprite(SPR_KLAY_CLIMB_POLE_LAND, 1);
-    SetQueued((TickFn)&Player::PoleIdle);
+    QueueState((TickFn)&Player::PoleIdle);
 }
 void Player::JumpOffPole() {
     g_pGameState->lookBehind = 0;
@@ -2785,7 +2785,7 @@ void Player::JumpOffPole() {
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrameByCue(CUE_TAKE_OFF);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
     LeavePlatform(this);
 }
@@ -2808,7 +2808,7 @@ void Player::LetGoOfPole() { DropPoleFront(); }
 void Player::PhoenixHand() {
     carryX = 0;
     Setup(P(Tick), EV(OnPhoenix), 0, STAND(this), SPR_KLAY_PU_BIRD_THING);
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::PhartHead() {
     g_pGameState->freezeWorld = 1;
@@ -2817,7 +2817,7 @@ void Player::PhartHead() {
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnHead, 0, (TickFn)&Player::MoveByStep);
     SetSprite(SPR_KLAY_PU_FARTHEAD, 1);
     SetOnExit((TickFn)&Player::PhartHeadDone);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
 }
 void Player::PhartHeadDone() {
     g_pGameState->freezeWorld = 0;
@@ -2833,7 +2833,7 @@ void Player::UniverseEnema() {
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnEnema, 0, (TickFn)(plat ? &Player::FollowPlatform : &Player::StickToGround));
     SetSprite(SPR_KLAY_PU_UNIVERSE_ENEMA, 1);
     SetOnExit((TickFn)&Player::KillAllEnemies);
-    SetQueued((TickFn)&Player::Stunned);
+    QueueState((TickFn)&Player::Stunned);
 }
 
 void Player::KillAllEnemies() {
@@ -2850,16 +2850,16 @@ void Player::SuperWillie() {
     carryX = 0;
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnWillie, 0, (TickFn)(plat ? &Player::FollowPlatform : &Player::StickToGround));
     SetSprite(SPR_KLAY_PU_SUPERWILLIE, 1);
-    SetQueued((TickFn)&Player::SuperWillieLand);
+    QueueState((TickFn)&Player::SuperWillieLand);
 }
 void Player::SuperWillieLand() {
     Setup(P(Tick), EV(OnWillie), 0, KNEEL(this), SPR_KLAY_LAND_NORMAL);
-    SetQueued(P(SuperWillieRecover));
+    QueueState(P(SuperWillieRecover));
 }
 void Player::SuperWillieRecover() {
     Setup(P(Tick), EV(OnWillieRecover), 0, KNEEL(this), SPR_KLAY_IDLE_NORMAL);
     SetOnExit(P(SuperWillieDone));
-    SetQueued(P(Idle));
+    QueueState(P(Idle));
 }
 void Player::SuperWillieDone() {
     g_pGameState->freezeWorld = 0;
@@ -2870,7 +2870,7 @@ void Player::WakeUp() {
     carryX = 0;
     SetHandlers(this, (TickFn)&Player::Tick, (EventFn)&Player::OnClipEnd, (TickFn)&Player::IdleInput, (TickFn)(plat ? &Player::RidePlatform : &Player::WallMove));
     SetSprite(SPR_KLAY_WAKE_UP, 1);
-    SetQueued((TickFn)&Player::Idle);
+    QueueState((TickFn)&Player::Idle);
 }
 void Player::BackToBody() {
     g_pGameState->RemoveHeadThings();
@@ -2904,21 +2904,21 @@ void Player::BackToBody() {
     SetSprite(SPR_KLAY_PU_FARTHEAD, 1);
     SetFrame(-1);
     SetLoops(0);
-    SetQueued((TickFn)&Player::WakeUp);
+    QueueState((TickFn)&Player::WakeUp);
 }
 
 void Player::Shrink() {
     x = WorldX();
     y = WorldY();
-    RescaleX(0x8000);
-    RescaleY(0x8000);
+    RescaleX(this, 0x8000);
+    RescaleY(this, 0x8000);
     g_pPlayerState->small = 1;
 }
 void Player::Unshrink() {
     x = WorldX();
     y = WorldY();
-    RescaleX(0x10000);
-    RescaleY(0x10000);
+    RescaleX(this, 0x10000);
+    RescaleY(this, 0x10000);
     g_pPlayerState->small = 0;
 }
 void Player::ChuteOpen() {
@@ -2930,7 +2930,7 @@ void Player::ChuteOpen() {
     g_pGameState->look.y = -0x10;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FLIGHTY_CHUTE_OPEN, 1);
-    SetQueued((TickFn)&Player::ChuteFloat);
+    QueueState((TickFn)&Player::ChuteFloat);
     SetOnExit((TickFn)&Player::NormalHitbox);
 }
 void Player::ChuteFloat() {
@@ -2950,7 +2950,7 @@ void Player::ChuteTurn() {
     g_pGameState->look.y = -0x10;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FLIGHTY_TURN, 1);
-    SetQueued((TickFn)&Player::ChuteFloat);
+    QueueState((TickFn)&Player::ChuteFloat);
     SetOnExit((TickFn)&Player::NormalHitbox);
 }
 void Player::ChuteClose() {
@@ -2961,7 +2961,7 @@ void Player::ChuteClose() {
     g_pGameState->look.y = -0x30;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnChuteClose, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FLIGHTY_CHUTE_CLOSE, 1);
-    SetQueued((TickFn)&Player::Bounce);
+    QueueState((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::NormalHitbox);
 }
 void Player::NormalHitbox() {
@@ -3023,10 +3023,10 @@ void PoleFront::Tick() {
     c[2] = p->rgb[2];
     k->SetColour(c[0], c[1], c[2]);
     SetGhost(player->ctx->ghost);
-    SetSize(player->baseScaleX);
+    SetBaseScale(player->baseScaleX);
     s32 s = player->scaleX;
     scaleX = s;
-    PlainScaleY() = s;
+    PlainScaleY(this) = s;
     Update();
 }
 /* The body, while the player is a Phart Head. */
@@ -3034,7 +3034,7 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
     allocSize = 1001;
     flipX = left;
     if (scale != 0x10000) {
-        SetSize(scale);
+        SetBaseScale(scale);
         scaleX = scale;
         scaleY = scale;
         SetXform(&Placed::ScaleX);
@@ -3068,11 +3068,11 @@ void Halo::Follow() {
 }
 void Halo::Place() {
     if (scale == 0x10000) {
-        star->drawX = x - g_pGameState->CamX();
-        star->drawY = y - g_pGameState->CamY();
+        star->drawX = x - g_pGameState->CameraX();
+        star->drawY = y - g_pGameState->CameraY();
     } else {
-        star->drawX = ((x * scale) >> 16) - g_pGameState->CamX();
-        star->drawY = ((y * scale) >> 16) - g_pGameState->CamY();
+        star->drawX = ((x * scale) >> 16) - g_pGameState->CameraX();
+        star->drawY = ((y * scale) >> 16) - g_pGameState->CameraY();
     }
     star->moving = 1;
 }
@@ -3138,8 +3138,8 @@ void PlayerBird::Chase() {
         x = Unscale(WorldX(), s);
         y = Unscale(WorldY(), s);
     }
-    PlainScaleX() = s;
-    PlainScaleY() = s;
+    PlainScaleX(this) = s;
+    PlainScaleY(this) = s;
     Update();
 }
 void PlayerBird::Near() {
@@ -3151,10 +3151,10 @@ void PlayerBird::Near() {
     if (x < px) dx = px - x; else dx = x - px;
     if (py > y) dy = py - y; else dy = y - py;
     if (dx > 30 || dy > 30) SetTick((TickFn)&PlayerBird::Chase);
-    SetSize(owner->baseScaleX);
+    SetBaseScale(owner->baseScaleX);
     s32 s = owner->scaleX;
-    PlainScaleX() = s;
-    PlainScaleY() = s;
+    PlainScaleX(this) = s;
+    PlainScaleY(this) = s;
     Update();
 }
 
@@ -3184,12 +3184,12 @@ void PlayerBird::Turn() {
     SetEvent((EventFn)&PlayerBird::OnEvent);
     SetSprite(SPR_OBJECT_FLIGHTY_BIRD_TURN, 1);
     if (!shown) SetAnimating(0);
-    SetQueued((TickFn)&PlayerBird::Rest);
+    QueueState((TickFn)&PlayerBird::Rest);
 }
 void PlayerBird::Flap() {
     SetEvent((EventFn)&PlayerBird::OnEvent);
     SetSprite(SPR_OBJECT_FLIGHTY_BIRD_LET_GO, 1);
     if (!shown) SetAnimating(0);
-    SetQueued((TickFn)&PlayerBird::Rest);
+    QueueState((TickFn)&PlayerBird::Rest);
 }
 

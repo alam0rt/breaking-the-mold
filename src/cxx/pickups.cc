@@ -109,8 +109,8 @@ void Pickup::FlyTo(s16 tx, s16 ty, u8 burst) {
     g_pGameState->ChangeDepth(ctx, 0x2706);
     to.x = tx;
     to.y = ty;
-    x = WorldX() - g_pGameState->CamX();
-    y = WorldY() - g_pGameState->CamY();
+    x = WorldX() - g_pGameState->CameraX();
+    y = WorldY() - g_pGameState->CameraY();
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     from.x = x;
@@ -179,12 +179,12 @@ void HaloPickup::Tick() {
 }
 void HaloPickup::Place() {
     Entity::Place();
-    if (PlainScaleX() == 0x10000) {
-        ring->drawX = x - g_pGameState->CamX();
-        ring->drawY = y - g_pGameState->CamY();
+    if (PlainScaleX(this) == 0x10000) {
+        ring->drawX = x - g_pGameState->CameraX();
+        ring->drawY = y - g_pGameState->CameraY();
     } else {
-        ring->drawX = ((x * PlainScaleX()) >> 16) - g_pGameState->CamX();
-        ring->drawY = ((y * PlainScaleX()) >> 16) - g_pGameState->CamY();
+        ring->drawX = ((x * PlainScaleX(this)) >> 16) - g_pGameState->CameraX();
+        ring->drawY = ((y * PlainScaleX(this)) >> 16) - g_pGameState->CameraY();
     }
     ring->moving = 1;
 }
@@ -252,12 +252,12 @@ CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, flagSprites, 0) {
     SetTick((TickFn)&CheckpointFlag::Tick);
     u8 t = TileAt(x, y + 2);
     if (t != 0 && t < 0x3C) {
-        s16 wy = ToWorldY(y + 2);
+        s16 wy = TransformY(y + 2);
         y = Unscale((wy | 0xF) - g_pGameState->SlopeHeight(t, WorldX()), scaleY);
         if (scaleX == 0xC000 && ((y & 3) == 1 || (y & 3) == 2)) y++;
     }
     Point at = g_pGameState->spawnPoint;
-    reached = at.x == ToWorldX(x) && at.y == ToWorldY(y);
+    reached = at.x == TransformX(x) && at.y == TransformY(y);
     armed = 1;
     if (reached) SetState((TickFn)&CheckpointFlag::Checked);
     else SetState((TickFn)&CheckpointFlag::Unchecked);
@@ -293,13 +293,13 @@ void CheckpointFlag::CheckFirst() {
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&CheckpointFlag::OnEndEvent);
     SetSprite(SPR_OBJECT_FLAG_CHECK_ONCE, 1);
-    SetQueued((TickFn)&CheckpointFlag::Checked);
+    QueueState((TickFn)&CheckpointFlag::Checked);
 }
 void CheckpointFlag::CheckAgain() {
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&CheckpointFlag::OnEndEvent);
     SetSprite(SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
-    SetQueued((TickFn)&CheckpointFlag::Checked);
+    QueueState((TickFn)&CheckpointFlag::Checked);
 }
 
 ExtraLife::ExtraLife(SpawnDef *d) : Pickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
@@ -318,7 +318,7 @@ void ExtraLife::Tick() {
 }
 
 PhoenixHand::PhoenixHand(SpawnDef *d) : Pickup(d, SPR_PROJECTILE_PHOENIX_FLY, 1, 0) {
-    SetSize(0x8000);
+    SetBaseScale(0x8000);
     SetTick((TickFn)&PhoenixHand::Tick);
 }
 void PhoenixHand::Tick() {
@@ -340,7 +340,7 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     body->y = y - 0x10;
     body->useBlend = 0;
     body->SetTick((TickFn)&Pickup::PlainTick);
-    body->ctx->Setup(0, 0x20, 0x60, 0x30, 0x3E0);
+    SetStyle(body->ctx, 0, 0x20, 0x60, 0x30, 0x3E0);
     g_pGameState->Add(body);
 }
 void PhartHead::Tick() {
@@ -498,7 +498,7 @@ void Hamster::Wait() {
 void Hamster::Blink() {
     SetSprite(SPR_OBJECT_HAMSTER_BLINK, 1);
     SetEvent((EventFn)&Hamster::OnEndEvent);
-    SetQueued((TickFn)&Hamster::Wait);
+    QueueState((TickFn)&Hamster::Wait);
 }
 
 PresentBall::PresentBall(SpawnDef *s) : Pickup(s, presentSprites, 1) {
@@ -534,7 +534,7 @@ void PresentBall::Burst() {
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&PresentBall::OnEndEvent);
     SetSprite(SPR_OBJECT_BALL_COLLECT_BURST, 1);
-    SetQueued((TickFn)&PresentBall::Vanish);
+    QueueState((TickFn)&PresentBall::Vanish);
 }
 void PresentBall::Vanish() {
     g_pGameState->Send(EV_REMOVE, 0, this);
@@ -542,8 +542,8 @@ void PresentBall::Vanish() {
 }
 void PresentBall::Open() {
     spawn->flags |= 2;
-    s16 wx = ToWorldX(x);
-    s16 wy = ToWorldY(y);
+    s16 wx = TransformX(x);
+    s16 wy = TransformY(y);
     if (spawn->group == 0) g_pGameState->Add(new FiveClay(wx, wy));
     else {
         SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
