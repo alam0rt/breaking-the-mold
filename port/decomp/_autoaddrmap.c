@@ -1672,7 +1672,7 @@ extern char InitBasicEntityWithVtable[] __attribute__((weak));
 extern char InitBlbOverlayEntity[] __attribute__((weak));
 extern char InitBonusClayballEntity[] __attribute__((weak));
 extern char InitBonusItemEntity[] __attribute__((weak));
-extern char InitBouncableClayEntity[] __attribute__((weak));
+extern char InitBounceableClayEntity[] __attribute__((weak));
 extern char InitCLUTColorLerpEffect[] __attribute__((weak));
 extern char InitCameraTrackingEntity[] __attribute__((weak));
 extern char InitCheckpointFlag[] __attribute__((weak));
@@ -4632,7 +4632,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { InitBlbOverlayEntity, 0x9Cu, 0x80031010u },
     { InitBonusClayballEntity, 0x108u, 0x80058F6Cu },
     { InitBonusItemEntity, 0x104u, 0x80049828u },
-    { InitBouncableClayEntity, 0x198u, 0x80042BE0u },
+    { InitBounceableClayEntity, 0x198u, 0x80042BE0u },
     { InitCLUTColorLerpEffect, 0x140u, 0x80019F88u },
     { InitCameraTrackingEntity, 0xA4u, 0x80045878u },
     { InitCheckpointFlag, 0x4CCu, 0x8002DEC0u },

@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 1151 asm-only functions */
+/* 1153 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -451,6 +451,7 @@ __attribute__((weak)) void GlennYntisDeathEventHandler(void) { port_stub("GlennY
 __attribute__((weak)) void GlennYntisDefeatedState(void) { port_stub("GlennYntisDefeatedState"); }
 __attribute__((weak)) void GlennYntisEventHandler(void) { port_stub("GlennYntisEventHandler"); }
 __attribute__((weak)) void HUDDigitDisplayTickCallback(void) { port_stub("HUDDigitDisplayTickCallback"); }
+__attribute__((weak)) void HUD_UpdateVisibilityWrapper(void) { port_stub("HUD_UpdateVisibilityWrapper"); }
 __attribute__((weak)) void HandleEventAndChangeZOrder(void) { port_stub("HandleEventAndChangeZOrder"); }
 __attribute__((weak)) void HazardActiveState(void) { port_stub("HazardActiveState"); }
 __attribute__((weak)) void HazardEventHandler_0x1001(void) { port_stub("HazardEventHandler_0x1001"); }
@@ -484,6 +485,7 @@ __attribute__((weak)) void InitBlbOverlayEntity(void) { port_stub("InitBlbOverla
 __attribute__((weak)) void InitBonusClayballEntity(void) { port_stub("InitBonusClayballEntity"); }
 __attribute__((weak)) void InitBonusItemEntity(void) { port_stub("InitBonusItemEntity"); }
 __attribute__((weak)) void InitBouncableClayEntity(void) { port_stub("InitBouncableClayEntity"); }
+__attribute__((weak)) void InitBounceableClayEntity(void) { port_stub("InitBounceableClayEntity"); }
 __attribute__((weak)) void InitCLUTColorLerpEffect(void) { port_stub("InitCLUTColorLerpEffect"); }
 __attribute__((weak)) void InitCameraTrackingEntity(void) { port_stub("InitCameraTrackingEntity"); }
 __attribute__((weak)) void InitCheckpointFlag(void) { port_stub("InitCheckpointFlag"); }

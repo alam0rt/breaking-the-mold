@@ -266,11 +266,7 @@ INCLUDE_ASM("build/cxx", CreateMenuEntities); /* src/cxx/hud_items.cc */
 extern void PlaySoundEffect(u32 id, s32 vol, s32 ch);
 extern void SetEntitySpriteId(Entity *e, u32 spriteId, s32 flags);
 
-void UpdateHUDEntityVisibility(void);
-
-void HUD_UpdateVisibilityWrapper(void) {
-    UpdateHUDEntityVisibility();
-}
+INCLUDE_ASM("build/cxx", HUD_UpdateVisibilityWrapper); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", UpdateHUDEntityVisibility); /* src/cxx/hud_items.cc */
 

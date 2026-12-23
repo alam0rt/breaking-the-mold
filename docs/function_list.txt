@@ -6,7 +6,6 @@
 
 0x800131F0 |    16 | Game/RENDER     | -               | GetFrameReadyFlag
 0x80013200 |    64 | Game/RENDER     | -               | TriggerBufferSwapIfReady
-0x80013244 |     4 | Game/RENDER     | -               | SetVideoModePAL
 0x80013248 |    32 | Game/RENDER     | -               | SsUtReverbOn
 0x80013268 |   552 | Game/RENDER     | graphics        | InitGraphicsSystem
 0x80013490 |    40 | Game/RENDER     | -               | ConditionalFreeMemory
@@ -218,7 +217,7 @@
 0x80022338 |   132 | Game/ENTITY     | -               | ClearEntityDefList
 0x800223BC |   276 | Game/ENTITY     | -               | FreeEntityLists
 0x800224D0 |   552 | Game/ENTITY     | -               | CheckPointCollisionAndNotify
-0x800226F8 |   580 | Game/ENTITY     | collision       | CheckEntityCollision
+0x800226F8 |   580 | Game/ENTITY     | collision       | DispatchEventToCollidingEntity
 0x8002293C |   544 | Game/ENTITY     | -               | BroadcastPointCollision
 0x80022B5C |   568 | Game/ENTITY     | -               | BroadcastBoxCollision
 0x80022D94 |   400 | Game/ENTITY     | -               | SendMessageToPlayer

@@ -52,7 +52,7 @@ src/
 │   ├── entity_core.c             # Lists, Add/Remove functions
 │   ├── entity_tick.c             # EntityTickLoop @ 0x80020E1C, callbacks
 │   ├── entity_render.c           # RenderEntities @ 0x80020E80
-│   ├── entity_collision.c        # CheckEntityCollision @ 0x800226F8, BBox overlap
+│   ├── entity_collision.c        # DispatchEventToCollidingEntity @ 0x800226F8, BBox overlap
 │   ├── entity_spawn.c            # LoadEntities @ 0x80024DC4, SpawnPlayer, RemapTypes @ 0x8008150C
 │   └── entity_types/             # Individual entity implementations
 │       ├── clayball.c            # ClayballTickCallback @ 0x80056518

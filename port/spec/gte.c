@@ -163,6 +163,21 @@ void csincos(int a, long *s, long *c) {
     *s = y[6] + ((z[6] * x[6]) >> 12);
 }
 
+/* catan(a) -- arctangent of a (4096 = 1.0), 4096 units to a turn. The ROM's
+ * 12 CORDIC steps (@0x8008D428, table @0x800A01C0), turning (4096, a) onto
+ * the x axis and adding up the angle. */
+long catan(int a) {
+    static const int atan_step[12] = { 0x1FF, 0x12E, 0x9F, 0x51, 0x29, 0x14, 0xA, 5, 3, 1, 0, 0 };
+    int x = 4096, y = a, z = 0;
+    int i;
+    for (i = 0; i < 12; i++) {
+        int dx = y >> i, dy = x >> i;
+        if (y < 0) { x -= dx; y += dy; z -= atan_step[i]; }
+        else       { x += dx; y -= dy; z += atan_step[i]; }
+    }
+    return z;
+}
+
 long ccos(int a) {
     long s, c;
     if (a < 0) {

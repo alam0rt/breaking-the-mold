@@ -170,7 +170,7 @@ local ADDR = {
     FN_UpdateSpriteFrameData = 0x8001D748,
     FN_CreatePlayerEntity = 0x800596A4,
     FN_PlayerTickCallback = 0x80059E10,
-    FN_CheckEntityCollision = 0x800226F8,
+    FN_DispatchEventToCollidingEntity = 0x800226F8,
     FN_GetTileAttributeAtPosition = 0x800241F4,
     FN_LoadAssetContainer = 0x8007B074,
     FN_InitializeAndLoadLevel = 0x8007D1D0,
@@ -1621,8 +1621,8 @@ local function setup_breakpoints()
             'GetTileAttributeAtPosition', safe_breakpoint_handler('TileAttrCheck', on_tile_attribute_check)
         )
         state.breakpoints.collision = PCSX.addBreakpoint(
-            ADDR.FN_CheckEntityCollision, 'Exec', 4,
-            'CheckEntityCollision', safe_breakpoint_handler('EntityCollision', on_entity_collision_check)
+            ADDR.FN_DispatchEventToCollidingEntity, 'Exec', 4,
+            'DispatchEventToCollidingEntity', safe_breakpoint_handler('EntityCollision', on_entity_collision_check)
         )
         print("  [x] Collision tracking")
     end

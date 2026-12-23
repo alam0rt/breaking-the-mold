@@ -839,6 +839,11 @@ void RemoveEntityFromAllLists(GameState *gs, Entity *child) {
     void *renderItem;
     s16 adjust;
 
+#ifdef TARGET_PC
+    /* CleanupRespawnEntities passes NULL for whatever stays. The PlayStation
+     * then reads low memory and finds nothing to unlink; a PC would crash. */
+    if (child == NULL) return;
+#endif
     BLB_UNLINK_FROM_LIST(gs->collision_list_head, child)
     /* Hoisted by hand: cc1 does not lift this load out of the loop, but the
      * ROM keeps it in the guard block alongside the head load. */

@@ -1,7 +1,9 @@
 /* What the translated src/cxx files need from the host. */
 #include "psx_abi.hh"
 
-extern "C" void builtin_delete(void *p);
+/* The C library's free(). The game allocates from its own heap and never calls
+   InitHeap or malloc, so there is nothing here to give back. */
+extern "C" void builtin_delete(void *) { }
 extern "C" void port_panic(const char *format, ...);
 
 /* gcc 2.7.2 calls __builtin_delete for a class with no operator delete. */

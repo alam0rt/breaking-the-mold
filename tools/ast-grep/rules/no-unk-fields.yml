@@ -1,0 +1,12 @@
+id: no-unk-fields
+language: C
+severity: hint
+message: Struct field name `unk<hex>` carries only the field's offset; rename by role.
+note: |
+  Field names like `unk1C`, `unk20`, `unk37` are Ghidra-export placeholders.
+  Once the field's purpose is known (e.g., from a tick callback that writes
+  it, or from a register-load in the entity's init), rename it and keep the
+  `/* 0xNN */` offset comment so the layout is still verifiable at a glance.
+rule:
+  kind: field_identifier
+  regex: '^unk[0-9A-Fa-f]+$'
