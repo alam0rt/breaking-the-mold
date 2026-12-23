@@ -8,9 +8,12 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct Glenn : Entity {
-    u8 p100[0x11], swings, repeats;         /* 111 */
+    FOE_FIELDS
+    BOSS_FIELDS
+    GLENN_FIELDS
     s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
     void Dying() asm("GlennYntisDefeatedState");
     void Reeling() asm("GlennYntisState_Hit2");
@@ -34,8 +37,8 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (!result) result = OnHit(ev, arg, from);
     switch (ev) {
     case EV_ANIM_END:
-        if (swings) {
-            if (--swings == 0) SetAnimationTargetFrameIndex(this, -1);
+        if (loops) {
+            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
         } else if (repeats) {
             repeats--;
             PickAttack();
@@ -89,8 +92,8 @@ s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
     }
     if (!result) result = OnHit(ev, arg, from);
     if (ev == EV_ANIM_END) {
-        if (swings) {
-            if (--swings == 0) SetAnimationTargetFrameIndex(this, -1);
+        if (loops) {
+            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
         } else EntityProcessCallbackQueue(this);
     }
     return result;

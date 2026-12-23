@@ -8,12 +8,13 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 extern "C" {
 void PlaySoundEffect(u32 id, s32 pan, s32 a);
 extern u32 D_8009BB84[], D_8009BB90[], D_8009BB9C[];
 }
 struct Klogg : Entity {
-    SpawnDef *spawn; s16 p104; u8 type, p107; s32 p108; u8 stage, p10D[3]; s32 voice; u8 p114[2]; u16 quiet; /* 100 .. 116 */
+    KLOGG_FIELDS
     void Defeat() asm("KloggDefeatState");
     void Hit() asm("KloggState_Hit");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("KloggEventHandler");
@@ -29,7 +30,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         g_pPlayerState->bossHP--;
         if (stage < 4) {
             stage++;
-            p107 = 0;
+            move = 0;
         }
         if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Klogg::Defeat);
         else EntitySetState(this, (TickFn)&Klogg::Hit);

@@ -11,9 +11,10 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "boss.hh"
 extern "C" { extern u32 D_8009BACC[]; void SetEntityAnimationState(Entity *e); }
 struct Staff : Entity {
-    u8 count, p101; u8 p102[2]; s32 p104; s16 homeX, homeY; u8 p10C, p10D, p10E[2]; /* 100 .. 10D */
+    STAFF_FIELDS
     void Idle() asm("MonkeyMageLightningState_Idle");
     void MovePath() asm("ApplyAnimationPositionOffsets");
     Staff(s16 px, s16 py);
@@ -23,9 +24,9 @@ Staff::Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
         allocSize = 0x447;
         homeX = px;
         homeY = py;
-        p101 = 0;
-        p104 = 0;
-        p10D = 1;
+        gone = 0;
+        skull = 0;
+        harm = 1;
         ctx->SetBlend(1);
         SetRender((TickFn)&Staff::MovePath);
         count = 5;

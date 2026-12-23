@@ -7,7 +7,7 @@
 #include "game.hh"
 #include "events.hh"
 struct Foe : Entity {
-    SpawnDef *spawn; u8 p104[2], hit, gone; Entity *attacker; /* 100, 106, 108 */
+    SpawnDef *spawn; u16 timer; u8 hit, gone; Entity *attacker; /* 100, 104, 106, 108 */
     void LetGo() { if (attacker) attacker->Send(EV_GONE, 0, this); }
     void FreeSpawn() {
         if (spawn && (spawn->once & 1)) {

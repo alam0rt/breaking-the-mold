@@ -13,11 +13,12 @@
 #include "enemy.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 extern "C" {
 void SetAnimationLoopFrame(Entity *e, u32 cue);
 void SetAnimationSpriteCallback(Entity *e, u32 cue);
 extern u32 D_8009BAF8[];
-extern u8 D_8009B8C4[], D_8009B878[];
+extern Point D_8009B8C4[], D_8009B878[];
 }
 /* The smoke that rises from the Mage's body. */
 struct DeathSmoke : Entity {
@@ -54,7 +55,7 @@ static inline void BossBeaten(GameState *gs, u8 level) {
     gs->bonusTarget = level;
 }
 struct Staff : Entity {
-    u8 count, expired, timer, p103; Entity *skull; s16 homeX, homeY; u8 p10C, p10D; /* 100 .. 10D */
+    STAFF_FIELDS
     void Lit() asm("MonkeyMageLightningLightTickCallback");
     void ReadyTick() asm("EntityTickWithReadyCheck");
     void TimerTick() asm("EntityTickWithTimer");
@@ -78,7 +79,7 @@ struct Staff : Entity {
     }
 };
 void Staff::Light() {
-    p10D = 2;
+    harm = 2;
     baseScaleY = 0x100000;
     if (skull) {
         x = skull->X() + 0x10;
@@ -86,7 +87,7 @@ void Staff::Light() {
         skull->Send(EV_CLAIM, 0, this);
     }
     timer = 0x1B;
-    p10C = 0;
+    fading = 0;
     ctx->visible = 1;
     SetTick((TickFn)&Staff::Lit);
     SetEvent((EventFn)&Staff::OnEvent);
@@ -131,15 +132,15 @@ s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
         EntitySetState(this, (TickFn)&Staff::Hit);
         break;
     case EV_TAKE:
-        expired = 1;
+        gone = 1;
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0xB0C10420:
-            p10D = 0;
+            harm = 0;
             break;
         case 0x10D86282:
-            p10D = 1;
+            harm = 1;
             break;
         }
         break;
@@ -158,9 +159,9 @@ s32 Staff::OnCount(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 struct Mage : Foe {
-    u8 p10C[4], swings, shielded, open, p113; Entity *skulls[6]; Entity *held; Staff *staff; /* 110 .. 130 */
-    struct Shield : Entity { u8 off; } *shield; /* 134 */
-    u8 falls, step, steps; void *path; u8 type; s32 voice; /* 138, 13C, 140, 144 */
+    struct Shield : Entity { u8 off; };
+    u8 p10C[4];
+    MAGE_FIELDS(Staff, Shield)
     void ShowShield() {
         if (open) {
             Shield *s = shield;
@@ -196,7 +197,7 @@ struct Mage : Foe {
 void Mage::Tick() {
     UpdateEntitySoundPanning(this, voice);
     EntityUpdateCallback(this);
-    if (shielded != 2) CollisionCheckWrapper(this, 2, EV_HURT, shielded);
+    if (harm != 2) CollisionCheckWrapper(this, 2, EV_HURT, harm);
     if (hit) {
         LetGo();
         Remove();
@@ -207,8 +208,8 @@ void Mage::Idle() {
     if (rand() & 2) PlayEntityPositionSound(this, D_8009BAF8[rand() % 3]);
     if (voice == -1) voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_IDLE);
     ShowShield();
-    swings = 5;
-    shielded = 1;
+    loops = 5;
+    harm = 1;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnIdle);
     SetEntitySpriteId(this, SPR_WIZARD_IDLE_01, 1);
@@ -217,7 +218,7 @@ void Mage::Idle() {
 }
 void Mage::Attack() {
     ShowShield();
-    shielded = 1;
+    harm = 1;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
     SetEntitySpriteId(this, SPR_WIZARD_ATTACK_01, 1);
@@ -229,21 +230,21 @@ void Mage::Hit() {
     pos.y = y;
     AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_BOSS_WIZARD_SCEPTRE, pos, 0, 0x10000, 0x3D4, 0));
     open = 0;
-    shielded = 2;
+    harm = 2;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
     SetEntitySpriteId(this, SPR_WIZARD_HIT_01, 1);
     SetQueued((TickFn)&Mage::Recover);
 }
 void Mage::Die() {
-    BossBeaten(g_pGameState, type);
+    BossBeaten(g_pGameState, level);
     mask = 0;
     Point pos;
     pos.x = x;
     pos.y = y;
     AddEntityToSortedRenderList(g_pGameState, new DeathSmoke(pos));
     open = 0;
-    shielded = 2;
+    harm = 2;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
     SetRender((TickFn)&DeathSmoke::MovePath);
@@ -289,7 +290,7 @@ void Mage::Gone() {
     ctx->visible = 0;
     SetAnimationTargetFrameIndex(this, frame);
     EntitySetRenderFlags(this, 0);
-    *(s16 *)p104 = 20;
+    timer = 20;
     SetTick((TickFn)&Mage::ShortTick);
     SetEvent(0);
     SetRender(0);

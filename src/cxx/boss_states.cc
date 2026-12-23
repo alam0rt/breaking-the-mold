@@ -12,6 +12,7 @@
 #include "enemy.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 extern "C" {
 u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 extern u8 D_8009BB28[][18];
@@ -25,7 +26,8 @@ static inline void BossBeaten(GameState *gs, u8 level) {
     gs->bonusTarget = level;
 }
 struct Glenn : Foe {
-    u8 p10C, hasDebris, p10E[2], type, p111[5], step; /* 10D, 110, 116 */
+    BOSS_FIELDS
+    GLENN_FIELDS
     s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
     s32 OnDying(u16 ev, s32 arg, Entity *from) asm("GlennYntisDeathEventHandler");
@@ -58,9 +60,9 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 void Glenn::Dying() {
-    BossBeaten(g_pGameState, type);
+    BossBeaten(g_pGameState, level);
     hasDebris = 0;
-    step = 0;
+    piece = 0;
     SetEvent((EventFn)&Glenn::OnDying);
     SetTick((TickFn)&Glenn::Tick);
     SetEntitySpriteId(this, SPR_YNT_DIE, 1);
@@ -68,7 +70,7 @@ void Glenn::Dying() {
     SetQueued((TickFn)&Glenn::Beaten);
 }
 struct Klogg : Entity {
-    SpawnDef *spawn; s16 p104; u8 type, move; s32 velX; u8 stage, p10D[7], step; /* 100 .. 114 */
+    KLOGG_FIELDS
     s32 OnDying(u16 ev, s32 arg, Entity *from) asm("KloggDeathEventHandler");
     void Tick() asm("KloggUpdateWithSound");
     void Dying() asm("KloggDefeatState");
@@ -76,8 +78,8 @@ struct Klogg : Entity {
     void Move() asm("KloggMoveToTargetPosition");
 };
 void Klogg::Dying() {
-    BossBeaten(g_pGameState, type);
-    step = 0;
+    BossBeaten(g_pGameState, level);
+    piece = 0;
     SetEvent((EventFn)&Klogg::OnDying);
     SetTick((TickFn)&Klogg::Tick);
     SetEntitySpriteId(this, SPR_KLOGG_DIE, 1);
@@ -108,7 +110,8 @@ arrived:
     EntityProcessCallbackQueue(this);
 }
 struct Guard : Foe {
-    u8 p10C, p10D[3], type, p111, wait, loops, p114, open, p116[2]; s32 speed; u8 steps; /* 110 .. 11C */
+    BOSS_FIELDS
+    GUARD_FIELDS
     s32 OnActive(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardActiveEventHandler");
     void DyingTick() asm("EnemyUpdateWithCollisionAndDeath");
     void StunTick() asm("ShrineyGuardStunTickCallback");
@@ -120,11 +123,11 @@ struct Guard : Foe {
     void Stop() asm("ShrineyGuardReadyAttackState");
 };
 void Guard::Dying() {
-    BossBeaten(g_pGameState, type);
+    BossBeaten(g_pGameState, level);
     open = 0;
-    p10C = 2;
+    harm = 2;
     SetEvent((EventFn)&Guard::OnActive);
-    p111 = 0;
+    loops = 0;
     SetTick((TickFn)&Guard::DyingTick);
     SetEntitySpriteId(this, SPR_SHRINEY_GUARD_DEATH, 1);
     SetRender(0);
@@ -132,11 +135,11 @@ void Guard::Dying() {
     SetQueued((TickFn)&Guard::Beaten);
 }
 void Guard::Hurt() {
-    loops = 5;
+    stun = 5;
     open = 0;
-    p10C = 2;
+    harm = 2;
     SetEvent((EventFn)&Guard::OnActive);
-    p111 = 0;
+    loops = 0;
     SetTick((TickFn)&Guard::StunTick);
     SetEntitySpriteId(this, SPR_SHRINEY_GUARD_LOOP_START, 1);
     SetRender(0);
@@ -159,7 +162,8 @@ void Guard::Move() {
     }
 }
 struct Joe : Foe {
-    u8 p10C[4], type, p111; u16 wait; u8 ball, turn, p116, p117; s32 voice; /* 110 .. 118 */
+    BOSS_FIELDS
+    JOE_FIELDS
     s32 OnAttack(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
     s32 OnDying(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeDeathEventHandler");
     void AttackTick() asm("JoeHeadJoe_CheckAttackAndUpdate");
@@ -174,7 +178,7 @@ struct Joe : Foe {
 };
 void Joe::Rest() {
     if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
-        p117 = 0;
+        walking = 0;
         wait = 40;
         if (!ball) wait = 70;
         if (g_pPlayerState->bossHP >= 2) wait += 30;
@@ -197,9 +201,9 @@ void Joe::Choose() {
     }
 }
 void Joe::Dying() {
-    BossBeaten(g_pGameState, type);
-    p117 = 0;
-    p116 = 1;
+    BossBeaten(g_pGameState, level);
+    walking = 0;
+    hurt = 1;
     SetTick((TickFn)&Joe::DyingTick);
     SetEvent((EventFn)&Joe::OnDying);
     SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_DIE, 1);

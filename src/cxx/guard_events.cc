@@ -8,9 +8,11 @@
  */
 #include "enemy.hh"
 #include "events.hh"
+#include "boss.hh"
 struct SlideShot : Entity { u8 p100[8]; SlideShot(s16 px, s16 py, u8 left); };
 struct Guard : Foe {
-    u8 p10C[9], open;                       /* 115 */
+    BOSS_FIELDS
+    GUARD_FIELDS
     void Beaten() asm("ShrineyGuardDeathState");
     void Hurt() asm("ShrineyGuardStartLoopingAttackState");
     void LoseHeart() {

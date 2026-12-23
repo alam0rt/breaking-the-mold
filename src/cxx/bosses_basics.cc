@@ -39,6 +39,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -91,7 +92,7 @@ void StartBackgroundSparkleFade(Sparkle *e) { e->fade = 20; }
 
 /* The Monkey Mage's lightning staff. */
 struct Staff : Entity {
-    u8 p100, done; u8 p102[0xB], shielded;  /* 101, 10D */
+    STAFF_FIELDS
     void Tick() asm("EntityTickWithReadyCheck");
     s32 OnCount(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithCounter");
     s32 OnEnd(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithComplete");
@@ -102,7 +103,7 @@ struct Staff : Entity {
 };
 void Staff::Tick() {
     Update();
-    if (done) g_pGameState->Send(EV_GAME, 0, this);
+    if (gone) g_pGameState->Send(EV_GAME, 0, this);
 }
 extern "C" void MonkeyMageLightningState_Idle(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
@@ -118,9 +119,9 @@ void Staff::Attack() {
 }
 
 struct Mage : Entity {
-    u8 p100[4]; u16 timer; u8 gone, p107[9], loops, shielded, open, p113[0x21]; /* 104, 106, 110 .. 112 */
-    Sparkle *shield;                        /* 134 */
-    u8 p138, step, steps, p13B; Point *path; u8 level, p141[3]; s32 voice; /* 139 .. 144 */
+    FOE_FIELDS
+    u8 p10C[4];
+    MAGE_FIELDS(Staff, Sparkle)
     void Tick() asm("MonkeyMageTickCallback");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandler");
     void Idle() asm("MonkeyMageState_Idle");
@@ -138,7 +139,7 @@ s32 MonkeyMageEventHandlerWithComplete(Mage *e, u16 ev, s32 arg, Entity *from) {
 s32 MonkeyMageIdleEventHandler(Mage *e, u16 ev, s32 arg, Entity *from) {
     s32 result = e->OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) {
-        e->shielded = 1;
+        e->harm = 1;
         if (--e->loops == 0) EntityProcessCallbackQueue(e);
         else if (e->loops == 1) StartBackgroundSparkleFade(e->shield);
     }
@@ -160,7 +161,7 @@ void EntityStopSound(Mage *e) {
 void MonkeyMageState_HitRecover(Mage *e) {
     SetEntityAnimationState(e->shield);
     e->Idle();
-    e->shielded = 2;
+    e->harm = 2;
     SetAnimationFrameIndex(e, 8);
 }
 void MonkeyMageState_DeathEnd(Mage *e) {
@@ -169,18 +170,19 @@ void MonkeyMageState_DeathEnd(Mage *e) {
     SetAnimationActive(e, 0);
     e->SetTick((TickFn)&Mage::Tick);
     e->SetRender(0);
-    e->gone = 1;
+    e->hit = 1;
 }
 }
 
 /* The bosses that are also enemies. */
 struct BossEnemy : Entity {
-    u8 p100[6], gone, p107[5], ready, p10D[3]; /* 106, 10C */
+    FOE_FIELDS
+    BOSS_FIELDS
     ~BossEnemy() { }
 };
 
 struct GlennYntis : BossEnemy {
-    u8 level, loops, repeats, p113; u16 timer; s32 voice; /* 110 .. 112, 114, 118 */
+    GLENN_FIELDS
     void PlainTick() asm("CollectibleTickCallback");
     void Tick() asm("Hazard_TickWithBehaviorTransition");
     s32 OnIdle(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
@@ -203,11 +205,11 @@ GlennYntis::~GlennYntis() {
 }
 void GlennYntis::Tick() {
     PlainTick();
-    if (timer && --timer == 0) EntitySetState(this, (TickFn)&GlennYntis::AfterIdle);
+    if (wait && --wait == 0) EntitySetState(this, (TickFn)&GlennYntis::AfterIdle);
 }
 void GlennYntis::Idle() {
     voice = PlayEntityPositionSound(this, FX_BOSS_YNT_IDLE_01);
-    timer = 300;
+    wait = 300;
     SetEvent((EventFn)&GlennYntis::OnIdle);
     SetTick((TickFn)&GlennYntis::Tick);
     SetEntitySpriteId(this, SPR_YNT_IDLE_1, 1);
@@ -288,11 +290,11 @@ extern "C" void GlennYntisVictoryCallback(GlennYntis *e) {
     SetAnimationActive(e, 0);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
     e->SetRender(0);
-    e->gone = 1;
+    e->hit = 1;
 }
 
 struct Guard : BossEnemy {
-    u8 level, loops, repeats, stun, rolls, open, p116[2]; s32 speed; u8 p11C; /* 110 .. 115, 118 */
+    GUARD_FIELDS
     void PlainTick() asm("EnemyUpdateWithCollisionAndDeath");
     void IdleTick() asm("ShrineyGuardIdleTickCallback");
     void Move() asm("ShrineyGuardMoveCallback");
@@ -307,13 +309,13 @@ struct Guard : BossEnemy {
     void Roll() asm("ShrineyGuardAttackAnimState");
 };
 void Guard::IdleTick() {
-    if (repeats && --repeats == 0) EntitySetState(this, (TickFn)&Guard::NextRoll);
+    if (wait && --wait == 0) EntitySetState(this, (TickFn)&Guard::NextRoll);
     PlainTick();
 }
 extern "C" void ShrineyGuardStunTickCallback(Guard *e) {
     if (e->stun && --e->stun == 0) {
         e->open = 0;
-        e->ready = 1;
+        e->harm = 1;
     }
     EnemyUpdateWithCollisionAndDeath(e);
 }
@@ -330,13 +332,13 @@ s32 Guard::OnRoll(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_CUE && arg == 0x01084280) {
         SetRender((TickFn)&Guard::Move);
-        ready = 1;
+        harm = 1;
         open = 0;
     }
     return result;
 }
 void Guard::Choose() {
-    repeats = 90;
+    wait = 90;
     if (!(rand() & 1)) WindUp();
     else WindUpTwice();
 }
@@ -372,12 +374,12 @@ void Guard::Roll() {
     SetTick((TickFn)&Guard::PlainTick);
     SetEntitySpriteId(this, SPR_SHRINEY_GUARD_SLAM, 1);
     speed = 0;
-    p11C = 0;
+    steps = 0;
     LOOP_BETWEEN_MARKS(this, 0x01084280);
 }
 extern "C" void ShrineyGuardReadyAttackState(Guard *e) {
     e->open = 1;
-    e->ready = 0;
+    e->harm = 0;
     SetEntityFacingDirection(e, 2);
     e->SetEvent((EventFn)&Guard::OnLoop);
     e->loops = 0;
@@ -388,11 +390,11 @@ extern "C" void ShrineyGuardReadyAttackState(Guard *e) {
 }
 extern "C" void ShrineyGuardDeathCallback(Guard *e) {
     g_pGameState->nextLevel = e->level;
-    e->gone = 1;
+    e->hit = 1;
 }
 
 struct JoeHead : BossEnemy {
-    u8 level, p111; u16 timer; u8 p114[2], hurt, walking; s32 voice; /* 110, 112, 116 .. 118 */
+    JOE_FIELDS
     void Tick() asm("JoeHeadJoeUpdateWithCollisionCheck");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
     s32 OnEnd(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeBounceEventHandler");
@@ -404,7 +406,7 @@ struct JoeHead : BossEnemy {
 JoeHead::~JoeHead() { voice = -1; }
 extern "C" void JoeHeadJoe_CheckAttackAndUpdate(JoeHead *e) {
     JoeHeadJoeCheckPlayerInAttackRange(e);
-    if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&JoeHead::PickAttack);
+    if (e->wait && --e->wait == 0) EntitySetState(e, (TickFn)&JoeHead::PickAttack);
     JoeHeadJoeUpdateWithCollisionCheck(e);
 }
 s32 JoeHead::OnEnd(u16 ev, s32 arg, Entity *from) {
@@ -462,11 +464,11 @@ extern "C" void JoeHeadJoeState_Attack2(JoeHead *e) {
 extern "C" void KloggDeathCallback(JoeHead *e) {
     e->ctx->visible = 0;
     g_pGameState->nextLevel = e->level;
-    e->gone = 1;
+    e->hit = 1;
 }
 
 struct Klogg : Entity {
-    u8 p100[4]; u16 timer; u8 level, p107[9]; s32 voice; u8 p114[2]; u16 quiet; /* 104, 106, 110, 116 */
+    KLOGG_FIELDS
     void Tick() asm("KloggUpdateWithSound");
     void IdleTick() asm("KloggUpdateWithTimer");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("KloggEventHandler");

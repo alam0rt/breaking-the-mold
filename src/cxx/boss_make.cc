@@ -40,6 +40,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
 
 struct Enemy;
@@ -52,8 +53,8 @@ void EntitySetRenderFlags(Entity *e, s32 flags);
 s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py);
 }
 struct Enemy : Entity {
-    SpawnDef *spawn;                        /* 100 */
-    u8 p104[4]; Entity *attacker; u8 p10C, hasDebris, p10E[2]; /* 108, 10D */
+    FOE_FIELDS
+    BOSS_FIELDS
     Enemy(SpawnDef *s, u32 *sprites);
     ~Enemy();
     /* Come down onto the floor, if there is one below. */
@@ -77,16 +78,16 @@ struct BossBar : Entity {
 };
 struct Skull : Entity { u8 p100[0x30]; Skull(u32 sprite, s16 x, s16 y, Entity *owner, u8 number); };
 struct Staff : Entity {
-    u8 count, p101; u8 p102[2]; s32 p104; s16 homeX, homeY; u8 p10C, p10D, p10E[2]; /* 100 .. 10D */
+    STAFF_FIELDS
     void Idle() asm("MonkeyMageLightningState_Idle");
     void MovePath() asm("ApplyAnimationPositionOffsets");
     Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
         allocSize = 0x447;
         homeX = px;
         homeY = py;
-        p101 = 0;
-        p104 = 0;
-        p10D = 1;
+        gone = 0;
+        skull = 0;
+        harm = 1;
         ctx->SetBlend(1);
         SetRender((TickFn)&Staff::MovePath);
         count = 5;
@@ -109,8 +110,7 @@ struct Sparkle : Entity {
     ~Sparkle();
 };
 struct MonkeyMage : Enemy {
-    u8 p110, shielded, open, p113; Entity *parts[6]; s32 p12C; Entity *staff, *shield; /* 111 .. 134 */
-    u8 p138[8], type, p141[3]; s32 voice;   /* 140, 144 */
+    MAGE_FIELDS(Entity, Entity)
     void Idle() asm("MonkeyMageState_Idle");
     MonkeyMage(SpawnDef *s);
     ~MonkeyMage();
@@ -119,18 +119,18 @@ MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
     voice = -1;
     g_pPlayerState->bossHP = 5;
     AddEntityToSortedRenderList(g_pGameState, new BossBar(SPR_BOSS_WIZARD_POINTER, 0));
-    type = spawn->group;
+    level = spawn->group;
     allocSize = 0x442;
     mask = 4;
     p70 = 0;
-    shielded = 1;
+    harm = 1;
     open = 0;
-    p12C = 0;
+    held = 0;
     StandOnFloor();
     for (s16 i = 0; i < 6; i++) {
-        parts[i] = new Skull(SPR_PLATFORM_BALL_C, x + D_8009B860[i].x, y + D_8009B860[i].y, this, i);
-        AddEntityToSortedRenderList(g_pGameState, parts[i]);
-        AddToUpdateQueue(g_pGameState, parts[i]);
+        skulls[i] = new Skull(SPR_PLATFORM_BALL_C, x + D_8009B860[i].x, y + D_8009B860[i].y, this, i);
+        AddEntityToSortedRenderList(g_pGameState, skulls[i]);
+        AddToUpdateQueue(g_pGameState, skulls[i]);
     }
     staff = new Staff(x, y);
     AddEntityToSortedRenderList(g_pGameState, staff);
@@ -166,7 +166,7 @@ void BossBar::Tick() {
 }
 
 struct GlennYntis : Enemy {
-    u8 type, p111[7]; s32 voice;            /* 110, 118 */
+    GLENN_FIELDS
     void Idle() asm("GlennYntisState_Idle");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
     GlennYntis(SpawnDef *s);
@@ -175,7 +175,7 @@ struct GlennYntis : Enemy {
 GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, D_8009BA64) {
     g_pPlayerState->bossHP = 5;
     AddEntityToSortedRenderList(g_pGameState, new BossBar(SPR_BOSS_YNT_POINTER, 0));
-    type = spawn->group;
+    level = spawn->group;
     StandOnFloor();
     SetEvent((EventFn)&GlennYntis::OnEvent);
     SetRender((TickFn)&Enemy::MovePath);
@@ -184,7 +184,7 @@ GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, D_8009BA64) {
 }
 
 struct ShrineyGuard : Enemy {
-    u8 type, p111, wait, p113, p114, p115;  /* 110 .. 115 */
+    GUARD_FIELDS
     void Choose() asm("BossRandomAttackChoice");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardBossEventHandler");
     ShrineyGuard(SpawnDef *s);
@@ -200,26 +200,26 @@ ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, D_8009BA88) {
     SetSize(0x10000);
     SetXform(0);
     SetYform(0);
-    type = spawn->group;
+    level = spawn->group;
     StandOnFloor();
     SetEvent((EventFn)&ShrineyGuard::OnEvent);
-    p114 = 0;
+    rolls = 0;
     wait = 0;
     EntitySetState(this, (TickFn)&ShrineyGuard::Choose);
     wait = 180;
-    p115 = 1;
+    open = 1;
 }
 
 struct RoundBall : Entity { u8 p100[4]; RoundBall(s16 x, s16 y, u8 flip); };
 struct SpikyBall : Entity { u8 p100[8]; SpikyBall(s16 x, s16 y, u8 flip, s16 bounces); };
 struct SpecialBall : Entity { SpecialBall(s16 x, s16 y, u8 flip); };
 struct JoeHeadJoe : Enemy {
-    u8 type, p111; u16 wait; u8 ball, p115, p116, p117; s32 voice; /* 110 .. 118 */
+    JOE_FIELDS
     void Die() asm("JoeHeadJoeDeathAnimState");
     void Hit() asm("JoeHeadJoeState_Hit");
     void Rest() asm("JoeHeadJoeSetIdleState");
     void Hurt() {
-        p115 = 0;
+        turn = 0;
         g_pPlayerState->bossHP--;
         if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&JoeHeadJoe::Die);
         else EntitySetState(this, (TickFn)&JoeHeadJoe::Hit);
@@ -247,14 +247,14 @@ JoeHeadJoe::JoeHeadJoe(SpawnDef *s) : Enemy(s, D_8009BAAC) {
     SetSize(0x10000);
     SetXform(0);
     SetYform(0);
-    type = spawn->group;
+    level = spawn->group;
     StandOnFloor();
     SetRender((TickFn)&Enemy::MovePath);
     Rest();
     wait = 180;
     ball = 0;
-    p115 = 0;
-    p116 = 0;
+    turn = 0;
+    hurt = 0;
 }
 s32 JoeHeadJoe::OnAttack(u16 ev, u32 arg, Entity *from) {
     s32 result = 0;
@@ -301,7 +301,7 @@ s32 JoeHeadJoe::OnAttack(u16 ev, u32 arg, Entity *from) {
 }
 
 struct DyingBoss : Enemy {
-    u8 p110[4], kloggStep, p115, glennStep; /* 114, 116 */
+    u8 p110[4], kloggPiece, p115, glennPiece; /* 114, 116 */
     void Burst(s16 dx, s16 dy) asm("SpawnParticleAndMenuEntity");
     s32 KloggDying(u16 ev, u32 arg, Entity *from) asm("KloggDeathEventHandler");
     s32 GlennDying(u16 ev, u32 arg, Entity *from) asm("GlennYntisDeathEventHandler");
@@ -343,13 +343,13 @@ s32 DyingBoss::KloggDying(u16 ev, u32 arg, Entity *from) {
         }
         case 0xE1C40AD: {
             Point pos;
-            pos.x = x + D_8009BBA8[kloggStep].x;
-            pos.y = y + D_8009BBA8[kloggStep].y;
+            pos.x = x + D_8009BBA8[kloggPiece].x;
+            pos.y = y + D_8009BBA8[kloggPiece].y;
             PIECE(SPR_BOSS_KLOGG_PIECE_02);
             PIECE(SPR_BOSS_KLOGG_PIECE_03);
             PIECE(SPR_BOSS_KLOGG_PIECE_04);
             PIECE(SPR_BOSS_KLOGG_PIECE_05);
-            kloggStep++;
+            kloggPiece++;
             break;
         }
         case 0x63C00AD:
@@ -362,8 +362,8 @@ s32 DyingBoss::KloggDying(u16 ev, u32 arg, Entity *from) {
             AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_BOSS_KLOGG_PIECE_BIG, pos, flipX, baseScaleX, 0x3D4, 0));
         }
         case 0xC44CB02:
-            Burst(D_8009BBA8[kloggStep].x, D_8009BBA8[kloggStep].y);
-            kloggStep++;
+            Burst(D_8009BBA8[kloggPiece].x, D_8009BBA8[kloggPiece].y);
+            kloggPiece++;
             break;
         case 0x46384180:
             g_pGameState->canPause = 0;
@@ -382,8 +382,8 @@ s32 DyingBoss::GlennDying(u16 ev, u32 arg, Entity *from) {
     case EV_ANIM_CUE:
         switch (arg) {
         case 0xC44CB02:
-            Explode(D_8009BB04[glennStep].x, D_8009BB04[glennStep].y);
-            glennStep++;
+            Explode(D_8009BB04[glennPiece].x, D_8009BB04[glennPiece].y);
+            glennPiece++;
             break;
         case 0x80CA433: {
             Point pos;
@@ -396,12 +396,12 @@ s32 DyingBoss::GlennDying(u16 ev, u32 arg, Entity *from) {
         case 0x629C680:
         case 0x62AC680: {
             Point pos;
-            pos.x = x + D_8009BB04[glennStep].x;
-            pos.y = y + D_8009BB04[glennStep].y;
+            pos.x = x + D_8009BB04[glennPiece].x;
+            pos.y = y + D_8009BB04[glennPiece].y;
             PIECE(SPR_BOSS_YNT_PIECE_01);
             PIECE(SPR_BOSS_YNT_PIECE_02);
             PIECE(SPR_BOSS_YNT_PIECE_03);
-            glennStep++;
+            glennPiece++;
             break;
         }
         case 0x6394380:
@@ -422,7 +422,7 @@ s32 DyingBoss::GlennDying(u16 ev, u32 arg, Entity *from) {
 
 /* Klogg stands on nothing, so he is built straight on Entity. */
 struct Klogg : Entity {
-    SpawnDef *spawn; s16 p104; u8 type, p107; s32 p108; u8 p10C, p10D[3]; s32 voice; u8 p114[2]; s16 p116; /* 100 .. 116 */
+    KLOGG_FIELDS
     void Start() asm("KloggState_Idle");
     Klogg(SpawnDef *s);
     ~Klogg();
@@ -432,13 +432,13 @@ Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
     spawn = s;
     g_pPlayerState->bossHP = 5;
     AddEntityToSortedRenderList(g_pGameState, new BossBar(SPR_BOSS_KLOGG_POINTER, 0));
-    type = spawn->group;
-    p107 = 0;
-    p108 = 0;
-    p104 = 0;
-    p116 = 0;
+    level = spawn->group;
+    move = 0;
+    velX = 0;
+    timer = 0;
+    quiet = 0;
     EntitySetState(this, (TickFn)&Klogg::Start);
-    p10C = 0;
+    stage = 0;
     mask = 4;
     p70 = 0;
     voice = PlayEntityPositionSound(this, FX_BOSS_KLOGG_IDLE);
@@ -446,12 +446,12 @@ Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
 
 void JoeHeadJoe::LookForPlayer() {
     s16 dx = -0x30;
-    p117 = 1;
-    p116 = 0;
+    walking = 1;
+    hurt = 0;
     if (flipX) dx = 0x30;
     if (EntityApplyMovementCallbacks(this, x + dx, y + 8) != 0x65) {
         if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
-            p117 = 0;
+            walking = 0;
             wait = 40;
             if (ball == 0) wait = 70;
             if (g_pPlayerState->bossHP >= 2) wait += 30;

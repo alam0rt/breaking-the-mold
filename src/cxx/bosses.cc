@@ -9,6 +9,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "boss.hh"
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -21,13 +22,10 @@ void EntitySwapChildPointer(Entity *e);
 
 struct MonkeyMageBase : Entity { ~MonkeyMageBase() { } };
 struct MonkeyMage : MonkeyMageBase {
-    u8 p100[8]; Entity *collider;           /* 108 */
-    u8 p10C[5], shielded, open, p113;       /* 111, 112 */
-    Entity *parts[6];                       /* 114 */
-    Entity *p12C, *staff;                   /* 130 */
-    struct Shield : Entity { u8 off; } *shield; /* 134 */
-    u8 p138[0xC];
-    s32 voice;                              /* 144 */
+    struct Shield : Entity { u8 off; };
+    FOE_FIELDS
+    u8 p10C[4];
+    MAGE_FIELDS(Entity, Shield)
     void Die() asm("MonkeyMageState_Die");
     void Hit() asm("MonkeyMageState_Hit");
     void TakeHit() {
@@ -40,18 +38,18 @@ struct MonkeyMage : MonkeyMageBase {
             staff->Send(EV_STOMPED, 0, this);
         }
     }
-    s16 NumParts() { return 6; }
+    s16 NumSkulls() { return 6; }
     ~MonkeyMage();
 };
 MonkeyMage::~MonkeyMage() {
     StopSPUVoice(voice);
     voice = -1;
-    for (s16 i = 0; i < NumParts(); i++) {
-        if (parts[i]) {
-            RemoveFromTickList(g_pGameState, parts[i]);
-            RemoveFromRenderList(g_pGameState, parts[i]->ctx);
-            RemoveEntityFromUpdateQueue(g_pGameState, parts[i]);
-            delete parts[i];
+    for (s16 i = 0; i < NumSkulls(); i++) {
+        if (skulls[i]) {
+            RemoveFromTickList(g_pGameState, skulls[i]);
+            RemoveFromRenderList(g_pGameState, skulls[i]->ctx);
+            RemoveEntityFromUpdateQueue(g_pGameState, skulls[i]);
+            delete skulls[i];
         }
     }
 }
@@ -61,20 +59,20 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
     switch (ev) {
     case EV_SHOT:
         if (e->open) e->TakeHit();
-        if (from == e->collider) e->collider = 0;
+        if (from == e->attacker) e->attacker = 0;
         result = (s32)e;
         break;
     case EV_STOMPED:
         if (e->open) e->TakeHit();
         break;
     case EV_CLAIM:
-        if (!e->collider) {
-            e->collider = from;
+        if (!e->attacker) {
+            e->attacker = from;
             result = 1;
         }
         break;
     case EV_RIDER_ON:
-        e->p12C = from;
+        e->held = from;
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
@@ -84,7 +82,7 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
             SetAnimationTargetFrameIndex(s, -1);
             SetAnimationFrameCallback(s, 0x02421405);
             e->open = 1;
-            e->shielded = 0;
+            e->harm = 0;
             break;
         }
         case 0x10D86282: {
@@ -97,7 +95,7 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
             SetAnimationFrameIndex(s, 0);
             EntitySwapChildPointer(e);
             e->open = 0;
-            e->shielded = 1;
+            e->harm = 1;
             break;
         }
         case 0x8CAA1108:
