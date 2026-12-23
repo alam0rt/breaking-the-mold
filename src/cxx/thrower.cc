@@ -11,7 +11,8 @@
 struct LobShot : Entity { LobShot(s16 px, s16 py, u8 left, s32 scale); };
 struct DartShot : Entity { DartShot(s16 px, s16 py, u8 left, s32 scale); };
 struct Thrower : Foe {
-    s32 p10C; u8 lobs, height;              /* 110 */
+    HARM_FIELDS
+    u8 lobs, height;                        /* 110 */
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnProjectile");
 };
 s32 Thrower::OnEvent(u16 ev, s32 arg, Entity *from) {

@@ -2,15 +2,11 @@
  * The fields of the five bosses and of the Mage's staff.
  *
  * They are macros because the files that share them derive from different base
- * classes. BOSS_FIELDS starts at 0x10C, after what Foe has.
+ * classes. All but Klogg and the staff come after FOE_FIELDS in enemy.hh.
  */
 #ifndef BOSS_HH
 #define BOSS_HH
-
-/* 100: for the classes that are not a Foe. */
-#define FOE_FIELDS SpawnDef *spawn; u16 timer; u8 hit, gone; Entity *attacker;
-/* harm goes with EV_HURT when it touches the player; 2 = harmless. */
-#define BOSS_FIELDS u8 harm, hasDebris, p10E[2]; /* 10C */
+#include "enemy.hh"
 
 /* In all of them: level = where to go once it is beaten. */
 #define GLENN_FIELDS \

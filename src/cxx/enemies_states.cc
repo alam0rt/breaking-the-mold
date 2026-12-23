@@ -48,6 +48,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "enemy.hh"
 
 extern "C" {
 extern u32 jumpMonkeySprites[] asm("D_8009B4DC"), jumpMonkey2Sprites[] asm("D_8009B4EC");
@@ -76,7 +77,8 @@ void InitEntityWithDeathSpawn(Entity *e);
     SetAnimationFrameIndex(e, 0)
 
 struct Enemy : Entity {
-    SpawnDef *spawn; u16 timer; u8 hit, gone; Entity *holder; u8 p10C, solid, p10E[2]; /* 100, 104 .. 10D */
+    FOE_FIELDS
+    HARM_FIELDS
     void Setup(SpawnDef *s) asm("InitCollectibleEntity");
     void Tick() asm("CollectibleTickCallback");
     void TimerTick() asm("TimedCollectibleTickCallback");
@@ -84,21 +86,20 @@ struct Enemy : Entity {
     void Sway() asm("ApplyAnimationPositionOffsets");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
     s32 OnEnd(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerIdle");
-    /* 0x1002 and 0x1001 are hits; 0x1008 lets a homing shot claim the enemy. */
     s32 Base(u16 ev, Entity *from) {
         s32 result = 0;
         switch (ev) {
         case EV_SHOT:
             hit = 1;
-            if (from == holder) holder = 0;
+            if (from == attacker) attacker = 0;
             result = (s32)this;
             break;
         case EV_STOMPED:
             hit = 1;
             break;
         case EV_CLAIM:
-            if (!holder) {
-                holder = from;
+            if (!attacker) {
+                attacker = from;
                 result = 1;
             }
             break;
@@ -122,7 +123,7 @@ Enemy::Enemy(u32 *images, s16 px, s16 py) : Entity(images, 0x3CA, px, py) { Setu
 Enemy::~Enemy() { }
 
 struct Walker : Enemy {
-    u8 steps, waitOneLoop, wait, p113; u32 *images; u8 canLook; /* 110, 114, 118 */
+    WALKER_FIELDS
     void IdleTick() asm("WalkerIdleTick");
     void SparkleTimerTick() asm("TimedSparkleCollectibleTick");
     void Follow() asm("EntityGroundSnapWithAnimation");
@@ -245,7 +246,7 @@ extern "C" void StartAnimSequence4C(Entity *e) { StartAnimationSequence(e, walkS
 
 /* Follows a path, buzzing. */
 struct Flyer : Enemy {
-    u8 p110[0x10]; u32 *images; u16 stunned; s32 voice; /* 120, 124, 128 */
+    FLYER_FIELDS
     ~Flyer();
     void FlyTick() asm("SoundEmitterTickCallback");
     void Fly() asm("EntityInitSoundEmitterState");
@@ -292,7 +293,7 @@ JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
         bursts = 1;
         ctx->SetColour(64, 200, 100);
     }
-    solid = 1;
+    hasDebris = 1;
     SetRender((TickFn)&JumpMonkey::Sway);
     phase = spawn->group & 0x7F;
     if ((g_pGameState->frame & 0x7F) - phase < 2) EntitySetState(this, (TickFn)&JumpMonkey::Jump);
@@ -357,7 +358,7 @@ struct HoleMonkey : Enemy {
     void Land() asm("JumpMonkey2State_JumpB");
 };
 HoleMonkey::HoleMonkey(SpawnDef *s) : Enemy(s, jumpMonkey2Sprites) {
-    solid = 1;
+    hasDebris = 1;
     other = 0;
     EntitySetState(this, (TickFn)&HoleMonkey::Idle);
     StandOnFloor();
@@ -371,12 +372,12 @@ void HoleMonkey::WaitTick() {
 void HoleMonkey::FallTick() {
     Update();
     CollisionCheckWrapper(this, 2, EV_HURT, 0);
-    if (!holder && CheckEntityBehindCamera(this)) {
+    if (!attacker && CheckEntityBehindCamera(this)) {
         hit = 1;
         fell = 1;
     }
     if (hit) {
-        if (holder) holder->Send(EV_GONE, 0, this);
+        if (attacker) attacker->Send(EV_GONE, 0, this);
         if (spawn && (spawn->once & 1)) {
             spawn->flags &= ~1;
             spawn = 0;
@@ -390,15 +391,15 @@ s32 HoleMonkey::OnJumpEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_SHOT:
         hit = 1;
-        if (from == holder) holder = 0;
+        if (from == attacker) attacker = 0;
         result = (s32)this;
         break;
     case EV_STOMPED:
         hit = 1;
         break;
     case EV_CLAIM:
-        if (!holder) {
-            holder = from;
+        if (!attacker) {
+            attacker = from;
             result = 1;
         }
         break;

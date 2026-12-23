@@ -11,7 +11,7 @@
 #include "boss.hh"
 struct SlideShot : Entity { u8 p100[8]; SlideShot(s16 px, s16 py, u8 left); };
 struct Guard : Foe {
-    BOSS_FIELDS
+    HARM_FIELDS
     GUARD_FIELDS
     void Beaten() asm("ShrineyGuardDeathState");
     void Hurt() asm("ShrineyGuardStartLoopingAttackState");

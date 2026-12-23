@@ -5,33 +5,15 @@
  */
 #include "game.hh"
 #include "events.hh"
+#include "enemy.hh"
 struct BadDog : Entity { u8 p100[0x18]; BadDog(s16 px, s16 py, u8 flip, u8 which, s32 scale); };
-struct DogKeeper : Entity {
-    u8 p100[6], hit, p107; Entity *collider; s32 p10C; u8 countdown, which; /* 106, 108, 110 */
-    s32 OnEventBase(u16 ev, s32 arg, Entity *from) {
-        s32 result = 0;
-        switch (ev) {
-        case EV_SHOT:
-            hit = 1;
-            if (from == collider) collider = 0;
-            result = (s32)this;
-            break;
-        case EV_STOMPED:
-            hit = 1;
-            break;
-        case EV_CLAIM:
-            if (!collider) {
-                collider = from;
-                result = 1;
-            }
-            break;
-        }
-        return result;
-    }
+struct DogKeeper : Foe {
+    HARM_FIELDS
+    u8 countdown, which;                    /* 110 */
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnWalkingEnemy");
 };
 s32 DogKeeper::OnEvent(u16 ev, s32 arg, Entity *from) {
-    s32 result = OnEventBase(ev, arg, from);
+    s32 result = TakeEvent(ev, from);
     switch (ev) {
     case EV_ANIM_END:
         if (countdown) {

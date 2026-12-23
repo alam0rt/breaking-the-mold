@@ -12,7 +12,7 @@
 extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct Glenn : Entity {
     FOE_FIELDS
-    BOSS_FIELDS
+    HARM_FIELDS
     GLENN_FIELDS
     s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
     void Dying() asm("GlennYntisDefeatedState");

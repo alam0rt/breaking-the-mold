@@ -34,6 +34,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "enemy.hh"
 extern "C" {
 extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
 u8 IsEntityOffScreen_EntityLoop(GameState *gs, SpawnDef *d);
@@ -45,7 +46,8 @@ void SetAnimationLoopFrame(Entity *e, u32 id);
 void SetAnimationSpriteCallback(Entity *e, u32 id);
 }
 struct Enemy : Entity {
-    SpawnDef *spawn; s16 p104; u8 hit, gone; Entity *holder; u8 p10C, solid, p10E[2]; /* 100, 104 .. 10D */
+    FOE_FIELDS
+    HARM_FIELDS
     void Setup(SpawnDef *s) asm("InitCollectibleEntity");
     void Tick() asm("CollectibleTickCallback");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
@@ -58,15 +60,15 @@ struct Enemy : Entity {
         switch (ev) {
         case EV_SHOT:
             hit = 1;
-            if (from == holder) holder = 0;
+            if (from == attacker) attacker = 0;
             result = (s32)this;
             break;
         case EV_STOMPED:
             hit = 1;
             break;
         case EV_CLAIM:
-            if (!holder) {
-                holder = from;
+            if (!attacker) {
+                attacker = from;
                 result = 1;
             }
             break;
@@ -86,10 +88,10 @@ void Enemy::Setup(SpawnDef *s) {
     spawn = s;
     hit = 0;
     gone = 0;
-    p104 = 0;
-    holder = 0;
-    p10C = 0;
-    solid = 0;
+    timer = 0;
+    attacker = 0;
+    harm = 0;
+    hasDebris = 0;
     SetTick((TickFn)&Enemy::Tick);
     SetEvent((EventFn)&Enemy::OnEvent);
     mask = 4;
@@ -98,7 +100,7 @@ void Enemy::Setup(SpawnDef *s) {
     TakeZoneColour();
 }
 void Enemy::DropFarAway() {
-    s32 far = !gone && !holder && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
+    s32 far = !gone && !attacker && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
     if (far) {
         if (spawn) {
             spawn->flags &= ~1;
@@ -129,8 +131,7 @@ void Enemy::ThrowPart() {
 }
 
 struct Walker : Enemy {
-    u8 p110, p111, p112[2]; u32 *images;    /* 110, 114 */
-    u8 floats, tough, heat, hits, p11C, p11D, blue; /* 118 .. 11E */
+    WALKER_FIELDS
     void WalkA() asm("StartAnimSequence4A");
     void WalkB() asm("StartAnimSequence4B");
     void WalkC() asm("StartAnimSequence4C");
@@ -138,20 +139,20 @@ struct Walker : Enemy {
     ~Walker();
 };
 Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(pics, s) {
-    tough = hard;
+    hot = hard;
     blue = b;
     images = pics;
-    p111 = 0;
-    if (tough) {
-        p11D = 1;
+    waitOneLoop = 0;
+    if (hot) {
+        sparkWait = 1;
         heat = 0;
-        hits = 3;
-        p11C = 1;
+        phase = 3;
+        phaseLeft = 1;
         ctx->SetColour(heat + 0x40, 0x40, 0x40);
     }
     if (blue) ctx->SetColour(0x4B, 0x80, 0xFF);
-    floats = spawn->type >= 0x56 && spawn->type <= 0x58;
-    if (!floats) solid = 1;
+    canLook = spawn->type >= 0x56 && spawn->type <= 0x58;
+    if (!canLook) hasDebris = 1;
     switch (spawn->type) {
     case 0: case 86: case 112: case 115:
         EntitySetState(this, (TickFn)&Walker::WalkA);
@@ -178,7 +179,7 @@ HoverRobot::HoverRobot(SpawnDef *s) : Enemy(SPR_SKULL_ROBOT_HOVER, s) {
     SetEvent((EventFn)&HoverRobot::OnEvent);
     SetRender((TickFn)&Enemy::Sway);
     SetTick((TickFn)&HoverRobot::Tick);
-    p10C = 1;
+    harm = 1;
     arm = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
     arm->ctx->SetBlend(1);
     arm->SetRender((TickFn)&Enemy::Sway);
@@ -198,8 +199,8 @@ struct TimedMine : Enemy {
 };
 TimedMine::TimedMine(SpawnDef *s) : Enemy(0x52186E1C, s) {
     SetEntityFacingDirection(this, 1);
-    solid = 0;
-    p10C = 1;
+    hasDebris = 0;
+    harm = 1;
     delay = (u32)spawn->group % 152;
     if ((u16)(g_pGameState->frame % 76 - delay) >= 2) {
         SetTick((TickFn)&TimedMine::Tick);
@@ -216,8 +217,8 @@ struct PokeMonkey : Enemy {
     ~PokeMonkey();
 };
 PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(D_8009B53C, s) {
-    solid = 1;
-    p10C = 1;
+    hasDebris = 1;
+    harm = 1;
     delay = spawn->group & 0x7F;
     if ((g_pGameState->frame & 0x7F) - delay < 2) EntitySetState(this, (TickFn)&PokeMonkey::Poke);
     else EntitySetState(this, (TickFn)&PokeMonkey::Idle);
@@ -230,8 +231,8 @@ struct EatMonkey : Enemy {
     ~EatMonkey();
 };
 EatMonkey::EatMonkey(SpawnDef *s) : Enemy(D_8009B54C, s) {
-    solid = 1;
-    p10C = 0;
+    hasDebris = 1;
+    harm = 0;
     kind = 0;
     if (spawn->type == 0x6A) kind = 1;
     else if (spawn->type == 0x6B) kind = 2;
@@ -239,31 +240,36 @@ EatMonkey::EatMonkey(SpawnDef *s) : Enemy(D_8009B54C, s) {
     EntitySetState(this, (TickFn)&EatMonkey::Idle);
 }
 struct HeadShooter : Enemy {
-    u8 p110, loops;                         /* 110, 111 */
+    u8 shots, which;                        /* 110 */
     s32 OnThrow(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnWalkingEnemy");
-    s32 OnCount(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerTimerCountdown");
-    s32 OnCue(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerAnimationSwitch");
-    s32 OnRest(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerCountdownToWalkWithSprite");
     void Shoot() asm("HeadShooterMonkeyState_ShootFirst");
     HeadShooter(SpawnDef *s);
     ~HeadShooter();
 };
 HeadShooter::HeadShooter(SpawnDef *s) : Enemy(D_8009B524, s) {
-    solid = 1;
+    hasDebris = 1;
     SetEvent((EventFn)&HeadShooter::OnThrow);
     StandOnFloor();
-    p110 = 0;
-    loops = 1;
+    shots = 0;
+    which = 1;
     EntitySetState(this, (TickFn)&HeadShooter::Shoot);
 }
-s32 HeadShooter::OnCount(u16 ev, s32 arg, Entity *from) {
+/* What the Poke and Eat Monkeys share: playing a clip a number of times. */
+struct LoopMonkey : Enemy {
+    u8 p110, loops;                         /* 111 */
+    s32 OnCount(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerTimerCountdown");
+    s32 OnCue(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerAnimationSwitch");
+    s32 OnRest(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerCountdownToWalkWithSprite");
+    ~LoopMonkey();
+};
+s32 LoopMonkey::OnCount(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
     if (ev == EV_ANIM_END && loops) {
         if (--loops == 0) EntityProcessCallbackQueue(this);
     }
     return result;
 }
-s32 HeadShooter::OnCue(u16 ev, s32 arg, Entity *from) {
+s32 LoopMonkey::OnCue(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
     switch (ev) {
     case EV_ANIM_END:
@@ -277,7 +283,7 @@ s32 HeadShooter::OnCue(u16 ev, s32 arg, Entity *from) {
     }
     return result;
 }
-s32 HeadShooter::OnRest(u16 ev, s32 arg, Entity *from) {
+s32 LoopMonkey::OnRest(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
     if (ev == EV_ANIM_END) {
         if (!loops) {
@@ -335,7 +341,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA,
 
 /* Follows a path; may turn round, or go round only once. */
 struct PathWalker : Enemy {
-    Point home; Point *points; s16 count, along; u8 p11C[4]; u32 *images; u8 p124[4]; s32 voice; u8 closed, turns; /* 110 .. 12D */
+    FLYER_FIELDS
     void Follow() asm("EntityFollowPathWithWrapping");
     void Turn() asm("EnemyEnterSoundEmitterState");
     void Start() asm("EnemyStartMovingWithSound");

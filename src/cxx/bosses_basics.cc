@@ -177,7 +177,7 @@ void MonkeyMageState_DeathEnd(Mage *e) {
 /* The bosses that are also enemies. */
 struct BossEnemy : Entity {
     FOE_FIELDS
-    BOSS_FIELDS
+    HARM_FIELDS
     ~BossEnemy() { }
 };
 

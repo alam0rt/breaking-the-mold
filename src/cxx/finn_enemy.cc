@@ -6,9 +6,10 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "enemy.hh"
 extern "C" void CheckCollectibleOffscreen(Entity *e);
 struct FinnEnemy : Entity {
-    SpawnDef *spawn; u8 p104[2], hit, p107; Entity *attacker; /* 100, 106, 108 */
+    FOE_FIELDS
     void Tick() asm("CollectibleTickFinnMode");
 };
 void FinnEnemy::Tick() {

@@ -54,7 +54,7 @@ s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py);
 }
 struct Enemy : Entity {
     FOE_FIELDS
-    BOSS_FIELDS
+    HARM_FIELDS
     Enemy(SpawnDef *s, u32 *sprites);
     ~Enemy();
     /* Come down onto the floor, if there is one below. */

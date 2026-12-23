@@ -26,7 +26,7 @@ static inline void BossBeaten(GameState *gs, u8 level) {
     gs->bonusTarget = level;
 }
 struct Glenn : Foe {
-    BOSS_FIELDS
+    HARM_FIELDS
     GLENN_FIELDS
     s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
@@ -110,7 +110,7 @@ arrived:
     EntityProcessCallbackQueue(this);
 }
 struct Guard : Foe {
-    BOSS_FIELDS
+    HARM_FIELDS
     GUARD_FIELDS
     s32 OnActive(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardActiveEventHandler");
     void DyingTick() asm("EnemyUpdateWithCollisionAndDeath");
@@ -162,7 +162,7 @@ void Guard::Move() {
     }
 }
 struct Joe : Foe {
-    BOSS_FIELDS
+    HARM_FIELDS
     JOE_FIELDS
     s32 OnAttack(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
     s32 OnDying(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeDeathEventHandler");
