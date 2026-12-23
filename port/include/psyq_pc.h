@@ -91,6 +91,7 @@ typedef struct { TAG_FIELDS; short x0, y0; u_char u0, v0; u_short clut;
                  } POLY_GT4;
 
 typedef struct { TAG_FIELDS; short x0, y0; short w, h; } TILE;
+typedef struct { u_long tag; u_char r0, g0, b0, code; short x0, y0; } TILE_1;
 typedef struct { TAG_FIELDS; short x0, y0; u_char u0, v0; u_short clut;
                  short w, h; } SPRT;
 typedef struct { TAG_FIELDS; short x0, y0; u_char u0, v0; u_short clut; } SPRT_8;

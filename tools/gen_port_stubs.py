@@ -157,7 +157,7 @@ def collect_data_aliases() -> set[str]:
             continue
         for root, _dirs, files in os.walk(d):
             for fn in files:
-                if not fn.endswith(".c"):
+                if not fn.endswith((".c", ".cc", ".hh")):
                     continue
                 # Skip the generated backing file itself (it *defines* the
                 # aliases via asm("…") -- scanning it would be circular).

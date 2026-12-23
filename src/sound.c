@@ -27,7 +27,7 @@ u8  CD_STREAM_ACTIVE asm("D_800A6085");
 u8  AUDIO_PITCHES_MUTED asm("D_800A6087");
 u8  ACTIVE_SPU_VOICE_MASK asm("D_800A6088");
 
-INCLUDE_ASM("asm/nonmatchings/sound", InitSPUDefaults);
+INCLUDE_ASM("build/cxx", InitSPUDefaults); /* src/cxx/sound_setup.cc */
 
 INCLUDE_ASM("build/cxx", UploadAudioToSPU); /* src/cxx/sound_bank.cc */
 
@@ -93,7 +93,7 @@ void StopAllSPUVoices(void) {
  * duplicates per branch. Needs the per-branch duplication forced (volatile /
  * re-read barriers) before the permuter can finish; 16-instr gap is too wide
  * for the permuter alone. */
-INCLUDE_ASM("asm/nonmatchings/sound", CalculateStereoVolume);
+INCLUDE_ASM("build/cxx", CalculateStereoVolume); /* src/cxx/sound_stereo.cc */
 
 extern void CalculateStereoVolume(s16 *out, s32 vol, s32 pan);
 extern void SpuSetVoiceVolume(s32 voice, s16 volL, s16 volR);

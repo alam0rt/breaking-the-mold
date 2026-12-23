@@ -18,7 +18,7 @@ INCLUDE_ASM("build/cxx", InitEntityWithTable); /* src/cxx/blb_basics.cc */
  * the BLB heap, stashes the GameState ptr, writes the 0x01234567 sentinel
  * into GameState+0x12C, then hands off to InitLevelDataContext (with
  * BLB_ReadSectorsWrapper as the I/O callback) and SetSpriteTables. */
-INCLUDE_ASM("asm/nonmatchings/blb", LoadBLBHeader);
+INCLUDE_ASM("build/cxx", LoadBLBHeader); /* src/cxx/game_state_setup.cc */
 
 /* GameState teardown. Swaps the polymorphic vtable slot (+0x18) to
  * SimpleDestruct for cleanup, drops from update / Z-order / def lists, deletes
@@ -45,7 +45,7 @@ INCLUDE_ASM("build/cxx", RemoveFromZOrderList); /* src/cxx/blb.cc */
  * update list at GameState+0x1C, dispatches each entity's tick vtable,
  * fires UpdateCameraPositionSmooth once at the player anchor (state >=
  * 0x7D0), runs DeferredEntityRemoval after each, bumps frame counter +0x10C. */
-INCLUDE_ASM("asm/nonmatchings/blb", EntityTickLoopWithCamera);
+INCLUDE_ASM("build/cxx", EntityTickLoopWithCamera); /* src/cxx/level_lists.cc */
 
 /* Single-entity removal path used inside the tick loop. If the kill-request
  * fields at +0x34/+0x38 are set, drops from update / render / tick lists,
@@ -53,17 +53,16 @@ INCLUDE_ASM("asm/nonmatchings/blb", EntityTickLoopWithCamera);
 /* Single-entity removal path used inside the tick loop. If the kill-request
  * fields at +0x34/+0x38 are set, drops from update / render / tick lists,
  * fires the destruct vtable (type 3), then clears the request. */
-INCLUDE_ASM("build/cxx", DeferredEntityRemoval); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", DeferredEntityRemoval); /* src/cxx/blb.cc */
 
-/* Drains every entity from the update list (GameState+0x1C), firing the
- * secondary destruct vtable on each followed by the same teardown that
- * DeferredEntityRemoval performs. Used at level teardown / scene switches. */
-INCLUDE_ASM("asm/nonmatchings/blb", EntityRemoval);
+/* World::Flush runs the post-draw virtual on each entity and handles
+ * pending removals. It does not destroy the entire list. */
+INCLUDE_ASM("build/cxx", EntityRemoval); /* src/cxx/blb.cc */
 
 /* Plain (no-camera) variant of the per-frame tick driver. Iterates the
  * GameState tick list at +0x1C, fetches the tick fn at vtable+0x14 and the
  * arg-offset at vtable+0x10, and invokes tick_fn(entity + offset). */
-INCLUDE_ASM("build/cxx", EntityTickLoop); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", EntityTickLoop); /* src/cxx/blb.cc */
 
 /* Per-frame entity render pass. If the dirty flag at +0x130 is set, copies
  * the queued backdrop RGB at +0x131..+0x133 into both GPU draw-env buffers
@@ -214,11 +213,11 @@ INCLUDE_ASM("build/cxx", BroadcastPointCollision); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("build/cxx", BroadcastBoxCollision); /* src/cxx/box_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayer);
+INCLUDE_ASM("build/cxx", SendMessageToPlayer); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", SendMessageToPlayerVariant);
+INCLUDE_ASM("build/cxx", SendMessageToPlayerVariant); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", TestPointAgainstEntities);
+INCLUDE_ASM("build/cxx", TestPointAgainstEntities); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", CheckBoxCollision); /* src/cxx/box_events.cc */
 
@@ -240,7 +239,7 @@ INCLUDE_ASM("build/cxx", GetTileAttributeAtPosition); /* src/cxx/blb_basics.cc *
 
 INCLUDE_ASM("build/cxx", SpawnOnScreenEntities); /* src/cxx/spawn_near.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", CleanupDeadEntities);
+INCLUDE_ASM("build/cxx", CleanupDeadEntities); /* src/cxx/level_lists.cc */
 
 /* Screen-bounds cull test: returns 1 if the entity's world position
  * (+0x44/+0x46) is more than 16px outside the box (x1,y1,x2,y2 s16 quad),
@@ -254,7 +253,7 @@ INCLUDE_ASM("build/cxx", IsEntityOffScreen_EntityLoop); /* src/cxx/blb_basics.cc
  * a1 with negative offsets) and hoists the count!=0 test into the loop head;
  * single-pointer C restructures the loop (different size, shifts downstream).
  * Permuter/two-IV territory — shelved. */
-INCLUDE_ASM("asm/nonmatchings/blb", CheckTriggerZoneCollision);
+INCLUDE_ASM("build/cxx", CheckTriggerZoneCollision); /* src/cxx/level_lists.cc */
 
 /* Marks the level background colour as valid (+0x130 = 1) and copies the RGB
  * triple from the level's tile header into the entity at +0x131..+0x133. */
@@ -272,13 +271,13 @@ INCLUDE_ASM("build/cxx", InitPlayerSpawnPosition); /* src/cxx/blb_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitLayersAndTileState); /* src/cxx/level_layers.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", InitTileAttributeState);
+INCLUDE_ASM("build/cxx", InitTileAttributeState); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", LoadEntitiesFromAsset501);
+INCLUDE_ASM("build/cxx", LoadEntitiesFromAsset501); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", InitAnimatedTileEntities);
+INCLUDE_ASM("build/cxx", InitAnimatedTileEntities); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("asm/nonmatchings/blb", AddPreInitEntitiesToList);
+INCLUDE_ASM("build/cxx", AddPreInitEntitiesToList); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", LoadTileDataToVRAM); /* src/cxx/tile_loading.cc */
 

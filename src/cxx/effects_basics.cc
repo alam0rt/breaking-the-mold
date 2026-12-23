@@ -18,8 +18,8 @@
  * @symbol _._10PathEntity         DestroyCompoundEntity
  * @symbol _vt.5Shade              D_80010AA8
  * @symbol __5ShadeUcUcUcUcs       InitColoredOverlayEntity
- * @symbol __12ScreenSpritePUisssUc InitLayerScrollContext
- * @symbol _._12ScreenSprite       FreeResourceType4
+ * @symbol __12OverlayShapePUisssUc InitLayerScrollContext
+ * @symbol _._12OverlayShape       FreeResourceType4
  * @symbol _vt.6Splash             D_80010A88
  * @symbol __6SplashPUiG5PointsUc  InitScrollingLayerEntity
  * @symbol _._6Splash              EntityDestroyResourceType4
@@ -170,18 +170,18 @@ Shade::Shade(u8 red, u8 green, u8 blue, u8 k, s16 z) : PlainObject(z) {
 }
 
 /* game.hh's LayerSprite, from the inside. */
-struct ScreenSprite : EntityBase {
+struct OverlayShape : EntityBase {
     s32 p1C; Drawable *strip; u8 p24[0x10]; /* 20 */
-    ScreenSprite(u32 *sprites, s16 z, s16 x, s16 y, u8 flag);
-    ~ScreenSprite();
+    OverlayShape(u32 *sprites, s16 z, s16 x, s16 y, u8 flag);
+    ~OverlayShape();
 };
-struct Splash : ScreenSprite {
+struct Splash : OverlayShape {
     u8 done;                                /* 34 */
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("OverlayEntityCallback");
     Splash(u32 *sprites, Point pos, s16 z, u8 flag);
     ~Splash();
 };
-Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : ScreenSprite(sprites, z, pos.x, pos.y, flag) {
+Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : OverlayShape(sprites, z, pos.x, pos.y, flag) {
     allocSize = 1100;
     SetEvent((EventFn)&Splash::OnEvent);
     done = 0;
@@ -217,11 +217,6 @@ struct Ghost : Afterimage {
     Ghost(Entity *of);
     ~Ghost();
 };
-Ghost::Ghost(Entity *of) : Afterimage(of) {
-    colour[0] = 0x40;
-    SetTick((TickFn)&Ghost::Tick);
-    ctx->SetBlend(1);
-}
 
 /* A ring of light that spreads out. */
 struct Ripple : PlainObject {

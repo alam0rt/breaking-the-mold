@@ -41,13 +41,13 @@ extern void KloggState_Hit();
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
  * an empty slot skips just this notification, not the rest of removal. */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundParticleEmitter);
+INCLUDE_ASM("build/cxx", InitBackgroundParticleEmitter); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", ParticleEmitterTickCallback);
+INCLUDE_ASM("build/cxx", ParticleEmitterTickCallback); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", EntitySetReadyFlag); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundSparkleEntity);
+INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/mage_parts.cc */
 
 /* Per-tick fade-in/fade-out animator for background sparkle effects.
  * Counts down revealTimer from its initial value, and uses it to drive a
@@ -88,7 +88,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", InitBackgroundSparkleEntity);
  * but cc1 reorders the e[0x101] store into a branch delay slot and inverts the
  * branch sense, and the ROM keeps a redundant `move v0,v1` copy of the stored
  * value — scheduling/coloring wall (permuter territory). Shelved. */
-INCLUDE_ASM("asm/nonmatchings/bosses", BackgroundSparkleFadeTickCallback);
+INCLUDE_ASM("build/cxx", BackgroundSparkleFadeTickCallback); /* src/cxx/mage_parts.cc */
 
 INCLUDE_ASM("build/cxx", BackgroundSparkleContactEventHandler); /* src/cxx/bosses_basics.cc */
 
@@ -102,7 +102,7 @@ u32 D_800A5B58[2] asm("D_800A5B58") = {0x32444E45, 0x00000000};
 /* gp_rel sdata: strong initialized defs live in the address-ordered block at the
  * end of this file (sdata-under-split Phase 4). These are forward declarations. */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", InitMonkeyMageLightningEntity);
+INCLUDE_ASM("build/cxx", InitMonkeyMageLightningEntity); /* src/cxx/mage_parts.cc */
 
 /* Standard entity tick + ready-flag check: when +0x101 is set, notify the
  * GameState event FSM (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg
@@ -111,29 +111,29 @@ INCLUDE_ASM("build/cxx", EntityTickWithReadyCheck); /* src/cxx/bosses_basics.cc 
 
 INCLUDE_ASM("build/cxx", EntityTickWithTimer); /* src/cxx/bosses.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningLightTickCallback);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningLightTickCallback); /* src/cxx/mage_bolt_light.cc */
 
-INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandler); /* src/cxx/bosses_basics.cc */
+INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandler); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandlerWithComplete); /* src/cxx/bosses_basics.cc */
+INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandlerWithComplete); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningEventHandlerWithCounter);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningEventHandlerWithCounter); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Idle); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Attack); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackWait);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_AttackWait); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Light);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Light); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_AttackResume);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_AttackResume); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageLightningState_Hit);
+INCLUDE_ASM("build/cxx", MonkeyMageLightningState_Hit); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", InitMonkeyMageBoss); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageTickCallback);
+INCLUDE_ASM("build/cxx", MonkeyMageTickCallback); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", EntityTickWithShortTimer); /* src/cxx/bosses_basics.cc */
 
@@ -156,7 +156,7 @@ INCLUDE_ASM("build/cxx", MonkeyMageIdleEventHandler); /* src/cxx/bosses_basics.c
  * in C is the only thing that lines up the lbu/sll/addu sequence. */
 INCLUDE_ASM("build/cxx", EntityFollowPathTick); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Idle);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Idle); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", EntityStopSound); /* src/cxx/bosses_basics.cc */
 
@@ -167,21 +167,21 @@ INCLUDE_ASM("build/cxx", EntityStopSound); /* src/cxx/bosses_basics.cc */
  * then returns to idle at anim frame 8 with +0x111 = 2. */
 INCLUDE_ASM("build/cxx", MonkeyMageState_HitRecover); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Attack);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Attack); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Hit);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Hit); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_Die);
+INCLUDE_ASM("build/cxx", MonkeyMageState_Die); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_DeathWait);
+INCLUDE_ASM("build/cxx", MonkeyMageState_DeathWait); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallBack);
+INCLUDE_ASM("build/cxx", MonkeyMageState_FallBack); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", MonkeyMageState_FallFront);
+INCLUDE_ASM("build/cxx", MonkeyMageState_FallFront); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", MonkeyMageState_DeathEnd); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", EntitySwapChildPointer);
+INCLUDE_ASM("build/cxx", EntitySwapChildPointer); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", InitBonusItemEntity); /* src/cxx/boss_make.cc */
 
@@ -210,7 +210,7 @@ INCLUDE_ASM("build/cxx", EntityDestructor_WithSPUVoiceStopAndClear); /* src/cxx/
 
 INCLUDE_ASM("build/cxx", Hazard_TickWithBehaviorTransition); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisEventHandler);
+INCLUDE_ASM("build/cxx", GlennYntisEventHandler); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", GlennYntisDamageEventHandler); /* src/cxx/glenn_events.cc */
 
@@ -273,7 +273,7 @@ INCLUDE_ASM("build/cxx", GlennYntisAnimStateB); /* src/cxx/bosses_basics.cc */
  * uses sprite-id 0x69588258 (alt boss frame C). */
 INCLUDE_ASM("build/cxx", GlennYntisAnimStateC); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", GlennYntisDefeatedState);
+INCLUDE_ASM("build/cxx", GlennYntisDefeatedState); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", GlennYntisVictoryCallback); /* src/cxx/bosses_basics.cc */
 
@@ -449,7 +449,7 @@ INCLUDE_ASM("build/cxx", ShrineyGuardAttackEventHandler); /* src/cxx/bosses_basi
  *     facing byte (+0x74) — 0 = move right, 1 = move left.
  * Net effect: a 25-frame acceleration ramp followed by a 53-frame decel,
  * ~78 frames total (≈1.56 s at 50 fps PAL). */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardMoveCallback);
+INCLUDE_ASM("build/cxx", ShrineyGuardMoveCallback); /* src/cxx/boss_states.cc */
 
 /* State entered from D_800A5BE8 (init) and from the idle-timeout marker.
  * Resets idleTimeout to 0x5A (90 frames ≈ 1.8 s — the time the boss
@@ -527,7 +527,7 @@ INCLUDE_ASM("build/cxx", ShrineyGuardReadyAttackState); /* src/cxx/bosses_basics
  *
  * SKIP: cc1 register allocator picks v1 for fn-ptr load (v0 busy with byte
  * write constants 5/2), produces same 57 instrs but different reg choice. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardStartLoopingAttackState);
+INCLUDE_ASM("build/cxx", ShrineyGuardStartLoopingAttackState); /* src/cxx/boss_states.cc */
 
 /* Entered from ShrineyGuardBossEventHandler/event 0x1002 when boss_hp reaches 0.
  * Sprite-id 0x0A1820D4 (DEATH pose), writes g_pGameState[+0x19C] = 1 and
@@ -537,7 +537,7 @@ INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardStartLoopingAttackState);
  * EntitySetRenderFlags(e, 0) to drop visibility, and queues
  * ShrineyGuardDeathCallback on +0x98 so the next queued-state dispatch
  * actually triggers the level transition. */
-INCLUDE_ASM("asm/nonmatchings/bosses", ShrineyGuardDeathState);
+INCLUDE_ASM("build/cxx", ShrineyGuardDeathState); /* src/cxx/boss_states.cc */
 
 /* Final death tick: copies the cached destination-level byte (+0x110,
  * set at init from EntitySpawnData[+0xC]) into GS.direct_level_load
@@ -561,11 +561,11 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeBounceEventHandler); /* src/cxx/bosses_basics
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeDeathEventHandler); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSelectAttackPattern);
+INCLUDE_ASM("build/cxx", JoeHeadJoeSelectAttackPattern); /* src/cxx/boss_states.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeCheckPlayerInAttackRange);
+INCLUDE_ASM("build/cxx", JoeHeadJoeCheckPlayerInAttackRange); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeSetIdleState);
+INCLUDE_ASM("build/cxx", JoeHeadJoeSetIdleState); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeClearVoice); /* src/cxx/bosses_basics.cc */
 
@@ -585,7 +585,7 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeState_Turn); /* src/cxx/bosses_basics.cc */
  * JoeHeadJoeMoveAndCheckAttack callback on the queued-state slot. */
 INCLUDE_ASM("build/cxx", JoeHeadJoeState_Hit); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeMoveAndCheckAttack);
+INCLUDE_ASM("build/cxx", JoeHeadJoeMoveAndCheckAttack); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeClearVoiceAlt); /* src/cxx/bosses_basics.cc */
 
@@ -593,7 +593,7 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeState_Attack1); /* src/cxx/bosses_basics.cc *
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeState_Attack2); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", JoeHeadJoeDeathAnimState);
+INCLUDE_ASM("build/cxx", JoeHeadJoeDeathAnimState); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", KloggDeathCallback); /* src/cxx/bosses_basics.cc */
 
@@ -613,7 +613,7 @@ INCLUDE_ASM("build/cxx", EntityCollision_EnemyHitWithCallback); /* src/cxx/bosse
 
 INCLUDE_ASM("build/cxx", KloggDeathEventHandler); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggMoveToTargetPosition);
+INCLUDE_ASM("build/cxx", KloggMoveToTargetPosition); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", KloggSpawnProjectilesCallback); /* src/cxx/klogg_throw.cc */
 
@@ -623,7 +623,7 @@ INCLUDE_ASM("build/cxx", KloggState_Idle); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", KloggState_Hit); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/bosses", KloggDefeatState);
+INCLUDE_ASM("build/cxx", KloggDefeatState); /* src/cxx/boss_states.cc */
 
 INCLUDE_ASM("build/cxx", MonkeyMageDeathCallback); /* src/cxx/bosses_basics.cc */
 

@@ -10,6 +10,8 @@ local subsegment(start, kind, name=null) =
   if name == null then [Hex(start), kind] else [Hex(start), kind, name];
 
 local asm(start, name) = subsegment(start, 'asm', name);
+// Handwritten assembly, kept by us at src/<name>.s.
+local hasm(start, name) = subsegment(start, 'hasm', name);
 local c(start, name) = subsegment(start, 'c', name);
 local rodata(start, name) = subsegment(start, 'rodata', name);
 local sdata(start, name) = subsegment(start, 'sdata', name);
@@ -111,13 +113,17 @@ local bss(start, kind, vram) = {
         //       tools/find-tu-boundaries.py and docs/compiler-quirks.md).
         // =================================================================
 
-        asm('800', 'crt0'),                    // hand-written memset, RLE decode
+        hasm('800', 'crt0'),                   // memset, RLE decode: src/crt0.s
         c('B1C', 'crt0stub'),
         rodata('B24', 'gfx'),                  // entity vtables (16 archetype tables)
         rodata('E2C', 'hud'),
         rodata('1E28', 'clayball'),
         rodata('2044', 'playst'),
-        rodata('2554', 'soar'),
+        subsegment('24F4', '.rodata', 'glide'),
+        subsegment('2534', '.rodata', 'soar'),
+        subsegment('25B4', '.rodata', 'runn'),
+        subsegment('2614', '.rodata', 'finn'),
+        rodata('2654', 'soar'),                // remaining menu and level tables
         rodata('2940', 'lvlload'),
         rodata('2F58', 'libc'),                // main game callbacks
         rodata('2F78', 'libs/libcd'),
@@ -126,7 +132,8 @@ local bss(start, kind, vram) = {
 
         // --- .text ---
 
-        c('39F0', 'gfx'),                      // graphics init, OT clear, buffer swap
+        hasm('39F0', 'free_memory'),           // start of free memory: src/free_memory.s
+        c('39FC', 'gfx'),                      // graphics init, OT clear, buffer swap
         c('3EC8', 'prim'),                     // AllocPrim20..AllocPrim36 (7 funcs)
         c('40F0', 'vram'),                     // AllocateVRAMSlot onward
         c('5C34', 'vibrate'),
@@ -172,7 +179,7 @@ local bss(start, kind, vram) = {
         c('73690', 'gstctor'),
         c('736E0', 'emptycb'),
         c('736F0', 'blbmem'),
-        c('73754', 'libc'),
+        hasm('73754', 'bios_calls'),           // strcmp, memcpy, rand, srand: src/bios_calls.s
         c('73794', 'memmove'),
 
         // =====================================================================
@@ -209,7 +216,7 @@ local bss(start, kind, vram) = {
         data('8CA70', 'data'),         // 0x8009C270 gap (asm)
         dotdata('8CBA8', 'player'),    // 0x8009C3A8 (28B: player table grouped) -> build/src/player.o(.data)
         data('8CBC4', 'data'),         // 0x8009C3C4 gap up to finn island (asm)
-        dotdata('8D234', 'glide'),     // 0x8009CA34 (136B: rotation sprite tables, D_8009CA7C aliased)
+        dotdata('8D234', 'glide'),     // 0x8009CA34 (136B: sprite list, then heading lookup)
         dotdata('8D2BC', 'soar'),      // 0x8009CABC (32B: sprite list)
         dotdata('8D2DC', 'runn'),      // 0x8009CADC (16B: sprite list)
         dotdata('8D2EC', 'finn'),      // 0x8009CAEC (20B: sprite list)

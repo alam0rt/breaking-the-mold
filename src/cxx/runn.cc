@@ -17,7 +17,7 @@
  * @const RunnSetActiveState   D_800A6004
  * @const RunnSetInitState     D_800A600C
  */
-#include "game.hh"
+#include "vehicle.hh"
 
 /* What is left of the player: throws debris, then ends the level. */
 struct RunnDeath : Entity {
@@ -45,7 +45,9 @@ struct Runn : Entity {
     Pad *GetInput() asm("RunnGetInput");
     void SetInput(Pad *pad) asm("RunnSetInput");
 };
-extern u32 runnSprites[] asm("D_8009CADC");
+u32 runnSprites[] asm("D_8009CADC") = {
+    SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
+};
 
 RunnDeath::RunnDeath(s16 px, s16 py) : Entity(0x1B301085, 0x3E8, px, py, 0) {
     SetXform((CoordFn)&RunnDeath::ScaleX);
@@ -83,7 +85,7 @@ s32 RunnDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
             pos.x = x;
             pos.y = y - 0x32;
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
-            flash->layer->blend = 3;
+            flash->ctx->blend = 3;
             AddEntityToBothLists(g_pGameState, flash);
         }
         break;

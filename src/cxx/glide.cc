@@ -15,7 +15,7 @@
  * @const FinnDeathExplosion              D_800A5F8C
  * @const FinnStateInit_SetTimerAndTick   D_800A5F94
  */
-#include "game.hh"
+#include "vehicle.hh"
 
 /* A piece of the wreck, thrown outwards. */
 struct Shrapnel : Entity { u8 p100[0x14]; Shrapnel(s32 scale, s16 x, s16 y, s32 vx, s32 vy); };
@@ -52,7 +52,8 @@ struct Glide : Entity {
     Pad *GetInput() asm("GetFinnStateValue_800704F0");
     void SetInput(Pad *pad) asm("SetFinnStateValue_800704FC");
 };
-extern u32 glideSprites[] asm("D_8009CA34"), glideHeadings[] asm("D_8009CA7C");
+u32 glideSprites[] asm("D_8009CA34") = { GLIDE_HEADINGS, SPR_SUB_DIE, 0 };
+u32 glideHeadings[] asm("D_8009CA7C") = { GLIDE_HEADINGS };
 
 Glide::Glide(Pad *pad, s16 px, s16 py) : Entity(glideSprites, 0x3E8, px, py) {
     voice = -1;
@@ -324,7 +325,7 @@ void Glide::Die() {
     pos.x = x;
     pos.y = y;
     LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
-    flash->layer->blend = 3;
+    flash->ctx->blend = 3;
     AddEntityToBothLists(g_pGameState, flash);
     AddEntityToSortedRenderList(g_pGameState, new Particle(0x344210B1, pos, 0, 0x10000, 0x3D4, 0));
     ChangeRenderZOrder(g_pGameState, ctx, 0x3C5);

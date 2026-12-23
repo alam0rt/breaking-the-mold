@@ -867,7 +867,7 @@ extern Entity *InitAlternateEntity(Entity *entity, EntitySpawnData *spawnData);
  * entity, runs InitAlternateEntity, links it into the sorted render list,
  * and marks the slot consumed. Drives the streamed spawn flow used by
  * auto-scroller / boss arenas. */
-INCLUDE_ASM("asm/nonmatchings/entinit", SpawnEntitiesAlternateSystem);
+INCLUDE_ASM("build/cxx", SpawnEntitiesAlternateSystem); /* src/cxx/level_lists.cc */
 
 /* Resets the per-slot 'already spawned' flag (+0x3C) on every entry in the
  * alternate-spawn table so SpawnEntitiesAlternateSystem can re-spawn them

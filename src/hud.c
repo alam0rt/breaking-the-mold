@@ -24,9 +24,9 @@ void (*D_800A599C)(Entity *) asm("D_800A599C") = PlatformRideStartDown;
 /* Zeroes a HUD entity's header counters and installs its data pointers off the
  * fixed HUD data base at 0x80780000. Returns the entity. */
 
-INCLUDE_ASM("build/cxx", InitHUDEntity); /* src/cxx/hud_basics.cc */
+INCLUDE_ASM("build/cxx", InitHUDEntity); /* src/cxx/static_lifetimes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/hud", UpdateInputState);
+INCLUDE_ASM("build/cxx", UpdateInputState); /* src/cxx/controller.cc */
 
 /* Aim the InputState's replay pointers at a demo/replay data base: frame
  * count word at +0, RLE entry array at +4. (Also used by InitHUDEntity —
@@ -42,9 +42,9 @@ INCLUDE_ASM("build/cxx", EnableDemoRecordingMode); /* src/cxx/hud_basics.cc */
  * RLE entry's duration. */
 INCLUDE_ASM("build/cxx", EnableDemoPlaybackMode); /* src/cxx/hud_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/hud", CRT_InitStaticData1);
+INCLUDE_ASM("build/cxx", CRT_InitStaticData1); /* src/cxx/static_lifetimes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/hud", BuildPasswordFromPlayerState);
+INCLUDE_ASM("build/cxx", BuildPasswordFromPlayerState); /* src/cxx/password_build.cc */
 
 INCLUDE_ASM("build/cxx", DecodePassword); /* src/cxx/password_decode.cc */
 
@@ -139,7 +139,7 @@ INCLUDE_ASM("build/cxx", InitFadeOverlayEntity); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", EntityDestructor_RemoveFromRenderList); /* src/cxx/hud_items.cc */
 
-INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/hud.cc */
+INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", CreateMenuEntities); /* src/cxx/hud_items.cc */
 

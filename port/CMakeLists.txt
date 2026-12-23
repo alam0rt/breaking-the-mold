@@ -2,7 +2,7 @@
 # port/CMakeLists.txt  --  native 32-bit PC build of the Skullmonkeys decomp
 # =============================================================================
 # This is ADDITIVE and invisible to the MIPS byte-match build (`make check`).
-# It compiles the shared game C (../src/*.c) with the TARGET_PC pivot injected
+# It compiles the shared game C and selected C++ helpers with TARGET_PC injected
 # via `-include port_config.h`, links it against the SPEC/HAL layer (port/spec)
 # and the generated weak stubs/globals (port/decomp), and produces `skullmonkeys`.
 #

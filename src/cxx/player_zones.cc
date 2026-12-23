@@ -28,8 +28,8 @@ static inline void SetStage(u8 v) { g_pGameState->f148 = v; }
 extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     if (p->IsDying()) return;
     u32 zone;
-    u8 value;
-    if (!CheckTriggerZoneCollision(g_pGameState, p->WorldX(), p->WorldY(), &zone, (s32 *)&value)) return;
+    s32 value;
+    if (!CheckTriggerZoneCollision(g_pGameState, p->WorldX(), p->WorldY(), &zone, &value)) return;
     switch (zone) {
     case 0:
         SetStage(value);

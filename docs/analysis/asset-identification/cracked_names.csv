@@ -185,7 +185,7 @@ id_hex,id_dec,floor,type,levels,status,name,method,alts
 0x205e40c2,543047874,13,audio,EVIL,verified,FX_SHUTTLE_HOLOGRAM_TIMER,multi_id_stem,
 0x21229c5c,555916380,15,sprite,FOOD;SNOW,verified,SQ_SKULL_NORM_SHOOT_LOW_1,sq_image_role,
 0x212a9c2d,556440621,16,sprite,TMPL,verified,SQ_SKULL_NORM_SHOOT_HEAD_1,sq_image_role,
-0x21842018,562307096,8,sprite,FINN,uncracked,,,wrong-ns(wrap):END_05_SET/combo
+0x21842018,562307096,8,sprite,FINN,verified,SQ_TILE_ANIM_001,debug_string,prototype string "No tile anim seq!!" at its only user; 64x112 sheet of 16x16 animated tiles
 0x21a81d54,564665684,15,sprite,FOOD;SNOW,verified,SQ_SKULL_NORM_SHOOT_LOW_IDLE_1,sq_image_role,
 0x21e90ca0,568921248,14,audio,MENU,verified,FX_MENU_DOOR_CLOSE,probe_fx_vocab,Pair with FX_MENU_DOOR_OPEN (0x02e900c0); both MENU-only audio; menu UI door open/close sound
 0x222222d8,572662488,13,sprite,EVIL,verified,SQ_ELECTRO_BEAM_LARGE,joint-state+family,

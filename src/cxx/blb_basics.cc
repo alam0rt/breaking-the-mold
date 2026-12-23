@@ -4,9 +4,9 @@
  *
  * @symbol __10EntityBases          InitMenuEntityWithVtable
  * @symbol _vt.10EntityBase         g_EntityVtable_LevelDestroy
- * @symbol _vt.5World               g_EntityVtable_SimpleDestruct
- * @symbol __5World                 InitEntityWithTable
- * @symbol _._5World                DestroyEntity
+ * @symbol _vt.5Lists               g_EntityVtable_SimpleDestruct
+ * @symbol __5Lists                 InitEntityWithTable
+ * @symbol _._5Lists                DestroyEntity
  * @symbol __9LevelData             PassThroughFunction
  * @symbol _._9LevelData            ConditionalDelete
  * @symbol __builtin_delete         builtin_delete
@@ -31,15 +31,15 @@ u8 StageIndexOf(LevelData *l) asm("GetCurrentStageIndex");
 
 u8 BLB_ReadSectorsWrapper(u16 sector, u16 count) { return CdBLB_ReadSectors(sector, count); }
 }
-World::World() : EntityBase(0) { }
-World::~World() {
+Lists::Lists() : EntityBase(0) { }
+Lists::~Lists() {
     FreeTileState();
     FreePalettes();
     FreeSpawns();
     FreeLists();
     if (spawnBuffer) FreeBuffer(spawnBuffer);
 }
-void World::FreeTileState() {
+void Lists::FreeTileState() {
     HEAP->busy = 0;
     if (tileState) {
         FreeFromHeap(g_pBlbHeapBase, tileState, 0, 0);
@@ -47,24 +47,7 @@ void World::FreeTileState() {
         tileStateCount = 0;
     }
 }
-void World::DoRemoval() {
-    if (!removing) return;
-    if (!removingShape) {
-        Remove((Placed *)removing);
-        removing = 0;
-    } else {
-        RemoveSolid(removing);
-        if (removingShape != (Drawable *)1) RemoveDrawing(removingShape);
-        RemoveUpdate(removing);
-        delete removing;
-        removing = 0;
-    }
-    removingShape = 0;
-}
-void World::Update() {
-    for (EntityLink *l = updates; l; l = l->next) ((Updated *)l->item)->Run();
-}
-void World::Render() {
+void Lists::Render() {
     if (newBackground) {
         Heap *heap = HEAP;
         u8 r = back[0], g = back[1], b = back[2];
@@ -80,7 +63,7 @@ void World::Render() {
     while (u) u = u->next;
     for (DrawLink *l = drawings; l; l = l->next) l->item->Draw();
 }
-extern "C" s32 EntityDestructCallback(World *w, u16 ev, Drawable *shape, EntityBase *e) {
+extern "C" s32 EntityDestructCallback(Lists *w, u16 ev, Drawable *shape, EntityBase *e) {
     if (ev == 3) {
         w->removing = e;
         w->removingShape = shape;
@@ -88,7 +71,7 @@ extern "C" s32 EntityDestructCallback(World *w, u16 ev, Drawable *shape, EntityB
     return 0;
 }
 /* Lowest key first. */
-void World::AddUpdate(EntityBase *e) {
+void Lists::AddUpdate(EntityBase *e) {
     if (!updates) {
         EntityLink *n = new EntityLink;
         updates = n;
@@ -120,7 +103,7 @@ void World::AddUpdate(EntityBase *e) {
     }
 }
 /* Highest depth first. */
-void World::AddDrawing(Drawable *d) {
+void Lists::AddDrawing(Drawable *d) {
     if (!drawings) {
         DrawLink *n = new DrawLink;
         drawings = n;
@@ -151,7 +134,7 @@ void World::AddDrawing(Drawable *d) {
         }
     }
 }
-void World::AddSolid(EntityBase *e) {
+void Lists::AddSolid(EntityBase *e) {
     if (!solids) {
         EntityLink *n = new EntityLink;
         solids = n;
@@ -182,7 +165,7 @@ void World::AddSolid(EntityBase *e) {
         }
     }
 }
-void World::AddSpawn(Spawn *s) {
+void Lists::AddSpawn(Spawn *s) {
     Spawn *copy = new Spawn;
     *copy = *s;
     SpawnLink *l = new SpawnLink;
@@ -190,33 +173,33 @@ void World::AddSpawn(Spawn *s) {
     l->item = copy;
     spawns = l;
 }
-void World::LinkSpawn(Spawn *s) {
+void Lists::LinkSpawn(Spawn *s) {
     SpawnLink *l = new SpawnLink;
     l->next = spawns;
     l->item = s;
     spawns = l;
 }
-void World::Add(Placed *e) {
+void Lists::Add(Placed *e) {
     AddUpdate(e);
     AddDrawing(e->ctx);
 }
-void World::AddLayer1(Layered *e) {
+void Lists::AddLayer1(Layered *e) {
     AddUpdate(e);
     AddDrawing(e->shape);
 }
-void World::AddLayer2(Layered *e) {
+void Lists::AddLayer2(Layered *e) {
     AddUpdate(e);
     AddDrawing(e->shape);
 }
-void World::AddLayer3(Layered *e) {
+void Lists::AddLayer3(Layered *e) {
     AddUpdate(e);
     AddDrawing(e->shape);
 }
-void World::AddLayer4(Layered20 *e) {
+void Lists::AddLayer4(Layered20 *e) {
     AddUpdate(e);
     AddDrawing(e->shape);
 }
-u8 World::RemoveUpdate(EntityBase *e) {
+u8 Lists::RemoveUpdate(EntityBase *e) {
     EntityLink *prev = 0;
     for (EntityLink *l = updates; l; l = l->next) {
         if (l->item == e) {
@@ -229,7 +212,7 @@ u8 World::RemoveUpdate(EntityBase *e) {
     }
     return 0;
 }
-u8 World::RemoveDrawing(Drawable *d) {
+u8 Lists::RemoveDrawing(Drawable *d) {
     DrawLink *prev = 0;
     for (DrawLink *l = drawings; l; l = l->next) {
         if (l->item == d) {
@@ -242,7 +225,7 @@ u8 World::RemoveDrawing(Drawable *d) {
     }
     return 0;
 }
-void World::RemoveSolid(EntityBase *e) {
+void Lists::RemoveSolid(EntityBase *e) {
     EntityLink *prev = 0;
     for (EntityLink *l = solids; l; l = l->next) {
         if (l->item == e) {
@@ -254,18 +237,18 @@ void World::RemoveSolid(EntityBase *e) {
         prev = l;
     }
 }
-void World::ChangeDepth(Drawable *d, s16 z) {
+void Lists::ChangeDepth(Drawable *d, s16 z) {
     RemoveDrawing(d);
     d->z = z;
     AddDrawing(d);
 }
-void World::Remove(Placed *e) {
+void Lists::Remove(Placed *e) {
     RemoveSolid(e);
     RemoveDrawing(e->ctx);
     RemoveUpdate(e);
     delete e;
 }
-void World::ClearUpdates() {
+void Lists::ClearUpdates() {
     EntityLink *l;
     while (updates) {
         l = updates;
@@ -273,7 +256,7 @@ void World::ClearUpdates() {
         FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
     }
 }
-void World::ClearDrawings() {
+void Lists::ClearDrawings() {
     DrawLink *l;
     while (drawings) {
         l = drawings;
@@ -281,7 +264,7 @@ void World::ClearDrawings() {
         FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
     }
 }
-void World::ClearSolids() {
+void Lists::ClearSolids() {
     EntityLink *l;
     while (solids) {
         l = solids;
@@ -289,7 +272,7 @@ void World::ClearSolids() {
         FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
     }
 }
-void World::FreeSpawns() {
+void Lists::FreeSpawns() {
     SpawnLink *l;
     while (spawns) {
         l = spawns;
@@ -298,7 +281,7 @@ void World::FreeSpawns() {
         FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
     }
 }
-void World::FreeLists() {
+void Lists::FreeLists() {
     ClearDrawings();
     ClearSolids();
     while (updates) {
@@ -310,7 +293,7 @@ void World::FreeLists() {
     }
 }
 extern "C" {
-u8 GetTileAttributeAtPosition(World *w, s16 px, s16 py) {
+u8 GetTileAttributeAtPosition(Lists *w, s16 px, s16 py) {
     if (w->tiles) {
         s32 sx = px >> 4, sy = py >> 4;
         s16 tx = sx - w->tileArea.x;
@@ -322,99 +305,99 @@ u8 GetTileAttributeAtPosition(World *w, s16 px, s16 py) {
     }
     return 0;
 }
-u8 IsEntityOffScreen_EntityLoop(World *w, Rect *box) {
+u8 IsEntityOffScreen_EntityLoop(Lists *w, Rect *box) {
     u8 off = 0;
     if (box->r < w->camX - 16 || w->camX + HEAP->w + 16 < box->l
         || box->b < w->camY - 16 || w->camY + HEAP->h + 16 < box->t) off = 1;
     return off;
 }
-void LoadBGColorFromTileHeader(World *w) {
+void LoadBGColorFromTileHeader(Lists *w) {
     u8 *c = GetTileHeaderPtr(&w->level);
     w->newBackground = 1;
     w->back[0] = c[0];
     w->back[1] = c[1];
     w->back[2] = c[2];
 }
-void LoadSecondaryColorFromTileHeader(World *w) {
+void LoadSecondaryColorFromTileHeader(Lists *w) {
     u8 *c = GetSecondaryColorPtr(&w->level);
     w->tint1[0] = c[0];
     w->tint1[1] = c[1];
     w->tint1[2] = c[2];
 }
-void InitPlayerSpawnPosition(World *w) {
+void InitPlayerSpawnPosition(Lists *w) {
     TilePos p = GetSpawnPosition(&w->level);
     w->spawn.x = p.x * 16 + 8;
     w->spawn.y = p.y * 16 + 15;
 }
-void GetEntitySpawnData(World *w, u16 layer, void **data, u16 *width) {
+void GetEntitySpawnData(Lists *w, u16 layer, void **data, u16 *width) {
     *data = GetTilemapLayerDataPtr(&w->level, layer);
     *width = GetTilemapLayerWidth(&w->level, layer);
 }
-Point SetEntitySpawnData(World *w, u16 layer) { return CopyTilemapLayerIndex(&w->level, layer); }
-void SetLead1(World *w, u8 dir) asm("SetSpawnOffsetGroup1");
-void SetLead1(World *w, u8 dir) {
+Point SetEntitySpawnData(Lists *w, u16 layer) { return CopyTilemapLayerIndex(&w->level, layer); }
+void SetLead1(Lists *w, u8 dir) asm("SetSpawnOffsetGroup1");
+void SetLead1(Lists *w, u8 dir) {
     switch (dir) {
     case 0: w->lead.x = 0; break;
     case 1: w->lead.x = -0x30; break;
     case 2: w->lead.x = 0x30; break;
     }
 }
-void SetLead2(World *w, u8 dir) asm("SetSpawnOffsetGroup2");
-void SetLead2(World *w, u8 dir) {
+void SetLead2(Lists *w, u8 dir) asm("SetSpawnOffsetGroup2");
+void SetLead2(Lists *w, u8 dir) {
     switch (dir) {
     case 0: w->lead.y = 0; break;
     case 1: w->lead.y = -0x30; break;
     case 2: w->lead.y = 0x30; break;
     }
 }
-u8 GetLevelAssetIndexFromGameState(World *w) { return GetCurrentLevelAssetIndex(&w->level); }
-char *GetLevelNameFromGameState(World *w) { return GetCurrentLevelDisplayName(&w->level); }
-u8 GetStageIndexFromGameState(World *w) { return StageIndexOf(&w->level); }
-LevelData *GetGameStateLevelContext(World *w) { return &w->level; }
-u8 GetGameStateLayer1TintB(World *w) { return w->tint1[2]; }
-u8 GetGameStateLayer1TintG(World *w) { return w->tint1[1]; }
-u8 GetGameStateLayer1TintR(World *w) { return w->tint1[0]; }
-u8 GetGameStateLayer0TintB(World *w) { return w->tint0[2]; }
-u8 GetGameStateLayer0TintG(World *w) { return w->tint0[1]; }
-u8 GetGameStateLayer0TintR(World *w) { return w->tint0[0]; }
-void SetGameStateGlideBossFlag(World *w, u8 on) { w->lookAhead = on; }
-s32 GetGameStateWorldScale(World *w) { return w->scale; }
-void SetGameStateWorldScale(World *w, s32 scale) { w->scale = scale; }
-void StartScreenShakeFrom20(World *w) { w->shake = 20; }
-void StartScreenShakeFrom29(World *w) { w->shake = 29; }
-Point GetGameStateSpawnPoint(World *w) { return w->spawn; }
-void SetGameStateSpawnPoint(World *w, Point p) { w->spawn = p; }
-void SetGameStateFrameCounter(World *w, u32 frame) { w->frame = frame; }
-u32 GetGameStateFrameCounter(World *w) { return w->frame; }
-void SetGameStateEntityTypeTable(World *w, void *makers, u16 count) {
+u8 GetLevelAssetIndexFromGameState(Lists *w) { return GetCurrentLevelAssetIndex(&w->level); }
+char *GetLevelNameFromGameState(Lists *w) { return GetCurrentLevelDisplayName(&w->level); }
+u8 GetStageIndexFromGameState(Lists *w) { return StageIndexOf(&w->level); }
+LevelData *GetGameStateLevelContext(Lists *w) { return &w->level; }
+u8 GetGameStateLayer1TintB(Lists *w) { return w->tint1[2]; }
+u8 GetGameStateLayer1TintG(Lists *w) { return w->tint1[1]; }
+u8 GetGameStateLayer1TintR(Lists *w) { return w->tint1[0]; }
+u8 GetGameStateLayer0TintB(Lists *w) { return w->tint0[2]; }
+u8 GetGameStateLayer0TintG(Lists *w) { return w->tint0[1]; }
+u8 GetGameStateLayer0TintR(Lists *w) { return w->tint0[0]; }
+void SetGameStateGlideBossFlag(Lists *w, u8 on) { w->lookAhead = on; }
+s32 GetGameStateWorldScale(Lists *w) { return w->scale; }
+void SetGameStateWorldScale(Lists *w, s32 scale) { w->scale = scale; }
+void StartScreenShakeFrom20(Lists *w) { w->shake = 20; }
+void StartScreenShakeFrom29(Lists *w) { w->shake = 29; }
+Point GetGameStateSpawnPoint(Lists *w) { return w->spawn; }
+void SetGameStateSpawnPoint(Lists *w, Point p) { w->spawn = p; }
+void SetGameStateFrameCounter(Lists *w, u32 frame) { w->frame = frame; }
+u32 GetGameStateFrameCounter(Lists *w) { return w->frame; }
+void SetGameStateEntityTypeTable(Lists *w, void *makers, u16 count) {
     w->makers = makers;
     w->makerCount = count;
 }
-void SetGameStateTileCollision(World *w, u8 *tiles, VramRect area) {
+void SetGameStateTileCollision(Lists *w, u8 *tiles, VramRect area) {
     w->tiles = tiles;
     w->tileArea = area;
 }
-void SetGameStatePlayerHitbox(World *w, s16 x, s16 y) {
+void SetGameStatePlayerHitbox(Lists *w, s16 x, s16 y) {
     w->look.x = x;
     w->look.y = y;
 }
-void SetGameStateCameraFollowDirection(World *w, u8 dir) { w->camFollow = dir; }
-void SetGameStateCameraModeFlags(World *w, u8 mode) { w->camMode = mode; }
-void SetGameStateBounceActive(World *w, u8 on) { w->bouncing = on; }
-Entity *GetGameStateSubject(World *w) { return w->subject; }
-void SetGameStateSubject(World *w, Entity *e) { w->subject = e; }
-void SetGameStatePlayer(World *w, Entity *e) { w->player = e; }
-s16 GetGameStateCameraLimitY(World *w) { return w->limitY; }
-s16 GetGameStateCameraLimitX(World *w) { return w->limitX; }
-void SetGameStateCameraLimitY(World *w, s16 v) { w->limitY = v; }
-void SetGameStateCameraLimitX(World *w, s16 v) { w->limitX = v; }
-s16 GetGameStateCameraY(World *w) { return w->camY; }
-s16 GetGameStateCameraX(World *w) { return w->camX; }
-void SetGameStateCameraY(World *w, s16 v) { w->camY = v; }
-void SetGameStateCameraX(World *w, s16 v) { w->camX = v; }
-EntityLink *GetGameStateCollisionList(World *w) { return w->solids; }
-void GameStateEmpty1(World *w) { }
-void GameStateEmpty2(World *w) { }
+void SetGameStateCameraFollowDirection(Lists *w, u8 dir) { w->camFollow = dir; }
+void SetGameStateCameraModeFlags(Lists *w, u8 mode) { w->camMode = mode; }
+void SetGameStateBounceActive(Lists *w, u8 on) { w->bouncing = on; }
+Entity *GetGameStateSubject(Lists *w) { return w->subject; }
+void SetGameStateSubject(Lists *w, Entity *e) { w->subject = e; }
+void SetGameStatePlayer(Lists *w, Entity *e) { w->player = e; }
+s16 GetGameStateCameraLimitY(Lists *w) { return w->limitY; }
+s16 GetGameStateCameraLimitX(Lists *w) { return w->limitX; }
+void SetGameStateCameraLimitY(Lists *w, s16 v) { w->limitY = v; }
+void SetGameStateCameraLimitX(Lists *w, s16 v) { w->limitX = v; }
+s16 GetGameStateCameraY(Lists *w) { return w->camY; }
+s16 GetGameStateCameraX(Lists *w) { return w->camX; }
+void SetGameStateCameraY(Lists *w, s16 v) { w->camY = v; }
+void SetGameStateCameraX(Lists *w, s16 v) { w->camX = v; }
+EntityLink *GetGameStateCollisionList(Lists *w) { return w->solids; }
+void GameStateEmpty1(Lists *w) { }
+void GameStateEmpty2(Lists *w) { }
 }
 
 /* EntityBase with its delete operator called, not inlined. */

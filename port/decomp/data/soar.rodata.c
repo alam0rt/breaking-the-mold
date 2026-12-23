@@ -9,11 +9,8 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-/* UNRESOLVED mid-function label 0x80079d88 (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_80079d88(void) {}
-
 extern char DestroyEntityWithFlags[];
+extern char EndingEntityDestroyCallback[];
 extern char EndingEntityDestroyCallback_1E54[];
 extern char EndingEntityDestroyCallback_1E74[];
 extern char EndingEntityDestroyCallback_2034[];
@@ -31,11 +28,16 @@ extern char EndingNoopCallback_80079fa0[];
 extern char EndingNoopCallback_80079fa8[];
 extern char EndingNoopCallback_8007a0dc[];
 extern char EndingNoopCallback_8007a0e4[];
+extern char EntityDestructor_Simple13[];
 extern char EntityDestructor_WithSPUStopAndFree[];
+extern char EntityDestructor_WithSPUVoiceStopAt10c[];
 extern char FINN_ClearSubentityState[];
 extern char FinnDestroyCallback_Simple[];
 extern char FinnDestroyCallback_Vtable0x80011e34[];
 extern char FinnDestroyWithSoundCleanup[];
+extern char FinnEntityDestroyWithSoundCleanup[];
+extern char FinnNoopCallback_80070504[];
+extern char FinnNoopCallback_8007050C[];
 extern char MenuActivateButton[];
 extern char MenuActivateButtonWithReset[];
 extern char MenuActivateLevelSelectButton[];
@@ -69,6 +71,39 @@ extern char UpdateEntityRender[];
 extern char UploadEntityTextureIfDirty[];
 extern char func_80075B7C[];
 extern char func_80075F24[];
+
+void *D_80011CF4[8] = {
+    0,
+    0,
+    0,
+    (void *)FinnEntityDestroyWithSoundCleanup,
+    0,
+    (void *)UpdateEntityRender,
+    0,
+    (void *)UploadEntityTextureIfDirty
+};
+
+void *D_80011D14[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_Simple13,
+    0,
+    (void *)FinnNoopCallback_8007050C,
+    0,
+    (void *)FinnNoopCallback_80070504
+};
+
+void *D_80011D34[8] = {
+    0,
+    0,
+    0,
+    (void *)EntityDestructor_WithSPUVoiceStopAt10c,
+    0,
+    (void *)UpdateEntityRender,
+    0,
+    (void *)UploadEntityTextureIfDirty
+};
 
 void *D_80011D54[8] = {
     0,
@@ -195,7 +230,7 @@ void *D_80011EB4[8] = {
     0,
     0,
     0,
-    (void *)unresolved_80079d88  /* UNRESOLVED 0x80079d88 */,
+    (void *)EndingEntityDestroyCallback,
     0,
     (void *)UpdateEntityRender,
     0,

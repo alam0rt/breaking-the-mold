@@ -48,7 +48,7 @@ extern void FlyingBirdState_Turn();
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
  * an empty slot skips just this notification, not the rest of removal. */
 
-INCLUDE_ASM("asm/nonmatchings/platforms", InitFloatingPlatformEntity);
+INCLUDE_ASM("build/cxx", InitFloatingPlatformEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", CollectibleScaledTickCallback); /* src/cxx/breakables.cc */
 
@@ -62,7 +62,7 @@ INCLUDE_ASM("build/cxx", EntityGroundSnapMovementCallback); /* src/cxx/platforms
 
 INCLUDE_ASM("build/cxx", SmallBirdState_Idle); /* src/cxx/platforms_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/platforms", SmallBirdState_Turn);
+INCLUDE_ASM("build/cxx", SmallBirdState_Turn); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SmallBirdState_RunDelay1); /* src/cxx/platforms_basics.cc */
 
@@ -77,13 +77,13 @@ INCLUDE_ASM("build/cxx", StartAnimSequence7Frames); /* src/cxx/platforms_basics.
 
 INCLUDE_ASM("build/cxx", StartAnimSequence13Frames); /* src/cxx/platforms_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/platforms", InitFlyingBird);
+INCLUDE_ASM("build/cxx", InitFlyingBird); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SoundEntityDestroyCallback); /* src/cxx/platforms_basics.cc */
 
 INCLUDE_ASM("build/cxx", FinnModeCollectibleTickCallback); /* src/cxx/platforms_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/platforms", EnemyPathFollowWithFacingFlip);
+INCLUDE_ASM("build/cxx", EnemyPathFollowWithFacingFlip); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", FlyingBirdState_Fly); /* src/cxx/platforms_basics.cc */
 

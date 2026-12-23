@@ -4,11 +4,11 @@
  * +0x150 in EndingCreditsDelayTick). functions.h declares it void; alias
  * here to capture v0. */
 
-INCLUDE_ASM("asm/nonmatchings/ending", EndingTickCallback);
+INCLUDE_ASM("build/cxx", EndingTickCallback); /* src/cxx/ending.cc */
 
-INCLUDE_ASM("asm/nonmatchings/ending", TriggerEndingSequence);
+INCLUDE_ASM("build/cxx", TriggerEndingSequence); /* src/cxx/ending.cc */
 
-INCLUDE_ASM("asm/nonmatchings/ending", EndingCreditsRevealTick);
+INCLUDE_ASM("build/cxx", EndingCreditsRevealTick); /* src/cxx/ending.cc */
 
 /* Per-tick delay handler installed at the start of the ending-credits
  * sequence. Decrements the delay counter at +0x148 and, when it reaches
@@ -48,38 +48,19 @@ INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_1E74); /* src/cxx/ending_ba
 
 INCLUDE_ASM("build/cxx", GetEndingEntityStateValue_80079d74); /* src/cxx/ending_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/ending", func_80079D80);
+INCLUDE_ASM("build/cxx", SetEndingEntityStateValue_80079d80); /* src/cxx/ending_basics.cc */
 
-/* Destructor for the credit-scroll entity: stores the flags arg into
- * the entity's destroyFlag (+0x100) BEFORE doing anything else (cc1
- * emits this as a pre-prologue sw), then sets the collision vtable,
- * tears down the entity, and finally frees it if (flags & 1).
- *
- * SHELVED: 275-byte diff because cc1 schedules the `e->destroyFlag =
- * flags;` store AFTER the prologue saves (using $s0=flags via $s1=e)
- * instead of TARGET's pre-prologue `sw a1, 0x100(a0)` (using raw
- * argument registers). Equivalent C:
- *   void EndingEntityDestroyCallback(EndingCreditsEntity *e, u32 flags) {
- *       e->destroyFlag = flags;
- *       e->sprite.base.collisionVtable = ENDING_ENTITY_VTABLE_1EB4;
- *       DestroyEntityAndFreeMemory(&e->sprite, 0);
- *       if (flags & 1) FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
- *   }
- */
-/* EndingEntityDestroyCallback @ 0x80079D84 - stores flags to +0x100 in the
- * pre-prologue slot (raw a1 before sp adjust); cc1 schedules it after the
- * frame setup instead. Shelved. */
-INCLUDE_ASM("asm/nonmatchings/ending", EndingEntityDestroyCallback);
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback); /* src/cxx/ending_basics.cc */
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_80079dec); /* src/cxx/ending_basics.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V2); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V2); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V3); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V3); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V4); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V4); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", GetEndingEntityStateValue_80079f84); /* src/cxx/ending_basics.cc */
 
@@ -91,11 +72,11 @@ INCLUDE_ASM("build/cxx", EndingNoopCallback_80079fa0); /* src/cxx/ending_basics.
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_80079fa8); /* src/cxx/ending_basics.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V5); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V5); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_208C); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_208C); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_20AC); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_20AC); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_8007a0dc); /* src/cxx/ending_basics.cc */
 

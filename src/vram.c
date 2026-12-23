@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/vram", AllocateVRAMSlot);
+INCLUDE_ASM("build/cxx", AllocateVRAMSlot); /* src/cxx/vram_find.cc */
 
 /* Releases a VRAM slot back to the coalescing free-list: converts the slot's
  * pixel TL corner + height to 8-/16-pixel block coords, packs them, dispatches
@@ -9,23 +9,23 @@ INCLUDE_ASM("asm/nonmatchings/vram", AllocateVRAMSlot);
  * can't pick it). */
 INCLUDE_ASM("build/cxx", FreeVRAMSlot); /* src/cxx/vram_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", InitVRAMSlotTable);
+INCLUDE_ASM("build/cxx", InitVRAMSlotTable); /* src/cxx/palette_layout.cc */
 
 INCLUDE_ASM("build/cxx", AllocateCLUTSlot); /* src/cxx/palettes.cc */
 
 INCLUDE_ASM("build/cxx", FreeCLUTSlot); /* src/cxx/palettes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", ProcessPendingVRAMSlotFrees);
+INCLUDE_ASM("build/cxx", ProcessPendingVRAMSlotFrees); /* src/cxx/video_memory.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", CalculateVRAMCoordinates);
+INCLUDE_ASM("build/cxx", CalculateVRAMCoordinates); /* src/cxx/video_memory.cc */
 
 INCLUDE_ASM("build/cxx", InitHeapConfig); /* src/cxx/vram_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", AllocateFromHeap);
+INCLUDE_ASM("build/cxx", AllocateFromHeap); /* src/cxx/heap_get.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", FreeFromHeap);
+INCLUDE_ASM("build/cxx", FreeFromHeap); /* src/cxx/heap_free.cc */
 
-INCLUDE_ASM("asm/nonmatchings/vram", InitHeapFreeList);
+INCLUDE_ASM("build/cxx", InitHeapFreeList); /* src/cxx/video_memory.cc */
 
 /* Fill the entire heap region with a 32-bit pattern. Uses the heap
  * start pointer + size from base+0xA640/0xA644 (HeapConfigOwner) to

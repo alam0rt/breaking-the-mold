@@ -14,9 +14,8 @@ INCLUDE_ASM("build/cxx", DestroyLayerRendererObject); /* src/cxx/layer.cc */
 
 
 /* Decodes every frame of a sprite into video memory. Class SlotTable in
- * src/cxx/layer.cc; not matched yet,
- * see docs/analysis/load-sprite-frames-draft.md. */
-INCLUDE_ASM("asm/nonmatchings/layer", LoadSpriteFramesToVRAM);
+ * src/cxx/layer.cc. */
+INCLUDE_ASM("build/cxx", LoadSpriteFramesToVRAM); /* src/cxx/layer.cc */
 
 void LoadSpriteHashArrayToVRAM(u8 *heap, u8 **arr) {
     if (*arr == NULL) return;
@@ -123,6 +122,7 @@ void SetupSpriteFromFrame(SpriteContext **ppSprite, u8 *rs, u16 frameIndex) {
     *(u16 *)(rs + 0x26) = *(u16 *)((u8 *)*ppSprite + 0x12);
 }
 
+#ifdef TARGET_PC
 extern u8 D_8009AE58[];
 void FreeAllLayerRenderSlotsWrapper(void) {
     FreeAllLayerRenderSlots((LayerRenderSlot *)D_8009AE58);
@@ -139,6 +139,11 @@ void ClearAllLayerRenderSlots_CrtInit(void) {
         i++;
     } while (i < 0x14);
 }
+#else
+/* Generated from the static SlotTable in src/cxx/layer.cc. */
+INCLUDE_ASM("build/cxx", FreeAllLayerRenderSlotsWrapper);
+INCLUDE_ASM("build/cxx", ClearAllLayerRenderSlots_CrtInit);
+#endif
 
 extern u8 g_EntityVtable_Destroyed[];
 

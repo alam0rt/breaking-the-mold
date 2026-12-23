@@ -103,32 +103,6 @@ void EntityTickWithReadyCheck(Staff *e) {
     EntityUpdateCallback(e);
     if (e->done) g_pGameState->Send(3, 0, e);
 }
-s32 MonkeyMageLightningEventHandler(Staff *e, u16 ev, s32 arg) {
-    switch (ev) {
-    case 0x1001:
-        EntitySetState(e, (TickFn)&Staff::Hit);
-        break;
-    case 0x1016:
-        e->done = 1;
-        break;
-    case 1:
-        switch ((u32)arg) {
-        case 0xB0C10420:
-            e->shielded = 0;
-            break;
-        case 0x10D86282:
-            e->shielded = 1;
-            break;
-        }
-        break;
-    }
-    return 0;
-}
-s32 MonkeyMageLightningEventHandlerWithComplete(Staff *e, u16 ev, s32 arg) {
-    MonkeyMageLightningEventHandler(e, ev, arg);
-    if (ev == 2) EntityProcessCallbackQueue(e);
-    return 0;
-}
 void MonkeyMageLightningState_Idle(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
     e->SetEvent((EventFn)&Staff::OnCount);

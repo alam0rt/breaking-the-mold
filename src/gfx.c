@@ -36,40 +36,17 @@ u8 *D_800A597C asm("D_800A597C") = (u8 *)0x8009B1D8;
 #endif
 
 /*
- * GetFrameReadyFlag @ 0x800131F0 (0x10 bytes).
- * Dual-purpose hand-written stub:
- *   - Called from C: returns the byte g_FrameReady in $v0 (set in the
- *     `jr $ra` delay slot via lbu %gp_rel(g_FrameReady)).
- *   - Address `GetFrameReadyFlag + 0xC` (the lbu instruction itself) is
- *     installed as the VSync interrupt callback by InitGraphicsSystem;
- *     when fired it loads g_FrameReady into $v0 and falls through into
- *     TriggerBufferSwapIfReady to perform the actual buffer swap.
- * Name is partially misleading — it's both a getter and a VSync ISR head.
+ * TriggerBufferSwapIfReady @ 0x800131FC (0x44 bytes). The VSync callback:
+ * if a frame is ready and no swap is under way, swap the buffers.
  */
-INCLUDE_ASM("asm/nonmatchings/gfx", GetFrameReadyFlag);
+INCLUDE_ASM("build/cxx", TriggerBufferSwapIfReady); /* src/cxx/graphics.cc */
 
-/*
- * TriggerBufferSwapIfReady @ 0x80013200 (0x40 bytes).
- * VSync callback body, entered by fallthrough from GetFrameReadyFlag+0xC
- * with $v0 already loaded with g_FrameReady. If g_FrameReady is set and no
- * swap is currently in flight (g_SwapInFlight == 0), sets g_SwapInFlight=1,
- * clears g_FrameReady, and calls SwapBuffersAndClearOT(g_pBlbHeapBase).
- * Not a normal C-callable function — relies on $v0 from the lbu prologue.
- */
-INCLUDE_ASM("asm/nonmatchings/gfx", TriggerBufferSwapIfReady);
-
-/*
- * func_80013240 @ 0x80013240 (4 bytes).
- * Empty stub — a single `jr $ra` with no body. Likely a no-op placeholder
- * used as a default callback slot (purpose unconfirmed).
- */
-INCLUDE_ASM("asm/nonmatchings/gfx", func_80013240);
-
-INCLUDE_ASM("asm/nonmatchings/gfx", SetVideoModePAL);
+/* Returns its argument. Nothing calls it. */
+INCLUDE_ASM("build/cxx", func_80013240); /* src/cxx/graphics.cc */
 
 INCLUDE_ASM("build/cxx", SsUtReverbOn); /* src/cxx/gfx_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/gfx", InitGraphicsSystem);
+INCLUDE_ASM("build/cxx", InitGraphicsSystem); /* src/cxx/graphics.cc */
 
 INCLUDE_ASM("build/cxx", ConditionalFreeMemory); /* src/cxx/gfx_basics.cc */
 
@@ -78,11 +55,11 @@ INCLUDE_ASM("build/cxx", ConditionalFreeMemory); /* src/cxx/gfx_basics.cc */
 INCLUDE_ASM("build/cxx", ClearOrderingTables); /* src/cxx/gfx_basics.cc */
 
 /* Flushes the debug-font stream, then marks the frame ready for the VSync ISR
- * (GetFrameReadyFlag+0xC -> TriggerBufferSwapIfReady) and clears the
+ * (TriggerBufferSwapIfReady) and clears the
  * swap-in-flight latch. */
 INCLUDE_ASM("build/cxx", FlushDebugFontAndEndFrame); /* src/cxx/gfx_basics.cc */
 
 /* If no buffer swap is currently in flight, blocks for one vblank. */
 INCLUDE_ASM("build/cxx", WaitForVBlankIfNeeded); /* src/cxx/gfx_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/gfx", SwapBuffersAndClearOT);
+INCLUDE_ASM("build/cxx", SwapBuffersAndClearOT); /* src/cxx/video_memory.cc */

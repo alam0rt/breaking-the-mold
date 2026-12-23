@@ -3,6 +3,8 @@
  *
  * @symbol __9SlotTable          ClearAllLayerRenderSlots
  * @symbol _._9SlotTable         DestroyLayerRendererObject
+ * @symbol _GLOBAL_.I.__9SlotTable ClearAllLayerRenderSlots_CrtInit
+ * @symbol _GLOBAL_.D.__9SlotTable FreeAllLayerRenderSlotsWrapper
  * @symbol __builtin_delete      builtin_delete
  * @symbol __8FrameRefUi         FindLayerSlotByEntityPointer
  * @symbol __9SpriteRefUi        InitSpriteContextWrapper
@@ -48,7 +50,7 @@ struct SlotTable {
             if (slots[i].id == id) return &slots[i];
         return 0;
     }
-    void Load(u32 id) asm("LoadSpriteFramesToVRAM"); /* not matched yet */
+    void Load(u32 id) asm("LoadSpriteFramesToVRAM");
     void Free(u8 n) asm("FreeLayerRenderSlot");
 };
 extern "C" { SlotTable *D_800A595C; }
@@ -57,7 +59,78 @@ SlotTable::SlotTable() {
     for (s16 i = 0; i < 20; i++) slots[i].id = 0;
 }
 
+/* Decodes every frame of a sprite into video memory. */
+void SlotTable::Load(u32 id) {
+    s16 i;
+    for (i = 0; i < 20; i++) if (slots[i].id == id) return;
+    for (i = 0; i < 20; i++) if (!slots[i].id) break;
+    if (i < 20) {
+        Slot *s = &slots[i];
+        s->id = id;
+        SpriteRef r(id);
+        s->count = r.count;
+        s->size = r.Size();
+        s->blend = r.blend;
+        u8 depth = 1;
+        if (AllocateCLUTSlot(g_pBlbHeapBase, &s->clut, 1)) s->clutId = GetClut(s->clut.x, s->clut.y);
+        else s->clutId = 0;
+        VramRect to;
+        if (depth == 0) {
+            to.x = s->clut.x;
+            to.y = s->clut.y;
+            to.w = 16;
+            to.h = 1;
+            LoadImage(&to, *(void **)r.p04);
+        } else if (depth == 1) {
+            LoadClut(*(void **)r.p04, s->clut.x, s->clut.y);
+        }
+        DrawSync(0);
+        SlotFrame *p = (SlotFrame *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SlotFrame), s->count, 0);
+        s->frames = p;
+        s32 even = ~1;
+        for (s16 n = 0; n < s->count; p++, n++) {
+            Frame *f = (Frame *)r.header + (u16)n;
+            p->frame = f;
+            u16 w = f->box.r + 3;
+            w &= 0xFFFC;
+            s32 all = w;
+            p->owned = AllocateVRAMSlot(g_pBlbHeapBase, &p->vram, depth, w, f->box.b);
+            if (p->owned) {
+                p->tpage = GetTPage(depth, 0, p->VramX() & ~0x3F, p->VramY() & ~0xFF);
+                if (depth == 0) p->u = (p->vram.x & 0x3F) << 2;
+                else if (depth == 1) p->u = (p->vram.x & 0x3F) << 1;
+                else p->u = p->vram.x & 0x3F;
+                p->v = p->vram.y;
+                s32 t = all << 16;
+                s32 wide = t >> 16;
+                u8 *buf = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, wide * f->box.b, 0);
+                memset_entrypoint(buf, (u16)(all * (u16)f->box.b), 0);
+                RenderSprite(&r, n, buf, wide, 0, 0);
+                to.x = p->vram.x;
+                to.y = p->vram.y;
+                t = 0; /* no code, but keeps the two shifts apart */
+                s32 words;
+                if (depth == 0) words = (wide >> 2) + 1;
+                else if (depth == 1) words = (wide >> 1) + 1;
+                else words = all + 1;
+                to.w = words & even;
+                /* No code either: these fix the order of the lines around them. */
+                if (buf) t = 0;
+                if (buf) t = 0;
+                to.h = f->box.b;
+                LoadImage(&to, buf);
+                FreeFromHeap(g_pBlbHeapBase, buf, 0, 0);
+                DrawSync(0);
+            }
+        }
+    }
+}
+
 SlotTable::~SlotTable() { FreeAll(); }
+
+#ifndef TARGET_PC
+SlotTable spriteSlots asm("D_8009AE58");
+#endif
 
 void SlotTable::Free(u8 n) {
     if (slots[n].clutId) FreeCLUTSlot(g_pBlbHeapBase, &slots[n].clut);

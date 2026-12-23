@@ -2,13 +2,13 @@
 
 u32 D_800A59E0[2] asm("D_800A59E0") = {0x32444E45, 0x00000000};
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitParticleEntity);
+INCLUDE_ASM("build/cxx", InitParticleEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTimerTickAndNotify);
+INCLUDE_ASM("build/cxx", EntityTimerTickAndNotify); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", DecorHandleCallback); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
+INCLUDE_ASM("build/cxx", InitBlbOverlayEntity); /* src/cxx/effects_made.cc */
 
 /* RenderRotatedTexturedQuad @ 0x800310AC — builds a rotated textured POLY_FT4
  * (corner box -> RotMatrixZ -> RotTrans) and AddPrim's it. Logic-complete C
@@ -17,13 +17,13 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
  * docs/analysis/decomp-drafts/RenderRotatedTexturedQuad.c. */
 INCLUDE_ASM("build/cxx", RenderRotatedTexturedQuad); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitMenuSpriteEntity);
+INCLUDE_ASM("build/cxx", InitMenuSpriteEntity); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", DestroyEntityWithData); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RandomizedEntityBehaviorTick); /* src/cxx/effects_drift.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitVRAMSlotEntity);
+INCLUDE_ASM("build/cxx", InitVRAMSlotEntity); /* src/cxx/effects_made.cc */
 
 /* Destroy callback for a VRAM-slot entity: pins the render vtable at +0x0C,
  * releases the reserved VRAM rect back to the coalescing free-list (only if a
@@ -53,13 +53,13 @@ INCLUDE_ASM("build/cxx", EntityRenderCallbackUpdateScreenPos); /* src/cxx/effect
 
 INCLUDE_ASM("build/cxx", MultiPartEntityRenderTick); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordSymbolEntity);
+INCLUDE_ASM("build/cxx", InitPasswordSymbolEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_ParallaxScrollPosition);
+INCLUDE_ASM("build/cxx", EntityTick_ParallaxScrollPosition); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", MultiPartEntityMessageHandler); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitHUDIconEntity);
+INCLUDE_ASM("build/cxx", InitHUDIconEntity); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", Render_RotatingStarEffect); /* src/cxx/effects_star.cc */
 
@@ -79,7 +79,7 @@ INCLUDE_ASM("build/cxx", InitEntityWithCallbackVtable); /* src/cxx/effects_basic
 
 INCLUDE_ASM("build/cxx", FlushDepthBucketsGlobal); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitAlternateEntity);
+INCLUDE_ASM("build/cxx", InitAlternateEntity); /* src/cxx/effects_made.cc */
 
 /* Compound-entity destructor: an alternate-entity wrapper that owns a
  * detached child render-list slot at +0x104 (allocated by
@@ -101,7 +101,7 @@ INCLUDE_ASM("build/cxx", EntityTickWithSpawnBoundsCheck); /* src/cxx/effects_bas
 
 INCLUDE_ASM("build/cxx", CalculateChildEntityRenderPos); /* src/cxx/effects_drift.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", IsEntityOutsideSpawnBounds);
+INCLUDE_ASM("build/cxx", IsEntityOutsideSpawnBounds); /* src/cxx/effects_made.cc */
 
 /* Per-frame tick: refresh the entity's VRAM texture if dirty, then if the
  * ready flag at +0x109 is set, notify the GameState event FSM
@@ -112,7 +112,7 @@ INCLUDE_ASM("build/cxx", EntityTick_UploadTextureWithCallback); /* src/cxx/effec
 
 INCLUDE_ASM("build/cxx", InitColoredOverlayEntity); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", RenderFullScreenTileOverlay);
+INCLUDE_ASM("build/cxx", RenderFullScreenTileOverlay); /* src/cxx/effects_made.cc */
 
 /* 8-byte FSM callback slot: { markerLo, markerHi, fn }. { 0, -1, fn } means
  * "direct call fn(entity, ...)". Assigned by value into the entity's slot. */
@@ -134,18 +134,18 @@ INCLUDE_ASM("build/cxx", OverlayEntityCallback); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", DispatchGsEventOnFlag34); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitEntity_168254b5);
+INCLUDE_ASM("build/cxx", InitEntity_168254b5); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_FrictionAndParallaxScale);
+INCLUDE_ASM("build/cxx", EntityTick_FrictionAndParallaxScale); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitDebrisParticleEntity);
+INCLUDE_ASM("build/cxx", InitDebrisParticleEntity); /* src/cxx/debris.cc */
 
 /* Debris particle tick: standard entity update, then once the particle
  * exits the screen vertically, notify the GameState event FSM
  * (EVT_GAME_NOTIFY, arg 0, srcEntity=e) so the emitter can recycle it. */
 INCLUDE_ASM("build/cxx", DebrisParticleTickCallback); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", DebrisParticlePhysicsTick);
+INCLUDE_ASM("build/cxx", DebrisParticlePhysicsTick); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
@@ -153,9 +153,9 @@ INCLUDE_ASM("build/cxx", DestroyGridDistortionEffect); /* src/cxx/warped_grid.cc
 
 INCLUDE_ASM("build/cxx", RenderGridDistortionEffect); /* src/cxx/warped_grid.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitGridLineEntity);
+INCLUDE_ASM("build/cxx", InitGridLineEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", CheckChildEntityOffscreenDespawn);
+INCLUDE_ASM("build/cxx", CheckChildEntityOffscreenDespawn); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
 
@@ -170,30 +170,30 @@ INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
  * "NotifyGameStateZero" (phantom symbol, merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", EntityDespawnIfFlagSet); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", CreatePlayerParticleEntity);
+INCLUDE_ASM("build/cxx", CreatePlayerParticleEntity); /* src/cxx/effects_made.cc */
 
 /* Down-counts the u8 timer at +0x80 each tick; when it reaches zero, fires
  * the GameState event FSM with EVT_GAME_NOTIFY (3, arg 0, srcEntity=e).
  * Same a3-family template as EntityDespawnIfFlagSet. */
 INCLUDE_ASM("build/cxx", EntityTimerDespawnCallback); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", UpdateAndUploadSpriteToVRAM);
+INCLUDE_ASM("build/cxx", UpdateAndUploadSpriteToVRAM); /* src/cxx/effects_made.cc */
 
 /* Fading sprite fragment spawned on player death: semi-transparent (blend mode
  * 1) + a fade-out tick = the dissolving death debris. */
-INCLUDE_ASM("build/cxx", InitPlayerDeathParticle); /* src/cxx/effects_basics.cc */
+INCLUDE_ASM("build/cxx", InitPlayerDeathParticle); /* src/cxx/effects_spark.cc */
 
-INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
+INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects_spark.cc */
 
 INCLUDE_ASM("build/cxx", InitPlayerSparkParticle); /* src/cxx/effects_spark.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", ParticleMovementAndFadeTick);
+INCLUDE_ASM("build/cxx", ParticleMovementAndFadeTick); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitRippleExpandEffect); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderRippleExpandEffect); /* src/cxx/effects_ripple.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitScaledMenuEntityWithChild);
+INCLUDE_ASM("build/cxx", InitScaledMenuEntityWithChild); /* src/cxx/effects_made.cc */
 
 /* Sister of DestroyOscillatingScaleEntity for the scaled-menu / ripple
  * expand effect entity (initialized by InitScaledMenuEntityWithChild).
@@ -221,7 +221,7 @@ INCLUDE_ASM("build/cxx", InitMenuItemEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderSpotlightBeamEffect); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitMenuEntityWithChildAndParams);
+INCLUDE_ASM("build/cxx", InitMenuEntityWithChildAndParams); /* src/cxx/effects_made.cc */
 
 /* Sister of DestroyOscillatingScaleEntity for the menu/spotlight-beam
  * entity (initialized by InitMenuEntityWithChildAndParams). Same
@@ -245,11 +245,11 @@ INCLUDE_ASM("build/cxx", BeamEffectRenderCallback); /* src/cxx/effects_basics.cc
  * (phantom symbol, merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", BeamEffectDespawnEvent); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitScalableTimerEntity);
+INCLUDE_ASM("build/cxx", InitScalableTimerEntity); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", OscillateScaleAndRotationTick);
+INCLUDE_ASM("build/cxx", OscillateScaleAndRotationTick); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitFadeMenuEntityWithChild);
+INCLUDE_ASM("build/cxx", InitFadeMenuEntityWithChild); /* src/cxx/effects_made.cc */
 
 /* Two-stage destructor for the fade-menu/oscillating-scale entity
  * (initialized by InitFadeMenuEntityWithChild). Stage 1: swap vtable to
@@ -276,13 +276,13 @@ INCLUDE_ASM("build/cxx", FadeExpireEntityDespawnEvent); /* src/cxx/effects_basic
 
 INCLUDE_ASM("build/cxx", HandleCollisionEvent0x1018); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", InitUniverseEnemaShockEntity);
+INCLUDE_ASM("build/cxx", InitUniverseEnemaShockEntity); /* src/cxx/enema_shock.cc */
 
 INCLUDE_ASM("build/cxx", ZOrderChangeAndTimerTick); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", HandleEventAndChangeZOrder);
+INCLUDE_ASM("build/cxx", HandleEventAndChangeZOrder); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/effects", CreateFadeOverlayEntity);
+INCLUDE_ASM("build/cxx", CreateFadeOverlayEntity); /* src/cxx/effects_made.cc */
 
 /* Sister of DestroyOscillatingScaleEntity for the timed-fade overlay
  * entity (e.g. created by CreateFadeOverlayEntity). Same two-stage

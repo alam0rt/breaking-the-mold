@@ -6,15 +6,15 @@ extern void ClayballState_DestroyWithDebris();
 extern void ShrineyGuardDeactivateWithSound();
 extern void ClayballState_HideIndicatorAndWait();
 
-INCLUDE_ASM("asm/nonmatchings/clayball", CalculatePathDistance);
+INCLUDE_ASM("build/cxx", CalculatePathDistance); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", UpdateEntityAlongPath);
+INCLUDE_ASM("build/cxx", UpdateEntityAlongPath); /* src/cxx/path.cc */
 
 INCLUDE_ASM("build/cxx", InterpolateTimedPathPosition); /* src/cxx/path_walk.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InitGenericSpriteEntity);
+INCLUDE_ASM("build/cxx", InitGenericSpriteEntity); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballProjectile);
+INCLUDE_ASM("build/cxx", InitClayballProjectile); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", GenericSpriteEntityInitCallback); /* src/cxx/way_sign.cc */
 
@@ -23,11 +23,11 @@ INCLUDE_ASM("build/cxx", GenericSpriteEntityInitCallback); /* src/cxx/way_sign.c
  * RGB tint, stamp the r/g/b into the render context (+0x34) at +0x34..+0x36. */
 INCLUDE_ASM("build/cxx", EntityCheckTriggerZone); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", GenericSpriteEntityTickCallback);
+INCLUDE_ASM("build/cxx", GenericSpriteEntityTickCallback); /* src/cxx/scenery.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", EntityCollision_SpawnSwitchBlock);
+INCLUDE_ASM("build/cxx", EntityCollision_SpawnSwitchBlock); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", EntityTick_InterpolateTimedPath);
+INCLUDE_ASM("build/cxx", EntityTick_InterpolateTimedPath); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", InitClockPlatformWithTimer); /* src/cxx/clock_platform.cc */
 
@@ -35,11 +35,11 @@ INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/cl
 
 INCLUDE_ASM("build/cxx", ClayballIndicatorWaitTick); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballIndicatorExpandTick);
+INCLUDE_ASM("build/cxx", ClayballIndicatorExpandTick); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", ClayballIndicatorTimerTick); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballIndicatorEventHandler);
+INCLUDE_ASM("build/cxx", ClayballIndicatorEventHandler); /* src/cxx/sign_platform.cc */
 
 INCLUDE_ASM("build/cxx", ClayballState_HideIndicatorAndWait); /* src/cxx/clayball_basics.cc */
 
@@ -47,25 +47,25 @@ INCLUDE_ASM("build/cxx", ClayballState_DestroyWithDebris); /* src/cxx/clay_marke
 
 INCLUDE_ASM("build/cxx", ClayballIndicatorState_Wait); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardDeactivateWithSound);
+INCLUDE_ASM("build/cxx", ShrineyGuardDeactivateWithSound); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", UpdateChildEntityOffset);
+INCLUDE_ASM("build/cxx", UpdateChildEntityOffset); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballOnPath);
+INCLUDE_ASM("build/cxx", InitClayballOnPath); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerEventHandler);
+INCLUDE_ASM("build/cxx", PathFollowerEventHandler); /* src/cxx/sign_platform.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdatePosition);
+INCLUDE_ASM("build/cxx", PathFollowerUpdatePosition); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdateWithSpeedDown);
+INCLUDE_ASM("build/cxx", PathFollowerUpdateWithSpeedDown); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerUpdateWithSpeedUp);
+INCLUDE_ASM("build/cxx", PathFollowerUpdateWithSpeedUp); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", InitClayballAtWaypoint);
+INCLUDE_ASM("build/cxx", InitClayballAtWaypoint); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", PathFollowerTickWithCollision); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/clayball", PathFollowerTickWithOffscreenCheck);
+INCLUDE_ASM("build/cxx", PathFollowerTickWithOffscreenCheck); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", PathFollowerApplyFallVelocity); /* src/cxx/clayball_basics.cc */
 
@@ -85,19 +85,19 @@ EntityCallback D_800A5D04 asm("D_800A5D04") = (EntityCallback)ClayballState_Hide
  * resulting screen pos into the entity, and on the final waypoint zeroes
  * velocity, swaps in the PathFollower fall callbacks, and forwards event
  * 0x1006 ("path complete") to the linked switch-block at 0x124. */
-INCLUDE_ASM("asm/nonmatchings/clayball", CircularPlatformUpdatePath);
+INCLUDE_ASM("build/cxx", CircularPlatformUpdatePath); /* src/cxx/platforms_made.cc */
 
 /* Constructor for the circular-platform / looping-clayball entity variant
  * (sprite 0x3C0): installs ClayballTickWithParticleSpawn as tick,
  * CircularPlatformEventHandler as event handler, and
  * CircularPlatformUpdateWithMirror as movement callback. */
-INCLUDE_ASM("asm/nonmatchings/clayball", InitCircularPlatformEntity);
+INCLUDE_ASM("build/cxx", InitCircularPlatformEntity); /* src/cxx/platforms_made.cc */
 
 /* Standard clayball per-tick callback: runs the sprite/animation tick,
  * then (if the "active" byte at +0x122 is set) dispatches a damage event
  * (code 3) to each player in the active list and spawns a trailing dust
  * particle (effect id 0x108) ~0x22 px below the ball — the rolling FX. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballTickWithParticleSpawn);
+INCLUDE_ASM("build/cxx", ClayballTickWithParticleSpawn); /* src/cxx/platforms_made.cc */
 
 /* Event handler for the circular-platform clayball: on the per-frame
  * "tick" event (1 / 0x100B) and once the linked switch (0x11C) is unset,
@@ -109,7 +109,7 @@ INCLUDE_ASM("build/cxx", CircularPlatformEventHandler); /* src/cxx/sign_platform
  * X-axis mirror (negate sample.x when mirror flag at +0x12C ∈ {0..2}),
  * so the path can be reused for left/right-facing platforms.
  * @ 8005894C — arg ordering and s16 arithmetic diffs vs cc1. */
-INCLUDE_ASM("asm/nonmatchings/clayball", CircularPlatformUpdateWithMirror);
+INCLUDE_ASM("build/cxx", CircularPlatformUpdateWithMirror); /* src/cxx/platforms_made.cc */
 
 /* Constructor for the switch-triggered clayball variants (entity types
  * 090/091/092): sets up sprite 0x3C0, temporarily swaps the collision
@@ -124,7 +124,7 @@ INCLUDE_ASM("build/cxx", InitClayballWithSwitchBlock); /* src/cxx/clayball_basic
  * 1015 ("player signal": if def signal id at +0x15 matches, ClayballResetState).
  * @ 80058AAC — switch case layout diff; cc1 puts stores in j delay slots,
  * GCC doesn't reproduce. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ClayballSwitchEventHandler);
+INCLUDE_ASM("build/cxx", ClayballSwitchEventHandler); /* src/cxx/platforms_made.cc */
 
 /* Signal listener for the on-demand clayball spawn: when global event
  * 0x1014 arrives carrying the def's signal id (def[0x15]), record the
@@ -150,7 +150,7 @@ INCLUDE_ASM("build/cxx", ClayballSpawnSwitchBlock); /* src/cxx/sign_platform.cc 
  * ShrineyGuardSoundUpdateTick) — so the bonus clayball is the
  * audio-driven rolling variant that uses two SPU voices for its rolling
  * and impact sounds. */
-INCLUDE_ASM("asm/nonmatchings/clayball", InitBonusClayballEntity);
+INCLUDE_ASM("build/cxx", InitBonusClayballEntity); /* src/cxx/platforms_made.cc */
 
 /* Per-tick callback for the sound-emitting ("ShrineyGuard") clayball:
  * keeps the 3D pan of the rolling-loop voice at +0x12C in sync with the
@@ -159,13 +159,13 @@ INCLUDE_ASM("asm/nonmatchings/clayball", InitBonusClayballEntity);
  * at +0x124 to cross-fade into a shorter loop, then on expiry stops both
  * voices, plays the end SFX, sends event 0x1015 to the player, and finally
  * runs the generic sprite tick. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardSoundUpdateTick);
+INCLUDE_ASM("build/cxx", ShrineyGuardSoundUpdateTick); /* src/cxx/platforms_made.cc */
 
 /* Event handler twin of CircularPlatformEventHandler for the
  * sound-emitting clayball: same lazy SwitchBlock creation logic on the
  * tick events, just kept separate so the bonus/audio variant can carry
  * its own per-event behaviour without disturbing the platform path. */
-INCLUDE_ASM("asm/nonmatchings/clayball", ShrineyGuardEventWithSound);
+INCLUDE_ASM("build/cxx", ShrineyGuardEventWithSound); /* src/cxx/sign_platform.cc */
 
 /* Destructor for the sound-emitting clayball: silences the two managed
  * SPU voices (rolling loop at +0x128, impact/short loop at +0x12C),

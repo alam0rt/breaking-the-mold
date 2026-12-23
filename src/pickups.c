@@ -20,11 +20,11 @@ INCLUDE_ASM("build/cxx", InitPathDecorNoData); /* src/cxx/pickups_kinds.cc */
 
 INCLUDE_ASM("build/cxx", InitPathDecorNoDataWithSprite); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitPathFollowingDecorEntity);
+INCLUDE_ASM("build/cxx", InitPathFollowingDecorEntity); /* src/cxx/pickup_path.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", UpdateDecorEntityTriggerColors);
+INCLUDE_ASM("build/cxx", UpdateDecorEntityTriggerColors); /* src/cxx/zone_tint.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityTickWithOffscreenCheck);
+INCLUDE_ASM("build/cxx", DecorEntityTickWithOffscreenCheck); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityCollisionHandler_SpecialTrigger); /* src/cxx/pickups_kinds.cc */
 
@@ -35,11 +35,11 @@ INCLUDE_ASM("build/cxx", EntityCollision_FlagAndDispatch); /* src/cxx/pickups_ki
 
 INCLUDE_ASM("build/cxx", EntityTick_PathFollowUpdate); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", EntityTick_EasedMovementInterpolation);
+INCLUDE_ASM("build/cxx", EntityTick_EasedMovementInterpolation); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", InitDecorEntityWithScreenOffset); /* src/cxx/decor_fly.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", SpawnDecorParticleEffect);
+INCLUDE_ASM("build/cxx", SpawnDecorParticleEffect); /* src/cxx/pickups_made.cc */
 
 /* .data migration (Phase 4): misaligned island; array holds the 2-byte
    alignment pad at 0x8009B240, real table symbol aliased at +2. */
@@ -80,7 +80,7 @@ INCLUDE_ASM("build/cxx", InitGreenBulletsCollectible); /* src/cxx/pickups_kinds.
  * and uses sound id 0x02847462. */
 INCLUDE_ASM("build/cxx", CollectibleGreenBulletsTickCallback); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitDecorEntityWithHUDIcon);
+INCLUDE_ASM("build/cxx", InitDecorEntityWithHUDIcon); /* src/cxx/pickups_made.cc */
 
 /* Destructor for decor entities that own a detached render-list slot at
  * +0x120 (typically allocated by InitDecorEntityWithHUDIcon). Always
@@ -97,9 +97,9 @@ INCLUDE_ASM("asm/nonmatchings/pickups", InitDecorEntityWithHUDIcon);
  * DestroyCompoundEntity but without the NULL-child guard. */
 INCLUDE_ASM("build/cxx", EntityDestructor_FreeRenderListAt120); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleOrbTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleOrbTickCallback); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", EntityRenderWithScaledPosition);
+INCLUDE_ASM("build/cxx", EntityRenderWithScaledPosition); /* src/cxx/pickups_made.cc */
 
 /* func_8002D978 @ 0x8002D978 (0xAC) — if entity flag +0x124 is set, dispatch
  * g_pGameState's event FSM callback (marker +0x8/0xA, fn +0xC) with eventId 3,
@@ -144,7 +144,7 @@ INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.
  * permuter plateaus (base 1305 -> best 1035, no 0); needs targeted PERM macros on
  * the tint block's coloring. Close C parked in
  * tools/decomp-permuter/nonmatchings/InitClayballWithRandomColor. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitClayballWithRandomColor);
+INCLUDE_ASM("build/cxx", InitClayballWithRandomColor); /* src/cxx/pickups_made.cc */
 
 /* Single-hit clay-ball pickup tick. Runs the standard offscreen-cull
  * decor tick first; if the ball has either already been triggered
@@ -170,7 +170,7 @@ INCLUDE_ASM("build/cxx", CollectibleClaySingleTickCallback); /* src/cxx/pickups_
  */
 INCLUDE_ASM("build/cxx", InitCheckpointFlag); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CheckpointSwampTickCallback);
+INCLUDE_ASM("build/cxx", CheckpointSwampTickCallback); /* src/cxx/checkpoint.cc */
 
 INCLUDE_ASM("build/cxx", CheckpointFlagState_Unchecked); /* src/cxx/pickups_kinds.cc */
 
@@ -249,11 +249,11 @@ INCLUDE_ASM("build/cxx", CollectiblePhoenixHandTickCallback); /* src/cxx/pickups
  *   cspr->[0x08]=0x3E0; AddEntityToSortedRenderList(g_pGameState, child). */
 INCLUDE_ASM("build/cxx", InitPhartHeadCollectible); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectiblePhartHeadTickCallback);
+INCLUDE_ASM("build/cxx", CollectiblePhartHeadTickCallback); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitUniverseEnemaCollectible);
+INCLUDE_ASM("build/cxx", InitUniverseEnemaCollectible); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleUniverseEnemaTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleUniverseEnemaTickCallback); /* src/cxx/pickups_made.cc */
 
 /* "100C" trigger-collectible constructor. Same path-following decor
  * shape as the other Init*Collectible siblings; uses sprite 0x08624580,
@@ -263,7 +263,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleUniverseEnemaTickCallback);
  * the trigger sweep). */
 INCLUDE_ASM("build/cxx", InitShrinkCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleShrinkTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleShrinkTickCallback); /* src/cxx/pickups_made.cc */
 
 /* Twin of InitShrinkCollectible but for the scale-reset pickup
  * variant. Sprite 0x8C30008C, vtable override D_80010710, tick
@@ -271,7 +271,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleShrinkTickCallback);
  * `do {} while (0);` armor. */
 INCLUDE_ASM("build/cxx", InitGrowCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleGrowTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleGrowTickCallback); /* src/cxx/pickups_made.cc */
 
 /* "1970 icon" pickup constructor. Same shape as InitSwirlyQCollectible
  * (visibility/spriteContext[0x37] clears after the slot install) but with
@@ -279,7 +279,7 @@ INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleGrowTickCallback);
  * Collectible1970IconTickCallback. */
 INCLUDE_ASM("build/cxx", Init1970IconEntity); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", Collectible1970IconTickCallback);
+INCLUDE_ASM("build/cxx", Collectible1970IconTickCallback); /* src/cxx/pickups_made.cc */
 
 /* Hamster-shield pickup constructor. Mirrors the SuperWillie/PhoenixHand
  * shape (path-following decor, vtable override, tick install) but adds
@@ -331,7 +331,7 @@ INCLUDE_ASM("build/cxx", CollectibleSuperWillieTickCallback); /* src/cxx/pickups
 
 INCLUDE_ASM("build/cxx", InitHamsterCollectible); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleHamsterTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleHamsterTickCallback); /* src/cxx/pickups_made.cc */
 
 /* Re-arms the random-tick countdown (+0x120 = randomTimer) to
  * (rand() & 0x7F) + 0x30 frames (0x30..0xAF), switches sprite to
@@ -347,7 +347,7 @@ INCLUDE_ASM("build/cxx", DecorSetRandomTimer); /* src/cxx/pickups_kinds.cc */
  * queued-state slot so the timer arms on the next callback dispatch. */
 INCLUDE_ASM("build/cxx", DecorStartWithRandomTimer); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitInteractiveDecorEntity);
+INCLUDE_ASM("build/cxx", InitInteractiveDecorEntity); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", DecorEntityTickWithCollision); /* src/cxx/pickups_kinds.cc */
 
@@ -371,7 +371,7 @@ INCLUDE_ASM("build/cxx", DecorEntityDestroyWithParticles); /* src/cxx/pickups.cc
 
 INCLUDE_ASM("build/cxx", SpawnEntityOrTriggerZone); /* src/cxx/item_box.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitEntityType0x3DE);
+INCLUDE_ASM("build/cxx", InitEntityType0x3DE); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", DecorEntitySpawnExplosionPieces); /* src/cxx/decor_break.cc */
 

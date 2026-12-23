@@ -139,12 +139,6 @@ void EntitySetCallback(Entity *e, TickFn fn) {
 }
 }
 
-struct StripFrame { s32 texture; u8 duration, p5; Rect box; u16 pE; };
-struct ScreenSprite : EntityBase {
-    StripFrame *frames; SpriteContext *ctx; /* 1C, 20 */
-    Rect box; s16 x, y; u8 frame, timer, fixed; /* 24, 2C, 30 */
-    void Tick() asm("EntityTick_AnimationFrameAdvance");
-};
 void ScreenSprite::Tick() {
     if (--timer == 0) {
         if (!frames[++frame].texture) {

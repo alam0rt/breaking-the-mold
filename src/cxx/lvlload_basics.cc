@@ -4,12 +4,12 @@
  *
  * @symbol _vt.4Game           D_80012100
  * @symbol _._4Game            DestroyEntityAndFreeResources
- * @symbol _._5World           DestroyEntity
+ * @symbol _._5Lists           DestroyEntity
  */
 #include "world.hh"
 
 struct ZoneTint { u8 r, g, b; };
-struct Game : World { ~Game(); };
+struct Game : Lists { ~Game(); };
 extern "C" {
 extern ZoneTint zoneTints[] asm("D_8009D9C0");
 s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);

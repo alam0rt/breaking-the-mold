@@ -61,7 +61,7 @@
   "subsegments":
   -
     - 2048
-    - "asm"
+    - "hasm"
     - "crt0"
   -
     - 2844
@@ -84,7 +84,23 @@
     - "rodata"
     - "playst"
   -
-    - 9556
+    - 9460
+    - ".rodata"
+    - "glide"
+  -
+    - 9524
+    - ".rodata"
+    - "soar"
+  -
+    - 9652
+    - ".rodata"
+    - "runn"
+  -
+    - 9748
+    - ".rodata"
+    - "finn"
+  -
+    - 9812
     - "rodata"
     - "soar"
   -
@@ -109,6 +125,10 @@
     - "libs/libspu"
   -
     - 14832
+    - "hasm"
+    - "free_memory"
+  -
+    - 14844
     - "c"
     - "gfx"
   -
@@ -285,8 +305,8 @@
     - "blbmem"
   -
     - 472916
-    - "c"
-    - "libc"
+    - "hasm"
+    - "bios_calls"
   -
     - 472980
     - "c"

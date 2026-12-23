@@ -1,13 +1,12 @@
 #include "common.h"
 
 /*
- * StubVibrateOff @ 0x80015434 (8 bytes - bare jr ra / nop)
+ * StubVibrateOff @ 0x80015434
  *
- * Empty no-op. Skullmonkeys PAL ships no PSY-Q DualShock rumble code;
- * this stub occupies the slot where a vendor build would call something
- * like PadSetActDirect / pad-vibration-off, leaving the controller
- * actuators untouched. Likely a vestigial vibration-disable hook kept
- * to preserve the surrounding function table / call sites.
+ * MISLABELED -- not vibration code. It is the first entry of the global
+ * constructor list at 0x800907D0, which main runs at startup; StubEmpty is the
+ * first entry of the matching destructor list. Probably what gcc wrote for a
+ * global object whose constructor and destructor do nothing.
  */
 void StubVibrateOff(void) {
 }

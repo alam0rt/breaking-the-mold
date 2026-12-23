@@ -1,6 +1,6 @@
 /*
  * The level as an object: what is in it, and in which order it is updated,
- * drawn and tested for collisions. GameState in game.hh is the same thing with
+ * drawn and tested for collisions. World in game.hh is the same thing with
  * other field names; the two are still to be merged.
  */
 #ifndef WORLD_HH
@@ -30,7 +30,7 @@ struct Layered20 : EntityBase { s32 p1C; Drawable *shape; };  /* 20 */
 struct TilePos { u16 x, y; };
 struct LevelData { u32 p00[0x20]; LevelData(); ~LevelData(); };
 
-struct World : EntityBase {
+struct Lists : EntityBase {
     EntityLink *updates;                    /* 1C */
     DrawLink *drawings;                     /* 20 */
     EntityLink *solids;                     /* 24 */
@@ -70,8 +70,8 @@ struct World : EntityBase {
     void *pool;                             /* 16C */
     u8 p170[0x1D], addPlayer, p18E[2];      /* 18D */
 
-    World();
-    ~World();
+    Lists();
+    ~Lists();
     void FreeTileState() asm("RemoveFromUpdateQueue");
     void FreePalettes() asm("RemoveFromZOrderList");
     void FreeSpawns() asm("ClearEntityDefList");

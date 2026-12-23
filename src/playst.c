@@ -74,7 +74,7 @@ extern void FinnSubState_SetIdleSpriteAndPause();
 extern void FinnSubState_AnimateAndQueueIdle();
 extern void FinnSubState_FaceRightAndAnimate();
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessBounceCollision);
+INCLUDE_ASM("build/cxx", PlayerProcessBounceCollision); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerClearClimbPoleTackOn); /* src/cxx/playst_basics.cc */
 
@@ -278,7 +278,7 @@ INCLUDE_ASM("build/cxx", PlayerEntityEventHandlerAlt); /* src/cxx/playst_events.
 
 INCLUDE_ASM("build/cxx", PlayerCallback_EventHandlerWithQueue); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_AnimFrameParticleHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_AnimFrameParticleHandler); /* src/cxx/player_dust.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_CollisionHandlerWithQueue); /* src/cxx/playst_basics.cc */
 
@@ -305,7 +305,7 @@ INCLUDE_ASM("build/cxx", PlayerBounceCallback); /* src/cxx/playst_basics.cc */
  *                 and clear the queued flag, else clear isShooting. */
 INCLUDE_ASM("build/cxx", PlayerCallback_ShootEventHandler); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_ShootJumpingEventHandler); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_DeathDebrisSpawner); /* src/cxx/playst_events.cc */
 
@@ -416,7 +416,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_DuckInputHandler); /* src/cxx/playst_inp
 INCLUDE_ASM("build/cxx", PlayerCallback_ClimbPoleInputHandler); /* src/cxx/playst_input.cc */
 
 /* PlayerCallback_ClimbPoleMoveInputHandler: unit spans 0x80060C9C..0x80060E24 — absorbs former split symbols PlayerCallback_SetStatePassthrough (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ClimbPoleMoveInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_ClimbPoleMoveInputHandler); /* src/cxx/player_states.cc */
 
 /* PlayerCallback_DebugCameraInput: unit spans 0x80060E24..0x80061180 — absorbs former split symbols PlayerCallback_DebugCameraVertical, PlayerCallback_DebugCameraUpdate (Ghidra labels with no external references; merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", PlayerCallback_DebugCameraInput); /* src/cxx/playst_collide.cc */
@@ -470,7 +470,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_ElevatorPhysics); /* src/cxx/playst_basi
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_Idle); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SetIdleStateCallbacks);
+INCLUDE_ASM("build/cxx", PlayerCallback_SetIdleStateCallbacks); /* src/cxx/player_states.cc */
 
 /*
  * PlayerState_IdleLookAround (0x80066F60, 0x15C) — MATCHED 2026-07-04.
@@ -601,7 +601,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_Run); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_RunStop); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RunStopUnused);
+INCLUDE_ASM("build/cxx", PlayerStateInit_RunStopUnused); /* src/cxx/player_states.cc */
 
 /* PlayerStateInit_ContinueShootStandingFromRun @ 0x80067CF0 (0x138, frame 0x28) -- MATCHED. Sibling
  * of ContinueShootStandingFromAir; identical installer minus the velocityY store (this one only
@@ -732,7 +732,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootStandingFromAir); /* src/c
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_Jump); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LandingFromRide);
+INCLUDE_ASM("build/cxx", PlayerState_LandingFromRide); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootJumping); /* src/cxx/playst_hurt.cc */
 
@@ -744,7 +744,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ButtBounce); /* src/cxx/playst_hurt.cc 
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_BounceJumpAnimation); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_BounceActive);
+INCLUDE_ASM("build/cxx", PlayerStateInit_BounceActive); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ShootJumping); /* src/cxx/playst.cc */
 
@@ -770,13 +770,13 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ShootDucking); /* src/cxx/playst_basics
 
 INCLUDE_ASM("build/cxx", PlayerState_ClearShooting); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_HurtStanding);
+INCLUDE_ASM("build/cxx", PlayerStateInit_HurtStanding); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerState_LevelExitComplete); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_DeathStart);
+INCLUDE_ASM("build/cxx", PlayerState_DeathStart); /* src/cxx/player_dying.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_Death);
+INCLUDE_ASM("build/cxx", PlayerState_Death); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc */
 
@@ -797,7 +797,7 @@ INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_EnterLevel);
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_DuckDown); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootDucking);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootDucking); /* src/cxx/player_states.cc */
 /* PlayerStateInit_DuckIdle @ 0x8006A818 -- installs the falling-with-
  * input FSM (lightweight: no early calls, entity stays in a caller-saved reg;
  * plain s16 m1 in v0). Four CallbackSlots to tick(0x0)/event(0x8)/input(0x104)/
@@ -821,7 +821,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_DuckTurn); /* src/cxx/playst_basics.cc 
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_DuckGetUp); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootStandingFromDuck);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootStandingFromDuck); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_HurtKnockbackUp); /* src/cxx/playst_basics.cc */
 
@@ -872,9 +872,9 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleDown); /* src/cxx/playst_basic
 
 INCLUDE_ASM("build/cxx", PlayerDestroyVoiceCallback); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleStop);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleStop); /* src/cxx/player_states.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleLand);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleLand); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_JumpOffPole); /* src/cxx/playst_hurt.cc */
 
@@ -898,11 +898,11 @@ INCLUDE_ASM("build/cxx", PlayerState_RemoveAttachedEntity); /* src/cxx/playst_ba
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_PhoenixHand); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_PhartHead);
+INCLUDE_ASM("build/cxx", PlayerStateInit_PhartHead); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerState_PhartHeadComplete); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaActivate);
+INCLUDE_ASM("build/cxx", UniverseEnemaActivate); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", UniverseEnemaKillAllEnemies); /* src/cxx/playst.cc */
 
@@ -927,7 +927,7 @@ INCLUDE_ASM("build/cxx", UniverseEnemaKillAllEnemies); /* src/cxx/playst.cc */
  * saves to land right after a1 (early) instead of woven late — the two
  * requirements are mutually exclusive in C source. Deferred to the permuter.
  */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_SuperWillie);
+INCLUDE_ASM("build/cxx", PlayerStateInit_SuperWillie); /* src/cxx/player_states.cc */
 
 /*
  * PlayerStateInit_SuperWillieLand (0x8006C514, 0x154) — MATCHED 2026-07-05.
@@ -950,7 +950,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_SuperWillieRecover); /* src/cxx/playst_
 
 INCLUDE_ASM("build/cxx", PlayerState_SuperWillieComplete); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_WakeUp);
+INCLUDE_ASM("build/cxx", PlayerStateInit_WakeUp); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ReturnToPhartHeadBody); /* src/cxx/playst_hurt.cc */
 
@@ -973,9 +973,9 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteOpen); /* src/cxx/playst_hurt.cc *
  */
 INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteFloat); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteTurn);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteTurn); /* src/cxx/player_states.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteClose);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteClose); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_RestoreNormalHitbox); /* src/cxx/playst_basics.cc */
 
@@ -1051,7 +1051,7 @@ INCLUDE_ASM("build/cxx", InitClimbPoleTackOnEntity); /* src/cxx/playst_basics.cc
  *       EntityUpdateCallback((Entity *)e);
  *   }
  */
-INCLUDE_ASM("asm/nonmatchings/playst", ClimbPoleTackOnTickCallback);
+INCLUDE_ASM("build/cxx", ClimbPoleTackOnTickCallback); /* src/cxx/pole_front.cc */
 
 /* Allocates+inits a HUD animated entity (sprite 0x1E1000B3 at z 0x3E7), installs
  * the D_800117C4 vtable, allocSize 0x3E9, and facing byte. Unless the anchor
@@ -1263,11 +1263,11 @@ INCLUDE_ASM("build/cxx", FinnRenderCallback_ProjectToScreen); /* src/cxx/playst_
 
 INCLUDE_ASM("build/cxx", FinnDispatchGsEventOnFlag); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", CreateYellowBirdEntity);
+INCLUDE_ASM("build/cxx", CreateYellowBirdEntity); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_FollowPlayerWithInterpolation); /* src/cxx/playst_follow.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubentityFollowWithDistanceCheck);
+INCLUDE_ASM("build/cxx", FinnSubentityFollowWithDistanceCheck); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", FinnSubEvent_ProcessQueueOnReady); /* src/cxx/playst_basics.cc */
 
@@ -1281,9 +1281,9 @@ INCLUDE_ASM("build/cxx", SetEntityStateFlagWithValue); /* src/cxx/playst_basics.
  * to put a subentity into its "frozen idle" state. */
 INCLUDE_ASM("build/cxx", FinnSubState_SetIdleSpriteAndPause); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_FaceRightAndAnimate);
+INCLUDE_ASM("build/cxx", FinnSubState_FaceRightAndAnimate); /* src/cxx/yellow_bird.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_AnimateAndQueueIdle);
+INCLUDE_ASM("build/cxx", FinnSubState_AnimateAndQueueIdle); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", FinnSubentityDestroyCallback_Vtable0x80011784); /* src/cxx/playst_basics.cc */
 

@@ -108,6 +108,7 @@ struct HudShade : EntityBase {
     ColorOverlay *overlay; u8 on, p21[3];   /* 1C, 20 */
     HudShade();
     void Lift() { on = 1; overlay->visible = 0; }
+    void Flush() asm("TriggerFadeTransition");
     ~HudShade();
 };
 struct PauseArt : Entity {
@@ -382,6 +383,9 @@ HudShade::HudShade() : EntityBase(1100) {
 HudShade::~HudShade() {
     RemoveFromRenderList(g_pGameState, overlay);
     FreeFromHeap(g_pBlbHeapBase, overlay, 0, 0);
+}
+void HudShade::Flush() {
+    if (on) g_pGameState->Send(3, 1, (Entity *)this);
 }
 
 Hud::Hud(void *pad) : EntityBase(30000) {

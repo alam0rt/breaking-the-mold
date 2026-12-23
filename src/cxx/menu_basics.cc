@@ -64,7 +64,7 @@ struct SliderButton : MenuButton {
     u8 *value;                              /* 110 */
     Entity *marker;                         /* 114 */
     void *settings;                         /* 118 */
-    void Place() {
+    void PutKnob() {
         marker->x = points[*value].x;
         marker->y = points[*value].y;
     }
@@ -155,7 +155,7 @@ void Menu_IncrementSelection(SliderButton *b) {
         ApplyAudioSettings(b->settings);
         PlaySoundEffect(0x686C1C97, 0xA0, 0);
     }
-    b->Place();
+    b->PutKnob();
 }
 void Menu_DecrementAndPlaySound(SliderButton *b) {
     if (*b->value) {
@@ -163,7 +163,7 @@ void Menu_DecrementAndPlaySound(SliderButton *b) {
         ApplyAudioSettings(b->settings);
         PlaySoundEffect(0x686C1C97, 0xA0, 0);
     }
-    b->Place();
+    b->PutKnob();
 }
 void func_80075F24(void) { }
 void Menu_CycleOptionAndPlaySound(PictureButton *b) {

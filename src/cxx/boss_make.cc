@@ -34,8 +34,11 @@
  * @const JoeHeadJoeState_Hit    D_800A5C30
  * @const GlennYntisState_Idle D_800A5B90
  * @const KloggState_Idle D_800A5C58
+ * @const JoeHeadJoeClearVoice D_800A5C48
+ * @const JoeHeadJoeClearVoiceAlt D_800A5C50
  */
 #include "game.hh"
+extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
 
 struct Enemy;
 extern "C" {
@@ -220,6 +223,14 @@ struct JoeHeadJoe : Enemy {
         else EntitySetState(this, (TickFn)&JoeHeadJoe::Hit);
     }
     s32 OnAttack(u16 ev, u32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
+    s32 Say(u32 id) { return PlayEntityPositionSound(this, id); }
+    void Shout(u32 id) { *(volatile s32 *)&voice = PlayEntityPositionSound(this, id); }
+    void LookForPlayer() asm("JoeHeadJoeMoveAndCheckAttack");
+    void Throwing() asm("JoeHeadJoe_CheckAttackAndUpdate");
+    void Bouncing() asm("JoeHeadJoeUpdateWithCollisionCheck");
+    s32 OnBounce(u16 ev, u32 arg, Entity *from) asm("JoeHeadJoeBounceEventHandler");
+    void ThrowOver() asm("JoeHeadJoeClearVoice");
+    void BounceOver() asm("JoeHeadJoeClearVoiceAlt");
     JoeHeadJoe(SpawnDef *s);
     ~JoeHeadJoe();
 };
@@ -429,4 +440,46 @@ Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
     mask = 4;
     p70 = 0;
     voice = PlayEntityPositionSound(this, 0x486492C4);
+}
+
+void JoeHeadJoe::LookForPlayer() {
+    s16 dx = -0x30;
+    p117 = 1;
+    p116 = 0;
+    if (flipX) dx = 0x30;
+    if (EntityApplyMovementCallbacks(this, x + dx, y + 8) != 0x65) {
+        if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
+            p117 = 0;
+            wait = 40;
+            if (ball == 0) wait = 70;
+            if (g_pPlayerState->bossHP >= 2) wait += 30;
+            if (g_pPlayerState->bossHP) wait += 20;
+            SetTick((TickFn)&JoeHeadJoe::Throwing);
+            SetEvent((EventFn)&JoeHeadJoe::OnAttack);
+            SetEntitySpriteId(this, 0xB290BA2, 1);
+            do { voice = PlayEntityPositionSound(this, 0x603588E8); } while (0);
+            EntitySetCallback(this, (TickFn)&JoeHeadJoe::ThrowOver);
+        }
+    } else {
+        SetTick((TickFn)&JoeHeadJoe::Bouncing);
+        SetEvent((EventFn)&JoeHeadJoe::OnBounce);
+        SetEntitySpriteId(this, 0xE3889BE, 1);
+        SetQueued((TickFn)&JoeHeadJoe::Rest);
+        voice = PlayEntityPositionSound(this, 0xF2810224);
+        EntitySetCallback(this, (TickFn)&JoeHeadJoe::BounceOver);
+    }
+}
+/* Turn round if the player is level and behind. */
+extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe) {
+    s16 px = g_pGameState->subject->WorldX();
+    s16 py = g_pGameState->subject->WorldY();
+    if (py == joe->y && px < joe->x && joe->flipX) {
+        JoeHeadJoeState_Turn(joe);
+        return 1;
+    }
+    if (py == joe->y && px > joe->x && !joe->flipX) {
+        JoeHeadJoeState_Turn(joe);
+        return 1;
+    }
+    return 0;
 }

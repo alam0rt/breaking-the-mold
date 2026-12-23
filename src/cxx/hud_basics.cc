@@ -2,7 +2,6 @@
  * The pad's demo recorder, the player's totals, and the pause menu's choices.
  *
  * @symbol _._6Entity       DestroyEntityAndFreeMemory
- * @symbol __8PadState      InitHUDEntity
  * @symbol _vt.5ItemA       D_800105CC
  * @symbol _._5ItemA        EntityDestructor_Type0
  * @symbol _vt.5ItemB       D_800105CC
@@ -29,7 +28,6 @@ struct PadState {
     u16 *count;                             /* 08 */
     struct Run { u16 buttons, frames; } *runs; /* 0C */
     u16 index, timer;                       /* 10 */
-    PadState();
 };
 struct Totals : PlayerState {
     void Reset() {
@@ -67,13 +65,6 @@ extern "C" {
 void InitEntityDataPointers(PadState *p, void *where);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void UpdateHUDEntityVisibility(PauseMenu *m);
-}
-PadState::PadState() {
-    held = 0;
-    pressed = 0;
-    recording = 0;
-    playing = 0;
-    InitEntityDataPointers(this, (void *)0x80780000);
 }
 extern "C" {
 void InitEntityDataPointers(PadState *p, void *where) {
