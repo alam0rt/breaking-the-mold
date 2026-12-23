@@ -113,7 +113,7 @@ for path in glob.glob(str(REPO / 'asm/nonmatchings/**/*.s'), recursive=True):
     txt = pathlib.Path(path).read_text()
     # Scan any file that either calls a sprite-init directly (SPRITE_JAL) OR
     # loads a sprite-array pointer (%hi(D_8009xxxx)). The array may be handed to
-    # a non-obvious wrapper (e.g. CreateCollectibleFromSpawn), so gating solely
+    # a non-obvious wrapper (e.g. Enemy_Init), so gating solely
     # on SPRITE_JAL misses those; every hash is still H-validated below.
     if not (SPRITE_JAL.search(txt) or ARR_HI.search(txt) or HASH_HI.search(txt)):
         continue

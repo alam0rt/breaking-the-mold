@@ -71,37 +71,37 @@ struct BigLayer : Layer {
     BigLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, u8 wx, u8 wy, u8 f);
     ~BigLayer();
     void Scroll() asm("UpdateParallaxScrollWithWrap_Standard");
-    void SetFromBottom(u8 v) asm("SetLayerReverseScrollY_80020160");
-    void SetFromRight(u8 v) asm("SetLayerReverseScrollX_80020168");
-    void SetSpeedY(s16 v) asm("SetLayerAutoScrollSpeedY_80020170");
-    void SetSpeedX(s16 v) asm("SetLayerAutoScrollSpeedX_80020178");
-    void SetScrollY(s32 v) asm("SetLayerScrollFactorY_80020180");
-    void SetScrollX(s32 v) asm("SetLayerScrollFactorX_80020188");
-    Drawable *Grid() asm("GetLayerField1C_80020190");
+    void SetFromBottom(u8 v) asm("BigLayer_SetFromBottom");
+    void SetFromRight(u8 v) asm("BigLayer_SetFromRight");
+    void SetSpeedY(s16 v) asm("BigLayer_SetSpeedY");
+    void SetSpeedX(s16 v) asm("BigLayer_SetSpeedX");
+    void SetScrollY(s32 v) asm("BigLayer_SetScrollY");
+    void SetScrollX(s32 v) asm("BigLayer_SetScrollX");
+    Drawable *Grid() asm("BigLayer_Grid");
 };
 struct MidLayer : Layer {
     MidLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, s16 n, u8 wx, u8 wy, u8 f);
     ~MidLayer();
     void Scroll() asm("UpdateParallaxScrollWithWrap_Medium");
-    void SetFromBottom(u8 v) asm("SetLayerReverseScrollY_80020124");
-    void SetFromRight(u8 v) asm("SetLayerReverseScrollX_8002012c");
-    void SetSpeedY(s16 v) asm("SetLayerAutoScrollSpeedY_80020134");
-    void SetSpeedX(s16 v) asm("SetLayerAutoScrollSpeedX_8002013c");
-    void SetScrollY(s32 v) asm("SetLayerScrollFactorY_80020144");
-    void SetScrollX(s32 v) asm("SetLayerScrollFactorX_8002014c");
-    Drawable *Grid() asm("GetLayerField1C_80020154");
+    void SetFromBottom(u8 v) asm("MidLayer_SetFromBottom");
+    void SetFromRight(u8 v) asm("MidLayer_SetFromRight");
+    void SetSpeedY(s16 v) asm("MidLayer_SetSpeedY");
+    void SetSpeedX(s16 v) asm("MidLayer_SetSpeedX");
+    void SetScrollY(s32 v) asm("MidLayer_SetScrollY");
+    void SetScrollX(s32 v) asm("MidLayer_SetScrollX");
+    Drawable *Grid() asm("MidLayer_Grid");
 };
 struct SmallLayer : Layer {
     SmallLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, s16 n, u8 wx, u8 wy, u8 f);
     ~SmallLayer();
     void Scroll() asm("UpdateParallaxScrollWithWrap_Small");
-    void SetFromBottom(u8 v) asm("SetLayerReverseScrollY");
-    void SetFromRight(u8 v) asm("SetLayerReverseScrollX");
-    void SetSpeedY(s16 v) asm("SetLayerAutoScrollSpeedY");
-    void SetSpeedX(s16 v) asm("SetLayerAutoScrollSpeedX");
-    void SetScrollY(s32 v) asm("SetLayerScrollFactorY");
-    void SetScrollX(s32 v) asm("SetLayerScrollFactorX");
-    Drawable *Grid() asm("GetLayerField1C");
+    void SetFromBottom(u8 v) asm("SmallLayer_SetFromBottom");
+    void SetFromRight(u8 v) asm("SmallLayer_SetFromRight");
+    void SetSpeedY(s16 v) asm("SmallLayer_SetSpeedY");
+    void SetSpeedX(s16 v) asm("SmallLayer_SetSpeedX");
+    void SetScrollY(s32 v) asm("SmallLayer_SetScrollY");
+    void SetScrollX(s32 v) asm("SmallLayer_SetScrollX");
+    Drawable *Grid() asm("SmallLayer_Grid");
 };
 
 /* A level's palette, which may turn its colours round or fade between tints. */
@@ -120,7 +120,7 @@ struct AnimatedPalette : EntityBase {
     void Tint() asm("CLUTColorLerpTickCallback");
     void StartCycle(u8 speed, u8 from, u8 to, u8 back) asm("SetTexturePageParams");
     void StartTint(Tone *t, u16 n, u8 speed, u8 from, u8 to) asm("InitCLUTColorLerpEffect");
-    u16 *Shown() asm("GetObjectField20");
+    u16 *Shown() asm("AnimatedPalette_Shown");
 };
 
 #endif

@@ -1,6 +1,6 @@
 /*
- * @const FinnSubState_AnimateAndQueueIdle D_800A5F6C
- * @const FinnSubState_FaceRightAndAnimate D_800A5F74
+ * @const PlayerBird_Flap D_800A5F6C
+ * @const PlayerBird_Turn D_800A5F74
  */
 #include "player.hh"
 #include "player_parts.hh"

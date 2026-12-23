@@ -9,7 +9,7 @@ extern void PlayerStateInit_HitKnockbackLeft();
 extern void PlayerStateInit_HurtKnockbackUpRight();
 extern void PlayerStateInit_HurtKnockbackUp();
 extern void PlayerStateInit_HurtKnockbackUpLeft();
-extern void PlayerStateInit_ReturnToPhartHeadBody();
+extern void Player_BackToBody();
 extern void PlayerState_Death();
 extern void PlayerStateInit_CrouchSlide();
 extern void PlayerStateInit_DebugCamera();
@@ -57,7 +57,7 @@ extern void PlayerState_LandingFromRide();
 extern void PlayerStateInit_ContinueShootStandingFromAir();
 extern void PlayerStateInit_Land();
 extern void PlayerStateInit_ClimbPoleFall();
-extern void PlayerState_UpdateTPageAndHideHalo();
+extern void Player_HideGlow();
 extern void PlayerState_ClearShooting();
 extern void PlayerState_StopSoundAndClear();
 extern void PlayerState_ClearBounceFlag();
@@ -70,9 +70,9 @@ extern void PlayerState_PhartHeadComplete();
 extern void UniverseEnemaKillAllEnemies();
 extern void PlayerState_SuperWillieComplete();
 extern void PlayerCallback_RestoreNormalHitbox();
-extern void FinnSubState_SetIdleSpriteAndPause();
-extern void FinnSubState_AnimateAndQueueIdle();
-extern void FinnSubState_FaceRightAndAnimate();
+extern void PlayerBird_Rest();
+extern void PlayerBird_Flap();
+extern void PlayerBird_Turn();
 
 INCLUDE_ASM("build/cxx", PlayerProcessBounceCollision); /* src/cxx/player_states.cc */
 
@@ -92,7 +92,7 @@ INCLUDE_ASM("build/cxx", PlayerClearClimbPoleTackOn); /* src/cxx/playst_basics.c
  * $t1 relay, separate s16 survivor copy (a1->v0->a3), and an in-place
  * `vel = (s16)vel` truncation statement (target schedules it before the
  * marker test, so it cannot be a cast at the call). */
-INCLUDE_ASM("build/cxx", PlayerNotifyEntityRelease); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", Player_LetGoOfPlatform); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", PlayerProcessTileCollision); /* src/cxx/player_zones.cc */
 
@@ -168,7 +168,7 @@ INCLUDE_ASM("build/cxx", PlayerSetupCallbacksAndSprite); /* src/cxx/playst_basic
  * copies the player's currentRGB tint into the sprite context, sets the
  * semi-transparency flag from the active powerup timer, and sorts it into the
  * render list. */
-INCLUDE_ASM("build/cxx", SpawnPlayerColoredParticle); /* src/cxx/playst.cc */
+INCLUDE_ASM("build/cxx", Player_ShowAttached); /* src/cxx/playst.cc */
 
 /* Spawns the dissolving death-debris particle when the player dies. Optionally
  * plays the death sound (arg gates it), then only spawns the sprite if level
@@ -176,9 +176,9 @@ INCLUDE_ASM("build/cxx", SpawnPlayerColoredParticle); /* src/cxx/playst.cc */
  * player's position, inits it as sprite 0x422A0225 (facing/scale inherited),
  * computes its VRAM TPage from the render context, and sorts it into the
  * render list. */
-INCLUDE_ASM("build/cxx", SpawnPlayerDeathEffect); /* src/cxx/playst.cc */
+INCLUDE_ASM("build/cxx", Player_ShowDust); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("build/cxx", ApplyRandomRGBEffect); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", Player_RandomTint); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", PlayerTickCallback); /* src/cxx/player_tick.cc */
 
@@ -264,11 +264,11 @@ INCLUDE_ASM("build/cxx", PlayerState_UpdateAttachedEntity); /* src/cxx/playst_ba
  * the result=0 fills the bnez delay slot. */
 INCLUDE_ASM("build/cxx", PlayerEvent_ZoneTriggerHandler); /* src/cxx/playst_basics.cc */
 
-/* PlayerEvent_ZoneTriggerHandlerAlt: unit spans 0x8005BF5C..0x8005C0A0 — absorbs former split symbols PlayerState_SetAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("build/cxx", PlayerEvent_ZoneTriggerHandlerAlt); /* src/cxx/playst_events.cc */
+/* Player_OnStunned: unit spans 0x8005BF5C..0x8005C0A0 — absorbs former split symbols PlayerState_SetAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("build/cxx", Player_OnStunned); /* src/cxx/playst_events.cc */
 
-/* PlayerEvent_ZoneTriggerHandlerV2: unit spans 0x8005C0A0..0x8005C1C4 — absorbs former split symbols PlayerCallback_SetStateAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("build/cxx", PlayerEvent_ZoneTriggerHandlerV2); /* src/cxx/playst_events.cc */
+/* Player_OnClipEnd: unit spans 0x8005C0A0..0x8005C1C4 — absorbs former split symbols PlayerCallback_SetStateAndProcessQueue (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("build/cxx", Player_OnClipEnd); /* src/cxx/playst_events.cc */
 
 INCLUDE_ASM("build/cxx", PlayerEntityEventHandler); /* src/cxx/playst_events.cc */
 
@@ -278,7 +278,7 @@ INCLUDE_ASM("build/cxx", PlayerEntityEventHandlerAlt); /* src/cxx/playst_events.
 
 INCLUDE_ASM("build/cxx", PlayerCallback_EventHandlerWithQueue); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("build/cxx", PlayerCallback_AnimFrameParticleHandler); /* src/cxx/player_dust.cc */
+INCLUDE_ASM("build/cxx", Player_OnFrame); /* src/cxx/player_dust.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_CollisionHandlerWithQueue); /* src/cxx/playst_basics.cc */
 
@@ -290,7 +290,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_CollisionHandlerWithQueue); /* src/cxx/p
  * PlayerCallback_FallingPhysicsMain as the render-slot FSM callback, and (if
  * an entity is attached via interactEntity) fires its move-Y FSM slot with
  * event 0x1005 ("released") forwarding the (possibly halved) velocity, same
- * as PlayerNotifyEntityRelease. */
+ * as Player_LetGoOfPlatform. */
 
 INCLUDE_ASM("build/cxx", PlayerBounceCallback); /* src/cxx/playst_basics.cc */
 
@@ -368,7 +368,7 @@ INCLUDE_ASM("build/cxx", TryActivatePowerup); /* src/cxx/playst_basics.cc */
  * (e->input->u2 — bit 1 = left, 2 = down, 4 = right, 8 = up). The
  * compiler short-circuits the four bit tests in the rather odd
  * 4 → 1 → 8 → 2 order seen in the original — preserved here for byte-match. */
-INCLUDE_ASM("build/cxx", PlayerPlaySoundOnDirectionInput); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", Player_NoPowerup); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_IdleInputHandler); /* src/cxx/playst_input.cc */
 
@@ -401,8 +401,8 @@ INCLUDE_ASM("build/cxx", PlayerCallback_PushWallInputHandler); /* src/cxx/playst
 /* PlayerCallback_JumpInputAndCounters: unit spans 0x800602E0..0x800605D8 — absorbs former split symbols PlayerCallback_JumpDirectionAndCounters (Ghidra labels with no external references; merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", PlayerCallback_JumpInputAndCounters); /* src/cxx/playst_input.cc */
 
-/* PlayerCallback_JumpTickHandler: unit spans 0x800605D8..0x80060890 — absorbs former split symbols PlayerCallback_SetStateAndUpdateCounters, PlayerCallback_JumpCounterUpdate (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("build/cxx", PlayerCallback_JumpTickHandler); /* src/cxx/playst_input.cc */
+/* Player_JumpInput: unit spans 0x800605D8..0x80060890 — absorbs former split symbols PlayerCallback_SetStateAndUpdateCounters, PlayerCallback_JumpCounterUpdate (Ghidra labels with no external references; merged 2026-07-02). */
+INCLUDE_ASM("build/cxx", Player_JumpInput); /* src/cxx/playst_input.cc */
 
 /* Per-tick input handler while the player is falling. Reads controller
  * buttons_pressed and hands the FSM off to the appropriate state: a special-move
@@ -433,7 +433,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_HorizontalWallCollision); /* src/cxx/pla
 /* Vertical collision resolution: probes 7px above the player's feet for a
  * ground/ceiling collision (result byte in [1,0x3B]); if none, probes 2px
  * below. On a hit, snaps worldY to the collision-adjusted value returned by
- * PlayerApplyPositionWithCollision (passing the collision type through). */
+ * Player_GroundY (passing the collision type through). */
 INCLUDE_ASM("build/cxx", PlayerCallback_VerticalCollisionCheck); /* src/cxx/playst.cc */
 
 /* PlayerCallback_RidingPlatformPhysics: unit spans 0x80061934..0x800625B4 —
@@ -454,7 +454,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_WalkingOnPlatform);
 INCLUDE_ASM("build/cxx", PlayerCallback_HandleMovementAndCollision); /* src/cxx/playst_collide.cc */
 
 /* C++: src/cxx/playst.cc */
-INCLUDE_ASM("build/cxx", PlayerCallback_IdleOnPlatform);
+INCLUDE_ASM("build/cxx", Player_StandOnPlatform);
 
 INCLUDE_ASM("build/cxx", PlayerCallback_WalkingCollisionHandler); /* src/cxx/playst_collide.cc */
 
@@ -484,7 +484,7 @@ INCLUDE_ASM("build/cxx", PlayerState_IdleLookAround); /* src/cxx/playst_basics.c
 
 INCLUDE_ASM("build/cxx", PlayerState_PlayRandomIdleAnimation); /* src/cxx/playst_collide.cc */
 
-INCLUDE_ASM("build/cxx", PlayerState_UpdateTPageAndHideHalo); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", Player_HideGlow); /* src/cxx/playst_basics.cc */
 
 /* PlayerStateInit_RunStart / PlayerStateInit_Turn (0x160 each)
  *
@@ -952,7 +952,7 @@ INCLUDE_ASM("build/cxx", PlayerState_SuperWillieComplete); /* src/cxx/playst_bas
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_WakeUp); /* src/cxx/player_states.cc */
 
-INCLUDE_ASM("build/cxx", PlayerStateInit_ReturnToPhartHeadBody); /* src/cxx/playst_hurt.cc */
+INCLUDE_ASM("build/cxx", Player_BackToBody); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerEnterShrinkZone); /* src/cxx/playst.cc */
 
@@ -985,12 +985,12 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_DebugCamera); /* src/cxx/playst_hurt.cc
 
 /* Allocates+inits a shadow/mirror subentity: sprite from D_8009C254 at
  * z-order 0x424, installs the D_800117E4 collision vtable, stashes the owner
- * at +0x100 and allocSize 0x3E9, then wires ClimbPoleTackOnTickCallback as the
+ * at +0x100 and allocSize 0x3E9, then wires PoleFront_Tick as the
  * per-frame tick and ScaleX/YByEntityScale as the worldX/Y move-transform FSM
  * slots (marker 0xFFFF0000 = direct call). Returns the entity. */
 INCLUDE_ASM("build/cxx", InitClimbPoleTackOnEntity); /* src/cxx/playst_basics.cc */
 
-/* ClimbPoleTackOnTickCallback @ 0x8006DBBC (size 0x1DC): per-frame tick for the
+/* PoleFront_Tick @ 0x8006DBBC (size 0x1DC): per-frame tick for the
  * shadow/mirror subentity. Copies the owner (source player, stashed at +0x100
  * by InitClimbPoleTackOnEntity) facing/position, remaps the owner's active
  * sprite id through a fixed 6-entry lookup, syncs the animation frame, mirrors
@@ -1012,7 +1012,7 @@ INCLUDE_ASM("build/cxx", InitClimbPoleTackOnEntity); /* src/cxx/playst_basics.cc
  *   extern void SetAnimationFrameIndex(Entity *e, s32 frame);
  *   typedef struct { u8 r; u8 g; u8 b; } RgbTriple;
  *
- *   void ClimbPoleTackOnTickCallback(PlayerEntity *e) {
+ *   void PoleFront_Tick(PlayerEntity *e) {
  *       u32 spriteId;
  *       RgbTriple tint;
  *
@@ -1051,7 +1051,7 @@ INCLUDE_ASM("build/cxx", InitClimbPoleTackOnEntity); /* src/cxx/playst_basics.cc
  *       EntityUpdateCallback((Entity *)e);
  *   }
  */
-INCLUDE_ASM("build/cxx", ClimbPoleTackOnTickCallback); /* src/cxx/pole_front.cc */
+INCLUDE_ASM("build/cxx", PoleFront_Tick); /* src/cxx/pole_front.cc */
 
 /* Allocates+inits a HUD animated entity (sprite 0x1E1000B3 at z 0x3E7), installs
  * the D_800117C4 vtable, allocSize 0x3E9, and facing byte. Unless the anchor
@@ -1066,7 +1066,7 @@ INCLUDE_ASM("build/cxx", InitPhartHeadBodyEntity); /* src/cxx/playst_basics.cc *
  *
  * Sub-entity constructor for the player "halo" indicator. Sets up the menu
  * entity base + destructor vtable, installs the per-frame tick callback
- * (FinnSubentityUpdatePositionFromParent) into the tick slot at e+0x00, heap-
+ * (Halo_Follow) into the tick slot at e+0x00, heap-
  * allocates and initialises a child HUD-icon entity (stored at e+0x24, with a
  * flag byte set at child+0x1E7), then seeds this entity's screen position from
  * the stored owner (e+0x1C): worldX from owner+0x68, and 0x22 from
@@ -1105,7 +1105,7 @@ EntityCallback D_800A5D6C asm("D_800A5D6C") = (EntityCallback)PlayerStateInit_Hu
 u32 D_800A5D70 asm("D_800A5D70") = 0xFFFF0000;
 EntityCallback D_800A5D74 asm("D_800A5D74") = (EntityCallback)PlayerStateInit_HurtKnockbackUpLeft;
 u32 PlayerRespawnMarker asm("D_800A5D78") = 0xFFFF0000;
-EntityCallback PlayerRespawnFn asm("D_800A5D7C") = (EntityCallback)PlayerStateInit_ReturnToPhartHeadBody;
+EntityCallback PlayerRespawnFn asm("D_800A5D7C") = (EntityCallback)Player_BackToBody;
 u32 PlayerDeathMarker asm("D_800A5D80") = 0xFFFF0000;
 EntityCallback PlayerDeathFn asm("D_800A5D84") = (EntityCallback)PlayerState_Death;
 u32 D_800A5D88 asm("D_800A5D88") = 0xFFFF0000;
@@ -1202,7 +1202,7 @@ EntityCallback D_800A5EF0 asm("D_800A5EF0") = (EntityCallback)PlayerStateInit_La
 u32 PlayerClimbPoleFallMarker asm("D_800A5EF4") = 0xFFFF0000;
 EntityCallback PlayerClimbPoleFallFn asm("D_800A5EF8") = (EntityCallback)PlayerStateInit_ClimbPoleFall;
 u32 D_800A5EFC asm("D_800A5EFC") = 0xFFFF0000;
-EntityCallback D_800A5F00 asm("D_800A5F00") = (EntityCallback)PlayerState_UpdateTPageAndHideHalo;
+EntityCallback D_800A5F00 asm("D_800A5F00") = (EntityCallback)Player_HideGlow;
 u32 PlayerShootEndMarker asm("D_800A5F04") = 0xFFFF0000;
 EntityCallback PlayerShootEndFn asm("D_800A5F08") = (EntityCallback)PlayerState_ClearShooting;
 u32 PlayerRunFastEndMarker asm("D_800A5F0C") = 0xFFFF0000;
@@ -1243,7 +1243,7 @@ u8 D_8009C254[28] asm("D_8009C254") = {
 /* Halo/sub-entity tick: track the parent (+0x1C) — copy its render list ptr
  * (+0x58), screen X (+0x68), and Y = parent+0x6A plus the +0x3A word of the
  * parent's +0x38 quad. If flagged (+0x2C), hide the +0x24 sibling. */
-INCLUDE_ASM("build/cxx", FinnSubentityUpdatePositionFromParent); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", Halo_Follow); /* src/cxx/playst_basics.cc */
 
 /* FINN render callback: projects the entity's world position into its render
  * prim's screen coords (-camera). scale == 1.0 takes the direct path; any
@@ -1257,7 +1257,7 @@ INCLUDE_ASM("build/cxx", FinnRenderCallback_ProjectToScreen); /* src/cxx/playst_
 
 /* If entity flag +0x2C is set, dispatch g_pGameState's event FSM callback
  * (marker +0x8/0xA, fn +0xC) with eventId 3, forwarding entity+0x24 as the arg
- * and the entity as srcEntity. Same FSM-slot forwarder as DispatchGsEventOnFlag34 (the
+ * and the entity as srcEntity. Same FSM-slot forwarder as LayerSprite_RemoveWhenDone (the
  * dispatch body was mis-split as a bogus FINNCallback_DispatchToStateHandler
  * symbol; merged here). fn/then-fn pinned to $t2/$t1. */
 
@@ -1267,9 +1267,9 @@ INCLUDE_ASM("build/cxx", CreateYellowBirdEntity); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_FollowPlayerWithInterpolation); /* src/cxx/playst_follow.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubentityFollowWithDistanceCheck); /* src/cxx/yellow_bird.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_Near); /* src/cxx/yellow_bird.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubEvent_ProcessQueueOnReady); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_OnEvent); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", ClearEntityStateFlag); /* src/cxx/playst_basics.cc */
 
@@ -1279,13 +1279,13 @@ INCLUDE_ASM("build/cxx", SetEntityStateFlagWithValue); /* src/cxx/playst_basics.
  * to 0xC87CA082 (the idle sprite), and pauses the animation if the
  * paused-flag at +0x10E is not already set. Used by FINNCallback_DispatchTo
  * to put a subentity into its "frozen idle" state. */
-INCLUDE_ASM("build/cxx", FinnSubState_SetIdleSpriteAndPause); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_Rest); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubState_FaceRightAndAnimate); /* src/cxx/yellow_bird.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_Turn); /* src/cxx/yellow_bird.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubState_AnimateAndQueueIdle); /* src/cxx/yellow_bird.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_Flap); /* src/cxx/yellow_bird.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubentityDestroyCallback_Vtable0x80011784); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", PlayerBird_Destroy); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetFinnPointerSmallFlag); /* src/cxx/playst_basics.cc */
 
@@ -1293,9 +1293,9 @@ INCLUDE_ASM("build/cxx", ArmFinnPointerTargetTimer); /* src/cxx/playst_basics.cc
 
 INCLUDE_ASM("build/cxx", GetFinnPointerTarget); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubentityDestroyCallback_Vtable0x800117c4); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", LeftBody_Destroy); /* src/cxx/playst_basics.cc */
 
-INCLUDE_ASM("build/cxx", FinnSubentityDestroyCallback_Vtable0x800117e4); /* src/cxx/playst_basics.cc */
+INCLUDE_ASM("build/cxx", PoleFront_Destroy); /* src/cxx/playst_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetPlayerFireHeadsCheatFlag); /* src/cxx/playst_basics.cc */
 
@@ -1340,8 +1340,8 @@ INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_8006ed88); /* src/cxx/playst_basic
  * friendly names (forward-declared above) used by matched code earlier in the
  * file. Callbacks with non-Entity* signatures are cast to EntityCallback. */
 u32 D_800A5F64 asm("D_800A5F64") = 0xFFFF0000;
-EntityCallback D_800A5F68 asm("D_800A5F68") = (EntityCallback)FinnSubState_SetIdleSpriteAndPause;
+EntityCallback D_800A5F68 asm("D_800A5F68") = (EntityCallback)PlayerBird_Rest;
 u32 D_800A5F6C asm("D_800A5F6C") = 0xFFFF0000;
-EntityCallback D_800A5F70 asm("D_800A5F70") = (EntityCallback)FinnSubState_AnimateAndQueueIdle;
+EntityCallback D_800A5F70 asm("D_800A5F70") = (EntityCallback)PlayerBird_Flap;
 u32 D_800A5F74 asm("D_800A5F74") = 0xFFFF0000;
-EntityCallback D_800A5F78 asm("D_800A5F78") = (EntityCallback)FinnSubState_FaceRightAndAnimate;
+EntityCallback D_800A5F78 asm("D_800A5F78") = (EntityCallback)PlayerBird_Turn;

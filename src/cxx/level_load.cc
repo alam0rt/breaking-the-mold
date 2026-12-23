@@ -9,7 +9,7 @@
  * @symbol __13ResultsScreenP3PadUc  CreateResultsScreenEntity
  * @symbol __6PlayerP3PadssUc        CreatePlayerEntity
  * @symbol __13TeleporterOutssi      CreateCameraEntity
- * @symbol __10FrameDrift            InitMenuSpriteEntity
+ * @symbol __10FrameDrift            FrameDrift_Init
  * @symbol __3HudP3Pad               CreateMenuEntities
  * @symbol __6EntityUisssUc          InitEntitySprite
  * @switch InitializeAndLoadLevel jtbl_80012140

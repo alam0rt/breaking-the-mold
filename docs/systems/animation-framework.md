@@ -415,7 +415,7 @@ All setters follow the pattern: set pending field, OR flag into +0xE0, mark stat
 | FUN_8001D1C0 | 0x8001D1C0 | 0x20 | Set +0xC8 sprite ID |
 | FUN_8001D1F0 | 0x8001D1F0 | 0x820 | Set +0xC8 callback (sprite lookup) |
 | FUN_8001D218 | 0x8001D218 | 0x100 | Set +0xF5 (animation active) |
-| EntitySetRenderFlags | 0x8001D240 | 0x80 | Set +0xF4 (render flags) |
+| Entity_SetLoops | 0x8001D240 | 0x80 | Set +0xF4 (render flags) |
 
 ## Key Function Reference
 

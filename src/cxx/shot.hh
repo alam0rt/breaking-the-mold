@@ -22,9 +22,9 @@ struct Phoenix : Entity {
     Phoenix(s16 px, s16 py, u8 left, s32 scale);
     ~Phoenix();
     void Move() asm("HomingProjectile_TrackTarget");
-    void Tick() asm("EnemyAIUpdateWithRandomization");
+    void Tick() asm("Phoenix_Tick");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEvent_ClearTargetOnDestroy");
-    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandler_TokenReleaseAndQueueTick");
+    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("Phoenix_OnTurnEvent");
     void Fly() asm("PhoenixHandState_Fly");
     void Turn() asm("PhoenixHandState_Turn");
     void FindTarget() asm("FindNearestTargetEntity");
@@ -47,9 +47,9 @@ struct WillieShot : Entity {
     s16 homeX, homeY; u8 step, p105; u16 wait; /* 100 .. 106 */
     WillieShot(s16 px, s16 py, u8 left);
     ~WillieShot();
-    void Move() asm("DeathAnimationTick");
-    void Tick() asm("PlayerDeathGrowingTick");
-    void WaitTick() asm("DelayedDeathTimerTick");
+    void Move() asm("WillieShot_Move");
+    void Tick() asm("WillieShot_Tick");
+    void WaitTick() asm("WillieShot_WaitTick");
 };
 /* Circles the player until its time runs out. */
 struct HamsterShield : Entity {
@@ -102,7 +102,7 @@ struct SoftBall : Entity {
     SoftBall(s16 px, s16 py, u8 toLeft);
     ~SoftBall();
     void Move() asm("JoeHeadJoeApplyPhysicsWithBounce");
-    void Tick() asm("JoeHeadJoeTickWithTimer");
+    void Tick() asm("SoftBall_Tick");
 };
 /* The green Jump Monkey's: turns after the player. */
 struct TimedShot : Entity {
@@ -128,7 +128,7 @@ struct SlideShot : Entity {
     s16 homeX, homeY, step;                 /* 100 .. 104 */
     SlideShot(s16 px, s16 py, u8 left);
     ~SlideShot();
-    void Move() asm("BouncingProjectileTick");
+    void Move() asm("SlideShot_Move");
     void Tick() asm("EntityTickCollisionNotify");
 };
 /* Klogg's: a good one helps the player. */

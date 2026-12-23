@@ -247,27 +247,27 @@ default:
 **Code**:
 ```c
 case 0x51:
-    SetSpawnOffsetGroup1(g_pGameState, 1);  // Enable group 1
+    World_SetLeadX(g_pGameState, 1);  // Enable group 1
     player[0x1a6] = 1;
     break;
 case 0x52:
-    SetSpawnOffsetGroup2(g_pGameState, 1);  // Enable group 2
+    World_SetLeadY(g_pGameState, 1);  // Enable group 2
     player[0x1a8] = 1;
     break;
 case 0x65:
-    SetSpawnOffsetGroup1(g_pGameState, 0);  // Disable group 1
+    World_SetLeadX(g_pGameState, 0);  // Disable group 1
     player[0x1a6] = 0;
     break;
 case 0x66:
-    SetSpawnOffsetGroup2(g_pGameState, 0);  // Disable group 2
+    World_SetLeadY(g_pGameState, 0);  // Disable group 2
     player[0x1a8] = 0;
     break;
 case 0x79:
-    SetSpawnOffsetGroup1(g_pGameState, 2);  // Mode 2 for group 1
+    World_SetLeadX(g_pGameState, 2);  // Mode 2 for group 1
     player[0x1a6] = 2;
     break;
 case 0x7a:
-    SetSpawnOffsetGroup2(g_pGameState, 2);  // Mode 2 for group 2
+    World_SetLeadY(g_pGameState, 2);  // Mode 2 for group 2
     player[0x1a8] = 2;
 ```
 
@@ -570,8 +570,8 @@ const TILE_SPAWN_ZONE: int = 0x65
 | 0x8001b3f0 | CheckBoxOverlap | Bounding box overlap test |
 | 0x800245bc | CheckTriggerZoneCollision | Filter solid vs triggers |
 | 0x80024cf4 | InitTileAttributeState | Load Asset 500 data |
-| 0x80025664 | SetSpawnOffsetGroup1 | Spawn zone group 1 control |
-| 0x800256b8 | SetSpawnOffsetGroup2 | Spawn zone group 2 control |
+| 0x80025664 | World_SetLeadX | Spawn zone group 1 control |
+| 0x800256b8 | World_SetLeadY | Spawn zone group 2 control |
 | 0x8007ee6c | HandleGenericTriggerZone | Generic trigger handler |
 
 ---

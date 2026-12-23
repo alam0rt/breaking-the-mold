@@ -20,7 +20,7 @@ ELF = Path('build/SLES_010.90.elf')
 CROSS = 'mipsel-unknown-linux-gnu-'
 SOURCE = 'src/cxx/playst.cc'
 SAMPLES = ('PlayerCallback_RidingPlatformPhysics', 'PlayerCallback_WalkingOnPlatform',
-           'PlayerCallback_IdleOnPlatform')
+           'Player_StandOnPlatform')
 
 
 def identify(rom):

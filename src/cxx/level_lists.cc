@@ -2,7 +2,7 @@
  * The level's lists: what ticks, what can be hit, and what is still to be made.
  *
  * @symbol __11HiddenActor         InitPlayerEntity
- * @symbol __10PathEntityP7PathDef InitAlternateEntity
+ * @symbol __10PathEntityP7PathDef PathEntity_Init
  */
 #include "layers.hh"
 #include "effects.hh"

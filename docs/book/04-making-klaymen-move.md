@@ -332,7 +332,7 @@ chapter well enough to write it.
 |---------------|------------------|---------|
 | Airborne physics core | `PlayerCallback_FallingPhysicsMain` | `0x800650c4` |
 | Player per-frame tick | `PlayerTickCallback` | `0x8005b414` |
-| Apply position + collision | `PlayerApplyPositionWithCollision` | `0x8005a218` |
+| Apply position + collision | `Player_GroundY` | `0x8005a218` |
 | Whole-pixel X / Y position | `Entity +0x68 / +0x6A` | — |
 | **Sub-pixel** X / Y fraction (mislabelled "velocity") | `Entity +0x6C / +0x6E` | — |
 | Real velocity (16.16) X / Y | `Entity +0x114 / +0x110` | — |

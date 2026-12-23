@@ -114,7 +114,7 @@ struct HaloPickup : Pickup {
     Star *ring; u8 done;                    /* 120, 124 */
     HaloPickup(SpawnDef *d);
     ~HaloPickup();
-    void Tick() asm("CollectibleOrbTickCallback");
+    void Tick() asm("HaloPickup_Tick");
     void Place() asm("EntityRenderWithScaledPosition");
     void Flush() asm("func_8002D978");
 };
@@ -133,7 +133,7 @@ struct CheckpointFlag : Pickup {
     u8 reached, armed;                      /* 120 */
     CheckpointFlag(SpawnDef *d);
     ~CheckpointFlag();
-    void Tick() asm("CheckpointSwampTickCallback");
+    void Tick() asm("CheckpointFlag_Tick");
     void Unchecked() asm("CheckpointFlagState_Unchecked");
     void Checked() asm("CheckpointFlagState_Checked");
     void CheckFirst() asm("CheckpointFlagState_CheckFirst");
@@ -167,6 +167,6 @@ struct PresentBall : Pickup {
 struct FiveClay : Pickup {
     FiveClay(s16 px, s16 py);
     ~FiveClay();
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntitySpawnExplosionPieces");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FiveClay_OnEvent");
 };
 #endif

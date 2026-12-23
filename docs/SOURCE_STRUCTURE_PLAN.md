@@ -12,7 +12,7 @@ tags: [source, structure, plan]
 ## Current State
 
 Currently, source files are organized flatly in `src/`:
-- Individual function files (e.g., `GetAssetCount.c`, `GetLevelCount.c`)
+- Individual function files (e.g., `LevelData_MovieCount.c`, `GetLevelCount.c`)
 - Module files with INCLUDE_ASM (e.g., `StateAccessors.c`, `BLBHeaderAccessors.c`)
 - Some logical grouping exists but is inconsistent
 
@@ -31,7 +31,7 @@ src/
 │
 ├── blb/                          # BLB file handling @ 0x8007A9B0 - 0x8007B073
 │   ├── blb_header.c              # Header parsing (LoadBLBHeader @ 0x800208B0)
-│   ├── blb_accessors.c           # Generic accessors (GetAssetCount, GetLevelCount)
+│   ├── blb_accessors.c           # Generic accessors (LevelData_MovieCount, GetLevelCount)
 │   ├── level_accessors.c         # Level-specific (StateAccessors.c @ 0x8007A9B0-0x8007ABCB)
 │   ├── movie_accessors.c         # Movie-specific (BLBHeaderAccessors.c @ 0x8007AE14-0x8007B073)
 │   ├── credits_accessors.c       # Credits-specific (CreditsAccessors.c @ 0x8007ABCC-0x8007AE13)

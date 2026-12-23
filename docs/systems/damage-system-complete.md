@@ -289,7 +289,7 @@ if (ProjectileHitsEnemy(projectile, enemy)) {
 |---------|---------------|----------|
 | 0x8006c0d8 | UniverseEnemaActivate | Activation callback |
 | 0x8006c278 | UniverseEnemaKillAllEnemies | Kill phase callback |
-| 0x80022f24 | SendMessageToPlayerVariant | Broadcast message |
+| 0x80022f24 | GameState_SendToAll | Broadcast message |
 
 ### Activation Flow (Verified)
 
@@ -297,7 +297,7 @@ if (ProjectileHitsEnemy(projectile, enemy)) {
 // Phase 1: UniverseEnemaActivate @ 0x8006c0d8
 void UniverseEnemaActivate(Entity* player) {
     // Broadcast message 0x1018 to all entities
-    SendMessageToPlayerVariant(g_pGameState, 0x40, 0x1018, 0, player);
+    GameState_SendToAll(g_pGameState, 0x40, 0x1018, 0, player);
     
     // Set screen effect flag
     *(g_pGameState + 0x149) = 1;

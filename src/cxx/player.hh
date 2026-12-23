@@ -99,8 +99,8 @@ struct Player : Entity {
     void IdleTick() asm("PlayerState_IdleRandom");
     /* events; the Clip ones also go on to the queued state when the animation ends */
     s32 OnZoneTrigger(u16 ev, s32 arg, Entity *from) asm("PlayerEvent_ZoneTriggerHandler");
-    s32 OnStunned(u16 ev, s32 arg, Entity *from) asm("PlayerEvent_ZoneTriggerHandlerAlt");
-    s32 OnClipEnd(u16 ev, s32 arg, Entity *from) asm("PlayerEvent_ZoneTriggerHandlerV2");
+    s32 OnStunned(u16 ev, s32 arg, Entity *from) asm("Player_OnStunned");
+    s32 OnClipEnd(u16 ev, s32 arg, Entity *from) asm("Player_OnClipEnd");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlayerEntityEventHandler");
     s32 OnEventClip(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_EventHandlerWithQueue");
     s32 OnAirEvent(u16 ev, s32 arg, Entity *from) asm("PlayerEntityCollisionHandler");
@@ -108,7 +108,7 @@ struct Player : Entity {
     s32 OnPoleEvent(u16 ev, s32 arg, Entity *from) asm("PlayerEntityEventHandlerAlt");
     s32 OnPoleEventClip(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_EventHandlerAltWithQueue");
     s32 OnBounce(u16 ev, s32 arg, Entity *from) asm("PlayerBounceCallback");
-    s32 OnFrame(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_AnimFrameParticleHandler");
+    s32 OnFrame(u16 ev, s32 arg, Entity *from) asm("Player_OnFrame");
     s32 OnChuteClose(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_ChuteCloseEventHandler");
     s32 OnPoleFall(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_ClimbPoleFallEventHandler");
     s32 OnDead(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_DeathDebrisSpawner");
@@ -123,7 +123,7 @@ struct Player : Entity {
     /* input */
     void IdleInput() asm("PlayerCallback_IdleInputHandler");
     void AirInput() asm("PlayerCallback_JumpInputAndCounters");
-    void JumpInput() asm("PlayerCallback_JumpTickHandler");
+    void JumpInput() asm("Player_JumpInput");
     void PoleInput() asm("PlayerCallback_ClimbPoleInputHandler");
     void PoleMoveInput() asm("PlayerCallback_ClimbPoleMoveInputHandler");
     void DebugInput() asm("PlayerCallback_DebugCameraInput");
@@ -133,13 +133,13 @@ struct Player : Entity {
     void RunInput() asm("PlayerCallback_RunInputHandler");
     void RunStartInput() asm("PlayerCallback_RunStartInputHandler");
     u8 UsePowerup() asm("TryActivatePowerup");
-    void NoPowerup() asm("PlayerPlaySoundOnDirectionInput");
+    void NoPowerup() asm("Player_NoPowerup");
     /* movement */
     void AirMove() asm("PlayerCallback_FallingPhysicsMain");
     void GroundMove() asm("PlayerCallback_HandleMovementAndCollision");
     void WalkMove() asm("PlayerCallback_WalkingCollisionHandler");
     void WallMove() asm("PlayerCallback_HorizontalWallCollision");
-    void StandOnPlatform() asm("PlayerCallback_IdleOnPlatform");
+    void StandOnPlatform() asm("Player_StandOnPlatform");
     void WalkOnPlatform() asm("PlayerCallback_WalkingOnPlatform");
     void RidePlatform() asm("PlayerCallback_RidingPlatformPhysics");
     void FollowPlatform() asm("PlayerCallback_PlatformFollowUpdate");
@@ -152,7 +152,7 @@ struct Player : Entity {
     s32 Headroom41() asm("CheckCollisionAbove41");
     s32 OnPoleTile() asm("CheckCollisionBelow1");
     u8 IsSolidTile(u8 tile) asm("IsNonzeroAndBelow60");
-    void LetGoOfPlatform() asm("PlayerNotifyEntityRelease");
+    void LetGoOfPlatform() asm("Player_LetGoOfPlatform");
     void PushedBy(Entity *enemy, s32 speed) asm("CheckPlayerHitByEnemy");
     s32 HurtBy(Entity *enemy) asm("PlayerProcessEnemyHit");
     /* states: standing and running */
@@ -229,7 +229,7 @@ struct Player : Entity {
     void PhoenixHand() asm("PlayerStateInit_PhoenixHand");
     void PhartHead() asm("PlayerStateInit_PhartHead");
     void PhartHeadDone() asm("PlayerState_PhartHeadComplete");
-    void BackToBody() asm("PlayerStateInit_ReturnToPhartHeadBody");
+    void BackToBody() asm("Player_BackToBody");
     void UniverseEnema() asm("UniverseEnemaActivate");
     void KillAllEnemies() asm("UniverseEnemaKillAllEnemies");
     void ShowGlow() asm("SpawnUniverseEnemaGlow");
@@ -253,14 +253,14 @@ struct Player : Entity {
     void LetGoOfPole() asm("PlayerState_RemoveAttachedEntity");
     void NormalHitbox() asm("PlayerCallback_RestoreNormalHitbox");
     void IdleHandlers() asm("PlayerCallback_SetIdleStateCallbacks");
-    void HideGlow() asm("PlayerState_UpdateTPageAndHideHalo");
+    void HideGlow() asm("Player_HideGlow");
     /* the rest */
     void Setup(TickFn t, EventFn e, TickFn i, TickFn r, u32 image) asm("PlayerSetupCallbacksAndSprite");
     void Shrink() asm("PlayerEnterShrinkZone");
     void Unshrink() asm("PlayerExitShrinkZone");
-    void ShowAttached(u32 sprite) asm("SpawnPlayerColoredParticle");
-    void ShowDust(u8 sound) asm("SpawnPlayerDeathEffect");
-    void RandomTint() asm("ApplyRandomRGBEffect");
+    void ShowAttached(u32 sprite) asm("Player_ShowAttached");
+    void ShowDust(u8 sound) asm("Player_ShowDust");
+    void RandomTint() asm("Player_RandomTint");
     void SetTintTo(u8 r, u8 g, u8 b) asm("SetPlayerCurrentRGB");
     void GetTint(u8 *r, u8 *g, u8 *b) asm("GetPlayerCurrentRGB");
     void SetInputTo(TickFn input) asm("SetFinnPairValue");
@@ -269,8 +269,8 @@ struct Player : Entity {
     void FireHeadsCheat() asm("SetPlayerFireHeadsCheatFlag");
     void AfterimagesCheat() asm("SetPlayerParticleFlag");
     void TinyCheat() asm("SetPlayerShrinkFlag");
-    s16 GroundY(u8 tile, s16 px, s16 py) asm("PlayerApplyPositionWithCollision");
-    u8 NearGround(u8 tile, s16 px, s16 py, s16 at) asm("IsEntityNearSoundTrigger");
+    s16 GroundY(u8 tile, s16 px, s16 py) asm("Player_GroundY");
+    u8 NearGround(u8 tile, s16 px, s16 py, s16 at) asm("Player_NearGround");
     s16 SnapY(s16 v) asm("TransformYCoordWithScaleSnapped");
     s16 SnapDownX(s16 v) asm("TransformXCoordWithScale");
     s16 SnapUpX(s16 v) asm("TransformXCoordWithScaleSnapped");

@@ -63,7 +63,7 @@ Each boss and sub-entity has a vtable pointer at entity+0x18:
 | `BossHPBarTickCallback` | 0x8004992c | HP bar HUD update |
 | `BossCollision_SpawnDebrisAndLayers` | 0x800734fc | Death explosion effects |
 | `CreateResultsScreenEntity` | 0x80078200 | Results/ending screen builder (formerly "boss player setup" - body disproved: password display, tally HUD, credits ticks) |
-| `EntityEventHandler_SetFlag0x110` | 0x80043ef0 | Set entity flag on event 0x1009 |
+| `ElectroBeam_OnEvent` | 0x80043ef0 | Set entity flag on event 0x1009 |
 | `EntityMoveHorizontalByFacing` | 0x8004f8ac | Simple ±10 pixel horizontal move |
 | `GenericEntityDestroyCallback` | 0x8004faf4 | Generic entity destroy (vtable 0x800115a8) |
 
@@ -90,7 +90,7 @@ Complex platform-based boss. Creates 6 rotating platforms that the player must r
 |----------|---------|---------|
 | `InitMonkeyMageBoss` | 0x80047fb8 | Initialize boss and sub-entities |
 | `EntityType071_MonkeyMageBoss_Init` | 0x80080fec | Entity type dispatch entry |
-| `MonkeyMageDeathCallback` | 0x8004ec7c | Death state handler |
+| `Klogg_Beaten` | 0x8004ec7c | Death state handler |
 | `MonkeyMageDestroyCallback` | 0x8004ec9c | Cleanup main entity |
 | `MonkeyMagePartDestroyCallback` | 0x8004edcc | Cleanup boss part |
 | `MonkeyMagePlatformDestroyCallback` | 0x8004ee30 | Cleanup platforms |
@@ -226,10 +226,10 @@ Final boss with butt-bounce damage mechanic. Uses position-based attack patterns
 |----------|---------|---------|
 | `InitKloggBoss` | 0x8004d88c | Initialize boss entity |
 | `EntityType103_Klogg_Init` | 0x800811ac | Entity type dispatch entry |
-| `InitMonkeyMageLightningEntity` | 0x80047288 | Monkey Mage lightning overlay setup (not Klogg) |
+| `Staff_Init` | 0x80047288 | Monkey Mage lightning overlay setup (not Klogg) |
 | `MonkeyMageIdleEventHandler` | 0x80048ab0 | Monkey Mage idle event handler; counts 5 idle loops before attacking (not Klogg) |
 | `MonkeyMageState_Attack` | 0x80048e2c | Monkey Mage attack state (not Klogg) |
-| `KloggDeathCallback` | 0x8004d860 | Death state handler |
+| `JoeHeadJoe_Beaten` | 0x8004d860 | Death state handler |
 | `KloggDestroyCallback` | 0x8004da64 | Entity cleanup |
 | `KloggUpdateWithSound` | 0x8004dd30 | Update with sound panning |
 | `KloggUpdateWithTimer` | 0x8004dd7c | Update with timer countdown |

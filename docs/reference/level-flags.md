@@ -62,7 +62,7 @@ Based on flags 0x0080 and 0x0008:
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `GetLevelFlags` | 0x8007b47c | Returns TileHeader+0x18 |
-| `GetLevelDebugFlag` | 0x80082748 | Returns (flags >> 15) - bit 15 |
+| `GameState_HasSplashes` | 0x80082748 | Returns (flags >> 15) - bit 15 |
 | `GetLevelShowHUDFlag` | 0x8008276c | Returns (flags >> 14) & 1 - bit 14 |
 | `GetLevelAutoScrollFlag` | 0x80082818 | Returns (flags >> 11) & 1 - bit 11 |
 | `IsNormalPlatformLevel` | 0x8008200c | True if no special player flags |
@@ -82,7 +82,7 @@ Used by cheat system to restrict RGB effects to normal platformer levels.
 ## Cheat Restrictions
 
 Cheats 0x10, 0x11, 0x14, 0x15 call `IsNormalPlatformLevel` before applying effects:
-- **Cheat 0x10**: `ApplyRandomRGBEffect` - random tint on player
+- **Cheat 0x10**: `Player_RandomTint` - random tint on player
 - **Cheat 0x11**: Sets `player_entity_alt[0x1AF] = 1`
 - **Cheat 0x14**: Sets `player_entity_alt[0x1B0] = 1`
 - **Cheat 0x15**: Sets `player_entity_alt[0x1B1] = 1`

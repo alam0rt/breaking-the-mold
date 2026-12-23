@@ -247,7 +247,7 @@ void InitMenuStage2(int menuEntity) {
 **Color Table**: DAT_8009cbac/ad/ae (RGB arrays)
 
 ```c
-void UpdateBackgroundColor(void) {
+void OptionsMenu_ApplyControls(void) {
     int index = null_00h_800a6042 * 3;  // Current color index
     g_DefaultBGColorB = (&DAT_8009cbac)[index];  // Blue
     g_DefaultBGColorR = (&DAT_8009cbad)[index];  // Red

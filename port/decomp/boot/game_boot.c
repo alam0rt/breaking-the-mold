@@ -105,8 +105,8 @@ extern void initPlayerState(void *state);
 extern void InitGameState(void *gs, void *input);
 extern u8   GetLevelCount(void *ctx);
 extern void *getLevelName(void *ctx, u8 index);
-extern u8   GetAssetCount(void *ctx);
-extern void *GetMovieEntryByIndex(void *ctx, u8 index);
+extern u8   LevelData_MovieCount(void *ctx);
+extern void *LevelData_MovieId(void *ctx, u8 index);
 
 extern void TickCDStreamBuffer(void);
 extern u_long PadRead(int id);
@@ -157,7 +157,7 @@ void port_game_boot_init(void) {
 
     g_pGameState = (GameState *)g_GameStateBase;
     /* PSX static-ctor equivalent: installs the GameState vtable (D_80012100)
-     * at gs+0x18. Its +0x1C slot is EntityRemoval, the frame loop's
+     * at gs+0x18. Its +0x1C slot is World_Flush, the frame loop's
      * post-render pass that flushes dirty entity textures/CLUTs to VRAM --
      * without this, entity sprites never upload and render invisible. */
     ConstructStaticGameState();
@@ -194,9 +194,9 @@ void port_game_boot_init(void) {
         g_TotalMenuItems++;
         D_800A60BC++;
     }
-    for (i = 0; (u8)i < GetAssetCount(ctx); i++) {
+    for (i = 0; (u8)i < LevelData_MovieCount(ctx); i++) {
         g_DebugMenuItemNames[g_TotalMenuItems] =
-            (char *)GetMovieEntryByIndex(ctx, (u8)i);
+            (char *)LevelData_MovieId(ctx, (u8)i);
         g_TotalMenuItems++;
         D_800A60BE++;
     }

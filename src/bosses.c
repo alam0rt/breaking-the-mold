@@ -41,11 +41,11 @@ extern void KloggState_Hit();
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
  * an empty slot skips just this notification, not the rest of removal. */
 
-INCLUDE_ASM("build/cxx", InitBackgroundParticleEmitter); /* src/cxx/monkey_mage.cc */
+INCLUDE_ASM("build/cxx", DeathSmoke_Init); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("build/cxx", ParticleEmitterTickCallback); /* src/cxx/monkey_mage.cc */
+INCLUDE_ASM("build/cxx", DeathSmoke_Tick); /* src/cxx/monkey_mage.cc */
 
-INCLUDE_ASM("build/cxx", EntitySetReadyFlag); /* src/cxx/bosses_basics.cc */
+INCLUDE_ASM("build/cxx", DeathSmoke_OnEvent); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/boss_make.cc */
 
@@ -102,7 +102,7 @@ u32 D_800A5B58[2] asm("D_800A5B58") = {0x32444E45, 0x00000000};
 /* gp_rel sdata: strong initialized defs live in the address-ordered block at the
  * end of this file (sdata-under-split Phase 4). These are forward declarations. */
 
-INCLUDE_ASM("build/cxx", InitMonkeyMageLightningEntity); /* src/cxx/boss_make.cc */
+INCLUDE_ASM("build/cxx", Staff_Init); /* src/cxx/boss_make.cc */
 
 /* Standard entity tick + ready-flag check: when +0x101 is set, notify the
  * GameState event FSM (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg
@@ -181,7 +181,7 @@ INCLUDE_ASM("build/cxx", MonkeyMageState_FallFront); /* src/cxx/monkey_mage.cc *
 
 INCLUDE_ASM("build/cxx", MonkeyMageState_DeathEnd); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("build/cxx", EntitySwapChildPointer); /* src/cxx/monkey_mage.cc */
+INCLUDE_ASM("build/cxx", MonkeyMage_TakeSkull); /* src/cxx/monkey_mage.cc */
 
 INCLUDE_ASM("build/cxx", InitBonusItemEntity); /* src/cxx/boss_make.cc */
 
@@ -236,7 +236,7 @@ INCLUDE_ASM("build/cxx", GlennYntisState_Hit1); /* src/cxx/bosses_basics.cc */
 INCLUDE_ASM("build/cxx", HazardStopSoundAlt); /* src/cxx/bosses_basics.cc */
 
 /* GlennYntis second hit reaction (SQ_BOSS_YNT_HIT_2): installs the attack
- * event handler on +0x08, CollectibleTickCallback on the tick slot, sets
+ * event handler on +0x08, Enemy_Tick on the tick slot, sets
  * the active sprite (0x407801DC), clears the attack-counter and phase
  * timer (+0x111/+0x112), then queues GlennYntisSetPhaseFromHP on the
  * queued-state slot. */
@@ -259,7 +259,7 @@ INCLUDE_ASM("build/cxx", HazardSelectRandomBehavior); /* src/cxx/bosses_basics.c
 INCLUDE_ASM("build/cxx", GlennYntisSelectRandomAnimState); /* src/cxx/bosses_basics.cc */
 
 /* Glenn Yntis boss "idle anim" state: installs the attack event handler
- * on the event slot (+0x08) and CollectibleTickCallback on the tick slot
+ * on the event slot (+0x08) and Enemy_Tick on the tick slot
  * (+0x00), switches sprite to 0x2D688254 (boss idle frame), and clears
  * the +0x111 active-timer byte. Called by GlennYntisSelectRandomAnimState
  * when the idle animation is picked. */
@@ -357,8 +357,8 @@ INCLUDE_ASM("build/cxx", GlennYntisVictoryCallback); /* src/cxx/bosses_basics.cc
  *  Companion entities:
  *    - The shriney-styled sound-emitting CLAYBALL (entity type 0x5D) shares
  *      a name prefix but is implemented in clayball.c
- *      (InitBonusClayballEntity / ShrineyGuardSoundUpdateTick /
- *       ShrineyGuardEventWithSound / ShrineyGuardDestroyWithSoundCleanup).
+ *      (TimedSwitch_Init / TimedSwitch_Tick /
+ *       TimedSwitch_OnEvent / ShrineyGuardDestroyWithSoundCleanup).
  *      It is the audio-driven rolling variant the boss summons; it manages
  *      its own SPU voices and is NOT the boss entity itself.
  *
@@ -405,7 +405,7 @@ INCLUDE_ASM("build/cxx", ShrineyGuardStunTickCallback); /* src/cxx/bosses_basics
  *   event 0x0001 (script triggers) — fires several arg2-keyed magic
  *     constants:
  *       FE_START_PROJECTILE (0x400B43A0) → spawn a directional projectile via
- *                    InitDirectionalPositionEntity (X offset ±0x38 based
+ *                    SlideShot_Init (X offset ±0x38 based
  *                    on facing +0x74).
  *       FE_SCREEN_SHAKE (0x18443181) → write GS+0x11A = 0x14 (intro/cinematic flag).
  *       FE_START_FADE (0x46384180) → clear GS.level_active + spawn a fade-overlay entity
@@ -534,7 +534,7 @@ INCLUDE_ASM("build/cxx", ShrineyGuardStartLoopingAttackState); /* src/cxx/boss_s
  * g_pGameState[+0x19D] = entity[+0x110] (the destination-level number
  * cached at init), sets readyFlag (+0x10C) = 2 (death lockout), installs
  * ShrineyGuardActiveEventHandler + EnemyUpdateWithCollisionAndDeath,
- * EntitySetRenderFlags(e, 0) to drop visibility, and queues
+ * Entity_SetLoops(e, 0) to drop visibility, and queues
  * ShrineyGuardDeathCallback on +0x98 so the next queued-state dispatch
  * actually triggers the level transition. */
 INCLUDE_ASM("build/cxx", ShrineyGuardDeathState); /* src/cxx/boss_states.cc */
@@ -595,7 +595,7 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeState_Attack2); /* src/cxx/bosses_basics.cc *
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeDeathAnimState); /* src/cxx/boss_states.cc */
 
-INCLUDE_ASM("build/cxx", KloggDeathCallback); /* src/cxx/bosses_basics.cc */
+INCLUDE_ASM("build/cxx", JoeHeadJoe_Beaten); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitKloggBoss); /* src/cxx/boss_make.cc */
 
@@ -625,7 +625,7 @@ INCLUDE_ASM("build/cxx", KloggState_Hit); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", KloggDefeatState); /* src/cxx/boss_states.cc */
 
-INCLUDE_ASM("build/cxx", MonkeyMageDeathCallback); /* src/cxx/bosses_basics.cc */
+INCLUDE_ASM("build/cxx", Klogg_Beaten); /* src/cxx/bosses_basics.cc */
 
 INCLUDE_ASM("build/cxx", MonkeyMageDestroyCallback); /* src/cxx/bosses.cc */
 

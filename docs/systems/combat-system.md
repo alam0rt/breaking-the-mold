@@ -79,7 +79,7 @@ if (player->invincibilityTimer != 0) return;             // +0x128: ignore the h
 if (g_pPlayerState->powerup_flags & 1)                   // Halo
     EntitySetState(player, <knockback state by side>);   // ends in PlayerStateInit_Hurt
 else if (player->phartHeadTimer != 0)                    // +0x144: Phart Head run
-    EntitySetState(player, PlayerStateInit_ReturnToPhartHeadBody);
+    EntitySetState(player, Player_BackToBody);
 else
     EntitySetState(player, PlayerState_Death);
 ```
@@ -432,7 +432,7 @@ case 0x2A:  // Death zone
 graph TD
     Normal[Normal play]
     Hurt[PlayerStateInit_Hurt]
-    Body[PlayerStateInit_ReturnToPhartHeadBody]
+    Body[Player_BackToBody]
     Death[PlayerState_Death]
     Respawn[RespawnAfterDeath]
 
@@ -583,7 +583,7 @@ if (entity[0x16] == 0x8000) {
 ### Low Priority
 
 9. ~~**Enemy damage response**~~ - ✅ RESOLVED: KloggEventHandler @ 0x8004ddf0
-10. ~~**Enemy death animations**~~ - ✅ RESOLVED: JumpMonkey2State_JumpB @ 0x8003defc
+10. ~~**Enemy death animations**~~ - ✅ RESOLVED: HoleMonkey_Land @ 0x8003defc
 
 ---
 

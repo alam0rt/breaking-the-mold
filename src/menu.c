@@ -203,7 +203,7 @@ INCLUDE_ASM("build/cxx", MenuActivateButtonWithReset); /* src/cxx/menu.cc */
 /* MISLABELED -- nothing to do with Finn. This is the "deactivate" method of the
  * button whose "activate" is MenuActivateButtonWithReset: it clears the highlight's
  * event callback, returns it to its idle sprite and shows the button again. */
-INCLUDE_ASM("build/cxx", FINN_ClearSubentityState); /* src/cxx/menu.cc */
+INCLUDE_ASM("build/cxx", PageButton_Deselect); /* src/cxx/menu.cc */
 
 /* Conditional select-SFX helper. If entity+0x108 (the type byte set by
  * InitMenuPasswordButton) is nonzero, calls
@@ -238,7 +238,7 @@ INCLUDE_ASM("build/cxx", InitMenuLevelSelectButton); /* src/cxx/menu.cc */
  * separate from the +0x114 level-icon set up at init.) */
 INCLUDE_ASM("build/cxx", MenuActivateLevelSelectButton); /* src/cxx/menu.cc */
 
-/* Level-select deactivate -- byte-identical to FINN_ClearSubentityState:
+/* Level-select deactivate -- byte-identical to PageButton_Deselect:
  * clears parent+0x104, zeroes the highlight child's event-callback
  * pair, switches to idle sprite SPR_MENU_HIGHLIGHT_IDLE, and re-shows the +0x34
  * sub-entity (+0x0A=1). */
@@ -282,7 +282,7 @@ INCLUDE_ASM("build/cxx", InitMenuSkullIconButton); /* src/cxx/menu.cc */
 INCLUDE_ASM("build/cxx", MenuActivateSkullIconButton); /* src/cxx/menu.cc */
 
 /* Skull-icon deactivate -- byte-identical to MenuDeactivateLevelSelectButton
- * / FINN_ClearSubentityState: clears parent+0x104, zeros the highlight
+ * / PageButton_Deselect: clears parent+0x104, zeros the highlight
  * child's event-callback pair, switches to idle sprite SPR_MENU_HIGHLIGHT_IDLE, and
  * re-shows the +0x34 sub-entity (+0x0A=1). */
 INCLUDE_ASM("build/cxx", MenuDeactivateSkullIconButton); /* src/cxx/menu.cc */

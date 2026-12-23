@@ -10,7 +10,7 @@
  * @symbol _vt.5Enemy                 D_80010DE4
  * @symbol _._9EatMonkey              EntityDestroyCallback_Vt80010DE4
  * @symbol __5EnemyP8SpawnDefUi       InitCollectibleEntityFromSpawn
- * @symbol __5EnemyP8SpawnDefPUi      CreateCollectibleFromSpawn
+ * @symbol __5EnemyP8SpawnDefPUi      Enemy_Init
  * @symbol __5EnemyUiss               InitCollectibleEntityDirect
  * @symbol __5EnemyPUiss              CreateCollectibleAtPosition
  * @symbol _vt.9PathEnemy             D_80010DA4
@@ -38,12 +38,12 @@
  * @symbol _._10JumpMonkey            EntityDestroyCallback_Vt80010DE4_800412f8
  * @symbol _._6Walker                 EntityDestroyCallback_Vt80010DE4_8004135c
  * @symbol _._5Enemy                  EntityDestroyCallback_Vt80010DE4_800413c0
- * @const EnemyStartMovingWithSound D_800A5A68
+ * @const PathEnemy_Recover D_800A5A68
  * @const JumpMonkeyState_Jump D_800A5A78
  * @const JumpMonkeyState_Idle D_800A5A80
- * @const JumpMonkey2State_Idle D_800A5A88
- * @const JumpMonkey2State_JumpB D_800A5A90
- * @const EntitySetFacingRight D_800A5AD0
+ * @const HoleMonkey_Idle D_800A5A88
+ * @const HoleMonkey_Land D_800A5A90
+ * @const EatMonkey_Turn D_800A5AD0
  */
 #include "game.hh"
 #include "asset_names.hh"

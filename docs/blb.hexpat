@@ -486,7 +486,7 @@ struct TileHeader {
     
     // Field 0x1E: Entity Count (VERIFIED 2026-01-11)
     // - Matches Asset 501 (entities) byte size / 24 exactly for all levels
-    // - Read by GetEntityCount (0x8007b7a8), used by LoadEntitiesFromAsset501 (0x80024dc4)
+    // - Read by GetEntityCount (0x8007b7a8), used by GameState_LoadObjects (0x80024dc4)
     u16 entity_count [[name("Entity Count"), comment("Number of entities in Asset 501"), color("FF8080")]];
     
     // Field 0x20: World/Area Index (VERIFIED 2026-01-13)

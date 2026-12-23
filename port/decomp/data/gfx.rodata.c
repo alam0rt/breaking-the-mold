@@ -26,7 +26,6 @@ extern char EntityDestructor_Type3[];
 extern char EntityDestructor_Type4[];
 extern char EntityDestructor_Type5[];
 extern char EntityDestructor_Type6_Simple[];
-extern char EntityRemoval[];
 extern char FreeResourceType4[];
 extern char FreeTextureResource[];
 extern char FreeWithCallback[];
@@ -35,6 +34,7 @@ extern char GameStateEmpty2[];
 extern char MenuEntityDestroyCallback[];
 extern char NopStub_800207d4[];
 extern char NopStub_800207dc[];
+extern char Placed_Place[];
 extern char RenderSpriteOrScaledQuad[];
 extern char RenderTilemapLayerWithScroll[];
 extern char RenderTilemapPrimitivesWithBounds[];
@@ -43,8 +43,8 @@ extern char SubmitPrimitiveBufferToGPU[];
 extern char TriggerFadeTransition[];
 extern char UpdateEntityRender[];
 extern char UpdateEntityScreenPosition[];
-extern char UpdateParallaxLayerPosition[];
 extern char UploadEntityTextureIfDirty[];
+extern char World_Flush[];
 extern char func_80018D4C[];
 extern char func_8001B344[];
 extern char func_8002C794[];
@@ -177,7 +177,7 @@ void *g_EntityVtable_PartialDestroy[8] = {
     0,
     (void *)FreeWithCallback,
     0,
-    (void *)UpdateParallaxLayerPosition,
+    (void *)Placed_Place,
     0,
     (void *)func_8001B344
 };
@@ -212,7 +212,7 @@ void *g_EntityVtable_SimpleDestruct[8] = {
     0,
     (void *)GameStateEmpty2,
     0,
-    (void *)EntityRemoval
+    (void *)World_Flush
 };
 
 void *g_EntityVtable_LevelDestroy[8] = {

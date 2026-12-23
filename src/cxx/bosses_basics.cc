@@ -52,7 +52,7 @@ void JoeHeadJoeCheckPlayerInAttackRange(Entity *e);
     e->SetLastByCue(CUE_LOOP_END); \
     e->SetFrame(0)
 
-extern "C" s32 EntitySetReadyFlag(Shield *e, u16 ev) {
+extern "C" s32 DeathSmoke_OnEvent(Shield *e, u16 ev) {
     if (ev == EV_ANIM_END) e->off = 1;
     return 0;
 }

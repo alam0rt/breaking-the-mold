@@ -1,7 +1,7 @@
 /*
  * The bomber follows a path while it drifts to the right.
  *
- * @symbol __8FallShotsss InitSimpleParameterEntity
+ * @symbol __8FallShotsss FallShot_Init
  */
 #include "game.hh"
 #include "asset_names.hh"

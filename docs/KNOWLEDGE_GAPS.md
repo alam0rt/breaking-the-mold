@@ -260,7 +260,7 @@ void CLUTPaletteCycleTickCallback(Entity* e) {
 
 **Key Functions:**
 - `CalculateParallaxXOffset` @ 0x8001a304 - X offset with divisor
-- `UpdateParallaxLayerPosition` @ 0x8001ab14 - Full X/Y parallax update
+- `Placed_Place` @ 0x8001ab14 - Full X/Y parallax update
 - `UpdateParallaxScrollWithWrap_Standard/Medium/Small` @ 0x8001eeec/0x8001f368/0x8001f778
 
 **Parallax Divisor System (16.16 Fixed-Point):**
@@ -315,7 +315,7 @@ corrected here against `symbol_addrs.txt`.
 **Status**: 🔴 OPEN — the dominant present-day gap  
 **Ground truth (2026-06-29)**: ~731 functions are still `INCLUDE_ASM` stubs (named in
 `asm/nonmatchings/`, not yet matched in C). Many are per-entity tick/state callbacks
-(e.g. `WalkerIdleTick`, `CollectibleTickCallback`, `BossHPBarTickCallback`,
+(e.g. `WalkerIdleTick`, `Enemy_Tick`, `BossHPBarTickCallback`,
 `DebrisParticlePhysicsTick`). A symbol being **named** in `symbol_addrs.txt` or
 referenced in docs does **not** mean the function is decompiled/matched.
 

@@ -5,7 +5,7 @@
  * @symbol __6EntityPUisss            InitEntityWithSprite
  * @symbol __10EntityBases            InitMenuEntityWithVtable
  * @symbol _vt.5Enemy                 D_80010DE4
- * @symbol __6WalkerP8SpawnDefPUiUcUc CreateCollectibleWithFlags
+ * @symbol __6WalkerP8SpawnDefPUiUcUc Walker_Init
  * @symbol _vt.6Walker                D_80010DC4
  * @symbol __10HoverRobotP8SpawnDef   InitHoverRobot
  * @symbol _vt.10HoverRobot           D_80010C44
@@ -17,15 +17,15 @@
  * @symbol _vt.9EatMonkey             D_80010C84
  * @symbol __11HeadShooterP8SpawnDef  InitHeadShooterMonkey
  * @symbol _vt.11HeadShooter          D_80010D24
- * @symbol __12EnemySpawnerP8SpawnDef InitTimerBasedMenuEntity
+ * @symbol __12EnemySpawnerP8SpawnDef EnemySpawner_Init
  * @symbol _vt.12EnemySpawner         D_80010D04
  * @symbol __10PathHazardP8SpawnDef   InitPathFollowingHazard
  * @symbol _vt.10PathHazard           D_80010CE4
- * @switch CreateCollectibleWithFlags    jtbl_80010E24
- * @const StartAnimSequence4A            D_800A5A50
- * @const StartAnimSequence4B            D_800A5A58
- * @const StartAnimSequence4C            D_800A5A60
- * @const EnemyEnterSoundEmitterState    D_800A5A70
+ * @switch Walker_Init    jtbl_80010E24
+ * @const Walker_WalkA            D_800A5A50
+ * @const Walker_WalkB            D_800A5A58
+ * @const Walker_WalkC            D_800A5A60
+ * @const PathEnemy_Turn    D_800A5A70
  * @const HeadShooterMonkeyState_ShootFirst D_800A5AB0
  * @const PokeMonkeyState_Poke           D_800A5AB8
  * @const PokeMonkeyState_Idle           D_800A5AC0

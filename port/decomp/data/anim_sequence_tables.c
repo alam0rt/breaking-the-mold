@@ -10,7 +10,7 @@
  * Transcribed word-for-word from asm/data/8BE34.data.s. Without strong
  * definitions the weak-zero fallbacks in _autoglobals.c make the first
  * dispatch a jump through a NULL pointer -- that was the level-18 boot
- * segfault (InitFloatingPlatformEntity -> StartAnimSequence13Frames).
+ * segfault (SmallBird_Init -> SmallBird_WalkA).
  *
  * Same shape and rationale as entity_callback_table.c: markers stay scalar
  * bit patterns, fn symbols bind to converted-or-weak-stub bodies.
@@ -19,8 +19,8 @@ extern char SmallBirdState_RunDelay1[];
 extern char SmallBirdState_RunDelay2[];
 extern char SmallBirdState_RunDelay3[];
 extern char SmallBirdState_Turn[];
-extern char StartAnimSequence7Frames[];
-extern char StartAnimSequence13Frames[];
+extern char SmallBird_WalkB[];
+extern char SmallBird_WalkA[];
 
 void *D_8009B7A4[14] = {   /* 7-step item reveal */
     (void *)0xFFFF0000, (void *)SmallBirdState_RunDelay1,
@@ -29,7 +29,7 @@ void *D_8009B7A4[14] = {   /* 7-step item reveal */
     (void *)0xFFFF0000, (void *)SmallBirdState_Turn,
     (void *)0xFFFF0000, (void *)SmallBirdState_RunDelay3,
     (void *)0xFFFF0000, (void *)SmallBirdState_Turn,
-    (void *)0xFFFF0000, (void *)StartAnimSequence7Frames,
+    (void *)0xFFFF0000, (void *)SmallBird_WalkB,
 };
 
 void *D_8009B7DC[26] = {   /* 13-step item reveal */
@@ -45,5 +45,5 @@ void *D_8009B7DC[26] = {   /* 13-step item reveal */
     (void *)0xFFFF0000, (void *)SmallBirdState_Turn,
     (void *)0xFFFF0000, (void *)SmallBirdState_RunDelay1,
     (void *)0xFFFF0000, (void *)SmallBirdState_Turn,
-    (void *)0xFFFF0000, (void *)StartAnimSequence13Frames,
+    (void *)0xFFFF0000, (void *)SmallBird_WalkA,
 };

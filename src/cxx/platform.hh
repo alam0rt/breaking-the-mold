@@ -44,14 +44,14 @@ struct StepPlatform : Platform {
     void DropTick() asm("PathFollowerTickWithOffscreenCheck");
     void Move() asm("CircularPlatformUpdatePath");
     void Drop() asm("PathFollowerApplyFallVelocity");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardEventHandler");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StepPlatform_OnEvent");
 };
 /* The Monkey Mage's skulls: six that circle in two rings of three. */
 struct RingPlatform : Platform {
     Entity *centre, *rider; u8 index;       /* 124, 128, 12C */
     RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i);
     ~RingPlatform();
-    void Tick() asm("ClayballTickWithParticleSpawn");
+    void Tick() asm("RingPlatform_Tick");
     void Move() asm("CircularPlatformUpdateWithMirror");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("CircularPlatformEventHandler");
 };
@@ -61,7 +61,7 @@ struct SwitchedPlatform : Platform {
     SwitchedPlatform(SpawnDef *s, u32 image, u8 push);
     ~SwitchedPlatform();
     void Hide() asm("ClayballResetState");
-    void Show() asm("ClayballSpawnSwitchBlock");
+    void Show() asm("SwitchedPlatform_Show");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
     s32 OnHiddenEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSpawnOnSignalHandler");
 };
@@ -70,8 +70,8 @@ struct TimedSwitch : Platform {
     u16 left; u8 pressed, hurry; s32 tickVoice, hum; /* 124, 126, 127, 128, 12C */
     TimedSwitch(SpawnDef *s, u32 image, u8 push);
     ~TimedSwitch();
-    void Tick() asm("ShrineyGuardSoundUpdateTick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardEventWithSound");
+    void Tick() asm("TimedSwitch_Tick");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TimedSwitch_OnEvent");
 };
 /* Has a clock hand on it. Blows up half a second after it is stood on, and
  * comes back later. */
@@ -79,14 +79,14 @@ struct ClockPlatform : Platform {
     u8 wait, p125[3]; Entity *rider; Point at; Entity *hand; u16 timer, p136; s32 size; /* 124, 128 .. 138 */
     ClockPlatform(SpawnDef *s, u32 image, u8 push);
     ~ClockPlatform();
-    void Tick() asm("ClayballIndicatorWaitTick");
-    void HiddenTick() asm("ClayballIndicatorTimerTick");
-    void GrowTick() asm("ClayballIndicatorExpandTick");
+    void Tick() asm("ClockPlatform_Tick");
+    void HiddenTick() asm("ClockPlatform_HiddenTick");
+    void GrowTick() asm("ClockPlatform_GrowTick");
     void PlaceHand() asm("UpdateChildEntityOffset");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballIndicatorEventHandler");
-    void Idle() asm("ClayballIndicatorState_Wait");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClockPlatform_OnEvent");
+    void Idle() asm("ClockPlatform_Idle");
     void Start() asm("ClayballState_HideIndicatorAndWait");
     void Shatter() asm("ClayballState_DestroyWithDebris");
-    void Grow() asm("ShrineyGuardDeactivateWithSound");
+    void Grow() asm("ClockPlatform_Grow");
 };
 #endif

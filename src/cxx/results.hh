@@ -26,12 +26,12 @@ struct ResultsScreen : Entity {
     ResultsScreen(Pad *p, u8 last);
     ~ResultsScreen();
     void Tick() asm("EndingTickCallback");
-    void Reveal() asm("EndingCreditsRevealTick");
-    void Pause() asm("EndingCreditsDelayTick");
-    void AddSecrets() asm("EndingCreditsScrollTick");
-    void AddLevels() asm("EndingCreditsScrollTick2");
-    void AddLives() asm("EndingCreditsCompleteTick");
-    void SlideOut() asm("EndingCreditsFadeOutTick");
+    void Reveal() asm("ResultsScreen_Reveal");
+    void Pause() asm("ResultsScreen_Pause");
+    void AddSecrets() asm("ResultsScreen_AddSecrets");
+    void AddLevels() asm("ResultsScreen_AddLevels");
+    void AddLives() asm("ResultsScreen_AddLives");
+    void SlideOut() asm("ResultsScreen_SlideOut");
     void Skip() asm("TriggerEndingSequence");
     Pad *GetInput() asm("GetEndingEntityStateValue_80079d74");
     void SetInput(Pad *p) asm("SetEndingEntityStateValue_80079d80");

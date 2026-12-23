@@ -5,7 +5,7 @@
  * @symbol _._6Entity             DestroyEntityAndFreeMemory
  * @symbol __10PlayerBirdP6Player CreateYellowBirdEntity
  * @symbol _vt.10PlayerBird       D_80011784
- * @const FinnSubState_SetIdleSpriteAndPause D_800A5F64
+ * @const PlayerBird_Rest D_800A5F64
  */
 #include "player.hh"
 #include "asset_names.hh"

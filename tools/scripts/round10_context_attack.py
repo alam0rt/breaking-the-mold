@@ -167,9 +167,9 @@ TARGETS = [
     (0x46386040, "ClayballState_DestroyWithDebris", ["CLAYBALL", "BALL"], ["DEBRIS", "EXPLODE", "DESTROY"]),
     (0x463e6040, "ClayballState_DestroyWithDebris", ["CLAYBALL", "BALL"], ["DEBRIS", "EXPLODE", "DESTROY"]),
     (0xd6bc2450, "ClayballState_DestroyWithDebris", ["CLAYBALL", "BALL"], ["DEBRIS", "EXPLODE"]),
-    (0x082e03d8, "ClayballSpawnSwitchBlock", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK", "TRIGGER"]),
-    (0x222222d8, "ClayballSpawnSwitchBlock", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK"]),
-    (0x262e0319, "ClayballSpawnSwitchBlock", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK"]),
+    (0x082e03d8, "SwitchedPlatform_Show", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK", "TRIGGER"]),
+    (0x222222d8, "SwitchedPlatform_Show", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK"]),
+    (0x262e0319, "SwitchedPlatform_Show", ["CLAYBALL", "BALL"], ["SWITCH", "BLOCK"]),
     
     # Finn (combined)
     (0x088c5011, "FinnDeathExplosion (floor 7)", ["FINN", "PLAYER"], ["DEATH", "EXPLODE", "DEBRIS", "DIE"]),

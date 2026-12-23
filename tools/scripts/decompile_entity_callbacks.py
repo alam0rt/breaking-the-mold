@@ -120,7 +120,7 @@ def extract_sprite_id(decompiled: str) -> Optional[str]:
         r'SetEntitySpriteId\s*\([^,]+,\s*(0x[0-9a-fA-F]+)',
         r'InitEntityWithSprite\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
         r'InitGenericSpriteEntity\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
-        r'CreateCollectibleWithFlags\s*\([^,]+,[^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
+        r'Walker_Init\s*\([^,]+,[^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
         # Sprite table reference (e.g., g_SpriteList_*)
         r'(g_SpriteList_\w+)',
         r'(g_PlayerSpriteTable)',
@@ -162,13 +162,13 @@ def extract_init_helper(decompiled: str) -> Optional[str]:
     """Extract the init helper function called."""
     # Common init helpers
     helpers = [
-        "CreateCollectibleWithFlags",
+        "Walker_Init",
         "InitGenericSpriteEntity",
         "InitPathFollowingEntity",
         "InitEntityWithSprite",
         "InitEntityWithTable",
         "InitEntityWithCallbackVtable",
-        "InitEntityWithDeathSpawn",
+        "EatMonkey_EatTick",
         "EatMonkeyState_Idle",
         "EatMonkeyState_IdleEat",
     ]

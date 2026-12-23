@@ -3,9 +3,9 @@
  * the results screen and the menu.
  *
  * @symbol _vt.13ResultsScreen D_80011E54
- * @symbol _._13ResultsScreen  EndingEntityDestroyCallback_1E54
+ * @symbol _._13ResultsScreen  ResultsScreen_Destroy
  * @symbol _vt.11ResultDigit   D_80011E74
- * @symbol _._11ResultDigit    EndingEntityDestroyCallback_1E74
+ * @symbol _._11ResultDigit    ResultDigit_Destroy
  * @symbol _vt.8MenuLogo       D_80011EB4
  * @symbol _._8MenuLogo        EndingEntityDestroyCallback
  * @symbol _._6Entity          DestroyEntityAndFreeMemory

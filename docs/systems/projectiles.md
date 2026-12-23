@@ -596,7 +596,7 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 | Address | Function | Purpose |
 |---------|----------|--------|
 | 0x80070414 | `SpawnAngledProjectile` | Spawn projectile with angle/speed |
-| 0x80040918 | `SpawnProjectileEntityDef` | Spawn projectile from entity def |
+| 0x80040918 | `Enemy_ThrowPart` | Spawn projectile from entity def |
 | 0x8004f704 | `ProjectileUpdateWithCleanup` | Update + destroy when offscreen |
 | 0x8005120c | `ProjectileDeactivate` | Deactivate projectile |
 | 0x8005138c | `ProjectileEntityTick` | Main projectile tick callback |
@@ -630,9 +630,9 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80053920 | `BouncingProjectileTick` | Projectile that bounces off surfaces |
+| 0x80053920 | `SlideShot_Move` | Projectile that bounces off surfaces |
 | 0x80056144 | `InitClayballProjectile` | Clayball-specific projectile |
-| 0x80040800 | `ProjectilePathFollowerTick` | Projectile following path data |
+| 0x80040800 | `ThrownBall_Follow` | Projectile following path data |
 
 ### Player Projectile Callbacks
 
@@ -640,8 +640,8 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 |---------|----------|--------|
 | 0x8005e170 | `PlayerCallback_SuperWillieEventHandler` | Handle projectile collision events |
 | 0x8005e248 | `PlayerCallback_ProjectileSetStateAndSpawn` | Set state + spawn projectile |
-| 0x8003e2b0 | `EntityEventHandlerSpawnProjectile` | Event handler to spawn projectile |
-| 0x80040d74 | `EntityEventHandlerSpawnMultipleProjectiles` | Spawn circular projectile burst |
+| 0x8003e2b0 | `SnoBlo_OnShootEvent` | Event handler to spawn projectile |
+| 0x80040d74 | `HoverRobot_OnShootEvent` | Spawn circular projectile burst |
 
 ### Boss Projectiles
 

@@ -3,7 +3,7 @@
  * to where it goes.
  *
  * @switch CircularPlatformEventHandler jtbl_80011728
- * @symbol __11ElectroBeamUis InitSwitchBlockEntity
+ * @symbol __11ElectroBeamUis ElectroBeam_Init
  * @const ClayballState_HideIndicatorAndWait D_800A5D00
  */
 #include "game.hh"

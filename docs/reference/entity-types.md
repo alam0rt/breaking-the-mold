@@ -365,7 +365,7 @@ The remapping logic depends on level flags and entity variant fields. Further an
 | Address | Name | Purpose |
 |---------|------|---------|
 | 0x8008150c | RemapEntityTypesForLevel | Convert BLB types → internal types |
-| 0x80024dc4 | LoadEntitiesFromAsset501 | Load 24-byte entity defs |
+| 0x80024dc4 | GameState_LoadObjects | Load 24-byte entity defs |
 | 0x8007df38 | SpawnPlayerAndEntities | Create player/entities from defs |
 | 0x80020e1c | EntityTickLoop | Per-frame entity updates |
 

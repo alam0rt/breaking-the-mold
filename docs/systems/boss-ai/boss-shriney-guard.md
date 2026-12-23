@@ -100,8 +100,8 @@ which the renderer also uses as an envelope for the bass-thud SFX —
 plus whatever ambient layer the MEGA level loops.
 
 A sound-emitting clayball that **shares the "Shriney Guard" name
-prefix** (`ShrineyGuardSoundUpdateTick`, `ShrineyGuardEventWithSound`,
-`ShrineyGuardDestroyWithSoundCleanup`, `InitBonusClayballEntity`) lives
+prefix** (`TimedSwitch_Tick`, `TimedSwitch_OnEvent`,
+`ShrineyGuardDestroyWithSoundCleanup`, `TimedSwitch_Init`) lives
 in [`src/clayball.c`](../../../src/clayball.c). That entity is
 `ENTITY_TYPE_093_BONUS_CLAYBALL` (the audio-driven rolling clayball the
 boss summons in cinematics), **not** the boss entity. It manages its
@@ -214,7 +214,7 @@ Consumed by `ShrineyGuardBossEventHandler` on `event == 0x0001` (script triggers
 
 | `arg2` | Behaviour |
 |---|---|
-| `0x400B43A0` | Spawn directional projectile via `InitDirectionalPositionEntity` (X offset ±0x38 based on facing) |
+| `0x400B43A0` | Spawn directional projectile via `SlideShot_Init` (X offset ±0x38 based on facing) |
 | `0x18443181` | Write `GS+0x11A = 0x14` (intro / cinematic flag) |
 | `0x46384180` | Clear `GS.level_active` + spawn `CreateFadeOverlayEntity` → level-end fade |
 
@@ -270,7 +270,7 @@ per slam (~3 player widths).
 - [src/bosses.c](../../../src/bosses.c) – full Shriney Guard section
   with per-function block comments
 - [src/clayball.c](../../../src/clayball.c) – the misnamed
-  "ShrineyGuardSoundUpdateTick" family (actually entity type 093)
+  "TimedSwitch_Tick" family (actually entity type 093)
 - [src/entinit.c](../../../src/entinit.c) –
   `EntityType101_Boss_ShrineyGuard_Init` dispatch
 - [include/Game/asset_ids.h](../../../include/Game/asset_ids.h) –

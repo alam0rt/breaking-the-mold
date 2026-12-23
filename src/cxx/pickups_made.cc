@@ -5,7 +5,7 @@
  * @symbol __6EntityPUisss             InitEntityWithSprite
  * @symbol __8ParticleUiG5PointUcisUc  InitParticleEntity
  * @symbol _vt.6Pickup                 D_80010870
- * @symbol __10ClayPickupP8SpawnDef    InitClayballWithRandomColor
+ * @symbol __10ClayPickupP8SpawnDef    ClayPickup_Init
  * @symbol _vt.10ClayPickup            D_800107F0
  * @symbol __10HaloPickupP8SpawnDef    InitDecorEntityWithHUDIcon
  * @symbol _vt.10HaloPickup            D_80010830
@@ -13,9 +13,9 @@
  * @symbol _vt.11PresentBall           D_80010670
  * @symbol __13UniverseEnemaP8SpawnDef InitUniverseEnemaCollectible
  * @symbol _vt.13UniverseEnema         D_80010750
- * @symbol __8FiveClayss               InitEntityType0x3DE
+ * @symbol __8FiveClayss               FiveClay_Init
  * @symbol _vt.8FiveClay               D_80010650
- * @symbol __4Stari                    InitHUDIconEntity
+ * @symbol __4Stari                    Star_Init
  * @symbol __13HamsterShieldUc         InitHamsterShieldEntity
  * @symbol __5SparkP6Entity            InitPlayerSparkParticle
  * @const DecorStartWithRandomTimer      D_800A59D0

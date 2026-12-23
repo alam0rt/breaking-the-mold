@@ -90,17 +90,17 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 |----------|---------|---------|
 | `InitGroundPatrolEnemy` | 0x8002ea3c | Initialize ground-based patrol enemies (Clay Keeper, Loud Mouth) |
 | `InitPhoenixHandProjectile` | 0x8004f8dc | Generic enemy init with AI state machine |
-| `EnemyAIUpdateWithRandomization` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
+| `Phoenix_Tick` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
 | `KloggEventHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
 | `InitPathFollowingEnemy` | 0x8003c5b8 | Initialize path-following enemies |
-| `InitBadDog` | 0x800514a0 | Walking enemy initialization |
+| `BadDog_Init` | 0x800514a0 | Walking enemy initialization |
 | `EntityType025_GroundPatrolEnemy_Init` | 0x800805c8 | Type 25 factory callback |
 
-### EnemyAIUpdateWithRandomization (0x8004fb58)
+### Phoenix_Tick (0x8004fb58)
 
 **Verified decompiled behavior:**
 ```c
-void EnemyAIUpdateWithRandomization(Entity* entity) {
+void Phoenix_Tick(Entity* entity) {
     // Decrement AI timer each frame
     entity->ai_timer--;
     
@@ -602,7 +602,7 @@ func take_damage(amount: int) -> void:
 - ✅ Combat system integration
 - ✅ Collision detection patterns
 - ✅ **Entity struct AI offsets verified** (2026-01-16)
-- ✅ **EnemyAIUpdateWithRandomization decompiled**
+- ✅ **Phoenix_Tick decompiled**
 - ✅ **KloggEventHandler decompiled**
 - ✅ **InitPhoenixHandProjectile decompiled**
 - ✅ **InitGroundPatrolEnemy decompiled**

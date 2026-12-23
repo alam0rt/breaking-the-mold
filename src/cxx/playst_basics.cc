@@ -9,14 +9,14 @@
  * @symbol _vt.10EntityBase     D_80011824
  * @symbol _vt.9PoleFront       D_800117E4
  * @symbol __9PoleFrontP6Player InitClimbPoleTackOnEntity
- * @symbol _._9PoleFront        FinnSubentityDestroyCallback_Vtable0x800117e4
+ * @symbol _._9PoleFront        PoleFront_Destroy
  * @symbol _vt.8LeftBody        D_800117C4
  * @symbol __8LeftBodyssUci     InitPhartHeadBodyEntity
- * @symbol _._8LeftBody         FinnSubentityDestroyCallback_Vtable0x800117c4
+ * @symbol _._8LeftBody         LeftBody_Destroy
  * @symbol _vt.4Halo            D_800117A4
  * @symbol _._4Halo             EntityDestructor_FreeResourceAt24
  * @symbol _vt.10PlayerBird     D_80011784
- * @symbol _._10PlayerBird      FinnSubentityDestroyCallback_Vtable0x80011784
+ * @symbol _._10PlayerBird      PlayerBird_Destroy
  * @symbol _vt.5Plain           D_80011824
  * @symbol _._5Plain            FinnSubentityDestroyCallback_Simple
  * @symbol __dl__5PlainPvUi     FreeEntityNoTeardown_8006ed88
@@ -24,7 +24,7 @@
  * @const PlayerStateInit_Fall D_800A5D30
  * @const PlayerStateInit_HitKnockbackRight D_800A5D50
  * @const PlayerStateInit_HitKnockbackLeft D_800A5D58
- * @const PlayerStateInit_ReturnToPhartHeadBody D_800A5D78
+ * @const Player_BackToBody D_800A5D78
  * @const PlayerState_Death D_800A5D80
  * @const PlayerState_DeathStart D_800A5D98
  * @const PlayerStateInit_Jump D_800A5DB0

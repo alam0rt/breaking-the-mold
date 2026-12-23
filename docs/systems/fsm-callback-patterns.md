@@ -186,7 +186,7 @@ The later `.sdata` state slots cover player variants:
 
 | Slot | Handler |
 |------|---------|
-| `0x800A5F64` | `FinnSubState_SetIdleSpriteAndPause @ 0x8006E8F4` |
+| `0x800A5F64` | `PlayerBird_Rest @ 0x8006E8F4` |
 | `0x800A5F84` | `FinnStateInit_SetSpriteByAngle @ 0x8006FDF4` |
 | `0x800A5F8C` | `FinnDeathExplosion @ 0x8006FE94` |
 | `0x800A5FB4` | `SoarStateInit_BeginFlightMode @ 0x80072A98` |

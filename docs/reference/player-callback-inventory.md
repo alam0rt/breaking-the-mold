@@ -69,7 +69,7 @@ a function pointer from the callback table at `0x800A5D20+` (entries named
 | Address | Name | Purpose |
 |---------|------|---------|
 | — | `PlayerTickCallback` | Per-frame player entity tick (top of player update chain) |
-| — | `PlayerApplyPositionWithCollision` | Commit new position, clipping against tiles |
+| — | `Player_GroundY` | Commit new position, clipping against tiles |
 | — | `PlayerProcessTileCollision` | Switch-statement on tile trigger attributes (see `systems/collision-complete.md`) |
 | — | `PlayerProcessBounceCollision` | Bounce-physics resolution |
 | — | `PlayerCallback_HandleMovementAndCollision` | Movement integrator |

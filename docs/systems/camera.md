@@ -299,7 +299,7 @@ func _physics_process(delta: float) -> void:
 | 0x800233c0 | `UpdateCameraPositionSmooth` | Main camera update (smooth scrolling with lookup tables) |
 | 0x80023dbc | `SetCameraPositionDirect` | Instant camera positioning (no smooth interpolation) |
 | 0x80044f7c | `CreateCameraEntity` | Camera visual indicator entity with trigger zone tints |
-| 0x80045878 | `InitCameraTrackingEntity` | Menu entity for camera tracking (vtable 0x44C) |
+| 0x80045878 | `SoundSpot_Init` | Menu entity for camera tracking (vtable 0x44C) |
 
 ## Related Documentation
 

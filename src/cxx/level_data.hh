@@ -89,8 +89,8 @@ struct LevelData {
     u8 MaxSeconds() asm("GetLoadingScreenMaxDisplayTime");
     u16 Sector() asm("GetCurrentSectorOffset");
     u16 Sectors() asm("GetCurrentSectorCount");
-    u8 MovieCount() asm("GetAssetCount");
-    char *MovieId(u8 n) asm("GetMovieEntryByIndex");
+    u8 MovieCount() asm("LevelData_MovieCount");
+    char *MovieId(u8 n) asm("LevelData_MovieId");
     char *MovieShortName(u8 n) asm("GetMovieShortNameByIndex");
     char *Movie() asm("GetCurrentMovieReserved");
     char *MovieShort() asm("GetMovieDataForLevel");
@@ -158,7 +158,7 @@ struct LevelData {
     u8 Advance() asm("AdvancePlaybackSequence");
     void SeekKind(u8 kind, u8 skip) asm("SetSequenceIndexByMode");
     void SeekLevel(u8 level, u8 oneBack, u8 withMovie) asm("SeekToLevelInSequence");
-    void SeekMovie(const char *id) asm("FindSaveSlotByName");
+    void SeekMovie(const char *id) asm("LevelData_SeekMovie");
     void SeekLast() asm("AdvanceLevelSequence");
     u8 NextKind() asm("PeekNextPlaybackMode");
     u32 LevelSize() asm("GetPrimaryBufferSize");

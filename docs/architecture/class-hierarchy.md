@@ -76,7 +76,7 @@ EntityBase                      800104AC   0x1C bytes: tick +0, event +8, vptr +
 - `Enemy` has overloaded constructors: 8003A584 and 8003A668 (one sprite id, never
   called), 8003A5F8 (sprite list and spawn record) and 8003A6C8 (sprite list and
   position). Our names for them, `InitCollectibleEntityFromSpawn`,
-  `InitCollectibleEntityDirect`, `CreateCollectibleFromSpawn` and
+  `InitCollectibleEntityDirect`, `Enemy_Init` and
   `CreateCollectibleAtPosition`, are misleading.
 - `ConstructStaticGameState` and `DestroyStaticGameState` are compiler-generated: they
   construct and destroy the global `GameState` object.

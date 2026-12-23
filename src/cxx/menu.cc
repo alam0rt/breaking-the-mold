@@ -22,13 +22,13 @@
  * @symbol __8MenuLogo                                    InitMenuLogoEntity
  * @symbol __11OptionsMenuP3PadPUcUc                      InitMenuEntity
  * @symbol _._11OptionsMenu                               OptionsMenuDestroyCallback
- * @symbol _._15PasswordDisplay                           EndingEntityDestroyCallback_2034
- * @symbol _._12LayoutButton                              EndingEntityDestroyCallback_2034_V2
- * @symbol _._12SliderButton                              EndingEntityDestroyCallback_2034_V3
- * @symbol _._10PageButton                                EndingEntityDestroyCallback_2034_V4
- * @symbol _._10MenuButton                                EndingEntityDestroyCallback_2034_V5
- * @symbol _._9Highlight                                  EndingEntityDestroyCallback_208C
- * @symbol _._12OptionMonkey                              EndingEntityDestroyCallback_20AC
+ * @symbol _._15PasswordDisplay                           PasswordDisplay_Destroy
+ * @symbol _._12LayoutButton                              LayoutButton_Destroy
+ * @symbol _._12SliderButton                              SliderButton_Destroy
+ * @symbol _._10PageButton                                PageButton_Destroy
+ * @symbol _._10MenuButton                                MenuButton_Destroy
+ * @symbol _._9Highlight                                  Highlight_Destroy
+ * @symbol _._12OptionMonkey                              OptionMonkey_Destroy
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "menu.hh"

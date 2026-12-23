@@ -1,13 +1,13 @@
 /*
  * How the player moves through the level: walls, slopes, lifts, falling.
  *
- * @const PlayerState_UpdateTPageAndHideHalo D_800A5EFC
+ * @const Player_HideGlow D_800A5EFC
  * @const PlayerStateInit_Fall     D_800A5D30
  * @const PlayerStateInit_PushWall D_800A5E20
  * @const PlayerStateInit_Elevator D_800A5ECC
  * @const PlayerStateInit_HitKnockbackRight D_800A5D50
  * @const PlayerStateInit_HitKnockbackLeft D_800A5D58
- * @const PlayerStateInit_ReturnToPhartHeadBody D_800A5D78
+ * @const Player_BackToBody D_800A5D78
  * @const PlayerState_Death D_800A5D80
  * @const PlayerState_LevelExitTeleporter D_800A5DB8
  * @const PlayerStateInit_EnterLevel D_800A5DC0

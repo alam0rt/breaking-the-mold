@@ -433,7 +433,7 @@ These 16-bit flags control player type, camera behavior, and cheat restrictions.
 | 12 | 0x1000 | NO_CAMERA | Disables camera entity creation | `SpawnPlayerAndEntities` |
 | 13 | 0x2000 | **LEVEL_BOSS** | Boss fight mode | `SpawnPlayerAndEntities` |
 | 14 | 0x4000 | SHOW_HUD | Show HUD elements | `GetLevelShowHUDFlag` |
-| 15 | 0x8000 | DEBUG_FLAG | Debug mode flag | `GetLevelDebugFlag` |
+| 15 | 0x8000 | DEBUG_FLAG | Debug mode flag | `GameState_HasSplashes` |
 
 #### IsNormalPlatformLevel Check
 
@@ -468,7 +468,7 @@ player entity to create:
 #### Cheat Restrictions
 
 Multiple cheats (0x10, 0x11, 0x14, 0x15) use `IsNormalPlatformLevel` to restrict effects:
-- `ApplyRandomRGBEffect` (cheat 0x10) - Only on normal platformer levels
+- `Player_RandomTint` (cheat 0x10) - Only on normal platformer levels
 - Entity byte 0x1AF/0x1B0/0x1B1 modifications (cheats 0x11/0x14/0x15) - Same restriction
 
 This prevents RGB/visual cheats from breaking vehicle/boss levels.

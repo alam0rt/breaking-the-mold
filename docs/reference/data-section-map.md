@@ -180,7 +180,7 @@ Used for smooth entity movement, bobbing, and oscillating animations.
 
 **g_MenuBackgroundColorTable Format:**
 ```c
-// 5 preset colors (RGB triplets), used by UpdateBackgroundColor (0x800778EC)
+// 5 preset colors (RGB triplets), used by OptionsMenu_ApplyControls (0x800778EC)
 // Index via options menu color picker
 u8 g_MenuBackgroundColorTable[15] = {
     0x80, 0x40, 0x20,  // [0] Brown-ish

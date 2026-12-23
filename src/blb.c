@@ -57,7 +57,7 @@ INCLUDE_ASM("build/cxx", DeferredEntityRemoval); /* src/cxx/blb.cc */
 
 /* World::Flush runs the post-draw virtual on each entity and handles
  * pending removals. It does not destroy the entire list. */
-INCLUDE_ASM("build/cxx", EntityRemoval); /* src/cxx/blb.cc */
+INCLUDE_ASM("build/cxx", World_Flush); /* src/cxx/blb.cc */
 
 /* Plain (no-camera) variant of the per-frame tick driver. Iterates the
  * GameState tick list at +0x1C, fetches the tick fn at vtable+0x14 and the
@@ -71,7 +71,7 @@ INCLUDE_ASM("build/cxx", EntityTickLoop); /* src/cxx/blb.cc */
 INCLUDE_ASM("build/cxx", RenderEntities); /* src/cxx/blb_basics.cc */
 
 /* Default destruct vtable entry. When dispatched with type 3 (the "request
- * kill" code used by DeferredEntityRemoval / EntityRemoval /
+ * kill" code used by DeferredEntityRemoval / World_Flush /
  * RemoveFromZOrderList) it stashes arg3/arg2 into the entity's +0x34/+0x38
  * kill-request slots; for any other type it returns 0 with no effect. */
 INCLUDE_ASM("build/cxx", EntityDestructCallback); /* src/cxx/blb_basics.cc */
@@ -80,7 +80,7 @@ INCLUDE_ASM("build/cxx", EntityDestructCallback); /* src/cxx/blb_basics.cc */
  * keeping nodes ascending by Entity.allocSize (+0x10). Allocates an 8-byte EntityListNode
  * from the BLB heap for each insert. Empty-list and append-at-tail cases share
  * the node-init tail. */
-INCLUDE_ASM("build/cxx", AddToZOrderList); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", World_AddTicking); /* src/cxx/blb_basics.cc */
 
 /* Node of the z-sorted *render* list (GameState +0x20). Same 8-byte cell as
  * EntityListNode, but the payload is a sprite render context (BasicEntity),
@@ -88,13 +88,13 @@ INCLUDE_ASM("build/cxx", AddToZOrderList); /* src/cxx/blb_basics.cc */
 
 /* Inserts `item` into the GameState's render list (head at +0x20), keeping
  * nodes *descending* by BasicEntity.zOrder (+0x08) -- the mirror image of
- * AddToZOrderList's ascending order, so back-to-front draw order falls out of
+ * World_AddTicking's ascending order, so back-to-front draw order falls out of
  * a forward walk. Otherwise identical: 8-byte node from the BLB heap, and the
  * empty-list / append-at-tail cases share the node-init tail. */
 INCLUDE_ASM("build/cxx", AddToXPositionList); /* src/cxx/blb_basics.cc */
 
 /* Inserts `entity` into the GameState's collision/update queue (head at +0x24).
- * Byte-for-byte the AddToZOrderList body with a different list head. */
+ * Byte-for-byte the World_AddTicking body with a different list head. */
 INCLUDE_ASM("build/cxx", AddToUpdateQueue); /* src/cxx/blb_basics.cc */
 
 /* Word-aligned view of an EntityDefinition, used only for the block copy in
@@ -115,7 +115,7 @@ INCLUDE_ASM("build/cxx", AddToEntityList); /* src/cxx/blb_basics.cc */
 INCLUDE_ASM("build/cxx", AddToEntityDefList); /* src/cxx/blb_basics.cc */
 
 /* Registers `entity` with both of the GameState's z-sorted lists in one go:
- * the AddToZOrderList body (tick list, +0x1C, ascending by +0x10) followed by
+ * the World_AddTicking body (tick list, +0x1C, ascending by +0x10) followed by
  * the AddToXPositionList body (render list, +0x20, descending by zOrder)
  * applied to the entity's sprite render context at +0x34. Both bodies are
  * emitted inline -- gcc 2.7.2 does not inline, so the ROM really does carry
@@ -129,7 +129,7 @@ INCLUDE_ASM("build/cxx", AddEntityToSortedRenderList); /* src/cxx/blb_basics.cc 
  * touch are unidentified. */
 
 /* Shared body of the "register with both z-sorted lists" entry points: the
- * AddToZOrderList body (tick list, +0x1C, ascending by the entry's +0x10 sort
+ * World_AddTicking body (tick list, +0x1C, ascending by the entry's +0x10 sort
  * key) followed by the AddToXPositionList body (render list, +0x20, descending
  * by BasicEntity.zOrder) applied to the entry's render context. Callers differ
  * only in where that render context hangs off the entry, which the entry type
@@ -213,9 +213,9 @@ INCLUDE_ASM("build/cxx", BroadcastPointCollision); /* src/cxx/box_events.cc */
 
 INCLUDE_ASM("build/cxx", BroadcastBoxCollision); /* src/cxx/box_events.cc */
 
-INCLUDE_ASM("build/cxx", SendMessageToPlayer); /* src/cxx/level_lists.cc */
+INCLUDE_ASM("build/cxx", GameState_SendToSubject); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("build/cxx", SendMessageToPlayerVariant); /* src/cxx/level_lists.cc */
+INCLUDE_ASM("build/cxx", GameState_SendToAll); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", TestPointAgainstEntities); /* src/cxx/level_lists.cc */
 
@@ -273,7 +273,7 @@ INCLUDE_ASM("build/cxx", InitLayersAndTileState); /* src/cxx/level_layers.cc */
 
 INCLUDE_ASM("build/cxx", InitTileAttributeState); /* src/cxx/level_lists.cc */
 
-INCLUDE_ASM("build/cxx", LoadEntitiesFromAsset501); /* src/cxx/level_lists.cc */
+INCLUDE_ASM("build/cxx", GameState_LoadObjects); /* src/cxx/level_lists.cc */
 
 INCLUDE_ASM("build/cxx", InitAnimatedTileEntities); /* src/cxx/level_lists.cc */
 
@@ -292,11 +292,11 @@ INCLUDE_ASM("build/cxx", SetEntitySpawnData); /* src/cxx/blb_basics.cc */
 /* Maps a facing/direction code to the horizontal glide-spawn offset stored in
  * GameState.glide_boss_state_x: 0 -> centred, 1 -> left (-0x30), 2 -> right
  * (+0x30). Any other value leaves the field untouched. */
-INCLUDE_ASM("build/cxx", SetSpawnOffsetGroup1); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", World_SetLeadX); /* src/cxx/blb_basics.cc */
 
-/* Vertical counterpart of SetSpawnOffsetGroup1: maps the direction code to
+/* Vertical counterpart of World_SetLeadX: maps the direction code to
  * GameState.glide_boss_state_y (0 / -0x30 / +0x30). */
-INCLUDE_ASM("build/cxx", SetSpawnOffsetGroup2); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", World_SetLeadY); /* src/cxx/blb_basics.cc */
 
 /* Thin GameState wrapper: resolves the asset index of the current level from
  * the LevelDataContext embedded at GameState+0x84. */
@@ -343,11 +343,11 @@ INCLUDE_ASM("build/cxx", SetGameStateFrameCounter); /* src/cxx/blb_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetGameStateFrameCounter); /* src/cxx/blb_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetGameStateEntityTypeTable); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", World_SetMakers); /* src/cxx/blb_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetGameStateTileCollision); /* src/cxx/blb_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetGameStatePlayerHitbox); /* src/cxx/blb_basics.cc */
+INCLUDE_ASM("build/cxx", World_SetLook); /* src/cxx/blb_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetGameStateCameraFollowDirection); /* src/cxx/blb_basics.cc */
 

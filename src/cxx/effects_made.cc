@@ -14,28 +14,28 @@
  * @symbol _vt.10Afterimage           D_800109F0
  * @symbol __7TileSetP7TileDefsUci    InitGridLineEntity
  * @symbol _vt.7TileSet               D_80010A10
- * @symbol __9SmokeRingsssi           InitScaledMenuEntityWithChild
+ * @symbol __9SmokeRingsssi           SmokeRing_Init
  * @symbol _vt.9SmokeRing             D_80010980
  * @symbol _vt.6Ripple                D_800109A0
- * @symbol __10FrameDrift             InitMenuSpriteEntity
+ * @symbol __10FrameDrift             FrameDrift_Init
  * @symbol _vt.10FrameDrift           D_80010B78
  * @symbol __11TurnedFrame            InitBlbOverlayEntity
  * @symbol _vt.11TurnedFrame          D_80010B98
- * @symbol __7SignTopUiUissUc         InitPasswordSymbolEntity
+ * @symbol __7SignTopUiUissUc         SignTop_Init
  * @symbol _vt.7SignTop               D_80010B28
- * @symbol __10PathEntityP7PathDef    InitAlternateEntity
+ * @symbol __10PathEntityP7PathDef    PathEntity_Init
  * @symbol _vt.10PathEntity           D_80010AB8
- * @symbol __9EnemaFade               InitFadeMenuEntityWithChild
+ * @symbol __9EnemaFade               EnemaFade_Init
  * @symbol _vt.9EnemaFade             D_80010910
  * @symbol _vt.5Shade                 D_80010AA8
- * @symbol __10EnemaTrailsssss        InitMenuEntityWithChildAndParams
+ * @symbol __10EnemaTrailsssss        EnemaTrail_Init
  * @symbol _vt.10EnemaTrail           D_80010950
  * @symbol _vt.4Beam                  D_80010970
  * @symbol __8Shrapnelissii           InitShrapnel
  * @symbol _vt.8Shrapnel              D_80010A68
  * @symbol __8FadeDown                CreateFadeOverlayEntity
  * @symbol _vt.8FadeDown              D_800108D0
- * @symbol __4Stari                   InitHUDIconEntity
+ * @symbol __4Stari                   Star_Init
  * @symbol _vt.4Star                  D_80010B18
  * @symbol __11VRAMOverlay            InitVRAMSlotEntity
  * @symbol _vt.11VRAMOverlay          D_80010B68

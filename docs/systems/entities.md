@@ -161,14 +161,14 @@ void InitStandardEntity(Entity* entity, u32 spriteId, s16 z, s16 x, s16 y) {
 ### 3. Collectible Entity (Pickups)
 
 **Size**: ~0x130 bytes  
-**Init Chain**: `InitEntityWithSprite` → `InitCollectibleEntity`
+**Init Chain**: `InitEntityWithSprite` → `Enemy_Setup`
 
 ```c
-void InitCollectibleEntity(Entity* entity, EntityDef* def, s16 z) {
+void Enemy_Setup(Entity* entity, EntityDef* def, s16 z) {
     entity->allocSize = 900;
     entity->entityDef = def;
-    entity->tickCallback = CollectibleTickCallback;
-    entity->eventCallback = EntityEventHandlerWalk;
+    entity->tickCallback = Enemy_Tick;
+    entity->eventCallback = Enemy_OnEvent;
     entity->collisionMask = 4;  // Player collision
     SetupEntityScaleCallbacks(entity);
     UpdateCollectibleTriggerZone(entity, def, z);
@@ -183,8 +183,8 @@ void InitCollectibleEntity(Entity* entity, EntityDef* def, s16 z) {
 
 **Callback Pattern**:
 ```
-Tick:  CollectibleTickCallback @ 0x8003acc8
-Event: EntityEventHandlerWalk @ (handles walk messages)
+Tick:  Enemy_Tick @ 0x8003acc8
+Event: Enemy_OnEvent @ (handles walk messages)
 ```
 
 **Used For**: Clayballs, ammo, items, health.
@@ -255,7 +255,7 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
     entity->vtable = 0x80010da4;
     
     // 2. Setup collectible base (shared logic)
-    InitCollectibleEntity(entity, def, 0x3ca);
+    Enemy_Setup(entity, def, 0x3ca);
     
     // 3. Sound by variant type
     short variant = *(entity->entityDef + 0x12);
@@ -268,7 +268,7 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
     }
     
     // 4. PATH DATA SETUP
-    entity->tickCallback = SoundEmitterTickCallback;
+    entity->tickCallback = PathEnemy_Tick;
     entity->spriteTable = spriteTable;
     
     u16 pathId = *(entity->entityDef + 0xc);  // Variant field
@@ -289,7 +289,7 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
 
 **Callback Pattern**:
 ```
-Tick:  SoundEmitterTickCallback @ 0x8003c950 (with panning)
+Tick:  PathEnemy_Tick @ 0x8003c950 (with panning)
 Event: EntityFollowPathWithWrapping @ 0x80055c70
 ```
 
@@ -308,7 +308,7 @@ Bosses are the most complex entities, featuring:
 ```c
 void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
     // 1. Base initialization via collectible (handles position)
-    CreateCollectibleFromSpawn(boss, def, spriteTable);
+    Enemy_Init(boss, def, spriteTable);
     
     // 2. Set boss-specific vtable
     boss->vtable = BOSS_VTABLE;  // e.g., 0x80011308
@@ -484,9 +484,9 @@ Enemies use a state machine pattern driven by the tick callback and event handle
 
 | State | Function | Address | Behavior |
 |-------|----------|---------|----------|
-| Patrol | `JumpMonkey2State_Idle` | 0x8003dd20 | Walk in direction, check edges |
+| Patrol | `HoleMonkey_Idle` | 0x8003dd20 | Walk in direction, check edges |
 | Falling | `JumpMonkey2State_JumpA` | 0x8003de08 | Apply gravity, check ground |
-| Death | `JumpMonkey2State_JumpB` | 0x8003defc | Spawn particles, destroy |
+| Death | `HoleMonkey_Land` | 0x8003defc | Spawn particles, destroy |
 | Idle Timer | `KloggState_Idle` | 0x8004e9f4 | Wait for timer, then activate |
 | Sprite | `KloggState_Hit` | 0x8004eac8 | Animation-only state |
 | Defeat | `KloggDefeatState` | 0x8004eb94 | Post-death cleanup |
@@ -515,7 +515,7 @@ void EnemyUpdateWithCollisionAndDeath(Entity* enemy) {
     MonkeyMageTickCallback(enemy);
     
     if (enemy->hp <= 0) {
-        EnemyDeathWithParticles(enemy);
+        HoleMonkey_FallTick(enemy);
     }
 }
 ```
@@ -1120,7 +1120,7 @@ Fields beyond the 128-byte base are entity-type-specific:
 
 4. REGISTRATION
    AddEntityToSortedRenderList(GameState, entity) @ 0x800213a8 - Z-order list
-   AddToZOrderList(GameState, entity) @ 0x80020f68 - Z-sorted at +0x1C
+   World_AddTicking(GameState, entity) @ 0x80020f68 - Z-sorted at +0x1C
    AddToXPositionList(GameState, entity) @ 0x8002107c - X-sorted at +0x20
 
 5. TICK LOOP
@@ -1165,7 +1165,7 @@ InitEntitySprite(entity, 0xa89d0ad0, 1001, x, y, 0);   // Entity
 | Particles | 959 | Effects behind gameplay |
 | General | ~1000 | Gameplay layer |
 
-## Entity Loader (LoadEntitiesFromAsset501 @ 0x80024dc4)
+## Entity Loader (GameState_LoadObjects @ 0x80024dc4)
 
 Loads 24-byte entity definitions from Asset 501 into a linked list at `GameState+0x28`.
 
@@ -1334,7 +1334,7 @@ void EntityTickLoop(GameState* state) {
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `AddEntityToSortedRenderList` | 0x800213a8 | Sorted render list insertion |
-| `AddToZOrderList` | 0x80020f68 | Z-order sorted list (+0x1C) |
+| `World_AddTicking` | 0x80020f68 | Z-order sorted list (+0x1C) |
 | `AddToXPositionList` | 0x8002107c | X-position sorted list (+0x20) |
 | `AddPreInitEntitiesToList` | 0x800250c8 | Pre-init entities from palette data |
 
@@ -1349,7 +1349,7 @@ void EntityTickLoop(GameState* state) {
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `LoadEntitiesFromAsset501` | 0x80024dc4 | Load entity defs to linked list |
+| `GameState_LoadObjects` | 0x80024dc4 | Load entity defs to linked list |
 | `SpawnOnScreenEntities` | 0x80024288 | **SPAWN DISPATCHER** - calls callbacks from table |
 | `GetEntityCount` | 0x8007b7a8 | Entity count accessor |
 | `GetEntityDataPtr` | 0x8007b7bc | Asset 501 data pointer |
@@ -1555,7 +1555,7 @@ Event handlers use `int callback(Entity* entity, short event, short param, int s
 **Event Handler Variants**:
 - `EntityEventPassthrough_Event2` @ 0x80042fd0 - Only passes event 2
 - `HazardEventHandler_0x1001` @ 0x80042f3c - Transitions on hit
-- `EntityEventHandlerWalkWithTimer` @ 0x80046420 - Walk + timer decrement
+- `SmallBird_OnRunEvent` @ 0x80046420 - Walk + timer decrement
 
 ### Init/State Callback Patterns
 
@@ -1598,7 +1598,7 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 ### Entity Type Systems
 
 **Platform/Hazard System** (0x8004239c - 0x80043750):
-- `InitPlatformEntityState` - Timer-based activation
+- `FireVent_GoOut` - Timer-based activation
 - `PlatformTimerTickCallback` - Wait for timer or event
 - `HazardTimerTickCallback` - Countdown to active state
 
@@ -1616,7 +1616,7 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 - `SoundEmitterWithPanningTick` - Update panning based on position
 
 **Boss System** (0x80047288+):
-- `InitMonkeyMageLightningEntity` - Monkey Mage lightning overlay setup (sprite table 0x8009BACC, all `SQ_BOSS_WIZARD_*_LIGHTNING_01`)
+- `Staff_Init` - Monkey Mage lightning overlay setup (sprite table 0x8009BACC, all `SQ_BOSS_WIZARD_*_LIGHTNING_01`)
 - `MonkeyMageIdleEventHandler` - Monkey Mage idle events; counts idle loops before the next attack
 - `MonkeyMageState_Attack` - Monkey Mage attack (`SQ_BOSS_WIZARD_ATTACK_01`)
 
@@ -1635,12 +1635,12 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 
 **Ending/Credits Sequence** (0x800798b0 - 0x80079c24):
 State machine flow: Reveal → Delay → Scroll → Scroll2 → Complete → FadeOut
-- `EndingCreditsRevealTick` @ 0x800798b0 - Reveals credit entries one at a time
-- `EndingCreditsDelayTick` @ 0x80079984 - 60-frame pause, plays sound on complete
-- `EndingCreditsScrollTick` @ 0x80079a08 - Decrements +0x136 counter, increments scroll Y
-- `EndingCreditsScrollTick2` @ 0x80079a90 - Decrements +0x142 counter
-- `EndingCreditsCompleteTick` @ 0x80079b18 - Stops SPU voice, transition to fadeout or idle
-- `EndingCreditsFadeOutTick` @ 0x80079c24 - Applies easing curve from DAT_8009cbbc
+- `ResultsScreen_Reveal` @ 0x800798b0 - Reveals credit entries one at a time
+- `ResultsScreen_Pause` @ 0x80079984 - 60-frame pause, plays sound on complete
+- `ResultsScreen_AddSecrets` @ 0x80079a08 - Decrements +0x136 counter, increments scroll Y
+- `ResultsScreen_AddLevels` @ 0x80079a90 - Decrements +0x142 counter
+- `ResultsScreen_AddLives` @ 0x80079b18 - Stops SPU voice, transition to fadeout or idle
+- `ResultsScreen_SlideOut` @ 0x80079c24 - Applies easing curve from DAT_8009cbbc
 
 ### Tilemap/Parallax Rendering Functions
 
@@ -1654,7 +1654,7 @@ These are NOT entity callbacks but core rendering infrastructure:
 | 0x800188e0 | `SubmitPrimitiveBufferToGPU` | Iterates prim buffer, submits by type |
 | 0x8001a33c | `WorldToScreenX` | Simple: worldX + GameState+0x44 |
 | 0x8001a358 | `WorldToScreenYWithParallax` | Fixed-point 16.16 parallax scale |
-| 0x8001ab14 | `UpdateParallaxLayerPosition` | Complex parallax calc with callbacks |
+| 0x8001ab14 | `Placed_Place` | Complex parallax calc with callbacks |
 | 0x8001bec0 | `IsPositionOffscreenLeft` | Returns true if screenX < -16 |
 
 ### CLUT/Palette Animation Functions

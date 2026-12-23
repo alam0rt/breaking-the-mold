@@ -194,12 +194,12 @@ This single jsonnet unit is really a stack of distinct source files:
 | `0x8002A378` [R] | `hud.c` — HUD + pause menu | `UpdateHUDEntityVisibility`, `ShowPauseMenuHUD` |
 | `0x8002BFF0` [N] | `entity_dtor.c` — generic destructor family | `EntityDestructor_Type0..6` |
 | `0x8002C7D8` [N] | `decor.c` — path/decor entities | `InitPathDecorEntity`, `DecorEntityTick*` |
-| `0x8002D474` [N] | `collectibles.c` — pickups | `InitClayballWithRandomColor`, `Init*Collectible` (PhoenixHand, PhartHead, UniverseEnema, 1970Icon, HamsterShield, SuperWillie) |
+| `0x8002D474` [N] | `collectibles.c` — pickups | `ClayPickup_Init`, `Init*Collectible` (PhoenixHand, PhartHead, UniverseEnema, 1970Icon, HamsterShield, SuperWillie) |
 | `0x80030D0C` [N] | `effects.c` / `particles.c` — particles, grid/ripple/beam FX, password/VRAM-slot/menu-sprite/loading/fade entities | `InitParticleEntity`, `RenderGridDistortionEffect`, `RenderRippleExpandEffect`, `RenderSpotlightBeamEffect`, `InitDebrisParticleEntity` |
 | `0x800389DC` [N] | `cd.c` — game-level CD/BLB I/O + audio track | `LoadGameAssetLocations`, `CdBLB_ReadSectors`, `PlayCDAudioTrack`, `ProcessCDStreamState` |
 | `0x80039150` [N] | `movie.c` — STR movie streaming/decode | `PlayMovieFromCD`, `InitMovieDecoder`, `MovieFrameDecodeCallback` |
 | `0x8003A394` [N] | `enemies.c` — enemy AI, projectiles, switches, teleporters, platforms, sound-emitters | `EntityEventHandler*`, `InitSnoBloEnemy`, `LaserMonkey*`, `Init*Projectile`, `Teleporter*` |
-| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `InitMonkeyMageLightningEntity`, `InitMonkeyMageBoss`, `InitGlennYntisBoss`, `InitShrineyGuardBoss`, `InitJoeHeadJoeBoss`, `HomingProjectile_TrackTarget` |
+| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `Staff_Init`, `InitMonkeyMageBoss`, `InitGlennYntisBoss`, `InitShrineyGuardBoss`, `InitJoeHeadJoeBoss`, `HomingProjectile_TrackTarget` |
 
 > Note: the actual boss **state machines** (Shriney/Joe/Klogg/Glenn/MonkeyMage) live
 > here at `0x80047288+`, *inside* the OBJECT blob. The segment the jsonnet currently
@@ -208,7 +208,7 @@ This single jsonnet unit is really a stack of distinct source files:
 ### BOSS object  (jsonnet `BOSS/boss`, `0x80058168–0x8005A630`) [R]
 
 Clayball / circular-platform / ShrineyGuard-sound code: `CircularPlatform*`,
-`InitClayballWithSwitchBlock`, `InitBonusClayballEntity`, `ShrineyGuardSoundUpdateTick`.
+`InitClayballWithSwitchBlock`, `TimedSwitch_Init`, `TimedSwitch_Tick`.
 (The jsonnet name "BOSS" is loose; its rodata at `0x80011628` is genuinely a separate
 object.)
 

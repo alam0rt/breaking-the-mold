@@ -28,7 +28,7 @@ INCLUDE_ASM("build/cxx", GetWorldPositionY); /* src/cxx/entity_basics.cc */
 /* NB: "Parallax" is a misnomer. These two scale the input value by the
  * entity's per-axis render scale at +0x58 (NOT the layer parallax scale at
  * +0x60), then add camera_x. Real background-layer parallax lives in
- * UpdateParallaxLayerPosition, which scales the camera by +0x60. */
+ * Placed_Place, which scales the camera by +0x60. */
 INCLUDE_ASM("build/cxx", CalculateParallaxXOffset); /* src/cxx/entity_basics.cc */
 
 /* Y-axis sibling of CalculateParallaxXOffsetAlt. Scales by +0x5C (entity
@@ -70,7 +70,7 @@ INCLUDE_ASM("build/cxx", func_8001AAE4); /* src/cxx/entity_basics.cc */
 /* True background-layer parallax: positions a layer entity by scaling
  * camera_x/y by the entity's parallax scale at +0x60/+0x64 - this is the
  * "background scrolls slower than the camera" effect. */
-INCLUDE_ASM("build/cxx", UpdateParallaxLayerPosition); /* src/cxx/entity_anim.cc */
+INCLUDE_ASM("build/cxx", Placed_Place); /* src/cxx/entity_anim.cc */
 
 /* Texture-callback stub: clears textureDirty if set. Almost certainly an
  * entity-vtable texture-upload slot for objects that need to participate
@@ -145,7 +145,7 @@ INCLUDE_ASM("build/cxx", SetupEntityScaleCallbacks); /* src/cxx/entity.cc */
  * the moveCallbackX FSM slot (same dispatch shape as TransformXCoord,
  * inlined here rather than called) minus the camera X scaled by
  * scaleParallaxX (true background-layer parallax, see
- * UpdateParallaxLayerPosition). */
+ * Placed_Place). */
 INCLUDE_ASM("build/cxx", PlayEntityPositionSound); /* src/cxx/entity_basics.cc */
 
 /* Caller-side prototype only (real definition in sound.c takes s16

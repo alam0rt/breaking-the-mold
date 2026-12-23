@@ -229,7 +229,7 @@ struct PathDef {
 struct PathEntity : Entity {
     PathDef *def; RopeBack *back; u8 isRope, gone; /* 100, 104, 108 */
     void Tick() asm("EntityTickWithSpawnBoundsCheck");
-    void Place() asm("CalculateChildEntityRenderPos");
+    void Place() asm("PathEntity_Place");
     void Flush() asm("EntityTick_UploadTextureWithCallback");
     u8 Outside() asm("IsEntityOutsideSpawnBounds");
     void MakeStrip() asm("SetupAlternateEntitySpriteContext");

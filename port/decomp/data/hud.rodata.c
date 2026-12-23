@@ -11,7 +11,6 @@
 
 extern char BeamEffectDespawnEvent[];
 extern char BeamEffectRenderCallback[];
-extern char CalculateChildEntityRenderPos[];
 extern char Destroy1970IconCollectible[];
 extern char DestroyBoxClay[];
 extern char DestroyCheckpointFlag[];
@@ -45,7 +44,6 @@ extern char DestroySwirlyQCollectible[];
 extern char DestroyTimedFadeEntity[];
 extern char DestroyUniverseEnemaCollectible[];
 extern char DestroyYellowBirdCollectible[];
-extern char DispatchGsEventOnFlag34[];
 extern char EnemyDestroyCallback_0x80011228[];
 extern char EntityDespawnIfFlagSet[];
 extern char EntityDestroyCallback_Vt80010A48[];
@@ -113,6 +111,7 @@ extern char GenericEntityDestroyCallback[];
 extern char JoeHeadJoeBossDestructor[];
 extern char JoeHeadJoeDestroyCallback[];
 extern char KloggDestroyCallback[];
+extern char LayerSprite_RemoveWhenDone[];
 extern char MonkeyMageAuxDestroyCallback[];
 extern char MonkeyMageBossPartDestroyCallback[];
 extern char MonkeyMageDestroyCallback[];
@@ -132,6 +131,8 @@ extern char NopStub_80046ce4[];
 extern char NopStub_80046cec[];
 extern char NopStub_8005571c[];
 extern char NopStub_80055724[];
+extern char PathEntity_Place[];
+extern char Placed_Place[];
 extern char RenderFullScreenTileOverlay[];
 extern char RenderGridDistortionEffect[];
 extern char RenderPathEntitySegments[];
@@ -147,7 +148,6 @@ extern char SoundEntityDestroyCallback[];
 extern char UpdateAndUploadSpriteToVRAM[];
 extern char UpdateEntityRender[];
 extern char UpdateEntityScreenPosition[];
-extern char UpdateParallaxLayerPosition[];
 extern char UploadEntityTextureIfDirty[];
 extern char func_8002D978[];
 extern char func_80030C98[];
@@ -465,7 +465,7 @@ void *D_800109B0[8] = {
     0,
     (void *)EntityDestroyWithFreeCallback1,
     0,
-    (void *)UpdateParallaxLayerPosition,
+    (void *)Placed_Place,
     0,
     (void *)UpdateAndUploadSpriteToVRAM
 };
@@ -476,7 +476,7 @@ void *D_800109D0[8] = {
     0,
     (void *)EntityDestroyWithFreeCallback2,
     0,
-    (void *)UpdateParallaxLayerPosition,
+    (void *)Placed_Place,
     0,
     (void *)UpdateAndUploadSpriteToVRAM
 };
@@ -487,7 +487,7 @@ void *D_800109F0[8] = {
     0,
     (void *)EntityDestroyWithFreeCallback3,
     0,
-    (void *)UpdateParallaxLayerPosition,
+    (void *)Placed_Place,
     0,
     (void *)UpdateAndUploadSpriteToVRAM
 };
@@ -498,7 +498,7 @@ void *D_80010A10[8] = {
     0,
     (void *)EntityDestroyWithFreeCallback4,
     0,
-    (void *)UpdateParallaxLayerPosition,
+    (void *)Placed_Place,
     0,
     (void *)EntityDespawnIfFlagSet
 };
@@ -542,7 +542,7 @@ void *D_80010A88[8] = {
     0,
     (void *)UpdateEntityScreenPosition,
     0,
-    (void *)DispatchGsEventOnFlag34
+    (void *)LayerSprite_RemoveWhenDone
 };
 
 void *D_80010AA8[4] = {
@@ -558,7 +558,7 @@ void *D_80010AB8[8] = {
     0,
     (void *)DestroyCompoundEntity,
     0,
-    (void *)CalculateChildEntityRenderPos,
+    (void *)PathEntity_Place,
     0,
     (void *)EntityTick_UploadTextureWithCallback
 };

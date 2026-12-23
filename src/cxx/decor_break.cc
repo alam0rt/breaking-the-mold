@@ -1,7 +1,7 @@
 /*
  * What a present ball leaves breaks into five clayballs.
  *
- * @symbol __10ClayPickupP8SpawnDef InitClayballWithRandomColor
+ * @symbol __10ClayPickupP8SpawnDef ClayPickup_Init
  */
 #include "game.hh"
 #include "events.hh"

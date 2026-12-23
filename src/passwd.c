@@ -30,9 +30,9 @@ INCLUDE_ASM("build/cxx", InitMenuStage4); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", ApplyAudioSettings); /* src/cxx/passwd_basics.cc */
 
-INCLUDE_ASM("build/cxx", UpdateBackgroundColorWrapper); /* src/cxx/passwd_basics.cc */
+INCLUDE_ASM("build/cxx", OptionsMenu_SaveControls); /* src/cxx/passwd_basics.cc */
 
-INCLUDE_ASM("build/cxx", UpdateBackgroundColor); /* src/cxx/passwd_basics.cc */
+INCLUDE_ASM("build/cxx", OptionsMenu_ApplyControls); /* src/cxx/passwd_basics.cc */
 
 INCLUDE_ASM("build/cxx", MenuTickCallback); /* src/cxx/menu.cc */
 

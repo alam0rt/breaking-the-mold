@@ -18,7 +18,7 @@
  * @symbol _._5Plain                          EntityDestroy_SmallClayballHelper
  * @symbol __dl__5PlainPvUi                   FreeEntityNoTeardown_80059674
  * @const ClayballState_DestroyWithDebris D_800A5CF0
- * @const ShrineyGuardDeactivateWithSound D_800A5CF8
+ * @const ClockPlatform_Grow D_800A5CF8
  */
 #include "game.hh"
 #include "events.hh"

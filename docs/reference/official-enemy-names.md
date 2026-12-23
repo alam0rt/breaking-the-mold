@@ -231,7 +231,7 @@ python3 tools/scripts/entity_sprite_report.py
 
 3. **Types 19-21 are Clock Platforms**: Temporary platforms with timer countdown. All use `InitClockPlatformWithTimer` helper with indicator sprite 0x82886816.
 
-4. **Type 7 is Clayball**: Collectible orbs, not decoration. Uses `InitClayballWithRandomColor`.
+4. **Type 7 is Clayball**: Collectible orbs, not decoration. Uses `ClayPickup_Init`.
 
 5. **Type 8 is Klogg Catchable Ball**: Special KLOG boss fight projectile, NOT a general collectible. The spiky ball variant (cannot catch) is a different type.
 

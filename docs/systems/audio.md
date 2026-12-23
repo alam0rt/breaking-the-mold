@@ -472,21 +472,21 @@ Representative functions (verified in `symbol_addrs.txt`):
 | Address | Function | Purpose |
 |---------|----------|---------|
 | 0x8003C8D4 | `DestroySoundEmitterEntity` | Destroy sound emitter |
-| 0x8003C950 | `SoundEmitterTickCallback` | Sound emitter tick |
+| 0x8003C950 | `PathEnemy_Tick` | Sound emitter tick |
 | 0x80048D60 | `EntityStopSound` | Stop an entity's sound |
 | 0x8004A768 | `GlennYntisState_Idle` | Hazard activation + sound |
 | 0x8004DD30 | `KloggUpdateWithSound` | Klogg boss sound update |
-| 0x8005A3F8 | `IsEntityNearSoundTrigger` | Sound-trigger proximity test |
+| 0x8005A3F8 | `Player_NearGround` | Sound-trigger proximity test |
 
-Additional named members of this family include `SoundEmitterStunnedTickCallback`,
-`EnemyStartMovingWithSound`, `EntityInitSoundEmitterState`,
+Additional named members of this family include `PathEnemy_StunnedTick`,
+`PathEnemy_Recover`, `PathEnemy_Fly`,
 `InitHeadShooterMonkey`, `DestroySoundEntityWithVoice`,
 `SoundEmitterIdleTickCallback`, `DestroyEntityWithSoundAndChild`,
 `CollectibleTickWithSoundPanning`, `SoundEmitterDestroyCallback`,
 `SoundEmitterWithPanningTick`, `SoundEntityDestroyCallback`,
 `HazardStopSound`, `GlennYntisState_Hit1`, `HazardStopSoundAlt`,
 `DestroySoundEntity`, `FallingSoundEntityTick`, `JoeHeadJoeBallStopSound`,
-`ShrineyGuardDeactivateWithSound`, `ShrineyGuardSoundUpdateTick`,
+`ClockPlatform_Grow`, `TimedSwitch_Tick`,
 `FinnEntityDestroyWithSoundCleanup`, `EntityTick_ScaledSpriteWithSound`, and
 `FinnDestroyWithSoundCleanup`.
 

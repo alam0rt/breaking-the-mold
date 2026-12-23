@@ -158,7 +158,7 @@ read as two signed 16-bit halves:
 The profound part is what this *replaces*. There is no `enum EntityState`, no
 giant `switch (state)` at the top of each update function. **An entity's state
 simply IS the function pointer currently sitting in its tick slot.** A walking
-enemy has `EntityEventHandlerWalk` in its slots; an idle one has the idle handler.
+enemy has `Enemy_OnEvent` in its slots; an idle one has the idle handler.
 "Transitioning to the walk state" means *overwriting the slot* with a new function
 pointer. The proof that this is the dominant pattern: the function that installs a
 new state, `EntitySetState` (`0x8001eaac`), is called from **146 different places**
@@ -201,7 +201,7 @@ slot — it's a *set* of them. Watch a real enemy switch into its walk state
 ```c
 // render slot: cleared (this state has no render hook)
 // tick  slot: WalkerIdleTick   <- per-frame behaviour
-// event slot: EntityEventHandlerWalk        <- how it reacts to messages
+// event slot: Enemy_OnEvent        <- how it reacts to messages
 SetEntitySpriteId(e, spriteIds[1], 1);       // <- the walking sprite
 ```
 
@@ -235,11 +235,11 @@ that time has passed or that the world has changed: the **clock** and the
 ### Decisions on the clock: timers and dice
 
 The everyday behaviour of an enemy is driven by its per-frame tick callback, and
-the canonical one is `EnemyAIUpdateWithRandomization` (`0x8004fb58`). Stripped to
+the canonical one is `Phoenix_Tick` (`0x8004fb58`). Stripped to
 its bones, every tick it does this:
 
 ```c
-void EnemyAIUpdateWithRandomization(Entity *e) {
+void Phoenix_Tick(Entity *e) {
     e->ai_timer--;                          // count down
     if (e->ai_timer == 0) {                 // time to decide again
         e->ai_behavior = rand() & 7;        // roll a new behaviour, 0–7
@@ -385,7 +385,7 @@ and the monkeys go right back to rolling their dice.
 | Install a new state | `EntitySetState` | `0x8001eaac` |
 | Install an exit/finalizer hook | `EntitySetCallback` | `0x8001ec18` |
 | Step a scripted state sequence | `EntityProcessCallbackQueue` | `0x8001e928` |
-| Randomized enemy AI tick | `EnemyAIUpdateWithRandomization` | `0x8004fb58` |
+| Randomized enemy AI tick | `Phoenix_Tick` | `0x8004fb58` |
 | Draw the settled world | `RenderEntities` | `0x80020e80` |
 | Event id definitions | `include/Game/entity_events.h` | — |
 

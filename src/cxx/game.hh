@@ -175,7 +175,7 @@ struct Placed : EntityBase {
     s32 parallax, parallaxY; s16 x, y; u16 xf, yf; s16 goesWithHead, rotation; u8 flipX, flipY, changed, boundsValid;
     Placed(s16 z);
     ~Placed();
-    void Place() asm("UpdateParallaxLayerPosition");
+    void Place() asm("Placed_Place");
     void Flush() asm("func_8001B344");
     /* The drawn box in level coordinates; ignores scale. */
     void GetDrawBox(Rect *r) {
@@ -222,27 +222,27 @@ struct Placed : EntityBase {
     s16 FixedX(s16 v) asm("GetWorldPositionX");
     s16 FixedY(s16 v) asm("GetWorldPositionY");
     void Render() { if (render) (this->*render)(); }
-    u16 GoesWithHead() asm("GetEntityTargetX");
-    u16 Rotation() asm("GetEntityTargetY");
-    void SetRotation(u16 v) asm("SetEntityTargetY");
-    s32 GetScaleY() asm("GetEntityScalePowerupY");
-    s32 GetScaleX() asm("GetEntityScalePowerupX");
-    void SetScaleY(s32 v) asm("SetEntityScalePowerupY");
-    void SetScaleX(s32 v) asm("SetEntityScalePowerupX");
-    void SetScaleOnly(s32 v) asm("SetEntityScalePowerupUniform");
-    s32 GetBaseScaleY() asm("GetEntityScaleRender2");
-    s32 GetBaseScaleX() asm("GetEntityScaleRender");
-    void SetBaseScaleY(s32 v) asm("SetEntityScaleRender2");
-    void SetBaseScaleX(s32 v) asm("SetEntityScaleRender");
-    void SetBaseScale(s32 v) asm("SetEntityScaleRenderUniform");
+    u16 GoesWithHead() asm("Placed_GoesWithHead");
+    u16 Rotation() asm("Placed_Rotation");
+    void SetRotation(u16 v) asm("Placed_SetRotation");
+    s32 GetScaleY() asm("Placed_GetScaleY");
+    s32 GetScaleX() asm("Placed_GetScaleX");
+    void SetScaleY(s32 v) asm("Placed_SetScaleY");
+    void SetScaleX(s32 v) asm("Placed_SetScaleX");
+    void SetScaleOnly(s32 v) asm("Placed_SetScaleOnly");
+    s32 GetBaseScaleY() asm("Placed_GetBaseScaleY");
+    s32 GetBaseScaleX() asm("Placed_GetBaseScaleX");
+    void SetBaseScaleY(s32 v) asm("Placed_SetBaseScaleY");
+    void SetBaseScaleX(s32 v) asm("Placed_SetBaseScaleX");
+    void SetBaseScale(s32 v) asm("Placed_SetBaseScale");
     u8 FlipY() asm("GetEntityFlipY");
     u8 FlipX() asm("GetEntityFacing");
     void MoveTo(s16 x, s16 y) asm("SetEntityWorldPosition");
     void SetY(s16 y) asm("SetEntityWorldY");
     void SetX(s16 x) asm("SetEntityWorldX");
-    void UnscaleRect(Rect *r) asm("ScaleRectByEntityPowerup");
-    s32 UnscaleY(s32 v) asm("InverseScaleYByEntityPowerup");
-    s32 UnscaleX(s32 v) asm("InverseScaleXByEntityPowerup");
+    void UnscaleRect(Rect *r) asm("Placed_UnscaleRect");
+    s32 UnscaleY(s32 v) asm("Placed_UnscaleY");
+    s32 UnscaleX(s32 v) asm("Placed_UnscaleX");
     s16 GetWorldY() asm("GetEntityYPosition");
     s16 GetWorldX() asm("GetEntityXPosition");
     s16 GetY() asm("GetEntityWorldYRaw");
@@ -331,14 +331,14 @@ struct Entity : Placed {
     void SetLastFrame(s16 frame) asm("SetAnimationTargetFrameIndex");
     void SetLastByCue(s32 event) asm("SetAnimationSpriteCallback");
     void SetAnimating(u8 on) asm("SetAnimationActive");
-    void SetLoops(u8 on) asm("EntitySetRenderFlags");
+    void SetLoops(u8 on) asm("Entity_SetLoops");
     void SetBackwards(u8 back) asm("SetAnimationDirection");
     void NextFrame() asm("AdvanceAnimationFrame");
     s16 FindCue(s32 event) asm("FindFrameIndexByValue");
     void StartSequence(TickFn *states, s16 count) asm("StartAnimationSequence");
     void SetOnExit(TickFn fn) asm("EntitySetCallback");
     void *Pixels() asm("GetEntityPixelBuffer");
-    void SetUseBlend(u8 v) asm("SetEntityHidden");
+    void SetUseBlend(u8 v) asm("Entity_SetUseBlend");
     void QueueState(TickFn fn) asm("QueueEntityStateCallback");
     s16 CurrentFrame() asm("GetEntityCurrentFrame");
     u32 SpriteId() asm("GetEntityCurrentSpriteId");
@@ -403,7 +403,7 @@ struct ScreenSprite : EntityBase {
 };
 struct LayerSprite : ScreenSprite {
     u8 done;                               /* 34 */
-    void Flush() asm("DispatchGsEventOnFlag34");
+    void Flush() asm("LayerSprite_RemoveWhenDone");
     LayerSprite(u32 *sprites, Point pos, s16 z, u8 flag);
 };
 /* A projectile sprite. */
@@ -459,7 +459,7 @@ struct World : EntityBase {
 
     World();
     ~World();
-    void Flush() asm("EntityRemoval");
+    void Flush() asm("World_Flush");
     void ProcessRemoval() asm("DeferredEntityRemoval");
     void PlaceEntities() asm("EntityTickLoop");
     void Render() asm("RenderEntities");
@@ -468,7 +468,7 @@ struct World : EntityBase {
     void AddLayer(MidLayer *e) asm("AddLayerToRenderList_Medium");
     void AddLayer(SmallLayer *e) asm("AddLayerToRenderList_Small");
     void AddSprite(LayerSprite *e) asm("AddEntityToBothLists");
-    void AddTicking(EntityBase *e) asm("AddToZOrderList");
+    void AddTicking(EntityBase *e) asm("World_AddTicking");
     void AddDrawing(Drawable *d) asm("AddToXPositionList");
     void AddSolid(EntityBase *e) asm("AddToUpdateQueue");
     void AddDefCopy(SpawnDef *s) asm("AddToEntityList");
@@ -491,8 +491,8 @@ struct World : EntityBase {
     void LoadSecondColour() asm("LoadSecondaryColorFromTileHeader");
     void LoadStart() asm("InitPlayerSpawnPosition");
     Point SwitchMapAt(u16 layer) asm("SetEntitySpawnData");
-    void SetLeadX(u8 dir) asm("SetSpawnOffsetGroup1");
-    void SetLeadY(u8 dir) asm("SetSpawnOffsetGroup2");
+    void SetLeadX(u8 dir) asm("World_SetLeadX");
+    void SetLeadY(u8 dir) asm("World_SetLeadY");
     u8 Level() asm("GetLevelAssetIndexFromGameState");
     char *LevelId() asm("GetLevelNameFromGameState");
     u8 Stage() asm("GetStageIndexFromGameState");
@@ -513,7 +513,7 @@ struct World : EntityBase {
     void SetFrame(u32 frame) asm("SetGameStateFrameCounter");
     u32 Frame() asm("GetGameStateFrameCounter");
     void SetTileKinds(u8 *tiles, VramRect area) asm("SetGameStateTileCollision");
-    void SetLook(s16 x, s16 y) asm("SetGameStatePlayerHitbox");
+    void SetLook(s16 x, s16 y) asm("World_SetLook");
     void SetLookBehind(u8 dir) asm("SetGameStateCameraFollowDirection");
     void SetCamLow(u8 mode) asm("SetGameStateCameraModeFlags");
     void SetBouncing(u8 on) asm("SetGameStateBounceActive");
@@ -534,7 +534,7 @@ struct World : EntityBase {
     void LoadSprites() asm("LoadLevelSpriteAssets");
     u8 SlopeHeight(u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
     s32 IsPlatformLevel() asm("IsNormalPlatformLevel");
-    void SetMakers(void *makers, u16 count) asm("SetGameStateEntityTypeTable");
+    void SetMakers(void *makers, u16 count) asm("World_SetMakers");
 };
 /* The game on top of it. */
 struct GameState : World {
@@ -565,7 +565,7 @@ struct GameState : World {
     void SendToAllAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) asm("BroadcastPointCollision");
     u8 AnyInBox(Point a, Point b, u16 mask) asm("CheckBoxCollision");
     u8 AnyAt(s16 x, s16 y, u16 mask) asm("TestPointAgainstEntities");
-    void SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) asm("SendMessageToPlayer");
+    void SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) asm("GameState_SendToSubject");
     void MoveCamera() asm("UpdateCameraPositionSmooth");
     void PlaceCamera(s16 dx, s16 dy) asm("SetCameraPositionDirect");
     s32 SlowSpeed(s16 distance) asm("GetCameraSpeedSlow");
@@ -579,7 +579,7 @@ struct GameState : World {
     void SeekEnding() asm("FindSaveSlotForCurrentLevel");
     void SetBonus(u8 won, u8 target) asm("SetGameStateBossDefeatRecord");
     u8 IsBonus() asm("GetGameStateBossDefeated");
-    u8 HasSplashes() asm("GetLevelDebugFlag");
+    u8 HasSplashes() asm("GameState_HasSplashes");
     u8 HasDust() asm("GetLevelShowHUDFlag");
     u8 WorldFrozen() asm("GetGameStateCheckpointActive");
     void SetDemo(u8 on) asm("SetGameStateDemoReturnFlag");
@@ -625,12 +625,12 @@ struct GameState : World {
     void MakeNearObjects() asm("SpawnOnScreenEntities");
     void LoadTiles() asm("LoadTileDataToVRAM");
     void AddTickHere(EntityBase *e);        /* AddTicking, inline in level_lists.cc */
-    void SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) asm("SendMessageToPlayerVariant");
+    void SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) asm("GameState_SendToAll");
     void TickAll() asm("EntityTickLoopWithCamera");
     void ForgetDead() asm("CleanupDeadEntities");
-    void LoadObjects() asm("LoadEntitiesFromAsset501");
+    void LoadObjects() asm("GameState_LoadObjects");
     void AddPalettes() asm("AddPreInitEntitiesToList");
-    void RemoveHeadThings() asm("CleanupRespawnEntities");
+    void RemoveHeadThings() asm("GameState_RemoveHeadThings");
     void RenumberObjects() asm("RemapEntityTypesForLevel");
 };
 /* The camera position as this layer depth sees it. */

@@ -16,7 +16,7 @@
  */
 /*
  * @symbol __10EntityBases            InitMenuEntityWithVtable
- * @symbol __4Stari                   InitHUDIconEntity
+ * @symbol __4Stari                   Star_Init
  * @symbol _vt.4Halo                  D_800117A4
  * @symbol __4HaloP6Entity            CreateHaloEntity
  */

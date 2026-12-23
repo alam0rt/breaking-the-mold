@@ -45,7 +45,7 @@ struct PageButton : MenuButton {
     PageButton(s16 px, s16 py, u8 confirm, u8 cancel);
     ~PageButton();
     void Select() asm("MenuActivateButtonWithReset");
-    void Deselect() asm("FINN_ClearSubentityState");
+    void Deselect() asm("PageButton_Deselect");
     void Confirm(u8 start) asm("Menu_PlaySelectSoundIfEnabled");
     void Cancel() asm("Menu_PlayConfirmSoundIfEnabled");
 };
@@ -114,9 +114,9 @@ struct OptionsMenu : Entity {
     void Password() asm("InitMenuStage2");
     void Controls() asm("InitMenuStage3");
     void Sound() asm("InitMenuStage4");
-    void SaveControls() asm("UpdateBackgroundColorWrapper");
+    void SaveControls() asm("OptionsMenu_SaveControls");
     void ApplyAudio() asm("ApplyAudioSettings");
-    void ApplyControls() asm("UpdateBackgroundColor");
+    void ApplyControls() asm("OptionsMenu_ApplyControls");
     Pad *GetInput() asm("GetEndingEntityStateValue_80079f84");
     void Tick() asm("MenuTickCallback");
     void Countdown() asm("DemoCountdownCallback");

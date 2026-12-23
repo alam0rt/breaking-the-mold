@@ -12,7 +12,7 @@ Examples of useful function names from asset_usage_by_function.csv:
 - InitMonkeyMageBoss → 0x0244655d (and 2 others)
 - GlennYntisDeathEventHandler → 0x18e88310 (and 3 others)
 - GlennYntisDamageEventHandler → 0x8b603980 (and 2 others)
-- ShrineyGuardSoundUpdateTick → 0x086e44c0 (and 3 others)
+- TimedSwitch_Tick → 0x086e44c0 (and 3 others)
 - TeleporterActivate → 0x0bbb70ac (and 2 others)
 - ClayballState_DestroyWithDebris → 0x462c6040 (and 4 others)
 - MonkeyMageState_Die → 0x424d1840 (and 1 other)

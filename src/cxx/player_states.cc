@@ -20,7 +20,7 @@
  * @const PlayerStateInit_HurtKnockbackUpRight D_800A5D60
  * @const PlayerStateInit_HurtKnockbackUp D_800A5D68
  * @const PlayerStateInit_HurtKnockbackUpLeft D_800A5D70
- * @const PlayerStateInit_ReturnToPhartHeadBody D_800A5D78
+ * @const Player_BackToBody D_800A5D78
  * @const PlayerState_Death D_800A5D80
  */
 #include "player.hh"

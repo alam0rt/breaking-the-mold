@@ -1,7 +1,7 @@
 /*
  * Lets out a bad dog every two seconds, three kinds in turn.
  *
- * @symbol __6BadDogssUcUci InitBadDog
+ * @symbol __6BadDogssUcUci BadDog_Init
  */
 #include "game.hh"
 #include "asset_names.hh"

@@ -17,17 +17,17 @@ struct Enemy : Entity {
     Enemy(u32 image, s16 px, s16 py);
     Enemy(u32 *images, s16 px, s16 py);
     ~Enemy();
-    void Setup(SpawnDef *s) asm("InitCollectibleEntity");
-    void Tick() asm("CollectibleTickCallback");
+    void Setup(SpawnDef *s) asm("Enemy_Setup");
+    void Tick() asm("Enemy_Tick");
     void TimerTick() asm("TimedCollectibleTickCallback");
-    void FinnTick() asm("CollectibleTickFinnMode");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerIdle");
+    void FinnTick() asm("Enemy_FinnTick");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("Enemy_OnEvent");
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("Enemy_OnEndEvent");
     void MovePath() asm("ApplyAnimationPositionOffsets");
-    void DropFarAway() asm("CheckCollectibleOffscreen");
+    void DropFarAway() asm("Enemy_DropFarAway");
     void TakeZoneColour() asm("UpdateCollectibleTriggerZone");
-    void ThrowPart() asm("SpawnProjectileEntityDef");
-    void Explode(s16 dx, s16 dy) asm("SpawnCollectibleParticles");
+    void ThrowPart() asm("Enemy_ThrowPart");
+    void Explode(s16 dx, s16 dy) asm("Enemy_Explode");
     /* What being shot, stomped or picked as a target does to most of them. */
     s32 TakeEvent(u16 ev, Entity *from) {
         s32 result = 0;
@@ -79,19 +79,19 @@ struct Walker : Enemy {
     Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b);
     ~Walker();
     void IdleTick() asm("WalkerIdleTick");
-    void SparkleTick() asm("CollectibleSparkleTickCallback");
-    void SparkleTimerTick() asm("TimedSparkleCollectibleTick");
+    void SparkleTick() asm("Walker_SparkleTick");
+    void SparkleTimerTick() asm("Walker_SparkleTimerTick");
     void Follow() asm("EntityGroundSnapWithAnimation");
-    s32 OnBlinkEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWithRandomWalk");
-    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWithDelayedWalk");
-    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandler0x1001_1002_1008_V2");
-    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandler0x1001_1002_1008");
-    void WalkA() asm("StartAnimSequence4A");
-    void WalkB() asm("StartAnimSequence4B");
-    void WalkC() asm("StartAnimSequence4C");
+    s32 OnBlinkEvent(u16 ev, s32 arg, Entity *from) asm("Walker_OnBlinkEvent");
+    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("Walker_OnLookEvent");
+    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("Walker_OnTurnEvent");
+    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("Walker_OnRunEvent");
+    void WalkA() asm("Walker_WalkA");
+    void WalkB() asm("Walker_WalkB");
+    void WalkC() asm("Walker_WalkC");
     void Bob() asm("WalkerState_IdleBob");
-    void IdleLong() asm("EntityStartWalkWithTimer0x2d");
-    void IdleShort() asm("EntityStartWalkWithTimer10");
+    void IdleLong() asm("Walker_IdleLong");
+    void IdleShort() asm("Walker_IdleShort");
     void Idle() asm("WalkerState_Idle");
     void Blink() asm("WalkerState_IdleBlink");
     void Look() asm("WalkerState_IdleAlt");
@@ -108,12 +108,12 @@ struct PathEnemy : Enemy {
     s32 voice; u8 closed, turns;            /* 128 */
     PathEnemy(SpawnDef *s, u32 *images, u8 hurts, u8 stun, u8 turn);
     ~PathEnemy();
-    void Tick() asm("SoundEmitterTickCallback");
-    void StunnedTick() asm("SoundEmitterStunnedTickCallback");
+    void Tick() asm("PathEnemy_Tick");
+    void StunnedTick() asm("PathEnemy_StunnedTick");
     void Follow() asm("EntityFollowPathWithWrapping");
-    void Fly() asm("EntityInitSoundEmitterState");
-    void Turn() asm("EnemyEnterSoundEmitterState");
-    void Recover() asm("EnemyStartMovingWithSound");
+    void Fly() asm("PathEnemy_Fly");
+    void Turn() asm("PathEnemy_Turn");
+    void Recover() asm("PathEnemy_Recover");
     s32 OnRecoverEvent(u16 ev, s32 arg, Entity *from) asm("EntitySimpleEventPassthrough");
 };
 /* Type 118 is green and bursts into three shots. */
@@ -123,7 +123,7 @@ struct JumpMonkey : Enemy {
     ~JumpMonkey();
     void JumpTick() asm("JumpMonkeyTick");
     void WaitTick() asm("JumpMonkeyIdleTick");
-    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWithCountdownToWalk");
+    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("JumpMonkey_OnLookEvent");
     void Idle() asm("JumpMonkeyState_Idle");
     void Look() asm("JumpMonkeyState_IdleLook");
     void Jump() asm("JumpMonkeyState_Jump");
@@ -133,38 +133,38 @@ struct HoleMonkey : Enemy {
     s32 vy; u8 p114[2]; u16 yPart; u8 fell, other; /* 110, 116, 118 */
     HoleMonkey(SpawnDef *s);
     ~HoleMonkey();
-    void FallTick() asm("EnemyDeathWithParticles");
-    void WaitTick() asm("EntityTimerDeathWithParticles");
+    void FallTick() asm("HoleMonkey_FallTick");
+    void WaitTick() asm("HoleMonkey_WaitTick");
     void Fall() asm("EntityFallingGravityWithCollision");
-    s32 OnJumpEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnParticle");
-    void Idle() asm("JumpMonkey2State_Idle");
+    s32 OnJumpEvent(u16 ev, s32 arg, Entity *from) asm("HoleMonkey_OnJumpEvent");
+    void Idle() asm("HoleMonkey_Idle");
     void Jump() asm("JumpMonkey2State_JumpA");
-    void Land() asm("JumpMonkey2State_JumpB");
+    void Land() asm("HoleMonkey_Land");
 };
 /* Shoots high and low. A frozen one throws snowballs. */
 struct SnoBlo : Enemy {
     u8 frozen, height;                      /* 110 */
     SnoBlo(SpawnDef *s);
     ~SnoBlo();
-    s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnProjectile");
-    void ShootHigh() asm("ShootMonkeyState_ShootHigh");
-    void ShootLow() asm("ShootMonkeyState_ShootLow");
-    void ShootA() asm("StartAnimSequence3A");
-    void ShootB() asm("StartAnimSequence3B");
-    void ShootC() asm("StartAnimSequence9Frames");
-    void WaitHigh30() asm("ShootMonkeyState_IdleHigh30");
-    void WaitLow30() asm("ShootMonkeyState_IdleLow30");
-    void WaitHigh60() asm("ShootMonkeyState_IdleHigh60");
-    void WaitLow60() asm("ShootMonkeyState_IdleLow60");
-    void Raise() asm("ShootMonkeyState_Raise");
-    void Lower() asm("ShootMonkeyState_Lower");
+    s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("SnoBlo_OnShootEvent");
+    void ShootHigh() asm("SnoBlo_ShootHigh");
+    void ShootLow() asm("SnoBlo_ShootLow");
+    void ShootA() asm("SnoBlo_ShootA");
+    void ShootB() asm("SnoBlo_ShootB");
+    void ShootC() asm("SnoBlo_ShootC");
+    void WaitHigh30() asm("SnoBlo_WaitHigh30");
+    void WaitLow30() asm("SnoBlo_WaitLow30");
+    void WaitHigh60() asm("SnoBlo_WaitHigh60");
+    void WaitLow60() asm("SnoBlo_WaitLow60");
+    void Raise() asm("SnoBlo_Raise");
+    void Lower() asm("SnoBlo_Lower");
 };
 /* Throws bad dogs, three kinds in turn. */
 struct HeadShooter : Enemy {
     u8 shots, which;                        /* 110 */
     HeadShooter(SpawnDef *s);
     ~HeadShooter();
-    s32 OnThrowEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnWalkingEnemy");
+    s32 OnThrowEvent(u16 ev, s32 arg, Entity *from) asm("HeadShooter_OnThrowEvent");
     void ShootFirst() asm("HeadShooterMonkeyState_ShootFirst");
     void Shoot() asm("HeadShooterMonkeyState_Shoot");
     void Regrow() asm("HeadShooterMonkeyState_Regrow");
@@ -174,32 +174,32 @@ struct PokeMonkey : Enemy {
     PokeMonkey(SpawnDef *s);
     ~PokeMonkey();
     void WaitTick() asm("ConditionalCollectibleTick");
-    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerCountdownToWalkWithSprite");
+    s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("PokeMonkey_OnLookEvent");
     void Idle() asm("PokeMonkeyState_Idle");
     void Look() asm("PokeMonkeyState_IdleAlt");
     void Poke() asm("PokeMonkeyState_Poke");
-    void StartTick() asm("CollectibleFrameConditionalTick");
+    void StartTick() asm("PokeMonkey_WaitToPoke");
 };
 /* Leaves its ball flying when it dies. */
 struct EatMonkey : Enemy {
     u8 laps, left; u16 wait;                /* 110, 112 */
     EatMonkey(SpawnDef *s);
     ~EatMonkey();
-    void EatTick() asm("InitEntityWithDeathSpawn");
-    void WaitTick() asm("EntityTimerCountdownDeathSpawn");
-    s32 OnEatEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerTimerCountdown");
-    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerAnimationSwitch");
+    void EatTick() asm("EatMonkey_EatTick");
+    void WaitTick() asm("EatMonkey_WaitTick");
+    s32 OnEatEvent(u16 ev, s32 arg, Entity *from) asm("EatMonkey_OnEatEvent");
+    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("EatMonkey_OnRunEvent");
     void Idle() asm("EatMonkeyState_Idle");
     void Pick() asm("EatMonkeyState_PickIdle");
     void Run() asm("EatMonkeyState_Run");
-    void Turn() asm("EntitySetFacingRight");
+    void Turn() asm("EatMonkey_Turn");
     void Eat() asm("EatMonkeyState_IdleEat");
 };
 struct ThrownBall : Entity {
     u8 step;                                /* 100: in a table of offsets */
     ThrownBall(s16 px, s16 py);
     ~ThrownBall();
-    void Follow() asm("ProjectilePathFollowerTick");
+    void Follow() asm("ThrownBall_Follow");
 };
 /* Drops something, then sends a shot out to each side of it. */
 struct HoverRobot : Enemy {
@@ -207,13 +207,13 @@ struct HoverRobot : Enemy {
     HoverRobot(SpawnDef *s);
     ~HoverRobot();
     void Tick() asm("CollectibleTickWithSoundPanning");
-    s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnMultipleProjectiles");
+    s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("HoverRobot_OnShootEvent");
 };
 struct TimedMine : Enemy {
     u8 phase;                               /* 110 */
     TimedMine(SpawnDef *s);
     ~TimedMine();
-    void WaitTick() asm("CollectibleFrameConditionalTick");
+    void WaitTick() asm("PokeMonkey_WaitToPoke");
 };
 /* Flies past along a path. */
 struct PathHazard : Entity {

@@ -8,14 +8,14 @@
  * @symbol _vt.8Platform                  D_800116E8
  * @symbol __12RingPlatformUissP6EntityUc InitCircularPlatformEntity
  * @symbol _vt.12RingPlatform             D_80011668
- * @symbol __12PathPlatformP8SpawnDefUiUc InitClayballOnPath
+ * @symbol __12PathPlatformP8SpawnDefUiUc PathPlatform_Init
  * @symbol _vt.12PathPlatform             D_800116A8
- * @symbol __12StepPlatformP8SpawnDefUiUc InitClayballAtWaypoint
+ * @symbol __12StepPlatformP8SpawnDefUiUc StepPlatform_Init
  * @symbol _vt.12StepPlatform             D_80011688
- * @symbol __11TimedSwitchP8SpawnDefUiUc  InitBonusClayballEntity
+ * @symbol __11TimedSwitchP8SpawnDefUiUc  TimedSwitch_Init
  * @symbol _vt.11TimedSwitch              D_80011628
  * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
- * @symbol __11ElectroBeamUis             InitSwitchBlockEntity
+ * @symbol __11ElectroBeamUis             ElectroBeam_Init
  */
 #include "game.hh"
 #include "asset_names.hh"

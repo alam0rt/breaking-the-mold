@@ -1,7 +1,7 @@
 /*
  * What happens to the Shriney Guard while it attacks.
  *
- * @symbol __9SlideShotssUc InitDirectionalPositionEntity
+ * @symbol __9SlideShotssUc SlideShot_Init
  * @symbol __11FadeOverlay  CreateFadeOverlayEntity
  * @const ShrineyGuardDeathState D_800A5BF8
  * @const ShrineyGuardStartLoopingAttackState D_800A5C00

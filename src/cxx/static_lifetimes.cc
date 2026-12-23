@@ -3,7 +3,7 @@
  * runs file-scope constructors, _GLOBAL_.I.<first symbol of the file>. Pad has
  * no destructor, so there is no matching _GLOBAL_.D.
  *
- * @symbol __3Pad            InitHUDEntity
+ * @symbol __3Pad            Pad_Init
  * @symbol _GLOBAL_.I.__3Pad CRT_InitStaticData1
  */
 #include "game.hh"

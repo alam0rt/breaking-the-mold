@@ -5,7 +5,7 @@
  * @symbol __13ClockPlatformP8SpawnDefUiUc InitClockPlatformWithTimer
  * @symbol _vt.8Platform                   D_800116E8
  * @symbol _vt.13ClockPlatform             D_800116C8
- * @const ClayballIndicatorState_Wait D_800A5CE8
+ * @const ClockPlatform_Idle D_800A5CE8
  */
 #include "game.hh"
 #include "asset_names.hh"

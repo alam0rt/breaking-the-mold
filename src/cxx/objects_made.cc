@@ -6,28 +6,28 @@
  * @symbol __6EntityPUisss            InitEntityWithSprite
  * @symbol __10EntityBases            InitMenuEntityWithVtable
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __5EnemyP8SpawnDefPUi      CreateCollectibleFromSpawn
+ * @symbol __5EnemyP8SpawnDefPUi      Enemy_Init
  * @symbol __10FlyingBirdP8SpawnDef   InitFlyingBird
  * @symbol _vt.10FlyingBird           D_800111E8
- * @symbol __9SmallBirdP8SpawnDef     InitFloatingPlatformEntity
+ * @symbol __9SmallBirdP8SpawnDef     SmallBird_Init
  * @symbol _vt.9SmallBird             D_80011208
- * @symbol __6BubbleP8SpawnDef        InitBounceableClayEntity
+ * @symbol __6BubbleP8SpawnDef        Bubble_Init
  * @symbol _vt.6Bubble                D_80011128
  * @symbol __7TextBoxP8SpawnDef       InitTextBoxEntity
  * @symbol _vt.7TextBox               D_800111A8
- * @symbol __11ElectroBeamUis         InitSwitchBlockEntity
+ * @symbol __11ElectroBeamUis         ElectroBeam_Init
  * @symbol _vt.11ElectroBeam          D_800110E8
  * @symbol __10DecorationP8SpawnDef   InitIndexedSpriteEntity
  * @symbol _vt.10Decoration           D_80011068
- * @symbol __11DriftSourceP8SpawnDef  InitEnemySpawnerEntity
+ * @symbol __11DriftSourceP8SpawnDef  DriftSource_Init
  * @symbol _vt.11DriftSource          D_800110C8
- * @symbol __9SoundSpotP8SpawnDef     InitCameraTrackingEntity
+ * @symbol __9SoundSpotP8SpawnDef     SoundSpot_Init
  * @symbol _vt.9SoundSpot             D_80011048
  * @symbol __9SideBlastP8SpawnDefUc   InitDirectionalScaledEntity
  * @const FlyingBirdState_Fly D_800A5B48
  * @const FlyingBirdState_Turn D_800A5B50
- * @const StartAnimSequence13Frames D_800A5B38
- * @const StartAnimSequence7Frames D_800A5B40
+ * @const SmallBird_WalkA D_800A5B38
+ * @const SmallBird_WalkB D_800A5B40
  * @const BounceClay_IdleState D_800A5B00
  * @const TeleporterExitState D_800A5B28
  */

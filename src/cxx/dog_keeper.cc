@@ -1,7 +1,7 @@
 /*
  * The Head Shooter throws bad dogs.
  *
- * @symbol __6BadDogssUcUci InitBadDog
+ * @symbol __6BadDogssUcUci BadDog_Init
  */
 #include "game.hh"
 #include "events.hh"

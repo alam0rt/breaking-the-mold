@@ -40,7 +40,7 @@ Collection triggers a HUD message via `GameState+0x14C` (hud_entity_ptr).
 ## Complete Collectible List
 
 ### 1. Clay Orbs (Orb Count)
-- **Callback**: `CollectibleOrbTickCallback` @ 0x8002d768
+- **Callback**: `HaloPickup_Tick` @ 0x8002d768
 - **Effect**: `AddPlayerOrbs(+5)` OR grants Halo if none (first orb special)
 - **PlayerState**: `orb_count` (+0x12)
 - **Max**: 99 (wraps to 0, grants +1 life)
@@ -166,7 +166,7 @@ These collectibles send messages to other entities instead of modifying PlayerSt
 ## Special Behaviors
 
 ### Orb First-Collection Behavior
-`CollectibleOrbTickCallback` has special logic:
+`HaloPickup_Tick` has special logic:
 ```c
 if ((g_pPlayerState[0x17] & 1) == 0) {
     // First orb: grant Halo instead of +5 orbs
@@ -261,7 +261,7 @@ All Add functions notify HUD via callback at `GameState+0x14C`:
 | Type | Name | Sprite ID | Storage | Max | Init Function |
 |------|------|-----------|---------|-----|---------------|
 | **2** | Green Bullets | `0xe8628689` | +0x13 | 20 | `InitGreenBulletsCollectible` |
-| **7** | Clayball (Orb) | `0xb8700ca1` | +0x12 | 100→life | `InitClayballWithRandomColor` |
+| **7** | Clayball (Orb) | `0xb8700ca1` | +0x12 | 100→life | `ClayPickup_Init` |
 | **11** | Extra Life (Klaymen's Head) | `0xa9240484` | +0x11 | 99 | `InitTransparentDecorEntity` |
 | **23** | Phoenix Hand (The Bird) | `0x9158a0f6` | +0x14 | 7 | `InitPhoenixHandCollectible` |
 | **25** | Phart Head | `0x8c510186` | +0x15 | 7 | `InitPhartHeadCollectible` |

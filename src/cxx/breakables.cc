@@ -2,7 +2,7 @@
  * What Joe-Head-Joe and the small birds do each frame.
  *
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __9SmokeRingsssi           InitScaledMenuEntityWithChild
+ * @symbol __9SmokeRingsssi           SmokeRing_Init
  */
 #include "player.hh"
 #include "asset_names.hh"

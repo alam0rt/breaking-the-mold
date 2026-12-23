@@ -46,7 +46,7 @@ INCLUDE_ASM("build/cxx", SetAnimationActive); /* src/cxx/anim_basics.cc */
 /* NB: name MISLEADING -- writes to pendingLoopFlag (+0xF4, flag
  * ANIM_CHG_LOOP_FLAG 0x080), the "loop animation on completion" toggle,
  * not any render flags. Likely should be SetAnimationLoopFlag. */
-INCLUDE_ASM("build/cxx", EntitySetRenderFlags); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_SetLoops); /* src/cxx/anim_basics.cc */
 
 /* Pending-direction setter (+0xF3 pendingDirection, flag
  * ANIM_CHG_DIRECTION 0x040). 0 = forward playback, 1 = reverse. */
@@ -243,49 +243,49 @@ INCLUDE_ASM("build/cxx", EntityDestructor_FreeWithChildRef); /* src/cxx/anim_bas
  * Which set belongs to which class is not known. */
 
 /* Comes just before the three sets; its own class is not known. */
-INCLUDE_ASM("build/cxx", GetObjectField20); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", AnimatedPalette_Shown); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetFromBottom); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetFromRight); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetSpeedY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetSpeedX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetScrollY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_SetScrollX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetLayerField1C); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", SmallLayer_Grid); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollY_80020124); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetFromBottom); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollX_8002012c); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetFromRight); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY_80020134); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetSpeedY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX_8002013c); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetSpeedX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorY_80020144); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetScrollY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorX_8002014c); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_SetScrollX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetLayerField1C_80020154); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", MidLayer_Grid); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollY_80020160); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetFromBottom); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerReverseScrollX_80020168); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetFromRight); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedY_80020170); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetSpeedY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerAutoScrollSpeedX_80020178); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetSpeedX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorY_80020180); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetScrollY); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", SetLayerScrollFactorX_80020188); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_SetScrollX); /* src/cxx/anim_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetLayerField1C_80020190); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", BigLayer_Grid); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns the entity's decoded pixel buffer pointer (+0xB0
  * pPixelBuffer). Used by render code to access the RLE-decoded bitmap. */
@@ -293,7 +293,7 @@ INCLUDE_ASM("build/cxx", GetEntityPixelBuffer); /* src/cxx/anim_basics.cc */
 
 /* Setter: u8 -> entity+0xF6 (visibility byte, 0 = visible).
  * The render-time "hide this entity this frame" toggle. */
-INCLUDE_ASM("build/cxx", SetEntityHidden); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_SetUseBlend); /* src/cxx/anim_basics.cc */
 
 /* Installs an 8-byte [marker, fn] pair into the queued-state slot at
  * SpriteEntity+0x98 (queuedStateMarker/queuedStateCallback). Promoted
@@ -308,47 +308,47 @@ INCLUDE_ASM("build/cxx", GetEntityCurrentFrame); /* src/cxx/anim_basics.cc */
 INCLUDE_ASM("build/cxx", GetEntityCurrentSpriteId); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns targetX at +0x70. */
-INCLUDE_ASM("build/cxx", GetEntityTargetX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_GoesWithHead); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns targetY at +0x72. */
-INCLUDE_ASM("build/cxx", GetEntityTargetY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_Rotation); /* src/cxx/anim_basics.cc */
 
 /* Setter: u16 -> entity+0x72 (targetY). */
-INCLUDE_ASM("build/cxx", SetEntityTargetY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetRotation); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scalePowerupY at +0x5C (16.16 fixed-point shrink/grow
  * Y scale). */
-INCLUDE_ASM("build/cxx", GetEntityScalePowerupY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_GetScaleY); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scalePowerupX at +0x58 (16.16 fixed-point shrink/grow
  * X scale). */
-INCLUDE_ASM("build/cxx", GetEntityScalePowerupX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_GetScaleX); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x5C (scalePowerupY). */
-INCLUDE_ASM("build/cxx", SetEntityScalePowerupY); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetScaleY); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x58 (scalePowerupX). */
-INCLUDE_ASM("build/cxx", SetEntityScalePowerupX); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetScaleX); /* src/cxx/anim_basics.cc */
 
 /* Setter: writes the same scalar to both scalePowerupX (+0x58) and
  * scalePowerupY (+0x5C) -- uniform powerup scale. */
-INCLUDE_ASM("build/cxx", SetEntityScalePowerupUniform); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetScaleOnly); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scaleRender2 at +0x54 (secondary render scale). */
-INCLUDE_ASM("build/cxx", GetEntityScaleRender2); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_GetBaseScaleY); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns scaleRender at +0x50 (primary render scale). */
-INCLUDE_ASM("build/cxx", GetEntityScaleRender); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_GetBaseScaleX); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x54 (scaleRender2). */
-INCLUDE_ASM("build/cxx", SetEntityScaleRender2); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetBaseScaleY); /* src/cxx/anim_basics.cc */
 
 /* Setter: s32 -> entity+0x50 (scaleRender). */
-INCLUDE_ASM("build/cxx", SetEntityScaleRender); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetBaseScaleX); /* src/cxx/anim_basics.cc */
 
 /* Setter: writes the same scalar to both scaleRender (+0x50) and
  * scaleRender2 (+0x54) -- uniform render scale. */
-INCLUDE_ASM("build/cxx", SetEntityScaleRenderUniform); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_SetBaseScale); /* src/cxx/anim_basics.cc */
 
 /* Getter: returns flipY at +0x75. */
 INCLUDE_ASM("build/cxx", GetEntityFlipY); /* src/cxx/anim_basics.cc */
@@ -377,13 +377,13 @@ INCLUDE_ASM("build/cxx", SetEntityWorldX); /* src/cxx/anim_basics.cc */
  * y/h divided by scalePowerupY (+0x5C). The (val << 16) / scale pattern
  * is the inverse of a 16.16 multiply. Used to project a sprite
  * rectangle into a shrunken/grown bounding box. */
-INCLUDE_ASM("build/cxx", ScaleRectByEntityPowerup); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_UnscaleRect); /* src/cxx/anim_basics.cc */
 
 /* Inverse-scale a single Y coordinate by scalePowerupY (+0x5C). */
-INCLUDE_ASM("build/cxx", InverseScaleYByEntityPowerup); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_UnscaleY); /* src/cxx/anim_basics.cc */
 
 /* Inverse-scale a single X coordinate by scalePowerupX (+0x58). */
-INCLUDE_ASM("build/cxx", InverseScaleXByEntityPowerup); /* src/cxx/anim_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_UnscaleX); /* src/cxx/anim_basics.cc */
 
 /* Copies 8 bytes from src+0x38 into dst -- the render-bounds block
  * (renderOffsetX/Y + renderWidth/Height). Returns dst. "Snapshot the

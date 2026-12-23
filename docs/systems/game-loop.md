@@ -65,7 +65,7 @@ void InitializeAndLoadLevel(GameState* state, u8 stage_index) {
     
     // 6. Initialize level state
     InitPlayerSpawnPosition(state);
-    LoadEntitiesFromAsset501(state);
+    GameState_LoadObjects(state);
     InitLayersAndTileState(state);
 }
 ```
@@ -145,7 +145,7 @@ int main(void) {
         g_TotalMenuItems++;
         g_LevelCount++;
     }
-    for (i = 0; i < GetAssetCount(); i++) {
+    for (i = 0; i < LevelData_MovieCount(); i++) {
         g_MenuItemNames[g_TotalMenuItems++] = GetMovieReservedByIndex();
         g_MovieCount++;
     }
@@ -272,7 +272,7 @@ happen through functions called by the main loop.
 | 0x1C | ptr | 4 | entity_tick_list_head | Head of tick-sorted entity list | Entity add/remove functions |
 | 0x20 | ptr | 4 | entity_render_list_head | Head of render-sorted list | Entity add/remove functions |
 | 0x24 | ptr | 4 | entity_collision_list_head | Entity collision/update queue | Collision system |
-| 0x28 | ptr | 4 | entity_pool | Raw entity definitions (Asset 501) | LoadEntitiesFromAsset501 |
+| 0x28 | ptr | 4 | entity_pool | Raw entity definitions (Asset 501) | GameState_LoadObjects |
 | 0x2C | ptr | 4 | player_alt | Alternate player reference | SpawnPlayerAndEntities |
 | 0x30 | ptr | 4 | player_entity_ptr | Main player entity pointer | SpawnPlayerAndEntities |
 | 0x38 | s16 | 2 | camera_x | Camera X position (pixels) | UpdateCameraPositionSmooth |
@@ -691,7 +691,7 @@ Entity* InitMenuEntity(void* buffer, void* inputController,
     entity[1] = &MenuTickCallback;  // @ 0x80077940
     
     // Set background color from color table
-    UpdateBackgroundColor(entity);  // @ 0x800778ec, reads DAT_800a6042 * 3 for RGB
+    OptionsMenu_ApplyControls(entity);  // @ 0x800778ec, reads DAT_800a6042 * 3 for RGB
     
     // Dispatch to stage-specific init based on current stage
     byte stage = GetCurrentStageIndex(g_pGameState + 0x84);
@@ -918,7 +918,7 @@ void MenuInputHandler(Entity* menuEntity) {
 }
 ```
 
-### Menu Background Color (UpdateBackgroundColor @ 0x800778ec)
+### Menu Background Color (OptionsMenu_ApplyControls @ 0x800778ec)
 
 Sets background color based on global color index:
 
@@ -1163,7 +1163,7 @@ Used during level transitions.
 | 0x800143f0 | `AllocateFromHeap` | Memory allocation |
 | 0x800145a4 | `FreeFromHeap` | Memory deallocation |
 | 0x800213a8 | `AddEntityToSortedRenderList` | Render list management |
-| 0x80020f68 | `AddToZOrderList` | Z-sorted list insertion |
+| 0x80020f68 | `World_AddTicking` | Z-sorted list insertion |
 | 0x8002107c | `AddToXPositionList` | X-sorted list insertion |
 | 0x800596a4 | `CreatePlayerEntity` | Default player creation |
 | 0x80044f7c | `CreateCameraEntity` | Camera entity creation |
@@ -1350,7 +1350,7 @@ All cheats activated via 8-button sequences during pause menu.
 **Level Restrictions (0x10, 0x11, 0x14, 0x15):**
 - Only activate if level flags (0x400, 0x200, 0x2000, 0x100, 0x10, 0x04) are ALL clear
 - Prevents use in vehicle levels, bosses, and special stages
-- Cheat 0x10 (Tinted Klaymen) calls ApplyRandomRGBEffect @ 0x8005B3D0
+- Cheat 0x10 (Tinted Klaymen) calls Player_RandomTint @ 0x8005B3D0
 
 ### Cheat Activation
 
@@ -1395,7 +1395,7 @@ void SpawnEntitiesAlternateSystem(GameState* state) {
         
         // Allocate and initialize
         Entity* entity = AllocateFromHeap(blbHeaderBufferBase, 0x10C, 1, 0);
-        InitAlternateEntity(entity, source);
+        PathEntity_Init(entity, source);
         
         // Add to render list
         AddToRenderList(state, entity);
@@ -1419,7 +1419,7 @@ void SpawnEntitiesAlternateSystem(GameState* state) {
 
 ### Entity Initialization Functions
 
-**InitAlternateEntity @ 0x80033d3c:**
+**PathEntity_Init @ 0x80033d3c:**
 Complete initialization for alternate entity system.
 1. Calls InitFullEntityWithAnimation(entity, 0x44C)
 2. Sets vtable @ entity+0x18 = 0x80010AB8
@@ -1573,12 +1573,12 @@ void AdvanceLevelSequence(LevelDataContext* ctx) {
 
 ### Tinted Klaymen (Rainbow Effect)
 
-**ApplyRandomRGBEffect @ 0x8005b3d0:**
+**Player_RandomTint @ 0x8005b3d0:**
 Applies random RGB color to entity sprite (cheat code 0x10 "Tinted Klaymen").
 
 **Algorithm:**
 ```c
-void ApplyRandomRGBEffect(Entity* entity) {
+void Player_RandomTint(Entity* entity) {
     entity->color_r = rand() & 0xFF;  // +0x15D
     entity->color_g = rand() & 0xFF;  // +0x15E
     entity->color_b = rand() & 0xFF;  // +0x15F

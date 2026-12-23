@@ -984,7 +984,7 @@ and then hands over to the state that plays `_BURST`.
 `FX_AMBIENT_LAVA_LAMP` (0x80808846) ships only in SEVN, the 1970s level. It came from trying every known prefix
 with every pair of words from a 1,000-word curated list; the other 170 or so hits were chance phrases.
 
-**Sounds used by one function.** `ShrineyGuardSoundUpdateTick` (the name is a wrong guess) plays four EVIL
+**Sounds used by one function.** `TimedSwitch_Tick` (the name is a wrong guess) plays four EVIL
 sounds in a fixed order: on, loop, wind-down, off. The four ids share the state `(0x004ec4c0, 0)`, which spells
 `FX_SHUTTLE_HOLOGRAM`: `_ON` (0x204e44c0), `_READY` (0x11eac4c0), `_TIMER` (0x205e40c2) and `_OFF`
 (0x086e44c0). The entity's sprite is `SQ_SHUTTLE_SWITCH`.

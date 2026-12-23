@@ -102,7 +102,7 @@ pip install ruamel.yaml
 
 **"Function already in 'c' segment"**
 - Need to manually split existing C file
-- See GetAssetCount example in CreditsAccessors.c
+- See LevelData_MovieCount example in CreditsAccessors.c
 
 **"BUILD DOES NOT MATCH"**
 - Check assembly with objdump

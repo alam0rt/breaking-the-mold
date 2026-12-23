@@ -54,11 +54,11 @@ Pattern: Called each frame to update entity state. Takes (entity, param2, param3
 | 0x80027860 | EntityTick_HUDItemUpdate | Updates HUD item visibility |
 | 0x800326a4 | EntityTick_ParallaxScrollPosition | Parallax layer position from camera scroll |
 | 0x800347c8 | EntityTick_UploadTextureWithCallback | Uploads texture if dirty, dispatches callback |
-| 0x80042e98 | EntityTick_CollisionWithCleanup | Collision check + EntityOffScreenChildCleanup |
+| 0x80042e98 | EntityTick_CollisionWithCleanup | Collision check + Bubble_DropFarAway |
 | 0x8002cf48 | EntityTick_PathFollowUpdate | Updates entity position along path |
 | 0x80050ae4 | EntityTick_CollisionWithTimerTransition | Collision check, timer at +0x104, state transition |
 | 0x8005163c | EntityTick_WithParticleSpawn | Collision check, spawns particle on event |
-| 0x8006dbbc | ClimbPoleTackOnTickCallback | Mirrors parent entity's sprite/animation |
+| 0x8006dbbc | PoleFront_Tick | Mirrors parent entity's sprite/animation |
 | 0x8006e388 | EntityTick_FollowPlayerWithInterpolation | Follows player with position interpolation, 5-frame settle |
 | 0x80073a88 | EntityTick_ScaledSpriteWithSound | Updates sound panning and scaled sprite |
 | 0x80034ca8 | EntityTick_FrictionAndParallaxScale | Friction, parallax positioning, z-order change |
@@ -86,7 +86,7 @@ Pattern: Called when entity collision event occurs. param_2 is event type (1=tou
 | 0x80074a40 | FINN_ApplyHorizontalVelocity | Applies horizontal velocity with friction |
 | 0x80074328 | FINN_CollisionHandler | Checks 0x1000 collision, screen bounds check |
 | 0x80074bf4 | FinnState_Spawn | Initial state, sets callback, sprites 0x1b280c33/0x3da80d13 |
-| 0x80075858 | FINN_ClearSubentityState | Clears subentity at +0x100, sprite 0x39900619 |
+| 0x80075858 | PageButton_Deselect | Clears subentity at +0x100, sprite 0x39900619 |
 
 ### Boss/Enemy AI
 | Address | Name | Description |

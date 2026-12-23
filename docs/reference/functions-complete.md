@@ -37,7 +37,7 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x8001d1c0 | SetAnimationTargetFrameIndex | Set target frame (index) | 100% |
 | 0x8001d1f0 | SetAnimationSpriteCallback | Set sprite lookup callback | 100% |
 | 0x8001d218 | SetAnimationActive | Enable/disable animation | 100% |
-| 0x8001d240 | EntitySetRenderFlags | Set render flags | 100% |
+| 0x8001d240 | Entity_SetLoops | Set render flags | 100% |
 | 0x8001d290 | TickEntityAnimation | Main animation tick | 100% |
 | 0x8001d4bc | AdvanceAnimationFrame | Frame advancement logic | 100% |
 | 0x8001d554 | ApplyPendingSpriteState | Apply buffered state | 100% |
@@ -88,14 +88,14 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x80020974 | **AddToZOrderList** | Add entity to z-order list | 100% |
+| 0x80020974 | **World_AddTicking** | Add entity to z-order list | 100% |
 | 0x80020a1c | **AddToUpdateQueue** | Add entity to update queue | 100% |
 | 0x80020a74 | **RemoveFromZOrderList** | Remove entity from z-order list | 100% |
 | 0x8001ca60 | **DestroyEntityAndFreeMemory** | Entity destructor | 100% |
 | 0x8001aab4 | **SetEntityFacingDirection** | Set/toggle facing (mode 2=toggle) | 95% |
 | 0x8001c364 | **SetupEntityScaleCallbacks** | Configure shrink/grow scaling | 100% |
 | 0x80025b7c | **InitEntityDataPointers** | Set paired data pointers | 100% |
-| 0x80022d94 | **SendMessageToPlayer** | Send message to player entity | 100% |
+| 0x80022d94 | **GameState_SendToSubject** | Send message to player entity | 100% |
 
 **Key Discovery**: Complete entity lifecycle and list management  
 **Source**: Batch 1-2
@@ -125,8 +125,8 @@ This document consolidates all function discoveries from systematic C code analy
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
 | 0x80024288 | SpawnOnScreenEntities | Main spawn dispatcher | 100% |
-| 0x80025664 | **SetSpawnOffsetGroup1** | Set spawn offset group 1 (0/-48/+48) | 95% |
-| 0x800256b8 | **SetSpawnOffsetGroup2** | Set spawn offset group 2 (0/-48/+48) | 95% |
+| 0x80025664 | **World_SetLeadX** | Set spawn offset group 1 (0/-48/+48) | 95% |
+| 0x800256b8 | **World_SetLeadY** | Set spawn offset group 2 (0/-48/+48) | 95% |
 | 0x80025630 | SpawnRelatedFunction | Spawn utility | 85% |
 
 **Key Discovery**: Spawn offset control functions  
@@ -182,7 +182,7 @@ This document consolidates all function discoveries from systematic C code analy
 |---------|------|---------|------------|
 | 0x8006c0d8 | **UniverseEnemaActivate** | Activation callback for R1 powerup | 100% |
 | 0x8006c278 | **UniverseEnemaKillAllEnemies** | Kill phase - iterates and kills all enemies | 100% |
-| 0x80022f24 | SendMessageToPlayerVariant | Broadcast message to entities | 100% |
+| 0x80022f24 | GameState_SendToAll | Broadcast message to entities | 100% |
 | 0x8002615c | **ClearSwirlyQCount** | Clear held Swirly Q count on level start | 100% |
 | 0x8006d910 | **PlayerStateInit_DebugCamera** | Enter the debug fly camera | 100% |
 
@@ -213,7 +213,7 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x80077068 | **InitMenuStage2** | Password entry screen | 100% |
 | 0x800771c4 | **InitMenuStage3** | Options menu (color picker) | 100% |
 | 0x800773fc | **InitMenuStage4** | Load/Save game screen | 100% |
-| 0x800778ec | **UpdateBackgroundColor** | Apply color selection | 100% |
+| 0x800778ec | **OptionsMenu_ApplyControls** | Apply color selection | 100% |
 | 0x80077af0 | **MenuInputHandler** | Process menu input | 100% |
 | 0x800754cc | **AttachCursorToButton** | Add cursor highlight | 100% |
 | 0x80075ff4 | **InitPasswordDisplayEntity** | Create password display UI | 100% |

@@ -5,7 +5,7 @@
  * rows (attrs < 0x3C are the terrain family). Bytes are ROM-true (PS-EXE file
  * offset 0x8DA28). GetSlopeHeightAtSubpixel (src/entinit.c) indexes it for
  * every floor probe; the weak-zero backing made all slopes 0, so the landing
- * qualifier (IsEntityNearSoundTrigger) missed flat floors by exactly 15px and
+ * qualifier (Player_NearGround) missed flat floors by exactly 15px and
  * the player settled one tile row low (the frame-110 PS1-vs-port divergence,
  * a.k.a. the old landing y 447-vs-431 bug).
  * ========================================================================== */

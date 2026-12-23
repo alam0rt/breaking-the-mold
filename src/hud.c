@@ -24,12 +24,12 @@ void (*D_800A599C)(Entity *) asm("D_800A599C") = PlatformRideStartDown;
 /* Zeroes a HUD entity's header counters and installs its data pointers off the
  * fixed HUD data base at 0x80780000. Returns the entity. */
 
-INCLUDE_ASM("build/cxx", InitHUDEntity); /* src/cxx/static_lifetimes.cc */
+INCLUDE_ASM("build/cxx", Pad_Init); /* src/cxx/static_lifetimes.cc */
 
 INCLUDE_ASM("build/cxx", UpdateInputState); /* src/cxx/controller.cc */
 
 /* Aim the InputState's replay pointers at a demo/replay data base: frame
- * count word at +0, RLE entry array at +4. (Also used by InitHUDEntity —
+ * count word at +0, RLE entry array at +4. (Also used by Pad_Init —
  * the "HUDEntityHeader" there is really this InputState.) */
 INCLUDE_ASM("build/cxx", InitEntityDataPointers); /* src/cxx/hud_basics.cc */
 

@@ -25,11 +25,11 @@ INCLUDE_ASM("build/cxx", InitPhoenixHandProjectile); /* src/cxx/phoenix.cc */
 
 INCLUDE_ASM("build/cxx", GenericEntityDestroyCallback); /* src/cxx/shots_basics.cc */
 
-INCLUDE_ASM("build/cxx", EnemyAIUpdateWithRandomization); /* src/cxx/phoenix.cc */
+INCLUDE_ASM("build/cxx", Phoenix_Tick); /* src/cxx/phoenix.cc */
 
 INCLUDE_ASM("build/cxx", EntityEvent_ClearTargetOnDestroy); /* src/cxx/shots_basics.cc */
 
-INCLUDE_ASM("build/cxx", EntityEventHandler_TokenReleaseAndQueueTick); /* src/cxx/shots_basics.cc */
+INCLUDE_ASM("build/cxx", Phoenix_OnTurnEvent); /* src/cxx/shots_basics.cc */
 
 INCLUDE_ASM("build/cxx", HomingProjectile_TrackTarget); /* src/cxx/shots_homing.cc */
 
@@ -64,7 +64,7 @@ INCLUDE_ASM("build/cxx", ProjectileEntityTick); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("build/cxx", ProjectileMoveHorizontal); /* src/cxx/shots_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitBadDog); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", BadDog_Init); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_WithParticleSpawn); /* src/cxx/foe_deaths.cc */
 
@@ -96,7 +96,7 @@ INCLUDE_ASM("build/cxx", ProjectileKeyframeEventHandler); /* src/cxx/shots.cc */
 
 INCLUDE_ASM("build/cxx", HudFollowPlayerPosition); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("build/cxx", InitSimpleParameterEntity); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", FallShot_Init); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", ProjectileTickWithCollision); /* src/cxx/shots_made.cc */
 
@@ -104,17 +104,17 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeBallFallCallback); /* src/cxx/shots_made.cc *
 
 INCLUDE_ASM("build/cxx", InitSuperWillieProjectile); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("build/cxx", PlayerDeathGrowingTick); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", WillieShot_Tick); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("build/cxx", DelayedDeathTimerTick); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", WillieShot_WaitTick); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("build/cxx", DeathAnimationTick); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", WillieShot_Move); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("build/cxx", InitDirectionalPositionEntity); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", SlideShot_Init); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTickCollisionNotify); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("build/cxx", BouncingProjectileTick); /* src/cxx/path_shot.cc */
+INCLUDE_ASM("build/cxx", SlideShot_Move); /* src/cxx/path_shot.cc */
 
 INCLUDE_ASM("build/cxx", InitJoeHeadJoeBallRegular); /* src/cxx/shots_made.cc */
 
@@ -158,13 +158,13 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeState_IdleAfterCollision); /* src/cxx/shots_b
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeClearChildFlag); /* src/cxx/shots.cc */
 
-INCLUDE_ASM("build/cxx", InitConditionalStateEntity); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", SplitBall_Init); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithOffscreenCheck); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeApplyGravity); /* src/cxx/shots_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitNegativeVelocityEntity); /* src/cxx/shots_made.cc */
+INCLUDE_ASM("build/cxx", FallingDrop_Init); /* src/cxx/shots_made.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithPlayerMessage); /* src/cxx/shots_made.cc */
 
@@ -172,7 +172,7 @@ INCLUDE_ASM("build/cxx", JoeHeadJoeApplyGravitySlow); /* src/cxx/shots_basics.cc
 
 INCLUDE_ASM("build/cxx", InitEntity_ScaledSprite2); /* src/cxx/shots_made.cc */
 
-INCLUDE_ASM("build/cxx", JoeHeadJoeTickWithTimer); /* src/cxx/timed_shot.cc */
+INCLUDE_ASM("build/cxx", SoftBall_Tick); /* src/cxx/timed_shot.cc */
 
 INCLUDE_ASM("build/cxx", JoeHeadJoeApplyPhysicsWithBounce); /* src/cxx/ball_physics.cc */
 

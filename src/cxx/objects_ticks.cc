@@ -2,7 +2,7 @@
  * Per-frame functions, event handlers and destructors of the placed objects:
  * fire, bubbles, teleporters and text boxes.
  *
- * @const EntityShowAndActivate D_800A5AE8
+ * @const FireVent_Smoke D_800A5AE8
  * @const HazardActiveState D_800A5B08
  * @const BounceClay_DestroyingState D_800A5B10
  * @symbol __6EntityUisssUc      InitEntitySprite
@@ -90,7 +90,7 @@ void FireBall::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-void FireBall::DropOffscreen() REMOVE_OFFSCREEN
+void FireBall::DropFarAway() REMOVE_OFFSCREEN
 
 void FireVent::WaitTick() {
     if ((g_pGameState->frame & 0x7F) == spawn->group) SetState((TickFn)&FireVent::Smoke);
@@ -106,7 +106,7 @@ void FireVent::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-void FireVent::DropOffscreen() REMOVE_OFFSCREEN
+void FireVent::DropFarAway() REMOVE_OFFSCREEN
 
 s32 FireVent::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
@@ -138,7 +138,7 @@ void SideBlast::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-void SideBlast::DropOffscreen() REMOVE_OFFSCREEN
+void SideBlast::DropFarAway() REMOVE_OFFSCREEN
 void SideBlast::Hide() {
     ctx->visible = 0;
     SetLoops(0);
@@ -156,7 +156,7 @@ void Bubble::HiddenTick() {
     DropFarAway();
     if (timer && --timer == 0) SetState((TickFn)&Bubble::Grow);
 }
-void Bubble::DropOffscreen() REMOVE_OFFSCREEN
+void Bubble::DropFarAway() REMOVE_OFFSCREEN
 s32 Bubble::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_STOMPED) SetState((TickFn)&Bubble::Burst);
     return 0;

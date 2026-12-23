@@ -90,7 +90,7 @@ struct JoeHeadJoe : Enemy {
     void ThrowBall() asm("JoeHeadJoeState_Attack2");
     void Hit() asm("JoeHeadJoeState_Hit");
     void Dying() asm("JoeHeadJoeDeathAnimState");
-    void Beaten() asm("KloggDeathCallback");
+    void Beaten() asm("JoeHeadJoe_Beaten");
     void IdleVoiceOver() asm("JoeHeadJoeClearVoice");
     void WalkVoiceOver() asm("JoeHeadJoeClearVoiceAlt");
     void LoseHeart() {
@@ -119,7 +119,7 @@ struct Klogg : Entity {
     void Throw() asm("KloggSpawnProjectilesCallback");
     void Hit() asm("KloggState_Hit");
     void Dying() asm("KloggDefeatState");
-    void Beaten() asm("MonkeyMageDeathCallback");
+    void Beaten() asm("Klogg_Beaten");
     void Burst(s16 dx, s16 dy) asm("SpawnParticleAndMenuEntity");
 };
 
@@ -196,7 +196,7 @@ struct MonkeyMage : Enemy {
     void FallBack() asm("MonkeyMageState_FallBack");
     void Beaten() asm("MonkeyMageState_DeathEnd");
     void StopVoice() asm("EntityStopSound");
-    void TakeSkull() asm("EntitySwapChildPointer");
+    void TakeSkull() asm("MonkeyMage_TakeSkull");
     s16 NumSkulls() { return 6; }
     void LoseHeart() {
         g_pPlayerState->bossHP--;
@@ -220,8 +220,8 @@ struct DeathSmoke : Entity {
     u8 done, p101[3];                       /* 100 */
     DeathSmoke(Point pos);
     ~DeathSmoke();
-    void Tick() asm("ParticleEmitterTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntitySetReadyFlag");
+    void Tick() asm("DeathSmoke_Tick");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DeathSmoke_OnEvent");
     void MovePath() asm("ApplyAnimationPositionOffsets");
 };
 #endif

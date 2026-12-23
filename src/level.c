@@ -20,7 +20,7 @@ INCLUDE_ASM("build/cxx", SetSequenceIndexByMode); /* src/cxx/level_basics.cc */
 
 INCLUDE_ASM("build/cxx", SeekToLevelInSequence); /* src/cxx/level_basics.cc */
 
-INCLUDE_ASM("build/cxx", FindSaveSlotByName); /* src/cxx/level_basics.cc */
+INCLUDE_ASM("build/cxx", LevelData_SeekMovie); /* src/cxx/level_basics.cc */
 
 INCLUDE_ASM("build/cxx", AdvanceLevelSequence); /* src/cxx/level_basics.cc */
 

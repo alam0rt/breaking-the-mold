@@ -84,7 +84,7 @@ those identifications, so a few rows sit under a heading that no longer fits.
 
 | Slot | Handler | Notes |
 |------|---------|-------|
-| `0x800A5D78` | `PlayerStateInit_ReturnToPhartHeadBody @ 0x8006C95C` | End a Phart Head run and return to the body (`SQ_KLAY_PU_FARTHEAD`). |
+| `0x800A5D78` | `Player_BackToBody @ 0x8006C95C` | End a Phart Head run and return to the body (`SQ_KLAY_PU_FARTHEAD`). |
 | `0x800A5D80` | `PlayerState_Death @ 0x8006A0B8` | Death state. |
 | `0x800A5D98` | `PlayerState_DeathStart @ 0x80069EF4` | Death start / setup. |
 | `0x800A5EA8` | `PlayerStateInit_JumpOffPole @ 0x8006B974` | Jump off a pole (`SQ_KLAY_JUMP_NORMAL`). |
@@ -129,7 +129,7 @@ those identifications, so a few rows sit under a heading that no longer fits.
 | `0x800A5ECC` | `PlayerStateInit_Elevator @ 0x8006D724` | Elevator: carried up by collision tile `0x53`. |
 | `0x800A5ED4` | `PlayerStateInit_ClimbPoleLand @ 0x8006B7F8` | Grab a pole (`SQ_KLAY_CLIMB_POLE_LAND`). |
 | `0x800A5EE4` | `PlayerStateInit_ContinueShootStandingFromAir @ 0x80068A0C` | Shot in progress, landed. |
-| `0x800A5EFC` | `PlayerState_UpdateTPageAndHideHalo @ 0x800672F4` | Render/halo side-effect callback. |
+| `0x800A5EFC` | `Player_HideGlow @ 0x800672F4` | Render/halo side-effect callback. |
 | `0x800A5F04` | `PlayerState_ClearShooting @ 0x80069D3C` | Clears `isShooting`. |
 | `0x800A5F0C` | `PlayerState_StopSoundAndClear @ 0x80067F90` | Sound cleanup + state cleanup. |
 | `0x800A5F3C` | `PlayerState_RemoveAttachedEntity @ 0x8006BD80` | Removes attached helper entity. |

@@ -33,7 +33,7 @@ INCLUDE_ASM("build/cxx", GetGameStateBossDefeated); /* src/cxx/cheats_basics.cc 
 
 /* Extract the level's "debug enable" bit (bit 15) from the embedded
  * LevelDataContext flags. Returns 1 when debug overlays/menus are allowed. */
-INCLUDE_ASM("build/cxx", GetLevelDebugFlag); /* src/cxx/cheats_basics.cc */
+INCLUDE_ASM("build/cxx", GameState_HasSplashes); /* src/cxx/cheats_basics.cc */
 
 /* Extract the level's "show HUD" bit (bit 14) from the embedded
  * LevelDataContext flags. */

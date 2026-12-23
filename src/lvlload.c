@@ -41,13 +41,13 @@ INCLUDE_ASM("build/cxx", GameModeCallback); /* src/cxx/level_load.cc */
 /* Checkpoint snapshot. Saves the live tick_list_head (+0x1C) and
  * frame_counter (+0x10C) into the checkpoint slots (+0x134 / +0x138),
  * sets checkpoint_active (+0x14A) and pause_freeze (+0x63), clears the
- * tick list, then re-adds the GameState entity via AddToZOrderList. Run
+ * tick list, then re-adds the GameState entity via World_AddTicking. Run
  * when the player touches a checkpoint pickup. */
 INCLUDE_ASM("build/cxx", SaveCheckpointState); /* src/cxx/lvlload_basics.cc */
 
 /* Inverse of SaveCheckpointState. Restores the saved tick list (+0x134 ->
  * +0x1C) and frame_counter (+0x138 -> +0x10C), then walks the live tick-list
- * nodes (captured before the swap), re-adding each entity via AddToZOrderList
+ * nodes (captured before the swap), re-adding each entity via World_AddTicking
  * and freeing the wrapper node from the BLB heap. Called on respawn.
  *
  * The explicit `goto` loop reproduces cc1's unrotated top-test + back-jump
@@ -110,7 +110,7 @@ INCLUDE_ASM("build/cxx", HandleGenericTriggerZone); /* src/cxx/lvlload_basics.cc
  * is 0 and type-0x20 entities whose +0x70 == 1; then walks the entity spawn
  * list (+0x28) dropping types 0x39/0x3A, 0x3B, and 0x1C/0x1D so they don't
  * re-spawn after the player dies. */
-INCLUDE_ASM("build/cxx", CleanupRespawnEntities); /* src/cxx/level_lists.cc */
+INCLUDE_ASM("build/cxx", GameState_RemoveHeadThings); /* src/cxx/level_lists.cc */
 
 /* .data island 0x8009D9C0..0x8009D9FC (60B, lvlload tables) migrated from asm; grouped u8[] + .set aliases. */
 /* group island: 0-byte pad at 0x8009D9C0, 3 aliased symbol(s); anchor D_8009D9C0 (60B). */

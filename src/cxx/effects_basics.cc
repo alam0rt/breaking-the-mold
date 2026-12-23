@@ -138,7 +138,7 @@ struct Splash : OverlayShape {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("OverlayEntityCallback");
     Splash(u32 *sprites, Point pos, s16 z, u8 flag);
     ~Splash();
-    void RemoveWhenDone() asm("DispatchGsEventOnFlag34");
+    void RemoveWhenDone() asm("LayerSprite_RemoveWhenDone");
 };
 Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : OverlayShape(sprites, z, pos.x, pos.y, flag) {
     allocSize = 1100;

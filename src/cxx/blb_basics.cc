@@ -232,7 +232,7 @@ void World::ChangeDepth(Drawable *d, s16 z) {
 }
 void World::Remove(Placed *e) {
 #ifdef TARGET_PC
-    /* CleanupRespawnEntities passes 0 for whatever stays. The PlayStation then
+    /* GameState_RemoveHeadThings passes 0 for whatever stays. The PlayStation then
      * reads low memory and finds nothing to unlink; a PC would crash. */
     if (!e) return;
 #endif

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "Game/entity.h"
 
-extern void StartAnimSequence13Frames();
-extern void StartAnimSequence7Frames();
+extern void SmallBird_WalkA();
+extern void SmallBird_WalkB();
 extern void FlyingBirdState_Fly();
 extern void FlyingBirdState_Turn();
 
@@ -48,11 +48,11 @@ extern void FlyingBirdState_Turn();
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
  * an empty slot skips just this notification, not the rest of removal. */
 
-INCLUDE_ASM("build/cxx", InitFloatingPlatformEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", SmallBird_Init); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", CollectibleScaledTickCallback); /* src/cxx/breakables.cc */
 
-INCLUDE_ASM("build/cxx", EntityEventHandlerWalkWithTimer); /* src/cxx/platforms_basics.cc */
+INCLUDE_ASM("build/cxx", SmallBird_OnRunEvent); /* src/cxx/platforms_basics.cc */
 
 /* Two-probe ground snap: after applying the animation's position offsets,
  * sample the tile just above (worldY-7) and just below (worldY+2) the entity.
@@ -73,9 +73,9 @@ INCLUDE_ASM("build/cxx", SmallBirdState_RunDelay3); /* src/cxx/platforms_basics.
 /* Small-bird state: run (SQ_SMALL_BIRD_RUN_01), snapping to the ground. */
 INCLUDE_ASM("build/cxx", SmallBirdState_Run); /* src/cxx/platforms_basics.cc */
 
-INCLUDE_ASM("build/cxx", StartAnimSequence7Frames); /* src/cxx/platforms_basics.cc */
+INCLUDE_ASM("build/cxx", SmallBird_WalkB); /* src/cxx/platforms_basics.cc */
 
-INCLUDE_ASM("build/cxx", StartAnimSequence13Frames); /* src/cxx/platforms_basics.cc */
+INCLUDE_ASM("build/cxx", SmallBird_WalkA); /* src/cxx/platforms_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitFlyingBird); /* src/cxx/objects_made.cc */
 
@@ -102,9 +102,9 @@ INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80011248); /* src/cxx/platforms
 INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_80046d28); /* src/cxx/platforms_basics.cc */
 u32 D_800A5B30[2] asm("D_800A5B30") = {0x32444E45, 0x00000000};
 u32 D_800A5B38 asm("D_800A5B38") = 0xFFFF0000;
-EntityCallback D_800A5B3C asm("D_800A5B3C") = (EntityCallback)StartAnimSequence13Frames;
+EntityCallback D_800A5B3C asm("D_800A5B3C") = (EntityCallback)SmallBird_WalkA;
 u32 D_800A5B40 asm("D_800A5B40") = 0xFFFF0000;
-EntityCallback D_800A5B44 asm("D_800A5B44") = (EntityCallback)StartAnimSequence7Frames;
+EntityCallback D_800A5B44 asm("D_800A5B44") = (EntityCallback)SmallBird_WalkB;
 u32 D_800A5B48 asm("D_800A5B48") = 0xFFFF0000;
 EntityCallback D_800A5B4C asm("D_800A5B4C") = (EntityCallback)FlyingBirdState_Fly;
 u32 D_800A5B50 asm("D_800A5B50") = 0xFFFF0000;

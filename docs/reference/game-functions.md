@@ -147,7 +147,7 @@ GameState uses several linked lists for entity management:
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x80020F68 | AddToZOrderList | Add to +0x1C z-sorted tick list |
+| 0x80020F68 | World_AddTicking | Add to +0x1C z-sorted tick list |
 | 0x8002107C | AddToXPositionList | Add to +0x20 x-sorted render list |
 | 0x80021190 | AddToUpdateQueue | Add to +0x24 priority queue |
 | 0x80021350 | AddToEntityDefList | Prepend to +0x28 entity def list |
@@ -183,11 +183,11 @@ GameState uses several linked lists for entity management:
 | 0x800754CC | AttachCursorToButton | Create cursor for button |
 | 0x80075FF4 | InitPasswordDisplay | 12-digit password entity |
 | 0x8007C388 | PlaySoundEffect | Play sound effect with pan |
-| 0x80020F68 | AddToZOrderList | Z-order sorted list (+0x1C) |
+| 0x80020F68 | World_AddTicking | Z-order sorted list (+0x1C) |
 | 0x8002107C | AddToXPositionList | X-position sorted list (+0x20) |
 | 0x800213A8 | AddEntityToSortedRenderList | Register entity |
 | 0x80021190 | AddEntityToQueue | Add to update queue |
-| 0x80024DC4 | LoadEntitiesFromAsset501 | Load 24-byte entity defs to ctx+0x28 |
+| 0x80024DC4 | GameState_LoadObjects | Load 24-byte entity defs to ctx+0x28 |
 | 0x800250C8 | AddPreInitEntitiesToList | Pre-init entities to ctx+0x1C |
 | 0x80027A00 | InitEntity_8c510186 | Menu cursor entity |
 | 0x80034BB8 | InitShrapnel | Particle entity |

@@ -133,8 +133,8 @@ misleading, not the file assignment. Confirm each before moving anything.
 
 | Prefix | Files | Addresses | Assessment |
 |--------|-------|-----------|------------|
-| **ShrineyGuard** | `bosses.c`, `clayball.c` | bosses `0x8004Bxxx` (`ShrineyGuardMoveCallback`, `ShrineyGuardDeathState`); clayball `0x80059xxx` (`ShrineyGuardSoundUpdateTick`, `ShrineyGuardEventWithSound`, `ShrineyGuardDestroyWithSoundCleanup`) | **Different ROM regions** → likely two distinct variants, filed correctly. Probably a *naming* clarity issue (boss vs sound-emitting variant), not misfiling. |
-| **Finn** | `finn.c`, `enemies.c` | enemies `CollectibleTickFinnMode 0x8003AEF4`, `FinnModeCollectibleTickCallback 0x80046A2C`; finn.c proper `0x8006Exxx` | enemies-range funcs are filed by address correctly; name just carries "Finn". Naming overlap, not misfiling. |
+| **ShrineyGuard** | `bosses.c`, `clayball.c` | bosses `0x8004Bxxx` (`ShrineyGuardMoveCallback`, `ShrineyGuardDeathState`); clayball `0x80059xxx` (`TimedSwitch_Tick`, `TimedSwitch_OnEvent`, `ShrineyGuardDestroyWithSoundCleanup`) | **Different ROM regions** → likely two distinct variants, filed correctly. Probably a *naming* clarity issue (boss vs sound-emitting variant), not misfiling. |
+| **Finn** | `finn.c`, `enemies.c` | enemies `Enemy_FinnTick 0x8003AEF4`, `FinnModeCollectibleTickCallback 0x80046A2C`; finn.c proper `0x8006Exxx` | enemies-range funcs are filed by address correctly; name just carries "Finn". Naming overlap, not misfiling. |
 | **Collectible** | `bosses.c` (6), `enemies.c` (14), `pickups.c` (12) | spread | Three-way split — confirm whether each cluster is ROM-contiguous with its file before deciding. |
 | **Decor** | `effects.c`, `pickups.c` | — | Verify ROM ranges. |
 
@@ -148,7 +148,7 @@ genuinely stranded outside its sibling's ROM range.
 
 - **`InitShrapnel`** (`effects.c:544`, `0x80034BB8`) — hex-hash name that escaped
   the naming pass. Identify the init's role and rename.
-- **`EntityEventHandler0x1001_1002_1008`** + `_V2` (`enemies.c:122-123, 482, 488`,
+- **`Walker_OnRunEvent`** + `_V2` (`enemies.c:122-123, 482, 488`,
   `0x8003BB84` / `0x8003BC74`) — encodes 3 event IDs in the name. Fine as a stopgap;
   signals an un-split multi-event dispatcher. Name by behavior once understood.
 

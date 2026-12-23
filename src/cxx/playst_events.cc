@@ -7,11 +7,11 @@
  * @const PlayerStateInit_ButtBounce D_800A5DC8
  * @const PlayerStateInit_HitKnockbackRight D_800A5D50
  * @const PlayerStateInit_HitKnockbackLeft D_800A5D58
- * @const PlayerStateInit_ReturnToPhartHeadBody D_800A5D78
+ * @const Player_BackToBody D_800A5D78
  * @const PlayerState_Death D_800A5D80
  * @switch PlayerEntityCollisionHandler jtbl_80011BA4
- * @switch PlayerEvent_ZoneTriggerHandlerAlt jtbl_80011B14
- * @switch PlayerEvent_ZoneTriggerHandlerV2 jtbl_80011B44
+ * @switch Player_OnStunned jtbl_80011B14
+ * @switch Player_OnClipEnd jtbl_80011B44
  * @const PlayerStateInit_Fall D_800A5D30
  * @symbol __7PhoenixssUci              InitPhoenixHandProjectile
  * @symbol __9PhartBodyssUci            InitPhartHeadBodyEntity
@@ -27,8 +27,8 @@
  * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
  * @symbol __9EnemaRingG5PointiUc       InitScalableTimerEntity
  * @symbol __10EnemaShockG5Pointi       InitUniverseEnemaShockEntity
- * @symbol __10EnemaTrailsssss          InitMenuEntityWithChildAndParams
- * @symbol __9EnemaFade                 InitFadeMenuEntityWithChild
+ * @symbol __10EnemaTrailsssss          EnemaTrail_Init
+ * @symbol __9EnemaFade                 EnemaFade_Init
  * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  */
 #include "player.hh"

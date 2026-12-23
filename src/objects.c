@@ -47,7 +47,7 @@ INCLUDE_ASM("build/cxx", InitTextBoxEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", DestroyEntityWithChildRemoval); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("build/cxx", TextBoxTickCallback); /* src/cxx/bobbing.cc */
+INCLUDE_ASM("build/cxx", TextBox_Tick); /* src/cxx/bobbing.cc */
 
 INCLUDE_ASM("build/cxx", InitFireBall); /* src/cxx/objects_ticks.cc */
 
@@ -60,7 +60,7 @@ INCLUDE_ASM("build/cxx", EntityUpdateWithCollisionOffscreen); /* src/cxx/objects
  * notify the GameState event FSM with EVT_GAME_NOTIFY (3, arg 0, srcEntity=e).
  * First of a five-member family differing only in which linked slot is
  * culled (+0x100/+0x104/+0x108) and an optional trailing tick. */
-INCLUDE_ASM("build/cxx", CheckAndDisableChildEntityOffscreen); /* src/cxx/objects_ticks.cc */
+INCLUDE_ASM("build/cxx", FireBall_DropFarAway); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", InitScaledPlatformEntity); /* src/cxx/objects.cc */
 
@@ -70,8 +70,8 @@ INCLUDE_ASM("build/cxx", EntityUpdateWithSpawnDataCheck); /* src/cxx/objects_tic
 
 INCLUDE_ASM("build/cxx", EntityUpdateWithCollisionSpawnCheck); /* src/cxx/objects_ticks.cc */
 
-/* Sibling of CheckAndDisableChildEntityOffscreen for the +0x108 slot. */
-INCLUDE_ASM("build/cxx", CheckAndDisableSpawnDataOffscreen); /* src/cxx/objects_ticks.cc */
+/* Sibling of FireBall_DropFarAway for the +0x108 slot. */
+INCLUDE_ASM("build/cxx", FireVent_DropFarAway); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", EntitySimpleEventPassthrough_V2); /* src/cxx/objects_ticks.cc */
 
@@ -79,11 +79,11 @@ INCLUDE_ASM("build/cxx", EntityEventTimerCountdownWithGameState); /* src/cxx/obj
 
 INCLUDE_ASM("build/cxx", EntityHideAndDisable); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("build/cxx", EntityShowAndActivate); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", FireVent_Smoke); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitEntityWithTypeBasedTimer); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", FireVent_Burn); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitPlatformEntityState); /* src/cxx/objects_ticks.cc */
+INCLUDE_ASM("build/cxx", FireVent_GoOut); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", InitDirectionalScaledEntity); /* src/cxx/objects.cc */
 
@@ -91,20 +91,20 @@ INCLUDE_ASM("build/cxx", PlatformTimerTickCallback); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("build/cxx", PlatformCollisionTickCallback); /* src/cxx/objects_ticks.cc */
 
-/* Sibling of CheckAndDisableChildEntityOffscreen for the +0x104 slot. */
-INCLUDE_ASM("build/cxx", CheckAndDisableSpawnRefOffscreen); /* src/cxx/objects_ticks.cc */
+/* Sibling of FireBall_DropFarAway for the +0x104 slot. */
+INCLUDE_ASM("build/cxx", SideBlast_DropFarAway); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("build/cxx", PlatformEventHandlerSpawnEffect); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", SideBlast_OnEvent); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", PlatformHideAndDisable); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", PlatformShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitBounceableClayEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", Bubble_Init); /* src/cxx/objects_made.cc */
 
-/* Byte-identical duplicate of CheckAndDisableChildEntityOffscreen (the
+/* Byte-identical duplicate of FireBall_DropFarAway (the
  * original binary compiled the same code twice). */
-INCLUDE_ASM("build/cxx", EntityOffScreenChildCleanup); /* src/cxx/objects_ticks.cc */
+INCLUDE_ASM("build/cxx", Bubble_DropFarAway); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_CollisionWithCleanup); /* src/cxx/objects_ticks.cc */
 
@@ -159,13 +159,13 @@ INCLUDE_ASM("build/cxx", InitSwitchActivatedState); /* src/cxx/objects_made.cc *
 
 INCLUDE_ASM("build/cxx", InitSwitchMovingState); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("build/cxx", InitSwitchBlockEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", ElectroBeam_Init); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", TrackerEntityTickCallback); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("build/cxx", EntityEventHandler_SetFlag0x110); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", ElectroBeam_OnEvent); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitEnemySpawnerEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", DriftSource_Init); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SpawnerEntityTickCallback); /* src/cxx/drifters.cc */
 
@@ -196,11 +196,11 @@ INCLUDE_ASM("build/cxx", TeleporterExitState); /* src/cxx/objects.cc */
 
 INCLUDE_ASM("build/cxx", InitIndexedSpriteEntity); /* src/cxx/objects_made.cc */
 
-/* CheckAndDisableChildEntityOffscreen + unconditional EntityUpdateCallback
+/* FireBall_DropFarAway + unconditional EntityUpdateCallback
  * tick afterwards (per-frame parent cleanup wrapper). */
 INCLUDE_ASM("build/cxx", EntityOffscreenParentCleanupTick); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("build/cxx", InitCameraTrackingEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", SoundSpot_Init); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SoundEmitterDestroyCallback); /* src/cxx/objects_ticks.cc */
 
@@ -238,7 +238,7 @@ extern void PlatformHideAndDisable();
 extern void BounceClay_IdleState();
 extern void BounceClay_DestroyingState();
 extern void EntityHideWithTimer();
-extern void EntityShowAndActivate();
+extern void FireVent_Smoke();
 extern void PlatformShowAndActivate();
 extern void HazardActiveState();
 extern void TeleporterActivate();
@@ -247,7 +247,7 @@ u32 D_800A5AD8[2] asm("D_800A5AD8") = {0x32444E45, 0x00000000};
 u32 D_800A5AE0 asm("D_800A5AE0") = 0xFFFF0000;
 EntityCallback D_800A5AE4 asm("D_800A5AE4") = (EntityCallback)EntityHideAndDisable;
 u32 PLATFORM_ACTIVATE_BY_FRAME_STATE_MARKER asm("D_800A5AE8") = 0xFFFF0000;
-EntityCallback PLATFORM_ACTIVATE_BY_FRAME_STATE_CALLBACK asm("D_800A5AEC") = (EntityCallback)EntityShowAndActivate;
+EntityCallback PLATFORM_ACTIVATE_BY_FRAME_STATE_CALLBACK asm("D_800A5AEC") = (EntityCallback)FireVent_Smoke;
 u32 D_800A5AF0 asm("D_800A5AF0") = 0xFFFF0000;
 EntityCallback D_800A5AF4 asm("D_800A5AF4") = (EntityCallback)PlatformShowAndActivate;
 u32 D_800A5AF8 asm("D_800A5AF8") = 0xFFFF0000;

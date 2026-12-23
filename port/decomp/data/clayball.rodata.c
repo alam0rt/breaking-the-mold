@@ -23,9 +23,9 @@ extern char FinnNoopCallback_8006ED44[];
 extern char FinnNoopCallback_8006ED4C[];
 extern char FinnRenderCallback_ProjectToScreen[];
 extern char FinnSubentityDestroyCallback_Simple[];
-extern char FinnSubentityDestroyCallback_Vtable0x80011784[];
-extern char FinnSubentityDestroyCallback_Vtable0x800117c4[];
-extern char FinnSubentityDestroyCallback_Vtable0x800117e4[];
+extern char LeftBody_Destroy[];
+extern char PlayerBird_Destroy[];
+extern char PoleFront_Destroy[];
 extern char ShrineyGuardDestroyWithSoundCleanup[];
 extern char UpdateEntityRender[];
 extern char UploadEntityTextureIfDirty[];
@@ -130,7 +130,7 @@ void *D_80011784[8] = {
     0,
     0,
     0,
-    (void *)FinnSubentityDestroyCallback_Vtable0x80011784,
+    (void *)PlayerBird_Destroy,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -152,7 +152,7 @@ void *D_800117C4[8] = {
     0,
     0,
     0,
-    (void *)FinnSubentityDestroyCallback_Vtable0x800117c4,
+    (void *)LeftBody_Destroy,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -163,7 +163,7 @@ void *D_800117E4[8] = {
     0,
     0,
     0,
-    (void *)FinnSubentityDestroyCallback_Vtable0x800117e4,
+    (void *)PoleFront_Destroy,
     0,
     (void *)UpdateEntityRender,
     0,

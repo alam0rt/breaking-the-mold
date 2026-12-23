@@ -1,9 +1,9 @@
 #include "common.h"
 #include "Game/entity.h"
 
-extern void ClayballIndicatorState_Wait();
+extern void ClockPlatform_Idle();
 extern void ClayballState_DestroyWithDebris();
-extern void ShrineyGuardDeactivateWithSound();
+extern void ClockPlatform_Grow();
 extern void ClayballState_HideIndicatorAndWait();
 
 INCLUDE_ASM("build/cxx", CalculatePathDistance); /* src/cxx/platforms_made.cc */
@@ -33,25 +33,25 @@ INCLUDE_ASM("build/cxx", InitClockPlatformWithTimer); /* src/cxx/clock_platform.
 
 INCLUDE_ASM("build/cxx", EntityDestructor_WithChildEntityCleanup); /* src/cxx/clayball_child.cc */
 
-INCLUDE_ASM("build/cxx", ClayballIndicatorWaitTick); /* src/cxx/clayball_basics.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_Tick); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("build/cxx", ClayballIndicatorExpandTick); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_GrowTick); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("build/cxx", ClayballIndicatorTimerTick); /* src/cxx/clayball_basics.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_HiddenTick); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("build/cxx", ClayballIndicatorEventHandler); /* src/cxx/sign_platform.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_OnEvent); /* src/cxx/sign_platform.cc */
 
 INCLUDE_ASM("build/cxx", ClayballState_HideIndicatorAndWait); /* src/cxx/clayball_basics.cc */
 
 INCLUDE_ASM("build/cxx", ClayballState_DestroyWithDebris); /* src/cxx/clay_marker.cc */
 
-INCLUDE_ASM("build/cxx", ClayballIndicatorState_Wait); /* src/cxx/clayball_basics.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_Idle); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("build/cxx", ShrineyGuardDeactivateWithSound); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", ClockPlatform_Grow); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", UpdateChildEntityOffset); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("build/cxx", InitClayballOnPath); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", PathPlatform_Init); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", PathFollowerEventHandler); /* src/cxx/sign_platform.cc */
 
@@ -61,7 +61,7 @@ INCLUDE_ASM("build/cxx", PathFollowerUpdateWithSpeedDown); /* src/cxx/platforms_
 
 INCLUDE_ASM("build/cxx", PathFollowerUpdateWithSpeedUp); /* src/cxx/platforms_made.cc */
 
-INCLUDE_ASM("build/cxx", InitClayballAtWaypoint); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", StepPlatform_Init); /* src/cxx/platforms_made.cc */
 
 INCLUDE_ASM("build/cxx", PathFollowerTickWithCollision); /* src/cxx/clayball_basics.cc */
 
@@ -69,14 +69,14 @@ INCLUDE_ASM("build/cxx", PathFollowerTickWithOffscreenCheck); /* src/cxx/platfor
 
 INCLUDE_ASM("build/cxx", PathFollowerApplyFallVelocity); /* src/cxx/clayball_basics.cc */
 
-INCLUDE_ASM("build/cxx", ShrineyGuardEventHandler); /* src/cxx/sign_platform.cc */
+INCLUDE_ASM("build/cxx", StepPlatform_OnEvent); /* src/cxx/sign_platform.cc */
 u32 D_800A5CE0[2] asm("D_800A5CE0") = {0x32444E45, 0x00000000};
 u32 D_800A5CE8 asm("D_800A5CE8") = 0xFFFF0000;
-EntityCallback D_800A5CEC asm("D_800A5CEC") = (EntityCallback)ClayballIndicatorState_Wait;
+EntityCallback D_800A5CEC asm("D_800A5CEC") = (EntityCallback)ClockPlatform_Idle;
 u32 D_800A5CF0 asm("D_800A5CF0") = 0xFFFF0000;
 EntityCallback D_800A5CF4 asm("D_800A5CF4") = (EntityCallback)ClayballState_DestroyWithDebris;
 u32 D_800A5CF8 asm("D_800A5CF8") = 0xFFFF0000;
-EntityCallback D_800A5CFC asm("D_800A5CFC") = (EntityCallback)ShrineyGuardDeactivateWithSound;
+EntityCallback D_800A5CFC asm("D_800A5CFC") = (EntityCallback)ClockPlatform_Grow;
 u32 D_800A5D00 asm("D_800A5D00") = 0xFFFF0000;
 EntityCallback D_800A5D04 asm("D_800A5D04") = (EntityCallback)ClayballState_HideIndicatorAndWait;
 
@@ -88,7 +88,7 @@ EntityCallback D_800A5D04 asm("D_800A5D04") = (EntityCallback)ClayballState_Hide
 INCLUDE_ASM("build/cxx", CircularPlatformUpdatePath); /* src/cxx/platforms_made.cc */
 
 /* Constructor for the circular-platform / looping-clayball entity variant
- * (sprite 0x3C0): installs ClayballTickWithParticleSpawn as tick,
+ * (sprite 0x3C0): installs RingPlatform_Tick as tick,
  * CircularPlatformEventHandler as event handler, and
  * CircularPlatformUpdateWithMirror as movement callback. */
 INCLUDE_ASM("build/cxx", InitCircularPlatformEntity); /* src/cxx/platforms_made.cc */
@@ -97,7 +97,7 @@ INCLUDE_ASM("build/cxx", InitCircularPlatformEntity); /* src/cxx/platforms_made.
  * then (if the "active" byte at +0x122 is set) dispatches a damage event
  * (code 3) to each player in the active list and spawns a trailing dust
  * particle (effect id 0x108) ~0x22 px below the ball — the rolling FX. */
-INCLUDE_ASM("build/cxx", ClayballTickWithParticleSpawn); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", RingPlatform_Tick); /* src/cxx/platforms_made.cc */
 
 /* Event handler for the circular-platform clayball: on the per-frame
  * "tick" event (1 / 0x100B) and once the linked switch (0x11C) is unset,
@@ -128,7 +128,7 @@ INCLUDE_ASM("build/cxx", ClayballSwitchEventHandler); /* src/cxx/platforms_made.
 
 /* Signal listener for the on-demand clayball spawn: when global event
  * 0x1014 arrives carrying the def's signal id (def[0x15]), record the
- * caller's payload at +0x128 and trigger ClayballSpawnSwitchBlock — i.e.
+ * caller's payload at +0x128 and trigger SwitchedPlatform_Show — i.e.
  * the clayball remains dormant until its named trigger fires. */
 INCLUDE_ASM("build/cxx", ClayballSpawnOnSignalHandler); /* src/cxx/clayball_basics.cc */
 
@@ -142,15 +142,15 @@ INCLUDE_ASM("build/cxx", ClayballResetState); /* src/cxx/clayball.cc */
  * one of three sprite ids based on def[0x12] (0x5A/0x5B/default → the
  * three switch-clayball flavours), wires it into the sorted render list,
  * and back-links it to the parent clayball at 0x11C / 0x100. */
-INCLUDE_ASM("build/cxx", ClayballSpawnSwitchBlock); /* src/cxx/sign_platform.cc */
+INCLUDE_ASM("build/cxx", SwitchedPlatform_Show); /* src/cxx/sign_platform.cc */
 
 /* Constructor for the "bonus" clayball (entity type 093). Despite the
  * name in symbol_addrs, the engine wires it up with the ShrineyGuard
- * sound-emitting callbacks (ShrineyGuardEventWithSound +
- * ShrineyGuardSoundUpdateTick) — so the bonus clayball is the
+ * sound-emitting callbacks (TimedSwitch_OnEvent +
+ * TimedSwitch_Tick) — so the bonus clayball is the
  * audio-driven rolling variant that uses two SPU voices for its rolling
  * and impact sounds. */
-INCLUDE_ASM("build/cxx", InitBonusClayballEntity); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", TimedSwitch_Init); /* src/cxx/platforms_made.cc */
 
 /* Per-tick callback for the sound-emitting ("ShrineyGuard") clayball:
  * keeps the 3D pan of the rolling-loop voice at +0x12C in sync with the
@@ -159,13 +159,13 @@ INCLUDE_ASM("build/cxx", InitBonusClayballEntity); /* src/cxx/platforms_made.cc 
  * at +0x124 to cross-fade into a shorter loop, then on expiry stops both
  * voices, plays the end SFX, sends event 0x1015 to the player, and finally
  * runs the generic sprite tick. */
-INCLUDE_ASM("build/cxx", ShrineyGuardSoundUpdateTick); /* src/cxx/platforms_made.cc */
+INCLUDE_ASM("build/cxx", TimedSwitch_Tick); /* src/cxx/platforms_made.cc */
 
 /* Event handler twin of CircularPlatformEventHandler for the
  * sound-emitting clayball: same lazy SwitchBlock creation logic on the
  * tick events, just kept separate so the bonus/audio variant can carry
  * its own per-event behaviour without disturbing the platform path. */
-INCLUDE_ASM("build/cxx", ShrineyGuardEventWithSound); /* src/cxx/sign_platform.cc */
+INCLUDE_ASM("build/cxx", TimedSwitch_OnEvent); /* src/cxx/sign_platform.cc */
 
 /* Destructor for the sound-emitting clayball: silences the two managed
  * SPU voices (rolling loop at +0x128, impact/short loop at +0x12C),

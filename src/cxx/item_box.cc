@@ -1,7 +1,7 @@
 /*
  * What comes out of a present ball: five clayballs, or whatever its spawn record names.
  *
- * @symbol __8FiveClayss InitEntityType0x3DE
+ * @symbol __8FiveClayss FiveClay_Init
  */
 #include "game.hh"
 #include "pickup.hh"

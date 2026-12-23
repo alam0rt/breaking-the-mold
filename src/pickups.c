@@ -97,13 +97,13 @@ INCLUDE_ASM("build/cxx", InitDecorEntityWithHUDIcon); /* src/cxx/pickups_made.cc
  * DestroyCompoundEntity but without the NULL-child guard. */
 INCLUDE_ASM("build/cxx", DestroyHaloPickup); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", CollectibleOrbTickCallback); /* src/cxx/pickups_made.cc */
+INCLUDE_ASM("build/cxx", HaloPickup_Tick); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityRenderWithScaledPosition); /* src/cxx/pickups_made.cc */
 
 /* func_8002D978 @ 0x8002D978 (0xAC) — if entity flag +0x124 is set, dispatch
  * g_pGameState's event FSM callback (marker +0x8/0xA, fn +0xC) with eventId 3,
- * arg 0. Same FSM forwarder as DispatchGsEventOnFlag34 but with NO forwarded entity arg.
+ * arg 0. Same FSM forwarder as LayerSprite_RemoveWhenDone but with NO forwarded entity arg.
  * Merged its mis-split dispatch body (bogus TriggerFadeOut symbol, an internal
  * $a3-flowing continuation). SHELVED: the body never reads $a3(e), yet the
  * target keeps a dead `move a3,a0; lbu 0x124(a3)` (relic of the head having
@@ -130,7 +130,7 @@ INCLUDE_ASM("build/cxx", InitYellowBirdCollectible); /* src/cxx/pickups_kinds.cc
 
 INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.cc */
 
-/* InitClayballWithRandomColor @ 0x8002DBDC — type-007 clayball pickup: the
+/* ClayPickup_Init @ 0x8002DBDC — type-007 clayball pickup: the
  * orange-ball sprite (CONFIRMED hash 0xB8700CA1) with a random colour tint.
  *   InitEntitySprite(e, 0xB8700CA1, 0x3DE, data->x, data->y, 1);
  *   collisionVtable D_80010870 -> InitPathFollowingDecorEntity -> D_800107F0;
@@ -143,8 +143,8 @@ INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.
  * — spriteContext colored v1 (target) vs s0, clamp accumulator a2 vs a0. Blind
  * permuter plateaus (base 1305 -> best 1035, no 0); needs targeted PERM macros on
  * the tint block's coloring. Close C parked in
- * tools/decomp-permuter/nonmatchings/InitClayballWithRandomColor. */
-INCLUDE_ASM("build/cxx", InitClayballWithRandomColor); /* src/cxx/pickups_made.cc */
+ * tools/decomp-permuter/nonmatchings/ClayPickup_Init. */
+INCLUDE_ASM("build/cxx", ClayPickup_Init); /* src/cxx/pickups_made.cc */
 
 /* Single-hit clay-ball pickup tick. Runs the standard offscreen-cull
  * decor tick first; if the ball has either already been triggered
@@ -163,14 +163,14 @@ INCLUDE_ASM("build/cxx", CollectibleClaySingleTickCallback); /* src/cxx/pickups_
  * Sprite list D_8009B214 (type-009): {0x91106183, 0x980861A3, 0x880161A7, 0x09406D8A}.
  * Shape: InitEntityWithSprite(e, D_8009B214, 0x3DE, data->x, data->y); path decor
  * shell (vtable D_80010870 -> D_800107D0); positions via subpixel div from the
- * +0x100 spawn ref; tick = CheckpointSwampTickCallback; then runs the move-callback
+ * +0x100 spawn ref; tick = CheckpointFlag_Tick; then runs the move-callback
  * FSM (jalr through the +0x24/+0x28/+0x2C/+0x30 transform slots), a slope-height
  * check (GetSlopeHeightAtSubpixel), and EntitySetState to the checked or unchecked state
  * (D_800A59A8/.. or D_800A59B0/..).
  */
 INCLUDE_ASM("build/cxx", InitCheckpointFlag); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("build/cxx", CheckpointSwampTickCallback); /* src/cxx/checkpoint.cc */
+INCLUDE_ASM("build/cxx", CheckpointFlag_Tick); /* src/cxx/checkpoint.cc */
 
 INCLUDE_ASM("build/cxx", CheckpointFlagState_Unchecked); /* src/cxx/pickups_kinds.cc */
 
@@ -371,9 +371,9 @@ INCLUDE_ASM("build/cxx", DecorEntityDestroyWithParticles); /* src/cxx/pickups.cc
 
 INCLUDE_ASM("build/cxx", SpawnEntityOrTriggerZone); /* src/cxx/item_box.cc */
 
-INCLUDE_ASM("build/cxx", InitEntityType0x3DE); /* src/cxx/pickups_made.cc */
+INCLUDE_ASM("build/cxx", FiveClay_Init); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("build/cxx", DecorEntitySpawnExplosionPieces); /* src/cxx/decor_break.cc */
+INCLUDE_ASM("build/cxx", FiveClay_OnEvent); /* src/cxx/decor_break.cc */
 
 INCLUDE_ASM("build/cxx", DestroyBoxClay); /* src/cxx/pickups_kinds.cc */
 

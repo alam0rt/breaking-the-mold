@@ -3,26 +3,26 @@
  * entity_types.cc turns those numbers into an index of the table of these
  * makers. The numbers in the function names are those indexes.
  *
- * @symbol __6WalkerP8SpawnDefPUiUcUc         CreateCollectibleWithFlags
+ * @symbol __6WalkerP8SpawnDefPUiUcUc         Walker_Init
  * @symbol __8Icon1970P8SpawnDef              Init1970IconEntity
  * @symbol __9TimedMineP8SpawnDef             InitAnimatedTimedCollectible
- * @symbol __11TimedSwitchP8SpawnDefUiUc      InitBonusClayballEntity
- * @symbol __6BubbleP8SpawnDef                InitBounceableClayEntity
- * @symbol __9SoundSpotP8SpawnDef             InitCameraTrackingEntity
+ * @symbol __11TimedSwitchP8SpawnDefUiUc      TimedSwitch_Init
+ * @symbol __6BubbleP8SpawnDef                Bubble_Init
+ * @symbol __9SoundSpotP8SpawnDef             SoundSpot_Init
  * @symbol __14CheckpointFlagP8SpawnDef       InitCheckpointFlag
- * @symbol __12StepPlatformP8SpawnDefUiUc     InitClayballAtWaypoint
- * @symbol __12PathPlatformP8SpawnDefUiUc     InitClayballOnPath
- * @symbol __10ClayPickupP8SpawnDef           InitClayballWithRandomColor
+ * @symbol __12StepPlatformP8SpawnDefUiUc     StepPlatform_Init
+ * @symbol __12PathPlatformP8SpawnDefUiUc     PathPlatform_Init
+ * @symbol __10ClayPickupP8SpawnDef           ClayPickup_Init
  * @symbol __16SwitchedPlatformP8SpawnDefUiUc InitClayballWithSwitchBlock
  * @symbol __13ClockPlatformP8SpawnDefUiUc    InitClockPlatformWithTimer
  * @symbol __10HaloPickupP8SpawnDef           InitDecorEntityWithHUDIcon
  * @symbol __9SideBlastP8SpawnDefUc           InitDirectionalScaledEntity
  * @symbol __9EatMonkeyP8SpawnDef             InitEatMonkey
- * @symbol __11DriftSourceP8SpawnDef          InitEnemySpawnerEntity
+ * @symbol __11DriftSourceP8SpawnDef          DriftSource_Init
  * @symbol __9ExtraLifeP8SpawnDef             InitExtraLifeCollectible
  * @symbol __8FireBallP8SpawnDef              InitFireBall
  * @symbol __8FireWallP8SpawnDef              InitFireWall
- * @symbol __9SmallBirdP8SpawnDef             InitFloatingPlatformEntity
+ * @symbol __9SmallBirdP8SpawnDef             SmallBird_Init
  * @symbol __10FlyingBirdP8SpawnDef           InitFlyingBird
  * @symbol __8PlatformP8SpawnDefUiUcUc        InitGenericSpriteEntity
  * @symbol __10GlennYntisP8SpawnDef           InitGlennYntisBoss
@@ -52,7 +52,7 @@
  * @symbol __11SuperWillieP8SpawnDef          InitSuperWillieCollectible
  * @symbol __7SwirlyQP8SpawnDef               InitSwirlyQCollectible
  * @symbol __7TextBoxP8SpawnDef               InitTextBoxEntity
- * @symbol __12EnemySpawnerP8SpawnDef         InitTimerBasedMenuEntity
+ * @symbol __12EnemySpawnerP8SpawnDef         EnemySpawner_Init
  * @symbol __12TeleporterInP8SpawnDef         InitTriggerZoneEntity
  * @symbol __13UniverseEnemaP8SpawnDef        InitUniverseEnemaCollectible
  * @symbol __10YellowBirdP8SpawnDef           InitYellowBirdCollectible

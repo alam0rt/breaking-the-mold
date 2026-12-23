@@ -7,9 +7,9 @@
  * @symbol __6SnoBloP8SpawnDef InitSnoBloEnemy
  * @symbol _vt.5Enemy          D_80010DE4
  * @symbol _vt.6SnoBlo         D_80010D44
- * @const StartAnimSequence3A D_800A5A98
- * @const StartAnimSequence3B D_800A5AA0
- * @const StartAnimSequence9Frames D_800A5AA8
+ * @const SnoBlo_ShootA D_800A5A98
+ * @const SnoBlo_ShootB D_800A5AA0
+ * @const SnoBlo_ShootC D_800A5AA8
  */
 #include "game.hh"
 #include "enemy.hh"

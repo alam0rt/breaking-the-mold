@@ -164,7 +164,7 @@ For source migration, these are safer than pretending to know exact original pat
 |-----------------------|------------------------------|
 | `render/` | `InitGraphicsSystem`, `RenderSpriteOrScaledQuad`, `RenderTilemapLayerWithScroll`, VRAM/CLUT helpers. |
 | `entity/` | `InitEntityStruct`, `UpdateEntityRender`, entity list/collision/message dispatchers. |
-| `world/` | `InitLayersAndTileState`, `InitTileAttributeState`, `LoadEntitiesFromAsset501`, trigger/camera helpers. |
+| `world/` | `InitLayersAndTileState`, `InitTileAttributeState`, `GameState_LoadObjects`, trigger/camera helpers. |
 | `objects/` | `Init*Entity`, collectible/decor/path/projectile/boss clusters between roughly `0x8002C800-0x80057FFF`. |
 | `player/normal/` | Dense `PlayerCallback_*` and `PlayerState_*` functions around `0x80058000-0x8006DFFF`. |
 | `player/vehicles/` | FINN/RUNN/SOAR/GLIDE blocks around `0x8006E000-0x800747FF`. |

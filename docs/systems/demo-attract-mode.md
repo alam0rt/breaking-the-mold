@@ -19,7 +19,7 @@ When the player remains idle at the main menu for approximately 30 seconds, the 
 | Address | Name | Purpose |
 |---------|------|--------|
 | 0x80076928 | `InitMenuEntity` | Menu entity initialization (uses sprite 0xb8700ca1) |
-| 0x800313cc | `InitMenuSpriteEntity` | **Second** menu entity init (different, uses sprite 0xb8700ca1) |
+| 0x800313cc | `FrameDrift_Init` | **Second** menu entity init (different, uses sprite 0xb8700ca1) |
 | 0x80077940 | `MenuTickCallback` | Menu idle timer logic (VERIFIED) |
 | 0x80077aa0 | `DemoCountdownCallback` | 20-frame countdown before demo load (VERIFIED) |
 | 0x800a6043 | `g_DemoIndex` | Current demo index (gp+0x6ef) |

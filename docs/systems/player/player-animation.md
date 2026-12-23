@@ -306,9 +306,9 @@ Entity* CreateHaloEntity(void* memory, Entity* player) {
     InitEntityStruct(entity, 0x30);
     entity[7] = player;  // Parent reference
     
-    // Create particle child (0x1E8 bytes) via InitHUDIconEntity
+    // Create particle child (0x1E8 bytes) via Star_Init
     Entity* particle = AllocateFromHeap(..., 0x1E8);
-    InitHUDIconEntity(particle);
+    Star_Init(particle);
     
     // Position above player head
     // z_order = 0x3E9 (1001)
@@ -377,7 +377,7 @@ Triggered when `entity[0x1AF] != 0` and `(frameCount & 7) == 0`:
 if (entity[0x1AF] && (g_pGameState[0x10C] & 7) == 0) {
     Entity* particle = AllocateFromHeap(..., size);
     CreatePlayerParticleEntity(particle);  // Initialize particle
-    AddToZOrderList(g_pGameState, particle);
+    World_AddTicking(g_pGameState, particle);
     AddToXPositionList(g_pGameState, particle);
 }
 ```

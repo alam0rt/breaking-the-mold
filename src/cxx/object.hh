@@ -17,7 +17,7 @@ struct TextBox : Entity {
     SpawnDef *spawn; Entity *back; u8 phase, read, step; /* 100, 104, 108 */
     TextBox(SpawnDef *s);
     ~TextBox();
-    void Tick() asm("TextBoxTickCallback");
+    void Tick() asm("TextBox_Tick");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
     s32 IsGone() {
         s32 gone = 0;
@@ -36,8 +36,7 @@ struct FireBall : Entity {
     ~FireBall();
     void WaitTick() asm("EntityTimedStateSwitchTick");
     void BurnTick() asm("EntityUpdateWithCollisionOffscreen");
-    void DropFarAway() asm("CheckAndDisableChildEntityOffscreen");
-    void DropOffscreen() asm("CheckAndDisableChildEntityOffscreen");
+    void DropFarAway() asm("FireBall_DropFarAway");
 };
 /* Smokes, then blasts fire up a number of times, depending on its type. */
 struct FireVent : Entity {
@@ -47,14 +46,13 @@ struct FireVent : Entity {
     void WaitTick() asm("EntityConditionalActivateTick");
     void SmokeTick() asm("EntityUpdateWithSpawnDataCheck");
     void BurnTick() asm("EntityUpdateWithCollisionSpawnCheck");
-    void DropFarAway() asm("CheckAndDisableSpawnDataOffscreen");
+    void DropFarAway() asm("FireVent_DropFarAway");
     s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("EntitySimpleEventPassthrough_V2");
     s32 OnBurnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventTimerCountdownWithGameState");
     void Hide() asm("EntityHideAndDisable");
-    void Smoke() asm("EntityShowAndActivate");
-    void Burn() asm("InitEntityWithTypeBasedTimer");
-    void GoOut() asm("InitPlatformEntityState");
-    void DropOffscreen() asm("CheckAndDisableSpawnDataOffscreen");
+    void Smoke() asm("FireVent_Smoke");
+    void Burn() asm("FireVent_Burn");
+    void GoOut() asm("FireVent_GoOut");
 };
 /* Shoots out to one side; the first one sets off a second in front of it. */
 struct SideBlast : Entity {
@@ -63,11 +61,10 @@ struct SideBlast : Entity {
     ~SideBlast();
     void WaitTick() asm("PlatformTimerTickCallback");
     void BurnTick() asm("PlatformCollisionTickCallback");
-    void DropFarAway() asm("CheckAndDisableSpawnRefOffscreen");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlatformEventHandlerSpawnEffect");
+    void DropFarAway() asm("SideBlast_DropFarAway");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("SideBlast_OnEvent");
     void Burn() asm("PlatformShowAndActivate");
     void Hide() asm("PlatformHideAndDisable");
-    void DropOffscreen() asm("CheckAndDisableSpawnRefOffscreen");
 };
 /* Burns for 30 frames, then moves on to the right. */
 struct FireWall : Entity {
@@ -90,7 +87,7 @@ struct Bubble : Entity {
     ~Bubble();
     void Tick() asm("EntityTick_CollisionWithCleanup");
     void HiddenTick() asm("HazardTimerTickCallback");
-    void DropFarAway() asm("EntityOffScreenChildCleanup");
+    void DropFarAway() asm("Bubble_DropFarAway");
     void Follow() asm("EntityPathMovementUpdate");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("HazardEventHandler_0x1001");
     s32 OnGrowEvent(u16 ev, s32 arg, Entity *from) asm("HazardEventHandler_0x1001_V2");
@@ -99,7 +96,6 @@ struct Bubble : Entity {
     void Burst() asm("BounceClay_DestroyingState");
     void Hide() asm("BounceClay_HiddenState");
     void Grow() asm("HazardActiveState");
-    void DropOffscreen() asm("EntityOffScreenChildCleanup");
 };
 
 /* The way in. Those of types 0x68 and 0x69 lead to bonus rooms and only open
@@ -133,7 +129,7 @@ struct ElectroBeam : Entity {
     ElectroBeam(u32 image, s16 z);
     ~ElectroBeam();
     void Tick() asm("TrackerEntityTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandler_SetFlag0x110");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ElectroBeam_OnEvent");
     void SetEnd(Point p) { toOff = p; }
 };
 
@@ -144,12 +140,12 @@ struct SmallBird : Enemy {
     ~SmallBird();
     void Tick() asm("CollectibleScaledTickCallback");
     void Follow() asm("EntityGroundSnapMovementCallback");
-    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalkWithTimer");
+    s32 OnRunEvent(u16 ev, s32 arg, Entity *from) asm("SmallBird_OnRunEvent");
     void Idle() asm("SmallBirdState_Idle");
     void Turn() asm("SmallBirdState_Turn");
     void Run() asm("SmallBirdState_Run");
-    void WalkA() asm("StartAnimSequence13Frames");
-    void WalkB() asm("StartAnimSequence7Frames");
+    void WalkA() asm("SmallBird_WalkA");
+    void WalkB() asm("SmallBird_WalkB");
     void Run1() asm("SmallBirdState_RunDelay1");
     void Run2() asm("SmallBirdState_RunDelay2");
     void Run3() asm("SmallBirdState_RunDelay3");

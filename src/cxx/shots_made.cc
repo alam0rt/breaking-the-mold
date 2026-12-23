@@ -6,7 +6,7 @@
  * @symbol _._6Entity             DestroyEntityAndFreeMemory
  * @symbol __5EnemyPUiss          CreateCollectibleAtPosition
  * @symbol __10DeathTrailP6Entity InitPlayerDeathParticle
- * @symbol __6BadDogssUcUci       InitBadDog
+ * @symbol __6BadDogssUcUci       BadDog_Init
  * @symbol _vt.6BadDog            D_80011528
  * @symbol __8DartShotssUci       InitEntity_ScaledSprite1
  * @symbol _vt.8DartShot          D_80011588
@@ -18,19 +18,19 @@
  * @symbol _vt.8SoftBall          D_800113C8
  * @symbol __9SpikyBallssUcUc     InitJoeHeadJoeBallSpiky
  * @symbol _vt.9SpikyBall         D_80011448
- * @symbol __9SlideShotssUc       InitDirectionalPositionEntity
+ * @symbol __9SlideShotssUc       SlideShot_Init
  * @symbol _vt.9SlideShot         D_80011488
  * @symbol __10WillieShotssUc     InitSuperWillieProjectile
  * @symbol _vt.10WillieShot       D_800114A8
  * @symbol __9RoundBallssUc       InitJoeHeadJoeBallRegular
  * @symbol _vt.9RoundBall         D_80011468
- * @symbol __9SplitBallUissUc     InitConditionalStateEntity
+ * @symbol __9SplitBallUissUc     SplitBall_Init
  * @symbol _vt.9SplitBall         D_80011408
  * @symbol __11SpecialBallssUc    InitJoeHeadJoeBallSpecial
  * @symbol _vt.11SpecialBall      D_80011428
- * @symbol __8FallShotsss         InitSimpleParameterEntity
+ * @symbol __8FallShotsss         FallShot_Init
  * @symbol _vt.8FallShot          D_800114C8
- * @symbol __11FallingDropss      InitNegativeVelocityEntity
+ * @symbol __11FallingDropss      FallingDrop_Init
  * @symbol _vt.11FallingDrop      D_800113E8
  * @const BadDogState_Shot3 D_800A5C90
  * @const BadDogState_Shot1 D_800A5C98

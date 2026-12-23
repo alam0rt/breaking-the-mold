@@ -30,9 +30,9 @@ INCLUDE_ASM("build/cxx", GetCurrentSectorOffset); /* src/cxx/blbacc_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetCurrentSectorCount); /* src/cxx/blbacc_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetAssetCount); /* src/cxx/blbacc_basics.cc */
+INCLUDE_ASM("build/cxx", LevelData_MovieCount); /* src/cxx/blbacc_basics.cc */
 
-INCLUDE_ASM("build/cxx", GetMovieEntryByIndex); /* src/cxx/blbacc_basics.cc */
+INCLUDE_ASM("build/cxx", LevelData_MovieId); /* src/cxx/blbacc_basics.cc */
 
 INCLUDE_ASM("build/cxx", GetMovieShortNameByIndex); /* src/cxx/blbacc_basics.cc */
 

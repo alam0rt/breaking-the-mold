@@ -1014,7 +1014,7 @@ void FlyingBirdState_Fly(Entity *e) {
     s16 m1;
     void (*fn)();
     do {} while (0);            /* @hack pins `sw ra` ordering */
-    fn = EntityEventHandlerWalk;
+    fn = Enemy_OnEvent;
     do {} while (0);            /* @hack pins fn coloring */
     m1 = -1;
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -1037,7 +1037,7 @@ cc1 sometimes emits the fn `lui/addiu` pair **before** `li -1`, sometimes
 | `li -1 → $v0; la fn → $v1` | `m1 = -1; fn = ...;`    |
 
 The InitCollectibleTimer / InitShooter / InitMenu* families want fn-first;
-the ShootMonkeyState_Raise family wants m1-first. Check `fdiff` of the
+the SnoBlo_Raise family wants m1-first. Check `fdiff` of the
 first two instructions after the preamble and pick accordingly.
 
 #### When `do {} while (0);` is NOT enough — keep the fn-barrier
@@ -1071,7 +1071,7 @@ bug. Tested 2026-06-23 on `CheckpointFlagState_Checked` (pickups.c) by rewriting
 
 ```c
 do {} while (0);
-fn = CheckpointSwampTickCallback;
+fn = CheckpointFlag_Tick;
 do {} while (0);
 m1 = -1;
 slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
@@ -1082,7 +1082,7 @@ into
 
 ```c
 do {
-    fn = CheckpointSwampTickCallback;
+    fn = CheckpointFlag_Tick;
     m1 = -1;
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)&e->tickMarker = slot.s;
@@ -1118,7 +1118,7 @@ macro idiom) regresses ~50% of the slot installers. Specifically:
 
 | Pattern | Result |
 |---------|--------|
-| Multi-slot with pre-store `do {} while (0);` (JumpMonkey2State_Idle, etc.) | ✓ MATCH |
+| Multi-slot with pre-store `do {} while (0);` (HoleMonkey_Idle, etc.) | ✓ MATCH |
 | Single-slot tail installer (FlyingBirdState_Fly-style) | ✗ extra `nop` before `addiu sp` |
 | Rand-conditional fn (EatMonkeyState_IdleEat) | ✗ shifts whole prologue |
 | Single-slot inline-store (InitFireBall) | ✗ |

@@ -206,7 +206,7 @@ Extracted from game code init functions:
 | 0x168254b5 | InitShrapnel | Particles (z_order=959) |
 | 0x6a351094 | InitScalableTimerEntity | Sparkle effect |
 | 0x1e1000b3 | InitPhartHeadBodyEntity | Enemy type 1 |
-| 0xc34aa22 | InitNegativeVelocityEntity | Flying collectible |
+| 0xc34aa22 | FallingDrop_Init | Flying collectible |
 
 ### Bosses
 
@@ -230,7 +230,7 @@ Extracted from game code init functions:
 ### Spawn Chain
 
 ```
-LoadEntitiesFromAsset501() - copies 24-byte defs to ctx+0x28
+GameState_LoadObjects() - copies 24-byte defs to ctx+0x28
     ↓
 Entity type dispatch (switch on entity_type)
     ↓
@@ -256,7 +256,7 @@ Player uses `InitEntityWithSprite` with sprite ID tables:
 ### All Sprite ID Arrays
 
 The game executable contains **32 sprite ID arrays** across 7 memory regions. Each array is 
-null-terminated uint32 values passed to `InitEntityWithSprite()`, `CreateCollectibleWithFlags()`, 
+null-terminated uint32 values passed to `InitEntityWithSprite()`, `Walker_Init()`, 
 `InitPathFollowingEnemy()`, `InitScaledPlatformEntity()`, and `CreatePlayerEntity()`.
 
 **Ghidra script**: `scripts/ghidra_define_all_sprite_arrays.py` defines all arrays.

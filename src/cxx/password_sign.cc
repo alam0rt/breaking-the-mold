@@ -4,7 +4,7 @@
  *
  * @symbol __12PasswordSignP8SpawnDef    InitPasswordEntity
  * @symbol _vt.12PasswordSign D_80010B48
- * @symbol __7SignTopUiUissUc InitPasswordSymbolEntity
+ * @symbol __7SignTopUiUissUc SignTop_Init
  * @symbol _vt.11VRAMOverlay D_80010B68
  * @symbol __6EntityUisssUc InitEntitySprite
  */

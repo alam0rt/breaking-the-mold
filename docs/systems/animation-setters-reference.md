@@ -281,7 +281,7 @@ void SetAnimationActive(Entity* entity, u8 active) {
 | 0x04 | 4 | SetAnimationSpriteFlags | +0xBC | Sprite flags |
 | 0x08 | 8 | SetAnimationFrameIndex | +0xC0 | Current frame |
 | 0x20 | 32 | SetAnimationSpriteId | +0xC8 | Sprite ID |
-| 0x80 | 128 | EntitySetRenderFlags | +0xF4 | Render flags |
+| 0x80 | 128 | Entity_SetLoops | +0xF4 | Render flags |
 | 0x100 | 256 | SetAnimationActive | +0xF5 | Active flag |
 | 0x200 | 512 | (with 0x08) | +0xC0 | Frame callback mode |
 | 0x400 | 1024 | (with 0x10) | +0xC4 | Loop frame |
@@ -385,7 +385,7 @@ graph TD
 | 0xC4 | u32 | loop_frame | SetAnimationLoopFrame | Animation loop target |
 | 0xC8 | u32 | sprite_or_callback | Multiple | Sprite ID OR callback |
 | 0xE0 | u16 | pending_flags | All setters | Double-buffer flags |
-| 0xF4 | u8 | render_flags | EntitySetRenderFlags | Visibility, etc. |
+| 0xF4 | u8 | render_flags | Entity_SetLoops | Visibility, etc. |
 | 0xF5 | u8 | anim_active | SetAnimationActive | Pause/resume |
 
 ---

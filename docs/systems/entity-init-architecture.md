@@ -31,7 +31,7 @@ Init Helper Function (reads entity_def+0x12 for sub-dispatch)
 Many init functions share the same callback but use `entity_def+0x12` (the BLB entity type) to select different behaviors:
 
 ```c
-// Pattern seen in CreateCollectibleWithFlags, InitSuperWillieCollectible, etc.
+// Pattern seen in Walker_Init, InitSuperWillieCollectible, etc.
 switch(*(short *)(entity_def + 0x12)) {
     case 0x00: case 0x56: case 0x70: case 0x73:  // Animation sequence A
         state = AnimSequence4A;
@@ -49,16 +49,16 @@ switch(*(short *)(entity_def + 0x12)) {
 
 | Address | Types | Helper Function | Purpose |
 |---------|-------|-----------------|---------|
-| 0x8007EFD0 | 0, 3, 4 | `CreateCollectibleWithFlags` | Default pickups (ammo variants) |
-| 0x8007F050 | 86, 87, 88 | `CreateCollectibleWithFlags` | Invisible hazards |
+| 0x8007EFD0 | 0, 3, 4 | `Walker_Init` | Default pickups (ammo variants) |
+| 0x8007F050 | 86, 87, 88 | `Walker_Init` | Invisible hazards |
 | 0x8007F0D0 | 106, 107, 108 | `InitEatMonkey` | Falling platforms |
-| 0x8007F140 | 112, 113, 114 | `CreateCollectibleWithFlags` | Animated decor (flag=1) |
-| 0x8007F1C0 | 115, 116, 117 | `CreateCollectibleWithFlags` | Parallax decor (flag=0,1) |
+| 0x8007F140 | 112, 113, 114 | `Walker_Init` | Animated decor (flag=1) |
+| 0x8007F1C0 | 115, 116, 117 | `Walker_Init` | Parallax decor (flag=0,1) |
 | 0x8007F460 | 24, 118 | `InitJumpMonkey` | Special ammo pickups |
 | 0x80080AF8 | 31, 32, 33 | `InitScaledPlatformEntity` | Moving platforms (scaled) |
 | 0x80080B60 | 34, 35, 36 | `InitScaledPlatformEntity` | Trigger platforms (0x22-0x24) |
 | 0x80080BC8 | 37, 38 | `InitDirectionalScaledEntity` | Directional scaled objects |
-| 0x80080C8C | 39, 52 | `InitFloatingPlatformEntity` | Type 39: Floating platform, Type 52: Klaydog (harmless "enemy") |
+| 0x80080C8C | 39, 52 | `SmallBird_Init` | Type 39: Floating platform, Type 52: Klaydog (harmless "enemy") |
 | 0x80080DDC | 42-44, 53-55, 60 | `InitSuperWillieCollectible` | Super Willie heads (7 variants!) |
 | 0x80080E4C | 47, 48 | `InitHeadShooterMonkey` | Sound-emitting platforms |
 | 0x800812EC | 85, 104, 105 | `InitTriggerZoneEntity` | Collision triggers |
@@ -66,16 +66,16 @@ switch(*(short *)(entity_def + 0x12)) {
 
 ## Init Helper Function Categories
 
-### Category A: Sprite-Based Init (`CreateCollectibleWithFlags`)
+### Category A: Sprite-Based Init (`Walker_Init`)
 - Takes sprite list pointer as parameter
-- Calls `InitEntityWithSprite()` → `InitCollectibleEntity()`
+- Calls `InitEntityWithSprite()` → `Enemy_Setup()`
 - Uses switch on entity type for animation selection
 - Entity size: 0x120 bytes
 
 ```c
 EntityType000_004_Pickup_Init(param_1, param_2) {
     entity = AllocateFromHeap(0x120);
-    CreateCollectibleWithFlags(entity, param_2, g_SpriteList_Type004_Type114, flag1, flag2);
+    Walker_Init(entity, param_2, g_SpriteList_Type004_Type114, flag1, flag2);
     AddEntityToSortedRenderList(param_1, entity);
     AddToUpdateQueue(param_1, entity);
 }
@@ -178,7 +178,7 @@ The `entity_type` at offset +0x12 is preserved from BLB and read by init helpers
 1. AllocateFromHeap(size, 1, '\0')
 2. InitEntityWithSprite(entity, sprite_list_ptr) or InitEntityStruct(entity)
 3. entity[6] = vtable_address (sets entity vtable)
-4. InitCollectibleEntity(entity, entity_def, z_order) [for collectibles]
+4. Enemy_Setup(entity, entity_def, z_order) [for collectibles]
 5. Read entity_def+0x12 for type-specific setup
 6. EntitySetState(entity, state_id, state_callback)
 7. EntityApplyMovementCallbacks(entity, x, y+2)
@@ -208,11 +208,11 @@ Key sprite list addresses used by init functions:
 
 | Init Helper | Address | Purpose |
 |-------------|---------|---------|
-| CreateCollectibleWithFlags | 0x8003B634 | Main collectible init with animation selection |
+| Walker_Init | 0x8003B634 | Main collectible init with animation selection |
 | InitEatMonkey | 0x8003FE90 | Variant collectible (falling platforms) |
 | InitJumpMonkey | 0x8003CFD8 | Special ammo (types 24, 118) |
 | InitScaledPlatformEntity | 0x80041BD8 | Scaled/trigger platforms |
-| InitFloatingPlatformEntity | 0x80045EE4 | Floating platforms (types 39, 52) |
+| SmallBird_Init | 0x80045EE4 | Floating platforms (types 39, 52) |
 | InitSuperWillieCollectible | 0x8003E0FC | Super Willie heads |
 | InitGrowCollectible | 0x8002F1C8 | Yellow chevron (type 29) |
 | InitTriggerZoneEntity | 0x800441AC | Trigger zones (85, 104, 105) |

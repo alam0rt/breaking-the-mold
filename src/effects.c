@@ -17,7 +17,7 @@ INCLUDE_ASM("build/cxx", InitBlbOverlayEntity); /* src/cxx/effects_made.cc */
  * docs/analysis/decomp-drafts/RenderRotatedTexturedQuad.c. */
 INCLUDE_ASM("build/cxx", RenderRotatedTexturedQuad); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuSpriteEntity); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", FrameDrift_Init); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", DestroyEntityWithData); /* src/cxx/effects_basics.cc */
 
@@ -53,13 +53,13 @@ INCLUDE_ASM("build/cxx", EntityRenderCallbackUpdateScreenPos); /* src/cxx/effect
 
 INCLUDE_ASM("build/cxx", MultiPartEntityRenderTick); /* src/cxx/effects.cc */
 
-INCLUDE_ASM("build/cxx", InitPasswordSymbolEntity); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", SignTop_Init); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_ParallaxScrollPosition); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", MultiPartEntityMessageHandler); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitHUDIconEntity); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", Star_Init); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", Render_RotatingStarEffect); /* src/cxx/effects_star.cc */
 
@@ -79,11 +79,11 @@ INCLUDE_ASM("build/cxx", InitEntityWithCallbackVtable); /* src/cxx/effects_basic
 
 INCLUDE_ASM("build/cxx", FlushDepthBucketsGlobal); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitAlternateEntity); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", PathEntity_Init); /* src/cxx/effects_made.cc */
 
 /* Compound-entity destructor: an alternate-entity wrapper that owns a
  * detached child render-list slot at +0x104 (allocated by
- * InitAlternateEntity). Always swaps the vtable to the intermediate
+ * PathEntity_Init). Always swaps the vtable to the intermediate
  * D_80010AB8 (unconditionally, via beqz delay-slot store); if a child
  * is present, removes it from the render list and frees its allocation;
  * then calls DestroyEntityAndFreeMemory for the rest of the teardown,
@@ -99,7 +99,7 @@ INCLUDE_ASM("build/cxx", SetupAlternateEntitySpriteContext); /* src/cxx/effects_
 
 INCLUDE_ASM("build/cxx", EntityTickWithSpawnBoundsCheck); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("build/cxx", CalculateChildEntityRenderPos); /* src/cxx/effects_drift.cc */
+INCLUDE_ASM("build/cxx", PathEntity_Place); /* src/cxx/effects_drift.cc */
 
 INCLUDE_ASM("build/cxx", IsEntityOutsideSpawnBounds); /* src/cxx/effects_made.cc */
 
@@ -132,7 +132,7 @@ INCLUDE_ASM("build/cxx", OverlayEntityCallback); /* src/cxx/effects_basics.cc */
  * InvokeEntityRenderCallback (fn/then-fn pinned to $t2/$t1); the gs-as-u8* and
  * slotArg-via-int copies reproduce cc1's register staging. */
 
-INCLUDE_ASM("build/cxx", DispatchGsEventOnFlag34); /* src/cxx/effects_basics.cc */
+INCLUDE_ASM("build/cxx", LayerSprite_RemoveWhenDone); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", InitShrapnel); /* src/cxx/effects_made.cc */
 
@@ -165,7 +165,7 @@ INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
  * notifiers differing in the guard-flag offset and arg (this one passes 0) (see
  * ExpiredEntityDespawnEvent / BeamEffectDespawnEvent /
  * FadeExpireEntityDespawnEvent). Same FSM forwarder recipe as
- * DispatchGsEventOnFlag34; the constant 3/1 args free $a1/$a2, so the marker
+ * LayerSprite_RemoveWhenDone; the constant 3/1 args free $a1/$a2, so the marker
  * survivor pins to $a2 instead of $t3. Formerly split as
  * "NotifyGameStateZero" (phantom symbol, merged 2026-07-02). */
 INCLUDE_ASM("build/cxx", EntityDespawnIfFlagSet); /* src/cxx/effects_basics.cc */
@@ -193,10 +193,10 @@ INCLUDE_ASM("build/cxx", InitRippleExpandEffect); /* src/cxx/effects_basics.cc *
 
 INCLUDE_ASM("build/cxx", RenderRippleExpandEffect); /* src/cxx/effects_ripple.cc */
 
-INCLUDE_ASM("build/cxx", InitScaledMenuEntityWithChild); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", SmokeRing_Init); /* src/cxx/effects_made.cc */
 
 /* Sister of DestroyOscillatingScaleEntity for the scaled-menu / ripple
- * expand effect entity (initialized by InitScaledMenuEntityWithChild).
+ * expand effect entity (initialized by SmokeRing_Init).
  * Same two-stage destructor shape, but the child sub-entity sits at
  * +0x20 (renderCallback slot, repurposed as a pointer) instead of +0x1C,
  * and the intermediate vtable is SCALED_MENU_VTABLE (D_80010980). */
@@ -221,10 +221,10 @@ INCLUDE_ASM("build/cxx", InitMenuItemEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderSpotlightBeamEffect); /* src/cxx/effects_turned.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuEntityWithChildAndParams); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", EnemaTrail_Init); /* src/cxx/effects_made.cc */
 
 /* Sister of DestroyOscillatingScaleEntity for the menu/spotlight-beam
- * entity (initialized by InitMenuEntityWithChildAndParams). Same
+ * entity (initialized by EnemaTrail_Init). Same
  * two-stage destructor shape with child at +0x20 (renderCallback slot)
  * and intermediate vtable MENU_ENTITY_CHILD_PARAMS_VTABLE (D_80010950). */
 INCLUDE_ASM("build/cxx", DestroySpotlightBeamEffect); /* src/cxx/effects_basics.cc */
@@ -249,10 +249,10 @@ INCLUDE_ASM("build/cxx", InitScalableTimerEntity); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", OscillateScaleAndRotationTick); /* src/cxx/effects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitFadeMenuEntityWithChild); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", EnemaFade_Init); /* src/cxx/effects_made.cc */
 
 /* Two-stage destructor for the fade-menu/oscillating-scale entity
- * (initialized by InitFadeMenuEntityWithChild). Stage 1: swap vtable to
+ * (initialized by EnemaFade_Init). Stage 1: swap vtable to
  * OSCILLATING_SCALE_VTABLE (D_80010910 = the entity's own active vtable,
  * a no-op-looking but actually a destruction-safe normalization), then
  * tear down the child sub-entity at +0x1C by removing it from the render

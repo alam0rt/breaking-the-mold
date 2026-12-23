@@ -112,16 +112,16 @@ INCLUDE_ASM("build/cxx", TransformYCoordWithScale); /* src/cxx/player_collision.
  * player onto the floor slope at the resulting subpixel position.
  * The post-physics "snap to ground" step.
  */
-INCLUDE_ASM("build/cxx", PlayerApplyPositionWithCollision); /* src/cxx/player.cc */
+INCLUDE_ASM("build/cxx", Player_GroundY); /* src/cxx/player.cc */
 
 /*
  * Proximity test: runs the same X+Y transform pipeline as
- * PlayerApplyPositionWithCollision, computes a slope-relative Y, and
+ * Player_GroundY, computes a slope-relative Y, and
  * returns true when the diff against a reference Y (u16 passed as 5th
  * arg via stack) is < 10. Used by sound triggers but likely should be
  * named generically (IsEntityNearPoint/EntityWithinSlopeRange).
  */
-INCLUDE_ASM("build/cxx", IsEntityNearSoundTrigger); /* src/cxx/player.cc */
+INCLUDE_ASM("build/cxx", Player_NearGround); /* src/cxx/player.cc */
 
 /*
  * Powerup-aware tile filter: when the player's invincibilityTimer

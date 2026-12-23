@@ -189,8 +189,8 @@ mechanically, is just another movement state that you didn't ask for.
 When a hit gets past every gate — or you touch an instant-death zone — Klaymen dies, and death is its own little
 state sequence, exactly the scripted `[marker, fn]` runs from Chapter 2.
 
-The death itself is a state (`PlayerDeathGrowingTick`, `0x8005334c`) that plays the
-death animation and spawns the death effect (`SpawnPlayerDeathEffect`,
+The death itself is a state (`WillieShot_Tick`, `0x8005334c`) that plays the
+death animation and spawns the death effect (`Player_ShowDust`,
 `0x8005b2d4`) — the burst of particles that are, of course, just more entities
 dropped onto the lists. There's a nice engine-level detail here noted in the symbol
 table: at the moment of death the player's **vtable is swapped to a "destroyed"
@@ -200,7 +200,7 @@ just-respawned Klaymen literally runs *different code* than the live one — the
 
 Then **respawn** (`RespawnAfterDeath`, `0x8007cfc0`) runs the reverse ceremony:
 decrement lives, clean up the entities the old life left lying around
-(`CleanupRespawnEntities`, `0x8007eed8` — you don't want the previous attempt's
+(`GameState_RemoveHeadThings`, `0x8007eed8` — you don't want the previous attempt's
 bullets and particles persisting), and re-place Klaymen at the last **checkpoint**.
 Checkpoints, recall from Chapter 4, are just tile attribute `0x53` — stepping on one
 armed a respawn position — so "coming back" is: read the saved checkpoint, set
@@ -268,10 +268,10 @@ same three callback slots doing yet another job.
 | Halo shield | `g_pPlayerState[0x17]` bit0 | — |
 | Damage-knockback state | `PlayerStateInit_Hurt` | `0x8006af70` |
 | Knockback physics | `PlayerCallback_FallingPhysicsMain` | `0x800650c4` |
-| Death (growing) tick | `PlayerDeathGrowingTick` | `0x8005334c` |
-| Spawn death effect | `SpawnPlayerDeathEffect` | `0x8005b2d4` |
+| Death (growing) tick | `WillieShot_Tick` | `0x8005334c` |
+| Spawn death effect | `Player_ShowDust` | `0x8005b2d4` |
 | Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |
-| Clean up old-life entities | `CleanupRespawnEntities` | `0x8007eed8` |
+| Clean up old-life entities | `GameState_RemoveHeadThings` | `0x8007eed8` |
 | Death state | `PlayerState_Death` | `0x8006a0b8` |
 | Checkpoint tile attribute | — | `0x53` |
 

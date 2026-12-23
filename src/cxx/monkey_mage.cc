@@ -5,7 +5,7 @@
  * @symbol _._6Entity                 DestroyEntityAndFreeMemory
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __11FadeOverlay            CreateFadeOverlayEntity
- * @symbol __10DeathSmokeG5Point      InitBackgroundParticleEmitter
+ * @symbol __10DeathSmokeG5Point      DeathSmoke_Init
  * @symbol _vt.10DeathSmoke           D_80011368
  * @const MonkeyMageLightningState_Hit D_800A5B68
  * @const EntityStopSound D_800A5B88

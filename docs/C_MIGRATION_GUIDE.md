@@ -47,17 +47,17 @@ Start with a simple, well-understood function. Good candidates:
 - Functions with minimal dependencies
 
 **Example candidates from our analysis:**
-- `GetAssetCount` - Simple getter
+- `LevelData_MovieCount` - Simple getter
 - `GetTileHeaderPtr` - Simple pointer return
 - `UpdateEntityRender` - Medium complexity, well-documented
 
 Use the decompile.py helper:
 ```bash
 # See what would happen
-python3 scripts/decompile.py GetAssetCount --dry-run
+python3 scripts/decompile.py LevelData_MovieCount --dry-run
 
 # Full workflow: update YAML, generate ASM, get m2c output
-python3 scripts/decompile.py GetAssetCount --full
+python3 scripts/decompile.py LevelData_MovieCount --full
 ```
 
 ---
@@ -239,7 +239,7 @@ Based on analysis, these are good starting points:
 | Function | Address | Size | Reason |
 |----------|---------|------|--------|
 | `GetTileHeaderPtr` | 0x8007b4b8 | 28 | Simple getter, single return |
-| `GetAssetCount` | 0x8007b4d4 | 20 | Very simple |
+| `LevelData_MovieCount` | 0x8007b4d4 | 20 | Very simple |
 | `GetPaletteDataPtr` | 0x8007b4f8 | 48 | Small, clear purpose |
 | `GetTotalTileCount` | 0x8007b53c | 76 | Medium, well-documented |
 

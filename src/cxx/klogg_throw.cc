@@ -1,7 +1,7 @@
 /*
  * Klogg throws things to either side, as a list says.
  *
- * @symbol __9SplitBallUissUc InitConditionalStateEntity
+ * @symbol __9SplitBallUissUc SplitBall_Init
  */
 #include "game.hh"
 #include "asset_names.hh"

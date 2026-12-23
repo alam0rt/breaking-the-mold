@@ -3,18 +3,18 @@
  *
  * @symbol __6EntityUisssUc               InitEntitySprite
  * @symbol __6EntityPUisss                InitEntityWithSprite
- * @symbol __5EnemyP8SpawnDefPUi          CreateCollectibleFromSpawn
+ * @symbol __5EnemyP8SpawnDefPUi          Enemy_Init
  * @symbol __7BossBarUis                  InitBonusItemEntity
  * @symbol __12RingPlatformUissP6EntityUc InitCircularPlatformEntity
  * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
  * @symbol __6DebrisUissiiii              InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc   InitScrollingLayerEntity
  * @symbol __11FadeOverlay                CreateFadeOverlayEntity
- * @symbol __9SmokeRingsssi               InitScaledMenuEntityWithChild
+ * @symbol __9SmokeRingsssi               SmokeRing_Init
  * @symbol __9RoundBallssUc               InitJoeHeadJoeBallRegular
  * @symbol __9SpikyBallssUcUc             InitJoeHeadJoeBallSpiky
  * @symbol __11SpecialBallssUc            InitJoeHeadJoeBallSpecial
- * @symbol __5Staffss                     InitMonkeyMageLightningEntity
+ * @symbol __5Staffss                     Staff_Init
  * @symbol __6Shieldss                    InitBackgroundSparkleEntity
  * @symbol __10MonkeyMageP8SpawnDef       InitMonkeyMageBoss
  * @symbol __12ShrineyGuardP8SpawnDef     InitShrineyGuardBoss

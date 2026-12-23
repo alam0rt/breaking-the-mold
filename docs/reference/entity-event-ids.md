@@ -32,7 +32,7 @@ entity; each entity's handler `switch`es on the id and does whatever that type w
 | ID | Meaning | Verified at |
 |---|---|---|
 | 1 | `EVT_ANIM_FRAME`: animation reached a tagged frame; the argument is the tag hash | `CircularPlatformEventHandler` @ 0x800586B4 |
-| 2 | `EVT_ANIM_END`: animation reached its end frame (handlers usually run the queued state) | many; e.g. `EntityEventHandlerCountdownToWalkWithSprite` @ 0x8003F888 |
+| 2 | `EVT_ANIM_END`: animation reached its end frame (handlers usually run the queued state) | many; e.g. `PokeMonkey_OnLookEvent` @ 0x8003F888 |
 | 3 | Game-progression notification (sent to **GameState**'s event slot @ +0x08/+0x0C) | `CollectibleShrinkTickCallback` @ 0x8002F03C, `InvokeGameStateCallback` @ 0x80034B2C |
 
 ## Inter-entity messages (0x10xx block)
@@ -71,7 +71,7 @@ catalog expanded 2026-06-15 from the full CppExporter decompile).
 - `MultiPartEntityMessageHandler` @ 0x800389ac — 0x1009 (mark) / 0x100F (show) / 0x1010 (hide)
 - `CircularPlatformEventHandler` @ 0x800586B4 — 1, 0x1004, 0x1005, 0x100B, 0x1008, 0x1011, 0x1016
 - `PlatformEntityOnCollision` @ 0x80071560 — 0x1000 (damage), 0x100F (attach/ride)
-- `EntityEventHandlerCountdownToWalkWithSprite` @ 0x8003F888 — 2, 0x1001, 0x1002, 0x1008
+- `PokeMonkey_OnLookEvent` @ 0x8003F888 — 2, 0x1001, 0x1002, 0x1008
 - `AddSwirlyQs` @ 0x80026954 — 0x1013
 
 ## Token protocol (subset of the above)

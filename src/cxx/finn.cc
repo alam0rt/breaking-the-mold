@@ -6,7 +6,7 @@
  * @symbol _._6Entity                   DestroyEntityAndFreeMemory
  * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __11FallingDropss            InitNegativeVelocityEntity
+ * @symbol __11FallingDropss            FallingDrop_Init
  * @symbol _vt.4Finn                    D_80011E14
  * @symbol __4FinnP3Padss               CreateFinnPlayerEntity
  * @symbol _._4Finn                     FinnDestroyWithSoundCleanup

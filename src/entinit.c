@@ -11,7 +11,7 @@
  *   4) AddToUpdateQueue(list, entity)  -- per-frame tick queue
  * The D_8009DAxx pointer args are per-type config blobs; trailing ints toggle
  * sub-variants. Variants that omit step 4 are static (no per-frame logic);
- * variants that use AddToZOrderList instead are tiny manager entities.
+ * variants that use World_AddTicking instead are tiny manager entities.
  * =========================================================================== */
 /* Type 000/003/004: generic collectible / pickup (config COLLECTIBLE_CONFIG_DEFAULT). */
 INCLUDE_ASM("build/cxx", EntityType000_003_004_PickupVariant_Init); /* src/cxx/entinit_basics.cc */
@@ -232,7 +232,7 @@ INCLUDE_ASM("build/cxx", EntityType042_thru_060_SnoBlo_Init); /* src/cxx/entinit
 INCLUDE_ASM("build/cxx", EntityType047_048_HeadShooterMonkey_Init); /* src/cxx/entinit_basics.cc */
 
 /* Type 080: tiny (0x2C, ~menu-base sized) timer-driven manager entity.
- * Uses AddToZOrderList (not AddToUpdateQueue) -- behaves like a UI element. */
+ * Uses World_AddTicking (not AddToUpdateQueue) -- behaves like a UI element. */
 INCLUDE_ASM("build/cxx", EntityType080_TimerMenu_Init); /* src/cxx/entinit_basics.cc */
 
 /* Type 045: bounceable clay block. */
@@ -279,7 +279,7 @@ INCLUDE_ASM("build/cxx", EntityType094_IndexedSprite_Init); /* src/cxx/entinit_b
 
 /* Type 095: camera-tracked sound emitter (tiny 0x28, z-order list). Either the
  * wrapper name ('SoundEmitterPanning') or the inner init name
- * ('InitCameraTrackingEntity') is the wrong half of the same entity --
+ * ('SoundSpot_Init') is the wrong half of the same entity --
  * likely it's a positional audio source that pans with the camera. */
 INCLUDE_ASM("build/cxx", EntityType095_SoundEmitterPanning_Init); /* src/cxx/entinit_basics.cc */
 
@@ -314,7 +314,7 @@ INCLUDE_ASM("build/cxx", SetGameStateInput); /* src/cxx/entinit_basics.cc */
  * 64-byte stride, alternate_entity_count entries), tests each slot's AABB
  * against the player's scaled visible bounds (+/-0x10 margin), and for any
  * in-range slot whose +0x3C 'spawned' flag is clear: allocates a 0x10C-byte
- * entity, runs InitAlternateEntity, links it into the sorted render list,
+ * entity, runs PathEntity_Init, links it into the sorted render list,
  * and marks the slot consumed. Drives the streamed spawn flow used by
  * auto-scroller / boss arenas. */
 INCLUDE_ASM("build/cxx", SpawnEntitiesAlternateSystem); /* src/cxx/level_lists.cc */

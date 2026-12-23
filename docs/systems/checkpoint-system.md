@@ -82,7 +82,7 @@ void SaveCheckpointState(int gameState) {
     *(uint32_t*)(gameState + 0x138) = *(uint32_t*)(gameState + 0x10C);
     
     // Step 5: Re-add player entity to z-order render list
-    AddToZOrderList(gameState, *(uint32_t*)(gameState + 0x2C));
+    World_AddTicking(gameState, *(uint32_t*)(gameState + 0x2C));
 }
 ```
 
@@ -144,7 +144,7 @@ void RestoreCheckpointEntities(int gameState) {
     // Step 6: Destroy all post-checkpoint entities
     while (current_node != NULL) {
         // Re-add entity to z-order list (for proper cleanup)
-        AddToZOrderList(gameState, current_node[1]);
+        World_AddTicking(gameState, current_node[1]);
         
         // Get next node before freeing current
         next_node = *current_node;
@@ -263,7 +263,7 @@ void PlayerState_LevelExitTeleporter(Entity* player) {
     
     // Setup sprite/animation for cutscene
     SetAnimationTargetFrameIndex(player, player[0xDA]);  // Lock current frame
-    EntitySetRenderFlags(player, 0);
+    Entity_SetLoops(player, 0);
     
     player[0x0D][10] = 0;  // Clear linked entity flag
 }
@@ -346,7 +346,7 @@ void PauseGameAndShowMenu(int gameState) {
     *(uint8_t*)(gameState + 0x160) = 0x16;  // Pause countdown (22 frames)
     
     // Add pause menu entity
-    AddToZOrderList(gameState, *(uint32_t*)(gameState + 0x14C));
+    World_AddTicking(gameState, *(uint32_t*)(gameState + 0x14C));
     
     // Filter out HUD entities (type 0x10) from saved list
     // ... (removes UI elements that shouldn't appear during pause)
@@ -551,7 +551,7 @@ For a C-based reimplementation (matching original architecture):
 | `PlayerState_LevelExitTeleporter` | 0x8006A214 | Level exit teleporter (NOT Ma-Bird checkpoint!) |
 | `InitTextBoxEntity` | 0x80041498 | Info-box sign (`SQ_OBJECT_TEXT_BOX_MESSAGES`); not a checkpoint |
 | `ClearSaveSlotFlags` | 0x80081E84 | Clear password/save slot flags (separate system) |
-| `AddToZOrderList` | 0x80020F68 | Add entity to render z-order list |
+| `World_AddTicking` | 0x80020F68 | Add entity to render z-order list |
 | `RemoveFromTickList` | 0x80021190 | Remove entity from tick list |
 | `FreeFromHeap` | 0x800145A4 | Free memory from BLB buffer heap |
 | `AllocateFromHeap` | 0x800143F0 | Allocate memory from BLB buffer heap |
