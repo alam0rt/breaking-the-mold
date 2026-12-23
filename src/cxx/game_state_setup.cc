@@ -5,7 +5,7 @@
 struct Screen { s16 w, h; u8 p04[0xA64C]; u8 *work; };
 extern "C" {
 GameState *g_pGameState = 0;
-extern u32 D_801FC400;
+extern u32 magicCopy asm("D_801FC400");
 void InitSPUDefaults();
 u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
 u8 BLB_ReadSectorsWrapper(u32 sector, u32 count);
@@ -25,7 +25,7 @@ void LoadBLBHeader(GameState *gs) {
     gs->look.x = 0;
     gs->look.y = 0;
     ((StateTail *)gs)->magic = 0x1234567;
-    D_801FC400 = 0x1234567;
+    magicCopy = 0x1234567;
     *(u8 **)gs->p40 = ((Screen *)g_pBlbHeapBase)->work;
     gs->buffer = *(u8 **)gs->p40 + 0x1000;
     CdBLB_ReadSectors(0, 2, *(u8 **)gs->p40);

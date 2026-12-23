@@ -32,7 +32,9 @@ still in `src/*.c`, wins. Delete the C function to switch to the C++.
 | Function | Reason |
 |---|---|
 | `UpdateSpriteFrameData`, `CheckPointCollisionAndNotify`, `DispatchEventToCollidingEntity`, `SetupAlternateEntitySpriteContext` | Guards for null or bad pointers that are harmless on the PlayStation |
-| `FreeTextureResource`, `InitGameState` | Call the port's own hooks |
+| `FreeTextureResource`, `InitGameState`, `LoadBLBHeader` | Call the port's own hooks |
+| `gfx/render_core.c`, `sound/`, `gamecd/`, `lvlload/movie_stub.c`, `hud/UpdateInputState.c` | Replace console hardware: screen, sound, CD, movies, pads |
+| `finn/finn_port.c`, `vram/vram_alloc.c` | Not compared with the C++ yet |
 | `RenderGridDistortionEffect` | Framebuffer offset differs |
 | `tilemap_scroll`, `RenderTilemapWithWrapAround`, `RenderTilemapPrimitivesWithBounds` | Output differed; probably the 24-bit ordering table links, not studied one by one |
 | `tilemap_prims` | The `MidGrid` constructor relies on two stack arrays being adjacent |

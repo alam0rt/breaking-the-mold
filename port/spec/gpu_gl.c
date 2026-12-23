@@ -803,6 +803,22 @@ static u_int render_prim(u_char *p) {
                  s_cur_tpage, s->clut, s->r0, s->g0, s->b0, raw, abe);
         break;
     }
+    case GP_TILE_1: {
+        TILE_1 *t = (TILE_1 *)p;
+        if (area_targets_vram()) {
+            vram_fill_rect(t->x0 + s_draw_off_x, t->y0 + s_draw_off_y, 1, 1,
+                           (unsigned short)(((t->b0 >> 3) << 10) |
+                                            ((t->g0 >> 3) << 5) |
+                                            (t->r0 >> 3)));
+            break;
+        }
+        blend_for_abe(abe, s_cur_tpage);
+        quad_solid(t->x0, t->y0, (short)(t->x0 + 1), (short)(t->y0 + 1),
+                   t->r0, t->g0, t->b0);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
+        break;
+    }
     case GP_TILE: {
         TILE *t = (TILE *)p;
         if (area_targets_vram()) {
@@ -953,6 +969,7 @@ void SetSprt(SPRT *p)        { set_code(p, GP_SPRT); }
 void SetSprt8(SPRT_8 *p)     { set_code(p, GP_SPRT_8); }
 void SetSprt16(SPRT_16 *p)   { set_code(p, GP_SPRT_16); }
 void SetTile(TILE *p)        { set_code(p, GP_TILE); }
+void SetTile1(TILE_1 *p)     { set_code(p, GP_TILE_1); }
 
 void SetSemiTrans(void *p, int abe) {
     if (p) {
