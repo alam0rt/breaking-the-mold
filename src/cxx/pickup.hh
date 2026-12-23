@@ -1,5 +1,6 @@
 #ifndef PICKUP_HH
 #define PICKUP_HH
+#include "events.hh"
 /* Anything the player collects by touching it. It hangs still, or follows the
  * path of its spawn record, and flies to its place on the HUD once taken. */
 struct Pickup : Entity {
@@ -15,10 +16,10 @@ struct Pickup : Entity {
     void Tick() asm("DecorEntityTickWithOffscreenCheck");
     void FollowPath() asm("EntityTick_PathFollowUpdate");
     void FlyTo(s16 tx, s16 ty, u8 burst) asm("InitDecorEntityWithScreenOffset");
-    /* The Super Willie shot collects things for the player with event 0x1016. */
+    /* The Super Willie shot collects things for the player with EV_TAKE. */
     s32 TouchEvent(u16 ev) {
         s32 result = 0;
-        if (ev == 0x1016) {
+        if (ev == EV_TAKE) {
             taken = 1;
             mask = 0;
             result = (s32)this;

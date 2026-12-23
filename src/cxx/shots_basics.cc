@@ -48,8 +48,8 @@
  * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_80055760
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 extern u8 quarterSine[] asm("D_8009C09C");
@@ -82,12 +82,12 @@ struct PhoenixHand : Entity {
 };
 PhoenixHand::~PhoenixHand() { }
 s32 PhoenixHand::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EVT_TOKEN_RELEASE && from == target) target = 0;
+    if (ev == EV_GONE && from == target) target = 0;
     return 0;
 }
 s32 PhoenixHand::OnTurnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EVT_TOKEN_RELEASE && from == target) target = 0;
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_GONE && from == target) target = 0;
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void PhoenixHand::Fly() {
@@ -128,7 +128,7 @@ TimedShot::TimedShot(s16 px, s16 py, u8 a, s32 s) : Entity(timedShotSprites, 0x3
     gone = 0;
 }
 extern "C" s32 EntityCollision_ProcessQueueOnly(Entity *e, u16 ev) {
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
 extern "C" void ProjectileEnterActiveState(TimedShot *e) {
@@ -189,10 +189,10 @@ struct RollingBall : Entity {
 RollingBall::~RollingBall() { StopSPUVoice(sound); sound = -1; }
 void RollingBall::Tick() {
     Update();
-    if (CollisionCheckWrapper(this, 2, EVT_DAMAGE, 1)) EntitySetState(this, (TickFn)&RollingBall::Hide);
+    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) EntitySetState(this, (TickFn)&RollingBall::Hide);
 }
 extern "C" s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
 extern "C" void JoeHeadJoeBallRegularInitState(RollingBall *e) {
@@ -227,15 +227,15 @@ struct Falling : Entity { s32 vy; };        /* 100 */
 extern "C" void JoeHeadJoeUpdatePosition(SpikyBall *e) { if (e->flipX) e->x += e->speed; else e->x -= e->speed; }
 extern "C" void JoeHeadJoeTickWithCollision(Entity *e) {
     EntityUpdateCallback(e);
-    CollisionCheckWrapper(e, 2, EVT_DAMAGE, 2);
+    CollisionCheckWrapper(e, 2, EV_HURT, 2);
 }
 extern "C" s32 JoeHeadJoeEventHandler2(Entity *e, u16 ev) {
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
 s32 BubbleBall::OnHit(u16 ev, s32 arg, Entity *from) {
-    if (ev == EVT_ANIM_END) ProcessQueue();
-    if (ev == EVT_SET_READY) EntitySetState(this, (TickFn)&BubbleBall::Burst);
+    if (ev == EV_ANIM_END) ProcessQueue();
+    if (ev == EV_STOMPED) EntitySetState(this, (TickFn)&BubbleBall::Burst);
     return 0;
 }
 extern "C" void JoeHeadJoeState_CollisionTick(BubbleBall *e) {

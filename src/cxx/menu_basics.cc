@@ -15,8 +15,8 @@
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 extern u32 highlightSprites[] asm("D_8009CBE8");
@@ -86,7 +86,7 @@ void Monkey::Tick() {
     PlainTick();
 }
 s32 Monkey::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void Monkey::Idle() {
@@ -107,7 +107,7 @@ Highlight::Highlight(s16 px, s16 py) : MenuSprite(highlightSprites, 2000, px, py
     SetYform((CoordFn)&Highlight::WorldY);
 }
 s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 extern "C" void SetupMenuButtonAnimation(Highlight *h) {
