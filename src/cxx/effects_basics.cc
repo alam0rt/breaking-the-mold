@@ -51,7 +51,7 @@
  * @symbol _vt.5Chunk              D_80010A48
  * @symbol _._5Chunk               EntityDestroyCallback_Vt80010A48
  * @symbol _vt.8Shrapnel           D_80010A68
- * @symbol _._8Shrapnel            EntityDestroyCallback_Vt80010A68
+ * @symbol _._8Shrapnel            DestroyShrapnel
  * @symbol _vt.7SignTop            D_80010B28
  * @symbol _._7SignTop             EntityDestroyCallback_Vt80010B28
  * @symbol _vt.5Plain              D_80010BC8

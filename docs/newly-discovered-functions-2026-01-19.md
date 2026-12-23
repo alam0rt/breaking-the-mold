@@ -26,7 +26,7 @@ Pattern: Called when entities are destroyed. Sets entity+0x18 to debugger symbol
 | 0x80028068 | EntityDestructor_RemoveFromRenderList | Removes from render list, frees child at +0x1c |
 | 0x8002bff0 | EntityDestructor_DestroyAllChildEntities | Destroys many child entities (offsets 0x20-0x9c) |
 | 0x8002c53c-0x8002c7a4 | EntityDestructor_DestroyAndFree[1-7] | DestroyEntityAndFreeMemory + heap free |
-| 0x8002d6cc | EntityDestructor_FreeRenderListAt120 | Removes render list +0x120, frees it |
+| 0x8002d6cc | DestroyHaloPickup | Removes render list +0x120, frees it |
 | 0x80030658-0x80030ca8 | EntityDestructor_DestroyAndFree[8-24] | More destroy variants |
 | 0x80031508 | EntityDestructor_FreeChildAt1c | Frees child at +0x1c before destroying |
 | 0x8003203c | EntityDestructor_WithVRAMSlotFree | Removes +0x118, frees VRAM slot |

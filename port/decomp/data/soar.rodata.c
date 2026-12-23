@@ -9,6 +9,7 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
+extern char DestroyEntityAndFreeResources[];
 extern char DestroyEntityWithFlags[];
 extern char EndingEntityDestroyCallback[];
 extern char EndingEntityDestroyCallback_1E54[];
@@ -31,6 +32,7 @@ extern char EndingNoopCallback_8007a0e4[];
 extern char EntityDestructor_Simple13[];
 extern char EntityDestructor_WithSPUStopAndFree[];
 extern char EntityDestructor_WithSPUVoiceStopAt10c[];
+extern char EntityRemoval[];
 extern char FINN_ClearSubentityState[];
 extern char FinnDestroyCallback_Simple[];
 extern char FinnDestroyCallback_Vtable0x80011e34[];
@@ -38,6 +40,8 @@ extern char FinnDestroyWithSoundCleanup[];
 extern char FinnEntityDestroyWithSoundCleanup[];
 extern char FinnNoopCallback_80070504[];
 extern char FinnNoopCallback_8007050C[];
+extern char MainNoopCallback_8008283C[];
+extern char MainNoopCallback_80082844[];
 extern char MenuActivateButton[];
 extern char MenuActivateButtonWithReset[];
 extern char MenuActivateLevelSelectButton[];
@@ -67,6 +71,7 @@ extern char PasswordSubmitEventHandler[];
 extern char RunnDestroyCallback_Simple[];
 extern char RunnDestroyCallback_Vtable0x80011d54[];
 extern char RunnDestroyCallback_Vtable0x80011d74[];
+extern char SpecialEntityDestroyCallback_2120[];
 extern char UpdateEntityRender[];
 extern char UploadEntityTextureIfDirty[];
 extern char func_80075B7C[];
@@ -393,4 +398,30 @@ void *D_800120CC[8] = {
     (void *)EndingNoopCallback_8007a0e4,
     0,
     (void *)EndingNoopCallback_8007a0dc
+};
+
+/* MIPS switch jump table (5 entries) -- code labels are
+ * meaningless on PC; zeroed placeholder keeps the symbol strong. */
+void *jtbl_800120EC[5];
+
+void *D_80012100[8] = {
+    0,
+    0,
+    0,
+    (void *)DestroyEntityAndFreeResources,
+    0,
+    (void *)MainNoopCallback_80082844,
+    0,
+    (void *)EntityRemoval
+};
+
+void *D_80012120[8] = {
+    0,
+    0,
+    0,
+    (void *)SpecialEntityDestroyCallback_2120,
+    0,
+    (void *)MainNoopCallback_80082844,
+    0,
+    (void *)MainNoopCallback_8008283C
 };

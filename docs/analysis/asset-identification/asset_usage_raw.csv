@@ -68,7 +68,7 @@ id_hex,function,file,line_no,context
 0x40023e30,DecorPlaySoundAndAnimate,export/SLES_010.90.c,29922,"PlayEntityPositionSound(entity,0x40023e30);"
 0xfa100225,InitEntityType0x3DE,export/SLES_010.90.c,30116,"InitEntitySprite((SpriteEntity *)entity,0xfa100225,0x3de,in_a1,in_a2,'\0');"
 0x28ce0610,InitPasswordEntity,export/SLES_010.90.c,31917,"InitEntitySprite((SpriteEntity *)param_1,0x28ce0610,700,*(short *)(param_2 + 8),"
-0x168254b5,InitEntity_168254b5,export/SLES_010.90.c,34244,"InitEntitySprite((SpriteEntity *)entity,0x168254b5,0x3bf,in_a2,in_a3,'\x01');"
+0x168254b5,InitShrapnel,export/SLES_010.90.c,34244,"InitEntitySprite((SpriteEntity *)entity,0x168254b5,0x3bf,in_a2,in_a3,'\x01');"
 0x6a351094,InitScalableTimerEntity,export/SLES_010.90.c,36885,"InitEntitySprite((SpriteEntity *)param_1,0x6a351094,2000,x,y,'\0');"
 0x0a921e2c,InitUniverseEnemaShockEntity,export/SLES_010.90.c,37346,"InitEntitySprite((SpriteEntity *)param_1,0xa921e2c,2000,x,y,'\0');"
 0x2cda4604,CollectibleTickFinnMode,export/SLES_010.90.c,40573,"InitParticleEntity(pEVar5,0x2cda4604,local_40,*(undefined1 *)(collectible + 0x74),"

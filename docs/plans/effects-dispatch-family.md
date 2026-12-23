@@ -95,7 +95,7 @@ epilogue. Its early-out is literally `beqz $a1, NullStubFunction`. So:
    - Then `NotifyGameStateOne` (+ keep `NullStubFunction` adjacent).
    - Then `InvokeGameStateCallback` (adds the a3 entity payload).
 3. **Adjacent hash-named init** (separate effort, documented for later):
-   - `InitEntity_168254b5` (0x80034BB8, 0xF0) — has hidden stack args
+   - `InitShrapnel` (0x80034BB8, 0xF0) — has hidden stack args
      (`stack[0x10]`, `stack[0x14]`) and an `a1` packed lo/hi payload; treat like
      `InitPlayerDeathParticle` (asm hides arity — trust Ghidra's signature).
 

@@ -121,7 +121,7 @@ void SpawnProjectile(Entity* player, uint angle, int speed) {
     
     // Allocate and initialize
     Entity* proj = AllocateFromHeap(heap, 0x114, 1, 0);
-    InitEntity_168254b5(proj, player->source_id,
+    InitShrapnel(proj, player->source_id,
                         player->x + vel_x,
                         player->y - vel_y,
                         vel_x << 10,

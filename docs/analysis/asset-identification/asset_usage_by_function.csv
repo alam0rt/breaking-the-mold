@@ -114,7 +114,7 @@ CollectibleHamsterTickCallback,export/SLES_010.90.c,1,0x4a806042,0,,"0x4a806042:
 DecorStartWithRandomTimer,export/SLES_010.90.c,1,0x093080c8,0,,"0x093080c8: SetEntitySpriteId((SpriteEntity *)entity,0x93080c8,1); || 0x093080c8: SetEntitySpriteId(param_1,0x93080c8,1);"
 InitEntityType0x3DE,export/SLES_010.90.c,1,0xfa100225,0,,"0xfa100225: InitEntitySprite((SpriteEntity *)entity,0xfa100225,0x3de,in_a1,in_a2,'\0'); || 0xfa100225: InitEntitySprite(param_1,0xfa100225,0x3de,param_2,param_3,0);"
 InitPasswordEntity,export/SLES_010.90.c,1,0x28ce0610,0,,"0x28ce0610: InitEntitySprite((SpriteEntity *)param_1,0x28ce0610,700,*(short *)(param_2 + 8), || 0x28ce0610: InitEntitySprite(param_1,0x28ce0610,700,*(undefined2 *)(param_2 + 8),*(short *)("
-InitEntity_168254b5,export/SLES_010.90.c,1,0x168254b5,0,,"0x168254b5: InitEntitySprite((SpriteEntity *)entity,0x168254b5,0x3bf,in_a2,in_a3,'\x01');"
+InitShrapnel,export/SLES_010.90.c,1,0x168254b5,0,,"0x168254b5: InitEntitySprite((SpriteEntity *)entity,0x168254b5,0x3bf,in_a2,in_a3,'\x01');"
 InitScalableTimerEntity,export/SLES_010.90.c,1,0x6a351094,0,,"0x6a351094: InitEntitySprite((SpriteEntity *)param_1,0x6a351094,2000,x,y,'\0'); || 0x6a351094: InitEntitySprite(param_1,0x6a351094,2000,uVar4,uVar3,0);"
 InitUniverseEnemaShockEntity,export/SLES_010.90.c,1,0x0a921e2c,0,,"0x0a921e2c: InitEntitySprite((SpriteEntity *)param_1,0xa921e2c,2000,x,y,'\0'); || 0x0a921e2c: InitEntitySprite(param_1,0xa921e2c,2000,uVar3,uVar2,0);"
 CollectibleTickFinnMode,export/SLES_010.90.c,1,0x2cda4604,0,,"0x2cda4604: InitParticleEntity(pEVar5,0x2cda4604,local_40,*(undefined1 *)(collectible + 0x74 || 0x2cda4604: iVar3 = InitParticleEntity(puVar5,0x2cda4604,local_40,*(undefined1 *)(param_1 + "

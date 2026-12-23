@@ -95,7 +95,7 @@ INCLUDE_ASM("build/cxx", InitDecorEntityWithHUDIcon); /* src/cxx/pickups_made.cc
  * run BEFORE each callee), achieved by writing them on the source
  * lines that immediately precede the calls. Same shape as
  * DestroyCompoundEntity but without the NULL-child guard. */
-INCLUDE_ASM("build/cxx", EntityDestructor_FreeRenderListAt120); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyHaloPickup); /* src/cxx/pickups_kinds.cc */
 
 INCLUDE_ASM("build/cxx", CollectibleOrbTickCallback); /* src/cxx/pickups_made.cc */
 
@@ -375,45 +375,45 @@ INCLUDE_ASM("build/cxx", InitEntityType0x3DE); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", DecorEntitySpawnExplosionPieces); /* src/cxx/decor_break.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_A); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyBoxClay); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_VtableAndHeapFree); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyInteractiveDecor); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_B); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyHamsterCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_C); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroySuperWillieCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_D); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroySwirlyQCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_E); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", Destroy1970IconCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_F); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyGrowCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_G); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyShrinkCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_H); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyUniverseEnemaCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_I); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyPhartHeadCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_J); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyPhoenixHandCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_K); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyExtraLifeCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_L); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyCheckpointFlag); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_M); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyClayPickup); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_N); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyYellowBirdCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_O); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyGreenBulletsCollectible); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_P); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyPickup); /* src/cxx/pickups_kinds.cc */
 
 INCLUDE_ASM("build/cxx", func_80030C98); /* src/cxx/pickups_kinds.cc */
 
 INCLUDE_ASM("build/cxx", func_80030CA0); /* src/cxx/pickups_kinds.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestructor_Vtable0x80010870_Q); /* src/cxx/pickups_kinds.cc */
+INCLUDE_ASM("build/cxx", DestroyPickupEntityBase); /* src/cxx/pickups_kinds.cc */
 
 INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_80030cdc); /* src/cxx/pickups_kinds.cc */
 

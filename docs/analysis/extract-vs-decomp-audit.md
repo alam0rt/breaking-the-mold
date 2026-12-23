@@ -216,7 +216,7 @@ All structures below have been verified via MCP and annotated in the Ghidra data
 - 12 classes (A-L), 32 bytes each
 - Per-class: `[NULL, NULL, NULL, destructor_fn, NULL, UpdateEntityRender, NULL, UploadEntityTextureIfDirty]`
 - All classes share UpdateEntityRender (0x8001D988) and UploadEntityTextureIfDirty (0x8001E5B8)
-- Destructors differ per class (EntityDestructor_Vtable0x80010870_A through _L)
+- Destructors differ per class (DestroyBoxClay through _L)
 
 **Ending Entity VTables** (`0x80011ED4`-`0x80012034`):
 - **Correction:** Originally documented as "menu vtables" — actually ending-sequence entity vtables

@@ -108,7 +108,7 @@ unblock 84 call sites — the clear starting point.
 | 53 | 2 | `InitScaledEntityWithSprite` |
 | 54 | 2 | `InitScalableTimerEntity` |
 | 55 | 2 | `InitEntity_ScaledSprite2` |
-| 56 | 2 | `InitEntity_168254b5` |
+| 56 | 2 | `InitShrapnel` |
 | 57 | 2 | `InitDirectionalScaledEntity` |
 | 58 | 2 | `InitConditionalStateEntity` |
 | 59 | 2 | `GetTileAttributeAtPosition` |

@@ -95,7 +95,7 @@ InitScaledPlatformEntity
 InitScaledEntityWithSprite
 InitScalableTimerEntity
 InitEntity_ScaledSprite2
-InitEntity_168254b5
+InitShrapnel
 InitDirectionalScaledEntity
 InitConditionalStateEntity
 HookEntryInt

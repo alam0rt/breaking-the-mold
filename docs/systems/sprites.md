@@ -203,7 +203,7 @@ Extracted from game code init functions:
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0x168254b5 | InitEntity_168254b5 | Particles (z_order=959) |
+| 0x168254b5 | InitShrapnel | Particles (z_order=959) |
 | 0x6a351094 | InitScalableTimerEntity | Sparkle effect |
 | 0x1e1000b3 | InitPhartHeadBodyEntity | Enemy type 1 |
 | 0xc34aa22 | InitNegativeVelocityEntity | Flying collectible |

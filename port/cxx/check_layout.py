@@ -32,6 +32,7 @@ def members(code, start, end):
             break
         body = body[:m.start()] + ';' + body[m.end():]
     names = []
+    body = re.sub(r'<[^<>;]*>', '', body)         # template arguments
     for statement in body.split(';'):
         if '(' in statement or re.match(r'\s*(typedef|static|enum|struct\s+\w+\s*$)', statement):
             continue

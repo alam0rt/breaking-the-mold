@@ -22,26 +22,11 @@ extern char EntityDestructor_Simple13[];
 extern char FinnNoopCallback_8007050C[];
 extern char FinnNoopCallback_80070504[];
 extern char EntityDestructor_WithSPUVoiceStopAt10c[];
-extern char SpecialEntityDestroyCallback_2120[];
-extern char MainNoopCallback_80082844[];
-extern char MainNoopCallback_8008283C[];
 extern char BLBEntityDestroyCallback_2758[];
 extern char func_80082EE8[];
 extern char func_80082EE0[];
 extern char UpdateEntityRender[];
 extern char UploadEntityTextureIfDirty[];
-
-/* glide (SOAR) player vtable -- installed by CreateGlidePlayerEntity */
-void *D_80012120[8] = {
-    0,
-    0,
-    0,
-    (void *)SpecialEntityDestroyCallback_2120,
-    0,
-    (void *)MainNoopCallback_80082844,
-    0,
-    (void *)MainNoopCallback_8008283C
-};
 
 void *D_80012758[8] = {
     0,

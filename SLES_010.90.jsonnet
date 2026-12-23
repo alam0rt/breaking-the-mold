@@ -47,6 +47,7 @@ local bss(start, kind, vram) = {
     ld_dependencies: true,
 
     find_file_boundaries: true,
+    create_c_files: false,               // whole C++ units have no .c file
     gp_value: Hex('800A5954'),
 
     o_as_suffix: true,

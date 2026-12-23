@@ -190,7 +190,7 @@ GameState uses several linked lists for entity management:
 | 0x80024DC4 | LoadEntitiesFromAsset501 | Load 24-byte entity defs to ctx+0x28 |
 | 0x800250C8 | AddPreInitEntitiesToList | Pre-init entities to ctx+0x1C |
 | 0x80027A00 | InitEntity_8c510186 | Menu cursor entity |
-| 0x80034BB8 | InitEntity_168254b5 | Particle entity |
+| 0x80034BB8 | InitShrapnel | Particle entity |
 | 0x80052678 | InitEntity_a89d0ad0 | Unknown entity |
 | 0x80047FB8 | InitMonkeyMageBoss | Boss setup |
 | 0x80059A70 | InitPlayerSpriteAvailability | Check available player sprites |

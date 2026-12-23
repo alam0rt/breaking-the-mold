@@ -15,6 +15,7 @@
   "basename": "SLES_010.90"
   "build_path": "build"
   "compiler": "PSYQ"
+  "create_c_files": false
   "data_string_encoding": "ASCII"
   "data_string_guesser_level": 2
   "elf_path": "build/SLES_010.90.elf"

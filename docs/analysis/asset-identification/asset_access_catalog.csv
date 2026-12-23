@@ -148,7 +148,7 @@ id_hex,type,status,n_refs,access_kinds,category,top_functions,levels
 0x112ae088,sprite,uncracked,2,other:1;token:1,Enemy,InitClimbPoleTackOnEntity | ClimbPoleTackOnTickCallback,EGGS
 0x12308128,sprite,uncracked,2,init:2,Enemy,EnemySpawnerTickCallback | InitPathFollowingHazard,RUNN
 0x12800031,sprite,uncracked,6,other:6,Enemy,EntityType020_ClockPlatformB_Init | EntityType018_EnemyCluster_Init | EntityType019_ClockPlatformA_Init,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;
-0x168254b5,sprite,uncracked,9,other:7;init:2,Enemy,InvokeGameStateCallback | InitEntity_168254b5 | EntityNullEventHandler,FINN
+0x168254b5,sprite,uncracked,9,other:7;init:2,Enemy,InvokeGameStateCallback | InitShrapnel | EntityNullEventHandler,FINN
 0x18248010,sprite,uncracked,2,other:1;setspr:1,Enemy,EnemySpriteState | KloggDefeatState,KLOG
 0x1b280858,sprite,uncracked,3,setspr:3,Enemy,FinnState_Spawn | FinnSetTurnState,KLOG
 0x1b280c33,sprite,uncracked,2,other:1;setspr:1,Enemy,FinnStateIdle | FinnState_Spawn,KLOG
