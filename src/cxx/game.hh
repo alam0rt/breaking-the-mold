@@ -16,7 +16,7 @@
 #include "types.hh"
 #include "level_data.hh"
 struct Screen; struct Drawable; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
-struct BigLayer; struct MidLayer; struct SmallLayer; struct PolyGT4;
+struct BigLayer; struct MidLayer; struct SmallLayer; struct PolyGT4; struct Hud;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
@@ -27,6 +27,10 @@ struct Pad {
     u16 held, pressed; u8 recording, playing, p06[2];
     u16 *count; PadStep *steps; u16 index, timer; /* 08, 0C, 10, 12 */
     Pad();
+    void Update(u16 now) asm("UpdateInputState");
+    void SetRecording(void *where) asm("InitEntityDataPointers");
+    void Record(u8 on) asm("EnableDemoRecordingMode");
+    void Play(u8 on) asm("EnableDemoPlaybackMode");
 };
 struct PlayerState {
     u8 p00[2]; u16 total;
@@ -36,6 +40,46 @@ struct PlayerState {
     u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
     u8 small, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
     u8 bossHP, p1E[6];
+    void StartValues() {
+        p00[0] = 1;
+        p00[1] = 1;
+        lives = 5;
+        orbs = 0;
+        phoenixHands = 0;
+        phartHeads = 0;
+        universeEnemas = 0;
+        superWillies = 0;
+        bullets = 0;
+        icons1970 = 0;
+        swirlyQs = 0;
+        swirlyQTotal = 0;
+        powerups = 0;
+        small = 0;
+        bossHP = 0;
+        levelsDone = 1;
+        total = 0;
+        secrets = 0;
+        secretsFound = 0;
+        for (s16 i = 0; i < 10; i++) secretSeen[i] = 0;
+    }
+    void AddBullets(u8 n) asm("AddGreenBullets");
+    void AddLives(u8 n) asm("AddPlayerLives");
+    void AddOrbs(u8 n) asm("AddPlayerOrbs");
+    void AddPhoenixHands(u8 n) asm("AddPhoenixHands");
+    void AddPhartHeads(u8 n) asm("AddPhartHeads");
+    void AddUniverseEnemas(u8 n) asm("AddUniverseEnemas");
+    void Add1970Icons(u8 n) asm("Add1970Icons");
+    void AddSwirlyQs(u8 n) asm("AddSwirlyQs");
+    void AddSuperWillies(u8 n) asm("AddSuperWillies");
+    void Reset() asm("initPlayerState");
+    void LeaveLevel() asm("ResetPlayerCollectibles");
+    void LimitToLevel(u8 level) asm("ResetPlayerUnlocksByLevel");
+    void MakePassword(u8 *letters, u8 *count) asm("BuildPasswordFromPlayerState");
+    u8 ReadPassword(u8 *buttons, u8 n) asm("DecodePassword");
+    void NoSwirlyQs() asm("ClearSwirlyQCount");
+    void Init() asm("InitializePlayerState");
+    void LevelDone() asm("MarkLevelCompleteAndClearCollectibles");
+    void LoseLife() asm("DecrementPlayerLives");
 };
 extern "C" {
 extern Screen *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
@@ -58,7 +102,6 @@ s16 TransformXCoordWithScaleSnapped(Entity *e, s16 x);
 void FreeVRAMSlot(Screen *heap, VramRect r);
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
-void FreeCLUTSlot(Screen *heap, Point *at);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
 void SetAnimationLoopFrame(Entity *e, s32 cue);
 void SetAnimationSpriteCallback(Entity *e, s32 cue);
@@ -68,7 +111,6 @@ void CalculateEntityScreenBounds(Placed *e);
 s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
 u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *box);
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
-void initPlayerState(PlayerState *s);
 s32 DrawSync(s32 mode);
 s32 VSync(s32 mode);
 }
@@ -100,6 +142,29 @@ struct SpriteContext : Drawable {
     SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits);
     void Draw() asm("RenderSpriteOrScaledQuad");
     virtual ~SpriteContext();
+    u16 Clut() asm("GetRenderSpriteClut");
+    void GetTexturePlace(u8 *u, u8 *v) asm("GetRenderSpriteTexPageBytes");
+    u16 TexturePage() asm("GetRenderSpriteTPage");
+    u8 SeeThrough() asm("GetRenderSpriteSemiTrans");
+    u8 Ghost() asm("GetRenderSpriteSemiTrans2");
+    void SetSeeThroughTo(u8 on) asm("SetRenderSpriteSemiTrans");
+    void SetGhost(u8 on) asm("SetRenderSpriteSemiTrans2");
+    void SetPivot(s16 x, s16 y) asm("SetRenderSpriteRotationPivot");
+    u16 Angle() asm("GetRenderSpriteRotation");
+    void SetAngle(u16 angle) asm("SetRenderSpriteRotation");
+    s32 ScaleY() asm("GetRenderSpriteScaleY");
+    s32 ScaleX() asm("GetRenderSpriteScaleX");
+    void SetScaleY(s32 scale) asm("SetRenderSpriteScaleY");
+    void SetScaleX(s32 scale) asm("SetRenderSpriteScaleX");
+    void SetScale(s32 scale) asm("SetRenderSpriteScaleUniform");
+    void SetShaded(u8 on) asm("SetRenderSpriteColorModulate");
+    void GetColour(u8 *r, u8 *g, u8 *b) asm("GetRenderSpriteColor");
+    void SetColourTo(u8 r, u8 g, u8 b) asm("SetRenderSpriteColor");
+    void SetClut(u16 clut) asm("SetRenderSpriteClut");
+    void SetTexture(u16 tpage, u8 u, u8 v) asm("SetRenderSpriteTPageAndTexBytes");
+    void SetBlendMode(u8 mode) asm("SetSpriteTPageFromVRAMCoords");
+    void UploadPixels(void *pixels) asm("UploadTextureToVRAM");
+    void UploadPalette(void *palette) asm("UploadCLUTToVRAM");
 };
 struct EntityBase {
     TickFn tick; EventFn event;             /* 00, 08 */
@@ -181,6 +246,11 @@ struct Placed : EntityBase {
 /* One picture of an animation. */
 struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u32 pixels;
     s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
+/* Unpacking: runs of clear and solid pixels, then the solid ones. */
+struct Unpacker {
+    u32 runs; s32 stride; u8 *to; u16 *run; u8 *pixels; u16 flipX;
+    void *operator new(u32 size);
+};
 /* A sprite in a level file: its pictures and the colours of its first animation. */
 struct SpriteRef {
     Frame *frames; void *palette; u8 *pixels; /* 00 .. 08 */
@@ -191,11 +261,14 @@ struct SpriteRef {
     void Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("RenderSprite");
     Point Size() { return size; }
     u8 Blend() { return blend; }
+    void Clear() asm("ClearSpriteContext");
+    void StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("GetFrameMetadata");
+    u8 Unpack(Unpacker *u, u16 rows) asm("DecodeRLESpriteChecked");
 };
 struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm("FindOrderingTableSlotById"); u8 IsSet() asm("SpriteSlotRefIsSet"); Point Size() asm("SpriteSlotRefGetSize"); };
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
-    SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
+    SpriteRef sprite; FrameRef frames; Unpacker *unpacker; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
     void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 pF0, pF1, pF2, newF0, newF1, newF2, pF6, sharedPixels, pF8, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, pFE, pFF;
     Entity(s16 z);
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
@@ -439,7 +512,7 @@ struct GameState : World {
     TickNode *savedTicking; u32 savedFrame; DefNode *savedDefs; Pad *pad; /* 134, 138, 13C, 140 */
     u8 playerDead, deathShown, levelOver, quit, nextLevel; /* 144 */
     u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
-    u8 resumeSmall; Entity *hud;            /* 14B, 14C */
+    u8 resumeSmall; Hud *hud;               /* 14B, 14C */
     u8 paused, unpauseAtZero, demo, p153;   /* 150 */
     u32 pausedFrame; u8 pausedFrozen; TickNode *pausedTicking; u8 pauseTimer, resumed; /* 154 .. 160 */
     PathDef *paths; u16 pathCount; PolyGT4 **polygons; /* 164 .. 16C */
@@ -483,7 +556,7 @@ struct GameState : World {
     u8 Resumed() asm("GetGameStateSpawnFreezeFlag");
     void SetResumed(u8 on) asm("SetGameStateSpawnFreezeFlag");
     void SetPaths(void *list, u16 count) asm("SetGameStateAlternateEntityList");
-    Entity *GetHud() asm("GetGameStateHudEntityPtr");
+    Hud *GetHud() asm("GetGameStateHudEntityPtr");
     u8 ResumeSmall() asm("GetGameStateCheckpointPowerupState");
     void SetResumeSmall(u8 on) asm("SetGameStateCheckpointPowerupState");
     void SetPlayerDead(u8 on) asm("SetGameStateLevelClearPending");

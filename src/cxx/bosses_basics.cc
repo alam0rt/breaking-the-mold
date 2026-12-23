@@ -348,13 +348,13 @@ s32 JoeHeadJoe::OnDyingEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 void JoeHeadJoe::IdleVoiceOver() { voice = -1; }
-extern "C" void JoeHeadJoeState_Turn(JoeHeadJoe *e) {
-    e->walking = 0;
-    SetEntityFacingDirection(e, 2);
-    e->SetTick((TickFn)&JoeHeadJoe::Tick);
-    e->SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
-    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_TURN, 1);
-    e->SetQueued((TickFn)&JoeHeadJoe::Idle);
+void JoeHeadJoe::Turn() {
+    walking = 0;
+    SetEntityFacingDirection(this, 2);
+    SetTick((TickFn)&JoeHeadJoe::Tick);
+    SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
+    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_TURN, 1);
+    SetQueued((TickFn)&JoeHeadJoe::Idle);
 }
 void JoeHeadJoe::Hit() {
     walking = 0;

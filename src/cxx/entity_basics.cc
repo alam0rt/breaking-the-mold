@@ -19,7 +19,7 @@
 Placed::~Placed() { delete ctx; }
 Entity::~Entity() {
     if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, anim, 4, 0);
+    FreeFromHeap(g_pBlbHeapBase, unpacker, 4, 0);
 }
 
 extern "C" {

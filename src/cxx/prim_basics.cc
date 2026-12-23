@@ -4,18 +4,16 @@
  */
 #include "screen.hh"
 #define TAKE(T, pool, size) \
-    FrameBuffer *f = s->frame; \
+    FrameBuffer *f = frame; \
     s16 n = f->pool.used; \
     if (n == size) return 0; \
     f->pool.used = n + 1; \
     u8 *items = (u8 *)f->pool.items; \
     return (T *)(items + n * sizeof(T));
-extern "C" {
-Sprt *AllocPrim20(Screen *s) { TAKE(Sprt, sprites, 200) }
-DrMode *AllocPrim8(Screen *s) { TAKE(DrMode, modes, 200) }
-PolyFT4 *AllocPrim40(Screen *s) { TAKE(PolyFT4, quadsTextured, 100) }
-PolyF3 *AllocPrim20_Pool3(Screen *s) { TAKE(PolyF3, triangles, 100) }
-PolyF4 *AllocPrim24(Screen *s) { TAKE(PolyF4, quads, 100) }
-PolyG3 *AllocPrim28(Screen *s) { TAKE(PolyG3, trianglesShaded, 100) }
-PolyG4 *AllocPrim36(Screen *s) { TAKE(PolyG4, quadsShaded, 100) }
-}
+Sprt *Screen::NewSprite() { TAKE(Sprt, sprites, 200) }
+DrMode *Screen::NewMode() { TAKE(DrMode, modes, 200) }
+PolyFT4 *Screen::NewTexturedQuad() { TAKE(PolyFT4, quadsTextured, 100) }
+PolyF3 *Screen::NewTriangle() { TAKE(PolyF3, triangles, 100) }
+PolyF4 *Screen::NewQuad() { TAKE(PolyF4, quads, 100) }
+PolyG3 *Screen::NewShadedTriangle() { TAKE(PolyG3, trianglesShaded, 100) }
+PolyG4 *Screen::NewShadedQuad() { TAKE(PolyG4, quadsShaded, 100) }

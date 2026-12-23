@@ -48,10 +48,8 @@
 #include "effects.hh"
 
 extern "C" {
-void UploadCLUTToVRAM(SpriteContext *c, void *colours);
-void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
-extern u32 D_8009B144[];
+extern "C" u32 D_8009B144[];
 }
 
 Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : Entity(sprite, z, pos.x, pos.y, flag) {
@@ -151,7 +149,7 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
 void Afterimage::Flush() {
     if (p76) {
         SpriteRef s(image);
-        UploadCLUTToVRAM(ctx, s.palette);
+        ctx->UploadPalette(s.palette);
         DrawSync(0);
         u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->width * ctx->height, 0);
         s32 full = Width(ctx);
@@ -163,7 +161,7 @@ void Afterimage::Flush() {
         memset_entrypoint(pixels, (u16)(w * box.b), 0);
         s.Draw(frame, pixels + skip, w, flipX, flipY);
         if (solid) ctx->SetSeeThrough(s.Blend());
-        UploadTextureToVRAM(ctx, pixels);
+        ctx->UploadPixels(pixels);
         FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
         DrawSync(0);
         p76 = 0;

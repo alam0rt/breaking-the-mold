@@ -3,9 +3,8 @@
  */
 #include "game.hh"
 #include "password.hh"
-extern "C" {
-extern u8 D_800A5980[];
-u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n) {
+extern "C" u8 D_800A5980[];
+u8 PlayerState::ReadPassword(u8 *buttons, u8 n) {
     u8 code[12];
     u8 item[8];
     if (n == 0) return 0;
@@ -29,13 +28,12 @@ u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n) {
     if (level < 13 && item[5]) return 0;
     if (level < 10 && item[4]) return 0;
     if (level < 3 && (item[3] || item[2])) return 0;
-    ps->lives = item[1];
-    ps->phoenixHands = item[2];
-    ps->phartHeads = item[3];
-    ps->universeEnemas = item[4];
-    ps->superWillies = item[5];
-    ps->icons1970 = item[6];
-    ps->swirlyQTotal = item[7];
+    lives = item[1];
+    phoenixHands = item[2];
+    phartHeads = item[3];
+    universeEnemas = item[4];
+    superWillies = item[5];
+    icons1970 = item[6];
+    swirlyQTotal = item[7];
     return level;
-}
 }

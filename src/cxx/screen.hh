@@ -43,37 +43,44 @@ struct Screen {
     }
     /* Is there room left for more effects? */
     u8 HasRoom() { return unitsLeft >= 0xA00 && columnsLeft >= 0x10; }
+    void ClearLists() asm("ClearOrderingTables");
+    void Init() asm("InitGraphicsSystem");
+    void SetTexturePages(u8 upper, u8 lower) asm("InitVRAMSlotTable");
+    u8 TakePalette(Point *at, u8 depth) asm("AllocateCLUTSlot");
+    void FreePalette(Point *at) asm("FreeCLUTSlot");
+    Sprt *NewSprite() asm("AllocPrim20");
+    DrMode *NewMode() asm("AllocPrim8");
+    PolyFT4 *NewTexturedQuad() asm("AllocPrim40");
+    PolyF3 *NewTriangle() asm("AllocPrim20_Pool3");
+    PolyF4 *NewQuad() asm("AllocPrim24");
+    PolyG3 *NewShadedTriangle() asm("AllocPrim28");
+    PolyG4 *NewShadedQuad() asm("AllocPrim36");
+    void Swap() asm("SwapBuffersAndClearOT");
+    void RecyclePalettes() asm("ProcessPendingVRAMSlotFrees");
+    s16 TakeTile(Point *at, u8 deep) asm("CalculateVRAMCoordinates");
+    void InitRuns() asm("InitHeapFreeList");
+    void FreeTexture(VramRect r) asm("FreeVRAMSlot");
+    void SetMemory(u8 *start, u32 size) asm("InitHeapConfig");
+    void FillMemory(s32 fill) asm("func_80014928");
+    void FillFree(s32 fill) asm("ClearHeapBlocks");
+    void InitSlots() asm("InitVRAMSlotArray");
+    u8 FreeSlot() asm("FindFreeVRAMSlotEntry");
+    u8 WidestSlot() asm("GetMaxVRAMSlotSize");
+    void Nothing() asm("StubEmpty");
+    u8 TakeTexture(VramRect *r, u8 depth, s16 w, s16 h) asm("AllocateVRAMSlot");
+    u8 TakeAligned(Point *at, u8 w, u8 h, u8 depth) asm("AllocateVRAMSlotAligned");
+    u8 TakeColumns(Point *at, u8 w, u8 h) asm("FindVRAMSlotBySize");
+    void FreeColumns(Point at, u8 h) asm("FreeAndCoalesceVRAMSlot");
 };
 extern "C" {
 extern Screen *g_pBlbHeapBase;
 /* These give 0 when this frame has no room left. */
-Sprt *AllocPrim20(Screen *s);
-DrMode *AllocPrim8(Screen *s);
-PolyFT4 *AllocPrim40(Screen *s);
-PolyF3 *AllocPrim20_Pool3(Screen *s);
-PolyF4 *AllocPrim24(Screen *s);
-PolyG3 *AllocPrim28(Screen *s);
-PolyG4 *AllocPrim36(Screen *s);
 /* The frame */
-void InitGraphicsSystem(Screen *s);
-void SwapBuffersAndClearOT(Screen *s);
-void ClearOrderingTables(Screen *s);
 void FlushDebugFontAndEndFrame(Screen *s);
 void WaitForVBlankIfNeeded(Screen *s);
 /* Texture memory; depth: 0 = 16 colours, 1 = 256, 2 = no palette */
-void InitVRAMSlotTable(Screen *s, u8 upper, u8 lower);
-void InitVRAMSlotArray(Screen *s);
 u8 AllocateVRAMSlot(Screen *s, VramRect *r, u8 depth, s16 w, s16 h);
-u8 AllocateVRAMSlotAligned(Screen *s, Point *at, u8 w, u8 h, u8 depth);
-u8 FindVRAMSlotBySize(Screen *s, Point *at, u8 w, u8 h);
-u8 FindFreeVRAMSlotEntry(Screen *s);
-u8 GetMaxVRAMSlotSize(Screen *s);
-void FreeAndCoalesceVRAMSlot(Screen *s, Point at, u8 rows);
-u8 AllocateCLUTSlot(Screen *s, Point *at, u8 depth);
 /* Main memory */
-void InitHeapConfig(Screen *s, u8 *start, u32 size);
-void InitHeapFreeList(Screen *s);
-void ClearHeapBlocks(Screen *s, s32 fill);
 }
 #define SCREEN g_pBlbHeapBase
 #define ADD(p) AddPrim(SCREEN->frame->ot, p)

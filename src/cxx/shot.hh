@@ -27,6 +27,7 @@ struct Phoenix : Entity {
     s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandler_TokenReleaseAndQueueTick");
     void Fly() asm("PhoenixHandState_Fly");
     void Turn() asm("PhoenixHandState_Turn");
+    void FindTarget() asm("FindNearestTargetEntity");
 };
 struct PlainShot : Entity {
     PlainShot(s16 px, s16 py, u8 left, s32 scale, u32 image);
@@ -137,6 +138,7 @@ struct SplitBall : Entity {
     ~SplitBall();
     void Move() asm("JoeHeadJoeApplyGravity");
     void Tick() asm("JoeHeadJoeTickWithOffscreenCheck");
+    void Fall() asm("JoeHeadJoeApplyGravitySlow");
 };
 /* Joe-Head-Joe's three: eyeballs, fire, and a bubble to bounce on. */
 struct RoundBall : Entity {

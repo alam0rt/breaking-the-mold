@@ -55,25 +55,25 @@ static inline void UnscaleBounds(Entity *e, Rect *b) {
     b->t = Unscale(b->t, e->scaleY);
     b->b = Unscale(b->b, e->scaleY);
 }
-extern "C" void FindNearestTargetEntity(Phoenix *e) {
+void Phoenix::FindTarget() {
     s16 best = 10000;
-    e->target = 0;
+    target = 0;
     for (SolidNode *n = g_pGameState->solids; n; n = n->next) {
         Entity *t = n->item;
         if (t->mask & 4) {
             Rect b;
             GetEntityScreenBounds(t, &b);
-            UnscaleBounds(e, &b);
-            s16 dx = b.l + ((b.r - b.l) >> 1) - e->x;
-            s16 dy = b.t + ((b.b - b.t) >> 1) - e->y;
+            UnscaleBounds(this, &b);
+            s16 dx = b.l + ((b.r - b.l) >> 1) - x;
+            s16 dy = b.t + ((b.b - b.t) >> 1) - y;
             s16 d = (csqrt((dx * dx + dy * dy) << 12) << 4) >> 16;
-            if (e->target == 0 || d < best) {
-                e->target = t;
+            if (target == 0 || d < best) {
+                target = t;
                 best = d;
             }
         }
     }
-    if (e->target && !e->target->Send(EV_CLAIM, 0, e)) e->target = 0;
+    if (target && !target->Send(EV_CLAIM, 0, this)) target = 0;
 }
 void TimedShot::Move() {
     s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
@@ -120,7 +120,7 @@ void BadDog::Chase() {
 }
 void Phoenix::Move() {
     s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
-    if (!target) FindNearestTargetEntity(this);
+    if (!target) FindTarget();
     if (target) {
         s16 d;
         if (turning == 0) d = -4;

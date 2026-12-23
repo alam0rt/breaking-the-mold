@@ -26,22 +26,22 @@ void PacketList::DrawPackets() {
             Packet *p;
             switch (packets[i]->code & 0xFC) {
             case 0x20:
-                p = (Packet *)AllocPrim20_Pool3(g_pBlbHeapBase);
+                p = (Packet *)g_pBlbHeapBase->NewTriangle();
                 memcpy(p, packets[i], 20);
                 ADD(p);
                 break;
             case 0x28:
-                p = (Packet *)AllocPrim24(g_pBlbHeapBase);
+                p = (Packet *)g_pBlbHeapBase->NewQuad();
                 memcpy(p, packets[i], 24);
                 ADD(p);
                 break;
             case 0x30:
-                p = (Packet *)AllocPrim28(g_pBlbHeapBase);
+                p = (Packet *)g_pBlbHeapBase->NewShadedTriangle();
                 memcpy(p, packets[i], 28);
                 ADD(p);
                 break;
             case 0x38:
-                p = (Packet *)AllocPrim36(g_pBlbHeapBase);
+                p = (Packet *)g_pBlbHeapBase->NewShadedQuad();
                 memcpy(p, packets[i], 36);
                 ADD(p);
                 break;

@@ -8,9 +8,8 @@
 #include "asset_names.hh"
 
 extern "C" {
-extern u16 g_GameFlags;
+extern "C" u16 g_GameFlags;
 extern u16 g_CheatCodeTable[22][8] asm("D_8009DAE0");
-void ResetPlayerUnlocksByLevel(PlayerState *s, u8 level);
 void ApplyRandomRGBEffect(Player *p);
 }
 /* Not a menu, results, underwater, running, flying or gliding level. */
@@ -56,26 +55,26 @@ u8 GameState::CheckCodes() {
                 g_pPlayerState->swirlyQs = 3;
                 g_pPlayerState->swirlyQTotal = 48;
             }
-            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+            g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 3: g_pPlayerState->bullets = 20; break;
         case 4: g_pPlayerState->powerups |= 1; break;
         case 5: g_pPlayerState->lives = 99; break;
         case 6:
             g_pPlayerState->universeEnemas = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+            g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 7:
             g_pPlayerState->phoenixHands = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+            g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 8:
             g_pPlayerState->superWillies = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+            g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 9:
             g_pPlayerState->phartHeads = 7;
-            ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+            g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 10: g_pPlayerState->swirlyQs = 3; break;
         case 11: g_pPlayerState->icons1970 = 3; break;

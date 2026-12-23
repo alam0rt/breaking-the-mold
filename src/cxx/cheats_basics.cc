@@ -39,7 +39,7 @@ void GameState::SetPaths(void *list, u16 count) {
     paths = (PathDef *)list;
     pathCount = count;
 }
-Entity *GameState::GetHud() { return hud; }
+Hud *GameState::GetHud() { return hud; }
 u8 GameState::ResumeSmall() { return resumeSmall; }
 void GameState::SetResumeSmall(u8 on) { resumeSmall = on; }
 void GameState::SetPlayerDead(u8 on) { playerDead = on; }

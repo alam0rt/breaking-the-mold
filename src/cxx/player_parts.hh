@@ -15,6 +15,9 @@ struct Halo : EntityBase {
     void Follow() asm("FinnSubentityUpdatePositionFromParent");
     void Place() asm("FinnRenderCallback_ProjectToScreen");
     void Flush() asm("FinnDispatchGsEventOnFlag");
+    void StartFall() asm("SetFinnPointerSmallFlag");
+    void StartStar() asm("ArmFinnPointerTargetTimer");
+    Star *GetStar() asm("GetFinnPointerTarget");
 };
 /* The part of a climbing pole that is drawn in front of the player. */
 struct PoleFront : Entity {
@@ -37,5 +40,7 @@ struct PlayerBird : Entity {
     void Turn() asm("FinnSubState_FaceRightAndAnimate");
     void Flap() asm("FinnSubState_AnimateAndQueueIdle");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FinnSubEvent_ProcessQueueOnReady");
+    void Leave() asm("ClearEntityStateFlag");
+    void Come(u8 quiet) asm("SetEntityStateFlagWithValue");
 };
 #endif

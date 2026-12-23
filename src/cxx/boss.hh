@@ -98,6 +98,7 @@ struct JoeHeadJoe : Enemy {
         if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&JoeHeadJoe::Dying);
         else EntitySetState(this, (TickFn)&JoeHeadJoe::Hit);
     }
+    void Turn() asm("JoeHeadJoeState_Turn");
 };
 /* Klogg stands on nothing, and is not an Enemy. */
 struct Klogg : Entity {

@@ -131,8 +131,6 @@ void UpdateSpriteFrameData(Entity *e) {
     }
 }
 
-u8 DecodeRLESpriteChecked(SpriteRef *s, void *state, u16 rows);
-void GetFrameMetadata(SpriteRef *s, void *state, u16 frame, u8 *dst, s32 stride, s32 flipX, s32 flipY);
 void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
 void memset_entrypoint(void *p, s32 size, s32 v);
 }
@@ -187,7 +185,7 @@ void Entity::Place() {
                     memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
                     cleared = 1;
                 }
-                DecodeRLESpriteChecked(&sprite, anim, 0xFFFF);
+                sprite.Unpack(unpacker, 0xFFFF);
                 decoding = 0;
                 if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
             }
@@ -210,7 +208,7 @@ void Entity::Place() {
         aheadFlipY = flipY;
         s16 w = (u16)(n->box.r + 3) & 0xFFFC;
         s16 off = flipX ? w - n->box.r : 0;
-        GetFrameMetadata(&sprite, anim, aheadFrame, (u8 *)pixels + off, w, aheadFlipX, aheadFlipY);
+        sprite.StartUnpacking(unpacker, aheadFrame, (u8 *)pixels + off, w, aheadFlipX, aheadFlipY);
         decoding = 1;
     } else if (decoding) {
         if (!cleared) {
@@ -218,7 +216,7 @@ void Entity::Place() {
             memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
             cleared = 1;
         }
-        decoding = DecodeRLESpriteChecked(&sprite, anim, aheadStep) == 0;
+        decoding = sprite.Unpack(unpacker, aheadStep) == 0;
     }
 }
 

@@ -18,108 +18,78 @@
 #include "asset_names.hh"
 #include "hud.hh"
 
-struct Totals : PlayerState {
-    void Reset() {
-        p00[0] = 1;
-        p00[1] = 1;
-        lives = 5;
-        orbs = 0;
-        phoenixHands = 0;
-        phartHeads = 0;
-        universeEnemas = 0;
-        superWillies = 0;
-        bullets = 0;
-        icons1970 = 0;
-        swirlyQs = 0;
-        swirlyQTotal = 0;
-        powerups = 0;
-        small = 0;
-        bossHP = 0;
-        levelsDone = 1;
-        total = 0;
-        secrets = 0;
-        secretsFound = 0;
-        for (s16 i = 0; i < 10; i++) secretSeen[i] = 0;
-    }
-};
-
-extern "C" {
-void InitEntityDataPointers(Pad *p, void *where);
+void Pad::SetRecording(void *where) {
+    count = (u16 *)where;
+    steps = (PadStep *)((u8 *)where + 4);
 }
-extern "C" {
-void InitEntityDataPointers(Pad *p, void *where) {
-    p->count = (u16 *)where;
-    p->steps = (PadStep *)((u8 *)where + 4);
-}
-void EnableDemoRecordingMode(Pad *p, u8 on) {
-    if (!p->playing) {
-        p->recording = on;
+void Pad::Record(u8 on) {
+    if (!playing) {
+        recording = on;
         if (on) {
-            p->playing = 0;
-            *p->count = 0;
-            p->index = 0;
-            p->timer = 0;
+            playing = 0;
+            *count = 0;
+            index = 0;
+            timer = 0;
         }
     }
 }
-void EnableDemoPlaybackMode(Pad *p, u8 on) {
-    if (!p->playing || !on) {
-        p->playing = on;
+void Pad::Play(u8 on) {
+    if (!playing || !on) {
+        playing = on;
         if (on) {
-            p->recording = 0;
-            p->index = 0;
-            p->timer = p->steps->frames;
+            recording = 0;
+            index = 0;
+            timer = steps->frames;
         }
     }
 }
-void initPlayerState(PlayerState *s) { ((Totals *)s)->Reset(); }
-void ClearSwirlyQCount(Totals *t) { t->swirlyQs = 0; }
-void InitializePlayerState(Totals *t) { t->Reset(); }
-void MarkLevelCompleteAndClearCollectibles(Totals *t) {
-    t->secretsFound = 0;
-    t->secrets = 0;
-    t->levelsDone++;
-    for (s16 i = 0; i < 10; i++) t->secretSeen[i] = 0;
+void PlayerState::Reset() { StartValues(); }
+void PlayerState::NoSwirlyQs() { swirlyQs = 0; }
+void PlayerState::Init() { StartValues(); }
+void PlayerState::LevelDone() {
+    secretsFound = 0;
+    secrets = 0;
+    levelsDone++;
+    for (s16 i = 0; i < 10; i++) secretSeen[i] = 0;
 }
-void DecrementPlayerLives(Totals *t) {
-    t->powerups = 0;
-    t->bossHP = 0;
-    if (t->lives) t->lives--;
+void PlayerState::LoseLife() {
+    powerups = 0;
+    bossHP = 0;
+    if (lives) lives--;
 }
-void ToggleMenuSelectionHighlight(Hud *m) {
+void Hud::MoveChoice() {
     PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 1);
-    m->choice = (m->choice + 1) & 1;
-    m->Light(m->choice, 0x80);
-    m->Light((m->choice + 1) & 1, 0x40);
+    choice = (choice + 1) & 1;
+    Light(choice, 0x80);
+    Light((choice + 1) & 1, 0x40);
 }
 /* Quitting asks first. 1 = carry on playing, 2 = quit the game. */
-s32 ToggleMenuOptionState(Hud *m) {
+s32 Hud::Choose() {
     PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);
-    if (!m->asking) {
-        if (!m->choice) return 1;
-        m->asking = 1;
-        m->choice = 1;
-        SetEntitySpriteId(m->title, SPR_QUIT_GAME, 1);
-        SetEntitySpriteId(m->choices[0], SPR_YES, 1);
-        SetEntitySpriteId(m->choices[1], SPR_NO, 1);
-        m->choices[0]->ctx->SetColour(0x40, 0x40, 0x40);
-        m->choices[1]->ctx->SetColour(0x80, 0x80, 0x80);
+    if (!asking) {
+        if (!choice) return 1;
+        asking = 1;
+        choice = 1;
+        SetEntitySpriteId(title, SPR_QUIT_GAME, 1);
+        SetEntitySpriteId(choices[0], SPR_YES, 1);
+        SetEntitySpriteId(choices[1], SPR_NO, 1);
+        choices[0]->ctx->SetColour(0x40, 0x40, 0x40);
+        choices[1]->ctx->SetColour(0x80, 0x80, 0x80);
     } else {
-        if (!m->choice) return 2;
-        m->asking = 0;
-        m->choice = 0;
-        SetEntitySpriteId(m->title, SPR_PAUSED, 1);
-        SetEntitySpriteId(m->choices[0], SPR_CONTINUE, 1);
-        SetEntitySpriteId(m->choices[1], SPR_QUIT, 1);
-        m->choices[0]->ctx->SetColour(0x80, 0x80, 0x80);
-        m->choices[1]->ctx->SetColour(0x40, 0x40, 0x40);
+        if (!choice) return 2;
+        asking = 0;
+        choice = 0;
+        SetEntitySpriteId(title, SPR_PAUSED, 1);
+        SetEntitySpriteId(choices[0], SPR_CONTINUE, 1);
+        SetEntitySpriteId(choices[1], SPR_QUIT, 1);
+        choices[0]->ctx->SetColour(0x80, 0x80, 0x80);
+        choices[1]->ctx->SetColour(0x40, 0x40, 0x40);
     }
     return 0;
 }
-void func_8002C528(HudShade *r) {
-    r->on = 1;
-    r->overlay->visible = 0;
-}
+void HudShade::Raise() {
+    on = 1;
+    overlay->visible = 0;
 }
 extern "C" {
 void func_8002C794(void) { }

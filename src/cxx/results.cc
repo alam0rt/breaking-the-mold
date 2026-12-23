@@ -13,9 +13,7 @@
 #include "results.hh"
 
 extern "C" {
-void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count);
-void MarkLevelCompleteAndClearCollectibles(PlayerState *p);
-extern Point D_8009CB7C[12];
+extern "C" Point D_8009CB7C[12];
 }
 
 ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity(0xE4AC9451, 2000, x, y, 0) {
@@ -76,7 +74,7 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
     g_pGameState->Add(new ResultDigit(&total, 1000, 120, 120, 0));
     if (!ending) {
         u8 code[12];
-        BuildPasswordFromPlayerState(g_pPlayerState, code, &letterCount);
+        g_pPlayerState->MakePassword(code, &letterCount);
         lettersShown = 0;
         for (u8 i = 0; i < 12; i++) {
             letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 2000, D_8009CB7C[i].x, D_8009CB7C[i].y, 0);
@@ -96,5 +94,5 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
         SetTick((TickFn)&ResultsScreen::AddSecrets);
         sound = PlaySoundEffect(0x121941C4, 160, 0);
     } else SetTick((TickFn)&ResultsScreen::Reveal);
-    if (!ending) MarkLevelCompleteAndClearCollectibles(g_pPlayerState);
+    if (!ending) g_pPlayerState->LevelDone();
 }

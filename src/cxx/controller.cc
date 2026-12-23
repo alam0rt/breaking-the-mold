@@ -2,34 +2,34 @@
  * The controller, and a recording of it.
  */
 #include "game.hh"
-extern "C" void UpdateInputState(Pad *p, u16 now) {
-    if (p->playing && p->index < *p->count && !now) {
-        p->pressed = p->steps[p->index].buttons & ~p->held;
-        p->held = p->steps[p->index].buttons;
-        if (--p->timer == 0) {
-            p->index++;
-            p->timer = p->steps[p->index].frames;
+void Pad::Update(u16 now) {
+    if (playing && index < *count && !now) {
+        pressed = steps[index].buttons & ~held;
+        held = steps[index].buttons;
+        if (--timer == 0) {
+            index++;
+            timer = steps[index].frames;
         }
-    } else if (p->playing) {
-        p->playing = 0;
-        p->pressed = 0;
-        p->held = 0;
+    } else if (playing) {
+        playing = 0;
+        pressed = 0;
+        held = 0;
     } else {
-        p->pressed = now & ~p->held;
-        p->held = now;
+        pressed = now & ~held;
+        held = now;
     }
-    if (p->recording && *p->count < 0x400) {
-        if (*p->count == 0) {
-            p->steps[p->index].frames = 1;
-            p->steps[p->index].buttons = now;
-            (*p->count)++;
-        } else if (p->steps[p->index].buttons == now) {
-            p->steps[p->index].frames++;
+    if (recording && *count < 0x400) {
+        if (*count == 0) {
+            steps[index].frames = 1;
+            steps[index].buttons = now;
+            (*count)++;
+        } else if (steps[index].buttons == now) {
+            steps[index].frames++;
         } else {
-            p->index++;
-            p->steps[p->index].frames = 1;
-            p->steps[p->index].buttons = now;
-            (*p->count)++;
+            index++;
+            steps[index].frames = 1;
+            steps[index].buttons = now;
+            (*count)++;
         }
-    } else p->recording = 0;
+    } else recording = 0;
 }

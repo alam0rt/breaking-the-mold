@@ -71,7 +71,7 @@ void SlotTable::Load(u32 id) {
         s->size = r.Size();
         s->blend = r.blend;
         u8 depth = 1;
-        if (AllocateCLUTSlot(g_pBlbHeapBase, &s->clut, 1)) s->clutId = GetClut(s->clut.x, s->clut.y);
+        if (g_pBlbHeapBase->TakePalette(&s->clut, 1)) s->clutId = GetClut(s->clut.x, s->clut.y);
         else s->clutId = 0;
         VramRect to;
         if (depth == 0) {
@@ -93,7 +93,7 @@ void SlotTable::Load(u32 id) {
             u16 w = f->box.r + 3;
             w &= 0xFFFC;
             s32 all = w;
-            p->owned = AllocateVRAMSlot(g_pBlbHeapBase, &p->vram, depth, w, f->box.b);
+            p->owned = g_pBlbHeapBase->TakeTexture(&p->vram, depth, w, f->box.b);
             if (p->owned) {
                 p->tpage = GetTPage(depth, 0, p->VramX() & ~0x3F, p->VramY() & ~0xFF);
                 if (depth == 0) p->u = (p->vram.x & 0x3F) << 2;
@@ -136,10 +136,10 @@ SlotTable spriteSlots asm("D_8009AE58");
 #endif
 
 void SlotTable::Free(u8 n) {
-    if (slots[n].clutId) FreeCLUTSlot(g_pBlbHeapBase, &slots[n].clut);
+    if (slots[n].clutId) g_pBlbHeapBase->FreePalette(&slots[n].clut);
     SlotFrame *p = slots[n].frames;
     for (s16 i = 0; i < slots[n].count; i++, p++)
-        if (p->owned) FreeVRAMSlot(g_pBlbHeapBase, p->vram);
+        if (p->owned) g_pBlbHeapBase->FreeTexture(p->vram);
     FreeFromHeap(g_pBlbHeapBase, slots[n].frames, 0, 0);
     slots[n].id = 0;
 }
@@ -196,7 +196,7 @@ inline EntityBase::EntityBase(s16 z) {
 
 AnimatedPalette::AnimatedPalette(u8 d) : EntityBase(0) {
     depth = d;
-    AllocateCLUTSlot(g_pBlbHeapBase, &clut, depth);
+    g_pBlbHeapBase->TakePalette(&clut, depth);
     clutId = GetClut(clut.x, clut.y);
     colours = 0;
     first = 0;
@@ -213,7 +213,7 @@ AnimatedPalette::AnimatedPalette(u8 d) : EntityBase(0) {
 }
 
 AnimatedPalette::~AnimatedPalette() {
-    FreeCLUTSlot(g_pBlbHeapBase, &clut);
+    g_pBlbHeapBase->FreePalette(&clut);
     if (colours) FreeFromHeap(g_pBlbHeapBase, colours, 0, 0);
     if (shown) FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
 }

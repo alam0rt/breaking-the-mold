@@ -27,11 +27,11 @@
 
 
 extern "C" {
-extern Pad *D_800A5964;
-extern void *D_800A595C;
+extern "C" Pad *D_800A5964;
+extern "C" void *D_800A595C;
 extern u16 jumpWith[] asm("D_800A596C"), shootWith[] asm("D_800A596E"), runWith[] asm("D_800A5970");
-extern char D_800A608C[], D_800A6094[], D_800A609C[];
-extern u8 D_8009D5F8[];
+extern "C" char D_800A608C[], D_800A6094[], D_800A609C[];
+extern "C" u8 D_8009D5F8[];
 s32 D_800A60A4 = 0;                         /* which menu background comes next */
 s32 strcmp(const char *a, const char *b);
 void srand(u32 seed);
@@ -46,18 +46,10 @@ void StartCDAudioForLevel(u8 level, u8 stage);
 void PopSPUUploadBlock();
 void StopAllSPUVoices();
 void StopCDStreaming();
-void InitializePlayerState(PlayerState *s);
-void ResetPlayerCollectibles(PlayerState *s);
-void ClearSwirlyQCount(PlayerState *s);
-void ResetPlayerUnlocksByLevel(PlayerState *s, u8 level);
 void FreeAllLayerRenderSlots(void *slots);
-void InitEntityDataPointers(Pad *pad, void *data);
-void EnableDemoPlaybackMode(Pad *pad, s32 on);
 void AddPreInitEntitiesToList(GameState *gs);
 void LoadEntitiesFromAsset501(GameState *gs);
 void RemapEntityTypesForLevel(GameState *gs);
-u8 ToggleMenuOptionState(Entity *hud);
-void ToggleMenuSelectionHighlight(Entity *hud);
 void EntityTickLoopWithCamera(GameState *gs);
 }
 
@@ -103,7 +95,7 @@ u8 GameState::LoadLevel(u8 stage) {
                     ShowLoading(this);
                     level.SeekLevel(g_pPlayerState->p00[0], 0, 0);
                     stage = g_pPlayerState->p00[1];
-                    InitializePlayerState(g_pPlayerState);
+                    g_pPlayerState->Init();
                 }
                 break;
             case 1:
@@ -143,15 +135,15 @@ u8 GameState::LoadLevel(u8 stage) {
     if (kept == 0) kept = whole;
     s32 spare = whole - kept;
     u8 *start = buffer + kept;
-    InitHeapConfig(g_pBlbHeapBase, start, 0x801FC000 - (s32)start);
-    InitHeapFreeList(g_pBlbHeapBase);
+    g_pBlbHeapBase->SetMemory(start, 0x801FC000 - (s32)start);
+    g_pBlbHeapBase->InitRuns();
     void *hold = 0;
     if (spare) hold = AllocateFromHeap(g_pBlbHeapBase, 1, spare, 1);
-    ClearHeapBlocks(g_pBlbHeapBase, 0xEEEEEEEE);
+    g_pBlbHeapBase->FillFree(0xEEEEEEEE);
     s32 a = level.TexturePages(0);
     s32 b = level.TexturePages(1);
     if (!a && !b) b = 2;
-    InitVRAMSlotTable(g_pBlbHeapBase, a, b);
+    g_pBlbHeapBase->SetTexturePages(a, b);
     tileCount = 0;
     tiles = 0;
     SetTick((TickFn)&GameState::Tick);
@@ -194,7 +186,7 @@ u8 GameState::LoadLevel(u8 stage) {
     LoadTiles();
     level.LoadStage(stage, 0);
     if (hold) FreeFromHeap(g_pBlbHeapBase, hold, spare, 1);
-    ClearHeapBlocks(g_pBlbHeapBase, 0xEEEEEEEE);
+    g_pBlbHeapBase->FillFree(0xEEEEEEEE);
     SCREEN->lowest = SCREEN->unitsLeft;
     LoadStart();
     LoadBackColour();
@@ -211,7 +203,7 @@ u8 GameState::LoadLevel(u8 stage) {
 u8 GameState::StartLevel(u8 stage) {
     StopAllSPUVoices();
     StopCDStreaming();
-    ClearOrderingTables(g_pBlbHeapBase);
+    g_pBlbHeapBase->ClearLists();
     DrawSync(0);
     if (stage == 98) {
         this->level.Advance();
@@ -247,8 +239,8 @@ u8 GameState::StartLevel(u8 stage) {
     FreeLists();
     FreeAllLayerRenderSlots(D_800A595C);
     SCREEN->nextCell = 0;
-    ResetPlayerCollectibles(g_pPlayerState);
-    if (stage >= 98) ClearSwirlyQCount(g_pPlayerState);
+    g_pPlayerState->LeaveLevel();
+    if (stage >= 98) g_pPlayerState->NoSwirlyQs();
     u8 skipped = LoadLevel(stage);
     u8 level = g_pGameState->level.Level();
     if (level) {
@@ -268,8 +260,8 @@ u8 GameState::StartLevel(u8 stage) {
         shootWith[0] = PADRright;
         runWith[0] = PADRleft;
         srand(1);
-        InitEntityDataPointers(pad, this->level.Demo());
-        EnableDemoPlaybackMode(pad, 1);
+        pad->SetRecording(this->level.Demo());
+        pad->Play(1);
         Entity *sign = new Entity(SPR_OPTION_DEMO_TEXT, 30000, 160, 32, 0);
         sign->SetXform(&Placed::FixedX);
         sign->SetYform(&Placed::FixedY);
@@ -278,7 +270,7 @@ u8 GameState::StartLevel(u8 stage) {
     }
     g_pPlayerState->secrets += this->level.Secrets();
     bool normal = !(this->level.Flags() & LEVEL_MENU) && !(this->level.Flags() & LEVEL_RESULTS);
-    if (normal) ResetPlayerUnlocksByLevel(g_pPlayerState, g_pGameState->level.Level());
+    if (normal) g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
     MakePlayer();
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     return skipped;
@@ -375,13 +367,13 @@ void GameState::MakePlayer() {
         AddTicking(m);
         AddDrawing(m->effect);
     }
-    hud = (Entity *)new Hud(pad);
+    hud = new Hud(pad);
     AddTicking(hud);
     if (level.Level()) hud->Send(EV_COUNTER, 2, 0);
 }
 
 static inline void BackToTitle(GameState *gs) {
-    if (!gs->StartLevel(99)) initPlayerState(g_pPlayerState);
+    if (!gs->StartLevel(99)) g_pPlayerState->Reset();
 }
 
 /* The tick of the game itself: pausing, the codes, and leaving the level. */
@@ -390,7 +382,7 @@ void GameState::Tick() {
         if (--pauseTimer == 0 && unpauseAtZero) Unpause();
     } else if (pad->pressed & 0x800) {
         if (paused) {
-            u8 choice = ToggleMenuOptionState(hud);
+            u8 choice = hud->Choose();
             if (choice == 1) StartUnpause();
             else if (choice == 2) QuitLevel();
         } else if (frameStep) {
@@ -400,9 +392,9 @@ void GameState::Tick() {
         }
     } else if (paused) {
         if ((pad->pressed & 0x1000) || (pad->pressed & 0x4000)) {
-            ToggleMenuSelectionHighlight(hud);
+            hud->MoveChoice();
         } else if (pad->pressed & 0x40) {
-            u8 choice = ToggleMenuOptionState(hud);
+            u8 choice = hud->Choose();
             if (choice == 1) StartUnpause();
             else if (choice == 2) QuitLevel();
         }

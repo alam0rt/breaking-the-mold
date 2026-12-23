@@ -37,7 +37,7 @@
 #include "hud.hh"
 
 extern "C" {
-extern u32 D_8009B174[], D_8009B180[], D_8009B18C[];
+extern "C" u32 D_8009B174[], D_8009B180[], D_8009B18C[];
 }
 /* This file owns the pointer, so it reaches it through $gp. */
 PlayerState *g_pPlayerState = 0;
@@ -803,24 +803,22 @@ Hud::~Hud() {
     delete choices[1];
 }
 
-extern "C" {
-void ResetPlayerCollectibles(PlayerState *p) {
+void PlayerState::LeaveLevel() {
     g_pPlayerState->small = 0;
-    p->powerups &= ~2;
+    powerups &= ~2;
     for (s16 i = 0; i < 10; i++) {
-        if (p->secretSeen[i]) {
-            p->secretsFound++;
-            p->secretSeen[i] = 0;
+        if (secretSeen[i]) {
+            secretsFound++;
+            secretSeen[i] = 0;
         }
     }
 }
 /* Take back what the player cannot have found yet. */
-void ResetPlayerUnlocksByLevel(PlayerState *p, u8 level) {
+void PlayerState::LimitToLevel(u8 level) {
     if (level < 3) {
         g_pPlayerState->phoenixHands = 0;
         g_pPlayerState->phartHeads = 0;
     }
     if (level < 10) g_pPlayerState->universeEnemas = 0;
     if (level < 13) g_pPlayerState->superWillies = 0;
-}
 }

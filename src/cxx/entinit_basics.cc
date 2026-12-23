@@ -464,7 +464,7 @@ void GameState::SetPad(Pad *pad) {
         else if (level->Flags() & LEVEL_GLIDE) ((Player *)subject)->pInput = this->pad;
         else ((Player *)subject)->pInput = this->pad;
     }
-    if (hud) ((Hud *)hud)->pad = this->pad;
+    if (hud) hud->pad = this->pad;
 }
 void GameState::ForgetShownPaths() {
     PathDef *p = paths;

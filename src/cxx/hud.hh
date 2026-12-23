@@ -75,6 +75,7 @@ struct HudShade : EntityBase {
     void Lift() { on = 1; overlay->visible = 0; }
     void Flush() asm("TriggerFadeTransition");
     ~HudShade();
+    void Raise() asm("func_8002C528");
 };
 /* The words of the pause menu: PAUSED, CONTINUE, QUIT. */
 struct PauseArt : Entity {
@@ -110,5 +111,7 @@ struct Hud : EntityBase {
     void PauseOff() asm("HidePauseMenuHUD");
     void Refresh() asm("UpdateHUDEntityVisibility");
     void Light(u8 which, u8 level) { choices[which]->ctx->SetColour(level, level, level); }
+    void MoveChoice() asm("ToggleMenuSelectionHighlight");
+    s32 Choose() asm("ToggleMenuOptionState");
 };
 #endif

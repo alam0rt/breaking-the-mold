@@ -53,15 +53,13 @@
 #include "player_parts.hh"
 
 extern "C" {
-extern u16 g_GameFlags;
+extern "C" u16 g_GameFlags;
 extern u32 tackOnSprites[] asm("D_8009C254");
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
 void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
-void ClearEntityStateFlag(PlayerBird *f);
-void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet);
 }
 
 struct PlayerBasics : Player {
@@ -313,7 +311,7 @@ s32 PlayerBasics::OnRunStart(u16 ev, s32 arg, Entity *from) {
 }
 extern "C" s32 PlayerCallback_ChuteCloseEventHandler(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerCallback_CollisionHandlerWithQueue(p, ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x10022814) SetEntityStateFlagWithValue(p->bird, 1);
+    if (ev == EV_ANIM_CUE && arg == 0x10022814) p->bird->Come(1);
     return result;
 }
 
@@ -701,7 +699,7 @@ void PlayerBasics::WillieDone() {
     if (!invuln) invuln = 1;
 }
 extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
-    ClearEntityStateFlag(p->bird);
+    p->bird->Leave();
     p->drifting = 1;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
@@ -710,7 +708,7 @@ extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
     EntitySetCallback(p, P(NormalHitbox));
 }
 void PlayerBasics::NormalHitbox() {
-    SetEntityStateFlagWithValue(bird, 0);
+    bird->Come(0);
     drifting = 0;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
@@ -768,15 +766,15 @@ s32 PlayerBird::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 /* Called without a bird too. On the PlayStation that writes to address 0,
  * which is harmless there. */
-extern "C" void ClearEntityStateFlag(PlayerBird *f) {
+void PlayerBird::Leave() {
 #ifdef TARGET_PC
-    if (!f) return;
+    if (!this) return;
 #endif
-    f->show = 0;
+    show = 0;
 }
-extern "C" void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet) {
-    f->quiet = quiet;
-    f->show = 1;
+void PlayerBird::Come(u8 quiet) {
+    this->quiet = quiet;
+    show = 1;
 }
 void PlayerBird::Rest() {
     SetEvent(0);
@@ -784,11 +782,9 @@ void PlayerBird::Rest() {
     if (!shown) SetAnimationActive(this, 0);
 }
 PlayerBird::~PlayerBird() { }
-extern "C" {
-void SetFinnPointerSmallFlag(Halo *h) { h->done = 1; }
-void ArmFinnPointerTargetTimer(Halo *h) { h->star->size = 0x20; }
-Star *GetFinnPointerTarget(Halo *h) { return h->star; }
-}
+void Halo::StartFall() { done = 1; }
+void Halo::StartStar() { star->size = 0x20; }
+Star *Halo::GetStar() { return star; }
 LeftBody::~LeftBody() { }
 PoleFront::~PoleFront() { }
 extern "C" {

@@ -23,8 +23,6 @@ enum {
 #define SOON(e) if (!((e)->animFlags & WHEN_SET)) (e)->animFlags |= 1
 
 extern "C" u8 IsEntityOffScreen(Placed *e);
-extern "C" void UploadCLUTToVRAM(SpriteContext *c, void *palette);
-extern "C" void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */
@@ -92,13 +90,13 @@ extern "C" void AdvanceAnimationFrame(Entity *e) {
 void Entity::Flush() {
     if (!ctx) return;
     if (pF8 && (drawAlways || !IsEntityOffScreen(this)) && !sharedPixels) {
-        UploadCLUTToVRAM(ctx, sprite.palette);
+        ctx->UploadPalette(sprite.palette);
         DrawSync(0);
         pF8 = 0;
     }
     if (p76 && (drawAlways || !IsEntityOffScreen(this))) {
         if (!sharedPixels) {
-            UploadTextureToVRAM(ctx, pixels);
+            ctx->UploadPixels(pixels);
             DrawSync(0);
         }
         p76 = 0;
@@ -149,7 +147,7 @@ void ScreenSprite::Tick() {
 inline Placed::~Placed() { delete ctx; }
 inline Entity::~Entity() {
     if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, anim, 4, 0);
+    FreeFromHeap(g_pBlbHeapBase, unpacker, 4, 0);
 }
 HiddenActor::~HiddenActor() { }
 

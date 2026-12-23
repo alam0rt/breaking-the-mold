@@ -29,10 +29,9 @@
 #include "player_parts.hh"
 extern "C" {
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
-void ClearEntityStateFlag(void *e);
 void PlayerFireProjectile(Player *p);
 void SendMessageToPlayerVariant(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
-extern Point D_8009C2E0[];
+extern "C" Point D_8009C2E0[];
 }
 static inline u8 Wall(u8 tile) { return tile == 0x65; }
 struct StatePlayer : Player {
@@ -232,7 +231,7 @@ void StatePlayer::PhartHead() {
     SetQueued((TickFn)&StatePlayer::Bounce);
 }
 void StatePlayer::ChuteTurn() {
-    ClearEntityStateFlag(bird);
+    bird->Leave();
     drifting = 1;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
@@ -243,7 +242,7 @@ void StatePlayer::ChuteTurn() {
     EntitySetCallback(this, (TickFn)&StatePlayer::NormalHitbox);
 }
 void StatePlayer::ChuteClose() {
-    ClearEntityStateFlag(bird);
+    bird->Leave();
     drifting = 0;
     g_pGameState->bouncing = 1;
     g_pGameState->look.x = 0x28;

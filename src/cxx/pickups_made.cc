@@ -27,12 +27,8 @@
 #include "shot.hh"
 #include "pickup.hh"
 extern "C" {
-extern u32 D_8009B234[];
-extern Point D_8009B240[];
-void AddPlayerOrbs(PlayerState *p, s32 n);
-void AddUniverseEnemas(PlayerState *p, s32 n);
-void AddPhartHeads(PlayerState *p, s32 n);
-void Add1970Icons(PlayerState *p, s32 n);
+extern "C" u32 D_8009B234[];
+extern "C" Point D_8009B240[];
 }
 static inline s32 CamY() { return g_pGameState->camY; }
 static inline s32 Low(s32 v) { return v - 24; }
@@ -123,7 +119,7 @@ void HaloPickup::Tick() {
         EndRing(this);
     }
     if (taken || CheckEntityBoxCollision(this, 2)) {
-        if (g_pPlayerState->powerups & 1) AddPlayerOrbs(g_pPlayerState, 5);
+        if (g_pPlayerState->powerups & 1) g_pPlayerState->AddOrbs(5);
         else g_pPlayerState->powerups |= 1;
         EndRing(this);
         Sparkle();
@@ -182,7 +178,7 @@ void Icon1970::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        Add1970Icons(g_pPlayerState, 1);
+        g_pPlayerState->Add1970Icons(1);
         FlyTo(0x60, 0x16, 1);
         PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_1970_03 : FX_PICKUP_1970);
     }
@@ -207,7 +203,7 @@ void UniverseEnema::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        AddUniverseEnemas(g_pPlayerState, 1);
+        g_pPlayerState->AddUniverseEnemas(1);
         FlyTo(0x120, 0xC8, 1);
         PlayEntityPositionSound(this, FX_PICKUP_UNIVERSE_ENEMA);
     }
@@ -232,7 +228,7 @@ void PhartHead::Tick() {
             if (g_pGameState->KeepTicking(body)) g_pGameState->AddTicking(body);
         }
         spawn->type = 7;
-        AddPhartHeads(g_pPlayerState, 1);
+        g_pPlayerState->AddPhartHeads(1);
         FlyTo(0x18, 0x98, 1);
         body->FlyTo(0x10, 0x88, 0);
         PlayEntityPositionSound(this, FX_PICKUP_FARTHEAD);

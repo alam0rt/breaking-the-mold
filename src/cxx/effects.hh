@@ -113,6 +113,7 @@ struct Shade : PlainObject {
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     Shade(u8 red, u8 green, u8 blue, u8 how, s16 z);
     void Draw() asm("RenderFullScreenTileOverlay");
+    void SetColourTo(u8 r, u8 g, u8 b) asm("SetColoredOverlayRGB");
 };
 struct FadeDown : EntityBase {
     Shade *shade; s16 p20, level;           /* 1C, 20, 22 */
@@ -135,6 +136,7 @@ struct Ripple : PlainObject {
     HEAP_DELETE
     void Draw() asm("RenderRippleExpandEffect");
     Ripple(u8 size);
+    void SetGrowing(u8 on) asm("SetRippleExpandPhase");
 };
 struct SmokeRing : EntityBase {
     s32 p1C; Ripple *ring; Point at; u8 left, done; /* 20, 24, 28 */
@@ -148,6 +150,7 @@ struct Beam : PlainObject {
     HEAP_DELETE
     void Draw() asm("RenderSpotlightBeamEffect");
     Beam();
+    void SetAngle(s16 angle) asm("SetEffectWord90");
 };
 struct EnemaTrail : EntityBase {
     s16 spin; u8 done, p1F; Beam *beam; Point at; s16 angle, left; /* 1C, 20, 24, 28 */
@@ -163,6 +166,8 @@ struct Star : PlainObject {
     HEAP_DELETE
     void Draw() asm("Render_RotatingStarEffect");
     Star(s32 small);
+    void SetMoving(u8 on) asm("SetLargeEffectValue1E7");
+    void Start() asm("ArmLargeEffectValue1E0");
 };
 
 /* The last frame shown, drawn again a little turned and out of place. */

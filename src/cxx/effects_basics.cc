@@ -247,10 +247,8 @@ void FadeDown::Tick() {
 Particle::~Particle() { }
 EnemaShock::~EnemaShock() { }
 Ring::~Ring() { }
-extern "C" {
-void SetEffectWord90(Beam *b, s16 angle) { b->angle = angle; }
-void SetRippleExpandPhase(Ripple *r, u8 on) { r->moving = on; }
-}
+void Beam::SetAngle(s16 angle) { this->angle = angle; }
+void Ripple::SetGrowing(u8 on) { moving = on; }
 Afterimage::~Afterimage() { }
 Ghost::~Ghost() { }
 Spark::~Spark() { }
@@ -258,17 +256,15 @@ TileSet::~TileSet() { }
 Chunk::~Chunk() { }
 Shrapnel::~Shrapnel() { }
 Splash::~Splash() { }
-extern "C" {
-void SetColoredOverlayRGB(Shade *s, u8 r, u8 g, u8 b) { s->SetColour(r, g, b); }
-void SetEffectByte58Value58(Ribbon *r, u8 on) { r->lit = on; }
-void SetEntityHitboxHeight(Ribbon *r, s16 y) { r->backY = y; }
-void SetEntityHitboxWidth(Ribbon *r, s16 x) { r->backX = x; }
-void SetEffectByte58Value5D(Rope *r, u8 on) { r->lit = on; }
-void SetEntityHitboxHeight_80038870(Rope *r, s16 y) { r->backY = y; }
-void SetEntityHitboxWidth_80038878(Rope *r, s16 x) { r->backX = x; }
-void SetLargeEffectValue1E7(Star *s, u8 on) { s->moving = on; }
-void ArmLargeEffectValue1E0(Star *s) { s->size = 0x20; }
-}
+void Shade::SetColourTo(u8 r, u8 g, u8 b) { SetColour(r, g, b); }
+extern "C" void SetEffectByte58Value58(Ribbon *r, u8 on) { r->lit = on; }
+extern "C" void SetEntityHitboxHeight(Ribbon *r, s16 y) { r->backY = y; }
+extern "C" void SetEntityHitboxWidth(Ribbon *r, s16 x) { r->backX = x; }
+extern "C" void SetEffectByte58Value5D(Rope *r, u8 on) { r->lit = on; }
+extern "C" void SetEntityHitboxHeight_80038870(Rope *r, s16 y) { r->backY = y; }
+extern "C" void SetEntityHitboxWidth_80038878(Rope *r, s16 x) { r->backX = x; }
+void Star::SetMoving(u8 on) { moving = on; }
+void Star::Start() { size = 0x20; }
 SignTop::~SignTop() { }
 extern "C" void *GetEntityRenderMarker_800388F8(FrameDrift *e) { return e->effect; }
 extern "C" void NopStub_80038968(void) { }

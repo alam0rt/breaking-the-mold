@@ -1,23 +1,22 @@
 #include "game.hh"
+#include "hud.hh"
 #include "events.hh"
 
 
 /* Tell the HUD which counter changed. */
 static inline void NotifyHUD(s32 counter) {
-    Entity *hud = g_pGameState->hud;
+    Hud *hud = g_pGameState->hud;
     if (hud) hud->Send(EV_COUNTER, counter, 0);
 }
 
 #include "hud_counters.hh"
 
-extern "C" {
-void AddGreenBullets(PlayerState *p, u8 n) { HUDCounters::Bullets(p->bullets, n); }
-void AddPlayerLives(PlayerState *p, u8 n) { HUDCounters::Lives(p->lives, n); }
-void AddPlayerOrbs(PlayerState *p, u8 n) { HUDCounters::Orbs(p->orbs, p->lives, n); }
-void AddPhoenixHands(PlayerState *p, u8 n) { HUDCounters::PhoenixHands(p->phoenixHands, n); }
-void AddPhartHeads(PlayerState *p, u8 n) { HUDCounters::PhartHeads(p->phartHeads, n); }
-void AddUniverseEnemas(PlayerState *p, u8 n) { HUDCounters::UniverseEnemas(p->universeEnemas, n); }
-void Add1970Icons(PlayerState *p, u8 n) { HUDCounters::Icons1970(p->icons1970, n); }
-void AddSwirlyQs(PlayerState *p, u8 n) { HUDCounters::SwirlyQs(p->swirlyQTotal, p->swirlyQs, n); }
-void AddSuperWillies(PlayerState *p, u8 n) { HUDCounters::SuperWillies(p->superWillies, n); }
-}
+void PlayerState::AddBullets(u8 n) { HUDCounters::Bullets(bullets, n); }
+void PlayerState::AddLives(u8 n) { HUDCounters::Lives(lives, n); }
+void PlayerState::AddOrbs(u8 n) { HUDCounters::Orbs(orbs, lives, n); }
+void PlayerState::AddPhoenixHands(u8 n) { HUDCounters::PhoenixHands(phoenixHands, n); }
+void PlayerState::AddPhartHeads(u8 n) { HUDCounters::PhartHeads(phartHeads, n); }
+void PlayerState::AddUniverseEnemas(u8 n) { HUDCounters::UniverseEnemas(universeEnemas, n); }
+void PlayerState::Add1970Icons(u8 n) { HUDCounters::Icons1970(icons1970, n); }
+void PlayerState::AddSwirlyQs(u8 n) { HUDCounters::SwirlyQs(swirlyQTotal, swirlyQs, n); }
+void PlayerState::AddSuperWillies(u8 n) { HUDCounters::SuperWillies(superWillies, n); }

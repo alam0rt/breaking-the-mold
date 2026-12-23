@@ -13,8 +13,8 @@
 
 SpriteContext::~SpriteContext() {
     if (ownsAny) {
-        if (ownsVram) FreeVRAMSlot(g_pBlbHeapBase, vram);
-        if (clutUsed) FreeCLUTSlot(g_pBlbHeapBase, &clut);
+        if (ownsVram) g_pBlbHeapBase->FreeTexture(vram);
+        if (clutUsed) g_pBlbHeapBase->FreePalette(&clut);
     }
 }
 
@@ -53,7 +53,7 @@ SpriteContext::SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits) : Drawable(dep
     angle = 0;
     pivotX = 0;
     pivotY = 0;
-    ownsVram = AllocateVRAMSlot(g_pBlbHeapBase, &vram, depth, w, h);
+    ownsVram = g_pBlbHeapBase->TakeTexture(&vram, depth, w, h);
     if (ownsVram) {
         SetBlend(0);
         if (depth == 0) texU = (vram.x & 0x3F) << 2;
@@ -61,7 +61,7 @@ SpriteContext::SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits) : Drawable(dep
         else texU = vram.x & 0x3F;
         texV = vram.y;
     }
-    if (depth != 2 && AllocateCLUTSlot(g_pBlbHeapBase, &clut, depth)) clutUsed = GetClut(clut.x, clut.y);
+    if (depth != 2 && g_pBlbHeapBase->TakePalette(&clut, depth)) clutUsed = GetClut(clut.x, clut.y);
     else clutUsed = 0;
 }
 
@@ -76,7 +76,7 @@ void SpriteContext::Draw() {
         if (drawY > SCREEN->h) return;
         if (drawX + width < 0) return;
         if (drawY + height < 0) return;
-        Sprt *s = AllocPrim20(g_pBlbHeapBase);
+        Sprt *s = g_pBlbHeapBase->NewSprite();
         SetSprt(s);
         s->r0 = r;
         s->g0 = g;
@@ -91,7 +91,7 @@ void SpriteContext::Draw() {
         s->v0 = texV;
         s->clut = clutUsed;
         ADD(s);
-        DrMode *m = AllocPrim8(g_pBlbHeapBase);
+        DrMode *m = g_pBlbHeapBase->NewMode();
         SetDrawTPage(m, 0, 0, tpage);
         ADD(m);
     } else {
@@ -103,7 +103,7 @@ void SpriteContext::Draw() {
         if (drawY - 0x200 > SCREEN->h) return;
         if (drawX + w + 0x200 < 0) return;
         if (drawY + h + 0x200 < 0) return;
-        PolyFT4 *p = AllocPrim40(g_pBlbHeapBase);
+        PolyFT4 *p = g_pBlbHeapBase->NewTexturedQuad();
         SetPolyFT4(p);
         p->r0 = r;
         p->g0 = g;

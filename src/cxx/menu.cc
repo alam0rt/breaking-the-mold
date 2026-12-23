@@ -36,15 +36,14 @@
 #include "events.hh"
 
 extern "C" {
-extern u32 D_8009CBDC, D_8009CBE8, D_8009CBF8[], D_8009CC08[];
+extern "C" u32 D_8009CBDC, D_8009CBE8, D_8009CBF8[], D_8009CC08[];
 extern u8 D_8009CB00[12], D_800A6041, layout asm("D_800A6042");
 /* Defined in this file, so reached through $gp. */
 u8 D_800A6043 = 0, D_800A6045 = 0;
-extern u8 D_800A607E, D_800A607F, D_800A6080;
+extern "C" u8 D_800A607E, D_800A607F, D_800A6080;
 struct TitleButton { s16 x, y; u8 page, p05; };
-extern TitleButton D_8009CB0C[];
-extern Point D_8009CB24[], D_8009CB38[], D_800A6048[];
-u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n);
+extern "C" TitleButton D_8009CB0C[];
+extern "C" Point D_8009CB24[], D_8009CB38[], D_800A6048[];
 }
 
 inline OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(&D_8009CBDC, 2000, px, py) {
@@ -158,7 +157,7 @@ void PasswordDisplay::Deselect() {
 
 void PasswordDisplay::Confirm(u8 start) {
     if (start) {
-        u8 level = DecodePassword(g_pPlayerState, buttons, *count);
+        u8 level = g_pPlayerState->ReadPassword(buttons, *count);
         if (level) {
             g_pGameState->level.SeekLevel(level, 1, 1);
             PlaySoundEffect(FX_PICKUP_CURLY, 0xA0, 0);

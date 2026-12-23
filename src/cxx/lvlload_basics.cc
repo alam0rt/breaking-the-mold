@@ -7,12 +7,12 @@
  * @symbol _._5World           DestroyEntity
  */
 #include "game.hh"
+#include "hud.hh"
 #include "asset_names.hh"
 
 struct ZoneTint { u8 r, g, b; };
 extern "C" {
 extern ZoneTint zoneTints[] asm("D_8009D9C0");
-void HidePauseMenuHUD(Entity *hud);
 void ResumeAllVoicePitches();
 }
 GameState::~GameState() { if (polygons) FreeFromHeap(g_pBlbHeapBase, polygons, 0, 0); }
@@ -55,7 +55,7 @@ u8 GameState::KeepTicking(EntityBase *e) {
 void GameState::StartUnpause() {
     PlaySoundEffect(FX_BUTTON_UNPAUSE, 0xA0, 1);
     unpauseAtZero = 1;
-    HidePauseMenuHUD(hud);
+    hud->PauseOff();
     pauseTimer = 22;
 }
 void GameState::QuitLevel() {

@@ -13,7 +13,7 @@
 
 extern "C" {
 #ifdef TARGET_PC
-extern GameState g_GameStateBase;
+extern "C" GameState g_GameStateBase;
 #else
 GameState g_GameStateBase;
 #endif
@@ -23,9 +23,9 @@ u16 levelItems asm("D_800A60BC") = 0;
 u16 movieItems asm("D_800A60BE") = 0;
 Pad *g_pCurrentInputState = 0;
 extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
-extern u16 g_GameFlags;
+extern "C" u16 g_GameFlags;
 extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
-extern char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
+extern "C" char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
 void FntPrint(char *fmt, ...);
 s32 strcmp(const char *a, const char *b);
 void SsUtReverbOn(void *heap);
@@ -39,7 +39,6 @@ s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
 void SetDumpFnt(s32 id);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
-void UpdateInputState(Pad *p, u16 buttons);
 void ProcessDebugMenuInput();
 }
 
@@ -49,14 +48,14 @@ int main() {
     SsUtReverbOn(g_pBlbHeapBase);
     ResetCallback();
     LoadGameAssetLocations();
-    InitGraphicsSystem(g_pBlbHeapBase);
+    g_pBlbHeapBase->Init();
     g_pGameState = &g_GameStateBase;
     PadInit(0);
     InitGeom();
     SetDispMask(1);
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
-    initPlayerState(g_pPlayerState);
+    g_pPlayerState->Reset();
     g_GameStateBase.Start(pad1);
     LevelData *data = &g_pGameState->level;
     for (u8 i = 0; i < data->LevelCount(); i++) {
@@ -78,8 +77,8 @@ int main() {
         TickCDStreamBuffer();
         if (!skip) {
             u32 pads = PadRead(1);
-            UpdateInputState(pad1, pads);
-            UpdateInputState(pad2, pads >> 16);
+            pad1->Update(pads);
+            pad2->Update(pads >> 16);
         }
         RunMode(g_pGameState);
         g_pGameState->PlaceEntities();

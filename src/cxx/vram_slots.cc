@@ -3,16 +3,15 @@
  * of slots, and a slot marks which of its sixteen rows are taken.
  */
 #include "screen.hh"
-extern "C" {
 
 /* Takes w columns and h rows. A picture may not cross the edge of the texture
    page it starts in, so some columns can be skipped first. */
-u8 AllocateVRAMSlotAligned(Screen *heap, Point *at, u8 w, u8 h, u8 depth) {
-    u8 slot = heap->firstSlot;
+u8 Screen::TakeAligned(Point *at, u8 w, u8 h, u8 depth) {
+    u8 slot = firstSlot;
     u8 x = 0;
     while (slot != 0xFF) {
-        if (heap->slots[slot].width >= w && heap->slots[slot].rows == 0) {
-            u8 width = heap->slots[slot].width;
+        if (slots[slot].width >= w && slots[slot].rows == 0) {
+            u8 width = slots[slot].width;
             u8 skip = 0;
             u8 part = x & 7;
             u8 page;
@@ -25,24 +24,24 @@ u8 AllocateVRAMSlotAligned(Screen *heap, Point *at, u8 w, u8 h, u8 depth) {
             }
             if (width >= w) {
                 if (skip) {
-                    u8 n = FindFreeVRAMSlotEntry(heap);
-                    heap->slots[n].freeRows = heap->rows;
-                    heap->slots[n].next = heap->slots[slot].next;
-                    heap->slots[n].width = heap->slots[slot].width - skip;
-                    heap->slots[n].rows = 0;
-                    heap->slots[slot].next = n;
-                    heap->slots[slot].width = skip;
+                    u8 n = FreeSlot();
+                    slots[n].freeRows = rows;
+                    slots[n].next = slots[slot].next;
+                    slots[n].width = slots[slot].width - skip;
+                    slots[n].rows = 0;
+                    slots[slot].next = n;
+                    slots[slot].width = skip;
                     slot = n;
                     x += skip;
                 }
-                if (heap->slots[slot].width != w) {
-                    u8 n = FindFreeVRAMSlotEntry(heap);
-                    heap->slots[n].freeRows = heap->rows;
-                    heap->slots[n].next = heap->slots[slot].next;
-                    heap->slots[n].width = heap->slots[slot].width - w;
-                    heap->slots[n].rows = 0;
-                    heap->slots[slot].next = n;
-                    heap->slots[slot].width = w;
+                if (slots[slot].width != w) {
+                    u8 n = FreeSlot();
+                    slots[n].freeRows = rows;
+                    slots[n].next = slots[slot].next;
+                    slots[n].width = slots[slot].width - w;
+                    slots[n].rows = 0;
+                    slots[slot].next = n;
+                    slots[slot].width = w;
                 }
                 u16 mask = 0;
                 u16 bit = 1;
@@ -50,31 +49,31 @@ u8 AllocateVRAMSlotAligned(Screen *heap, Point *at, u8 w, u8 h, u8 depth) {
                     mask |= bit;
                     bit <<= 1;
                 }
-                heap->slots[slot].rows = mask;
-                heap->slots[slot].freeRows = heap->rows - h;
+                slots[slot].rows = mask;
+                slots[slot].freeRows = rows - h;
                 at->x = x;
                 at->y = 0;
-                heap->columnsLeft -= heap->slots[slot].width + skip;
+                columnsLeft -= slots[slot].width + skip;
                 return 1;
             }
         }
-        x += heap->slots[slot].width;
-        slot = heap->slots[slot].next;
+        x += slots[slot].width;
+        slot = slots[slot].next;
     }
     return 0;
 }
 
 /* Looks for a slot of just this width with h rows free, and takes them. */
-u8 FindVRAMSlotBySize(Screen *heap, Point *at, u8 w, u8 h) {
+u8 Screen::TakeColumns(Point *at, u8 w, u8 h) {
     u8 x = 0;
-    u8 slot = heap->firstSlot;
+    u8 slot = firstSlot;
     while (slot != 0xFF) {
-        if (heap->slots[slot].width == w && heap->slots[slot].freeRows >= h) {
+        if (slots[slot].width == w && slots[slot].freeRows >= h) {
             u16 bit = 1;
             u8 run = 0;
             u8 i;
-            u16 rows = heap->slots[slot].rows;
-            for (i = 0; i < heap->rows; i++) {
+            u16 rows = slots[slot].rows;
+            for (i = 0; i < this->rows; i++) {
                 if (bit & rows) run = 0;
                 else {
                     run++;
@@ -82,8 +81,8 @@ u8 FindVRAMSlotBySize(Screen *heap, Point *at, u8 w, u8 h) {
                 }
                 bit <<= 1;
             }
-            if (i < heap->rows) {
-                if (rows == 0) heap->columnsLeft -= heap->slots[slot].width;
+            if (i < this->rows) {
+                if (rows == 0) columnsLeft -= slots[slot].width;
                 u8 top = i + 1 - h;
                 bit = 1 << top;
                 for (i = 0; i < h; i++) {
@@ -92,11 +91,11 @@ u8 FindVRAMSlotBySize(Screen *heap, Point *at, u8 w, u8 h) {
                 }
                 bit = 1;
                 u8 most = 0;
-                heap->slots[slot].rows = rows;
+                slots[slot].rows = rows;
                 at->x = x;
                 at->y = top;
                 /* run is not cleared first, so the count can start too high */
-                for (i = 0; i < heap->rows; i++) {
+                for (i = 0; i < this->rows; i++) {
                     if (bit & rows) run = 0;
                     else {
                         run++;
@@ -104,24 +103,24 @@ u8 FindVRAMSlotBySize(Screen *heap, Point *at, u8 w, u8 h) {
                     }
                     bit <<= 1;
                 }
-                heap->slots[slot].freeRows = most;
+                slots[slot].freeRows = most;
                 return 1;
             }
         }
-        x += heap->slots[slot].width;
-        slot = heap->slots[slot].next;
+        x += slots[slot].width;
+        slot = slots[slot].next;
     }
     return 0;
 }
 
 /* Gives rows back, and joins the slot to its neighbours if they are free too. */
-void FreeAndCoalesceVRAMSlot(Screen *heap, Point at, u8 h) {
+void Screen::FreeColumns(Point at, u8 h) {
     u8 before = 0xFF;
     u8 x = 0;
-    u8 slot = heap->firstSlot;
+    u8 slot = firstSlot;
     while (slot != 0xFF) {
         if (x == at.x) {
-            u16 rows = heap->slots[slot].rows;
+            u16 rows = slots[slot].rows;
             u16 bit = 1 << at.y;
             for (u8 i = 0; i < h; i++) {
                 rows ^= bit;
@@ -130,8 +129,8 @@ void FreeAndCoalesceVRAMSlot(Screen *heap, Point at, u8 h) {
             bit = 1;
             u8 most = 0;
             u8 run = 0;
-            heap->slots[slot].rows = rows;
-            for (u8 i = 0; i < heap->rows; i++) {
+            slots[slot].rows = rows;
+            for (u8 i = 0; i < this->rows; i++) {
                 if (bit & rows) run = 0;
                 else {
                     run++;
@@ -139,29 +138,28 @@ void FreeAndCoalesceVRAMSlot(Screen *heap, Point at, u8 h) {
                 }
                 bit <<= 1;
             }
-            heap->slots[slot].freeRows = most;
+            slots[slot].freeRows = most;
             if (rows == 0) {
-                heap->columnsLeft += heap->slots[slot].width;
-                if (before != 0xFF && heap->slots[before].rows == 0) {
-                    heap->slots[before].next = heap->slots[slot].next;
-                    heap->slots[before].width += heap->slots[slot].width;
-                    heap->slots[slot].next = 0xFE;
-                    heap->slots[slot].width = 0xFE;
+                columnsLeft += slots[slot].width;
+                if (before != 0xFF && slots[before].rows == 0) {
+                    slots[before].next = slots[slot].next;
+                    slots[before].width += slots[slot].width;
+                    slots[slot].next = 0xFE;
+                    slots[slot].width = 0xFE;
                     slot = before;
                 }
-                u8 after = heap->slots[slot].next;
-                if (after != 0xFF && heap->slots[after].rows == 0) {
-                    heap->slots[slot].next = heap->slots[after].next;
-                    heap->slots[slot].width += heap->slots[after].width;
-                    heap->slots[after].next = 0xFE;
-                    heap->slots[after].width = 0xFE;
+                u8 after = slots[slot].next;
+                if (after != 0xFF && slots[after].rows == 0) {
+                    slots[slot].next = slots[after].next;
+                    slots[slot].width += slots[after].width;
+                    slots[after].next = 0xFE;
+                    slots[after].width = 0xFE;
                 }
             }
             return;
         }
         before = slot;
-        x += heap->slots[slot].width;
-        slot = heap->slots[slot].next;
+        x += slots[slot].width;
+        slot = slots[slot].next;
     }
-}
 }

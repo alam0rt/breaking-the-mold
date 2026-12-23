@@ -60,15 +60,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-extern "C" {
-void AddGreenBullets(PlayerState *p, u8 n);
-void AddPlayerOrbs(PlayerState *p, u8 n);
-void AddPlayerLives(PlayerState *p, u8 n);
-void AddPhoenixHands(PlayerState *p, u8 n);
-void AddSwirlyQs(PlayerState *p, u8 n);
-void AddSuperWillies(PlayerState *p, u8 n);
-}
-
 Pickup::Pickup(SpawnDef *d, u32 image, u8 flag, u8 fixed) : Entity(image, 0x3DE, d->x, d->y, flag) { Setup(d, fixed); }
 Pickup::Pickup(SpawnDef *d, u32 *images, u8 fixed) : Entity(images, 0x3DE, d->x, d->y) { Setup(d, fixed); }
 Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
@@ -99,7 +90,7 @@ GreenBullet::~GreenBullet() { }
 void GreenBullet::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
-        AddGreenBullets(g_pPlayerState, 1);
+        g_pPlayerState->AddBullets(1);
         FlyTo(0x98, 0x16, 1);
         PlayEntityPositionSound(this, FX_PICKUP_BULLET);
     }
@@ -120,7 +111,7 @@ ClayPickup::~ClayPickup() { }
 void ClayPickup::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
-        AddPlayerOrbs(g_pPlayerState, 1);
+        g_pPlayerState->AddOrbs(1);
         FlyTo(0x18, 0x16, 1);
         PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
     }
@@ -159,7 +150,7 @@ void ExtraLife::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        AddPlayerLives(g_pPlayerState, 1);
+        g_pPlayerState->AddLives(1);
         FlyTo(0x118, 0xF, 1);
         PlayEntityPositionSound(this, FX_PICKUP_ONE_UP);
     }
@@ -174,7 +165,7 @@ void PhoenixHand::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        AddPhoenixHands(g_pPlayerState, 1);
+        g_pPlayerState->AddPhoenixHands(1);
         FlyTo(0x18, 0xC8, 1);
         PlayEntityPositionSound(this, FX_PICKUP_PHOENIX);
     }
@@ -209,7 +200,7 @@ void SwirlyQ::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        AddSwirlyQs(g_pPlayerState, 1);
+        g_pPlayerState->AddSwirlyQs(1);
         FlyTo(0xD0, 0x1C, 1);
         PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
     }
@@ -223,7 +214,7 @@ void SuperWillie::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         spawn->type = 7;
-        AddSuperWillies(g_pPlayerState, 1);
+        g_pPlayerState->AddSuperWillies(1);
         FlyTo(0x118, 0x88, 1);
         PlayEntityPositionSound(this, FX_PICKUP_SUPER_WILLIE);
     }

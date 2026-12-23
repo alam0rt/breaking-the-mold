@@ -17,12 +17,11 @@ extern "C" s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
 extern "C" void SetDumpFnt(s32 stream);
 extern "C" void FreeAllLayerRenderSlots(u8 *t);
 extern "C" void CleanupDeadEntities(GameState *w);
-extern "C" void DecrementPlayerLives(PlayerState *s);
 extern "C" void AddPreInitEntitiesToList(GameState *w);
 
 void GameState::Respawn() {
     StopAllSPUVoices();
-    ClearOrderingTables(g_pBlbHeapBase);
+    g_pBlbHeapBase->ClearLists();
     DrawSync(0);
     SCREEN->SetBackground(0, 0, 0);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
@@ -52,7 +51,7 @@ void GameState::Respawn() {
     FreeAllLayerRenderSlots(textures);
     CleanupDeadEntities(this);
     ForgetShownPaths();
-    DecrementPlayerLives(g_pPlayerState);
+    g_pPlayerState->LoseLife();
     LoadBackColour();
     AddPreInitEntitiesToList(this);
     MakeMovingTiles();
@@ -63,5 +62,5 @@ void GameState::Respawn() {
 void GameState::StartOver(u8 next) {
     if (next) level.SeekLast();
     else level.SeekLevel(0, 1, 0);
-    if (!StartLevel(99)) initPlayerState(g_pPlayerState);
+    if (!StartLevel(99)) g_pPlayerState->Reset();
 }

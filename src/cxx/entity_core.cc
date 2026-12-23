@@ -137,7 +137,7 @@ void Entity::ResetAnimation() {
     onExit = 0;
     pixels = 0;
     pixelBytes = 0;
-    anim = AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
+    unpacker = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
     aheadSprite = 0;
     aheadFrame = 0;
     decoding = 0;

@@ -46,11 +46,11 @@
 #include "effects.hh"
 #include "shot.hh"
 #include "platform.hh"
-extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
+extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 
 extern "C" {
-extern u32 D_8009BA64[], D_8009BAE4[], D_8009BA48[], D_8009BA88[], D_8009BAAC[], D_8009BACC[];
-extern Point D_8009B860[], D_8009BBA8[], D_8009BB04[];
+extern "C" u32 D_8009BA64[], D_8009BAE4[], D_8009BA48[], D_8009BA88[], D_8009BAAC[], D_8009BACC[];
+extern "C" Point D_8009B860[], D_8009BBA8[], D_8009BB04[];
 void EntitySetRenderFlags(Entity *e, s32 flags);
 }
 
@@ -390,11 +390,11 @@ extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe) {
     s16 px = g_pGameState->subject->WorldX();
     s16 py = g_pGameState->subject->WorldY();
     if (py == joe->y && px < joe->x && joe->flipX) {
-        JoeHeadJoeState_Turn(joe);
+        ((JoeHeadJoe *)joe)->Turn();
         return 1;
     }
     if (py == joe->y && px > joe->x && !joe->flipX) {
-        JoeHeadJoeState_Turn(joe);
+        ((JoeHeadJoe *)joe)->Turn();
         return 1;
     }
     return 0;

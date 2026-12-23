@@ -18,49 +18,47 @@ Bare::Bare(u16 depthKey) {
     h = 0;
     visible = 1;
 }
-extern "C" {
-void LoadImage(VramRect *r, void *pixels);
-void LoadClut(void *colours, s32 x, s32 y);
+extern "C" void LoadImage(VramRect *r, void *pixels);
+extern "C" void LoadClut(void *colours, s32 x, s32 y);
 
-void UploadTextureToVRAM(SpriteContext *s, void *pixels) {
-    if (s->ownsVram) {
+void SpriteContext::UploadPixels(void *pixels) {
+    if (ownsVram) {
         VramRect r;
         s32 w;
-        r.x = s->vram.x;
-        r.y = s->vram.y;
-        if (s->depth == 0) w = (s->width + 1) >> 2;
-        else if (s->depth == 1) w = (s->width + 1) >> 1;
-        else w = (u16)s->width;
+        r.x = vram.x;
+        r.y = vram.y;
+        if (depth == 0) w = (width + 1) >> 2;
+        else if (depth == 1) w = (width + 1) >> 1;
+        else w = (u16)width;
         r.w = (w + 1) & 0xFFFE;
-        r.h = s->height;
+        r.h = height;
         LoadImage(&r, pixels);
     }
 }
-void UploadCLUTToVRAM(SpriteContext *s, u16 *palette) {
-    if (!s->clutUsed) return;
-    if (s->depth == 2) return;
-    u16 *shown = palette;
-    if (s->ghost) {                           /* every colour but the first see-through */
-        u16 n = s->depth == 0 ? 16 : 256;
+void SpriteContext::UploadPalette(void *palette) {
+    if (!clutUsed) return;
+    if (depth == 2) return;
+    u16 *shown = (u16 *)palette;
+    if (ghost) {                           /* every colour but the first see-through */
+        u16 n = depth == 0 ? 16 : 256;
         shown = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, n, 0);
-        shown[0] = palette[0];
-        for (u16 i = 1; i < n; i++) shown[i] = palette[i] | 0x8000;
+        shown[0] = ((u16 *)palette)[0];
+        for (u16 i = 1; i < n; i++) shown[i] = ((u16 *)palette)[i] | 0x8000;
     }
-    if (s->depth == 0) {
+    if (depth == 0) {
         VramRect r;
-        r.x = s->clut.x;
-        r.y = s->clut.y;
+        r.x = clut.x;
+        r.y = clut.y;
         r.w = 16;
         r.h = 1;
         LoadImage(&r, shown);
     } else {
-        LoadClut(shown, s->clut.x, s->clut.y);
+        LoadClut(shown, clut.x, clut.y);
     }
-    if (s->ghost) {
+    if (ghost) {
         DrawSync(0);
         FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
     }
-}
 }
 void BigGrid::Draw() {
     ScrollX();

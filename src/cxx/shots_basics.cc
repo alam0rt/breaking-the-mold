@@ -211,12 +211,12 @@ void SplitBall::Move() {
     y = at >> 16;
     yf = at;
 }
-extern "C" void JoeHeadJoeApplyGravitySlow(SplitBall *e) {
-    s32 at = (e->y << 16) + e->yf;
-    e->vy += 0x1000;
-    at += e->vy;
-    e->y = at >> 16;
-    e->yf = at;
+void SplitBall::Fall() {
+    s32 at = (y << 16) + yf;
+    vy += 0x1000;
+    at += vy;
+    y = at >> 16;
+    yf = at;
 }
 
 Enemy::~Enemy() { }

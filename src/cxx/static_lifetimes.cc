@@ -8,14 +8,13 @@
  */
 #include "game.hh"
 
-extern "C" void InitEntityDataPointers(Pad *p, void *data);
 
 Pad::Pad() {
     held = 0;
     pressed = 0;
     recording = 0;
     playing = 0;
-    InitEntityDataPointers(this, (void *)0x80780000);
+    SetRecording((void *)0x80780000);
 }
 
 Pad firstPad asm("D_8009B14C"), secondPad asm("D_8009B160");

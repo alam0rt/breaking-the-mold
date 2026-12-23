@@ -18,16 +18,8 @@ struct Contents {
 /* A sprite file has a list of its animations, then their frames. */
 struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
 struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
-/* Unpacking: runs of clear and solid pixels, then the solid ones. */
-struct Unpacker {
-    u32 runs; s32 stride; u8 *to; u16 *run; u8 *pixels; u16 flipX;
-    void *operator new(u32 size);
-};
 extern "C" void *memcpy(void *to, const void *from, u32 size);
 extern "C" u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
-extern "C" void ClearSpriteContext(SpriteRef *s);
-extern "C" void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
-extern "C" u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows);
 extern "C" void *LookupSpriteById(u32 id);
 extern "C" u8 *commonSprites asm("D_800A6060") = 0;
 extern "C" LevelData *levelSprites asm("D_800A6064") = 0;
@@ -325,21 +317,20 @@ extern "C" void SetSpriteTables(u8 *common, LevelData *level) {
     commonSprites = common;
     levelSprites = level;
 }
-SpriteRef::SpriteRef() { ClearSpriteContext(this); }
+SpriteRef::SpriteRef() { SpriteRef::Clear(); }
 SpriteRef::SpriteRef(u32 id) { Load(id); }
-static inline void Clear(SpriteRef *s) {
-    s->frames = 0;
-    s->palette = 0;
-    s->pixels = 0;
-    s->size.x = 0;
-    s->size.y = 0;
-    s->count = 0;
-    s->blend = 0;
-    s->found = 0;
+void SpriteRef::Clear() {
+    frames = 0;
+    palette = 0;
+    pixels = 0;
+    size.x = 0;
+    size.y = 0;
+    count = 0;
+    blend = 0;
+    found = 0;
 }
-extern "C" void ClearSpriteContext(SpriteRef *s) { Clear(s); }
 s32 SpriteRef::Load(u32 id) {
-    Clear(this);
+    Clear();
     u8 *file = (u8 *)LookupSpriteById(id);
     SpriteFile *f;
     Animation *list, *a;
@@ -372,16 +363,16 @@ missing:
 void SpriteRef::Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
     if (found) {
         Unpacker *u = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
-        GetFrameMetadata(this, u, frame, to, stride, flipX, flipY);
-        DecodeRLESpriteChecked(this, u, 0xFFFF);
+        StartUnpacking(u, frame, to, stride, flipX, flipY);
+        Unpack(u, 0xFFFF);
         FreeFromHeap(g_pBlbHeapBase, u, 0, 0);
     }
 }
-extern "C" void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
-    if (s->found) {
-        u16 width = s->frames[frame].box.r;
-        u16 height = s->frames[frame].box.b;
-        u->run = (u16 *)(s->pixels + s->frames[frame].pixels);
+void SpriteRef::StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
+    if (found) {
+        u16 width = frames[frame].box.r;
+        u16 height = frames[frame].box.b;
+        u->run = (u16 *)(pixels + frames[frame].pixels);
         u->runs = *u->run;
         u->run++;
         u->pixels = (u8 *)(u->run + u->runs);
@@ -395,8 +386,8 @@ extern "C" void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s
         if (flipX) u->to += width - 1;
     }
 }
-extern "C" u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows) {
-    if (!s->found) return 1;
+u8 SpriteRef::Unpack(Unpacker *u, u16 rows) {
+    if (!found) return 1;
     return DecodeRLESpriteCore(0, u, rows);
 }
 /* These two come before their callers in the original, which did not copy them

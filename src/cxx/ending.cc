@@ -6,7 +6,7 @@
 #include "asset_names.hh"
 #include "results.hh"
 extern "C" {
-extern char D_800A603C[];
+extern "C" char D_800A603C[];
 }
 void ResultsScreen::Reveal() {
     if ((g_pGameState->frame & 3) == 0) {
@@ -38,7 +38,7 @@ void ResultsScreen::Tick() {
     if (!delay) {
         if (restart) {
             g_pGameState->nextLevel = 99;
-            if (ending) initPlayerState(g_pPlayerState);
+            if (ending) g_pPlayerState->Reset();
         } else if (secret) {
             g_pGameState->level.SeekMovie(D_800A603C);
             g_pGameState->nextLevel = 99;

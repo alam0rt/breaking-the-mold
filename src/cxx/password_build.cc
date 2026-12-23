@@ -4,21 +4,20 @@
  */
 #include "game.hh"
 #include "password.hh"
-extern "C" {
-void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count) {
+void PlayerState::MakePassword(u8 *letters, u8 *count) {
     u8 values[8];
-    u8 now = p->p00[0];
+    u8 now = p00[0];
     u8 world = now + 1;
     if (world == 5) world = now + 2;
     if (world == 17) world++;
     values[0] = world;
-    values[1] = p->lives;
-    values[2] = p->phoenixHands;
-    values[3] = p->phartHeads;
-    values[4] = p->universeEnemas;
-    values[5] = p->superWillies;
-    values[6] = p->icons1970;
-    values[7] = p->swirlyQTotal;
+    values[1] = lives;
+    values[2] = phoenixHands;
+    values[3] = phartHeads;
+    values[4] = universeEnemas;
+    values[5] = superWillies;
+    values[6] = icons1970;
+    values[7] = swirlyQTotal;
     for (u8 i = 0; i < 12; i++) letters[i] = 0;
     u8 n = 0;
     world = 0;
@@ -40,5 +39,4 @@ void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count) {
     }
     letters[last + 1] = world;
     *count = last + 2;
-}
 }

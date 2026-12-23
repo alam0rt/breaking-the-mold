@@ -10,7 +10,7 @@
 
 /* The last frame shown, turned about the middle of the screen. */
 void TurnedFrame::Draw() {
-    PolyFT4 *p = AllocPrim40(g_pBlbHeapBase);
+    PolyFT4 *p = g_pBlbHeapBase->NewTexturedQuad();
     SetPolyFT4(p);
     p->r0 = shade + colour[0];
     p->g0 = shade + colour[1];

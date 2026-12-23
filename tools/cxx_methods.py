@@ -64,8 +64,11 @@ def unwrap(text):
         if any(re.match(r'\w[^;(]*\b\w+::\w+\(', line) for line in block):
             depth = 0
             for line in block:
+                if depth == 0:
+                    line = re.sub(r'^extern (?!")', 'extern "C" ', line)
                 if depth == 0 and re.match(r'(?!extern|typedef|struct|static|#)\w', line) and '::' not in line.split('(')[0]:
-                    line = 'extern "C" ' + line
+                    many = '{' not in line and re.sub(r'/\*.*?\*/|//.*', '', line).count(';') > 1
+                    line = 'extern "C" { ' + line.rstrip('\n') + ' }\n' if many else 'extern "C" ' + line
                 depth += braces(line)
                 out.append(line)
         else:

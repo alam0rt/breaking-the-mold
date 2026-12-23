@@ -4,12 +4,12 @@
  * @symbol __6EntityUisssUc       InitEntitySprite
  */
 #include "game.hh"
+#include "hud.hh"
 #include "asset_names.hh"
 #include "screen.hh"
 
 extern "C" {
 void SaveAndMuteAllVoicePitches();
-void ShowPauseMenuHUD(Entity *hud);
 }
 
 /* Only the pause menu and what must keep running stay on the tick list. */
@@ -27,7 +27,7 @@ void GameState::Pause() {
     ticking = 0;
     AddTicking(hud);
     before = 0;
-    ShowPauseMenuHUD(hud);
+    hud->PauseOn();
     TickNode *gone = 0;
     TickNode *n = pausedTicking;
     while (1) {

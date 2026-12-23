@@ -4,8 +4,7 @@
  * @symbol __15AnimatedPaletteUc InitMenuSpriteRenderContext
  */
 #include "layers.hh"
-struct Corner { s16 x, y; s32 X() { return x; } s32 Y() { return y; } };
-extern "C" void CalculateVRAMCoordinates(void *heap, Corner *at, u8 deep);
+struct Corner : Point { s32 X() { return x; } s32 Y() { return y; } };
 extern "C" void LoadImage(VramRect *r, void *p);
 
 void GameState::LoadTiles() {
@@ -37,7 +36,7 @@ void GameState::LoadTiles() {
         if (deep == 0) size = 8;
         level.CopyTile(i, pixels, size);
         Corner at;
-        CalculateVRAMCoordinates(g_pBlbHeapBase, &at, deep);
+        g_pBlbHeapBase->TakeTile(&at, deep);
         VramRect r;
         r.x = at.x;
         r.y = at.y;
