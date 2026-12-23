@@ -12,8 +12,8 @@
 #include "game.hh"
 #include "events.hh"
 #include "shot.hh"
-extern "C" { extern u32 D_8009BBE0[]; }
-Phoenix::Phoenix(s16 px, s16 py, u8 left, s32 scale) : Entity(D_8009BBE0, 0x4B0, px, py) {
+extern "C" { extern u32 phoenixSprites[] asm("D_8009BBE0"); }
+Phoenix::Phoenix(s16 px, s16 py, u8 left, s32 scale) : Entity(phoenixSprites, 0x4B0, px, py) {
     allocSize = 300;
     flipX = left;
     SetRender((TickFn)&Phoenix::Move);

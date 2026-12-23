@@ -37,7 +37,7 @@
 #include "hud.hh"
 
 extern "C" {
-extern "C" u32 D_8009B174[], D_8009B180[], D_8009B18C[];
+extern "C" u32 pausedSprites[] asm("D_8009B174"), continueSprites[] asm("D_8009B180"), quitSprites[] asm("D_8009B18C");
 }
 /* This file owns the pointer, so it reaches it through $gp. */
 PlayerState *g_pPlayerState = 0;
@@ -335,9 +335,9 @@ Hud::Hud(Pad *p) : EntityBase(30000) {
     willie = new HudItem(280, 136, SCREEN->h + 32, SPR_PREFIX_WILLIE, 1);
     willieTens = new HudDigit(255, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 10, 0);
     willieOnes = new HudDigit(267, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 0, 0);
-    title = new PauseArt(D_8009B174, 120);
-    choices[0] = new PauseArt(D_8009B180, 120);
-    choices[1] = new PauseArt(D_8009B18C, 120);
+    title = new PauseArt(pausedSprites, 120);
+    choices[0] = new PauseArt(continueSprites, 120);
+    choices[1] = new PauseArt(quitSprites, 120);
     up[HUD_CLAY] = 0;
     up[HUD_LIVES] = 0;
     up[HUD_BULLETS] = 0;

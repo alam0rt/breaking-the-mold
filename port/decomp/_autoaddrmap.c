@@ -319,6 +319,12 @@ extern char D_8001048C[] __attribute__((weak));
 extern char D_80010AD8[] __attribute__((weak));
 extern char D_80010AE8[] __attribute__((weak));
 extern char D_80010B00[] __attribute__((weak));
+extern char D_80010BE8[] __attribute__((weak));
+extern char D_80010BF4[] __attribute__((weak));
+extern char D_80010C04[] __attribute__((weak));
+extern char D_80010C14[] __attribute__((weak));
+extern char D_80010C24[] __attribute__((weak));
+extern char D_80010C34[] __attribute__((weak));
 extern char D_800907EC[] __attribute__((weak));
 extern char D_8009AE40[] __attribute__((weak));
 extern char D_8009AE58[] __attribute__((weak));
@@ -333,6 +339,7 @@ extern char D_8009B174[] __attribute__((weak));
 extern char D_8009B180[] __attribute__((weak));
 extern char D_8009B18C[] __attribute__((weak));
 extern char D_8009B198[] __attribute__((weak));
+extern char D_8009B1F8[] __attribute__((weak));
 extern char D_8009B214[] __attribute__((weak));
 extern char D_8009B228[] __attribute__((weak));
 extern char D_8009B234[] __attribute__((weak));
@@ -342,11 +349,16 @@ extern char D_8009B3A0[] __attribute__((weak));
 extern char D_8009B3B4[] __attribute__((weak));
 extern char D_8009B3C8[] __attribute__((weak));
 extern char D_8009B3D8[] __attribute__((weak));
+extern char D_8009B3EC[] __attribute__((weak));
+extern char D_8009B430[] __attribute__((weak));
 extern char D_8009B43C[] __attribute__((weak));
 extern char D_8009B4B4[] __attribute__((weak));
 extern char D_8009B4CC[] __attribute__((weak));
 extern char D_8009B4DC[] __attribute__((weak));
 extern char D_8009B4EC[] __attribute__((weak));
+extern char D_8009B508[] __attribute__((weak));
+extern char D_8009B524[] __attribute__((weak));
+extern char D_8009B53C[] __attribute__((weak));
 extern char D_8009B54C[] __attribute__((weak));
 extern char D_8009B55C[] __attribute__((weak));
 extern char D_8009B57C[] __attribute__((weak));
@@ -354,30 +366,65 @@ extern char D_8009B59C[] __attribute__((weak));
 extern char D_8009B5BC[] __attribute__((weak));
 extern char D_8009B5D4[] __attribute__((weak));
 extern char D_8009B5EC[] __attribute__((weak));
+extern char D_8009B634[] __attribute__((weak));
+extern char D_8009B684[] __attribute__((weak));
 extern char D_8009B6A4[] __attribute__((weak));
 extern char D_8009B6B0[] __attribute__((weak));
 extern char D_8009B6BC[] __attribute__((weak));
 extern char D_8009B6CC[] __attribute__((weak));
 extern char D_8009B6D8[] __attribute__((weak));
+extern char D_8009B6E4[] __attribute__((weak));
 extern char D_8009B7A4[] __attribute__((weak));
 extern char D_8009B7DC[] __attribute__((weak));
 extern char D_8009B844[] __attribute__((weak));
+extern char D_8009B854[] __attribute__((weak));
+extern char D_8009B860[] __attribute__((weak));
+extern char D_8009B878[] __attribute__((weak));
+extern char D_8009B8C4[] __attribute__((weak));
+extern char D_8009B8D8[] __attribute__((weak));
+extern char D_8009BA34[] __attribute__((weak));
+extern char D_8009BA48[] __attribute__((weak));
+extern char D_8009BA64[] __attribute__((weak));
 extern char D_8009BA88[] __attribute__((weak));
 extern char D_8009BAAC[] __attribute__((weak));
+extern char D_8009BACC[] __attribute__((weak));
+extern char D_8009BAE4[] __attribute__((weak));
+extern char D_8009BAF8[] __attribute__((weak));
+extern char D_8009BB04[] __attribute__((weak));
+extern char D_8009BB28[] __attribute__((weak));
+extern char D_8009BB84[] __attribute__((weak));
+extern char D_8009BB90[] __attribute__((weak));
+extern char D_8009BB9C[] __attribute__((weak));
+extern char D_8009BBA8[] __attribute__((weak));
+extern char D_8009BBC8[] __attribute__((weak));
+extern char D_8009BBE0[] __attribute__((weak));
+extern char D_8009BBEC[] __attribute__((weak));
 extern char D_8009BBFC[] __attribute__((weak));
 extern char D_8009BC08[] __attribute__((weak));
+extern char D_8009BF28[] __attribute__((weak));
 extern char D_8009C01C[] __attribute__((weak));
 extern char D_8009C09C[] __attribute__((weak));
+extern char D_8009C0DC[] __attribute__((weak));
+extern char D_8009C0E8[] __attribute__((weak));
+extern char D_8009C0F4[] __attribute__((weak));
 extern char D_8009C174[] __attribute__((weak));
 extern char D_8009C254[] __attribute__((weak));
+extern char D_8009C288[] __attribute__((weak));
+extern char D_8009C2C0[] __attribute__((weak));
+extern char D_8009C2E0[] __attribute__((weak));
+extern char D_8009C37C[] __attribute__((weak));
 extern char D_8009C3A8[] __attribute__((weak));
 extern char D_8009C3C4[] __attribute__((weak));
+extern char D_8009C9C4[] __attribute__((weak));
 extern char D_8009CA34[] __attribute__((weak));
 extern char D_8009CA7C[] __attribute__((weak));
 extern char D_8009CABC[] __attribute__((weak));
 extern char D_8009CADC[] __attribute__((weak));
 extern char D_8009CAEC[] __attribute__((weak));
 extern char D_8009CB00[] __attribute__((weak));
+extern char D_8009CB0C[] __attribute__((weak));
+extern char D_8009CB24[] __attribute__((weak));
+extern char D_8009CB38[] __attribute__((weak));
 extern char D_8009CB4C[] __attribute__((weak));
 extern char D_8009CB7C[] __attribute__((weak));
 extern char D_8009CBAC[] __attribute__((weak));
@@ -798,8 +845,12 @@ extern char D_800A5F6C[] __attribute__((weak));
 extern char D_800A5F70[] __attribute__((weak));
 extern char D_800A5F74[] __attribute__((weak));
 extern char D_800A5F78[] __attribute__((weak));
+extern char D_800A603C[] __attribute__((weak));
+extern char D_800A6041[] __attribute__((weak));
 extern char D_800A6042[] __attribute__((weak));
+extern char D_800A6043[] __attribute__((weak));
 extern char D_800A6045[] __attribute__((weak));
+extern char D_800A6048[] __attribute__((weak));
 extern char D_800A6058[] __attribute__((weak));
 extern char D_800A6060[] __attribute__((weak));
 extern char D_800A6064[] __attribute__((weak));
@@ -814,6 +865,9 @@ extern char D_800A6085[] __attribute__((weak));
 extern char D_800A6087[] __attribute__((weak));
 extern char D_800A6088[] __attribute__((weak));
 extern char D_800A608C[] __attribute__((weak));
+extern char D_800A6094[] __attribute__((weak));
+extern char D_800A609C[] __attribute__((weak));
+extern char D_800A60A4[] __attribute__((weak));
 extern char D_800A60BC[] __attribute__((weak));
 extern char D_800A60BE[] __attribute__((weak));
 extern char D_800A85F8[] __attribute__((weak));
@@ -3159,6 +3213,12 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_80010AD8, 0x400u, 0x80010AD8u },
     { D_80010AE8, 0x400u, 0x80010AE8u },
     { D_80010B00, 0x400u, 0x80010B00u },
+    { D_80010BE8, 0x400u, 0x80010BE8u },
+    { D_80010BF4, 0x400u, 0x80010BF4u },
+    { D_80010C04, 0x400u, 0x80010C04u },
+    { D_80010C14, 0x400u, 0x80010C14u },
+    { D_80010C24, 0x400u, 0x80010C24u },
+    { D_80010C34, 0x400u, 0x80010C34u },
     { D_800907EC, 0x400u, 0x800907ECu },
     { D_8009AE40, 0x400u, 0x8009AE40u },
     { D_8009AE58, 0x400u, 0x8009AE58u },
@@ -3173,6 +3233,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009B180, 0x400u, 0x8009B180u },
     { D_8009B18C, 0x400u, 0x8009B18Cu },
     { D_8009B198, 0x400u, 0x8009B198u },
+    { D_8009B1F8, 0x400u, 0x8009B1F8u },
     { D_8009B214, 0x400u, 0x8009B214u },
     { D_8009B228, 0x400u, 0x8009B228u },
     { D_8009B234, 0x400u, 0x8009B234u },
@@ -3182,11 +3243,16 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009B3B4, 0x400u, 0x8009B3B4u },
     { D_8009B3C8, 0x400u, 0x8009B3C8u },
     { D_8009B3D8, 0x400u, 0x8009B3D8u },
+    { D_8009B3EC, 0x400u, 0x8009B3ECu },
+    { D_8009B430, 0x400u, 0x8009B430u },
     { D_8009B43C, 0x400u, 0x8009B43Cu },
     { D_8009B4B4, 0x400u, 0x8009B4B4u },
     { D_8009B4CC, 0x400u, 0x8009B4CCu },
     { D_8009B4DC, 0x400u, 0x8009B4DCu },
     { D_8009B4EC, 0x400u, 0x8009B4ECu },
+    { D_8009B508, 0x400u, 0x8009B508u },
+    { D_8009B524, 0x400u, 0x8009B524u },
+    { D_8009B53C, 0x400u, 0x8009B53Cu },
     { D_8009B54C, 0x400u, 0x8009B54Cu },
     { D_8009B55C, 0x400u, 0x8009B55Cu },
     { D_8009B57C, 0x400u, 0x8009B57Cu },
@@ -3194,30 +3260,65 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009B5BC, 0x400u, 0x8009B5BCu },
     { D_8009B5D4, 0x400u, 0x8009B5D4u },
     { D_8009B5EC, 0x400u, 0x8009B5ECu },
+    { D_8009B634, 0x400u, 0x8009B634u },
+    { D_8009B684, 0x400u, 0x8009B684u },
     { D_8009B6A4, 0x400u, 0x8009B6A4u },
     { D_8009B6B0, 0x400u, 0x8009B6B0u },
     { D_8009B6BC, 0x400u, 0x8009B6BCu },
     { D_8009B6CC, 0x400u, 0x8009B6CCu },
     { D_8009B6D8, 0x400u, 0x8009B6D8u },
+    { D_8009B6E4, 0x400u, 0x8009B6E4u },
     { D_8009B7A4, 0x400u, 0x8009B7A4u },
     { D_8009B7DC, 0x400u, 0x8009B7DCu },
     { D_8009B844, 0x400u, 0x8009B844u },
+    { D_8009B854, 0x400u, 0x8009B854u },
+    { D_8009B860, 0x400u, 0x8009B860u },
+    { D_8009B878, 0x400u, 0x8009B878u },
+    { D_8009B8C4, 0x400u, 0x8009B8C4u },
+    { D_8009B8D8, 0x400u, 0x8009B8D8u },
+    { D_8009BA34, 0x400u, 0x8009BA34u },
+    { D_8009BA48, 0x400u, 0x8009BA48u },
+    { D_8009BA64, 0x400u, 0x8009BA64u },
     { D_8009BA88, 0x400u, 0x8009BA88u },
     { D_8009BAAC, 0x400u, 0x8009BAACu },
+    { D_8009BACC, 0x400u, 0x8009BACCu },
+    { D_8009BAE4, 0x400u, 0x8009BAE4u },
+    { D_8009BAF8, 0x400u, 0x8009BAF8u },
+    { D_8009BB04, 0x400u, 0x8009BB04u },
+    { D_8009BB28, 0x400u, 0x8009BB28u },
+    { D_8009BB84, 0x400u, 0x8009BB84u },
+    { D_8009BB90, 0x400u, 0x8009BB90u },
+    { D_8009BB9C, 0x400u, 0x8009BB9Cu },
+    { D_8009BBA8, 0x400u, 0x8009BBA8u },
+    { D_8009BBC8, 0x400u, 0x8009BBC8u },
+    { D_8009BBE0, 0x400u, 0x8009BBE0u },
+    { D_8009BBEC, 0x400u, 0x8009BBECu },
     { D_8009BBFC, 0x400u, 0x8009BBFCu },
     { D_8009BC08, 0x400u, 0x8009BC08u },
+    { D_8009BF28, 0x400u, 0x8009BF28u },
     { D_8009C01C, 0x400u, 0x8009C01Cu },
     { D_8009C09C, 0x400u, 0x8009C09Cu },
+    { D_8009C0DC, 0x400u, 0x8009C0DCu },
+    { D_8009C0E8, 0x400u, 0x8009C0E8u },
+    { D_8009C0F4, 0x400u, 0x8009C0F4u },
     { D_8009C174, 0x400u, 0x8009C174u },
     { D_8009C254, 0x400u, 0x8009C254u },
+    { D_8009C288, 0x400u, 0x8009C288u },
+    { D_8009C2C0, 0x400u, 0x8009C2C0u },
+    { D_8009C2E0, 0x400u, 0x8009C2E0u },
+    { D_8009C37C, 0x400u, 0x8009C37Cu },
     { D_8009C3A8, 0x400u, 0x8009C3A8u },
     { D_8009C3C4, 0x400u, 0x8009C3C4u },
+    { D_8009C9C4, 0x400u, 0x8009C9C4u },
     { D_8009CA34, 0x400u, 0x8009CA34u },
     { D_8009CA7C, 0x400u, 0x8009CA7Cu },
     { D_8009CABC, 0x400u, 0x8009CABCu },
     { D_8009CADC, 0x400u, 0x8009CADCu },
     { D_8009CAEC, 0x400u, 0x8009CAECu },
     { D_8009CB00, 0x400u, 0x8009CB00u },
+    { D_8009CB0C, 0x400u, 0x8009CB0Cu },
+    { D_8009CB24, 0x400u, 0x8009CB24u },
+    { D_8009CB38, 0x400u, 0x8009CB38u },
     { D_8009CB4C, 0x400u, 0x8009CB4Cu },
     { D_8009CB7C, 0x400u, 0x8009CB7Cu },
     { D_8009CBAC, 0x400u, 0x8009CBACu },
@@ -3638,8 +3739,12 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A5F70, 0x400u, 0x800A5F70u },
     { D_800A5F74, 0x400u, 0x800A5F74u },
     { D_800A5F78, 0x400u, 0x800A5F78u },
+    { D_800A603C, 0x400u, 0x800A603Cu },
+    { D_800A6041, 0x400u, 0x800A6041u },
     { D_800A6042, 0x400u, 0x800A6042u },
+    { D_800A6043, 0x400u, 0x800A6043u },
     { D_800A6045, 0x400u, 0x800A6045u },
+    { D_800A6048, 0x400u, 0x800A6048u },
     { D_800A6058, 0x400u, 0x800A6058u },
     { D_800A6060, 0x400u, 0x800A6060u },
     { D_800A6064, 0x400u, 0x800A6064u },
@@ -3654,6 +3759,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A6087, 0x400u, 0x800A6087u },
     { D_800A6088, 0x400u, 0x800A6088u },
     { D_800A608C, 0x400u, 0x800A608Cu },
+    { D_800A6094, 0x400u, 0x800A6094u },
+    { D_800A609C, 0x400u, 0x800A609Cu },
+    { D_800A60A4, 0x400u, 0x800A60A4u },
     { D_800A60BC, 0x400u, 0x800A60BCu },
     { D_800A60BE, 0x400u, 0x800A60BEu },
     { D_800A85F8, 0x400u, 0x800A85F8u },
@@ -5684,4 +5792,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2838;
+unsigned int g_port_addrmap_len = 2892;

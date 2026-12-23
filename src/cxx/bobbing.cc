@@ -4,10 +4,10 @@
 #include "game.hh"
 #include "events.hh"
 #include "object.hh"
-extern "C" { extern s16 D_8009B684[16]; }
+extern "C" { extern s16 bobSteps[16] asm("D_8009B684"); }
 void TextBox::Tick() {
     if (g_pGameState->frame & 1) {
-        y += D_8009B684[step];
+        y += bobSteps[step];
         back->y = y;
         if (++step >= 16) step = 0;
     }

@@ -3,7 +3,7 @@
  */
 #include "game.hh"
 #include "password.hh"
-extern "C" u8 D_800A5980[];
+extern "C" u8 mostOfEach[] asm("D_800A5980");
 u8 PlayerState::ReadPassword(u8 *buttons, u8 n) {
     u8 code[12];
     u8 item[8];
@@ -23,7 +23,7 @@ u8 PlayerState::ReadPassword(u8 *buttons, u8 n) {
             at++;
         }
     }
-    for (u8 i = 0; i < 8; i++) if (item[i] > D_800A5980[i]) return 0;
+    for (u8 i = 0; i < 8; i++) if (item[i] > mostOfEach[i]) return 0;
     u8 level = item[0];
     if (level < 13 && item[5]) return 0;
     if (level < 10 && item[4]) return 0;

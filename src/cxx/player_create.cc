@@ -12,7 +12,7 @@
  */
 #include "player.hh"
 #include "player_parts.hh"
-extern "C" { extern u32 D_8009C174[]; void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); }
+extern "C" { extern u32 playerSprites[] asm("D_8009C174"); void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); }
 /* Names for the callbacks the constructor installs. */
 struct NewPlayer : Entity {
     void Draw() asm("ApplyEntityPositionUpdate");
@@ -21,7 +21,7 @@ struct NewPlayer : Entity {
     void Hide() asm("PlayerState_HideAndClearBounce");
     void Fall() asm("PlayerStateInit_Fall");
 };
-Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px, py) {
+Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8, px, py) {
     allocSize = 0x3E8;
     pInput = p;
     soundHandle = -1;

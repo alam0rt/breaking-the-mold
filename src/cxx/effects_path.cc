@@ -35,11 +35,11 @@ Ribbon::Ribbon(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, 
 }
 inline RopeBack::RopeBack(s16 z) : PlainObject(z) { }
 
-extern "C" { extern u32 D_8009B144[]; }
+extern "C" { extern u32 pathSprites[] asm("D_8009B144"); }
 /* A sprite whose first picture carries one of these two events hangs as a rope;
  * the rest are ribbons. */
 void PathEntity::MakeStrip() {
-    SpriteRef s(D_8009B144[def->look]);
+    SpriteRef s(pathSprites[def->look]);
     s16 w = (u16)(s.Size().x + 3) & 0xFFFC;
     Frame *first = s.frames;
     if (s.frames->event == 0x180104 || s.frames->event == 0x1498810C) {

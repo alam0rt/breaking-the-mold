@@ -13,7 +13,7 @@
 #include "results.hh"
 
 extern "C" {
-extern "C" Point D_8009CB7C[12];
+extern "C" Point letterPlaces[12] asm("D_8009CB7C");
 }
 
 ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity(0xE4AC9451, 2000, x, y, 0) {
@@ -77,7 +77,7 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
         g_pPlayerState->MakePassword(code, &letterCount);
         lettersShown = 0;
         for (u8 i = 0; i < 12; i++) {
-            letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 2000, D_8009CB7C[i].x, D_8009CB7C[i].y, 0);
+            letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 2000, letterPlaces[i].x, letterPlaces[i].y, 0);
             letters[i]->SetXform(&Placed::FixedX);
             letters[i]->SetYform(&Placed::FixedY);
             g_pGameState->Add(letters[i]);

@@ -19,6 +19,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "shot.hh"
+#include "pad.hh"
 
 
 u32 finnSprites[] asm("D_8009CAEC") = {
@@ -107,10 +108,10 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 0x2710, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 0x2710, 1));
             pos.x = x;
             pos.y = y - 0x32;
-            LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+            LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
             g_pGameState->SendToSubject(4, 0x1019, 1, this);
@@ -143,9 +144,9 @@ void Finn::Move() {
 
 void Finn::Steer() {
     TileAt(x, y);
-    if (input->held & 0x8000) velX += -0x20000;
-    else if (input->held & 0x2000) velX += 0x20000;
-    if (input->pressed & 0xF0) SetState((TickFn)&Finn::Jump);
+    if (input->held & PADLleft) velX += -0x20000;
+    else if (input->held & PADLright) velX += 0x20000;
+    if (input->pressed & PADRany) SetState((TickFn)&Finn::Jump);
 }
 
 void Finn::Drive() {

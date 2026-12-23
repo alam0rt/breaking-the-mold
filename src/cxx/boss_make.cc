@@ -49,11 +49,11 @@
 extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 
 extern "C" {
-extern "C" u32 D_8009BA64[], D_8009BAE4[], D_8009BA48[], D_8009BA88[], D_8009BAAC[], D_8009BACC[];
-extern "C" Point D_8009B860[], D_8009BBA8[], D_8009BB04[];
+extern "C" u32 glennSprites[] asm("D_8009BA64"), kloggSprites[] asm("D_8009BAE4"), mageSprites[] asm("D_8009BA48"), shrineySprites[] asm("D_8009BA88"), joeSprites[] asm("D_8009BAAC"), staffSprites[] asm("D_8009BACC");
+extern "C" Point skullPlaces[] asm("D_8009B860"), kloggBlastPlaces[] asm("D_8009BBA8"), glennBlastPlaces[] asm("D_8009BB04");
 }
 
-Staff::Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
+Staff::Staff(s16 px, s16 py) : Entity(staffSprites, 0x3D4, px, py) {
     allocSize = 0x447;
     homeX = px;
     homeY = py;
@@ -81,7 +81,7 @@ void Shield::Tick() {
     }
     Update();
 }
-MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
+MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, mageSprites) {
     voice = -1;
     g_pPlayerState->bossHP = 5;
     g_pGameState->Add(new BossBar(SPR_BOSS_WIZARD_POINTER, 0));
@@ -94,7 +94,7 @@ MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
     held = 0;
     StandOnFloor();
     for (s16 i = 0; i < 6; i++) {
-        skulls[i] = new RingPlatform(SPR_PLATFORM_BALL_C, x + D_8009B860[i].x, y + D_8009B860[i].y, this, i);
+        skulls[i] = new RingPlatform(SPR_PLATFORM_BALL_C, x + skullPlaces[i].x, y + skullPlaces[i].y, this, i);
         g_pGameState->Add(skulls[i]);
         g_pGameState->AddSolid(skulls[i]);
     }
@@ -131,7 +131,7 @@ void BossBar::Tick() {
     Update();
 }
 
-GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, D_8009BA64) {
+GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, glennSprites) {
     g_pPlayerState->bossHP = 5;
     g_pGameState->Add(new BossBar(SPR_BOSS_YNT_POINTER, 0));
     level = spawn->group;
@@ -142,7 +142,7 @@ GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, D_8009BA64) {
     SetState((TickFn)&GlennYntis::Idle);
 }
 
-ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, D_8009BA88) {
+ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, shrineySprites) {
     g_pPlayerState->bossHP = 3;
     g_pGameState->Add(new BossBar(SPR_SHRINEY_GUARD_BASE, -4));
     x = WorldX();
@@ -162,7 +162,7 @@ ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, D_8009BA88) {
     open = 1;
 }
 
-JoeHeadJoe::JoeHeadJoe(SpawnDef *s) : Enemy(s, D_8009BAAC) {
+JoeHeadJoe::JoeHeadJoe(SpawnDef *s) : Enemy(s, joeSprites) {
     g_pPlayerState->bossHP = 5;
     g_pGameState->Add(new BossBar(SPR_BOSS_JOEHEAD_POINTER, 0));
     voice = -1;
@@ -258,13 +258,13 @@ s32 Klogg::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 9000, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             break;
         }
         case 0xE1C40AD: {
             Point pos;
-            pos.x = x + D_8009BBA8[piece].x;
-            pos.y = y + D_8009BBA8[piece].y;
+            pos.x = x + kloggBlastPlaces[piece].x;
+            pos.y = y + kloggBlastPlaces[piece].y;
             PIECE(SPR_BOSS_KLOGG_PIECE_02);
             PIECE(SPR_BOSS_KLOGG_PIECE_03);
             PIECE(SPR_BOSS_KLOGG_PIECE_04);
@@ -282,7 +282,7 @@ s32 Klogg::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             g_pGameState->Add(new Particle(SPR_BOSS_KLOGG_PIECE_BIG, pos, flipX, baseScaleX, 0x3D4, 0));
         }
         case 0xC44CB02:
-            Burst(D_8009BBA8[piece].x, D_8009BBA8[piece].y);
+            Burst(kloggBlastPlaces[piece].x, kloggBlastPlaces[piece].y);
             piece++;
             break;
         case 0x46384180:
@@ -302,22 +302,22 @@ s32 GlennYntis::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
     case EV_ANIM_CUE:
         switch (arg) {
         case 0xC44CB02:
-            Explode(D_8009BB04[piece].x, D_8009BB04[piece].y);
+            Explode(glennBlastPlaces[piece].x, glennBlastPlaces[piece].y);
             piece++;
             break;
         case 0x80CA433: {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 9000, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             break;
         }
         case 0x6284680:
         case 0x629C680:
         case 0x62AC680: {
             Point pos;
-            pos.x = x + D_8009BB04[piece].x;
-            pos.y = y + D_8009BB04[piece].y;
+            pos.x = x + glennBlastPlaces[piece].x;
+            pos.y = y + glennBlastPlaces[piece].y;
             PIECE(SPR_BOSS_YNT_PIECE_01);
             PIECE(SPR_BOSS_YNT_PIECE_02);
             PIECE(SPR_BOSS_YNT_PIECE_03);
@@ -340,7 +340,7 @@ s32 GlennYntis::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
     return 0;
 }
 
-Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
+Klogg::Klogg(SpawnDef *s) : Entity(kloggSprites, 0x3CA, s->x, s->y) {
     allocSize = 900;
     spawn = s;
     g_pPlayerState->bossHP = 5;

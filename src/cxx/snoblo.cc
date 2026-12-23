@@ -14,10 +14,10 @@
 #include "game.hh"
 #include "enemy.hh"
 extern "C" {
-extern u32 D_8009B508[];
+extern u32 snoBloSprites[] asm("D_8009B508");
 }
 inline Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
-SnoBlo::SnoBlo(SpawnDef *s) : Enemy(s, D_8009B508) {
+SnoBlo::SnoBlo(SpawnDef *s) : Enemy(s, snoBloSprites) {
     hasDebris = 1;
     frozen = 0;
     switch (spawn->type) {

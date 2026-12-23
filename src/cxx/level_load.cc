@@ -28,12 +28,12 @@
 
 
 extern "C" {
-extern "C" Pad *D_800A5964;
-extern "C" void *D_800A595C;
+extern "C" Pad *player1Pad asm("D_800A5964");
+extern "C" void *spriteTable asm("D_800A595C");
 extern u16 jumpWith[] asm("D_800A596C"), shootWith[] asm("D_800A596E"), runWith[] asm("D_800A5970");
-extern "C" char D_800A608C[], D_800A6094[], D_800A609C[];
-extern "C" u8 D_8009D5F8[];
-s32 D_800A60A4 = 0;                         /* which menu background comes next */
+extern "C" char secondEndingId[] asm("D_800A608C"), introId[] asm("D_800A6094"), creditsId[] asm("D_800A609C");
+extern "C" u8 objectMakers[] asm("D_8009D5F8");
+s32 nextBackground asm("D_800A60A4") = 0;                         /* which menu background comes next */
 s32 strcmp(const char *a, const char *b);
 void srand(u32 seed);
 void FntLoad(s32 x, s32 y);
@@ -96,16 +96,16 @@ u8 GameState::LoadLevel(u8 stage) {
                 }
                 break;
             case 1:
-                if (strcmp(level.Movie(), D_800A608C) == 0 && g_pPlayerState->swirlyQTotal < 48) break;
+                if (strcmp(level.Movie(), secondEndingId) == 0 && g_pPlayerState->swirlyQTotal < 48) break;
                 if (PlayMovieFromCD(level.MoviePath(), level.MovieReserved(), level.MovieSectors(), buffer)) break;
-                if (strcmp(level.StepId(), D_800A6094) != 0) break;
+                if (strcmp(level.StepId(), introId) != 0) break;
                 level.Advance();
                 level.Advance();
                 level.Advance();
                 break;
             case 2:
                 if (PlayMovieFromBLBSectors(level.Sector(), level.Sectors(), buffer)) break;
-                if (strcmp(level.StepId(), D_800A609C) != 0) break;
+                if (strcmp(level.StepId(), creditsId) != 0) break;
                 level.Advance();
                 break;
             }
@@ -115,14 +115,14 @@ u8 GameState::LoadLevel(u8 stage) {
     }
     /* The menu's title page takes turns between three backgrounds. */
     if (level.Level() == 0 && stage == 1) {
-        s32 turn = D_800A60A4;
+        s32 turn = nextBackground;
         if (turn == 4) {
             stage = 5;
-            D_800A60A4 = 0;
+            nextBackground = 0;
         } else {
             if (turn == 0 || turn == 2) stage = 1;
             else stage = 6;
-            D_800A60A4 = turn + 1;
+            nextBackground = turn + 1;
         }
     }
     level.LoadStage(stage, 1);
@@ -234,7 +234,7 @@ u8 GameState::StartLevel(u8 stage) {
     worldFrozen = 0;
     frame = 0;
     FreeLists();
-    FreeAllLayerRenderSlots(D_800A595C);
+    FreeAllLayerRenderSlots(spriteTable);
     SCREEN->nextCell = 0;
     g_pPlayerState->LeaveLevel();
     if (stage >= 98) g_pPlayerState->NoSwirlyQs();
@@ -249,7 +249,7 @@ u8 GameState::StartLevel(u8 stage) {
     ForgetShownPaths();
     SetTick((TickFn)&GameState::Tick);
     RenumberObjects();
-    makers = (MakeFn *)D_8009D5F8;
+    makers = (MakeFn *)objectMakers;
     makerCount = 121;
     StartCDAudioForLevel(this->level.Level(), this->level.Stage());
     if (demo) {
@@ -294,7 +294,7 @@ void GameState::MakePlayer() {
     if (level.Flags() & LEVEL_FINN) {
         look.x = 0;
         look.y = -80;
-        e = new Finn(D_800A5964, spawnPoint.x, spawnPoint.y);
+        e = new Finn(player1Pad, spawnPoint.x, spawnPoint.y);
         ((Finn *)e)->input = pad;
         lead.x = 0;
         lead.y = 0;
@@ -304,14 +304,14 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_MENU) {
         look.x = 0;
         look.y = 0;
-        e = new OptionsMenu(D_800A5964, password, menuStage);
+        e = new OptionsMenu(player1Pad, password, menuStage);
         ((OptionsMenu *)e)->pad = pad;
         player = e;
         PlaceCamera(0, 0);
     } else if (level.Flags() & LEVEL_RESULTS) {
         look.x = 0;
         look.y = 0;
-        e = new ResultsScreen(D_800A5964, bossPlayer);
+        e = new ResultsScreen(player1Pad, bossPlayer);
         ((ResultsScreen *)e)->pad = pad;
         lead.x = 0;
         lead.y = 0;
@@ -321,14 +321,14 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_RUNN) {
         look.x = 40;
         look.y = -48;
-        e = new Runn(D_800A5964, spawnPoint.x, spawnPoint.y);
+        e = new Runn(player1Pad, spawnPoint.x, spawnPoint.y);
         ((Runn *)e)->input = pad;
         player = e;
         PlaceCamera(0, 0);
     } else if (level.Flags() & LEVEL_SOAR) {
         look.x = 40;
         look.y = -96;
-        e = new Soar(D_800A5964, spawnPoint.x, spawnPoint.y - 0x80);
+        e = new Soar(player1Pad, spawnPoint.x, spawnPoint.y - 0x80);
         ((Soar *)e)->input = pad;
         player = e;
         Add(new TeleporterOut(spawnPoint.x, spawnPoint.y - 0x80, 0xA000));
@@ -336,7 +336,7 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_GLIDE) {
         look.x = 0;
         look.y = 0;
-        e = new Glide(D_800A5964, spawnPoint.x, spawnPoint.y);
+        e = new Glide(player1Pad, spawnPoint.x, spawnPoint.y);
         ((Glide *)e)->input = pad;
         lead.x = 0;
         lead.y = 0;
@@ -346,7 +346,7 @@ void GameState::MakePlayer() {
     } else {
         look.x = 40;
         look.y = -48;
-        e = new Player(D_800A5964, spawnPoint.x, spawnPoint.y, (level.Flags() & LEVEL_NO_TELEPORTER) == 0);
+        e = new Player(player1Pad, spawnPoint.x, spawnPoint.y, (level.Flags() & LEVEL_NO_TELEPORTER) == 0);
         ((Player *)e)->pInput = pad;
         player = e;
         if (!resumed && !(level.Flags() & LEVEL_NO_TELEPORTER)) {
@@ -377,7 +377,7 @@ static inline void BackToTitle(GameState *gs) {
 void GameState::Tick() {
     if (pauseTimer) {
         if (--pauseTimer == 0 && unpauseAtZero) Unpause();
-    } else if (pad->pressed & 0x800) {
+    } else if (pad->pressed & PADstart) {
         if (paused) {
             u8 choice = hud->Choose();
             if (choice == 1) StartUnpause();
@@ -388,16 +388,16 @@ void GameState::Tick() {
             Pause();
         }
     } else if (paused) {
-        if ((pad->pressed & 0x1000) || (pad->pressed & 0x4000)) {
+        if ((pad->pressed & PADLup) || (pad->pressed & PADLdown)) {
             hud->MoveChoice();
-        } else if (pad->pressed & 0x40) {
+        } else if (pad->pressed & PADRdown) {
             u8 choice = hud->Choose();
             if (choice == 1) StartUnpause();
             else if (choice == 2) QuitLevel();
         }
-        if (!(pad->pressed & 0x40) && CheckCodes()) StartUnpause();
+        if (!(pad->pressed & PADRdown) && CheckCodes()) StartUnpause();
     }
-    if (frozen && !(pad->pressed & 0x800) && CheckCodes()) {
+    if (frozen && !(pad->pressed & PADstart) && CheckCodes()) {
         if (frozen) frozen = 0;
         else StartUnpause();
     }

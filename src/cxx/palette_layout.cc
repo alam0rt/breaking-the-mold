@@ -2,7 +2,7 @@
  * Laying out the palette blocks, and the rest of video memory after them.
  */
 #include "screen.hh"
-extern "C" PaletteBlock D_8009AE40[3];
+extern "C" PaletteBlock paletteBlocks[3] asm("D_8009AE40");
 void Screen::SetTexturePages(u8 upper, u8 lower) {
     u8 n = 0;
     s16 y = 0xF0;
@@ -12,7 +12,7 @@ void Screen::SetTexturePages(u8 upper, u8 lower) {
     rowsSmall = 0;
     for (u8 i = 0; i < upper; i++) {
         for (u8 j = 0; j < 3; j++) {
-            palettes[n] = D_8009AE40[j];
+            palettes[n] = paletteBlocks[j];
             palettes[n].at.y = y;
             n++;
         }
@@ -21,7 +21,7 @@ void Screen::SetTexturePages(u8 upper, u8 lower) {
     y = 0x1F0;
     for (u8 i = 0; i < lower; i++) {
         for (u8 j = 0; j < 3; j++) {
-            palettes[n] = D_8009AE40[j];
+            palettes[n] = paletteBlocks[j];
             palettes[n].at.y = y;
             n++;
         }

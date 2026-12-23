@@ -19,6 +19,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"
+#include "pad.hh"
 
 
 u32 glideSprites[] asm("D_8009CA34") = { GLIDE_HEADINGS, SPR_SUB_DIE, 0 };
@@ -239,11 +240,11 @@ void Glide::Move() {
 }
 
 void Glide::Steer() {
-    if (input->held & 0x2000) {
+    if (input->held & PADLright) {
         turning = 1;
         turn += 0x10;
         if (turn > 0x40) turn = 0x40;
-    } else if (input->held & 0x8000) {
+    } else if (input->held & PADLleft) {
         turning = 1;
         turn -= 0x10;
         if (turn < -0x40) turn = -0x40;
@@ -293,7 +294,7 @@ void Glide::Die() {
     Point pos;
     pos.x = x;
     pos.y = y;
-    LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+    LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
     flash->ctx->blend = 3;
     g_pGameState->AddSprite(flash);
     g_pGameState->Add(new Particle(SPR_FX_WATER_BUBBLE_EXPLODE, pos, 0, 0x10000, 0x3D4, 0));

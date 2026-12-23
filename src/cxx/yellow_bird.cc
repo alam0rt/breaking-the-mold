@@ -10,8 +10,8 @@
 #include "player.hh"
 #include "asset_names.hh"
 #include "player_parts.hh"
-extern "C" { extern u32 D_8009C3C4[]; }
-PlayerBird::PlayerBird(Player *p) : Entity(D_8009C3C4, 0x3E7, 0, 0) {
+extern "C" { extern u32 yellowBirdSprites[] asm("D_8009C3C4"); }
+PlayerBird::PlayerBird(Player *p) : Entity(yellowBirdSprites, 0x3E7, 0, 0) {
     show = 1;
     shown = 1;
     owner = p;

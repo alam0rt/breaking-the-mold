@@ -10,6 +10,7 @@
 #define PADRright 0x0020                    /* circle */
 #define PADRdown  0x0040                    /* cross */
 #define PADRleft  0x0080                    /* square */
+#define PADRany   0x00F0                    /* ours: any of these four */
 #define PADL1     0x0004
 #define PADL2     0x0001
 #define PADR1     0x0008

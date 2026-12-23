@@ -109,16 +109,16 @@ void ProcessDebugMenuInput() {
         FntPrint(g_DebugMenuNewlineStr);
     }
     if (!(g_pGameState->frame & 3)) {
-        if (g_pCurrentInputState->held & 0x1000) {
+        if (g_pCurrentInputState->held & PADLup) {
             if (g_DebugMenuCursor) g_DebugMenuCursor--;
             if (g_DebugMenuCursor < g_DebugMenuScrollTop) g_DebugMenuScrollTop = g_DebugMenuCursor;
         }
-        if (g_pCurrentInputState->held & 0x4000) {
+        if (g_pCurrentInputState->held & PADLdown) {
             if (g_DebugMenuCursor < g_TotalMenuItems - 1) g_DebugMenuCursor++;
             if (g_DebugMenuScrollTop < g_DebugMenuCursor - 19) g_DebugMenuScrollTop = g_DebugMenuCursor - 19;
         }
     }
-    if (g_pCurrentInputState->pressed & 0x40) {
+    if (g_pCurrentInputState->pressed & PADRdown) {
         u16 cur = g_DebugMenuCursor;
         u8 pick = cur;
         g_GameFlags &= ~0x80;

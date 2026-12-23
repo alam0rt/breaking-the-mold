@@ -23,7 +23,7 @@
 #include "platform.hh"
 #define Apart(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
 extern "C" {
-extern Point D_8009C0F4[];
+extern Point ringPoints[] asm("D_8009C0F4");
 void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, s16 count, u8 closed);
 
 /* How long a closed path is, on the longer axis of each leg. */
@@ -159,7 +159,7 @@ RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platfor
     SetRender((TickFn)&RingPlatform::Move);
     index = i;
     *(volatile s16 *)&count = 32;           /* the original reads it back */
-    points = D_8009C0F4;
+    points = ringPoints;
     home.x = x;
     home.y = y;
     active = 0;

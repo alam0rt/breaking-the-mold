@@ -49,7 +49,7 @@
 
 extern "C" {
 void memset_entrypoint(void *p, s32 size, s32 value);
-extern "C" u32 D_8009B144[];
+extern "C" u32 pathSprites[] asm("D_8009B144");
 }
 
 Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : Entity(sprite, z, pos.x, pos.y, flag) {
@@ -384,7 +384,7 @@ PathEntity::PathEntity(PathDef *d) : Entity(1100) {
     MakeStrip();
     x = def->at.x;
     y = def->at.y;
-    Entity::SetSprite(D_8009B144[def->look], 1);
+    Entity::SetSprite(pathSprites[def->look], 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
         ctx->shaded = 1;

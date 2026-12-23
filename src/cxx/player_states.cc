@@ -28,7 +28,7 @@
 #include "events.hh"
 #include "player_parts.hh"
 extern "C" {
-extern "C" Point D_8009C2E0[];
+extern "C" Point glowPlaces[] asm("D_8009C2E0");
 }
 static inline u8 Wall(u8 tile) { return tile == 0x65; }
 void Player::HitTile(u8 tile) {
@@ -129,15 +129,15 @@ void Player::PoleMoveInput() {
         u8 tile = TileAt(x, y - 0x40);
         IsLethal(&tile);
         if (!Wall(tile)) {
-            if (pInput->held & 0x8000) SetFlipX(1);
-            else if (pInput->held & 0x2000) SetFlipX(0);
+            if (pInput->held & PADLleft) SetFlipX(1);
+            else if (pInput->held & PADLright) SetFlipX(0);
             SetState((TickFn)&Player::JumpOffPole);
         }
-    } else if (!(pInput->held & 0x5000)) {
+    } else if (!(pInput->held & (PADLup | PADLdown))) {
         SetState((TickFn)&Player::PoleStop);
-    } else if (pInput->pressed & 0x8000) {
+    } else if (pInput->pressed & PADLleft) {
         g_pGameState->lookBehind = !flipX;
-    } else if (pInput->pressed & 0x2000) {
+    } else if (pInput->pressed & PADLright) {
         g_pGameState->lookBehind = flipX;
     }
 }
@@ -254,10 +254,10 @@ void Player::ContinueShootDucking() {
 }
 void Player::ShowGlow() {
     Point pos;
-    pos.x = D_8009C2E0[glowStep].x;
+    pos.x = glowPlaces[glowStep].x;
     if (flipX) pos.x = -pos.x;
     pos.x += x;
-    pos.y = y + D_8009C2E0[glowStep].y;
+    pos.y = y + glowPlaces[glowStep].y;
     Particle *glow = new Particle(SPR_FX_UNIVERSE_ENEMA_GLOW, pos, flipX, scaleX, 0x3D4, 0);
     glow->ctx->SetBlend(1);
     g_pGameState->Add(glow);

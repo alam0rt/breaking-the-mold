@@ -6,7 +6,7 @@
 #include "game.hh"
 #include "pickup.hh"
 extern "C" {
-extern u8 D_8009B1F8[];
+extern u8 presentTypes[] asm("D_8009B1F8");
 }
 void PresentBall::Open() {
     spawn->flags |= 2;
@@ -25,7 +25,7 @@ void PresentBall::Open() {
         r->b = wy + 0x20;
         d->flags = 0;
         if ((u32)spawn->group >= 0x1A) spawn->group = 7;
-        d->type = D_8009B1F8[spawn->group];
+        d->type = presentTypes[spawn->group];
         g_pGameState->AddDef(d);
     }
 }

@@ -5,8 +5,9 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "results.hh"
+#include "pad.hh"
 extern "C" {
-extern "C" char D_800A603C[];
+extern "C" char secondEnding[] asm("D_800A603C");
 }
 void ResultsScreen::Reveal() {
     if ((g_pGameState->frame & 3) == 0) {
@@ -26,10 +27,10 @@ void ResultsScreen::Tick() {
     u8 restart = 0;
     u8 secret = 0;
     if (delay) delay--;
-    if (pad->pressed & 0x800) {
+    if (pad->pressed & PADstart) {
         if (done) restart = 1;
         else Skip();
-    } else if ((pad->pressed & 0x10) && ending && g_pPlayerState->swirlyQTotal >= 48) {
+    } else if ((pad->pressed & PADRup) && ending && g_pPlayerState->swirlyQTotal >= 48) {
         if (done) {
             restart = 0;
             secret = 1;
@@ -40,7 +41,7 @@ void ResultsScreen::Tick() {
             g_pGameState->nextLevel = 99;
             if (ending) g_pPlayerState->Reset();
         } else if (secret) {
-            g_pGameState->level.SeekMovie(D_800A603C);
+            g_pGameState->level.SeekMovie(secondEnding);
             g_pGameState->nextLevel = 99;
         }
     }

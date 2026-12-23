@@ -27,8 +27,8 @@
 #include "shot.hh"
 #include "pickup.hh"
 extern "C" {
-extern "C" u32 D_8009B234[];
-extern "C" Point D_8009B240[];
+extern "C" u32 presentSprites[] asm("D_8009B234");
+extern "C" Point flyToHud[] asm("D_8009B240");
 }
 static inline s32 Low(s32 v) { return v - 24; }
 inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
@@ -48,9 +48,9 @@ void Pickup::Fly() {
     if (step > 0x20) g_pGameState->Send(EV_REMOVE, 0, this);
     else {
         s16 dx = to.x - from.x;
-        x = from.x + ((-D_8009B240[step].x * dx) >> 7);
+        x = from.x + ((-flyToHud[step].x * dx) >> 7);
         s16 dy = to.y - from.y;
-        y = from.y + ((-D_8009B240[step].y * dy) >> 7);
+        y = from.y + ((-flyToHud[step].y * dy) >> 7);
         step++;
     }
 }
@@ -125,7 +125,7 @@ void HaloPickup::Tick() {
     }
 }
 
-PresentBall::PresentBall(SpawnDef *s) : Pickup(s, D_8009B234, 1) {
+PresentBall::PresentBall(SpawnDef *s) : Pickup(s, presentSprites, 1) {
     allocSize = 0x454;
     SetTick((TickFn)&PresentBall::Tick);
     SetEvent((EventFn)&PresentBall::OnEvent);

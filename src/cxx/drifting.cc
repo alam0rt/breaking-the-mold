@@ -17,10 +17,10 @@ void PathHazard::Follow() {
     if (along >> 3 == count - 1) g_pGameState->Send(EV_REMOVE, 0, this);
     u32 zone; s32 arg;
     if (g_pGameState->FindZone(WorldX(), WorldY(), &zone, &arg) && zone == 0x2B) {
-        if (!p10C) {
+        if (!dropped) {
             Play(FX_SKULL_BOMBER_DROP);
             g_pGameState->Add(new FallShot(x, y, 5));
-            p10C = 1;
+            dropped = 1;
         }
-    } else p10C = 0;
+    } else dropped = 0;
 }

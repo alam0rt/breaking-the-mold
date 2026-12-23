@@ -55,10 +55,10 @@ void Player::DebugInput() {
     s32 step = 4;
     if (pInput->held & runButton) step = 0x10;
     else if (pInput->held & jumpButton) step = 1;
-    if (pInput->held & 0x8000) x -= Unscale(step, PlainScaleX());
-    else if (pInput->held & 0x2000) x += Unscale(step, PlainScaleX());
-    if (pInput->held & 0x1000) y -= Unscale(step, PlainScaleY());
-    else if (pInput->held & 0x4000) y += Unscale(step, PlainScaleY());
+    if (pInput->held & PADLleft) x -= Unscale(step, PlainScaleX());
+    else if (pInput->held & PADLright) x += Unscale(step, PlainScaleX());
+    if (pInput->held & PADLup) y -= Unscale(step, PlainScaleY());
+    else if (pInput->held & PADLdown) y += Unscale(step, PlainScaleY());
     g_pGameState->PlaceCamera(0, 0);
     FntPrint(fmtS, g_pGameState->level.Id());
     FntPrint(fmtPos, g_pGameState->StageIndex(), WorldX() >> 4, WorldY() >> 4);
@@ -387,12 +387,12 @@ void Player::AirMove() {
             ShowDust(1);
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::LandFromRide);
-        } else if (pInput->held & 0x2000) {
+        } else if (pInput->held & PADLright) {
             ShowDust(1);
             flipX = 0;
             if (isShooting) SetState((TickFn)&Player::ContinueShootRunning);
             else SetState((TickFn)&Player::Run);
-        } else if (pInput->held & 0x8000) {
+        } else if (pInput->held & PADLleft) {
             ShowDust(1);
             flipX = 1;
             if (isShooting) SetState((TickFn)&Player::ContinueShootRunning);

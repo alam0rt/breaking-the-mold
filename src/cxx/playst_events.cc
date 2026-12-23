@@ -225,8 +225,8 @@ struct EnemaRing : Entity { s16 life; u8 p102[0xE]; EnemaRing(Point pos, s32 sca
 struct TrailTint { s16 r, g, b; };
 
 extern "C" {
-extern TrailTint D_8009C37C[];
-extern u32 D_8009C2C0[];
+extern TrailTint trailTints[] asm("D_8009C37C");
+extern u32 enemaFlash[] asm("D_8009C2C0");
 }
 
 
@@ -295,7 +295,7 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 s16 side = 0x10;
                 if (flipX) side = -0x10;
                 g_pGameState->AddTicking(new EnemaTrail(ToWorldX(x + side), ToWorldY(y - 0x97),
-                    D_8009C37C[trailStep].r, D_8009C37C[trailStep].g, D_8009C37C[trailStep].b));
+                    trailTints[trailStep].r, trailTints[trailStep].g, trailTints[trailStep].b));
             }
             trailStep++;
             break;
@@ -323,24 +323,24 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 if (arg == 0x94422814) puff->rotation = flipX ? 0xE00 : 0x200;
                 g_pGameState->Add(puff);
             }
-            FLASH(D_8009C2C0);
+            FLASH(enemaFlash);
             break;
         case 0x080CA433:
         case 0x12820D34:
-            FLASH(D_8009C288);
+            FLASH(whiteFlash);
             break;
         case 0x0105080E:
-            FLASH(D_8009C2C0);
+            FLASH(enemaFlash);
             SetTint(0xFF, 0xFF, 0xFF);
             tintHold = 2;
             g_pGameState->ChangeDepth(ctx, 9002);
             break;
         case 0x1C0C66F2:
-            FLASH(D_8009C288);
+            FLASH(whiteFlash);
             g_pGameState->ChangeDepth(ctx, 1000);
             break;
         case 0x384D0812:
-            FLASH(D_8009C2C0);
+            FLASH(enemaFlash);
             break;
         case 0x92120854: {
             Point pos;
@@ -400,10 +400,10 @@ s32 Player::OnDead(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 9000, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             pos.x = WorldX();
             pos.y = ToWorldY(y - 0x32);
-            LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+            LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
         }

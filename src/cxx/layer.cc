@@ -52,7 +52,7 @@ struct SlotTable {
     void FreeList(u32 *ids) asm("FreeLayerSlotsByEntityList");
     Slot *FindSlot(u32 id) asm("func_800194F4");
 };
-extern "C" { SlotTable *D_800A595C; }
+extern "C" { SlotTable *spriteTable asm("D_800A595C"); }
 
 SlotTable::SlotTable() {
     for (s16 i = 0; i < 20; i++) slots[i].id = 0;
@@ -164,8 +164,8 @@ void SlotTable::FreeAll() {
 Slot *SlotTable::FindSlot(u32 id) { return Find(id); }
 
 FrameRef::FrameRef() { data = 0; }
-FrameRef::FrameRef(u32 id) { data = D_800A595C->Find(id); }
-void FrameRef::Set(u32 id) { data = D_800A595C->Find(id); }
+FrameRef::FrameRef(u32 id) { data = spriteTable->Find(id); }
+void FrameRef::Set(u32 id) { data = spriteTable->Find(id); }
 u8 FrameRef::IsSet() { return data != 0; }
 Point FrameRef::Size() { return ((Slot *)data)->size; }
 u16 FrameRef::Count() { return ((Slot *)data)->count; }

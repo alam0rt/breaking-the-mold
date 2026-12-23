@@ -7,7 +7,7 @@
 #include "effects.hh"
 
 extern "C" {
-extern u8 D_8009B3C8[16];                   /* a pulse of light */
+extern u8 stripOffsets[16] asm("D_8009B3C8");                   /* a pulse of light */
 s16 CalculateVectorMagnitude(s16 x, s16 y);
 }
 /* A rough distance: half the sum of both sides, at most 512. */
@@ -68,7 +68,7 @@ void Ribbon::Draw() {
         } else if (backFar) {
             s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((backX + far[0].x + backX + far[1].x) >> 1)), (s16)(0x78 - ((backY + far[0].y + backY + far[1].y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
-            v += D_8009B3C8[phase];
+            v += stripOffsets[phase];
             p->r0 = v;
             p->g0 = v;
             p->b0 = v;
@@ -84,7 +84,7 @@ void Ribbon::Draw() {
         } else {
             s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((drawX + near[0].x + drawX + near[1].x) >> 1)), (s16)(0x78 - ((drawY + near[0].y + drawY + near[1].y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
-            v += D_8009B3C8[phase];
+            v += stripOffsets[phase];
             p->r0 = r;
             p->g0 = g;
             p->b0 = b;
@@ -162,7 +162,7 @@ void Rope::Draw() {
         } else if (backFar) {
             s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((backX + far[0].x + backX + next->x) >> 1)), (s16)(0x78 - ((backY + far[0].y + backY + next->y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
-            v += D_8009B3C8[phase];
+            v += stripOffsets[phase];
             p->r0 = v;
             p->g0 = v;
             p->b0 = v;
@@ -178,7 +178,7 @@ void Rope::Draw() {
         } else {
             s16 n = 0x40 - (p->pad2 >> 1);
             s16 v = n < 0 ? 0 : n;
-            v += D_8009B3C8[phase];
+            v += stripOffsets[phase];
             p->r0 = r;
             p->g0 = g;
             p->b0 = b;

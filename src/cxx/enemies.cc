@@ -63,13 +63,13 @@ void Walker::SparkleTick() {
 }
 
 extern "C" {
-extern Point D_8009B634[];                  /* per-frame offsets */
+extern Point thrownBallSteps[] asm("D_8009B634");                  /* per-frame offsets */
 }
 
 
 void ThrownBall::Follow() {
-    x += D_8009B634[step].x;
-    y += D_8009B634[step].y;
+    x += thrownBallSteps[step].x;
+    y += thrownBallSteps[step].y;
     if (++step >= 20) {
         ((Enemy *)this)->ThrowPart();
         g_pGameState->Send(EV_REMOVE, 0, this);

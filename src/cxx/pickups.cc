@@ -43,11 +43,11 @@ void PresentBall::Vanish() {
     Sparkle();
 }
 
-extern "C" u32 D_8009B228;
+extern "C" u32 hamsterSprites asm("D_8009B228");
 
 inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
 inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
-Hamster::Hamster(SpawnDef *i) : Pickup(i, &D_8009B228, 0) {
+Hamster::Hamster(SpawnDef *i) : Pickup(i, &hamsterSprites, 0) {
     SetTick((TickFn)&Hamster::Tick);
     SetState((TickFn)&Hamster::Wait);
     timer = (rand() & 0x3F) + 8;
@@ -66,9 +66,9 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     g_pGameState->Add(body);
 }
 
-extern "C" { extern u32 D_8009B214[]; }
+extern "C" { extern u32 flagSprites[] asm("D_8009B214"); }
 
-CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, D_8009B214, 0) {
+CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, flagSprites, 0) {
     mask = 0;
     x = Unscale(spawn->x + 8, scaleX);
     y = Unscale(spawn->y + 0x10, scaleY);

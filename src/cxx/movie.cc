@@ -6,6 +6,7 @@
  */
 #include "cd.hh"
 #include "gpu.hh"
+#include "pad.hh"
 
 struct StreamHeader { u16 id, type, part, parts; u32 frame, bytes; u16 width, height; };
 /* The memory a movie works in; a film strip is loaded at its end. */
@@ -119,7 +120,7 @@ s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
         if (!held) {
             u32 pad = PadRead(1);
             if (pad & 0xFFF) {
-                if (pad & 0x800) completed = 0;
+                if (pad & PADstart) completed = 0;
                 CdControlB(9, 0, 0);
                 break;
             }
@@ -193,7 +194,7 @@ s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
                     pad = PadRead(1);
                     any = pad & 0xFFFF;
                     if (any) {
-                        if (pad & 0x800) completed = 0;
+                        if (pad & PADstart) completed = 0;
                         finished = 1;
                         break;
                     }
@@ -220,7 +221,7 @@ s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
         if (!held) {
             pad = PadRead(1);
             any = pad & 0xFFFF;
-            if (any) { if (pad & 0x800) completed = 0; }
+            if (any) { if (pad & PADstart) completed = 0; }
         }
     }
     r.x = 0;
@@ -302,8 +303,8 @@ s32 DisplayLoadingScreen(u16 sector, u16 count, u8 *memory, u16 least, u16 most)
             u32 pad = PadRead(1);
             s32 any = pad & 0xFFFF;
             if (choice) {
-                if (pad & 0x10) return 0;
-                if (pad & 0x800) break;
+                if (pad & PADRup) return 0;
+                if (pad & PADstart) break;
             } else {
                 if (any) break;
                 most--;

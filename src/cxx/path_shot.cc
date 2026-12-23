@@ -5,11 +5,11 @@
 #include "events.hh"
 #include "shot.hh"
 extern "C" {
-extern Point D_8009BF28[];                  /* the way it flies */
+extern Point pathShotPoints[] asm("D_8009BF28");                  /* the way it flies */
 }
 void SlideShot::Move() {
     Point at;
-    InterpolateTimedPathPosition(&step, &at, D_8009BF28, 0x3D, 2);
+    InterpolateTimedPathPosition(&step, &at, pathShotPoints, 0x3D, 2);
     if (flipX) x = homeX - at.x;
     else x = homeX + at.x;
     y = homeY + at.y;

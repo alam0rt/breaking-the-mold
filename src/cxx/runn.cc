@@ -20,6 +20,7 @@
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "pad.hh"
 
 u32 runnSprites[] asm("D_8009CADC") = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
@@ -57,10 +58,10 @@ s32 RunnDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 0x2710, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 0x2710, 1));
             pos.x = x;
             pos.y = y - 0x32;
-            LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+            LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
         }
@@ -136,9 +137,9 @@ void Runn::Move() {
 
 void Runn::Steer() {
     TileAt(x, y);
-    if (input->held & 0x1000) velY += -0xC000;
-    else if (input->held & 0x4000) velY += 0xC000;
-    if (input->pressed & 0xF0) SetState((TickFn)&Runn::Shoot);
+    if (input->held & PADLup) velY += -0xC000;
+    else if (input->held & PADLdown) velY += 0xC000;
+    if (input->pressed & PADRany) SetState((TickFn)&Runn::Shoot);
 }
 
 void Runn::Idle() {

@@ -21,7 +21,7 @@ u8 Player::CanMove(u8 left) {
 
 struct SpriteAvailability { u8 p00[0x180]; u32 ids[7]; u8 count, current; }; /* 180, 19C, 19D */
 
-extern "C" { extern u32 D_8009C3A8[]; }
+extern "C" { extern u32 allIdleSprites[] asm("D_8009C3A8"); }
 
 static inline s32 NumSprites() { return 7; }
 
@@ -29,7 +29,7 @@ extern "C" {
 void InitPlayerSpriteAvailability(SpriteAvailability *p) {
     p->current = 0xFF;
     p->count = 0;
-    u32 *id = D_8009C3A8;
+    u32 *id = allIdleSprites;
     for (s16 i = 0; i < NumSprites(); id++, i++) {
         SpriteRef s(*id);
         if (s.Size().x && s.Size().y) {

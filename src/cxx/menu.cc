@@ -34,24 +34,25 @@
 #include "menu.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "pad.hh"
 
 extern "C" {
-extern "C" u32 D_8009CBDC, D_8009CBE8, D_8009CBF8[], D_8009CC08[];
-extern u8 D_8009CB00[12], D_800A6041, layout asm("D_800A6042");
+extern "C" u32 monkeySprites asm("D_8009CBDC"), highlightSprites asm("D_8009CBE8"), menuLogoSprites[] asm("D_8009CBF8"), menuSprites[] asm("D_8009CC08");
+extern u8 passwordButtons[12] asm("D_8009CB00"), passwordLength asm("D_800A6041"), layout asm("D_800A6042");
 /* Defined in this file, so reached through $gp. */
-u8 D_800A6043 = 0, D_800A6045 = 0;
-extern "C" u8 D_800A607E, D_800A607F, D_800A6080;
+u8 nextDemo asm("D_800A6043") = 0, levelChosen asm("D_800A6045") = 0;
+extern "C" u8 stereo asm("D_800A607E"), effectVolume asm("D_800A607F"), musicVolume asm("D_800A6080");
 struct TitleButton { s16 x, y; u8 page, p05; };
-extern "C" TitleButton D_8009CB0C[];
-extern "C" Point D_8009CB24[], D_8009CB38[], D_800A6048[];
+extern "C" TitleButton pageButtons[] asm("D_8009CB0C");
+extern "C" Point musicSteps[] asm("D_8009CB24"), effectSteps[] asm("D_8009CB38"), stereoSteps[] asm("D_800A6048");
 }
 
-inline OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(&D_8009CBDC, 2000, px, py) {
+inline OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(&monkeySprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     SetState((TickFn)&OptionMonkey::Idle);
 }
-inline Highlight::Highlight(s16 px, s16 py) : Entity(&D_8009CBE8, 2000, px, py) {
+inline Highlight::Highlight(s16 px, s16 py) : Entity(&highlightSprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
 }
@@ -161,7 +162,7 @@ void PasswordDisplay::Confirm(u8 start) {
         if (level) {
             g_pGameState->level.SeekLevel(level, 1, 1);
             PlaySoundEffect(FX_PICKUP_CURLY, 0xA0, 0);
-            D_800A6045 = 99;
+            levelChosen = 99;
         } else {
             PlaySoundEffect(FX_BUTTON_BUZZER, 0xA0, 0);
             for (u8 i = 0; i < 12; i++) {
@@ -196,21 +197,21 @@ void PasswordDisplay::Press(u8 button) {
     }
 }
 
-MenuLogo::MenuLogo() : Entity(D_8009CBF8, 0x44C, 0x9F, 0xA8) {
+MenuLogo::MenuLogo() : Entity(menuLogoSprites, 0x44C, 0x9F, 0xA8) {
     SetEvent((EventFn)&MenuLogo::OnEvent);
     step = 0;
 }
 
 s32 MenuLogo::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) {
-        if (++step < 3) SetSprite(D_8009CBF8[step], 1);
+        if (++step < 3) SetSprite(menuLogoSprites[step], 1);
         else g_pGameState->Send(EV_REMOVE, 0, this);
     }
     return 0;
 }
 
 OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLLECT_ONE, 0x3E8, 0, 0, 1) {
-    D_800A6045 = 0;
+    levelChosen = 0;
     idleFrames = 0;
     ctx->visible = 0;
     count = 0;
@@ -264,9 +265,9 @@ void OptionsMenu::Title() {
     g_pGameState->Add(new Entity(SPR_OPTION_GEAR_03, 0x7D0, 0xA0, 0xA8, 0));
     g_pGameState->Add(new Entity(SPR_OPTION_SKULL_01, 0x7D0, 0xA0, 0xA8, 0));
     g_pGameState->Add(new OptionMonkey(0xA0, 0xA8));
-    for (u8 i = 0; i < 4; i++) Add(new PageButton(D_8009CB0C[i].x, D_8009CB0C[i].y, D_8009CB0C[i].page, 0));
+    for (u8 i = 0; i < 4; i++) Add(new PageButton(pageButtons[i].x, pageButtons[i].y, pageButtons[i].page, 0));
     /* The logo in the middle: the first of three that this disc has. */
-    u32 *id = D_8009CC08;
+    u32 *id = menuSprites;
     sprite.Load(*id);
     while (*id) {
         SpriteRef s(*id);
@@ -286,7 +287,7 @@ void OptionsMenu::Title() {
 }
 
 void OptionsMenu::Password() {
-    Add(new PasswordDisplay(0x24, 0x69, D_8009CB00, &D_800A6041));
+    Add(new PasswordDisplay(0x24, 0x69, passwordButtons, &passwordLength));
     Add(new PageButton(0x20, 0x85, 1, 1));
     current = 1;
 }
@@ -298,12 +299,12 @@ void OptionsMenu::Controls() {
 }
 
 void OptionsMenu::Sound() {
-    effects = D_800A607F;
-    music = D_800A6080;
-    mode = D_800A607E - 1;
-    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, D_800A6048, 2, &mode, this));
-    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, D_8009CB24, 5, &music, this));
-    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, D_8009CB38, 5, &effects, this));
+    effects = effectVolume;
+    music = musicVolume;
+    mode = stereo - 1;
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, stereoSteps, 2, &mode, this));
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, musicSteps, 5, &music, this));
+    Add(new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, effectSteps, 5, &effects, this));
     Add(new PageButton(0x29, 0xA2, 1, 1));
     current = 3;
 }
@@ -313,14 +314,14 @@ void OptionsMenu::Tick() {
     if (page > 4) page = 1;
     if (pad->held) idleFrames = 0;
     else if (page == 1 && ++idleFrames > 1800 && demoCount) {
-        g_pGameState->level.SeekLevel(demos[D_800A6043], 1, 0);
+        g_pGameState->level.SeekLevel(demos[nextDemo], 1, 0);
         g_pGameState->nextLevel = 99;
         g_pGameState->demo = 1;
-        if (++D_800A6043 >= demoCount) D_800A6043 = 0;
+        if (++nextDemo >= demoCount) nextDemo = 0;
     }
     Input();
     Update();
-    if (D_800A6045) {
+    if (levelChosen) {
         countdown = 20;
         SetTick((TickFn)&OptionsMenu::Countdown);
     }
@@ -328,7 +329,7 @@ void OptionsMenu::Tick() {
 
 void OptionsMenu::Input() {
     if (!count) return;
-    if (pad->pressed & 0x4000) {
+    if (pad->pressed & PADLdown) {
         if (current == count - 1) {
             items[current]->Deselect();
             current = 0;
@@ -339,7 +340,7 @@ void OptionsMenu::Input() {
             items[current]->Select();
         }
         PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 0);
-    } else if (pad->pressed & 0x1000) {
+    } else if (pad->pressed & PADLup) {
         if (current == 0) {
             items[0]->Deselect();
             current = count - 1;
@@ -351,31 +352,31 @@ void OptionsMenu::Input() {
         }
         PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 0);
     }
-    if (pad->pressed & 0x8000) {
+    if (pad->pressed & PADLleft) {
         items[current]->Left();
         heldFor = 0;
-    } else if (pad->held & 0x8000) {
+    } else if (pad->held & PADLleft) {
         if (++heldFor > 10) {
             items[current]->Left();
             heldFor = 0;
         }
-    } else if (pad->pressed & 0x2000) {
+    } else if (pad->pressed & PADLright) {
         items[current]->Right();
         heldFor = 0;
-    } else if (pad->held & 0x2000) {
+    } else if (pad->held & PADLright) {
         if (++heldFor > 10) {
             items[current]->Right();
             heldFor = 0;
         }
     }
-    if ((pad->pressed & 0x40) || (pad->pressed & 0x800)) items[current]->Confirm((pad->pressed >> 11) & 1);
-    else if (pad->pressed & 0x10) items[current]->Cancel();
-    if (pad->pressed & 0x10) items[current]->Press(2);
-    else if (pad->pressed & 0x80) items[current]->Press(1);
-    else if (pad->pressed & 0x20) items[current]->Press(3);
-    else if (pad->pressed & 0x40) items[current]->Press(0);
-    else if (pad->pressed & 0x4) items[current]->Press(4);
-    else if (pad->pressed & 0x1) items[current]->Press(5);
-    else if (pad->pressed & 0x8) items[current]->Press(6);
-    else if (pad->pressed & 0x2) items[current]->Press(7);
+    if ((pad->pressed & PADRdown) || (pad->pressed & PADstart)) items[current]->Confirm((pad->pressed & PADstart) != 0);
+    else if (pad->pressed & PADRup) items[current]->Cancel();
+    if (pad->pressed & PADRup) items[current]->Press(2);
+    else if (pad->pressed & PADRleft) items[current]->Press(1);
+    else if (pad->pressed & PADRright) items[current]->Press(3);
+    else if (pad->pressed & PADRdown) items[current]->Press(0);
+    else if (pad->pressed & PADL1) items[current]->Press(4);
+    else if (pad->pressed & PADL2) items[current]->Press(5);
+    else if (pad->pressed & PADR1) items[current]->Press(6);
+    else if (pad->pressed & PADR2) items[current]->Press(7);
 }

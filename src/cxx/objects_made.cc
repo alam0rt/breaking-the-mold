@@ -36,11 +36,11 @@
 #include "events.hh"
 #include "object.hh"
 extern "C" {
-extern u32 D_8009B854[], D_8009B844[], D_8009B6BC[], D_8009B430[];
-extern s32 D_8009B6E4[];
+extern u32 flyingBirdSprites[] asm("D_8009B854"), smallBirdSprites[] asm("D_8009B844"), bubbleSprites[] asm("D_8009B6BC"), decorationSprites[] asm("D_8009B430");
+extern s32 shrinkSizes[] asm("D_8009B6E4");
 s32 PlayGameSoundById(u16 id, s32 x);
 }
-FlyingBird::FlyingBird(SpawnDef *s) : Enemy(s, D_8009B854) {
+FlyingBird::FlyingBird(SpawnDef *s) : Enemy(s, flyingBirdSprites) {
     SetTick((TickFn)&FlyingBird::Tick);
     home.x = x;
     home.y = y;
@@ -75,7 +75,7 @@ void FlyingBird::Follow() {
     y = home.y + at.y;
     if (x < was ? flipX : (x > was && !flipX)) SetState((TickFn)&FlyingBird::Turn);
 }
-SmallBird::SmallBird(SpawnDef *s) : Enemy(s, D_8009B844) {
+SmallBird::SmallBird(SpawnDef *s) : Enemy(s, smallBirdSprites) {
     if (spawn->type == 0x34) SetState((TickFn)&SmallBird::WalkA);
     else SetState((TickFn)&SmallBird::WalkB);
     mask = 0;
@@ -91,7 +91,7 @@ void SmallBird::Turn() {
     SetQueued((TickFn)&SmallBird::Idle);
 }
 
-Bubble::Bubble(SpawnDef *s) : Entity(D_8009B6BC, 0x3CA, s->x, s->y) {
+Bubble::Bubble(SpawnDef *s) : Entity(bubbleSprites, 0x3CA, s->x, s->y) {
     allocSize = 900;
     spawn = s;
     UseWorldScale();
@@ -239,7 +239,7 @@ s32 ElectroBeam::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_GONE) gone = 1;
     return 0;
 }
-Decoration::Decoration(SpawnDef *s) : Entity(D_8009B430[s->group], 0x3C5, s->x, s->y - 1, 0) {
+Decoration::Decoration(SpawnDef *s) : Entity(decorationSprites[s->group], 0x3C5, s->x, s->y - 1, 0) {
     ctx->SetBlend(1);
     spawn = s;
     SetTick((TickFn)&Decoration::Tick);
@@ -248,7 +248,7 @@ Decoration::Decoration(SpawnDef *s) : Entity(D_8009B430[s->group], 0x3C5, s->x, 
 void TeleporterOut::Tick() {
     if (left) {
         left--;
-        if (left < 32) SetSize((D_8009B6E4[left & 7] * size) >> 8);
+        if (left < 32) SetSize((shrinkSizes[left & 7] * size) >> 8);
         else if (left >= 60) SetSize(size - (left - 60) * (size / 30));
     } else SetState((TickFn)&TeleporterOut::Burst);
     if (glow) glow->SetSize(baseScaleX);

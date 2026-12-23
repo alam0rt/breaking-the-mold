@@ -47,10 +47,10 @@
 #include "screen.hh"
 #include "shot.hh"
 extern "C" {
-extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
-extern Point D_8009BC08[];
+extern u32 badDogSprites[] asm("D_8009BBC8"), roundBallSprites[] asm("D_8009BBEC"), specialBallSprites[] asm("D_8009C0E8"), fallShotSprites[] asm("D_8009C0DC");
+extern Point shotArc[] asm("D_8009BC08");
 }
-BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(D_8009BBC8, px, py) {
+BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(badDogSprites, px, py) {
     allocSize = 0x38E;
     g_pGameState->AddSolid(this);
     SetTick((TickFn)&BadDog::Tick);
@@ -155,9 +155,9 @@ WillieShot::WillieShot(s16 px, s16 py, u8 left) : Entity(SPR_PROJECTILE_SUPER_WI
     ctx->seeThrough = 0;
 }
 void WillieShot::Move() {
-    if (flipX) x = homeX - D_8009BC08[step].x;
-    else x = homeX + D_8009BC08[step].x;
-    y = homeY + D_8009BC08[step].y;
+    if (flipX) x = homeX - shotArc[step].x;
+    else x = homeX + shotArc[step].x;
+    y = homeY + shotArc[step].y;
     if (++step >= 200) {
         SetRender(0);
         SetTick((TickFn)&WillieShot::WaitTick);
@@ -183,7 +183,7 @@ void WillieShot::WaitTick() {
         Remove(this);
     }
 }
-RoundBall::RoundBall(s16 px, s16 py, u8 left) : Entity(D_8009BBEC, 0x3CA, px, py) {
+RoundBall::RoundBall(s16 px, s16 py, u8 left) : Entity(roundBallSprites, 0x3CA, px, py) {
     allocSize = 0x38E;
     SetTick((TickFn)&RoundBall::Tick);
     SetRender((TickFn)&RoundBall::MovePath);
@@ -218,7 +218,7 @@ void SplitBall::Tick() {
     if (IsOffScreen()) Remove(this);
     if (HitBox(2, EV_HURT, damage)) Remove(this);
 }
-SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(D_8009C0E8, 0x3CA, px, py) {
+SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(specialBallSprites, 0x3CA, px, py) {
     allocSize = 0x38E;
     flipX = left;
     g_pGameState->AddSolid(this);
@@ -228,7 +228,7 @@ SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(D_8009C0E8, 0x3CA, px
     mask = 0;
     goesWithHead = 0;
 }
-FallShot::FallShot(s16 px, s16 py, s16 speed) : Entity(D_8009C0DC, 0x3C8, px, py) {
+FallShot::FallShot(s16 px, s16 py, s16 speed) : Entity(fallShotSprites, 0x3C8, px, py) {
     allocSize = 0x38E;
     vx = speed;
     vy = 0;

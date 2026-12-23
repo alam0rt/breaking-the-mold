@@ -10,7 +10,7 @@
 #include "events.hh"
 #include "boss.hh"
 extern "C" {
-extern u32 D_8009BB84[], D_8009BB90[], D_8009BB9C[];
+extern u32 kloggSoundsA[] asm("D_8009BB84"), kloggSoundsB[] asm("D_8009BB90"), kloggHitSounds[] asm("D_8009BB9C");
 }
 #define ANY(t) t[(u8)(rand() % 3)]
 s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -36,7 +36,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
     case 0x1019:
         if (!quiet) {
             if (arg == 1) Play(FX_BOSS_KLOGG_KLAY_DIE);
-            else PlaySoundEffect(ANY(D_8009BB9C), 0xA0, 0);
+            else PlaySoundEffect(ANY(kloggHitSounds), 0xA0, 0);
             quiet = 180;
         }
         break;
@@ -44,13 +44,13 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         switch (arg) {
         case 0x308B4800:
             if (!quiet) {
-                Play(ANY(D_8009BB84));
+                Play(ANY(kloggSoundsA));
                 quiet = 180;
             }
             break;
         case 0x24825800:
             if (!quiet && !(rand() & 3)) {
-                Play(ANY(D_8009BB90));
+                Play(ANY(kloggSoundsB));
                 quiet = 180;
             }
             break;

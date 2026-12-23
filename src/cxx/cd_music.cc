@@ -9,10 +9,10 @@
  */
 #include "cd.hh"
 extern "C" {
-extern CdFile D_8009B4B4, D_8009B43C[5];
-extern s32 D_8009B3D8[5];
-extern u16 D_8009B3EC[];
-extern char D_80010BE8[], D_80010BF4[], D_80010C04[], D_80010C14[], D_80010C24[], D_80010C34[];
+extern CdFile archiveFile asm("D_8009B4B4"), musicFiles[5] asm("D_8009B43C");
+extern s32 musicStarts[5] asm("D_8009B3D8");
+extern u16 trackLengths[] asm("D_8009B3EC");
+extern char gameFile[] asm("D_80010BE8"), musicFile1[] asm("D_80010BF4"), musicFile2[] asm("D_80010C04"), musicFile3[] asm("D_80010C14"), musicFile4[] asm("D_80010C24"), musicFile5[] asm("D_80010C34");
 u8 filesFound asm("D_800A59E8") = 0;
 u8 playing asm("D_800A59E9") = 0;
 u8 paused asm("D_800A59EA") = 0;
@@ -31,49 +31,49 @@ s32 CdSync(s32 mode, u8 *result); s32 CdLastCom(); s32 CdRead2(s32 mode);
 s32 LoadGameAssetLocations() {
     u8 a = 0, b = 0, c = 0, d = 0, e = 0;
     CdInit();
-    if (!CdSearchFile(&D_8009B4B4, D_80010BE8)) return 0;
-    archiveAt = CdPosToInt(&D_8009B4B4.pos);
-    if (CdSearchFile(&D_8009B43C[0], D_80010BF4)) {
+    if (!CdSearchFile(&archiveFile, gameFile)) return 0;
+    archiveAt = CdPosToInt(&archiveFile.pos);
+    if (CdSearchFile(&musicFiles[0], musicFile1)) {
         a = 1;
-        D_8009B3D8[0] = CdPosToInt(&D_8009B43C[0].pos);
+        musicStarts[0] = CdPosToInt(&musicFiles[0].pos);
     }
-    if (CdSearchFile(&D_8009B43C[1], D_80010C04)) {
+    if (CdSearchFile(&musicFiles[1], musicFile2)) {
         b = 1;
-        D_8009B3D8[1] = CdPosToInt(&D_8009B43C[1].pos);
+        musicStarts[1] = CdPosToInt(&musicFiles[1].pos);
     }
-    if (CdSearchFile(&D_8009B43C[2], D_80010C14)) {
+    if (CdSearchFile(&musicFiles[2], musicFile3)) {
         c = 1;
-        D_8009B3D8[2] = CdPosToInt(&D_8009B43C[2].pos);
+        musicStarts[2] = CdPosToInt(&musicFiles[2].pos);
     }
-    if (CdSearchFile(&D_8009B43C[3], D_80010C24)) {
+    if (CdSearchFile(&musicFiles[3], musicFile4)) {
         d = 1;
-        D_8009B3D8[3] = CdPosToInt(&D_8009B43C[3].pos);
+        musicStarts[3] = CdPosToInt(&musicFiles[3].pos);
     }
-    if (CdSearchFile(&D_8009B43C[4], D_80010C34)) {
+    if (CdSearchFile(&musicFiles[4], musicFile5)) {
         e = 1;
-        D_8009B3D8[4] = CdPosToInt(&D_8009B43C[4].pos);
+        musicStarts[4] = CdPosToInt(&musicFiles[4].pos);
     }
     if (a && b && c && d && e) filesFound = 1;
     return 1;
 }
 static inline u8 Start() {
-    at = D_8009B3D8[track];
-    if (CdControl(0x1B, &D_8009B43C[track].pos, 0) == 1) return 1;
+    at = musicStarts[track];
+    if (CdControl(0x1B, &musicFiles[track].pos, 0) == 1) return 1;
     return 0;
 }
-static inline u8 Seek(s32 *starts) { at = starts[track]; if (CdControl(0x1B, &D_8009B43C[track].pos, 0) == 1) return 1; return 0; }
+static inline u8 Seek(s32 *starts) { at = starts[track]; if (CdControl(0x1B, &musicFiles[track].pos, 0) == 1) return 1; return 0; }
 s32 PlayCDAudioTrack(u8 a, u8 channel) {
     if (filesFound) {
         s32 which = a;
-        u16 whole = D_8009B3EC[which * 8 + channel];
+        u16 whole = trackLengths[which * 8 + channel];
         u16 length;
         track = a;
         if (channel) length = whole - 2;
         else length = whole - 3;
-        end = D_8009B3D8[which] + length * 8;
+        end = musicStarts[which] + length * 8;
         mode[0] = 0xC0;
         CdControl(0xE, modeAt, 0);
-        s32 *starts = D_8009B3D8;
+        s32 *starts = musicStarts;
         s32 tries = 8;
         s32 ok;
 again:
@@ -112,8 +112,8 @@ s32 ProcessCDStreamState() {
             if (moved) at = now;
             return CdControlF(0x11, 0);
         }
-        at = D_8009B3D8[track];
-        s32 r = CdControl(0x1B, &D_8009B43C[track].pos, 0);
+        at = musicStarts[track];
+        s32 r = CdControl(0x1B, &musicFiles[track].pos, 0);
         errors = 0;
         return r;
     }
@@ -121,8 +121,8 @@ s32 ProcessCDStreamState() {
         break;
     case 5:
         if (++errors >= 6) {
-            at = D_8009B3D8[track];
-            CdControl(0x1B, &D_8009B43C[track].pos, 0);
+            at = musicStarts[track];
+            CdControl(0x1B, &musicFiles[track].pos, 0);
             errors = 0;
         }
         return 0;

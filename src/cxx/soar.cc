@@ -32,6 +32,7 @@
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "pad.hh"
 
 
 u32 soarSprites[] asm("D_8009CABC") = {
@@ -99,10 +100,10 @@ s32 SoarDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = 0;
             pos.y = 0;
-            g_pGameState->AddSprite(new LayerSprite(D_8009C288, pos, 0x2710, 1));
+            g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 0x2710, 1));
             pos.x = x;
             pos.y = y - 0x32;
-            LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
+            LayerSprite *flash = new LayerSprite(blastFlash, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
         }
@@ -338,14 +339,14 @@ void Soar::Steer() {
         if (airborne) jumpBuffer = 10;
         else SetState((TickFn)&Soar::Jump);
     }
-    if ((input->held & 0x2000) && screenX < 0x100) {
+    if ((input->held & PADLright) && screenX < 0x100) {
         if (velX < 0x80000) {
             velX += 0x4000;
             if (velX > 0x80000) velX = 0x80000;
             done = 1;
         }
     }
-    if ((input->held & 0x8000) && screenX > 0x40) {
+    if ((input->held & PADLleft) && screenX > 0x40) {
         if (velX > 0x20000 && !done) {
             velX -= 0x8000;
             if (velX < 0x20000) velX = 0x20000;

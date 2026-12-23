@@ -3,7 +3,7 @@
  */
 #include "game.hh"
 extern "C" {
-extern u8 D_8009D5F8[];
+extern u8 objectMakers[] asm("D_8009D5F8");
 void StartCDAudioForLevel(u8 level, u8 stage);
 }
 void GameState::Start(Pad *p) {
@@ -49,7 +49,7 @@ void GameState::Start(Pad *p) {
     paths = level.Paths();
     pathCount = level.PathCount();
     ForgetShownPaths();
-    makers = (MakeFn *)D_8009D5F8;
+    makers = (MakeFn *)objectMakers;
     makerCount = 121;
     StartCDAudioForLevel(level.Level(), level.Stage());
     menuStage = 0;

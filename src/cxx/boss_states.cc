@@ -15,10 +15,10 @@
 #include "boss.hh"
 extern "C" {
 u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
-extern u8 D_8009BB28[][18];
+extern u8 kloggBalls[][18] asm("D_8009BB28");
 struct KloggMove { u8 left, right, place; };
-extern KloggMove *D_8009BA34[];
-extern s16 D_8009B8D8[];
+extern KloggMove *kloggMoves[] asm("D_8009BA34");
+extern s16 kloggPlaces[] asm("D_8009B8D8");
 }
 /* Nothing sets the result unless he was hit: it returns whatever was there. */
 s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
@@ -62,7 +62,7 @@ void Klogg::Dying() {
     SetQueued((TickFn)&Klogg::Beaten);
 }
 void Klogg::MoveToTarget() {
-    s32 target = D_8009B8D8[D_8009BA34[stage][move].place];
+    s32 target = kloggPlaces[kloggMoves[stage][move].place];
     s32 limit, dist;
     if (x > target) {
         limit = -0x80000;
@@ -141,7 +141,7 @@ void JoeHeadJoe::PickAttack() {
     if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
         s16 round = 5 - g_pPlayerState->bossHP;
         if (round >= 5) round = 0;
-        ball = D_8009BB28[round][turn];
+        ball = kloggBalls[round][turn];
         if (ball == 0) SetState((TickFn)&JoeHeadJoe::RollBall);
         else SetState((TickFn)&JoeHeadJoe::ThrowBall);
         if (++turn >= 18) turn = 0;

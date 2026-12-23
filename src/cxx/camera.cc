@@ -5,8 +5,8 @@
 #include "screen.hh"
 
 extern "C" {
-extern s16 D_8009B038[];                    /* shake, by frames left */
-extern s32 D_8009B074[18], D_8009B0BC[18], D_8009B104[18]; /* speed by distance */
+extern s16 shakeOffsets[] asm("D_8009B038");                    /* shake, by frames left */
+extern s32 slowSpeeds[18] asm("D_8009B074"), fallingSpeeds[18] asm("D_8009B0BC"), movingSpeeds[18] asm("D_8009B104"); /* speed by distance */
 }
 
 /* The two halves of each curve: how fast to go for a distance left. */
@@ -27,9 +27,9 @@ static inline s32 name##Signed(s16 distance) { \
     if (back) speed = -speed; \
     return speed; \
 }
-SPEED_CURVE(Slow, D_8009B074)
-SPEED_CURVE(Falling, D_8009B0BC)
-SPEED_CURVE(Moving, D_8009B104)
+SPEED_CURVE(Slow, slowSpeeds)
+SPEED_CURVE(Falling, fallingSpeeds)
+SPEED_CURVE(Moving, movingSpeeds)
 
 void GameState::MoveCamera() {
     if (!player || camFrozen) return;
@@ -120,7 +120,7 @@ void GameState::MoveCamera() {
         if (camY > levelBottom - SCREEN->h - 5) camY = levelBottom - SCREEN->h - 5;
         if (camY < 0) camY = 0;
     }
-    camY += D_8009B038[shake];
+    camY += shakeOffsets[shake];
     lastSeen.x = player->WorldX();
     lastSeen.y = player->WorldY();
 }
@@ -146,7 +146,7 @@ void GameState::PlaceCamera(s16 dx, s16 dy) {
         if (camY > levelBottom - SCREEN->h - 5) camY = levelBottom - SCREEN->h - 5;
         if (camY < 0) camY = 0;
     }
-    camY += D_8009B038[shake];
+    camY += shakeOffsets[shake];
     lastSeen.x = player->WorldX();
     lastSeen.y = player->WorldY();
 }

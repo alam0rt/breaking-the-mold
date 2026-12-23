@@ -408,7 +408,7 @@ struct LayerSprite : ScreenSprite {
 struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
 extern "C" {
 void StopSPUVoice(s32 voice);
-extern u32 D_8009C288[], D_8009C9C4[];
+extern u32 whiteFlash[] asm("D_8009C288"), blastFlash[] asm("D_8009C9C4");
 s32 csin(s32 a);
 s32 ccos(s32 a);
 }

@@ -36,7 +36,7 @@
 #include "events.hh"
 #include "enemy.hh"
 extern "C" {
-extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
+extern u32 pokeMonkeySprites[] asm("D_8009B53C"), eatMonkeySprites[] asm("D_8009B54C"), headShooterSprites[] asm("D_8009B524");
 }
 inline Enemy::Enemy(SpawnDef *s, u32 image) : Entity(image, 0x3CA, s->x, s->y - 1, 0) { Setup(s); }
 inline Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
@@ -145,7 +145,7 @@ TimedMine::TimedMine(SpawnDef *s) : Enemy(s, 0x52186E1C) {
     }
     StandOnFloor();
 }
-PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(s, D_8009B53C) {
+PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(s, pokeMonkeySprites) {
     hasDebris = 1;
     harm = 1;
     phase = spawn->group & 0x7F;
@@ -153,7 +153,7 @@ PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(s, D_8009B53C) {
     else SetState((TickFn)&PokeMonkey::Idle);
     StandOnFloor();
 }
-EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, D_8009B54C) {
+EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, eatMonkeySprites) {
     hasDebris = 1;
     harm = 0;
     laps = 0;
@@ -162,7 +162,7 @@ EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, D_8009B54C) {
     StandOnFloor();
     SetState((TickFn)&EatMonkey::Idle);
 }
-HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, D_8009B524) {
+HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, headShooterSprites) {
     hasDebris = 1;
     SetEvent((EventFn)&HeadShooter::OnThrowEvent);
     StandOnFloor();
@@ -231,7 +231,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA,
         x = home.x;
         y = home.y;
     }
-    p10C = 0;
+    dropped = 0;
     voice = Play(FX_SKULL_BOMBER_FLY);
 }
 

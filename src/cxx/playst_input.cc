@@ -44,7 +44,7 @@ void Player::IdleInput() {
             else SetState((TickFn)&Player::Jump);
         }
     } else if (!UsePowerup()) {
-        if (pInput->held & 0x2000) {
+        if (pInput->held & PADLright) {
             if (CanMove(0)) {
                 if (isShooting) {
                     flipX = 0;
@@ -58,7 +58,7 @@ void Player::IdleInput() {
                 flipX = 0;
                 SetState((TickFn)&Player::PushWall);
             }
-        } else if (pInput->held & 0x8000) {
+        } else if (pInput->held & PADLleft) {
             if (CanMove(1)) {
                 if (isShooting) {
                     flipX = 1;
@@ -72,7 +72,7 @@ void Player::IdleInput() {
                 flipX = 1;
                 SetState((TickFn)&Player::PushWall);
             }
-        } else if (pInput->held & 0x4000) {
+        } else if (pInput->held & PADLdown) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootDucking);
             else SetState((TickFn)&Player::DuckDown);
         }
@@ -91,13 +91,13 @@ void Player::AirInput() {
     if (jumpHold) {
         jumpHold--;
         velX = altSpeed;
-    } else if (pInput->held & 0x2000) {
+    } else if (pInput->held & PADLright) {
         velX = maxVel;
         if (drifting && flipX) {
             flipX = 0;
             SetState((TickFn)&Player::ChuteTurn);
         } else flipX = 0;
-    } else if (pInput->held & 0x8000) {
+    } else if (pInput->held & PADLleft) {
         velX = -maxVel;
         if (drifting && !flipX) {
             flipX = 1;
@@ -127,10 +127,10 @@ void Player::JumpInput() {
     if (jumpHold) {
         jumpHold--;
         velX = altSpeed;
-    } else if (pInput->held & 0x2000) {
+    } else if (pInput->held & PADLright) {
         flipX = 0;
         velX = maxVel;
-    } else if (pInput->held & 0x8000) {
+    } else if (pInput->held & PADLleft) {
         flipX = 1;
         velX = -maxVel;
     }
@@ -156,14 +156,14 @@ void Player::PoleInput() {
     if (PressedShoulder()) Play(FX_BUTTON_BUZZER);
     if (pInput->pressed & jumpButton) {
         if (HasHeadroom()) {
-            if (pInput->held & 0x8000) SetFlipX(1);
-            else if (pInput->held & 0x2000) SetFlipX(0);
+            if (pInput->held & PADLleft) SetFlipX(1);
+            else if (pInput->held & PADLright) SetFlipX(0);
             SetState((TickFn)&Player::JumpOffPole);
         }
-    } else if ((pInput->held & 0x1000) && IsPole(-0x41)) SetState((TickFn)&Player::PoleUp);
-    else if ((pInput->held & 0x4000) && IsPole(1)) SetState((TickFn)&Player::PoleDown);
-    else if (pInput->pressed & 0x8000) g_pGameState->lookBehind = !flipX;
-    else if (pInput->pressed & 0x2000) g_pGameState->lookBehind = flipX;
+    } else if ((pInput->held & PADLup) && IsPole(-0x41)) SetState((TickFn)&Player::PoleUp);
+    else if ((pInput->held & PADLdown) && IsPole(1)) SetState((TickFn)&Player::PoleDown);
+    else if (pInput->pressed & PADLleft) g_pGameState->lookBehind = !flipX;
+    else if (pInput->pressed & PADLright) g_pGameState->lookBehind = flipX;
 }
 
 void Player::RunFastInput() {
@@ -222,18 +222,18 @@ void Player::DuckInput() {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
-    } else if (pInput->pressed & 0x8000) {
+    } else if (pInput->pressed & PADLleft) {
         if (!flipX) {
             flipX = 1;
             SetState((TickFn)&Player::DuckTurn);
         }
-    } else if (pInput->pressed & 0x2000) {
+    } else if (pInput->pressed & PADLright) {
         if (flipX) {
             flipX = 0;
             SetState((TickFn)&Player::DuckTurn);
         }
     } else if (!UsePowerup()) {
-        if (!(pInput->held & 0x4000)) {
+        if (!(pInput->held & PADLdown)) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromDuck);
             else SetState((TickFn)&Player::DuckGetUp);
         }

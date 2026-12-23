@@ -217,7 +217,7 @@ struct TimedMine : Enemy {
 };
 /* Flies past along a path. */
 struct PathHazard : Entity {
-    Point home; Point *points; s16 count, along; u8 p10C, p10D[3]; s32 voice; /* 100, 104, 108, 10C, 110 */
+    Point home; Point *points; s16 count, along; u8 dropped, p10D[3]; s32 voice; /* 100, 104, 108, 10C, 110 */
     PathHazard(SpawnDef *s);
     ~PathHazard();
     void Tick() asm("SoundEmitterIdleTickCallback");

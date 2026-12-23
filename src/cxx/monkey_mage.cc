@@ -15,8 +15,8 @@
 #include "events.hh"
 #include "boss.hh"
 extern "C" {
-extern u32 D_8009BAF8[];
-extern Point D_8009B8C4[], D_8009B878[];
+extern u32 mageSounds[] asm("D_8009BAF8");
+extern Point mageFallPath[] asm("D_8009B8C4"), mageFallBackPath[] asm("D_8009B878");
 }
 void DeathSmoke::Tick() {
     if (!(g_pGameState->frame & 7) && frame > 0) {
@@ -129,7 +129,7 @@ void MonkeyMage::Tick() {
     }
 }
 void MonkeyMage::Idle() {
-    if (rand() & 2) Play(D_8009BAF8[rand() % 3]);
+    if (rand() & 2) Play(mageSounds[rand() % 3]);
     if (voice == -1) voice = Play(FX_BOSS_WIZARD_IDLE);
     CloseShield();
     loops = 5;
@@ -189,7 +189,7 @@ void MonkeyMage::FallFront() {
     SetSprite(SPR_WIZARD_FALL_02, 1);
     steps = 5;
     step = 0;
-    path = D_8009B8C4;
+    path = mageFallPath;
     SetRender((TickFn)&MonkeyMage::Follow);
     SetQueued((TickFn)&MonkeyMage::Gone);
 }
@@ -206,7 +206,7 @@ void MonkeyMage::FallBack() {
     SetSprite(SPR_WIZARD_FALL_01, 1);
     steps = 19;
     step = 0;
-    path = D_8009B878;
+    path = mageFallBackPath;
     SetRender((TickFn)&MonkeyMage::Follow);
     SetQueued((TickFn)&MonkeyMage::Gone);
 }

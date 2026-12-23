@@ -8,9 +8,9 @@
 #include "object.hh"
 
 extern "C" {
-extern u32 D_8009B6A4[], D_8009B6CC[], D_8009B6D8[];
+extern u32 teleporterSprites[] asm("D_8009B6A4"), curlySignSprites[] asm("D_8009B6CC"), sign1970Sprites[] asm("D_8009B6D8");
 }
-TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y - 1) {
+TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(teleporterSprites, 0x3CA, s->x, s->y - 1) {
     allocSize = 900;
     spawn = s;
     SetTick((TickFn)&TeleporterIn::Tick);
@@ -32,12 +32,12 @@ TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y -
     else if (dark) ctx->SetColour(0x38, 0x38, 0x60);
     if (spawn->type == 0x68) {
         ctx->SetColour(0x38, 0x38, 0x60);
-        sign = new Entity(D_8009B6CC, 0x3CB, s->x, s->y - 1);
+        sign = new Entity(curlySignSprites, 0x3CB, s->x, s->y - 1);
         sign->UseWorldScale();
         g_pGameState->Add(sign);
     } else if (spawn->type == 0x69) {
         ctx->SetColour(0x40, 0x40, 0x60);
-        sign = new Entity(D_8009B6D8, 0x3CB, s->x, s->y - 1);
+        sign = new Entity(sign1970Sprites, 0x3CB, s->x, s->y - 1);
         sign->UseWorldScale();
         g_pGameState->Add(sign);
     }

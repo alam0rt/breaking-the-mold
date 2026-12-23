@@ -13,7 +13,7 @@
 #include "screen.hh"
 #include "effects.hh"
 extern "C" {
-extern u32 D_8009B3A0[], D_8009B3B4[];
+extern u32 signSpeeds[] asm("D_8009B3A0"), signSprites[] asm("D_8009B3B4");
 }
 inline VRAM_OVERLAY_CTOR
 PasswordSign::PasswordSign(SpawnDef *s) : Entity(SPR_FLARE_DISC_6, 0x2BC, s->x, s->y - 1, 0) {
@@ -24,7 +24,7 @@ PasswordSign::PasswordSign(SpawnDef *s) : Entity(SPR_FLARE_DISC_6, 0x2BC, s->x, 
     ctx->SetBlend(1);
     hit = 0;
     for (u8 i = 0; i < 5; i++) {
-        parts[i] = new SignTop(D_8009B3B4[i], D_8009B3A0[i], x, y, i == 0);
+        parts[i] = new SignTop(signSprites[i], signSpeeds[i], x, y, i == 0);
         g_pGameState->Add(parts[i]);
     }
     overlay = new VRAMOverlay;
