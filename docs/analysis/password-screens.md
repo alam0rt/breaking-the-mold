@@ -10,7 +10,7 @@ The game contains 16 hidden password screen containers not referenced in the mai
 
 ## Purpose
 
-Skullmonkeys has **no memory card support**. After completing each world, players see a password screen they can use to return to that checkpoint.
+This version has **no memory card support** (the Japanese one does: [japanese-memory-card.md](japanese-memory-card.md)). After completing each world, players see a password screen they can use to return to that checkpoint.
 
 ## Location Discovery
 

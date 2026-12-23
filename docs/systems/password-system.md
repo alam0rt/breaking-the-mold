@@ -8,7 +8,7 @@ tags: [systems, password, system]
 
 ## Overview
 
-Skullmonkeys has **no memory card support**. Progress is saved via 12-button password sequences that appear at world completion screens.
+The PAL, US and prototype builds have **no memory card support** (the Japanese one does: [japanese-memory-card.md](../analysis/japanese-memory-card.md)). Progress is saved via 12-button password sequences that appear at world completion screens.
 
 ## Password Screens
 

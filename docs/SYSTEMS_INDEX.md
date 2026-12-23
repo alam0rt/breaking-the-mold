@@ -199,6 +199,7 @@ This index provides quick navigation to all documentation organized by category.
 | [struct-field-cleanup-2026-06-12.md](analysis/struct-field-cleanup-2026-06-12.md) | Ghidra-backed cleanup of placeholder struct field names | 🔬 Research |
 | [function-batches-to-analyze.md](analysis/function-batches-to-analyze.md) | Remaining function batches | 📋 Planned |
 | [password-extraction-guide.md](analysis/password-extraction-guide.md) | Password table extraction method | 📋 Planned |
+| [japanese-memory-card.md](analysis/japanese-memory-card.md) | Memory card saves of SLPS-01501 | ✅ Read from code |
 
 ## Documentation by Topic
 

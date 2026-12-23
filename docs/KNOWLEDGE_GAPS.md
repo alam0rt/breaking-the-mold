@@ -74,7 +74,7 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 
 ### 3. Save System Architecture
 **Status**: ✅ MOSTLY RESOLVED (2026-01-19)  
-**Known**: Password screens are pre-rendered, no memory card support  
+**Known**: Password screens are pre-rendered, no memory card support outside Japan (see `analysis/japanese-memory-card.md`)  
 **Resolved**:
 - ✅ Password encoding algorithm documented in `reference/data-section-map.md`
 - ✅ `PlayerState_MakePassword` @ 0x80025C7C encodes player state to 12-button sequence
