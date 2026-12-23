@@ -28,6 +28,6 @@ void BoltLight::Tick() {
         p10D = 1;
     }
     if (left && --left == 0) ProcessQueue();
-    EntityUpdateCallback(this);
+    Update();
     if (done) g_pGameState->Send(EV_REMOVE, 0, this);
 }

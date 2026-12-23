@@ -33,5 +33,5 @@ void PoleFront::Tick() {
     s32 s = player->scaleX;
     scaleX = s;
     PlainScaleY() = s;
-    EntityUpdateCallback(this);
+    Update();
 }

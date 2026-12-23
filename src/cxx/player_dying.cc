@@ -3,12 +3,7 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
-struct DyingPlayer : Player {
-    void Start() asm("PlayerState_DeathStart");
-    void Spin() asm("PlayerState_FallWithRotation");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_DeathDebrisSpawner");
-};
-void DyingPlayer::Start() {
+void Player::StartDying() {
     g_pGameState->canPause = 0;
     dying = 1;
     StopSPUVoice(soundHandle);
@@ -24,7 +19,7 @@ void DyingPlayer::Start() {
     invuln = 0;
     carryX = 0;
     velY = 0;
-    SetHandlers((TickFn)&DyingPlayer::Spin, (EventFn)&DyingPlayer::OnEvent, 0, 0);
+    SetHandlers((TickFn)&Player::SpinTick, (EventFn)&Player::OnDead, 0, 0);
     SetSprite(SPR_KLAY_DIE_FALL, 1);
     deathLoops = 1;
 }

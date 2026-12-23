@@ -16,7 +16,7 @@ struct FivePart : Entity {
     }
 };
 void FivePart::Tick() {
-    EntityUpdateCallback(this);
+    Update();
     if (near) {
         for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_APPEAR, 0, this);
     } else {

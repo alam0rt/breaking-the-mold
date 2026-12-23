@@ -27,7 +27,7 @@ void DeathSmoke::Tick() {
         g_pGameState->Add(puff);
         puff->ctx->SetBlend(1);
     }
-    EntityUpdateCallback(this);
+    Update();
     if (done) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 DeathSmoke::DeathSmoke(Point pos) : Entity(SPR_BOSS_WIZARD_SCEPTRE_2, 0x3D6, pos.x, pos.y, 0) {
@@ -120,7 +120,7 @@ s32 Staff::OnCountEvent(u16 ev, s32 arg, Entity *from) {
 }
 void MonkeyMage::Tick() {
     PanVoice(voice);
-    EntityUpdateCallback(this);
+    Update();
     if (touchHarm != 2) HitBox(2, EV_HURT, touchHarm);
     if (hit) {
         LetGo();

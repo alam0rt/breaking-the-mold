@@ -10,7 +10,6 @@
 extern "C" {
 extern "C" u16 g_GameFlags;
 extern u16 g_CheatCodeTable[22][8] asm("D_8009DAE0");
-void ApplyRandomRGBEffect(Player *p);
 }
 /* Not a menu, results, underwater, running, flying or gliding level. */
 static inline u8 IsPlatformLevel(LevelData *level) {
@@ -83,7 +82,7 @@ u8 GameState::CheckCodes() {
         case 14: g_GameFlags ^= 1; return 1;
         case 15: frameStep = !frameStep; return 1;
         case 16:
-            if (::IsPlatformLevel(&level)) ApplyRandomRGBEffect(((Player *)subject));
+            if (::IsPlatformLevel(&level)) (((Player *)subject))->RandomTint();
             return 1;
         case 17:
             if (::IsPlatformLevel(&level)) ((Player *)subject)->afterimages = 1;

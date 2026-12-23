@@ -33,37 +33,6 @@
 #include "game.hh"
 #include "asset_names.hh"
 
-struct PlayerInputStates : Player {
-    void ContinueShootJumping() asm("PlayerStateInit_ContinueShootJumping");
-    void ShootRunning() asm("PlayerStateInit_ShootRunning");
-    void Jump() asm("PlayerStateInit_Jump");
-    void ContinueShootStandingFromRun() asm("PlayerStateInit_ContinueShootStandingFromRun");
-    void RunStop() asm("PlayerStateInit_RunStop");
-    void Run() asm("PlayerStateInit_Run");
-    void ShootDucking() asm("PlayerStateInit_ShootDucking");
-    void DuckTurn() asm("PlayerStateInit_DuckTurn");
-    void ContinueShootStandingFromDuck() asm("PlayerStateInit_ContinueShootStandingFromDuck");
-    void DuckGetUp() asm("PlayerStateInit_DuckGetUp");
-    void ContinueShootRunning() asm("PlayerStateInit_ContinueShootRunning");
-    void Turn() asm("PlayerStateInit_Turn");
-    void RunFast() asm("PlayerStateInit_RunFast");
-    void LeavePole() asm("PlayerStateInit_JumpOffPole");
-    void PoleUp() asm("PlayerStateInit_ClimbPoleUp");
-    void PoleDown() asm("PlayerStateInit_ClimbPoleDown");
-    void PushWallRelease() asm("PlayerStateInit_PushWallRelease");
-    void ShootStanding() asm("PlayerStateInit_ShootStanding");
-    void RunStart() asm("PlayerStateInit_RunStart");
-    void ContinueShootDucking() asm("PlayerStateInit_ContinueShootDucking");
-    void DuckDown() asm("PlayerStateInit_DuckDown");
-    void ShootJumping() asm("PlayerStateInit_ShootJumping");
-    void ChuteOpen() asm("PlayerStateInit_ChuteOpen");
-    void ChuteClose() asm("PlayerStateInit_ChuteClose");
-    void ChuteTurn() asm("PlayerStateInit_ChuteTurn");
-};
-
-extern "C" {
-u8 TryActivatePowerup(Player *p);
-}
 
 /* Can the player stand up or jump here? */
 static inline u8 HasHeadroom(Player *p) {
@@ -89,25 +58,25 @@ static inline u8 PressedShoulder(Player *p) {
     return any;
 }
 
-void Player::PlayerCallback_IdleInputHandler() {
+void Player::IdleInput() {
     if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
-        else SetState((TickFn)&PlayerInputStates::ShootStanding);
+        else SetState((TickFn)&Player::ShootStanding);
     } else if (pInput->pressed & jumpButton) {
         if (HasHeadroom(this)) {
-            if (isShooting) SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else SetState((TickFn)&PlayerInputStates::Jump);
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (!TryActivatePowerup(this)) {
+    } else if (!UsePowerup()) {
         if (pInput->held & 0x2000) {
             if (CanMove(0)) {
                 if (isShooting) {
                     flipX = 0;
-                    SetState((TickFn)&PlayerInputStates::ContinueShootRunning);
-                } else if (flipX == 0) SetState((TickFn)&PlayerInputStates::RunStart);
+                    SetState((TickFn)&Player::ContinueShootRunning);
+                } else if (flipX == 0) SetState((TickFn)&Player::RunStart);
                 else {
                     flipX = 0;
-                    SetState((TickFn)&PlayerInputStates::Turn);
+                    SetState((TickFn)&Player::Turn);
                 }
             } else if (!isShooting && state != (TickFn)&Player::PushWall) {
                 flipX = 0;
@@ -117,32 +86,32 @@ void Player::PlayerCallback_IdleInputHandler() {
             if (CanMove(1)) {
                 if (isShooting) {
                     flipX = 1;
-                    SetState((TickFn)&PlayerInputStates::ContinueShootRunning);
-                } else if (flipX == 1) SetState((TickFn)&PlayerInputStates::RunStart);
+                    SetState((TickFn)&Player::ContinueShootRunning);
+                } else if (flipX == 1) SetState((TickFn)&Player::RunStart);
                 else {
                     flipX = 1;
-                    SetState((TickFn)&PlayerInputStates::Turn);
+                    SetState((TickFn)&Player::Turn);
                 }
             } else if (!isShooting && state != (TickFn)&Player::PushWall) {
                 flipX = 1;
                 SetState((TickFn)&Player::PushWall);
             }
         } else if (pInput->held & 0x4000) {
-            if (isShooting) SetState((TickFn)&PlayerInputStates::ContinueShootDucking);
-            else SetState((TickFn)&PlayerInputStates::DuckDown);
+            if (isShooting) SetState((TickFn)&Player::ContinueShootDucking);
+            else SetState((TickFn)&Player::DuckDown);
         }
     }
 }
 
-void Player::PlayerCallback_JumpInputAndCounters() {
+void Player::AirInput() {
     if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
     if (!drifting && g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
-        else SetState((TickFn)&PlayerInputStates::ShootJumping);
+        else SetState((TickFn)&Player::ShootJumping);
     } else if (pInput->pressed & jumpButton) timer13C = 10;
     if (pInput->held & jumpButton) {
-        if (bird && velY > 0 && !drifting) SetState((TickFn)&PlayerInputStates::ChuteOpen);
-    } else if (drifting) SetState((TickFn)&PlayerInputStates::ChuteClose);
+        if (bird && velY > 0 && !drifting) SetState((TickFn)&Player::ChuteOpen);
+    } else if (drifting) SetState((TickFn)&Player::ChuteClose);
     if (jumpHold) {
         jumpHold--;
         velX = altSpeed;
@@ -150,13 +119,13 @@ void Player::PlayerCallback_JumpInputAndCounters() {
         velX = maxVel;
         if (drifting && flipX) {
             flipX = 0;
-            SetState((TickFn)&PlayerInputStates::ChuteTurn);
+            SetState((TickFn)&Player::ChuteTurn);
         } else flipX = 0;
     } else if (pInput->held & 0x8000) {
         velX = -maxVel;
         if (drifting && !flipX) {
             flipX = 1;
-            SetState((TickFn)&PlayerInputStates::ChuteTurn);
+            SetState((TickFn)&Player::ChuteTurn);
         } else flipX = 1;
     }
     if (bounceLock) {
@@ -170,166 +139,166 @@ void Player::PlayerCallback_JumpInputAndCounters() {
     }
 }
 
-extern "C" void PlayerCallback_JumpTickHandler(Player *p) {
-    if (PressedShoulder(p)) p->Play(FX_BUTTON_BUZZER);
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootJumping);
-    } else if (p->pInput->pressed & jumpButton) p->timer13C = 10;
-    if (p->pInput->held & jumpButton) {
-        if (p->bird && p->velY > 0 && !p->drifting) p->SetState((TickFn)&PlayerInputStates::ChuteOpen);
-    } else if (p->drifting) p->SetState((TickFn)&PlayerInputStates::ChuteClose);
-    if (p->jumpHold) {
-        p->jumpHold--;
-        p->velX = p->altSpeed;
-    } else if (p->pInput->held & 0x2000) {
-        p->flipX = 0;
-        p->velX = p->maxVel;
-    } else if (p->pInput->held & 0x8000) {
-        p->flipX = 1;
-        p->velX = -p->maxVel;
+void Player::JumpInput() {
+    if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootJumping);
+    } else if (pInput->pressed & jumpButton) timer13C = 10;
+    if (pInput->held & jumpButton) {
+        if (bird && velY > 0 && !drifting) SetState((TickFn)&Player::ChuteOpen);
+    } else if (drifting) SetState((TickFn)&Player::ChuteClose);
+    if (jumpHold) {
+        jumpHold--;
+        velX = altSpeed;
+    } else if (pInput->held & 0x2000) {
+        flipX = 0;
+        velX = maxVel;
+    } else if (pInput->held & 0x8000) {
+        flipX = 1;
+        velX = -maxVel;
     }
-    if (p->bounceLock) {
-        p->bounceLock--;
-        p->landingTimer--;
-        p->cushion = -0x1200;
-    } else if (p->landingTimer) {
-        p->landingTimer--;
-        if (p->pInput->held & jumpButton) p->cushion = -0x1200;
-    } else if (p->jumpBuf) {
-        p->jumpBuf--;
-        if (p->pInput->pressed & jumpButton) {
-            if (p->bounces == 2) p->landingTimer = p->jumpBuf + 5;
-            else p->landingTimer = p->jumpBuf;
-            p->cushion = -0x1200;
-            p->jumpBuf = 0;
+    if (bounceLock) {
+        bounceLock--;
+        landingTimer--;
+        cushion = -0x1200;
+    } else if (landingTimer) {
+        landingTimer--;
+        if (pInput->held & jumpButton) cushion = -0x1200;
+    } else if (jumpBuf) {
+        jumpBuf--;
+        if (pInput->pressed & jumpButton) {
+            if (bounces == 2) landingTimer = jumpBuf + 5;
+            else landingTimer = jumpBuf;
+            cushion = -0x1200;
+            jumpBuf = 0;
         }
     }
 }
 
-extern "C" void PlayerCallback_ClimbPoleInputHandler(Player *p) {
-    if (PressedShoulder(p)) p->Play(FX_BUTTON_BUZZER);
-    if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->pInput->held & 0x8000) p->SetFlipX(1);
-            else if (p->pInput->held & 0x2000) p->SetFlipX(0);
-            p->SetState((TickFn)&PlayerInputStates::LeavePole);
+void Player::PoleInput() {
+    if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
+    if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (pInput->held & 0x8000) SetFlipX(1);
+            else if (pInput->held & 0x2000) SetFlipX(0);
+            SetState((TickFn)&Player::JumpOffPole);
         }
-    } else if ((p->pInput->held & 0x1000) && IsPole(p, -0x41)) p->SetState((TickFn)&PlayerInputStates::PoleUp);
-    else if ((p->pInput->held & 0x4000) && IsPole(p, 1)) p->SetState((TickFn)&PlayerInputStates::PoleDown);
-    else if (p->pInput->pressed & 0x8000) g_pGameState->lookBehind = !p->flipX;
-    else if (p->pInput->pressed & 0x2000) g_pGameState->lookBehind = p->flipX;
+    } else if ((pInput->held & 0x1000) && IsPole(this, -0x41)) SetState((TickFn)&Player::PoleUp);
+    else if ((pInput->held & 0x4000) && IsPole(this, 1)) SetState((TickFn)&Player::PoleDown);
+    else if (pInput->pressed & 0x8000) g_pGameState->lookBehind = !flipX;
+    else if (pInput->pressed & 0x2000) g_pGameState->lookBehind = flipX;
 }
 
-extern "C" void PlayerCallback_RunFastInputHandler(Player *p) {
+void Player::RunFastInput() {
     u16 fwd = 0x2000;
-    if (p->flipX) fwd = 0x8000;
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootRunning);
-    } else if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else p->SetState((TickFn)&PlayerInputStates::Jump);
+    if (flipX) fwd = 0x8000;
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootRunning);
+    } else if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (!TryActivatePowerup(p)) {
-        if (!(p->pInput->held & fwd)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
-            else p->SetState((TickFn)&PlayerInputStates::RunStop);
-        } else if (!(p->pInput->held & runButton)) p->SetState((TickFn)&PlayerInputStates::Run);
+    } else if (!UsePowerup()) {
+        if (!(pInput->held & fwd)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromRun);
+            else SetState((TickFn)&Player::RunStop);
+        } else if (!(pInput->held & runButton)) SetState((TickFn)&Player::Run);
     }
 }
 
-extern "C" void PlayerCallback_PushWallInputHandler(Player *p) {
+void Player::PushInput() {
     u16 fwd = 0x2000, back = 0x8000;
-    if (p->flipX) {
+    if (flipX) {
         fwd = 0x8000;
         back = 0x2000;
     }
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootRunning);
-    } else if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else p->SetState((TickFn)&PlayerInputStates::Jump);
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootRunning);
+    } else if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (!TryActivatePowerup(p)) {
-        if (p->pInput->held & back) {
-            if (p->CanMove(!p->flipX)) {
-                p->flipX = !p->flipX;
-                if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootRunning);
-                else p->SetState((TickFn)&PlayerInputStates::Turn);
+    } else if (!UsePowerup()) {
+        if (pInput->held & back) {
+            if (CanMove(!flipX)) {
+                flipX = !flipX;
+                if (isShooting) SetState((TickFn)&Player::ContinueShootRunning);
+                else SetState((TickFn)&Player::Turn);
             }
-        } else if (!(p->pInput->held & fwd)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
-            else p->SetState((TickFn)&PlayerInputStates::PushWallRelease);
+        } else if (!(pInput->held & fwd)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromRun);
+            else SetState((TickFn)&Player::PushWallRelease);
         }
     }
 }
 
-extern "C" void PlayerCallback_DuckInputHandler(Player *p) {
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootDucking);
-    } else if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else p->SetState((TickFn)&PlayerInputStates::Jump);
+void Player::DuckInput() {
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootDucking);
+    } else if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (p->pInput->pressed & 0x8000) {
-        if (!p->flipX) {
-            p->flipX = 1;
-            p->SetState((TickFn)&PlayerInputStates::DuckTurn);
+    } else if (pInput->pressed & 0x8000) {
+        if (!flipX) {
+            flipX = 1;
+            SetState((TickFn)&Player::DuckTurn);
         }
-    } else if (p->pInput->pressed & 0x2000) {
-        if (p->flipX) {
-            p->flipX = 0;
-            p->SetState((TickFn)&PlayerInputStates::DuckTurn);
+    } else if (pInput->pressed & 0x2000) {
+        if (flipX) {
+            flipX = 0;
+            SetState((TickFn)&Player::DuckTurn);
         }
-    } else if (!TryActivatePowerup(p)) {
-        if (!(p->pInput->held & 0x4000)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootStandingFromDuck);
-            else p->SetState((TickFn)&PlayerInputStates::DuckGetUp);
+    } else if (!UsePowerup()) {
+        if (!(pInput->held & 0x4000)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromDuck);
+            else SetState((TickFn)&Player::DuckGetUp);
         }
     }
 }
 
-extern "C" void PlayerCallback_RunInputHandler(Player *p) {
+void Player::RunInput() {
     s32 forward = 0x2000;
-    if (p->flipX) forward = 0x8000;
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootRunning);
-    } else if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else p->SetState((TickFn)&PlayerInputStates::Jump);
+    if (flipX) forward = 0x8000;
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootRunning);
+    } else if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (!TryActivatePowerup(p)) {
-        s32 held = p->pInput->held;
+    } else if (!UsePowerup()) {
+        s32 held = pInput->held;
         if (!(forward & held)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
-            if ((u16)p->runTicks < 12) p->SetState((TickFn)&Player::PlayerStateInit_Idle);
-            else p->SetState((TickFn)&PlayerInputStates::RunStop);
-        } else if (runButton & held) p->SetState((TickFn)&PlayerInputStates::RunFast);
+            if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromRun);
+            if ((u16)runTicks < 12) SetState((TickFn)&Player::Idle);
+            else SetState((TickFn)&Player::RunStop);
+        } else if (runButton & held) SetState((TickFn)&Player::RunFast);
     }
 }
-extern "C" void PlayerCallback_RunStartInputHandler(Player *p) {
+void Player::RunStartInput() {
     s32 forward = 0x2000;
-    if (p->flipX) forward = 0x8000;
-    if (g_pPlayerState->bullets && (p->pInput->pressed & shootButton)) {
-        if (p->isShooting) p->shotQueued = 1;
-        else p->SetState((TickFn)&PlayerInputStates::ShootRunning);
-    } else if (p->pInput->pressed & jumpButton) {
-        if (HasHeadroom(p)) {
-            if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootJumping);
-            else p->SetState((TickFn)&PlayerInputStates::Jump);
+    if (flipX) forward = 0x8000;
+    if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
+        if (isShooting) shotQueued = 1;
+        else SetState((TickFn)&Player::ShootRunning);
+    } else if (pInput->pressed & jumpButton) {
+        if (HasHeadroom(this)) {
+            if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
+            else SetState((TickFn)&Player::Jump);
         }
-    } else if (!TryActivatePowerup(p) && !(forward & p->pInput->held)) {
-        if (p->isShooting) p->SetState((TickFn)&PlayerInputStates::ContinueShootStandingFromRun);
-        else if (p->state == (TickFn)&PlayerInputStates::RunStart) p->SetState((TickFn)&Player::PlayerStateInit_Idle);
-        else if (p->state != (TickFn)&PlayerInputStates::Turn && (u16)p->runTicks < 12) p->SetState((TickFn)&Player::PlayerStateInit_Idle);
-        else if (p->state != (TickFn)&PlayerInputStates::Turn) p->SetState((TickFn)&PlayerInputStates::RunStop);
+    } else if (!UsePowerup() && !(forward & pInput->held)) {
+        if (isShooting) SetState((TickFn)&Player::ContinueShootStandingFromRun);
+        else if (state == (TickFn)&Player::RunStart) SetState((TickFn)&Player::Idle);
+        else if (state != (TickFn)&Player::Turn && (u16)runTicks < 12) SetState((TickFn)&Player::Idle);
+        else if (state != (TickFn)&Player::Turn) SetState((TickFn)&Player::RunStop);
     }
 }

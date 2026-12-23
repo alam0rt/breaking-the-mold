@@ -14,59 +14,7 @@ void ClearEntityStateFlag(void *e);
 void CleanupRespawnEntities(GameState *gs);
 void SetGameMode(u8 mode);
 }
-struct HurtPlayer : Player {
-    void Scale(s32 s) { scaleX = s; scaleY = s; baseScaleX = s; baseScaleY = s; }
-    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_CollisionHandlerWithQueue");
-    s32 OnClipEnd(u16 ev, s32 arg, Entity *from) asm("PlayerEvent_ZoneTriggerHandlerV2");
-    void ToExit() asm("PlayerState_TransitionToLevelExit");
-    void Exit() asm("PlayerState_LevelExitComplete");
-    void WaitTick() asm("PlayerState_QueuedCallbackTimer");
-    void WakeUp() asm("PlayerStateInit_WakeUp");
-    void LeavePlatform() {
-        if (plat) {
-            s16 speed = velY;
-            if (scaleX == 0x8000) speed = speed >> 1;
-            plat->Send(EV_RIDER_OFF, speed, this);
-            plat = 0;
-        }
-    }
-    void SetTint(u8 r, u8 g, u8 b) {
-        rgb[0] = r;
-        rgb[1] = g;
-        rgb[2] = b;
-        ctx->SetColour(rgb[0], rgb[1], rgb[2]);
-    }
-    void JumpInput() asm("PlayerCallback_JumpTickHandler");
-    void Jump() asm("PlayerStateInit_BounceJumpAnimation");
-    void ButtBounce() asm("PlayerStateInit_ButtBounce");
-    void JumpOffPole() asm("PlayerStateInit_JumpOffPole");
-    void StopShooting() asm("PlayerState_ClearBounceAndShooting");
-    void LandFromRide() asm("PlayerState_LandingFromRide");
-    void ShootJumping() asm("PlayerStateInit_ContinueShootJumping");
-    void StartFall() asm("PlayerStateInit_Fall");
-    void SetTopSpeed() { if (pInput->held & runButton) maxVel = 0x38000; else maxVel = 0x28000; }
-    void LeavePlatformUnscaled() {
-        if (plat) {
-            s16 speed = velY;
-            /* No code comes from these two: speed is 0 on the only path here. */
-            if (flipX) speed = speed >> 1;
-            if (PlainScaleX() == 0x8000) speed = speed >> 1;
-            plat->Send(EV_RIDER_OFF, speed, this);
-            plat = 0;
-        }
-    }
-    void ChuteOpen() asm("PlayerStateInit_ChuteOpen");
-    void ChuteFloat() asm("PlayerStateInit_ChuteFloat");
-    void NormalHitbox() asm("PlayerCallback_RestoreNormalHitbox");
-    void Elevator() asm("PlayerStateInit_Elevator");
-    void OnElevator() asm("PlayerCallback_ElevatorPhysics");
-    void DebugCamera() asm("PlayerStateInit_DebugCamera");
-    void DebugTick() asm("PlayerState_DebugCameraTick");
-    void DebugInput() asm("PlayerCallback_DebugCameraInput");
-    void Hurt() asm("PlayerStateInit_Hurt");
-    void BackToBody() asm("PlayerStateInit_ReturnToPhartHeadBody");
-};
-void HurtPlayer::Hurt() {
+void Player::HurtState() {
     invuln = 0x78;
     carryX = 0;
     g_pGameState->bouncing = 1;
@@ -77,19 +25,19 @@ void HurtPlayer::Hurt() {
     LeavePlatform();
     if (g_pPlayerState->powerups & 1) {
         g_pPlayerState->powerups &= ~1;
-        SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+        SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
         SetSprite(SPR_KLAY_HURT_NORMAL, 1);
-        SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+        SetQueued((TickFn)&Player::Bounce);
         SetOnExit((TickFn)&Player::ClearBounceFlag);
     } else {
         dying = 1;
-        SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnClipEnd, 0, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+        SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnClipEnd, 0, (TickFn)&Player::AirMove);
         SetSprite(SPR_KLAY_HURT_NORMAL, 1);
-        SetOnExit((TickFn)&HurtPlayer::ToExit);
-        SetQueued((TickFn)&HurtPlayer::Exit);
+        SetOnExit((TickFn)&Player::ToExit);
+        SetQueued((TickFn)&Player::ExitDone);
     }
 }
-void HurtPlayer::BackToBody() {
+void Player::BackToBody() {
     CleanupRespawnEntities(g_pGameState);
     g_pGameState->Remove(headBody);
     x = headPos.x;
@@ -102,8 +50,8 @@ void HurtPlayer::BackToBody() {
         savedB = headB;
     }
     g_pPlayerState->small = headSmall;
-    if (g_pPlayerState->small) Scale(0x8000);
-    else Scale(g_pGameState->worldScale);
+    if (g_pPlayerState->small) SetAllScales(0x8000);
+    else SetAllScales(g_pGameState->worldScale);
     SetGameMode(gameMode = headMode);
     g_pGameState->SetLeadX((u8)headLeadX);
     g_pGameState->SetLeadY((u8)headLeadY);
@@ -117,13 +65,13 @@ void HurtPlayer::BackToBody() {
     velY = 0;
     carryX = 0;
     wakeTimer = 60;
-    SetHandlers((TickFn)&HurtPlayer::WaitTick, (EventFn)&Player::OnZoneTrigger, 0, 0);
+    SetHandlers((TickFn)&Player::WaitTick, (EventFn)&Player::OnZoneTrigger, 0, 0);
     SetSprite(SPR_KLAY_PU_FARTHEAD, 1);
     SetFrame(-1);
     SetLoops(0);
-    SetQueued((TickFn)&HurtPlayer::WakeUp);
+    SetQueued((TickFn)&Player::WakeUp);
 }
-void HurtPlayer::ButtBounce() {
+void Player::ButtBounce() {
     LeavePlatform();
     g_pGameState->bouncing = 1;
     bounces %= 3;
@@ -146,12 +94,12 @@ void HurtPlayer::ButtBounce() {
     velX = 0;
     velY = -0x60000;
     timer13C = 0;
-    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&HurtPlayer::JumpInput, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::JumpInput, (TickFn)&Player::AirMove);
     SetSprite(image, 1);
-    SetQueued((TickFn)&HurtPlayer::Jump);
+    SetQueued((TickFn)&Player::BounceJump);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
-void HurtPlayer::JumpOffPole() {
+void Player::JumpOffPole() {
     g_pGameState->lookBehind = 0;
     if (poleFront) {
         g_pGameState->Remove(poleFront);
@@ -167,14 +115,14 @@ void HurtPlayer::JumpOffPole() {
     cushion = -0x4C00;
     velY = -0x24000;
     timer13C = 0;
-    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrameByCue(0x1A800898);
-    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    SetQueued((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
     LeavePlatform();
 }
-void HurtPlayer::LandFromRide() {
+void Player::LandFromRide() {
     g_pGameState->bouncing = 1;
     SetTopSpeed();
     landingTimer = 5;
@@ -186,13 +134,13 @@ void HurtPlayer::LandFromRide() {
     velY = -0x60000;
     LeavePlatformUnscaled();
     timer13C = 0;
-    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrame(1);
-    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
+    SetQueued((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
-void HurtPlayer::ShootJumping() {
+void Player::ContinueShootJumping() {
     g_pGameState->bouncing = 1;
     shotY = -0x27;
     SetTopSpeed();
@@ -205,17 +153,17 @@ void HurtPlayer::ShootJumping() {
     altSpeed = 0;
     timer13C = 0;
     if (velY < -0x90000) velY = -0x90000;
-    SetTick((TickFn)&Player::PlayerState_CooldownTick);
-    SetEvent((EventFn)&Player::PlayerCallback_ShootJumpingEventHandler);
-    SetInput((TickFn)&Player::PlayerCallback_JumpInputAndCounters);
+    SetTick((TickFn)&Player::CooldownTick);
+    SetEvent((EventFn)&Player::OnShootJumping);
+    SetInput((TickFn)&Player::AirInput);
     isShooting = 1;
-    SetRender((TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetRender((TickFn)&Player::AirMove);
     SwapSprite(SPR_KLAY_SHOOT_JUMPING, 1);
-    SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
-    SetOnExit((TickFn)&HurtPlayer::StopShooting);
+    SetQueued((TickFn)&Player::Bounce);
+    SetOnExit((TickFn)&Player::StopBouncingAndShooting);
     LeavePlatform();
 }
-void HurtPlayer::StartFall() {
+void Player::Fall() {
     SetTopSpeed();
     landingTimer = 0;
     bounceLock = 0;
@@ -225,40 +173,40 @@ void HurtPlayer::StartFall() {
     velX = 0;
     timer13C = 0;
     if (velY < -0x90000) velY = -0x90000;
-    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEvent, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FALL, 1);
     SetLoopByCue(0x1084280);
     SetFrame(0);
     LeavePlatform();
 }
-void HurtPlayer::ChuteOpen() {
+void Player::ChuteOpen() {
     LeavePlatform();
     ClearEntityStateFlag(bird);
     drifting = 1;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x10;
-    SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
+    SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FLIGHTY_CHUTE_OPEN, 1);
-    SetQueued((TickFn)&HurtPlayer::ChuteFloat);
-    SetOnExit((TickFn)&HurtPlayer::NormalHitbox);
+    SetQueued((TickFn)&Player::ChuteFloat);
+    SetOnExit((TickFn)&Player::NormalHitbox);
 }
-void HurtPlayer::Elevator() {
+void Player::Elevator() {
     Play(FX_OBJECT_ELEVATOR);
     velY = 0;
     carryX = 0;
-    SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerEntityCollisionHandler, 0, (TickFn)&HurtPlayer::OnElevator);
+    SetHandlers((TickFn)&Player::Tick, (EventFn)&Player::OnAirEvent, 0, (TickFn)&Player::ElevatorMove);
     SetSprite(SPR_KLAY_FALL, 1);
     SetLoopByCue(0x1084280);
     SetFrame(0);
     LeavePlatform();
 }
-void HurtPlayer::DebugCamera() {
+void Player::DebugCamera() {
     if (poleFront) {
         g_pGameState->Remove(poleFront);
         poleFront = 0;
     }
-    SetHandlers((TickFn)&HurtPlayer::DebugTick, 0, (TickFn)&HurtPlayer::DebugInput, 0);
+    SetHandlers((TickFn)&Player::DebugTick, 0, (TickFn)&Player::DebugInput, 0);
     SetSprite(SPR_OBJECT_CURLY_BONUS_EXIT, 1);
     LeavePlatform();
 }

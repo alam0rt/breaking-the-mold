@@ -83,7 +83,7 @@ struct TimedEffect : Entity { u8 p100, expired, timer; };   /* 101, 102 */
 extern "C" {
 void EntityTickWithTimer(TimedEffect *e) {
     if (e->timer && --e->timer == 0) e->ProcessQueue();
-    EntityUpdateCallback(e);
+    e->Update();
     if (e->expired) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 }

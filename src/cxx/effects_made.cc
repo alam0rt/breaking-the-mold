@@ -70,7 +70,7 @@ Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : 
     owner = 0;
 }
 void Particle::Tick() {
-    EntityUpdateCallback(this);
+    Update();
     if (left) {
         if (--left == 0) done = 1;
     }
@@ -253,7 +253,7 @@ void SignTop::Tick() {
     dy = at.y - 120;
     dy -= CamY();
     y = CamY() + Scaled(dy, nearness, 120);
-    EntityUpdateCallback(this);
+    Update();
     if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
@@ -283,7 +283,7 @@ void Shrapnel::Tick() {
     SetSize((u32)nearness >> 1);
     g_pGameState->ChangeDepth(ctx, (s16)(nearness >> 6));
     if (--left == 0) g_pGameState->Send(EV_REMOVE, 0, this);
-    EntityUpdateCallback(this);
+    Update();
 }
 
 void Shade::Draw() {

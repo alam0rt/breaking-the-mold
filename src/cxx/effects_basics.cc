@@ -154,7 +154,7 @@ s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EV_REMOVE, (s32)e->strip, (Entity *)e); }
 extern "C" void DebrisParticleTickCallback(Entity *e) {
-    EntityUpdateCallback(e);
+    e->Update();
     if (e->IsOffY()) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 

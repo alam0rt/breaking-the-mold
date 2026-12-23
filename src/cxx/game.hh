@@ -91,7 +91,6 @@ void EntitySetRenderFlags(Entity *e, s32 f);
 void SetAnimationTargetFrameIndex(Entity *e, s16 frame);
 u8 IsEntityOffScreen(Placed *e);
 u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y);
-void PlayerProcessBounceCollision(Player *e, u8 tile);
 void FreeVRAMSlot(Screen *heap, VramRect r);
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
@@ -361,53 +360,9 @@ struct HiddenActor : Entity {
     HiddenActor();
     ~HiddenActor();
 };
-struct Player : Entity {
-    Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
-    u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *poleFront; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headSmall, p155; s16 runTicks; u8 deathLoops, mustDie, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165; u16 wakeTimer;
-    struct Halo *halo; struct PlayerBird *bird; u8 drifting, p171[3]; s32 soundHandle; u8 dying, glowStep, trailStep, blastStep, loops, tintHold, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 leadX, leadY, headLeadX, headLeadY; u8 keepTint, afterimages, tiny, fireHeads, levelExit, gameMode;
-    Player(Pad *p, s16 px, s16 py, u8 hidden);
-    void SetInput(TickFn f) { input = f; }
-    void SetHandlers(TickFn t, EventFn e, TickFn i, TickFn r) { SetTick(t); SetEvent(e); SetInput(i); SetRender(r); }
-    void Update() asm("EntityUpdateCallback");
-    s32 OnZoneTrigger(u16 ev, s32 arg, Entity *from) asm("PlayerEvent_ZoneTriggerHandler");
-    void RandomIdle() asm("PlayerState_PlayRandomIdleAnimation");
-    void IdleLookAround() asm("PlayerState_IdleLookAround");
-    void ClearBounceFlag() asm("PlayerState_ClearBounceFlag");
-    void PlayerState_CooldownTick() asm("PlayerState_CooldownTick");
-    void PlayerCallback_JumpInputAndCounters() asm("PlayerCallback_JumpInputAndCounters");
-    void PlayerCallback_FallingPhysicsMain() asm("PlayerCallback_FallingPhysicsMain");
-    void PlayerStateInit_BounceActive() asm("PlayerStateInit_BounceActive");
-    void PlayerCallback_WalkingCollisionHandler() asm("PlayerCallback_WalkingCollisionHandler");
-    void PlayerCallback_IdleOnPlatform() asm("PlayerCallback_IdleOnPlatform");
-    void PlayerState_ClearBounceAndShooting() asm("PlayerState_ClearBounceAndShooting");
-    void PlayerTickCallback() asm("PlayerTickCallback");
-    void PlayerCallback_IdleInputHandler() asm("PlayerCallback_IdleInputHandler");
-    void PlayerCallback_HandleMovementAndCollision() asm("PlayerCallback_HandleMovementAndCollision");
-    void PlayerCallback_WalkingOnPlatform() asm("PlayerCallback_WalkingOnPlatform");
-    void PlayerStateInit_Idle() asm("PlayerStateInit_Idle");
-    s32 PlayerCallback_EventHandlerWithQueue(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_EventHandlerWithQueue");
-    s32 PlayerEntityCollisionHandler(u16 ev, s32 arg, Entity *from) asm("PlayerEntityCollisionHandler");
-    s32 PlayerCallback_ShootJumpingEventHandler(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_ShootJumpingEventHandler");
-    s32 PlayerBounceCallback(u16 ev, s32 arg, Entity *from) asm("PlayerBounceCallback");
-    void PushWall() asm("PlayerStateInit_PushWall");
-    void Fall() asm("PlayerStateInit_Fall");
-    u8 Lethal(u8 *t) {
-        u8 v = *t;
-        if ((u8)(v + 0x4B) < 3 || (v & 0xFF) == 0xC9 || (v & 0xFF) == 0xCB || (u8)(v + 0x23) < 3) {
-            if (invuln != 0) { *t = 0x65; return 0; }
-            return 1;
-        }
-        return 0;
-    }
-    s16 GroundY(u8 tile, s16 px, s16 py) asm("PlayerApplyPositionWithCollision");
-    u8 NearGround(u8 tile, s16 px, s16 py, s16 at) asm("IsEntityNearSoundTrigger");
-    s16 SnapY(s16 v) asm("TransformYCoordWithScaleSnapped");
-    s16 SnapDownX(s16 v) asm("TransformXCoordWithScale");
-    s16 SnapUpX(s16 v) asm("TransformXCoordWithScaleSnapped");
-    s16 SnapDownY(s16 v) asm("TransformYCoordWithScale");
-    s32 IsLethal(u8 *t) asm("CheckTileCollisionOverride");
-    u8 CanMove(u8 left) asm("CheckWallCollision");
-};
+extern "C" { extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970"); }
+#include "events.hh"
+#include "player.hh"
 static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
 static inline s32 SnapLeft(Entity *e, s16 x) { return (s16)(((e->ToWorldX(x) & ~0xF) << 16) / e->scaleX); }
 
@@ -456,7 +411,6 @@ extern "C" {
 void StopSPUVoice(s32 voice);
 extern u32 D_8009C288[], D_8009C9C4[];
 /* What the player does with which button; the options page has five layouts. */
-extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 s32 csin(s32 a);
 s32 ccos(s32 a);
 }

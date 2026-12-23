@@ -59,7 +59,7 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *pics, u8 hurts, u8 stun, u8 turn) : Enemy
 }
 void PathEnemy::Tick() {
     PanVoice(voice);
-    EntityUpdateCallback(this);
+    Update();
     HitBox(2, EV_HURT, touchHarm);
     if (hit) {
         if (!stuns) {

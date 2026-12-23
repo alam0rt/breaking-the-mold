@@ -7,68 +7,59 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "player_states.hh"
 
 extern "C" {
 void SetGameMode(u8 mode);
 }
-struct PlayerZones : Player {
-    void DeathStart() asm("PlayerState_DeathStart");
-    void Run() asm("PlayerStateInit_Run");
-    void RunFast() asm("PlayerStateInit_RunFast");
-    void CrouchSlide() asm("PlayerStateInit_CrouchSlide");
-    bool IsDying() { return state == (TickFn)&PlayerZones::DeathStart; }
-    bool IsRunning() {
-        return (TickFn)&PlayerZones::Run == state || (TickFn)&PlayerZones::RunFast == state;
-    }
-};
 
 static inline void SetStage(u8 v) { g_pGameState->nextLevel = v; }
-extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
-    if (p->IsDying()) return;
+void Player::CheckTiles() {
+    if (IsDying()) return;
     u32 zone;
     s32 value;
-    if (!g_pGameState->FindZone(p->WorldX(), p->WorldY(), &zone, &value)) return;
+    if (!g_pGameState->FindZone(WorldX(), WorldY(), &zone, &value)) return;
     switch (zone) {
     case 0:
         SetStage(value);
         break;
     case 42:
-        if (p->IsRunning()) p->SetState((TickFn)&PlayerZones::CrouchSlide);
+        if (IsRunning()) SetState((TickFn)&Player::CrouchSlide);
         break;
-    case 61: p->push = -1; break;
-    case 62: p->push = 1; break;
+    case 61: push = -1; break;
+    case 62: push = 1; break;
     case 63:
-        p->push = -2;
-        if (p->drifting) p->driftY = -1;
+        push = -2;
+        if (drifting) driftY = -1;
         break;
     case 64:
-        p->push = 2;
-        if (p->drifting) p->driftY = -1;
+        push = 2;
+        if (drifting) driftY = -1;
         break;
-    case 65: p->driftY = -4; break;
+    case 65: driftY = -4; break;
     case 81:
         g_pGameState->SetLeadX(1);
-        p->leadX = 1;
+        leadX = 1;
         break;
     case 101:
         g_pGameState->SetLeadX(0);
-        p->leadX = 0;
+        leadX = 0;
         break;
     case 121:
         g_pGameState->SetLeadX(2);
-        p->leadX = 2;
+        leadX = 2;
         break;
     case 82:
         g_pGameState->SetLeadY(1);
-        p->leadY = 1;
+        leadY = 1;
         break;
     case 102:
         g_pGameState->SetLeadY(0);
-        p->leadY = 0;
+        leadY = 0;
         break;
     case 122:
         g_pGameState->SetLeadY(2);
-        p->leadY = 2;
+        leadY = 2;
         break;
     case 2:
     case 3:
@@ -77,13 +68,13 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     case 6:
     case 7: {
         u8 mode = zone - 2;
-        if (mode == p->gameMode) break;
+        if (mode == gameMode) break;
         SetGameMode(mode);
-        p->gameMode = mode;
-        if (p->soundHandle >= 0 && p->state == (TickFn)&PlayerZones::RunFast && p->spriteId == SPR_KLAY_RUN_FAST) {
+        gameMode = mode;
+        if (soundHandle >= 0 && state == (TickFn)&Player::RunFast && spriteId == SPR_KLAY_RUN_FAST) {
             s32 voice = PlaySoundEffect(FX_KLAY_RUN_FAST, 0xA0, 0);
-            StopSPUVoice(p->soundHandle);
-            p->soundHandle = voice;
+            StopSPUVoice(soundHandle);
+            soundHandle = voice;
         }
         break;
     }
@@ -92,10 +83,10 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
             u8 secret = zone - 50;
             if (!g_pPlayerState->secretSeen[secret]) {
                 g_pPlayerState->secretSeen[secret] = 1;
-                p->Play(FX_PICKUP_SECRET_AREA);
+                Play(FX_PICKUP_SECRET_AREA);
             }
-        } else if (!p->keepTint) {
-            g_pGameState->ZoneTint(zone, &p->savedR, &p->savedG, &p->savedB);
+        } else if (!keepTint) {
+            g_pGameState->ZoneTint(zone, &savedR, &savedG, &savedB);
         }
         break;
     }

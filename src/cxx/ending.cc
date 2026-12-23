@@ -44,7 +44,7 @@ void ResultsScreen::Tick() {
             g_pGameState->nextLevel = 99;
         }
     }
-    EntityUpdateCallback(this);
+    Update();
 }
 
 void ResultsScreen::Skip() {

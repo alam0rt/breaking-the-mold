@@ -20,19 +20,19 @@ static inline s16 Snap(s32 v, s32 scale) {
 }
 
 
-extern "C" s32 CheckCollisionAbove40(Player *p) {
-    u8 t = EntityApplyMovementCallbacks(p, p->x, p->y - 0x40);
-    p->IsLethal(&t);
+s32 Player::Headroom40() {
+    u8 t = EntityApplyMovementCallbacks(this, x, y - 0x40);
+    IsLethal(&t);
     return t != 0x65;
 }
-extern "C" s32 CheckCollisionAbove41(Player *p) {
-    u8 t = EntityApplyMovementCallbacks(p, p->x, p->y - 0x41);
-    p->IsLethal(&t);
+s32 Player::Headroom41() {
+    u8 t = EntityApplyMovementCallbacks(this, x, y - 0x41);
+    IsLethal(&t);
     return t == 0x7D;
 }
-extern "C" s32 CheckCollisionBelow1(Player *p) {
-    u8 t = EntityApplyMovementCallbacks(p, p->x, p->y + 1);
-    p->IsLethal(&t);
+s32 Player::OnPoleTile() {
+    u8 t = EntityApplyMovementCallbacks(this, x, y + 1);
+    IsLethal(&t);
     return t == 0x7D;
 }
 

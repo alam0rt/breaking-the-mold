@@ -11,7 +11,7 @@ void Enemy::FinnTick() {
     u8 small = g_pGameState->subject->scaleX == 0x8000;
     if (small) mask = 4;
     else mask = 0;
-    EntityUpdateCallback(this);
+    Update();
     if (small) HitBox(2, EV_HURT, 0);
     else if (Touches(2)) hit = 1;
     if (hit) {

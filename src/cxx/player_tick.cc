@@ -14,19 +14,8 @@
 
 extern "C" {
 extern u16 g_GameFlags;
-void PlayerProcessTileCollision(Player *p);
 }
 
-struct PlayerTick : Player {
-    void DebugCamera() asm("PlayerStateInit_DebugCamera");
-    void StartDying() asm("PlayerState_DeathStart");
-    void SetTint(u8 r, u8 g, u8 b) {
-        rgb[0] = r;
-        rgb[1] = g;
-        rgb[2] = b;
-        ctx->SetColour(rgb[0], rgb[1], rgb[2]);
-    }
-};
 
 static inline s16 Clamp(s16 v) {
     if (v > 0xFF) v = 0xFF;
@@ -34,101 +23,101 @@ static inline s16 Clamp(s16 v) {
     return v;
 }
 
-extern "C" void PlayerTickCallback(PlayerTick *p) {
-    if ((g_GameFlags & 1) && p->spriteId != SPR_KLAY_DIE_FALL) p->SetState((TickFn)&PlayerTick::DebugCamera);
-    if (p->input) (p->*(p->input))();
-    p->Update();
-    if (p->tiny) {
-        p->bx0 = -5;
-        p->by0 = -10;
-        p->bx1 = 10;
-        p->by1 = 10;
+void Player::Tick() {
+    if ((g_GameFlags & 1) && spriteId != SPR_KLAY_DIE_FALL) SetState((TickFn)&Player::DebugCamera);
+    if (input) (this->*(input))();
+    Update();
+    if (tiny) {
+        bx0 = -5;
+        by0 = -10;
+        bx1 = 10;
+        by1 = 10;
     }
-    p->push = 0;
-    p->driftY = 0;
+    push = 0;
+    driftY = 0;
     if (!g_pGameState->worldFrozen) {
-        PlayerProcessTileCollision(p);
-        if (p->invuln) p->invuln--;
-        if (p->phartHeadTimer && --p->phartHeadTimer == 0) {
-            p->Play(FX_KLAY_BOINK);
-            p->ctx->seeThrough = 0;
-            p->ctx->ghost = 0;
-            p->paletteChanged = 1;
-            p->SetTint(p->savedR, p->savedG, p->savedB);
-            if (p->headBody) {
-                p->headBody->ctx->visible = 0;
-                g_pGameState->Remove(p->headBody);
-                p->headBody = 0;
+        CheckTiles();
+        if (invuln) invuln--;
+        if (phartHeadTimer && --phartHeadTimer == 0) {
+            Play(FX_KLAY_BOINK);
+            ctx->seeThrough = 0;
+            ctx->ghost = 0;
+            paletteChanged = 1;
+            SetTint(savedR, savedG, savedB);
+            if (headBody) {
+                headBody->ctx->visible = 0;
+                g_pGameState->Remove(headBody);
+                headBody = 0;
             }
         }
-        if (p->mustDie) {
-            p->mustDie = 0;
-            p->SetState((TickFn)&PlayerTick::StartDying);
+        if (mustDie) {
+            mustDie = 0;
+            SetState((TickFn)&Player::StartDying);
         }
-        if (!p->halo) {
+        if (!halo) {
             if (g_pPlayerState->powerups & 1) {
-                p->halo = new Halo(p);
-                p->Play(FX_PICKUP_SHIELD);
-                p->halo->star->size = 32;
-                g_pGameState->AddTicking(p->halo);
-                g_pGameState->AddDrawing(p->halo->star);
+                halo = new Halo(this);
+                Play(FX_PICKUP_SHIELD);
+                halo->star->size = 32;
+                g_pGameState->AddTicking(halo);
+                g_pGameState->AddDrawing(halo->star);
             }
         } else if (!(g_pPlayerState->powerups & 1)) {
-            p->halo->done = 1;
-            p->halo = 0;
+            halo->done = 1;
+            halo = 0;
         }
-        if (!p->bird) {
+        if (!bird) {
             if (g_pPlayerState->powerups & 2) {
-                p->bird = new PlayerBird(p);
-                g_pGameState->AddTicking(p->bird);
-                g_pGameState->AddDrawing(p->bird->ctx);
+                bird = new PlayerBird(this);
+                g_pGameState->AddTicking(bird);
+                g_pGameState->AddDrawing(bird->ctx);
             }
         } else if (!(g_pPlayerState->powerups & 2)) {
-            g_pGameState->RemoveTicking(p->bird);
-            g_pGameState->RemoveDrawing(p->bird->ctx);
-            delete p->bird;
-            p->bird = 0;
+            g_pGameState->RemoveTicking(bird);
+            g_pGameState->RemoveDrawing(bird->ctx);
+            delete bird;
+            bird = 0;
         }
     }
     /* Grow or shrink towards the size the level asks for. */
-    if (!p->dying) {
-        if (p->tiny) {
-            if (p->baseScaleX > 0x4000) p->SetSize(p->baseScaleX - 0x1000);
+    if (!dying) {
+        if (tiny) {
+            if (baseScaleX > 0x4000) SetSize(baseScaleX - 0x1000);
         } else if (g_pPlayerState->small) {
-            if (p->baseScaleX > 0x8000) p->SetSize(p->baseScaleX - 0x1000);
+            if (baseScaleX > 0x8000) SetSize(baseScaleX - 0x1000);
         } else if (g_pGameState->worldScale == 0x10000) {
-            if (p->baseScaleX < 0x10000) p->SetSize(p->baseScaleX + 0x1000);
+            if (baseScaleX < 0x10000) SetSize(baseScaleX + 0x1000);
         }
     }
     /* Flash while invulnerable; stay green without a body. */
-    if (p->tintHold) p->tintHold--;
-    else if (p->invuln) {
+    if (tintHold) tintHold--;
+    else if (invuln) {
         s16 r, g, b;
         s16 pulse = ((g_pGameState->frame & 3) << 5) - 0x30;
-        if (p->phartHeadTimer) {
-            p->ctx->ghost = 1;
+        if (phartHeadTimer) {
+            ctx->ghost = 1;
             r = pulse + 0x20;
             g = pulse + 0x60;
             b = pulse + 0x30;
         } else {
-            p->ctx->ghost = 0;
-            r = p->savedR + pulse;
-            g = p->savedG + pulse;
-            b = p->savedB + pulse;
+            ctx->ghost = 0;
+            r = savedR + pulse;
+            g = savedG + pulse;
+            b = savedB + pulse;
         }
         if (r > 0xFF) r = 0xFF; else if (r < 0) r = 0;
         if (g > 0xFF) g = 0xFF; else if (g < 0) g = 0;
         if (b > 0xFF) b = 0xFF; else if (b < 0) b = 0;
-        p->SetTint(r, g, b);
-    } else if (p->phartHeadTimer) {
-        p->ctx->ghost = 1;
-        p->SetTint(0x20, 0x60, 0x30);
+        SetTint(r, g, b);
+    } else if (phartHeadTimer) {
+        ctx->ghost = 1;
+        SetTint(0x20, 0x60, 0x30);
     } else {
-        p->ctx->ghost = 0;
-        p->SetTint(p->savedR, p->savedG, p->savedB);
+        ctx->ghost = 0;
+        SetTint(savedR, savedG, savedB);
     }
-    if (p->afterimages && !(g_pGameState->frame & 7)) {
-        Afterimage *copy = new Afterimage(p);
+    if (afterimages && !(g_pGameState->frame & 7)) {
+        Afterimage *copy = new Afterimage(this);
         g_pGameState->AddTicking(copy);
         g_pGameState->AddDrawing(copy->ctx);
     }

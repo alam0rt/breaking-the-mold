@@ -50,7 +50,7 @@ void PlayerBird::Near() {
     s32 s = owner->scaleX;
     PlainScaleX() = s;
     PlainScaleY() = s;
-    EntityUpdateCallback(this);
+    Update();
 }
 void PlayerBird::Turn() {
     SetFlipX(2);
