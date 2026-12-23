@@ -55,6 +55,6 @@ void WaySign::Setup(u16 way, u8 a, u8 b) {
         count = 0;
     }
     sign = 0;
-    Tint(g_pGameState->p127[0], g_pGameState->p127[1], g_pGameState->p127[2]);
+    Tint(g_pGameState->tint1[0], g_pGameState->tint1[1], g_pGameState->tint1[2]);
     EntityCheckTriggerZone(this);
 }

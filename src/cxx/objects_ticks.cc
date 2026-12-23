@@ -167,7 +167,7 @@ s32 EntitySimpleEventPassthrough_V2(Entity *e, u16 ev) {
 s32 EntityEventTimerCountdownWithGameState(ScaledPlatform *e, u16 ev) {
     if (ev == EV_ANIM_END) {
         if (--e->loops == 0) EntityProcessCallbackQueue(e);
-        else if (e->def->type == 0x22 || e->def->type == 0x23 || e->def->type == 0x24) g_pGameState->f11A = 0x14;
+        else if (e->def->type == 0x22 || e->def->type == 0x23 || e->def->type == 0x24) g_pGameState->shake = 0x14;
     }
     return 0;
 }
@@ -264,7 +264,7 @@ void EntityUpdateWithCollisionWrapper(Entity *e) {
     CollisionCheckWrapper(e, 2, EV_HURT, 1);
 }
 s32 SwitchEventHandler_SetGameFlag(FireWall *e, u16 ev) {
-    if (ev == EV_ANIM_END && (e->def->type == 0x22 || e->def->type == 0x23 || e->def->type == 0x24)) g_pGameState->f11A = 0x14;
+    if (ev == EV_ANIM_END && (e->def->type == 0x22 || e->def->type == 0x23 || e->def->type == 0x24)) g_pGameState->shake = 0x14;
     return 0;
 }
 void EntityIncrementWorldX(Entity *e) { e->x++; }

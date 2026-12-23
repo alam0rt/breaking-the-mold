@@ -33,23 +33,23 @@ void SetGameStateBossDefeatRecord(GameState *gs, u8 won, u8 target) {
 u8 GetGameStateBossDefeated(GameState *gs) { return gs->bonusLevel; }
 u8 GetLevelDebugFlag(GameState *gs) { return GetLevelFlags(gs->level) >> 15; }
 u8 GetLevelShowHUDFlag(GameState *gs) { return (GetLevelFlags(gs->level) >> 14) & 1; }
-u8 GetGameStateCheckpointActive(GameState *gs) { return gs->f14A; }
+u8 GetGameStateCheckpointActive(GameState *gs) { return gs->worldFrozen; }
 void SetGameStateDemoReturnFlag(GameState *gs, u8 on) { gs->demo = on; }
 void SetGameStateLevelActive(GameState *gs, u8 on) { gs->canPause = on; }
 u8 GetGameStateSpawnFreezeFlag(GameState *gs) { return gs->resumed; }
 void SetGameStateSpawnFreezeFlag(GameState *gs, u8 on) { gs->resumed = on; }
 void SetGameStateAlternateEntityList(GameState *gs, void *list, u16 count) {
     gs->vehicleData = list;
-    gs->f168 = count;
+    gs->pathCount = count;
 }
 Entity *GetGameStateHudEntityPtr(GameState *gs) { return gs->hud; }
 u8 GetGameStateCheckpointPowerupState(GameState *gs) { return gs->f14B; }
 void SetGameStateCheckpointPowerupState(GameState *gs, u8 on) { gs->f14B = on; }
-void SetGameStateLevelClearPending(GameState *gs, u8 on) { gs->f144 = on; }
-u8 GetGameStateCheckpointRestorePending(GameState *gs) { return gs->f149; }
-void SetGameStateCheckpointRestorePending(GameState *gs, u8 on) { gs->f149 = on; }
-void SetGameStateDirectLevelLoad(GameState *gs, u8 level) { gs->f148 = level; }
-void SetGameStateAdvanceLevelFlag(GameState *gs, u8 on) { gs->f146 = on; }
+void SetGameStateLevelClearPending(GameState *gs, u8 on) { gs->playerDead = on; }
+u8 GetGameStateCheckpointRestorePending(GameState *gs) { return gs->freezeWorld; }
+void SetGameStateCheckpointRestorePending(GameState *gs, u8 on) { gs->freezeWorld = on; }
+void SetGameStateDirectLevelLoad(GameState *gs, u8 level) { gs->nextLevel = level; }
+void SetGameStateAdvanceLevelFlag(GameState *gs, u8 on) { gs->levelOver = on; }
 u8 GetLevelAutoScrollFlag(GameState *gs) { return (GetLevelFlags(gs->level) >> 11) & 1; }
 void MainNoopCallback_8008283C() { }
 void MainNoopCallback_80082844() { }

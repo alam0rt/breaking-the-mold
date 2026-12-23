@@ -77,7 +77,7 @@ struct HurtPlayer : Player {
 void HurtPlayer::Hurt() {
     invuln = 0x78;
     carryX = 0;
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     maxVel = 0x28000;
     velX = 0;
     cushion = 0;
@@ -133,7 +133,7 @@ void HurtPlayer::BackToBody() {
 }
 void HurtPlayer::ButtBounce() {
     LeavePlatform();
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     bounces %= 3;
     u32 image;
     if (bounces == 0) image = SPR_KLAY_BUTT_BOUNCE;
@@ -160,12 +160,12 @@ void HurtPlayer::ButtBounce() {
     EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
 }
 void HurtPlayer::JumpOffPole() {
-    g_pGameState->f62 = 0;
+    g_pGameState->lookBehind = 0;
     if (p140) {
         RemoveEntityFromAllLists(g_pGameState, p140);
         p140 = 0;
     }
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     landingTimer = 10;
     bounceLock = 3;
     maxVel = 0x28000;
@@ -183,7 +183,7 @@ void HurtPlayer::JumpOffPole() {
     LeavePlatform();
 }
 void HurtPlayer::LandFromRide() {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     SetTopSpeed();
     landingTimer = 5;
     cushion = -0x1200;
@@ -201,7 +201,7 @@ void HurtPlayer::LandFromRide() {
     EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
 }
 void HurtPlayer::ShootJumping() {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     shotY = -0x27;
     SetTopSpeed();
     velY += -0x60000;
@@ -243,7 +243,7 @@ void HurtPlayer::ChuteOpen() {
     LeavePlatform();
     ClearEntityStateFlag(bird);
     drifting = 1;
-    g_pGameState->f60 = 0;
+    g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x10;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);

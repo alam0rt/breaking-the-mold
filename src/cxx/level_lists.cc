@@ -127,7 +127,7 @@ void EntityTickLoopWithCamera(LevelLists *gs) {
         DeferredEntityRemoval(gs);
     }
     if (!moved) UpdateCameraPositionSmooth(gs);
-    if (gs->f11A) gs->f11A--;
+    if (gs->shake) gs->shake--;
     gs->frame++;
 }
 void CleanupDeadEntities(LevelLists *gs) {
@@ -174,9 +174,9 @@ void LoadEntitiesFromAsset501(LevelLists *gs) {
 void AddPreInitEntitiesToList(LevelLists *gs) {
     PaletteMotion *motion = GetPaletteAnimData(gs->level);
     if (motion) {
-        for (s16 i = 0; i < gs->f114; i++) {
+        for (s16 i = 0; i < gs->paletteGroupCount; i++) {
             PaletteMotion *m = motion + i;
-            if (m->flags & 1) gs->AddTick(((EntityBase **)gs->f110)[i]);
+            if (m->flags & 1) gs->AddTick(((EntityBase **)gs->paletteGroups)[i]);
         }
     }
 }
@@ -193,8 +193,8 @@ void InitTileAttributeState(GameState *gs) {
     } else ((Tiles *)gs)->data = 0;
 }
 u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *kind, s32 *arg) {
-    ZoneRect *z = (ZoneRect *)gs->f74;
-    for (u16 i = 0; i < gs->f78; z++, i++) {
+    ZoneRect *z = (ZoneRect *)gs->zones;
+    for (u16 i = 0; i < gs->zoneCount; z++, i++) {
         if (x >= z->area.l && x < z->area.r && y >= z->area.t && y < z->area.b) {
             *kind = z->kind;
             *arg = z->arg;
@@ -227,7 +227,7 @@ again:
 void SpawnEntitiesAlternateSystem(GameState *gs) {
     u32 odd = gs->frame & 1;
     PathDef *d = (PathDef *)gs->vehicleData + odd;
-    for (u16 i = odd; i < gs->f168; d += 2, i += 2) {
+    for (u16 i = odd; i < gs->pathCount; d += 2, i += 2) {
     u32 sx = (u32)(gs->camX * d->parallaxX) >> 16;
     u32 sy = (u32)(gs->camY * d->parallaxY) >> 16;
     s16 w = SCREEN->w, h = SCREEN->h;
@@ -252,7 +252,7 @@ extern "C" void InitAnimatedTileEntities(GameState *gs) {
     SpriteContext *c = 0;
     u8 across;
     u8 *flags = GetTileSizeFlags(gs->level);
-    for (s16 i = 1; i < gs->f104; i++) {
+    for (s16 i = 1; i < gs->tileCount; i++) {
         if (flags[i - 1] & 4) {
             u32 n = GetAnimatedTileData(gs->level, i) - 1;
             if (!maker) {

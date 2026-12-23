@@ -144,12 +144,12 @@ void SoarDeath::Slide() {
 s32 SoarDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
-        g_pGameState->f146 = 1;
+        g_pGameState->levelOver = 1;
         break;
     case EV_ANIM_CUE:
         if (arg == FX_KLAY_DIE_EXPLODE) {
             s16 px = (x << 16) / baseScaleX, py = (y << 16) / baseScaleY;
-            g_pGameState->f11A = 0x1D;
+            g_pGameState->shake = 0x1D;
             for (s16 i = 0; i < 2; i++) {
                 AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_01, px, py - 0x1E, baseScaleX));
                 AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_02, px, py - 0x1E, baseScaleX));
@@ -229,7 +229,7 @@ u8 Soar::NearGround(u8 tile, s16 px, s16 py, s16 at) {
 void Soar::Tick() {
     UpdateEntitySoundPanning(this, voice);
     if (leaveTimer && --leaveTimer == 0) EntitySetState(this, (TickFn)&Soar::Leave);
-    if (exitTimer && --exitTimer == 0) g_pGameState->f148 = nextLevel;
+    if (exitTimer && --exitTimer == 0) g_pGameState->nextLevel = nextLevel;
     if (jumpBuffer) jumpBuffer--;
     screenX = WorldX() - g_pGameState->CamX();
     if (active) Steer();
@@ -521,7 +521,7 @@ void Soar::Fall() {
 }
 
 void Soar::Wait() {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     SetTick((TickFn)&Soar::Update);
     SetEvent((EventFn)&Soar::OnEvent);
     SetRender(0);
@@ -592,7 +592,7 @@ void Soar::Die() {
 }
 
 void Soar::EndLevel() {
-    g_pGameState->f146 = 1;
+    g_pGameState->levelOver = 1;
     SetTick(0);
     SetRender(0);
 }

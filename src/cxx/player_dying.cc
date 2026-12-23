@@ -19,7 +19,7 @@ void DyingPlayer::Start() {
     SetSize(0x30000);
     scaleX = 0x10000;
     scaleY = 0x10000;
-    g_pGameState->f144 = 1;
+    g_pGameState->playerDead = 1;
     SetXform((CoordFn)&DyingPlayer::ScreenX);
     SetYform((CoordFn)&DyingPlayer::ScreenY);
     x = 160;

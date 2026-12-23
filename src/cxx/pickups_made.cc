@@ -301,7 +301,7 @@ void HeadPickup::Tick() {
         RemoveEntityFromAllLists(g_pGameState, body);
         body = 0;
     } else if (taken || CheckEntityBoxCollision(this, 2)) {
-        if (taken && g_pGameState->f14A) {
+        if (taken && g_pGameState->worldFrozen) {
             if (RemoveCheckpointEntityById(g_pGameState, body)) AddToZOrderList(g_pGameState, body);
         }
         spawn->type = 7;

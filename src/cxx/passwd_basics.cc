@@ -26,7 +26,7 @@ void UpdateBackgroundColor() {
 }
 /* The demo starts when nobody has touched the pad for a while. */
 void DemoCountdownCallback(Page *p) {
-    if (--p->idle == 0) g_pGameState->f148 = firstLevel;
+    if (--p->idle == 0) g_pGameState->nextLevel = firstLevel;
     EntityUpdateCallback(p);
 }
 }

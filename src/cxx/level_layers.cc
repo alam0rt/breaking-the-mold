@@ -47,8 +47,8 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
     Point size = GetLevelDimensions(gs->level);
     gs->levelRight = size.x << 4;
     gs->levelBottom = size.y << 4;
-    gs->f78 = GetAsset100Field1C(gs->level);
-    gs->f74 = GetLevelDataContextField3C(gs->level);
+    gs->zoneCount = GetAsset100Field1C(gs->level);
+    gs->zones = GetLevelDataContextField3C(gs->level);
     for (u16 i = 0; i < GetLayerCount(gs->level); i++) {
         LayerDef *def = GetLayerEntry(gs->level, i);
         if (i == 0) {

@@ -191,17 +191,20 @@ struct World : EntityBase {
     ListNode *updateList, *defs; Entity *subject, *player;
     EntityBase *pendingRemoval; void *pendingDrawable; /* 34, 38 */
     u8 *buffer; u8 p40[4]; s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 4C .. 5E */
-    u8 f60; u8 f61, f62, camFrozen; Point look; u8 p68[0xC]; void *f74; u16 f78; void *makers; u16 makerCount, p82; /* 74, 7C */
-    u8 level[0x80]; u16 f104; void *tiles; u32 frame; s32 f110; u8 f114; Point checkpoint; u8 f11A, p11B; s32 worldScale; Point lead; u8 tint[3], p127[3], lookAhead, p12B[9];
+    u8 bouncing, camLow, lookBehind, camFrozen; Point look; u8 p68[0xC]; void *zones; u16 zoneCount; void *makers; u16 makerCount, p82; /* 74, 7C */
+    u8 level[0x80]; u16 tileCount; void *tiles; u32 frame; s32 paletteGroups; u8 paletteGroupCount; Point checkpoint; u8 shake, p11B; s32 worldScale; Point lead; u8 tint[3], tint1[3], lookAhead, p12B[9];
     ~World();
     void ProcessRemoval() asm("DeferredEntityRemoval");
     void PlaceEntities() asm("EntityTickLoop");
     void Flush() asm("EntityRemoval");
 };
 struct GameState : World {
-    void *f134; s32 f138; ListNode *savedDefs; Pad *pad; u8 f144, f145, f146, f147, f148, f149, f14A, f14B; Entity *hud;
-    u8 paused, unpauseAtZero, demo, p153[0xD], pauseTimer, resumed; void *vehicleData; u16 f168; void *pool; /* 150, 160, 164 */
-    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, f18D, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
+    void *f134; s32 f138; ListNode *savedDefs; Pad *pad; 
+    u8 playerDead, noDeathFade, levelOver, quit, nextLevel; /* 144 */
+    u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
+    u8 f14B; Entity *hud;
+    u8 paused, unpauseAtZero, demo, p153[0xD], pauseTimer, resumed; void *vehicleData; u16 pathCount; void *pool; /* 150, 160, 164 */
+    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
     u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
     GameState();

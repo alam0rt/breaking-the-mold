@@ -143,6 +143,6 @@ void ProcessDebugMenuInput() {
             SetSequenceIndexByMode(g_pGameState->level, 4, pick - 10);
             pick = 99;
         } else pick++;
-        g_pGameState->f148 = pick;
+        g_pGameState->nextLevel = pick;
     }
 }

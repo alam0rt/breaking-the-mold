@@ -53,7 +53,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
     }
     p->push = 0;
     p->driftY = 0;
-    if (!g_pGameState->f14A) {
+    if (!g_pGameState->worldFrozen) {
         PlayerProcessTileCollision(p);
         if (p->invuln) p->invuln--;
         if (p->phartHeadTimer && --p->phartHeadTimer == 0) {

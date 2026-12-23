@@ -44,7 +44,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0x18443181:
-            g_pGameState->f11A = 20;
+            g_pGameState->shake = 20;
             break;
         case 0x0C088092:
         case 0x00088383:
