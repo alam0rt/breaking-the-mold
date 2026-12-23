@@ -3,9 +3,9 @@
  * entity_types.cc turns those numbers into an index of the table of these
  * makers. The numbers in the function names are those indexes.
  *
- * @symbol __11SkullmonkeyP8SpawnDefPUiUcUc CreateCollectibleWithFlags
+ * @symbol __6WalkerP8SpawnDefPUiUcUc       CreateCollectibleWithFlags
  * @symbol __8Icon1970P8SpawnDef            Init1970IconEntity
- * @symbol __11TimedPickupP8SpawnDef        InitAnimatedTimedCollectible
+ * @symbol __9TimedMineP8SpawnDef           InitAnimatedTimedCollectible
  * @symbol __9BonusBallP8SpawnDefUiUc       InitBonusClayballEntity
  * @symbol __10BounceClayP8SpawnDef         InitBounceableClayEntity
  * @symbol __11SoundSourceP8SpawnDef        InitCameraTrackingEntity
@@ -52,7 +52,7 @@
  * @symbol __11SuperWillieP8SpawnDef        InitSuperWillieCollectible
  * @symbol __7SwirlyQP8SpawnDef             InitSwirlyQCollectible
  * @symbol __7TextBoxP8SpawnDef             InitTextBoxEntity
- * @symbol __10MakerTimerP8SpawnDef         InitTimerBasedMenuEntity
+ * @symbol __12EnemySpawnerP8SpawnDef       InitTimerBasedMenuEntity
  * @symbol __10TeleporterP8SpawnDef         InitTriggerZoneEntity
  * @symbol __13UniverseEnemaP8SpawnDef      InitUniverseEnemaCollectible
  * @symbol __10YellowBirdP8SpawnDef         InitYellowBirdCollectible
@@ -60,6 +60,7 @@
 #include "game.hh"
 #include "Game/asset_ids.h"
 #include "screen.hh"
+#include "boss.hh"
 
 /* The sprites each kind is shown with; 0 ends a list. */
 extern "C" {
@@ -69,9 +70,9 @@ extern u32 skullmonkeyFar[] asm("D_8009DA34");
 extern u32 eggBeater[] asm("D_8009DA50");
 extern u32 flyer[] asm("D_8009DA5C");
 extern u32 flyerB[] asm("D_8009DA68");
-extern u32 walker[] asm("D_8009DA78");
-extern u32 walkerB[] asm("D_8009DA84");
-extern u32 walkerC[] asm("D_8009DA90");
+extern u32 buzzer[] asm("D_8009DA78");
+extern u32 buzzerB[] asm("D_8009DA84");
+extern u32 buzzerC[] asm("D_8009DA90");
 extern u32 movingPlatform[] asm("D_8009DA9C");
 extern u32 triggerPlatform[] asm("D_8009DAA8");
 }
@@ -85,40 +86,24 @@ struct BounceClay : Entity { u8 more[0x14]; BounceClay(SpawnDef *s); ~BounceClay
 struct CheckpointFlag : Entity { u8 more[0x24]; CheckpointFlag(SpawnDef *s); ~CheckpointFlag(); };
 struct ClayPickup : Entity { u8 more[0x20]; ClayPickup(SpawnDef *s); ~ClayPickup(); };
 struct ClockPlatform : Entity { u8 more[0x3C]; ClockPlatform(SpawnDef *s, u32 sprite, u8 a); ~ClockPlatform(); };
-struct EatMonkey : Entity { u8 more[0x14]; EatMonkey(SpawnDef *s); ~EatMonkey(); };
 struct ExtraLife : Entity { u8 more[0x20]; ExtraLife(SpawnDef *s); ~ExtraLife(); };
 struct FireBall : Entity { u8 more[0x4]; FireBall(SpawnDef *s); ~FireBall(); };
 struct FireWall : Entity { u8 more[0x8]; FireWall(SpawnDef *s); ~FireWall(); };
 struct Floater : Entity { u8 more[0x14]; Floater(SpawnDef *s); ~Floater(); };
 struct FlyingBird : Entity { u8 more[0x20]; FlyingBird(SpawnDef *s); ~FlyingBird(); };
-struct GlennYntis : Entity { u8 more[0x1C]; GlennYntis(SpawnDef *s); ~GlennYntis(); };
 struct GreenBullet : Entity { u8 more[0x20]; GreenBullet(SpawnDef *s); ~GreenBullet(); };
 struct GridLine : Placed { u8 more[0x8]; GridLine(SpawnDef *s, s32 length, u8 vertical, s32 parallax); ~GridLine(); };
 struct Grow : Entity { u8 more[0x20]; Grow(SpawnDef *s); ~Grow(); };
 struct Hamster : Entity { u8 more[0x24]; Hamster(SpawnDef *s); ~Hamster(); };
-struct HeadShooter : Entity { u8 more[0x14]; HeadShooter(SpawnDef *s); ~HeadShooter(); };
-struct HoleMonkey : Entity { u8 more[0x1C]; HoleMonkey(SpawnDef *s); ~HoleMonkey(); };
-struct HoverRobot : Entity { u8 more[0x1C]; HoverRobot(SpawnDef *s); ~HoverRobot(); };
 struct Icon1970 : Entity { u8 more[0x20]; Icon1970(SpawnDef *s); ~Icon1970(); };
 struct ItemBox : Entity { u8 more[0x28]; ItemBox(SpawnDef *s); ~ItemBox(); };
-struct JoeHeadJoe : Entity { u8 more[0x1C]; JoeHeadJoe(SpawnDef *s); ~JoeHeadJoe(); };
-struct JumpMonkey : Entity { u8 more[0x14]; JumpMonkey(SpawnDef *s); ~JumpMonkey(); };
-struct Klogg : Entity { u8 more[0x18]; Klogg(SpawnDef *s); ~Klogg(); };
-struct MakerTimer : EntityBase { u8 more[0x10]; MakerTimer(SpawnDef *s); ~MakerTimer(); };
-struct MonkeyMage : Entity { u8 more[0x48]; MonkeyMage(SpawnDef *s); ~MonkeyMage(); };
 struct NumberedSprite : Entity { u8 more[0x4]; NumberedSprite(SpawnDef *s); ~NumberedSprite(); };
 struct PasswordSign : Entity { u8 more[0x20]; PasswordSign(SpawnDef *s); ~PasswordSign(); };
 struct PathBall : Entity { u8 more[0x28]; PathBall(SpawnDef *s, u32 sprite, u8 a); ~PathBall(); };
-struct PathEnemy : Entity { u8 more[0x30]; PathEnemy(SpawnDef *s, u32 *sprites, u8 a, u8 b, u8 c); ~PathEnemy(); };
-struct PathHazard : Entity { u8 more[0x14]; PathHazard(SpawnDef *s); ~PathHazard(); };
 struct PhartHead : Entity { u8 more[0x24]; PhartHead(SpawnDef *s); ~PhartHead(); };
 struct PhoenixHand : Entity { u8 more[0x20]; PhoenixHand(SpawnDef *s); ~PhoenixHand(); };
-struct PokeMonkey : Entity { u8 more[0x14]; PokeMonkey(SpawnDef *s); ~PokeMonkey(); };
 struct ScaledPlatform : Entity { u8 more[0x10]; ScaledPlatform(SpawnDef *s, u32 *sprites); ~ScaledPlatform(); };
-struct ShrineyGuard : Entity { u8 more[0x20]; ShrineyGuard(SpawnDef *s); ~ShrineyGuard(); };
 struct Shrink : Entity { u8 more[0x20]; Shrink(SpawnDef *s); ~Shrink(); };
-struct Skullmonkey : Entity { u8 more[0x20]; Skullmonkey(SpawnDef *s, u32 *sprites, u8 a, u8 b); ~Skullmonkey(); };
-struct SnoBlo : Entity { u8 more[0x14]; SnoBlo(SpawnDef *s); ~SnoBlo(); };
 struct SoundSource : EntityBase { u8 more[0xC]; SoundSource(SpawnDef *s); ~SoundSource(); };
 struct Spawner : EntityBase { u8 more[0x14]; Spawner(SpawnDef *s); ~Spawner(); };
 struct SuperWillie : Entity { u8 more[0x20]; SuperWillie(SpawnDef *s); ~SuperWillie(); };
@@ -126,7 +111,6 @@ struct SwirlyQ : Entity { u8 more[0x20]; SwirlyQ(SpawnDef *s); ~SwirlyQ(); };
 struct SwitchBall : Entity { u8 more[0x2C]; SwitchBall(SpawnDef *s, u32 sprite, u8 a); ~SwitchBall(); };
 struct Teleporter : Entity { u8 more[0x10]; Teleporter(SpawnDef *s); ~Teleporter(); };
 struct TextBox : Entity { u8 more[0xC]; TextBox(SpawnDef *s); ~TextBox(); };
-struct TimedPickup : Entity { u8 more[0x14]; TimedPickup(SpawnDef *s); ~TimedPickup(); };
 struct TimedPlatform : Entity { u8 more[0x8]; TimedPlatform(SpawnDef *s, u8 a); ~TimedPlatform(); };
 struct UniverseEnema : Entity { u8 more[0x20]; UniverseEnema(SpawnDef *s); ~UniverseEnema(); };
 struct WaypointBall : Entity { u8 more[0x2C]; WaypointBall(SpawnDef *s, u32 sprite, u8 a); ~WaypointBall(); };
@@ -134,12 +118,12 @@ struct YellowBird : Entity { u8 more[0x20]; YellowBird(SpawnDef *s); ~YellowBird
 
 extern "C" {
 void EntityType000_003_004_PickupVariant_Init(World *w, SpawnDef *s) {
-    Skullmonkey *e = new Skullmonkey(s, skullmonkey, 0, 0);
+    Walker *e = new Walker(s, skullmonkey, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType086_087_088_InvisibleHazard_Init(World *w, SpawnDef *s) {
-    Skullmonkey *e = new Skullmonkey(s, skullmonkeyB, 0, 0);
+    Walker *e = new Walker(s, skullmonkeyB, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -149,12 +133,12 @@ void EntityType106_107_108_EatMonkey_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType112_113_114_AnimatedDecor_Init(World *w, SpawnDef *s) {
-    Skullmonkey *e = new Skullmonkey(s, skullmonkey, 1, 0);
+    Walker *e = new Walker(s, skullmonkey, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType115_116_117_ParallaxDecor_Init(World *w, SpawnDef *s) {
-    Skullmonkey *e = new Skullmonkey(s, skullmonkeyFar, 0, 1);
+    Walker *e = new Walker(s, skullmonkeyFar, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -174,7 +158,7 @@ void EntityType027_FlyingEnemyVariant_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType076_PathEnemy_Init(World *w, SpawnDef *s) {
-    PathEnemy *e = new PathEnemy(s, walker, 1, 0, 0);
+    PathEnemy *e = new PathEnemy(s, buzzer, 1, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -189,17 +173,17 @@ void EntityType099_PokeMonkey_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType109_TimedCollectible_Init(World *w, SpawnDef *s) {
-    TimedPickup *e = new TimedPickup(s);
+    TimedMine *e = new TimedMine(s);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType084_PathEnemyAlt_Init(World *w, SpawnDef *s) {
-    PathEnemy *e = new PathEnemy(s, walkerB, 0, 0, 1);
+    PathEnemy *e = new PathEnemy(s, buzzerB, 0, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType096_PathPlatformEnemy_Init(World *w, SpawnDef *s) {
-    PathEnemy *e = new PathEnemy(s, walkerC, 1, 0, 1);
+    PathEnemy *e = new PathEnemy(s, buzzerC, 1, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -424,7 +408,7 @@ void EntityType047_048_HeadShooterMonkey_Init(World *w, SpawnDef *s) {
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType080_TimerMenu_Init(World *w, SpawnDef *s) { w->AddTicking(new MakerTimer(s)); }
+void EntityType080_TimerMenu_Init(World *w, SpawnDef *s) { w->AddTicking(new EnemySpawner(s)); }
 void EntityType045_BounceClay_Init(World *w, SpawnDef *s) {
     BounceClay *e = new BounceClay(s);
     w->Add(e);

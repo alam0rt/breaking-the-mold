@@ -47,7 +47,7 @@ INCLUDE_ASM("build/cxx", ParticleEmitterTickCallback); /* src/cxx/monkey_mage.cc
 
 INCLUDE_ASM("build/cxx", EntitySetReadyFlag); /* src/cxx/bosses_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/mage_parts.cc */
+INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/boss_make.cc */
 
 /* Per-tick fade-in/fade-out animator for background sparkle effects.
  * Counts down revealTimer from its initial value, and uses it to drive a
@@ -88,7 +88,7 @@ INCLUDE_ASM("build/cxx", InitBackgroundSparkleEntity); /* src/cxx/mage_parts.cc 
  * but cc1 reorders the e[0x101] store into a branch delay slot and inverts the
  * branch sense, and the ROM keeps a redundant `move v0,v1` copy of the stored
  * value — scheduling/coloring wall (permuter territory). Shelved. */
-INCLUDE_ASM("build/cxx", BackgroundSparkleFadeTickCallback); /* src/cxx/mage_parts.cc */
+INCLUDE_ASM("build/cxx", BackgroundSparkleFadeTickCallback); /* src/cxx/boss_make.cc */
 
 INCLUDE_ASM("build/cxx", BackgroundSparkleContactEventHandler); /* src/cxx/bosses_basics.cc */
 
@@ -102,7 +102,7 @@ u32 D_800A5B58[2] asm("D_800A5B58") = {0x32444E45, 0x00000000};
 /* gp_rel sdata: strong initialized defs live in the address-ordered block at the
  * end of this file (sdata-under-split Phase 4). These are forward declarations. */
 
-INCLUDE_ASM("build/cxx", InitMonkeyMageLightningEntity); /* src/cxx/mage_parts.cc */
+INCLUDE_ASM("build/cxx", InitMonkeyMageLightningEntity); /* src/cxx/boss_make.cc */
 
 /* Standard entity tick + ready-flag check: when +0x101 is set, notify the
  * GameState event FSM (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg

@@ -12,12 +12,6 @@
 extern "C" {
 extern u32 D_8009BB84[], D_8009BB90[], D_8009BB9C[];
 }
-struct Klogg : Entity {
-    KLOGG_FIELDS
-    void Defeat() asm("KloggDefeatState");
-    void Hit() asm("KloggState_Hit");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("KloggEventHandler");
-};
 #define ANY(t) t[(u8)(rand() % 3)]
 s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
@@ -31,7 +25,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
             stage++;
             move = 0;
         }
-        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Klogg::Defeat);
+        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Klogg::Dying);
         else EntitySetState(this, (TickFn)&Klogg::Hit);
         Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);

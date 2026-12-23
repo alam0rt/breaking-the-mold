@@ -1,31 +1,16 @@
 /*
  * Enemies that follow a path from the level data.
  *
- * @symbol __6EntityPUisss InitEntityWithSprite
+ * @symbol __6EntityPUisss                 InitEntityWithSprite
  * @symbol __9PathEnemyP8SpawnDefPUiUcUcUc InitPathFollowingEnemy
- * @symbol _vt.5Enemy D_80010DE4
- * @symbol _vt.9PathEnemy D_80010DA4
+ * @symbol _vt.5Enemy                      D_80010DE4
+ * @symbol _vt.9PathEnemy                  D_80010DA4
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
-struct Enemy : Entity {
-    FOE_FIELDS
-    HARM_FIELDS
-    void Setup(SpawnDef *s) asm("InitCollectibleEntity");
-    Enemy(SpawnDef *s, u32 *sprites) : Entity(sprites, 0x3CA, s->x, s->y - 1) { Setup(s); }
-    void Explode(s16 dx, s16 dy) asm("SpawnCollectibleParticles");
-    ~Enemy();
-};
-struct PathEnemy : Enemy {
-    FLYER_FIELDS
-    void Tick() asm("SoundEmitterTickCallback");
-    void Stunned() asm("SoundEmitterStunnedTickCallback");
-    void Follow() asm("EntityFollowPathWithWrapping");
-    PathEnemy(SpawnDef *s, u32 *images, u8 hurts, u8 stun, u8 turn);
-    ~PathEnemy();
-};
+inline Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
 PathEnemy::PathEnemy(SpawnDef *s, u32 *pics, u8 hurts, u8 stun, u8 turn) : Enemy(s, pics) {
     closed = 0;
     turns = turn;
@@ -90,7 +75,7 @@ void PathEnemy::Tick() {
             if (points) SetRender(0);
             stunned = 300;
             SetEvent(0);
-            SetTick((TickFn)&PathEnemy::Stunned);
+            SetTick((TickFn)&PathEnemy::StunnedTick);
             ctx->visible = 0;
         }
         Explode(0, -0x14);

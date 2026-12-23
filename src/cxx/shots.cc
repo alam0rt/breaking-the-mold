@@ -1,5 +1,5 @@
 /*
- * @symbol __6EntityUisssUc     InitEntitySprite
+ * @symbol __6EntityUisssUc    InitEntitySprite
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol _vt.13HamsterShield D_800114E8
  * @symbol __13HamsterShieldUc InitHamsterShieldEntity
@@ -7,6 +7,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "shot.hh"
 
 extern "C" {
 void JoeHeadJoeClearChildFlag(Entity *e) {
@@ -28,17 +29,6 @@ void ProjectileEntityTick(Entity *e) {
 }
 }
 
-/* Circles the player until its time runs out. */
-struct HamsterShield : Entity {
-    u8 linger, p101; s16 offX, offY; u16 life; u8 dead;
-    HamsterShield(u8 n);
-    void Follow() asm("HudFollowPlayerPosition");
-    void Tick() asm("ProjectileTickWithLifetime");
-    s32 OnEventA(u16 ev, s32 arg, Entity *from) asm("ProjectileKeyframeEventHandler");
-    s32 OnEventB(u16 ev, s32 arg, Entity *from) asm("ProjectileZOrderCallback");
-};
-struct MovingShot : Entity { s32 vx, vy; };                 /* 100, 104: 16.16 */
-
 
 extern "C" {
 void ProjectileTickWithLifetime(HamsterShield *e) {
@@ -48,7 +38,7 @@ void ProjectileTickWithLifetime(HamsterShield *e) {
     if (e->dead && !e->linger) g_pGameState->Send(EV_GAME, 0, e);
 }
 
-void ProjectileApplyVelocity(MovingShot *e) {
+void ProjectileApplyVelocity(AimedShot *e) {
     s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
     nx += e->vx;
     ny += e->vy;
@@ -74,7 +64,7 @@ s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
 }
 
 /* The three shields are made one after another, on cue. */
-s32 HamsterShield::OnEventA(u16 ev, s32 arg, Entity *from) {
+s32 HamsterShield::OnMakeEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = ProjectileZOrderCallback(this, ev, arg, from);
     if (ev == EV_ANIM_CUE) switch (arg) {
         case 0x10022C1C:
@@ -82,7 +72,7 @@ s32 HamsterShield::OnEventA(u16 ev, s32 arg, Entity *from) {
             break;
         case 0x1002201C:
             AddEntityToSortedRenderList(g_pGameState, new HamsterShield(0));
-            SetEvent((EventFn)&HamsterShield::OnEventB);
+            SetEvent((EventFn)&HamsterShield::OnEvent);
             linger = 0;
             break;
     }
@@ -95,8 +85,8 @@ HamsterShield::HamsterShield(u8 n) : Entity(SPR_PROJECTILE_HAMSTER, 0x3E9, 0xA0,
     life = 0x4B0;
     SetRender((TickFn)&HamsterShield::Follow);
     SetTick((TickFn)&HamsterShield::Tick);
-    if (linger) SetEvent((EventFn)&HamsterShield::OnEventA);
-    else SetEvent((EventFn)&HamsterShield::OnEventB);
+    if (linger) SetEvent((EventFn)&HamsterShield::OnMakeEvent);
+    else SetEvent((EventFn)&HamsterShield::OnEvent);
     offX = 0;
     offY = 0;
     Entity *p = g_pGameState->subject;

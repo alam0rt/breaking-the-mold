@@ -1,31 +1,26 @@
 /*
- * Something that follows a path while it drifts to the right.
+ * The bomber follows a path while it drifts to the right.
  *
- * @symbol __6SplashssUs InitSimpleParameterEntity
+ * @symbol __8FallShotsss InitSimpleParameterEntity
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct Splash : Entity { s32 p100; s16 p104, p106; Splash(s16 px, s16 py, u16 kind); };
-/* Follows a path while drifting right, and splashes into zone 0x2B. */
-struct Drifting : Entity {
-    Point home; Point *points; s16 count, time; u8 inside; /* 100 .. 10C */
-    void Tick() asm("EntityPathFollowerWithTriggerZone");
-};
-void Drifting::Tick() {
+#include "shot.hh"
+void PathHazard::Follow() {
     home.x = home.x + 5;
-    time = time + 1;
+    along = along + 1;
     Point at;
-    InterpolateTimedPathPosition(&time, &at, points, count, 8);
+    InterpolateTimedPathPosition(&along, &at, points, count, 8);
     x = home.x + at.x;
     y = home.y + at.y;
-    if (time >> 3 == count - 1) g_pGameState->Send(EV_GAME, 0, this);
+    if (along >> 3 == count - 1) g_pGameState->Send(EV_GAME, 0, this);
     u32 zone; s32 arg;
     if (CheckTriggerZoneCollision(g_pGameState, WorldX(), WorldY(), &zone, &arg) && zone == 0x2B) {
-        if (!inside) {
+        if (!p10C) {
             PlayEntityPositionSound(this, FX_SKULL_BOMBER_DROP);
-            AddEntityToSortedRenderList(g_pGameState, new Splash(x, y, 5));
-            inside = 1;
+            AddEntityToSortedRenderList(g_pGameState, new FallShot(x, y, 5));
+            p10C = 1;
         }
-    } else inside = 0;
+    } else p10C = 0;
 }

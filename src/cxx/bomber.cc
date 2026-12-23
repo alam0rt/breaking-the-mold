@@ -2,17 +2,13 @@
  * An enemy that drops something, then sends a shot out to each side of it.
  *
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __10ScaledShotssUc InitEntity_ScaledSprite2
+ * @symbol __8SoftBallssUc            InitEntity_ScaledSprite2
  */
 #include "enemy.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct ScaledShot : Entity { u8 p100[0xC]; ScaledShot(s16 px, s16 py, u8 left); };
-struct Bomber : Foe {
-    u8 p10C[8]; Point target;               /* 114 */
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnMultipleProjectiles");
-};
-s32 Bomber::OnEvent(u16 ev, s32 arg, Entity *from) {
+#include "shot.hh"
+s32 HoverRobot::OnShootEvent(u16 ev, s32 arg, Entity *from) {
     Point pos;
     if (ev == EV_SHOT) {
         if (g_pGameState->freezeWorld) {
@@ -35,11 +31,11 @@ s32 Bomber::OnEvent(u16 ev, s32 arg, Entity *from) {
             puff->ctx->SetBlend(1);
             SetEntityFacingDirection(puff, 1);
             AddEntityToSortedRenderList(g_pGameState, puff);
-            target.x = x;
-            target.y = y;
+            dropped.x = x;
+            dropped.y = y;
         } else if (arg == 0x3A130A24) {
-            AddEntityToSortedRenderList(g_pGameState, new ScaledShot(target.x, target.y, 1));
-            AddEntityToSortedRenderList(g_pGameState, new ScaledShot(target.x, target.y, 0));
+            AddEntityToSortedRenderList(g_pGameState, new SoftBall(dropped.x, dropped.y, 1));
+            AddEntityToSortedRenderList(g_pGameState, new SoftBall(dropped.x, dropped.y, 0));
         }
     }
     return 0;

@@ -6,12 +6,8 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct BadDog : Entity { u8 p100[0x18]; BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale); };
-struct Kennel : EntityBase {
-    Point at; u16 wait, p22; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */
-    void Tick() asm("EnemySpawnerTickCallback");
-};
-void Kennel::Tick() {
+#include "shot.hh"
+void EnemySpawner::Tick() {
     if (--wait == 0) {
         PlaySoundEffect(FX_SKULL_FIRE_02, at.x - g_pGameState->CamX(), 0);
         Point pos;

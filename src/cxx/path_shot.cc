@@ -3,21 +3,18 @@
  */
 #include "game.hh"
 #include "events.hh"
-struct PathShot : Entity {
-    s16 startX, startY, time;               /* 100, 102, 104 */
-    void Tick() asm("BouncingProjectileTick");
-};
+#include "shot.hh"
 extern "C" {
 extern Point D_8009BF28[];                  /* the way it flies */
 }
-void PathShot::Tick() {
+void SlideShot::Move() {
     Point at;
-    InterpolateTimedPathPosition(&time, &at, D_8009BF28, 0x3D, 2);
-    if (flipX) x = startX - at.x;
-    else x = startX + at.x;
-    y = startY + at.y;
-    time++;
-    if (time >> 1 == 60) {
+    InterpolateTimedPathPosition(&step, &at, D_8009BF28, 0x3D, 2);
+    if (flipX) x = homeX - at.x;
+    else x = homeX + at.x;
+    y = homeY + at.y;
+    step++;
+    if (step >> 1 == 60) {
         g_pGameState->Send(EV_GAME, 0, this);
         g_pGameState->subject->Send(EV_GONE, 0, this);
     }

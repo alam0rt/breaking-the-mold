@@ -7,11 +7,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
-struct FinnEnemy : Entity {
-    FOE_FIELDS
-    void Tick() asm("CollectibleTickFinnMode");
-};
-void FinnEnemy::Tick() {
+void Enemy::FinnTick() {
     u8 small = g_pGameState->subject->scaleX == 0x8000;
     if (small) mask = 4;
     else mask = 0;

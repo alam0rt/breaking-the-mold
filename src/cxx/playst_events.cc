@@ -13,9 +13,9 @@
  * @switch PlayerEvent_ZoneTriggerHandlerAlt jtbl_80011B14
  * @switch PlayerEvent_ZoneTriggerHandlerV2 jtbl_80011B44
  * @const PlayerStateInit_Fall D_800A5D30
- * @symbol __11PhoenixHandssUci InitPhoenixHandProjectile
- * @symbol __9PhartBodyssUci InitPhartHeadBodyEntity
- * @symbol __11WillieBlastssUc InitSuperWillieProjectile
+ * @symbol __7PhoenixssUci              InitPhoenixHandProjectile
+ * @symbol __9PhartBodyssUci            InitPhartHeadBodyEntity
+ * @symbol __11WillieBlastssUc          InitSuperWillieProjectile
  * @switch PlayerEntityEventHandler jtbl_80011B74
  * @switch PlayerCallback_PhoenixHandEventHandler jtbl_80011C04
  * @switch PlayerCallback_PhartHeadEventHandler jtbl_80011C34
@@ -24,18 +24,19 @@
  * @switch PlayerEntityEventHandlerAlt jtbl_80011BD4
  * @switch PlayerCallback_UniverseEnemaEventHandler jtbl_80011CC4
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __9EnemaRingG5PointiUc InitScalableTimerEntity
- * @symbol __10EnemaShockG5Pointi InitUniverseEnemaShockEntity
- * @symbol __10EnemaTrailsssss InitMenuEntityWithChildAndParams
- * @symbol __9EnemaFade InitFadeMenuEntityWithChild
- * @symbol __6DebrisUissiiii InitDebrisParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
+ * @symbol __9EnemaRingG5PointiUc       InitScalableTimerEntity
+ * @symbol __10EnemaShockG5Pointi       InitUniverseEnemaShockEntity
+ * @symbol __10EnemaTrailsssss          InitMenuEntityWithChildAndParams
+ * @symbol __9EnemaFade                 InitFadeMenuEntityWithChild
+ * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
 #include "effects.hh"
+#include "shot.hh"
 
 extern "C" {
 void PlayerEnterShrinkZone(Player *p);
@@ -44,7 +45,6 @@ void GetEntityScreenBounds(Entity *e, Rect *r);
 void CheckPlayerHitByEnemy(Player *p, Entity *enemy, s32 kind);
 s32 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 }
-struct PhoenixHand : Entity { u8 p100[0xC]; PhoenixHand(s16 x, s16 y, u8 flip, s32 scale); };
 struct PhartBody : Entity { PhartBody(s16 x, s16 y, u8 flip, s32 scale); };
 struct WillieBlast : Entity { u8 p100[8]; WillieBlast(s16 x, s16 y, u8 flip); };
 
@@ -212,7 +212,7 @@ extern "C" s32 PlayerCallback_PhoenixHandEventHandler(PlayerHits *p, u16 ev, s32
             pos.x = p->x + 0x2A;
             if (p->flipX) pos.x = p->x - 0x2A;
             pos.y = p->y - 0x47;
-            AddEntityToSortedRenderList(g_pGameState, new PhoenixHand(pos.x, pos.y, p->flipX, p->scaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Phoenix(pos.x, pos.y, p->flipX, p->scaleX));
             g_pPlayerState->phoenixHands--;
             p->SetInput((TickFn)&Player::PlayerCallback_IdleInputHandler);
             p->SetEvent((EventFn)&Player::PlayerCallback_EventHandlerWithQueue);

@@ -1,15 +1,15 @@
 /*
  * The Finn level: the car, its driver sprite and its death.
  *
- * @symbol __6EntityUisssUc     InitEntitySprite
- * @symbol __6EntityPUisss     InitEntityWithSprite
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii   InitDebrisParticleEntity
+ * @symbol __6EntityUisssUc             InitEntitySprite
+ * @symbol __6EntityPUisss              InitEntityWithSprite
+ * @symbol _._6Entity                   DestroyEntityAndFreeMemory
+ * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __11FallingDropss   InitNegativeVelocityEntity
- * @symbol _vt.4Finn           D_80011E14
- * @symbol __4FinnP3Padss      CreateFinnPlayerEntity
- * @symbol _._4Finn            FinnDestroyWithSoundCleanup
+ * @symbol __11FallingDropss            InitNegativeVelocityEntity
+ * @symbol _vt.4Finn                    D_80011E14
+ * @symbol __4FinnP3Padss               CreateFinnPlayerEntity
+ * @symbol _._4Finn                     FinnDestroyWithSoundCleanup
  * @const FinnState_Spawn      D_800A601C
  * @const FinnSetActiveState   D_800A6024
  * @const FinnSetTurnState     D_800A602C
@@ -18,9 +18,8 @@
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "shot.hh"
 
-
-struct FallingDrop : Entity { s32 p100; FallingDrop(s16 x, s16 y); };
 
 struct Finn : Entity {
     Pad *input; Entity *driver; s32 velX; u8 hurt; s32 voice; /* 100, 104, 108, 10C, 110 */

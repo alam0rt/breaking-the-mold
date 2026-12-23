@@ -9,18 +9,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
-struct Glenn : Entity {
-    FOE_FIELDS
-    HARM_FIELDS
-    GLENN_FIELDS
-    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    void Dying() asm("GlennYntisDefeatedState");
-    void Reeling() asm("GlennYntisState_Hit2");
-    s32 OnOpenEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisDamageEventHandler");
-    void PickAttack() asm("GlennYntisSelectRandomAnimState");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisAttackEventHandler");
-};
-s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
+s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
     Rect a, b;
@@ -33,7 +22,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
     }
-    if (!result) result = OnHit(ev, arg, from);
+    if (!result) result = OnEvent(ev, arg, from);
     switch (ev) {
     case EV_ANIM_END:
         if (loops) {
@@ -66,7 +55,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 /* Jumping on him counts only while he is open to it. */
-s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
+s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
     Rect a, b;
@@ -80,8 +69,8 @@ s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
         } else {
             PlaySoundEffect(FX_SKULL_SCREAM_01, 0xA0, 0);
             g_pPlayerState->bossHP--;
-            if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Glenn::Dying);
-            else EntitySetState(this, (TickFn)&Glenn::Reeling);
+            if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&GlennYntis::Dying);
+            else EntitySetState(this, (TickFn)&GlennYntis::Hurt);
             image = SPR_FX_EXPLODE_NORMAL;
         }
         Particle *burst = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
@@ -89,7 +78,7 @@ s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
     }
-    if (!result) result = OnHit(ev, arg, from);
+    if (!result) result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) {
         if (loops) {
             if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);

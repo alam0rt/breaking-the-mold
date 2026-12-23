@@ -1,30 +1,30 @@
 /*
  * Pickups: the things that can follow a path until the player touches them.
  *
- * @symbol __6EntityUisssUc              InitEntitySprite
- * @symbol __6EntityPUisss               InitEntityWithSprite
- * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
- * @symbol _vt.6Pickup                   D_80010870
- * @symbol __10ClayPickupP8SpawnDef      InitClayballWithRandomColor
- * @symbol _vt.10ClayPickup              D_800107F0
- * @symbol __10HaloPickupP8SpawnDef      InitDecorEntityWithHUDIcon
- * @symbol _vt.10HaloPickup              D_80010830
- * @symbol __9TouchDecoP8SpawnDef        InitInteractiveDecorEntity
- * @symbol _vt.9TouchDeco                D_80010670
- * @symbol __11EnemaPickupP8SpawnDef     InitUniverseEnemaCollectible
- * @symbol _vt.11EnemaPickup             D_80010750
- * @symbol __10BurstDecorss              InitEntityType0x3DE
- * @symbol _vt.10BurstDecor              D_80010650
- * @symbol __4Stari                      InitHUDIconEntity
- * @symbol __13HamsterShieldUc           InitHamsterShieldEntity
- * @symbol __5SparkP6Entity              InitPlayerSparkParticle
+ * @symbol __6EntityUisssUc           InitEntitySprite
+ * @symbol __6EntityPUisss            InitEntityWithSprite
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
+ * @symbol _vt.6Pickup                D_80010870
+ * @symbol __10ClayPickupP8SpawnDef   InitClayballWithRandomColor
+ * @symbol _vt.10ClayPickup           D_800107F0
+ * @symbol __10HaloPickupP8SpawnDef   InitDecorEntityWithHUDIcon
+ * @symbol _vt.10HaloPickup           D_80010830
+ * @symbol __9TouchDecoP8SpawnDef     InitInteractiveDecorEntity
+ * @symbol _vt.9TouchDeco             D_80010670
+ * @symbol __11EnemaPickupP8SpawnDef  InitUniverseEnemaCollectible
+ * @symbol _vt.11EnemaPickup          D_80010750
+ * @symbol __10BurstDecorss           InitEntityType0x3DE
+ * @symbol _vt.10BurstDecor           D_80010650
+ * @symbol __4Stari                   InitHUDIconEntity
+ * @symbol __13HamsterShieldUc        InitHamsterShieldEntity
+ * @symbol __5SparkP6Entity           InitPlayerSparkParticle
  * @const DecorStartWithRandomTimer      D_800A59D0
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"
-struct HamsterShield : Entity { u8 p100[0xC]; HamsterShield(u8 first); };
+#include "shot.hh"
 extern "C" {
 extern u32 D_8009B234[];
 extern Point D_8009B240[];

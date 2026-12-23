@@ -1,10 +1,10 @@
 /*
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
+ * @symbol _._6Entity       DestroyEntityAndFreeMemory
  * @const MonkeyMageState_Die D_800A5B78
  * @const MonkeyMageState_Hit D_800A5B80
- * @symbol _vt.10MonkeyMage     D_80011308
- * @symbol _vt.14MonkeyMageBase D_80011388
- * @symbol _._10MonkeyMage      MonkeyMageDestroyCallback
+ * @symbol _vt.10MonkeyMage D_80011308
+ * @symbol _vt.5Enemy       D_80011388
+ * @symbol _._10MonkeyMage  MonkeyMageDestroyCallback
  */
 #include "game.hh"
 #include "asset_names.hh"
@@ -17,27 +17,7 @@ void SetAnimationFrameIndex(Entity *e, s16 frame);
 void EntitySwapChildPointer(Entity *e);
 }
 
-struct MonkeyMageBase : Entity { ~MonkeyMageBase() { } };
-struct MonkeyMage : MonkeyMageBase {
-    struct Shield : Entity { u8 off; };
-    FOE_FIELDS
-    u8 p10C[4];
-    MAGE_FIELDS(Entity, Shield)
-    void Die() asm("MonkeyMageState_Die");
-    void Hit() asm("MonkeyMageState_Hit");
-    void TakeHit() {
-        g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) {
-            EntitySetState(this, (TickFn)&MonkeyMage::Die);
-            staff->Send(EV_TAKE, 0, this);
-        } else {
-            EntitySetState(this, (TickFn)&MonkeyMage::Hit);
-            staff->Send(EV_STOMPED, 0, this);
-        }
-    }
-    s16 NumSkulls() { return 6; }
-    ~MonkeyMage();
-};
+inline Enemy::~Enemy() { }
 MonkeyMage::~MonkeyMage() {
     StopSPUVoice(voice);
     voice = -1;
@@ -55,12 +35,12 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
     s32 result = 0;
     switch (ev) {
     case EV_SHOT:
-        if (e->open) e->TakeHit();
+        if (e->open) e->LoseHeart();
         if (from == e->attacker) e->attacker = 0;
         result = (s32)e;
         break;
     case EV_STOMPED:
-        if (e->open) e->TakeHit();
+        if (e->open) e->LoseHeart();
         break;
     case EV_CLAIM:
         if (!e->attacker) {
@@ -74,16 +54,16 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
     case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0xB0C10420: {
-            MonkeyMage::Shield *s = e->shield;
+            Shield *s = e->shield;
             s->off = 1;
             SetAnimationTargetFrameIndex(s, -1);
             SetAnimationFrameCallback(s, 0x02421405);
             e->open = 1;
-            e->harm = 0;
+            e->touchHarm = 0;
             break;
         }
         case 0x10D86282: {
-            MonkeyMage::Shield *s = e->shield;
+            Shield *s = e->shield;
             s->ctx->visible = 1;
             s->off = 0;
             EntitySetRenderFlags(s, 1);
@@ -92,7 +72,7 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
             SetAnimationFrameIndex(s, 0);
             EntitySwapChildPointer(e);
             e->open = 0;
-            e->harm = 1;
+            e->touchHarm = 1;
             break;
         }
         case 0x8CAA1108:

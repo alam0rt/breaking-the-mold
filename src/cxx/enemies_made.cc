@@ -1,26 +1,26 @@
 /*
  * Enemies: what they share, and how the kinds are made.
  *
- * @symbol __6EntityUisssUc              InitEntitySprite
- * @symbol __6EntityPUisss               InitEntityWithSprite
- * @symbol __10EntityBases               InitMenuEntityWithVtable
- * @symbol _vt.5Enemy                    D_80010DE4
- * @symbol __6WalkerP8SpawnDefPUiUcUc    CreateCollectibleWithFlags
- * @symbol _vt.6Walker                   D_80010DC4
- * @symbol __10HoverRobotP8SpawnDef      InitHoverRobot
- * @symbol _vt.10HoverRobot              D_80010C44
- * @symbol __9TimedMineP8SpawnDef        InitAnimatedTimedCollectible
- * @symbol _vt.9TimedMine                D_80010CA4
- * @symbol __10PokeMonkeyP8SpawnDef      InitPokeMonkey
- * @symbol _vt.10PokeMonkey              D_80010CC4
- * @symbol __9EatMonkeyP8SpawnDef        InitEatMonkey
- * @symbol _vt.9EatMonkey                D_80010C84
- * @symbol __11HeadShooterP8SpawnDef     InitHeadShooterMonkey
- * @symbol _vt.11HeadShooter             D_80010D24
- * @symbol __12EnemySpawnerP8SpawnDef    InitTimerBasedMenuEntity
- * @symbol _vt.12EnemySpawner            D_80010D04
- * @symbol __10PathHazardP8SpawnDef      InitPathFollowingHazard
- * @symbol _vt.10PathHazard              D_80010CE4
+ * @symbol __6EntityUisssUc           InitEntitySprite
+ * @symbol __6EntityPUisss            InitEntityWithSprite
+ * @symbol __10EntityBases            InitMenuEntityWithVtable
+ * @symbol _vt.5Enemy                 D_80010DE4
+ * @symbol __6WalkerP8SpawnDefPUiUcUc CreateCollectibleWithFlags
+ * @symbol _vt.6Walker                D_80010DC4
+ * @symbol __10HoverRobotP8SpawnDef   InitHoverRobot
+ * @symbol _vt.10HoverRobot           D_80010C44
+ * @symbol __9TimedMineP8SpawnDef     InitAnimatedTimedCollectible
+ * @symbol _vt.9TimedMine             D_80010CA4
+ * @symbol __10PokeMonkeyP8SpawnDef   InitPokeMonkey
+ * @symbol _vt.10PokeMonkey           D_80010CC4
+ * @symbol __9EatMonkeyP8SpawnDef     InitEatMonkey
+ * @symbol _vt.9EatMonkey             D_80010C84
+ * @symbol __11HeadShooterP8SpawnDef  InitHeadShooterMonkey
+ * @symbol _vt.11HeadShooter          D_80010D24
+ * @symbol __12EnemySpawnerP8SpawnDef InitTimerBasedMenuEntity
+ * @symbol _vt.12EnemySpawner         D_80010D04
+ * @symbol __10PathHazardP8SpawnDef   InitPathFollowingHazard
+ * @symbol _vt.10PathHazard           D_80010CE4
  * @switch CreateCollectibleWithFlags    jtbl_80010E24
  * @const StartAnimSequence4A            D_800A5A50
  * @const StartAnimSequence4B            D_800A5A58
@@ -39,44 +39,8 @@ extern "C" {
 extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
 void AddToEntityDefList(GameState *gs, void *d);
 }
-struct Enemy : Entity {
-    FOE_FIELDS
-    HARM_FIELDS
-    void Setup(SpawnDef *s) asm("InitCollectibleEntity");
-    void Tick() asm("CollectibleTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    void DropFarAway() asm("CheckCollectibleOffscreen");
-    void TakeZoneColour() asm("UpdateCollectibleTriggerZone");
-    void Sway() asm("ApplyAnimationPositionOffsets");
-    void ThrowPart() asm("SpawnProjectileEntityDef");
-    s32 Base(u16 ev, Entity *from) {
-        s32 result = 0;
-        switch (ev) {
-        case EV_SHOT:
-            hit = 1;
-            if (from == attacker) attacker = 0;
-            result = (s32)this;
-            break;
-        case EV_STOMPED:
-            hit = 1;
-            break;
-        case EV_CLAIM:
-            if (!attacker) {
-                attacker = from;
-                result = 1;
-            }
-            break;
-        }
-        return result;
-    }
-    void StandOnFloor() {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y + 2);
-        if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
-    }
-    Enemy(u32 image, SpawnDef *s) : Entity(image, 0x3CA, s->x, s->y - 1, 0) { Setup(s); }
-    Enemy(u32 *images, SpawnDef *s) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
-    ~Enemy();
-};
+inline Enemy::Enemy(SpawnDef *s, u32 image) : Entity(image, 0x3CA, s->x, s->y - 1, 0) { Setup(s); }
+inline Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
 void Enemy::Setup(SpawnDef *s) {
     allocSize = 900;
     spawn = s;
@@ -124,15 +88,7 @@ void Enemy::ThrowPart() {
     AddToEntityDefList(g_pGameState, d);
 }
 
-struct Walker : Enemy {
-    WALKER_FIELDS
-    void WalkA() asm("StartAnimSequence4A");
-    void WalkB() asm("StartAnimSequence4B");
-    void WalkC() asm("StartAnimSequence4C");
-    Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b);
-    ~Walker();
-};
-Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(pics, s) {
+Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(s, pics) {
     hot = hard;
     blue = b;
     images = pics;
@@ -161,153 +117,100 @@ Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(pics, s) {
     StandOnFloor();
 }
 
-struct HoverRobot : Enemy {
-    Entity *arm; s16 p114, p116; s32 voice; /* 110, 114, 118 */
-    void Tick() asm("CollectibleTickWithSoundPanning");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnMultipleProjectiles");
-    HoverRobot(SpawnDef *s);
-    ~HoverRobot();
-};
-HoverRobot::HoverRobot(SpawnDef *s) : Enemy(SPR_SKULL_ROBOT_HOVER, s) {
+HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
     SetEntityFacingDirection(this, 1);
-    SetEvent((EventFn)&HoverRobot::OnEvent);
-    SetRender((TickFn)&Enemy::Sway);
+    SetEvent((EventFn)&HoverRobot::OnShootEvent);
+    SetRender((TickFn)&Enemy::MovePath);
     SetTick((TickFn)&HoverRobot::Tick);
     harm = 1;
-    arm = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
-    arm->ctx->SetBlend(1);
-    arm->SetRender((TickFn)&Enemy::Sway);
-    SetEntityFacingDirection(arm, 1);
-    SetupEntityScaleCallbacks(arm);
-    AddEntityToSortedRenderList(g_pGameState, arm);
-    p114 = 0;
-    p116 = 0;
+    part = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
+    part->ctx->SetBlend(1);
+    part->SetRender((TickFn)&Enemy::MovePath);
+    SetEntityFacingDirection(part, 1);
+    SetupEntityScaleCallbacks(part);
+    AddEntityToSortedRenderList(g_pGameState, part);
+    dropped.x = 0;
+    dropped.y = 0;
     voice = PlayEntityPositionSound(this, FX_SKULL_ROBOT_HOVER);
 }
 
-struct TimedMine : Enemy {
-    u8 delay;                               /* 110 */
-    void Tick() asm("CollectibleFrameConditionalTick");
-    TimedMine(SpawnDef *s);
-    ~TimedMine();
-};
-TimedMine::TimedMine(SpawnDef *s) : Enemy(0x52186E1C, s) {
+TimedMine::TimedMine(SpawnDef *s) : Enemy(s, 0x52186E1C) {
     SetEntityFacingDirection(this, 1);
     hasDebris = 0;
     harm = 1;
-    delay = (u32)spawn->group % 152;
-    if ((u16)(g_pGameState->frame % 76 - delay) >= 2) {
-        SetTick((TickFn)&TimedMine::Tick);
+    phase = (u32)spawn->group % 152;
+    if ((u16)(g_pGameState->frame % 76 - phase) >= 2) {
+        SetTick((TickFn)&TimedMine::WaitTick);
         SetAnimationLoopFrame(this, 0x84100084);
         SetAnimationSpriteCallback(this, 0x84100084);
     }
     StandOnFloor();
 }
-struct PokeMonkey : Enemy {
-    u8 delay;                               /* 110 */
-    void Poke() asm("PokeMonkeyState_Poke");
-    void Idle() asm("PokeMonkeyState_Idle");
-    PokeMonkey(SpawnDef *s);
-    ~PokeMonkey();
-};
-PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(D_8009B53C, s) {
+PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(s, D_8009B53C) {
     hasDebris = 1;
     harm = 1;
-    delay = spawn->group & 0x7F;
-    if ((g_pGameState->frame & 0x7F) - delay < 2) EntitySetState(this, (TickFn)&PokeMonkey::Poke);
+    phase = spawn->group & 0x7F;
+    if ((g_pGameState->frame & 0x7F) - phase < 2) EntitySetState(this, (TickFn)&PokeMonkey::Poke);
     else EntitySetState(this, (TickFn)&PokeMonkey::Idle);
     StandOnFloor();
 }
-struct EatMonkey : Enemy {
-    u8 kind;                                /* 110 */
-    void Idle() asm("EatMonkeyState_Idle");
-    EatMonkey(SpawnDef *s);
-    ~EatMonkey();
-};
-EatMonkey::EatMonkey(SpawnDef *s) : Enemy(D_8009B54C, s) {
+EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, D_8009B54C) {
     hasDebris = 1;
     harm = 0;
-    kind = 0;
-    if (spawn->type == 0x6A) kind = 1;
-    else if (spawn->type == 0x6B) kind = 2;
+    laps = 0;
+    if (spawn->type == 0x6A) laps = 1;
+    else if (spawn->type == 0x6B) laps = 2;
     StandOnFloor();
     EntitySetState(this, (TickFn)&EatMonkey::Idle);
 }
-struct HeadShooter : Enemy {
-    u8 shots, which;                        /* 110 */
-    s32 OnThrow(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnWalkingEnemy");
-    void Shoot() asm("HeadShooterMonkeyState_ShootFirst");
-    HeadShooter(SpawnDef *s);
-    ~HeadShooter();
-};
-HeadShooter::HeadShooter(SpawnDef *s) : Enemy(D_8009B524, s) {
+HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, D_8009B524) {
     hasDebris = 1;
-    SetEvent((EventFn)&HeadShooter::OnThrow);
+    SetEvent((EventFn)&HeadShooter::OnThrowEvent);
     StandOnFloor();
     shots = 0;
     which = 1;
-    EntitySetState(this, (TickFn)&HeadShooter::Shoot);
+    EntitySetState(this, (TickFn)&HeadShooter::ShootFirst);
 }
-/* What the Poke and Eat Monkeys share: playing a clip a number of times. */
-struct LoopMonkey : Enemy {
-    u8 p110, loops;                         /* 111 */
-    s32 OnCount(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerTimerCountdown");
-    s32 OnCue(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerAnimationSwitch");
-    s32 OnRest(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerCountdownToWalkWithSprite");
-    ~LoopMonkey();
-};
-s32 LoopMonkey::OnCount(u16 ev, s32 arg, Entity *from) {
-    s32 result = Base(ev, from);
-    if (ev == EV_ANIM_END && loops) {
-        if (--loops == 0) EntityProcessCallbackQueue(this);
+s32 EatMonkey::OnEatEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
+    if (ev == EV_ANIM_END && left) {
+        if (--left == 0) EntityProcessCallbackQueue(this);
     }
     return result;
 }
-s32 LoopMonkey::OnCue(u16 ev, s32 arg, Entity *from) {
-    s32 result = Base(ev, from);
+s32 EatMonkey::OnRunEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
     switch (ev) {
     case EV_ANIM_END:
-        if (loops) {
-            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
+        if (left) {
+            if (--left == 0) SetAnimationTargetFrameIndex(this, -1);
         } else EntityProcessCallbackQueue(this);
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x01084280) SetRender((TickFn)&Enemy::Sway);
+        if (arg == 0x01084280) SetRender((TickFn)&Enemy::MovePath);
         break;
     }
     return result;
 }
-s32 LoopMonkey::OnRest(u16 ev, s32 arg, Entity *from) {
-    s32 result = Base(ev, from);
+s32 PokeMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END) {
-        if (!loops) {
+        if (!looks) {
             SetEvent((EventFn)&Enemy::OnEvent);
             SetEntitySpriteId(this, SPR_SKULL_NORM_POKE_IDLE_1, 1);
-        } else if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
+        } else if (--looks == 0) SetAnimationTargetFrameIndex(this, -1);
     }
     return result;
 }
 
-struct EnemySpawner : EntityBase {
-    Point at; s16 wait, p22; SpawnDef *spawn; u8 on; /* 1C, 20, 24, 28 */
-    void Tick() asm("EnemySpawnerTickCallback");
-    EnemySpawner(SpawnDef *s);
-    ~EnemySpawner();
-};
 EnemySpawner::EnemySpawner(SpawnDef *s) : EntityBase(900) {
     spawn = s;
     at.x = s->x;
     at.y = s->y;
     SetTick((TickFn)&EnemySpawner::Tick);
-    on = 1;
+    kind = 1;
     wait = 120;
 }
-struct PathHazard : Entity {
-    Point home; Point *points; s16 count, along; u8 p10C, p10D[3]; s32 voice; /* 100, 104, 108, 10A, 10C, 110 */
-    void Tick() asm("SoundEmitterIdleTickCallback");
-    PathHazard(SpawnDef *s);
-    ~PathHazard();
-};
 PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA, s->x, s->y, 0) {
     SetTick((TickFn)&PathHazard::Tick);
     allocSize = 900;
@@ -333,17 +236,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA,
     voice = PlayEntityPositionSound(this, FX_SKULL_BOMBER_FLY);
 }
 
-/* Follows a path; may turn round, or go round only once. */
-struct PathWalker : Enemy {
-    FLYER_FIELDS
-    void Follow() asm("EntityFollowPathWithWrapping");
-    void Turn() asm("EnemyEnterSoundEmitterState");
-    void Start() asm("EnemyStartMovingWithSound");
-    void Tick() asm("SoundEmitterStunnedTickCallback");
-    s32 OnPlain(u16 ev, s32 arg, Entity *from) asm("EntitySimpleEventPassthrough");
-    void Arrived() asm("EntityInitSoundEmitterState");
-};
-void PathWalker::Follow() {
+void PathEnemy::Follow() {
     s16 was = x;
     Point at;
     along++;
@@ -351,19 +244,19 @@ void PathWalker::Follow() {
     x = home.x + at.x;
     y = home.y + at.y;
     if (turns) {
-        if (x < was ? flipX == 1 : (x > was && !flipX)) EntitySetState(this, (TickFn)&PathWalker::Turn);
+        if (x < was ? flipX == 1 : (x > was && !flipX)) EntitySetState(this, (TickFn)&PathEnemy::Turn);
     }
     if (closed) {
         if (at.x == points[count - 1].x && at.y == points[count - 1].y) along = 0;
     }
 }
-void PathWalker::Start() {
+void PathEnemy::Recover() {
     if (spawn->type == 0x1B) voice = PlayEntityPositionSound(this, FX_SKULL_FLAP);
     hit = 0;
     ctx->visible = 1;
-    if (points) SetRender((TickFn)&PathWalker::Follow);
-    SetEvent((EventFn)&PathWalker::OnPlain);
-    SetTick((TickFn)&PathWalker::Tick);
+    if (points) SetRender((TickFn)&PathEnemy::Follow);
+    SetEvent((EventFn)&PathEnemy::OnRecoverEvent);
+    SetTick((TickFn)&PathEnemy::StunnedTick);
     SetEntitySpriteId(this, images[2], 1);
-    SetQueued((TickFn)&PathWalker::Arrived);
+    SetQueued((TickFn)&PathEnemy::Fly);
 }

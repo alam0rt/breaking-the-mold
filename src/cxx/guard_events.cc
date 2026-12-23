@@ -2,27 +2,15 @@
  * What happens to the Shriney Guard while it attacks.
  *
  * @symbol __9SlideShotssUc InitDirectionalPositionEntity
- * @symbol __11FadeOverlay CreateFadeOverlayEntity
+ * @symbol __11FadeOverlay  CreateFadeOverlayEntity
  * @const ShrineyGuardDeathState D_800A5BF8
  * @const ShrineyGuardStartLoopingAttackState D_800A5C00
  */
 #include "enemy.hh"
 #include "events.hh"
 #include "boss.hh"
-struct SlideShot : Entity { u8 p100[8]; SlideShot(s16 px, s16 py, u8 left); };
-struct Guard : Foe {
-    HARM_FIELDS
-    GUARD_FIELDS
-    void Beaten() asm("ShrineyGuardDeathState");
-    void Hurt() asm("ShrineyGuardStartLoopingAttackState");
-    void LoseHeart() {
-        g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Guard::Beaten);
-        else EntitySetState(this, (TickFn)&Guard::Hurt);
-    }
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardBossEventHandler");
-};
-s32 Guard::OnEvent(u16 ev, s32 arg, Entity *from) {
+#include "shot.hh"
+s32 ShrineyGuard::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
     case EV_SHOT:

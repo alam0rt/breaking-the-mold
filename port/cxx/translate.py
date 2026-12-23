@@ -169,6 +169,8 @@ def read_classes(code, classes, vtables, text):
     edits = []
     for m in CLASS.finditer(code):
         name, start, end = m[1], m.end(), close(code, m.end() - 1)
+        if m[2] and m[2] not in classes:
+            raise ValueError(f'{name} derives from {m[2]}, which has not been read yet')
         cls = classes[name] = Class(classes.get(m[2]))
         introduced = not cls.polymorphic
         extra = ''
@@ -342,18 +344,38 @@ def bridges(symbols, classes, space, source):
 source_code = {}
 
 
+def include_order(src, headers):
+    """The headers, each after those it includes, so that bases are read first."""
+    order, visited = [], set()
+
+    def visit(name):
+        if name in visited:
+            return
+        visited.add(name)
+        for other in re.findall(r'^#include "(\w+\.hh)"', open(os.path.join(src, name)).read(), re.M):
+            if other in headers:
+                visit(other)
+        order.append(name)
+    for name in headers:
+        visit(name)
+    return order
+
+
 def main():
     src, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
     names = sorted(os.listdir(src))
-    headers = ['game.hh'] + [n for n in names if n.endswith('.hh') and n != 'game.hh']
+    headers = include_order(src, [n for n in names if n.endswith('.hh')])
     shared, shared_methods = {}, {}
     for name in headers + [n for n in names if n.endswith('.cc')]:
         path = os.path.abspath(os.path.join(src, name))
         text = open(path).read()
         if name.endswith('.hh'):
             # Header classes always store the vptr; PsxVt_<Class> is per file.
-            body = f'#line 1 "{path}"\n' + translate(text, shared, shared, methods=shared_methods)
+            try:
+                body = f'#line 1 "{path}"\n' + translate(text, shared, shared, methods=shared_methods)
+            except ValueError as e:
+                sys.exit(f'{name}: {e}')
         else:
             used = re.findall(r'^#include "(\w+\.hh)"', text, re.M)
             classes = copy.deepcopy(shared) if used else {}

@@ -5,23 +5,17 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
+#include "shot.hh"
 
 extern "C" void WalkerState_Idle(Entity *e);
 
-struct Walker : Foe {
-    HARM_FIELDS
-    WALKER_FIELDS
-    s32 OnEventRandomWalk(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWithRandomWalk");
-    s32 OnEventWalk(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    void IdleTick() asm("TimedSparkleCollectibleTick");
-};
 
 extern "C" {
 void WalkerState_IdleBob(Walker *e) {
-    if (rand() & 1) e->SetEvent((EventFn)&Walker::OnEventRandomWalk);
-    else e->SetEvent((EventFn)&Walker::OnEventWalk);
+    if (rand() & 1) e->SetEvent((EventFn)&Walker::OnBlinkEvent);
+    else e->SetEvent((EventFn)&Walker::OnEvent);
     e->SetRender(0);
-    e->SetTick((TickFn)&Walker::IdleTick);
+    e->SetTick((TickFn)&Walker::SparkleTimerTick);
     SetEntitySpriteId(e, e->images[4], 1);
 }
 s32 EntityEventHandler0x1001_1002_1008(Walker *e, u16 ev, s32 arg, Entity *from) {

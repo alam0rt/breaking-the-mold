@@ -20,25 +20,8 @@ struct KloggMove { u8 left, right, place; };
 extern KloggMove *D_8009BA34[];
 extern s16 D_8009B8D8[];
 }
-/* Beating a boss: leave for the level it was guarding. */
-static inline void BossBeaten(GameState *gs, u8 level) {
-    gs->bonusLevel = 1;
-    gs->bonusTarget = level;
-}
-struct Glenn : Foe {
-    HARM_FIELDS
-    GLENN_FIELDS
-    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
-    s32 OnDying(u16 ev, s32 arg, Entity *from) asm("GlennYntisDeathEventHandler");
-    void Tick() asm("CollectibleTickCallback");
-    void Low() asm("GlennYntisState_Aggro");
-    void High() asm("GlennYntisState_Hit1");
-    void Dying() asm("GlennYntisDefeatedState");
-    void Beaten() asm("GlennYntisVictoryCallback");
-};
 /* Nothing sets the result unless he was hit: it returns whatever was there. */
-s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
+s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
     s32 result;
     Point pos;
     Rect unused;
@@ -46,47 +29,39 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
         pos.x = from->x;
         pos.y = from->Y();
         if (y - pos.y < 40) {
-            EntitySetState(this, (TickFn)&Glenn::Low);
+            EntitySetState(this, (TickFn)&GlennYntis::ShotLow);
             pos.x = pos.x + 32;
         } else {
-            EntitySetState(this, (TickFn)&Glenn::High);
+            EntitySetState(this, (TickFn)&GlennYntis::ShotHigh);
         }
         Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
     }
-    if (!result) result = OnHit(ev, arg, from);
+    if (!result) result = OnEvent(ev, arg, from);
     return result;
 }
-void Glenn::Dying() {
+void GlennYntis::Dying() {
     BossBeaten(g_pGameState, level);
     hasDebris = 0;
     piece = 0;
-    SetEvent((EventFn)&Glenn::OnDying);
-    SetTick((TickFn)&Glenn::Tick);
+    SetEvent((EventFn)&GlennYntis::OnDyingEvent);
+    SetTick((TickFn)&GlennYntis::Tick);
     SetEntitySpriteId(this, SPR_YNT_DIE, 1);
     SetRender(0);
-    SetQueued((TickFn)&Glenn::Beaten);
+    SetQueued((TickFn)&GlennYntis::Beaten);
 }
-struct Klogg : Entity {
-    KLOGG_FIELDS
-    s32 OnDying(u16 ev, s32 arg, Entity *from) asm("KloggDeathEventHandler");
-    void Tick() asm("KloggUpdateWithSound");
-    void Dying() asm("KloggDefeatState");
-    void Beaten() asm("MonkeyMageDeathCallback");
-    void Move() asm("KloggMoveToTargetPosition");
-};
 void Klogg::Dying() {
     BossBeaten(g_pGameState, level);
     piece = 0;
-    SetEvent((EventFn)&Klogg::OnDying);
+    SetEvent((EventFn)&Klogg::OnDyingEvent);
     SetTick((TickFn)&Klogg::Tick);
     SetEntitySpriteId(this, SPR_KLOGG_DIE, 1);
     SetRender(0);
     SetQueued((TickFn)&Klogg::Beaten);
 }
-void Klogg::Move() {
+void Klogg::MoveToTarget() {
     s32 target = D_8009B8D8[D_8009BA34[stage][move].place];
     s32 limit, dist;
     if (x > target) {
@@ -109,43 +84,30 @@ void Klogg::Move() {
 arrived:
     EntityProcessCallbackQueue(this);
 }
-struct Guard : Foe {
-    HARM_FIELDS
-    GUARD_FIELDS
-    s32 OnActive(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardActiveEventHandler");
-    void DyingTick() asm("EnemyUpdateWithCollisionAndDeath");
-    void StunTick() asm("ShrineyGuardStunTickCallback");
-    void Dying() asm("ShrineyGuardDeathState");
-    void Beaten() asm("ShrineyGuardDeathCallback");
-    void Hurt() asm("ShrineyGuardStartLoopingAttackState");
-    void HurtAgain() asm("ShrineyGuardAttackCounterState");
-    void Move() asm("ShrineyGuardMoveCallback");
-    void Stop() asm("ShrineyGuardReadyAttackState");
-};
-void Guard::Dying() {
+void ShrineyGuard::Dying() {
     BossBeaten(g_pGameState, level);
     open = 0;
     harm = 2;
-    SetEvent((EventFn)&Guard::OnActive);
+    SetEvent((EventFn)&ShrineyGuard::OnLoopEvent);
     loops = 0;
-    SetTick((TickFn)&Guard::DyingTick);
+    SetTick((TickFn)&ShrineyGuard::Tick);
     SetEntitySpriteId(this, SPR_SHRINEY_GUARD_DEATH, 1);
     SetRender(0);
     EntitySetRenderFlags(this, 0);
-    SetQueued((TickFn)&Guard::Beaten);
+    SetQueued((TickFn)&ShrineyGuard::Beaten);
 }
-void Guard::Hurt() {
+void ShrineyGuard::Hurt() {
     stun = 5;
     open = 0;
     harm = 2;
-    SetEvent((EventFn)&Guard::OnActive);
+    SetEvent((EventFn)&ShrineyGuard::OnLoopEvent);
     loops = 0;
-    SetTick((TickFn)&Guard::StunTick);
+    SetTick((TickFn)&ShrineyGuard::StunTick);
     SetEntitySpriteId(this, SPR_SHRINEY_GUARD_LOOP_START, 1);
     SetRender(0);
-    SetQueued((TickFn)&Guard::HurtAgain);
+    SetQueued((TickFn)&ShrineyGuard::NextRoll);
 }
-void Guard::Move() {
+void ShrineyGuard::Move() {
     steps++;
     s32 fx = (x << 16) + xf;
     if (!flipX) fx -= speed;
@@ -155,57 +117,42 @@ void Guard::Move() {
     if (steps > 24) {
         speed -= 0x1800;
         if (speed < 0) speed = 0;
-        if (speed == 0) EntitySetState(this, (TickFn)&Guard::Stop);
+        if (speed == 0) EntitySetState(this, (TickFn)&ShrineyGuard::Stop);
     } else {
         speed += 0x8000;
         if (speed > 0x50000) speed = 0x50000;
     }
 }
-struct Joe : Foe {
-    HARM_FIELDS
-    JOE_FIELDS
-    s32 OnAttack(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
-    s32 OnDying(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeDeathEventHandler");
-    void AttackTick() asm("JoeHeadJoe_CheckAttackAndUpdate");
-    void DyingTick() asm("JoeHeadJoeUpdateWithCollisionCheck");
-    void Rest() asm("JoeHeadJoeSetIdleState");
-    void Choose() asm("JoeHeadJoeSelectAttackPattern");
-    void Plain() asm("JoeHeadJoeState_Attack1");
-    void Throw() asm("JoeHeadJoeState_Attack2");
-    void Done() asm("JoeHeadJoeClearVoice");
-    void Dying() asm("JoeHeadJoeDeathAnimState");
-    void Beaten() asm("KloggDeathCallback");
-};
-void Joe::Rest() {
+void JoeHeadJoe::Idle() {
     if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
         walking = 0;
         wait = 40;
         if (!ball) wait = 70;
         if (g_pPlayerState->bossHP >= 2) wait += 30;
         if (g_pPlayerState->bossHP >= 1) wait += 20;
-        SetTick((TickFn)&Joe::AttackTick);
-        SetEvent((EventFn)&Joe::OnAttack);
+        SetTick((TickFn)&JoeHeadJoe::IdleTick);
+        SetEvent((EventFn)&JoeHeadJoe::OnEvent);
         SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_IDLE_1, 1);
         voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_IDLE_01);
-        EntitySetCallback(this, (TickFn)&Joe::Done);
+        EntitySetCallback(this, (TickFn)&JoeHeadJoe::IdleVoiceOver);
     }
 }
-void Joe::Choose() {
+void JoeHeadJoe::PickAttack() {
     if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
         s16 round = 5 - g_pPlayerState->bossHP;
         if (round >= 5) round = 0;
         ball = D_8009BB28[round][turn];
-        if (ball == 0) EntitySetState(this, (TickFn)&Joe::Plain);
-        else EntitySetState(this, (TickFn)&Joe::Throw);
+        if (ball == 0) EntitySetState(this, (TickFn)&JoeHeadJoe::RollBall);
+        else EntitySetState(this, (TickFn)&JoeHeadJoe::ThrowBall);
         if (++turn >= 18) turn = 0;
     }
 }
-void Joe::Dying() {
+void JoeHeadJoe::Dying() {
     BossBeaten(g_pGameState, level);
     walking = 0;
     hurt = 1;
-    SetTick((TickFn)&Joe::DyingTick);
-    SetEvent((EventFn)&Joe::OnDying);
+    SetTick((TickFn)&JoeHeadJoe::Tick);
+    SetEvent((EventFn)&JoeHeadJoe::OnDyingEvent);
     SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_DIE, 1);
-    SetQueued((TickFn)&Joe::Beaten);
+    SetQueued((TickFn)&JoeHeadJoe::Beaten);
 }

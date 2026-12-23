@@ -5,6 +5,7 @@
  */
 #include "game.hh"
 #include "events.hh"
+#include "shot.hh"
 extern "C" {
 s32 csqrt(s32 v);
 s32 catan(s32 v);
@@ -40,14 +41,6 @@ extern "C" s32 ScaleBySine(u8 a, s16 v) { return (v * Sin(a)) << 8; }
 /* The same again; the original has both. */
 extern "C" u8 VectorToAngle2(s16 dx, s16 dy) { return VectorToAngle(dx, dy); }
 
-struct Homing : Entity {
-    u8 angle, p101; s16 speed; u8 passed;
-};
-struct Phoenix : Entity {
-    u8 turning, p101, angle, p103; s16 speed, p106; Entity *target;
-    void Turn() asm("PhoenixHandState_Turn");
-};
-struct Missile : Entity { u8 p100[0x10]; u8 angle, p111; s16 speed; };
 static inline s16 ClampTurn(s16 d) {
     s16 r;
     if (d > 0) { r = 4; if (d < 4) r = d; }
@@ -85,10 +78,10 @@ void FindNearestTargetEntity(Phoenix *e) {
     }
     if (e->target && !e->target->Send(EV_CLAIM, 0, e)) e->target = 0;
 }
-void HomingProjectileTick(Homing *e) {
+void HomingProjectileTick(TimedShot *e) {
     s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
     Entity *t = g_pGameState->subject;
-    if (!e->passed && t) {
+    if (!e->straight && t) {
         Rect b;
         GetEntityScreenBounds(t, &b);
         UnscaleBounds(e, &b);
@@ -105,7 +98,7 @@ void HomingProjectileTick(Homing *e) {
     e->y = ny >> 16;
     e->yf = ny;
 }
-void HomingMissileTrackTarget(Missile *e) {
+void HomingMissileTrackTarget(BadDog *e) {
     s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
     Entity *t = g_pGameState->subject;
     if (t) {

@@ -1,21 +1,15 @@
 /*
- * An enemy that shoots at the end of its throw.
+ * The Sno-Blo shoots, and a frozen one throws a snowball.
  *
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __7LobShotssUci InitEntity_ScaledAnimated1
- * @symbol __8DartShotssUci InitEntity_ScaledSprite1
+ * @symbol __8SnowballssUci           InitEntity_ScaledAnimated1
+ * @symbol __8DartShotssUci           InitEntity_ScaledSprite1
  */
 #include "enemy.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct LobShot : Entity { LobShot(s16 px, s16 py, u8 left, s32 scale); };
-struct DartShot : Entity { DartShot(s16 px, s16 py, u8 left, s32 scale); };
-struct Thrower : Foe {
-    HARM_FIELDS
-    u8 lobs, height;                        /* 110 */
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerSpawnProjectile");
-};
-s32 Thrower::OnEvent(u16 ev, s32 arg, Entity *from) {
+#include "shot.hh"
+s32 SnoBlo::OnShootEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
     case EV_SHOT:
@@ -40,10 +34,10 @@ s32 Thrower::OnEvent(u16 ev, s32 arg, Entity *from) {
         if (flipX == 1) pos.x = x + 0x23;
         else pos.x = x - 0x23;
         AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_GUN_SMOKE_01, pos, flipX, baseScaleX, 0x3D4, 0));
-        if (lobs) {
+        if (frozen) {
             if (flipX == 1) pos.x = x + 0x37;
             else pos.x = x - 0x37;
-            AddEntityToSortedRenderList(g_pGameState, new LobShot(pos.x, pos.y, !flipX, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Snowball(pos.x, pos.y, !flipX, baseScaleX));
         } else AddEntityToSortedRenderList(g_pGameState, new DartShot(pos.x, pos.y, !flipX, baseScaleX));
     }
     return result;

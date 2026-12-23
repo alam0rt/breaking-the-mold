@@ -7,20 +7,14 @@
 #include "enemy.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct Dog : Foe {
-    u8 p10C[8], left, before;               /* 114 */
-    void Chase() asm("HomingMissileTrackTarget");
-    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("EntityEventHandlerWalk");
-    void Hop() asm("BadDogState_Idle");
-    void Done() asm("BadDogState_Bite");
-    void ShotTick() asm("EntityTick_WithParticleSpawn");
-};
-void Dog::Hop() {
-    SetRender((TickFn)&Dog::Chase);
-    before = left;
-    left -= 4;
-    if (left) {
-        SetEvent((EventFn)&Dog::OnHit);
+#include "shot.hh"
+#include "boss.hh"
+void BadDog::Idle() {
+    SetRender((TickFn)&BadDog::Chase);
+    wait = nextWait;
+    nextWait -= 4;
+    if (nextWait) {
+        SetEvent((EventFn)&BadDog::OnEvent);
         SetEntitySpriteId(this, SPR_BAD_DOG_IDLE, 1);
     } else {
         LetGo();
@@ -28,8 +22,8 @@ void Dog::Hop() {
         Puff(SPR_FX_EXPLODE_NORMAL, 5);
     }
 }
-void Dog::ShotTick() {
-    if (before && --before == 0) EntitySetState(this, (TickFn)&Dog::Done);
+void BadDog::Tick() {
+    if (wait && --wait == 0) EntitySetState(this, (TickFn)&BadDog::Bite);
     EntityUpdateCallback(this);
     CollisionCheckWrapper(this, 2, EV_HURT, 0);
     if (hit) {
@@ -38,11 +32,7 @@ void Dog::ShotTick() {
         Puff(SPR_FX_EXPLODE_NORMAL, 20);
     }
 }
-struct Helper : Foe {
-    u8 harm;                                /* 10C */
-    void Tick() asm("EnemyUpdateWithCollisionAndDeath");
-};
-void Helper::Tick() {
+void ShrineyGuard::Tick() {
     EntityUpdateCallback(this);
     if (harm != 2) CollisionCheckWrapper(this, 2, EV_HURT, harm);
     if (hit) {
