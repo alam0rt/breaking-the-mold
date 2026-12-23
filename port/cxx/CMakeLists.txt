@@ -1,8 +1,8 @@
 # The matched C++ in src/cxx, built for the host. See README.md here.
 #
 # translate.py rewrites each file for the PSX object layout; the sources are
-# not edited. Definitions are weak: a function still written in C (src/*.c or
-# port/decomp) wins, and deleting that C body switches the port to the C++ one.
+# not edited. Definitions are weak: a function written in C in
+# port/decomp wins, and deleting that C body switches the port to the C++ one.
 set(CXX_SRC_DIR ${REPO_ROOT}/src/cxx)
 set(CXX_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/translated)
 

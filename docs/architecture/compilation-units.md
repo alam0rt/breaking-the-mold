@@ -6,9 +6,9 @@ tags: [compilation-units, link-order, file-boundaries, ghidra, rodata, psyq, glo
 
 # Recovered Compilation-Unit Structure (SLES-01090)
 
-> **Updated 2026-12-22.** The game is C++, and the compiler left marks at the end
-> of most original source files. Section 0 gives those boundaries; `src/` and
-> `SLES_010.90.jsonnet` now follow them. Sections 1-5 are the earlier analysis
+> **Updated 2026-12-23.** The game is C++, and the compiler left marks at the end
+> of most original source files. Section 0 gives those boundaries; every file
+> in `src/cxx/` is one of them, compiled whole. Sections 1-5 are the earlier analysis
 > (2026-06/07), kept for its method and for the PSY-Q part. Where they disagree
 > with section 0, section 0 is right. File *names* are ours; only the boundaries
 > come from the binary.
@@ -43,41 +43,70 @@ addresses rest on 1; 3 confirms the count and the order independently.
 
 ### The files
 
-| Text range | Our file(s) | Contents |
-|---|---|---|
-| `800131F0-80020848` | gfx, prim, vram, vibrate, sprite, spracc, nullfn, layer, entity, sprset, anim | graphics and entity core (*) |
-| `80020848-80025994` | blb | world: entity lists, collision, camera |
-| `80025994-8002C808` | hud | player state, passwords, HUD, pause menu |
-| `8002C808-80030D0C` | pickups | path/decor entities, pickups |
-| `80030D0C-800389DC` | effects | particles, grid, ripple, beams |
-| `800389DC-8003A394` | gamecd, movie | CD access, movie playback (*) |
-| `8003A394-80041498` | enemies | enemies |
-| `80041498-80045EE4` | objects | text boxes, triggers, switches, fire hazards |
-| `80045EE4-80046D58` | platforms | floating platforms, flying bird |
-| `80046D58-8004F098` | bosses | bosses and their particles |
-| `8004F098-80055790` | shots | sine helpers, projectiles, Joe-Head-Joe's balls |
-| `80055790-800596A4` | clayball | path followers, clayballs, circular platform |
-| `800596A4-8006EDB8` | player, playst | the player; one original file, still two of ours |
-| `8006EDB8-80070578` | glide | Glide |
-| `80070578-80073338` | soar | Soar |
-| `80073338-80074100` | runn | Runn |
-| `80074100-80074F98` | finn | Finn |
-| `80074F98-8007A150` | menu, passwd, results, ending | menus; one original file, still four of ours |
-| `8007A150-800828B0` | level, blbacc, sound, gstate, lvlload, entinit, cheats | level data, sound, loading, spawning (*) |
-| `800828B0-` | main | `main()`, debug menu |
+Each row is one C++ file in `src/cxx/`, compiled in one go; its code, tables,
+constants and variables all land where the ROM has them. Between and after them
+are only handwritten assembly (`src/*.s`) and Sony's libraries (`src/libs/`).
 
-(*) More than one original file is likely. A file that does not use the entity
-class leaves no group, so these marks cannot separate such files. For
-gamecd/movie the `"END2"` test does show a cut: enemies' copy comes after
-their data. The gamecd/movie address `80039150` and `8003A394` itself come from
-function names and calls, not from a mark. In the same way the last copy
-separates level, blbacc and sound from lvlload, entinit and cheats, somewhere in
-`8007BFB8-8007D1D0`.
+| Text range | File | Contents |
+|---|---|---|
+| `800131FC-8001543C` | `screen.cc` | the display: buffers, video memory, palettes, primitives |
+| `8001543C-80018D54` | `drawable.cc` | things that can be drawn |
+| `80018D54-80019748` | `sprite_slots.cc` | the table of sprites in video memory |
+| `80019748-80020848` | `entity.cc` | entities: position, animation, states |
+| `80020848-80025994` | `world.cc` | entity lists, collision, camera |
+| `80025994-80025C7C` | `pad.cc` | the control pads |
+| `80025C7C-8002C808` | `hud.cc` | player state, HUD, pause menu |
+| `8002C808-80030D0C` | `pickups.cc` | path and decor entities, pickups |
+| `80030D0C-800389DC` | `effects.cc` | particles, grid, ripple, beams |
+| `800389DC-80039150` | `cd.cc` | reading the disc, music tracks |
+| `80039150-8003A394` | `movie.cc` | movies and loading pictures |
+| `8003A394-80041498` | `enemies.cc` | enemies |
+| `80041498-80045EE4` | `objects.cc` | text boxes, triggers, switches, fire |
+| `80045EE4-80046D58` | `platforms.cc` | floating platforms, the bird |
+| `80046D58-8004F098` | `bosses.cc` | bosses |
+| `8004F098-80055790` | `shots.cc` | projectiles |
+| `80055790-800596A4` | `clayball.cc` | path followers, clayballs |
+| `800596A4-8006EDB8` | `player.cc` | the player |
+| `8006EDB8-80070578` | `glide.cc` | Glide |
+| `80070578-80073338` | `soar.cc` | Soar |
+| `80073338-80074100` | `runn.cc` | Runn |
+| `80074100-80074F98` | `finn.cc` | Finn |
+| `80074F98-8007A150` | `menu.cc` | menus, passwords, results, ending |
+| `8007A150-8007BB00` | `level_data.cc` | finding things in a loaded level |
+| `8007BB00-8007BBC0` | `sprite_lookup.cc` | finding a sprite by its number |
+| `8007BBC0-8007BFB8` | `sprite_ref.cc` | one sprite, and unpacking it |
+| `8007BFB8-8007CCFC` | `sound.cc` | sound effects and voices |
+| `8007CCFC-800828B0` | `gamestate.cc` | loading, spawning, checkpoints, cheats |
+| `800828B0-80082F54` | `main.cc` | `main()`, debug menu |
+| `80082F94-80083000` | `memmove.cc` | `memmove` |
+
+A file's own order also has to come out right, which is a second test of the
+boundaries. What gcc 2.7.2 does at the end of a file:
+
+- Methods written inside a class, and destructors nobody wrote, are put after
+  everything else: the last class first, and within a class the last method
+  first. This happens only in the file that holds the class's first virtual
+  function that is not inline.
+- Virtual tables follow the same order, last class first.
+- Small variables (`.sdata`) come in order of first use.
+- How large a function may be and still be inlined depends on how many
+  statements the file has had so far. Until the first constructor has been compiled,
+  every method counts for slightly more.
+- A global object with a constructor gives two extra functions, the ones that
+  build and destroy it. That is what the start-up "wrapper" functions are.
+
+### Assembler version
+
+The original assembler never took the *address* of a small variable from `$gp`;
+ours (`--aspsx-version=2.86`) does. Version 2.79 with `as -G0` would agree with the
+ROM. The flags are unchanged for now, so three places in `cd.cc` and `movie.cc`
+use a second name for a variable (`modeCell` for `mode`, and so on, defined in
+`undefined_syms_auto.txt`).
 
 ### The game was built with `-O3`
 
 `-O3` also inlines small functions that are not marked `inline`. The C++ files in
-`src/cxx/` are built with it; the C files are still built with `-O2`.
+`src/cxx/` are built with it; only Sony's libraries in `src/libs/` use `-O2`.
 
 - In Finn, `OnEventJump` calls `OnEventHurt`, which calls `OnEvent`. Written that
   way, all 16 C++ functions in `finn.cc` match at `-O3`; at `-O2` two fail. Marking
@@ -87,13 +116,6 @@ separates level, blbacc and sound from lvlload, entinit and cheats, somewhere in
 - In the gameplay files, small functions defined earlier in the same file are almost
   never called; the calls were inlined. The exceptions known are
   `InitEntityDataPointers`, `SetEntityAnimationState` and `CheckTileCollisionOverride`.
-- Every C++ function matched so far (119) still matches at `-O3`. Of 1,150 C
-  functions, 2 change: `LookupSpriteById` and `FreeAllLayerRenderSlotsWrapper`.
-  Both are in ranges marked (*), so a file boundary probably separates them from
-  the function they call.
-
-Before moving the C files to `-O3`, sort out those two functions.
-
 ### What the move corrected
 
 - `InitFadeOverlayEntity` starts at `0x80027FD8`; we had it 0x30 bytes late, in the

@@ -198,7 +198,7 @@ BIN_SRCS := $(shell find assets -name '*.bin' 2>/dev/null)
 # Object files - paths must match what splat generates in the linker script
 # splat outputs: build/asm/file.o (build_path + source path with .s -> .o)
 # Files that are C++ from end to end; they have no .c file.
-CXX_UNITS := glide soar runn finn platforms objects shots hud pickups effects enemies bosses clayball menu player pad gamestate main sprite_ref level_data sprite_lookup sound screen drawable sprite_slots entity world
+CXX_UNITS := $(patsubst $(SRC_DIR)/cxx/%.cc,%,$(sort $(wildcard $(SRC_DIR)/cxx/*.cc)))
 CXX_OBJS := $(addprefix $(BUILD_DIR)/src/,$(addsuffix .o,$(CXX_UNITS)))
 C_OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o)
 S_OBJS := $(S_SRCS:%.s=$(BUILD_DIR)/%.o)
@@ -456,13 +456,10 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 	$(CPP) $(CPPFLAGS) $(DEPFLAGS) $< | $(CC1) $(CFLAGS) -o $(BUILD_DIR)/$*.s
 	$(MASPSX) $(MASPSX_FLAGS) -o $@ $(ASFLAGS) $(BUILD_DIR)/$*.s
 
-# Whole C++ units (CXX_UNITS, above) take the splat object slots of their C
-# files. The remaining fragments still feed INCLUDE_ASM("build/cxx", ...).
-# The original was built with -O3; src/*.c stays at -O2 for now. See
-# docs/architecture/compilation-units.md.
+# The game itself is C++ (CXX_UNITS, above), built with -O3 as the original was;
+# only Sony's libraries, in src/libs, are C. Each .cc is one original source file.
+# See docs/architecture/compilation-units.md.
 CXXFLAGS := $(patsubst -O2,-O3,$(CFLAGS))
-CXX_SRCS := $(filter-out $(addprefix $(SRC_DIR)/cxx/,$(addsuffix .cc,$(CXX_UNITS))),$(wildcard $(SRC_DIR)/cxx/*.cc))
-CXX_STAMPS := $(CXX_SRCS:$(SRC_DIR)/cxx/%.cc=$(BUILD_DIR)/cxx/%.stamp)
 
 $(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
 	@mkdir -p $(dir $@)
@@ -472,19 +469,10 @@ $(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
 	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.maspsx.s=.cc1.s) > $@ </dev/null
 
 .PRECIOUS: $(BUILD_DIR)/cxx/%.maspsx.s
-$(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py tools/cxx_symbols.txt
+$(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_rename.py tools/cxx_symbols.py tools/cxx_symbols.txt
 	@mkdir -p $(dir $@)
-	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< --whole > $(BUILD_DIR)/cxx/$*.s
+	@$(PYTHON) tools/cxx_rename.py $* $< > $(BUILD_DIR)/cxx/$*.s
 	@$(AS) $(ASFLAGS) -O1 -o $@ $(BUILD_DIR)/cxx/$*.s
-
-$(BUILD_DIR)/cxx/%.stamp: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py tools/cxx_symbols.txt
-	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< $(BUILD_DIR)/cxx
-	@touch $@
-
-# A .cc file may feed any number of C files, so each C file that includes C++
-# output waits for all of it.
-CXX_USERS := $(shell grep -l '"build/cxx"' $(SRC_DIR)/*.c)
-$(filter-out $(CXX_OBJS),$(CXX_USERS:%.c=$(BUILD_DIR)/%.o)): $(CXX_STAMPS)
 
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script

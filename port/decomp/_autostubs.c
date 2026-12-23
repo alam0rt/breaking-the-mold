@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 259 asm-only functions */
+/* 232 asm-only functions */
 __attribute__((weak)) void BIOS_96_remove(void) { port_stub("BIOS_96_remove"); }
 __attribute__((weak)) void BIOS_OBJ_14A4(void) { port_stub("BIOS_OBJ_14A4"); }
 __attribute__((weak)) void BIOS_OBJ_1728(void) { port_stub("BIOS_OBJ_1728"); }
@@ -57,7 +57,6 @@ __attribute__((weak)) void C_011_OBJ_900(void) { port_stub("C_011_OBJ_900"); }
 __attribute__((weak)) void C_011_OBJ_960(void) { port_stub("C_011_OBJ_960"); }
 __attribute__((weak)) void C_011_OBJ_A30(void) { port_stub("C_011_OBJ_A30"); }
 __attribute__((weak)) void C_011_OBJ_A90(void) { port_stub("C_011_OBJ_A90"); }
-__attribute__((weak)) void CdBLB_ReadSectors(void) { port_stub("CdBLB_ReadSectors"); }
 __attribute__((weak)) void CdComstr(void) { port_stub("CdComstr"); }
 __attribute__((weak)) void CdControl(void) { port_stub("CdControl"); }
 __attribute__((weak)) void CdControlB(void) { port_stub("CdControlB"); }
@@ -65,7 +64,6 @@ __attribute__((weak)) void CdControlF(void) { port_stub("CdControlF"); }
 __attribute__((weak)) void CdInit(void) { port_stub("CdInit"); }
 __attribute__((weak)) void CdIntToPos(void) { port_stub("CdIntToPos"); }
 __attribute__((weak)) void CdIntstr(void) { port_stub("CdIntstr"); }
-__attribute__((weak)) void CdPausePlayback(void) { port_stub("CdPausePlayback"); }
 __attribute__((weak)) void CdPosToInt(void) { port_stub("CdPosToInt"); }
 __attribute__((weak)) void CdRead(void) { port_stub("CdRead"); }
 __attribute__((weak)) void CdRead2(void) { port_stub("CdRead2"); }
@@ -73,24 +71,17 @@ __attribute__((weak)) void CdReadBreak(void) { port_stub("CdReadBreak"); }
 __attribute__((weak)) void CdReadCallback(void) { port_stub("CdReadCallback"); }
 __attribute__((weak)) void CdReadExec(void) { port_stub("CdReadExec"); }
 __attribute__((weak)) void CdReadFile(void) { port_stub("CdReadFile"); }
-__attribute__((weak)) void CdReadFileSync(void) { port_stub("CdReadFileSync"); }
 __attribute__((weak)) void CdReadMode(void) { port_stub("CdReadMode"); }
 __attribute__((weak)) void CdReadSync(void) { port_stub("CdReadSync"); }
 __attribute__((weak)) void CdReadyCallback(void) { port_stub("CdReadyCallback"); }
 __attribute__((weak)) void CdReset(void) { port_stub("CdReset"); }
 __attribute__((weak)) void CdSearchFile(void) { port_stub("CdSearchFile"); }
-__attribute__((weak)) void CdSeekWithRetry(void) { port_stub("CdSeekWithRetry"); }
 __attribute__((weak)) void CdSetDebug(void) { port_stub("CdSetDebug"); }
-__attribute__((weak)) void CdSetModeAndSeek(void) { port_stub("CdSetModeAndSeek"); }
 __attribute__((weak)) void CdSyncCallback(void) { port_stub("CdSyncCallback"); }
-__attribute__((weak)) void Cd_Unused(void) { port_stub("Cd_Unused"); }
 __attribute__((weak)) void ChangeClearPAD(void) { port_stub("ChangeClearPAD"); }
 __attribute__((weak)) void ChangeClearRCnt(void) { port_stub("ChangeClearRCnt"); }
-__attribute__((weak)) void DecodeNextMovieFrame(void) { port_stub("DecodeNextMovieFrame"); }
-__attribute__((weak)) void DecodeStaticFrame(void) { port_stub("DecodeStaticFrame"); }
 __attribute__((weak)) void DeliverEvent(void) { port_stub("DeliverEvent"); }
 __attribute__((weak)) void DisablePAD(void) { port_stub("DisablePAD"); }
-__attribute__((weak)) void DisplayLoadingScreen(void) { port_stub("DisplayLoadingScreen"); }
 __attribute__((weak)) void EVENT_OBJ_84(void) { port_stub("EVENT_OBJ_84"); }
 __attribute__((weak)) void EXT_OBJ_A8(void) { port_stub("EXT_OBJ_A8"); }
 __attribute__((weak)) void EnablePAD(void) { port_stub("EnablePAD"); }
@@ -101,7 +92,6 @@ __attribute__((weak)) void FntFlush(void) { port_stub("FntFlush"); }
 __attribute__((weak)) void FntLoad(void) { port_stub("FntLoad"); }
 __attribute__((weak)) void FntOpen(void) { port_stub("FntOpen"); }
 __attribute__((weak)) void GetIntrMask(void) { port_stub("GetIntrMask"); }
-__attribute__((weak)) void GetNextStreamSector(void) { port_stub("GetNextStreamSector"); }
 __attribute__((weak)) void HookEntryInt(void) { port_stub("HookEntryInt"); }
 __attribute__((weak)) void INTR_DMA_OBJ_274(void) { port_stub("INTR_DMA_OBJ_274"); }
 __attribute__((weak)) void INTR_OBJ_428(void) { port_stub("INTR_OBJ_428"); }
@@ -115,29 +105,19 @@ __attribute__((weak)) void ISO9660_OBJ_7F4(void) { port_stub("ISO9660_OBJ_7F4");
 __attribute__((weak)) void ISO9660_OBJ_810(void) { port_stub("ISO9660_OBJ_810"); }
 __attribute__((weak)) void ISO9660_OBJ_8F4(void) { port_stub("ISO9660_OBJ_8F4"); }
 __attribute__((weak)) void ISO9660_OBJ_F8(void) { port_stub("ISO9660_OBJ_F8"); }
-__attribute__((weak)) void InitMovieDecoder(void) { port_stub("InitMovieDecoder"); }
-__attribute__((weak)) void InitMovieStreamingBuffers(void) { port_stub("InitMovieStreamingBuffers"); }
 __attribute__((weak)) void InitPAD(void) { port_stub("InitPAD"); }
 __attribute__((weak)) void InitPAD2(void) { port_stub("InitPAD2"); }
 __attribute__((weak)) void IsVSync(void) { port_stub("IsVSync"); }
 __attribute__((weak)) void LoadClut(void) { port_stub("LoadClut"); }
 __attribute__((weak)) void LoadClut2(void) { port_stub("LoadClut2"); }
-__attribute__((weak)) void LoadGameAssetLocations(void) { port_stub("LoadGameAssetLocations"); }
 __attribute__((weak)) void LoadTPage(void) { port_stub("LoadTPage"); }
-__attribute__((weak)) void MovieFrameDecodeCallback(void) { port_stub("MovieFrameDecodeCallback"); }
 __attribute__((weak)) void PAD_dr(void) { port_stub("PAD_dr"); }
 __attribute__((weak)) void PAD_init(void) { port_stub("PAD_init"); }
 __attribute__((weak)) void PAD_init2(void) { port_stub("PAD_init2"); }
 __attribute__((weak)) void Pad1(void) { port_stub("Pad1"); }
 __attribute__((weak)) void PadInit(void) { port_stub("PadInit"); }
-__attribute__((weak)) void PauseCDAudio(void) { port_stub("PauseCDAudio"); }
-__attribute__((weak)) void PlayCDAudioTrack(void) { port_stub("PlayCDAudioTrack"); }
-__attribute__((weak)) void PlayMovieFromBLBSectors(void) { port_stub("PlayMovieFromBLBSectors"); }
-__attribute__((weak)) void PlayMovieFromCD(void) { port_stub("PlayMovieFromCD"); }
-__attribute__((weak)) void ProcessCDStreamState(void) { port_stub("ProcessCDStreamState"); }
 __attribute__((weak)) void RemovePatchPad(void) { port_stub("RemovePatchPad"); }
 __attribute__((weak)) void ResetEntryInt(void) { port_stub("ResetEntryInt"); }
-__attribute__((weak)) void ResumeCDAudio(void) { port_stub("ResumeCDAudio"); }
 __attribute__((weak)) void ReturnFromException(void) { port_stub("ReturnFromException"); }
 __attribute__((weak)) void SENDPAD_OBJ_B4(void) { port_stub("SENDPAD_OBJ_B4"); }
 __attribute__((weak)) void SR_SV_OBJ_1EC(void) { port_stub("SR_SV_OBJ_1EC"); }
@@ -192,16 +172,13 @@ __attribute__((weak)) void S_SCA_OBJ_8C(void) { port_stub("S_SCA_OBJ_8C"); }
 __attribute__((weak)) void S_SCA_OBJ_94(void) { port_stub("S_SCA_OBJ_94"); }
 __attribute__((weak)) void S_SCA_OBJ_9C(void) { port_stub("S_SCA_OBJ_9C"); }
 __attribute__((weak)) void S_SCA_OBJ_CC(void) { port_stub("S_SCA_OBJ_CC"); }
-__attribute__((weak)) void SeekAndStartCDRead(void) { port_stub("SeekAndStartCDRead"); }
 __attribute__((weak)) void SendPAD(void) { port_stub("SendPAD"); }
 __attribute__((weak)) void SetDefDispEnv(void) { port_stub("SetDefDispEnv"); }
 __attribute__((weak)) void SetDefDrawEnv(void) { port_stub("SetDefDrawEnv"); }
 __attribute__((weak)) void SetDumpFnt(void) { port_stub("SetDumpFnt"); }
 __attribute__((weak)) void SetIntrMask(void) { port_stub("SetIntrMask"); }
-__attribute__((weak)) void SetMovieDisplayEnvironment(void) { port_stub("SetMovieDisplayEnvironment"); }
 __attribute__((weak)) void SetPatchPad(void) { port_stub("SetPatchPad"); }
 __attribute__((weak)) void SetVideoMode(void) { port_stub("SetVideoMode"); }
-__attribute__((weak)) void SetupMovieDisplay(void) { port_stub("SetupMovieDisplay"); }
 __attribute__((weak)) void SpuRSetVoiceAttr(void) { port_stub("SpuRSetVoiceAttr"); }
 __attribute__((weak)) void SpuSetCommonAttr(void) { port_stub("SpuSetCommonAttr"); }
 __attribute__((weak)) void StCdInterrupt(void) { port_stub("StCdInterrupt"); }
@@ -212,17 +189,14 @@ __attribute__((weak)) void StGetNext(void) { port_stub("StGetNext"); }
 __attribute__((weak)) void StSetStream(void) { port_stub("StSetStream"); }
 __attribute__((weak)) void StUnSetRing(void) { port_stub("StUnSetRing"); }
 __attribute__((weak)) void StartPAD2(void) { port_stub("StartPAD2"); }
-__attribute__((weak)) void StopCDAudio(void) { port_stub("StopCDAudio"); }
 __attribute__((weak)) void StopPAD(void) { port_stub("StopPAD"); }
 __attribute__((weak)) void StopPAD2(void) { port_stub("StopPAD2"); }
-__attribute__((weak)) void StubMovieStreamCallback(void) { port_stub("StubMovieStreamCallback"); }
 __attribute__((weak)) void SysDeqIntRP(void) { port_stub("SysDeqIntRP"); }
 __attribute__((weak)) void SysEnqIntRP(void) { port_stub("SysEnqIntRP"); }
 __attribute__((weak)) void VSYNC_OBJ_130(void) { port_stub("VSYNC_OBJ_130"); }
 __attribute__((weak)) void VSYNC_OBJ_1D4(void) { port_stub("VSYNC_OBJ_1D4"); }
 __attribute__((weak)) void VSYNC_OBJ_84(void) { port_stub("VSYNC_OBJ_84"); }
 __attribute__((weak)) void VSync(void) { port_stub("VSync"); }
-__attribute__((weak)) void WaitForDecodeBufferSync(void) { port_stub("WaitForDecodeBufferSync"); }
 __attribute__((weak)) void callback(void) { port_stub("callback"); }
 __attribute__((weak)) void cb_data(void) { port_stub("cb_data"); }
 __attribute__((weak)) void cb_read(void) { port_stub("cb_read"); }
@@ -230,7 +204,6 @@ __attribute__((weak)) void cd_read(void) { port_stub("cd_read"); }
 __attribute__((weak)) void cd_read_retry(void) { port_stub("cd_read_retry"); }
 __attribute__((weak)) void data_ready_callback(void) { port_stub("data_ready_callback"); }
 __attribute__((weak)) void dma_execute(void) { port_stub("dma_execute"); }
-__attribute__((weak)) void early_stub(void) { port_stub("early_stub"); }
 __attribute__((weak)) void func_80083E34(void) { port_stub("func_80083E34"); }
 __attribute__((weak)) void func_800850C4(void) { port_stub("func_800850C4"); }
 __attribute__((weak)) void func_80085C1C(void) { port_stub("func_80085C1C"); }

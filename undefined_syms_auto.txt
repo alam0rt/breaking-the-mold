@@ -190,3 +190,7 @@ chosenCell = 0x800A6114;
 notChosenCell = 0x800A6118;
 newLineCell = 0x800A611C;
 lastCreditsCell = 0x800A6058;
+replyCell = 0x800A59FC;
+modeCell = 0x800A5A04;
+filterCell = 0x800A5A0C;
+sliceCell = 0x800A5A3C;

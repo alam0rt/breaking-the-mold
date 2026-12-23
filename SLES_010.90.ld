@@ -23,7 +23,6 @@ SECTIONS
         FILL(0x00000000);
         main_TEXT_START = .;
         build/src/crt0.o(.text);
-        build/src/crt0stub.o(.text);
         main_RODATA_START = .;
         build/src/drawable.o(.rodata);
         build/src/entity.o(.rodata);
@@ -31,7 +30,7 @@ SECTIONS
         build/src/hud.o(.rodata);
         build/src/pickups.o(.rodata);
         build/src/effects.o(.rodata);
-        build/asm/data/gamecd.rodata.o(.rodata);
+        build/src/cd.o(.rodata);
         build/src/enemies.o(.rodata);
         build/src/objects.o(.rodata);
         build/src/platforms.o(.rodata);
@@ -64,7 +63,6 @@ SECTIONS
         build/src/libs/libspu2.o(.rodata);
         main_SDATA_START = .;
         build/src/crt0.o(.sdata);
-        build/src/crt0stub.o(.sdata);
         build/src/drawable.o(.sdata);
         build/src/entity.o(.sdata);
         build/src/free_memory.o(.text);
@@ -77,7 +75,7 @@ SECTIONS
         build/src/hud.o(.text);
         build/src/pickups.o(.text);
         build/src/effects.o(.text);
-        build/src/gamecd.o(.text);
+        build/src/cd.o(.text);
         build/src/movie.o(.text);
         build/src/enemies.o(.text);
         build/src/objects.o(.text);
@@ -108,7 +106,6 @@ SECTIONS
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
         build/src/crt0.o(.data);
-        build/src/crt0stub.o(.data);
         build/src/drawable.o(.data);
         build/src/entity.o(.data);
         build/src/screen.o(.data);
@@ -118,8 +115,7 @@ SECTIONS
         build/src/hud.o(.data);
         build/src/pickups.o(.data);
         build/src/effects.o(.data);
-        build/asm/data/8BBD8.data.o(.data);
-        build/src/gamecd.o(.data);
+        build/src/cd.o(.data);
         build/src/movie.o(.data);
         build/src/sprite_lookup.o(.data);
         build/src/sprite_ref.o(.data);
@@ -152,7 +148,6 @@ SECTIONS
         main_DATA_END = .;
         main_DATA_SIZE = ABSOLUTE(main_DATA_END - main_DATA_START);
         build/src/crt0.o(.rodata);
-        build/src/crt0stub.o(.rodata);
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
         build/src/screen.o(.sdata);
@@ -162,8 +157,8 @@ SECTIONS
         build/src/hud.o(.sdata);
         build/src/pickups.o(.sdata);
         build/src/effects.o(.sdata);
-        build/asm/data/gamecd.sdata.o(.sdata);
-        build/asm/data/movie.sdata.o(.sdata);
+        build/src/cd.o(.sdata);
+        build/src/movie.o(.sdata);
         build/src/enemies.o(.sdata);
         build/src/objects.o(.sdata);
         build/src/platforms.o(.sdata);
@@ -194,14 +189,13 @@ SECTIONS
         main_SDATA_SIZE = ABSOLUTE(main_SDATA_END - main_SDATA_START);
         main_SBSS_START = .;
         build/src/crt0.o(.sbss);
-        build/src/crt0stub.o(.sbss);
         build/src/drawable.o(.sbss);
         build/src/entity.o(.sbss);
         build/src/world.o(.sbss);
         build/src/hud.o(.sbss);
         build/src/pickups.o(.sbss);
         build/src/effects.o(.sbss);
-        build/src/gamecd.o(.sbss);
+        build/src/cd.o(.sbss);
         build/src/enemies.o(.sbss);
         build/src/objects.o(.sbss);
         build/src/platforms.o(.sbss);
@@ -237,14 +231,13 @@ SECTIONS
         main_SBSS_SIZE = ABSOLUTE(main_SBSS_END - main_SBSS_START);
         main_BSS_START = .;
         build/src/crt0.o(.bss);
-        build/src/crt0stub.o(.bss);
         build/src/drawable.o(.bss);
         build/src/entity.o(.bss);
         build/src/world.o(.bss);
         build/src/hud.o(.bss);
         build/src/pickups.o(.bss);
         build/src/effects.o(.bss);
-        build/src/gamecd.o(.bss);
+        build/src/cd.o(.bss);
         build/src/enemies.o(.bss);
         build/src/objects.o(.bss);
         build/src/platforms.o(.bss);

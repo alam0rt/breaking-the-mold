@@ -256,3 +256,9 @@ glabel DecodeRLESpriteCore
     jr     $ra
      lw     $s3, 0x10($v1)
 endlabel DecodeRLESpriteCore
+
+/* An empty function; nothing calls it. */
+glabel early_stub
+    jr     $ra
+     nop
+endlabel early_stub

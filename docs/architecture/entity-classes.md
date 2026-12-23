@@ -65,14 +65,3 @@ reaches the pointer through `$gp`, so `hud_items.cc` defines it too.
 Nine player states have their own event handler (`src/cxx/playst_events.cc`).
 Each begins with an inlined copy of the same base handler, which deals with
 zones, shrinking and leaving the level (events 0x100C to 0x1017).
-
-## Switch tables
-
-A C++ function with a `switch` uses the table splat already extracts. Add
-`@switch <function> <table symbol>` to the file's header comment, one line per
-switch, in order. `tools/cxx_check.py` reports any case that is out of place.
-
-## Replacing C with C++
-
-The PC port compiles `src/*.c`, so a C body replaced by `INCLUDE_ASM("build/cxx", ...)`
-becomes an empty stub there. Move the C body to `port/decomp/` when replacing it.

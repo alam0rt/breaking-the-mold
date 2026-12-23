@@ -115,14 +115,13 @@ local bss(start, kind, vram) = {
         // =================================================================
 
         hasm('800', 'crt0'),                   // memset, RLE decode: src/crt0.s
-        c('B1C', 'crt0stub'),
         subsegment('B24', '.rodata', 'drawable'),
         subsegment('BAC', '.rodata', 'entity'),
         subsegment('CCC', '.rodata', 'world'),
         subsegment('D0C', '.rodata', 'hud'),
         subsegment('E50', '.rodata', 'pickups'),
         subsegment('10B0', '.rodata', 'effects'),
-        rodata('13E8', 'gamecd'),
+        subsegment('13E8', '.rodata', 'cd'),
         subsegment('1444', '.rodata', 'enemies'),
         subsegment('1848', '.rodata', 'objects'),
         subsegment('19E8', '.rodata', 'platforms'),
@@ -156,7 +155,7 @@ local bss(start, kind, vram) = {
         c('1647C', 'hud'),            // 0x80025C7C counters, pause menu, passwords
         c('1D008', 'pickups'),        // 0x8002C808 path/decor entities, pickups                 [T]
         c('2150C', 'effects'),        // 0x80030D0C particles/grid/ripple/beam FX                [T]
-        c('291DC', 'gamecd'),         // 0x800389DC game CD/BLB I/O + audio track                [T]
+        c('291DC', 'cd'),         // 0x800389DC game CD/BLB I/O + audio track                [T]
         c('29950', 'movie'),          // 0x80039150 STR movie streaming/decode                   [N]
         c('2AB94', 'enemies'),        // 0x8003A394 enemies (END2 copy shows a cut here)         [N]
         c('31C98', 'objects'),        // 0x80041498 text boxes, triggers, switches, fire hazards [T]
@@ -172,7 +171,7 @@ local bss(start, kind, vram) = {
         c('65798', 'menu'),                              // 0x80074F98 cursor/buttons/options/level-select [T]
         c('6A950', 'level_data'),      // 0x8007A150 what GAME.BLB says
         c('6C300', 'sprite_lookup'),   // 0x8007BB00 finding a sprite by its number
-        c('6C3BC', 'sprite_ref'),      // 0x8007BBBC one sprite, and unpacking it
+        c('6C3C0', 'sprite_ref'),      // 0x8007BBC0 one sprite, and unpacking it
         c('6C7B8', 'sound'),                             // 0x8007BFB8 SPU upload, SFX, voice, CD audio
         c('6D4FC', 'gamestate'),                         // 0x8007CCFC level start, loading, object types, cheats
         c('730B0', 'main'),                       // 0x800828B0 main(), debug menu                  [T]
@@ -198,9 +197,8 @@ local bss(start, kind, vram) = {
         dotdata('8B974', 'hud'), // 0x8009B174
         dotdata('8B9F8', 'pickups'), // 0x8009B1F8
         dotdata('8BAD8', 'effects'),   // 0x8009B3A0 (56B)  -> build/src/effects.o(.data)
-        data('8BBD8', 'data'),         // 0x8009B3D8 gap (asm)
-        dotdata('8BC3C', 'gamecd'),    // 0x8009B43C (144B) -> build/src/gamecd.o(.data)
-        dotdata('8BCCC', 'movie'),     // 0x8009B4CC (16B: movie halfword table grouped, D_8009B4CE..D_8009B4DA aliased) -> build/src/movie.o(.data)
+        dotdata('8BBD8', 'cd'),        // 0x8009B3D8 where the music is on the disc
+        dotdata('8BCCC', 'movie'),     // 0x8009B4CC
         dotdata('8BCDC', 'enemies'), // 0x8009B4DC
         dotdata('8BE84', 'objects'),   // 0x8009B684
         dotdata('8BFA4', 'platforms'), // 0x8009B7A4
@@ -240,8 +238,8 @@ local bss(start, kind, vram) = {
         dotsdata('96174', 'hud'),      // 0x800A5974
         dotsdata('961A0', 'pickups'),  // 0x800A59A0
         dotsdata('961E0', 'effects'),  // 0x800A59E0 END2 only
-        sdata('961E8', 'gamecd'),      // 0x800A59E8
-        sdata('96210', 'movie'),       // 0x800A5A10
+        dotsdata('961E8', 'cd'),      // 0x800A59E8
+        dotsdata('96210', 'movie'),       // 0x800A5A10
         dotsdata('96248', 'enemies'),  // 0x800A5A48
         dotsdata('962D8', 'objects'),  // 0x800A5AD8
         dotsdata('96330', 'platforms'), // 0x800A5B30

@@ -24,7 +24,10 @@ make check      # build + SHA1 verification
 # Re-extract from base ROM with splat
 make extract    # uses SLES_010.90.yaml -> writes asm/, *.ld, undefined_*.txt
 
-# Per-function decomp workflow
+# Compare one C++ file with the ROM, function by function (seconds, no full build)
+python3 tools/cxx_check.py player            # add -v FuncName for the instructions
+
+# Per-function workflow for the C libraries
 make context                  # regenerate ctx.c (preprocessed common.h) for m2c
 make decompile FUNC=FuncName  # m2c on asm/nonmatchings/**/FuncName.s
 make diff FUNC=FuncName       # asm-differ side-by-side (-mw3)
@@ -54,7 +57,7 @@ make clean-build  # keeps extracted asm/, only removes build/
 ## Build Pipeline
 
 1. **splat** (`SLES_010.90.yaml`) splits the base ROM at `bin/SLES_010.90` into `asm/`, generates `SLES_010.90.ld`, and writes `undefined_funcs_auto.txt` / `undefined_syms_auto.txt`. Configured options of note: `gp_value: 0x800A5954`, `migrate_rodata_to_functions: false`, `find_file_boundaries: true`, `ld_legacy_generation: true` (preserves YAML segment order).
-2. **Compile**: `cpp` → `tools/gcc-2.7.2-psx/cc1` (`-O2 -G8 -fno-builtin -mno-abicalls -mcpu=3000`) → `tools/maspsx/maspsx.py --aspsx-version=2.86 --run-assembler` → `mipsel-unknown-linux-gnu-as`. `maspsx` replicates ASPSX.EXE quirks (gp-relative addressing, hazard NOPs, div/rem expansion).
+2. **Compile** (the game, `src/cxx/*.cc`): `cpp` → `cc1plus -O3 -G8` → `maspsx` → `tools/cxx_rename.py` (gives compiler names the project's names, from `tools/cxx_symbols.txt`) → `as`. The C libraries in `src/libs/`: `cpp` → `tools/gcc-2.7.2-psx/cc1` (`-O2 -G8 -fno-builtin -mno-abicalls -mcpu=3000`) → `tools/maspsx/maspsx.py --aspsx-version=2.86 --run-assembler` → `mipsel-unknown-linux-gnu-as`. `maspsx` replicates ASPSX.EXE quirks (gp-relative addressing, hazard NOPs, div/rem expansion).
 3. **Link**: `mipsel-unknown-linux-gnu-ld -nostdlib -T SLES_010.90.ld -T undefined_syms_auto.txt -T undefined_funcs_auto.txt`. Object paths must match those in the splat-generated linker script (`build/asm/...o`, `build/src/...o`).
 4. **Pack**: `objcopy -O binary` → `build/SLES_010.90.bin`. `make check` SHA1's it against the value in the splat YAML.
 
@@ -62,7 +65,7 @@ Switching compilers (e.g. 2.5.7-psx) may improve some functions but break others
 
 ## Repo Layout (essentials)
 
-- `src/` — decompiled C, flat layout (Glover convention): `gfx.c`, `entity.c`, `anim.c`, `player.c`, `clayball.c`, `finn.c`, `lvlload.c`, `entinit.c`, `main.c`, etc. PSY-Q libraries live under `src/libs/` (`libcd.c`, `libvoice.c`). Non-matching functions stub out via `INCLUDE_ASM(...)` referencing `asm/nonmatchings/<segment>/<func>.s`.
+- `src/cxx/` — the game, in C++. Each `.cc` is one original source file, compiled whole; the `.hh` files hold the classes. `src/*.s` is handwritten assembly from the original, and `src/libs/` holds the decompiled parts of the PSY-Q libraries, in C.
 - `include/` — `common.h` (base types, m2c context source), `Game/`, `globals.h`, `macro.inc`, `labels.inc`, `gte_macros.inc`. **Don't modify unless instructed**; `common.h` is the source for `ctx.c`.
 - `asm/` — splat output; **never edit by hand**. `asm/nonmatchings/` holds per-function asm pulled in via `INCLUDE_ASM`.
 - `SLES_010.90.yaml` / `SLES_010.90.ld` — splat config and generated linker script.

@@ -22,7 +22,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BASE, HEADER = 0x80010000, 0x800
 SECTIONS = ('.text', '.rodata', '.data', '.sdata')
 LINK = re.compile(r'^ (\.\w+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+(\S+\.o)\s*$', re.M)
-ASM = re.compile(r'^\s*INCLUDE_ASM\s*\(\s*"([^"]*)"\s*,\s*(\w+)\s*\)', re.M)
 
 
 def read(path, mode='r'):
@@ -91,25 +90,10 @@ def functions(obj):
 
 
 def progress(units):
-    whole = spliced = c = asm = 0
-    for name in sorted(os.listdir(os.path.join(ROOT, 'src'))):
-        if not name.endswith('.c'):
-            continue
-        unit = name[:-2]
-        funcs = functions(f'build/src/{unit}.o')
-        if unit in units:
-            whole += len(funcs)
-            continue
-        kinds = {fn: path for path, fn in ASM.findall(read(f'src/{name}'))}
-        n_cxx = sum(kinds.get(f) == 'build/cxx' for f in funcs)
-        n_asm = sum(f in kinds and kinds[f] != 'build/cxx' for f in funcs)
-        spliced += n_cxx
-        asm += n_asm
-        c += len(funcs) - n_cxx - n_asm
-    total = whole + spliced + c + asm
-    print(f'Game functions in src/*.c and whole C++ units: {total}')
-    for label, n in (('C++, whole object', whole), ('C++, spliced', spliced), ('C', c), ('assembly', asm)):
-        print(f'  {label:18} {n:5}  {100 * n / total:5.1f}%')
+    count = {unit: len(functions(f'build/src/{unit}.o')) for unit in units}
+    for unit, n in sorted(count.items(), key=lambda x: -x[1]):
+        print(f'  {unit:14} {n:5}')
+    print(f'Functions of the game, all from C++: {sum(count.values())}')
 
 
 if __name__ == '__main__':

@@ -65,10 +65,6 @@
     - "hasm"
     - "crt0"
   -
-    - 2844
-    - "c"
-    - "crt0stub"
-  -
     - 2852
     - ".rodata"
     - "drawable"
@@ -94,8 +90,8 @@
     - "effects"
   -
     - 5096
-    - "rodata"
-    - "gamecd"
+    - ".rodata"
+    - "cd"
   -
     - 5188
     - ".rodata"
@@ -211,7 +207,7 @@
   -
     - 168412
     - "c"
-    - "gamecd"
+    - "cd"
   -
     - 170320
     - "c"
@@ -273,7 +269,7 @@
     - "c"
     - "sprite_lookup"
   -
-    - 443324
+    - 443328
     - "c"
     - "sprite_ref"
   -
@@ -346,11 +342,8 @@
     - "effects"
   -
     - 572376
-    - "data"
-  -
-    - 572476
     - ".data"
-    - "gamecd"
+    - "cd"
   -
     - 572620
     - ".data"
@@ -459,11 +452,11 @@
     - "effects"
   -
     - 614888
-    - "sdata"
-    - "gamecd"
+    - ".sdata"
+    - "cd"
   -
     - 614928
-    - "sdata"
+    - ".sdata"
     - "movie"
   -
     - 614984

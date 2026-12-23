@@ -1,8 +1,6 @@
 /*
  * Playing the movies: from the disc's own streams, and the still pictures and
  * short strips kept inside the level archive. It follows Sony's sample player.
- *
- * @symbol sliceInMemory D_800A5A3C
  */
 #include "cd.hh"
 #include "gpu.hh"
@@ -20,6 +18,7 @@ u32 frameHeight asm("D_800A5A14") = 0;
 u16 lastFrame asm("D_800A5A18") = 0;
 u8 finished asm("D_800A5A1A") = 0;
 u8 pictureDone asm("D_800A5A1B") = 0;
+s32 movieUnused asm("D_800A5A1C") = 0;       /* nothing uses it */
 s32 sliceBuffer asm("D_800A5A20") = 0;
 u32 *slices[2] asm("D_800A5A24") = {0, 0};
 s32 codeBuffer asm("D_800A5A2C") = 0;
@@ -29,8 +28,12 @@ SonyRect slice asm("D_800A5A3C") = {0, 0, 0, 0};
 u8 *work asm("D_800A5A44") = 0;
 /* The same as slice. Our assembler would take the address of a small variable
    from $gp, which the original one never does. */
-extern SonyRect sliceInMemory;
-extern SonyRect areas[2] asm("D_8009B4CC");
+#ifdef TARGET_PC
+#define sliceCell slice
+#else
+extern SonyRect sliceCell;
+#endif
+SonyRect areas[2] asm("D_8009B4CC") = { { 0 } };
 extern u8 musicVolume asm("D_800A6080");
 extern s32 streamPending asm("D_800ACB78");
 
@@ -38,6 +41,11 @@ u32 PadRead(s32 id);
 void SetAudioVolume(u8 volume);
 void *CdSearchFile(CdFile *f, char *name);
 CdLoc *CdIntToPos(s32 sector, CdLoc *loc);
+s32 CdControl(u8 cmd, void *param, u8 *result);
+s32 CdRead2(s32 mode);
+void StSetRing(u8 *ring, s32 sectors);
+void StSetStream(s32 mode, s32 from, s32 to, void (*lost)(), void (*ended)());
+void StubMovieStreamCallback();
 s32 CdControlB(u8 cmd, u8 *param, u8 *result);
 u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
 void StartCDAudioForLevel(s32 a, s32 b);
@@ -352,13 +360,21 @@ void InitMovieStreamingBuffers(s16 height, u8 colour24, u8 second) {
     pictureDone = 0;
 }
 
+void InitMovieDecoder(CdLoc *at, void (*sliceDone)()) {
+    DecDCTReset(0);
+    DecDCToutCallback(sliceDone);
+    StSetRing(work + 0x67000, 0x100);
+    StSetStream(1, 1, -1, 0, StubMovieStreamCallback);
+    SeekAndStartCDRead(at);
+}
+
 void MovieFrameDecodeCallback() {
     if (streamPending) {
         StCdInterrupt();
         streamPending = 0;
     }
     s32 old = sliceBuffer;
-    SonyRect r = sliceInMemory;
+    SonyRect r = sliceCell;
     sliceBuffer = sliceBuffer == 0;
     slice.x += slice.w;
     if (slice.x < areas[screen].x + areas[screen].w) {
@@ -371,6 +387,8 @@ void MovieFrameDecodeCallback() {
     }
     LoadImage(&r, slices[old]);
 }
+
+void StubMovieStreamCallback() { }
 
 s32 DecodeNextMovieFrame() {
     s32 tries = 2000;
@@ -429,6 +447,15 @@ void WaitForDecodeBufferSync() {
         }
     }
     pictureDone = 0;
+}
+
+void SeekAndStartCDRead(CdLoc *at) {
+    u8 doubleSpeed = 0x80;
+    do {
+        while (!CdControl(2, at, 0)) ;
+        while (!CdControl(14, &doubleSpeed, 0)) ;
+        VSync(3);
+    } while (!CdRead2(0x1E0));
 }
 
 void SetMovieDisplayEnvironment() {

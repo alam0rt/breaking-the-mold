@@ -315,12 +315,6 @@ extern char D_8001048C[] __attribute__((weak));
 extern char D_80010AD8[] __attribute__((weak));
 extern char D_80010AE8[] __attribute__((weak));
 extern char D_80010B00[] __attribute__((weak));
-extern char D_80010BE8[] __attribute__((weak));
-extern char D_80010BF4[] __attribute__((weak));
-extern char D_80010C04[] __attribute__((weak));
-extern char D_80010C14[] __attribute__((weak));
-extern char D_80010C24[] __attribute__((weak));
-extern char D_80010C34[] __attribute__((weak));
 extern char D_800907EC[] __attribute__((weak));
 extern char D_8009AE40[] __attribute__((weak));
 extern char D_8009AE58[] __attribute__((weak));
@@ -498,6 +492,7 @@ extern char D_800A5A14[] __attribute__((weak));
 extern char D_800A5A18[] __attribute__((weak));
 extern char D_800A5A1A[] __attribute__((weak));
 extern char D_800A5A1B[] __attribute__((weak));
+extern char D_800A5A1C[] __attribute__((weak));
 extern char D_800A5A20[] __attribute__((weak));
 extern char D_800A5A24[] __attribute__((weak));
 extern char D_800A5A2C[] __attribute__((weak));
@@ -1536,7 +1531,6 @@ extern char MainNoopCallback_8008283C[] __attribute__((weak));
 extern char MainNoopCallback_80082844[] __attribute__((weak));
 extern char MargePrim[] __attribute__((weak));
 extern char MarkLevelCompleteAndClearCollectibles[] __attribute__((weak));
-extern char MemmoveReturnDest[] __attribute__((weak));
 extern char MenuActivateButton[] __attribute__((weak));
 extern char MenuActivateButtonWithReset[] __attribute__((weak));
 extern char MenuActivateLevelSelectButton[] __attribute__((weak));
@@ -2901,12 +2895,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_80010AD8, 0x400u, 0x80010AD8u },
     { D_80010AE8, 0x400u, 0x80010AE8u },
     { D_80010B00, 0x400u, 0x80010B00u },
-    { D_80010BE8, 0x400u, 0x80010BE8u },
-    { D_80010BF4, 0x400u, 0x80010BF4u },
-    { D_80010C04, 0x400u, 0x80010C04u },
-    { D_80010C14, 0x400u, 0x80010C14u },
-    { D_80010C24, 0x400u, 0x80010C24u },
-    { D_80010C34, 0x400u, 0x80010C34u },
     { D_800907EC, 0x400u, 0x800907ECu },
     { D_8009AE40, 0x400u, 0x8009AE40u },
     { D_8009AE58, 0x400u, 0x8009AE58u },
@@ -3084,6 +3072,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A5A18, 0x400u, 0x800A5A18u },
     { D_800A5A1A, 0x400u, 0x800A5A1Au },
     { D_800A5A1B, 0x400u, 0x800A5A1Bu },
+    { D_800A5A1C, 0x400u, 0x800A5A1Cu },
     { D_800A5A20, 0x400u, 0x800A5A20u },
     { D_800A5A24, 0x400u, 0x800A5A24u },
     { D_800A5A2C, 0x400u, 0x800A5A2Cu },
@@ -4122,7 +4111,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { MainNoopCallback_80082844, 0x10u, 0x80082844u },
     { MargePrim, 0x30u, 0x80089BE0u },
     { MarkLevelCompleteAndClearCollectibles, 0x4Cu, 0x80026260u },
-    { MemmoveReturnDest, 0x10u, 0x80082FF8u },
     { MenuActivateButton, 0x94u, 0x8007560Cu },
     { MenuActivateButtonWithReset, 0xACu, 0x800757ACu },
     { MenuActivateLevelSelectButton, 0xACu, 0x80075A6Cu },
@@ -5176,4 +5164,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2584;
+unsigned int g_port_addrmap_len = 2578;

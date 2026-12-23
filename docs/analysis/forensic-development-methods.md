@@ -15,7 +15,11 @@ recovered names and source file boundaries are not original symbols or build rec
 ## 1. Compiler & Toolchain
 
 **GCC 2.7.2 PSX is compatible; the original build is not identified.**
-Run `python3 tools/analysis/build_history.py` in the development shell from
+> The compiler comparison below was made on 2026-12 fragments that no longer
+> exist, by a part of `build_history.py` since removed; the script now only prints
+> the fingerprints. `tools/cxx_check.py` compares whole files with the ROM.
+
+The results came from `python3 tools/analysis/build_history.py`, run in the development shell from
 the repository root with the existing `build/SLES_010.90.elf`. The probe
 uses that ELF for symbol addresses only, links each callback at its PAL
 address, and compares all instructions, including relocated calls, against

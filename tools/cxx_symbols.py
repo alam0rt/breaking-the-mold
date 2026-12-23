@@ -60,8 +60,7 @@ def names(unit):
 
 
 def main():
-    makefile = open(os.path.join(ROOT, 'Makefile')).read()
-    units = re.search(r'^CXX_UNITS := (.*)$', makefile, re.M)[1].split()
+    units = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, 'src/cxx')) if f.endswith('.cc'))
     known = {}
     for path in sys.argv[1:]:
         for line in open(path):
@@ -84,7 +83,7 @@ def main():
             text = open(os.path.join(ROOT, f'build/cxx/{unit}.maspsx.s')).read()
             subprocess.run(['mipsel-unknown-linux-gnu-as', '-EL', '-march=r3000', '-mtune=r3000', '-G8', '-O1', '-no-pad-sections',
                             f'-I{ROOT}/include', '-o', obj.name], check=True, text=True,
-                           input=re.sub(r'^\s*\.extern\s.*\n', '', text, flags=re.M))     # as in cxx_functions.py
+                           input=re.sub(r'^\s*\.extern\s.*\n', '', text, flags=re.M))     # as in cxx_rename.py
             table = subprocess.run(['mipsel-unknown-linux-gnu-objdump', '-t', obj.name],
                                    check=True, capture_output=True, text=True).stdout
         found = []

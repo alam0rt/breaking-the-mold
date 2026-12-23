@@ -17,8 +17,8 @@ code uses, `support.cc` the few functions it needs.
 
 ## Which body is used
 
-C++ definitions are weak. A C function of the same name in `port/decomp`, or one
-still in `src/*.c`, wins. Delete the C function to switch to the C++.
+C++ definitions are weak. A C function of the same name in `port/decomp` wins.
+Delete the C function to switch to the C++.
 
 ## Checks
 

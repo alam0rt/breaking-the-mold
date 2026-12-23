@@ -1,70 +1,158 @@
 #!/usr/bin/env python3
-"""Check each function in a src/cxx-style .cc against the ROM, byte for byte.
+"""Compare one C++ file with the ROM, function by function, without a full build.
 
-Usage: cxx_check.py FILE.cc [-v all | -v FUNC...]
+Usage: cxx_check.py UNIT [FILE.cc] [-v all | -v FUNC...]
 
-Each function is linked at its real address, so a wrong callee, vtable or
-constant fails too. Needs a finished build (it reads symbols from the .elf).
--v prints the differing instructions.
+Compiles src/cxx/UNIT.cc (or FILE.cc in its place), links it alone at the
+addresses SLES_010.90.jsonnet gives its sections, and says what differs. A
+function of the wrong length does not disturb the ones after it. -v shows the
+instructions: T is the target (the ROM), M is mine.
 """
-import sys,os,re,subprocess,tempfile,difflib
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if __name__ == '__main__' and len(sys.argv) > 1: sys.argv[1] = os.path.abspath(sys.argv[1])
-os.chdir(ROOT)
-M='mipsel-unknown-linux-gnu-'
-def sh(*a,**k): return subprocess.run(a,capture_output=True,text=True,stdin=subprocess.DEVNULL,**k)
-def syms():
-    d={}
-    for l in sh(M+'nm','build/SLES_010.90.elf').stdout.splitlines():
-        p=l.split()
-        if len(p)==3 and re.fullmatch(r'\w+',p[2]): d[p[2]]=int(p[0],16)
-    return d
-def compile(cc,t):
-    r=sh('cpp','-x','c++','-P','-I','src/cxx','-I','include',cc,'-o',t+'/a.ii')
-    if r.returncode: return r.stderr
-    r=sh('tools/gcc-2.7.2-psx/cc1plus','-quiet','-O3','-G8','-fno-builtin','-mno-abicalls','-mcpu=3000',t+'/a.ii','-o',t+'/a.s')
-    if r.returncode: return r.stderr
-    warn=[l for l in r.stderr.splitlines() if 'warning' in l]
-    r=sh('python3','tools/maspsx/maspsx.py','--aspsx-version=2.86','-G8','--expand-div',t+'/a.s'); open(t+'/m.s','w').write(r.stdout)
-    r=sh('python3','tools/cxx_functions.py',cc,t+'/m.s',t+'/o')
-    return r.stderr+r.stdout if r.returncode else ''
-def main(cc,verbose=(),quiet=False,only=()):
-    S=syms(); sizes={m[1]:int(m[3],16) for m in re.finditer(r'^(\w+) = (0x\w+);.*size:0x(\w+)',open('symbol_addrs.txt').read(),re.M)}
-    rom=open('bin/SLES_010.90','rb').read(); out={}
-    with tempfile.TemporaryDirectory() as t:
-        e=compile(cc,t)
-        if e: print('ERR',e[:3000]); return out
-        open(t+'/s.ld','w').write(''.join(f'{k} = {v:#x};\n' for k,v in S.items() if not k.startswith('_gp'))+'_gp = 0x800A5954;\n')
-        def one(f):
-            L=[]; P=L.append
-            n=f[:-2]
-            if n not in S: P(f'  ?? {n} no address'); return n,None,L
-            a=S[n]; T=t+'/'+n
-            r=sh(M+'as','-march=r3000','-mtune=r3000','-no-pad-sections','-G8','-O1','-o',T+'.o',t+'/o/'+f)
-            open(T+'.ld','w').write(open(t+'/s.ld').read().replace(f'\n{n} = {a:#x};\n','\n')+f'SECTIONS {{ .text {a:#x} : SUBALIGN(4) {{ *(.text) }} /DISCARD/ : {{ *(*) }} }}\n')
-            r2=sh(M+'ld','-nostdlib','-T',T+'.ld','-o',T+'.elf',T+'.o')
-            if r.returncode or r2.returncode: P('  ERR '+n+' '+(r.stderr+r2.stderr)[-400:]); return n,None,L
-            sh(M+'objcopy','-O','binary','-j','.text',T+'.elf',T+'.bin'); b=open(T+'.bin','rb').read()
-            sz=sizes.get(n) or min(v for v in S.values() if v>a)-a; tg=rom[a-0x80010000+0x800:][:sz]
-            while len(b)>sz and b[-4:]==b'\0'*4: b=b[:-4]
-            open(T+'.t','wb').write(tg); open(T+'.b','wb').write(b)
-            D=lambda p:[re.sub(r'\s+',' ',l.split(':',1)[1]).strip() for l in sh(M+'objdump','-Dz','-b','binary','-m','mips:3000','-EL','--no-show-raw-insn',f'--adjust-vma={a}',p).stdout.splitlines() if re.match(r'\s*8\w+:',l)]
-            A,B=D(T+'.t'),D(T+'.b'); ok=b==tg
-            moved=[l for l in sh(M+'nm',T+'.elf').stdout.splitlines() if (m:=re.search(r'\.L(8\w{7})$',l)) and int(l.split()[0][-8:],16)!=int(m[1],16)]
-            if moved: ok=False; P(f'  switch cases out of place in {n}: {len(moved)}')
-            sm=difflib.SequenceMatcher(None,[re.sub(r'0x8[0-9a-f]{7}$','@',x) for x in A],[re.sub(r'0x8[0-9a-f]{7}$','@',x) for x in B],autojunk=False)
-            same=sum(m.size for m in sm.get_matching_blocks()); res=(ok,same,len(A),len(B))
-            P(f"  {'MATCH ' if ok else '      '}{n}: {same}/{len(A)} (mine {len(B)})")
-            if (n in verbose or 'all' in verbose) and not ok:
-                for op,i,j,k,l in sm.get_opcodes():
-                    if op!='equal':
-                        P(f'    -- T{i}'); L.extend('      T '+x for x in A[i:j]); L.extend('      M '+x for x in B[k:l])
-            return n,res,L
-        from concurrent.futures import ThreadPoolExecutor
-        fs=[f for f in sorted(os.listdir(t+'/o'),key=lambda f:S.get(f[:-2],0)) if not only or f[:-2] in only]
-        with ThreadPoolExecutor(8) as ex:
-            for n,res,L in ex.map(one,fs):
-                if res: out[n]=res
-                if not quiet: [print(x) for x in L]
-    return out
-if __name__=='__main__': main(sys.argv[1],sys.argv[3:] if '-v' in sys.argv else (),only=sys.argv[3:] if '-v' in sys.argv and 'all' not in sys.argv else ())
+import difflib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+import cxx_symbols
+
+ROOT = cxx_symbols.ROOT
+TOOLS = 'mipsel-unknown-linux-gnu-'
+SLOT = {'.text': r"c\('(\w+)', '%s'\)", '.rodata': r"subsegment\('(\w+)', '\.rodata', '%s'\)",
+        '.data': r"dotdata\('(\w+)', '%s'\)", '.sdata': r"dotsdata\('(\w+)', '%s'\)"}
+
+
+def run(*args, **kw):
+    r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, **kw)
+    if r.returncode:
+        sys.exit(r.stderr)
+    return r.stdout
+
+
+def read(path):
+    with open(os.path.join(ROOT, path)) as f:
+        return f.read()
+
+
+def addresses():
+    """Every name the project gives an address."""
+    known = {}
+    for path in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt', 'undefined_syms.txt', 'symbol_addrs.txt'):
+        for name, at in re.findall(r'^(\w+)\s*=\s*0x([0-9A-Fa-f]+)', read(path), re.M):
+            known[name] = int(at, 16)
+    return known
+
+
+def compile_unit(unit, source, tmp):
+    run('cpp', '-x', 'c++', '-P', '-Isrc/cxx', '-Iinclude', source, '-o', f'{tmp}/a.ii')
+    run('tools/gcc-2.7.2-psx/cc1plus', '-quiet', '-O3', '-G8', '-fno-builtin', '-mno-abicalls', '-mcpu=3000',
+        f'{tmp}/a.ii', '-o', f'{tmp}/a.s')
+    for step, args in (('m.s', ('tools/maspsx/maspsx.py', '--aspsx-version=2.86', '-G8', '--expand-div', f'{tmp}/a.s')),
+                       ('w.s', ('tools/cxx_rename.py', unit, f'{tmp}/m.s'))):
+        with open(f'{tmp}/{step}', 'w') as f:
+            f.write(run(sys.executable, *args))
+    run(TOOLS + 'as', '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-G8', '-O1', '-Iinclude',
+        '-o', f'{tmp}/w.o', f'{tmp}/w.s')
+
+
+def symbols(path):
+    return [(int(f[0], 16) & 0xFFFFFFFF, f[1], f[2]) for f in map(str.split, run(TOOLS + 'nm', '-n', path).splitlines())
+            if len(f) == 3]
+
+
+def disassemble(data, at, tmp):
+    with open(f'{tmp}/x', 'wb') as f:
+        f.write(data)
+    out = run(TOOLS + 'objdump', '-Dz', '-b', 'binary', '-m', 'mips:3000', '-EL', '--no-show-raw-insn',
+              f'--adjust-vma={at}', f'{tmp}/x')
+    return [re.sub(r'\s+', ' ', m) for m in re.findall(r'^\s*[89]\w+:\s*(.*?)\s*$', out, re.M)]
+
+
+def main():
+    args = sys.argv[1:]
+    show = args[args.index('-v') + 1:] if '-v' in args else []
+    args = args[:args.index('-v')] if '-v' in args else args
+    if not 1 <= len(args) <= 2:
+        sys.exit(__doc__)
+    unit = args[0]
+    source = os.path.abspath(args[1]) if len(args) > 1 else f'src/cxx/{unit}.cc'
+    layout, known = read('SLES_010.90.jsonnet'), addresses()
+    with open(os.path.join(ROOT, 'bin/SLES_010.90'), 'rb') as f:
+        image = f.read()
+
+    def rom(at, n):
+        return image[at - 0x80010000 + 0x800:][:n]
+    place = {}
+    for sec, pattern in SLOT.items():
+        m = re.search(pattern % unit, layout)
+        place[sec] = int(m[1], 16) + 0x8000F800 if m else None
+    if not place['.text']:
+        sys.exit(f'{unit} has no place in SLES_010.90.jsonnet')
+
+    with tempfile.TemporaryDirectory() as tmp:
+        compile_unit(unit, source, tmp)
+        # Give each function its own address in the ROM's order, whatever its length.
+        lost = []
+        with open(f'{tmp}/l.ld', 'w') as f:
+            f.write('_gp = 0x800A5954;\n')
+            for name in re.findall(r'^\s+U (\S+)$', run(TOOLS + 'nm', f'{tmp}/w.o'), re.M):
+                at = known.get(name) or (re.fullmatch(r'\w+_(8[0-9A-Fa-f]{7})', name) and int(name[-8:], 16))
+                if not at:
+                    lost.append(name)
+                f.write(f'{name} = {at or 0:#x};\n')
+            f.write('SECTIONS {\n')
+            for i, sec in enumerate(SLOT):
+                f.write(f'{sec} {place[sec] or 0x90000000 + i * 0x100000:#x} : SUBALIGN(4) {{ *({sec}) }}\n')
+            f.write('.bss 0x91000000 : { *(.sbss) *(.bss) *(COMMON) *(.scommon) }\n/DISCARD/ : { *(*) } }\n')
+        if lost:
+            print('names with no address:', ', '.join(lost))
+        subprocess.run([TOOLS + 'ld', '-nostdlib', '--noinhibit-exec', '-T', f'{tmp}/l.ld', '-o', f'{tmp}/w.elf', f'{tmp}/w.o'],
+                       cwd=ROOT, capture_output=True, check=False)
+        mine = {}
+        for sec in SLOT:
+            subprocess.run([TOOLS + 'objcopy', '-O', 'binary', '-j', sec, f'{tmp}/w.elf', f'{tmp}/s'],
+                           cwd=ROOT, capture_output=True, check=False)
+            with open(f'{tmp}/s', 'rb') as f:
+                mine[sec] = f.read()
+            os.remove(f'{tmp}/s')
+
+        funcs = [(at, name) for at, kind, name in symbols(f'{tmp}/w.elf')
+                 if kind in 'Tt' and re.match(r'[A-Za-z_]', name) and not name.startswith(('gcc2_', '__gnu_'))]
+        ends = [at for at, _ in funcs[1:]] + [place['.text'] + len(mine['.text'])]
+        targets = sorted(set(known.values()))
+        bad = 0
+        for (at, name), end in zip(funcs, ends):
+            want_at = known.get(name)
+            if want_at is None:
+                print(f'  {name}: not in symbol_addrs.txt')
+                bad += 1
+                continue
+            got = mine['.text'][at - place['.text']:end - place['.text']]
+            size = min((t for t in targets if t > want_at), default=want_at + len(got)) - want_at
+            want = rom(want_at, size)
+            if want == got:
+                continue
+            a, b = disassemble(want, want_at, tmp), disassemble(got, want_at, tmp)
+            ops = [x for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if x[0] != 'equal']
+            moved = '' if want_at == at else ', and it is not at its place'
+            print(f'  {name}: {len(b)} instructions, want {len(a)}; {sum(max(x[2] - x[1], x[4] - x[3]) for x in ops)} differ{moved}')
+            bad += 1
+            if name in show or 'all' in show:
+                for _, i, j, k, l in ops:
+                    print(f'    @{i}')
+                    print(''.join(f'      T {x}\n' for x in a[i:j]) + ''.join(f'      M {x}\n' for x in b[k:l]), end='')
+        for sec in ('.rodata', '.data', '.sdata'):
+            if mine[sec] and not place[sec]:
+                print(f'  {sec}: {len(mine[sec])} bytes, and no place for them in the layout')
+                bad += 1
+            elif mine[sec] and rom(place[sec], len(mine[sec])) != mine[sec]:
+                n = next(i for i, (x, y) in enumerate(zip(rom(place[sec], len(mine[sec])), mine[sec])) if x != y)
+                print(f'  {sec}: differs from {place[sec] + n:#x} on')
+                bad += 1
+    print(f"{unit}: {len(funcs)} functions, {'all match' if not bad else f'{bad} differences'}")
+    sys.exit(bool(bad))
+
+
+if __name__ == '__main__':
+    main()
