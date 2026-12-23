@@ -711,7 +711,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitProjectilePathEntity @ 8004076c (sw @ 800407d8, base s0) -> ProjectilePathFollowerTick
 - InitHoverRobot @ 80040abc (sw @ 80040b80, base s1) -> ApplyAnimationPositionOffsets
 - InitHoverRobot @ 80040abc (sw @ 80040c3c, base v0) -> ApplyAnimationPositionOffsets
-- InitBouncableClayEntity @ 80042be0 (sw @ 80042c80, base s1) -> EntityPathMovementUpdate
+- InitBounceableClayEntity @ 80042be0 (sw @ 80042c80, base s1) -> EntityPathMovementUpdate
 - InitSwitchMovingState @ 80043750 (sw @ 8004379c, base a0) -> EntityIncrementWorldX
 - SmallBirdState_Run @ 80046720 (sw @ 8004674c, base a0) -> EntityGroundSnapMovementCallback
 - InitFlyingBird @ 80046808 (sw @ 800468a4, base s0) -> EnemyPathFollowWithFacingFlip

@@ -39,4 +39,3 @@ still in `src/*.c`, wins. Delete the C function to switch to the C++.
 | `tilemap_scroll`, `RenderTilemapWithWrapAround`, `RenderTilemapPrimitivesWithBounds` | Output differed; probably the 24-bit ordering table links, not studied one by one |
 | `tilemap_prims` | The `MidGrid` constructor relies on two stack arrays being adjacent |
 | `tile_vram`, `layer_render_ctx` | A few bytes the C leaves alone are zeroed; not explained yet |
-| `CreateMenuEntities` | Needs `HUD_UpdateVisibilityWrapper` as C++ first |

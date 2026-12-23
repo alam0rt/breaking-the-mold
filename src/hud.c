@@ -143,7 +143,7 @@ INCLUDE_ASM("build/cxx", TriggerFadeTransition); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", CreateMenuEntities); /* src/cxx/hud_items.cc */
 
-INCLUDE_ASM("build/cxx", HUD_UpdateVisibilityWrapper); /* src/cxx/hud_basics.cc */
+INCLUDE_ASM("build/cxx", HUD_UpdateVisibilityWrapper); /* src/cxx/hud_items.cc */
 
 INCLUDE_ASM("build/cxx", UpdateHUDEntityVisibility); /* src/cxx/hud_items.cc */
 

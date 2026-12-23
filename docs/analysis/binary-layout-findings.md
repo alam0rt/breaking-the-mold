@@ -130,7 +130,6 @@ This script will:
 | Address | Size | Name | Notes |
 |---------|------|------|-------|
 | 0x800127EC | 4 | Callback_800127ec | Single instruction |
-| 0x80013244 | 4 | SetVideoModePAL | Single instruction |
 | 0x80015434 | 8 | StubVibrateOff | Stub function |
 | 0x800195AC | 4 | FindOrderingTableEntryByValue | Tail call |
 | 0x8001A304 | 8 | CalculateParallaxXOffset | Simple calc |

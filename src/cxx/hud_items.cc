@@ -447,6 +447,8 @@ Hud::Hud(void *pad) : EntityBase(30000) {
 static inline void Hide(Entity *e) { RemoveFromRenderList(g_pGameState, e->ctx); }
 static inline void Stop(Entity *e) { RemoveFromTickList(g_pGameState, e); }
 
+void Hud::Tick() { Refresh(); }
+
 /* Take away what has slid out; pass the counters on to what is still there. */
 void Hud::Refresh() {
     if (flags[0] && e[0]->p101) {

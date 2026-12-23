@@ -646,12 +646,12 @@ void EntityType080_TimerMenu_Init(EntityList *list, EntitySpawnData *spawnData) 
     AddToZOrderList(list, InitTimerBasedMenuEntity(entity, spawnData));
 }
 
-extern Entity *InitBouncableClayEntity(Entity *entity, EntitySpawnData *spawnData);
+extern Entity *InitBounceableClayEntity(Entity *entity, EntitySpawnData *spawnData);
 
 /* Type 045: bounceable clay block. */
 void EntityType045_BounceClay_Init(EntityList *list, EntitySpawnData *spawnData) {
     Entity *entity = AllocateFromHeap(g_pBlbHeapBase, 0x114, 1, 0);
-    entity = InitBouncableClayEntity(entity, spawnData);
+    entity = InitBounceableClayEntity(entity, spawnData);
     AddEntityToSortedRenderList(list, entity);
     AddToUpdateQueue(list, entity);
 }

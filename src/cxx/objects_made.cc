@@ -11,7 +11,7 @@
  * @symbol _vt.10FlyingBird              D_800111E8
  * @symbol __9SmallBirdP8SpawnDef        InitFloatingPlatformEntity
  * @symbol _vt.9SmallBird                D_80011208
- * @symbol __10BounceClayP8SpawnDef      InitBouncableClayEntity
+ * @symbol __10BounceClayP8SpawnDef      InitBounceableClayEntity
  * @symbol _vt.10BounceClay              D_80011128
  * @symbol __7TextBoxP8SpawnDef          InitTextBoxEntity
  * @symbol _vt.7TextBox                  D_800111A8

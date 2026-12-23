@@ -100,7 +100,7 @@ INCLUDE_ASM("build/cxx", PlatformHideAndDisable); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", PlatformShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", InitBouncableClayEntity); /* src/cxx/objects_made.cc */
+INCLUDE_ASM("build/cxx", InitBounceableClayEntity); /* src/cxx/objects_made.cc */
 
 /* Byte-identical duplicate of CheckAndDisableChildEntityOffscreen (the
  * original binary compiled the same code twice). */

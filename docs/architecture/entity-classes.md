@@ -32,8 +32,8 @@ and turn themselves into drawing packets.
 Each grid keeps two copies of its packets, one per screen buffer, and moves them with a drawing offset.
 The class names are ours. `layer.cc` also has two helpers:
 
-- `SlotTable`: 20 sprites kept decoded in video memory. `FrameRef` looks one up by sprite id. Its loader,
-  `LoadSpriteFramesToVRAM`, is not matched yet.
+- `SlotTable`: 20 sprites kept decoded in video memory. `FrameRef` looks one up by sprite id. Its loader is
+  `LoadSpriteFramesToVRAM`.
 - `AnimatedPalette : EntityBase` (`D_8001048C`): owns a palette in video memory and either rotates a range
   of its colours or fades it through a list of tints. The ROM symbols call it a "menu entity", which is wrong.
 

@@ -1,0 +1,28 @@
+id: no-address-suffix-identifiers
+language: C
+severity: hint
+message: Identifier carries a raw hex-address suffix; replace with a semantic name.
+note: |
+  Names like `VFX_ENTITY_VTABLE_10A68`, `func_80020134`, `InitEntity_168254b5`,
+  `EntityDestroyCallback_Vt80010A68`, and `NopStub_80038970` carry no
+  information beyond the address they were minted from. Rename to reflect
+  role (entity type, vtable role, single caller, sprite hash, etc.).
+
+  Three patterns are intentionally excluded because the suffix is structurally
+  required, not decorative:
+    - `D_8XXXXXXX`            raw rodata symbols (caught by no-raw-address-symbols)
+    - `jtbl_8XXXXXXX`         compiler-emitted jump tables
+    - `FreeEntityNoTeardown_<hex>`  per-TU `FreeFromHeap(g_pBlbHeapBase, e, 0, 0)`
+                              wrappers; cannot collapse to a single helper
+                              without breaking byte-match (each lives at its
+                              own address, each call site relocates against
+                              its own TU's symbol). The address suffix is
+                              the only differentiator.
+rule:
+  all:
+    - kind: identifier
+    - regex: '_[0-9A-Fa-f]{6,8}$'
+    - not:
+        any:
+          - regex: '^(D|jtbl)_[0-9A-Fa-f]{6,8}$'
+          - regex: '^FreeEntityNoTeardown_[0-9A-Fa-f]{6,8}$'

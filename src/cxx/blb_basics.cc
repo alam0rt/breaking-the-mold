@@ -243,6 +243,11 @@ void Lists::ChangeDepth(Drawable *d, s16 z) {
     AddDrawing(d);
 }
 void Lists::Remove(Placed *e) {
+#ifdef TARGET_PC
+    /* CleanupRespawnEntities passes 0 for whatever stays. The PlayStation then
+     * reads low memory and finds nothing to unlink; a PC would crash. */
+    if (!e) return;
+#endif
     RemoveSolid(e);
     RemoveDrawing(e->ctx);
     RemoveUpdate(e);

@@ -38,7 +38,6 @@ These functions are trivial (< 10 instructions) with no dependencies:
 |----------|---------|------|--------|-------|
 | `GetFrameReadyFlag` | 0x800131F0 | 16 | RENDER | ✅ **Already started** |
 | `TriggerBufferSwapIfReady` | 0x80013200 | 68 | RENDER | Simple flag check + call |
-| `SetVideoModePAL` | 0x80013244 | 4 | RENDER | Empty stub (returns) |
 | `StubEmpty` | 0x80015424 | 16 | RENDER | Returns without action |
 | `StubVibrateOff` | 0x80015434 | 8 | RENDER | Empty vibration stub |
 | `StubReturnZero` | 0x80020288 | 8 | ENTITY | `return 0;` |
@@ -187,7 +186,7 @@ Color lookup table allocation (follows VRAM pattern):
 
 | Function | Address | Size | Notes |
 |----------|---------|------|-------|
-| `CheckEntityCollision` | 0x800226F8 | 580 | Main collision check |
+| `DispatchEventToCollidingEntity` | 0x800226F8 | 580 | Main collision check |
 | `CheckEntityBoxCollision` | 0x8001B8C4 | 104 | Box collision |
 | `EntityBroadcastBoxCollision` | 0x8001B508 | 140 | Broadcast box |
 | `EntityBroadcastPointCollision` | 0x8001B72C | 408 | Broadcast point |

@@ -106,7 +106,6 @@ void DecrementPlayerLives(Totals *t) {
     t->bossHP = 0;
     if (t->lives) t->lives--;
 }
-void HUD_UpdateVisibilityWrapper(PauseMenu *m) { UpdateHUDEntityVisibility(m); }
 void ToggleMenuSelectionHighlight(PauseMenu *m) {
     PlaySoundEffect(0x646C2CC0, 0xA0, 1);
     m->choice = (m->choice + 1) & 1;
