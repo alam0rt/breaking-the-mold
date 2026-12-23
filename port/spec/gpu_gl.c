@@ -35,6 +35,8 @@
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "host_options.h"
+#include <time.h>
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -70,6 +72,15 @@ static GLuint      s_vram_tex;
  * s_vram_tex when dirty. */
 static unsigned short s_vram[VRAM_W * VRAM_H];
 static int s_vram_dirty;
+static int s_view_x, s_view_y, s_view_w, s_view_h;   /* the 4:3 picture in the window */
+/* Where the primitives are drawn: a whole multiple of 320x240. At any other
+ * size the samples on a quad's edge fall outside its texture and show as thin
+ * lines. The finished picture is then scaled to the view in one piece. */
+static int s_draw_x, s_draw_y, s_draw_w, s_draw_h;
+static GLuint s_fbo, s_fbo_tex;
+static int s_fbo_w, s_fbo_h;
+static u_int *s_last_ot;
+static int s_screenshot;
 static unsigned s_cur_tpage;   /* current DR_TPAGE selection */
 static short    s_draw_off_x;  /* current DR_OFFSET draw origin (X) */
 static short    s_draw_off_y;  /* current DR_OFFSET draw origin (Y) */
@@ -138,6 +149,32 @@ static PFNglUniform1i           pglUniform1i;
 static PFNglUniform2i           pglUniform2i;
 static PFNglBlendEquation       pglBlendEquation;
 static PFNglBlendColor          pglBlendColor;
+
+/* Framebuffer objects (GL 3.0, which the GLSL 130 shader needs as well). */
+#ifndef GL_FRAMEBUFFER
+#  define GL_FRAMEBUFFER 0x8D40
+#endif
+#ifndef GL_READ_FRAMEBUFFER
+#  define GL_READ_FRAMEBUFFER 0x8CA8
+#endif
+#ifndef GL_COLOR_ATTACHMENT0
+#  define GL_COLOR_ATTACHMENT0 0x8CE0
+#endif
+#ifndef GL_FRAMEBUFFER_COMPLETE
+#  define GL_FRAMEBUFFER_COMPLETE 0x8CD5
+#endif
+typedef void   (*PFNglGenFramebuffers)(GLsizei, GL_uint *);
+typedef void   (*PFNglBindFramebuffer)(GLenum, GL_uint);
+typedef void   (*PFNglFramebufferTexture2D)(GLenum, GLenum, GLenum, GL_uint, GL_int);
+typedef GLenum (*PFNglCheckFramebufferStatus)(GLenum);
+typedef void   (*PFNglBlitFramebuffer)(GL_int, GL_int, GL_int, GL_int, GL_int, GL_int, GL_int, GL_int,
+                                       GLbitfield, GLenum);
+static PFNglGenFramebuffers        pglGenFramebuffers;
+static PFNglBindFramebuffer        pglBindFramebuffer;
+static PFNglFramebufferTexture2D   pglFramebufferTexture2D;
+static PFNglCheckFramebufferStatus pglCheckFramebufferStatus;
+static PFNglBlitFramebuffer        pglBlitFramebuffer;
+static int s_have_fbo;
 
 /* Blend-equation / constant-colour constants (GL 1.4 / ARB_imaging). */
 #define GL_FUNC_ADD_COMPAT                 0x8006
@@ -634,11 +671,10 @@ static void vram_fill_rect(int x, int y, int w, int h, unsigned short val) {
  * live region to that texture. The table maps the VRAM dest rect (what the
  * game thinks it wrote) to the capture texture. */
 static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) {
-    int win_w = 0, win_h = 0;
+    int win_w = s_draw_w, win_h = s_draw_h;
     int rx0, rx1, ry0, ry1, rw, rh, i, slot = -1;
     struct cap_region *c;
     if (!s_window) return;
-    SDL_GL_GetDrawableSize(s_window, &win_w, &win_h);
     if (win_w <= 0 || win_h <= 0) return;
     /* Clamp the PSX-space source rect to the display. */
     if (sx < 0) { w += sx; dx -= sx; sx = 0; }
@@ -646,7 +682,7 @@ static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) 
     if (sx + w > DISP_W) w = DISP_W - sx;
     if (sy + h > DISP_H) h = DISP_H - sy;
     if (w <= 0 || h <= 0) return;
-    /* Covering window-space rect (GL rows run bottom-up). */
+    /* Covering rect inside the picture (GL rows run bottom-up). */
     rx0 = (sx * win_w) / DISP_W;
     rx1 = ((sx + w) * win_w + DISP_W - 1) / DISP_W;
     ry0 = win_h - ((sy + h) * win_h + DISP_H - 1) / DISP_H;
@@ -686,8 +722,8 @@ static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) 
         c->tw = rw;
         c->th = rh;
     }
-    glReadBuffer(GL_BACK);
-    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, rx0, ry0, rw, rh);
+    glReadBuffer(s_have_fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s_draw_x + rx0, s_draw_y + ry0, rw, rh);
     c->valid = 1;
     c->vx = dx;
     c->vy = dy;
@@ -926,6 +962,7 @@ void DrawOTag(u_int *ot) {
     if (!ot) {
         return;
     }
+    s_last_ot = ot;
     {
         /* PORT_OT_LOG=N: dump the Nth (1-based) OT pass primitive-by-primitive. */
         static long s_ot_pass = 0;
@@ -1286,6 +1323,15 @@ int port_gpu_init(void) {
 
     s_have_shader = gpu_init_shader();
 
+    pglGenFramebuffers        = (PFNglGenFramebuffers)       SDL_GL_GetProcAddress("glGenFramebuffers");
+    pglBindFramebuffer        = (PFNglBindFramebuffer)       SDL_GL_GetProcAddress("glBindFramebuffer");
+    pglFramebufferTexture2D   = (PFNglFramebufferTexture2D)  SDL_GL_GetProcAddress("glFramebufferTexture2D");
+    pglCheckFramebufferStatus = (PFNglCheckFramebufferStatus)SDL_GL_GetProcAddress("glCheckFramebufferStatus");
+    pglBlitFramebuffer        = (PFNglBlitFramebuffer)       SDL_GL_GetProcAddress("glBlitFramebuffer");
+    s_have_fbo = pglGenFramebuffers && pglBindFramebuffer && pglFramebufferTexture2D &&
+                 pglCheckFramebufferStatus && pglBlitFramebuffer;
+    if (!s_have_fbo) port_log("gpu: no framebuffer objects; the picture keeps to whole multiples");
+
     port_log("gpu: GL backend up (%s), VRAM %dx%d tex, CLUT-shader=%s",
              (const char *)glGetString(GL_VERSION), VRAM_W, VRAM_H,
              s_have_shader ? "on" : "off");
@@ -1304,22 +1350,142 @@ void port_gpu_shutdown(void) {
 #endif
 }
 
+#if GPU_USE_GL
+/* Bind an off-screen picture of w x h to draw into. */
+static int bind_offscreen(int w, int h) {
+    if (!s_have_fbo) return 0;
+    if (!s_fbo) {
+        pglGenFramebuffers(1, &s_fbo);
+        glGenTextures(1, &s_fbo_tex);
+    }
+    pglBindFramebuffer(GL_FRAMEBUFFER, s_fbo);
+    if (w == s_fbo_w && h == s_fbo_h) return 1;
+    glBindTexture(GL_TEXTURE_2D, s_fbo_tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    pglFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, s_fbo_tex, 0);
+    if (pglCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        port_log("gpu: no %dx%d framebuffer; drawing to the window", w, h);
+        pglBindFramebuffer(GL_FRAMEBUFFER, 0);
+        s_have_fbo = 0;
+        return 0;
+    }
+    s_fbo_w = w;
+    s_fbo_h = h;
+    return 1;
+}
+
+/* Put the finished picture in the window, with black around it. */
+static void show_offscreen(void) {
+    if (!s_have_fbo || !s_fbo) return;
+    pglBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    pglBindFramebuffer(GL_READ_FRAMEBUFFER, s_fbo);
+    pglBlitFramebuffer(0, 0, s_draw_w, s_draw_h,
+                       s_view_x, s_view_y, s_view_x + s_view_w, s_view_y + s_view_h,
+                       GL_COLOR_BUFFER_BIT, s_draw_h == s_view_h ? GL_NEAREST : GL_LINEAR);
+    pglBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+#endif
+
 void port_gpu_begin_frame(void) {
 #if GPU_USE_GL
     int w = 0, h = 0;
     if (!s_window) return;
     SDL_GL_GetDrawableSize(s_window, &w, &h);
-    glViewport(0, 0, w, h);
+    if (w <= 0 || h <= 0) return;
+    /* The picture keeps the TV's 4:3; the rest of the window stays black. */
+    s_view_w = w;
+    s_view_h = h;
+    if ((g_host_options.integer_scale || !s_have_fbo) && w >= DISP_W && h >= DISP_H) {
+        int n = w / DISP_W < h / DISP_H ? w / DISP_W : h / DISP_H;
+        s_view_w = DISP_W * n;
+        s_view_h = DISP_H * n;
+    } else if (w * 3 > h * 4) {
+        s_view_w = h * 4 / 3;
+    } else {
+        s_view_h = w * 3 / 4;
+    }
+    s_view_x = (w - s_view_w) / 2;
+    s_view_y = (h - s_view_h) / 2;
+
+    {
+        /* The next whole multiple up, so that scaling only ever shrinks it. */
+        int n = (s_view_h + DISP_H - 1) / DISP_H;
+        s_draw_x = s_draw_y = 0;
+        s_draw_w = DISP_W * n;
+        s_draw_h = DISP_H * n;
+        if (!bind_offscreen(s_draw_w, s_draw_h)) {
+            s_draw_x = s_view_x;
+            s_draw_y = s_view_y;
+            s_draw_w = s_view_w;
+            s_draw_h = s_view_h;
+        }
+    }
+    glViewport(s_draw_x, s_draw_y, s_draw_w, s_draw_h);
+    glDisable(GL_SCISSOR_TEST);
     /* Black, not a tinted placeholder: the real background fill is the
      * DRAWENV isbg clear in PutDrawEnv. This only covers the frames before the
      * game has issued its first one. */
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
+    glScissor(s_draw_x, s_draw_y, s_draw_w, s_draw_h);
+    glEnable(GL_SCISSOR_TEST);
 #endif
 }
 
+/* While the game is frozen its last ordering table is still in memory, so the
+ * picture can be drawn again after a resize. */
+void port_gpu_redraw(void) {
+#if GPU_USE_GL
+    if (!s_last_ot) return;
+    port_gpu_begin_frame();
+    PutDrawEnv(&s_draw_env);
+    DrawOTag(s_last_ot);
+    port_gpu_present();
+#endif
+}
+
+void port_gpu_request_screenshot(void) {
+#if GPU_USE_GL
+    s_screenshot = 1;
+#endif
+}
+
+#if GPU_USE_GL
+/* F12: the picture without the black bars, as a .bmp beside the settings. */
+static void save_screenshot(void) {
+    SDL_Surface *img = SDL_CreateRGBSurfaceWithFormat(0, s_view_w, s_view_h, 24, SDL_PIXELFORMAT_RGB24);
+    char path[1200], when[32];
+    time_t now = time(NULL);
+    unsigned char *px;
+    int y, row = s_view_w * 3;
+
+    if (!img) return;
+    px = (unsigned char *)malloc((size_t)row * s_view_h);
+    if (px) {
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+        glReadBuffer(GL_BACK);
+        glReadPixels(s_view_x, s_view_y, s_view_w, s_view_h, GL_RGB, GL_UNSIGNED_BYTE, px);
+        for (y = 0; y < s_view_h; y++) {    /* GL's rows run from the bottom up */
+            memcpy((unsigned char *)img->pixels + y * img->pitch, px + (size_t)(s_view_h - 1 - y) * row, (size_t)row);
+        }
+        strftime(when, sizeof(when), "%Y%m%d-%H%M%S", localtime(&now));
+        snprintf(path, sizeof(path), "%sskullmonkeys-%s-%02u.bmp", host_options_dir(), when, SDL_GetTicks() / 10 % 100);
+        if (SDL_SaveBMP(img, path) == 0) port_log("screenshot: %s", path);
+        else port_log("screenshot failed: %s", SDL_GetError());
+        free(px);
+    }
+    SDL_FreeSurface(img);
+}
+#endif
+
 void port_gpu_present(void) {
 #if GPU_USE_GL
+    show_offscreen();
     /* Optional VRAM dump: PORT_VRAM_DUMP=path.ppm writes the full 1024x512 VRAM
      * (BGR555 -> RGB, mask bit ignored) once, so textures/CLUTs can be inspected. */
     {
@@ -1374,7 +1540,7 @@ void port_gpu_present(void) {
         long every = ev ? atol(ev) : 0;
         if (wf) want = atol(wf);
         s_frame++;
-        if (want < 0 || s_frame == want || (every > 0 && s_frame % every == 0)) {
+        if ((want < 0 && every <= 0) || s_frame == want || (every > 0 && s_frame % every == 0)) {
             char pathbuf[512];
             if (strchr(cap, '%')) {   /* e.g. PORT_CAPTURE=frame_%04ld.ppm */
                 snprintf(pathbuf, sizeof(pathbuf), cap, s_frame);
@@ -1404,6 +1570,10 @@ void port_gpu_present(void) {
                 }
             }
         }
+    }
+    if (s_screenshot && s_window) {
+        s_screenshot = 0;
+        save_screenshot();
     }
     if (s_window) SDL_GL_SwapWindow(s_window);
 #endif

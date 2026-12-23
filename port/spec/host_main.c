@@ -18,6 +18,7 @@
 
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "host_options.h"
 
 /* SDL is used ONLY when CMake found the (32-bit) SDL2 library AND added it to
  * the link (it defines PORT_HAVE_SDL2 in that case). We deliberately do NOT
@@ -33,10 +34,9 @@
 #  define HOST_USE_SDL 0
 #endif
 
-/* PSX PAL framebuffer is 320x240 (or 256x240); present at an integer scale. */
+/* The PSX picture. The window is a multiple of it (window_scale). */
 #define HOST_W 320
 #define HOST_H 240
-#define HOST_SCALE 2
 
 /* The game boot spine. Weak stub in port_runtime.c (Phase 0); strong override
  * in port_boot.c (Phase 1 HAL bring-up harness) / the converted PSX main
@@ -46,6 +46,30 @@ extern void port_game_main(void);
 #if HOST_USE_SDL
 static SDL_Window *g_window;
 static SDL_GLContext g_glctx;
+
+/* The desktop's own mode, not a mode change: nothing else on it is disturbed. */
+static void set_fullscreen(int on) {
+    if (SDL_SetWindowFullscreen(g_window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) != 0) {
+        port_log("SDL_SetWindowFullscreen failed: %s", SDL_GetError());
+        return;
+    }
+    SDL_ShowCursor(on ? SDL_DISABLE : SDL_ENABLE);
+}
+
+void port_window_toggle_fullscreen(void) {
+    int on = !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN_DESKTOP);
+    set_fullscreen(on);
+    g_host_options.fullscreen = on;
+    host_options_changed();
+}
+
+void port_window_show_paused(int paused) {
+    SDL_SetWindowTitle(g_window, paused ? "Skullmonkeys (PC port) - paused" : "Skullmonkeys (PC port)");
+}
+
+void port_gpu_set_vsync(int on) {
+    SDL_GL_SetSwapInterval(on ? 1 : 0);
+}
 
 static int host_sdl_init(void) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) {
@@ -58,8 +82,8 @@ static int host_sdl_init(void) {
     g_window = SDL_CreateWindow(
         "Skullmonkeys (PC port)",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        HOST_W * HOST_SCALE, HOST_H * HOST_SCALE,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN);
+        HOST_W * g_host_options.window_scale, HOST_H * g_host_options.window_scale,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     if (!g_window) {
         port_log("SDL_CreateWindow failed: %s", SDL_GetError());
         return -1;
@@ -69,10 +93,12 @@ static int host_sdl_init(void) {
         port_log("SDL_GL_CreateContext failed: %s", SDL_GetError());
         return -1;
     }
-    SDL_GL_SetSwapInterval(1);   /* vsync; the boot loop also paces to 50 Hz */
+    SDL_SetWindowMinimumSize(g_window, HOST_W, HOST_H);
+    port_gpu_set_vsync(g_host_options.vsync);   /* the boot loop paces to 50 Hz */
+    if (g_host_options.fullscreen) set_fullscreen(1);
     /* Hand the window to the GPU backend so it can present (SwapWindow). */
     port_gpu_set_window(g_window);
-    port_log("SDL window + GL2.1 context up (%dx%d @%dx).", HOST_W, HOST_H, HOST_SCALE);
+    port_log("SDL window + GL2.1 context up (%dx%d @%dx).", HOST_W, HOST_H, g_host_options.window_scale);
     return 0;
 }
 
@@ -87,6 +113,7 @@ int main(int argc, char **argv) {
     (void)argc; (void)argv;
     port_log("Skullmonkeys PC port starting.");
 
+    host_options_load();
 #if HOST_USE_SDL
     if (host_sdl_init() != 0) {
         return 1;
@@ -98,6 +125,7 @@ int main(int argc, char **argv) {
 
     /* Hand off to the game boot / HAL bring-up loop. */
     port_game_main();
+    host_options_save();
 
 #if HOST_USE_SDL
     host_sdl_shutdown();

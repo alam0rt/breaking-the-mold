@@ -3,8 +3,8 @@
  * =============================================================================
  * Replaces the PlayStation controller. Drains the SDL event queue (keyboard +
  * game controller), packs the state into the 16-bit PSX digital-pad button
- * mask, and exposes it through PadRead(). Also owns the window-close / ESC quit
- * signal for the host frame loop. See docs/plans/pc-port.md CP-1.5.
+ * mask, and exposes it through PadRead(). Also owns the window-close quit signal
+ * and the quick keys (pause, fast-forward, fullscreen, volume, screenshot). See docs/plans/pc-port.md CP-1.5.
  *
  * Button-bit layout: the game consumes the word PadRead returns DIRECTLY
  * (main loop: Pad_Update(pad, PadRead(1)); no remap), and its layout is
@@ -20,11 +20,14 @@
  * (The standard-layout version of this table shipped first and made live
  * input press the wrong buttons -- keyboard "right" read as Circle etc.)
  * ========================================================================== */
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "host_options.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -68,28 +71,133 @@ void port_pad_init(void) {
 #endif
 }
 
+/* ---- bindings ------------------------------------------------------------- *
+ * Up to four keys and four pad buttons for each PSX button. The names are the
+ * ones in the settings file, after "key_" and "pad_". */
+#define BIND_MAX 4
+#define AXIS_BIT 0x100          /* a trigger: SDL has these as axes, not buttons */
+#define UNBOUND  (-1)
+
 #if PAD_USE_SDL
+typedef struct PadBinding {
+    const char *key_name;
+    const char *pad_name;
+    unsigned    mask;
+    int         key[BIND_MAX];
+    int         pad[BIND_MAX];
+} PadBinding;
+
+#define NO UNBOUND
+#define KEY(k) SDL_SCANCODE_##k
+#define BTN(b) SDL_CONTROLLER_BUTTON_##b
+static PadBinding s_bind[] = {
+    { "key_up",       "pad_up",       PAD_UP,     { KEY(UP), KEY(W), NO, NO },             { BTN(DPAD_UP), NO, NO, NO } },
+    { "key_down",     "pad_down",     PAD_DOWN,   { KEY(DOWN), KEY(S), NO, NO },           { BTN(DPAD_DOWN), NO, NO, NO } },
+    { "key_left",     "pad_left",     PAD_LEFT,   { KEY(LEFT), KEY(A), NO, NO },           { BTN(DPAD_LEFT), NO, NO, NO } },
+    { "key_right",    "pad_right",    PAD_RIGHT,  { KEY(RIGHT), KEY(D), NO, NO },          { BTN(DPAD_RIGHT), NO, NO, NO } },
+    { "key_cross",    "pad_cross",    PAD_CROSS,  { KEY(SPACE), KEY(K), NO, NO },          { BTN(A), NO, NO, NO } },
+    { "key_circle",   "pad_circle",   PAD_CIRCLE, { KEY(LCTRL), KEY(L), NO, NO },          { BTN(B), NO, NO, NO } },
+    { "key_square",   "pad_square",   PAD_SQUARE, { KEY(LSHIFT), KEY(J), NO, NO },         { BTN(X), NO, NO, NO } },
+    { "key_triangle", "pad_triangle", PAD_TRI,    { KEY(I), NO, NO, NO },                  { BTN(Y), NO, NO, NO } },
+    { "key_l1",       "pad_l1",       PAD_L1,     { KEY(Q), NO, NO, NO },                  { BTN(LEFTSHOULDER), NO, NO, NO } },
+    { "key_r1",       "pad_r1",       PAD_R1,     { KEY(E), NO, NO, NO },                  { BTN(RIGHTSHOULDER), NO, NO, NO } },
+    { "key_l2",       "pad_l2",       PAD_L2,     { KEY(1), NO, NO, NO },                  { AXIS_BIT | SDL_CONTROLLER_AXIS_TRIGGERLEFT, NO, NO, NO } },
+    { "key_r2",       "pad_r2",       PAD_R2,     { KEY(3), NO, NO, NO },                  { AXIS_BIT | SDL_CONTROLLER_AXIS_TRIGGERRIGHT, NO, NO, NO } },
+    { "key_start",    "pad_start",    PAD_START,  { KEY(RETURN), KEY(ESCAPE), NO, NO },    { BTN(START), NO, NO, NO } },
+    { "key_select",   "pad_select",   PAD_SELECT, { KEY(RSHIFT), KEY(TAB), NO, NO },       { BTN(BACK), NO, NO, NO } },
+};
+#undef NO
+#undef KEY
+#undef BTN
+#define BIND_COUNT ((int)(sizeof(s_bind) / sizeof(s_bind[0])))
+
+static int button_from_name(const char *name) {
+    int b = SDL_GameControllerGetButtonFromString(name);
+    if (b != SDL_CONTROLLER_BUTTON_INVALID) return b;
+    b = SDL_GameControllerGetAxisFromString(name);
+    if (b == SDL_CONTROLLER_AXIS_TRIGGERLEFT || b == SDL_CONTROLLER_AXIS_TRIGGERRIGHT) return AXIS_BIT | b;
+    return UNBOUND;
+}
+
+/* The settings file lists all the keys first, then all the pad buttons. */
+const char *port_pad_binding_name(int i) {
+    if (i < BIND_COUNT) return s_bind[i].key_name;
+    if (i < BIND_COUNT * 2) return s_bind[i - BIND_COUNT].pad_name;
+    return NULL;
+}
+
+void port_pad_binding_text(int i, char *buf, int size) {
+    int is_pad = i >= BIND_COUNT;
+    PadBinding *b = &s_bind[i % BIND_COUNT];
+    int n, len = 0;
+    buf[0] = 0;
+    for (n = 0; n < BIND_MAX; n++) {
+        int code = is_pad ? b->pad[n] : b->key[n];
+        const char *name;
+        if (code == UNBOUND) continue;
+        if (!is_pad) name = SDL_GetScancodeName((SDL_Scancode)code);
+        else if (code & AXIS_BIT) name = SDL_GameControllerGetStringForAxis((SDL_GameControllerAxis)(code & ~AXIS_BIT));
+        else name = SDL_GameControllerGetStringForButton((SDL_GameControllerButton)code);
+        len += snprintf(buf + len, (size_t)(size - len), "%s%s", len ? ", " : "", name ? name : "");
+        if (len >= size) return;
+    }
+}
+
+int port_pad_bind(const char *name, char *value) {
+    int i, n = 0, is_pad;
+    int *slot;
+    char *item, *next;
+
+    for (i = 0; port_pad_binding_name(i); i++) {
+        if (strcmp(name, port_pad_binding_name(i)) == 0) break;
+    }
+    if (!port_pad_binding_name(i)) return 0;
+    is_pad = i >= BIND_COUNT;
+    slot = is_pad ? s_bind[i - BIND_COUNT].pad : s_bind[i].key;
+
+    for (i = 0; i < BIND_MAX; i++) slot[i] = UNBOUND;
+    for (item = value; item; item = next) {
+        char *end;
+        int code;
+        next = strchr(item, ',');
+        if (next) *next++ = 0;
+        while (*item == ' ' || *item == '\t') item++;
+        for (end = item + strlen(item); end > item && (end[-1] == ' ' || end[-1] == '\t'); end--) {}
+        *end = 0;
+        if (!*item) continue;
+        if (is_pad) {
+            code = button_from_name(item);
+        } else {
+            code = SDL_GetScancodeFromName(item);
+            if (code == SDL_SCANCODE_UNKNOWN) code = UNBOUND;
+        }
+        if (code == UNBOUND) port_log("options: %s: there is no '%s'", name, item);
+        else if (n == BIND_MAX) port_log("options: %s takes only %d", name, BIND_MAX);
+        else slot[n++] = code;
+    }
+    return 1;
+}
+
 static unsigned pad_from_controller(void) {
     unsigned b = 0;
+    int i, n;
     SDL_GameController *c = s_controller;
     if (!c) {
         return 0;
     }
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_UP))    b |= PAD_UP;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_DOWN))  b |= PAD_DOWN;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_LEFT))  b |= PAD_LEFT;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)) b |= PAD_RIGHT;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_START))      b |= PAD_START;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_BACK))       b |= PAD_SELECT;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_A))          b |= PAD_CROSS;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_B))          b |= PAD_CIRCLE;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_X))          b |= PAD_SQUARE;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_Y))          b |= PAD_TRI;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_LEFTSHOULDER))  b |= PAD_L1;
-    if (SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) b |= PAD_R1;
-    /* Triggers are analog; treat past-halfway as L2/R2. */
-    if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERLEFT)  > 0x4000) b |= PAD_L2;
-    if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 0x4000) b |= PAD_R2;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) {
+            int code = s_bind[i].pad[n];
+            int down;
+            if (code == UNBOUND) continue;
+            if (code & AXIS_BIT) {      /* triggers are analog: past halfway counts */
+                down = SDL_GameControllerGetAxis(c, (SDL_GameControllerAxis)(code & ~AXIS_BIT)) > 0x4000;
+            } else {
+                down = SDL_GameControllerGetButton(c, (SDL_GameControllerButton)code);
+            }
+            if (down) b |= s_bind[i].mask;
+        }
+    }
     /* Left stick as a d-pad fallback. */
     if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTX) < -0x4000) b |= PAD_LEFT;
     if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTX) >  0x4000) b |= PAD_RIGHT;
@@ -101,22 +209,80 @@ static unsigned pad_from_controller(void) {
 static unsigned pad_from_keyboard(void) {
     const Uint8 *k = SDL_GetKeyboardState(NULL);
     unsigned b = 0;
-    if (k[SDL_SCANCODE_UP]     || k[SDL_SCANCODE_W]) b |= PAD_UP;
-    if (k[SDL_SCANCODE_DOWN]   || k[SDL_SCANCODE_S]) b |= PAD_DOWN;
-    if (k[SDL_SCANCODE_LEFT]   || k[SDL_SCANCODE_A]) b |= PAD_LEFT;
-    if (k[SDL_SCANCODE_RIGHT]  || k[SDL_SCANCODE_D]) b |= PAD_RIGHT;
-    if (k[SDL_SCANCODE_RETURN]) b |= PAD_START;
-    if (k[SDL_SCANCODE_RSHIFT] || k[SDL_SCANCODE_TAB]) b |= PAD_SELECT;
-    if (k[SDL_SCANCODE_SPACE]  || k[SDL_SCANCODE_K]) b |= PAD_CROSS;   /* jump */
-    if (k[SDL_SCANCODE_LSHIFT] || k[SDL_SCANCODE_J]) b |= PAD_SQUARE;  /* run/fire */
-    if (k[SDL_SCANCODE_LCTRL]  || k[SDL_SCANCODE_L]) b |= PAD_CIRCLE;  /* action */
-    if (k[SDL_SCANCODE_I])      b |= PAD_TRI;
-    if (k[SDL_SCANCODE_Q])      b |= PAD_L1;
-    if (k[SDL_SCANCODE_E])      b |= PAD_R1;
-    if (k[SDL_SCANCODE_1])      b |= PAD_L2;
-    if (k[SDL_SCANCODE_3])      b |= PAD_R2;
+    int i, n;
+    /* Alt+Enter and Alt+Tab are for the window, not for Start and Select. */
+    if (SDL_GetModState() & KMOD_ALT) return 0;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) {
+            if (s_bind[i].key[n] != UNBOUND && k[s_bind[i].key[n]]) b |= s_bind[i].mask;
+        }
+    }
     return b;
 }
+
+/* ---- quick keys ------------------------------------------------------------ */
+static int s_pause_key;         /* frozen by the player */
+static int s_unfocused;         /* frozen because another window has the focus */
+static int s_redraw;
+
+static void apply_pause(void) {
+    int paused = port_pad_paused();
+    port_spu_set_paused(paused);
+    port_window_show_paused(paused);
+}
+
+static void change_volume(int by) {
+    int v = g_host_options.volume + by;
+    g_host_options.volume = v < 0 ? 0 : v > 100 ? 100 : v;
+    port_spu_set_volume(g_host_options.volume);
+    host_options_changed();
+    port_log("volume %d", g_host_options.volume);
+}
+
+static void quick_key(const SDL_KeyboardEvent *key) {
+    int alt = (key->keysym.mod & KMOD_ALT) != 0;
+    int ctrl = (key->keysym.mod & KMOD_CTRL) != 0;
+
+    switch (key->keysym.sym) {      /* these two repeat while held */
+    case SDLK_MINUS:  change_volume(-5); return;
+    case SDLK_EQUALS: change_volume(5);  return;
+    }
+    if (key->repeat) return;
+    switch (key->keysym.sym) {
+    case SDLK_q:      if (ctrl) s_quit = 1; break;
+    case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
+    case SDLK_F11:    port_window_toggle_fullscreen(); break;
+    case SDLK_F12:    port_gpu_request_screenshot(); s_redraw = 1; break;
+    case SDLK_PAUSE:
+    case SDLK_p:      s_pause_key = !s_pause_key; apply_pause(); break;
+    }
+}
+
+static void open_controller(int device) {
+    s_controller = SDL_GameControllerOpen(device);
+    if (s_controller) port_log("pad: gamepad = %s", SDL_GameControllerName(s_controller));
+}
+
+int port_pad_fast_forward(void) {
+    return SDL_GetKeyboardState(NULL)[SDL_SCANCODE_BACKSPACE];
+}
+
+int port_pad_paused(void) {
+    return s_pause_key || s_unfocused;
+}
+
+int port_pad_take_redraw(void) {
+    int r = s_redraw;
+    s_redraw = 0;
+    return r;
+}
+#else
+const char *port_pad_binding_name(int i) { (void)i; return NULL; }
+int  port_pad_bind(const char *name, char *value) { (void)name; (void)value; return 0; }
+void port_pad_binding_text(int i, char *buf, int size) { (void)i; (void)size; buf[0] = 0; }
+int  port_pad_fast_forward(void) { return 0; }
+int  port_pad_paused(void) { return 0; }
+int  port_pad_take_redraw(void) { return 0; }
 #endif
 
 void port_pad_poll(void) {
@@ -128,13 +294,43 @@ void port_pad_poll(void) {
             s_quit = 1;
             break;
         case SDL_KEYDOWN:
-            if (ev.key.keysym.sym == SDLK_ESCAPE) {
-                s_quit = 1;
+            quick_key(&ev.key);
+            break;
+        case SDL_WINDOWEVENT:
+            switch (ev.window.event) {
+            case SDL_WINDOWEVENT_FOCUS_LOST:
+                if (g_host_options.pause_unfocused && !host_options_scripted()) {
+                    s_unfocused = 1;
+                    apply_pause();
+                }
+                break;
+            case SDL_WINDOWEVENT_FOCUS_GAINED:
+                if (s_unfocused) {
+                    s_unfocused = 0;
+                    apply_pause();
+                }
+                break;
+            case SDL_WINDOWEVENT_EXPOSED:
+            case SDL_WINDOWEVENT_SIZE_CHANGED:
+                s_redraw = 1;
+                break;
             }
             break;
         case SDL_CONTROLLERDEVICEADDED:
             if (!s_controller && SDL_IsGameController(ev.cdevice.which)) {
-                s_controller = SDL_GameControllerOpen(ev.cdevice.which);
+                open_controller(ev.cdevice.which);
+            }
+            break;
+        case SDL_CONTROLLERDEVICEREMOVED:
+            if (s_controller && ev.cdevice.which ==
+                SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(s_controller))) {
+                int i;
+                port_log("pad: gamepad disconnected");
+                SDL_GameControllerClose(s_controller);
+                s_controller = NULL;
+                for (i = 0; i < SDL_NumJoysticks() && !s_controller; i++) {
+                    if (SDL_IsGameController(i)) open_controller(i);
+                }
             }
             break;
         default:

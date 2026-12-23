@@ -28,6 +28,37 @@ PORT_GPU_SELFTEST=1 PORT_MAX_FRAMES=3 ./build-linux-debug/skullmonkeys  # draw a
 SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # override disc
 ```
 
+## Playing
+
+Start it from the repo root, or name the game data with `SKULLMONKEYS_BLB`.
+
+| Key | |
+|---|---|
+| Arrows or WASD | move |
+| Space / Left Shift / Left Ctrl | Cross (jump) / Square (run) / Circle |
+| Enter or Escape | Start |
+| F11 or Alt+Enter | fullscreen |
+| P or Pause | freeze the port (the game's own pause is Start) |
+| Backspace, held | fast-forward, up to 4x |
+| - and = | volume |
+| F12 | screenshot, saved beside the settings file |
+| Ctrl+Q | quit |
+
+A controller works too, and can be plugged in at any time. The game also freezes
+while another window has the focus.
+
+The settings and all button bindings are in `skullmonkeys.ini`, which the first
+run writes (on Linux in `~/.local/share/skullmonkeys/`; the log prints the path).
+`PORT_CONFIG=path` uses another file. Quick keys that a binding also uses do both.
+
+A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
+`PORT_TRACE_*`) reads no settings unless `PORT_CONFIG` names a file, and never
+freezes for a lost focus, so that it gives the
+same result everywhere. None of the settings may change what the game computes.
+
+The picture is drawn off-screen at a whole multiple of 320x240 and then scaled to
+the window: drawn at any other size, sprites and tiles show thin lines at their edges.
+
 ## Building
 
 Inside the Nix dev shell (`nix develop` / `direnv allow`), which provides the
@@ -86,6 +117,7 @@ port/
   spec/                 SPEC_PSXPC layer — hardware REPLACED on PC
     port_runtime.c      port_stub(), logging, weak port_game_main
     host_main.c         SDL window + real main(); drives the game boot
+    host_options.c      the settings file (skullmonkeys.ini)
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface
     (gpu_gl.c, gte.c, spu_sdl.c, cd_files.c, pad_sdl.c, bios.c — Phase 1)
   decomp/

@@ -14,6 +14,7 @@
  * ========================================================================== */
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "host_options.h"
 
 #include <stdlib.h>
 
@@ -21,9 +22,38 @@
 #  include <SDL2/SDL.h>
 #endif
 
-/* PAL is 50 Hz -> 20 ms/frame. The GL swap is also vsync-locked (host_main sets
- * SwapInterval 1); the delay is a floor so we don't spin on a tearing display. */
+/* PAL is 50 Hz -> 20 ms/frame. */
 #define PORT_FRAME_MS 20
+#define FAST_FORWARD  4
+
+#if defined(PORT_HAVE_SDL2)
+/* Sleep until the next frame is due. The due times are 20 ms apart whatever the
+ * frame itself took, and however long the swap waited for the monitor: a fixed
+ * sleep after the swap gave 30 frames a second on a 60 Hz display. */
+static void pace_frame(void) {
+    static Uint64 due;
+    static int was_fast;
+    Uint64 freq = SDL_GetPerformanceFrequency();
+    Uint64 now = SDL_GetPerformanceCounter();
+    int fast = port_pad_fast_forward();
+    Uint64 step = freq * PORT_FRAME_MS / 1000;
+
+    if (fast != was_fast) {
+        was_fast = fast;
+        port_gpu_set_vsync(g_host_options.vsync && !fast);
+    }
+    if (fast) step /= FAST_FORWARD;
+
+    due += step;
+    /* First frame, or far behind (a pause, a slow load): start afresh instead
+     * of rushing through the missed frames. */
+    if (now > due + freq / 10) {
+        due = now;
+        return;
+    }
+    if (due > now) SDL_Delay((Uint32)((due - now) * 1000 / freq));
+}
+#endif
 
 /* Bring up every HAL backend + the BLB heap. Returns 0 on success. */
 static int port_hal_bringup(void) {
@@ -58,7 +88,7 @@ static void port_hal_harness(unsigned frame_cap) {
         port_bios_advance_frame();
         if (frame_cap && port_bios_vblank_count() >= frame_cap) break;
 #if defined(PORT_HAVE_SDL2)
-        SDL_Delay(PORT_FRAME_MS);
+        pace_frame();
 #endif
     }
 }
@@ -83,6 +113,13 @@ void port_game_main(void) {
     for (;;) {
         port_pad_poll();
         if (port_pad_quit_requested()) break;
+#if defined(PORT_HAVE_SDL2)
+        if (port_pad_paused()) {
+            if (port_pad_take_redraw()) port_gpu_redraw();
+            SDL_Delay(PORT_FRAME_MS);
+            continue;
+        }
+#endif
 
         port_gpu_begin_frame();
         port_game_boot_frame();     /* one game frame (may abort until converted) */
@@ -97,7 +134,7 @@ void port_game_main(void) {
         port_bios_advance_frame();
         if (frame_cap && port_bios_vblank_count() >= frame_cap) break;
 #if defined(PORT_HAVE_SDL2)
-        SDL_Delay(PORT_FRAME_MS);
+        pace_frame();
 #endif
     }
 

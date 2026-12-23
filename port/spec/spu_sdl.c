@@ -26,6 +26,7 @@
  * strong definitions; the weak aborting stubs in hal_stubs.c are shadowed.
  * ========================================================================== */
 #include "psyq_pc.h"
+#include "host_options.h"
 #include "port_runtime.h"
 #include "port_hal.h"
 
@@ -64,6 +65,7 @@ static unsigned char s_spu_ram[SPU_RAM_SIZE];
 static unsigned int  s_xfer_addr;
 static short         s_cd_vol_l, s_cd_vol_r;
 static int           s_master_vol = 0x3FFF;
+static int           s_host_vol = 100;      /* the player's volume, 0..100 */
 
 /* PORT_AUDIO_DUMP=path.wav records the mixed output, so the audio path can be
  * verified without a speaker (and the result listened to later). */
@@ -224,6 +226,12 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
         }
     }
 
+    if (s_host_vol != 100) {
+        for (i = 0; i < frames * 2; i++) {
+            out[i] = (short)(out[i] * s_host_vol / 100);
+        }
+    }
+
     if (s_dump) {
         fwrite(stream, 1, (size_t)len, s_dump);
         s_dump_bytes += (unsigned int)len;
@@ -238,6 +246,7 @@ int port_spu_init(void) {
     }
     memset(s_spu_ram, 0, sizeof(s_spu_ram));
     s_xfer_addr = 0;
+    s_host_vol = g_host_options.volume;
     spu_dump_open();
 
 #if defined(PORT_HAVE_SDL2)
@@ -265,6 +274,18 @@ int port_spu_init(void) {
     }
 #endif
     return 0;
+}
+
+void port_spu_set_volume(int percent) {
+    s_host_vol = percent;
+}
+
+void port_spu_set_paused(int paused) {
+#if defined(PORT_HAVE_SDL2)
+    if (s_dev) SDL_PauseAudioDevice(s_dev, paused);
+#else
+    (void)paused;
+#endif
 }
 
 void port_spu_shutdown(void) {
