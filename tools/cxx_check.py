@@ -19,6 +19,10 @@ import cxx_symbols
 
 ROOT = cxx_symbols.ROOT
 TOOLS = 'mipsel-unknown-linux-gnu-'
+# Only cxx_toolchains.py changes these, to see what other tools make of the source.
+COMPILER = os.environ.get('CXX_COMPILER', 'gcc-2.7.2-psx')
+LEVEL = os.environ.get('CXX_LEVEL', '-O3')
+ASPSX = os.environ.get('CXX_ASPSX_VERSION', '2.79')
 SLOT = {'.text': r"c\('(\w+)', '%s'\)", '.rodata': r"subsegment\('(\w+)', '\.rodata', '%s'\)",
         '.data': r"dotdata\('(\w+)', '%s'\)", '.sdata': r"dotsdata\('(\w+)', '%s'\)"}
 
@@ -46,9 +50,9 @@ def addresses():
 
 def compile_unit(unit, source, tmp):
     run('cpp', '-x', 'c++', '-P', '-Isrc/cxx', '-Iinclude', source, '-o', f'{tmp}/a.ii')
-    run('tools/gcc-2.7.2-psx/cc1plus', '-quiet', '-O3', '-G8', '-fno-builtin', '-mno-abicalls', '-mcpu=3000',
+    run(f'tools/{COMPILER}/cc1plus', '-quiet', LEVEL, '-G8', '-fno-builtin', '-mno-abicalls', '-mcpu=3000',
         f'{tmp}/a.ii', '-o', f'{tmp}/a.s')
-    for step, args in (('m.s', ('tools/maspsx/maspsx.py', '--aspsx-version=2.79', '-G8', '--expand-div', f'{tmp}/a.s')),
+    for step, args in (('m.s', ('tools/maspsx/maspsx.py', f'--aspsx-version={ASPSX}', '-G8', '--expand-div', f'{tmp}/a.s')),
                        ('w.s', ('tools/cxx_rename.py', unit, f'{tmp}/m.s'))):
         with open(f'{tmp}/{step}', 'w') as f:
             f.write(run(sys.executable, *args))

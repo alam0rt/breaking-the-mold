@@ -511,7 +511,7 @@ RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platfor
     SetEvent((EventFn)&RingPlatform::OnEvent);
     SetRender((TickFn)&RingPlatform::Move);
     index = i;
-    *(volatile s16 *)&count = 32;           /* the original reads it back */
+    count = 32;
     points = ringPoints;
     home.x = x;
     home.y = y;
@@ -519,7 +519,7 @@ RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platfor
     done = 0;
     centre = c;
     rider = 0;
-    along = (index % 3) * (*(s16 *)&count * rate / 3);
+    along = (index % 3) * (count * rate / 3);
 }
 void RingPlatform::Tick() {
     Platform::Tick();

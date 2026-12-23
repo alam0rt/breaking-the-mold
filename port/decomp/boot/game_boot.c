@@ -181,7 +181,10 @@ void port_game_boot_init(void) {
         const char *lv = getenv("PORT_LEVEL");
         const char *st = getenv("PORT_STAGE");
         if (lv && *lv) ((u8 *)PLAYER_STATE_DATA)[0] = (u8)strtol(lv, NULL, 0);
-        if (st && *st) ((u8 *)PLAYER_STATE_DATA)[1] = (u8)strtol(st, NULL, 0);
+        if (st && *st) {
+            u8 stage = (u8)strtol(st, NULL, 0);
+            ((u8 *)PLAYER_STATE_DATA)[1] = stage ? stage : 1;   /* stages count from 1 */
+        }
     }
 
     GameState_Start(g_GameStateBase, g_pInputStateA);

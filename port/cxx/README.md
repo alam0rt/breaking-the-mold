@@ -41,7 +41,7 @@ vtable written out, and an `@symbol` line in a comment for each compiler name.
 | `Entity_LoadFrame`, `World_SendAt`, `World_SendInBox`, `PathEntity_MakeStrip` | Guards for null or bad pointers that are harmless on the PlayStation |
 | `SpriteContext_dtor`, `GameState_Start`, `World_LoadHeader` | Call the port's own hooks |
 | `gfx/render_core.c`, `sound/`, `gamecd/`, `lvlload/movie_stub.c`, `hud/Pad_Update.c` | Replace console hardware: screen, sound, CD, movies, pads |
-| `vram/vram_alloc.c` | Not compared with the C++ yet |
+| `vram/vram_alloc.c` | Hands out texture space its own way: the original's packing leaves room for the PlayStation's two screen buffers |
 | `WarpedGrid_Draw` | Framebuffer offset differs |
 | `tilemap_scroll`, `SmallGrid_Draw`, `MidGrid_Draw` | Output differed; probably the 24-bit ordering table links, not studied one by one |
 | `tilemap_prims` | The `MidGrid` constructor relies on two stack arrays being adjacent |

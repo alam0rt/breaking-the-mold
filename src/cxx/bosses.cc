@@ -1220,18 +1220,7 @@ void JoeHeadJoe::Walk() {
     hurt = 0;
     if (flipX) dx = 0x30;
     if (TileAt(x + dx, y + 8) != 0x65) {
-        if (!TurnToPlayer()) {
-            walking = 0;
-            wait = 40;
-            if (ball == 0) wait = 70;
-            if (g_pPlayerState->bossHP >= 2) wait += 30;
-            if (g_pPlayerState->bossHP) wait += 20;
-            SetTick((TickFn)&JoeHeadJoe::IdleTick);
-            SetEvent((EventFn)&JoeHeadJoe::OnEvent);
-            SetSprite(SPR_BOSS_JOEHEAD_IDLE_1, 1);
-            do { voice = Play(FX_BOSS_HEAD_IDLE_01); } while (0);
-            SetOnExit((TickFn)&JoeHeadJoe::IdleVoiceOver);
-        }
+        Idle();
     } else {
         SetTick((TickFn)&JoeHeadJoe::Tick);
         SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);

@@ -108,6 +108,59 @@ that, the debug menu's strings, the film names and `"%s"` turned out to be ordin
 string literals, and the counter for the menu backgrounds a `static` inside
 `GameState::LoadLevel`: that is the order they have in the ROM.
 
+### Compiler
+
+`tools/cxx_toolchains.py` compiles all 30 files with every C++ compiler in `tools/`
+and counts what matches the ROM. On 2026-12-24, of 1,843 functions:
+
+| Compiler | Level | ASPSX | Files | Functions |
+|---|---|---|---|---|
+| **gcc 2.7.2, PlayStation build** | `-O3` | 2.56, 2.67, 2.77, 2.79 | **30** | **1,843** |
+| same | `-O3` | 2.81, 2.86 | 23 | 1,634 |
+| same | `-O3` | 2.34 | 2 | 712 |
+| same | `-O2` | 2.79 | 10 | 1,095 |
+| gcc 2.7.2 to 2.7.2.3, plain | `-O3` | 2.79 | 4 | 1,418 |
+| gcc 2.7.1 | `-O3` | 2.79 | 4 | 896 |
+| gcc 2.7.0 | `-O3` | 2.79 | 2 | 866 |
+| gcc 2.6.3, PlayStation build | `-O3` | 2.79 | 0 | 229 |
+| gcc 2.8.x and later | `-O3` | 2.79 | 0 | 330 or fewer |
+
+A low count partly shows that the source was written against 2.7.2: older compilers
+reject some of it. But nothing else we have reproduces the game, and 2.7.2 does so
+completely.
+
+### What an original build would still need
+
+What we build with imitates the original tools; none of them is the original program.
+
+| Step | Original | We use | State |
+|---|---|---|---|
+| C++ compiler | `CC1PLPSX.EXE`, gcc 2.7.2 by SN Systems | the same version rebuilt for Linux (decompals) | Missing. Only the C compiler of PSY-Q 4.0, `CC1PSX.EXE` 2.7.2.SN32.3.7, has turned up |
+| Assembler | ASPSX 2.56 to 2.79 | `maspsx`, `cxx_rename.py`, GNU `as` | Missing for our purposes; the version is only known as a range |
+| Libraries | PSY-Q 4.0, May 1997 ([survey](../compiler-quirks.md)) | the ROM's own code, partly as C | The version rests on signature packs, and on the dates in the ROM: `bios.c` 28 March 1997 |
+| Linker | PSYLINK and its control file | GNU `ld` with a script made by splat | Missing. The order of the files is known, the control file is not |
+| Names | file names, symbols | our own | Not in the ROM |
+
+So the compiler version, the level and the order are established; the exact assembler,
+the linker's control file and all names are not.
+
+### Code shared between files
+
+What several files have in common is inlined into each, which is how the headers were
+found. A function the ROM never calls, but whose body turns up elsewhere, was a small
+method or an inline ([unused-functions.md](unused-functions.md) lists them by address).
+
+| Header | Shared by | Evidence |
+|---|---|---|
+| `entity.hh` | every file with entities | the destructor chain is repeated in each derived class; `Unscale` and `Rescale` appear inline in the player, enemies, pickups, objects, shots, Runn and Soar |
+| `enemy.hh` | enemies, bosses | `TakeEvent`, `StandOnFloor`, `Puff` inline in most `OnEvent`s |
+| `vehicle.hh` | Glide, Soar, Runn, Finn, gamestate | one base class; each file has its own copies of its small setters |
+| `drawable.hh`, `layers.hh` | drawable, entity, world | three equal sets of layer setters at `800200E8`, one for each layer class |
+
+Private copies are the other sign: a virtual or inline method that could not be inlined
+is emitted again in each file that needs it, so equal copies at the end of two files mean
+one header and two files.
+
 ### The game was built with `-O3`
 
 `-O3` also inlines small functions that are not marked `inline`. The C++ files in

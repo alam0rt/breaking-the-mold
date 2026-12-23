@@ -226,21 +226,6 @@ void SpriteContext::UploadPalette(void *palette) {
 }
 
 static inline void Queue(DrOffset &o) { ADD(&o); }
-static inline void Queue(MidGrid *const g) {
-    s32 b = SCREEN->buffer;
-    u16 xy[2];
-    xy[0] = 0;
-    xy[1] = b << 8;
-    SetDrawOffset(&g->reset[b], xy);
-    Queue(g->reset[b]);
-    AddPrims(SCREEN->frame->ot, g->first[b], g->last[b]);
-    if (g->drawX < 0) xy[0] = g->drawX - 0x8000;
-    else xy[0] = g->drawX;
-    if (g->drawY + (b << 8) < 0) xy[1] = g->drawY + ((b << 8) - 0x8000);
-    else xy[1] = g->drawY + (b << 8);
-    SetDrawOffset(&g->move[b], xy);
-    Queue(g->move[b]);
-}
 
 /* Queues chains start .. start + n - 1, as far as the layer has them. */
 static inline void Add(SmallGrid *const g, u8 b, s16 start, s16 n, s16 first, s16 count) {
@@ -596,7 +581,21 @@ void MidGrid::Draw() {
         if (-drawY >> 4 >= area.t + area.b) return;
         if (-drawY + SCREEN->h - 1 >> 4 < area.t) return;
     }
-    do { Queue(this); } while (0);
+    u8 b = Buffer();
+    u16 xy[2];
+    xy[0] = 0;
+    s32 top = b << 8;
+    xy[1] = top;
+    SetDrawOffset(&reset[b], xy);
+    ::Queue(reset[b]);
+    AddPrims(SCREEN->frame->ot, first[b], last[b]);
+    if (drawX < 0) xy[0] = drawX - 0x8000;
+    else xy[0] = drawX;
+    s32 base = b << 8;
+    if (drawY + base < 0) xy[1] = drawY + (base - 0x8000);
+    else xy[1] = drawY + base;
+    SetDrawOffset(&move[b], xy);
+    ::Queue(move[b]);
 }
 
 SmallGrid::SmallGrid(Color *c, s16 depthKey, TileInfo *t, u16 *m, Rect r, s16 count, s16 w, s16 h, u8 f) : Drawable(depthKey) {

@@ -123,7 +123,9 @@ void Glide::Move() {
         if (velY < 0) velY = 0;
     }
     /* The two register pins and the do-while only reproduce the original's
-     * register choice; the original source must differ from this in some way. */
+     * register choice; the original source must differ from this in some way.
+     * Nearest without them: u8 tile = f(this), where f is a static function that
+     * returns TileAt(x, y). All but 3 of the 608 instructions agree. */
     register u8 at asm("$4") = TileAt(x, y);
     u8 tile;
     do tile = at; while (0);
