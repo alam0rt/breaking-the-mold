@@ -114,6 +114,22 @@ def upscale(model, image, *, sprite):
     return Image.fromarray(np.rint(np.dstack((color, alpha)) * 255).astype('uint8'))
 
 
+def official_logo(folder):
+    """Remove the black matte at native resolution, without neural processing."""
+    with Image.open(folder / 'Logos and Font/SkullMonkeysOfficial.BMP') as source:
+        rgb = np.asarray(source.convert('RGB'), dtype=np.float32)
+    level = rgb.max(axis=2)
+    # Keep the lettering opaque inside. Estimate edge coverage from nearby
+    # foreground brightness, limiting the influence of highlights and shadows.
+    solid = Image.fromarray((level > 11).astype('uint8') * 255).filter(ImageFilter.MinFilter(5))
+    peak = Image.fromarray(level.astype('uint8')).filter(ImageFilter.MaxFilter(7))
+    coverage = (level - 6) / (np.asarray(peak).clip(45, 120) - 6)
+    # Alpha cannot be lower than the brightest channel of premultiplied RGB.
+    alpha = np.where(np.asarray(solid), 255, np.rint(255 * coverage).clip(level, 255))
+    straight = np.rint(rgb * (255 / np.maximum(1, alpha))[:, :, None])
+    return Image.fromarray(np.dstack((straight, alpha)).astype('uint8'))
+
+
 def promo_materials(folder):
     """Sample the photographed puppets, not the green screen or studio lighting."""
     with Image.open(folder / 'Characters/KLAYMEN.JPG') as photo:
@@ -208,7 +224,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--blb', type=Path, default=ROOT / 'disks/blb/GAME.BLB')
     parser.add_argument('--out', type=Path, default=ROOT / 'output/hd-poc')
-    parser.add_argument('--promo', type=Path, help='promo_cd folder: use photographed clay, shirt colour and fur')
+    parser.add_argument('--promo', type=Path, help='promo_cd folder: use photographed materials and native HD logo')
     parser.add_argument('--device', choices=('cuda', 'cpu'), default='cuda' if torch.cuda.is_available() else 'cpu')
     args = parser.parse_args()
     blb = Blb.open(args.blb)
@@ -220,6 +236,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     print(f'Real-ESRGAN x{SCALE} on {args.device} -> {out}')
     manifest = dict(scale=SCALE, frame_units='source pixels', hold_units='50 Hz ticks', sprites=[], backgrounds=[])
+    if args.promo:
+        logo = official_logo(args.promo)
+        logo.save(out / 'logo.png')
+        manifest['logo'] = dict(file='logo.png', size=logo.size, scale=1, source='SkullMonkeysOfficial.BMP')
     originals, enhanced = [], []
     for info, i, low, stp in sprites(blb):
         folder = out / 'sprites' / info['id']
