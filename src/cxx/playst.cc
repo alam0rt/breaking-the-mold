@@ -244,7 +244,7 @@ void PlayerState_IdleRandom(Player *p) {
 }
 
 void PlayerState_HideAndClearBounce(Player *p) {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     p->SetTick((TickFn)&Player::Update);
     p->SetEvent((EventFn)&Player::OnZoneTrigger);
     p->SetInput(0);
@@ -290,7 +290,7 @@ void UniverseEnemaKillAllEnemies(Player *p) {
         if (n->entity->mask & 4) n->entity->Send(EV_SHOT, 0, p);
     }
     g_pPlayerState->universeEnemas--;
-    g_pGameState->f149 = 0;
+    g_pGameState->freezeWorld = 0;
     if (!p->invuln) p->invuln = 1;
 }
 }
@@ -332,7 +332,7 @@ void SpawnPlayerColoredParticle(Player *p, u32 sprite) {
 }
 
 void PlayerStateInit_BounceJumpAnimation(Player *p) {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
     SetEntitySpriteId(p, SPR_KLAY_JUMP_NORMAL, 1); EntitySetRenderFlags(p, 1);
     SetAnimationLoopFrame(p, 0x1084280); SetAnimationSpriteCallback(p, 0x2421405);
@@ -340,7 +340,7 @@ void PlayerStateInit_BounceJumpAnimation(Player *p) {
 }
 
 void PlayerStateInit_ShootJumping(Player *p) {
-    g_pGameState->f60 = 1; p->shotY = -0x27; p->isShooting = 1; p->shotQueued = 0;
+    g_pGameState->bouncing = 1; p->shotY = -0x27; p->isShooting = 1; p->shotQueued = 0;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerCallback_ShootJumpingEventHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
     SetEntitySpriteId(p, SPR_KLAY_SHOOT_JUMPING, 1);
     p->SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
@@ -348,7 +348,7 @@ void PlayerStateInit_ShootJumping(Player *p) {
 }
 
 void PlayerStateInit_Jump(Player *p) {
-    g_pGameState->f60 = 1;
+    g_pGameState->bouncing = 1;
     if (*(u16 *)p->pInput & g_JumpButtonMask) p->maxVel = 0x38000; else p->maxVel = 0x28000;
     p->landingTimer = 0; p->bounceLock = 0; p->jumpHold = 0; p->altSpeed = 0; p->velX = 0; p->cushion = 0; p->timer13C = 0;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerBounceCallback, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)(p->plat ? &Player::PlayerCallback_IdleOnPlatform : &Player::PlayerCallback_WalkingCollisionHandler));

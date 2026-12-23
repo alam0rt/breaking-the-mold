@@ -223,8 +223,8 @@ void PlayerCallback_ClimbPoleInputHandler(Player *p) {
         }
     } else if ((p->pInput->held & 0x1000) && IsPole(p, -0x41)) EntitySetState(p, (TickFn)&PlayerInputStates::PoleUp);
     else if ((p->pInput->held & 0x4000) && IsPole(p, 1)) EntitySetState(p, (TickFn)&PlayerInputStates::PoleDown);
-    else if (p->pInput->pressed & 0x8000) g_pGameState->f62 = !p->flipX;
-    else if (p->pInput->pressed & 0x2000) g_pGameState->f62 = p->flipX;
+    else if (p->pInput->pressed & 0x8000) g_pGameState->lookBehind = !p->flipX;
+    else if (p->pInput->pressed & 0x2000) g_pGameState->lookBehind = p->flipX;
 }
 
 void PlayerCallback_RunFastInputHandler(Player *p) {

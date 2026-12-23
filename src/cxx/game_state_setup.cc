@@ -15,13 +15,13 @@ struct StateTail { u8 p00[0x12C]; u32 magic; u8 p130; };
 void LoadBLBHeader(GameState *gs) {
     InitSPUDefaults();
     g_pGameState = gs;
-    gs->f114 = 0;
+    gs->paletteGroupCount = 0;
     ((StateTail *)gs)->p130 = 0;
     gs->worldScale = 0x10000;
     gs->defs = 0;
-    gs->f104 = 0;
+    gs->tileCount = 0;
     gs->tiles = 0;
-    gs->f110 = 0;
+    gs->paletteGroups = 0;
     gs->look.x = 0;
     gs->look.y = 0;
     ((StateTail *)gs)->magic = 0x1234567;

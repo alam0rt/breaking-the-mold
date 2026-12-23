@@ -164,7 +164,7 @@ void MonkeyMageState_HitRecover(Mage *e) {
     SetAnimationFrameIndex(e, 8);
 }
 void MonkeyMageState_DeathEnd(Mage *e) {
-    g_pGameState->f148 = e->level;
+    g_pGameState->nextLevel = e->level;
     e->ctx->visible = 0;
     SetAnimationActive(e, 0);
     e->SetTick((TickFn)&Mage::Tick);
@@ -283,7 +283,7 @@ void GlennYntis::AttackC() {
     loops = 0;
 }
 extern "C" void GlennYntisVictoryCallback(GlennYntis *e) {
-    g_pGameState->f148 = e->level;
+    g_pGameState->nextLevel = e->level;
     e->ctx->visible = 0;
     SetAnimationActive(e, 0);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
@@ -387,7 +387,7 @@ extern "C" void ShrineyGuardReadyAttackState(Guard *e) {
     e->SetQueued((TickFn)&Guard::Choose);
 }
 extern "C" void ShrineyGuardDeathCallback(Guard *e) {
-    g_pGameState->f148 = e->level;
+    g_pGameState->nextLevel = e->level;
     e->gone = 1;
 }
 
@@ -461,7 +461,7 @@ extern "C" void JoeHeadJoeState_Attack2(JoeHead *e) {
 /* Joe-Head-Joe's despite the name: Klogg's voice is at 110. */
 extern "C" void KloggDeathCallback(JoeHead *e) {
     e->ctx->visible = 0;
-    g_pGameState->f148 = e->level;
+    g_pGameState->nextLevel = e->level;
     e->gone = 1;
 }
 
@@ -519,7 +519,7 @@ extern "C" void KloggState_Hit(Klogg *e) {
 /* Klogg's despite the name. */
 extern "C" void MonkeyMageDeathCallback(Klogg *e) {
     e->ctx->visible = 0;
-    g_pGameState->f148 = e->level;
+    g_pGameState->nextLevel = e->level;
 }
 
 /* Destructors with nothing of their own to do. */

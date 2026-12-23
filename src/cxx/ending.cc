@@ -48,11 +48,11 @@ void Ending::Tick() {
     }
     if (!delay) {
         if (restart) {
-            g_pGameState->f148 = 99;
+            g_pGameState->nextLevel = 99;
             if (complete) initPlayerState(g_pPlayerState);
         } else if (secret) {
             FindSaveSlotByName(g_pGameState->level, D_800A603C);
-            g_pGameState->f148 = 99;
+            g_pGameState->nextLevel = 99;
         }
     }
     EntityUpdateCallback(this);

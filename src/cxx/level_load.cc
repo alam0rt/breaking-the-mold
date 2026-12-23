@@ -230,7 +230,7 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     s32 b = GetAsset101Entry(gs->level, 1);
     if (!a && !b) b = 2;
     InitVRAMSlotTable(g_pBlbHeapBase, a, b);
-    gs->f104 = 0;
+    gs->tileCount = 0;
     gs->tiles = 0;
     gs->SetTick((TickFn)&GameState::Tick);
     gs->SetEvent((EventFn)&GameState::Event);
@@ -246,25 +246,25 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     gs->limitTop = 0;
     gs->limitRight = 0;
     gs->limitBottom = 0;
-    gs->f60 = 0;
+    gs->bouncing = 0;
     gs->camSubX = 0;
     gs->camSubY = 0;
-    gs->f61 = 0;
-    gs->f62 = 0;
-    gs->f11A = 0;
+    gs->camLow = 0;
+    gs->lookBehind = 0;
+    gs->shake = 0;
     gs->lastSeen.x = 0;
     gs->lastSeen.y = 0;
     gs->pendingRemoval = 0;
     gs->pendingDrawable = 0;
-    gs->f74 = 0;
-    gs->f78 = 0;
+    gs->zones = 0;
+    gs->zoneCount = 0;
     gs->makers = 0;
     gs->makerCount = 0;
     gs->camX = 0;
     gs->camY = 0;
     gs->frame = 0;
-    gs->f110 = 0;
-    gs->f114 = 0;
+    gs->paletteGroups = 0;
+    gs->paletteGroupCount = 0;
     gs->camFrozen = 0;
     gs->lead.x = 0;
     gs->lead.y = 0;
@@ -299,9 +299,9 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     if (stage < 98 || (stage == 99 && PeekNextPlaybackMode(gs->level) == 6)) DisplayTransitionSprite(gs);
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
-    if (gs->f14A) {
+    if (gs->worldFrozen) {
         RestoreCheckpointEntities(gs);
-        gs->f149 = 0;
+        gs->freezeWorld = 0;
     }
     if (gs->savedDefs) {
         gs->defs = gs->savedDefs;
@@ -315,12 +315,12 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->resumeMode = 0;
     gs->SetResumeTint(0x40, 0x40, 0x40);
     gs->f14B = 0;
-    gs->f146 = 0;
-    gs->f147 = 0;
-    gs->f148 = 0;
-    gs->f144 = 0;
-    gs->f145 = 0;
-    gs->f14A = 0;
+    gs->levelOver = 0;
+    gs->quit = 0;
+    gs->nextLevel = 0;
+    gs->playerDead = 0;
+    gs->noDeathFade = 0;
+    gs->worldFrozen = 0;
     gs->frame = 0;
     FreeEntityLists(gs);
     FreeAllLayerRenderSlots(D_800A595C);
@@ -334,7 +334,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         g_pPlayerState->p00[1] = GetCurrentStageIndex(gs->level);
     }
     gs->vehicleData = GetVehicleDataPtr(gs->level);
-    gs->f168 = GetTileHeaderField16(gs->level);
+    gs->pathCount = GetTileHeaderField16(gs->level);
     ClearAlternateEntitySpawnFlags(gs);
     gs->SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(gs);
@@ -491,7 +491,7 @@ extern "C" void GameModeCallback(GameState *gs) {
         else PauseGameWithFadeOut(gs);
     }
     if (!gs->paused) {
-        if (gs->f146) {
+        if (gs->levelOver) {
             if (gs->bonusLevel) {
                 SetupAndStartLevel(gs, gs->bonusTarget);
             } else if (!g_pPlayerState->lives) {
@@ -500,24 +500,24 @@ extern "C" void GameModeCallback(GameState *gs) {
             } else {
                 RespawnAfterDeath(gs);
             }
-        } else if (gs->f147) {
+        } else if (gs->quit) {
             SeekToLevelInSequence(gs->level, 0, 1, 0);
             BackToTitle(gs);
         }
-        if (gs->f148) SetupAndStartLevel(gs, gs->f148);
-        if (gs->f149 && !gs->f14A) SaveCheckpointState(gs);
-        if (!gs->f149 && gs->f14A) RestoreCheckpointEntities(gs);
-        if (gs->f144 && !gs->f145) ClearEntitiesAndFadeToBlack(gs);
+        if (gs->nextLevel) SetupAndStartLevel(gs, gs->nextLevel);
+        if (gs->freezeWorld && !gs->worldFrozen) SaveCheckpointState(gs);
+        if (!gs->freezeWorld && gs->worldFrozen) RestoreCheckpointEntities(gs);
+        if (gs->playerDead && !gs->noDeathFade) ClearEntitiesAndFadeToBlack(gs);
     }
     if (gs->demo && !gs->pad->playing) {
         gs->demo = 0;
         SeekToLevelInSequence(gs->level, 0, 1, 0);
         BackToTitle(gs);
     }
-    if (!gs->paused && !gs->f14A) {
+    if (!gs->paused && !gs->worldFrozen) {
         SpawnEntitiesAlternateSystem(gs);
         SpawnOnScreenEntities(gs);
     }
     if (!gs->frozen) EntityTickLoopWithCamera(gs);
-    if (!gs->paused && gs->f144 && !gs->f145) ClearEntitiesAndFadeToBlack(gs);
+    if (!gs->paused && gs->playerDead && !gs->noDeathFade) ClearEntitiesAndFadeToBlack(gs);
 }

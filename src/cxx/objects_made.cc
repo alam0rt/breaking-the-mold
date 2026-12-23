@@ -187,7 +187,7 @@ struct Vent : Entity {
 void Vent::Blow() {
     x -= off.x;
     y -= off.y;
-    if (spawn->type == 0x22 || spawn->type == 0x23 || spawn->type == 0x24) g_pGameState->f11A = 29;
+    if (spawn->type == 0x22 || spawn->type == 0x23 || spawn->type == 0x24) g_pGameState->shake = 29;
     if (spawn->type == 0x21) {
         odd = (odd + 1) & 1;
         if (!odd) loops = 2;
@@ -225,7 +225,7 @@ struct SwitchVent : Entity {
 };
 void SwitchVent::Blow() {
     loops = 30;
-    g_pGameState->f11A = 29;
+    g_pGameState->shake = 29;
     ctx->visible = 1;
     SetTick((TickFn)&SwitchVent::Tick);
     SetEvent((EventFn)&SwitchVent::OnEvent);

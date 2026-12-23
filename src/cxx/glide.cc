@@ -112,7 +112,7 @@ void Glide::Tick() {
 }
 
 void Glide::TickExit() {
-    if (--exitTimer == 0) g_pGameState->f148 = exitLevel;
+    if (--exitTimer == 0) g_pGameState->nextLevel = exitLevel;
     else if (!fading && exitTimer < 0x21) {
         AddToZOrderList(g_pGameState, new FadeOverlay);
         fading = 1;
@@ -341,7 +341,7 @@ void Glide::Die() {
 }
 
 void Glide::EndLevel() {
-    g_pGameState->f146 = 1;
+    g_pGameState->levelOver = 1;
     EntitySetRenderFlags(this, 0);
 }
 

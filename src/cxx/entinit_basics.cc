@@ -527,7 +527,7 @@ void SetGameStateInput(GameState *gs, Pad *pad) {
 }
 void ClearAlternateEntitySpawnFlags(GameState *gs) {
     Placement *p = (Placement *)gs->vehicleData;
-    for (s16 i = 0; i < gs->f168; i++) {
+    for (s16 i = 0; i < gs->pathCount; i++) {
         p->made = 0;
         p++;
     }

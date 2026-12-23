@@ -455,6 +455,6 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
         u8 low = EntityApplyMovementCallbacks(e, e->x + d, e->y + 0x10);
         u8 high = EntityApplyMovementCallbacks(e, e->x + d, e->y - 0xF);
         s32 edge = ((IsSolid(low) || low == 0x65) && !(IsSolid(mid) || mid == 0x65)) || ((IsSolid(mid) || mid == 0x65) && !(IsSolid(high) || high == 0x65));
-        if (edge) g_pGameState->f60 = 0;
+        if (edge) g_pGameState->bouncing = 0;
     }
 }

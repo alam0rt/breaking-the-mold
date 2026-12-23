@@ -394,7 +394,7 @@ void OptionsMenu::Tick() {
     if (pad->held) idleFrames = 0;
     else if (page == 1 && ++idleFrames > 1800 && demoCount) {
         SeekToLevelInSequence(g_pGameState->level, demos[D_800A6043], 1, 0);
-        g_pGameState->f148 = 99;
+        g_pGameState->nextLevel = 99;
         g_pGameState->demo = 1;
         if (++D_800A6043 >= demoCount) D_800A6043 = 0;
     }

@@ -118,7 +118,7 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
         GetEntityScreenBounds(from, &theirs);
         GetEntityScreenBounds(p, &mine);
         if (always || (!harmful && theirs.b - mine.b >= 2)) {
-            if (p->velY > 0) g_pGameState->f11A = 0x14;
+            if (p->velY > 0) g_pGameState->shake = 0x14;
             if (!always || p->velY > 0) {
                 from->Send(EV_STOMPED, 0, p);
                 p->Bounce();
@@ -169,7 +169,7 @@ extern "C" s32 PlayerEvent_ZoneTriggerHandlerV2(PlayerHits *p, u16 ev, s32 arg, 
 extern "C" s32 PlayerEntityEventHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     if (ev == EV_HURT && arg != 2 && !p->invuln) {
-        g_pGameState->f62 = 0;
+        g_pGameState->lookBehind = 0;
         if (p->p140) {
             RemoveEntityFromAllLists(g_pGameState, p->p140);
             p->p140 = 0;
@@ -457,11 +457,11 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
     Debris *piece;
     switch (ev) {
     case EV_ANIM_END:
-        if (--p->p158 == 0) g_pGameState->f146 = 1;
+        if (--p->p158 == 0) g_pGameState->levelOver = 1;
         break;
     case EV_ANIM_CUE:
         if (arg == FX_KLAY_DIE_EXPLODE) {
-            g_pGameState->f11A = 29;
+            g_pGameState->shake = 29;
             for (s16 i = 0; i < 2; i++) {
                 SHED(SPR_KLAY_EXPLODE_PIECE_01, );
                 SHED(SPR_KLAY_EXPLODE_PIECE_02, );

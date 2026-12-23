@@ -34,7 +34,7 @@ void GameState::Start(Pad *p) {
     frameStep = 0;
     frozen = 0;
     bossPlayer = 0;
-    f18D = 0;
+    addPlayer = 0;
     resumed = 0;
     resumeMode = 0;
     SetResumeTint(0x40, 0x40, 0x40);
@@ -43,13 +43,13 @@ void GameState::Start(Pad *p) {
     f14B = 0;
     savedDefs = 0;
     f134 = 0;
-    f144 = 0;
-    f145 = 0;
-    f146 = 0;
-    f147 = 0;
-    f148 = 0;
-    f149 = 0;
-    f14A = 0;
+    playerDead = 0;
+    noDeathFade = 0;
+    levelOver = 0;
+    quit = 0;
+    nextLevel = 0;
+    freezeWorld = 0;
+    worldFrozen = 0;
     paused = 0;
     unpauseAtZero = 0;
     demo = 0;
@@ -59,7 +59,7 @@ void GameState::Start(Pad *p) {
     SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(this);
     vehicleData = GetVehicleDataPtr(level);
-    f168 = GetTileHeaderField16(level);
+    pathCount = GetTileHeaderField16(level);
     ClearAlternateEntitySpawnFlags(this);
     makers = D_8009D5F8;
     makerCount = 121;

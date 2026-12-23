@@ -155,7 +155,7 @@ typedef PlayerBasics PB;
 
 extern "C" {
 void PlayerClearClimbPoleTackOn(PB *p) {
-    g_pGameState->f62 = 0;
+    g_pGameState->lookBehind = 0;
     if (p->p140) {
         RemoveEntityFromAllLists(g_pGameState, p->p140);
         p->p140 = 0;
@@ -535,9 +535,9 @@ extern "C" void PlayerStateInit_ContinueShootStandingFromAir(PB *p) {
     p->SetQueued(P(PlayerStateInit_Idle));
     EntitySetCallback(p, P(StopShooting));
 }
-extern "C" void PlayerState_ClearBounceFlag(PB *p) { g_pGameState->f60 = 0; }
+extern "C" void PlayerState_ClearBounceFlag(PB *p) { g_pGameState->bouncing = 0; }
 extern "C" void PlayerState_ClearBounceAndShooting(PB *p) {
-    g_pGameState->f60 = 0;
+    g_pGameState->bouncing = 0;
     p->isShooting = 0;
 }
 extern "C" void PlayerStateInit_ShootStanding(PB *p) {
@@ -569,7 +569,7 @@ void PlayerBasics::StopShooting() { isShooting = 0; }
 void PlayerBasics::ExitDone() {
     SetAnimationTargetFrameIndex(this, frame);
     EntitySetRenderFlags(this, 0);
-    g_pGameState->f144 = 1;
+    g_pGameState->playerDead = 1;
     p159 = 1;
 }
 extern "C" void PlayerStateInit_DuckDown(PB *p) {
@@ -691,7 +691,7 @@ void PlayerBasics::Phoenix() {
     SetQueued(P(PlayerStateInit_Idle));
 }
 extern "C" void PlayerState_PhartHeadComplete(PB *p) {
-    g_pGameState->f149 = 0;
+    g_pGameState->freezeWorld = 0;
     if (!p->invuln) p->invuln = 1;
 }
 extern "C" void PlayerStateInit_SuperWillieLand(PB *p) {
@@ -704,13 +704,13 @@ void PlayerBasics::WillieRecover() {
     SetQueued(P(PlayerStateInit_Idle));
 }
 void PlayerBasics::WillieDone() {
-    g_pGameState->f149 = 0;
+    g_pGameState->freezeWorld = 0;
     if (!invuln) invuln = 1;
 }
 extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
     ClearEntityStateFlag((Follower *)p->bird);
     p->drifting = 1;
-    g_pGameState->f60 = 0;
+    g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x10;
     p->SetState(P(PlayerState_CooldownTick), EV(PlayerEntityCollisionHandler), P(PlayerCallback_JumpInputAndCounters), P(PlayerCallback_FallingPhysicsMain), SPR_KLAY_FLIGHTY_FLOAT);
@@ -719,7 +719,7 @@ extern "C" void PlayerStateInit_ChuteFloat(PB *p) {
 void PlayerBasics::NormalHitbox() {
     SetEntityStateFlagWithValue((Follower *)bird, 0);
     drifting = 0;
-    g_pGameState->f60 = 0;
+    g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x30;
 }

@@ -36,8 +36,8 @@ extern "C" void UpdateCameraPositionSmooth(GameState *gs) {
     if (!gs->player || gs->camFrozen) return;
     s16 ahead = gs->lookAhead;
     if (gs->player->flipX == 1) ahead = -ahead;
-    if (gs->f62) ahead = -ahead;
-    s16 down = gs->f61 ? 0x60 : 0;
+    if (gs->lookBehind) ahead = -ahead;
+    s16 down = gs->camLow ? 0x60 : 0;
     s16 toX = gs->look.x + (gs->lead.x + (gs->player->WorldX() + (s16)(ahead - 0xA0)));
     s16 toY = gs->look.y + (gs->lead.y + (gs->player->WorldY() + (s16)(down - 0x78)));
     s16 movedY = gs->player->WorldY() - gs->lastSeen.y;
@@ -79,7 +79,7 @@ extern "C" void UpdateCameraPositionSmooth(GameState *gs) {
 
     s16 dy = toY - gs->camY;
     if (dy == 0) gs->camVelY = 0;
-    else if (gs->f60 && toY >= near.t && toY <= near.b) {
+    else if (gs->bouncing && toY >= near.t && toY <= near.b) {
         if (gs->camVelY > 0) gs->camVelY = gs->camVelY + (movedY < 0 ? -0x10000 : -0x8000);
         else if (gs->camVelY < 0) gs->camVelY = gs->camVelY + (movedY > 0 ? 0x10000 : 0x8000);
     } else {
@@ -121,7 +121,7 @@ extern "C" void UpdateCameraPositionSmooth(GameState *gs) {
         if (gs->camY > gs->levelBottom - SCREEN->h - 5) gs->camY = gs->levelBottom - SCREEN->h - 5;
         if (gs->camY < 0) gs->camY = 0;
     }
-    gs->camY += D_8009B038[gs->f11A];
+    gs->camY += D_8009B038[gs->shake];
     gs->lastSeen.x = gs->player->WorldX();
     gs->lastSeen.y = gs->player->WorldY();
 }
@@ -131,8 +131,8 @@ extern "C" void SetCameraPositionDirect(GameState *gs, s16 dx, s16 dy) {
     if (gs->camFrozen) return;
     s16 ahead = gs->lookAhead;
     if (gs->player->flipX == 1) ahead = -ahead;
-    if (gs->f62) ahead = -ahead;
-    s16 down = gs->f61 ? 0x60 : 0;
+    if (gs->lookBehind) ahead = -ahead;
+    s16 down = gs->camLow ? 0x60 : 0;
     s16 x = dx + (gs->look.x + (gs->lead.x + (gs->player->WorldX() + (s16)(ahead - 0xA0))));
     s16 y = dy + (gs->look.y + (gs->lead.y + (gs->player->WorldY() + (s16)(down - 0x78))));
     gs->camX = x;
@@ -147,7 +147,7 @@ extern "C" void SetCameraPositionDirect(GameState *gs, s16 dx, s16 dy) {
         if (gs->camY > gs->levelBottom - SCREEN->h - 5) gs->camY = gs->levelBottom - SCREEN->h - 5;
         if (gs->camY < 0) gs->camY = 0;
     }
-    gs->camY += D_8009B038[gs->f11A];
+    gs->camY += D_8009B038[gs->shake];
     gs->lastSeen.x = gs->player->WorldX();
     gs->lastSeen.y = gs->player->WorldY();
 }

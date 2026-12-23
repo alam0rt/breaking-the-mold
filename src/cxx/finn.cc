@@ -117,7 +117,7 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         if (arg == FX_KLAY_DIE_EXPLODE) {
-            g_pGameState->f11A = 0x1D;
+            g_pGameState->shake = 0x1D;
             for (s16 i = 0; i < 2; i++) {
                 AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
                 AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
@@ -206,7 +206,7 @@ void Finn::Die() {
 }
 
 void Finn::EndLevel() {
-    g_pGameState->f146 = 1;
+    g_pGameState->levelOver = 1;
     SetTick(0);
     SetRender(0);
 }

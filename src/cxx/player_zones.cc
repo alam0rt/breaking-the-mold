@@ -25,7 +25,7 @@ struct PlayerZones : Player {
     }
 };
 
-static inline void SetStage(u8 v) { g_pGameState->f148 = v; }
+static inline void SetStage(u8 v) { g_pGameState->nextLevel = v; }
 extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     if (p->IsDying()) return;
     u32 zone;

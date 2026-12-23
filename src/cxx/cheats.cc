@@ -82,8 +82,8 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
             break;
         case 10: g_pPlayerState->swirlyQs = 3; break;
         case 11: g_pPlayerState->icons1970 = 3; break;
-        case 12: gs->f148 = GetCurrentStageIndex(gs->level) + 1; return 1;
-        case 13: gs->f148 = 99; return 1;
+        case 12: gs->nextLevel = GetCurrentStageIndex(gs->level) + 1; return 1;
+        case 13: gs->nextLevel = 99; return 1;
         case 14: g_GameFlags ^= 1; return 1;
         case 15: gs->frameStep = !gs->frameStep; return 1;
         case 16:
@@ -96,7 +96,7 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
             g_GameFlags ^= 2;
             g_GameFlags &= ~4;
             return 1;
-        case 19: gs->f18D = 1; return 1;
+        case 19: gs->addPlayer = 1; return 1;
         case 20:
             if (IsPlatformLevel(gs->level)) ((Player *)gs->subject)->p1B0 = 1;
             return 1;

@@ -45,7 +45,7 @@ s32 Guard::OnEvent(u16 ev, s32 arg, Entity *from) {
             pos.x = x + dx;
             pos.y = y - 0x32;
             AddEntityToSortedRenderList(g_pGameState, new SlideShot(pos.x, pos.y, !flipX));
-        } else if (arg == 0x18443181) g_pGameState->f11A = 20;
+        } else if (arg == 0x18443181) g_pGameState->shake = 20;
         else if (arg == 0x46384180) {
             g_pGameState->canPause = 0;
             AddToZOrderList(g_pGameState, new FadeOverlay);

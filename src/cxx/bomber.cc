@@ -15,7 +15,7 @@ struct Bomber : Foe {
 s32 Bomber::OnEvent(u16 ev, s32 arg, Entity *from) {
     Point pos;
     if (ev == EV_SHOT) {
-        if (g_pGameState->f149) {
+        if (g_pGameState->freezeWorld) {
             hit = 1;
             if (from == attacker) attacker = 0;
         } else {
