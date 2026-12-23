@@ -54,13 +54,13 @@ INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback); /* src/cxx/ending_basics.
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_80079dec); /* src/cxx/ending_basics.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V2); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V2); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V3); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V3); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V4); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V4); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", GetEndingEntityStateValue_80079f84); /* src/cxx/ending_basics.cc */
 
@@ -72,11 +72,11 @@ INCLUDE_ASM("build/cxx", EndingNoopCallback_80079fa0); /* src/cxx/ending_basics.
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_80079fa8); /* src/cxx/ending_basics.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V5); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_2034_V5); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_208C); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_208C); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_20AC); /* src/cxx/ending_basics.cc */
+INCLUDE_ASM("build/cxx", EndingEntityDestroyCallback_20AC); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", EndingNoopCallback_8007a0dc); /* src/cxx/ending_basics.cc */
 

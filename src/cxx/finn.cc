@@ -15,7 +15,7 @@
  * @const FinnSetTurnState     D_800A602C
  * @const FinnSetInitState     D_800A6034
  */
-#include "game.hh"
+#include "vehicle.hh"
 
 extern "C" void SendMessageToPlayer(GameState *gs, s32 a, s32 ev, s32 arg, Entity *from);
 extern "C" void CalculateEntityScreenBounds(Entity *e);
@@ -43,7 +43,9 @@ struct Finn : Entity {
     void SetInput(Pad *pad) asm("FinnSetInput");
 
 };
-extern u32 finnSprites[] asm("D_8009CAEC");
+u32 finnSprites[] asm("D_8009CAEC") = {
+    SPR_KLAY_CAR_DRIVE, 0x1B280858, 0x5A088840, 0x0AA18900, 0
+};
 
 Finn::Finn(Pad *pad, s16 px, s16 py) : Entity(finnSprites, 0x3E8, px, py) {
     driver = new Entity(0x3DA80D13, 0x3E9, px, py, 0);
@@ -131,7 +133,7 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
             pos.x = x;
             pos.y = y - 0x32;
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
-            flash->layer->blend = 3;
+            flash->ctx->blend = 3;
             AddEntityToBothLists(g_pGameState, flash);
             SendMessageToPlayer(g_pGameState, 4, 0x1019, 1, this);
         }

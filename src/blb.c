@@ -140,14 +140,11 @@ void DeferredEntityRemoval(u8 *e) {
     *(u32 *)(e + 0x38) = 0;
 }
 
-/* Drains every entity from the update list (GameState+0x1C), firing the
- * secondary destruct vtable on each followed by the same teardown that
- * DeferredEntityRemoval performs. Used at level teardown / scene switches. */
-INCLUDE_ASM("build/cxx", EntityRemoval); /* src/cxx/level_lists.cc */
+/* World::Flush runs the post-draw virtual on each entity and handles
+ * pending removals. It does not destroy the entire list. */
+INCLUDE_ASM("build/cxx", EntityRemoval); /* src/cxx/blb.cc */
 
-/* Plain (no-camera) variant of the per-frame tick driver. Iterates the
- * GameState tick list at +0x1C, fetches the tick fn at vtable+0x14 and the
- * arg-offset at vtable+0x10, and invokes tick_fn(entity + offset). */
+/* Pre-draw placement pass (EntityBase::Place), not the tick callback. */
 void EntityTickLoop(GameState *gameState) {
     EntityListNode *node;
 

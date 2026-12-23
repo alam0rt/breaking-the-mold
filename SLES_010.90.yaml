@@ -84,7 +84,23 @@
     - "rodata"
     - "playst"
   -
-    - 9556
+    - 9460
+    - ".rodata"
+    - "glide"
+  -
+    - 9524
+    - ".rodata"
+    - "soar"
+  -
+    - 9652
+    - ".rodata"
+    - "runn"
+  -
+    - 9748
+    - ".rodata"
+    - "finn"
+  -
+    - 9812
     - "rodata"
     - "soar"
   -

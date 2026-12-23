@@ -1,7 +1,6 @@
 /*
- * src/cxx/finn.cc holds this file as C++ classes (all but the private base-class
- * copies at the end) and every function matches. The functions still written in
- * C here are the ones the PC port compiles.
+ * The game links this file from src/cxx/finn.cc, which matches in full. The C
+ * functions here are only for the PC port.
  */
 #include "common.h"
 #include "functions.h"

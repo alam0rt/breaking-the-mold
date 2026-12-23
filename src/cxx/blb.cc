@@ -13,3 +13,33 @@ void RemoveFromZOrderList(PaletteGroups *z) {
     }
 }
 }
+
+extern "C" void RemoveEntityFromAllLists(World *gs, EntityBase *e);
+
+void World::ProcessRemoval() {
+    if (!pendingRemoval) return;
+    if (!pendingDrawable) {
+        RemoveEntityFromAllLists(this, pendingRemoval);
+    } else {
+        RemoveEntityFromUpdateQueue(this, pendingRemoval);
+        if (pendingDrawable != (void *)1) RemoveFromRenderList(this, pendingDrawable);
+        RemoveFromTickList(this, pendingRemoval);
+        delete pendingRemoval;
+    }
+    pendingRemoval = 0;
+    pendingDrawable = 0;
+}
+
+/* A child can request its own removal during Flush. Advance before unlinking. */
+void World::Flush() {
+    TickNode *n = ticking;
+    while (n) {
+        n->entity->Flush();
+        n = n->next;
+        ProcessRemoval();
+    }
+}
+
+void World::PlaceEntities() {
+    for (TickNode *n = ticking; n; n = n->next) n->entity->Place();
+}

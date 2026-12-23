@@ -294,6 +294,29 @@ s32 MenuLogo::OnEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 
+OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(0xB8700CA1, 0x3E8, 0, 0, 1) {
+    D_800A6045 = 0;
+    idleFrames = 0;
+    ctx->visible = 0;
+    count = 0;
+    current = 0;
+    allocSize = 0x3E8;
+    pad = p;
+    demos = levels;
+    demoCount = n;
+    SetTick((TickFn)&OptionsMenu::Tick);
+    UpdateBackground();
+    u8 page = g_pGameState->StageIndex();
+    if (page > 4) page = 1;
+    switch (page) {
+    case 2: Password(); break;
+    case 3: SoundMode(); break;
+    case 4: Options(); break;
+    case 1: Title(); break;     /* its own line: the original keeps the 1 in a register */
+    default: Title(); break;
+    }
+    if (count) items[current]->Select();
+}
 
 OptionsMenu::~OptionsMenu() {
     u8 page = g_pGameState->StageIndex();
@@ -381,3 +404,56 @@ void OptionsMenu::Tick() {
     }
 }
 
+void OptionsMenu::Input() {
+    if (!count) return;
+    if (pad->pressed & 0x4000) {
+        if (current == count - 1) {
+            items[current]->Deselect();
+            current = 0;
+            items[0]->Select();
+        } else {
+            items[current]->Deselect();
+            current++;
+            items[current]->Select();
+        }
+        PlaySoundEffect(0x646C2CC0, 0xA0, 0);
+    } else if (pad->pressed & 0x1000) {
+        if (current == 0) {
+            items[0]->Deselect();
+            current = count - 1;
+            items[current]->Select();
+        } else {
+            items[current]->Deselect();
+            current--;
+            items[current]->Select();
+        }
+        PlaySoundEffect(0x646C2CC0, 0xA0, 0);
+    }
+    if (pad->pressed & 0x8000) {
+        items[current]->Left();
+        heldFor = 0;
+    } else if (pad->held & 0x8000) {
+        if (++heldFor > 10) {
+            items[current]->Left();
+            heldFor = 0;
+        }
+    } else if (pad->pressed & 0x2000) {
+        items[current]->Right();
+        heldFor = 0;
+    } else if (pad->held & 0x2000) {
+        if (++heldFor > 10) {
+            items[current]->Right();
+            heldFor = 0;
+        }
+    }
+    if ((pad->pressed & 0x40) || (pad->pressed & 0x800)) items[current]->Confirm((pad->pressed >> 11) & 1);
+    else if (pad->pressed & 0x10) items[current]->Cancel();
+    if (pad->pressed & 0x10) items[current]->Press(2);
+    else if (pad->pressed & 0x80) items[current]->Press(1);
+    else if (pad->pressed & 0x20) items[current]->Press(3);
+    else if (pad->pressed & 0x40) items[current]->Press(0);
+    else if (pad->pressed & 0x4) items[current]->Press(4);
+    else if (pad->pressed & 0x1) items[current]->Press(5);
+    else if (pad->pressed & 0x8) items[current]->Press(6);
+    else if (pad->pressed & 0x2) items[current]->Press(7);
+}

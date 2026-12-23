@@ -458,7 +458,7 @@ SpriteEntity *InitPlayerDeathParticle(SpriteEntity *e, s32 spawnArg) {
     return e;
 }
 
-INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
+INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects_spark.cc */
 
 INCLUDE_ASM("build/cxx", InitPlayerSparkParticle); /* src/cxx/effects_spark.cc */
 

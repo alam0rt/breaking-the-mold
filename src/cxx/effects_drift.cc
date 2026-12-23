@@ -3,7 +3,6 @@
  * another effect at random.
  */
 #include "game.hh"
-extern "C" void UpdateEntityRender(Entity *e);
 
 struct Backdrop { u8 p00[0x2C]; s16 x, y; s32 parallaxX, parallaxY; };
 struct Scrolled { u8 p00[0x44]; s16 x, y; };
@@ -11,11 +10,12 @@ struct Scrolled { u8 p00[0x44]; s16 x, y; };
 struct LayerRider : Entity {
     Backdrop *layer; u8 p104[4], fixed;     /* 100, 108 */
     void Place() asm("CalculateChildEntityRenderPos");
+    void Flush() asm("EntityTick_UploadTextureWithCallback");
 };
 void LayerRider::Place() {
     box.l = 0;
     box.t = 0;
-    UpdateEntityRender(this);
+    Entity::Place();
     s16 sx, sy;
     if (layer->parallaxX == 0x10000) sx = g_pGameState->camX;
     else sx = (g_pGameState->camX * layer->parallaxX) >> 16;

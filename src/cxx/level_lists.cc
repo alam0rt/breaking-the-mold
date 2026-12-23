@@ -13,13 +13,13 @@ struct ZoneRect { Rect area; u32 kind; s32 arg; };
 struct PathDef { s32 look, path; Rect area; Point at; s32 parallaxX, parallaxY; u8 p1C[0x20]; s32 alive; };
 struct PathEntity : Entity { u8 p100[0xC]; PathEntity(PathDef *d); };
 struct DefNode { DefNode *next; SpawnDef *def; HEAP_DELETE };
-struct TickNode { TickNode *next; EntityBase *entity; HEAP_DELETE };
+struct TickLink { TickLink *next; EntityBase *entity; HEAP_DELETE };
 struct Screen { s16 w, h; u8 p04[0xA64C]; u8 *work; };
 #define SCREEN ((Screen *)g_pBlbHeapBase)
 extern "C" void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
 /* GameState as this file sees it. */
-struct World : GameState {
-    TickNode *&Ticks() { return *(TickNode **)((u8 *)this + 0x1C); }
+struct LevelLists : GameState {
+    TickLink *&Ticks() { return *(TickLink **)((u8 *)this + 0x1C); }
     DefNode *&Defs() { return *(DefNode **)((u8 *)this + 0x28); }
     /* What asked to be removed, and what draws it: 1 for nothing. */
     EntityBase *&Leaving() { return *(EntityBase **)((u8 *)this + 0x34); }
@@ -38,19 +38,19 @@ struct World : GameState {
     }
     void AddTick(EntityBase *e) {
         if (!Ticks()) {
-            TickNode *made = new TickNode;
+            TickLink *made = new TickLink;
             Ticks() = made;
             made->next = 0;
             made->entity = e;
             return;
         }
-        TickNode *n = Ticks();
-        TickNode *before = 0;
+        TickLink *n = Ticks();
+        TickLink *before = 0;
         u8 done = 0;
         s32 key = e->allocSize;
         while (n) {
             if (n->entity->allocSize >= key) {
-                TickNode *made = new TickNode;
+                TickLink *made = new TickLink;
                 if (!before) Ticks() = made;
                 else before->next = made;
                 made->next = n;
@@ -63,7 +63,7 @@ struct World : GameState {
             }
         }
         if (!done) {
-            TickNode *made = new TickNode;
+            TickLink *made = new TickLink;
             before->next = made;
             made->next = 0;
             made->entity = e;
@@ -93,7 +93,7 @@ void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from)
     }
     for (ListNode *n = gs->updateList; n; n = n->next) n->entity->Send(ev, arg, from);
 }
-void SendMessageToPlayerVariant(World *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
+void SendMessageToPlayerVariant(LevelLists *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && gs->subject) {
         gs->subject->Send(ev, arg, from);
         return;
@@ -113,8 +113,8 @@ u8 TestPointAgainstEntities(GameState *gs, s16 x, s16 y, u16 mask) {
     }
     return 0;
 }
-void EntityTickLoopWithCamera(World *gs) {
-    TickNode *n = gs->Ticks();
+void EntityTickLoopWithCamera(LevelLists *gs) {
+    TickLink *n = gs->Ticks();
     u8 moved = 0;
     while (n) {
         EntityBase *e = n->entity;
@@ -130,17 +130,7 @@ void EntityTickLoopWithCamera(World *gs) {
     if (gs->f11A) gs->f11A--;
     gs->frame++;
 }
-/* After drawing: each one uploads what changed. It may ask to be removed. */
-struct Drawn : EntityBase { virtual void Place(); virtual void Flush(); };
-void EntityRemoval(World *gs) {
-    TickNode *n = gs->Ticks();
-    while (n) {
-        ((Drawn *)n->entity)->Flush();
-        n = n->next;
-        gs->ProcessRemoval();
-    }
-}
-void CleanupDeadEntities(World *gs) {
+void CleanupDeadEntities(LevelLists *gs) {
     DefNode *before = 0;
     DefNode *n = gs->Defs();
     while (n) {
@@ -158,7 +148,7 @@ void CleanupDeadEntities(World *gs) {
         }
     }
 }
-void LoadEntitiesFromAsset501(World *gs) {
+void LoadEntitiesFromAsset501(LevelLists *gs) {
     if (gs->defs) {
         do {
         ListNode *n = gs->defs;
@@ -181,7 +171,7 @@ void LoadEntitiesFromAsset501(World *gs) {
         }
     }
 }
-void AddPreInitEntitiesToList(World *gs) {
+void AddPreInitEntitiesToList(LevelLists *gs) {
     PaletteMotion *motion = GetPaletteAnimData(gs->level);
     if (motion) {
         for (s16 i = 0; i < gs->f114; i++) {
@@ -213,8 +203,8 @@ u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *kind, s32 *arg) {
     }
     return 0;
 }
-void CleanupRespawnEntities(World *gs) {
-    TickNode *n = gs->Ticks();
+void CleanupRespawnEntities(LevelLists *gs) {
+    TickLink *n = gs->Ticks();
 again:
     if (n) {
         Entity *e = (Entity *)n->entity;

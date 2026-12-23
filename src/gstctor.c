@@ -1,28 +1,23 @@
 #include "common.h"
+
+#ifdef TARGET_PC
 #include "Game/game_state.h"
 
 extern GameState g_GameStateBase;
 extern void DestroyEntityAndFreeResources(GameState *entity, s32 flags);
 extern void InitEntityWithTableAndSprite(GameState *entity);
 
-/*
- * DestroyStaticGameState @ 0x80082E90.
- * Tears down the global GameState entity at g_GameStateBase (0x8009DC40).
- * Passes flags=2 to DestroyEntityAndFreeResources, which runs the entity's
- * destroy callbacks but does NOT free the backing memory — correct here
- * because g_GameStateBase is a statically-allocated, fixed-address struct.
- */
+/* The PC port calls these wrappers explicitly rather than running the PSX
+ * init/fini tables. Dtor flag 2 leaves the static object itself allocated. */
 void DestroyStaticGameState(void) {
     DestroyEntityAndFreeResources(&g_GameStateBase, 2);
 }
 
-/*
- * ConstructStaticGameState @ 0x80082EB8.
- * One-shot constructor for the global GameState entity at g_GameStateBase.
- * Delegates to InitEntityWithTableAndSprite, which wires up the standard
- * entity vtable/sprite-id fields (full GameState init happens later in
- * InitGameState @ 0x8007CD34). Mirrors DestroyStaticGameState above.
- */
 void ConstructStaticGameState(void) {
     InitEntityWithTableAndSprite(&g_GameStateBase);
 }
+#else
+/* cc1plus generates both wrappers from the definition of g_GameStateBase. */
+INCLUDE_ASM("build/cxx", DestroyStaticGameState); /* src/cxx/main.cc */
+INCLUDE_ASM("build/cxx", ConstructStaticGameState); /* src/cxx/main.cc */
+#endif

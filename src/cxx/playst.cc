@@ -371,6 +371,8 @@ struct Halo : MenuEntity {
     s32 p28;
     u8 done;                                /* 2C */
     void SetTick(TickFn f) { tick = f; }
+    void Place() asm("FinnRenderCallback_ProjectToScreen");
+    void Flush() asm("FinnDispatchGsEventOnFlag");
     Halo(Entity *o);
 };
 

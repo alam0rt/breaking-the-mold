@@ -477,7 +477,7 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
             pos.x = p->WorldX();
             pos.y = p->ToWorldY(p->y - 0x32);
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
-            flash->layer->blend = 3;
+            flash->ctx->blend = 3;
             AddEntityToBothLists(g_pGameState, flash);
         }
         break;

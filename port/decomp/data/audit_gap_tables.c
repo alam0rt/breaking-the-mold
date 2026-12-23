@@ -32,39 +32,6 @@ extern char UpdateEntityRender[];
 extern char UploadEntityTextureIfDirty[];
 
 /* glide (SOAR) player vtable -- installed by CreateGlidePlayerEntity */
-void *D_80011CF4[8] = {
-    0,
-    0,
-    0,
-    (void *)FinnEntityDestroyWithSoundCleanup,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_80011D14[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Simple13,
-    0,
-    (void *)FinnNoopCallback_8007050C,
-    0,
-    (void *)FinnNoopCallback_80070504
-};
-
-void *D_80011D34[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_WithSPUVoiceStopAt10c,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
 void *D_80012120[8] = {
     0,
     0,

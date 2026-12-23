@@ -18,12 +18,7 @@ u8 GetLevelAssetIndex(u8 *level, u8 i);
 u8 GetTileHeaderWorldIndex(u8 *level);
 void SpawnPlayerAndEntities(GameState *gs);
 }
-struct FrameTick : EntityBase { void Frame() asm("GameModeCallback"); };
-struct Game : GameState {
-    void SetTick(TickFn f) { tick = f; }
-    void Start(Pad *p) asm("InitGameState");
-};
-void Game::Start(Pad *p) {
+void GameState::Start(Pad *p) {
     LoadBLBHeader(g_pGameState);
     InitializeAndLoadLevel(this, 99);
     u8 world = GetCurrentLevelAssetIndex(g_pGameState->level);
@@ -61,7 +56,7 @@ void Game::Start(Pad *p) {
     bonusLevel = 0;
     bonusTarget = 0;
     pauseTimer = 0;
-    SetTick((TickFn)&FrameTick::Frame);
+    SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(this);
     vehicleData = GetVehicleDataPtr(level);
     f168 = GetTileHeaderField16(level);

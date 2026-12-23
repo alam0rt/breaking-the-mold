@@ -8,20 +8,6 @@
  * @symbol _._5Extra                EndingEntityDestroyCallback_1E74
  * @symbol _vt.6Finale             D_80011EB4
  * @symbol _._6Finale              EndingEntityDestroyCallback
- * @symbol _vt.5Prop1               D_80012034
- * @symbol _._5Prop1                EndingEntityDestroyCallback_2034
- * @symbol _vt.5Prop2               D_80012034
- * @symbol _._5Prop2                EndingEntityDestroyCallback_2034_V2
- * @symbol _vt.5Prop3               D_80012034
- * @symbol _._5Prop3                EndingEntityDestroyCallback_2034_V3
- * @symbol _vt.5Prop4               D_80012034
- * @symbol _._5Prop4                EndingEntityDestroyCallback_2034_V4
- * @symbol _vt.5Prop5               D_80012034
- * @symbol _._5Prop5                EndingEntityDestroyCallback_2034_V5
- * @symbol _vt.6Actor1              D_8001208C
- * @symbol _._6Actor1               EndingEntityDestroyCallback_208C
- * @symbol _vt.6Actor2              D_800120AC
- * @symbol _._6Actor2               EndingEntityDestroyCallback_20AC
  * @symbol _._6Entity               DestroyEntityAndFreeMemory
  * @symbol _vt.5Plain               D_800120CC
  * @symbol _._5Plain                EndingEntityDestroyCallback_20CC
@@ -98,13 +84,6 @@ void EndingCreditsFadeOutTick(Credits *e) {
 /* The destructors and leftovers, in ROM order. */
 struct Extra : Entity { ~Extra(); };
 struct Finale : Entity { ~Finale(); };
-struct Prop1 : Entity { ~Prop1(); };
-struct Prop2 : Entity { ~Prop2(); };
-struct Prop3 : Entity { ~Prop3(); };
-struct Prop4 : Entity { ~Prop4(); };
-struct Prop5 : Entity { ~Prop5(); };
-struct Actor1 : Entity { ~Actor1(); };
-struct Actor2 : Entity { ~Actor2(); };
 struct WithState : Entity { u32 value; };
 Credits::~Credits() { }
 Extra::~Extra() { }
@@ -112,18 +91,11 @@ extern "C" u32 GetEndingEntityStateValue_80079d74(WithState *e) { return e->valu
 extern "C" void SetEndingEntityStateValue_80079d80(WithState *e, u32 value) { e->value = value; }
 Finale::~Finale() { }
 extern "C" void EndingNoopCallback_80079dec(void) { }
-Prop1::~Prop1() { }
-Prop2::~Prop2() { }
-Prop3::~Prop3() { }
-Prop4::~Prop4() { }
 extern "C" u32 GetEndingEntityStateValue_80079f84(WithState *e) { return e->value; }
 extern "C" void EndingNoopCallback_80079f90(void) { }
 extern "C" void EndingNoopCallback_80079f98(void) { }
 extern "C" void EndingNoopCallback_80079fa0(void) { }
 extern "C" void EndingNoopCallback_80079fa8(void) { }
-Prop5::~Prop5() { }
-Actor1::~Actor1() { }
-Actor2::~Actor2() { }
 extern "C" void EndingNoopCallback_8007a0dc(void) { }
 extern "C" void EndingNoopCallback_8007a0e4(void) { }
 

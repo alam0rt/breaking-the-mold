@@ -27,7 +27,7 @@ INCLUDE_ASM("build/cxx", InitMenuLogoEntity); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", MenuLogoAnimEventHandler); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuEntity); /* src/cxx/options_menu.cc */
+INCLUDE_ASM("build/cxx", InitMenuEntity); /* src/cxx/menu.cc */
 
 INCLUDE_ASM("build/cxx", OptionsMenuDestroyCallback); /* src/cxx/menu.cc */
 
@@ -73,7 +73,7 @@ void DemoCountdownCallback(OptionsMenuEntity *e) {
     EntityUpdateCallback(&e->sprite.base);
 }
 
-INCLUDE_ASM("build/cxx", MenuInputHandler); /* src/cxx/menu_input.cc */
+INCLUDE_ASM("build/cxx", MenuInputHandler); /* src/cxx/menu.cc */
 
 
 /* .data island 0x8009CB00..0x8009CB7C (124B, passwd coordinate tables) migrated from asm. */

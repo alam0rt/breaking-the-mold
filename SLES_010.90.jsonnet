@@ -119,7 +119,11 @@ local bss(start, kind, vram) = {
         rodata('E2C', 'hud'),
         rodata('1E28', 'clayball'),
         rodata('2044', 'playst'),
-        rodata('2554', 'soar'),
+        subsegment('24F4', '.rodata', 'glide'),
+        subsegment('2534', '.rodata', 'soar'),
+        subsegment('25B4', '.rodata', 'runn'),
+        subsegment('2614', '.rodata', 'finn'),
+        rodata('2654', 'soar'),                // remaining menu and level tables
         rodata('2940', 'lvlload'),
         rodata('2F58', 'libc'),                // main game callbacks
         rodata('2F78', 'libs/libcd'),
@@ -212,7 +216,7 @@ local bss(start, kind, vram) = {
         data('8CA70', 'data'),         // 0x8009C270 gap (asm)
         dotdata('8CBA8', 'player'),    // 0x8009C3A8 (28B: player table grouped) -> build/src/player.o(.data)
         data('8CBC4', 'data'),         // 0x8009C3C4 gap up to finn island (asm)
-        dotdata('8D234', 'glide'),     // 0x8009CA34 (136B: rotation sprite tables, D_8009CA7C aliased)
+        dotdata('8D234', 'glide'),     // 0x8009CA34 (136B: sprite list, then heading lookup)
         dotdata('8D2BC', 'soar'),      // 0x8009CABC (32B: sprite list)
         dotdata('8D2DC', 'runn'),      // 0x8009CADC (16B: sprite list)
         dotdata('8D2EC', 'finn'),      // 0x8009CAEC (20B: sprite list)

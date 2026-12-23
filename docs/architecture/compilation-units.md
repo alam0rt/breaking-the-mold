@@ -29,7 +29,12 @@ Run `tools/analysis/tu_boundaries.py` (add `--compare` for the baselines).
 3. **The string `"END2"`.** It occurs 17 times in `.sdata`, once per file from the
    HUD on. Most copies are never used, which is what an inline function in a
    shared header leaves behind. Each copy comes before its own file's constants
-   and after the previous file's.
+   and after the previous file's. Tested: an uncalled `static inline` function
+   returning `"END2"` in `src/cxx/vehicle.hh` puts the string at the start of
+   `.sdata`, where the ROM has it.
+4. **`$gp` use.** A small variable is reached through `$gp` only in the file that
+   defines it; other files use its full address. So each `$gp` access also says
+   which file owns the variable.
 
 How strong is each one? Test 2 alone is weak on the exact address: random
 boundaries break it 11.4 times on average, but 7 of 500 random sets do not break

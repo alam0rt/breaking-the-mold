@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 1146 asm-only functions */
+/* 1151 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -165,6 +165,7 @@ __attribute__((weak)) void ClayballTickWithParticleSpawn(void) { port_stub("Clay
 __attribute__((weak)) void CleanupDeadEntities(void) { port_stub("CleanupDeadEntities"); }
 __attribute__((weak)) void CleanupRespawnEntities(void) { port_stub("CleanupRespawnEntities"); }
 __attribute__((weak)) void ClearAllLayerRenderSlots(void) { port_stub("ClearAllLayerRenderSlots"); }
+__attribute__((weak)) void ClearAllLayerRenderSlots_CrtInit(void) { port_stub("ClearAllLayerRenderSlots_CrtInit"); }
 __attribute__((weak)) void ClimbPoleTackOnTickCallback(void) { port_stub("ClimbPoleTackOnTickCallback"); }
 __attribute__((weak)) void Collectible1970IconTickCallback(void) { port_stub("Collectible1970IconTickCallback"); }
 __attribute__((weak)) void CollectibleGrowTickCallback(void) { port_stub("CollectibleGrowTickCallback"); }
@@ -179,6 +180,7 @@ __attribute__((weak)) void CollectibleTickFinnMode(void) { port_stub("Collectibl
 __attribute__((weak)) void CollectibleUniverseEnemaTickCallback(void) { port_stub("CollectibleUniverseEnemaTickCallback"); }
 __attribute__((weak)) void CollectibleYellowBirdTickCallback(void) { port_stub("CollectibleYellowBirdTickCallback"); }
 __attribute__((weak)) void CollisionCheckWrapper(void) { port_stub("CollisionCheckWrapper"); }
+__attribute__((weak)) void ConstructStaticGameState(void) { port_stub("ConstructStaticGameState"); }
 __attribute__((weak)) void CopyEntityRenderBounds(void) { port_stub("CopyEntityRenderBounds"); }
 __attribute__((weak)) void CopyTextureData(void) { port_stub("CopyTextureData"); }
 __attribute__((weak)) void CreateCameraEntity(void) { port_stub("CreateCameraEntity"); }
@@ -214,6 +216,7 @@ __attribute__((weak)) void DestroyEntityWithFlags(void) { port_stub("DestroyEnti
 __attribute__((weak)) void DestroyGridDistortionEffect(void) { port_stub("DestroyGridDistortionEffect"); }
 __attribute__((weak)) void DestroyLayerRendererObject(void) { port_stub("DestroyLayerRendererObject"); }
 __attribute__((weak)) void DestroySoundEntity(void) { port_stub("DestroySoundEntity"); }
+__attribute__((weak)) void DestroyStaticGameState(void) { port_stub("DestroyStaticGameState"); }
 __attribute__((weak)) void DestroyVRAMSlotEntity(void) { port_stub("DestroyVRAMSlotEntity"); }
 __attribute__((weak)) void DisablePAD(void) { port_stub("DisablePAD"); }
 __attribute__((weak)) void DispatchEventToCollidingEntity(void) { port_stub("DispatchEventToCollidingEntity"); }
@@ -392,6 +395,7 @@ __attribute__((weak)) void FlushCache(void) { port_stub("FlushCache"); }
 __attribute__((weak)) void FntFlush(void) { port_stub("FntFlush"); }
 __attribute__((weak)) void FntLoad(void) { port_stub("FntLoad"); }
 __attribute__((weak)) void FntOpen(void) { port_stub("FntOpen"); }
+__attribute__((weak)) void FreeAllLayerRenderSlotsWrapper(void) { port_stub("FreeAllLayerRenderSlotsWrapper"); }
 __attribute__((weak)) void FreeAndCoalesceVRAMSlot(void) { port_stub("FreeAndCoalesceVRAMSlot"); }
 __attribute__((weak)) void FreeCLUTSlot(void) { port_stub("FreeCLUTSlot"); }
 __attribute__((weak)) void FreeEntityNoTeardown_80020818(void) { port_stub("FreeEntityNoTeardown_80020818"); }
@@ -530,6 +534,7 @@ __attribute__((weak)) void InitGridDistortionEffect(void) { port_stub("InitGridD
 __attribute__((weak)) void InitGridLineEntity(void) { port_stub("InitGridLineEntity"); }
 __attribute__((weak)) void InitGridSpriteContext(void) { port_stub("InitGridSpriteContext"); }
 __attribute__((weak)) void InitHUDDigitDisplay(void) { port_stub("InitHUDDigitDisplay"); }
+__attribute__((weak)) void InitHUDEntity(void) { port_stub("InitHUDEntity"); }
 __attribute__((weak)) void InitHUDIconEntity(void) { port_stub("InitHUDIconEntity"); }
 __attribute__((weak)) void InitHUDItemEntity(void) { port_stub("InitHUDItemEntity"); }
 __attribute__((weak)) void InitHamsterCollectible(void) { port_stub("InitHamsterCollectible"); }
