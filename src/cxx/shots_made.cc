@@ -238,7 +238,7 @@ WillieShot::WillieShot(s16 px, s16 py, u8 left) : Projectile(SPR_PROJECTILE_SUPE
     pF6 = 0;
     homeX = x;
     homeY = y;
-    ctx->f37 = 0;
+    ctx->seeThrough = 0;
 }
 void WillieShot::Move() {
     if (flipX) x = homeX - D_8009BC08[step].x;

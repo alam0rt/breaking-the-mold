@@ -237,8 +237,8 @@ extern "C" void PlayerState_UpdateAttachedEntity(PB *p) {
         p->attached->x = p->x;
         p->attached->y = p->y + p->attachedYOff;
         p->attached->ctx->SetColour(p->rgb[0], p->rgb[1], p->rgb[2]);
-        if (p->phartHeadTimer) p->attached->ctx->f38 = 1;
-        else p->attached->ctx->f38 = 0;
+        if (p->phartHeadTimer) p->attached->ctx->ghost = 1;
+        else p->attached->ctx->ghost = 0;
     }
 }
 extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *from) {
@@ -769,11 +769,11 @@ void FinnSubentityUpdatePositionFromParent(Halo *h) {
 }
 void FinnRenderCallback_ProjectToScreen(Halo *h) {
     if (h->scale == 0x10000) {
-        h->star->d00 = h->x - g_pGameState->CamX();
-        h->star->d02 = h->y - CamY();
+        h->star->drawX = h->x - g_pGameState->CamX();
+        h->star->drawY = h->y - CamY();
     } else {
-        h->star->d00 = ((h->x * h->scale) >> 16) - g_pGameState->CamX();
-        h->star->d02 = ((h->y * h->scale) >> 16) - CamY();
+        h->star->drawX = ((h->x * h->scale) >> 16) - g_pGameState->CamX();
+        h->star->drawY = ((h->y * h->scale) >> 16) - CamY();
     }
     h->star->moving = 1;
 }

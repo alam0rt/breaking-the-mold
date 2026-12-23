@@ -118,7 +118,7 @@ void HurtPlayer::BackToBody() {
     p1A6 = headP1A6;
     p1A8 = headP1A8;
     SetCameraPositionDirect(g_pGameState, 0, 0);
-    ctx->f38 = 0;
+    ctx->ghost = 0;
     SetTint(savedR, savedG, savedB);
     phartHeadTimer = 0;
     LeavePlatform();

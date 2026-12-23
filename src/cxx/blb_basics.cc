@@ -387,8 +387,8 @@ void SetGameStatePlayerHitbox(Lists *w, s16 x, s16 y) {
     w->look.x = x;
     w->look.y = y;
 }
-void SetGameStateCameraFollowDirection(Lists *w, u8 dir) { w->camFollow = dir; }
-void SetGameStateCameraModeFlags(Lists *w, u8 mode) { w->camMode = mode; }
+void SetGameStateCameraFollowDirection(Lists *w, u8 dir) { w->lookBehind = dir; }
+void SetGameStateCameraModeFlags(Lists *w, u8 mode) { w->camLow = mode; }
 void SetGameStateBounceActive(Lists *w, u8 on) { w->bouncing = on; }
 Entity *GetGameStateSubject(Lists *w) { return w->subject; }
 void SetGameStateSubject(Lists *w, Entity *e) { w->subject = e; }

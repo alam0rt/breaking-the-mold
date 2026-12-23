@@ -30,7 +30,7 @@ void LayerRider::Place() {
     }
 }
 
-struct Wobble { u8 p00[0x10], colour[3], shade; u16 turn; u8 width, height, stretchX, stretchY; };
+struct Wobble { u8 p00[0x10], colour[3], shade; u16 turn; u8 patternW, patternH, stretchX, stretchY; };
 /* Drifts an effect's settings about at random, one of each group at a time. */
 struct Drifter : EntityBase {
     Wobble *effect; u8 p20[4], shape, look; s16 step, lookStep, goal, lookGoal; u8 channel; /* 1C, 24 .. 2E */
@@ -68,11 +68,11 @@ void Drifter::Tick() {
         if (effect->colour[channel] == lookGoal) done = 1;
         else effect->colour[channel] += lookStep;
     } else if (look == 1) {
-        if (effect->width == lookGoal) done = 1;
-        else effect->width += lookStep;
+        if (effect->patternW == lookGoal) done = 1;
+        else effect->patternW += lookStep;
     } else {
-        if (effect->height == lookGoal) done = 1;
-        else effect->height += lookStep;
+        if (effect->patternH == lookGoal) done = 1;
+        else effect->patternH += lookStep;
     }
     if (done) {
         look = rand() & 3;
@@ -87,11 +87,11 @@ void Drifter::Tick() {
             else lookStep = -1;
         } else if (look == 1) {
             lookGoal = rand() & 0x3F;
-            if (effect->width < lookGoal) lookStep = 1;
+            if (effect->patternW < lookGoal) lookStep = 1;
             else lookStep = -1;
         } else {
             lookGoal = rand() & 0x1F;
-            if (effect->height < lookGoal) lookStep = 1;
+            if (effect->patternH < lookGoal) lookStep = 1;
             else lookStep = -1;
         }
     }

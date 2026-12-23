@@ -67,23 +67,23 @@ u8 GetCurrentStageIndex(void *level);
     void operator delete(void *p) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
 /* Anything on the render list; vtable pointer at +0x0C, draw first. */
 struct Drawable {
-    s16 d00, d02, d04, d06, z; u8 visible, p0B;
+    s16 drawX, drawY, width, height, z; u8 visible, p0B;
     Drawable() { }
-    Drawable(s16 depthKey) { z = depthKey; d00 = 0; d02 = 0; d04 = 0; d06 = 0; visible = 1; }
+    Drawable(s16 depthKey) { z = depthKey; drawX = 0; drawY = 0; width = 0; height = 0; visible = 1; }
     virtual void Draw();
 };
 struct SpriteContext : Drawable {
     VramRect vram;                          /* 10 */
     u8 clut[4]; s32 sx, sy;                 /* 18, 1C */
-    u16 tpage, clutUsed; u16 p28; s16 p2A, p2C; /* 24, 26 */
+    u16 tpage, clutUsed; u16 angle; s16 pivotX, pivotY; /* 24, 26 */
     u8 ownsVram, ownsAny;                   /* 2E, 2F */
-    u8 p30, p31, depth, p33;                  /* 32 */
-    u8 r, g, b, f37, f38, p39[3];           /* 34 */
+    u8 texU, texV, depth, shaded;                  /* 32 */
+    u8 r, g, b, seeThrough, ghost, p39[3];           /* 34 */
     s32 VramX() { return vram.x; }
     s32 VramY() { return vram.y; }
-    void SetF37(u8 on) { f37 = on; }
+    void SetSeeThrough(u8 on) { seeThrough = on; }
     void SetBlend(s32 mode) { tpage = GetTPage(depth, mode, VramX() & ~0x3F, VramY() & ~0xFF); }
-    void Setup(u8 a, u8 red, u8 green, u8 blue, s16 depthKey) { f37 = a; r = red; g = green; b = blue; z = depthKey; }
+    void Setup(u8 a, u8 red, u8 green, u8 blue, s16 depthKey) { seeThrough = a; r = red; g = green; b = blue; z = depthKey; }
     void SetColour(u8 red, u8 green, u8 blue) { r = red; g = green; b = blue; }
     HEAP_DELETE
     SpriteContext(s16 depthKey);
@@ -200,7 +200,7 @@ struct World : EntityBase {
 };
 struct GameState : World {
     void *f134; s32 f138; ListNode *savedDefs; Pad *pad; 
-    u8 playerDead, noDeathFade, levelOver, quit, nextLevel; /* 144 */
+    u8 playerDead, deathShown, levelOver, quit, nextLevel; /* 144 */
     u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
     u8 f14B; Entity *hud;
     u8 paused, unpauseAtZero, demo, p153[0xD], pauseTimer, resumed; void *vehicleData; u16 pathCount; void *pool; /* 150, 160, 164 */

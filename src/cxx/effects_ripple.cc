@@ -31,7 +31,7 @@ void Ripple::DrawRipple() {
         u8 glow = (seed & 7) << 4;
         buffer = SCREEN->buffer;
         if (moving) seed = g_pGameState->frame;
-        s16 above = 0x78 - d02;
+        s16 above = 0x78 - drawY;
         if (above < 0) above = -above;
         if (above < 8) above = 8;
         s16 tall = radius * above / 480;
@@ -39,16 +39,16 @@ void Ripple::DrawRipple() {
         for (u8 i = 0; i < 4; i++) {
             u16 a = angle;
             s32 dx = ccos(a) * radius >> 12;
-            outer[i].x = d00 + dx;
-            outer[i + 4].x = d00 - dx;
-            outer[i].y = d02 + (csin(a) * tall >> 12);
-            outer[i + 4].y = d02 + (csin(a + 0x800) * tall >> 12);
+            outer[i].x = drawX + dx;
+            outer[i + 4].x = drawX - dx;
+            outer[i].y = drawY + (csin(a) * tall >> 12);
+            outer[i + 4].y = drawY + (csin(a + 0x800) * tall >> 12);
             a = angle + 0x100;
             dx = ccos(a) * radius >> 13;
-            inner[i].x = d00 + dx;
-            inner[i + 4].x = d00 - dx;
-            inner[i].y = d02 + (csin(a) * tall >> 13);
-            inner[i + 4].y = d02 + (csin(a + 0x800) * tall >> 13);
+            inner[i].x = drawX + dx;
+            inner[i + 4].x = drawX - dx;
+            inner[i].y = drawY + (csin(a) * tall >> 13);
+            inner[i + 4].y = drawY + (csin(a + 0x800) * tall >> 13);
             angle += 0x200;
         }
         for (u8 i = 0; i < 8; i++) {

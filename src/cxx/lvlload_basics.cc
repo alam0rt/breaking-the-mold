@@ -22,14 +22,14 @@ extern "C" {
 void SaveCheckpointState(Game *g) {
     g->savedFrame = g->frame;
     g->savedUpdates = g->updates;
-    g->saved = 1;
-    g->frozen = 1;
+    g->worldFrozen = 1;
+    g->camFrozen = 1;
     g->updates = 0;
     g->AddUpdate(g->subject);
 }
 void RestoreCheckpointEntities(Game *g) {
-    g->saved = 0;
-    g->frozen = 0;
+    g->worldFrozen = 0;
+    g->camFrozen = 0;
     g->frame = g->savedFrame;
     g->RemoveUpdate(g->subject);
     EntityLink *l = g->updates;
@@ -64,12 +64,12 @@ void PauseGameWithFadeOut(Game *g) {
 void SetNextLevelFlagWithFade(Game *g) {
     g->unpausing = 1;
     g->pauseTimer = 22;
-    g->next = 1;
+    g->quit = 1;
 }
 void UnpauseGameAndRestoreEntities(Game *g) {
     ResumeAllVoicePitches();
     g->frame = g->pausedFrame;
-    g->frozen = g->pausedFrozen;
+    g->camFrozen = g->pausedFrozen;
     g->unpausing = 0;
     g->paused = 0;
     g->ClearUpdates();
@@ -81,7 +81,7 @@ void UnpauseGameAndRestoreEntities(Game *g) {
     }
 }
 void ClearEntitiesAndFadeToBlack(Game *g) {
-    g->entered = 1;
+    g->deathShown = 1;
     g->newBackground = 1;
     g->back[0] = 0;
     g->back[1] = 0;

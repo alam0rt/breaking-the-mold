@@ -17,7 +17,7 @@ u8 AllocateVRAMSlot(void *heap, VramRect *r, u8 depth, s16 w, s16 h);
 void AddToXPositionList(GameState *gs, void *d);
 }
 struct SignTop : Entity { u8 p100[0xC]; SignTop(u32 near, u32 far, s16 px, s16 py, u8 first); };
-struct Layer { s16 d00, d02, d04, d06, z; u8 visible, p0B; Layer(s16 depthKey); HEAP_DELETE virtual void Draw(); };
+struct Layer { s16 drawX, drawY, width, height, z; u8 visible, p0B; Layer(s16 depthKey); HEAP_DELETE virtual void Draw(); };
 struct ScreenHole : Layer {
     u8 allocated, p11; u16 tpage; u8 u, v;  /* 10, 12, 14 */
     VramRect vram; u8 p1E[0xB2];            /* 16 */

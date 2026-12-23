@@ -1,6 +1,6 @@
 /*
  * The three kinds of tile grid. Each builds its drawing packets once, in two
- * copies (one per screen buffer), and moves the whole grid with d00 and d02.
+ * copies (one per screen buffer), and moves the whole grid with drawX and drawY.
  *
  * @symbol _vt.8Drawable         D_8001039C
  * @symbol _vt.7BigGrid          D_80010374
@@ -206,7 +206,7 @@ void BigGrid::ScrollX() {
     u8 high = (SCREEN->h >> 4) + 1;
     if (!visible) return;
     u8 b = Buffer();
-    s16 left = -d00 >> 4;
+    s16 left = -drawX >> 4;
     s16 moved = left - seen[b].x;
     if (moved == 0) return;
     s16 n, mx;
@@ -220,7 +220,7 @@ void BigGrid::ScrollX() {
         mx = left;
         if (n > 21) n = 21;
     }
-    s16 my = -d02 >> 4;
+    s16 my = -drawY >> 4;
     s16 px = mx << 4;
     s16 py = my << 4;
     s16 rows = high;
@@ -261,7 +261,7 @@ void BigGrid::ScrollY() {
     u8 high = (SCREEN->h >> 4) + 1;
     if (!visible) return;
     u8 b = Buffer();
-    s16 top = -d02 >> 4;
+    s16 top = -drawY >> 4;
     s16 moved = top - seen[b].y;
     if (moved == 0) return;
     s16 rows, my;
@@ -274,7 +274,7 @@ void BigGrid::ScrollY() {
         my = top;
         if (rows > high) rows = high;
     }
-    s16 mx = -d00 >> 4;
+    s16 mx = -drawX >> 4;
     s16 px = mx << 4;
     s16 py = my << 4;
     s16 n = 21;
@@ -318,10 +318,10 @@ void BigGrid::Queue() {
     SetDrawOffset(&reset[b], xy);
     ::Queue(reset[b]);
     AddPrims(SCREEN->lists->layers, first[b], last[b]);
-    if (d00 < 0) xy[0] = d00 - 0x8000;
-    else xy[0] = d00;
-    if (d02 + (b << 8) < 0) xy[1] = d02 + ((b << 8) - 0x8000);
-    else xy[1] = d02 + (b << 8);
+    if (drawX < 0) xy[0] = drawX - 0x8000;
+    else xy[0] = drawX;
+    if (drawY + (b << 8) < 0) xy[1] = drawY + ((b << 8) - 0x8000);
+    else xy[1] = drawY + (b << 8);
     SetDrawOffset(&move[b], xy);
     ::Queue(move[b]);
 }
@@ -417,22 +417,22 @@ inline void MidGrid::Queue() {
     SetDrawOffset(&reset[b], xy);
     ::Queue(reset[b]);
     AddPrims(SCREEN->lists->layers, first[b], last[b]);
-    if (d00 < 0) xy[0] = d00 - 0x8000;
-    else xy[0] = d00;
-    if (d02 + (b << 8) < 0) xy[1] = d02 + ((b << 8) - 0x8000);
-    else xy[1] = d02 + (b << 8);
+    if (drawX < 0) xy[0] = drawX - 0x8000;
+    else xy[0] = drawX;
+    if (drawY + (b << 8) < 0) xy[1] = drawY + ((b << 8) - 0x8000);
+    else xy[1] = drawY + (b << 8);
     SetDrawOffset(&move[b], xy);
     ::Queue(move[b]);
 }
 
 void MidGrid::Draw() {
     if (!wrapX) {
-        if (-d00 >> 4 >= area.l + area.r) return;
-        if (-d00 + SCREEN->w - 1 >> 4 < area.l) return;
+        if (-drawX >> 4 >= area.l + area.r) return;
+        if (-drawX + SCREEN->w - 1 >> 4 < area.l) return;
     }
     if (!wrapY) {
-        if (-d02 >> 4 >= area.t + area.b) return;
-        if (-d02 + SCREEN->h - 1 >> 4 < area.t) return;
+        if (-drawY >> 4 >= area.t + area.b) return;
+        if (-drawY + SCREEN->h - 1 >> 4 < area.t) return;
     }
     do { Queue(); } while (0);
 }
@@ -503,12 +503,12 @@ SmallGrid::SmallGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count,
 
 void SmallGrid::Draw() {
     if (!wrapW) {
-        if (-d00 >> 4 >= area.l + area.r) return;
-        if (-d00 + SCREEN->w - 1 >> 4 < area.l) return;
+        if (-drawX >> 4 >= area.l + area.r) return;
+        if (-drawX + SCREEN->w - 1 >> 4 < area.l) return;
     }
     if (!wrapH) {
-        if (-d02 >> 4 >= area.t + area.b) return;
-        if (-d02 + SCREEN->h - 1 >> 4 < area.t) return;
+        if (-drawY >> 4 >= area.t + area.b) return;
+        if (-drawY + SCREEN->h - 1 >> 4 < area.t) return;
     }
     u8 b = Buffer();
     u16 xy[2];
@@ -521,32 +521,32 @@ void SmallGrid::Draw() {
     u8 high = (SCREEN->h >> 4) + 1;
     s16 start, n, first, count;
     if (wrapW) {
-        if (d00 < 0) start = (-d00 >> 4) % wrapW;
-        else start = wrapW - (d00 + 15 >> 4) % wrapW;
+        if (drawX < 0) start = (-drawX >> 4) % wrapW;
+        else start = wrapW - (drawX + 15 >> 4) % wrapW;
         n = 21;
         if (start + n > wrapW) {
             n = wrapW - start;
             split = 1;
         }
-        s16 x = -((-d00 & 0xF) + (start << 4));
+        s16 x = -((-drawX & 0xF) + (start << 4));
         if (x < 0) xy[0] = x - 0x8000;
         else xy[0] = x;
         s32 base = b << 8;
-        if (d02 + base < 0) xy[1] = d02 + (base - 0x8000);
-        else xy[1] = d02 + base;
+        if (drawY + base < 0) xy[1] = drawY + (base - 0x8000);
+        else xy[1] = drawY + base;
         first = area.l;
         count = area.r;
     } else {
-        if (d02 < 0) start = (-d02 >> 4) % wrapH;
-        else start = wrapH - (d02 + 15 >> 4) % wrapH;
+        if (drawY < 0) start = (-drawY >> 4) % wrapH;
+        else start = wrapH - (drawY + 15 >> 4) % wrapH;
         n = high;
         if (n + start > wrapH) {
             n = wrapH - start;
             split = 1;
         }
-        if (d00 < 0) xy[0] = d00 - 0x8000;
-        else xy[0] = d00;
-        s16 y = -((-d02 & 0xF) + (start << 4));
+        if (drawX < 0) xy[0] = drawX - 0x8000;
+        else xy[0] = drawX;
+        s16 y = -((-drawY & 0xF) + (start << 4));
         s32 low = y;
         s32 base = b << 8;
         if (low + base < 0) xy[1] = y + (base - 0x8000);
@@ -560,12 +560,12 @@ void SmallGrid::Draw() {
     if (split) {
         start = 0;
         if (wrapW) {
-            s16 x = (n << 4) - (-d00 & 0xF);
+            s16 x = (n << 4) - (-drawX & 0xF);
             n = 21 - n;
             if (x < 0) xy[0] = x - 0x8000;
             else xy[0] = x;
         } else {
-            s16 y = (n << 4) - (-d02 & 0xF);
+            s16 y = (n << 4) - (-drawY & 0xF);
             n = high - n;
             s32 base = b << 8;
             if (y + base < 0) xy[1] = y + (base - 0x8000);

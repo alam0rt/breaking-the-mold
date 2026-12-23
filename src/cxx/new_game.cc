@@ -44,7 +44,7 @@ void GameState::Start(Pad *p) {
     savedDefs = 0;
     f134 = 0;
     playerDead = 0;
-    noDeathFade = 0;
+    deathShown = 0;
     levelOver = 0;
     quit = 0;
     nextLevel = 0;

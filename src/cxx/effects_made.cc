@@ -155,7 +155,7 @@ s32 CueBurst::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 
 static inline s32 Depth(SpriteContext *c) { return c->z; }
-static inline s32 Width(SpriteContext *c) { return c->d04; }
+static inline s32 Width(SpriteContext *c) { return c->width; }
 /* A still copy of someone's current frame. */
 struct Afterimage : Placed {
     Entity *owner; u32 image; u8 life, solid, frame, p83, colour[3], p87; /* 78, 7C, 80 .. 84 */
@@ -205,7 +205,7 @@ void Afterimage::Upload() {
         FrameSource s(image);
         UploadCLUTToVRAM(ctx, *(u32 *)s.p04);
         DrawSync(0);
-        u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->d04 * ctx->d06, 0);
+        u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->width * ctx->height, 0);
         s32 full = Width(ctx);
         s16 w = full;
         u8 *pixels = k;
@@ -214,7 +214,7 @@ void Afterimage::Upload() {
         else skip = 0;
         memset_entrypoint(pixels, (u16)(w * box.b), 0);
         s.Draw(frame, pixels + skip, w, flipX, flipY);
-        if (solid) ctx->SetF37(s.Blend());
+        if (solid) ctx->SetSeeThrough(s.Blend());
         UploadTextureToVRAM(ctx, pixels);
         FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
         DrawSync(0);
@@ -493,10 +493,10 @@ EnemaTrail::EnemaTrail(s16 px, s16 py, s16 turn, s16 time, s16 width) : EntityBa
 
 /* The moving pattern behind the title and menus. */
 struct Wobble : PlainObject {
-    u8 colour[3], shade; u16 turn; u8 width, height, stretchX, stretchY; /* 10 .. 19 */
+    u8 colour[3], shade; u16 turn; u8 patternW, patternH, stretchX, stretchY; /* 10 .. 19 */
     HEAP_DELETE
     void Draw();
-    void Cover(s16 l, s16 t, s16 w, s16 h) { d00 = l; d02 = t; d04 = w; d06 = h; }
+    void Cover(s16 l, s16 t, s16 w, s16 h) { drawX = l; drawY = t; width = w; height = h; }
     Wobble();
     ~Wobble();
 };
@@ -507,8 +507,8 @@ Wobble::Wobble() : PlainObject(-30000) {
     colour[2] = 20;
     shade = 100;
     turn = 21;
-    width = 10;
-    height = 15;
+    patternW = 10;
+    patternH = 15;
     stretchX = 222;
     stretchY = 222;
 }
@@ -553,7 +553,7 @@ PathEntity::PathEntity(PathDef *d) : AnimBase(1100) {
     SetEntitySpriteId((Entity *)this, D_8009B144[def->look], 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
-        ctx->p33 = 1;
+        ctx->shaded = 1;
     }
     parallax = def->parallaxX;
     p64 = def->parallaxY;

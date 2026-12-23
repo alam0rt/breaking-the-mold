@@ -183,7 +183,7 @@ struct ExtraLife : Pickup {
 ExtraLife::ExtraLife(SpawnDef *d) : Pickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
     SetTick((TickFn)&ExtraLife::Wait);
     pF6 = 0;
-    ctx->f37 = 0;
+    ctx->seeThrough = 0;
 }
 ExtraLife::~ExtraLife() { }
 void ExtraLife::Wait() {
@@ -246,7 +246,7 @@ struct Icon1970 : Pickup {
 Icon1970::Icon1970(SpawnDef *d) : Pickup(d, SPR_OBJECT_1970S_LEVEL, 1, 0) {
     SetTick((TickFn)&Icon1970::Wait);
     pF6 = 0;
-    ctx->f37 = 0;
+    ctx->seeThrough = 0;
 }
 Icon1970::~Icon1970() { }
 
@@ -258,7 +258,7 @@ struct SwirlyQ : Pickup {
 SwirlyQ::SwirlyQ(SpawnDef *d) : Pickup(d, SPR_OBJECT_CURLY_BONUS_EXIT, 1, 0) {
     SetTick((TickFn)&SwirlyQ::Wait);
     pF6 = 0;
-    ctx->f37 = 0;
+    ctx->seeThrough = 0;
 }
 SwirlyQ::~SwirlyQ() { }
 void SwirlyQ::Wait() {

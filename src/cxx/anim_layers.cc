@@ -230,13 +230,13 @@ ScreenSprite::~ScreenSprite() {
 void ScreenSprite::Place() {
     if (ctx) {
         if (fixed) {
-            ctx->d00 = x + box.l;
-            ctx->d02 = y + box.t;
+            ctx->drawX = x + box.l;
+            ctx->drawY = y + box.t;
         } else {
             s32 cx = g_pGameState->camX;
-            ctx->d00 = box.l + (x - cx);
+            ctx->drawX = box.l + (x - cx);
             s32 cy = g_pGameState->camY;
-            ctx->d02 = box.t + (y - cy);
+            ctx->drawY = box.t + (y - cy);
         }
         *(s32 *)&ctx->vram = frames[frame].texture;
     }

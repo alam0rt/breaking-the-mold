@@ -7,7 +7,7 @@ struct PoleFront : Entity {
     Player *player;                         /* 100 */
     void Tick() asm("ClimbPoleTackOnTickCallback");
     void ShowFrame(s16 f) { if (frame != f) SetAnimationFrameIndex(this, f); }
-    void SetF38(u8 v) { ctx->f38 = v; }
+    void SetGhost(u8 v) { ctx->ghost = v; }
     void SetTint(u8 r, u8 g, u8 b) { ctx->SetColour(r, g, b); }
 };
 void PoleFront::Tick() {
@@ -34,7 +34,7 @@ void PoleFront::Tick() {
     SpriteContext *k = ctx;
     c[2] = p->rgb[2];
     k->SetColour(c[0], c[1], c[2]);
-    SetF38(player->ctx->f38);
+    SetGhost(player->ctx->ghost);
     SetSize(player->baseScaleX);
     s32 s = player->scaleX;
     scaleX = s;

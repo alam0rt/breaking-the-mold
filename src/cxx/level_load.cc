@@ -319,7 +319,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->quit = 0;
     gs->nextLevel = 0;
     gs->playerDead = 0;
-    gs->noDeathFade = 0;
+    gs->deathShown = 0;
     gs->worldFrozen = 0;
     gs->frame = 0;
     FreeEntityLists(gs);
@@ -507,7 +507,7 @@ extern "C" void GameModeCallback(GameState *gs) {
         if (gs->nextLevel) SetupAndStartLevel(gs, gs->nextLevel);
         if (gs->freezeWorld && !gs->worldFrozen) SaveCheckpointState(gs);
         if (!gs->freezeWorld && gs->worldFrozen) RestoreCheckpointEntities(gs);
-        if (gs->playerDead && !gs->noDeathFade) ClearEntitiesAndFadeToBlack(gs);
+        if (gs->playerDead && !gs->deathShown) ClearEntitiesAndFadeToBlack(gs);
     }
     if (gs->demo && !gs->pad->playing) {
         gs->demo = 0;
@@ -519,5 +519,5 @@ extern "C" void GameModeCallback(GameState *gs) {
         SpawnOnScreenEntities(gs);
     }
     if (!gs->frozen) EntityTickLoopWithCamera(gs);
-    if (!gs->paused && gs->playerDead && !gs->noDeathFade) ClearEntitiesAndFadeToBlack(gs);
+    if (!gs->paused && gs->playerDead && !gs->deathShown) ClearEntitiesAndFadeToBlack(gs);
 }

@@ -42,7 +42,7 @@ struct Lists : EntityBase {
     void *header;                           /* 40 */
     s16 camX, camY, limitX, limitY;         /* 44 */
     u8 p4C[0x14];
-    u8 bouncing, camMode, camFollow, frozen;   /* 60 */
+    u8 bouncing, camLow, lookBehind, camFrozen;   /* 60 */
     Point look;                             /* 64 */
     u8 *tiles;                              /* 68 */
     VramRect tileArea;                      /* 6C */
@@ -61,7 +61,7 @@ struct Lists : EntityBase {
     /* What the player left behind on turning into a Phart Head. */
     EntityLink *savedUpdates; u32 savedFrame; /* 134 */
     SpawnLink *keptSpawns; Pad *pad;        /* 13C */
-    u8 f144, entered, advance, next, f148, f149, saved, f14B; /* 144: 145, 146, 147, 14A */
+    u8 playerDead, deathShown, levelOver, quit, nextLevel, freezeWorld, worldFrozen, f14B; /* 144 */
     struct PauseMenu *menu;                 /* 14C */
     u8 paused, unpausing, f152, f153;       /* 150 */
     u32 pausedFrame; u8 pausedFrozen, p159[3]; /* 154 */

@@ -97,7 +97,7 @@ Entity::Entity(u32 id, s16 z, s16 px, s16 py, u8 shared) : Placed(0x44C) {
     SetEntitySpriteId(this, id, 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
-        ctx->p33 = 1;
+        ctx->shaded = 1;
     }
 }
 
@@ -110,7 +110,7 @@ Entity::Entity(u32 *ids, s16 z, s16 px, s16 py) : Placed(0x44C) {
     SetEntitySpriteId(this, *ids, 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
-        ctx->p33 = 1;
+        ctx->shaded = 1;
     }
 }
 
@@ -156,7 +156,7 @@ void Entity::AllocOwn(s16 z, u32 id) {
     s16 w = (u16)(sprite.Size().x + 3) & 0xFFFC;
     s16 h = sprite.Size().y;
     ctx = new OwnedSprite(z, w, h, 1);
-    pixelBytes = ctx->d04 * ctx->d06;
+    pixelBytes = ctx->width * ctx->height;
     pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
 
@@ -173,7 +173,7 @@ void Entity::AllocForAll(s16 z, u32 *ids) {
     }
     s16 ww = (u16)(w + 3) & 0xFFFC;
     ctx = new OwnedSprite(z, ww, h, 1);
-    pixelBytes = ctx->d04 * ctx->d06;
+    pixelBytes = ctx->width * ctx->height;
     pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
 

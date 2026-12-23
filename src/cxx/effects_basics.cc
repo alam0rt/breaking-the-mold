@@ -87,8 +87,8 @@ struct MultiPartEntity : Entity { u8 p100[8], released, p109[15]; Drawable *over
 extern "C" {
 void EntityRenderCallbackUpdateScreenPos(MultiPartEntity *e) {
     UpdateEntityRender(e);
-    e->overlay->d00 = e->x - g_pGameState->CamX();
-    e->overlay->d02 = e->y - CamY();
+    e->overlay->drawX = e->x - g_pGameState->CamX();
+    e->overlay->drawY = e->y - CamY();
 }
 s32 MultiPartEntityMessageHandler(MultiPartEntity *e, u16 ev) {
     switch (ev) {
@@ -243,8 +243,8 @@ void CountdownTimerTickCallback(SmokeRing *e) {
     }
 }
 void RippleEffectRenderCallback(SmokeRing *e) {
-    e->ring->d00 = e->x - g_pGameState->CamX();
-    e->ring->d02 = e->y - CamY();
+    e->ring->drawX = e->x - g_pGameState->CamX();
+    e->ring->drawY = e->y - CamY();
     e->ring->moving = 1;
 }
 void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
@@ -266,8 +266,8 @@ void BeamEffectTickWithRotation(EnemaTrail *e) {
     }
 }
 void BeamEffectRenderCallback(EnemaTrail *e) {
-    e->beam->d00 = e->x - g_pGameState->CamX();
-    e->beam->d02 = e->y - CamY();
+    e->beam->drawX = e->x - g_pGameState->CamX();
+    e->beam->drawY = e->y - CamY();
     e->beam->angle = e->angle;
 }
 void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }

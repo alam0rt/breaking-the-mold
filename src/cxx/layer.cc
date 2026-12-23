@@ -184,8 +184,8 @@ void SetupSpriteFromFrame(FrameRef *f, SpriteContext *s, u16 n) {
     u8 u = frame->u, v = frame->v;
     s->ownsVram = 1;
     s->tpage = (page & 0xFF9F) | (s->tpage & 0x60);
-    s->p30 = u;
-    s->p31 = v;
+    s->texU = u;
+    s->texV = v;
     s->clutUsed = ((Slot *)f->data)->clutId;
 }
 }

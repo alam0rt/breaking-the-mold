@@ -35,11 +35,11 @@ void UploadTextureToVRAM(SpriteContext *s, void *pixels) {
         s32 w;
         r.x = s->vram.x;
         r.y = s->vram.y;
-        if (s->depth == 0) w = (s->d04 + 1) >> 2;
-        else if (s->depth == 1) w = (s->d04 + 1) >> 1;
-        else w = (u16)s->d04;
+        if (s->depth == 0) w = (s->width + 1) >> 2;
+        else if (s->depth == 1) w = (s->width + 1) >> 1;
+        else w = (u16)s->width;
         r.w = (w + 1) & 0xFFFE;
-        r.h = s->d06;
+        r.h = s->height;
         LoadImage(&r, pixels);
     }
 }
@@ -47,7 +47,7 @@ void UploadCLUTToVRAM(SpriteContext *s, u16 *palette) {
     if (!s->clutUsed) return;
     if (s->depth == 2) return;
     u16 *shown = palette;
-    if (s->f38) {                           /* every colour but the first see-through */
+    if (s->ghost) {                           /* every colour but the first see-through */
         u16 n = s->depth == 0 ? 16 : 256;
         shown = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, n, 0);
         shown[0] = palette[0];
@@ -63,7 +63,7 @@ void UploadCLUTToVRAM(SpriteContext *s, u16 *palette) {
     } else {
         LoadClut(shown, ((Point *)s->clut)->x, ((Point *)s->clut)->y);
     }
-    if (s->f38) {
+    if (s->ghost) {
         DrawSync(0);
         FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
     }
@@ -73,7 +73,7 @@ void RenderTilemapLayerWithScroll(BigMap *m) {
     m->ScrollY();
     m->Queue();
     u8 n = ((Screen *)g_pBlbHeapBase)->buffer;
-    m->seen[n].x = -m->d00 >> 4;
-    m->seen[n].y = -m->d02 >> 4;
+    m->seen[n].x = -m->drawX >> 4;
+    m->seen[n].y = -m->drawY >> 4;
 }
 }

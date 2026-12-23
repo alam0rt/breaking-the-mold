@@ -38,8 +38,8 @@ void VRAMOverlay::Draw() {
     if (visible) {
         s32 page = SCREEN->buffer;
         u8 buffer = Same(page);
-        s16 px = d00;
-        s16 py = d02;
+        s16 px = drawX;
+        s16 py = drawY;
         s16 sy = py;
         if (page) sy += 0x100;
         Point at;

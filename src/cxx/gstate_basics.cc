@@ -51,20 +51,20 @@ void RespawnAfterDeath(Lists *w) {
     w->newBackground = 1;
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
-    if (w->saved) {
+    if (w->worldFrozen) {
         RestoreCheckpointEntities(w);
-        w->f149 = 0;
+        w->freezeWorld = 0;
     }
     if (w->keptSpawns) {
         w->spawns = w->keptSpawns;
         w->keptSpawns = 0;
     }
     g_pPlayerState->p18 = w->f14B;
-    w->advance = 0;
-    w->next = 0;
-    w->f144 = 0;
-    w->entered = 0;
-    w->f148 = 0;
+    w->levelOver = 0;
+    w->quit = 0;
+    w->playerDead = 0;
+    w->deathShown = 0;
+    w->nextLevel = 0;
     w->lead.x = 0;
     w->lead.y = 0;
     w->bouncing = 0;

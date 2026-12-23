@@ -125,8 +125,8 @@ void UpdateSpriteFrameData(Entity *e) {
     e->stepY = sy;
     *(Rect *)&e->bx0 = f->hit;
     if (e->ctx) {
-        e->ctx->d06 = e->box.b;
-        e->ctx->d04 = (e->box.r + 3) & 0xFFFC;
+        e->ctx->height = e->box.b;
+        e->ctx->width = (e->box.r + 3) & 0xFFFC;
     }
     e->p76 = 1;
     if (f->event) {
@@ -149,35 +149,35 @@ void Entity::Place() {
     s16 cy = ScrollY();
     if (!ctx) return;
     if (baseScaleX == 0x10000) {
-        if (flipX) ctx->d00 = WorldX() - cx - ((u16)(box.r + 3) & 0xFFFC) - box.l + 1;
-        else ctx->d00 = box.l + (WorldX() - cx);
+        if (flipX) ctx->drawX = WorldX() - cx - ((u16)(box.r + 3) & 0xFFFC) - box.l + 1;
+        else ctx->drawX = box.l + (WorldX() - cx);
     } else {
-        if (flipX) ctx->d00 = WorldX() - cx - ((((box.r + 3) & ~3) * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
-        else ctx->d00 = WorldX() - cx + ((box.l * baseScaleX) >> 16);
+        if (flipX) ctx->drawX = WorldX() - cx - ((((box.r + 3) & ~3) * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
+        else ctx->drawX = WorldX() - cx + ((box.l * baseScaleX) >> 16);
     }
     if (baseScaleY == 0x10000) {
-        if (flipY) ctx->d02 = WorldY() - cy - box.b - box.t + 1;
-        else ctx->d02 = box.t + (WorldY() - cy);
+        if (flipY) ctx->drawY = WorldY() - cy - box.b - box.t + 1;
+        else ctx->drawY = box.t + (WorldY() - cy);
     } else {
-        if (flipY) ctx->d02 = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
-        else ctx->d02 = WorldY() - cy + ((box.t * baseScaleY) >> 16);
+        if (flipY) ctx->drawY = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
+        else ctx->drawY = WorldY() - cy + ((box.t * baseScaleY) >> 16);
     }
     ctx->sx = baseScaleX;
     ctx->sy = baseScaleY;
-    ctx->p28 = rotation;
+    ctx->angle = rotation;
     if (*(u16 *)&rotation) {
         s16 px = WorldX() - cx;
         s16 wy = WorldY();
         s16 py = wy - cy;
         SpriteContext *c = ctx;
-        c->p2A = px;
-        c->p2C = py;
+        c->pivotX = px;
+        c->pivotY = py;
     }
     if (sharedPixels) {
         if (!p76) return;
         if (!drawAlways && IsEntityOffScreen(this)) return;
         SetupSpriteFromFrame(&frames, ctx, frame);
-        if (pF6) { u8 b = ((u8 *)frames.data)[0x14]; ctx->f37 = b; }
+        if (pF6) { u8 b = ((u8 *)frames.data)[0x14]; ctx->seeThrough = b; }
         p76 = 0;
         pF8 = 0;
         return;
@@ -194,14 +194,14 @@ void Entity::Place() {
                 }
                 DecodeRLESpriteChecked(&sprite, anim, 0xFFFF);
                 decoding = 0;
-                if (pF6) { u8 b = sprite.blend; ctx->f37 = b; }
+                if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
             }
         } else {
             s16 w = (u16)(box.r + 3) & 0xFFFC;
             s16 off = flipX ? w - box.r : 0;
             memset_entrypoint(pixels, (w * box.b) & 0xFFFC, 0);
             RenderSprite(&sprite, frame, (u8 *)pixels + off, w, flipX, flipY);
-            if (pF6) { u8 b = sprite.blend; ctx->f37 = b; }
+            if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
         }
         aheadSprite = spriteId;
         aheadFrame = frame + 1;
@@ -233,28 +233,28 @@ void Placed::Place() {
     s16 cx = ScrollX();
     s16 cy = ScrollY();
     if (baseScaleX == 0x10000) {
-        if (flipX) ctx->d00 = WorldX() - cx - box.r - box.l + 1;
-        else ctx->d00 = box.l + (WorldX() - cx);
+        if (flipX) ctx->drawX = WorldX() - cx - box.r - box.l + 1;
+        else ctx->drawX = box.l + (WorldX() - cx);
     } else {
-        if (flipX) ctx->d00 = WorldX() - cx - ((box.r * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
-        else ctx->d00 = WorldX() - cx + ((box.l * baseScaleX) >> 16);
+        if (flipX) ctx->drawX = WorldX() - cx - ((box.r * baseScaleX) >> 16) - ((box.l * baseScaleX) >> 16) + 1;
+        else ctx->drawX = WorldX() - cx + ((box.l * baseScaleX) >> 16);
     }
     if (baseScaleY == 0x10000) {
-        if (flipY) ctx->d02 = WorldY() - cy - box.b - box.t + 1;
-        else ctx->d02 = box.t + (WorldY() - cy);
+        if (flipY) ctx->drawY = WorldY() - cy - box.b - box.t + 1;
+        else ctx->drawY = box.t + (WorldY() - cy);
     } else {
-        if (flipY) ctx->d02 = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
-        else ctx->d02 = WorldY() - cy + ((box.t * baseScaleY) >> 16);
+        if (flipY) ctx->drawY = WorldY() - cy - ((box.b * baseScaleY) >> 16) - ((box.t * baseScaleY) >> 16) + 1;
+        else ctx->drawY = WorldY() - cy + ((box.t * baseScaleY) >> 16);
     }
     ctx->sx = baseScaleX;
     ctx->sy = baseScaleY;
-    ctx->p28 = rotation;
+    ctx->angle = rotation;
     if (*(u16 *)&rotation) {
         s16 px = WorldX() - cx;
         s16 wy = WorldY();
         s16 py = wy - cy;
         SpriteContext *c = ctx;
-        c->p2A = px;
-        c->p2C = py;
+        c->pivotX = px;
+        c->pivotY = py;
     }
 }

@@ -327,7 +327,7 @@ void SpawnPlayerColoredParticle(Player *p, u32 sprite) {
     p->attached = new Particle(sprite, pos, p->flipX, p->scaleX, 0x3E9, 0);
     ((Particle *)p->attached)->owner = p;
     p->attached->ctx->SetColour(p->rgb[0], p->rgb[1], p->rgb[2]);
-    if (p->phartHeadTimer) p->attached->ctx->f38 = 1; else p->attached->ctx->f38 = 0;
+    if (p->phartHeadTimer) p->attached->ctx->ghost = 1; else p->attached->ctx->ghost = 0;
     AddEntityToSortedRenderList(g_pGameState, p->attached);
 }
 

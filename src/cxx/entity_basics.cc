@@ -140,7 +140,7 @@ void UpdateEntitySoundPanning(Entity *e, s32 voice) {
 }
 
 void AllocateEntityPixelBuffer(Entity *e) {
-    e->pixelBytes = e->ctx->d04 * e->ctx->d06;
+    e->pixelBytes = e->ctx->width * e->ctx->height;
     e->pixels = AllocateFromHeap(g_pBlbHeapBase, 1, e->pixelBytes, 0);
 }
 void ApplyAnimationPositionOffsets(Entity *e) {
@@ -151,7 +151,7 @@ void ApplyAnimationPositionOffsets(Entity *e) {
 }
 void InitEntitySpriteAndPixelBuffer(Entity *e, s16 w, s16 h, s16 z, u8 f) {
     e->ctx = new OwnedSprite(w, (u16)(h + 3) & 0xFFFC, z, f);
-    e->pixelBytes = e->ctx->d04 * e->ctx->d06;
+    e->pixelBytes = e->ctx->width * e->ctx->height;
     e->pixels = AllocateFromHeap(g_pBlbHeapBase, 1, e->pixelBytes, 0);
 }
 }

@@ -151,11 +151,11 @@ HaloPickup::HaloPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 
 void HaloPickup::Draw() {
     UpdateEntityRender(this);
     if (PlainScaleX() == 0x10000) {
-        ring->d00 = x - g_pGameState->CamX();
-        ring->d02 = y - CamY();
+        ring->drawX = x - g_pGameState->CamX();
+        ring->drawY = y - CamY();
     } else {
-        ring->d00 = ((x * PlainScaleX()) >> 16) - g_pGameState->CamX();
-        ring->d02 = ((y * PlainScaleX()) >> 16) - CamY();
+        ring->drawX = ((x * PlainScaleX()) >> 16) - g_pGameState->CamX();
+        ring->drawY = ((y * PlainScaleX()) >> 16) - CamY();
     }
     ring->done = 1;
 }

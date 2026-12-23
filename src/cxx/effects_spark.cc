@@ -44,7 +44,7 @@ Spark::Spark(Entity *of) : Afterimage(of) {
     colour[1] = (g_pGameState->frame & 0x3F) + 0x10;
     colour[2] = 0x40;
     solid = 0;
-    ctx->SetF37(1);
+    ctx->SetSeeThrough(1);
     ctx->SetBlend(1);
     s16 sx = ScrollX();
     s16 sy = ScrollY();

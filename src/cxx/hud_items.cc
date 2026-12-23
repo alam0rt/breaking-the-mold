@@ -308,7 +308,7 @@ HudPiece::HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i) : HudItem(px, inY, -32, 
     Show();
     countdown = 10;
     pF6 = 0;
-    ctx->f37 = 1;
+    ctx->seeThrough = 1;
 }
 
 void HudPiece::Tick() {
@@ -331,8 +331,8 @@ void HudPiece::Tick() {
 }
 
 void HudPiece::Show() {
-    if (have >= index + 1) ctx->f37 = 0;
-    else ctx->f37 = 1;
+    if (have >= index + 1) ctx->seeThrough = 0;
+    else ctx->seeThrough = 1;
 }
 
 HudGlow::HudGlow() : HudItem(24, 0x98, SCREEN->h + 32, SPR_PREFIX_FARTHEAD, 0) {
@@ -404,7 +404,7 @@ Hud::Hud(void *pad) : EntityBase(30000) {
     a[5] = new HudDigit(267, 32, -32, g_pPlayerState->lives, 0, 0);
     a[3]->pF6 = 0;
     sc = a[3]->ctx;
-    sc->f37 = 0;
+    sc->seeThrough = 0;
     a[6] = new HudItem(152, 22, -32, SPR_OBJECT_BALL_SHOOT, 1);
     a[6]->ctx->SetBlend(1);
     a[7] = new HudDigit(146, 40, -32, g_pPlayerState->bullets, 10, 0);

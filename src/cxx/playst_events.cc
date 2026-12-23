@@ -246,7 +246,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             g_pPlayerState->phartHeads--;
             SetEntitySpriteId(p, SPR_KLAY_PU_FARTHEAD_SMOKE, 1);
             p->LeavePlatform();
-            p->ctx->f38 = 1;
+            p->ctx->ghost = 1;
             p->SetTint(0x20, 0x60, 0x30);
             p->phartHeadTimer = 0x4B0;
             p->headBody = new PhartBody(p->headPos.x, p->headPos.y, p->flipX, p->scaleX);

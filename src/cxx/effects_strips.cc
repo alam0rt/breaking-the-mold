@@ -39,35 +39,35 @@ struct RibbonStrip : SpriteContext {
 void RibbonStrip::DrawRibbon() {
     if (!ownsVram) return;
     if (!visible) return;
-    if (!d04) return;
-    if (!d06) return;
-    u8 u = p30;
+    if (!width) return;
+    if (!height) return;
+    u8 u = texU;
     u8 phase = (g_pGameState->frame >> 3) & 0xF;
     u8 buffer = SCREEN->buffer;
     for (u16 i = 0; i < count - 1; i++) {
         PolyGT4 *p = &quads[buffer][i];
         SetPolyGT4(p);
-        SetShadeTex(p, !p33);
-        SetSemiTrans(p, f37 || f38);
+        SetShadeTex(p, !shaded);
+        SetSemiTrans(p, seeThrough || ghost);
         Point *far = &back[i];
         Point *near = &front[i];
         p->x0 = backX + far[0].x;
         p->y0 = backY + far[0].y;
         p->x1 = backX + far[1].x;
         p->y1 = backY + far[1].y;
-        p->x2 = d00 + near[0].x;
-        p->y2 = d02 + near[0].y;
-        p->x3 = d00 + near[1].x;
-        p->y3 = d02 + near[1].y;
+        p->x2 = drawX + near[0].x;
+        p->y2 = drawY + near[0].y;
+        p->x3 = drawX + near[1].x;
+        p->y3 = drawY + near[1].y;
         s32 du = i == count - 2 ? -1 : 0;
         p->u0 = u;
-        p->v0 = p31;
+        p->v0 = texV;
         p->u1 = u + (step + du);
-        p->v1 = p31;
+        p->v1 = texV;
         p->u2 = u;
-        p->v2 = p31 + (d06 - 1);
+        p->v2 = texV + (height - 1);
         p->u3 = u + (step + du);
-        p->v3 = p31 + (d06 - 1);
+        p->v3 = texV + (height - 1);
         p->clut = clutUsed;
         p->tpage = tpage;
         if (!plain) {
@@ -100,7 +100,7 @@ void RibbonStrip::DrawRibbon() {
             p->g3 = g;
             p->b3 = b;
         } else {
-            s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((d00 + near[0].x + d00 + near[1].x) >> 1)), (s16)(0x78 - ((d02 + near[0].y + d02 + near[1].y) >> 1))) >> 1);
+            s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((drawX + near[0].x + drawX + near[1].x) >> 1)), (s16)(0x78 - ((drawY + near[0].y + drawY + near[1].y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
             v += D_8009B3C8[phase];
             p->r0 = r;
@@ -131,42 +131,42 @@ struct RopeStrip : SpriteContext {
 void RopeStrip::DrawRope() {
     if (!ownsVram) return;
     if (!visible) return;
-    if (!d04) return;
-    if (!d06) return;
-    u8 u = p30;
+    if (!width) return;
+    if (!height) return;
+    u8 u = texU;
     u8 phase = (g_pGameState->frame >> 3) & 0xF;
     u8 buffer = SCREEN->buffer;
     for (u16 i = 0; i < count - 1; i++) {
         PolyGT4 *p = &quads[buffer][i];
-        SetShadeTex(p, !p33);
-        SetSemiTrans(p, f37 || f38);
+        SetShadeTex(p, !shaded);
+        SetSemiTrans(p, seeThrough || ghost);
         Point *far = &back[i];
         Point *near = &front[i];
         p->x0 = backX + far[0].x;
         p->y0 = backY + far[0].y;
         p->x1 = backX + far[1].x;
         p->y1 = backY + far[1].y;
-        p->x2 = d00 + near[0].x;
-        p->y2 = d02 + near[0].y;
-        p->x3 = d00 + near[1].x;
-        p->y3 = d02 + near[1].y;
+        p->x2 = drawX + near[0].x;
+        p->y2 = drawY + near[0].y;
+        p->x3 = drawX + near[1].x;
+        p->y3 = drawY + near[1].y;
         Point *next = far + 1;
         if (measure) {
-            s16 x = 0xA0 - ((d00 + near[0].x + d00 + near[1].x) >> 1);
-            s16 y = 0x78 - ((d02 + near[0].y + d02 + near[1].y) >> 1);
+            s16 x = 0xA0 - ((drawX + near[0].x + drawX + near[1].x) >> 1);
+            s16 y = 0x78 - ((drawY + near[0].y + drawY + near[1].y) >> 1);
             if (x >= 0x200 || y >= 0x200 || x < -0x1FF || y < -0x1FF) lengths[i] = 0x200;
             else lengths[i] = CalculateVectorMagnitude(x, y);
         }
         p->pad2 = lengths[i];
         s32 du = i == count - 2 ? -1 : 0;
         p->u0 = u;
-        p->v0 = p31;
+        p->v0 = texV;
         p->u1 = u + (step + du);
-        p->v1 = p31;
+        p->v1 = texV;
         p->u2 = u;
-        p->v2 = p31 + (d06 - 1);
+        p->v2 = texV + (height - 1);
         p->u3 = u + (step + du);
-        p->v3 = p31 + (d06 - 1);
+        p->v3 = texV + (height - 1);
         p->clut = clutUsed;
         p->tpage = tpage;
         if (!lit) {

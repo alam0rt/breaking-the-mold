@@ -59,11 +59,11 @@ void PacketList::DrawPackets() {
                 break;
             }
         }
-        if (d00 < 0) at.x = d00 - 0x8000;
-        else at.x = d00;
+        if (drawX < 0) at.x = drawX - 0x8000;
+        else at.x = drawX;
         u32 down = buffer << 8;
-        if ((s32)(d02 + down) < 0) { s32 to = down - 0x8000; at.y = d02 + to; }
-        else at.y = d02 + down;
+        if ((s32)(drawY + down) < 0) { s32 to = down - 0x8000; at.y = drawY + to; }
+        else at.y = drawY + down;
         SetDrawOffset(&before[buffer], &at);
         ADD(AT(0x2C, buffer));
         DrMode *m = &mode[buffer];

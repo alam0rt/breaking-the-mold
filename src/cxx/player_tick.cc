@@ -58,8 +58,8 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         if (p->invuln) p->invuln--;
         if (p->phartHeadTimer && --p->phartHeadTimer == 0) {
             PlayEntityPositionSound(p, FX_KLAY_BOINK);
-            p->ctx->f37 = 0;
-            p->ctx->f38 = 0;
+            p->ctx->seeThrough = 0;
+            p->ctx->ghost = 0;
             p->pF8 = 1;
             p->SetTint(p->savedR, p->savedG, p->savedB);
             if (p->headBody) {
@@ -113,12 +113,12 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         s16 r, g, b;
         s16 pulse = ((g_pGameState->frame & 3) << 5) - 0x30;
         if (p->phartHeadTimer) {
-            p->ctx->f38 = 1;
+            p->ctx->ghost = 1;
             r = pulse + 0x20;
             g = pulse + 0x60;
             b = pulse + 0x30;
         } else {
-            p->ctx->f38 = 0;
+            p->ctx->ghost = 0;
             r = p->savedR + pulse;
             g = p->savedG + pulse;
             b = p->savedB + pulse;
@@ -128,10 +128,10 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         if (b > 0xFF) b = 0xFF; else if (b < 0) b = 0;
         p->SetTint(r, g, b);
     } else if (p->phartHeadTimer) {
-        p->ctx->f38 = 1;
+        p->ctx->ghost = 1;
         p->SetTint(0x20, 0x60, 0x30);
     } else {
-        p->ctx->f38 = 0;
+        p->ctx->ghost = 0;
         p->SetTint(p->savedR, p->savedG, p->savedB);
     }
     if (p->p1AF && !(g_pGameState->frame & 7)) {
