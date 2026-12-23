@@ -527,6 +527,8 @@ $(BUILD_DIR)/src/enemies.o: MASPSX_EXTRA_FLAGS := --expand-div
 $(BUILD_DIR)/src/objects.o: MASPSX_EXTRA_FLAGS := --expand-div
 $(BUILD_DIR)/src/platforms.o: MASPSX_EXTRA_FLAGS := --expand-div
 $(BUILD_DIR)/src/player.o: MASPSX_EXTRA_FLAGS := --expand-div
+# spu_FsetRXXa divides, with the check for zero.
+$(BUILD_DIR)/src/libs/libspu.o: MASPSX_EXTRA_FLAGS := --expand-div
 
 # NOTE: --use-comm-section is now applied GLOBALLY (see MASPSX_FLAGS above) since
 # it is the default ccpsx behaviour, so menu.o no longer needs a per-file override.

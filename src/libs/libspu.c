@@ -359,7 +359,24 @@ void spu_FsetRXX(s32 reg, u32 value, s32 raw) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libspu", spu_FsetRXXa);
+u32 spu_FsetRXXa(s32 reg, u32 value) {
+    u16 units;
+
+    if (spuMode && value % spuAlign) {
+        value += spuAlign;
+        value &= ~spuAlignMask;
+    }
+    units = value >> spuShift;
+    switch (reg) {
+    case -1:
+        return units;
+    case -2:
+        return value;
+    default:
+        ((volatile u16 *)SPU)[reg] = units;
+        return value;
+    }
+}
 
 u32 spu_FgetRXXa(s32 reg, s32 raw) {
  u16 units = ((volatile u16 *)SPU)[reg];
