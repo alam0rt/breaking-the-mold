@@ -143,19 +143,60 @@ def promo_materials(folder):
         grain = np.asarray(gray, dtype=np.float32) - np.asarray(gray.filter(ImageFilter.GaussianBlur(2)))
         return strength * (grain / max(1, grain.std())).clip(-2, 2)
 
-    return {'Klaymen': (detail(clay, 4), shirt / shirt[0]), 'Skullmonkey': (detail(fur, 6), None)}
+    return detail(clay, 8), detail(fur, 12), shirt / shirt[0]
 
 
-def apply_material(image, grain, shirt):
-    # Use a fixed phase across the idle frames, never new noise per picture.
+def restore_sprite_detail(source, image):
+    """Restore source contrast lost to denoising without changing the matte."""
     pixels = np.array(image)
     rgb = pixels[:, :, :3].astype(np.float32)
-    if shirt is not None:
+    alpha = pixels[:, :, 3] / np.float32(255)
+    light = np.asarray(image.convert('L'), dtype=np.float32)
+
+    def pool(values):
+        return values.reshape(source.height, SCALE, source.width, SCALE).mean(axis=(1, 3))
+
+    # Measure how much lighter or darker the model made each source pixel.
+    # Back-project only luminance: leave colour and silhouette to the HD pass.
+    coverage = pool(alpha)
+    original = np.asarray(source.convert('L'), dtype=np.float32)
+    error = original - pool(light * alpha) / np.maximum(coverage, .05)
+    error[np.asarray(source.getchannel('A')) == 0] = 0
+    correction = error.clip(-38, 38) * np.minimum(coverage * 2, 1)
+    correction = Image.fromarray(correction).resize(image.size, Image.Resampling.BICUBIC)
+
+    # Normalize the blur by coverage so transparent pixels can't create halos.
+    def blur(values):
+        plane = Image.fromarray(np.rint(values).astype('uint8'))
+        return np.asarray(plane.filter(ImageFilter.GaussianBlur(1.55)), dtype=np.float32)
+
+    local = blur(light * alpha) / np.maximum(blur(pixels[:, :, 3]) / 255, .1)
+    detail = .95 * np.asarray(correction) + .7 * (light - local).clip(-24, 24)
+    rgb += (detail * np.minimum(alpha * 2, 1))[:, :, None]
+    pixels[:, :, :3] = np.rint(rgb.clip(0, 255))
+    return Image.fromarray(pixels)
+
+
+def apply_material(image, name, clay, fur, shirt):
+    # Use a fixed phase across frames, never new noise per picture.
+    pixels = np.array(image)
+    rgb = pixels[:, :, :3].astype(np.float32)
+    grain = clay
+    if name == 'Klaymen':
         red = ((rgb[:, :, :1] - 1.6 * rgb[:, :, 1:2]) / 30).clip(0, 1)
         rgb += .85 * red * (rgb[:, :, :1] * shirt - rgb)
+    elif name == 'Skullmonkey':
+        grain = fur
+    else:
+        grain = .7 * clay
     h, w = rgb.shape[:2]
     tile = np.pad(grain, ((0, max(0, h - grain.shape[0])), (0, max(0, w - grain.shape[1]))), mode='reflect')
-    rgb += tile[:h, :w, None] * (rgb / 90).clip(.2, 1)
+    texture = tile[:h, :w]
+    if name == 'Skullmonkey':
+        # The orange ball in the monkey's hands isn't fur.
+        orange = ((rgb[:, :, 0] - rgb[:, :, 1] - 38) / 38).clip(0, 1)
+        texture = texture * (1 - .8 * orange)
+    rgb += texture[:, :, None] * (rgb / 90).clip(.2, 1)
     pixels[:, :, :3] = np.rint(rgb.clip(0, 255))
     return Image.fromarray(pixels)
 
@@ -247,9 +288,9 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             info['images'] = []
             manifest['sprites'].append(info)
-        high = upscale(model, low, sprite=True)
-        if info['name'] in materials:
-            high = apply_material(high, *materials[info['name']])
+        high = restore_sprite_detail(low, upscale(model, low, sprite=True))
+        if materials:
+            high = apply_material(high, info['name'], *materials)
             info['material'] = 'promo_cd'
         path = folder / f'{i:03}.png'
         high.save(path)
