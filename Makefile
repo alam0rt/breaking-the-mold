@@ -118,7 +118,8 @@ ASPSX_VERSION := 2.86
 # rewriting the whole MASPSX_FLAGS variable. Uses '=' (recursive) so per-target
 # changes to ASPSX_VERSION / MASPSX_EXTRA_FLAGS take effect at recipe time.
 MASPSX_EXTRA_FLAGS :=
-MASPSX_FLAGS = --aspsx-version=$(ASPSX_VERSION) --run-assembler --gnu-as-path=$(AS) -G8 --use-comm-section $(MASPSX_EXTRA_FLAGS)
+GP_LIMIT := -G8
+MASPSX_FLAGS = --aspsx-version=$(ASPSX_VERSION) --run-assembler --gnu-as-path=$(AS) $(GP_LIMIT) --use-comm-section $(MASPSX_EXTRA_FLAGS)
 
 # Python (from Nix environment)
 PYTHON := python3
@@ -450,6 +451,11 @@ $(BUILD_DIR)/:
 #   - NOP insertion for pipeline hazards
 #   - div/rem expansion
 #   - .comm/.sdata handling
+# Sony compiled its libraries with -G0: their code never reaches a variable
+# through $$gp. (The game's own code is C++ and keeps -G8.)
+$(BUILD_DIR)/src/libs/%.o: CFLAGS := $(patsubst -G8,-G0,$(CFLAGS))
+$(BUILD_DIR)/src/libs/%.o: ASFLAGS := $(patsubst -G8,-G0,$(ASFLAGS))
+$(BUILD_DIR)/src/libs/%.o: GP_LIMIT := -G0
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 	@mkdir -p $(dir $@)
 	@echo "CC $<"
