@@ -191,7 +191,7 @@ C_SRCS := $(shell find $(SRC_DIR) -name '*.c' 2>/dev/null)
 # Exclude nonmatchings/ - those are included by C files via INCLUDE_ASM
 S_SRCS := $(shell find $(ASM_DIR) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
 # Handwritten assembly from the original (splat type hasm)
-S_SRCS += $(wildcard $(SRC_DIR)/*.s)
+S_SRCS += $(wildcard $(SRC_DIR)/*.s $(SRC_DIR)/libs/*.s)
 
 # Find all binary assets (from splat extraction)
 BIN_SRCS := $(shell find assets -name '*.bin' 2>/dev/null)

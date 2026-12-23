@@ -158,12 +158,20 @@
     - "libs/libcd"
   -
     - 13556
-    - "rodata"
+    - ".rodata"
     - "libs/libgpu"
+  -
+    - 14460
+    - ".rodata"
+    - "libs/libpress"
+  -
+    - 14632
+    - ".rodata"
+    - "libs/libspu"
   -
     - 14704
     - "rodata"
-    - "libs/libspu"
+    - "libs/libspu_tables"
   -
     - 14832
     - "hasm"
@@ -298,10 +306,38 @@
     - "libs/libcd"
   -
     - 498404
-    - "asm"
+    - "c"
     - "libs/libgpu"
   -
-    - 524896
+    - 513660
+    - "c"
+    - "libs/libgte"
+  -
+    - 515324
+    - "hasm"
+    - "libs/gte"
+  -
+    - 516700
+    - "c"
+    - "libs/libpress"
+  -
+    - 518588
+    - "hasm"
+    - "libs/vlc"
+  -
+    - 519504
+    - "c"
+    - "libs/vlc_build"
+  -
+    - 519736
+    - "hasm"
+    - "libs/startup"
+  -
+    - 520120
+    - "c"
+    - "libs/heap"
+  -
+    - 520188
     - "c"
     - "libs/libspu"
   -

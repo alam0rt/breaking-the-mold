@@ -138,8 +138,10 @@ local bss(start, kind, vram) = {
         subsegment('2900', '.rodata', 'gamestate'),
         subsegment('2F58', '.rodata', 'main'),
         rodata('2F78', 'libs/libcd'),
-        rodata('34F4', 'libs/libgpu'),
-        rodata('3970', 'libs/libspu'),
+        subsegment('34F4', '.rodata', 'libs/libgpu'),
+        subsegment('387C', '.rodata', 'libs/libpress'),
+        subsegment('3928', '.rodata', 'libs/libspu'),
+        rodata('3970', 'libs/libspu_tables'),  // switches of SpuSetCommonAttr and SpuRSetVoiceAttr
 
         // --- .text ---
 
@@ -179,11 +181,18 @@ local bss(start, kind, vram) = {
         c('73794', 'memmove'),
 
         // =====================================================================
-        // PSY-Q - LEAVE AS IS - NO POINT YET IN TOUCHING SONY LIBRARY
+        // PSY-Q: Sony's libraries, compiled with -G0
         // =====================================================================
         c('73800', 'libs/libcd'),
-        asm('79AE4', 'libs/libgpu'),
-        c('80260', 'libs/libspu'),
+        c('79AE4', 'libs/libgpu'),     // 0x800892E4 drawing, and the debug font's printing
+        c('7D67C', 'libs/libgte'),     // 0x8008CE7C sines and square roots
+        hasm('7DCFC', 'libs/gte'),     // 0x8008D4FC the geometry chip: src/libs/gte.s
+        c('7E25C', 'libs/libpress'),   // 0x8008DA5C the film decoder
+        hasm('7E9BC', 'libs/vlc'),     // 0x8008E1BC unpacking the film's codes: src/libs/vlc.s
+        c('7ED50', 'libs/vlc_build'),  // 0x8008E550
+        hasm('7EE38', 'libs/startup'), // 0x8008E638 what runs before main(): src/libs/startup.s
+        c('7EFB8', 'libs/heap'),       // 0x8008E7B8
+        c('7EFFC', 'libs/libspu'),     // 0x8008E7FC
         c('80F24', 'libs/libvoice'),
         c('80FD0', 'libs/libspu2'),
 
