@@ -4,19 +4,17 @@
 
 
 
-extern "C" {
-void ClayballResetState(SwitchedPlatform *e) {
-    if (e->beam) {
-        RemoveEntityFromAllLists(g_pGameState, e->beam);
-        e->beam = 0;
+void SwitchedPlatform::Hide() {
+    if (beam) {
+        RemoveEntityFromAllLists(g_pGameState, beam);
+        beam = 0;
     }
-    if (e->rider) {
-        e->rider->Send(EV_CARRIER_GONE, 0, e);
-        e->rider = 0;
+    if (rider) {
+        rider->Send(EV_CARRIER_GONE, 0, this);
+        rider = 0;
     }
-    e->SetEvent((EventFn)&SwitchedPlatform::OnHiddenEvent);
-    SetAnimationTargetFrameIndex(e, e->frame);
-    EntitySetRenderFlags(e, 0);
-    e->ctx->visible = 0;
-}
+    SetEvent((EventFn)&SwitchedPlatform::OnHiddenEvent);
+    SetAnimationTargetFrameIndex(this, frame);
+    EntitySetRenderFlags(this, 0);
+    ctx->visible = 0;
 }

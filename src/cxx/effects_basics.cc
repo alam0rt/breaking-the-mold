@@ -72,33 +72,31 @@ void UploadEntityTextureIfDirty(Entity *e);
 
 static inline s32 CamY() { return g_pGameState->camY; }
 
-extern "C" s32 DecorHandleCallback(Particle *e, u16 ev) {
-    if (ev == EV_ANIM_END && !e->left) e->done = 1;
+s32 Particle::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END && !left) done = 1;
     return 0;
 }
 
 FrameDrift::~FrameDrift() { FreeFromHeap(g_pBlbHeapBase, effect, 0, 0); }
 
-extern "C" {
-void EntityRenderCallbackUpdateScreenPos(PasswordSign *e) {
-    UpdateEntityRender(e);
-    e->overlay->drawX = e->x - g_pGameState->CamX();
-    e->overlay->drawY = e->y - CamY();
+void PasswordSign::Place() {
+    Entity::Place();
+    overlay->drawX = x - g_pGameState->CamX();
+    overlay->drawY = y - CamY();
 }
-s32 MultiPartEntityMessageHandler(SignTop *e, u16 ev) {
+s32 SignTop::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_GONE:
-        e->gone = 1;
+        gone = 1;
         break;
     case EV_DISAPPEAR:
-        e->ctx->visible = 0;
+        ctx->visible = 0;
         break;
     case EV_APPEAR:
-        e->ctx->visible = 1;
+        ctx->visible = 1;
         break;
     }
     return 0;
-}
 }
 
 Rope::~Rope() {
@@ -119,20 +117,18 @@ PathEntity::~PathEntity() {
         FreeFromHeap(g_pBlbHeapBase, back, 0, 0);
     }
 }
-extern "C" {
-void EntityTickWithSpawnBoundsCheck(PathEntity *e) {
-    EntityUpdateCallback(e);
-    if (e->Outside()) {
-        e->def->shown = 0;
-        e->def = 0;
-        e->ctx->visible = 0;
-        e->gone = 1;
+void PathEntity::Tick() {
+    Update();
+    if (Outside()) {
+        def->shown = 0;
+        def = 0;
+        ctx->visible = 0;
+        gone = 1;
     }
 }
-void EntityTick_UploadTextureWithCallback(PathEntity *e) {
-    UploadEntityTextureIfDirty(e);
-    if (e->gone) g_pGameState->Send(EV_GAME, 0, e);
-}
+void PathEntity::Flush() {
+    Entity::Flush();
+    if (gone) g_pGameState->Send(EV_GAME, 0, this);
 }
 
 Shade::Shade(u8 red, u8 green, u8 blue, u8 k, s16 z) : PlainObject(z) {
@@ -170,10 +166,8 @@ extern "C" void DebrisParticleTickCallback(Entity *e) {
     if (IsEntityOffScreenY(e)) g_pGameState->Send(EV_GAME, 0, e);
 }
 
-extern "C" {
-void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_GAME, 0, (Entity *)e); }
-void EntityTimerDespawnCallback(Afterimage *e) { if (e->life && --e->life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)e); }
-}
+extern "C" void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_GAME, 0, (Entity *)e); }
+void Afterimage::Tick() { if (life && --life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this); }
 
 Ripple::Ripple(u8 size) : PlainObject(0x3CA) {
     moving = 0;
@@ -186,77 +180,71 @@ SmokeRing::~SmokeRing() {
     RemoveFromRenderList(g_pGameState, ring);
     FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
 }
-extern "C" {
-void CountdownTimerTickCallback(SmokeRing *e) {
-    if (--e->left == 0) {
-        e->done = 1;
-        e->ring->visible = 0;
+void SmokeRing::Tick() {
+    if (--left == 0) {
+        done = 1;
+        ring->visible = 0;
     }
 }
-void RippleEffectRenderCallback(SmokeRing *e) {
+extern "C" void RippleEffectRenderCallback(SmokeRing *e) {
     e->ring->drawX = e->at.x - g_pGameState->CamX();
     e->ring->drawY = e->at.y - CamY();
     e->ring->moving = 1;
 }
-void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
-}
+extern "C" void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
 
 Beam::Beam() : PlainObject(3000) { }
 EnemaTrail::~EnemaTrail() {
     RemoveFromRenderList(g_pGameState, beam);
     FreeFromHeap(g_pBlbHeapBase, beam, 0, 0);
 }
-extern "C" {
-void BeamEffectTickWithRotation(EnemaTrail *e) {
-    e->angle += e->spin;
-    if (--e->left == 0) {
-        e->beam->visible = 0;
-        e->done = 1;
+void EnemaTrail::Tick() {
+    angle += spin;
+    if (--left == 0) {
+        beam->visible = 0;
+        done = 1;
     }
 }
-void BeamEffectRenderCallback(EnemaTrail *e) {
+extern "C" void BeamEffectRenderCallback(EnemaTrail *e) {
     e->beam->drawX = e->at.x - g_pGameState->CamX();
     e->beam->drawY = e->at.y - CamY();
     e->beam->angle = e->angle;
 }
-void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
-}
+extern "C" void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
 
 EnemaFade::~EnemaFade() {
     RemoveFromRenderList(g_pGameState, shade);
     FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
 }
-extern "C" {
-void FadeAndExpireEntityTick(EnemaFade *e) {
-    if (--e->left < 30) {
-        e->level -= 8;
-        if (e->level < 0) e->level = 0;
-        e->shade->SetColour(e->level, e->level, e->level);
+void EnemaFade::Tick() {
+    if (--left < 30) {
+        level -= 8;
+        if (level < 0) level = 0;
+        shade->SetColour(level, level, level);
     }
-    if (e->left == 0) {
-        e->shade->visible = 0;
-        e->done = 1;
+    if (left == 0) {
+        shade->visible = 0;
+        done = 1;
     }
 }
-void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
-s32 HandleCollisionEvent0x1018(EnemaFade *e, u16 ev) {
-    if (ev == EV_ENEMA) e->done = 1;
+extern "C" void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EV_GAME, 1, (Entity *)e); }
+s32 EnemaFade::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ENEMA) done = 1;
     return 0;
 }
-void ZOrderChangeAndTimerTick(EnemaShock *e) {
-    if (e->raiseIn && --e->raiseIn == 0) ChangeRenderZOrder(g_pGameState, e->ctx, 0x3D4);
-    EntityTimerTickAndNotify(e);
-}
+void EnemaShock::Tick() {
+    if (raiseIn && --raiseIn == 0) ChangeRenderZOrder(g_pGameState, ctx, 0x3D4);
+    Particle::Tick();
 }
 
 FadeDown::~FadeDown() {
     RemoveFromRenderList(g_pGameState, shade);
     FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
 }
-extern "C" void EntityFadeInTickCallback(FadeDown *e) {
-    e->level += 8;
-    if (e->level >= 0x100) e->level = 0xFF;
-    e->shade->SetColour(e->level, e->level, e->level);
+void FadeDown::Tick() {
+    level += 8;
+    if (level >= 0x100) level = 0xFF;
+    shade->SetColour(level, level, level);
 }
 
 /* Destructors with nothing of their own to do, and setters. */

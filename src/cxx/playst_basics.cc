@@ -744,50 +744,46 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
 
 Halo::~Halo() { FreeFromHeap(g_pBlbHeapBase, star, 0, 0); }
 static inline s32 CamY() { return g_pGameState->camY; }
-extern "C" {
-void FinnSubentityUpdatePositionFromParent(Halo *h) {
-    h->scale = h->owner->scaleX;
-    h->x = h->owner->x;
-    Rect box = h->owner->Box();
+void Halo::Follow() {
+    scale = owner->scaleX;
+    x = owner->x;
+    Rect box = owner->Box();
     s32 top = (u16)box.t;
-    h->y = h->owner->Y() + top;
-    if (h->done) h->star->visible = 0;
+    y = owner->Y() + top;
+    if (done) star->visible = 0;
 }
-void FinnRenderCallback_ProjectToScreen(Halo *h) {
-    if (h->scale == 0x10000) {
-        h->star->drawX = h->x - g_pGameState->CamX();
-        h->star->drawY = h->y - CamY();
+void Halo::Place() {
+    if (scale == 0x10000) {
+        star->drawX = x - g_pGameState->CamX();
+        star->drawY = y - CamY();
     } else {
-        h->star->drawX = ((h->x * h->scale) >> 16) - g_pGameState->CamX();
-        h->star->drawY = ((h->y * h->scale) >> 16) - CamY();
+        star->drawX = ((x * scale) >> 16) - g_pGameState->CamX();
+        star->drawY = ((y * scale) >> 16) - CamY();
     }
-    h->star->moving = 1;
+    star->moving = 1;
 }
-void FinnDispatchGsEventOnFlag(Halo *h) { if (h->done) g_pGameState->Send(EV_GAME, (s32)h->star, (Entity *)h); }
-}
+void Halo::Flush() { if (done) g_pGameState->Send(EV_GAME, (s32)star, (Entity *)this); }
 
-extern "C" {
-s32 FinnSubEvent_ProcessQueueOnReady(PlayerBird *f, u16 ev) {
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(f);
+s32 PlayerBird::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 /* Called without a bird too. On the PlayStation that writes to address 0,
  * which is harmless there. */
-void ClearEntityStateFlag(PlayerBird *f) {
+extern "C" void ClearEntityStateFlag(PlayerBird *f) {
 #ifdef TARGET_PC
     if (!f) return;
 #endif
     f->show = 0;
 }
-void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet) {
+extern "C" void SetEntityStateFlagWithValue(PlayerBird *f, u8 quiet) {
     f->quiet = quiet;
     f->show = 1;
 }
-void FinnSubState_SetIdleSpriteAndPause(PlayerBird *f) {
-    f->SetEvent(0);
-    SetEntitySpriteId(f, SPR_OBJECT_FLIGHTY_BIRD_FLY, 1);
-    if (!f->shown) SetAnimationActive(f, 0);
-}
+void PlayerBird::Rest() {
+    SetEvent(0);
+    SetEntitySpriteId(this, SPR_OBJECT_FLIGHTY_BIRD_FLY, 1);
+    if (!shown) SetAnimationActive(this, 0);
 }
 PlayerBird::~PlayerBird() { }
 extern "C" {

@@ -21,28 +21,26 @@
 #include "events.hh"
 #include "pickup.hh"
 
-extern "C" {
-void CollectibleYellowBirdTickCallback(YellowBird *e) {
-    e->Pickup::Tick();
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
+void YellowBird::Tick() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
         g_pPlayerState->powerups |= 2;
-        g_pGameState->Send(EV_GAME, 0, e);
-        e->Sparkle();
-        PlayEntityPositionSound(e, FX_PICKUP_GLIDEY);
+        g_pGameState->Send(EV_GAME, 0, this);
+        Sparkle();
+        PlayEntityPositionSound(this, FX_PICKUP_GLIDEY);
     }
 }
-s32 DecorEntityCollisionHandler(PresentBall *e, u16 ev, s32 arg, Entity *from) {
-    return e->BurstEvent(ev, arg, from);
+s32 PresentBall::OnEvent(u16 ev, s32 arg, Entity *from) {
+    return BurstEvent(ev, arg, from);
 }
-s32 DecorEntityCollisionHandlerExt(PresentBall *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->BurstEvent(ev, arg, from);
-    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
+s32 PresentBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = BurstEvent(ev, arg, from);
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
-void DecorEntityDestroyWithParticles(PresentBall *e) {
-    g_pGameState->Send(EV_GAME, 0, e);
-    e->Sparkle();
-}
+void PresentBall::Vanish() {
+    g_pGameState->Send(EV_GAME, 0, this);
+    Sparkle();
 }
 
 extern "C" u32 D_8009B228;

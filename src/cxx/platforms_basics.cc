@@ -35,11 +35,11 @@ void SmallBird::Follow() {
         if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
     }
 }
-extern "C" void SmallBirdState_Idle(SmallBird *e) {
-    e->SetRender(0);
-    e->SetTick((TickFn)&SmallBird::Tick);
-    e->SetEvent((EventFn)&SmallBird::OnEndEvent);
-    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
+void SmallBird::Idle() {
+    SetRender(0);
+    SetTick((TickFn)&SmallBird::Tick);
+    SetEvent((EventFn)&SmallBird::OnEndEvent);
+    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
 extern "C" void SmallBirdState_RunDelay1(SmallBird *e) {
     e->delay = 1;
@@ -53,29 +53,29 @@ extern "C" void SmallBirdState_RunDelay3(SmallBird *e) {
     e->delay = 3;
     e->Run();
 }
-extern "C" void SmallBirdState_Run(SmallBird *e) {
-    e->SetRender((TickFn)&SmallBird::Follow);
-    e->SetTick((TickFn)&SmallBird::Tick);
-    e->SetEvent((EventFn)&SmallBird::OnRunEvent);
-    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_01, 1);
+void SmallBird::Run() {
+    SetRender((TickFn)&SmallBird::Follow);
+    SetTick((TickFn)&SmallBird::Tick);
+    SetEvent((EventFn)&SmallBird::OnRunEvent);
+    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_01, 1);
 }
 extern "C" void StartAnimSequence7Frames(Entity *e) { StartAnimationSequence(e, revealSequence7, 7); }
 extern "C" void StartAnimSequence13Frames(Entity *e) { StartAnimationSequence(e, revealSequence13, 13); }
 Enemy::~Enemy() { }
 FlyingBird::~FlyingBird() { StopSPUVoice(voice); }
-extern "C" void FinnModeCollectibleTickCallback(FlyingBird *e) {
-    UpdateEntitySoundPanning(e, e->voice);
-    e->FinnTick();
+void FlyingBird::Tick() {
+    UpdateEntitySoundPanning(this, voice);
+    FinnTick();
 }
 void FlyingBird::Fly() {
     SetEvent((EventFn)&FlyingBird::OnEvent);
     SetEntitySpriteId(this, SPR_SMALL_BIRD_FLY_01, 1);
 }
-extern "C" void FlyingBirdState_Turn(FlyingBird *e) {
-    SetEntityFacingDirection(e, 2);
-    e->SetEvent((EventFn)&FlyingBird::OnEndEvent);
-    SetEntitySpriteId(e, SPR_SMALL_BIRD_FLY_TURN_01, 1);
-    e->SetQueued((TickFn)&FlyingBird::Fly);
+void FlyingBird::Turn() {
+    SetEntityFacingDirection(this, 2);
+    SetEvent((EventFn)&FlyingBird::OnEndEvent);
+    SetEntitySpriteId(this, SPR_SMALL_BIRD_FLY_TURN_01, 1);
+    SetQueued((TickFn)&FlyingBird::Fly);
 }
 SmallBird::~SmallBird() { }
 extern "C" {

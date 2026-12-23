@@ -20,12 +20,12 @@
 
 extern "C" u8 fadeSteps[] asm("D_8009CBBC");
 
-extern "C" void EndingCreditsDelayTick(ResultsScreen *e) {
-    if (--e->wait == 0) {
-        e->SetTick((TickFn)&ResultsScreen::AddSecrets);
-        e->sound = PlaySoundEffect(0x121941C4, 0xA0, 0);
+void ResultsScreen::Pause() {
+    if (--wait == 0) {
+        SetTick((TickFn)&ResultsScreen::AddSecrets);
+        sound = PlaySoundEffect(0x121941C4, 0xA0, 0);
     }
-    e->Tick();
+    Tick();
 }
 /* Everything found is added to the total, one point every four frames. */
 void ResultsScreen::AddSecrets() {

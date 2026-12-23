@@ -30,26 +30,25 @@ void ProjectileEntityTick(Entity *e) {
 }
 
 
-extern "C" {
-void ProjectileTickWithLifetime(HamsterShield *e) {
-    EntityUpdateCallback(e);
-    if (CollisionCheckWrapper(e, 4, EV_SHOT, 0)) e->dead = 1;
-    if (--e->life == 0) e->dead = 1;
-    if (e->dead && !e->linger) g_pGameState->Send(EV_GAME, 0, e);
+void HamsterShield::Tick() {
+    Update();
+    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) dead = 1;
+    if (--life == 0) dead = 1;
+    if (dead && !linger) g_pGameState->Send(EV_GAME, 0, this);
 }
 
-void ProjectileApplyVelocity(AimedShot *e) {
-    s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
-    nx += e->vx;
-    ny += e->vy;
-    e->x = nx >> 16;
-    e->y = ny >> 16;
-    if (EntityApplyMovementCallbacks(e, e->x, e->y)) g_pGameState->Send(EV_GAME, 0, e);
-    e->xf = nx;
-    e->yf = ny;
+void AimedShot::Move() {
+    s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
+    nx += vx;
+    ny += vy;
+    x = nx >> 16;
+    y = ny >> 16;
+    if (EntityApplyMovementCallbacks(this, x, y)) g_pGameState->Send(EV_GAME, 0, this);
+    xf = nx;
+    yf = ny;
 }
 
-s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
+extern "C" s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     if (ev == EV_ANIM_CUE) switch (arg) {
         case 0x24315A00:
@@ -60,7 +59,6 @@ s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
             break;
     }
     return result;
-}
 }
 
 /* The three shields are made one after another, on cue. */

@@ -3,8 +3,8 @@
 
 Usage: cxx_methods.py FILE.cc ...
 
-A free function `s32 CName(Kind *e, ...)` whose symbol a class in the same file
-declares as `s32 Name(...) asm("CName")` becomes `s32 Kind::Name(...)`; `e->x` in
+A free function `s32 CName(Kind *e, ...)` whose symbol a class of the file, or of
+a header it includes, declares as `s32 Name(...) asm("CName")` becomes `s32 Kind::Name(...)`; `e->x` in
 its body becomes `x` and `e` becomes `this`. Where a local or parameter has the
 name of the member, `this->` stays. The code gcc makes is the same; run
 tools/cxx_check.py afterwards.
@@ -24,6 +24,17 @@ def classes(text):
         for d in DECL.finditer(m[3]):
             out.setdefault(d['sym'], []).append((m[1], d['name'], d['args'], m.end()))
     return out, base
+
+
+def headers(path, seen=None):
+    """The text of every shared header a file includes."""
+    seen = {} if seen is None else seen
+    for name in re.findall(r'^#include "(\w+\.hh)"', open(path).read(), re.M):
+        header = os.path.join(os.path.dirname(path), name)
+        if name not in seen and os.path.exists(header):
+            seen[name] = open(header).read()
+            headers(header, seen)
+    return ''.join(seen.values())
 
 
 def braces(line):
@@ -63,12 +74,13 @@ def unwrap(text):
 def convert(path):
     text = open(path).read()
     decls, base = classes(text)
-    shared, more = classes(open(os.path.join(os.path.dirname(path), 'game.hh')).read())
+    shared, more = classes(headers(path))
     base = {**more, **base}
     for symbol, found in shared.items():
         decls.setdefault(symbol, []).extend(d[:3] + (0,) for d in found)
     alias = dict((b, a) for a, b in re.findall(r'^typedef (\w+) (\w+);', text, re.M))
-    done = []
+    done = {}
+    free = set(re.findall(r'^(?:extern "C" |static |inline )*\w[\w ]*?[ *]+(\w+)\([^;]*?\) \{', text, re.M))
 
     def ancestors(cls):
         while cls:
@@ -90,16 +102,30 @@ def convert(path):
         local = set(re.findall(r'\b\w+[ *]+(\w+)\s*(?==|;|,|\[|$)', body)) - {'return'}
         local |= set(re.findall(r'(\w+)(?:,|$)', args))
         body = re.sub(rf'\b{var}->(\w+)', lambda f: ('this->' if f[1] in local else '') + f[1], body)
+        own = {}                                # the nearest class with each method
+        for kind in ancestors(cls):
+            for known in decls.values():
+                for d in known:
+                    if d[0] == kind:
+                        own.setdefault(d[1], kind)
+        # A free function with the name of a method needs its scope spelled out.
+        body = re.sub(r'(?<![\w>.:~])(\w+)(?=\()', lambda c: '::' + c[1] if c[1] in own and c[1] in free else c[1], body)
         def call(c):
             for kind, method, _, _ in decls.get(c[1], []):
                 if kind in ancestors(cls) and method not in local:
-                    return f'{method}(' + (c[2] or '')
+                    scope = '' if own[method] == kind else kind + '::'
+                    return f'{scope}{method}(' + (c[2] or '')
             return c[0]
         body = re.sub(rf'(?<![\w>.:])(\w+)\({var}(?:(\))|, )', call, body)
         body = re.sub(rf'\b{var}\b', 'this', body)
-        done.append(m['name'])
+        done[m['name']] = name
         return f"{m['ret']}{owner}::{name}({args}) {{{body}"
     new = FUNC.sub(swap, text)
+    # Who called a function that is a method now
+    for symbol, name in done.items():
+        new = re.sub(rf'^(?:extern "C" )?\w[\w ]*?[ *]+{symbol}\([^()]*\);\n', '', new, flags=re.M)
+        new = re.sub(rf'(?<![\w>.:"]){symbol}\(((?:\w|->|\.|\[\w+\])+)(?:(\))|, )',
+                     lambda c: ('' if c[1] == 'this' else c[1] + '->') + f'{name}(' + (c[2] or ''), new)
     open(path, 'w').write(unwrap(new) if done else text)
     print(f'{path}: {len(done)} methods')
 

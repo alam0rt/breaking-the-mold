@@ -10,58 +10,56 @@
 extern "C" void WalkerState_Idle(Entity *e);
 
 
-extern "C" {
-void WalkerState_IdleBob(Walker *e) {
+extern "C" void WalkerState_IdleBob(Walker *e) {
     if (rand() & 1) e->SetEvent((EventFn)&Walker::OnBlinkEvent);
     else e->SetEvent((EventFn)&Walker::OnEvent);
     e->SetRender(0);
     e->SetTick((TickFn)&Walker::SparkleTimerTick);
     SetEntitySpriteId(e, e->images[4], 1);
 }
-s32 EntityEventHandler0x1001_1002_1008(Walker *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->TakeEvent(ev, from);
-    if (ev == EV_ANIM_END && e->steps) {
-        if (--e->steps == 0) EntityProcessCallbackQueue(e);
-        else if (e->steps == 1) SetAnimationTargetFrameIndex(e, -1);
+s32 Walker::OnRunEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
+    if (ev == EV_ANIM_END && steps) {
+        if (--steps == 0) ProcessQueue();
+        else if (steps == 1) SetAnimationTargetFrameIndex(this, -1);
     }
     return result;
 }
-s32 EntityEventHandlerWithDelayedWalk(Walker *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->TakeEvent(ev, from);
+s32 Walker::OnLookEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END) {
-        if (e->steps) {
-            if (--e->steps == 0) SetAnimationTargetFrameIndex(e, -1);
+        if (steps) {
+            if (--steps == 0) SetAnimationTargetFrameIndex(this, -1);
         } else {
-            e->wait = (rand() & 0xF) + 8;
-            WalkerState_Idle(e);
+            wait = (rand() & 0xF) + 8;
+            WalkerState_Idle(this);
         }
     }
     return result;
-}
 }
 
 extern "C" void CollectibleTickCallback(Entity *e);
 
 /* phase: 0 fade in, 1 lit, 2 fade out, 3 dark */
-extern "C" void CollectibleSparkleTickCallback(Walker *e) {
-    CollectibleTickCallback(e);
-    if (e->hot) {
-        if (e->phase == 1) {
-            if (--e->sparkWait == 0) {
-                Point pos; s32 r = rand() & 0x1F; s16 px = e->x - 0x10; pos.x = px + r; pos.y = e->y - (rand() & 0x1F);
-                Particle *q = new Particle(SPR_OBJECT_SPARKS, pos, e->flipX, e->baseScaleX, 0x3D4, 0);
+void Walker::SparkleTick() {
+    Tick();
+    if (hot) {
+        if (phase == 1) {
+            if (--sparkWait == 0) {
+                Point pos; s32 r = rand() & 0x1F; s16 px = x - 0x10; pos.x = px + r; pos.y = y - (rand() & 0x1F);
+                Particle *q = new Particle(SPR_OBJECT_SPARKS, pos, flipX, baseScaleX, 0x3D4, 0);
                 q->ctx->SetBlend(1);
                 AddEntityToSortedRenderList(g_pGameState, q);
-                e->sparkWait = (rand() & 7) + 4;
+                sparkWait = (rand() & 7) + 4;
             }
         }
-        if (e->phase == 0) e->heat += 0xC; else if (e->phase == 2) e->heat -= 0xC; else if (e->phase == 1) e->heat = 0xBF; else e->heat = 0;
-        e->ctx->SetColour(e->heat + 0x40, 0x40, 0x40);
-        if (--e->phaseLeft == 0) {
-            if (e->phase == 0) { e->harm = 1; e->phase = 1; e->phaseLeft = 0x3C; }
-            else if (e->phase == 1) { e->phase = 2; e->harm = 0; e->phaseLeft = 0xA; }
-            else if (e->phase == 2) { e->phase = 3; e->phaseLeft = 0x1E; }
-            else { e->phase = 0; e->phaseLeft = 0xA; }
+        if (phase == 0) heat += 0xC; else if (phase == 2) heat -= 0xC; else if (phase == 1) heat = 0xBF; else heat = 0;
+        ctx->SetColour(heat + 0x40, 0x40, 0x40);
+        if (--phaseLeft == 0) {
+            if (phase == 0) { harm = 1; phase = 1; phaseLeft = 0x3C; }
+            else if (phase == 1) { phase = 2; harm = 0; phaseLeft = 0xA; }
+            else if (phase == 2) { phase = 3; phaseLeft = 0x1E; }
+            else { phase = 0; phaseLeft = 0xA; }
         }
     }
 }

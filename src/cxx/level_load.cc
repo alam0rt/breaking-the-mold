@@ -442,61 +442,61 @@ static inline void BackToTitle(GameState *gs) {
 }
 
 /* The tick of the game itself: pausing, the codes, and leaving the level. */
-extern "C" void GameModeCallback(GameState *gs) {
-    if (gs->pauseTimer) {
-        if (--gs->pauseTimer == 0 && gs->unpauseAtZero) UnpauseGameAndRestoreEntities(gs);
-    } else if (gs->pad->pressed & 0x800) {
-        if (gs->paused) {
-            u8 choice = ToggleMenuOptionState(gs->hud);
-            if (choice == 1) PauseGameWithFadeOut(gs);
-            else if (choice == 2) SetNextLevelFlagWithFade(gs);
-        } else if (gs->frameStep) {
-            gs->frozen = !gs->frozen;
-        } else if (gs->canPause) {
-            PauseGameAndShowMenu(gs);
+void GameState::Tick() {
+    if (pauseTimer) {
+        if (--pauseTimer == 0 && unpauseAtZero) UnpauseGameAndRestoreEntities(this);
+    } else if (pad->pressed & 0x800) {
+        if (paused) {
+            u8 choice = ToggleMenuOptionState(hud);
+            if (choice == 1) PauseGameWithFadeOut(this);
+            else if (choice == 2) SetNextLevelFlagWithFade(this);
+        } else if (frameStep) {
+            frozen = !frozen;
+        } else if (canPause) {
+            PauseGameAndShowMenu(this);
         }
-    } else if (gs->paused) {
-        if ((gs->pad->pressed & 0x1000) || (gs->pad->pressed & 0x4000)) {
-            ToggleMenuSelectionHighlight(gs->hud);
-        } else if (gs->pad->pressed & 0x40) {
-            u8 choice = ToggleMenuOptionState(gs->hud);
-            if (choice == 1) PauseGameWithFadeOut(gs);
-            else if (choice == 2) SetNextLevelFlagWithFade(gs);
+    } else if (paused) {
+        if ((pad->pressed & 0x1000) || (pad->pressed & 0x4000)) {
+            ToggleMenuSelectionHighlight(hud);
+        } else if (pad->pressed & 0x40) {
+            u8 choice = ToggleMenuOptionState(hud);
+            if (choice == 1) PauseGameWithFadeOut(this);
+            else if (choice == 2) SetNextLevelFlagWithFade(this);
         }
-        if (!(gs->pad->pressed & 0x40) && CheckCheatCodeInput(gs)) PauseGameWithFadeOut(gs);
+        if (!(pad->pressed & 0x40) && CheckCheatCodeInput(this)) PauseGameWithFadeOut(this);
     }
-    if (gs->frozen && !(gs->pad->pressed & 0x800) && CheckCheatCodeInput(gs)) {
-        if (gs->frozen) gs->frozen = 0;
-        else PauseGameWithFadeOut(gs);
+    if (frozen && !(pad->pressed & 0x800) && CheckCheatCodeInput(this)) {
+        if (frozen) frozen = 0;
+        else PauseGameWithFadeOut(this);
     }
-    if (!gs->paused) {
-        if (gs->levelOver) {
-            if (gs->bonusLevel) {
-                SetupAndStartLevel(gs, gs->bonusTarget);
+    if (!paused) {
+        if (levelOver) {
+            if (bonusLevel) {
+                SetupAndStartLevel(this, bonusTarget);
             } else if (!g_pPlayerState->lives) {
-                AdvanceLevelSequence(&gs->level);
-                BackToTitle(gs);
+                AdvanceLevelSequence(&level);
+                BackToTitle(this);
             } else {
-                RespawnAfterDeath(gs);
+                RespawnAfterDeath(this);
             }
-        } else if (gs->quit) {
-            SeekToLevelInSequence(&gs->level, 0, 1, 0);
-            BackToTitle(gs);
+        } else if (quit) {
+            SeekToLevelInSequence(&level, 0, 1, 0);
+            BackToTitle(this);
         }
-        if (gs->nextLevel) SetupAndStartLevel(gs, gs->nextLevel);
-        if (gs->freezeWorld && !gs->worldFrozen) SaveCheckpointState(gs);
-        if (!gs->freezeWorld && gs->worldFrozen) RestoreCheckpointEntities(gs);
-        if (gs->playerDead && !gs->deathShown) ClearEntitiesAndFadeToBlack(gs);
+        if (nextLevel) SetupAndStartLevel(this, nextLevel);
+        if (freezeWorld && !worldFrozen) SaveCheckpointState(this);
+        if (!freezeWorld && worldFrozen) RestoreCheckpointEntities(this);
+        if (playerDead && !deathShown) ClearEntitiesAndFadeToBlack(this);
     }
-    if (gs->demo && !gs->pad->playing) {
-        gs->demo = 0;
-        SeekToLevelInSequence(&gs->level, 0, 1, 0);
-        BackToTitle(gs);
+    if (demo && !pad->playing) {
+        demo = 0;
+        SeekToLevelInSequence(&level, 0, 1, 0);
+        BackToTitle(this);
     }
-    if (!gs->paused && !gs->worldFrozen) {
-        SpawnEntitiesAlternateSystem(gs);
-        SpawnOnScreenEntities(gs);
+    if (!paused && !worldFrozen) {
+        SpawnEntitiesAlternateSystem(this);
+        SpawnOnScreenEntities(this);
     }
-    if (!gs->frozen) EntityTickLoopWithCamera(gs);
-    if (!gs->paused && gs->playerDead && !gs->deathShown) ClearEntitiesAndFadeToBlack(gs);
+    if (!frozen) EntityTickLoopWithCamera(this);
+    if (!paused && playerDead && !deathShown) ClearEntitiesAndFadeToBlack(this);
 }

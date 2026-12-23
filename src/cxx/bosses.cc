@@ -31,52 +31,52 @@ MonkeyMage::~MonkeyMage() {
     }
 }
 
-extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *from) {
+s32 MonkeyMage::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
     case EV_SHOT:
-        if (e->open) e->LoseHeart();
-        if (from == e->attacker) e->attacker = 0;
-        result = (s32)e;
+        if (open) LoseHeart();
+        if (from == attacker) attacker = 0;
+        result = (s32)this;
         break;
     case EV_STOMPED:
-        if (e->open) e->LoseHeart();
+        if (open) LoseHeart();
         break;
     case EV_CLAIM:
-        if (!e->attacker) {
-            e->attacker = from;
+        if (!attacker) {
+            attacker = from;
             result = 1;
         }
         break;
     case EV_RIDER_ON:
-        e->held = from;
+        held = from;
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0xB0C10420: {
-            Shield *s = e->shield;
+            Shield *s = shield;
             s->off = 1;
             SetAnimationTargetFrameIndex(s, -1);
             SetAnimationFrameCallback(s, 0x02421405);
-            e->open = 1;
-            e->touchHarm = 0;
+            open = 1;
+            touchHarm = 0;
             break;
         }
         case 0x10D86282: {
-            Shield *s = e->shield;
+            Shield *s = shield;
             s->ctx->visible = 1;
             s->off = 0;
             EntitySetRenderFlags(s, 1);
             SetAnimationLoopFrame(s, 0x01084280);
             SetAnimationSpriteCallback(s, 0x02421405);
             SetAnimationFrameIndex(s, 0);
-            EntitySwapChildPointer(e);
-            e->open = 0;
-            e->touchHarm = 1;
+            TakeSkull();
+            open = 0;
+            touchHarm = 1;
             break;
         }
         case 0x8CAA1108:
-            if (e->voice == -1) e->voice = PlayEntityPositionSound(e, FX_BOSS_WIZARD_IDLE);
+            if (voice == -1) voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_IDLE);
             break;
         }
         break;

@@ -86,11 +86,11 @@ void Phoenix::Fly() {
     SetEntitySpriteId(this, SPR_PROJECTILE_PHOENIX_FLY, 1);
     SetEvent((EventFn)&Phoenix::OnEvent);
 }
-extern "C" void PhoenixHandState_Turn(Phoenix *e) {
-    SetEntityFacingDirection(e, 2);
-    SetEntitySpriteId(e, SPR_PROJECTILE_PHOENIX_TURN, 1);
-    e->SetEvent((EventFn)&Phoenix::OnTurnEvent);
-    e->SetQueued((TickFn)&Phoenix::Fly);
+void Phoenix::Turn() {
+    SetEntityFacingDirection(this, 2);
+    SetEntitySpriteId(this, SPR_PROJECTILE_PHOENIX_TURN, 1);
+    SetEvent((EventFn)&Phoenix::OnTurnEvent);
+    SetQueued((TickFn)&Phoenix::Fly);
 }
 extern "C" void MoveEntityForward5px(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
 
@@ -114,11 +114,11 @@ extern "C" s32 EntityCollision_ProcessQueueOnly(Entity *e, u16 ev) {
     if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
-extern "C" void ProjectileEnterActiveState(TimedShot *e) {
-    e->straight = 0xFF;
-    SetEntitySpriteId(e, 0x9C6584D2, 1);
-    e->SetEvent((EventFn)&TimedShot::OnEndEvent);
-    e->SetQueued((TickFn)&TimedShot::Vanish);
+void TimedShot::GoOut() {
+    straight = 0xFF;
+    SetEntitySpriteId(this, 0x9C6584D2, 1);
+    SetEvent((EventFn)&TimedShot::OnEndEvent);
+    SetQueued((TickFn)&TimedShot::Vanish);
 }
 void TimedShot::Vanish() {
     ctx->visible = 0;
@@ -127,31 +127,29 @@ void TimedShot::Vanish() {
 }
 extern "C" void ProjectileMoveHorizontal(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
 
-extern "C" {
-void BadDogState_Shot3(BadDog *e) {
-    e->SetRender((TickFn)&BadDog::MovePath);
-    e->SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT_3, 1);
-    e->SetQueued((TickFn)&BadDog::Idle);
+void BadDog::ShotA() {
+    SetRender((TickFn)&BadDog::MovePath);
+    SetEvent((EventFn)&BadDog::OnEndEvent);
+    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT_3, 1);
+    SetQueued((TickFn)&BadDog::Idle);
 }
-void BadDogState_Shot1(BadDog *e) {
-    e->SetRender((TickFn)&BadDog::MovePath);
-    e->SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT, 1);
-    e->SetQueued((TickFn)&BadDog::Idle);
+void BadDog::ShotB() {
+    SetRender((TickFn)&BadDog::MovePath);
+    SetEvent((EventFn)&BadDog::OnEndEvent);
+    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT, 1);
+    SetQueued((TickFn)&BadDog::Idle);
 }
-void BadDogState_Shot2(BadDog *e) {
-    e->SetRender((TickFn)&BadDog::MovePath);
-    e->SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT_2, 1);
-    e->SetQueued((TickFn)&BadDog::Idle);
+void BadDog::ShotC() {
+    SetRender((TickFn)&BadDog::MovePath);
+    SetEvent((EventFn)&BadDog::OnEndEvent);
+    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT_2, 1);
+    SetQueued((TickFn)&BadDog::Idle);
 }
-void BadDogState_Bite(BadDog *e) {
-    e->SetRender((TickFn)&BadDog::Chase);
-    e->SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(e, SPR_BAD_DOG_BITE, 1);
-    e->SetQueued((TickFn)&BadDog::Idle);
-}
+void BadDog::Bite() {
+    SetRender((TickFn)&BadDog::Chase);
+    SetEvent((EventFn)&BadDog::OnEndEvent);
+    SetEntitySpriteId(this, SPR_BAD_DOG_BITE, 1);
+    SetQueued((TickFn)&BadDog::Idle);
 }
 
 RoundBall::~RoundBall() { StopSPUVoice(voice); voice = -1; }
@@ -163,26 +161,26 @@ extern "C" s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
     if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
-extern "C" void JoeHeadJoeBallRegularInitState(RoundBall *e) {
-    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
-    e->SetEvent((EventFn)&RoundBall::OnEndEvent);
-    e->SetTick((TickFn)&RoundBall::Tick);
-    e->SetQueued((TickFn)&RoundBall::Roll);
+void RoundBall::Start() {
+    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
+    SetEvent((EventFn)&RoundBall::OnEndEvent);
+    SetTick((TickFn)&RoundBall::Tick);
+    SetQueued((TickFn)&RoundBall::Roll);
 }
-extern "C" void JoeHeadJoeBallStopSound(RoundBall *e) {
-    StopSPUVoice(e->voice);
-    e->voice = -1;
+void RoundBall::StopSound() {
+    StopSPUVoice(voice);
+    voice = -1;
 }
-extern "C" void JoeHeadJoeState_EnterCollisionState(RoundBall *e) {
-    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
-    e->SetEvent((EventFn)&RoundBall::OnEndEvent);
-    e->SetTick((TickFn)&RoundBall::Tick);
-    e->SetQueued((TickFn)&RoundBall::Hide);
+void RoundBall::Burst() {
+    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
+    SetEvent((EventFn)&RoundBall::OnEndEvent);
+    SetTick((TickFn)&RoundBall::Tick);
+    SetQueued((TickFn)&RoundBall::Hide);
 }
 
 SpikyBall::~SpikyBall() { StopSPUVoice(voice); voice = -1; }
 
-extern "C" void JoeHeadJoeUpdatePosition(SpikyBall *e) { if (e->flipX) e->x += e->speed; else e->x -= e->speed; }
+void SpikyBall::Move() { if (flipX) x += speed; else x -= speed; }
 extern "C" void JoeHeadJoeTickWithCollision(Entity *e) {
     EntityUpdateCallback(e);
     CollisionCheckWrapper(e, 2, EV_HURT, 2);
@@ -196,11 +194,11 @@ s32 SpecialBall::OnHitEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_STOMPED) EntitySetState(this, (TickFn)&SpecialBall::Burst);
     return 0;
 }
-extern "C" void JoeHeadJoeState_CollisionTick(SpecialBall *e) {
-    e->SetTick((TickFn)&SpecialBall::Tick);
-    e->SetEvent((EventFn)&SpecialBall::OnHitEvent);
-    SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
-    e->SetQueued((TickFn)&SpecialBall::Burst);
+void SpecialBall::Start() {
+    SetTick((TickFn)&SpecialBall::Tick);
+    SetEvent((EventFn)&SpecialBall::OnHitEvent);
+    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
+    SetQueued((TickFn)&SpecialBall::Burst);
 }
 void SpecialBall::Burst() {
     SetTick((TickFn)&SpecialBall::PlainTick);
@@ -208,12 +206,12 @@ void SpecialBall::Burst() {
     SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     SetQueued((TickFn)&SpecialBall::Gone);
 }
-extern "C" void JoeHeadJoeApplyGravity(SplitBall *e) {
-    e->vy += 0x2000;
-    if (e->vy > 0x40000) e->vy = 0x40000;
-    s32 at = (e->y << 16) + e->yf + e->vy;
-    e->y = at >> 16;
-    e->yf = at;
+void SplitBall::Move() {
+    vy += 0x2000;
+    if (vy > 0x40000) vy = 0x40000;
+    s32 at = (y << 16) + yf + vy;
+    y = at >> 16;
+    yf = at;
 }
 extern "C" void JoeHeadJoeApplyGravitySlow(SplitBall *e) {
     s32 at = (e->y << 16) + e->yf;

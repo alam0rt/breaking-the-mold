@@ -24,41 +24,41 @@
 #include "events.hh"
 #include "platform.hh"
 
-extern "C" void EntityCheckTriggerZone(Platform *e) {
+void Platform::TakeZoneColour() {
     u32 zone;
     s32 arg;
     u8 r, g, b;
-    if (!e->spawn) return;
-    if (!CheckTriggerZoneCollision(g_pGameState, e->spawn->x, e->spawn->y, &zone, &arg)) return;
+    if (!spawn) return;
+    if (!CheckTriggerZoneCollision(g_pGameState, spawn->x, spawn->y, &zone, &arg)) return;
     if (!HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) return;
-    e->ctx->SetColour(r, g, b);
+    ctx->SetColour(r, g, b);
 }
 void ClockPlatform::Tick() {
     if (wait && --wait == 0) EntitySetState(this, (TickFn)&ClockPlatform::Shatter);
     Platform::Tick();
     PlaceHand();
 }
-extern "C" void ClayballIndicatorTimerTick(ClockPlatform *e) {
-    if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&ClockPlatform::Grow);
-    EntityUpdateCallback(e);
+void ClockPlatform::HiddenTick() {
+    if (timer && --timer == 0) EntitySetState(this, (TickFn)&ClockPlatform::Grow);
+    Update();
 }
-extern "C" void ClayballState_HideIndicatorAndWait(ClockPlatform *e) {
-    e->wait = 30;
-    SetAnimationTargetFrameIndex(e->hand, -1);
-    e->SetTick((TickFn)&ClockPlatform::Tick);
-    e->SetEvent((EventFn)&ClockPlatform::OnEvent);
+void ClockPlatform::Start() {
+    wait = 30;
+    SetAnimationTargetFrameIndex(hand, -1);
+    SetTick((TickFn)&ClockPlatform::Tick);
+    SetEvent((EventFn)&ClockPlatform::OnEvent);
 }
-extern "C" void ClayballIndicatorState_Wait(ClockPlatform *e) {
-    e->SetTick((TickFn)&ClockPlatform::Tick);
-    e->SetEvent((EventFn)&ClockPlatform::OnEvent);
+void ClockPlatform::Idle() {
+    SetTick((TickFn)&ClockPlatform::Tick);
+    SetEvent((EventFn)&ClockPlatform::OnEvent);
 }
-extern "C" void PathFollowerTickWithCollision(StepPlatform *e) {
-    EntityUpdateCallback(e);
-    if (e->pushes) CollisionCheckWrapper(e, 2, EV_PUSHED, e->riseY);
+void StepPlatform::MoveTick() {
+    Update();
+    if (pushes) CollisionCheckWrapper(this, 2, EV_PUSHED, riseY);
 }
-extern "C" void PathFollowerApplyFallVelocity(StepPlatform *e) {
-    e->y = e->y + e->fall;
-    e->fall = e->fall + 1;
+void StepPlatform::Drop() {
+    y = y + fall;
+    fall = fall + 1;
 }
 
 inline Platform::Platform(SpawnDef *s, u32 image, u8 push, u8 hurt) : Entity(image, 0x3C0, s->x, s->y - 1, 0) {
@@ -70,10 +70,10 @@ SwitchedPlatform::SwitchedPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s
     rider = 0;
     Hide();
 }
-extern "C" s32 ClayballSpawnOnSignalHandler(SwitchedPlatform *e, u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_SWITCH_ON && arg == e->spawn->channel) {
-        e->source = from;
-        e->Show();
+s32 SwitchedPlatform::OnHiddenEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EV_SWITCH_ON && arg == spawn->channel) {
+        source = from;
+        Show();
     }
     return 0;
 }

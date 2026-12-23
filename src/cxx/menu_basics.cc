@@ -59,14 +59,14 @@ s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
-extern "C" void SetupMenuButtonAnimation(Highlight *h) {
-    h->SetEvent((EventFn)&Highlight::OnEvent);
-    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
-    h->SetQueued((TickFn)&Highlight::RestAfter);
+void Highlight::Point() {
+    SetEvent((EventFn)&Highlight::OnEvent);
+    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
+    SetQueued((TickFn)&Highlight::RestAfter);
 }
-extern "C" void MenuSetEntityIdle(Highlight *h) {
-    h->SetEvent(0);
-    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
+void Highlight::Rest() {
+    SetEvent(0);
+    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
 void Highlight::RestAfter() {
     SetEvent(0);
@@ -75,7 +75,7 @@ void Highlight::RestAfter() {
 inline MenuButton::MenuButton(s16 px, s16 py) : Entity((u32)SPR_MENU_BUTTON_NAV, 1000, px, py, 0) { AttachCursor(); }
 MenuButton::MenuButton(u32 image, s16 px, s16 py) : Entity(image, 1000, px, py, 0) { AttachCursor(); }
 MenuButton::MenuButton(u32 *sprites, s16 px, s16 py) : Entity(sprites, 1000, px, py) { AttachCursor(); }
-extern "C" void Menu_PlayConfirmSound(MenuButton *b) {
+void MenuButton::Cancel() {
     PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
     chosen = 1;
 }
@@ -83,47 +83,45 @@ PageButton::PageButton(s16 px, s16 py, u8 confirm, u8 cancel) : MenuButton(px, p
     page = confirm;
     back = cancel;
 }
-extern "C" {
-void Menu_PlaySelectSoundIfEnabled(PageButton *b) {
-    if (b->page) {
+void PageButton::Confirm(u8 start) {
+    if (page) {
         PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
-        chosen = b->page;
+        chosen = page;
     }
 }
-void Menu_PlayConfirmSoundIfEnabled(PageButton *b) {
-    if (b->back) {
+void PageButton::Cancel() {
+    if (back) {
         PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
         chosen = 1;
     }
 }
-void func_80075B7C(void) { }
-void Menu_IncrementSelection(SliderButton *b) {
-    if (*b->value < b->count - 1) {
-        ++*b->value;
-        b->menu->ApplyAudio();
+extern "C" void func_80075B7C(void) { }
+void SliderButton::Right() {
+    if (*value < count - 1) {
+        ++*value;
+        menu->ApplyAudio();
         PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
     }
-    b->PlaceNeedle();
+    PlaceNeedle();
 }
-void Menu_DecrementAndPlaySound(SliderButton *b) {
-    if (*b->value) {
-        --*b->value;
-        b->menu->ApplyAudio();
+void SliderButton::Left() {
+    if (*value) {
+        --*value;
+        menu->ApplyAudio();
         PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
     }
-    b->PlaceNeedle();
+    PlaceNeedle();
 }
-void func_80075F24(void) { }
-void Menu_CycleOptionAndPlaySound(ColourButton *b) {
-    if (*b->value < 4) ++*b->value;
-    else *b->value = 0;
-    SetAnimationFrameIndex(b->picture, *b->value);
+extern "C" void func_80075F24(void) { }
+void ColourButton::Right() {
+    if (*value < 4) ++*value;
+    else *value = 0;
+    SetAnimationFrameIndex(picture, *value);
     PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }
-void Menu_DecrementCounter(ColourButton *b) {
-    if (*b->value) --*b->value;
-    else *b->value = 4;
-    SetAnimationFrameIndex(b->picture, *b->value);
+void ColourButton::Left() {
+    if (*value) --*value;
+    else *value = 4;
+    SetAnimationFrameIndex(picture, *value);
     PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
-}
 }

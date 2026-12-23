@@ -92,139 +92,139 @@ extern "C" void PlayerCallback_RidingPlatformPhysics(Player *e) {
     }
 }
 
-extern "C" void PlayerCallback_WalkingOnPlatform(Player *e) {
+void Player::PlayerCallback_WalkingOnPlatform() {
     u8 t0, t1, t2, t3, t4;
     s16 dx, dy, step;
-    s16 oldX = e->x;
-    s32 fx = (e->x << 16) + e->xf;
-    s32 fy = (e->y << 16) + e->yf;
-    if (e->flipX) fx -= e->stepX; else fx += e->stepX;
-    if (e->flipY) fy -= e->stepY; else fy += e->stepY;
-    e->x = fx >> 16;
-    e->xf = fx;
-    e->y = fy >> 16;
-    e->yf = fy;
-    if (e->scaleX != 0xC000) {
-        dx = Unscale(e->plat->ToWorldX(e->plat->x), e->scaleX) + e->offX - e->x;
-        dy = Unscale(e->plat->ToWorldY(e->plat->y), e->scaleY) + e->offY - e->y;
+    s16 oldX = x;
+    s32 fx = (x << 16) + xf;
+    s32 fy = (y << 16) + yf;
+    if (flipX) fx -= stepX; else fx += stepX;
+    if (flipY) fy -= stepY; else fy += stepY;
+    x = fx >> 16;
+    xf = fx;
+    y = fy >> 16;
+    yf = fy;
+    if (scaleX != 0xC000) {
+        dx = Unscale(plat->ToWorldX(plat->x), scaleX) + offX - x;
+        dy = Unscale(plat->ToWorldY(plat->y), scaleY) + offY - y;
     } else {
-        s16 ax = e->plat->WorldX();
-        s16 px = Unscale(ax + e->ToWorldX(e->offX), e->scaleX);
+        s16 ax = plat->WorldX();
+        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
-        s16 ay = e->plat->WorldY();
-        s16 py = Unscale(ay + e->ToWorldY(e->offY), e->scaleY);
+        s16 ay = plat->WorldY();
+        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
-        dx = px - e->x;
-        dy = py - e->y;
+        dx = px - x;
+        dy = py - y;
     }
-    e->velY = dy << 16;
-    e->offX += e->x - oldX;
-    e->x += dx;
-    if (e->flipX) e->carryX = (dx << 16) - e->stepX; else e->carryX = e->stepX + (dx << 16);
+    velY = dy << 16;
+    offX += x - oldX;
+    x += dx;
+    if (flipX) carryX = (dx << 16) - stepX; else carryX = stepX + (dx << 16);
     step = 1;
-    if (e->flipX) step = -1;
-    t0 = EntityApplyMovementCallbacks(e, e->x + step, e->y);
-    if (e->Lethal(&t0)) { PlayerProcessBounceCollision(e, t0); return; }
-    t1 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x10);
-    if (e->Lethal(&t1)) { PlayerProcessBounceCollision(e, t1); return; }
-    t2 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x20);
-    if (e->Lethal(&t2)) { PlayerProcessBounceCollision(e, t2); return; }
-    t3 = EntityApplyMovementCallbacks(e, e->x + step, e->y - 0x30);
-    if (e->Lethal(&t3)) { PlayerProcessBounceCollision(e, t3); return; }
+    if (flipX) step = -1;
+    t0 = EntityApplyMovementCallbacks(this, x + step, y);
+    if (Lethal(&t0)) { PlayerProcessBounceCollision(this, t0); return; }
+    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
+    if (Lethal(&t1)) { PlayerProcessBounceCollision(this, t1); return; }
+    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
+    if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
+    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
-        if (e->flipX) {
-            e->x = TransformXCoordWithScaleSnapped(e, e->x + step);
-            e->xf = 0;
-            e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
+        if (flipX) {
+            x = TransformXCoordWithScaleSnapped(this, x + step);
+            xf = 0;
+            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
             if (dx < 0) {
-                if (!e->isShooting && e->state != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
+                if (!isShooting && state != (TickFn)&Player::PushWall) EntitySetState(this, (TickFn)&Player::PushWall);
             }
-            e->carryX = 0;
+            carryX = 0;
         } else {
-            e->x = SnapLeft(e, e->x + step) - 1;
-            e->xf = 0;
-            e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
+            x = SnapLeft(this, x + step) - 1;
+            xf = 0;
+            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
             if (dx > 0) {
-                if (!e->isShooting && e->state != (TickFn)&Player::PushWall) EntitySetState(e, (TickFn)&Player::PushWall);
+                if (!isShooting && state != (TickFn)&Player::PushWall) EntitySetState(this, (TickFn)&Player::PushWall);
             }
-            e->carryX = 0;
+            carryX = 0;
         }
     }
-    e->y += dy;
+    y += dy;
     if (dy < 0) {
-        t4 = EntityApplyMovementCallbacks(e, e->x, e->y - 0x40);
-        if (e->Lethal(&t4)) {
-            e->y += 0xE;
-            PlayerProcessBounceCollision(e, t4);
+        t4 = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        if (Lethal(&t4)) {
+            y += 0xE;
+            PlayerProcessBounceCollision(this, t4);
             return;
         }
     }
     Rect rc;
-    GetEntityScreenBounds(e->plat, &rc);
-    rc.l = (rc.l << 16) / e->scaleX;
-    rc.r = (rc.r << 16) / e->scaleX;
-    rc.t = (rc.t << 16) / e->scaleY;
-    rc.b = (rc.b << 16) / e->scaleY;
-    if (e->x < rc.l || e->x > rc.r) {
-        e->y += 0xE;
-        EntitySetState(e, (TickFn)&Player::Fall);
+    GetEntityScreenBounds(plat, &rc);
+    rc.l = (rc.l << 16) / scaleX;
+    rc.r = (rc.r << 16) / scaleX;
+    rc.t = (rc.t << 16) / scaleY;
+    rc.b = (rc.b << 16) / scaleY;
+    if (x < rc.l || x > rc.r) {
+        y += 0xE;
+        EntitySetState(this, (TickFn)&Player::Fall);
     }
 }
 
-extern "C" void PlayerCallback_IdleOnPlatform(Player *e) {
+void Player::PlayerCallback_IdleOnPlatform() {
     u8 t0, t1, t2, t3, t4;
     s16 dx, dy;
-    s16 oldX = e->x;
-    s32 fx = (e->x << 16) + e->xf + e->carryX;
-    e->x = fx >> 16;
-    e->xf = fx;
-    if (e->scaleX != 0xC000) {
-        dx = Unscale(e->plat->ToWorldX(e->plat->x), e->scaleX) + e->offX - e->x;
-        dy = Unscale(e->plat->ToWorldY(e->plat->y), e->scaleY) + e->offY - e->y;
+    s16 oldX = x;
+    s32 fx = (x << 16) + xf + carryX;
+    x = fx >> 16;
+    xf = fx;
+    if (scaleX != 0xC000) {
+        dx = Unscale(plat->ToWorldX(plat->x), scaleX) + offX - x;
+        dy = Unscale(plat->ToWorldY(plat->y), scaleY) + offY - y;
     } else {
-        s16 ax = e->plat->WorldX();
-        s16 px = Unscale(ax + e->ToWorldX(e->offX), e->scaleX);
+        s16 ax = plat->WorldX();
+        s16 px = Unscale(ax + ToWorldX(offX), scaleX);
         if ((px & 3) == 1 || (px & 3) == 2) px++;
-        s16 ay = e->plat->WorldY();
-        s16 py = Unscale(ay + e->ToWorldY(e->offY), e->scaleY);
+        s16 ay = plat->WorldY();
+        s16 py = Unscale(ay + ToWorldY(offY), scaleY);
         if ((py & 3) == 1 || (py & 3) == 2) py++;
-        dx = px - e->x;
-        dy = py - e->y;
+        dx = px - x;
+        dy = py - y;
     }
-    e->velY = dy << 16;
-    e->offX += e->x - oldX;
-    e->x += dx;
-    t0 = EntityApplyMovementCallbacks(e, e->x, e->y);
-    if (e->Lethal(&t0)) { PlayerProcessBounceCollision(e, t0); return; }
-    t1 = EntityApplyMovementCallbacks(e, e->x, e->y - 0x10);
-    if (e->Lethal(&t1)) { PlayerProcessBounceCollision(e, t1); return; }
-    if (e->by1 < 0x18) {
+    velY = dy << 16;
+    offX += x - oldX;
+    x += dx;
+    t0 = EntityApplyMovementCallbacks(this, x, y);
+    if (Lethal(&t0)) { PlayerProcessBounceCollision(this, t0); return; }
+    t1 = EntityApplyMovementCallbacks(this, x, y - 0x10);
+    if (Lethal(&t1)) { PlayerProcessBounceCollision(this, t1); return; }
+    if (by1 < 0x18) {
         t2 = 0;
         t3 = 0;
     } else {
-        t2 = EntityApplyMovementCallbacks(e, e->x, e->y - 0x20);
-        if (e->Lethal(&t2)) { PlayerProcessBounceCollision(e, t2); return; }
-        t3 = EntityApplyMovementCallbacks(e, e->x, e->y - 0x30);
-        if (e->Lethal(&t3)) { PlayerProcessBounceCollision(e, t3); return; }
+        t2 = EntityApplyMovementCallbacks(this, x, y - 0x20);
+        if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
+        t3 = EntityApplyMovementCallbacks(this, x, y - 0x30);
+        if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (dx > 0) {
-            e->x = SnapLeft(e, e->x) - 1;
-            e->xf = 0;
-            e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
+            x = SnapLeft(this, x) - 1;
+            xf = 0;
+            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
         } else if (dx < 0) {
-            e->x = TransformXCoordWithScaleSnapped(e, e->x);
-            e->xf = 0;
-            e->offX = e->x - (e->plat->ToWorldX(e->plat->x) << 16) / e->scaleX;
+            x = TransformXCoordWithScaleSnapped(this, x);
+            xf = 0;
+            offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
         }
     }
-    e->y += dy;
+    y += dy;
     if (dy < 0) {
-        if (e->by1 < 0x18) t4 = EntityApplyMovementCallbacks(e, e->x, e->y + 0x18);
-        else t4 = EntityApplyMovementCallbacks(e, e->x, e->y - 0x40);
-        if (e->Lethal(&t4)) {
-            e->y += 0xE;
-            PlayerProcessBounceCollision(e, t4);
+        if (by1 < 0x18) t4 = EntityApplyMovementCallbacks(this, x, y + 0x18);
+        else t4 = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        if (Lethal(&t4)) {
+            y += 0xE;
+            PlayerProcessBounceCollision(this, t4);
         }
     }
 }

@@ -188,10 +188,10 @@ extern "C" void StartAnimSequence4B(Entity *e) { StartAnimationSequence(e, walkS
 extern "C" void StartAnimSequence4C(Entity *e) { StartAnimationSequence(e, walkSequenceC, 4); }
 
 PathEnemy::~PathEnemy() { StopSPUVoice(voice); }
-extern "C" void SoundEmitterStunnedTickCallback(PathEnemy *e) {
-    if (e->stunned && --e->stunned == 0) EntitySetState(e, (TickFn)&PathEnemy::Recover);
-    EntityUpdateCallback(e);
-    CheckCollectibleOffscreen(e);
+void PathEnemy::StunnedTick() {
+    if (stunned && --stunned == 0) EntitySetState(this, (TickFn)&PathEnemy::Recover);
+    Update();
+    DropFarAway();
 }
 extern "C" s32 EntitySimpleEventPassthrough(Entity *e, u16 ev) {
     if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
@@ -202,12 +202,12 @@ void PathEnemy::Fly() {
     SetTick((TickFn)&PathEnemy::Tick);
     SetEntitySpriteId(this, images[0], 1);
 }
-extern "C" void EnemyEnterSoundEmitterState(PathEnemy *e) {
-    SetEntityFacingDirection(e, 2);
-    e->SetEvent((EventFn)&PathEnemy::OnEndEvent);
-    e->SetTick((TickFn)&PathEnemy::Tick);
-    SetEntitySpriteId(e, e->images[1], 1);
-    e->SetQueued((TickFn)&PathEnemy::Fly);
+void PathEnemy::Turn() {
+    SetEntityFacingDirection(this, 2);
+    SetEvent((EventFn)&PathEnemy::OnEndEvent);
+    SetTick((TickFn)&PathEnemy::Tick);
+    SetEntitySpriteId(this, images[1], 1);
+    SetQueued((TickFn)&PathEnemy::Fly);
 }
 
 JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
@@ -406,17 +406,17 @@ extern "C" void ShootMonkeyState_IdleLow60(SnoBlo *e) {
     e->SetEvent((EventFn)&SnoBlo::OnEvent);
     SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
-extern "C" void ShootMonkeyState_ShootHigh(SnoBlo *e) {
-    e->height = 47;
-    e->SetTick((TickFn)&SnoBlo::Tick);
-    e->SetEvent((EventFn)&SnoBlo::OnShootEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_1, 1);
+void SnoBlo::ShootHigh() {
+    height = 47;
+    SetTick((TickFn)&SnoBlo::Tick);
+    SetEvent((EventFn)&SnoBlo::OnShootEvent);
+    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HIGH_1, 1);
 }
-extern "C" void ShootMonkeyState_ShootLow(SnoBlo *e) {
-    e->height = 20;
-    e->SetTick((TickFn)&SnoBlo::Tick);
-    e->SetEvent((EventFn)&SnoBlo::OnShootEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_1, 1);
+void SnoBlo::ShootLow() {
+    height = 20;
+    SetTick((TickFn)&SnoBlo::Tick);
+    SetEvent((EventFn)&SnoBlo::OnShootEvent);
+    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_LOW_1, 1);
 }
 extern "C" void ShootMonkeyState_Raise(SnoBlo *e) {
     e->SetTick((TickFn)&SnoBlo::Tick);
@@ -447,19 +447,19 @@ void HeadShooter::Shoot() {
     LOOP_BETWEEN_MARKS(this, 0x02421405);
     SetQueued((TickFn)&HeadShooter::Regrow);
 }
-extern "C" void HeadShooterMonkeyState_ShootFirst(HeadShooter *e) {
-    e->shots = 1;
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
-    LOOP_BETWEEN_MARKS(e, 0x02421405);
-    e->SetQueued((TickFn)&HeadShooter::Regrow);
+void HeadShooter::ShootFirst() {
+    shots = 1;
+    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
+    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    SetQueued((TickFn)&HeadShooter::Regrow);
 }
 
 PathHazard::~PathHazard() { StopSPUVoice(voice); }
-extern "C" void SoundEmitterIdleTickCallback(PathHazard *e) {
-    UpdateEntitySoundPanning(e, e->voice);
-    if (e->points && !e->render && g_pGameState->frame >= 170) e->SetRender((TickFn)&PathHazard::Follow);
-    EntityUpdateCallback(e);
-    CollisionCheckWrapper(e, 2, EV_HURT, 1);
+void PathHazard::Tick() {
+    UpdateEntitySoundPanning(this, voice);
+    if (points && !render && g_pGameState->frame >= 170) SetRender((TickFn)&PathHazard::Follow);
+    Update();
+    CollisionCheckWrapper(this, 2, EV_HURT, 1);
 }
 
 void PokeMonkey::WaitTick() {
@@ -498,23 +498,22 @@ extern "C" void CollectibleFrameConditionalTick(PokeMonkey *e) {
 }
 
 extern "C" void EatMonkeyState_IdleEat(EatMonkey *e);
-extern "C" void EatMonkeyState_Idle(EatMonkey *e);
 void EatMonkey::WaitTick() {
     if (wait && --wait == 0) ProcessQueue();
     EatTick();
 }
 void EatMonkey::Pick() {
     if (rand() & 1) EatMonkeyState_IdleEat(this);
-    else EatMonkeyState_Idle(this);
+    else Idle();
 }
-extern "C" void EatMonkeyState_Idle(EatMonkey *e) {
-    e->wait = 60;
-    e->SetTick((TickFn)&EatMonkey::WaitTick);
-    e->SetEvent((EventFn)&EatMonkey::OnEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_IDLE_03, 1);
-    e->SetRender(0);
-    if (e->laps) e->SetQueued((TickFn)&EatMonkey::Run);
-    else e->SetQueued((TickFn)&EatMonkey::Pick);
+void EatMonkey::Idle() {
+    wait = 60;
+    SetTick((TickFn)&EatMonkey::WaitTick);
+    SetEvent((EventFn)&EatMonkey::OnEvent);
+    SetEntitySpriteId(this, SPR_SKULL_NORM_IDLE_03, 1);
+    SetRender(0);
+    if (laps) SetQueued((TickFn)&EatMonkey::Run);
+    else SetQueued((TickFn)&EatMonkey::Pick);
 }
 void EatMonkey::Run() {
     left = laps;
@@ -550,9 +549,9 @@ HoverRobot::~HoverRobot() {
     RemoveEntityFromAllLists(g_pGameState, part);
     part = 0;
 }
-extern "C" void CollectibleTickWithSoundPanning(HoverRobot *e) {
-    UpdateEntitySoundPanning(e, e->voice);
-    CollectibleTickCallback(e);
+void HoverRobot::Tick() {
+    UpdateEntitySoundPanning(this, voice);
+    Enemy::Tick();
 }
 
 /* These add nothing to what Enemy does. */

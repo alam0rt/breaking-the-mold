@@ -57,8 +57,7 @@ static inline void UnscaleBounds(Entity *e, Rect *b) {
     b->t = Unscale(b->t, e->scaleY);
     b->b = Unscale(b->b, e->scaleY);
 }
-extern "C" {
-void FindNearestTargetEntity(Phoenix *e) {
+extern "C" void FindNearestTargetEntity(Phoenix *e) {
     s16 best = 10000;
     e->target = 0;
     for (SolidNode *n = g_pGameState->solids; n; n = n->next) {
@@ -78,75 +77,74 @@ void FindNearestTargetEntity(Phoenix *e) {
     }
     if (e->target && !e->target->Send(EV_CLAIM, 0, e)) e->target = 0;
 }
-void HomingProjectileTick(TimedShot *e) {
-    s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
+void TimedShot::Move() {
+    s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
     Entity *t = g_pGameState->subject;
-    if (!e->straight && t) {
+    if (!straight && t) {
         Rect b;
         GetEntityScreenBounds(t, &b);
-        UnscaleBounds(e, &b);
+        UnscaleBounds(this, &b);
         s16 cx = b.l + ((b.r - b.l) >> 1);
         s16 cy = b.t + ((b.b - b.t) >> 1) + 0x10;
-        s16 at = VectorToAngle(cx - e->x, e->y - cy); u8 a = at;
-        u8 cur = e->angle; s16 d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = -o;
-        Turn(&e->angle, d, 4);
+        s16 at = VectorToAngle(cx - x, y - cy); u8 a = at;
+        u8 cur = angle; s16 d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = -o;
+        Turn(&angle, d, 4);
     }
-    nx += ScaleByCosine(e->angle, e->speed);
-    ny -= ScaleBySine(e->angle, e->speed);
-    e->x = nx >> 16;
-    e->xf = nx;
-    e->y = ny >> 16;
-    e->yf = ny;
+    nx += ScaleByCosine(angle, speed);
+    ny -= ScaleBySine(angle, speed);
+    x = nx >> 16;
+    xf = nx;
+    y = ny >> 16;
+    yf = ny;
 }
-void HomingMissileTrackTarget(BadDog *e) {
-    s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
+void BadDog::Chase() {
+    s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
     Entity *t = g_pGameState->subject;
     if (t) {
         Rect b;
         GetEntityScreenBounds(t, &b);
-        UnscaleBounds(e, &b);
+        UnscaleBounds(this, &b);
         s16 cx = b.l + ((b.r - b.l) >> 1);
         s16 cy = b.t + ((b.b - b.t) >> 1) + 0x10;
-        s16 at = VectorToAngle(cx - e->x, e->y - cy); u8 a = at;
-        u8 cur = e->angle; s16 d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = -o;
-        Turn(&e->angle, d, 4);
+        s16 at = VectorToAngle(cx - x, y - cy); u8 a = at;
+        u8 cur = angle; s16 d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = -o;
+        Turn(&angle, d, 4);
     }
-    s32 vx = ScaleByCosine(e->angle, e->speed);
-    if (vx < 0) e->flipX = 0;
-    else e->flipX = 1;
+    s32 vx = ScaleByCosine(angle, speed);
+    if (vx < 0) flipX = 0;
+    else flipX = 1;
     nx += vx;
-    ny -= ScaleBySine(e->angle, e->speed);
-    e->x = nx >> 16;
-    e->xf = nx;
-    e->y = ny >> 16;
-    e->yf = ny;
+    ny -= ScaleBySine(angle, speed);
+    x = nx >> 16;
+    xf = nx;
+    y = ny >> 16;
+    yf = ny;
 }
-void HomingProjectile_TrackTarget(Phoenix *e) {
-    s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;
-    if (!e->target) FindNearestTargetEntity(e);
-    if (e->target) {
+void Phoenix::Move() {
+    s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
+    if (!target) FindNearestTargetEntity(this);
+    if (target) {
         s16 d;
-        if (e->turning == 0) d = -4;
-        else if (e->turning == 1) d = 4;
+        if (turning == 0) d = -4;
+        else if (turning == 1) d = 4;
         else {
             Rect b;
-            GetEntityScreenBounds(e->target, &b);
-            UnscaleBounds(e, &b);
+            GetEntityScreenBounds(target, &b);
+            UnscaleBounds(this, &b);
             s16 cx = b.l + ((b.r - b.l) >> 1);
             s16 cy = b.t + ((b.b - b.t) >> 1);
-            s16 at = VectorToAngle(cx - e->x, e->y - cy); u8 a = at;
-            u8 cur = e->angle; d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = o;
+            s16 at = VectorToAngle(cx - x, y - cy); u8 a = at;
+            u8 cur = angle; d = a - cur; s16 o; if (a < cur) o = a + 0x100 - cur; else o = a - 0x100 - cur; if (Abs(o) < Abs(d)) d = o;
         }
-        Turn(&e->angle, d, 4);
+        ::Turn(&angle, d, 4);
     }
-    s32 vx = ScaleByCosine(e->angle, e->speed);
-    if (vx < 0) { if (e->flipX != 1) EntitySetState(e, (TickFn)&Phoenix::Turn); }
-    else if (e->flipX) EntitySetState(e, (TickFn)&Phoenix::Turn);
+    s32 vx = ScaleByCosine(angle, speed);
+    if (vx < 0) { if (flipX != 1) EntitySetState(this, (TickFn)&Phoenix::Turn); }
+    else if (flipX) EntitySetState(this, (TickFn)&Phoenix::Turn);
     nx += vx;
-    ny -= ScaleBySine(e->angle, (s16)(e->speed) >> 1);
-    e->x = nx >> 16;
-    e->xf = nx;
-    e->y = ny >> 16;
-    e->yf = ny;
-}
+    ny -= ScaleBySine(angle, (s16)(speed) >> 1);
+    x = nx >> 16;
+    xf = nx;
+    y = ny >> 16;
+    yf = ny;
 }

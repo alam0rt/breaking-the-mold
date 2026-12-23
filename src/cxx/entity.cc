@@ -4,15 +4,15 @@ extern "C" void TickEntityAnimation(Entity *e);
 extern "C" void ApplyPendingSpriteState(Entity *e);
 extern "C" void UpdateSpriteFrameData(Entity *e);
 
-extern "C" void EntityUpdateCallback(Entity *e) {
-    TickEntityAnimation(e);
-    e->Render();
-    u16 flags = e->animFlags;
-    e->boundsValid = 0;
+void Entity::Update() {
+    TickEntityAnimation(this);
+    Render();
+    u16 flags = animFlags;
+    boundsValid = 0;
     if ((flags & 3) == 1) {
         u8 refresh = (flags >> 3) & 1;
-        ApplyPendingSpriteState(e);
-        if (refresh) UpdateSpriteFrameData(e);
+        ApplyPendingSpriteState(this);
+        if (refresh) UpdateSpriteFrameData(this);
     }
 }
 
