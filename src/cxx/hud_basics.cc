@@ -19,6 +19,7 @@
  * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_8002c7d8
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 /* A pad, and the recording it is being written to or played back from:
  * run lengths, in memory only development machines had. */
@@ -107,30 +108,30 @@ void DecrementPlayerLives(Totals *t) {
     if (t->lives) t->lives--;
 }
 void ToggleMenuSelectionHighlight(PauseMenu *m) {
-    PlaySoundEffect(0x646C2CC0, 0xA0, 1);
+    PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 1);
     m->choice = (m->choice + 1) & 1;
     m->Light(m->choice, 0x80);
     m->Light((m->choice + 1) & 1, 0x40);
 }
 /* Quitting asks first. 1 = carry on playing, 2 = quit the game. */
 s32 ToggleMenuOptionState(PauseMenu *m) {
-    PlaySoundEffect(0x90810000, 0xA0, 1);
+    PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);
     if (!m->asking) {
         if (!m->choice) return 1;
         m->asking = 1;
         m->choice = 1;
-        SetEntitySpriteId(m->title, 0x69C8F473, 1);
-        SetEntitySpriteId(m->items[0], 0x2AD0F011, 1);
-        SetEntitySpriteId(m->items[1], 0x29C0E211, 1);
+        SetEntitySpriteId(m->title, SPR_QUIT_GAME, 1);
+        SetEntitySpriteId(m->items[0], SPR_YES, 1);
+        SetEntitySpriteId(m->items[1], SPR_NO, 1);
         m->items[0]->ctx->SetColour(0x40, 0x40, 0x40);
         m->items[1]->ctx->SetColour(0x80, 0x80, 0x80);
     } else {
         if (!m->choice) return 2;
         m->asking = 0;
         m->choice = 0;
-        SetEntitySpriteId(m->title, 0x0AD0F813, 1);
-        SetEntitySpriteId(m->items[0], 0x69C04050, 1);
-        SetEntitySpriteId(m->items[1], 0x68C0F413, 1);
+        SetEntitySpriteId(m->title, SPR_PAUSED, 1);
+        SetEntitySpriteId(m->items[0], SPR_CONTINUE, 1);
+        SetEntitySpriteId(m->items[1], SPR_QUIT, 1);
         m->items[0]->ctx->SetColour(0x80, 0x80, 0x80);
         m->items[1]->ctx->SetColour(0x40, 0x40, 0x40);
     }

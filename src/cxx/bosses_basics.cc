@@ -37,6 +37,7 @@
  * @const JoeHeadJoeSelectAttackPattern D_800A5C20
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -106,13 +107,13 @@ void EntityTickWithReadyCheck(Staff *e) {
 void MonkeyMageLightningState_Idle(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
     e->SetEvent((EventFn)&Staff::OnCount);
-    SetEntitySpriteId(e, 0x883D14B4, 1);
+    SetEntitySpriteId(e, SPR_BOSS_WIZARD_IDLE_LIGHTNING_01, 1);
     e->SetQueued((TickFn)&Staff::Attack);
 }
 void MonkeyMageLightningState_Attack(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
     e->SetEvent((EventFn)&Staff::OnEnd);
-    SetEntitySpriteId(e, 0x10057441, 1);
+    SetEntitySpriteId(e, SPR_BOSS_WIZARD_ATTACK_LIGHTNING_01, 1);
     e->SetQueued((TickFn)&Staff::AttackWait);
 }
 }
@@ -207,11 +208,11 @@ void Hazard_TickWithBehaviorTransition(GlennYntis *e) {
     if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&GlennYntis::AfterIdle);
 }
 void GlennYntisState_Idle(GlennYntis *e) {
-    e->voice = PlayEntityPositionSound(e, 0x7A318245);
+    e->voice = PlayEntityPositionSound(e, FX_BOSS_YNT_IDLE_01);
     e->timer = 300;
     e->SetEvent((EventFn)&GlennYntis::OnIdle);
     e->SetTick((TickFn)&GlennYntis::Tick);
-    SetEntitySpriteId(e, 0x8068815C, 1);
+    SetEntitySpriteId(e, SPR_YNT_IDLE_1, 1);
     EntitySetCallback(e, (TickFn)&GlennYntis::StopIdleSound);
 }
 void HazardStopSound(GlennYntis *e) {
@@ -221,16 +222,16 @@ void HazardStopSound(GlennYntis *e) {
 void GlennYntisState_Aggro(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnOpen);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0xC8F90114, 1);
+    SetEntitySpriteId(e, SPR_BOSS_YNT_AGRO_1, 1);
     LOOP_BETWEEN_MARKS(e, 0x01084280);
     e->loops = 3;
     e->SetQueued((TickFn)&GlennYntis::Attacks);
 }
 void GlennYntisState_Hit1(GlennYntis *e) {
-    e->voice = PlayEntityPositionSound(e, 0x62318245);
+    e->voice = PlayEntityPositionSound(e, FX_BOSS_YNT_IDLE_02);
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0x407801D0, 1);
+    SetEntitySpriteId(e, SPR_YNT_HIT_1, 1);
     e->loops = 0;
     e->repeats = 0;
     e->SetQueued((TickFn)&GlennYntis::Idle);
@@ -243,7 +244,7 @@ void HazardStopSoundAlt(GlennYntis *e) {
 void GlennYntisState_Hit2(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0x407801DC, 1);
+    SetEntitySpriteId(e, SPR_YNT_HIT_2, 1);
     e->loops = 0;
     e->repeats = 0;
     e->SetQueued((TickFn)&GlennYntis::Attacks);
@@ -268,19 +269,19 @@ void GlennYntisSelectRandomAnimState(GlennYntis *e) {
 void GlennYntisIdleAnimState(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0x2D688254, 1);
+    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_A, 1);
     e->loops = 0;
 }
 void GlennYntisAnimStateB(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0x2B79835D, 1);
+    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_B, 1);
     e->loops = 0;
 }
 void GlennYntisAnimStateC(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, 0x69588258, 1);
+    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_C, 1);
     e->loops = 0;
 }
 void GlennYntisVictoryCallback(GlennYntis *e) {
@@ -353,27 +354,27 @@ void ShrineyGuardAttackCounterState(Guard *e) {
 void ShrineyGuardSetAttackState(Guard *e) {
     e->SetEvent((EventFn)&Guard::OnEvent);
     e->SetTick((TickFn)&Guard::IdleTick);
-    SetEntitySpriteId(e, 0x4C106054, 1);
+    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_WINDUP, 1);
 }
 void ShrineyGuardSetLoopingAttackState(Guard *e) {
     e->SetEvent((EventFn)&Guard::OnLoop);
     e->SetTick((TickFn)&Guard::IdleTick);
-    SetEntitySpriteId(e, 0x40106054, 1);
+    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_LOOP_LINK, 1);
     e->loops = 2;
-    LOOP_BETWEEN_MARKS(e, 0xC00200C9);
+    LOOP_BETWEEN_MARKS(e, FX_GUM_PIERCE_DN);
     e->SetQueued((TickFn)&Guard::WindUp);
 }
 void ShrineyGuardIdleState(Guard *e) {
     e->SetEvent((EventFn)&Guard::OnLoop);
     e->loops = 0;
     e->SetTick((TickFn)&Guard::PlainTick);
-    SetEntitySpriteId(e, 0x09382152, 1);
+    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_IDLE, 1);
     e->SetQueued((TickFn)&Guard::Choose);
 }
 void ShrineyGuardAttackAnimState(Guard *e) {
     e->SetEvent((EventFn)&Guard::OnRoll);
     e->SetTick((TickFn)&Guard::PlainTick);
-    SetEntitySpriteId(e, 0x085860D4, 1);
+    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_SLAM, 1);
     e->speed = 0;
     e->p11C = 0;
     LOOP_BETWEEN_MARKS(e, 0x01084280);
@@ -385,7 +386,7 @@ void ShrineyGuardReadyAttackState(Guard *e) {
     e->SetEvent((EventFn)&Guard::OnLoop);
     e->loops = 0;
     e->SetTick((TickFn)&Guard::PlainTick);
-    SetEntitySpriteId(e, 0x08192250, 1);
+    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_READY, 1);
     e->SetRender(0);
     e->SetQueued((TickFn)&Guard::Choose);
 }
@@ -437,7 +438,7 @@ void JoeHeadJoeState_Turn(JoeHead *e) {
     SetEntityFacingDirection(e, 2);
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
-    SetEntitySpriteId(e, 0x8A3809F2, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_TURN, 1);
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
 void JoeHeadJoeState_Hit(JoeHead *e) {
@@ -445,7 +446,7 @@ void JoeHeadJoeState_Hit(JoeHead *e) {
     e->hurt = 1;
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
-    SetEntitySpriteId(e, 0x1A3109B2, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_HIT, 1);
     e->SetQueued((TickFn)&JoeHead::Walk);
 }
 void JoeHeadJoeClearVoiceAlt(JoeHead *e) { e->voice = -1; }
@@ -453,14 +454,14 @@ void JoeHeadJoeState_Attack1(JoeHead *e) {
     e->walking = 0;
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
-    SetEntitySpriteId(e, 0x0B081DBB, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_ATTACK_1, 1);
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
 void JoeHeadJoeState_Attack2(JoeHead *e) {
     e->walking = 0;
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
-    SetEntitySpriteId(e, 0x0B0811BB, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_ATTACK_2, 1);
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
 /* Joe-Head-Joe's despite the name: Klogg's voice is at 110. */
@@ -505,7 +506,7 @@ void KloggSetMoveState(Klogg *e) {
     e->SetRender((TickFn)&Klogg::MoveToTarget);
     e->SetTick((TickFn)&Klogg::Tick);
     e->SetEvent((EventFn)&Klogg::OnEvent);
-    SetEntitySpriteId(e, 0x193CA112, 1);
+    SetEntitySpriteId(e, SPR_KLOGG_IDLE_1, 1);
     e->SetQueued((TickFn)&Klogg::Throw);
 }
 void KloggState_Idle(Klogg *e) {
@@ -513,14 +514,14 @@ void KloggState_Idle(Klogg *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Klogg::IdleTick);
     e->SetEvent((EventFn)&Klogg::OnEvent);
-    SetEntitySpriteId(e, 0x193CA112, 1);
+    SetEntitySpriteId(e, SPR_KLOGG_IDLE_1, 1);
     e->SetQueued((TickFn)&Klogg::Move);
 }
 void KloggState_Hit(Klogg *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Klogg::Tick);
     e->SetEvent((EventFn)&Klogg::OnEnd);
-    SetEntitySpriteId(e, 0x08BC8013, 1);
+    SetEntitySpriteId(e, SPR_KLOGG_HIT, 1);
     e->SetQueued((TickFn)&Klogg::Move);
 }
 /* Klogg's despite the name. */

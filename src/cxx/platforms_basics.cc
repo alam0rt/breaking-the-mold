@@ -15,6 +15,7 @@
  * @symbol __dl__5PlainPvUi    FreeEntityNoTeardown_80046d28
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 struct Bird : Entity {
     u8 p100[0x10], delay, p111[7];          /* 110 */
@@ -53,7 +54,7 @@ void SmallBirdState_Idle(Bird *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Bird::Tick);
     e->SetEvent((EventFn)&Bird::OnIdle);
-    SetEntitySpriteId(e, 0xB4011101, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
 void SmallBirdState_RunDelay1(Bird *e) {
     e->delay = 1;
@@ -71,7 +72,7 @@ void SmallBirdState_Run(Bird *e) {
     e->SetRender((TickFn)&Bird::Walk);
     e->SetTick((TickFn)&Bird::Tick);
     e->SetEvent((EventFn)&Bird::OnTimedWalk);
-    SetEntitySpriteId(e, 0xE6830101, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_RUN_01, 1);
 }
 void StartAnimSequence7Frames(Entity *e) { StartAnimationSequence(e, revealSequence7, 7); }
 void StartAnimSequence13Frames(Entity *e) { StartAnimationSequence(e, revealSequence13, 13); }
@@ -86,12 +87,12 @@ void FinnModeCollectibleTickCallback(Bird *e) {
 }
 void FlyingBirdState_Fly(Bird *e) {
     e->SetEvent((EventFn)&Bird::OnWalk);
-    SetEntitySpriteId(e, 0xE4CB8330, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_FLY_01, 1);
 }
 void FlyingBirdState_Turn(Bird *e) {
     SetEntityFacingDirection(e, 2);
     e->SetEvent((EventFn)&Bird::OnIdle);
-    SetEntitySpriteId(e, 0x458B0320, 1);
+    SetEntitySpriteId(e, SPR_SMALL_BIRD_FLY_TURN_01, 1);
     e->SetQueued((TickFn)&Bird::Fly);
 }
 }

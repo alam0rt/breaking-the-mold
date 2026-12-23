@@ -54,6 +54,7 @@
  * @const DecorPlaySoundAndAnimate D_800A59D8
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 void InterpolateTimedPathPosition(u16 *time, Point *out, u8 *path, s16 duration, s32 unused);
@@ -115,7 +116,7 @@ struct GreenBullet : PathPickup {
     GreenBullet(SpawnDef *d);
     void Tick() asm("CollectibleGreenBulletsTickCallback");
 };
-GreenBullet::GreenBullet(SpawnDef *d) : PathPickup(d, 0xE8628689, 1, 0) {
+GreenBullet::GreenBullet(SpawnDef *d) : PathPickup(d, SPR_OBJECT_BALL_SHOOT, 1, 0) {
     SetTick((TickFn)&GreenBullet::Tick);
     ctx->SetBlend(1);
 }
@@ -124,7 +125,7 @@ extern "C" void CollectibleGreenBulletsTickCallback(PathPickup *e) {
     if (e->taken || CheckEntityBoxCollision(e, 2)) {
         AddGreenBullets(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0x98, 0x16, 1);
-        PlayEntityPositionSound(e, 0x02847462);
+        PlayEntityPositionSound(e, FX_PICKUP_BULLET);
     }
 }
 
@@ -140,7 +141,7 @@ struct YellowBird : PathPickup {
     YellowBird(SpawnDef *d);
     void Tick() asm("CollectibleYellowBirdTickCallback");
 };
-YellowBird::YellowBird(SpawnDef *d) : PathPickup(d, 0xC87CA082, 0, 0) {
+YellowBird::YellowBird(SpawnDef *d) : PathPickup(d, SPR_OBJECT_FLIGHTY_BIRD_FLY, 0, 0) {
     SetTick((TickFn)&YellowBird::Tick);
 }
 extern "C" void CollectibleClaySingleTickCallback(PathPickup *e) {
@@ -148,7 +149,7 @@ extern "C" void CollectibleClaySingleTickCallback(PathPickup *e) {
     if (e->taken || CheckEntityBoxCollision(e, 2)) {
         AddPlayerOrbs(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0x18, 0x16, 1);
-        PlayEntityPositionSound(e, 0x4A806042);
+        PlayEntityPositionSound(e, FX_PICKUP_OBJECT);
     }
 }
 
@@ -160,22 +161,22 @@ extern "C" {
 void CheckpointFlagState_Unchecked(CheckpointFlag *e) {
     e->SetTick((TickFn)&CheckpointFlag::Tick);
     e->SetEvent(0);
-    SetEntitySpriteId(e, 0x09406D8A, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_FLAG_UNCHECKED, 1);
 }
 void CheckpointFlagState_Checked(CheckpointFlag *e) {
     e->SetTick((TickFn)&CheckpointFlag::Tick);
-    SetEntitySpriteId(e, 0x980861A3, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECKED, 1);
 }
 void CheckpointFlagState_CheckFirst(CheckpointFlag *e) {
     e->SetTick((TickFn)&CheckpointFlag::DriftTick);
     e->SetEvent((EventFn)&CheckpointFlag::OnTakeOrEnd);
-    SetEntitySpriteId(e, 0x880161A7, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECK_ONCE, 1);
     e->SetQueued((TickFn)&CheckpointFlag::Checked);
 }
 void CheckpointFlagState_CheckAgain(CheckpointFlag *e) {
     e->SetTick((TickFn)&CheckpointFlag::DriftTick);
     e->SetEvent((EventFn)&CheckpointFlag::OnTakeOrEnd);
-    SetEntitySpriteId(e, 0x91106183, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
     e->SetQueued((TickFn)&CheckpointFlag::Checked);
 }
 }
@@ -184,7 +185,7 @@ struct ExtraLife : PathPickup {
     ExtraLife(SpawnDef *d);
     void Tick() asm("CollectibleExtraLifeTickCallback");
 };
-ExtraLife::ExtraLife(SpawnDef *d) : PathPickup(d, 0xA9240484, 1, 0) {
+ExtraLife::ExtraLife(SpawnDef *d) : PathPickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
     SetTick((TickFn)&ExtraLife::Tick);
     pF6 = 0;
     ctx->f37 = 0;
@@ -195,14 +196,14 @@ extern "C" void CollectibleExtraLifeTickCallback(PathPickup *e) {
         e->def->type = 7;
         AddPlayerLives(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0x118, 0xF, 1);
-        PlayEntityPositionSound(e, 0x428254E2);
+        PlayEntityPositionSound(e, FX_PICKUP_ONE_UP);
     }
 }
 struct PhoenixHand : PathPickup {
     PhoenixHand(SpawnDef *d);
     void Tick() asm("CollectiblePhoenixHandTickCallback");
 };
-PhoenixHand::PhoenixHand(SpawnDef *d) : PathPickup(d, 0x9158A0F6, 1, 0) {
+PhoenixHand::PhoenixHand(SpawnDef *d) : PathPickup(d, SPR_PROJECTILE_PHOENIX_FLY, 1, 0) {
     SetSize(0x8000);
     SetTick((TickFn)&PhoenixHand::Tick);
 }
@@ -212,14 +213,14 @@ extern "C" void CollectiblePhoenixHandTickCallback(PathPickup *e) {
         e->def->type = 7;
         AddPhoenixHands(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0x18, 0xC8, 1);
-        PlayEntityPositionSound(e, 0x44C26454);
+        PlayEntityPositionSound(e, FX_PICKUP_PHOENIX);
     }
 }
 struct Shrink : PathPickup {
     Shrink(SpawnDef *d);
     void Tick() asm("CollectibleShrinkTickCallback");
 };
-Shrink::Shrink(SpawnDef *d) : PathPickup(d, 0x08624580, 0, 0) {
+Shrink::Shrink(SpawnDef *d) : PathPickup(d, SPR_PREFIX_SHRINK, 0, 0) {
     p70 = 1;
     SetTick((TickFn)&Shrink::Tick);
 }
@@ -227,7 +228,7 @@ struct Grow : PathPickup {
     Grow(SpawnDef *d);
     void Tick() asm("CollectibleGrowTickCallback");
 };
-Grow::Grow(SpawnDef *d) : PathPickup(d, 0x8C30008C, 0, 0) {
+Grow::Grow(SpawnDef *d) : PathPickup(d, SPR_PREFIX_GROW, 0, 0) {
     p70 = 1;
     SetTick((TickFn)&Grow::Tick);
 }
@@ -235,7 +236,7 @@ struct Icon1970 : PathPickup {
     Icon1970(SpawnDef *d);
     void Tick() asm("Collectible1970IconTickCallback");
 };
-Icon1970::Icon1970(SpawnDef *d) : PathPickup(d, 0x88A28194, 1, 0) {
+Icon1970::Icon1970(SpawnDef *d) : PathPickup(d, SPR_OBJECT_1970S_LEVEL, 1, 0) {
     SetTick((TickFn)&Icon1970::Tick);
     pF6 = 0;
     ctx->f37 = 0;
@@ -244,7 +245,7 @@ struct SwirlyQ : PathPickup {
     SwirlyQ(SpawnDef *d);
     void Tick() asm("CollectibleSwirlyQTickCallback");
 };
-SwirlyQ::SwirlyQ(SpawnDef *d) : PathPickup(d, 0x80E85EA0, 1, 0) {
+SwirlyQ::SwirlyQ(SpawnDef *d) : PathPickup(d, SPR_OBJECT_CURLY_BONUS_EXIT, 1, 0) {
     SetTick((TickFn)&SwirlyQ::Tick);
     pF6 = 0;
     ctx->f37 = 0;
@@ -255,14 +256,14 @@ extern "C" void CollectibleSwirlyQTickCallback(PathPickup *e) {
         e->def->type = 7;
         AddSwirlyQs(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0xD0, 0x1C, 1);
-        PlayEntityPositionSound(e, g_pPlayerState->swirlyQs == 3 ? 0xC2906565 : 0x42906465);
+        PlayEntityPositionSound(e, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
     }
 }
 struct SuperWillie : PathPickup {
     SuperWillie(SpawnDef *d);
     void Tick() asm("CollectibleSuperWillieTickCallback");
 };
-SuperWillie::SuperWillie(SpawnDef *d) : PathPickup(d, 0x902C0002, 1, 0) {
+SuperWillie::SuperWillie(SpawnDef *d) : PathPickup(d, SPR_PREFIX_WILLIE, 1, 0) {
     SetTick((TickFn)&SuperWillie::Tick);
 }
 extern "C" void CollectibleSuperWillieTickCallback(PathPickup *e) {
@@ -271,7 +272,7 @@ extern "C" void CollectibleSuperWillieTickCallback(PathPickup *e) {
         e->def->type = 7;
         AddSuperWillies(g_pPlayerState, 1);
         InitDecorEntityWithScreenOffset(e, 0x118, 0x88, 1);
-        PlayEntityPositionSound(e, 0xE48744C4);
+        PlayEntityPositionSound(e, FX_PICKUP_SUPER_WILLIE);
     }
 }
 
@@ -286,11 +287,11 @@ struct Hamster : PathPickup {
 extern "C" {
 void DecorSetRandomTimer(Hamster *e) {
     e->timer = (rand() & 0x7F) + 0x30;
-    SetEntitySpriteId(e, 0xA9228088, 1);
+    SetEntitySpriteId(e, SPR_PREFIX_HAMSTER, 1);
     e->SetEvent((EventFn)&Hamster::OnTake);
 }
 void DecorStartWithRandomTimer(Hamster *e) {
-    SetEntitySpriteId(e, 0x093080C8, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_HAMSTER_BLINK, 1);
     e->SetEvent((EventFn)&Hamster::OnTakeOrEnd);
     e->SetQueued((TickFn)&Hamster::Wait);
 }
@@ -300,10 +301,10 @@ void DecorEntityTickWithCollision(Hamster *e) {
     if (e->taken) EntitySetState(e, (TickFn)&Hamster::Burst);
 }
 void DecorPlaySoundAndAnimate(Hamster *e) {
-    PlayEntityPositionSound(e, 0x40023E30);
+    PlayEntityPositionSound(e, FX_PICKUP_PRESENT_BALL);
     e->SetTick((TickFn)&Hamster::DriftTick);
     e->SetEvent((EventFn)&Hamster::OnHit);
-    SetEntitySpriteId(e, 0xBB781481, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_BALL_COLLECT_BURST, 1);
     e->SetQueued((TickFn)&Hamster::Remove);
 }
 }

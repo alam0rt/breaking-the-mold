@@ -14,6 +14,7 @@
  * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_8007a120
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 extern "C" u8 fadeSteps[] asm("D_8009CBBC");
@@ -60,7 +61,7 @@ void EndingCreditsCompleteTick(Credits *e) {
         else {
             StopSPUVoice(e->sound);
             e->sound = -1;
-            PlaySoundEffect(0x40023E30, 0xA0, 0);
+            PlaySoundEffect(FX_PICKUP_PRESENT_BALL, 0xA0, 0);
             e->done = 1;
             if (!e->stay) {
                 e->SetTick((TickFn)&Credits::SlideOut);

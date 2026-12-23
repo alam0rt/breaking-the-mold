@@ -15,6 +15,7 @@
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 extern u32 highlightSprites[] asm("D_8009CBE8");
@@ -51,7 +52,7 @@ struct MenuButton : MenuSprite {
     u8 active, p105[3];
     MenuButton(u32 image, s16 px, s16 py);
     MenuButton(u32 *sprites, s16 px, s16 py);
-    MenuButton(s16 px, s16 py) : MenuSprite((u32)0x10094096, 1000, px, py) { AttachCursor(); }
+    MenuButton(s16 px, s16 py) : MenuSprite((u32)SPR_MENU_BUTTON_NAV, 1000, px, py) { AttachCursor(); }
     void AttachCursor() asm("AttachCursorToButton");
 };
 struct PasswordButton : MenuButton {
@@ -92,13 +93,13 @@ void SetupMenuIdleAnimation(Monkey *m) {
     m->timer = (rand() & 0x7F) + 240;
     m->SetTick((TickFn)&Monkey::Tick);
     m->SetEvent(0);
-    SetEntitySpriteId(m, 0x0005C699, 1);
+    SetEntitySpriteId(m, SPR_OPTION_MONKEY_IDLE, 1);
     m->SetQueued((TickFn)&Monkey::Screech);
 }
 void InitRunnLevelEntity(Monkey *m) {
     m->SetTick((TickFn)&Monkey::PlainTick);
     m->SetEvent((EventFn)&Monkey::OnEvent);
-    SetEntitySpriteId(m, 0x0305A4F5, 1);
+    SetEntitySpriteId(m, SPR_OPTION_MONKEY_SCREECH, 1);
     m->SetQueued((TickFn)&Monkey::Idle);
 }
 }
@@ -113,22 +114,22 @@ s32 MenuButtonCallback(Highlight *h, u16 ev) {
 }
 void SetupMenuButtonAnimation(Highlight *h) {
     h->SetEvent((EventFn)&Highlight::OnEvent);
-    SetEntitySpriteId(h, 0x63848E59, 1);
+    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
     h->SetQueued((TickFn)&Highlight::Dance);
 }
 void MenuSetEntityIdle(Highlight *h) {
     h->SetEvent(0);
-    SetEntitySpriteId(h, 0x39900619, 1);
+    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
 void MenuSetEntityIdle2(Highlight *h) {
     h->SetEvent(0);
-    SetEntitySpriteId(h, 0x33808E1B, 1);
+    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
 }
 }
 MenuButton::MenuButton(u32 image, s16 px, s16 py) : MenuSprite(image, 1000, px, py) { AttachCursor(); }
 MenuButton::MenuButton(u32 *sprites, s16 px, s16 py) : MenuSprite(sprites, 1000, px, py) { AttachCursor(); }
 extern "C" void Menu_PlayConfirmSound(MenuButton *b) {
-    PlaySoundEffect(0x90810000, 0xA0, 0);
+    PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
     chosen = 1;
 }
 PasswordButton::PasswordButton(s16 px, s16 py, u8 select, u8 confirm) : MenuButton(px, py) {
@@ -138,13 +139,13 @@ PasswordButton::PasswordButton(s16 px, s16 py, u8 select, u8 confirm) : MenuButt
 extern "C" {
 void Menu_PlaySelectSoundIfEnabled(PasswordButton *b) {
     if (b->selects) {
-        PlaySoundEffect(0x90810000, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
         chosen = b->selects;
     }
 }
 void Menu_PlayConfirmSoundIfEnabled(PasswordButton *b) {
     if (b->confirms) {
-        PlaySoundEffect(0x90810000, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
         chosen = 1;
     }
 }
@@ -153,7 +154,7 @@ void Menu_IncrementSelection(SliderButton *b) {
     if (*b->value < b->count - 1) {
         ++*b->value;
         ApplyAudioSettings(b->settings);
-        PlaySoundEffect(0x686C1C97, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
     }
     b->PutKnob();
 }
@@ -161,7 +162,7 @@ void Menu_DecrementAndPlaySound(SliderButton *b) {
     if (*b->value) {
         --*b->value;
         ApplyAudioSettings(b->settings);
-        PlaySoundEffect(0x686C1C97, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
     }
     b->PutKnob();
 }
@@ -170,12 +171,12 @@ void Menu_CycleOptionAndPlaySound(PictureButton *b) {
     if (*b->value < 4) ++*b->value;
     else *b->value = 0;
     SetAnimationFrameIndex(b->picture, *b->value);
-    PlaySoundEffect(0x686C1C97, 0xA0, 0);
+    PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }
 void Menu_DecrementCounter(PictureButton *b) {
     if (*b->value) --*b->value;
     else *b->value = 4;
     SetAnimationFrameIndex(b->picture, *b->value);
-    PlaySoundEffect(0x686C1C97, 0xA0, 0);
+    PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }
 }

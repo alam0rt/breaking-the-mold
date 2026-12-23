@@ -7,6 +7,7 @@
  * @symbol _._5Lists           DestroyEntity
  */
 #include "world.hh"
+#include "asset_names.hh"
 
 struct ZoneTint { u8 r, g, b; };
 struct Game : Lists { ~Game(); };
@@ -55,7 +56,7 @@ u8 RemoveCheckpointEntityById(Game *g, EntityBase *e) {
     return 0;
 }
 void PauseGameWithFadeOut(Game *g) {
-    PlaySoundEffect(0x4C60F249, 0xA0, 1);
+    PlaySoundEffect(FX_BUTTON_UNPAUSE, 0xA0, 1);
     g->unpausing = 1;
     HidePauseMenuHUD(g->menu);
     g->pauseTimer = 22;

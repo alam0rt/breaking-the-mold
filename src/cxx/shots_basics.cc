@@ -48,6 +48,7 @@
  * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_80055760
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 extern u8 quarterSine[] asm("D_8009C09C");
@@ -90,12 +91,12 @@ s32 EntityEventHandler_TokenReleaseAndQueueTick(PhoenixHand *e, u16 ev, s32 arg,
     return 0;
 }
 void PhoenixHandState_Fly(PhoenixHand *e) {
-    SetEntitySpriteId(e, 0x9158A0F6, 1);
+    SetEntitySpriteId(e, SPR_PROJECTILE_PHOENIX_FLY, 1);
     e->SetEvent((EventFn)&PhoenixHand::OnEvent);
 }
 void PhoenixHandState_Turn(PhoenixHand *e) {
     SetEntityFacingDirection(e, 2);
-    SetEntitySpriteId(e, 0x9918A8E2, 1);
+    SetEntitySpriteId(e, SPR_PROJECTILE_PHOENIX_TURN, 1);
     e->SetEvent((EventFn)&PhoenixHand::OnTurnEvent);
     e->SetQueued((TickFn)&PhoenixHand::Fly);
 }
@@ -156,25 +157,25 @@ extern "C" {
 void BadDogState_Shot3(BadDog *e) {
     e->SetRender((TickFn)&BadDog::Step);
     e->SetEvent((EventFn)&BadDog::OnEvent);
-    SetEntitySpriteId(e, 0x410818f9, 1);
+    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT_3, 1);
     e->SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDogState_Shot1(BadDog *e) {
     e->SetRender((TickFn)&BadDog::Step);
     e->SetEvent((EventFn)&BadDog::OnEvent);
-    SetEntitySpriteId(e, 0x410808f9, 1);
+    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT, 1);
     e->SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDogState_Shot2(BadDog *e) {
     e->SetRender((TickFn)&BadDog::Step);
     e->SetEvent((EventFn)&BadDog::OnEvent);
-    SetEntitySpriteId(e, 0x410800f9, 1);
+    SetEntitySpriteId(e, SPR_BAD_DOG_SHOT_2, 1);
     e->SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDogState_Bite(BadDog *e) {
     e->SetRender((TickFn)&BadDog::Chase);
     e->SetEvent((EventFn)&BadDog::OnEvent);
-    SetEntitySpriteId(e, 0x40098a60, 1);
+    SetEntitySpriteId(e, SPR_BAD_DOG_BITE, 1);
     e->SetQueued((TickFn)&BadDog::Idle);
 }
 }
@@ -199,7 +200,7 @@ s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
     return 0;
 }
 void JoeHeadJoeBallRegularInitState(RollingBall *e) {
-    SetEntitySpriteId(e, 0x3a3a49b2, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
     e->SetEvent((EventFn)&RollingBall::OnEnd);
     e->SetTick((TickFn)&RollingBall::Tick);
     e->SetQueued((TickFn)&RollingBall::Roll);
@@ -209,7 +210,7 @@ void JoeHeadJoeBallStopSound(RollingBall *e) {
     e->sound = -1;
 }
 void JoeHeadJoeState_EnterCollisionState(RollingBall *e) {
-    SetEntitySpriteId(e, 0x323ac9be, 1);
+    SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
     e->SetEvent((EventFn)&RollingBall::OnEnd);
     e->SetTick((TickFn)&RollingBall::Tick);
     e->SetQueued((TickFn)&RollingBall::Hide);
@@ -246,13 +247,13 @@ s32 JoeHeadJoeEventWithStateTransition(BubbleBall *e, u16 ev) {
 void JoeHeadJoeState_CollisionTick(BubbleBall *e) {
     e->SetTick((TickFn)&BubbleBall::Tick);
     e->SetEvent((EventFn)&BubbleBall::OnHit);
-    SetEntitySpriteId(e, 0xa116220c, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
     e->SetQueued((TickFn)&BubbleBall::Burst);
 }
 void JoeHeadJoeState_IdleAfterCollision(BubbleBall *e) {
     e->SetTick((TickFn)&BubbleBall::Update);
     e->SetEvent((EventFn)&BubbleBall::OnEnd);
-    SetEntitySpriteId(e, 0x657c322c, 1);
+    SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     e->SetQueued((TickFn)&BubbleBall::Gone);
 }
 void JoeHeadJoeApplyGravity(Falling *e) {
