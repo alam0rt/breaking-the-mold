@@ -1,24 +1,16 @@
 /*
  * @symbol _._6Entity            DestroyEntityAndFreeMemory
  * @symbol _vt.11VRAMOverlay     D_80010B68
- * @symbol _vt.15MultiPartEntity D_80010B48
- * @symbol _._15MultiPartEntity  EntityDestructor_WithVRAMSlotFree
+ * @symbol _vt.12PasswordSign    D_80010B48
+ * @symbol _._12PasswordSign     EntityDestructor_WithVRAMSlotFree
  */
 #include "game.hh"
 #include "events.hh"
 
-#include "vram_overlay.hh"
-inline VRAMOverlay::~VRAMOverlay() VRAM_OVERLAY_DTOR_BODY
+#include "effects.hh"
+inline VRAM_OVERLAY_DTOR
 
-struct MultiPartEntity : Entity {
-    u8 p100[0x18];
-    VRAMOverlay *overlay;                   /* 118 */
-    u8 hit, dead;                           /* 11C, 11D */
-    ~MultiPartEntity();
-    void Place() asm("EntityRenderCallbackUpdateScreenPos");
-    void Flush() asm("MultiPartEntityRenderTick");
-};
-MultiPartEntity::~MultiPartEntity() {
+PasswordSign::~PasswordSign() {
     RemoveFromRenderList(g_pGameState, overlay);
     delete overlay;
 }
@@ -44,7 +36,7 @@ extern "C" u8 CheckVRAMSlotPixelColor(VRAMOverlay *o) {
     return o->HitsKeyColour();
 }
 
-void MultiPartEntity::Flush() {
+void PasswordSign::Flush() {
     Entity::Flush();
     hit = overlay->HitsKeyColour();
     if (dead) g_pGameState->Send(EV_GAME, 0, this);

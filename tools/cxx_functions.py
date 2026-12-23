@@ -111,6 +111,8 @@ def main():
             body = re.sub(re.escape(label) + r'\b', literals[label], body)
         body = use_rom_tables(body, func, [t for f, t in switches if f == func])
         body = re.sub(r'\$L(\w+)', rf'$Lcxx_{func}_\1', body)
+        # maspsx numbers its division labels by line, so two files can share one.
+        body = re.sub(r'(\.L_(?:NOT_DIV_BY_ZERO|DIV_BY_POSITIVE_SIGN)_\d+)', rf'\1_{func}', body)
         with open(os.path.join(outdir, func + '.s'), 'w') as f:
             f.write(f'.set reorder\n.set at\n.globl {func}\n{body}\n')
 

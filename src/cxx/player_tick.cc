@@ -9,6 +9,7 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "effects.hh"
 
 extern "C" {
 extern u16 g_GameFlags;
@@ -19,7 +20,6 @@ struct PlayerHalo : EntityBase {
     PlayerHalo(Entity *owner);
 };
 struct YellowBird : Entity { u8 p100[0x10]; YellowBird(Entity *owner); };
-struct Afterimage : Placed { u8 p78[0xC]; Afterimage(Entity *owner); };
 
 struct PlayerTick : Player {
     void DebugCamera() asm("PlayerStateInit_DebugCamera");

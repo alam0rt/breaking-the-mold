@@ -5,14 +5,11 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 
 /* The last frame shown, turned about the middle of the screen. */
-struct TurnedFrame : Drawable {
-    u8 colour[3], shade; u16 turn; u8 dx, dy, w, h; /* 10 .. 19 */
-    void DrawFrame() asm("RenderRotatedTexturedQuad");
-};
-void TurnedFrame::DrawFrame() {
+void TurnedFrame::Draw() {
     PolyFT4 *p = AllocPrim40(g_pBlbHeapBase);
     SetPolyFT4(p);
     p->r0 = shade + colour[0];
@@ -78,11 +75,7 @@ void TurnedFrame::DrawFrame() {
     ADD(p);
 }
 
-struct Beam : Drawable {
-    PolyG3 halves[2][2]; DrMode mode[2]; s16 angle; /* 10, 80, 90 */
-    void DrawBeam() asm("RenderSpotlightBeamEffect");
-};
-void Beam::DrawBeam() {
+void Beam::Draw() {
     if (visible) {
         u8 buffer = SCREEN->buffer;
         PolyG3 *p = &halves[buffer][0];

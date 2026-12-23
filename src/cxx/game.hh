@@ -133,6 +133,7 @@ struct Placed : EntityBase {
     volatile s32 scaleX, scaleY;            /* 58 */
     s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, boundsValid;
     Placed(s16 z);
+    ~Placed();
     void Place() asm("UpdateParallaxLayerPosition");
     void Flush() asm("func_8001B344");
     /* The drawn box in level coordinates; ignores scale. */
@@ -184,6 +185,7 @@ struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; void *anim; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
     void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 pF0, pF1, pF2, newF0, newF1, newF2, pF6, sharedPixels, pF8, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, pFE, pFF;
+    Entity(s16 order) asm("InitFullEntityWithAnimation");
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
@@ -284,6 +286,16 @@ struct Debris : Entity {
     u8 p100[0xC];
     Debris(u32 sprite, s16 x, s16 y, s32 scale, s32 vx = RANDOM_MOTION, s32 vy = RANDOM_MOTION, s32 gravity = RANDOM_MOTION);
 };
+/* A one-shot sprite, gone when its animation or its timer ends. */
+struct Particle : Entity {
+    u16 left; u8 done; Entity *owner;       /* 100, 102, 104 */
+    void Tick() asm("EntityTimerTickAndNotify");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorHandleCallback");
+    Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag);
+    ~Particle();
+};
+/* Drawable with its constructor called, not inlined. */
+struct PlainObject : Drawable { PlainObject(s16 z) asm("InitBasicEntityWithVtable"); };
 /* InitScrollingLayerEntity calls the ScreenSprite constructor, then
    replaces just the destructor and Flush slots (800103CC -> 80010A88). */
 struct StripFrame { s32 texture; u8 duration, p5; Rect box; u16 pE; };
@@ -339,11 +351,5 @@ inline s16 Placed::ScrollY() {
 /* Fades the screen out. */
 struct FadeOverlay : EntityBase { u8 p1C[8]; FadeOverlay(); };
 
-/* A one-shot sprite effect. */
-struct Particle : Entity {
-    s16 p100, p102;
-    Entity *owner;                          /* 104 */
-    Particle(u32 sprite, Point pos, u8 flip, s32 scale, s32 z, s32 flag);
-};
 
 #endif

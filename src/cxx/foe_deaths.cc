@@ -1,7 +1,7 @@
 /*
  * How a dog, a boss's helper and a shot go away once they have been hit.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @const BadDogState_Bite D_800A5CA8
  */
 #include "enemy.hh"

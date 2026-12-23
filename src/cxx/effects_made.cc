@@ -5,8 +5,8 @@
  * @symbol __6EntityUisssUc        InitEntitySprite
  * @symbol __6Placeds              InitEntityStruct
  * @symbol __10EntityBases         InitMenuEntityWithVtable
- * @symbol __5BurstUiG5PointUcisUc InitParticleEntity
- * @symbol _vt.5Burst              D_80010BA8
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
+ * @symbol _vt.8Particle              D_80010BA8
  * @symbol __4RingG5PointiUc       InitScalableTimerEntity
  * @symbol _vt.4Ring               D_80010930
  * @symbol __10AfterimageP6Entity  CreatePlayerParticleEntity
@@ -16,10 +16,10 @@
  * @symbol __9SmokeRingsssi        InitScaledMenuEntityWithChild
  * @symbol _vt.9SmokeRing          D_80010980
  * @symbol _vt.6Ripple             D_800109A0
- * @symbol __10MenuSprite          InitMenuSpriteEntity
- * @symbol _vt.10MenuSprite        D_80010B78
- * @symbol __6Wobble               InitBlbOverlayEntity
- * @symbol _vt.6Wobble             D_80010B98
+ * @symbol __10FrameDrift          InitMenuSpriteEntity
+ * @symbol _vt.10FrameDrift        D_80010B78
+ * @symbol __11TurnedFrame         InitBlbOverlayEntity
+ * @symbol _vt.11TurnedFrame       D_80010B98
  * @symbol __7SignTopUiUissUc      InitPasswordSymbolEntity
  * @symbol _vt.7SignTop            D_80010B28
  * @symbol __10PathEntityP7PathDef InitAlternateEntity
@@ -34,8 +34,8 @@
  * @symbol _vt.8Shrapnel           D_80010A68
  * @symbol __8FadeDown             CreateFadeOverlayEntity
  * @symbol _vt.8FadeDown           D_800108D0
- * @symbol __7HUDIconi             InitHUDIconEntity
- * @symbol _vt.7HUDIcon            D_80010B18
+ * @symbol __4Stari                InitHUDIconEntity
+ * @symbol _vt.4Star               D_80010B18
  * @symbol __11VRAMOverlay         InitVRAMSlotEntity
  * @symbol _vt.11VRAMOverlay       D_80010B68
  */
@@ -43,47 +43,34 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 extern "C" {
 void UploadCLUTToVRAM(SpriteContext *c, u32 clut);
 void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
-struct TileDef; struct PathEntity;
 Point SetEntitySpawnData(GameState *gs, u16 path);
-void SetupAlternateEntitySpriteContext(PathEntity *e);
 extern u32 D_8009B144[];
 }
-struct PlainObject : Drawable { PlainObject(s16 z) asm("InitBasicEntityWithVtable"); };
 
-/* A one-shot sprite, gone when its animation or its timer ends. */
-struct Burst : Entity {
-    u16 left; u8 done; Entity *owner;       /* 100, 102, 104 */
-    void Tick() asm("EntityTimerTickAndNotify");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorHandleCallback");
-    void Rescale(s32 s) {
-        if (s != 0x10000) {
-            scaleX = s;
-            scaleY = s;
-            SetSize(s);
-            SetXform((CoordFn)&Placed::ScaleX);
-            SetYform((CoordFn)&Placed::ScaleY);
-        }
-    }
-    Burst(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag);
-    ~Burst();
-};
-Burst::Burst(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : Entity(sprite, z, pos.x, pos.y, flag) {
+Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : Entity(sprite, z, pos.x, pos.y, flag) {
     allocSize = 1200;
-    SetTick((TickFn)&Burst::Tick);
-    SetEvent((EventFn)&Burst::OnEvent);
+    SetTick((TickFn)&Particle::Tick);
+    SetEvent((EventFn)&Particle::OnEvent);
     EntitySetRenderFlags(this, 0);
     flipX = flip;
-    Rescale(scale);
+    if (scale != 0x10000) {
+        scaleX = scale;
+        scaleY = scale;
+        SetSize(scale);
+        SetXform((CoordFn)&Placed::ScaleX);
+        SetYform((CoordFn)&Placed::ScaleY);
+    }
     done = 0;
     left = 0;
     owner = 0;
 }
-void Burst::Tick() {
+void Particle::Tick() {
     EntityUpdateCallback(this);
     if (left) {
         if (--left == 0) done = 1;
@@ -94,14 +81,7 @@ void Burst::Tick() {
     }
 }
 
-/* The ring left by a Universe Enema: it wobbles, and may keep growing. */
-struct Ring : Burst {
-    u8 grows, p109[3]; s32 size;            /* 108, 10C */
-    void Tick() asm("OscillateScaleAndRotationTick");
-    Ring(Point pos, s32 scale, u8 grow);
-    ~Ring();
-};
-Ring::Ring(Point pos, s32 scale, u8 grow) : Burst(SPR_PREFIX_UNIVERSE_ENEMA_1, pos, 0, scale, 2000, 0) {
+Ring::Ring(Point pos, s32 scale, u8 grow) : Particle(SPR_PREFIX_UNIVERSE_ENEMA_1, pos, 0, scale, 2000, 0) {
     size = scale;
     grows = grow;
     if (!grow) size >>= 1;
@@ -119,47 +99,27 @@ void Ring::Tick() {
     if (b > 0x2000) b = 0x4000 - b;
     baseScaleY = size + b;
     if (grows) size += 0x147;
-    Burst::Tick();
+    Particle::Tick();
 }
 
-struct CueBurst : Burst {
-    u8 cue;                                 /* 108 */
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("HandleEventAndChangeZOrder");
-};
-static inline s32 BurstEvent(Burst *e, u16 ev) {
+static inline s32 ParticleEvent(Particle *e, u16 ev) {
     s32 result = 0;
     if (ev == EV_ANIM_END) {
         if (!e->left) e->done = 1;
     }
     return result;
 }
-s32 CueBurst::OnEvent(u16 ev, s32 arg, Entity *from) {
-    s32 result = BurstEvent(this, ev);
+s32 EnemaShock::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = ParticleEvent(this, ev);
     if (ev == EV_ANIM_CUE && arg == 0x291E04) {
         ChangeRenderZOrder(g_pGameState, ctx, 0x2329);
-        cue = 4;
+        raiseIn = 4;
     }
     return result;
 }
 
 static inline s32 Depth(SpriteContext *c) { return c->z; }
 static inline s32 Width(SpriteContext *c) { return c->width; }
-/* A still copy of someone's current frame. */
-struct Afterimage : Placed {
-    Entity *owner; u32 image; u8 life, solid, frame, p83, colour[3], p87; /* 78, 7C, 80 .. 84 */
-    void Forms(CoordFn a, CoordFn b) { xform = a; yform = b; }
-    void Tick() asm("EntityTimerDespawnCallback");
-    void SetScales(s32 s) { scaleX = s; scaleY = s; }
-    void Upload() asm("UpdateAndUploadSpriteToVRAM");
-    void MakeContext(s16 z, s16 w, s16 h, s32 mode) asm("CreateEntityRenderContext");
-    void Age() {
-        if (life) {
-            if (--life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this);
-        }
-    }
-    Afterimage(Entity *of);
-    ~Afterimage();
-};
 Afterimage::Afterimage(Entity *of) : Placed(1200) {
     owner = of;
     SetTick((TickFn)&Afterimage::Tick);
@@ -188,7 +148,7 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     p76 = 1;
 }
 struct FrameSource : SpriteRef { FrameSource(u32 id) asm("InitSpriteContextWrapper"); void Draw(u8 n, void *to, s16 pitch, u8 fx, u8 fy) asm("RenderSprite"); u8 Blend() { return blend; } };
-void Afterimage::Upload() {
+void Afterimage::Flush() {
     if (p76) {
         FrameSource s(image);
         UploadCLUTToVRAM(ctx, *(u32 *)s.p04);
@@ -209,7 +169,6 @@ void Afterimage::Upload() {
         p76 = 0;
     }
 }
-struct Spark : Afterimage { void Tick() asm("ParticleMovementAndFadeTick"); };
 void Spark::Tick() {
     y--;
     if (!(g_pGameState->frame & 1)) x++;
@@ -221,17 +180,6 @@ void Spark::Tick() {
     ctx->SetColour(colour[0], colour[1], colour[2]);
 }
 
-/* A picture made of level tiles. */
-struct TileDef { u8 p00[8]; s16 x, y; u16 path; u8 p0E[8], flags; };
-struct TileSet : Placed {
-    TileDef *def; u8 gone;                  /* 78, 7C */
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
-    void MakeContext(s16 z) asm("InitGridSpriteContext");
-    void Tick() asm("CheckChildEntityOffscreenDespawn");
-    TileSet(TileDef *d, s16 z, u8 onPath, s32 depth);
-    ~TileSet();
-};
 TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
     parallax = depth;
     p64 = depth;
@@ -263,11 +211,6 @@ void TileSet::Tick() {
     }
 }
 
-/* Debris falls, growing until it nearly fills the screen and shrinking away. */
-struct Chunk : Entity {
-    s32 vx, vy, growth;                     /* 100, 104, 108 */
-    void Tick() asm("DebrisParticlePhysicsTick");
-};
 void Chunk::Tick() {
     vy += 0x5000;
     if (vy > 0xA0000) vy = 0xA0000;
@@ -291,14 +234,6 @@ void Chunk::Tick() {
 static inline s32 CamY() { return g_pGameState->camY; }
 static inline s16 Project(s16 v, s16 cam, s32 near, s32 half) { return cam + ((u32)((v - half - cam) * near) >> 16) + half; }
 static inline s32 Scaled(s16 d, s32 near, s32 half) { return ((d * near) >> 16) + half; }
-/* A sprite nearer or further than the level, moving with the camera. */
-struct SignTop : Entity {
-    s32 nearness; Point at; u8 gone, spins; /* 100, 104, 108 */
-    void Tick() asm("EntityTick_ParallaxScrollPosition");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MultiPartEntityMessageHandler");
-    SignTop(u32 sprite, u32 depth, s16 px, s16 py, u8 spin);
-    ~SignTop();
-};
 SignTop::SignTop(u32 sprite, u32 depth, s16 px, s16 py, u8 spin) : Entity(sprite, 2000, px, py, 0) {
     allocSize = 2300;
     SetTick((TickFn)&SignTop::Tick);
@@ -324,22 +259,6 @@ void SignTop::Tick() {
     if (gone) g_pGameState->Send(EV_GAME, 0, this);
 }
 
-/* A piece that rushes out of the screen towards the player. */
-struct Shrapnel : Entity {
-    u16 left, p102; s32 vx, vy; Point at; s32 nearness; /* 100, 104, 108, 10C, 110 */
-    void Tick() asm("EntityTick_FrictionAndParallaxScale");
-    void Slow(s32 *v) {
-        if (*v < 0) {
-            *v += 0x200;
-            if (*v > 0) *v = 0;
-        } else if (*v > 0) {
-            *v -= 0x200;
-            if (*v < 0) *v = 0;
-        }
-    }
-    Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy);
-    ~Shrapnel();
-};
 Shrapnel::Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy) : Entity(SPR_LEVEL_FLAG2_EXTRA, 959, px, py, 1) {
     vx = dx;
     vy = dy;
@@ -369,14 +288,6 @@ void Shrapnel::Tick() {
     EntityUpdateCallback(this);
 }
 
-/* Covers the screen with one colour, blended. */
-struct Shade : PlainObject {
-    TilePrim tile[2]; DrMode mode[2]; u8 r, g, b, blend; /* 10, 30, 40 */
-    HEAP_DELETE
-    Shade(u8 red, u8 green, u8 blue, u8 how, s16 z) : PlainObject(z) { blend = how; r = red; g = green; b = blue; }
-    virtual void Draw() asm("RenderFullScreenTileOverlay");
-    ~Shade();
-};
 void Shade::Draw() {
     if (visible) {
         u8 page = SCREEN->buffer;
@@ -396,25 +307,13 @@ void Shade::Draw() {
         ADD(m);
     }
 }
-struct FadeDown : EntityBase {
-    Shade *shade; s16 p20, level;           /* 1C, 20, 22 */
-    void Tick() asm("EntityFadeInTickCallback");
-    FadeDown();
-    ~FadeDown();
-};
+inline Shade::Shade(u8 red, u8 green, u8 blue, u8 how, s16 z) : PlainObject(z) { blend = how; SetColour(red, green, blue); }
 FadeDown::FadeDown() : EntityBase(1100) {
     level = 0;
     shade = new Shade(level, level, level, 2, 20000);
     AddToXPositionList(g_pGameState, shade);
     SetTick((TickFn)&FadeDown::Tick);
 }
-struct EnemaFade : EntityBase {
-    Shade *shade; s16 left, level; u8 gone; /* 1C, 20, 22, 24 */
-    void Tick() asm("FadeAndExpireEntityTick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("HandleCollisionEvent0x1018");
-    EnemaFade();
-    ~EnemaFade();
-};
 EnemaFade::EnemaFade() : EntityBase(1100) {
     level = 255;
     shade = new Shade(level, level, level, 1, 9000);
@@ -422,93 +321,53 @@ EnemaFade::EnemaFade() : EntityBase(1100) {
     left = 80;
     SetTick((TickFn)&EnemaFade::Tick);
     SetEvent((EventFn)&EnemaFade::OnEvent);
-    gone = 0;
+    done = 0;
     mask = 0x40;
 }
 
-/* A ring that spreads out; smaller things make coarser ones. */
-struct Ripple : PlainObject {
-    u8 p10[0x390]; s16 a, b, c; u8 phase, ready; /* 3A0 .. 3A7 */
-    HEAP_DELETE
-    void Draw();
-    Ripple(u8 n) : PlainObject(970) { ready = 0; a = n; b = n; c = n; phase = g_pGameState->frame; }
-    ~Ripple();
-};
-struct SmokeRing : EntityBase {
-    u8 p1C[4]; Ripple *ripple; Point at; u8 left, gone; /* 20, 24, 28 */
-    void Tick() asm("CountdownTimerTickCallback");
-    SmokeRing(s16 px, s16 py, s16 unused, s32 scale);
-    ~SmokeRing();
-};
+inline Ripple::Ripple(u8 size) : PlainObject(970) { moving = 0; radius = size; speed = size; growth = size; seed = g_pGameState->frame; }
 SmokeRing::SmokeRing(s16 px, s16 py, s16 unused, s32 scale) : EntityBase(1100) {
     u8 n = 4;
     if (scale == 0xC000) n = 3;
     else if (scale == 0x8000) n = 2;
-    ripple = new Ripple(n);
-    ripple->ready = 1;
-    AddToXPositionList(g_pGameState, ripple);
+    ring = new Ripple(n);
+    ring->moving = 1;
+    AddToXPositionList(g_pGameState, ring);
     SetTick((TickFn)&SmokeRing::Tick);
     at.x = px;
     at.y = py;
     left = 16;
-    gone = 0;
+    done = 0;
 }
-struct Beam : PlainObject {
-    u8 p10[0x84];
-    HEAP_DELETE
-    void Draw();
-    Beam(s16 z) : PlainObject(z) { }
-    ~Beam();
-};
-struct EnemaTrail : EntityBase {
-    s16 life; u8 gone, p1F; Beam *beam; s16 a, b, c, d; /* 1C, 20, 24 .. 2A */
-    void Tick() asm("BeamEffectTickWithRotation");
-    EnemaTrail(s16 px, s16 py, s16 turn, s16 time, s16 width);
-    ~EnemaTrail();
-};
-EnemaTrail::EnemaTrail(s16 px, s16 py, s16 turn, s16 time, s16 width) : EntityBase(1100) {
-    beam = new Beam(3000);
+inline Beam::Beam() : PlainObject(3000) { }
+EnemaTrail::EnemaTrail(s16 px, s16 py, s16 turn, s16 speed, s16 time) : EntityBase(1100) {
+    beam = new Beam;
     AddToXPositionList(g_pGameState, beam);
-    d = width;
-    a = px;
-    b = py;
-    c = turn;
-    life = time;
+    left = time;
+    at.x = px;
+    at.y = py;
+    angle = turn;
+    spin = speed;
     SetTick((TickFn)&EnemaTrail::Tick);
-    gone = 0;
+    done = 0;
     mask = 0x40;
 }
 
-/* The moving pattern behind the title and menus. */
-struct Wobble : PlainObject {
-    u8 colour[3], shade; u16 turn; u8 patternW, patternH, stretchX, stretchY; /* 10 .. 19 */
-    HEAP_DELETE
-    void Draw();
-    void Cover(s16 l, s16 t, s16 w, s16 h) { drawX = l; drawY = t; width = w; height = h; }
-    Wobble();
-    ~Wobble();
-};
-Wobble::Wobble() : PlainObject(-30000) {
+TurnedFrame::TurnedFrame() : PlainObject(-30000) {
     Cover(0, 0, SCREEN->w, SCREEN->h);
     colour[0] = 20;
     colour[1] = 1;
     colour[2] = 20;
     shade = 100;
     turn = 21;
-    patternW = 10;
-    patternH = 15;
-    stretchX = 222;
-    stretchY = 222;
+    dx = 10;
+    dy = 15;
+    w = 222;
+    h = 222;
 }
-struct MenuSprite : EntityBase {
-    Wobble *effect; u8 wait, lookWait, waitLeft, lookWaitLeft, shape, look; s16 step, lookStep, goal, lookGoal; u8 channel;
-    void Tick() asm("RandomizedEntityBehaviorTick");
-    MenuSprite();
-    ~MenuSprite();
-};
-MenuSprite::MenuSprite() : EntityBase((s16)0) {
-    effect = new Wobble;
-    SetTick((TickFn)&MenuSprite::Tick);
+FrameDrift::FrameDrift() : EntityBase((s16)0) {
+    effect = new TurnedFrame;
+    SetTick((TickFn)&FrameDrift::Tick);
     wait = 10;
     lookWait = 10;
     waitLeft = wait;
@@ -521,24 +380,14 @@ MenuSprite::MenuSprite() : EntityBase((s16)0) {
     lookGoal = 15;
 }
 
-/* A sprite bent along a path. */
-struct PathDef { s32 look, path; Rect area; Point at; s32 parallaxX, parallaxY; };
-struct AnimBase : Placed { u8 p78[0x88]; AnimBase(s16 z) asm("InitFullEntityWithAnimation"); ~AnimBase(); };
-struct PathEntity : AnimBase {
-    PathDef *def; void *back; u8 hasBack, gone; /* 100, 104, 108 */
-    void Tick() asm("EntityTickWithSpawnBoundsCheck");
-    PathEntity(PathDef *d);
-    u8 Outside() asm("IsEntityOutsideSpawnBounds");
-    ~PathEntity();
-};
-PathEntity::PathEntity(PathDef *d) : AnimBase(1100) {
+PathEntity::PathEntity(PathDef *d) : Entity(1100) {
     back = 0;
     def = d;
     SetTick((TickFn)&PathEntity::Tick);
-    SetupAlternateEntitySpriteContext(this);
+    MakeStrip();
     x = def->at.x;
     y = def->at.y;
-    SetEntitySpriteId((Entity *)this, D_8009B144[def->look], 1);
+    SetEntitySpriteId(this, D_8009B144[def->look], 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
         ctx->shaded = 1;
@@ -559,44 +408,22 @@ u8 PathEntity::Outside() {
     return out;
 }
 
-/* The dotted ring drawn round the player. */
-struct HUDIcon : PlainObject {
-    u8 p10[0x1D0]; u8 blend, inner, a, b, c, d, phase, done; /* 1E0 .. 1E7 */
-    void Draw();
-    HUDIcon(s32 kind);
-    ~HUDIcon();
-};
-HUDIcon::HUDIcon(s32 kind) : PlainObject(999) {
-    blend = 2;
-    phase = g_pGameState->frame;
-    done = 0;
-    if ((u8)kind) {
-        inner = 16;
-        b = 4;
-        a = 16;
-        c = 4;
-        d = 0;
+Star::Star(s32 small) : PlainObject(999) {
+    size = 2;
+    seed = g_pGameState->frame;
+    moving = 0;
+    if ((u8)small) {
+        innerW = 16;
+        outerW = 4;
+        innerH = 16;
+        outerH = 4;
+        dropY = 0;
     } else {
-        inner = 32;
-        b = 8;
-        a = 16;
-        c = 4;
-        d = 5;
+        innerW = 32;
+        outerW = 8;
+        innerH = 16;
+        outerH = 4;
+        dropY = 5;
     }
 }
-struct VRAMOverlay : PlainObject {
-    u8 allocated, p11; u16 tpage; u8 u, v; VramRect vram; /* 10, 12, 14, 16 */
-    void Draw();
-    s32 VramX() { return vram.x; }
-    s32 VramY() { return vram.y; }
-    VRAMOverlay();
-    ~VRAMOverlay();
-};
-VRAMOverlay::VRAMOverlay() : PlainObject(1999) {
-    allocated = AllocateVRAMSlot(g_pBlbHeapBase, &vram, 2, 8, 16);
-    if (allocated) {
-        tpage = GetTPage(2, 0, VramX() & ~0x3F, VramY() & ~0xFF);
-        u = vram.x & 0x3F;
-        v = vram.y;
-    }
-}
+VRAM_OVERLAY_CTOR

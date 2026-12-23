@@ -1,5 +1,5 @@
 /*
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  */
 #include "game.hh"
 #include "asset_names.hh"

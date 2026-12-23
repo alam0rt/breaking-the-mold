@@ -6,16 +6,10 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "vram_overlay.hh"
 
 static inline s32 Wide(s16 v) { return v; }
 static inline u8 Same(s32 v) { return v; }
-struct VRAMOverlay : Drawable {
-    u8 allocated, p11[5];                   /* 10 */
-    VramRect vram; u8 p1E[2];               /* 16 */
-    DrArea fullArea[2], area[2]; DrOffset noOffset[2], offset[2]; /* 20, 38, 50, 68 */
-    DrMode mode[2]; Sprt sprt[2]; TilePrim1 dot[2]; /* 80, 90, B8 */
-    void Draw();
-};
 
 void VRAMOverlay::Draw() {
     if (visible) {

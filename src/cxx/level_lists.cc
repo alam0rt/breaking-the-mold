@@ -6,13 +6,12 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "effects.hh"
 struct HiddenActor : Entity { HiddenActor(); };
 struct PaletteMotion { u8 flags, from, to, speed; };
 struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
 struct Corner { u8 u, v; };
 struct ZoneRect { Rect area; u32 kind; s32 arg; };
-struct PathDef { s32 look, path; Rect area; Point at; s32 parallaxX, parallaxY; u8 p1C[0x20]; s32 alive; };
-struct PathEntity : Entity { u8 p100[0xC]; PathEntity(PathDef *d); };
 struct DefNode { DefNode *next; SpawnDef *def; HEAP_DELETE };
 /* A TickNode that knows how to allocate itself. */
 struct TickLink : World::TickNode { HEAP_DELETE };
@@ -230,9 +229,9 @@ void SpawnEntitiesAlternateSystem(GameState *gs) {
     r.t = sy - 16;
     r.r = w + sx + 16;
     r.b = h + sy + 16;
-        if (d->area.l < r.r && r.l < d->area.r && !d->alive && d->area.t < r.b && r.t < d->area.b) {
+        if (d->area.l < r.r && r.l < d->area.r && !d->shown && d->area.t < r.b && r.t < d->area.b) {
             AddEntityToSortedRenderList(gs, new PathEntity(d));
-            d->alive = 1;
+            d->shown = 1;
         }
     }
 }

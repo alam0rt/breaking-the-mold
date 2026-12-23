@@ -3,7 +3,7 @@
  * after it.
  *
  * @switch PlayerProcessBounceCollision D_80011844
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __6TackOnP6Player InitClimbPoleTackOnEntity
  * @const PlayerState_ClearShooting D_800A5F04
  * @const PlayerState_ClearBounceFlag D_800A5F14

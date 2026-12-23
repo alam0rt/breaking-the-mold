@@ -7,7 +7,7 @@
  * @const JoeHeadJoeState_Attack1 D_800A5C38
  * @const JoeHeadJoeState_Attack2 D_800A5C40
  * @const JoeHeadJoeClearVoice D_800A5C48
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  */
 #include "enemy.hh"
 #include "asset_names.hh"

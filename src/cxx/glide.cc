@@ -5,7 +5,7 @@
  * @symbol __6EntityPUisss     InitEntityWithSprite
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __11FadeOverlay     CreateFadeOverlayEntity
  * @symbol __8Shrapnelissii    InitShrapnel
  * @symbol _vt.5Glide          D_80011CF4
@@ -18,9 +18,8 @@
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "effects.hh"
 
-/* A piece of the wreck, thrown outwards. */
-struct Shrapnel : Entity { u8 p100[0x14]; Shrapnel(s32 scale, s16 x, s16 y, s32 vx, s32 vy); };
 
 struct Glide : Entity {
     Pad *input; s32 velX, velY;             /* 100, 104, 108 */

@@ -14,7 +14,7 @@
  * @symbol _vt.12StepPlatform            D_80011688
  * @symbol __11TimedSwitchP5SpawnUiUc    InitBonusClayballEntity
  * @symbol _vt.11TimedSwitch             D_80011628
- * @symbol __8ParticleUiG5PointUciii     InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
  * @symbol __4SignUis                    InitSwitchBlockEntity
  */
 #include "game.hh"

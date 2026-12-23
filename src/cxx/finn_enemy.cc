@@ -1,7 +1,7 @@
 /*
  * An enemy in the Finn levels: only a small player can touch it safely.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  */
 #include "game.hh"
 #include "asset_names.hh"

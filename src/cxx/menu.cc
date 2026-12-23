@@ -5,7 +5,7 @@
  * @symbol __6EntityUisssUc InitEntitySprite
  * @symbol __6EntityPUisss InitEntityWithSprite
  * @symbol _._6Entity DestroyEntityAndFreeMemory
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __9SpriteRefUi InitSpriteContextWrapper
  * @symbol _vt.10MenuCursor D_800120AC
  * @symbol _vt.9Highlight D_8001208C

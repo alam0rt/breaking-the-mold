@@ -3,19 +3,15 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 extern "C" {
 s32 csin(s32 angle);
 s32 ccos(s32 angle);
 }
 
-struct Star : Drawable {
-    PolyG3 points[2][8]; DrMode mode[2];    /* 010, 1D0 */
-    u8 size, innerW, innerH, outerW, outerH, dropY, seed, moving; /* 1E0 */
-    void DrawStar() asm("Render_RotatingStarEffect");
-};
 
-void Star::DrawStar() {
+void Star::Draw() {
     if (visible) {
         u8 buffer = SCREEN->buffer;
         if (moving) seed = g_pGameState->frame;

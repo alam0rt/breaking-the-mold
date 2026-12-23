@@ -1,12 +1,13 @@
 /*
  * Things that burst when hit.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __9SmokeRingsssi InitScaledMenuEntityWithChild
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "effects.hh"
 
 /* Something thrown, or a small enemy: bursts when hit, gone when off screen. */
 struct Breakable : Entity {
@@ -22,7 +23,6 @@ struct Breakable : Entity {
         g_pGameState->Send(EV_GAME, 0, this);
     }
 };
-struct SmokeRing : EntityBase { u8 p1C[0x10]; SmokeRing(s16 x, s16 y, s16 z, s32 scale); };
 struct JoeShot : Breakable { u8 p10C[0xA], harmless, strong; };  /* 116, 117 */
 
 extern "C" void JoeHeadJoeUpdateWithCollisionCheck(JoeShot *e) {

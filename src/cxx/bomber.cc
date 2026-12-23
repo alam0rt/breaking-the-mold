@@ -1,7 +1,7 @@
 /*
  * An enemy that drops something, then sends a shot out to each side of it.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __10ScaledShotssUc InitEntity_ScaledSprite2
  */
 #include "enemy.hh"

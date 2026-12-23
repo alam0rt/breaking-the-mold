@@ -1,7 +1,7 @@
 /*
  * What happens to Glenn Yntis during an attack.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @const GlennYntisDefeatedState D_800A5BB0
  * @const GlennYntisState_Hit2 D_800A5BB8
  */

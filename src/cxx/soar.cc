@@ -7,7 +7,7 @@
  * @symbol _._6Entity          DestroyEntityAndFreeMemory
  * @symbol __6DebrisUissiiii   InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __11FadeOverlay     CreateFadeOverlayEntity
  * @symbol _vt.10SoarLaunch    D_80011D74
  * @symbol __10SoarLaunchss    InitEntity_FinnSpawnCountdown
@@ -192,7 +192,7 @@ Soar::Soar(Pad *pad, s16 px, s16 py) : Entity(soarSprites, 0x3E8, px, py) {
     pos.y = y + 0x80;
     CheckZones();
     Particle *puff = new Particle(SPR_OBJECT_DRIVEY_IDLE, pos, 0, 0x10000, 0x3D4, 0);
-    puff->p100 = 0x6F;
+    puff->left = 0x6F;
     EntitySetRenderFlags(puff, 1);
     puff->ctx->SetColour(r, g, b);
     AddEntityToSortedRenderList(g_pGameState, puff);

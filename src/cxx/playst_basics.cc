@@ -49,6 +49,7 @@
 #include "pad.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "effects.hh"
 
 struct Follower;
 extern "C" {
@@ -414,7 +415,7 @@ extern "C" void PlayerState_UpdateTPageAndHideHalo(PB *p) {
     p->ctx->SetBlend(0);
     Particle *glow = (Particle *)p->attached;
     if (glow) {
-        glow->p100 = 1;
+        glow->left = 1;
         EntitySetRenderFlags(glow, 1);
         p->attached = 0;
     }
@@ -748,7 +749,6 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
     EntitySetRenderFlags(this, 0);
 }
 
-struct Star : Drawable { u8 p10[0x1D0], size, p1E1[6], moving; }; /* 1E0, 1E7 */
 struct Halo : EntityBase { Entity *owner; s16 x, y; Star *star; s32 scale; u8 done; ~Halo(); }; /* 1C .. 2C */
 Halo::~Halo() { FreeFromHeap(g_pBlbHeapBase, star, 0, 0); }
 static inline s32 CamY() { return g_pGameState->camY; }

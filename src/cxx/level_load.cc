@@ -9,7 +9,7 @@
  * @symbol __13ResultsScreenP3PadUc CreateResultsScreenEntity
  * @symbol __6PlayerP3PadssUc     CreatePlayerEntity
  * @symbol __10Teleporterssi      CreateCameraEntity
- * @symbol __10MenuSprite         InitMenuSpriteEntity
+ * @symbol __10FrameDrift         InitMenuSpriteEntity
  * @symbol __3HudP3Pad            CreateMenuEntities
  * @symbol __6EntityUisssUc       InitEntitySprite
  * @switch InitializeAndLoadLevel jtbl_80012140
@@ -18,6 +18,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 
 extern "C" {
@@ -120,7 +121,6 @@ struct Runn : Controlled { u8 p104[0xC]; Runn(Pad *pad, s16 x, s16 y); };
 struct Soar : Controlled { u8 p104[0x24]; Soar(Pad *pad, s16 x, s16 y); };
 struct Glide : Controlled { u8 p104[0x18]; Glide(Pad *pad, s16 x, s16 y); };
 struct Teleporter : Entity { u8 p100[0xC]; Teleporter(s16 x, s16 y, s32 scale); };
-struct MenuSprite : EntityBase { Drawable *icon; u8 p20[0x10]; MenuSprite(); };
 struct Hud : EntityBase { u8 p1C[0x94]; Hud(Pad *pad); };
 struct ScreenPicture : Entity { s16 WorldX(s16 v) asm("GetWorldPositionX"); s16 WorldY(s16 v) asm("GetWorldPositionY"); };
 
@@ -434,9 +434,9 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     gs->subject = e;
     LoadLevelSpriteAssets(gs);
     if (GetLevelFlags(gs->level) & 1) {
-        MenuSprite *m = new MenuSprite;
+        FrameDrift *m = new FrameDrift;
         AddToZOrderList(gs, m);
-        AddToXPositionList(gs, m->icon);
+        AddToXPositionList(gs, m->effect);
     }
     gs->hud = (Entity *)new Hud(gs->pad);
     AddToZOrderList(gs, gs->hud);

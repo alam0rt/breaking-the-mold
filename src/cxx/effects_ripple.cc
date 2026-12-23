@@ -4,19 +4,15 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 extern "C" {
 s32 csin(s32 angle);
 s32 ccos(s32 angle);
 }
 
-struct Ripple : Drawable {
-    PolyG3 spokes[2][16]; DrMode mode[2];   /* 010, 390 */
-    s16 radius, speed, growth; u8 seed, moving; /* 3A0, 3A6 */
-    void DrawRipple() asm("RenderRippleExpandEffect");
-};
 
-void Ripple::DrawRipple() {
+void Ripple::Draw() {
     u16 angle = 0x100;
     u8 buffer;
     if (visible) {

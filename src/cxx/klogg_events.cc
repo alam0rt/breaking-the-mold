@@ -1,7 +1,7 @@
 /*
  * What Klogg says and does when things happen near them.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @const KloggDefeatState D_800A5C60
  * @const KloggState_Hit D_800A5C68
  */

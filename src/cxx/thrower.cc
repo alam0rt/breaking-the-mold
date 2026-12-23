@@ -1,7 +1,7 @@
 /*
  * An enemy that shoots at the end of its throw.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __7LobShotssUci InitEntity_ScaledAnimated1
  * @symbol __8DartShotssUci InitEntity_ScaledSprite1
  */

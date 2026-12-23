@@ -6,7 +6,7 @@
  * @symbol __5EnemyP8SpawnDefPUi CreateCollectibleFromSpawn
  * @symbol __7BossBarUis         InitBonusItemEntity
  * @symbol __5SkullUissP6EntityUc InitCircularPlatformEntity
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __6DebrisUissiiii     InitDebrisParticleEntity
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
  * @symbol __11FadeOverlay       CreateFadeOverlayEntity
@@ -41,6 +41,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "effects.hh"
 extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
 
 struct Enemy;
@@ -64,7 +65,6 @@ struct Enemy : Entity {
     void Explode(s16 dx, s16 dy) asm("SpawnCollectibleParticles");
     void MovePath() asm("ApplyAnimationPositionOffsets");
 };
-struct SmokeRing : EntityBase { u8 p1C[0x10]; SmokeRing(s16 x, s16 y, s16 z, s32 scale); };
 
 /* The row of hearts for the boss. */
 struct BossBar : Entity {

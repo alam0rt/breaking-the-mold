@@ -4,7 +4,7 @@
  * @symbol __6EntityUisssUc           InitEntitySprite
  * @symbol __6EntityPUisss            InitEntityWithSprite
  * @symbol _._6Entity                 DestroyEntityAndFreeMemory
- * @symbol __8ParticleUiG5PointUciii  InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc  InitParticleEntity
  * @symbol __9TimedShotssUci          InitProjectileWithTimer
  * @symbol _vt.10EntityBase           D_80010E04
  * @symbol _vt.5Enemy                 D_80010DE4

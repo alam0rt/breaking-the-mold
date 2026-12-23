@@ -1,7 +1,7 @@
 /*
  * The teleporter taking the player away: shrink, flash, fade, next stage.
  *
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __11FadeOverlay CreateFadeOverlayEntity
  */
 #include "game.hh"

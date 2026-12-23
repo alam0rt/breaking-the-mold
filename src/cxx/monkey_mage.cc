@@ -3,7 +3,7 @@
  *
  * @symbol __6EntityUisssUc InitEntitySprite
  * @symbol _._6Entity DestroyEntityAndFreeMemory
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __11FadeOverlay CreateFadeOverlayEntity
  * @symbol __10DeathSmokeG5Point InitBackgroundParticleEmitter
  * @symbol _vt.10DeathSmoke D_80011368

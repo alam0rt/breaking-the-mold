@@ -3,7 +3,7 @@
  *
  * @symbol __6EntityUisssUc              InitEntitySprite
  * @symbol __6EntityPUisss               InitEntityWithSprite
- * @symbol __8ParticleUiG5PointUciii     InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
  * @symbol _vt.6Pickup                   D_80010870
  * @symbol __10ClayPickupP8SpawnDef      InitClayballWithRandomColor
  * @symbol _vt.10ClayPickup              D_800107F0
@@ -15,7 +15,7 @@
  * @symbol _vt.11EnemaPickup             D_80010750
  * @symbol __10BurstDecorss              InitEntityType0x3DE
  * @symbol _vt.10BurstDecor              D_80010650
- * @symbol __7HUDIconi                   InitHUDIconEntity
+ * @symbol __4Stari                      InitHUDIconEntity
  * @symbol __13HamsterShieldUc           InitHamsterShieldEntity
  * @symbol __5SparkP6Entity              InitPlayerSparkParticle
  * @const DecorStartWithRandomTimer      D_800A59D0
@@ -23,9 +23,8 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct HUDIcon : Drawable { u8 p10[0x1D7], done; HEAP_DELETE HUDIcon(s32 kind); }; /* 1E7 */
+#include "effects.hh"
 struct HamsterShield : Entity { u8 p100[0xC]; HamsterShield(u8 first); };
-struct Spark : Placed { u8 p78[0x10]; Spark(Entity *of); };
 extern "C" {
 extern u32 D_8009B234[];
 extern Point D_8009B240[];
@@ -128,7 +127,7 @@ ClayPickup::ClayPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 
 
 /* Drawn as a ring instead of a sprite. */
 struct HaloPickup : Pickup {
-    HUDIcon *ring; u8 done;                 /* 120, 124 */
+    Star *ring; u8 done;                 /* 120, 124 */
     void Tick() asm("CollectibleOrbTickCallback");
     void Draw() asm("EntityRenderWithScaledPosition");
     void Finish() { ring->visible = 0; done = 1; }
@@ -139,8 +138,8 @@ HaloPickup::HaloPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 
     SetTick((TickFn)&HaloPickup::Tick);
     SetAnimationActive(this, 0);
     ctx->visible = 0;
-    ring = new HUDIcon(1);
-    ring->done = 1;
+    ring = new Star(1);
+    ring->moving = 1;
     AddToXPositionList(g_pGameState, ring);
     done = 0;
 }
@@ -153,7 +152,7 @@ void HaloPickup::Draw() {
         ring->drawX = ((x * PlainScaleX()) >> 16) - g_pGameState->CamX();
         ring->drawY = ((y * PlainScaleX()) >> 16) - CamY();
     }
-    ring->done = 1;
+    ring->moving = 1;
 }
 void HaloPickup::Tick() {
     EntityUpdateCallback(this);

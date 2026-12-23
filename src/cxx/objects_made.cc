@@ -5,7 +5,7 @@
  * @symbol __6EntityUisssUc              InitEntitySprite
  * @symbol __6EntityPUisss               InitEntityWithSprite
  * @symbol __10EntityBases               InitMenuEntityWithVtable
- * @symbol __8ParticleUiG5PointUciii     InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
  * @symbol __7CritterP8SpawnDefPUi       CreateCollectibleFromSpawn
  * @symbol __10FlyingBirdP8SpawnDef      InitFlyingBird
  * @symbol _vt.10FlyingBird              D_800111E8

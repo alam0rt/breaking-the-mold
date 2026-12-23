@@ -7,4 +7,4 @@
  */
 #include "game.hh"
 #include "vram_overlay.hh"
-VRAMOverlay::~VRAMOverlay() VRAM_OVERLAY_DTOR_BODY
+VRAM_OVERLAY_DTOR

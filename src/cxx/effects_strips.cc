@@ -4,6 +4,7 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 extern "C" {
 extern u8 D_8009B3C8[16];                   /* a pulse of light */
@@ -17,13 +18,8 @@ static inline s16 RoughLength(s16 x, s16 y) {
     return n;
 }
 
-struct RibbonStrip : SpriteContext {
-    PolyGT4 *quads[2]; s16 backX, backY;    /* 3C, 44 */
-    Point *back; s32 p4C; Point *front; s16 count; u8 step, kind, plain; /* 48, 50, 54 */
-    void DrawRibbon() asm("RenderRopeSegments");
-};
 
-void RibbonStrip::DrawRibbon() {
+void Ribbon::Draw() {
     if (!ownsVram) return;
     if (!visible) return;
     if (!width) return;
@@ -57,7 +53,7 @@ void RibbonStrip::DrawRibbon() {
         p->v3 = texV + (height - 1);
         p->clut = clutUsed;
         p->tpage = tpage;
-        if (!plain) {
+        if (!lit) {
             p->r0 = r;
             p->g0 = g;
             p->b0 = b;
@@ -70,7 +66,7 @@ void RibbonStrip::DrawRibbon() {
             p->r3 = r;
             p->g3 = g;
             p->b3 = b;
-        } else if (kind) {
+        } else if (backFar) {
             s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((backX + far[0].x + backX + far[1].x) >> 1)), (s16)(0x78 - ((backY + far[0].y + backY + far[1].y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
             v += D_8009B3C8[phase];
@@ -109,13 +105,8 @@ void RibbonStrip::DrawRibbon() {
     }
 }
 
-struct RopeStrip : SpriteContext {
-    PolyGT4 *quads[2]; s16 backX, backY;    /* 3C, 44 */
-    u16 *lengths; Point *back; s32 p50; Point *front; s16 count; u8 step, kind, measure, lit; /* 48, 54, 58 */
-    void DrawRope() asm("RenderPathEntitySegments");
-};
 
-void RopeStrip::DrawRope() {
+void Rope::Draw() {
     if (!ownsVram) return;
     if (!visible) return;
     if (!width) return;
@@ -169,7 +160,7 @@ void RopeStrip::DrawRope() {
             p->r3 = r;
             p->g3 = g;
             p->b3 = b;
-        } else if (kind) {
+        } else if (backFar) {
             s16 n = 0x40 - (RoughLength((s16)(0xA0 - ((backX + far[0].x + backX + next->x) >> 1)), (s16)(0x78 - ((backY + far[0].y + backY + next->y) >> 1))) >> 1);
             s16 v = n < 0 ? 0 : n;
             v += D_8009B3C8[phase];

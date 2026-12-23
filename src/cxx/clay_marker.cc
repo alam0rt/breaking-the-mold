@@ -1,5 +1,5 @@
 /*
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __6DebrisUissiiii     InitDebrisParticleEntity
  */
 #include "game.hh"

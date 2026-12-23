@@ -24,7 +24,7 @@
  * @switch PlayerEntityEventHandlerAlt jtbl_80011BD4
  * @switch PlayerCallback_UniverseEnemaEventHandler jtbl_80011CC4
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUciii InitParticleEntity
+ * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __9EnemaRingG5PointiUc InitScalableTimerEntity
  * @symbol __10EnemaShockG5Pointi InitUniverseEnemaShockEntity
  * @symbol __10EnemaTrailsssss InitMenuEntityWithChildAndParams
@@ -35,6 +35,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
+#include "effects.hh"
 
 extern "C" {
 void PlayerEnterShrinkZone(Player *p);
@@ -287,9 +288,6 @@ extern "C" s32 PlayerCallback_SuperWillieRecoverEventHandler(PlayerHits *p, u16 
 
 
 struct EnemaRing : Entity { s16 life; u8 p102[0xE]; EnemaRing(Point pos, s32 scale, u8 high); };
-struct EnemaShock : Entity { u8 p100[0xC]; EnemaShock(Point pos, s32 scale); };
-struct EnemaTrail : EntityBase { u8 p1C[0x10]; EnemaTrail(s16 x, s16 y, s16 r, s16 g, s16 b); };
-struct EnemaFade : EntityBase { u8 p1C[0xC]; EnemaFade(); };
 struct TrailTint { s16 r, g, b; };
 
 extern "C" {
