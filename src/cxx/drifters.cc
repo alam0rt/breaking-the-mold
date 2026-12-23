@@ -1,7 +1,7 @@
 /*
  * Lets something small drift past every second or so.
  *
- * @symbol __7Drifterissii InitEntity_168254b5
+ * @symbol __7Drifterissii InitShrapnel
  */
 #include "game.hh"
 extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);

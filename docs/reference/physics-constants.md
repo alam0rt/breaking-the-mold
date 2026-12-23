@@ -111,7 +111,7 @@ dd if=SLES_010.90 bs=1 skip=$((0x9b0bc - 0x80010000)) count=576 of=camera_diag_a
 | Field | Value | Description |
 |-------|-------|-------------|
 | **Sprite Hash** | `0x168254b5` | Projectile graphics sprite ID |
-| **Init Function** | `InitEntity_168254b5` | Projectile initialization |
+| **Init Function** | `InitShrapnel` | Projectile initialization |
 
 ### Ammo System
 

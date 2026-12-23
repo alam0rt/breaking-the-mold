@@ -30,7 +30,7 @@
  * @symbol __10EnemaTrailsssss     InitMenuEntityWithChildAndParams
  * @symbol _vt.10EnemaTrail        D_80010950
  * @symbol _vt.4Beam               D_80010970
- * @symbol __8Shrapnelissii        InitEntity_168254b5
+ * @symbol __8Shrapnelissii        InitShrapnel
  * @symbol _vt.8Shrapnel           D_80010A68
  * @symbol __8FadeDown             CreateFadeOverlayEntity
  * @symbol _vt.8FadeDown           D_800108D0

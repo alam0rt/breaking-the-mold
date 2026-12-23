@@ -7,7 +7,7 @@
  * @symbol _._6Entity                       DestroyEntityAndFreeMemory
  * @symbol _vt.10EntityBase                 D_80010890
  * @symbol _vt.10PathPickup                 D_80010870
- * @symbol _._10PathPickup                  EntityDestructor_Vtable0x80010870_A
+ * @symbol _._10PathPickup                  DestroyBoxClay
  * @symbol __10PathPickupP8SpawnDefUiUcUc   InitPathDecorEntity
  * @symbol __10PathPickupP8SpawnDefPUiUc    InitPathDecorEntityWithSprite
  * @symbol __10PathPickupssUiUc             InitPathDecorNoData
@@ -31,26 +31,26 @@
  * @symbol _vt.11SuperWillie                D_800106B0
  * @symbol __11SuperWillieP8SpawnDef        InitSuperWillieCollectible
  * @symbol _vt.7HudIcon                     D_80010830
- * @symbol _._7HudIcon                      EntityDestructor_FreeRenderListAt120
+ * @symbol _._7HudIcon                      DestroyHaloPickup
  * @symbol _vt.5Plain                       D_80010890
- * @symbol _._5Plain                        EntityDestructor_Vtable0x80010870_Q
+ * @symbol _._5Plain                        DestroyPickupEntityBase
  * @symbol __dl__5PlainPvUi                 FreeEntityNoTeardown_80030cdc
- * @symbol _._6Kind01                       EntityDestructor_VtableAndHeapFree
- * @symbol _._6Kind02                       EntityDestructor_Vtable0x80010870_B
- * @symbol _._6Kind03                       EntityDestructor_Vtable0x80010870_C
- * @symbol _._6Kind04                       EntityDestructor_Vtable0x80010870_D
- * @symbol _._6Kind05                       EntityDestructor_Vtable0x80010870_E
- * @symbol _._6Kind06                       EntityDestructor_Vtable0x80010870_F
- * @symbol _._6Kind07                       EntityDestructor_Vtable0x80010870_G
- * @symbol _._6Kind08                       EntityDestructor_Vtable0x80010870_H
- * @symbol _._6Kind09                       EntityDestructor_Vtable0x80010870_I
- * @symbol _._6Kind10                       EntityDestructor_Vtable0x80010870_J
- * @symbol _._6Kind11                       EntityDestructor_Vtable0x80010870_K
- * @symbol _._6Kind12                       EntityDestructor_Vtable0x80010870_L
- * @symbol _._6Kind13                       EntityDestructor_Vtable0x80010870_M
- * @symbol _._6Kind14                       EntityDestructor_Vtable0x80010870_N
- * @symbol _._6Kind15                       EntityDestructor_Vtable0x80010870_O
- * @symbol _._6Kind16                       EntityDestructor_Vtable0x80010870_P
+ * @symbol _._6Kind01                       DestroyInteractiveDecor
+ * @symbol _._6Kind02                       DestroyHamsterCollectible
+ * @symbol _._6Kind03                       DestroySuperWillieCollectible
+ * @symbol _._6Kind04                       DestroySwirlyQCollectible
+ * @symbol _._6Kind05                       Destroy1970IconCollectible
+ * @symbol _._6Kind06                       DestroyGrowCollectible
+ * @symbol _._6Kind07                       DestroyShrinkCollectible
+ * @symbol _._6Kind08                       DestroyUniverseEnemaCollectible
+ * @symbol _._6Kind09                       DestroyPhartHeadCollectible
+ * @symbol _._6Kind10                       DestroyPhoenixHandCollectible
+ * @symbol _._6Kind11                       DestroyExtraLifeCollectible
+ * @symbol _._6Kind12                       DestroyCheckpointFlag
+ * @symbol _._6Kind13                       DestroyClayPickup
+ * @symbol _._6Kind14                       DestroyYellowBirdCollectible
+ * @symbol _._6Kind15                       DestroyGreenBulletsCollectible
+ * @symbol _._6Kind16                       DestroyPickup
  * @const DecorPlaySoundAndAnimate D_800A59D8
  */
 #include "game.hh"

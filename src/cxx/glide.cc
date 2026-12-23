@@ -7,7 +7,7 @@
  * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
  * @symbol __8ParticleUiG5PointUciii InitParticleEntity
  * @symbol __11FadeOverlay     CreateFadeOverlayEntity
- * @symbol __8Shrapnelissii    InitEntity_168254b5
+ * @symbol __8Shrapnelissii    InitShrapnel
  * @symbol _vt.5Glide          D_80011CF4
  * @symbol __5GlideP3Padss     CreateGlidePlayerEntity
  * @symbol _._5Glide           FinnEntityDestroyWithSoundCleanup

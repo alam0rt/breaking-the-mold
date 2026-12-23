@@ -127,7 +127,7 @@ Total: 1186 installs (1434 sp spill stores excluded).
 - InitPasswordEntity @ 80031e10 (sw @ 80031ebc, base s1) -> MultiPartEntityTick
 - InitPasswordSymbolEntity @ 8003257c (sw @ 80032608, base s1) -> EntityTick_ParallaxScrollPosition
 - InitAlternateEntity @ 80033d3c (sw @ 80033d94, base s1) -> EntityTickWithSpawnBoundsCheck
-- InitEntity_168254b5 @ 80034bb8 (sw @ 80034c58, base s0) -> EntityTick_FrictionAndParallaxScale
+- InitShrapnel @ 80034bb8 (sw @ 80034c58, base s0) -> EntityTick_FrictionAndParallaxScale
 - InitDebrisParticleEntity @ 80034ec8 (sw @ 80035028, base s3) -> DebrisParticleTickCallback
 - InitGridLineEntity @ 80035ebc (sw @ 80035f38, base s4) -> CheckChildEntityOffscreenDespawn
 - CreatePlayerParticleEntity @ 800362a4 (sw @ 800362f8, base s1) -> EntityTimerDespawnCallback

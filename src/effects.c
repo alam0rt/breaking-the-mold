@@ -134,7 +134,7 @@ INCLUDE_ASM("build/cxx", OverlayEntityCallback); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", DispatchGsEventOnFlag34); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("build/cxx", InitEntity_168254b5); /* src/cxx/effects_made.cc */
+INCLUDE_ASM("build/cxx", InitShrapnel); /* src/cxx/effects_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_FrictionAndParallaxScale); /* src/cxx/effects_made.cc */
 
@@ -312,7 +312,7 @@ INCLUDE_ASM("build/cxx", EntityDestroyWithFreeCallback4); /* src/cxx/effects_bas
 
 INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010A48); /* src/cxx/effects_basics.cc */
 
-INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010A68); /* src/cxx/effects_basics.cc */
+INCLUDE_ASM("build/cxx", DestroyShrapnel); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", EntityDestroyResourceType4); /* src/cxx/effects_basics.cc */
 

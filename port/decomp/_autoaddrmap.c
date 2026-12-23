@@ -866,6 +866,10 @@ extern char DeferredEntityRemoval[] __attribute__((weak));
 extern char DelayedDeathTimerTick[] __attribute__((weak));
 extern char DeliverEvent[] __attribute__((weak));
 extern char DemoCountdownCallback[] __attribute__((weak));
+extern char Destroy1970IconCollectible[] __attribute__((weak));
+extern char DestroyBoxClay[] __attribute__((weak));
+extern char DestroyCheckpointFlag[] __attribute__((weak));
+extern char DestroyClayPickup[] __attribute__((weak));
 extern char DestroyCompoundEntity[] __attribute__((weak));
 extern char DestroyEntity[] __attribute__((weak));
 extern char DestroyEntityAndFreeMemory[] __attribute__((weak));
@@ -874,18 +878,34 @@ extern char DestroyEntityWithChildRemoval[] __attribute__((weak));
 extern char DestroyEntityWithData[] __attribute__((weak));
 extern char DestroyEntityWithFlags[] __attribute__((weak));
 extern char DestroyEntityWithSoundAndChild[] __attribute__((weak));
+extern char DestroyExtraLifeCollectible[] __attribute__((weak));
+extern char DestroyGreenBulletsCollectible[] __attribute__((weak));
 extern char DestroyGridDistortionEffect[] __attribute__((weak));
+extern char DestroyGrowCollectible[] __attribute__((weak));
+extern char DestroyHaloPickup[] __attribute__((weak));
+extern char DestroyHamsterCollectible[] __attribute__((weak));
+extern char DestroyInteractiveDecor[] __attribute__((weak));
 extern char DestroyLayerRendererObject[] __attribute__((weak));
 extern char DestroyOscillatingScaleEntity[] __attribute__((weak));
 extern char DestroyPathFollowEntity[] __attribute__((weak));
+extern char DestroyPhartHeadCollectible[] __attribute__((weak));
+extern char DestroyPhoenixHandCollectible[] __attribute__((weak));
+extern char DestroyPickup[] __attribute__((weak));
+extern char DestroyPickupEntityBase[] __attribute__((weak));
 extern char DestroyRippleExpandEffect[] __attribute__((weak));
+extern char DestroyShrapnel[] __attribute__((weak));
+extern char DestroyShrinkCollectible[] __attribute__((weak));
 extern char DestroySoundEmitterEntity[] __attribute__((weak));
 extern char DestroySoundEntity[] __attribute__((weak));
 extern char DestroySoundEntityWithVoice[] __attribute__((weak));
 extern char DestroySpotlightBeamEffect[] __attribute__((weak));
 extern char DestroyStaticGameState[] __attribute__((weak));
+extern char DestroySuperWillieCollectible[] __attribute__((weak));
+extern char DestroySwirlyQCollectible[] __attribute__((weak));
 extern char DestroyTimedFadeEntity[] __attribute__((weak));
+extern char DestroyUniverseEnemaCollectible[] __attribute__((weak));
 extern char DestroyVRAMSlotEntity[] __attribute__((weak));
+extern char DestroyYellowBirdCollectible[] __attribute__((weak));
 extern char DisableEvent[] __attribute__((weak));
 extern char DisablePAD[] __attribute__((weak));
 extern char DispatchEventToCollidingEntity[] __attribute__((weak));
@@ -966,7 +986,6 @@ extern char EntityCollision_SpawnSwitchBlock[] __attribute__((weak));
 extern char EntityConditionalActivateTick[] __attribute__((weak));
 extern char EntityDespawnIfFlagSet[] __attribute__((weak));
 extern char EntityDestroyCallback_Vt80010A48[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010A68[] __attribute__((weak));
 extern char EntityDestroyCallback_Vt80010B28[] __attribute__((weak));
 extern char EntityDestroyCallback_Vt80010BA8[] __attribute__((weak));
 extern char EntityDestroyCallback_Vt80010BA8_80038510[] __attribute__((weak));
@@ -1027,7 +1046,6 @@ extern char EntityDestroy_SmallClayballHelper[] __attribute__((weak));
 extern char EntityDestructCallback[] __attribute__((weak));
 extern char EntityDestructor_DestroyAllChildEntities[] __attribute__((weak));
 extern char EntityDestructor_FreeMultiAlloc[] __attribute__((weak));
-extern char EntityDestructor_FreeRenderListAt120[] __attribute__((weak));
 extern char EntityDestructor_FreeResourceAt24[] __attribute__((weak));
 extern char EntityDestructor_FreeResourceType2[] __attribute__((weak));
 extern char EntityDestructor_FreeResourceType3[] __attribute__((weak));
@@ -1043,24 +1061,6 @@ extern char EntityDestructor_Type3[] __attribute__((weak));
 extern char EntityDestructor_Type4[] __attribute__((weak));
 extern char EntityDestructor_Type5[] __attribute__((weak));
 extern char EntityDestructor_Type6_Simple[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_A[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_B[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_C[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_D[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_E[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_F[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_G[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_H[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_I[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_J[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_K[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_L[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_M[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_N[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_O[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_P[] __attribute__((weak));
-extern char EntityDestructor_Vtable0x80010870_Q[] __attribute__((weak));
-extern char EntityDestructor_VtableAndHeapFree[] __attribute__((weak));
 extern char EntityDestructor_WithChildEntityCleanup[] __attribute__((weak));
 extern char EntityDestructor_WithSPUStopAndFree[] __attribute__((weak));
 extern char EntityDestructor_WithSPUVoiceStop[] __attribute__((weak));
@@ -1595,7 +1595,6 @@ extern char InitEntityWithSprite[] __attribute__((weak));
 extern char InitEntityWithTable[] __attribute__((weak));
 extern char InitEntityWithTableAndSprite[] __attribute__((weak));
 extern char InitEntityWithTypeBasedTimer[] __attribute__((weak));
-extern char InitEntity_168254b5[] __attribute__((weak));
 extern char InitEntity_8c510186[] __attribute__((weak));
 extern char InitEntity_FinnScaledSprite[] __attribute__((weak));
 extern char InitEntity_FinnSpawnCountdown[] __attribute__((weak));
@@ -1708,6 +1707,7 @@ extern char InitScaledMenuEntityWithChild[] __attribute__((weak));
 extern char InitScaledPlatformEntity[] __attribute__((weak));
 extern char InitScaledSpriteEntity[] __attribute__((weak));
 extern char InitScrollingLayerEntity[] __attribute__((weak));
+extern char InitShrapnel[] __attribute__((weak));
 extern char InitShrineyGuardBoss[] __attribute__((weak));
 extern char InitShrinkCollectible[] __attribute__((weak));
 extern char InitSimpleParameterEntity[] __attribute__((weak));
@@ -3710,6 +3710,10 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DelayedDeathTimerTick, 0x178u, 0x800534ECu },
     { DeliverEvent, 0x10u, 0x80083150u },
     { DemoCountdownCallback, 0x50u, 0x80077AA0u },
+    { Destroy1970IconCollectible, 0x64u, 0x800307E8u },
+    { DestroyBoxClay, 0x64u, 0x800305F4u },
+    { DestroyCheckpointFlag, 0x64u, 0x80030AA4u },
+    { DestroyClayPickup, 0x64u, 0x80030B08u },
     { DestroyCompoundEntity, 0x98u, 0x80033E5Cu },
     { DestroyEntity, 0xA8u, 0x80020974u },
     { DestroyEntityAndFreeMemory, 0xCCu, 0x8001CA60u },
@@ -3718,18 +3722,34 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DestroyEntityWithData, 0x80u, 0x80031508u },
     { DestroyEntityWithFlags, 0x64u, 0x80074028u },
     { DestroyEntityWithSoundAndChild, 0x90u, 0x80040CACu },
+    { DestroyExtraLifeCollectible, 0x64u, 0x80030A40u },
+    { DestroyGreenBulletsCollectible, 0x64u, 0x80030BD0u },
     { DestroyGridDistortionEffect, 0x98u, 0x80035418u },
+    { DestroyGrowCollectible, 0x64u, 0x8003084Cu },
+    { DestroyHaloPickup, 0x9Cu, 0x8002D6CCu },
+    { DestroyHamsterCollectible, 0x64u, 0x800306BCu },
+    { DestroyInteractiveDecor, 0x64u, 0x80030658u },
     { DestroyLayerRendererObject, 0x48u, 0x80018D94u },
     { DestroyOscillatingScaleEntity, 0x90u, 0x80037E48u },
     { DestroyPathFollowEntity, 0xB0u, 0x80032F3Cu },
+    { DestroyPhartHeadCollectible, 0x64u, 0x80030978u },
+    { DestroyPhoenixHandCollectible, 0x64u, 0x800309DCu },
+    { DestroyPickup, 0x64u, 0x80030C34u },
+    { DestroyPickupEntityBase, 0x34u, 0x80030CA8u },
     { DestroyRippleExpandEffect, 0x90u, 0x80037318u },
+    { DestroyShrapnel, 0x64u, 0x80038778u },
+    { DestroyShrinkCollectible, 0x64u, 0x800308B0u },
     { DestroySoundEmitterEntity, 0x7Cu, 0x8003C8D4u },
     { DestroySoundEntity, 0x78u, 0x80053BD8u },
     { DestroySoundEntityWithVoice, 0x70u, 0x8003F2E0u },
     { DestroySpotlightBeamEffect, 0x90u, 0x80037920u },
     { DestroyStaticGameState, 0x28u, 0x80082E90u },
+    { DestroySuperWillieCollectible, 0x64u, 0x80030720u },
+    { DestroySwirlyQCollectible, 0x64u, 0x80030784u },
     { DestroyTimedFadeEntity, 0x90u, 0x800383D8u },
+    { DestroyUniverseEnemaCollectible, 0x64u, 0x80030914u },
     { DestroyVRAMSlotEntity, 0x90u, 0x80031984u },
+    { DestroyYellowBirdCollectible, 0x64u, 0x80030B6Cu },
     { DisableEvent, 0x10u, 0x8008F5F4u },
     { DisablePAD, 0x14u, 0x80087A78u },
     { DispatchEventToCollidingEntity, 0x244u, 0x800226F8u },
@@ -3810,7 +3830,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityConditionalActivateTick, 0x64u, 0x80041DCCu },
     { EntityDespawnIfFlagSet, 0xACu, 0x800361F8u },
     { EntityDestroyCallback_Vt80010A48, 0x64u, 0x80038714u },
-    { EntityDestroyCallback_Vt80010A68, 0x64u, 0x80038778u },
     { EntityDestroyCallback_Vt80010B28, 0x64u, 0x80038894u },
     { EntityDestroyCallback_Vt80010BA8, 0x64u, 0x800384ACu },
     { EntityDestroyCallback_Vt80010BA8_80038510, 0x64u, 0x80038510u },
@@ -3871,7 +3890,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityDestructCallback, 0x20u, 0x80020F48u },
     { EntityDestructor_DestroyAllChildEntities, 0x538u, 0x8002BFF0u },
     { EntityDestructor_FreeMultiAlloc, 0x78u, 0x8001EE74u },
-    { EntityDestructor_FreeRenderListAt120, 0x9Cu, 0x8002D6CCu },
     { EntityDestructor_FreeResourceAt24, 0x80u, 0x8006DF88u },
     { EntityDestructor_FreeResourceType2, 0x78u, 0x8001F2F0u },
     { EntityDestructor_FreeResourceType3, 0x78u, 0x8001F700u },
@@ -3887,24 +3905,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityDestructor_Type4, 0x64u, 0x8002C6CCu },
     { EntityDestructor_Type5, 0x64u, 0x8002C730u },
     { EntityDestructor_Type6_Simple, 0x34u, 0x8002C7A4u },
-    { EntityDestructor_Vtable0x80010870_A, 0x64u, 0x800305F4u },
-    { EntityDestructor_Vtable0x80010870_B, 0x64u, 0x800306BCu },
-    { EntityDestructor_Vtable0x80010870_C, 0x64u, 0x80030720u },
-    { EntityDestructor_Vtable0x80010870_D, 0x64u, 0x80030784u },
-    { EntityDestructor_Vtable0x80010870_E, 0x64u, 0x800307E8u },
-    { EntityDestructor_Vtable0x80010870_F, 0x64u, 0x8003084Cu },
-    { EntityDestructor_Vtable0x80010870_G, 0x64u, 0x800308B0u },
-    { EntityDestructor_Vtable0x80010870_H, 0x64u, 0x80030914u },
-    { EntityDestructor_Vtable0x80010870_I, 0x64u, 0x80030978u },
-    { EntityDestructor_Vtable0x80010870_J, 0x64u, 0x800309DCu },
-    { EntityDestructor_Vtable0x80010870_K, 0x64u, 0x80030A40u },
-    { EntityDestructor_Vtable0x80010870_L, 0x64u, 0x80030AA4u },
-    { EntityDestructor_Vtable0x80010870_M, 0x64u, 0x80030B08u },
-    { EntityDestructor_Vtable0x80010870_N, 0x64u, 0x80030B6Cu },
-    { EntityDestructor_Vtable0x80010870_O, 0x64u, 0x80030BD0u },
-    { EntityDestructor_Vtable0x80010870_P, 0x64u, 0x80030C34u },
-    { EntityDestructor_Vtable0x80010870_Q, 0x34u, 0x80030CA8u },
-    { EntityDestructor_VtableAndHeapFree, 0x64u, 0x80030658u },
     { EntityDestructor_WithChildEntityCleanup, 0xD4u, 0x80056BB8u },
     { EntityDestructor_WithSPUStopAndFree, 0x78u, 0x80073A10u },
     { EntityDestructor_WithSPUVoiceStop, 0x70u, 0x80059B58u },
@@ -4439,7 +4439,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { InitEntityWithTable, 0x44u, 0x8002086Cu },
     { InitEntityWithTableAndSprite, 0x38u, 0x8007CCFCu },
     { InitEntityWithTypeBasedTimer, 0x1CCu, 0x800421D0u },
-    { InitEntity_168254b5, 0xF0u, 0x80034BB8u },
     { InitEntity_8c510186, 0x1B8u, 0x80027A00u },
     { InitEntity_FinnScaledSprite, 0x118u, 0x800706ECu },
     { InitEntity_FinnSpawnCountdown, 0xA4u, 0x80070578u },
@@ -4552,6 +4551,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { InitScaledPlatformEntity, 0x1F4u, 0x80041BD8u },
     { InitScaledSpriteEntity, 0x1C4u, 0x80073338u },
     { InitScrollingLayerEntity, 0x90u, 0x80034A54u },
+    { InitShrapnel, 0xF0u, 0x80034BB8u },
     { InitShrineyGuardBoss, 0x388u, 0x8004AF64u },
     { InitShrinkCollectible, 0xACu, 0x8002EF90u },
     { InitSimpleParameterEntity, 0xC0u, 0x80052F18u },

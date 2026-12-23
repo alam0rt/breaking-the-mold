@@ -146,7 +146,7 @@ genuinely stranded outside its sibling's ROM range.
 
 ## 4. Stopgap / hash names to retire
 
-- **`InitEntity_168254b5`** (`effects.c:544`, `0x80034BB8`) — hex-hash name that escaped
+- **`InitShrapnel`** (`effects.c:544`, `0x80034BB8`) — hex-hash name that escaped
   the naming pass. Identify the init's role and rename.
 - **`EntityEventHandler0x1001_1002_1008`** + `_V2` (`enemies.c:122-123, 482, 488`,
   `0x8003BB84` / `0x8003BC74`) — encodes 3 event IDs in the name. Fine as a stopgap;

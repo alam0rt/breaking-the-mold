@@ -90,7 +90,7 @@ void SpawnProjectileEntity(Entity* player, uint angle, int speed) {
     void* projectile = AllocateFromHeap(blbHeaderBufferBase, 0x114, 1, 0);
     
     // Step 5: Initialize with sprite 0x168254b5
-    projectile = InitEntity_168254b5(
+    projectile = InitShrapnel(
         projectile,
         player[0x60],           // Some player field (flags?)
         spawn_x,                // X position
@@ -269,7 +269,7 @@ if (input->buttons_pressed & 0x8000) {  // Square
 
 ### Initialization
 
-**Function**: `InitEntity_168254b5` (referenced at line 35316)
+**Function**: `InitShrapnel` (referenced at line 35316)
 
 **Parameters**:
 1. Entity pointer
@@ -579,7 +579,7 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 | Address | Name | Purpose |
 |---------|------|---------|
 | 0x80070414 | SpawnProjectileEntity | Spawn projectile with angle/speed |
-| Unknown | InitEntity_168254b5 | Initialize projectile entity |
+| Unknown | InitShrapnel | Initialize projectile entity |
 | 0x800143f0 | AllocateFromHeap | Allocate entity memory |
 | 0x800213a8 | AddEntityToSortedRenderList | Add to render list |
 | Unknown | csin | PSX sine function (-4096 to +4096) |

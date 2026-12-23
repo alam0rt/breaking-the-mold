@@ -12,24 +12,43 @@
 extern char BeamEffectDespawnEvent[];
 extern char BeamEffectRenderCallback[];
 extern char CalculateChildEntityRenderPos[];
+extern char Destroy1970IconCollectible[];
+extern char DestroyBoxClay[];
+extern char DestroyCheckpointFlag[];
+extern char DestroyClayPickup[];
 extern char DestroyCompoundEntity[];
 extern char DestroyEntityWithChildRemoval[];
 extern char DestroyEntityWithData[];
 extern char DestroyEntityWithSoundAndChild[];
+extern char DestroyExtraLifeCollectible[];
+extern char DestroyGreenBulletsCollectible[];
 extern char DestroyGridDistortionEffect[];
+extern char DestroyGrowCollectible[];
+extern char DestroyHaloPickup[];
+extern char DestroyHamsterCollectible[];
+extern char DestroyInteractiveDecor[];
 extern char DestroyOscillatingScaleEntity[];
 extern char DestroyPathFollowEntity[];
+extern char DestroyPhartHeadCollectible[];
+extern char DestroyPhoenixHandCollectible[];
+extern char DestroyPickup[];
+extern char DestroyPickupEntityBase[];
 extern char DestroyRippleExpandEffect[];
+extern char DestroyShrapnel[];
+extern char DestroyShrinkCollectible[];
 extern char DestroySoundEmitterEntity[];
 extern char DestroySoundEntity[];
 extern char DestroySoundEntityWithVoice[];
 extern char DestroySpotlightBeamEffect[];
+extern char DestroySuperWillieCollectible[];
+extern char DestroySwirlyQCollectible[];
 extern char DestroyTimedFadeEntity[];
+extern char DestroyUniverseEnemaCollectible[];
+extern char DestroyYellowBirdCollectible[];
 extern char DispatchGsEventOnFlag34[];
 extern char EnemyDestroyCallback_0x80011228[];
 extern char EntityDespawnIfFlagSet[];
 extern char EntityDestroyCallback_Vt80010A48[];
-extern char EntityDestroyCallback_Vt80010A68[];
 extern char EntityDestroyCallback_Vt80010B28[];
 extern char EntityDestroyCallback_Vt80010BA8[];
 extern char EntityDestroyCallback_Vt80010BA8_80038510[];
@@ -81,25 +100,6 @@ extern char EntityDestroyWithFreeCallback1[];
 extern char EntityDestroyWithFreeCallback2[];
 extern char EntityDestroyWithFreeCallback3[];
 extern char EntityDestroyWithFreeCallback4[];
-extern char EntityDestructor_FreeRenderListAt120[];
-extern char EntityDestructor_Vtable0x80010870_A[];
-extern char EntityDestructor_Vtable0x80010870_B[];
-extern char EntityDestructor_Vtable0x80010870_C[];
-extern char EntityDestructor_Vtable0x80010870_D[];
-extern char EntityDestructor_Vtable0x80010870_E[];
-extern char EntityDestructor_Vtable0x80010870_F[];
-extern char EntityDestructor_Vtable0x80010870_G[];
-extern char EntityDestructor_Vtable0x80010870_H[];
-extern char EntityDestructor_Vtable0x80010870_I[];
-extern char EntityDestructor_Vtable0x80010870_J[];
-extern char EntityDestructor_Vtable0x80010870_K[];
-extern char EntityDestructor_Vtable0x80010870_L[];
-extern char EntityDestructor_Vtable0x80010870_M[];
-extern char EntityDestructor_Vtable0x80010870_N[];
-extern char EntityDestructor_Vtable0x80010870_O[];
-extern char EntityDestructor_Vtable0x80010870_P[];
-extern char EntityDestructor_Vtable0x80010870_Q[];
-extern char EntityDestructor_VtableAndHeapFree[];
 extern char EntityDestructor_WithSPUVoiceStopAndClear[];
 extern char EntityDestructor_WithTextureAndMemory[];
 extern char EntityDestructor_WithVRAMSlotFree[];
@@ -163,7 +163,7 @@ void *D_80010650[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_A,
+    (void *)DestroyBoxClay,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -174,7 +174,7 @@ void *D_80010670[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_VtableAndHeapFree,
+    (void *)DestroyInteractiveDecor,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -185,7 +185,7 @@ void *D_80010690[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_B,
+    (void *)DestroyHamsterCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -196,7 +196,7 @@ void *D_800106B0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_C,
+    (void *)DestroySuperWillieCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -207,7 +207,7 @@ void *D_800106D0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_D,
+    (void *)DestroySwirlyQCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -218,7 +218,7 @@ void *D_800106F0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_E,
+    (void *)Destroy1970IconCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -229,7 +229,7 @@ void *D_80010710[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_F,
+    (void *)DestroyGrowCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -240,7 +240,7 @@ void *D_80010730[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_G,
+    (void *)DestroyShrinkCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -251,7 +251,7 @@ void *D_80010750[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_H,
+    (void *)DestroyUniverseEnemaCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -262,7 +262,7 @@ void *D_80010770[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_I,
+    (void *)DestroyPhartHeadCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -273,7 +273,7 @@ void *D_80010790[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_J,
+    (void *)DestroyPhoenixHandCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -284,7 +284,7 @@ void *D_800107B0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_K,
+    (void *)DestroyExtraLifeCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -295,7 +295,7 @@ void *D_800107D0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_L,
+    (void *)DestroyCheckpointFlag,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -306,7 +306,7 @@ void *D_800107F0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_M,
+    (void *)DestroyClayPickup,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -317,7 +317,7 @@ void *D_80010810[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_N,
+    (void *)DestroyYellowBirdCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -328,7 +328,7 @@ void *D_80010830[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeRenderListAt120,
+    (void *)DestroyHaloPickup,
     0,
     (void *)EntityRenderWithScaledPosition,
     0,
@@ -339,7 +339,7 @@ void *D_80010850[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_O,
+    (void *)DestroyGreenBulletsCollectible,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -350,7 +350,7 @@ void *D_80010870[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_P,
+    (void *)DestroyPickup,
     0,
     (void *)UpdateEntityRender,
     0,
@@ -361,7 +361,7 @@ void *D_80010890[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Vtable0x80010870_Q,
+    (void *)DestroyPickupEntityBase,
     0,
     (void *)func_80030CA0,
     0,
@@ -527,7 +527,7 @@ void *D_80010A68[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010A68,
+    (void *)DestroyShrapnel,
     0,
     (void *)UpdateEntityRender,
     0,
