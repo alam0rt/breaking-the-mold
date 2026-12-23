@@ -7,7 +7,7 @@
  * @symbol __9SpriteRefUi   InitSpriteContextWrapper
  * @switch GetCurrentModeReservedData jtbl_800120EC
  */
-#include "level_data.hh"
+#include "game.hh"
 
 struct Cell { u16 x, y; };
 /* Asset 100. */
@@ -21,40 +21,19 @@ struct Contents {
     struct Item { u32 number, size, offset; } items[1];
     u8 *Get(u32 n) { return (u8 *)this + items[n].offset; }
 };
-struct Layer { u8 p00[0x2C], colours[0x30]; };  /* 92 bytes */
+struct LayerEntry { u8 p00[0x2C], colours[0x30]; };  /* 92 bytes */
 struct TileAttributes { Cell p00, size; u8 kinds[1]; };
 struct SwitchMap { Cell at; u16 width; u8 tiles[1]; };
 
 /* A sprite file has a list of its animations, then their frames. */
 struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
 struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
-struct SpriteFrame { u8 p00[6]; VramRect box; u8 p0E[0x12]; u32 pixels; }; /* 20 */
-struct SpriteRef {
-    SpriteFrame *frames; void *palette; u8 *pixels; /* 00 .. 08 */
-    s16 w, h; u16 count; u8 flags, found;   /* 0C .. 13 */
-    void Clear() {
-        frames = 0;
-        palette = 0;
-        pixels = 0;
-        w = 0;
-        h = 0;
-        count = 0;
-        flags = 0;
-        found = 0;
-    }
-    SpriteRef();
-    SpriteRef(u32 id);
-    s32 Load(u32 id) asm("InitSpriteContext");
-};
 /* Unpacking: runs of clear and solid pixels, then the solid ones. */
 struct Unpacker {
     u32 runs; s32 stride; u8 *to; u16 *run; u8 *pixels; u16 flipX;
     void *operator new(u32 size);
 };
 extern "C" {
-extern void *g_pBlbHeapBase;
-void *AllocateFromHeap(void *heap, s32 size, s32 count, s32 mode);
-void FreeFromHeap(void *heap, void *p, s32 size, s32 flags);
 void *memcpy(void *to, const void *from, u32 size);
 u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
 void ClearSpriteContext(SpriteRef *s);
@@ -289,8 +268,8 @@ void *GetPaletteIndices(LevelData *r) { return r->tilePalettes; }
 void *GetTileSizeFlags(LevelData *r) { return r->tileFlags; }
 u16 GetLayerCount(LevelData *r) { return *(u16 *)r->tilemaps; }
 u8 *GetTilemapDataPtr(LevelData *r, u16 n) { return ((Contents *)r->tilemaps)->Get(n); }
-Layer *GetLayerEntry(LevelData *r, u16 n) { return &((Layer *)r->layers)[n]; }
-u8 *GetLayerEntryField2C(LevelData *r, u16 n) { return ((Layer *)r->layers)[n].colours; }
+LayerEntry *GetLayerEntry(LevelData *r, u16 n) { return &((LayerEntry *)r->layers)[n]; }
+u8 *GetLayerEntryField2C(LevelData *r, u16 n) { return ((LayerEntry *)r->layers)[n].colours; }
 s32 HasTileAttributes(LevelData *r) { return r->tileAttributes != 0; }
 Cell GetTileAttributeUnknown(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->p00; }
 Cell GetTileAttributeDimensions(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->size; }
@@ -361,9 +340,19 @@ void SetSpriteTables(u8 *common, LevelData *level) {
 }
 SpriteRef::SpriteRef() { ClearSpriteContext(this); }
 SpriteRef::SpriteRef(u32 id) { Load(id); }
-extern "C" void ClearSpriteContext(SpriteRef *s) { s->Clear(); }
+static inline void Clear(SpriteRef *s) {
+    s->frames = 0;
+    s->palette = 0;
+    s->pixels = 0;
+    s->size.x = 0;
+    s->size.y = 0;
+    s->count = 0;
+    s->blend = 0;
+    s->found = 0;
+}
+extern "C" void ClearSpriteContext(SpriteRef *s) { Clear(s); }
 s32 SpriteRef::Load(u32 id) {
-    Clear();
+    Clear(this);
     u8 *file = (u8 *)LookupSpriteById(id);
     SpriteFile *f;
     Animation *list, *a;
@@ -375,17 +364,17 @@ s32 SpriteRef::Load(u32 id) {
     if (i >= f->count) goto missing;
     a = (Animation *)(i * sizeof(Animation) + (u32)list);
     count = a->frames;
-    frames = (SpriteFrame *)(file + f->frames + a->firstFrame);
+    frames = (Frame *)(file + f->frames + a->firstFrame);
     pixels = file + f->pixels;
-    flags = a->flags;
+    blend = a->flags;
     if (f->palette) palette = file + f->palette;
     /* As big as its biggest frame. */
     for (n = 0; ; n++) {
-        VramRect box;
+        Rect box;
         if (n >= count) goto measured;
         box = frames[n].box;
-        if (w < box.w) w = box.w;
-        if (h < box.h) h = box.h;
+        if (size.x < box.r) size.x = box.r;
+        if (size.y < box.b) size.y = box.b;
     }
 measured:
     found = 1;
@@ -404,8 +393,8 @@ void RenderSprite(SpriteRef *s, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flip
 }
 void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
     if (s->found) {
-        u16 width = s->frames[frame].box.w;
-        u16 height = s->frames[frame].box.h;
+        u16 width = s->frames[frame].box.r;
+        u16 height = s->frames[frame].box.b;
         u->run = (u16 *)(s->pixels + s->frames[frame].pixels);
         u->runs = *u->run;
         u->run++;

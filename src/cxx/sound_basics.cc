@@ -1,16 +1,10 @@
 /* Sound effects, the voices that play them, and the music of a level. */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
-struct Sound { u32 id, address; s16 volume; u16 flags; };
-struct Bank { s32 address, size; u16 sounds; };
+#include "sound.hh"
 struct Song { u8 track, channel; };
-struct Volume { s16 left, right; };
 extern "C" {
 extern u32 commonSounds[] asm("D_8009CE64");
 extern Song songs[] asm("D_8009CFD8");
-extern u8 voiceSounds[24] asm("D_8009CC18");
-extern Sound sounds[] asm("D_8009CC60");
 extern u16 savedPitches[24] asm("D_8009CC30");
-extern Bank banks[] asm("D_8009CFA8");
 u32 musicTicks asm("D_800A6074") = 0;
 u32 soundCount asm("D_800A6078") = 0;
 u8 stereo asm("D_800A607E") = 0;
@@ -21,7 +15,6 @@ u8 variant asm("D_800A6082") = 0;
 u8 musicOn asm("D_800A6085") = 0;
 u8 muted asm("D_800A6087") = 0;
 u8 nextVoice asm("D_800A6088") = 0;
-void SpuSetKey(s32 on, u32 voices);
 void StopCDAudio(); void PauseCDAudio(); void ResumeCDAudio();
 void SpuQuit();
 void SpuSetCommonCDVolume(s16 left, s16 right);

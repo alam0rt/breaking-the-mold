@@ -7,9 +7,7 @@
  * @symbol filterAt D_800A5A0C
  * @symbol replyAt D_800A59FC
  */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
-struct CdLoc { u8 minute, second, sector, track; };
-struct CdFile { CdLoc pos; u32 size; char name[16]; };
+#include "cd.hh"
 extern "C" {
 extern CdFile D_8009B4B4, D_8009B43C[5];
 extern s32 D_8009B3D8[5];

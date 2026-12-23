@@ -4,12 +4,10 @@
  * @symbol __11HiddenActor     InitPlayerEntity
  * @symbol __10PathEntityP7PathDef InitAlternateEntity
  */
-#include "game.hh"
-#include "screen.hh"
+#include "layers.hh"
 #include "effects.hh"
 struct HiddenActor : Entity { HiddenActor(); };
-struct PaletteMotion { u8 flags, from, to, speed; };
-struct Corner { u8 u, v; };
+struct TexturePlace { u8 u, v; };
 /* Functions of GameState that this file has inline. */
 struct LevelLists : GameState {
     void ProcessRemoval() {
@@ -162,7 +160,7 @@ void AddPreInitEntitiesToList(LevelLists *gs) {
     if (motion) {
         for (s16 i = 0; i < gs->paletteCount; i++) {
             PaletteMotion *m = motion + i;
-            if (m->flags & 1) gs->AddTickHere(((EntityBase **)gs->palettes)[i]);
+            if (m->flags & 1) gs->AddTickHere(gs->palettes[i]);
         }
     }
 }
@@ -251,7 +249,7 @@ extern "C" void InitAnimatedTileEntities(GameState *gs) {
             u32 col = n % across;
             gs->tiles[i].tpage = c->tpage;
             gs->tiles[i].clut = c->clutUsed;
-            Corner at;
+            TexturePlace at;
             GetUV(c, &at.u, &at.v);
             gs->tiles[i].u = at.u + col * 16;
             gs->tiles[i].v = at.v + row * 16;

@@ -9,72 +9,20 @@
  * @symbol _._7BigGrid           FreeMultiAllocResource
  * @symbol _._7MidGrid           FreeResourceType2
  * @symbol _._9SmallGrid         FreeResourceType3
- * @symbol __7BigGridP5ColorsP4TilePUsG4RectssUc InitTilemapLayerRendering
- * @symbol __7MidGridP5ColorsP4TilePUsG4RectsUcUcUc InitTilemapLayer16x16
- * @symbol __9SmallGridP5ColorsP4TilePUsG4RectsssUc InitTileLayerPrimitives
+ * @symbol __7BigGridP5ColorsP8TileInfoPUsG4RectssUc InitTilemapLayerRendering
+ * @symbol __7MidGridP5ColorsP8TileInfoPUsG4RectsUcUcUc InitTilemapLayer16x16
+ * @symbol __9SmallGridP5ColorsP8TileInfoPUsG4RectsssUc InitTileLayerPrimitives
  */
-#include "game.hh"
-#include "screen.hh"
+#include "layers.hh"
 
-struct Color { u8 r, g, b; };
-struct Tile { u16 tpage, clut; u8 u, v, semi, p7; };
 static inline u8 Buffer() { return SCREEN->buffer; }
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 
 static inline void Queue(DrOffset &o) { ADD(&o); }
 
-/* Large layers: only the tiles on screen exist, and are refilled on scrolling. */
-struct BigGrid : Drawable {
-    Sprt16 *sprites[2]; DrMode *modes[2];   /* 10, 18 */
-    DrOffset reset[2], move[2]; Point seen[2];
-    DrMode *first[2]; Sprt16 *last[2];      /* 58, 60 */
-    Tile *tiles; u16 *map; Color *colors; Rect area; s16 wrapW, wrapH; u8 blend; /* 68 .. 80 */
-    HEAP_DELETE
-    BigGrid(Color *c, s16 z, Tile *t, u16 *m, Rect r, s16 w, s16 h, u8 f);
-    virtual ~BigGrid();
-    void ScrollX() asm("RenderTilemapHorizontalScroll");
-    void ScrollY() asm("RenderTilemapVerticalScroll");
-    void Queue() asm("SetupTilemapPrimitives");
-    void Fill(u8 buffer, s16 px, s16 py, s16 col, s16 row, s16 mapX, s16 mapY, s16 cols, s16 rows) asm("RenderTilemapSprites16x16");
-};
-/* Middling layers: every tile exists, sorted by texture page. */
-struct MidGrid : Drawable {
-    DrMode *modes[2]; Sprt16 *sprites[2];   /* 10, 18 */
-    DrOffset reset[2], move[2]; DrMode *first[2]; Sprt16 *last[2]; /* 50, 58 */
-    Rect area; Color *colors; u8 wrapX, wrapY; /* 60 .. 6C */
-    HEAP_DELETE
-    MidGrid(Color *c, s16 z, Tile *t, u16 *m, Rect r, s16 count, u8 wx, u8 wy, u8 f);
-    void Queue();
-    void Draw() asm("RenderTilemapPrimitivesWithBounds");
-    virtual ~MidGrid();
-};
-/* Small layers: every tile exists, chained by column or row. */
-struct Chain { DrMode *head; void *tail; };
-struct SmallGrid : Drawable {
-    Sprt16 *sprites[2]; DrMode *modes[2];   /* 10, 18 */
-    DrOffset reset[2], move[2], wrapped[2]; Chain *chains[2]; Rect area; Color *colors; s16 wrapW, wrapH; /* 68 .. 7E */
-    HEAP_DELETE
-    SmallGrid(Color *c, s16 z, Tile *t, u16 *m, Rect r, s16 count, s16 w, s16 h, u8 f);
-    void Draw() asm("RenderTilemapWithWrapAround");
-    /* Queues chains start .. start + n - 1, as far as the layer has them. */
-    void Add(u8 b, s16 start, s16 n, s16 first, s16 count) {
-        s16 i = start - first;
-        s16 len = n;
-        if (i < 0) {
-            len = n + i;
-            i = 0;
-        }
-        if (i + len > count) len = count - i;
-        for (s16 k = i; k < i + len; k++) {
-            Chain *c = &chains[b][k];
-            if (c->head) AddPrims(SCREEN->frame->ot, c->head, c->tail);
-        }
-    }
-    virtual ~SmallGrid();
-};
 
-BigGrid::BigGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 w, s16 h, u8 f) : Drawable(depthKey) {
+BigGrid::BigGrid(Color *c, s16 depthKey, TileInfo *t, u16 *m, Rect r, s16 w, s16 h, u8 f) : Drawable(depthKey) {
     u8 rows = (SCREEN->h >> 4) + 1;
     blend = f;
     colors = c;
@@ -152,7 +100,7 @@ void BigGrid::Fill(u8 b, s16 px, s16 py, s16 col, s16 row, s16 mapX, s16 mapY, s
                 Sprt16 *s = &sprites[b][n];
                 CatPrim(d, s);
                 if (n == high * 21 - 1) last[b] = s;
-                Tile *q = &tiles[*cell & 0xFFF];
+                TileInfo *q = &tiles[*cell & 0xFFF];
                 Color *k = &colors[*cell >> 12];
                 SetSprt16(s);
                 SetSemiTrans(s, q->semi);
@@ -310,7 +258,7 @@ void BigGrid::Queue() {
     ::Queue(move[b]);
 }
 
-MidGrid::MidGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count, u8 wx, u8 wy, u8 f) : Drawable(depthKey) {
+MidGrid::MidGrid(Color *c, s16 depthKey, TileInfo *t, u16 *m, Rect r, s16 count, u8 wx, u8 wy, u8 f) : Drawable(depthKey) {
     colors = c;
     wrapX = wx;
     wrapY = wy;
@@ -343,7 +291,7 @@ MidGrid::MidGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count, u8 
             for (s16 col = 0; col < area.r; x += 16, col++) {
                 u16 n = *cell;
                 if (n) {
-                    Tile *q = &t[n & 0xFFF];
+                    TileInfo *q = &t[n & 0xFFF];
                     Color *k = &colors[n >> 12];
                     SetSprt16(s);
                     SetSemiTrans(s, q->semi);
@@ -421,7 +369,7 @@ void MidGrid::Draw() {
     do { Queue(); } while (0);
 }
 
-SmallGrid::SmallGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count, s16 w, s16 h, u8 f) : Drawable(depthKey) {
+SmallGrid::SmallGrid(Color *c, s16 depthKey, TileInfo *t, u16 *m, Rect r, s16 count, s16 w, s16 h, u8 f) : Drawable(depthKey) {
     colors = c;
     wrapW = w;
     wrapH = h;
@@ -450,7 +398,7 @@ SmallGrid::SmallGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count,
             for (s16 col = 0; col < area.r; x += 16, col++) {
                 u16 v = *cell;
                 if (v) {
-                    Tile *q = &t[v & 0xFFF];
+                    TileInfo *q = &t[v & 0xFFF];
                     Color *k = &colors[v >> 12];
                     SetSprt16(s);
                     SetSemiTrans(s, q->semi);

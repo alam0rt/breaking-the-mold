@@ -1,6 +1,5 @@
 /* Starting a movie: the picture decoder, and reading from the disc. */
-typedef unsigned char u8; typedef int s32;
-struct CdLoc { u8 minute, second, sector, track; };
+#include "cd.hh"
 extern "C" {
 u8 *work asm("D_800A5A44") = 0;
 void DecDCTReset(s32 mode);

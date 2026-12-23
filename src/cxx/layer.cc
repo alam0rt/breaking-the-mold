@@ -14,8 +14,7 @@
  * @symbol __15AnimatedPaletteUc InitMenuSpriteRenderContext
  * @symbol _._15AnimatedPalette   MenuEntityDestroyCallback
  */
-#include "game.hh"
-#include "screen.hh"
+#include "layers.hh"
 
 extern "C" {
 u16 GetClut(s32 x, s32 y);
@@ -26,8 +25,6 @@ void RenderSprite(SpriteRef *s, u16 frame, u8 *dst, s16 stride, s32 flipX, s32 f
 void memmove(void *d, void *s, s32 n);
 }
 
-struct Frame { s32 event; u16 duration; Rect box; u8 p0E[0x16];
-    s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
 struct SlotFrame {
     Frame *frame; VramRect vram;            /* 00, 04 */
     u16 tpage; u8 u, v, owned, p11[3];      /* 0C .. 10 */
@@ -83,16 +80,16 @@ void SlotTable::Load(u32 id) {
             to.y = s->clut.y;
             to.w = 16;
             to.h = 1;
-            LoadImage(&to, *(void **)r.p04);
+            LoadImage(&to, r.palette);
         } else if (depth == 1) {
-            LoadClut(*(void **)r.p04, s->clut.x, s->clut.y);
+            LoadClut(r.palette, s->clut.x, s->clut.y);
         }
         DrawSync(0);
         SlotFrame *p = (SlotFrame *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SlotFrame), s->count, 0);
         s->frames = p;
         s32 even = ~1;
         for (s16 n = 0; n < s->count; p++, n++) {
-            Frame *f = (Frame *)r.header + (u16)n;
+            Frame *f = r.frames + (u16)n;
             p->frame = f;
             u16 w = f->box.r + 3;
             w &= 0xFFFC;
@@ -188,24 +185,8 @@ void SetupSpriteFromFrame(FrameRef *f, SpriteContext *s, u16 n) {
 }
 }
 
-struct Rgb { s8 r, g, b; };
 struct Pal16 { u16 c[16]; };
 struct Pal256 { u16 c[256]; };
-/* Owns a palette in video memory and can animate it. */
-struct AnimatedPalette : EntityBase {
-    u16 *colours, *shown; Rgb *tints;       /* 1C, 20, 24 */
-    Point clut; u16 clutId;                 /* 28, 2C */
-    u16 steps, step, lastStep;              /* 2E .. 32 */
-    u8 depth, first, last, backwards, period, timer; /* 34 .. 39 */
-    AnimatedPalette(u8 d);
-    ~AnimatedPalette();
-    void SetColours(void *src) asm("CopyTextureData");
-    void Upload(u16 *c) asm("UploadTextureOrClut");
-    void Cycle() asm("CLUTPaletteCycleTickCallback");
-    void Tint() asm("CLUTColorLerpTickCallback");
-    void StartCycle(u8 speed, u8 from, u8 to, u8 back) asm("SetTexturePageParams");
-    void StartTint(Rgb *t, u16 n, u8 speed, u8 from, u8 to) asm("InitCLUTColorLerpEffect");
-};
 inline EntityBase::EntityBase(s16 z) {
     tick = 0;
     event = 0;
@@ -319,7 +300,7 @@ void AnimatedPalette::StartCycle(u8 speed, u8 from, u8 to, u8 back) {
     }
 }
 
-void AnimatedPalette::StartTint(Rgb *t, u16 n, u8 speed, u8 from, u8 to) {
+void AnimatedPalette::StartTint(Tone *t, u16 n, u8 speed, u8 from, u8 to) {
     if (colours) {
         tints = t;
         steps = n;

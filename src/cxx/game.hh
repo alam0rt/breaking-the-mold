@@ -58,7 +58,7 @@ void FreeCLUTSlot(Screen *heap, Point *at);
 void RemoveFromRenderList(World *gs, void *p);
 void RemoveFromTickList(World *gs, void *p);
 void RemoveEntityFromUpdateQueue(World *gs, void *p);
-u8 GetCurrentStageIndex(void *level);
+u8 GetCurrentStageIndex(LevelData *level);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
 void SetAnimationLoopFrame(Entity *e, s32 cue);
 void SetAnimationSpriteCallback(Entity *e, s32 cue);
@@ -74,7 +74,7 @@ void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from)
 void GetEntitySpawnData(GameState *gs, u16 id, void *points, void *count);
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
 void initPlayerState(PlayerState *s);
-u16 GetLevelFlags(void *level);
+u16 GetLevelFlags(LevelData *level);
 s32 DrawSync(s32 mode);
 s32 VSync(s32 mode);
 }
@@ -180,7 +180,20 @@ struct Placed : EntityBase {
     void Render() { if (render) (this->*render)(); }
 };
 /* What an Entity knows about its sprite, and about the frame being shown. */
-struct SpriteRef { u32 *header; u8 p04[8]; Point size; u16 count; u8 blend, p13; SpriteRef(); SpriteRef(u32 id); void Load(u32 id) asm("InitSpriteContext"); Point Size() { return size; } };
+/* One picture of an animation. */
+struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u32 pixels;
+    s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
+/* A sprite in a level file: its pictures and the colours of its first animation. */
+struct SpriteRef {
+    Frame *frames; void *palette; u8 *pixels; /* 00 .. 08 */
+    Point size; u16 count; u8 blend, found; /* 0C .. 13 */
+    SpriteRef();
+    SpriteRef(u32 id);
+    s32 Load(u32 id) asm("InitSpriteContext");
+    void Draw(u8 frame, void *to, s16 pitch, u8 flipX, u8 flipY) asm("RenderSprite");
+    Point Size() { return size; }
+    u8 Blend() { return blend; }
+};
 struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm("FindOrderingTableSlotById"); u8 IsSet() asm("SpriteSlotRefIsSet"); Point Size() asm("SpriteSlotRefGetSize"); };
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
@@ -322,6 +335,7 @@ typedef Link<Entity> SolidNode;
 typedef Link<Drawable> DrawNode;
 typedef Link<SpawnDef> DefNode;
 typedef void (World::*MakeFn)(SpawnDef *);
+struct Color { u8 r, g, b; };
 struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
 struct Zone { Rect area; u32 kind; s32 arg; };
 struct Layered : EntityBase { Drawable *shape; };             /* 1C */

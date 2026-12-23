@@ -7,43 +7,24 @@
  * @symbol _vt.8MidLayer       g_EntityVtable_ResourceType2
  * @symbol _vt.10SmallLayer    g_EntityVtable_ResourceType3
  * @symbol _vt.12ScreenSprite  g_EntityVtable_ResourceType4
- * @symbol __8BigLayerPvsT1T1G4RectUsUsUcUcUc InitLayerRenderContext_Standard
- * @symbol __8MidLayerPvsT1T1G4RectUsUssUcUcUc InitLayerRenderContext_Medium
- * @symbol __10SmallLayerPvsT1T1G4RectUsUssUcUcUc InitLayerRenderContext_Small
+ * @symbol __8BigLayerP5ColorsP8TileInfoPUsG4RectssUcUcUc InitLayerRenderContext_Standard
+ * @symbol __8MidLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc InitLayerRenderContext_Medium
+ * @symbol __10SmallLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc InitLayerRenderContext_Small
  * @symbol __12ScreenSpriteP10StripFramesssUc InitLayerScrollContext
  * @symbol _._8BigLayer EntityDestructor_FreeMultiAlloc
  * @symbol _._8MidLayer EntityDestructor_FreeResourceType2
  * @symbol _._10SmallLayer EntityDestructor_FreeResourceType3
  * @symbol _._12ScreenSprite FreeResourceType4
  * @symbol __12StripContexts InitSpriteObject
- * @symbol __7BigGridPvsT1T1G4RectssUc InitTilemapLayerRendering
- * @symbol __7MidGridPvsT1T1G4RectsUcUcUc InitTilemapLayer16x16
- * @symbol __9SmallGridPvsT1T1G4RectsssUc InitTileLayerPrimitives
+ * @symbol __7BigGridP5ColorsP8TileInfoPUsG4RectssUc InitTilemapLayerRendering
+ * @symbol __7MidGridP5ColorsP8TileInfoPUsG4RectsUcUcUc InitTilemapLayer16x16
+ * @symbol __9SmallGridP5ColorsP8TileInfoPUsG4RectsssUc InitTileLayerPrimitives
  * @symbol _._7BigGrid FreeMultiAllocResource
  * @symbol _._7MidGrid FreeResourceType2
  * @symbol _._9SmallGrid FreeResourceType3
  */
-#include "game.hh"
+#include "layers.hh"
 
-#define LAYER_FIELDS \
-    s32 scrollX, scrollY;                   /* 20: share of the camera's movement */ \
-    s32 driftX, driftY;                     /* 28: in eighths of a pixel */ \
-    s16 speedX, speedY, w, h;               /* 30, 34: size in tiles */ \
-    u8 wrapX, wrapY, fromRight, fromBottom; /* 38, 3A */
-
-struct Grid { s16 x, y; };
-struct BigGrid : Grid {
-    u8 p[0x80]; HEAP_DELETE ~BigGrid();
-    BigGrid(void *map, s16 z, void *tiles, void *pal, Rect r, s16 w, s16 h, u8 f);
-};
-struct MidGrid : Grid {
-    u8 p[0x6C]; HEAP_DELETE ~MidGrid();
-    MidGrid(void *map, s16 z, void *tiles, void *pal, Rect r, s16 n, u8 wrapX, u8 wrapY, u8 f);
-};
-struct SmallGrid : Grid {
-    u8 p[0x7C]; HEAP_DELETE ~SmallGrid();
-    SmallGrid(void *map, s16 z, void *tiles, void *pal, Rect r, s16 n, s16 w, s16 h, u8 f);
-};
 
 inline EntityBase::EntityBase(s16 z) {
     tick = 0;
@@ -53,26 +34,10 @@ inline EntityBase::EntityBase(s16 z) {
     mask = 0;
 }
 
-struct BigLayer : EntityBase {
-    BigGrid *grid; LAYER_FIELDS             /* 1C */
-    BigLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 w, u16 h, u8 wx, u8 wy, u8 f);
-    ~BigLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Standard");
-};
-struct MidLayer : EntityBase {
-    MidGrid *grid; LAYER_FIELDS
-    MidLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 w, u16 h, s16 n, u8 wx, u8 wy, u8 f);
-    ~MidLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Medium");
-};
-struct SmallLayer : EntityBase {
-    SmallGrid *grid; LAYER_FIELDS
-    SmallLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 w, u16 h, s16 n, u8 wx, u8 wy, u8 f);
-    ~SmallLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Small");
-};
 
-BigLayer::BigLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16 ph, u8 wx, u8 wy, u8 f) : EntityBase(30000) {
+inline Layer::Layer() : EntityBase(30000) { }
+
+BigLayer::BigLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 pw, s16 ph, u8 wx, u8 wy, u8 f) {
     w = pw;
     h = ph;
     wrapX = wx;
@@ -81,7 +46,7 @@ BigLayer::BigLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16
     if (wrapX) cols = w;
     s16 rows = 0;
     if (wrapY) rows = h;
-    grid = new BigGrid(map, z, tiles, pal, r, cols, rows, f);
+    grid = new BigGrid(tint, z, tiles, map, r, cols, rows, f);
     scrollX = 0x10000;
     scrollY = 0x10000;
     SetTick((TickFn)&BigLayer::Scroll);
@@ -93,7 +58,7 @@ BigLayer::BigLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16
     fromBottom = 0;
 }
 BigLayer::~BigLayer() {
-    delete grid;
+    delete (BigGrid *)grid;
 }
 void BigLayer::Scroll() {
     u16 pos;
@@ -107,7 +72,7 @@ void BigLayer::Scroll() {
         if (driftX < 0) driftX += span;
         pos += driftX >> 3;
     }
-    grid->x = -pos;
+    grid->drawX = -pos;
     if (!fromBottom) pos = (g_pGameState->camY * scrollY) >> 16;
     else pos = -((15 - h) << 4) - ((u32)(g_pGameState->camY * scrollY) >> 16);
     if (wrapY && speedY) {
@@ -118,10 +83,10 @@ void BigLayer::Scroll() {
         if (driftY < 0) driftY += span;
         pos += driftY >> 3;
     }
-    grid->y = -pos;
+    grid->drawY = -pos;
 }
-MidLayer::MidLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16 ph, s16 n, u8 wx, u8 wy, u8 f) : EntityBase(30000) {
-    grid = new MidGrid(map, z, tiles, pal, r, n, wx, wy, f);
+MidLayer::MidLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 pw, s16 ph, s16 n, u8 wx, u8 wy, u8 f) {
+    grid = new MidGrid(tint, z, tiles, map, r, n, wx, wy, f);
     scrollX = 0x10000;
     scrollY = 0x10000;
     w = pw;
@@ -137,7 +102,7 @@ MidLayer::MidLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16
     SetTick((TickFn)&MidLayer::Scroll);
 }
 MidLayer::~MidLayer() {
-    delete grid;
+    delete (MidGrid *)grid;
 }
 void MidLayer::Scroll() {
     u16 pos;
@@ -150,7 +115,7 @@ void MidLayer::Scroll() {
         if (driftX > span) driftX -= span;
         if (driftX < 0) driftX += span;
     }
-    grid->x = -pos;
+    grid->drawX = -pos;
     if (!fromBottom) pos = (g_pGameState->camY * scrollY) >> 16;
     else pos = -((15 - h) << 4) - ((u32)(g_pGameState->camY * scrollY) >> 16);
     if (wrapY && speedY) {
@@ -160,9 +125,9 @@ void MidLayer::Scroll() {
         if (driftY > span) driftY -= span;
         if (driftY < 0) driftY += span;
     }
-    grid->y = -pos;
+    grid->drawY = -pos;
 }
-SmallLayer::SmallLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw, u16 ph, s16 n, u8 wx, u8 wy, u8 f) : EntityBase(30000) {
+SmallLayer::SmallLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 pw, s16 ph, s16 n, u8 wx, u8 wy, u8 f) {
     w = pw;
     h = ph;
     wrapX = wx;
@@ -171,7 +136,7 @@ SmallLayer::SmallLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw,
     if (wrapX) cols = w;
     s16 rows = 0;
     if (wrapY) rows = h;
-    grid = new SmallGrid(map, z, tiles, pal, r, n, cols, rows, f);
+    grid = new SmallGrid(tint, z, tiles, map, r, n, cols, rows, f);
     scrollX = 0x10000;
     scrollY = 0x10000;
     SetTick((TickFn)&SmallLayer::Scroll);
@@ -183,7 +148,7 @@ SmallLayer::SmallLayer(void *map, s16 z, void *tiles, void *pal, Rect r, u16 pw,
     fromBottom = 0;
 }
 SmallLayer::~SmallLayer() {
-    delete grid;
+    delete (SmallGrid *)grid;
 }
 void SmallLayer::Scroll() {
     u16 pos;
@@ -196,7 +161,7 @@ void SmallLayer::Scroll() {
         if (driftX > span) driftX -= span;
         if (driftX < 0) driftX += span;
     }
-    grid->x = -pos;
+    grid->drawX = -pos;
     if (!fromBottom) pos = (g_pGameState->camY * scrollY) >> 16;
     else pos = -((15 - h) << 4) - ((u32)(g_pGameState->camY * scrollY) >> 16);
     if (wrapY && speedY) {
@@ -206,7 +171,7 @@ void SmallLayer::Scroll() {
         if (driftY > span) driftY -= span;
         if (driftY < 0) driftY += span;
     }
-    grid->y = -pos;
+    grid->drawY = -pos;
 }
 
 /* An animated strip placed in the level or fixed to the screen. */

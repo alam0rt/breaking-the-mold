@@ -2,23 +2,16 @@
  * Starting a sound effect.
  */
 #include "asset_names.hh"
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
-struct Sound { u32 id, address; s16 volume; u16 flags; };
-struct Volume { s16 left, right; };
-struct VoiceAttr { u32 voice, mask; Volume volume, mode, now; u16 pitch, note, sampleNote; s16 envelope; u32 address; };
+#include "sound.hh"
 extern "C" {
 u32 soundCount asm("D_800A6078") = 0;
 u8 variant asm("D_800A6082") = 0;           /* which level's own versions to play */
 u8 muted asm("D_800A6087") = 0;
 u8 nextVoice asm("D_800A6088") = 0;
-extern Sound sounds[] asm("D_8009CC60");
-extern u8 voiceSounds[24] asm("D_8009CC18");
 extern u32 variants[] asm("D_8009D0FC");
-extern VoiceAttr attr asm("D_8009D1F8");
 s32 rand();
 s32 SpuGetKeyStatus(u32 voices);
 void SpuSetVoiceAttr(VoiceAttr *a);
-void SpuSetKey(s32 on, u32 voices);
 void CalculateStereoVolume(Volume *out, s16 volume, s16 pan);
 
 /* Returns the voice used, or -1 if the sound was not played. */
@@ -74,17 +67,17 @@ s32 PlaySoundEffect(u32 id, s16 pan, u8 force) {
     nextVoice = voice + 1;
     if (nextVoice >= 24) nextVoice = 0;
     voiceSounds[voice] = i;
-    attr.voice = 1 << voice;
-    attr.address = sounds[i].address;
-    CalculateStereoVolume(&attr.volume, sounds[i].volume, pan);
-    attr.pitch = 0x400;
-    if (sounds[i].flags & 1) attr.pitch = 0x800;
+    voiceAttr.voice = 1 << voice;
+    voiceAttr.address = sounds[i].address;
+    CalculateStereoVolume(&voiceAttr.volume, sounds[i].volume, pan);
+    voiceAttr.pitch = 0x400;
+    if (sounds[i].flags & 1) voiceAttr.pitch = 0x800;
     if (sounds[i].flags & 0xF0) {
-        if (sounds[i].flags & 0x10) attr.pitch = (rand() & 0x17F) + 0x380;
-        else if (sounds[i].flags & 0x20) attr.pitch = (rand() & 0x2FF) + 0x300;
-        else if (sounds[i].flags & 0x40) attr.pitch = (rand() & 0x5FF) + 0x200;
+        if (sounds[i].flags & 0x10) voiceAttr.pitch = (rand() & 0x17F) + 0x380;
+        else if (sounds[i].flags & 0x20) voiceAttr.pitch = (rand() & 0x2FF) + 0x300;
+        else if (sounds[i].flags & 0x40) voiceAttr.pitch = (rand() & 0x5FF) + 0x200;
     }
-    SpuSetVoiceAttr(&attr);
+    SpuSetVoiceAttr(&voiceAttr);
     SpuSetKey(1, 1 << voice);
     return voice;
 }

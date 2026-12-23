@@ -2,9 +2,7 @@
  * Finding the point a given distance along a path. "Distance" is measured on the
  * longer axis of each leg, so diagonal legs are travelled faster.
  */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32;
-struct Point { s16 x, y; };
-struct Rect { s16 l, t, r, b; };
+#include "types.hh"
 static inline s16 Apart(s16 b, s16 a) { if (a >= b) return a - b; return b - a; }
 
 /* When the walk passes the end it starts again, and the caller's distance is

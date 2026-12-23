@@ -1,8 +1,7 @@
 /*
  * Does a line cross a box?
  */
-typedef unsigned char u8; typedef short s16; typedef int s32;
-struct Point { s16 x, y; };
+#include "types.hh"
 extern "C" u8 LineSegmentIntersectsRect(Point a, Point b, Point from, Point to) {
     if (a.x > b.x) {
         Point t = a;

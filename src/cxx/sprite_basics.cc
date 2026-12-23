@@ -6,6 +6,7 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "layers.hh"
 
 /* A Drawable whose constructor was not inlined. */
 struct Bare { s16 x, y, w, h, z; u8 visible, p0B; Bare(u16 depthKey); virtual void Draw(); };
@@ -17,13 +18,6 @@ Bare::Bare(u16 depthKey) {
     h = 0;
     visible = 1;
 }
-/* Tile maps of big tiles; see tile_grids.cc. */
-struct BigMap : Drawable {
-    u8 p10[0x40]; Point seen[2];            /* 50 */
-    void ScrollX() asm("RenderTilemapHorizontalScroll");
-    void ScrollY() asm("RenderTilemapVerticalScroll");
-    void Queue() asm("SetupTilemapPrimitives");
-};
 extern "C" {
 void LoadImage(VramRect *r, void *pixels);
 void LoadClut(void *colours, s32 x, s32 y);
@@ -67,12 +61,12 @@ void UploadCLUTToVRAM(SpriteContext *s, u16 *palette) {
         FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
     }
 }
-void RenderTilemapLayerWithScroll(BigMap *m) {
-    m->ScrollX();
-    m->ScrollY();
-    m->Queue();
-    u8 n = SCREEN->buffer;
-    m->seen[n].x = -m->drawX >> 4;
-    m->seen[n].y = -m->drawY >> 4;
 }
+void BigGrid::Draw() {
+    ScrollX();
+    ScrollY();
+    Queue();
+    u8 n = SCREEN->buffer;
+    seen[n].x = -drawX >> 4;
+    seen[n].y = -drawY >> 4;
 }

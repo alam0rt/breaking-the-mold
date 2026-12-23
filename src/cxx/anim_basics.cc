@@ -12,6 +12,7 @@
  * @symbol __dl__5PlainPvUi    FreeEntityNoTeardown_80020818
  */
 #include "game.hh"
+#include "layers.hh"
 
 /* Entity::animFlags: what is waiting to change, and when it may. */
 enum {
@@ -21,12 +22,11 @@ enum {
 };
 #define SOON(e) if (!((e)->animFlags & WHEN_SET)) (e)->animFlags |= 1
 
-struct SpriteFrame { s32 event; u8 p04[0x20]; };
 
 extern "C" u8 IsEntityOffScreen(Placed *e);
 extern "C" void UploadCLUTToVRAM(SpriteContext *c, void *palette);
 extern "C" void UploadTextureToVRAM(SpriteContext *c, void *pixels);
-extern "C" SpriteFrame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
+extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */
 extern "C" void SetFrame(Entity *e, u16 frame) asm("SetAnimationFrameIndex");
@@ -93,7 +93,7 @@ extern "C" void AdvanceAnimationFrame(Entity *e) {
 void Entity::Flush() {
     if (!ctx) return;
     if (pF8 && (drawAlways || !IsEntityOffScreen(this)) && !sharedPixels) {
-        UploadCLUTToVRAM(ctx, *(void **)sprite.p04);
+        UploadCLUTToVRAM(ctx, sprite.palette);
         DrawSync(0);
         pF8 = 0;
     }
@@ -113,7 +113,7 @@ extern "C" s16 FindFrameIndexByValue(Entity *e, s32 event) {
         s32 n = COUNT(e);
     next:
         if (i >= n) return -1;
-        SpriteFrame *f = (SpriteFrame *)e->sprite.header + (u16)i;
+        Frame *f = e->sprite.frames + (u16)i;
         if (f->event == event) return i;
         i++;
         goto next;
@@ -162,12 +162,6 @@ struct Animated : WithSprite {
 struct Hidden : Animated { ~Hidden(); };
 Hidden::~Hidden() { }
 
-/* What the three tile layers have in common. */
-struct Layer : EntityBase {
-    s32 grid, scrollX, scrollY, driftX, driftY; /* 1C */
-    s16 speedX, speedY, w, h;               /* 30 */
-    u8 wrapX, wrapY, fromRight, fromBottom; /* 38 */
-};
 extern "C" {
 s32 GetObjectField20(Layer *l) { return l->scrollX; }
 void SetLayerReverseScrollY(Layer *l, u8 v) { l->fromBottom = v; }
@@ -176,21 +170,21 @@ void SetLayerAutoScrollSpeedY(Layer *l, s16 v) { l->speedY = v; }
 void SetLayerAutoScrollSpeedX(Layer *l, s16 v) { l->speedX = v; }
 void SetLayerScrollFactorY(Layer *l, s32 v) { l->scrollY = v; }
 void SetLayerScrollFactorX(Layer *l, s32 v) { l->scrollX = v; }
-s32 GetLayerField1C(Layer *l) { return l->grid; }
+Drawable *GetLayerField1C(Layer *l) { return l->grid; }
 void SetLayerReverseScrollY_80020124(Layer *l, u8 v) { l->fromBottom = v; }
 void SetLayerReverseScrollX_8002012c(Layer *l, u8 v) { l->fromRight = v; }
 void SetLayerAutoScrollSpeedY_80020134(Layer *l, s16 v) { l->speedY = v; }
 void SetLayerAutoScrollSpeedX_8002013c(Layer *l, s16 v) { l->speedX = v; }
 void SetLayerScrollFactorY_80020144(Layer *l, s32 v) { l->scrollY = v; }
 void SetLayerScrollFactorX_8002014c(Layer *l, s32 v) { l->scrollX = v; }
-s32 GetLayerField1C_80020154(Layer *l) { return l->grid; }
+Drawable *GetLayerField1C_80020154(Layer *l) { return l->grid; }
 void SetLayerReverseScrollY_80020160(Layer *l, u8 v) { l->fromBottom = v; }
 void SetLayerReverseScrollX_80020168(Layer *l, u8 v) { l->fromRight = v; }
 void SetLayerAutoScrollSpeedY_80020170(Layer *l, s16 v) { l->speedY = v; }
 void SetLayerAutoScrollSpeedX_80020178(Layer *l, s16 v) { l->speedX = v; }
 void SetLayerScrollFactorY_80020180(Layer *l, s32 v) { l->scrollY = v; }
 void SetLayerScrollFactorX_80020188(Layer *l, s32 v) { l->scrollX = v; }
-s32 GetLayerField1C_80020190(Layer *l) { return l->grid; }
+Drawable *GetLayerField1C_80020190(Layer *l) { return l->grid; }
 
 void *GetEntityPixelBuffer(Entity *e) { return e->pixels; }
 void SetEntityHidden(Entity *e, u8 v) { e->pF6 = v; }

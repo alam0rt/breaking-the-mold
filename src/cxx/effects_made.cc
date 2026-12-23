@@ -38,6 +38,7 @@
  * @symbol _vt.4Star               D_80010B18
  * @symbol __11VRAMOverlay         InitVRAMSlotEntity
  * @symbol _vt.11VRAMOverlay       D_80010B68
+ * @symbol __9SpriteRefUi InitSpriteContextWrapper
  */
 #include "game.hh"
 #include "asset_names.hh"
@@ -46,7 +47,7 @@
 #include "effects.hh"
 
 extern "C" {
-void UploadCLUTToVRAM(SpriteContext *c, u32 clut);
+void UploadCLUTToVRAM(SpriteContext *c, void *colours);
 void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
 Point SetEntitySpawnData(GameState *gs, u16 path);
@@ -147,11 +148,10 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     life = 24;
     p76 = 1;
 }
-struct FrameSource : SpriteRef { FrameSource(u32 id) asm("InitSpriteContextWrapper"); void Draw(u8 n, void *to, s16 pitch, u8 fx, u8 fy) asm("RenderSprite"); u8 Blend() { return blend; } };
 void Afterimage::Flush() {
     if (p76) {
-        FrameSource s(image);
-        UploadCLUTToVRAM(ctx, *(u32 *)s.p04);
+        SpriteRef s(image);
+        UploadCLUTToVRAM(ctx, s.palette);
         DrawSync(0);
         u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->width * ctx->height, 0);
         s32 full = Width(ctx);

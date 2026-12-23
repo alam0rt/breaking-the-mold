@@ -1,7 +1,5 @@
 /* Reading GAME.BLB from the disc, and the music tracks. */
-typedef unsigned char u8; typedef unsigned short u16; typedef int s32;
-struct CdLoc { u8 minute, second, sector, track; };
-struct CdFile { CdLoc at; u8 p04[20]; };
+#include "cd.hh"
 extern "C" {
 extern s32 trackStart[] asm("D_8009B3D8");
 extern CdFile trackFile[] asm("D_8009B43C");
@@ -34,7 +32,7 @@ s32 CdReadFileSync(char *name, void *to) {
 }
 s32 CdSetModeAndSeek() {
     currentStart = trackStart[track];
-    return CdControl(27, &trackFile[track].at, 0) == 1;
+    return CdControl(27, &trackFile[track].pos, 0) == 1;
 }
 /* These three were meant to return something at the end as well. */
 s32 StopCDAudio() {

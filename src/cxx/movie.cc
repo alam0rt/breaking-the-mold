@@ -4,13 +4,9 @@
  *
  * @symbol sliceInMemory D_800A5A3C
  */
-typedef unsigned char u8; typedef signed short s16; typedef unsigned short u16;
-typedef signed int s32; typedef unsigned int u32;
+#include "cd.hh"
+#include "gpu.hh"
 
-struct Rect { s16 x, y, w, h; };
-struct DispEnv { Rect disp, screen; u8 isinter, isrgb24, pad0, pad1; };
-struct CdLoc { u8 minute, second, sector, track; };
-struct CdFile { CdLoc pos; u32 size; char name[16]; };
 struct StreamHeader { u16 id, type, part, parts; u32 frame, bytes; u16 width, height; };
 /* The memory a movie works in; a film strip is loaded at its end. */
 struct FilmStrip { u8 count, p01[3]; struct { u32 p0, p4, offset; } frames[1]; };
@@ -28,12 +24,12 @@ u32 *slices[2] asm("D_800A5A24") = {0, 0};
 s32 codeBuffer asm("D_800A5A2C") = 0;
 u32 *codes[2] asm("D_800A5A30") = {0, 0};
 s32 screen asm("D_800A5A38") = 0;
-Rect slice asm("D_800A5A3C") = {0, 0, 0, 0};
+VramRect slice asm("D_800A5A3C") = {0, 0, 0, 0};
 u8 *work asm("D_800A5A44") = 0;
 /* The same as slice. Our assembler would take the address of a small variable
    from $gp, which the original one never does. */
-extern Rect sliceInMemory;
-extern Rect areas[2] asm("D_8009B4CC");
+extern VramRect sliceInMemory;
+extern VramRect areas[2] asm("D_8009B4CC");
 extern u8 musicVolume asm("D_800A6080");
 extern s32 streamPending asm("D_800ACB78");
 
@@ -61,8 +57,8 @@ s32 VSync(s32 mode);
 void SetDispMask(s32 on);
 DispEnv *SetDefDispEnv(DispEnv *env, s32 x, s32 y, s32 w, s32 h);
 DispEnv *PutDispEnv(DispEnv *env);
-s32 ClearImage(Rect *r, u8 red, u8 green, u8 blue);
-s32 LoadImage(Rect *r, u32 *p);
+s32 ClearImage(VramRect *r, u8 red, u8 green, u8 blue);
+s32 LoadImage(VramRect *r, u32 *p);
 void SeekAndStartCDRead(CdLoc *loc);
 void InitMovieDecoder(CdLoc *loc, void (*f)());
 void InitMovieStreamingBuffers(s16 height, u8 colour24, u8 second);
@@ -77,7 +73,7 @@ void WaitForDecodeBufferSync();
 s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
     DispEnv env;
     CdFile file;
-    Rect r;
+    VramRect r;
     CdLoc loc;
     u8 completed = 1;
     u8 held = (u16)PadRead(1) != 0;
@@ -165,7 +161,7 @@ s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
 
 s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
     DispEnv env;
-    Rect r;
+    VramRect r;
     u32 pad;
     s32 any;
     u8 first = 1;
@@ -361,7 +357,7 @@ void MovieFrameDecodeCallback() {
         streamPending = 0;
     }
     s32 old = sliceBuffer;
-    Rect r = sliceInMemory;
+    VramRect r = sliceInMemory;
     sliceBuffer = sliceBuffer == 0;
     slice.x += slice.w;
     if (slice.x < areas[screen].x + areas[screen].w) {
@@ -396,7 +392,7 @@ u32 *GetNextStreamSector() {
     }
     if (header->frame >= lastFrame) finished = 1;
     if (frameWidth != header->width || frameHeight != header->height) {
-        Rect r;
+        VramRect r;
         r.x = 0;
         r.y = 0;
         r.w = 0x1E0;
@@ -436,7 +432,7 @@ void WaitForDecodeBufferSync() {
 
 void SetMovieDisplayEnvironment() {
     DispEnv env;
-    Rect r;
+    VramRect r;
     VSync(0);
     SetDefDispEnv(&env, 0, 0, 0x140, 0x100);
     env.isrgb24 = 0;

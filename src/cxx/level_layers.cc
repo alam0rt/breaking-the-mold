@@ -1,30 +1,19 @@
 /*
  * Setting up the layers of a level.
  *
- * @symbol __8BigLayerPvsT1T1G4RectssbT8Uc InitLayerRenderContext_Standard
- * @symbol __8MidLayerPvsT1T1G4RectsssbT9Uc InitLayerRenderContext_Medium
- * @symbol __10SmallLayerPvsT1T1G4RectsssbT9Uc InitLayerRenderContext_Small
+ * @symbol __8BigLayerP5ColorsP8TileInfoPUsG4RectssUcUcUc InitLayerRenderContext_Standard
+ * @symbol __8MidLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc InitLayerRenderContext_Medium
+ * @symbol __10SmallLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc InitLayerRenderContext_Small
  */
-#include "game.hh"
-#include "screen.hh"
+#include "layers.hh"
 
-#define LAYER_FIELDS \
-    s32 scrollX, scrollY;                   /* 20: share of the camera's movement */ \
-    s32 driftX, driftY;                     /* 28: in eighths of a pixel */ \
-    s16 speedX, speedY, w, h;               /* 30, 34: size in tiles */ \
-    u8 wrapX, wrapY, fromRight, fromBottom; /* 38, 3A */
-
-struct Layer : EntityBase { void *grid; LAYER_FIELDS };
-struct BigLayer : Layer { BigLayer(void *map, s16 z, void *tiles, void *pal, Rect r, s16 w, s16 h, bool wx, bool wy, u8 f); };
-struct MidLayer : Layer { MidLayer(void *map, s16 z, void *tiles, void *pal, Rect r, s16 w, s16 h, s16 n, bool wx, bool wy, u8 f); };
-struct SmallLayer : Layer { SmallLayer(void *map, s16 z, void *tiles, void *pal, Rect r, s16 w, s16 h, s16 n, bool wx, bool wy, u8 f); };
 
 /* One layer in the level file. */
 struct LayerDef {
     Rect area; s16 w, h, z; u16 tiles;      /* 00, 08 */
     s32 scrollX, scrollY; s16 speedX, speedY; u8 fromRight, fromBottom; /* 10, 18, 1C */
     u8 limitTop, limitBottom, limitLeft, limitRight, repeatX, stretchX; u16 repeatY, kind, skip, p2A; /* 1E, 24 */
-    u8 tint[4];                             /* 2C: then the palette */
+    Color tint; u8 p2F;                            /* 2C: then the palette */
 };
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
@@ -32,10 +21,10 @@ struct LayerDef {
 extern "C" {
 Point GetLevelDimensions(LevelData *level);
 u16 GetAsset100Field1C(LevelData *level);
-void *GetLevelDataContextField3C(LevelData *level);
+Zone *GetLevelDataContextField3C(LevelData *level);
 u16 GetLayerCount(LevelData *level);
 LayerDef *GetLayerEntry(LevelData *level, u16 i);
-void *GetTilemapDataPtr(LevelData *level, u16 i);
+u16 *GetTilemapDataPtr(LevelData *level, u16 i);
 void AddLayerToRenderList_Small(GameState *gs, SmallLayer *l);
 void AddLayerToRenderList_Medium(GameState *gs, MidLayer *l);
 void AddLayerToRenderList_Standard(GameState *gs, BigLayer *l);
@@ -51,9 +40,9 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
     for (u16 i = 0; i < GetLayerCount(&gs->level); i++) {
         LayerDef *def = GetLayerEntry(&gs->level, i);
         if (i == 0) {
-            gs->tint[0] = def->tint[0];
-            gs->tint[1] = def->tint[1];
-            gs->tint[2] = def->tint[2];
+            gs->tint[0] = def->tint.r;
+            gs->tint[1] = def->tint.g;
+            gs->tint[2] = def->tint.b;
         }
         if (def->skip || def->kind == 3) continue;
         if (def->limitTop) gs->limitTop = 1;
@@ -79,15 +68,15 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
         if (((wrapX && w != 0x40) || (wrapY && h != 0x40)) && w != 0x80) middling = 0;
         Layer *layer;
         if (small) {
-            SmallLayer *l = new SmallLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            SmallLayer *l = new SmallLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Small(gs, l);
             layer = l;
         } else if (middling) {
-            MidLayer *l = new MidLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            MidLayer *l = new MidLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Medium(gs, l);
             layer = l;
         } else {
-            BigLayer *l = new BigLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, wrapX, wrapY, def->kind);
+            BigLayer *l = new BigLayer(&def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Standard(gs, l);
             layer = l;
         }

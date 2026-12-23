@@ -2,8 +2,6 @@
 #include "game.hh"
 #include "events.hh"
 #include "screen.hh"
-struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u8 p20[4];
-    s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
 extern "C" {
 s32 FindOrderingTableSlotById(FrameRef *r, u32 id);
 u16 GetSpriteFrameCount(FrameRef *r);
@@ -110,7 +108,7 @@ void TickEntityAnimation(Entity *e) {
 
 void UpdateSpriteFrameData(Entity *e) {
     Frame *f;
-    if (!e->sharedPixels) f = (Frame *)e->sprite.header + (u16)e->frame;
+    if (!e->sharedPixels) f = e->sprite.frames + (u16)e->frame;
     else f = GetSpriteFrameDataByIndex(&e->frames, e->frame);
     e->animFrame = f->duration;
     if (e->pFE) e->animFrame *= 2;
@@ -186,7 +184,7 @@ void Entity::Place() {
         if (aheadSprite == spriteId && aheadFrame == frame && aheadFlipX == flipX && aheadFlipY == flipY) {
             if (decoding) {
                 if (!cleared) {
-                    Frame *f = (Frame *)sprite.header + (u16)aheadFrame;
+                    Frame *f = sprite.frames + (u16)aheadFrame;
                     memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
                     cleared = 1;
                 }
@@ -204,7 +202,7 @@ void Entity::Place() {
         aheadSprite = spriteId;
         aheadFrame = frame + 1;
         if (aheadFrame >= sprite.count) aheadFrame = 0;
-        Frame *n = (Frame *)sprite.header + (u16)aheadFrame;
+        Frame *n = sprite.frames + (u16)aheadFrame;
         if (animFrame) aheadStep = n->box.b / animFrame;
         else aheadStep = n->box.b;
         if (aheadStep < 5) aheadStep = 5;
@@ -217,7 +215,7 @@ void Entity::Place() {
         decoding = 1;
     } else if (decoding) {
         if (!cleared) {
-            Frame *f = (Frame *)sprite.header + (u16)aheadFrame;
+            Frame *f = sprite.frames + (u16)aheadFrame;
             memset_entrypoint(pixels, (f->Stride() * f->box.b) & 0xFFFC, 0);
             cleared = 1;
         }
