@@ -7,6 +7,7 @@
  * @symbol _vt.10EnemaShock D_800108F0
  */
 #include "game.hh"
+#include "asset_names.hh"
 struct Spark : Entity {
     u16 left; u8 ends, p103; Entity *owner; /* 100, 102, 104 */
     void Tick() asm("EntityTimerTickAndNotify");
@@ -37,7 +38,7 @@ struct EnemaShock : Spark {
     EnemaShock(Point pos, s32 scale);
     ~EnemaShock();
 };
-EnemaShock::EnemaShock(Point pos, s32 scale) : Spark(0x0A921E2C, pos, 0, scale, 0x7D0, 0) {
+EnemaShock::EnemaShock(Point pos, s32 scale) : Spark(SPR_FX_UNIVERSE_ENEMA_SHOCK, pos, 0, scale, 0x7D0, 0) {
     ctx->SetBlend(1);
     SetSize(0x40000);
     SetEvent((EventFn)&EnemaShock::OnEvent);

@@ -18,6 +18,8 @@
  * @const RunnSetInitState     D_800A600C
  */
 #include "vehicle.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 /* What is left of the player: throws debris, then ends the level. */
 struct RunnDeath : Entity {
@@ -49,7 +51,7 @@ u32 runnSprites[] asm("D_8009CADC") = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
 };
 
-RunnDeath::RunnDeath(s16 px, s16 py) : Entity(0x1B301085, 0x3E8, px, py, 0) {
+RunnDeath::RunnDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, py, 0) {
     SetXform((CoordFn)&RunnDeath::ScaleX);
     SetYform((CoordFn)&RunnDeath::ScaleY);
     SetScale(0xC000);
@@ -62,22 +64,22 @@ RunnDeath::RunnDeath(s16 px, s16 py) : Entity(0x1B301085, 0x3E8, px, py, 0) {
 
 s32 RunnDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         g_pGameState->f146 = 1;
         break;
-    case 1:
-        if (arg == 0x146CE002) {
+    case EV_ANIM_CUE:
+        if (arg == FX_KLAY_DIE_EXPLODE) {
             g_pGameState->f11A = 0x1D;
             for (s16 i = 0; i < 2; i++) {
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xBE68D0C6, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xB868D0C6, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xB468D0C6, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             }
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x3D348056, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
         } else if (arg == 0x80CA433) {
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xBE68D0C6, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xB868D0C6, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xB468D0C6, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             Point pos;
             pos.x = 0;
             pos.y = 0;
@@ -116,18 +118,18 @@ void Runn::Tick() {
 }
 
 s32 Runn::OnEventIdle(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1000) EntitySetState(this, (TickFn)&Runn::Die);
+    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Runn::Die);
     return 0;
 }
 
 s32 Runn::OnEventShoot(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1000) EntitySetState(this, (TickFn)&Runn::Die);
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Runn::Die);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return 0;
 }
 
 s32 Runn::OnEventDying(u16 ev, s32 arg, Entity *from) {
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return 0;
 }
 
@@ -147,7 +149,7 @@ void Runn::Move() {
         if (velY < 0) velY = 0;
     }
     if (velY) {
-        if (voice == -1) voice = PlayEntityPositionSound(this, 0x421586C2);
+        if (voice == -1) voice = PlayEntityPositionSound(this, FX_KLAY_CLIMB_POLE_DOWN);
     } else if (voice != -1) {
         StopSPUVoice(voice);
         voice = -1;
@@ -168,17 +170,17 @@ void Runn::Steer() {
 void Runn::Idle() {
     shooting = 0;
     SetEvent((EventFn)&Runn::OnEventIdle);
-    SetEntitySpriteId(this, 0x0C01C014, 1);
+    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_IDLE, 1);
 }
 
 void Runn::Shoot() {
     Point pos;
     pos.x = x + 0x30;
     pos.y = y - 10;
-    AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, flipX, baseScaleX, 0xCA1B20CB));
+    AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, flipX, baseScaleX, SPR_PROJECTILE_NORMAL_BALL));
     shooting = 1;
     SetEvent((EventFn)&Runn::OnEventShoot);
-    SetEntitySpriteId(this, 0x8C29E08C, 1);
+    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_SHOT_1, 1);
     SetQueued((TickFn)&Runn::Idle);
 }
 
@@ -186,7 +188,7 @@ void Runn::Die() {
     AddEntityToSortedRenderList(g_pGameState, new RunnDeath(x, y));
     shooting = 0;
     SetEvent((EventFn)&Runn::OnEventDying);
-    SetEntitySpriteId(this, 0x4D09D01C, 1);
+    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_DIE, 1);
     SetRender((TickFn)&Runn::Animate);
     SetTick((TickFn)&Runn::Update);
     SetQueued((TickFn)&Runn::Hide);

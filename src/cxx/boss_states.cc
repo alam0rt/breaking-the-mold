@@ -10,6 +10,8 @@
  * @symbol __8ParticleUiG5PointUciii InitParticleEntity
  */
 #include "enemy.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 extern u8 D_8009BB28[][18];
@@ -38,7 +40,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result;
     Point pos;
     Rect unused;
-    if (ev == 0x1002) {
+    if (ev == EV_SHOT) {
         pos.x = from->x;
         pos.y = from->Y();
         if (y - pos.y < 40) {
@@ -47,7 +49,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
         } else {
             EntitySetState(this, (TickFn)&Glenn::High);
         }
-        Particle *burst = new Particle(0x8B603980, pos, flipX, baseScaleX, 0x3D4, 0);
+        Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
@@ -61,7 +63,7 @@ void Glenn::Dying() {
     step = 0;
     SetEvent((EventFn)&Glenn::OnDying);
     SetTick((TickFn)&Glenn::Tick);
-    SetEntitySpriteId(this, 0x0C78005C, 1);
+    SetEntitySpriteId(this, SPR_YNT_DIE, 1);
     SetRender(0);
     SetQueued((TickFn)&Glenn::Beaten);
 }
@@ -78,7 +80,7 @@ void Klogg::Dying() {
     step = 0;
     SetEvent((EventFn)&Klogg::OnDying);
     SetTick((TickFn)&Klogg::Tick);
-    SetEntitySpriteId(this, 0x18248010, 1);
+    SetEntitySpriteId(this, SPR_KLOGG_DIE, 1);
     SetRender(0);
     SetQueued((TickFn)&Klogg::Beaten);
 }
@@ -124,7 +126,7 @@ void Guard::Dying() {
     SetEvent((EventFn)&Guard::OnActive);
     p111 = 0;
     SetTick((TickFn)&Guard::DyingTick);
-    SetEntitySpriteId(this, 0x0A1820D4, 1);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_DEATH, 1);
     SetRender(0);
     EntitySetRenderFlags(this, 0);
     SetQueued((TickFn)&Guard::Beaten);
@@ -136,7 +138,7 @@ void Guard::Hurt() {
     SetEvent((EventFn)&Guard::OnActive);
     p111 = 0;
     SetTick((TickFn)&Guard::StunTick);
-    SetEntitySpriteId(this, 0x2C182010, 1);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_LOOP_START, 1);
     SetRender(0);
     SetQueued((TickFn)&Guard::HurtAgain);
 }
@@ -179,8 +181,8 @@ void Joe::Rest() {
         if (g_pPlayerState->bossHP >= 1) wait += 20;
         SetTick((TickFn)&Joe::AttackTick);
         SetEvent((EventFn)&Joe::OnAttack);
-        SetEntitySpriteId(this, 0x0B290BA2, 1);
-        voice = PlayEntityPositionSound(this, 0x603588E8);
+        SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_IDLE_1, 1);
+        voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_IDLE_01);
         EntitySetCallback(this, (TickFn)&Joe::Done);
     }
 }
@@ -200,6 +202,6 @@ void Joe::Dying() {
     p116 = 1;
     SetTick((TickFn)&Joe::DyingTick);
     SetEvent((EventFn)&Joe::OnDying);
-    SetEntitySpriteId(this, 0x2B3889B2, 1);
+    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_DIE, 1);
     SetQueued((TickFn)&Joe::Beaten);
 }

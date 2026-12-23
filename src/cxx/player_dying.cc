@@ -2,6 +2,7 @@
  * The player falling out of the screen when they die.
  */
 #include "game.hh"
+#include "asset_names.hh"
 extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct DyingPlayer : Player {
     void Start() asm("PlayerState_DeathStart");
@@ -27,6 +28,6 @@ void DyingPlayer::Start() {
     carryX = 0;
     velY = 0;
     SetHandlers((TickFn)&DyingPlayer::Spin, (EventFn)&DyingPlayer::OnEvent, 0, 0);
-    SetEntitySpriteId(this, 0x1E28E0D4, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DIE_FALL, 1);
     p158 = 1;
 }

@@ -6,6 +6,8 @@
  * @const KloggState_Hit D_800A5C68
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 void PlaySoundEffect(u32 id, s32 pan, s32 a);
 extern u32 D_8009BB84[], D_8009BB90[], D_8009BB9C[];
@@ -20,7 +22,7 @@ struct Klogg : Entity {
 s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case 0x1002: {
+    case EV_SHOT: {
         Point pos;
         pos.x = from->x;
         pos.y = from->y;
@@ -31,7 +33,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         }
         if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Klogg::Defeat);
         else EntitySetState(this, (TickFn)&Klogg::Hit);
-        Particle *burst = new Particle(0x98004092, pos, flipX, baseScaleX, 0x3D4, 0);
+        Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
@@ -39,12 +41,12 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
     }
     case 0x1019:
         if (!quiet) {
-            if (arg == 1) PlayEntityPositionSound(this, 0x0C3082C3);
+            if (arg == 1) PlayEntityPositionSound(this, FX_BOSS_KLOGG_KLAY_DIE);
             else PlaySoundEffect(ANY(D_8009BB9C), 0xA0, 0);
             quiet = 180;
         }
         break;
-    case 1:
+    case EV_ANIM_CUE:
         switch (arg) {
         case 0x308B4800:
             if (!quiet) {

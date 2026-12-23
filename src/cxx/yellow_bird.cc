@@ -8,6 +8,7 @@
  * @const FinnSubState_SetIdleSpriteAndPause D_800A5F64
  */
 #include "game.hh"
+#include "asset_names.hh"
 extern "C" { extern u32 D_8009C3C4[]; void SetAnimationActive(Entity *e, u8 on); }
 struct FlyingBird : Entity {
     Player *owner;                          /* 100 */
@@ -65,13 +66,13 @@ void FlyingBird::Near() {
 void FlyingBird::Turn() {
     SetEntityFacingDirection(this, 2);
     SetEvent((EventFn)&FlyingBird::OnEvent);
-    SetEntitySpriteId(this, 0x8A7CE022, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_FLIGHTY_BIRD_TURN, 1);
     if (!idle) SetAnimationActive(this, 0);
     SetQueued((TickFn)&FlyingBird::Rest);
 }
 void FlyingBird::Flap() {
     SetEvent((EventFn)&FlyingBird::OnEvent);
-    SetEntitySpriteId(this, 0x8B7CE0B2, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_FLIGHTY_BIRD_LET_GO, 1);
     if (!idle) SetAnimationActive(this, 0);
     SetQueued((TickFn)&FlyingBird::Rest);
 }

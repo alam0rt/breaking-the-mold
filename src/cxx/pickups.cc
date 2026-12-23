@@ -15,6 +15,8 @@
  * @const CheckpointFlagState_Unchecked D_800A59B0
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" void DecorEntityTickWithOffscreenCheck(Entity *e);
 extern "C" void SpawnDecorParticleEffect(Entity *e);
@@ -26,7 +28,7 @@ struct Pickup : Entity {
 
     s32 OnEventBase(u16 ev, s32 arg, Entity *from) {
         s32 result = 0;
-        if (ev == 0x1016) {
+        if (ev == EV_TAKE) {
             taken = 1;
             mask = 0;
             result = (s32)this;
@@ -36,10 +38,10 @@ struct Pickup : Entity {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) {
         s32 result = OnEventBase(ev, arg, from);
         switch (ev) {
-        case 0x1001:
+        case EV_STOMPED:
             EntitySetState(this, (TickFn)&Pickup::PlaySoundAndAnimate);
             break;
-        case 1:
+        case EV_ANIM_CUE:
             if (arg == 0x10022814) SpawnEntityOrTriggerZone(this);
             break;
         }
@@ -52,9 +54,9 @@ void CollectibleYellowBirdTickCallback(Pickup *e) {
     DecorEntityTickWithOffscreenCheck(e);
     if (e->taken || CheckEntityBoxCollision(e, 2)) {
         g_pPlayerState->powerups |= 2;
-        g_pGameState->Send(3, 0, e);
+        g_pGameState->Send(EV_GAME, 0, e);
         SpawnDecorParticleEffect(e);
-        PlayEntityPositionSound(e, 0x6082C120);
+        PlayEntityPositionSound(e, FX_PICKUP_GLIDEY);
     }
 }
 s32 DecorEntityCollisionHandler(Pickup *e, u16 ev, s32 arg, Entity *from) {
@@ -62,11 +64,11 @@ s32 DecorEntityCollisionHandler(Pickup *e, u16 ev, s32 arg, Entity *from) {
 }
 s32 DecorEntityCollisionHandlerExt(Pickup *e, u16 ev, s32 arg, Entity *from) {
     s32 result = e->OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(e);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return result;
 }
 void DecorEntityDestroyWithParticles(Entity *e) {
-    g_pGameState->Send(3, 0, e);
+    g_pGameState->Send(EV_GAME, 0, e);
     SpawnDecorParticleEffect(e);
 }
 }
@@ -102,11 +104,11 @@ struct PhartHead : PathPickup {
     void Tick() asm("CollectiblePhartHeadTickCallback");
     PhartHead(SpawnInfo *i);
 };
-PhartHead::PhartHead(SpawnInfo *i) : PathPickup(0x8C510186, i, 0) {
+PhartHead::PhartHead(SpawnInfo *i) : PathPickup(SPR_PREFIX_FARTHEAD, i, 0) {
     SetTick((TickFn)&PhartHead::Tick);
     ctx->SetColour(0x20, 0x60, 0x30);
     ctx->SetBlend(3);
-    second = new PathPickup(0xA9240484, info, 0);
+    second = new PathPickup(SPR_PREFIX_ONE_UP, info, 0);
     second->x = x - 8;
     second->y = y - 0x10;
     second->pF6 = 0;

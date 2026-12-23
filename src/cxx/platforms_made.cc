@@ -18,6 +18,8 @@
  * @symbol __4SignUis                    InitSwitchBlockEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 struct Spawn { u8 p00[8]; s16 x, y; u16 way; u8 p0E[4]; u16 type; u8 p14, channel, flags; };
 struct Platform;
 #define Apart(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
@@ -88,13 +90,13 @@ void Platform::MoveTimed() {
 }
 static inline s32 BaseEvent(Platform *e, u16 ev) {
     s32 result = 0;
-    if (ev == 0x100B) result = (s32)e;
+    if (ev == EV_FIND_PLATFORM) result = (s32)e;
     return result;
 }
 /* Touched by the player: show the sign for where this goes. */
 s32 Platform::OnSign(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
-    if (ev != 1) result = BaseEvent(this, ev);
+    if (ev != EV_ANIM_CUE) result = BaseEvent(this, ev);
     else {
         if (!sign && !frame && arg != 0x1084280 && path) {
             Point at = SetEntitySpawnData(g_pGameState, path);
@@ -179,9 +181,9 @@ StepPlatform::StepPlatform(Spawn *s, u32 image, u8 a) : Platform(s, image, a, 0)
 void StepPlatform::DropTick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) {
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         if (sign) {
-            sign->Send(0x1009, 0, this);
+            sign->Send(EV_GONE, 0, this);
             sign = 0;
         }
     }
@@ -195,7 +197,7 @@ void StepPlatform::Move() {
         SetEvent(0);
         SetTick((TickFn)&StepPlatform::DropTick);
         SetRender((TickFn)&StepPlatform::Drop);
-        if (rider) rider->Send(0x1006, 0, this);
+        if (rider) rider->Send(EV_CARRIER_GONE, 0, this);
     }
 }
 
@@ -226,14 +228,14 @@ RingPlatform::RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i) : Platfor
 void RingPlatform::Tick() {
     Platform::Tick();
     if (done) {
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         Point at;
         at.x = x + 0x22;
         at.y = y + 0x10;
-        Particle *p = new Particle(0x98004092, at, flipX, baseScaleX, 0x3D4, 0);
+        Particle *p = new Particle(SPR_FX_EXPLODE_NORMAL, at, flipX, baseScaleX, 0x3D4, 0);
         p->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, p);
-        if (rider) rider->Send(0x1006, 0, this);
+        if (rider) rider->Send(EV_CARRIER_GONE, 0, this);
     }
 }
 void RingPlatform::Move() {
@@ -265,10 +267,10 @@ TimedSwitch::TimedSwitch(Spawn *s, u32 image, u8 a) : Platform(s, image, a, 0) {
 void TimedSwitch::Tick() {
     UpdateEntitySoundPanning(this, hum);
     if (pressed) {
-        PlayEntityPositionSound(this, 0x204E44C0);
+        PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_ON);
         StopSPUVoice(hum);
-        hum = PlayEntityPositionSound(this, 0x11EAC4C0);
-        SendMessageToPlayer(g_pGameState, 8, 0x1014, spawn->channel, this);
+        hum = PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_READY);
+        SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_ON, spawn->channel, this);
         pressed = 0;
     }
     if (left) {
@@ -276,7 +278,7 @@ void TimedSwitch::Tick() {
         left--;
         if (!hurry && left < 90) {
             StopSPUVoice(tickVoice);
-            tickVoice = PlayEntityPositionSound(this, 0x205E40C2);
+            tickVoice = PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_TIMER);
             hurry = 1;
         }
         if (!left) {
@@ -284,8 +286,8 @@ void TimedSwitch::Tick() {
             tickVoice = -1;
             StopSPUVoice(hum);
             hum = -1;
-            PlayEntityPositionSound(this, 0x086E44C0);
-            SendMessageToPlayer(g_pGameState, 8, 0x1015, spawn->channel, this);
+            PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_OFF);
+            SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_OFF, spawn->channel, this);
         }
     }
     Platform::Tick();
@@ -298,16 +300,16 @@ struct SwitchedPlatform : Platform {
 s32 SwitchedPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case 0x100B:
+    case EV_FIND_PLATFORM:
         result = (s32)this;
         break;
-    case 0x1004:
+    case EV_RIDER_ON:
         rider = from;
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         rider = 0;
         break;
-    case 0x1015:
+    case EV_SWITCH_OFF:
         if (arg == spawn->channel) ClayballResetState(this);
         break;
     }
@@ -338,7 +340,7 @@ void ClockPlatform::Grow() {
     }
 }
 void ClockPlatform::Appear() {
-    PlayEntityPositionSound(this, 0x222CB0E2);
+    PlayEntityPositionSound(this, FX_OBJECT_REAPPEAR);
     SetSize(0);
     ctx->visible = 1;
     if (points) SetRender((TickFn)&Platform::MoveTimed);

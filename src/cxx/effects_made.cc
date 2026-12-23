@@ -40,6 +40,8 @@
  * @symbol _vt.11VRAMOverlay       D_80010B68
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 struct Screen { s16 w, h; u8 p04[0xA080]; struct { u8 p00[0x70]; u32 *layers; } *lists; u8 buffer; };
 #define SCREEN ((Screen *)g_pBlbHeapBase)
@@ -99,8 +101,8 @@ void Burst::Tick() {
         if (--left == 0) done = 1;
     }
     if (done) {
-        if (owner) owner->Send(0x1009, 0, this);
-        g_pGameState->Send(3, 0, this);
+        if (owner) owner->Send(EV_GONE, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
     }
 }
 
@@ -111,7 +113,7 @@ struct Ring : Burst {
     Ring(Point pos, s32 scale, u8 grow);
     ~Ring();
 };
-Ring::Ring(Point pos, s32 scale, u8 grow) : Burst(0x6A351094, pos, 0, scale, 2000, 0) {
+Ring::Ring(Point pos, s32 scale, u8 grow) : Burst(SPR_PREFIX_UNIVERSE_ENEMA_1, pos, 0, scale, 2000, 0) {
     size = scale;
     grows = grow;
     if (!grow) size >>= 1;
@@ -138,14 +140,14 @@ struct CueBurst : Burst {
 };
 static inline s32 BurstEvent(Burst *e, u16 ev) {
     s32 result = 0;
-    if (ev == 2) {
+    if (ev == EV_ANIM_END) {
         if (!e->left) e->done = 1;
     }
     return result;
 }
 s32 CueBurst::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = BurstEvent(this, ev);
-    if (ev == 1 && arg == 0x291E04) {
+    if (ev == EV_ANIM_CUE && arg == 0x291E04) {
         ChangeRenderZOrder(g_pGameState, ctx, 0x2329);
         cue = 4;
     }
@@ -164,7 +166,7 @@ struct Afterimage : Placed {
     void MakeContext(s16 z, s16 w, s16 h, s32 mode) asm("CreateEntityRenderContext");
     void Age() {
         if (life) {
-            if (--life == 0) g_pGameState->Send(3, 0, (Entity *)this);
+            if (--life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this);
         }
     }
     Afterimage(Entity *of);
@@ -295,7 +297,7 @@ void Chunk::Tick() {
         SetSize(0x40000);
         growth = -growth;
     }
-    if (baseScaleX <= 0x2000) g_pGameState->Send(3, 0, this);
+    if (baseScaleX <= 0x2000) g_pGameState->Send(EV_GAME, 0, this);
 }
 
 static inline s32 CamY() { return g_pGameState->camY; }
@@ -331,7 +333,7 @@ void SignTop::Tick() {
     dy -= CamY();
     y = CamY() + Scaled(dy, nearness, 120);
     EntityUpdateCallback(this);
-    if (gone) g_pGameState->Send(3, 0, this);
+    if (gone) g_pGameState->Send(EV_GAME, 0, this);
 }
 
 /* A piece that rushes out of the screen towards the player. */
@@ -350,7 +352,7 @@ struct Shrapnel : Entity {
     Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy);
     ~Shrapnel();
 };
-Shrapnel::Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy) : Entity(0x168254B5, 959, px, py, 1) {
+Shrapnel::Shrapnel(s32 depth, s16 px, s16 py, s32 dx, s32 dy) : Entity(SPR_LEVEL_FLAG2_EXTRA, 959, px, py, 1) {
     vx = dx;
     vy = dy;
     SetTick((TickFn)&Shrapnel::Tick);
@@ -375,7 +377,7 @@ void Shrapnel::Tick() {
     nearness += 0x200;
     SetSize((u32)nearness >> 1);
     ChangeRenderZOrder(g_pGameState, ctx, (s16)(nearness >> 6));
-    if (--left == 0) g_pGameState->Send(3, 0, this);
+    if (--left == 0) g_pGameState->Send(EV_GAME, 0, this);
     EntityUpdateCallback(this);
 }
 

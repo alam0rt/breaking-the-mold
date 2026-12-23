@@ -16,6 +16,8 @@
  * @const FinnStateInit_SetTimerAndTick   D_800A5F94
  */
 #include "vehicle.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 /* A piece of the wreck, thrown outwards. */
 struct Shrapnel : Entity { u8 p100[0x14]; Shrapnel(s32 scale, s16 x, s16 y, s32 vx, s32 vy); };
@@ -95,7 +97,7 @@ void Glide::Tick() {
             StopSPUVoice(voice);
             voice = -1;
         }
-    } else if (thrusting || turning) voice = PlayEntityPositionSound(this, 0x40E0824C);
+    } else if (thrusting || turning) voice = PlayEntityPositionSound(this, FX_PUFF_FALL_3);
     if (--timer == 0) {
         rand();
         timer = 0x14;
@@ -128,18 +130,18 @@ void Glide::TickExit() {
 }
 
 s32 Glide::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1000) EntitySetState(this, (TickFn)&Glide::Die);
+    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Glide::Die);
     return 0;
 }
 
 s32 Glide::OnEventQueue(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1000) EntitySetState(this, (TickFn)&Glide::Die);
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Glide::Die);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return 0;
 }
 
 s32 Glide::OnEventDying(u16 ev, s32 arg, Entity *from) {
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return 0;
 }
 
@@ -257,7 +259,7 @@ void Glide::Move() {
         }
     }
     if (hit) {
-        if (!touching) PlayEntityPositionSound(this, 0x6AE1A244);
+        if (!touching) PlayEntityPositionSound(this, FX_KLAY_SUB_BUMP);
         touching = 1;
     } else touching = 0;
     s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
@@ -327,12 +329,12 @@ void Glide::Die() {
     LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
     flash->ctx->blend = 3;
     AddEntityToBothLists(g_pGameState, flash);
-    AddEntityToSortedRenderList(g_pGameState, new Particle(0x344210B1, pos, 0, 0x10000, 0x3D4, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_WATER_BUBBLE_EXPLODE, pos, 0, 0x10000, 0x3D4, 0));
     ChangeRenderZOrder(g_pGameState, ctx, 0x3C5);
     for (u16 dir = 0; dir < 0x1000; dir += 0x200) Throw(dir, (dir >> 9) + 0x10);
     SetTick((TickFn)&Glide::Update);
     SetEvent((EventFn)&Glide::OnEventDying);
-    SetEntitySpriteId(this, 0x088C5011, 1);
+    SetEntitySpriteId(this, SPR_SUB_DIE, 1);
     rotation = angle;
     EntitySetRenderFlags(this, 0);
     SetQueued((TickFn)&Glide::EndLevel);

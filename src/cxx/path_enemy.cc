@@ -7,6 +7,8 @@
  * @symbol _vt.9PathEnemy D_80010DA4
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 void CheckCollectibleOffscreen(Entity *e);
 void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
@@ -34,16 +36,16 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *images, u8 hurts, u8 stun, u8 turn) : Ene
     turns = turn;
     u16 type = spawn->type;
     if (type == 10) {
-        voice = PlayEntityPositionSound(this, 0x7C108242);
+        voice = PlayEntityPositionSound(this, FX_SKULL_FLY_01);
         hasDebris = 1;
     } else if (type == 0x1B) {
-        voice = PlayEntityPositionSound(this, 0x68009240);
+        voice = PlayEntityPositionSound(this, FX_SKULL_FLAP);
         hasDebris = 1;
     } else if (type == 0x1A) {
-        voice = PlayEntityPositionSound(this, 0x7C108244);
+        voice = PlayEntityPositionSound(this, FX_SKULL_FLY_02);
         hasDebris = 1;
-    } else if (type == 0x54) voice = PlayEntityPositionSound(this, 0x42C11270);
-    else if (type == 0x60) voice = PlayEntityPositionSound(this, 0xC2820C70);
+    } else if (type == 0x54) voice = PlayEntityPositionSound(this, FX_YNT_SWARM_01);
+    else if (type == 0x60) voice = PlayEntityPositionSound(this, FX_YNT_FLY_01);
     else voice = -1;
     SetTick((TickFn)&PathEnemy::Tick);
     sprites = images;
@@ -78,15 +80,15 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *images, u8 hurts, u8 stun, u8 turn) : Ene
 void PathEnemy::Tick() {
     UpdateEntitySoundPanning(this, voice);
     EntityUpdateCallback(this);
-    CollisionCheckWrapper(this, 2, 0x1000, harm);
+    CollisionCheckWrapper(this, 2, EV_HURT, harm);
     if (hit) {
         if (!stuns) {
-            if (attacker) attacker->Send(0x1009, 0, this);
+            if (attacker) attacker->Send(EV_GONE, 0, this);
             if (spawn && (spawn->once & 1)) {
                 spawn->flags &= ~1;
                 spawn = 0;
             }
-            g_pGameState->Send(3, 0, this);
+            g_pGameState->Send(EV_GAME, 0, this);
         } else {
             StopSPUVoice(voice);
             voice = -1;

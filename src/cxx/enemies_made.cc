@@ -32,6 +32,8 @@
  * @const EatMonkeyState_Idle            D_800A5AC8
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
 u8 IsEntityOffScreen_EntityLoop(GameState *gs, SpawnDef *d);
@@ -54,15 +56,15 @@ struct Enemy : Entity {
     s32 Base(u16 ev, Entity *from) {
         s32 result = 0;
         switch (ev) {
-        case 0x1002:
+        case EV_SHOT:
             hit = 1;
             if (from == holder) holder = 0;
             result = (s32)this;
             break;
-        case 0x1001:
+        case EV_STOMPED:
             hit = 1;
             break;
-        case 0x1008:
+        case EV_CLAIM:
             if (!holder) {
                 holder = from;
                 result = 1;
@@ -102,7 +104,7 @@ void Enemy::DropFarAway() {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         gone = 1;
     }
 }
@@ -171,13 +173,13 @@ struct HoverRobot : Enemy {
     HoverRobot(SpawnDef *s);
     ~HoverRobot();
 };
-HoverRobot::HoverRobot(SpawnDef *s) : Enemy(0x222D9098, s) {
+HoverRobot::HoverRobot(SpawnDef *s) : Enemy(SPR_SKULL_ROBOT_HOVER, s) {
     SetEntityFacingDirection(this, 1);
     SetEvent((EventFn)&HoverRobot::OnEvent);
     SetRender((TickFn)&Enemy::Sway);
     SetTick((TickFn)&HoverRobot::Tick);
     p10C = 1;
-    arm = new Entity(0x8429153C, 0x3CB, spawn->x, spawn->y, 0);
+    arm = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
     arm->ctx->SetBlend(1);
     arm->SetRender((TickFn)&Enemy::Sway);
     SetEntityFacingDirection(arm, 1);
@@ -185,7 +187,7 @@ HoverRobot::HoverRobot(SpawnDef *s) : Enemy(0x222D9098, s) {
     AddEntityToSortedRenderList(g_pGameState, arm);
     p114 = 0;
     p116 = 0;
-    voice = PlayEntityPositionSound(this, 0x60889602);
+    voice = PlayEntityPositionSound(this, FX_SKULL_ROBOT_HOVER);
 }
 
 struct TimedMine : Enemy {
@@ -256,7 +258,7 @@ HeadShooter::HeadShooter(SpawnDef *s) : Enemy(D_8009B524, s) {
 }
 s32 HeadShooter::OnCount(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
-    if (ev == 2 && loops) {
+    if (ev == EV_ANIM_END && loops) {
         if (--loops == 0) EntityProcessCallbackQueue(this);
     }
     return result;
@@ -264,12 +266,12 @@ s32 HeadShooter::OnCount(u16 ev, s32 arg, Entity *from) {
 s32 HeadShooter::OnCue(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         if (loops) {
             if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
         } else EntityProcessCallbackQueue(this);
         break;
-    case 1:
+    case EV_ANIM_CUE:
         if (arg == 0x01084280) SetRender((TickFn)&Enemy::Sway);
         break;
     }
@@ -277,10 +279,10 @@ s32 HeadShooter::OnCue(u16 ev, s32 arg, Entity *from) {
 }
 s32 HeadShooter::OnRest(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
-    if (ev == 2) {
+    if (ev == EV_ANIM_END) {
         if (!loops) {
             SetEvent((EventFn)&Enemy::OnEvent);
-            SetEntitySpriteId(this, 0xED209C94, 1);
+            SetEntitySpriteId(this, SPR_SKULL_NORM_POKE_IDLE_1, 1);
         } else if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
     }
     return result;
@@ -306,7 +308,7 @@ struct PathHazard : Entity {
     PathHazard(SpawnDef *s);
     ~PathHazard();
 };
-PathHazard::PathHazard(SpawnDef *s) : Entity(0x12308128, 0x3CA, s->x, s->y, 0) {
+PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA, s->x, s->y, 0) {
     SetTick((TickFn)&PathHazard::Tick);
     allocSize = 900;
     home.x = x;
@@ -328,7 +330,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(0x12308128, 0x3CA, s->x, s->y, 0) {
         y = home.y;
     }
     p10C = 0;
-    voice = PlayEntityPositionSound(this, 0x74044081);
+    voice = PlayEntityPositionSound(this, FX_SKULL_BOMBER_FLY);
 }
 
 /* Follows a path; may turn round, or go round only once. */
@@ -356,7 +358,7 @@ void PathWalker::Follow() {
     }
 }
 void PathWalker::Start() {
-    if (spawn->type == 0x1B) voice = PlayEntityPositionSound(this, 0x68009240);
+    if (spawn->type == 0x1B) voice = PlayEntityPositionSound(this, FX_SKULL_FLAP);
     hit = 0;
     ctx->visible = 1;
     if (points) SetRender((TickFn)&PathWalker::Follow);

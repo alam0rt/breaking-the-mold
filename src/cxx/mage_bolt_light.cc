@@ -2,6 +2,7 @@
  * The light around the Monkey Mage's lightning.
  */
 #include "game.hh"
+#include "events.hh"
 struct ScreenSize { u16 w, h; };
 #define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 struct BoltLight : Entity {
@@ -22,12 +23,12 @@ void BoltLight::Tick() {
     y = Lower(at, low);
     baseScaleX -= 0x800;
     if (!fading && left < 12) {
-        if (owner) owner->Send(0x1011, 0, this);
+        if (owner) owner->Send(EV_LIGHT, 0, this);
         SetAnimationTargetFrameIndex(this, 1);
         fading = 1;
         p10D = 1;
     }
     if (left && --left == 0) EntityProcessCallbackQueue(this);
     EntityUpdateCallback(this);
-    if (done) g_pGameState->Send(3, 0, this);
+    if (done) g_pGameState->Send(EV_GAME, 0, this);
 }

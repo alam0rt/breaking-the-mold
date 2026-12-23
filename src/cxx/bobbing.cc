@@ -2,6 +2,7 @@
  * An icon that bobs up and down until it is touched.
  */
 #include "game.hh"
+#include "events.hh"
 extern "C" { extern s16 D_8009B684[16]; u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info); }
 struct Bobbing : Entity {
     SpawnDef *spawn; Entity *shadow; u8 phase, taken, step; /* 100, 104, 108 */
@@ -31,6 +32,6 @@ void Bobbing::Tick() {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
     }
 }

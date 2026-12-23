@@ -7,6 +7,8 @@
  * @symbol _._10MonkeyMage      MonkeyMageDestroyCallback
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -32,10 +34,10 @@ struct MonkeyMage : MonkeyMageBase {
         g_pPlayerState->bossHP--;
         if (g_pPlayerState->bossHP == 0) {
             EntitySetState(this, (TickFn)&MonkeyMage::Die);
-            staff->Send(0x1016, 0, this);
+            staff->Send(EV_TAKE, 0, this);
         } else {
             EntitySetState(this, (TickFn)&MonkeyMage::Hit);
-            staff->Send(0x1001, 0, this);
+            staff->Send(EV_STOMPED, 0, this);
         }
     }
     s16 NumParts() { return 6; }
@@ -57,24 +59,24 @@ MonkeyMage::~MonkeyMage() {
 extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case 0x1002:
+    case EV_SHOT:
         if (e->open) e->TakeHit();
         if (from == e->collider) e->collider = 0;
         result = (s32)e;
         break;
-    case 0x1001:
+    case EV_STOMPED:
         if (e->open) e->TakeHit();
         break;
-    case 0x1008:
+    case EV_CLAIM:
         if (!e->collider) {
             e->collider = from;
             result = 1;
         }
         break;
-    case 0x1004:
+    case EV_RIDER_ON:
         e->p12C = from;
         break;
-    case 1:
+    case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0xB0C10420: {
             MonkeyMage::Shield *s = e->shield;
@@ -99,7 +101,7 @@ extern "C" s32 MonkeyMageEventHandler(MonkeyMage *e, u16 ev, s32 arg, Entity *fr
             break;
         }
         case 0x8CAA1108:
-            if (e->voice == -1) e->voice = PlayEntityPositionSound(e, 0xC0099011);
+            if (e->voice == -1) e->voice = PlayEntityPositionSound(e, FX_BOSS_WIZARD_IDLE);
             break;
         }
         break;
@@ -113,6 +115,6 @@ extern "C" {
 void EntityTickWithTimer(TimedEffect *e) {
     if (e->timer && --e->timer == 0) EntityProcessCallbackQueue(e);
     EntityUpdateCallback(e);
-    if (e->expired) g_pGameState->Send(3, 0, e);
+    if (e->expired) g_pGameState->Send(EV_GAME, 0, e);
 }
 }

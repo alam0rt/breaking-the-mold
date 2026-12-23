@@ -4,6 +4,7 @@
  * @symbol __6EntityUisssUc       InitEntitySprite
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1;
     void SetBackground(u8 r, u8 g, u8 b) { r0 = r; g0 = g; b0 = b; r1 = r; g1 = g; b1 = b; }
@@ -25,7 +26,7 @@ void WaitForVBlankIfNeeded(u8 *heap);
 /* Only the pause menu and what must keep running stay on the tick list. */
 extern "C" void PauseGameAndShowMenu(PausedState *gs) {
     SaveAndMuteAllVoicePitches();
-    PlaySoundEffect(0x65281E40, 0xA0, 1);
+    PlaySoundEffect(FX_BUTTON_PAUSE, 0xA0, 1);
     ListNode *before;
     gs->pauseTimer = 22;
     gs->unpauseAtZero = 0;
@@ -65,7 +66,7 @@ struct Picture : Entity {
 
 /* Draw one sprite by hand, outside the lists, before a level loads. */
 extern "C" void DisplayTransitionSprite(GameState *gs) {
-    Entity *e = new Entity(0x8AB92024, 30000, 160, 124, 0);
+    Entity *e = new Entity(SPR_LOADING_SPRITE, 30000, 160, 124, 0);
     e->SetXform((CoordFn)&Picture::WorldX);
     e->SetYform((CoordFn)&Picture::WorldY);
     e->ctx->SetColour(0x40, 0x40, 0x40);

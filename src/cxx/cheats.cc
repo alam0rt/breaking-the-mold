@@ -5,6 +5,7 @@
  * @switch CheckCheatCodeInput jtbl_80012700
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 extern u16 g_GameFlags;
@@ -38,7 +39,7 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
         if (i >= 8) break;
     }
     if (code < 22) {
-        PlaySoundEffect(0x90810000, 0xA0, 1);
+        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);
         switch (code) {
         case 0:
             g_GameFlags ^= 0x80;

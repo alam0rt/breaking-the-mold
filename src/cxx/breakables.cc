@@ -5,6 +5,8 @@
  * @symbol __9SmokeRingsssi InitScaledMenuEntityWithChild
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void CheckCollectibleOffscreen(Entity *e);
@@ -16,12 +18,12 @@ struct Breakable : Entity {
     Entity *collider;                       /* 108 */
     /* Tell whoever holds us, free our place in the level, and tell the game. */
     void LetGo() {
-        if (collider) collider->Send(0x1009, 0, this);
+        if (collider) collider->Send(EV_GONE, 0, this);
         if (def && (def->once & 1)) {
             def->flags &= ~1;
             def = 0;
         }
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
     }
 };
 struct SmokeRing : EntityBase { u8 p1C[0x10]; SmokeRing(s16 x, s16 y, s16 z, s32 scale); };
@@ -32,8 +34,8 @@ extern "C" void JoeHeadJoeUpdateWithCollisionCheck(JoeShot *e) {
     if (!e->harmless && CheckEntityBoxCollision(e, 2)) {
         Entity *player = g_pGameState->subject;
         CalculateEntityScreenBounds(e);
-        if (e->strong || player->WorldY() - e->screen.t > 20) CollisionCheckWrapper(e, 2, 0x1000, 1);
-        else CollisionCheckWrapper(e, 2, 0x1000, 2);
+        if (e->strong || player->WorldY() - e->screen.t > 20) CollisionCheckWrapper(e, 2, EV_HURT, 1);
+        else CollisionCheckWrapper(e, 2, EV_HURT, 2);
     }
     if (e->hit) {
         e->LetGo();
@@ -41,7 +43,7 @@ extern "C" void JoeHeadJoeUpdateWithCollisionCheck(JoeShot *e) {
         Point pos;
         pos.x = e->x;
         pos.y = e->y - 20;
-        Particle *burst = new Particle(0x98004092, pos, e->flipX, e->baseScaleX, 0x3D4, 0);
+        Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, e->flipX, e->baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, burst);
         AddToZOrderList(g_pGameState, new SmokeRing(e->ToWorldX(pos.x), e->ToWorldY(pos.y), 0x3D3, e->baseScaleX));
@@ -56,20 +58,20 @@ extern "C" void CollectibleScaledTickCallback(Breakable *e) {
     else e->mask = 0;
     EntityUpdateCallback(e);
     if (small) {
-        CollisionCheckWrapper(e, 2, 0x1000, 0);
+        CollisionCheckWrapper(e, 2, EV_HURT, 0);
     } else if (CheckEntityBoxCollision(e, 2)) {
         e->LetGo();
         Point pos;
         pos.x = e->x;
         pos.y = e->y;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(0xEC000027, pos, e->flipX, e->baseScaleX, 0x3D4, 0));
+        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SMALL_BIRD_SQUISH_01, pos, e->flipX, e->baseScaleX, 0x3D4, 0));
     }
     if (e->hit) {
         e->LetGo();
         Point pos;
         pos.x = e->x;
         pos.y = e->y - 10;
-        AddEntityToSortedRenderList(g_pGameState, new Particle(0x2CDA4604, pos, e->flipX, e->baseScaleX, 0x3D4, 0));
+        AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_SMALL_EXPLODE_01, pos, e->flipX, e->baseScaleX, 0x3D4, 0));
     }
     CheckCollectibleOffscreen(e);
 }

@@ -10,6 +10,7 @@
  * @const MonkeyMageLightningState_Idle D_800A5B60
  */
 #include "game.hh"
+#include "asset_names.hh"
 extern "C" { extern u32 D_8009BACC[]; void SetEntityAnimationState(Entity *e); }
 struct Staff : Entity {
     u8 count, p101; u8 p102[2]; s32 p104; s16 homeX, homeY; u8 p10C, p10D, p10E[2]; /* 100 .. 10D */
@@ -37,7 +38,7 @@ struct Sparkle : Entity {
     Sparkle(s16 px, s16 py);
     ~Sparkle();
 };
-Sparkle::Sparkle(s16 px, s16 py) : Entity(0x244655D, 0x3C0, px, py, 0) {
+Sparkle::Sparkle(s16 px, s16 py) : Entity(SPR_BOSS_WIZARD_INVULNERABLE_BUBBLE, 0x3C0, px, py, 0) {
         allocSize = 0x447;
         ctx->SetBlend(1);
         SetEntityAnimationState(this);

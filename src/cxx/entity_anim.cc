@@ -1,5 +1,6 @@
 /* The animation half of Entity: bounds, frame stepping and rendering. */
 #include "game.hh"
+#include "events.hh"
 struct ScreenSize { s16 w, h; };
 #define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u8 p20[4];
@@ -81,7 +82,7 @@ void TickEntityAnimation(Entity *e) {
     u8 changed = 0;
     if (e->pF2 && (e->animFrame == 0 || --e->animFrame == 0)) {
         if (e->frame == e->lastFrame) {
-            if (!(e->animFlags & 3)) e->Send(2, 0, e);
+            if (!(e->animFlags & 3)) e->Send(EV_ANIM_END, 0, e);
             if ((e->animFlags & 3) == 3) {
                 changed = (e->animFlags >> 3) & 1;
                 ApplyPendingSpriteState(e);
@@ -130,7 +131,7 @@ void UpdateSpriteFrameData(Entity *e) {
     e->p76 = 1;
     if (f->event) {
         if (f->flags & 1) PlayEntityPositionSound(e, f->event);
-        e->Send(1, f->event, e);
+        e->Send(EV_ANIM_CUE, f->event, e);
     }
 }
 

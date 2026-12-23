@@ -31,6 +31,8 @@
  * @const PlatformRideStartDown              D_800A5998
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 struct ScreenSize { s16 w, h; };
 #define SCREEN ((ScreenSize *)g_pBlbHeapBase)
@@ -333,7 +335,7 @@ void HudPiece::Show() {
     else ctx->f37 = 1;
 }
 
-HudGlow::HudGlow() : HudItem(24, 0x98, SCREEN->h + 32, 0x8C510186, 0) {
+HudGlow::HudGlow() : HudItem(24, 0x98, SCREEN->h + 32, SPR_PREFIX_FARTHEAD, 0) {
     SetTick((TickFn)&HudGlow::Tick);
     ctx->SetColour(0x20, 0x60, 0x30);
     ctx->SetBlend(3);
@@ -357,7 +359,7 @@ void HudGlow::Tick() {
     Slide();
 }
 
-HudSpin::HudSpin() : HudItem(0x120, 0xC8, SCREEN->h + 32, 0x6A351094, 0) {
+HudSpin::HudSpin() : HudItem(0x120, 0xC8, SCREEN->h + 32, SPR_PREFIX_UNIVERSE_ENEMA_1, 0) {
     ctx->z = 10010;
     SetTick((TickFn)&HudSpin::Tick);
     ctx->SetBlend(1);
@@ -385,7 +387,7 @@ HudShade::~HudShade() {
     FreeFromHeap(g_pBlbHeapBase, overlay, 0, 0);
 }
 void HudShade::Flush() {
-    if (on) g_pGameState->Send(3, 1, (Entity *)this);
+    if (on) g_pGameState->Send(EV_GAME, 1, (Entity *)this);
 }
 
 Hud::Hud(void *pad) : EntityBase(30000) {
@@ -393,30 +395,30 @@ Hud::Hud(void *pad) : EntityBase(30000) {
     input = pad;
     SetTick((TickFn)&Hud::Tick);
     SetEvent((EventFn)&Hud::OnEvent);
-    a[0] = new HudItem(24, 22, -32, 0xB8700CA1, 1);
+    a[0] = new HudItem(24, 22, -32, SPR_OBJECT_BALL_COLLECT_ONE, 1);
     a[0]->ctx->SetBlend(1);
     a[1] = new HudDigit(37, 32, -32, g_pPlayerState->orbs, 10, 0);
     a[2] = new HudDigit(49, 32, -32, g_pPlayerState->orbs, 0, 12);
-    a[3] = new HudItem(280, 15, -32, 0xA9240484, 1);
+    a[3] = new HudItem(280, 15, -32, SPR_PREFIX_ONE_UP, 1);
     a[4] = new HudDigit(255, 32, -32, g_pPlayerState->lives, 10, 0);
     a[5] = new HudDigit(267, 32, -32, g_pPlayerState->lives, 0, 0);
     a[3]->pF6 = 0;
     sc = a[3]->ctx;
     sc->f37 = 0;
-    a[6] = new HudItem(152, 22, -32, 0xE8628689, 1);
+    a[6] = new HudItem(152, 22, -32, SPR_OBJECT_BALL_SHOOT, 1);
     a[6]->ctx->SetBlend(1);
     a[7] = new HudDigit(146, 40, -32, g_pPlayerState->bullets, 10, 0);
     a[8] = new HudDigit(158, 40, -32, g_pPlayerState->bullets, 0, 6);
     for (u8 i = 0; i < 3; i++) {
-        b[i] = new HudPiece(96, i * 16 + 22, 0x88A28194, g_pPlayerState->icons1970, i);
-        c[i] = new HudPiece(208, i * 20 + 28, 0x80E85EA0, g_pPlayerState->swirlyQs, i);
+        b[i] = new HudPiece(96, i * 16 + 22, SPR_OBJECT_1970S_LEVEL, g_pPlayerState->icons1970, i);
+        c[i] = new HudPiece(208, i * 20 + 28, SPR_OBJECT_CURLY_BONUS_EXIT, g_pPlayerState->swirlyQs, i);
     }
-    d[0] = new HudItem(24, 200, SCREEN->h + 32, 0x9158A0F6, 1);
+    d[0] = new HudItem(24, 200, SCREEN->h + 32, SPR_PROJECTILE_PHOENIX_FLY, 1);
     d[0]->SetSize(0x8000);
     d[1] = new HudDigit(37, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 10, 0);
     d[2] = new HudDigit(49, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 0, 12);
     d[4] = new HudGlow;
-    d[3] = new HudItem(14, 136, SCREEN->h + 32, 0xA9240484, 1);
+    d[3] = new HudItem(14, 136, SCREEN->h + 32, SPR_PREFIX_ONE_UP, 1);
     d[3]->pF6 = 0;
     sc = d[3]->ctx;
     sc->Setup(0, 0x20, 0x60, 0x30, 10010);
@@ -425,7 +427,7 @@ Hud::Hud(void *pad) : EntityBase(30000) {
     d[7] = new HudSpin;
     d[8] = new HudDigit(255, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 10, 0);
     d[9] = new HudDigit(267, 210, SCREEN->h + 32, g_pPlayerState->universeEnemas, 0, 0);
-    d[10] = new HudItem(280, 136, SCREEN->h + 32, 0x902C0002, 1);
+    d[10] = new HudItem(280, 136, SCREEN->h + 32, SPR_PREFIX_WILLIE, 1);
     d[11] = new HudDigit(255, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 10, 0);
     d[12] = new HudDigit(267, 162, SCREEN->h + 32, g_pPlayerState->superWillies, 0, 0);
     e[0] = new PauseArt(D_8009B174, 120);
@@ -583,7 +585,7 @@ void Hud::Refresh() {
 
 /* A counter changed: bring its group in, or keep it in for longer. */
 s32 Hud::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1013) {
+    if (ev == EV_COUNTER) {
         switch (arg) {
         case 1:
             if (!flags[1]) {

@@ -5,6 +5,7 @@
  * @const CheckpointFlagState_CheckFirst D_800A59C0
  */
 #include "game.hh"
+#include "events.hh"
 struct Checkpoint : Entity {
     u8 p100[0x20], used, armed;             /* 120, 121 */
     void Tick() asm("CheckpointSwampTickCallback");
@@ -15,7 +16,7 @@ struct Checkpoint : Entity {
 static inline void Remember(GameState *gs, Point at) { gs->checkpoint = at; }
 void Checkpoint::Tick() {
     if (CheckEntityBoxCollision(this, 2)) {
-        if (armed && CollisionCheckWrapper(this, 2, 0x100A, 0)) {
+        if (armed && CollisionCheckWrapper(this, 2, EV_CHECKPOINT, 0)) {
             if (used) EntitySetState(this, (TickFn)&Checkpoint::Again);
             else EntitySetState(this, (TickFn)&Checkpoint::First);
             Point at;

@@ -1,11 +1,12 @@
 #include "game.hh"
+#include "events.hh"
 
 extern "C" void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 
 /* Tell the HUD which counter changed. */
 static inline void NotifyHUD(s32 counter) {
     Entity *hud = g_pGameState->hud;
-    if (hud) hud->Send(0x1013, counter, 0);
+    if (hud) hud->Send(EV_COUNTER, counter, 0);
 }
 
 #include "hud_counters.hh"

@@ -23,6 +23,8 @@
  * @const PlayerStateInit_Land D_800A5EEC
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 s16 PlayerApplyPositionWithCollision(Player *p, u8 tile, s16 x, s16 y);
@@ -73,7 +75,7 @@ struct PlayerMoves : Player {
 };
 
 extern "C" void PlayerState_PlayRandomIdleAnimation(PlayerMoves *p) {
-    u32 id = 0x5900C41E;
+    u32 id = SPR_KLAYMEN_IDLEBLINK_ANIM;
     if (p->idleCount) {
         u8 n = rand() % p->idleCount;
         if (n == p->lastIdle) {
@@ -83,7 +85,7 @@ extern "C" void PlayerState_PlayRandomIdleAnimation(PlayerMoves *p) {
         id = p->idleSprites[n];
         p->lastIdle = n;
     }
-    if (id == 0xD305D045) p->ctx->SetBlend(1);
+    if (id == SPR_KLAY_IDLE_EXPLODE_BODY) p->ctx->SetBlend(1);
     p->SetHandlers((TickFn)&PlayerMoves::Attached, (EventFn)&PlayerMoves::OnFrame, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(p->plat ? &PlayerMoves::OnLift : &PlayerMoves::Walls));
     SetEntitySpriteId(p, id, 1);
     p->SetQueued((TickFn)&PlayerMoves::Next);
@@ -299,7 +301,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
             e->bounceLock = 0;
             e->jumpHold = 0;
             e->altSpeed = 0;
-            PlayEntityPositionSound(e, 0x50F08207);
+            PlayEntityPositionSound(e, FX_KLAY_HIT_HEAD);
             e->y = SnapUp(e, e->y - 0x40) + 0x40;
             EntitySetState(e, (TickFn)&Player::Fall);
         }
@@ -396,10 +398,10 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
     if (!landed) {
         s16 d = 0xC;
         if (e->flipX) d = -0xC;
-        Lift *on = (Lift *)CheckEntityPointCollisionWithOffsets(e, 8, 0x100B, 0);
+        Lift *on = (Lift *)CheckEntityPointCollisionWithOffsets(e, 8, EV_FIND_PLATFORM, 0);
         if (!on) {
             s32 px = e->ToWorldX(e->x + d);
-            on = (Lift *)CheckPointCollisionAndNotify(g_pGameState, px, e->WorldY(), 8, 0x100B, 0, e);
+            on = (Lift *)CheckPointCollisionAndNotify(g_pGameState, px, e->WorldY(), 8, EV_FIND_PLATFORM, 0, e);
         }
         if (on) {
             s32 speed = on->speed;
@@ -417,7 +419,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
                 e->plat = on;
                 s32 v = e->velY;
                 if (e->scaleX == 0x8000) v >>= 1;
-                e->plat->Send(0x1004, v, e);
+                e->plat->Send(EV_RIDER_ON, v, e);
                 e->offX = e->x - Unscale(e->plat->WorldX(), e->scaleX);
                 e->offY = e->y - Unscale(e->plat->WorldY(), e->scaleY);
                 landed = 1;

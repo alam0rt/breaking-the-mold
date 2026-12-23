@@ -6,6 +6,8 @@
  * @const ClayballState_HideIndicatorAndWait D_800A5D00
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 Point SetEntitySpawnData(GameState *gs, u16 path);
 void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
@@ -24,12 +26,12 @@ struct SignPlatform : Entity {
     s32 OnSwitch(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
     s32 OnBase(u16 ev) {
         s32 result = 0;
-        if (ev == 0x100B) result = (s32)this;
+        if (ev == EV_FIND_PLATFORM) result = (s32)this;
         return result;
     }
     s32 OnSign(u16 ev, s32 arg) {
         s32 result = 0;
-        if (ev != 1) result = OnBase(ev);
+        if (ev != EV_ANIM_CUE) result = OnBase(ev);
         else {
             if (!sign && !frame && arg != 0x1084280 && path) {
                 Point at = SetEntitySpawnData(g_pGameState, path);
@@ -57,25 +59,25 @@ struct SignPlatform : Entity {
 s32 SignPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnSign(ev, arg);
     switch (ev) {
-    case 0x1004:
-        if (spawn->channel) SendMessageToPlayer(g_pGameState, 8, 0x1014, spawn->channel, this);
+    case EV_RIDER_ON:
+        if (spawn->channel) SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_ON, spawn->channel, this);
         Go();
         rider = from;
-        if (spawn->type == 0x39) PlayEntityPositionSound(this, 0x42464CC8);
+        if (spawn->type == 0x39) PlayEntityPositionSound(this, FX_SHUTTLE_CASTLE);
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         rider = 0;
         break;
-    case 0x1014:
+    case EV_SWITCH_ON:
         if (arg == spawn->channel) Go();
         break;
     }
     return result;
 }
 void SignPlatform::ShowSign() {
-    if (spawn->type == 0x5A) sign = new Sign(0x222222D8, 0x2EE);
-    else if (spawn->type == 0x5B) sign = new Sign(0x082E03D8, 0x2EE);
-    else sign = new Sign(0x262E0319, 0x2EE);
+    if (spawn->type == 0x5A) sign = new Sign(SPR_ELECTRO_BEAM_LARGE, 0x2EE);
+    else if (spawn->type == 0x5B) sign = new Sign(SPR_ELECTRO_BEAM_MEDIUM, 0x2EE);
+    else sign = new Sign(SPR_ELECTRO_BEAM_SMALL, 0x2EE);
     AddEntityToSortedRenderList(g_pGameState, sign);
     sign->owner = this;
     Point at;
@@ -91,20 +93,20 @@ void SignPlatform::ShowSign() {
 s32 SignPlatform::OnRideEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnSign(ev, arg);
     switch (ev) {
-    case 0x1004:
-        rider->Send(0x1004, 0, this);
+    case EV_RIDER_ON:
+        rider->Send(EV_RIDER_ON, 0, this);
         carrier = from;
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         carrier = 0;
         break;
-    case 0x1016:
+    case EV_TAKE:
         started = 1;
         break;
-    case 0x1008:
+    case EV_CLAIM:
         ctx->SetColour(0x20, 0x80, 0x20);
         break;
-    case 0x1011:
+    case EV_LIGHT:
         ctx->SetColour(0x40, 0xA0, 0);
         break;
     }
@@ -120,10 +122,10 @@ struct SpeedyPlatform : SignPlatform {
 s32 SpeedyPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnSign(ev, arg);
     switch (ev) {
-    case 0x1004:
+    case EV_RIDER_ON:
         SetRender((TickFn)&SpeedyPlatform::Faster);
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         SetRender((TickFn)&SpeedyPlatform::Slower);
         break;
     }
@@ -138,13 +140,13 @@ struct WaitingPlatform : Entity {
 s32 WaitingPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = ((SignPlatform *)this)->OnSign(ev, arg);
     switch (ev) {
-    case 0x1004:
+    case EV_RIDER_ON:
         StopSPUVoice(voice);
         voice = -1;
         wait = 0;
         ridden = 1;
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         wait = 300;
         p127 = 0;
         break;
@@ -162,11 +164,11 @@ struct TouchPlatform : Entity {
 s32 TouchPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = ((SignPlatform *)this)->OnSign(ev, arg);
     switch (ev) {
-    case 0x1004:
+    case EV_RIDER_ON:
         rider = from;
         EntitySetState(this, (TickFn)&TouchPlatform::Start);
         break;
-    case 0x1005:
+    case EV_RIDER_OFF:
         rider = 0;
         break;
     }

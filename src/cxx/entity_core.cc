@@ -16,6 +16,7 @@
  * @symbol _vt.11HiddenActor       D_800103AC
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 struct OwnedSprite : SpriteContext { OwnedSprite(s16 z, s16 w, s16 h, u8 f); };
 struct ScreenSize { s16 w, h; };
@@ -217,7 +218,7 @@ struct HiddenActor : Entity {
     s16 WorldXOf(s16 v) asm("GetWorldPositionX");
     s16 WorldYOf(s16 v) asm("GetWorldPositionY");
 };
-HiddenActor::HiddenActor() : Entity(0x21842018, 10000, 160, 120, 0) {
+HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
     SetTick((TickFn)&Entity::Update);
     if (ctx) ctx->visible = 0;
     SetXform((CoordFn)&HiddenActor::WorldXOf);

@@ -21,6 +21,8 @@
  * @const DecorStartWithRandomTimer      D_800A59D0
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 struct HUDIcon : Drawable { u8 p10[0x1D7], done; HEAP_DELETE HUDIcon(s32 kind); }; /* 1E7 */
 struct HamsterShield : Entity { u8 p100[0xC]; HamsterShield(u8 first); };
 struct Spark : Placed { u8 p78[0x10]; Spark(Entity *of); };
@@ -76,13 +78,13 @@ void Pickup::Tick() {
     s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
     if (far) {
         Forget();
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         gone = 1;
     }
 }
 /* Eases from one place to another in 33 steps. */
 void Pickup::Fly() {
-    if (step > 0x20) g_pGameState->Send(3, 0, this);
+    if (step > 0x20) g_pGameState->Send(EV_GAME, 0, this);
     else {
         s16 dx = to.x - from.x;
         x = from.x + ((-D_8009B240[step].x * dx) >> 7);
@@ -97,7 +99,7 @@ struct ClayPickup : Pickup {
     ClayPickup(SpawnDef *s);
     ~ClayPickup();
 };
-ClayPickup::ClayPickup(SpawnDef *s) : Pickup(0xB8700CA1, s, 1, 0) {
+ClayPickup::ClayPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 0) {
     allocSize = 0x458;
     SetTick((TickFn)&ClayPickup::Tick);
     ctx->SetBlend(1);
@@ -137,7 +139,7 @@ struct HaloPickup : Pickup {
     HaloPickup(SpawnDef *s);
     ~HaloPickup();
 };
-HaloPickup::HaloPickup(SpawnDef *s) : Pickup(0xB8700CA1, s, 1, 0) {
+HaloPickup::HaloPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 0) {
     SetTick((TickFn)&HaloPickup::Tick);
     SetAnimationActive(this, 0);
     ctx->visible = 0;
@@ -188,7 +190,7 @@ struct BurstDecor : Pickup {
     BurstDecor(s16 px, s16 py);
     ~BurstDecor();
 };
-BurstDecor::BurstDecor(s16 px, s16 py) : Pickup(0xFA100225, px, py) {
+BurstDecor::BurstDecor(s16 px, s16 py) : Pickup(SPR_OBJECT_BALL_COLLECT_5_BALLS, px, py) {
     allocSize = 0x456;
     SetEvent((EventFn)&BurstDecor::OnBurst);
     ctx->SetBlend(1);
@@ -201,19 +203,19 @@ struct ScalePickup : Pickup {
 void ScalePickup::Shrink() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
-        g_pGameState->subject->Send(0x100C, 0, this);
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->subject->Send(EV_SHRINK, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, 0x62000441);
+        PlayEntityPositionSound(this, FX_PICKUP_SHRINK);
     }
 }
 void ScalePickup::Grow() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
-        g_pGameState->subject->Send(0x100D, 0, this);
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->subject->Send(EV_UNSHRINK, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, 0x40864668);
+        PlayEntityPositionSound(this, FX_PICKUP_GROW);
     }
 }
 
@@ -229,9 +231,9 @@ void Hamster::Tick() {
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
         AddEntityToSortedRenderList(g_pGameState, new HamsterShield(1));
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, 0x4A806042);
+        PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
     }
 }
 struct Icon1970 : Pickup { void Tick() asm("Collectible1970IconTickCallback"); };
@@ -246,7 +248,7 @@ void Icon1970::Tick() {
         spawn->type = 7;
         Add1970Icons(g_pPlayerState, 1);
         FlyTo(0x60, 0x16, 1);
-        PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? 0x428A6465 : 0x408A6461);
+        PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_1970_03 : FX_PICKUP_1970);
     }
 }
 
@@ -255,7 +257,7 @@ struct EnemaPickup : Pickup {
     EnemaPickup(SpawnDef *s);
     ~EnemaPickup();
 };
-EnemaPickup::EnemaPickup(SpawnDef *s) : Pickup(0x6A351094, s, 0, 0) {
+EnemaPickup::EnemaPickup(SpawnDef *s) : Pickup(SPR_PREFIX_UNIVERSE_ENEMA_1, s, 0, 0) {
     SetTick((TickFn)&EnemaPickup::Tick);
     ctx->z = 0x3E0;
     ctx->SetBlend(1);
@@ -276,7 +278,7 @@ void EnemaPickup::Tick() {
         spawn->type = 7;
         AddUniverseEnemas(g_pPlayerState, 1);
         FlyTo(0x120, 0xC8, 1);
-        PlayEntityPositionSound(this, 0xC88A346A);
+        PlayEntityPositionSound(this, FX_PICKUP_UNIVERSE_ENEMA);
     }
 }
 struct HeadPickup : Pickup {
@@ -306,14 +308,14 @@ void HeadPickup::Tick() {
         AddPhartHeads(g_pPlayerState, 1);
         FlyTo(0x18, 0x98, 1);
         body->FlyTo(0x10, 0x88, 0);
-        PlayEntityPositionSound(this, 0xC0034658);
+        PlayEntityPositionSound(this, FX_PICKUP_FARTHEAD);
     }
 }
 void Pickup::Sparkle() {
     Point at;
     at.x = x;
     at.y = y;
-    Particle *p = new Particle(0x000AC607, at, flipX, scaleX, 0x3D4, 1);
+    Particle *p = new Particle(SPR_FX_PICKUP_SPARKLE, at, flipX, scaleX, 0x3D4, 1);
     p->ctx->SetBlend(1);
     AddEntityToSortedRenderList(g_pGameState, p);
 }
