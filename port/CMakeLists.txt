@@ -66,6 +66,7 @@ endif()
 # first on the include path so LIB*.H resolve to the PC shims, not psyq/.
 add_compile_definitions(TARGET_PC=1 _LANGUAGE_C)
 include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/editor
     ${CMAKE_CURRENT_SOURCE_DIR}/include   # port shims (LIB*.H -> psyq_pc.h) FIRST
     ${REPO_ROOT}/include                  # shared game headers (common.h, Game/)
 )
@@ -92,7 +93,8 @@ add_compile_options(
 
 # --- sources -----------------------------------------------------------------
 file(GLOB GAME_SRC       CONFIGURE_DEPENDS ${REPO_ROOT}/src/*.c)
-file(GLOB SPEC_SRC       CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spec/*.c)
+file(GLOB SPEC_SRC       CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spec/*.c
+                                          ${CMAKE_CURRENT_SOURCE_DIR}/editor/*.c)
 # decomp/ holds the generated weak stub/global TUs at the top level AND the
 # hand/m2c functional-C bodies for still-asm GAME functions under per-segment
 # subdirs (decomp/<seg>/<Func>.c). Recurse so both are compiled; a strong body

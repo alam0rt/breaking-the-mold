@@ -86,6 +86,13 @@ PATCHES = [
     ('player.cc', '        if (velY > 0x80000) velY = 0x80000;\n        fy += velY;\n    } else {\n        fy += driftY',
      '        if (velY > 0x80000) velY = 0x80000;\n        super_fall(this);\n        fy += velY;\n    } else {\n        fy += driftY', 1),
     ('hud.cc', 'if (lives) lives--;', 'if (lives && !super_on()) lives--;', 1),
+    # A platform that follows a path, in a stage without any.
+    ('clayball.cc', 'Point *path, s16 count, s16 ticks) {\n', 'Point *path, s16 count, s16 ticks) {\n    if (count <= 0) { out->x = 0; out->y = 0; return; }\n', 1),
+    # The level editor, see port/editor: its stage instead of the one on the disc.
+    ('level_data.cc', '        case 700: demo = data; demoSize = size; break;\n        }\n    }\n}',
+     '        case 700: demo = data; demoSize = size; break;\n        }\n    }\n    port_stage_loaded(this);\n}', 1),
+    ('entity.cc', 'void Entity::SetSprite(u32 sprite, u16 flags) {\n', 'extern "C" u32 g_lastSprite;\nvoid Entity::SetSprite(u32 sprite, u16 flags) {\n    if (!g_lastSprite) g_lastSprite = sprite;\n', 1),
+    ('sprite_ref.cc', 's32 SpriteRef::Load(u32 id) {\n', 'extern "C" u32 g_lastSprite;\ns32 SpriteRef::Load(u32 id) {\n    if (!g_lastSprite) g_lastSprite = id;\n', 1),
 ]
 
 

@@ -1592,6 +1592,42 @@ void port_gpu_show_picture(const unsigned char *rgba, int w, int h) {
 #endif
 }
 
+/* For the level editor: draw in the window's own pixels, from the top left. */
+int port_gpu_direct_begin(int *w, int *h) {
+#if GPU_USE_GL
+    if (!s_window) return 0;
+    SDL_GL_GetDrawableSize(s_window, w, h);
+    if (*w <= 0 || *h <= 0) return 0;
+    glPushAttrib(GL_ALL_ATTRIB_BITS);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0, *w, *h, 0, -1, 1);
+    if (s_have_fbo) pglBindFramebuffer(GL_FRAMEBUFFER, 0);
+    if (s_have_shader) pglUseProgram(0);
+    glViewport(0, 0, *w, *h);
+    glDisable(GL_SCISSOR_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    return 1;
+#else
+    (void)w; (void)h;
+    return 0;
+#endif
+}
+void port_gpu_direct_end(void) {
+#if GPU_USE_GL
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glPopMatrix();
+    glPopAttrib();
+#endif
+}
+
 void port_gpu_request_screenshot(void) {
 #if GPU_USE_GL
     s_screenshot = 1;

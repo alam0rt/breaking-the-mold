@@ -49,6 +49,7 @@ void Entity_LoadFrame(void *entityPtr) {
         record = *(u8 **)(e + 0x78) + (u16)*(u16 *)(e + 0xDA) * 0x24;
     } else {
         record = (u8 *)FrameRef_FrameAt(e + 0x8C, (u16)*(u16 *)(e + 0xDA));
+        if ((uintptr_t)record < 0x100000) return;       /* the same, for shared frames */
     }
 
     frameDiv = *(u16 *)(record + 0x4);

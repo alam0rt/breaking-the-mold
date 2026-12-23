@@ -239,6 +239,8 @@ static void change_volume(int by) {
     port_log("volume %d", g_host_options.volume);
 }
 
+static int s_editor;
+
 static void quick_key(const SDL_KeyboardEvent *key) {
     int alt = (key->keysym.mod & KMOD_ALT) != 0;
     int ctrl = (key->keysym.mod & KMOD_CTRL) != 0;
@@ -251,6 +253,7 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     switch (key->keysym.sym) {
     case SDLK_q:      if (ctrl) s_quit = 1; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
+    case SDLK_F8:     s_editor = 1; break;
     case SDLK_F9:
         g_host_options.super = !g_host_options.super;
         host_options_changed();
@@ -267,6 +270,12 @@ static void quick_key(const SDL_KeyboardEvent *key) {
 static void open_controller(int device) {
     s_controller = SDL_GameControllerOpen(device);
     if (s_controller) port_log("pad: gamepad = %s", SDL_GameControllerName(s_controller));
+}
+
+int port_pad_take_editor(void) {
+    int e = s_editor;
+    s_editor = 0;
+    return e;
 }
 
 int port_pad_fast_forward(void) {
@@ -286,6 +295,7 @@ int port_pad_take_redraw(void) {
 const char *port_pad_binding_name(int i) { (void)i; return NULL; }
 int  port_pad_bind(const char *name, char *value) { (void)name; (void)value; return 0; }
 void port_pad_binding_text(int i, char *buf, int size) { (void)i; (void)size; buf[0] = 0; }
+int  port_pad_take_editor(void) { return 0; }
 int  port_pad_fast_forward(void) { return 0; }
 int  port_pad_paused(void) { return 0; }
 int  port_pad_take_redraw(void) { return 0; }
@@ -346,6 +356,8 @@ void port_pad_poll(void) {
     s_buttons = pad_from_keyboard() | pad_from_controller();
 #endif
 }
+
+void port_pad_request_quit(void) { s_quit = 1; }
 
 int port_pad_quit_requested(void) {
     return s_quit;

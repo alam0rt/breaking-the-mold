@@ -19,6 +19,7 @@
 
 #include "view.h"     /* these two for what patches.py puts in */
 #include "super.h"
+extern "C" void port_stage_loaded(void *level);     /* port/cxx/extra/editor_game.cc */
 
 struct PsxVtableEntry { short delta, index; void *fn; };
 

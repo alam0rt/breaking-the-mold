@@ -23,6 +23,7 @@
 #endif
 
 #include "disc.h"
+#include "editor.h"
 
 /* PAL is 50 Hz -> 20 ms/frame. */
 #define PORT_FRAME_MS 20
@@ -97,6 +98,8 @@ static void port_hal_harness(unsigned frame_cap) {
 
 void port_game_main(void) {
     const char *cap_env = getenv("PORT_MAX_FRAMES");
+    unsigned edit = getenv("PORT_EDIT") ? (unsigned)strtoul(getenv("PORT_EDIT"), 0, 10) : 0;   /* at that frame */
+    int list_objects = getenv("PORT_LIST_OBJECTS") != NULL;
     unsigned frame_cap = cap_env ? (unsigned)strtoul(cap_env, 0, 10) : 0;
 
     port_log("Skullmonkeys game boot starting.");
@@ -115,6 +118,16 @@ void port_game_main(void) {
     for (;;) {
         port_pad_poll();
         if (port_pad_quit_requested()) break;
+        if (port_pad_take_editor() || (edit && port_bios_vblank_count() >= edit)) {
+            edit = 0;
+            port_editor_run();
+            if (port_pad_quit_requested()) break;
+            port_pad_poll();
+        }
+        if (list_objects && port_bios_vblank_count() >= 5) {
+            port_list_objects();
+            break;
+        }
 #if defined(PORT_HAVE_SDL2)
         if (port_pad_paused()) {
             if (port_pad_take_redraw()) port_gpu_redraw();
@@ -142,6 +155,7 @@ void port_game_main(void) {
     }
 
 done:
+    port_editor_rescue();
     port_log("shutdown after %u frames.", port_bios_vblank_count());
     port_spu_shutdown();
     port_gpu_shutdown();
