@@ -26,7 +26,10 @@ void Pad_Update(InputState *inputState, unsigned int rawButtons) {
     u16 *frameCount = (u16 *)inputState->pFrameCount;
 
     if (inputState->playback_active != 0) {
-        if (((unsigned int)inputState->playback_index < (unsigned int)*frameCount) &&
+        /* Options' demo starts stage 98, which has no recording: the pointer is
+         * null. The PlayStation reads its low memory there; stop instead. */
+        if (frameCount != NULL &&
+            ((unsigned int)inputState->playback_index < (unsigned int)*frameCount) &&
             ((rawButtons & 0xffff) == 0)) {
             u16 entryButtons = replay[(unsigned int)inputState->playback_index * 2];
             u16 timer;

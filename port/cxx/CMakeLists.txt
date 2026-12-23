@@ -18,6 +18,7 @@ add_custom_command(
     OUTPUT ${CXX_TRANSLATED}
     COMMAND ${PYTHON3} ${CMAKE_CURRENT_SOURCE_DIR}/translate.py ${CXX_SRC_DIR} ${CXX_OUT_DIR}
     DEPENDS ${CXX_SOURCES} ${CXX_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/translate.py
+            ${REPO_ROOT}/tools/cxx_symbols.py ${REPO_ROOT}/tools/cxx_symbols.txt
     COMMENT "Translating src/cxx for the host")
 
 # Initialised ROM tables that only the C++ refers to.

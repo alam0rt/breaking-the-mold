@@ -8,7 +8,8 @@ own way: _._6Player is ~Player, _vt.6Player its vtable. The rest of the project,
 the PC port and Ghidra know those functions by the names in symbol_addrs.txt.
 A method is simply Class_Method there (see by_rule). tools/cxx_symbols.txt has
 everything else, a section for each source file: constructors, destructors,
-vtables, overloaded methods, and methods of which several files have a copy.
+vtables, overloaded methods, and the copies a file has of methods written inside
+their class. The PC port needs those listed: C code and vtables use the copies.
 
     [player]
     _._6Player Player_dtor
@@ -88,6 +89,7 @@ def main():
     old, out, missing = load(), {}, []
     for unit in units:
         section = out[unit] = []
+        source = open(os.path.join(ROOT, f'src/cxx/{unit}.cc')).read()
         with tempfile.NamedTemporaryFile(suffix='.o') as obj:
             text = open(os.path.join(ROOT, f'build/cxx/{unit}.maspsx.s')).read()
             subprocess.run(['mipsel-unknown-linux-gnu-as', '-EL', '-march=r3000', '-mtune=r3000', '-G8', '-O1', '-no-pad-sections',
@@ -112,7 +114,9 @@ def main():
                 continue                    # not a name the compiler made up
             if new is None:
                 missing.append(f'{unit}: {name} at {address:#x}')
-            elif new not in (name, by_rule(name)):
+            elif new == by_rule(name) and re.search(rf'\b{new.replace("_", "::", 1)}\s*\(', source):
+                continue                    # the rule is enough for it
+            elif new != name:
                 section.append((name, new, size))
     made = {name for section in out.values() for name, _, _ in section}
     out['elsewhere'] = [(name, new, size) for name, (new, size) in old.get('elsewhere', {}).items() if name not in made]

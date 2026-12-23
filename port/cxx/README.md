@@ -23,6 +23,8 @@ Delete the C function to switch to the C++.
 ## Checks
 
 - `check_layout.py`: every class size and field offset, cc1plus against the host.
+- `check_functions.py BINARY`: functions whose name got lost and that link to
+  zeroed memory. Run it after renaming; the demos do not reach them all.
 - `compare_runs.py OLD NEW`: plays the demo of all 20 levels in two builds and
   compares RAM after each frame. Use the default 400 frames; crashes were missed
   at 40. Demos do not reach every function, bosses in particular.
