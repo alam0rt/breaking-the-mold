@@ -73,17 +73,49 @@
     - "rodata"
     - "gfx"
   -
-    - 3628
-    - "rodata"
+    - 3340
+    - ".rodata"
     - "hud"
   -
-    - 7720
+    - 3664
+    - ".rodata"
+    - "pickups"
+  -
+    - 4272
+    - ".rodata"
+    - "effects"
+  -
+    - 5096
     - "rodata"
+    - "gamecd"
+  -
+    - 5188
+    - ".rodata"
+    - "enemies"
+  -
+    - 6216
+    - ".rodata"
+    - "objects"
+  -
+    - 6632
+    - ".rodata"
+    - "platforms"
+  -
+    - 6760
+    - ".rodata"
+    - "bosses"
+  -
+    - 7112
+    - ".rodata"
+    - "shots"
+  -
+    - 7720
+    - ".rodata"
     - "clayball"
   -
-    - 8260
-    - "rodata"
-    - "playst"
+    - 8052
+    - ".rodata"
+    - "player"
   -
     - 9460
     - ".rodata"
@@ -102,16 +134,20 @@
     - "finn"
   -
     - 9812
-    - "rodata"
-    - "soar"
+    - ".rodata"
+    - "menu"
   -
-    - 10560
+    - 10476
     - "rodata"
-    - "lvlload"
+    - "level"
+  -
+    - 10496
+    - ".rodata"
+    - "gamestate"
   -
     - 12120
-    - "rodata"
-    - "libc"
+    - ".rodata"
+    - "main"
   -
     - 12152
     - "rodata"
@@ -179,6 +215,10 @@
   -
     - 90516
     - "c"
+    - "pad"
+  -
+    - 91260
+    - "c"
     - "hud"
   -
     - 118792
@@ -225,10 +265,6 @@
     - "c"
     - "player"
   -
-    - 306736
-    - "c"
-    - "playst"
-  -
     - 390584
     - "c"
     - "glide"
@@ -249,18 +285,6 @@
     - "c"
     - "menu"
   -
-    - 419828
-    - "c"
-    - "passwd"
-  -
-    - 428008
-    - "c"
-    - "results"
-  -
-    - 433724
-    - "c"
-    - "ending"
-  -
     - 436560
     - "c"
     - "level"
@@ -275,35 +299,11 @@
   -
     - 447740
     - "c"
-    - "gstate"
-  -
-    - 448976
-    - "c"
-    - "lvlload"
-  -
-    - 456656
-    - "c"
-    - "entinit"
-  -
-    - 469172
-    - "c"
-    - "cheats"
+    - "gamestate"
   -
     - 471216
     - "c"
     - "main"
-  -
-    - 472720
-    - "c"
-    - "gstctor"
-  -
-    - 472800
-    - "c"
-    - "emptycb"
-  -
-    - 472816
-    - "c"
-    - "blbmem"
   -
     - 472916
     - "hasm"
@@ -350,11 +350,19 @@
     - 571716
     - "data"
   -
-    - 571968
+    - 571724
+    - ".data"
+    - "pad"
+  -
+    - 571764
+    - ".data"
+    - "hud"
+  -
+    - 571896
     - ".data"
     - "pickups"
   -
-    - 572320
+    - 572120
     - ".data"
     - "effects"
   -
@@ -370,35 +378,32 @@
     - "movie"
   -
     - 572636
-    - "data"
-  -
-    - 572764
     - ".data"
     - "enemies"
   -
-    - 572980
-    - "data"
+    - 573060
+    - ".data"
+    - "objects"
   -
-    - 574472
+    - 573348
+    - ".data"
+    - "platforms"
+  -
+    - 573536
+    - ".data"
+    - "bosses"
+  -
+    - 574408
     - ".data"
     - "shots"
   -
-    - 575860
-    - "data"
-  -
-    - 576084
+    - 575732
     - ".data"
-    - "playst"
+    - "clayball"
   -
-    - 576112
-    - "data"
-  -
-    - 576424
+    - 575860
     - ".data"
     - "player"
-  -
-    - 576452
-    - "data"
   -
     - 578100
     - ".data"
@@ -418,49 +423,21 @@
   -
     - 578304
     - ".data"
-    - "passwd"
-  -
-    - 578428
-    - ".data"
-    - "results"
-  -
-    - 578476
-    - "data"
-  -
-    - 578492
-    - ".data"
-    - "ending"
-  -
-    - 578524
-    - "data"
-  -
-    - 578536
-    - ".data"
     - "menu"
-  -
-    - 578552
-    - "data"
   -
     - 578584
     - ".data"
     - "sound"
   -
     - 580136
-    - "data"
-  -
-    - 582080
     - ".data"
-    - "lvlload"
+    - "gamestate"
   -
-    - 582140
-    - ".data"
-    - "entinit"
-  -
-    - 582368
+    - 582720
     - ".data"
     - "main"
   -
-    - 582720
+    - 583296
     - "data"
   -
     - 584132
@@ -478,7 +455,7 @@
     - ".sdata"
     - "gfx"
   -
-    - 614784
+    - 614772
     - ".sdata"
     - "hud"
   -
@@ -498,7 +475,7 @@
     - "sdata"
     - "movie"
   -
-    - 614992
+    - 614984
     - ".sdata"
     - "enemies"
   -
@@ -523,15 +500,8 @@
     - "clayball"
   -
     - 615688
-    - "sdata"
-  -
-    - 615712
     - ".sdata"
     - "player"
-  -
-    - 615736
-    - ".sdata"
-    - "playst"
   -
     - 616316
     - ".sdata"
@@ -550,11 +520,23 @@
     - "finn"
   -
     - 616508
+    - ".sdata"
+    - "menu"
+  -
+    - 616536
     - "sdata"
-  - "start": 616736
+  -
+    - 616588
+    - ".sdata"
+    - "gamestate"
+  -
+    - 616616
+    - ".sdata"
+    - "main"
+  - "start": 616740
     "type": "sbss"
-    "vram": 2148163872
-  - "start": 616736
+    "vram": 2148163876
+  - "start": 616740
     "type": "bss"
     "vram": 2148194644
   "type": "code"

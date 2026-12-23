@@ -8,6 +8,15 @@
 #include "game.hh"
 #include "hud_groups.hh"
 
+/* The words of the pause menu: PAUSED, CONTINUE, QUIT. */
+struct PauseArt : Entity {
+    u8 left, hidden;                        /* 100 */
+    void Grow() asm("EntityTick_ScaleFadeOut");
+    void Shrink() asm("EntityTick_ScaleFadeIn");
+    void Appear() asm("SetEntityScaleFadeOut");
+    void Vanish() asm("SetEntityScaleFadeIn");
+    PauseArt(u32 *sprites, s16 py);
+};
 /* Slides between a shown and a hidden height. */
 struct HudItem : Entity {
     s16 toY, fromY, deltaY, shownY, hiddenY; /* 100 .. 108 */
@@ -19,17 +28,10 @@ struct HudItem : Entity {
     void SlideOut() asm("PlatformRideStartDown");
     void Stop() asm("PlatformRideComplete");
     HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share);
-    /* Slide in while the timer runs or the item is held, then back out. */
-    void Slide() {
-        if ((timer || held) && !shown) SetState((TickFn)&HudItem::SlideIn);
-        else if (!timer && !held && shown) SetState((TickFn)&HudItem::SlideOut);
-        if (timer && !held) timer--;
-    }
     void Move() asm("PlatformInterpolatePosition");
-    void Wake() asm("func_80027210");
-    void Hold() asm("func_80027234");
-    void Release() asm("func_80027240");
-    ~HudItem();
+    void Wake() asm("HudItem_Wake");
+    void Hold() asm("HudItem_Hold");
+    void Release() asm("HudItem_Release");
 };
 /* One decimal place of a counter that counts towards its new value. */
 struct HudDigit : HudItem {
@@ -39,7 +41,6 @@ struct HudDigit : HudItem {
     void CountTo(u16 n) { target = n; }
     void SetNow(u16 n) { value = n; }
     HudDigit(s16 px, s16 inY, s16 outY, u16 n, u16 unit, s8 s);
-    ~HudDigit();
 };
 /* One of up to three pieces of a set. */
 struct HudPiece : HudItem {
@@ -49,44 +50,29 @@ struct HudPiece : HudItem {
     void CountTo(u16 n) { target = n; }
     void SetNow(u16 n) { have = n; }
     HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i);
-    ~HudPiece();
 };
 /* The green glow of the Phart Head. */
 struct HudGlow : HudItem {
     void Tick() asm("PlatformOscillateWithBobbingTick");
     HudGlow();
-    ~HudGlow();
+};
+struct ColorOverlay : Drawable {
+    u8 p10[0x34];
+    ColorOverlay(u8 r, u8 g, u8 b, s32 mode, s16 depth);
+    ~ColorOverlay();
 };
 /* The Universe Enema, which turns and wobbles. */
 struct HudSpin : HudItem {
     void Tick() asm("PlatformOscillateWithRotationTick");
     HudSpin();
-    ~HudSpin();
-};
-struct ColorOverlay : Drawable {
-    u8 p10[0x34];
-    HEAP_DELETE
-    ColorOverlay(u8 r, u8 g, u8 b, s32 mode, s16 depth);
-    ~ColorOverlay();
 };
 /* Darkens the screen behind the pause menu. */
 struct HudShade : EntityBase {
     ColorOverlay *overlay; u8 on, p21[3];   /* 1C, 20 */
     HudShade();
-    void Lift() { on = 1; overlay->visible = 0; }
     void Flush() asm("TriggerFadeTransition");
     ~HudShade();
-    void Raise() asm("func_8002C528");
-};
-/* The words of the pause menu: PAUSED, CONTINUE, QUIT. */
-struct PauseArt : Entity {
-    u8 left, hidden;                        /* 100 */
-    void Grow() asm("EntityTick_ScaleFadeOut");
-    void Shrink() asm("EntityTick_ScaleFadeIn");
-    void Appear() asm("SetEntityScaleFadeOut");
-    void Vanish() asm("SetEntityScaleFadeIn");
-    PauseArt(u32 *sprites, s16 py);
-    ~PauseArt();
+    void Raise() asm("HudShade_Raise");
 };
 struct Hud : EntityBase {
     Pad *pad;                               /* 1C */
@@ -108,7 +94,6 @@ struct Hud : EntityBase {
     void PauseOn() asm("ShowPauseMenuHUD");
     void PauseOff() asm("HidePauseMenuHUD");
     void Refresh() asm("UpdateHUDEntityVisibility");
-    void Light(u8 which, u8 level) { choices[which]->ctx->SetColour(level, level, level); }
     void MoveChoice() asm("ToggleMenuSelectionHighlight");
     s32 Choose() asm("ToggleMenuOptionState");
 };

@@ -7,6 +7,7 @@
  */
 #include "game.hh"
 #include "events.hh"
+#include "effects.hh"
 
 struct Enemy : Entity {
     SpawnDef *spawn; u16 timer; u8 hit, gone; /* 100 .. 107 */
@@ -16,7 +17,6 @@ struct Enemy : Entity {
     Enemy(SpawnDef *s, u32 *images);
     Enemy(u32 image, s16 px, s16 py);
     Enemy(u32 *images, s16 px, s16 py);
-    ~Enemy();
     void Setup(SpawnDef *s) asm("Enemy_Setup");
     void Tick() asm("Enemy_Tick");
     void TimerTick() asm("TimedCollectibleTickCallback");
@@ -77,7 +77,6 @@ struct Walker : Enemy {
     u8 steps, waitOneLoop, wait, p113; u32 *images; /* 110, 114 */
     u8 canLook, hot, heat, phase, phaseLeft, sparkWait, blue; /* 118 */
     Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b);
-    ~Walker();
     void IdleTick() asm("WalkerIdleTick");
     void SparkleTick() asm("Walker_SparkleTick");
     void SparkleTimerTick() asm("Walker_SparkleTimerTick");
@@ -120,7 +119,6 @@ struct PathEnemy : Enemy {
 struct JumpMonkey : Enemy {
     u8 phase, looks, bursts;                /* 110 */
     JumpMonkey(SpawnDef *s);
-    ~JumpMonkey();
     void JumpTick() asm("JumpMonkeyTick");
     void WaitTick() asm("JumpMonkeyIdleTick");
     s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("JumpMonkey_OnLookEvent");
@@ -132,7 +130,6 @@ struct JumpMonkey : Enemy {
 struct HoleMonkey : Enemy {
     s32 vy; u8 p114[2]; u16 yPart; u8 fell, other; /* 110, 116, 118 */
     HoleMonkey(SpawnDef *s);
-    ~HoleMonkey();
     void FallTick() asm("HoleMonkey_FallTick");
     void WaitTick() asm("HoleMonkey_WaitTick");
     void Fall() asm("EntityFallingGravityWithCollision");
@@ -145,7 +142,6 @@ struct HoleMonkey : Enemy {
 struct SnoBlo : Enemy {
     u8 frozen, height;                      /* 110 */
     SnoBlo(SpawnDef *s);
-    ~SnoBlo();
     s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("SnoBlo_OnShootEvent");
     void ShootHigh() asm("SnoBlo_ShootHigh");
     void ShootLow() asm("SnoBlo_ShootLow");
@@ -163,16 +159,28 @@ struct SnoBlo : Enemy {
 struct HeadShooter : Enemy {
     u8 shots, which;                        /* 110 */
     HeadShooter(SpawnDef *s);
-    ~HeadShooter();
     s32 OnThrowEvent(u16 ev, s32 arg, Entity *from) asm("HeadShooter_OnThrowEvent");
     void ShootFirst() asm("HeadShooterMonkeyState_ShootFirst");
     void Shoot() asm("HeadShooterMonkeyState_Shoot");
     void Regrow() asm("HeadShooterMonkeyState_Regrow");
 };
+/* Lets out a bad dog every two seconds, three kinds in turn. */
+struct EnemySpawner : EntityBase {
+    Point at; u16 wait, p22; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */
+    EnemySpawner(SpawnDef *s);
+    void Tick() asm("EnemySpawnerTickCallback");
+};
+/* Flies past along a path. */
+struct PathHazard : Entity {
+    Point home; Point *points; s16 count, along; u8 dropped, p10D[3]; s32 voice; /* 100, 104, 108, 10C, 110 */
+    PathHazard(SpawnDef *s);
+    ~PathHazard();
+    void Tick() asm("SoundEmitterIdleTickCallback");
+    void Follow() asm("EntityPathFollowerWithTriggerZone");
+};
 struct PokeMonkey : Enemy {
     u8 phase, looks;                        /* 110 */
     PokeMonkey(SpawnDef *s);
-    ~PokeMonkey();
     void WaitTick() asm("ConditionalCollectibleTick");
     s32 OnLookEvent(u16 ev, s32 arg, Entity *from) asm("PokeMonkey_OnLookEvent");
     void Idle() asm("PokeMonkeyState_Idle");
@@ -180,11 +188,15 @@ struct PokeMonkey : Enemy {
     void Poke() asm("PokeMonkeyState_Poke");
     void StartTick() asm("PokeMonkey_WaitToPoke");
 };
+struct TimedMine : Enemy {
+    u8 phase;                               /* 110 */
+    TimedMine(SpawnDef *s);
+    void WaitTick() asm("PokeMonkey_WaitToPoke");
+};
 /* Leaves its ball flying when it dies. */
 struct EatMonkey : Enemy {
     u8 laps, left; u16 wait;                /* 110, 112 */
     EatMonkey(SpawnDef *s);
-    ~EatMonkey();
     void EatTick() asm("EatMonkey_EatTick");
     void WaitTick() asm("EatMonkey_WaitTick");
     s32 OnEatEvent(u16 ev, s32 arg, Entity *from) asm("EatMonkey_OnEatEvent");
@@ -198,7 +210,6 @@ struct EatMonkey : Enemy {
 struct ThrownBall : Entity {
     u8 step;                                /* 100: in a table of offsets */
     ThrownBall(s16 px, s16 py);
-    ~ThrownBall();
     void Follow() asm("ThrownBall_Follow");
 };
 /* Drops something, then sends a shot out to each side of it. */
@@ -208,26 +219,5 @@ struct HoverRobot : Enemy {
     ~HoverRobot();
     void Tick() asm("CollectibleTickWithSoundPanning");
     s32 OnShootEvent(u16 ev, s32 arg, Entity *from) asm("HoverRobot_OnShootEvent");
-};
-struct TimedMine : Enemy {
-    u8 phase;                               /* 110 */
-    TimedMine(SpawnDef *s);
-    ~TimedMine();
-    void WaitTick() asm("PokeMonkey_WaitToPoke");
-};
-/* Flies past along a path. */
-struct PathHazard : Entity {
-    Point home; Point *points; s16 count, along; u8 dropped, p10D[3]; s32 voice; /* 100, 104, 108, 10C, 110 */
-    PathHazard(SpawnDef *s);
-    ~PathHazard();
-    void Tick() asm("SoundEmitterIdleTickCallback");
-    void Follow() asm("EntityPathFollowerWithTriggerZone");
-};
-/* Lets out a bad dog every two seconds, three kinds in turn. */
-struct EnemySpawner : EntityBase {
-    Point at; u16 wait, p22; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */
-    EnemySpawner(SpawnDef *s);
-    ~EnemySpawner();
-    void Tick() asm("EnemySpawnerTickCallback");
 };
 #endif

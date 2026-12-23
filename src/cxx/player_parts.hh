@@ -6,6 +6,16 @@
 #define PLAYER_PARTS_HH
 #include "effects.hh"
 
+/* The part of a climbing pole that is drawn in front of the player. */
+struct PoleFront : Entity {
+    Player *player;                         /* 100 */
+    PoleFront(Player *p);
+    void Tick() asm("PoleFront_Tick");
+    void ShowFrame(s16 f) { if (frame != f) SetFrame(f); }
+    void SetGhost(u8 v) { ctx->ghost = v; }
+};
+/* What is left of the body when the head flies off. */
+struct LeftBody : Entity { LeftBody(s16 px, s16 py, u8 left, s32 scale); };
 /* The halo over the player's head, which saves them once. */
 struct Halo : EntityBase {
     Entity *owner; s16 x, y; Star *star;    /* 1C, 20, 24 */
@@ -15,25 +25,15 @@ struct Halo : EntityBase {
     void Follow() asm("Halo_Follow");
     void Place() asm("FinnRenderCallback_ProjectToScreen");
     void Flush() asm("FinnDispatchGsEventOnFlag");
-    void StartFall() asm("SetFinnPointerSmallFlag");
-    void StartStar() asm("ArmFinnPointerTargetTimer");
-    Star *GetStar() asm("GetFinnPointerTarget");
-};
-/* The part of a climbing pole that is drawn in front of the player. */
-struct PoleFront : Entity {
-    Player *player;                         /* 100 */
-    PoleFront(Player *p);
-    ~PoleFront();
-    void Tick() asm("PoleFront_Tick");
-    void ShowFrame(s16 f) { if (frame != f) SetFrame(f); }
-    void SetGhost(u8 v) { ctx->ghost = v; }
+    Star *GetStar() { return star; }
+    void StartStar() { star->Start(); }
+    void StartFall() { done = 1; }
 };
 /* The Yellow Bird, which flies behind the player's head until it is needed. */
 struct PlayerBird : Entity {
     Player *owner; s32 vx, vy;              /* 100, 104, 108 */
     u8 still, show, shown, quiet;           /* 10C: still = frames without moving */
     PlayerBird(Player *p);
-    ~PlayerBird();
     void Near() asm("PlayerBird_Near");
     void Chase() asm("EntityTick_FollowPlayerWithInterpolation");
     void Rest() asm("PlayerBird_Rest");

@@ -17,7 +17,7 @@ s32 CdRead(s32 sectors, void *to, s32 mode);
 s32 CdReadSync(s32 mode, u8 *result);
 s32 CdReadFile(char *name, void *to, s32 size);
 
-void func_80038B98() { }
+void Cd_Unused() { }
 s32 CdBLB_ReadSectors(u16 sector, u16 count, void *to) {
     CdLoc at;
     CdIntToPos(archiveStart + sector, &at);

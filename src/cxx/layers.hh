@@ -13,7 +13,6 @@ struct BigGrid : Drawable {
     DrOffset reset[2], move[2]; Point seen[2];
     DrMode *first[2]; Sprt16 *last[2];      /* 58, 60 */
     TileInfo *tiles; u16 *map; Color *colors; Rect area; s16 wrapW, wrapH; u8 blend; /* 68 .. 80 */
-    HEAP_DELETE
     BigGrid(Color *c, s16 z, TileInfo *t, u16 *m, Rect r, s16 w, s16 h, u8 f);
     ~BigGrid();
     void Draw() asm("RenderTilemapLayerWithScroll");
@@ -27,7 +26,6 @@ struct MidGrid : Drawable {
     DrMode *modes[2]; Sprt16 *sprites[2];   /* 10, 18 */
     DrOffset reset[2], move[2]; DrMode *first[2]; Sprt16 *last[2]; /* 50, 58 */
     Rect area; Color *colors; u8 wrapX, wrapY; /* 60 .. 6C */
-    HEAP_DELETE
     MidGrid(Color *c, s16 z, TileInfo *t, u16 *m, Rect r, s16 count, u8 wx, u8 wy, u8 f);
     ~MidGrid();
     void Queue();
@@ -38,7 +36,6 @@ struct Chain { DrMode *head; void *tail; };
 struct SmallGrid : Drawable {
     Sprt16 *sprites[2]; DrMode *modes[2];   /* 10, 18 */
     DrOffset reset[2], move[2], wrapped[2]; Chain *chains[2]; Rect area; Color *colors; s16 wrapW, wrapH; /* 68 .. 7E */
-    HEAP_DELETE
     SmallGrid(Color *c, s16 z, TileInfo *t, u16 *m, Rect r, s16 count, s16 w, s16 h, u8 f);
     ~SmallGrid();
     void Draw() asm("RenderTilemapWithWrapAround");

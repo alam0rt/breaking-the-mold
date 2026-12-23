@@ -1,19 +1,5 @@
 /*
  * The Finn level: the car, its driver sprite and its death.
- *
- * @symbol __6EntityUisssUc             InitEntitySprite
- * @symbol __6EntityPUisss              InitEntityWithSprite
- * @symbol _._6Entity                   DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
- * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __11FallingDropss            FallingDrop_Init
- * @symbol _vt.4Finn                    D_80011E14
- * @symbol __4FinnP3Padss               CreateFinnPlayerEntity
- * @symbol _._4Finn                     FinnDestroyWithSoundCleanup
- * @const FinnState_Spawn      D_800A601C
- * @const FinnSetActiveState   D_800A6024
- * @const FinnSetTurnState     D_800A602C
- * @const FinnSetInitState     D_800A6034
  */
 #include "vehicle.hh"
 #include "asset_names.hh"
@@ -21,6 +7,7 @@
 #include "shot.hh"
 #include "pad.hh"
 #include "cues.hh"
+#include "effects.hh"
 
 
 u32 finnSprites[] asm("D_8009CAEC") = {

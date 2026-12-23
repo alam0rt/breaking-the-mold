@@ -7,11 +7,6 @@
 #include "game.hh"
 #include "Game/asset_ids.h"
 
-/* Every file from the HUD on has its own copy of this string (the secret ending's
-   movie) before its constants. An inline function in a shared header leaves one
-   behind even where nothing calls it. The body is a guess; only the string shows. */
-static inline const char *SecretEndingMovie() { return "END2"; }
-
 /* One sprite for each of the sixteen directions. */
 #define GLIDE_HEADINGS \
     SPR_SUB_TRAVEL_01, SPR_SUB_TRAVEL_02, SPR_SUB_TRAVEL_03, SPR_SUB_TRAVEL_04, \

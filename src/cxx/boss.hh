@@ -11,11 +11,92 @@ static inline void BossBeaten(GameState *gs, u8 level) {
     gs->bonusLevel = 1;
     gs->bonusTarget = level;
 }
+/* The smoke that rises from the Mage's body. */
+struct DeathSmoke : Entity {
+    u8 done, p101[3];                       /* 100 */
+    DeathSmoke(Point pos);
+    void Tick() asm("DeathSmoke_Tick");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DeathSmoke_OnEvent");
+    void MovePath() asm("ApplyAnimationPositionOffsets");
+};
+
+/* The bubble round the Mage. */
+struct Shield : Entity {
+    u8 off, glow;                           /* 100 */
+    Shield(s16 px, s16 py);
+    void Tick() asm("BackgroundSparkleFadeTickCallback");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("BackgroundSparkleContactEventHandler");
+    void Show() asm("SetEntityAnimationState");
+    void Hide() asm("InitBackgroundSparkleRevealState");
+    void Glow() asm("StartBackgroundSparkleFade");
+    /* The same as Show and Hide, for functions that have them inline. */
+    void Appear() {
+        ctx->visible = 1;
+        off = 0;
+        SetLoops(1);
+        SetLoopByCue(CUE_LOOP_START);
+        SetLastByCue(CUE_LOOP_END);
+        SetFrame(0);
+    }
+    void Vanish() {
+        off = 1;
+        SetLastFrame(-1);
+        SetFrameByCue(CUE_LOOP_END);
+    }
+};
+/* The Monkey Mage's lightning staff. */
+struct Staff : Entity {
+    u8 count, gone, timer, p103; Entity *skull; /* 100 */
+    s16 homeX, homeY; u8 fading, harm, p10E[2]; /* 108 */
+    Staff(s16 px, s16 py);
+    void MovePath() asm("ApplyAnimationPositionOffsets");
+    void Tick() asm("EntityTickWithReadyCheck");
+    void TimerTick() asm("EntityTickWithTimer");
+    void LightTick() asm("MonkeyMageLightningLightTickCallback");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandler");
+    s32 OnCountEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithCounter");
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithComplete");
+    void Idle() asm("MonkeyMageLightningState_Idle");
+    void Attack() asm("MonkeyMageLightningState_Attack");
+    void AttackWait() asm("MonkeyMageLightningState_AttackWait");
+    void Light() asm("MonkeyMageLightningState_Light");
+    void Resume() asm("MonkeyMageLightningState_AttackResume");
+    void Hit() asm("MonkeyMageLightningState_Hit");
+    void GoHome() {
+        SetSize(0x10000);
+        x = homeX;
+        y = homeY;
+    }
+};
+struct MonkeyMage : Enemy {
+    u8 loops, touchHarm, open, p113;        /* 110 */
+    Entity *skulls[6], *held; Staff *staff; Shield *shield; /* 114, 12C */
+    u8 falls, step, steps, p13B; Point *path; /* 138 */
+    u8 level, p141[3]; s32 voice;           /* 140 */
+    MonkeyMage(SpawnDef *s);
+    ~MonkeyMage();
+    void Tick() asm("MonkeyMageTickCallback");
+    void TimerTick() asm("EntityTickWithShortTimer");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandler");
+    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageIdleEventHandler");
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandlerWithComplete");
+    void Follow() asm("EntityFollowPathTick");
+    void Idle() asm("MonkeyMageState_Idle");
+    void Attack() asm("MonkeyMageState_Attack");
+    void Hit() asm("MonkeyMageState_Hit");
+    void Recover() asm("MonkeyMageState_HitRecover");
+    void Dying() asm("MonkeyMageState_Die");
+    void Gone() asm("MonkeyMageState_DeathWait");
+    void FallFront() asm("MonkeyMageState_FallFront");
+    void FallBack() asm("MonkeyMageState_FallBack");
+    void Beaten() asm("MonkeyMageState_DeathEnd");
+    void StopVoice() asm("EntityStopSound");
+    void TakeSkull() asm("MonkeyMage_TakeSkull");
+};
 /* The row of hearts for the boss. */
 struct BossBar : Entity {
     u8 shown;                               /* 100 */
     BossBar(u32 sprite, s16 dy);
-    ~BossBar();
     void Tick() asm("BossHPBarTickCallback");
 };
 
@@ -49,7 +130,6 @@ struct ShrineyGuard : Enemy {
     u8 level, loops, wait, stun, rolls, open, p116[2]; /* 110 */
     s32 speed; u8 steps;                    /* 118 */
     ShrineyGuard(SpawnDef *s);
-    ~ShrineyGuard();
     void Tick() asm("EnemyUpdateWithCollisionAndDeath");
     void IdleTick() asm("ShrineyGuardIdleTickCallback");
     void StunTick() asm("ShrineyGuardStunTickCallback");
@@ -67,11 +147,6 @@ struct ShrineyGuard : Enemy {
     void Hurt() asm("ShrineyGuardStartLoopingAttackState");
     void Dying() asm("ShrineyGuardDeathState");
     void Beaten() asm("ShrineyGuardDeathCallback");
-    void LoseHeart() {
-        g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) SetState((TickFn)&ShrineyGuard::Dying);
-        else SetState((TickFn)&ShrineyGuard::Hurt);
-    }
 };
 struct JoeHeadJoe : Enemy {
     u8 level, p111; u16 wait;               /* 110 */
@@ -93,15 +168,12 @@ struct JoeHeadJoe : Enemy {
     void Beaten() asm("JoeHeadJoe_Beaten");
     void IdleVoiceOver() asm("JoeHeadJoeClearVoice");
     void WalkVoiceOver() asm("JoeHeadJoeClearVoiceAlt");
-    void LoseHeart() {
-        turn = 0;
-        g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) SetState((TickFn)&JoeHeadJoe::Dying);
-        else SetState((TickFn)&JoeHeadJoe::Hit);
-    }
     void Turn() asm("JoeHeadJoeState_Turn");
+    u8 TurnToPlayer() asm("JoeHeadJoeCheckPlayerInAttackRange");
 };
 /* Klogg stands on nothing, and is not an Enemy. */
+/* One throw of Klogg's: what each hand throws, and where he goes next. */
+struct KloggMove { u8 left, right, place; };
 struct Klogg : Entity {
     SpawnDef *spawn; u16 timer; u8 level, move; /* 100 */
     s32 velX; u8 stage, p10D[3];            /* 108 */
@@ -121,107 +193,5 @@ struct Klogg : Entity {
     void Dying() asm("KloggDefeatState");
     void Beaten() asm("Klogg_Beaten");
     void Burst(s16 dx, s16 dy) asm("SpawnParticleAndMenuEntity");
-};
-
-/* The Monkey Mage's lightning staff. */
-struct Staff : Entity {
-    u8 count, gone, timer, p103; Entity *skull; /* 100 */
-    s16 homeX, homeY; u8 fading, harm, p10E[2]; /* 108 */
-    Staff(s16 px, s16 py);
-    ~Staff();
-    void MovePath() asm("ApplyAnimationPositionOffsets");
-    void Tick() asm("EntityTickWithReadyCheck");
-    void TimerTick() asm("EntityTickWithTimer");
-    void LightTick() asm("MonkeyMageLightningLightTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandler");
-    s32 OnCountEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithCounter");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithComplete");
-    void Idle() asm("MonkeyMageLightningState_Idle");
-    void Attack() asm("MonkeyMageLightningState_Attack");
-    void AttackWait() asm("MonkeyMageLightningState_AttackWait");
-    void Light() asm("MonkeyMageLightningState_Light");
-    void Resume() asm("MonkeyMageLightningState_AttackResume");
-    void Hit() asm("MonkeyMageLightningState_Hit");
-    void GoHome() {
-        SetSize(0x10000);
-        x = homeX;
-        y = homeY;
-    }
-};
-/* The bubble round the Mage. */
-struct Shield : Entity {
-    u8 off, glow;                           /* 100 */
-    Shield(s16 px, s16 py);
-    ~Shield();
-    void Tick() asm("BackgroundSparkleFadeTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("BackgroundSparkleContactEventHandler");
-    void Show() asm("SetEntityAnimationState");
-    void Hide() asm("InitBackgroundSparkleRevealState");
-    void Glow() asm("StartBackgroundSparkleFade");
-    /* The same as Show and Hide, for functions that have them inline. */
-    void Appear() {
-        ctx->visible = 1;
-        off = 0;
-        SetLoops(1);
-        SetLoopByCue(CUE_LOOP_START);
-        SetLastByCue(CUE_LOOP_END);
-        SetFrame(0);
-    }
-    void Vanish() {
-        off = 1;
-        SetLastFrame(-1);
-        SetFrameByCue(CUE_LOOP_END);
-    }
-};
-struct MonkeyMage : Enemy {
-    u8 loops, touchHarm, open, p113;        /* 110 */
-    Entity *skulls[6], *held; Staff *staff; Shield *shield; /* 114, 12C */
-    u8 falls, step, steps, p13B; Point *path; /* 138 */
-    u8 level, p141[3]; s32 voice;           /* 140 */
-    MonkeyMage(SpawnDef *s);
-    ~MonkeyMage();
-    void Tick() asm("MonkeyMageTickCallback");
-    void TimerTick() asm("EntityTickWithShortTimer");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandler");
-    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageIdleEventHandler");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandlerWithComplete");
-    void Follow() asm("EntityFollowPathTick");
-    void Idle() asm("MonkeyMageState_Idle");
-    void Attack() asm("MonkeyMageState_Attack");
-    void Hit() asm("MonkeyMageState_Hit");
-    void Recover() asm("MonkeyMageState_HitRecover");
-    void Dying() asm("MonkeyMageState_Die");
-    void Gone() asm("MonkeyMageState_DeathWait");
-    void FallFront() asm("MonkeyMageState_FallFront");
-    void FallBack() asm("MonkeyMageState_FallBack");
-    void Beaten() asm("MonkeyMageState_DeathEnd");
-    void StopVoice() asm("EntityStopSound");
-    void TakeSkull() asm("MonkeyMage_TakeSkull");
-    s16 NumSkulls() { return 6; }
-    void LoseHeart() {
-        g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) {
-            SetState((TickFn)&MonkeyMage::Dying);
-            staff->Send(EV_TAKE, 0, this);
-        } else {
-            SetState((TickFn)&MonkeyMage::Hit);
-            staff->Send(EV_STOMPED, 0, this);
-        }
-    }
-    void CloseShield() {
-        if (open) {
-            shield->Appear();
-            open = 0;
-        }
-    }
-};
-/* The smoke that rises from the Mage's body. */
-struct DeathSmoke : Entity {
-    u8 done, p101[3];                       /* 100 */
-    DeathSmoke(Point pos);
-    ~DeathSmoke();
-    void Tick() asm("DeathSmoke_Tick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DeathSmoke_OnEvent");
-    void MovePath() asm("ApplyAnimationPositionOffsets");
 };
 #endif

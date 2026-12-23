@@ -130,7 +130,7 @@ void Entity::SetOnExit(TickFn fn) {
 
 void ScreenSprite::Tick() {
     if (--timer == 0) {
-        if (!frames[++frame].texture) {
+        if (!frames[++frame].shapes) {
             if (event) (this->*event)(2, 0, (Entity *)this);
             frame = 0;
         }

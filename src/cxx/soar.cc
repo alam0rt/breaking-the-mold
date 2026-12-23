@@ -1,39 +1,13 @@
 /*
  * The Soar level: the auto-running player on the ground and in the air, its
  * launch sequence and its death.
- *
- * @symbol __6EntityUisssUc             InitEntitySprite
- * @symbol __6EntityPUisss              InitEntityWithSprite
- * @symbol _._6Entity                   DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
- * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
- * @symbol __11FadeOverlay              CreateFadeOverlayEntity
- * @symbol _vt.10SoarLaunch             D_80011D74
- * @symbol __10SoarLaunchss             InitEntity_FinnSpawnCountdown
- * @symbol _._10SoarLaunch              RunnDestroyCallback_Vtable0x80011d74
- * @symbol _vt.9SoarDeath               D_80011D54
- * @symbol __9SoarDeathss               InitEntity_FinnScaledSprite
- * @symbol _._9SoarDeath                RunnDestroyCallback_Vtable0x80011d54
- * @symbol _vt.4Soar                    D_80011D34
- * @symbol __4SoarP3Padss               CreateSoarPlayerEntity
- * @symbol _._4Soar                     EntityDestructor_WithSPUVoiceStopAt10c
- * @const PlatformState_SetBounceAndHideSprite  D_800A5FA4
- * @const EntityEnterAnimatedIdleState          D_800A5FAC
- * @const SoarStateInit_BeginFlightMode         D_800A5FB4
- * @const RunnEntityDamageEffect                D_800A5FBC
- * @const PlatformStateInit_IdleNoGravity       D_800A5FC4
- * @const RunnState_DeathAdvanceLevel           D_800A5FCC
- * @const PlatformStateInit_BounceWithGravity   D_800A5FD4
- * @const PlatformStateInit_LandFromFlight      D_800A5FDC
- * @const PlatformState_StopSound               D_800A5FE4
- * @const PlatformState_EnablePlayerInput       D_800A5FEC
  */
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
 #include "cues.hh"
+#include "effects.hh"
 
 
 u32 soarSprites[] asm("D_8009CABC") = {

@@ -65,7 +65,7 @@ INCLUDE_ASM("build/cxx", SetEntityFacingDirection); /* src/cxx/entity_basics.cc 
 
 /* Vertical flip counterpart to SetEntityFacingDirection (touches flipY at
  * +0x75). dir==2 toggles. Likely real name: SetEntityFlipY. */
-INCLUDE_ASM("build/cxx", func_8001AAE4); /* src/cxx/entity_basics.cc */
+INCLUDE_ASM("build/cxx", Entity_SetFlipY); /* src/cxx/entity_basics.cc */
 
 /* True background-layer parallax: positions a layer entity by scaling
  * camera_x/y by the entity's parallax scale at +0x60/+0x64 - this is the
@@ -76,7 +76,7 @@ INCLUDE_ASM("build/cxx", Placed_Place); /* src/cxx/entity_anim.cc */
  * entity-vtable texture-upload slot for objects that need to participate
  * in the texture pass without actually uploading anything (invisible
  * logic entities, mute emitters, etc.). */
-INCLUDE_ASM("build/cxx", func_8001B344); /* src/cxx/entity_basics.cc */
+INCLUDE_ASM("build/cxx", Placed_Flush); /* src/cxx/entity_basics.cc */
 
 /* AABB-vs-point hit test on the entity's current on-screen bounds.
  * Used by pickup gating, trigger zones, projectile-vs-target tests. */

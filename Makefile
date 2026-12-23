@@ -198,7 +198,7 @@ BIN_SRCS := $(shell find assets -name '*.bin' 2>/dev/null)
 # Object files - paths must match what splat generates in the linker script
 # splat outputs: build/asm/file.o (build_path + source path with .s -> .o)
 # Files that are C++ from end to end; they have no .c file.
-CXX_UNITS := glide soar runn finn
+CXX_UNITS := glide soar runn finn platforms objects shots hud pickups effects enemies bosses clayball menu player pad gamestate main
 CXX_OBJS := $(addprefix $(BUILD_DIR)/src/,$(addsuffix .o,$(CXX_UNITS)))
 C_OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o)
 S_OBJS := $(S_SRCS:%.s=$(BUILD_DIR)/%.o)
@@ -472,12 +472,12 @@ $(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
 	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.maspsx.s=.cc1.s) > $@ </dev/null
 
 .PRECIOUS: $(BUILD_DIR)/cxx/%.maspsx.s
-$(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py
+$(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py tools/cxx_symbols.txt
 	@mkdir -p $(dir $@)
 	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< --whole > $(BUILD_DIR)/cxx/$*.s
 	@$(AS) $(ASFLAGS) -O1 -o $@ $(BUILD_DIR)/cxx/$*.s
 
-$(BUILD_DIR)/cxx/%.stamp: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py
+$(BUILD_DIR)/cxx/%.stamp: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_functions.py tools/cxx_symbols.txt
 	@$(PYTHON) tools/cxx_functions.py $(SRC_DIR)/cxx/$*.cc $< $(BUILD_DIR)/cxx
 	@touch $@
 

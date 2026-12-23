@@ -14,7 +14,7 @@ the right place with INCLUDE_ASM("build/cxx", Func).
 Comment lines in the source tell it how compiler names map to project symbols:
 
   @symbol <compiler name> <symbol>
-      Rename a mangled name. A destructor is _._<len><Class> and a vtable is
+      Rename a mangled name that tools/cxx_symbols.txt does not have. A destructor is _._<len><Class> and a vtable is
       _vt.<len><Class>, e.g. "@symbol _vt.6Entity g_EntityVtable_Destroyed".
   @const <function> <symbol>
       Point a pooled &Class::Method literal ($LCn) at the existing small-data
@@ -35,6 +35,8 @@ import os
 import re
 import struct
 import sys
+
+import cxx_symbols
 
 ROM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bin/SLES_010.90')
 TABLE = r'^\s*\.section\s+\.rodata\s*\n(?:\s*\.align\s+\d+\s*\n|\s*\n)*(\$L\w+):\s*\n((?:\s*\.word\s+\$L\w+[ \t]*\n|[ \t]*\n)+)\s*\.text[ \t]*$'
@@ -82,10 +84,10 @@ def main():
     check_notes(source, src)
     consts = dict(re.findall(r'@const\s+(\S+)\s+(\w+)', src))
     switches = re.findall(r'@switch\s+(\S+)\s+(\w+)', src)
-    symbols = dict(re.findall(r'@symbol\s+(\S+)\s+(\w+)', src))
+    symbols = cxx_symbols.names(os.path.basename(source)[:-3])
+    symbols.update(re.findall(r'@symbol\s+(\S+)\s+(\w+)', src))
     text = open(asm_path).read()
-    for old in sorted(symbols, key=len, reverse=True):
-        text = re.sub(rf'(?<![\w.$]){re.escape(old)}(?![\w.$])', symbols[old], text)
+    text = re.sub(r'(?<![\w.$])[\w.$]+(?![\w.$])', lambda m: symbols.get(m[0], m[0]), text)
 
     literals = {}
     pattern = r'^(\$LC\d+):\s*\n\s*\.(?:half|short)\s+0\s*\n\s*\.(?:half|short)\s+(?:-1|65535|0xffff)\s*\n\s*\.word\s+(\S+)'
@@ -98,7 +100,8 @@ def main():
         # cc1plus gives the size of each extern variable, which makes GNU as reach
         # small ones through $gp. The ROM does that only within the defining file.
         text = re.sub(r'^\s*\.extern\s.*\n', '', text, flags=re.M)
-        sys.stdout.write(text)
+        # The original assembler filled each file's sections up to a word.
+        sys.stdout.write(text + '\n\t.sdata\n\t.align\t2\n\t.data\n\t.align\t2\n')
         return
 
     # A function's only other literal, such as an initialised local table.

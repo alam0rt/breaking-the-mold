@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Run two builds of the port on the same demo and compare PSX RAM every frame.
 
-Usage: compare_runs.py OLD_BINARY NEW_BINARY [-f FRAMES] [-j JOBS] [LEVEL ...]
+Usage: compare_runs.py OLD_BINARY NEW_BINARY [-f FRAMES] [-j JOBS] [-s OLD_SYMBOL_ADDRS.txt] [LEVEL ...]
 
 A word may differ only if it is a pointer to the same symbol, at the same
 offset, in both programs. Anything else is a real difference, reported with
 its first frame and address. The builds should be windowless (configure with
 -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON), which also drops the frame delay.
+-s names functions renamed since OLD was built: two names of one ROM address, there
+and in symbol_addrs.txt, are the same symbol.
 Set SKULLMONKEYS_BLB and PORT_PSX_EXE as for a normal run.
 """
 import argparse
@@ -28,12 +30,12 @@ STALL = 10                                   # seconds
 
 class Symbols:
     """Names in a binary; setarch -R makes a PIE load at a fixed address."""
-    def __init__(self, path):
+    def __init__(self, path, same):
         table = {}
         for line in subprocess.run(['nm', path], capture_output=True, text=True, check=True).stdout.splitlines():
             m = re.fullmatch(r'([0-9a-f]+) \w (\S+)', line)
             if m:
-                table.setdefault(int(m[1], 16), set()).add(m[2])
+                table.setdefault(int(m[1], 16), set()).update(same.get(m[2], {m[2]}))
         self.addresses = sorted(table)
         self.names = [table[a] for a in self.addresses]
         header = open(path, 'rb').read(18)
@@ -135,8 +137,16 @@ def main():
     p.add_argument('-f', '--frames', type=int, default=400)
     p.add_argument('-j', '--jobs', type=int, default=4)
     p.add_argument('-n', '--limit', type=int, default=4, help='differences to print per level')
+    p.add_argument('-s', '--symbols', action='append', default=[], help='an older symbol_addrs.txt')
     o = p.parse_args()
-    symbols = [Symbols(o.old), Symbols(o.new)]
+    places, same = {}, {}
+    for path in o.symbols and o.symbols + [os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../symbol_addrs.txt')]:
+        for name, address in re.findall(r'^(\w+)\s*=\s*(0x[0-9A-Fa-f]+)', open(path).read(), re.M):
+            places.setdefault(int(address, 16), set()).add(name)
+    for names in places.values():
+        for name in names:
+            same[name] = names
+    symbols = [Symbols(o.old, same), Symbols(o.new, same)]
     good = 0
     levels = o.levels or range(1, 21)
     with ThreadPoolExecutor(o.jobs) as pool:

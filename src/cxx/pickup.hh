@@ -18,7 +18,6 @@ struct Pickup : Entity {
     Pickup(SpawnDef *d, u32 *images, u8 still);
     Pickup(s16 px, s16 py, u32 image, u8 flag);
     Pickup(s16 px, s16 py, u32 *images);
-    ~Pickup();
     void Setup(SpawnDef *d, u8 still) asm("InitPathFollowingDecorEntity");
     void Tick() asm("DecorEntityTickWithOffscreenCheck");
     void PlainTick() asm("EntityUpdateCallback");
@@ -49,65 +48,7 @@ struct Pickup : Entity {
 
 struct GreenBullet : Pickup {
     GreenBullet(SpawnDef *d);
-    ~GreenBullet();
     void Tick() asm("CollectibleGreenBulletsTickCallback");
-};
-/* One clayball. A hundred make an extra life. */
-struct ClayPickup : Pickup {
-    ClayPickup(SpawnDef *d);
-    ~ClayPickup();
-    void Tick() asm("CollectibleClaySingleTickCallback");
-};
-struct YellowBird : Pickup {
-    YellowBird(SpawnDef *d);
-    ~YellowBird();
-    void Tick() asm("CollectibleYellowBirdTickCallback");
-};
-struct ExtraLife : Pickup {
-    ExtraLife(SpawnDef *d);
-    ~ExtraLife();
-    void Tick() asm("CollectibleExtraLifeTickCallback");
-};
-struct PhoenixHand : Pickup {
-    PhoenixHand(SpawnDef *d);
-    ~PhoenixHand();
-    void Tick() asm("CollectiblePhoenixHandTickCallback");
-};
-struct Shrink : Pickup {
-    Shrink(SpawnDef *d);
-    ~Shrink();
-    void Tick() asm("CollectibleShrinkTickCallback");
-};
-struct Grow : Pickup {
-    Grow(SpawnDef *d);
-    ~Grow();
-    void Tick() asm("CollectibleGrowTickCallback");
-};
-struct Icon1970 : Pickup {
-    Icon1970(SpawnDef *d);
-    ~Icon1970();
-    void Tick() asm("Collectible1970IconTickCallback");
-};
-struct SwirlyQ : Pickup {
-    SwirlyQ(SpawnDef *d);
-    ~SwirlyQ();
-    void Tick() asm("CollectibleSwirlyQTickCallback");
-};
-struct SuperWillie : Pickup {
-    SuperWillie(SpawnDef *d);
-    ~SuperWillie();
-    void Tick() asm("CollectibleSuperWillieTickCallback");
-};
-struct UniverseEnema : Pickup {
-    UniverseEnema(SpawnDef *d);
-    ~UniverseEnema();
-    void Tick() asm("CollectibleUniverseEnemaTickCallback");
-};
-struct PhartHead : Pickup {
-    Pickup *body;                           /* 120 */
-    PhartHead(SpawnDef *d);
-    ~PhartHead();
-    void Tick() asm("CollectiblePhartHeadTickCallback");
 };
 /* Drawn as a ring instead of a sprite. */
 struct HaloPickup : Pickup {
@@ -116,49 +57,80 @@ struct HaloPickup : Pickup {
     ~HaloPickup();
     void Tick() asm("HaloPickup_Tick");
     void Place() asm("EntityRenderWithScaledPosition");
-    void Flush() asm("func_8002D978");
+    void Flush() asm("HaloPickup_Flush");
 };
-/* Waits a random time between blinks. */
-struct Hamster : Pickup {
-    u8 timer;                               /* 120 */
-    Hamster(SpawnDef *d);
-    ~Hamster();
-    void Tick() asm("CollectibleHamsterTickCallback");
-    void Blink() asm("DecorStartWithRandomTimer");
-    void Wait() asm("DecorSetRandomTimer");
+struct YellowBird : Pickup {
+    YellowBird(SpawnDef *d);
+    void Tick() asm("CollectibleYellowBirdTickCallback");
+};
+/* One clayball. A hundred make an extra life. */
+struct ClayPickup : Pickup {
+    ClayPickup(SpawnDef *d);
+    void Tick() asm("CollectibleClaySingleTickCallback");
 };
 /* Stands on the ground, and is already reached if the player last restarted
  * here. Armed again once the player has left it. */
 struct CheckpointFlag : Pickup {
     u8 reached, armed;                      /* 120 */
     CheckpointFlag(SpawnDef *d);
-    ~CheckpointFlag();
     void Tick() asm("CheckpointFlag_Tick");
     void Unchecked() asm("CheckpointFlagState_Unchecked");
     void Checked() asm("CheckpointFlagState_Checked");
     void CheckFirst() asm("CheckpointFlagState_CheckFirst");
     void CheckAgain() asm("CheckpointFlagState_CheckAgain");
 };
+struct ExtraLife : Pickup {
+    ExtraLife(SpawnDef *d);
+    void Tick() asm("CollectibleExtraLifeTickCallback");
+};
+struct PhoenixHand : Pickup {
+    PhoenixHand(SpawnDef *d);
+    void Tick() asm("CollectiblePhoenixHandTickCallback");
+};
+struct PhartHead : Pickup {
+    Pickup *body;                           /* 120 */
+    PhartHead(SpawnDef *d);
+    void Tick() asm("CollectiblePhartHeadTickCallback");
+};
+struct UniverseEnema : Pickup {
+    UniverseEnema(SpawnDef *d);
+    void Tick() asm("CollectibleUniverseEnemaTickCallback");
+};
+struct Shrink : Pickup {
+    Shrink(SpawnDef *d);
+    void Tick() asm("CollectibleShrinkTickCallback");
+};
+struct Grow : Pickup {
+    Grow(SpawnDef *d);
+    void Tick() asm("CollectibleGrowTickCallback");
+};
+struct Icon1970 : Pickup {
+    Icon1970(SpawnDef *d);
+    void Tick() asm("Collectible1970IconTickCallback");
+};
+struct SwirlyQ : Pickup {
+    SwirlyQ(SpawnDef *d);
+    void Tick() asm("CollectibleSwirlyQTickCallback");
+};
+struct SuperWillie : Pickup {
+    SuperWillie(SpawnDef *d);
+    void Tick() asm("CollectibleSuperWillieTickCallback");
+};
+/* Waits a random time between blinks. */
+struct Hamster : Pickup {
+    u8 timer;                               /* 120 */
+    Hamster(SpawnDef *d);
+    void Tick() asm("CollectibleHamsterTickCallback");
+    void Blink() asm("DecorStartWithRandomTimer");
+    void Wait() asm("DecorSetRandomTimer");
+};
 /* Hurts to touch, but bursts when jumped on and leaves what its spawn record
  * names. */
 struct PresentBall : Pickup {
     PresentBall(SpawnDef *d);
-    ~PresentBall();
     void Tick() asm("DecorEntityTickWithCollision");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandler");
     s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandlerExt");
-    s32 BurstEvent(u16 ev, s32 arg, Entity *from) {
-        s32 result = TakeEvent(ev);
-        switch (ev) {
-        case EV_STOMPED:
-            SetState((TickFn)&PresentBall::Burst);
-            break;
-        case EV_ANIM_CUE:
-            if (arg == CUE_LET_GO) Open();
-            break;
-        }
-        return result;
-    }
     void Burst() asm("DecorPlaySoundAndAnimate");
     void Open() asm("SpawnEntityOrTriggerZone");
     void Vanish() asm("DecorEntityDestroyWithParticles");
@@ -166,7 +138,6 @@ struct PresentBall : Pickup {
 /* What a present ball holds by default: five clayballs. */
 struct FiveClay : Pickup {
     FiveClay(s16 px, s16 py);
-    ~FiveClay();
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FiveClay_OnEvent");
 };
 #endif

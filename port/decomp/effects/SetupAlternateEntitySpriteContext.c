@@ -35,7 +35,7 @@ extern u8 VT_ROPE_SEGMENTS[]  asm("D_80010B00");
 extern u8 VT_PATH_SEGMENTS[]  asm("D_80010AE8");
 extern u8 VT_DEPTH_FLUSH[]    asm("D_80010AD8");
 
-extern u32 D_8009B144[];      /* sprite-id table indexed by def record[0] */
+extern u32 pathSprites[] asm("D_8009B2D8");   /* looks 101 to 150; in effects.cc */
 
 void SetupAlternateEntitySpriteContext(Entity *e) {
     u8 *tail = (u8 *)e;
@@ -50,7 +50,7 @@ void SetupAlternateEntitySpriteContext(Entity *e) {
     u8 *c;
     s32 segs;
 
-    InitSpriteContextWrapper(&sc, D_8009B144[*(s32 *)(rec + 0)]);
+    InitSpriteContextWrapper(&sc, pathSprites[*(s32 *)(rec + 0) - 101]);
     src      = (u8 *)(uintptr_t)sc.frameData;
     roundedW = ((s32)sc.width + 3) & 0xFFFC;
     height   = (s16)sc.height;

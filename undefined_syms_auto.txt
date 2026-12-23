@@ -175,3 +175,17 @@ D_801FC400 = 0x801FC400;
 D_80011804 = 0x80011804;
 D_80011824 = 0x80011824;
 .L00000000_main = 0;
+/* Second names for small variables, for code that loads their full address: the
+   original assembler never took an address relative to $gp, and ours does. */
+passwordLengthCell = 0x800A6041;
+layoutCell = 0x800A6042;
+stereoStepsCell = 0x800A6048;
+secondEnding = 0x800A603C;
+debugIdCell = 0x800A5EC8;
+endingMovieCell = 0x800A608C;
+introCell = 0x800A6094;
+creditsCell = 0x800A609C;
+endingCell = 0x800A60A8;
+chosenCell = 0x800A6114;
+notChosenCell = 0x800A6118;
+newLineCell = 0x800A611C;

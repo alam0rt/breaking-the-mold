@@ -31,7 +31,7 @@ void PopSPUUploadBlock() {
         soundCount -= banks[bankCount].sounds;
     }
 }
-void func_8007C324() {
+void ForgetAllSounds() {
     soundCount = 0;
     bankCount = 0;
 }
@@ -40,8 +40,8 @@ void ShutdownSPUAndResetSoundState() {
     soundCount = 0;
     bankCount = 0;
 }
-void func_8007C35C() { }
-void func_8007C364() { }
+void Sound_Unused1() { }
+void Sound_Unused2() { }
 void SetGameMode(u8 n) { if (n < 7) variant = n; }
 s32 PlayGameSoundById(u16 number, s32 pan) {
     if (number < 201 || number > 228) return -1;

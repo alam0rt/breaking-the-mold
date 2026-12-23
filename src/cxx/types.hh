@@ -5,5 +5,11 @@ typedef signed char s8; typedef short s16; typedef int s32; typedef unsigned sho
 struct Rect { s16 l, t, r, b; };
 struct Point { s16 x, y; };
 struct Color { u8 r, g, b; };
-struct VramRect { s16 x, y, w, h; };
+struct VramRect {
+    s16 x, y, w, h;
+#ifdef __cplusplus
+    s32 X() { return x; }
+    s32 Y() { return y; }
+#endif
+};
 #endif

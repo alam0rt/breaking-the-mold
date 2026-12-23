@@ -11,21 +11,12 @@
 
 extern char DestroyEntity[];
 extern char DestroyEntityAndFreeMemory[];
-extern char EntityDestructor_DestroyAllChildEntities[];
 extern char EntityDestructor_FreeMultiAlloc[];
 extern char EntityDestructor_FreeResourceType2[];
 extern char EntityDestructor_FreeResourceType3[];
 extern char EntityDestructor_FreeWithChildRef[];
-extern char EntityDestructor_RemoveFromRenderList[];
 extern char EntityDestructor_Simple[];
 extern char EntityDestructor_Simple2[];
-extern char EntityDestructor_Type0[];
-extern char EntityDestructor_Type1[];
-extern char EntityDestructor_Type2[];
-extern char EntityDestructor_Type3[];
-extern char EntityDestructor_Type4[];
-extern char EntityDestructor_Type5[];
-extern char EntityDestructor_Type6_Simple[];
 extern char FreeResourceType4[];
 extern char FreeTextureResource[];
 extern char FreeWithCallback[];
@@ -34,21 +25,18 @@ extern char GameStateEmpty2[];
 extern char MenuEntityDestroyCallback[];
 extern char NopStub_800207d4[];
 extern char NopStub_800207dc[];
+extern char Placed_Flush[];
 extern char Placed_Place[];
 extern char RenderSpriteOrScaledQuad[];
 extern char RenderTilemapLayerWithScroll[];
 extern char RenderTilemapPrimitivesWithBounds[];
 extern char RenderTilemapWithWrapAround[];
 extern char SubmitPrimitiveBufferToGPU[];
-extern char TriggerFadeTransition[];
 extern char UpdateEntityRender[];
 extern char UpdateEntityScreenPosition[];
 extern char UploadEntityTextureIfDirty[];
 extern char World_Flush[];
 extern char func_80018D4C[];
-extern char func_8001B344[];
-extern char func_8002C794[];
-extern char func_8002C79C[];
 
 void *D_80010324[8] = {
     (void *)0x1000,
@@ -179,7 +167,7 @@ void *g_EntityVtable_PartialDestroy[8] = {
     0,
     (void *)Placed_Place,
     0,
-    (void *)func_8001B344
+    (void *)Placed_Flush
 };
 
 void *D_8001048C[8] = {
@@ -224,103 +212,4 @@ void *g_EntityVtable_LevelDestroy[8] = {
     (void *)GameStateEmpty2,
     0,
     (void *)GameStateEmpty1
-};
-
-void *D_8001050C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_DestroyAllChildEntities,
-    0,
-    (void *)func_8002C79C,
-    0,
-    (void *)func_8002C794
-};
-
-void *D_8001052C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_RemoveFromRenderList,
-    0,
-    (void *)func_8002C79C,
-    0,
-    (void *)TriggerFadeTransition
-};
-
-void *D_8001054C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type0,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_8001056C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type1,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_8001058C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type2,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_800105AC[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type3,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_800105CC[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type4,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_800105EC[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type5,
-    0,
-    (void *)UpdateEntityRender,
-    0,
-    (void *)UploadEntityTextureIfDirty
-};
-
-void *D_8001060C[8] = {
-    0,
-    0,
-    0,
-    (void *)EntityDestructor_Type6_Simple,
-    0,
-    (void *)func_8002C79C,
-    0,
-    (void *)func_8002C794
 };

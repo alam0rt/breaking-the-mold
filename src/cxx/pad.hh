@@ -17,4 +17,17 @@
 #define PADR2     0x0002
 #define PADselect 0x0100
 #define PADstart  0x0800
+#include "types.hh"
+
+/* A recording: which buttons, for how many frames. */
+struct PadStep { u16 buttons, frames; };
+struct Pad {
+    u16 held, pressed; u8 recording, playing, p06[2];
+    u16 *count; PadStep *steps; u16 index, timer; /* 08, 0C, 10, 12 */
+    Pad();
+    void Update(u16 now) asm("UpdateInputState");
+    void SetRecording(void *where) asm("InitEntityDataPointers");
+    void Record(u8 on) asm("EnableDemoRecordingMode");
+    void Play(u8 on) asm("EnableDemoPlaybackMode");
+};
 #endif

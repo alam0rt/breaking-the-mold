@@ -3,6 +3,14 @@
 
 #include "cues.hh"
 #include "hud_groups.hh"
+#include "hud.hh"
+#include "events.hh"
+
+/* Tell the HUD which counter changed. */
+static inline void NotifyHUD(s32 counter) {
+    Hud *hud = g_pGameState->hud;
+    if (hud) hud->Send(EV_COUNTER, counter, 0);
+}
 
 /* Only the counter bytes cross this boundary. Each target supplies NotifyHUD
  * and PlaySoundEffect; the PC never needs the PSX entity or member-pointer ABI.

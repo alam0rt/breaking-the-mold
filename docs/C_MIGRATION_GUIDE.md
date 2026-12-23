@@ -133,7 +133,7 @@ Splat generates a C file like this:
 #include "common.h"
 
 INCLUDE_ASM("asm/nonmatchings/game", func_800131F0);
-INCLUDE_ASM("asm/nonmatchings/game", func_80013240);
+INCLUDE_ASM("asm/nonmatchings/game", Screen_Init);
 // ... more functions
 ```
 

@@ -1,31 +1,44 @@
 /*
- * Starting up, and the loop that runs once a frame.
- *
- * @symbol __main main_8008E6E0
- * @symbol __9GameState InitEntityWithTableAndSprite
- * @symbol _._9GameState DestroyEntityAndFreeResources
- * @symbol _GLOBAL_.I.g_GameStateBase ConstructStaticGameState
- * @symbol _GLOBAL_.D.g_GameStateBase DestroyStaticGameState
+ * Starting up, the loop that runs once a frame, and the debug menu.
  */
 #include "game.hh"
-#include "pad.hh"
 #include "screen.hh"
 
-extern "C" {
+/* What the startup code sets up before main: 2 MB of memory and 16 KB of stack. */
+extern "C" { s32 _ramsize asm("D_800A60B0") = 0x200000, _stacksize asm("D_800A60B4") = 0x4000; }
+
 #ifdef TARGET_PC
 extern "C" GameState g_GameStateBase;
 #else
 GameState g_GameStateBase;
 #endif
+/* The debug menu: where it is scrolled to, the chosen line, and what it lists. */
 u16 g_DebugMenuScrollTop = 0, g_DebugMenuCursor = 0;
-u8 g_TotalMenuItems = 0;
 u16 levelItems asm("D_800A60BC") = 0;
 u16 movieItems asm("D_800A60BE") = 0;
-Pad *g_pCurrentInputState = 0;
-extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
+u8 g_TotalMenuItems = 10;
+/* Room for 30 levels and films after the ten numbers. */
+char *g_DebugMenuItemNames[40] = {
+    "sub 01", "sub 02", "sub 03", "sub 04", "sub 05", "sub 06", "sub 07", "sub 08", "sub 09", "sub 10"
+};
+Pad *g_pCurrentInputState;
+char chosen[] = "> ", notChosen[] = "  ", newLine[] = "\n";
+#ifdef TARGET_PC
+#define chosenCell chosen
+#define notChosenCell notChosen
+#define newLineCell newLine
+#define endingCell "END2"
+#else
+/* The three above and the ending's name, by their full addresses. */
+extern char chosenCell[], notChosenCell[], newLineCell[], endingCell[];
+#endif
+extern "C" {
+extern Pad *pad1 asm("D_800A5964");
+extern Pad *pad2 asm("D_800A5968");
 extern "C" u16 g_GameFlags;
-extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
-extern "C" char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
+extern "C" char g_DebugMenuArrowStr[];
+extern "C" char g_DebugMenuIndentStr[];
+extern "C" char g_DebugMenuNewlineStr[];
 void FntPrint(char *fmt, ...);
 s32 strcmp(const char *a, const char *b);
 void SsUtReverbOn(void *heap);
@@ -59,7 +72,7 @@ int main() {
     g_GameStateBase.Start(pad1);
     LevelData *data = &g_pGameState->level;
     for (u8 i = 0; i < data->LevelCount(); i++) {
-        levelNames[i] = data->LevelName(i);
+        g_DebugMenuItemNames[10 + i] = data->LevelName(i);
         g_TotalMenuItems++;
         levelItems++;
     }
@@ -103,10 +116,10 @@ void ProcessDebugMenuInput() {
     u16 end = g_DebugMenuScrollTop + 20;
     if (end > g_TotalMenuItems) end = g_TotalMenuItems;
     for (u16 i = g_DebugMenuScrollTop; i < end; i++) {
-        if (i == g_DebugMenuCursor) FntPrint(g_DebugMenuArrowStr);
-        else FntPrint(g_DebugMenuIndentStr);
+        if (i == g_DebugMenuCursor) FntPrint(chosenCell);
+        else FntPrint(notChosenCell);
         FntPrint(g_DebugMenuItemNames[i]);
-        FntPrint(g_DebugMenuNewlineStr);
+        FntPrint(newLineCell);
     }
     if (!(g_pGameState->frame & 3)) {
         if (g_pCurrentInputState->held & PADLup) {
@@ -123,7 +136,7 @@ void ProcessDebugMenuInput() {
         u8 pick = cur;
         g_GameFlags &= ~0x80;
         if (cur >= levelItems + 10) {
-            if (strcmp(g_DebugMenuItemNames[cur], g_DebugMenuSentinelStr) == 0) return;
+            if (strcmp(g_DebugMenuItemNames[cur], endingCell) == 0) return;
             g_pGameState->level.SeekKind(1, (u8)(pick - 10) - (u8)levelItems);
             pick = 99;
         } else if (cur >= 10) {

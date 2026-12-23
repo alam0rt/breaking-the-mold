@@ -29,6 +29,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'))
+import cxx_symbols
+
 MEMBER_TYPEDEF = re.compile(r'typedef\s+([\w ]+?[\s*]+)\((\w+)::\*(\w+)\)\s*\(([^)]*)\)\s*;')
 CLASS = re.compile(r'\bstruct\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)\s*)?\{')
 VIRTUAL = re.compile(r'\bvirtual\s+(?:(~)\s*\w+\s*\(\s*\)|([\w]+[\s*&]+)(\w+)\s*\(([^)]*)\))')
@@ -120,6 +123,13 @@ def decode(sig):
     return args[1:]
 
 
+def decode_or_none(sig):
+    try:
+        return decode(sig)
+    except ValueError:
+        return None
+
+
 def ctype(code):
     if code[0] in 'PR':
         return ctype(code[1:]) + (' *' if code[0] == 'P' else ' &')
@@ -162,6 +172,7 @@ class Class:
         self.ctors = []          # signatures that have a body
         self.named = []          # (signature, C name) of constructors with asm("...")
         self.dtor = 'implicit'   # or 'declared', 'defined'
+        self.inline = set()      # methods with their body in the class
 
 
 def read_classes(code, classes, vtables, text):
@@ -173,6 +184,9 @@ def read_classes(code, classes, vtables, text):
             raise ValueError(f'{name} derives from {m[2]}, which has not been read yet')
         cls = classes[name] = Class(classes.get(m[2]))
         introduced = not cls.polymorphic
+        cls.inline = {f[1] for f in re.finditer(r'(\w+)\s*\([^(){};]*\)\s*(?=\{)', code[start:end])}
+        if 'HEAP_DELETE' in code[start:end] or re.search(r'operator\s+delete\b[^;{]*\{', code[start:end]):
+            cls.inline.add('__dl')
         extra = ''
         for v in VIRTUAL.finditer(code, start, end):
             cls.polymorphic = True
@@ -293,9 +307,38 @@ def translate(text, classes, vtables, space='', methods=None):
     return apply(text, edits)
 
 
-def bridges(symbols, classes, space, source):
-    """C++ after the namespace that ties host names to the C names."""
+def bridges(symbols, classes, space, source, noted, own):
+    """C++ after the namespace that ties host names to the C names.
+
+    noted: names from the source file itself, which have to make sense. Most of
+    the rest are about classes this file does not have. own: names of functions
+    that the file defines."""
     inside, aliases = [], []
+    known = {}
+    for old, name in symbols.items():
+        m = re.fullmatch(r'(?:_\._|(\w*?)__)(\d+)(\w+)', old)
+        cls = m and m[3][:int(m[2])]
+        if old not in noted and (not m or cls not in classes):
+            continue
+        if old not in noted and old not in own and (
+                classes[cls].dtor != 'declared' if old.startswith('_._') else
+                not m[1] and decode_or_none(m[3][int(m[2]):]) in classes[cls].ctors):
+            continue                                    # another file's to define
+        if m and m[1] and cls in classes and m[1] in classes[cls].inline:
+            if old in own:
+                try:
+                    args = decode(m[3][int(m[2]):])
+                except ValueError:
+                    continue
+                params = ', '.join([f'{cls} *self'] + [f'{ctype(a)} a{i}' for i, a in enumerate(args)])
+                values = ', '.join(f'a{i}' for i in range(len(args)))
+                call = f'{cls}::operator delete(a0, a1)' if m[1] == '__dl' else f'self->{m[1]}({values})'
+                if m[1] == '__dl':
+                    params = 'void *a0, u32 a1'
+                inside.append(f'extern "C" auto {name}({params}) {{ return {call}; }}')
+            continue
+        known[old] = name
+    symbols = known
     for cls, info in classes.items():
         for args, name in info.named:
             for c in ('C1', 'C2'):
@@ -368,32 +411,45 @@ def main():
     os.makedirs(out, exist_ok=True)
     names = sorted(os.listdir(src))
     headers = include_order(src, [n for n in names if n.endswith('.hh')])
-    shared, shared_methods = {}, {}
+    shared, shared_methods, inside = {}, {}, {}
+    includes = {n: re.findall(r'^#include "(\w+\.hh)"', open(os.path.join(src, n)).read(), re.M) for n in names if n.endswith(('.cc', '.hh'))}
+
+    def reach(name, seen):
+        for other in includes[name]:
+            if other in inside and other not in seen:
+                seen.add(other)
+                reach(other, seen)
+        return seen
     for name in headers + [n for n in names if n.endswith('.cc')]:
         path = os.path.abspath(os.path.join(src, name))
         text = open(path).read()
         if name.endswith('.hh'):
             # Header classes always store the vptr; PsxVt_<Class> is per file.
             try:
+                before = set(shared)
                 body = f'#line 1 "{path}"\n' + translate(text, shared, shared, methods=shared_methods)
+                inside[name] = set(shared) - before
             except ValueError as e:
                 sys.exit(f'{name}: {e}')
         else:
             used = re.findall(r'^#include "(\w+\.hh)"', text, re.M)
-            classes = copy.deepcopy(shared) if used else {}
-            symbols = dict(SYMBOL.findall(text))
+            seen = {c for h in reach(name, set()) for c in inside[h]}
+            classes = {c: k for c, k in copy.deepcopy(shared).items() if c in seen}
+            noted = dict(SYMBOL.findall(text))
+            symbols = {**cxx_symbols.names(name[:-3]), **noted}
+            own = set(cxx_symbols.load().get(name[:-3], {}))
             vtables = {re.sub(r'^_vt\.\d+', '', k): v for k, v in symbols.items() if k.startswith('_vt.')}
             space = 'tu_' + name[:-3]
             source_code[name] = blank(text)
             try:
                 main_text = translate(text, classes, vtables, space, dict(shared_methods) if used else {})
-                inside, aliases = bridges(symbols, classes, space, name)
+                bridge, aliases = bridges(symbols, classes, space, name, noted, own)
             except ValueError as e:
                 sys.exit(f'{name}: {e}')
             tables = [f'extern "C" char PsxVt_{c}[] asm("{vtables.get(c, "PsxVt_unmapped")}");'
                       for c, k in classes.items() if k.polymorphic]
             body = '\n'.join(['#include "psx_abi.hh"', *aliases, f'namespace {space} {{', *tables,
-                              f'#line 1 "{path}"', main_text, *inside, '}', ''])
+                              f'#line 1 "{path}"', main_text, *bridge, '}', ''])
         dest = os.path.join(out, name)
         if not os.path.exists(dest) or open(dest).read() != body:
             with open(dest, 'w') as f:

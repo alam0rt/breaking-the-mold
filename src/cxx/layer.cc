@@ -27,8 +27,6 @@ void memmove(void *d, void *s, s32 n);
 struct SlotFrame {
     Frame *frame; VramRect vram;            /* 00, 04 */
     u16 tpage; u8 u, v, owned, p11[3];      /* 0C .. 10 */
-    s32 VramX() { return vram.x; }
-    s32 VramY() { return vram.y; }
 };
 struct Slot {
     u32 id; SlotFrame *frames; Point size;  /* 00 .. 08 */
@@ -50,7 +48,7 @@ struct SlotTable {
     void LoadList(u32 *ids) asm("LoadSpriteHashArrayToVRAM");
     void FreeId(u32 id) asm("FreeLayerSlotByEntityPointer");
     void FreeList(u32 *ids) asm("FreeLayerSlotsByEntityList");
-    Slot *FindSlot(u32 id) asm("func_800194F4");
+    Slot *FindSlot(u32 id) asm("SlotTable_FindSlot");
 };
 extern "C" { SlotTable *spriteTable asm("D_800A595C"); }
 
@@ -95,7 +93,7 @@ void SlotTable::Load(u32 id) {
             s32 all = w;
             p->owned = g_pBlbHeapBase->TakeTexture(&p->vram, depth, w, f->box.b);
             if (p->owned) {
-                p->tpage = GetTPage(depth, 0, p->VramX() & ~0x3F, p->VramY() & ~0xFF);
+                p->tpage = GetTPage(depth, 0, p->vram.X() & ~0x3F, p->vram.Y() & ~0xFF);
                 if (depth == 0) p->u = (p->vram.x & 0x3F) << 2;
                 else if (depth == 1) p->u = (p->vram.x & 0x3F) << 1;
                 else p->u = p->vram.x & 0x3F;

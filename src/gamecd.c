@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("build/cxx", LoadGameAssetLocations); /* src/cxx/cd_music.cc */
 
-INCLUDE_ASM("build/cxx", func_80038B98); /* src/cxx/gamecd_basics.cc */
+INCLUDE_ASM("build/cxx", Cd_Unused); /* src/cxx/gamecd_basics.cc */
 
 /* Reads `num_sectors` raw sectors from the BLB asset table at
  * (BLB_BASE_SECTOR + sector_offset) into `buffer`. Used by the BLB

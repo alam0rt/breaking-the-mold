@@ -61,7 +61,7 @@ struct Screen {
     void InitRuns() asm("InitHeapFreeList");
     void FreeTexture(VramRect r) asm("FreeVRAMSlot");
     void SetMemory(u8 *start, u32 size) asm("InitHeapConfig");
-    void FillMemory(s32 fill) asm("func_80014928");
+    void FillMemory(s32 fill) asm("Screen_FillMemory");
     void FillFree(s32 fill) asm("ClearHeapBlocks");
     void InitSlots() asm("InitVRAMSlotArray");
     u8 FreeSlot() asm("FindFreeVRAMSlotEntry");

@@ -7,7 +7,7 @@ Usage: cxx_units.py UNIT...              compare each unit with the ROM
 A matching SHA1 does not say where the bytes came from: a vtable may be
 compiler output or a copy extracted from the ROM. This reads the link map and
 fails unless each unit's .text, .rodata, .data and .sdata come from its own
-object, that object was built from the .cc file, and the linked bytes are the
+object (sections that the object has none of are skipped), that object was built from the .cc file, and the linked bytes are the
 ROM's. Names defined twice would already have stopped the link.
 
 Progress counts each function once. "spliced" is C++ compiled per function and
@@ -40,6 +40,12 @@ def link_map():
     return placed
 
 
+def section_sizes(obj):
+    out = subprocess.run(['mipsel-unknown-linux-gnu-objdump', '-h', obj], cwd=ROOT,
+                         capture_output=True, text=True, check=True).stdout
+    return {m[1]: int(m[2], 16) for m in re.finditer(r'^\s*\d+ (\.\w+)\s+([0-9a-f]{8})', out, re.M)}
+
+
 def check(units):
     rom, built, placed = read('bin/SLES_010.90', 'rb'), read('build/SLES_010.90.bin', 'rb'), link_map()
     bad = 0
@@ -50,6 +56,8 @@ def check(units):
             errors.append('not cc1plus output')
         for sec in SECTIONS:
             spans = placed.get((obj, sec), [])
+            if not spans and not section_sizes(obj).get(sec):
+                continue                    # the source has nothing for this section
             if len(spans) != 1:
                 errors.append(f'{sec}: linked {len(spans)} times, expected once')
                 continue

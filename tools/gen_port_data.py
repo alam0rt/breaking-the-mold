@@ -33,6 +33,9 @@ import re
 import struct
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cxx_symbols
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYMBOL_ADDRS = os.path.join(REPO, "symbol_addrs.txt")
 
@@ -118,29 +121,38 @@ def parse_file(path: str):
                     raise SystemExit(f"{path}: non-pointer data in {cur_label}: {line!r}")
     return blocks
 
-def vehicle_tables():
-    """The four native PSX C++ objects no longer have splat .rodata files.
-
-    The host uses the original slot layout, not the host compiler's vtables.
-    Give the existing address resolver the same words splat used to supply.
-    """
-    with open(os.path.join(REPO, "bin", "SLES_010.90"), "rb") as rom:
-        rom.seek(0x24F4)
-        for addr in range(0x80011CF4, 0x80011E54, 32):
-            words = struct.unpack("<8I", rom.read(32))
-            yield f"D_{addr:08X}", "words", [hex(w) for w in words]
-
+def cxx_vtables() -> dict[int, int]:
+    """Address and size of each vtable of the C++ files, from the ROM addresses
+    in tools/cxx_symbols.txt and the notes in src/cxx."""
+    names = {name: addr for addr, name in load_symbol_addrs().items()}
+    found = {}
+    for symbols in cxx_symbols.load().values():
+        for old, (new, size) in symbols.items():
+            if old.startswith("_vt.") and size:
+                found[names.get(new) or int(new[2:], 16)] = size
+    return found
 
 
-
-def cxx_vtables() -> set[int]:
-    """Vtables the C++ names. Splat sometimes made one table of two of them."""
+def noted_vtables() -> set[int]:
+    """Vtables that C++ spliced into C names. Splat sometimes made one table of two."""
     found = set()
     folder = os.path.join(REPO, "src", "cxx")
     for name in os.listdir(folder):
         with open(os.path.join(folder, name), encoding="utf-8") as fh:
             found |= {int(a, 16) for a in re.findall(r"@symbol _vt\.\S+\s+D_([0-9A-F]{8})\b", fh.read())}
     return found
+
+
+def cxx_tables():
+    """The vtables of the C++ files, as blocks like those splat gives.
+
+    The host uses the original slot layout, not the host compiler's vtables."""
+    names = load_symbol_addrs()
+    with open(os.path.join(REPO, "bin", "SLES_010.90"), "rb") as rom:
+        for addr, size in sorted(cxx_vtables().items()):
+            rom.seek(addr - 0x80010000 + 0x800)
+            words = struct.unpack(f"<{size // 4}I", rom.read(size))
+            yield names.get(addr, f"D_{addr:08X}"), "words", [hex(w) for w in words]
 
 
 def main() -> int:
@@ -154,9 +166,7 @@ def main() -> int:
     os.makedirs(args.out, exist_ok=True)
 
     for path in args.files:
-        blocks = parse_file(path)
-        if os.path.basename(path) == "soar.rodata.s":
-            blocks = [*vehicle_tables(), *blocks]
+        blocks = list(cxx_tables()) if path == "cxx" else parse_file(path)
         if not blocks:
             continue
         base = os.path.splitext(os.path.basename(path))[0]  # e.g. gfx.rodata
@@ -206,7 +216,7 @@ def main() -> int:
                 f"void *{label}[{len(entries)}] = {{\n    {joined}\n}};\n"
             )
             start = sym2addr.get(label) or int((re.fullmatch(r"D_([0-9A-F]{8})", label) or [0, "0"])[1], 16)
-            for addr in sorted(cxx_vtables()):
+            for addr in sorted(noted_vtables()):
                 if start < addr < start + 4 * len(entries):
                     body_lines.append(f'asm(".globl D_{addr:08X}\\n.set D_{addr:08X}, {label} + {addr - start}");\n')
 

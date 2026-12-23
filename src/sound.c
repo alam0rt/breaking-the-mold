@@ -12,13 +12,13 @@ INCLUDE_ASM("build/cxx", UploadAudioToSPU); /* src/cxx/sound_bank.cc */
 
 INCLUDE_ASM("build/cxx", PopSPUUploadBlock); /* src/cxx/sound_basics.cc */
 
-INCLUDE_ASM("build/cxx", func_8007C324); /* src/cxx/sound_basics.cc */
+INCLUDE_ASM("build/cxx", ForgetAllSounds); /* src/cxx/sound_basics.cc */
 
 INCLUDE_ASM("build/cxx", ShutdownSPUAndResetSoundState); /* src/cxx/sound_basics.cc */
 
-INCLUDE_ASM("build/cxx", func_8007C35C); /* src/cxx/sound_basics.cc */
+INCLUDE_ASM("build/cxx", Sound_Unused1); /* src/cxx/sound_basics.cc */
 
-INCLUDE_ASM("build/cxx", func_8007C364); /* src/cxx/sound_basics.cc */
+INCLUDE_ASM("build/cxx", Sound_Unused2); /* src/cxx/sound_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetGameMode); /* src/cxx/sound_basics.cc */
 

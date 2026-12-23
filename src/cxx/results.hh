@@ -10,7 +10,6 @@ struct ResultDigit : Entity {
     u16 *value, place; u8 showZero;         /* 100, 104, 106 */
     void Tick() asm("HUDDigitDisplayTickCallback");
     ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero);
-    ~ResultDigit();
 };
 /* Counts what was found into the total, and gives the password. After the last
  * level it is the ending instead. */
@@ -24,7 +23,6 @@ struct ResultsScreen : Entity {
     u8 wait, done, step, p14B, ending, p14D[3]; /* 148 .. 14C */
     s32 sound; u16 delay;                   /* 150, 154 */
     ResultsScreen(Pad *p, u8 last);
-    ~ResultsScreen();
     void Tick() asm("EndingTickCallback");
     void Reveal() asm("ResultsScreen_Reveal");
     void Pause() asm("ResultsScreen_Pause");
@@ -33,7 +31,5 @@ struct ResultsScreen : Entity {
     void AddLives() asm("ResultsScreen_AddLives");
     void SlideOut() asm("ResultsScreen_SlideOut");
     void Skip() asm("TriggerEndingSequence");
-    Pad *GetInput() asm("GetEndingEntityStateValue_80079d74");
-    void SetInput(Pad *p) asm("SetEndingEntityStateValue_80079d80");
 };
 #endif

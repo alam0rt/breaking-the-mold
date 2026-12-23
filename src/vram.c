@@ -33,7 +33,7 @@ INCLUDE_ASM("build/cxx", InitHeapFreeList); /* src/cxx/video_memory.cc */
  *
  * p/end pinned to $v0/$v1 to match the target's loop-var coloring (cc1
  * otherwise swaps them; no source-order trick works, but the pin does). */
-INCLUDE_ASM("build/cxx", func_80014928); /* src/cxx/vram_basics.cc */
+INCLUDE_ASM("build/cxx", Screen_FillMemory); /* src/cxx/vram_basics.cc */
 
 /* Fills every allocated heap block's memory with `fill`. Walks the
  * allocated-block list from the head index (base+0xA648) via .next until the

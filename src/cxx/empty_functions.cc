@@ -4,8 +4,6 @@
  */
 extern "C" {
 void func_80018D4C() { }
-void func_80082EE0() { }
-void func_80082EE8() { }
 void early_stub() { }
 void StubVibrateOff() { }
 }

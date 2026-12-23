@@ -19,7 +19,7 @@ INCLUDE_ASM("build/cxx", FreeLayerSlotsByEntityList); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", FreeAllLayerRenderSlots); /* src/cxx/layer.cc */
 
-INCLUDE_ASM("build/cxx", func_800194F4); /* src/cxx/layer.cc */
+INCLUDE_ASM("build/cxx", SlotTable_FindSlot); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", ZeroEntityField); /* src/cxx/layer.cc */
 

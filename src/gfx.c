@@ -5,7 +5,7 @@ extern void D_8009AE58();
 extern void D_8009B14C();
 extern void D_8009B160();
 
-/* gfx .sdata (0x800A5954..0x800A5980): the shared engine-globals island at the
+/* gfx .sdata (0x800A5954..0x800A5974): the shared engine-globals island at the
  * very base of sdata (gp_value points at g_pBlbHeapBase). Migrated from the
  * pooled asm sdata blob (asm/data/96154.sdata.s) to natural C definitions
  * (sdata-under-split): jsonnet maps dotsdata('96154','gfx') ->
@@ -23,17 +23,7 @@ u8 *D_800A5964 asm("D_800A5964") = D_8009B14C;
 u8 *D_800A5968 asm("D_800A5968") = D_8009B160;
 u16 D_800A596C asm("D_800A596C") = 0x40;
 u16 D_800A596E asm("D_800A596E") = 0x20;
-/* 12-byte blob split in two: a 12-byte array exceeds the -G8 small-data
- * threshold and would fall out of .sdata; two <=8-byte halves stay in .sdata
- * and land contiguously (declaration order), preserving the island bytes. */
-u16 D_800A5970[4] asm("D_800A5970") = {0x80, 0, 0x4E45, 0x3244};
-u16 D_800A5978[2] asm("D_800A5978") = {0, 0};
-#ifdef TARGET_PC
-/* Raw PSX address is meaningless as a pointer on PC; boot re-points it. */
-u8 *D_800A597C asm("D_800A597C") = 0;
-#else
-u8 *D_800A597C asm("D_800A597C") = (u8 *)0x8009B1D8;
-#endif
+u16 D_800A5970[2] asm("D_800A5970") = {0x80, 0}; /* and filler up to the next file */
 
 /*
  * TriggerBufferSwapIfReady @ 0x800131FC (0x44 bytes). The VSync callback:
@@ -42,7 +32,7 @@ u8 *D_800A597C asm("D_800A597C") = (u8 *)0x8009B1D8;
 INCLUDE_ASM("build/cxx", TriggerBufferSwapIfReady); /* src/cxx/graphics.cc */
 
 /* Returns its argument. Nothing calls it. */
-INCLUDE_ASM("build/cxx", func_80013240); /* src/cxx/graphics.cc */
+INCLUDE_ASM("build/cxx", Screen_Init); /* src/cxx/graphics.cc */
 
 INCLUDE_ASM("build/cxx", SsUtReverbOn); /* src/cxx/gfx_basics.cc */
 

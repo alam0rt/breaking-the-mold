@@ -18,6 +18,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "layers.hh"
+#include "effects.hh"
 
 extern "C" {
 u8 CdBLB_ReadSectors(u16 sector, u16 count);

@@ -8,22 +8,22 @@
 #include "effects.hh"
 struct TexturePlace { u8 u, v; };
 /* Functions of GameState that this file has inline. */
-inline void GameState::AddTickHere(EntityBase *e) {
-    if (!ticking) {
+static inline void AddTicker(GameState *const game, EntityBase *e) {
+    if (!game->ticking) {
         TickNode *made = new TickNode;
-        ticking = made;
+        game->ticking = made;
         made->next = 0;
         made->item = e;
         return;
     }
-    TickNode *n = ticking;
+    TickNode *n = game->ticking;
     TickNode *before = 0;
     u8 done = 0;
     s32 key = e->allocSize;
     while (n) {
         if (n->item->allocSize >= key) {
             TickNode *made = new TickNode;
-            if (!before) ticking = made;
+            if (!before) game->ticking = made;
             else before->next = made;
             made->next = n;
             made->item = e;
@@ -132,7 +132,7 @@ void GameState::AddPalettes() {
     if (motion) {
         for (s16 i = 0; i < paletteCount; i++) {
             PaletteMotion *m = motion + i;
-            if (m->flags & 1) AddTickHere(palettes[i]);
+            if (m->flags & 1) AddTicker(this, palettes[i]);
         }
     }
 }
@@ -158,46 +158,6 @@ u8 GameState::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
         }
     }
     return 0;
-}
-void GameState::RemoveHeadThings() {
-    TickNode *n = ticking;
-again:
-    if (n) {
-        Entity *e = (Entity *)n->item;
-        Entity *gone = 0;
-        if (e->mask == 8) gone = (u16)e->goesWithHead == 1 ? e : 0;
-        if (e->mask == 0x20 && (u16)e->goesWithHead == 1) gone = e;
-        n = n->next;
-        Remove((Placed *)gone);
-        goto again;
-    }
-    DefNode *d = defs;
-    if (d) {
-        do {
-            SpawnDef *s = d->item;
-            if (s->type == 0x39 || s->type == 0x3A || s->type == 0x3B || s->type == 0x1C || s->type == 0x1D) s->flags = 0;
-            d = d->next;
-        } while (d);
-    }
-}
-void GameState::MakePathEntities() {
-    u32 odd = frame & 1;
-    PathDef *d = paths + odd;
-    for (u16 i = odd; i < pathCount; d += 2, i += 2) {
-    u32 sx = (u32)(camX * d->parallaxX) >> 16;
-    u32 sy = (u32)(camY * d->parallaxY) >> 16;
-    s16 w = SCREEN->w, h = SCREEN->h;
-    Rect r;
-        Rect spare;
-    r.l = sx - 16;
-    r.t = sy - 16;
-    r.r = w + sx + 16;
-    r.b = h + sy + 16;
-        if (d->area.l < r.r && r.l < d->area.r && !d->shown && d->area.t < r.b && r.t < d->area.b) {
-            Add(new PathEntity(d));
-            d->shown = 1;
-        }
-    }
 }
 
 /* Each animated tile gets its picture from one hidden sprite. */

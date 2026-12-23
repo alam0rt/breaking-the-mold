@@ -1,19 +1,6 @@
 /*
  * The Glide level: the player's craft, which turns, thrusts and bounces off
  * walls.
- *
- * @symbol __6EntityPUisss              InitEntityWithSprite
- * @symbol _._6Entity                   DestroyEntityAndFreeMemory
- * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
- * @symbol __11FadeOverlay              CreateFadeOverlayEntity
- * @symbol __8Shrapnelissii             InitShrapnel
- * @symbol _vt.5Glide                   D_80011CF4
- * @symbol __5GlideP3Padss              CreateGlidePlayerEntity
- * @symbol _._5Glide                    FinnEntityDestroyWithSoundCleanup
- * @const FinnStateInit_SetSpriteByAngle  D_800A5F84
- * @const FinnDeathExplosion              D_800A5F8C
- * @const FinnStateInit_SetTimerAndTick   D_800A5F94
  */
 #include "vehicle.hh"
 #include "asset_names.hh"

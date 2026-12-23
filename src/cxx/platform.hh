@@ -11,7 +11,6 @@ struct Platform : Entity {
     u8 closed, rate, squash, p11B; ElectroBeam *beam; u16 path; u8 done, p123; /* 118, 11C, 120, 122: closed = its path is a ring */
     Platform(SpawnDef *s, u32 image, u8 push, u8 hurt);
     Platform(u32 image, s16 px, s16 py, u16 way, u8 push, u8 hurt);
-    ~Platform();
     void Setup(u16 way, u8 push, u8 hurt) asm("GenericSpriteEntityInitCallback");
     void Tick() asm("GenericSpriteEntityTickCallback");
     void TakeZoneColour() asm("EntityCheckTriggerZone");
@@ -23,55 +22,6 @@ struct Platform : Entity {
         riseY = (home.y + to.y - y) << 16;
         y = home.y + to.y;
     }
-};
-/* Goes round its path, faster while someone rides it. */
-struct PathPlatform : Platform {
-    union { s32 speed; struct { u16 low; s16 whole; } s; }; /* 124 */
-    PathPlatform(SpawnDef *s, u32 image, u8 push);
-    ~PathPlatform();
-    s32 Step() { return s.whole; }
-    void Move() asm("PathFollowerUpdatePosition");
-    void SlowDown() asm("PathFollowerUpdateWithSpeedDown");
-    void SpeedUp() asm("PathFollowerUpdateWithSpeedUp");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PathFollowerEventHandler");
-};
-/* Sets off along its path when stepped on or switched on, and drops at the end. */
-struct StepPlatform : Platform {
-    Entity *rider; s16 fall;                /* 124, 128 */
-    StepPlatform(SpawnDef *s, u32 image, u8 push);
-    ~StepPlatform();
-    void MoveTick() asm("PathFollowerTickWithCollision");
-    void DropTick() asm("PathFollowerTickWithOffscreenCheck");
-    void Move() asm("CircularPlatformUpdatePath");
-    void Drop() asm("PathFollowerApplyFallVelocity");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StepPlatform_OnEvent");
-};
-/* The Monkey Mage's skulls: six that circle in two rings of three. */
-struct RingPlatform : Platform {
-    Entity *centre, *rider; u8 index;       /* 124, 128, 12C */
-    RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i);
-    ~RingPlatform();
-    void Tick() asm("RingPlatform_Tick");
-    void Move() asm("CircularPlatformUpdateWithMirror");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("CircularPlatformEventHandler");
-};
-/* Appears when its switch is pressed. */
-struct SwitchedPlatform : Platform {
-    Entity *rider, *source;                 /* 124: source = the switch */
-    SwitchedPlatform(SpawnDef *s, u32 image, u8 push);
-    ~SwitchedPlatform();
-    void Hide() asm("ClayballResetState");
-    void Show() asm("SwitchedPlatform_Show");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
-    s32 OnHiddenEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSpawnOnSignalHandler");
-};
-/* The switch: works for five seconds after it is stood on. */
-struct TimedSwitch : Platform {
-    u16 left; u8 pressed, hurry; s32 tickVoice, hum; /* 124, 126, 127, 128, 12C */
-    TimedSwitch(SpawnDef *s, u32 image, u8 push);
-    ~TimedSwitch();
-    void Tick() asm("TimedSwitch_Tick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TimedSwitch_OnEvent");
 };
 /* Has a clock hand on it. Blows up half a second after it is stood on, and
  * comes back later. */
@@ -88,5 +38,50 @@ struct ClockPlatform : Platform {
     void Start() asm("ClayballState_HideIndicatorAndWait");
     void Shatter() asm("ClayballState_DestroyWithDebris");
     void Grow() asm("ClockPlatform_Grow");
+};
+/* Goes round its path, faster while someone rides it. */
+struct PathPlatform : Platform {
+    union { s32 speed; struct { u16 low; s16 whole; } s; }; /* 124 */
+    PathPlatform(SpawnDef *s, u32 image, u8 push);
+    s32 Step() { return s.whole; }
+    void Move() asm("PathFollowerUpdatePosition");
+    void SlowDown() asm("PathFollowerUpdateWithSpeedDown");
+    void SpeedUp() asm("PathFollowerUpdateWithSpeedUp");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PathFollowerEventHandler");
+};
+/* Sets off along its path when stepped on or switched on, and drops at the end. */
+struct StepPlatform : Platform {
+    Entity *rider; s16 fall;                /* 124, 128 */
+    StepPlatform(SpawnDef *s, u32 image, u8 push);
+    void MoveTick() asm("PathFollowerTickWithCollision");
+    void DropTick() asm("PathFollowerTickWithOffscreenCheck");
+    void Move() asm("CircularPlatformUpdatePath");
+    void Drop() asm("PathFollowerApplyFallVelocity");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StepPlatform_OnEvent");
+};
+/* The Monkey Mage's skulls: six that circle in two rings of three. */
+struct RingPlatform : Platform {
+    Entity *centre, *rider; u8 index;       /* 124, 128, 12C */
+    RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i);
+    void Tick() asm("RingPlatform_Tick");
+    void Move() asm("CircularPlatformUpdateWithMirror");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("CircularPlatformEventHandler");
+};
+/* Appears when its switch is pressed. */
+struct SwitchedPlatform : Platform {
+    Entity *rider, *source;                 /* 124: source = the switch */
+    SwitchedPlatform(SpawnDef *s, u32 image, u8 push);
+    void Hide() asm("ClayballResetState");
+    void Show() asm("SwitchedPlatform_Show");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
+    s32 OnHiddenEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSpawnOnSignalHandler");
+};
+/* The switch: works for five seconds after it is stood on. */
+struct TimedSwitch : Platform {
+    u16 left; u8 pressed, hurry; s32 tickVoice, hum; /* 124, 126, 127, 128, 12C */
+    TimedSwitch(SpawnDef *s, u32 image, u8 push);
+    ~TimedSwitch();
+    void Tick() asm("TimedSwitch_Tick");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TimedSwitch_OnEvent");
 };
 #endif

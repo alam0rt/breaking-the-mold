@@ -1,27 +1,12 @@
 /*
  * The Runn level: the auto-running player and its death.
- *
- * @symbol __6EntityUisssUc             InitEntitySprite
- * @symbol __6EntityPUisss              InitEntityWithSprite
- * @symbol _._6Entity                   DestroyEntityAndFreeMemory
- * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
- * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __4ShotssUciUi               InitScaledEntityWithSprite
- * @symbol _vt.4Runn                    D_80011DB4
- * @symbol __4RunnP3Padss               CreateRunnPlayerEntity
- * @symbol _._4Runn                     EntityDestructor_WithSPUStopAndFree
- * @symbol _vt.9RunnDeath               D_80011DD4
- * @symbol __9RunnDeathss               InitScaledSpriteEntity
- * @symbol _._9RunnDeath                DestroyEntityWithFlags
- * @const RunnSetIdleState     D_800A5FFC
- * @const RunnSetActiveState   D_800A6004
- * @const RunnSetInitState     D_800A600C
  */
 #include "vehicle.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
 #include "cues.hh"
+#include "effects.hh"
 
 u32 runnSprites[] asm("D_8009CADC") = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0

@@ -185,7 +185,7 @@ ScreenSprite::ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen) : 
     timer = frames->duration + 1;
     box = frames[frame].box;
     ctx = new StripContext(z);
-    *(s32 *)&ctx->vram = frames[frame].texture;
+    *(void ***)&ctx->vram = frames[frame].shapes;
 }
 
 ScreenSprite::~ScreenSprite() {
@@ -203,6 +203,6 @@ void ScreenSprite::Place() {
             s32 cy = g_pGameState->camY;
             ctx->drawY = box.t + (y - cy);
         }
-        *(s32 *)&ctx->vram = frames[frame].texture;
+        *(void ***)&ctx->vram = frames[frame].shapes;
     }
 }

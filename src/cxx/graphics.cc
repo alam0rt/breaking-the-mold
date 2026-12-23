@@ -10,7 +10,7 @@ extern "C" { void ResetGraph(s32 mode); void SetGraphDebug(s32 level); void VSyn
 extern "C" void SetDefDrawEnv(DrawEnv *e, s32 x, s32 y, s32 w, s32 h);
 extern "C" void SetDefDispEnv(DispEnv *e, s32 x, s32 y, s32 w, s32 h);
 /* Returns its argument. Nothing calls it. */
-extern "C" void *func_80013240(void *p) { return p; }
+extern "C" void *Screen_Init(void *p) { return p; }
 /* Runs at every screen refresh. */
 extern "C" void TriggerBufferSwapIfReady() {
     if (g_FrameReady && !g_SwapInFlight) {
