@@ -214,7 +214,7 @@ The full set of asset types, grouped by the block they live in:
 | 501 | `0x1F5` | map | entity placements (24-byte records) |
 | 502 | `0x1F6` | map | VRAM rectangles |
 | 503 | `0x1F7` | map | sprite animation offsets |
-| 504 | `0x1F8` | map | vehicle path data (FINN/RUNN only) |
+| 504 | `0x1F8` | map | paths: ropes and ribbons (FINN/RUNN only) |
 | 600 | `0x258` | shared/map | sprite + geometry container |
 | 601 | `0x259` | shared/tileset | ADPCM audio sample bank |
 | 602 | `0x25A` | shared | per-sample audio metadata |

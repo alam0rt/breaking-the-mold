@@ -6,6 +6,10 @@ tags: [systems, entity, identification]
 
 # Entity Identification Guide
 
+> **Out of date.** For what each object type is, see [object-types.md](../reference/object-types.md), which is
+> generated from the source. Sprite numbers, speeds and behaviour below were guesses made
+> before the code was known, and some are wrong.
+
 This document maps Skullmonkeys entity types to their in-game names and behaviors.
 
 > ⚠️ **CORRECTNESS-CRITICAL: BLB entity type → behavior mapping is LAYER-DEPENDENT.**

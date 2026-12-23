@@ -6,6 +6,10 @@ tags: [reference, entity, types]
 
 # Entity Types Reference
 
+> **Out of date.** For what each object type is, see [object-types.md](object-types.md), which is
+> generated from the source. Sprite numbers, speeds and behaviour below were guesses made
+> before the code was known, and some are wrong.
+
 Comprehensive reference for entity types in Skullmonkeys (PAL SLES-01090).
 
 ## Overview

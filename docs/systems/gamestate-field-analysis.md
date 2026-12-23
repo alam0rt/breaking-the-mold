@@ -189,7 +189,7 @@ See `docs/reference/level-data-context.md` for details.
 ### Vehicle/Entity System (0x164-0x16F)
 | Offset | Name | Type | Purpose |
 |--------|------|------|---------|
-| 0x164 | vehicle_entity_array_ptr | ptr | Vehicle data / 0x40-byte entity array |
+| 0x164 | paths | ptr | Paths (asset 504), 0x40 bytes each |
 | 0x168 | vehicle_entity_count | u16 | Entity array count |
 | 0x16C | entity_pool_ptr | ptr | 256-entry entity pool array |
 

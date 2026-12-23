@@ -60,7 +60,7 @@ Offset  Size  Type   Description
 0x10    2     u16    16×16 tile count
 0x12    2     u16    8×8 tile count
 0x14    2     u16    Additional tile count
-0x16    2     u16    Vehicle waypoint count
+0x16    2     u16    Number of paths (asset 504)
 0x18    2     u16    Level flags bitfield
 0x1A    2     u16    Special level ID (99=FINN/SEVN)
 0x1C    2     u16    VRAM rect count (matches Asset 502)

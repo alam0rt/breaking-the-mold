@@ -47,7 +47,7 @@ ASSET_NAMES = {
     201: "layer_entries", 300: "tile_pixels", 301: "palette_indices",
     302: "tile_flags", 303: "animated_tiles", 400: "palettes",
     401: "palette_anim", 500: "collision", 501: "entities",
-    502: "vram_rects", 503: "anim_offsets", 504: "vehicle_data",
+    502: "vram_rects", 503: "anim_offsets", 504: "paths",
     600: "sprites", 601: "audio_samples", 602: "audio_meta", 700: "demo",
 }
 

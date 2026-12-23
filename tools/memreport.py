@@ -50,7 +50,7 @@ LDC = dict(
     tilemap_container=0x0C, layer_entries=0x10, tile_pixels=0x14,
     palette_indices=0x18, tile_flags=0x1C, palette_container=0x20,
     palette_anim=0x24, animated_tiles=0x28, tile_attributes=0x2C,
-    anim_offsets=0x30, vehicle_data=0x34, entities=0x38, vram_rects=0x3C,
+    anim_offsets=0x30, paths=0x34, entities=0x38, vram_rects=0x3C,
     sprites=0x40, sprites_size=0x44, audio=0x48, audio_size=0x4C,
     palette=0x50, spu_samples=0x54, spu_samples_size=0x58,
     blb_header=0x5C, current_sequence_index=0x60,

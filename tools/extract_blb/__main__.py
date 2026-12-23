@@ -81,7 +81,7 @@ ASSET_NAMES_FALLBACK = {
     501: "entities",
     502: "vram_rects",
     503: "anim_offsets",
-    504: "vehicle_data",
+    504: "paths",
     600: "geometry_or_sprites",
     601: "audio_samples",
     602: "palette_data",

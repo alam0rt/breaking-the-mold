@@ -117,7 +117,7 @@ Each level consists of three data segments:
 | 501 | Entities | Entity placements (24-byte structs) |
 | 502 | VRAM Rects | Standard: Texture page definitions |
 | 503 | Anim Offsets | Standard: Sprite animation timing |
-| 504 | Vehicle Data | **FINN/RUNN only**: Path waypoints |
+| 504 | Paths | **FINN/RUNN only**: ropes and ribbons into the distance, 64 bytes each |
 | 600 | Stage Sprites | Standard: Stage-specific sprites |
 | 700 | Extra Audio | **9 levels**: Additional sound bank |
 

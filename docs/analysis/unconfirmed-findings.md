@@ -29,7 +29,6 @@ these gate each Tier.
 | Entity Layer Field upper-byte flags (line 180) | 🟡 CORRECTNESS | Entity rendering for types 9, 81 |
 | TileHeader field_18 bits 3, 6, 12 (line 167) | 🟡 CORRECTNESS | Level-mode selection |
 | TileHeader field_20 (line 172) | 🟢 POLISH | Possibly visual/music variation |
-| Asset 504 entry type semantics (line 404) | 🟢 POLISH | FINN/RUNN vehicle paths only |
 | Stage completion container field meanings (line 308) | 🟢 POLISH | Victory screens only |
 | Tentative Asset 600 entry structure details (line 622) | 🟡 CORRECTNESS | Sprite lookup |
 
@@ -140,13 +139,10 @@ Structure:
 
 Each animation contains frame offset pairs for sprite animation sequences.
 
-### Asset 504: Vehicle Path Data (FINN/RUNN only) - CONFIRMED ✓
+### Asset 504: paths (FINN and RUNN only)
 
-**Pattern**: 64-byte entries containing path waypoints
-- FINN: 78 entries (4992 bytes) - complex rail path
-- RUNN: 1 entry (64 bytes) - simple path
-
-Contains bounding boxes and navigation waypoint data.
+Ropes and ribbons that lead into the distance: 64-byte `PathDef` records, 78 in FINN and
+1 in RUNN. See `docs/blb.hexpat` and `src/cxx/effects.hh`.
 
 ---
 
@@ -176,8 +172,8 @@ Both in stage segments, 93 of 94 locations shared:
 ### TileHeader Unknown Fields Now Identified (Updated 2026-01-11):
 
 **Verified Fields (Ghidra decompilation confirmed):**
-- **field_16 (0x16)** = Vehicle waypoint count (matches Asset 504 entry count)
-  - FINN = 78 waypoints, RUNN = 1 waypoint, all others = 0
+- **field_16 (0x16)** = Number of paths (asset 504)
+  - FINN = 78, RUNN = 1, all others = 0
 - **field_1a (0x1A)** = Special level ID (VERIFIED 2026-01-11)
   - Value 99 only in FINN and SEVN (special gameplay modes)
   - Correlates with level_flags bit 1 (0x02)
@@ -431,123 +427,8 @@ ls /tmp/gap_containers/
 | 501 | varies | all levels | **VERIFIED: Entity placement data (24-byte structs)** |
 | 502/503 | varies | varies | Audio/animation metadata |
 | 201/301/302 | 94 KB | 104 | Possibly tile/layer metadata |
-| 504 | varies | 2 levels | **Vehicle level data (FINN, RUNN only)** - see below |
+| 504 | varies | 2 levels | Paths, see above |
 | 700 | 3 KB | 9 | Small entries, purpose unclear |
-
----
-
-## Asset 504 Analysis (2026-01-07) - UNCONFIRMED 🟢 POLISH
-
-**Risk:** Only appears in FINN (swimming) and RUNN (runner) vehicle modes.
-Non-critical for decomp of the standard platforming path. Verify before
-shipping FINN/RUNN support, but safe to defer to Tier 6 (Polish).
-
-Asset 504 appears **only in vehicle/driving levels**:
-- **FINN** (Level 4) - Submarine level: 4992 bytes (155 paired entries)
-- **RUNN** (Level 22) - Auto-runner level: 64 bytes (2 paired entries)
-
-### ImHex Template Support
-
-Asset 504 is now parseable via the ImHex template (`docs/blb.hexpat`).
-
-```bash
-# Regenerate cached JSON (takes ~2 minutes)
-imhex --pl format --pattern docs/blb.hexpat --input disks/blb/GAME.BLB > /tmp/blb_parsed.json
-
-# Count collectibles in FINN (type_flags1 == 0x8000)
-jq '[.. | objects | select(.vehicle9?) | .vehicle9.entries[] | select(.zone.type_flags1 == 32768)] | length' /tmp/blb_parsed.json
-# Returns: 76
-
-# Show first entry
-jq '.. | objects | select(.vehicle9?) | .vehicle9.entries[0]' /tmp/blb_parsed.json
-```
-
-### Distribution
-
-Only 2 of 26 levels contain Asset 504. Both are "vehicle" levels where Klaymen
-pilots a vehicle rather than walking/jumping.
-
-### Structure Hypothesis
-
-**Header (8 bytes):**
-```c
-struct Asset504Header {
-    u32 entry_count;   // FINN=149, RUNN=106 (but RUNN only has 2 entries?)
-    u32 flags;         // FINN=16, RUNN=1 (possibly entry size or type indicator)
-};
-```
-
-**Entries appear to be 32 bytes each (paired 16-byte sub-entries):**
-
-```c
-// Sub-entry A: Bounding box / zone definition
-struct Asset504ZoneEntry {
-    s16 x1, y1;        // Top-left corner
-    s16 x2, y2;        // Bottom-right corner
-    s16 center_x;      // Center point X (or 0)
-    s16 center_y;      // Center point Y (or flag)
-    u16 type_flags1;   // 0x0000 = standard zone, 0x8000 = collectible/marker
-    u16 type_flags2;   // 1 = zone type A, 2 = zone type B
-};
-
-// Sub-entry B: Associated data
-struct Asset504DataEntry {
-    u16 flags;         // 0, 1351 (0x547), or 1601 (0x641)
-    u16 index;         // Sometimes 0 or 1
-    u16 ref_id;        // 251 (0xFB), 1351 (0x547), or 0
-    u16 reserved1;     // Usually 0
-    u16 delay;         // Frame count? Range 5-149
-    u16 reserved2;     // Usually 0
-    u16 next_x;        // Next waypoint X or entry index
-    u16 next_y;        // Next waypoint Y
-};
-```
-
-### Entry Type Analysis (FINN)
-
-| Type | Count | Description |
-|------|-------|-------------|
-| (0, 1) | 77 | Standard zones with bounding boxes |
-| (0, 2) | 2 | Special zones (endpoints?) |
-| (0x8000, 0) | 76 | Collectibles/markers with ref=251 |
-
-### Observations
-
-1. **Type 0x8000 entries** (76 total in FINN):
-   - All have `ref_id = 251` (0xFB)
-   - Positions form a path through the level (sorted by Y coordinate)
-   - Delay values range 5-15 (likely spawn/appear timing)
-   - These are probably **collectible clay pods** placed along the path
-
-2. **Type (0, 1) entries** (77 total in FINN):
-   - Most have `ref_id = 0`, two have `ref_id = 1351`
-   - Entries with ref=1351 have large `next_x/next_y` values (actual coordinates)
-   - Entries with ref=0 have small `next_x` values (possibly entry indices?)
-   - These define the **track/path boundaries** the vehicle follows
-
-3. **Type (0, 2) entries** (2 in FINN):
-   - Have `flags = 1601` (0x641)
-   - Likely **start/end points** or checkpoints
-
-4. **Position ranges** (FINN collectibles):
-   - X: 208 to 1616 pixels
-   - Y: 112 to 448 pixels
-   - Matches expected submarine level dimensions
-
-### RUNN Discrepancy
-
-RUNN has `entry_count = 106` in the header but only 64 bytes of data (2 entries).
-This suggests:
-- The count field may mean something different
-- RUNN may use a different format variant
-- Or there's a size/offset issue in parsing
-
-### Verification Needed
-
-1. Trace code that reads Asset 504 in Ghidra
-2. Run FINN level and breakpoint on memory reads from 504 data
-3. Confirm if Type 0x8000 entries are indeed collectibles
-4. Verify the linking between entries (next_x/next_y interpretation)
 
 ---
 
@@ -2912,104 +2793,6 @@ applied; these are the judgment calls that remain. Grouped by file.
 | Kind | Doc claim (quote) | Ground-truth / why flagged |
 |------|-------------------|----------------------------|
 | other | **The demo replay data is stored in Asset 700 (0x2BC) in the tertiary segment (stage0).**  ### Asset 700 = Demo Repla… | The committed header include/Game/sound.h comment still states 'Asset 700 = SPU DMA audio data (LevelDataContext+0x54 / ctx[21])'. The demo doc claims (2026-01-19, wit… |
-
-### `docs/systems/enemies/RIGOROUS_ENTITY_ANALYSIS.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | \| 5 \| 0x8007f7b0 \| EntityType005_FlyingEnemy_Init \| InitGenericSpriteEntity \| Flying enemy variant \| \| 6 \| 0x… | Addresses match symbols.txt (0x8007F7B0, 0x8007F830) but the names/purposes drifted: symbols.txt has EntityType005_MovingPlatformA_Init and EntityType006_MovingPlatfor… |
-| stale-name | **Pattern**: All are enemy clusters (Clay Keeper, Loud Mouth, Mental Monkey variants). All vulnerable to butt-bounce. | Doc claims Types 17-23 are 'all enemy clusters'. symbols.txt shows a mix at those exact addresses: EntityType017_EnemyCluter_Init (0x8007F930), EntityType018_EnemyClut… |
-| stale-name | \| 7 \| 0x80080408 \| EntityType007_ItemCollectible_Init \| InitRandomColorDecorEntity \| Colored decoration/collecti… | Init-function names InitRandomColorDecorEntity and InitTransparentDecorEntity do not exist anywhere in symbols.txt (only InitCheckpointFlag @ 0x8002DEC0 exists; n… |
-
-### `docs/systems/enemies/type-002-clayball.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 2: Clayball ... **Callback**: 0x80080328 ... **Sprite ID**: 0x09406d8a ... **Count**: 5,727 instances (… | Two newer ground-truth sources both identify internal Type 2 as Green Bullet, not Clayball: (1) symbols.txt has 'EntityType002_GreenBullet_Init = 0x80080328' (matches … |
-
-### `docs/systems/enemies/type-005-012-collectibles.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | ## Type 5 - Collectible A  **Callback**: 0x8007f7b0   **Pattern**: Stationary collectible   **Behavior**: Similar to … | Callback 0x8007F7B0 matches but symbols.txt names it EntityType005_MovingPlatformA_Init (not a collectible). Likewise Type 6 (0x8007F830 = EntityType006_MovingPlatform… |
-
-### `docs/systems/enemies/type-008-item-pickup.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 8: Item Pickup ... **Callback**: 0x80081504 ... **Sprite ID**: 0x0c34aa22 | symbols.txt has 'EntityType008_KloggCatchableBall_Init = 0x80081504' (matches doc callback). The inferred symbol name 'KloggCatchableBall' (a boss-fight object) disagr… |
-
-### `docs/systems/enemies/type-010-interactive-object.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | **Callback**: 0x8007f244   **Sprite ID**: Unknown (needs extraction)   **Category**: Interactive Object | Callback address 0x8007F244 matches but symbols.txt names it EntityType010_EggBeater_Init, which reads like an enemy/object named 'EggBeater', whereas the doc frames T… |
-
-### `docs/systems/enemies/type-025-enemy-a.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| false-claim | # Entity Type 25: EnemyA (Ground Patrol) ... EnemyA is a standard ground-based enemy that patrols horizontally ... **… | Three ground-truth sources identify internal Type 25 as a COLLECTIBLE (Phart Head), not a ground-patrol enemy: (1) symbols.txt 'EntityType025_PhartHeadCollectible_Init… |
-
-### `docs/systems/enemies/type-026-029-030-enemies.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | ## Type 30 - Enemy E  **Callback**: 0x80080a98   **Sprite ID**: Unknown   **Behavior**: Sequential with Type 29 | Callback 0x80080A98 matches but symbols.txt names it EntityType030_FireBall_Init (a collectible), not an enemy. Similarly the doc's 'Type 29 - Enemy D' (0x800806… |
-
-### `docs/systems/enemies/type-028-platform-a.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 28: Platform A (Moving Platform) ... **Callback**: 0x80080638 ... Moving platforms that carry the playe… | symbols.txt has 'EntityType028_ShrinkCollectible_Init = 0x80080638' (matches doc callback 0x80080638). docs/reference/official-enemy-names.md line 167 lists 'Green Hearts \| … |
-
-### `docs/systems/enemies/type-031-036-object-variants.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | **Callbacks**: 0x80080af8 (31-33), 0x80080b60 (34-36)   **Category**: Interactive Objects | Both callback addresses match symbols.txt: 0x80080AF8 = EntityType031_032_033_ScaledMovingPlatform_Init, 0x80080B60 = EntityType034_035_036_TriggerPlatform_Init. Curre… |
-
-### `docs/systems/enemies/type-037-041-mechanisms.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | **Callbacks**: 0x80080bc8 (37-38), 0x80080c8c (39), 0x80080cfc (40), 0x80080d6c (41) | Callback addresses all match symbols.txt, but the inferred identities conflict with current symbol names: 0x80080bc8 = EntityType037_038_DirectionalScaled_Init (doc: '… |
-
-### `docs/systems/enemies/type-042-portal.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 42: Portal (Level Exit) ... **Callback**: 0x80080ddc (shared with particle types) | symbols.txt has 'EntityType042_thru_060_SnoBlo_Init = 0x80080DDC' (matches doc callback). The current symbol names this family 'SnoBlo', not 'Portal'. The doc's 'share… |
-
-### `docs/systems/enemies/type-045-message.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 45: Message Box ... **Callback**: 0x80080f1c | symbols.txt has 'EntityType045_BounceClay_Init = 0x80080F1C' (matches doc callback 0x80080f1c). The inferred symbol name 'BounceClay' disagrees with this doc's 'Messag… |
-
-### `docs/systems/enemies/type-060-particle.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 60: Generic Particle ... **Callback**: 0x80080ddc | symbols.txt has 'EntityType042_thru_060_SnoBlo_Init = 0x80080DDC' (matches doc callback; the '042_thru_060' span includes type 60, consistent with the doc's shared-cal… |
-
-### `docs/systems/enemies/type-061-sparkle.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | # Entity Type 61: Sparkle Effect ... **Callback**: 0x80080718 ... **Sprite ID**: 0x6a351094 | symbols.txt has 'EntityType061_UnivereEnema_Init = 0x80080718' (matches doc callback). The inferred symbol name 'UnivereEnema' (Universe Enema, a player powerup) disag… |
-
-### `docs/systems/enemies/types-043-044-053-055-portal-particle-variants.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| stale-name | **Shared Callback**: 0x80080ddc   **Category**: Visual Effects / Interactive Objects   **Status**: ⚠️ Variant analysi… | Callback 0x80080DDC matches and is shared, but symbols.txt names it EntityType042_thru_060_SnoBlo_Init ('SnoBlo'), spanning types 42-60. The doc frames the callback as… |
-
-### `docs/systems/enemies/types-086-088-variant-group-a.md`
-
-| Kind | Doc claim (quote) | Ground-truth / why flagged |
-|------|-------------------|----------------------------|
-| false-claim | **Category**: Unknown (likely decorations or collectibles) | Callback 0x8007F050 matches but symbols.txt now names it EntityType086_087_088_InviibleHazard_Init ('InvisibleHazard'), i.e. a hazard, not a decoration/collectible. Th… |
 
 ### `docs/systems/enemy-ai-overview.md`
 

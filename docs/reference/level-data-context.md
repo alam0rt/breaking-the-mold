@@ -29,7 +29,7 @@ struct LevelDataContext {
     /* 0x28 */ void*    animatedTileData;     // Asset 303
     /* 0x2C */ void*    tileAttributes;       // Asset 500
     /* 0x30 */ void*    animOffsets;          // Asset 503
-    /* 0x34 */ void*    vehicleData;          // Asset 504 (FINN/RUNN)
+    /* 0x34 */ void*    paths;                // Asset 504 (FINN/RUNN)
     /* 0x38 */ void*    entityData;           // Asset 501 (24-byte structs)
     /* 0x3C */ void*    vramRects;            // Asset 502
     /* 0x40 */ void*    levelGeometry;        // Asset 600
@@ -75,7 +75,7 @@ For code using `ctx[N]` notation:
 | [10] | 0x28 | 303 | Animated tiles |
 | [11] | 0x2C | 500 | Tile attributes |
 | [12] | 0x30 | 503 | Animation offsets |
-| [13] | 0x34 | 504 | Vehicle data |
+| [13] | 0x34 | 504 | Paths |
 | [14] | 0x38 | 501 | Entity data |
 | [15] | 0x3C | 502 | VRAM rects |
 | [16] | 0x40 | 600 | Geometry/sprites |

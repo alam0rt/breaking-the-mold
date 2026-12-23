@@ -116,7 +116,7 @@ This index provides quick navigation to all documentation organized by category.
 | Document | Description | Status |
 |----------|-------------|--------|
 | [enemy-ai-overview.md](systems/enemy-ai-overview.md) | **Enemy AI patterns and behaviors** | ✅ Good (50%) |
-| [enemies/README.md](systems/enemies/README.md) | **Individual enemy type documentation** | ✅ Good (27 type docs) |
+| [object-types.md](reference/object-types.md) | **Every object type: maker, class, where it is used** | Generated from the source |
 | [bosses.md](systems/bosses.md) | **Complete boss reference (5 bosses, 80+ functions)** | ✅ Complete |
 | [boss-ai/boss-klogg.md](systems/boss-ai/boss-klogg.md) | Klogg (final boss) | ✅ Complete |
 | [boss-entity-pattern.md](systems/boss-entity-pattern.md) | Multi-sprite boss init pattern | ✅ Complete |

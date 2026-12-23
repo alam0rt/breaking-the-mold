@@ -29,7 +29,7 @@
  *   501 (0x1F5) → ctx[14] = Entities
  *   502 (0x1F6) → ctx[15] = VRAMRects
  *   503 (0x1F7) → ctx[12] = AnimOffsets
- *   504 (0x1F8) → ctx[13] = VehicleData
+ *   504 (0x1F8) → ctx[13] = Paths
  *   600 (0x258) → ctx[16,17] = Sprites + size
  *   601 (0x259) → ctx[18,19] = Audio + size
  *   602 (0x25A) → ctx[20] = Palette
@@ -51,7 +51,7 @@ typedef struct {
     /* 0x28 */ u32  animated_tiles;         /* Asset 303: AnimatedTiles lookup */
     /* 0x2C */ u32  tile_attributes;        /* Asset 500: TileAttributes (collision, 1 byte/tile) */
     /* 0x30 */ u32  anim_offsets;           /* Asset 503: AnimOffsets (ToolX sequences) */
-    /* 0x34 */ u32  vehicle_data;           /* Asset 504: VehicleData (FINN/RUNN levels) */
+    /* 0x34 */ u32  paths;                  /* Asset 504: ropes and ribbons (FINN/RUNN levels) */
     /* 0x38 */ u32  entities;               /* Asset 501: Entities (24-byte structs) */
     /* 0x3C */ u32  vram_rects;             /* Asset 502: VRAMRects (texture pages) */
     /* 0x40 */ u32  sprites;                /* Asset 600: Sprites/Geometry data */

@@ -266,12 +266,11 @@ Uses `World_TileAt` @ 0x800241f4 for tile-based collision.
 The function queries the tile attribute map (Asset 500) to determine
 solid tiles, water, hazards, etc.
 
-## Vehicle Data (Asset 504)
+## Paths (asset 504)
 
-FINN levels use Asset 504 for vehicle path data:
-- 64-byte waypoints
-- Count stored in tile header at offset 0x16
-- FINN level has 78 waypoints typically
+Not about the vehicle: they are the ropes and ribbons that lead into the distance
+(`PathDef` in `src/cxx/effects.hh`), 64 bytes each. FINN has 78; the count is in the
+tile header at 0x16.
 
 ## Level Identification
 

@@ -104,7 +104,7 @@ void LevelData_LoadStage(int *pLevelDataCtx, int subBlockIndex, char containerTy
             case 0x1F5: ctx[14] = data; break; // Asset 501: Entities
             case 0x1F6: ctx[15] = data; break; // Asset 502: VRAMRects
             case 0x1F7: ctx[12] = data; break; // Asset 503: AnimOffsets
-            case 0x1F8: ctx[13] = data; break; // Asset 504: VehicleData
+            case 0x1F8: ctx[13] = data; break; // Asset 504: paths
             case 0x258: ctx[16-17] = data+size; break; // Asset 600: Geometry
             case 0x259: ctx[18-19] = data+size; break; // Asset 601: Audio
             case 0x25A: ctx[20] = data; break; // Asset 602: Palette

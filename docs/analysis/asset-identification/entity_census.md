@@ -6,6 +6,10 @@ tags: [analysis, asset, identification, entity, census]
 
 # Per-level entity census (BLB Asset 501)
 
+> **Out of date.** For what each object type is, see [object-types.md](../../reference/object-types.md), which is
+> generated from the source. Sprite numbers, speeds and behaviour below were guesses made
+> before the code was known, and some are wrong.
+
 Entity types populating each level, mapped to role via `EntityType###_*_Init` symbols. Gives the role *context* for each level's assets (the 274 BLB-only assets can't be code-categorized, but their level's entity roster says what kinds of things live there).
 
 ## Entity types game-wide (internal type → role, total placements)

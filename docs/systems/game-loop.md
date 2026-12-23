@@ -90,7 +90,7 @@ Both SECONDARY and TERTIARY segments contain TOC containers with these asset typ
 | 501 | 0x1F5 | ctx[14] +0x38 | Entities | Tertiary |
 | 502 | 0x1F6 | ctx[15] +0x3C | VRAMRects | Tertiary |
 | 503 | 0x1F7 | ctx[12] +0x30 | AnimOffsets | Tertiary |
-| 504 | 0x1F8 | ctx[13] +0x34 | VehicleData | Tertiary |
+| 504 | 0x1F8 | ctx[13] +0x34 | Paths | Tertiary |
 | 600 | 0x258 | ctx[16-17] | Geometry+size | Tertiary |
 | 601 | 0x259 | ctx[18-19] | Audio+size | Both |
 | 602 | 0x25A | ctx[20] +0x50 | Palette/AudioMeta | Tertiary |
@@ -1138,7 +1138,7 @@ Used during level initialization to remap entity behaviors.
 
 ### LevelData_Paths @ 0x8007b924
 
-Returns pointer to vehicle control data (Asset 504).
+Returns pointer to the paths (asset 504).
 Only used in FINN and RUNN levels that have vehicle mechanics.
 
 ### StartCDAudioForLevel @ 0x8007ca9c

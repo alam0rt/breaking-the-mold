@@ -6,6 +6,10 @@ tags: [systems, enemy, ai, overview]
 
 # Enemy AI System Overview
 
+> **Out of date.** For what each object type is, see [object-types.md](../reference/object-types.md), which is
+> generated from the source. Sprite numbers, speeds and behaviour below were guesses made
+> before the code was known, and some are wrong.
+
 **Status**: ✅ VERIFIED via Ghidra decompilation (2026-01-16)  
 **Last Updated**: January 16, 2026  
 **Source**: Ghidra decompilation + Entity callback table analysis

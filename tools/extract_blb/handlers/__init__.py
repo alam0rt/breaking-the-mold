@@ -118,4 +118,4 @@ def register_all_handlers():
     from . import vram_slot_config
     from . import vram_rects
     from . import anim_offsets
-    from . import vehicle_data
+    from . import paths

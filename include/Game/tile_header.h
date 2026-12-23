@@ -24,7 +24,7 @@
  *   LevelData_TileCount     (0x8007b53c) - Sum of tile counts at 0x10/0x12/0x14
  *   LevelData_Flags         (0x8007b600) - Returns field at +0x18
  *   LevelData_BonusTarget  (0x8007b614) - Returns field at +0x1A (special_level_id)
- *   LevelData_PathCount  (0x8007b628) - Returns field at +0x16 (vehicle_waypoint_count)
+ *   LevelData_PathCount  (0x8007b628) - Returns field at +0x16 (path_count)
  *   LevelData_ObjectCount        (0x8007b7a8) - Returns field at +0x1E
  *   GetVRAMRectCount      (0x8007b7c8) - Returns field at +0x1C
  *   GetTileHeaderWorldIdx (0x8007b490) - Returns field at +0x20
@@ -59,7 +59,7 @@ typedef struct TileHeader {
     /* 0x12 */ u16 count_8x8_a;            /* Primary 8x8 tile count */
     /* 0x14 */ u16 count_8x8_b;            /* Additional tile count (often 0) */
 
-    /* 0x16 */ u16 vehicle_waypoint_count; /* Asset 504 waypoint count (FINN/RUNN only) */
+    /* 0x16 */ u16 path_count;             /* Records in asset 504 (FINN/RUNN only) */
 
     /* 0x18 */ u16 level_flags;            /* Level behavior bitfield (see below) */
 

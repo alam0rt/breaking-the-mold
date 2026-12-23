@@ -21,7 +21,7 @@ TileHeader structure (36 bytes, verified via Ghidra):
   0x10    u16   count_16x16             LevelData_TileCount (0x8007b53c)
   0x12    u16   count_8x8_a             LevelData_TileCount
   0x14    u16   count_8x8_b             LevelData_TileCount
-  0x16    u16   vehicle_waypoint_count  (Matches Asset 504 count, FINN/RUNN only)
+  0x16    u16   path_count  (Records in asset 504, FINN/RUNN only)
   0x18    u16   level_flags             (Bitfield, see below)
   0x1A    u16   special_level_id        (99 = FINN/SEVN special modes)
   0x1C    u16   vram_rect_count         LevelData_ZoneCount (0x8007b7c8)
@@ -54,7 +54,7 @@ def parse_tile_header(data: bytes) -> dict:
     level_w, level_h = struct.unpack_from('<HH', data, 8)
     spawn_x, spawn_y = struct.unpack_from('<HH', data, 12)
     count_16x16, count_8x8_a, count_8x8_b = struct.unpack_from('<HHH', data, 16)
-    vehicle_waypoint_count, level_flags, special_level_id = struct.unpack_from('<HHH', data, 22)
+    path_count, level_flags, special_level_id = struct.unpack_from('<HHH', data, 22)
     vram_rect_count, entity_count = struct.unpack_from('<HH', data, 28)
     field_20, = struct.unpack_from('<H', data, 32)
     
@@ -89,7 +89,7 @@ def parse_tile_header(data: bytes) -> dict:
             "total": total_tiles,
         },
         "level_metadata": {
-            "vehicle_waypoint_count": vehicle_waypoint_count,  # Matches 504.count (FINN/RUNN)
+            "path_count": path_count,  # Matches 504.count (FINN/RUNN)
             "level_flags": level_flags,                         # Bitfield (bits 3 and 6 observed)
             "special_level_id": special_level_id,               # 99 = FINN/SEVN
         },

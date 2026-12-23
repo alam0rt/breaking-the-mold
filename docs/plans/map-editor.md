@@ -118,7 +118,7 @@ A single stage, round-trip editable, bootable in the emulator.
 
 - Editing tile *graphics* or palettes (place-only).
 - Resizing the level or adding/removing layers.
-- Animated tiles (303/503/401), vehicle paths (504), audio (601/602), demo replay
+- Animated tiles (303/503/401), ropes and ribbons (504), audio (601/602), demo replay
   (700) — preserved byte-for-byte on repack, never touched.
 - Live in-emulator editing / hot reload (nice follow-up, not MVP).
 - Multi-stage project management, collaborative annotations.
