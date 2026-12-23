@@ -14,7 +14,7 @@
  * they are what reproduces the original register use and stack copies.
  */
 #include "types.hh"
-struct Screen; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
+struct Screen; struct Drawable; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
@@ -58,6 +58,24 @@ void RemoveFromRenderList(World *gs, void *p);
 void RemoveFromTickList(World *gs, void *p);
 void RemoveEntityFromUpdateQueue(World *gs, void *p);
 u8 GetCurrentStageIndex(void *level);
+s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
+void SetAnimationLoopFrame(Entity *e, s32 cue);
+void SetAnimationSpriteCallback(Entity *e, s32 cue);
+void SetAnimationFrameCallback(Entity *e, s32 cue);
+void SetAnimationActive(Entity *e, u8 on);
+void CalculateEntityScreenBounds(Placed *e);
+s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
+void CheckCollectibleOffscreen(Entity *e);
+void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
+void AddToXPositionList(GameState *gs, Drawable *d);
+u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *box);
+void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from);
+void GetEntitySpawnData(GameState *gs, u16 id, void *points, void *count);
+void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
+void initPlayerState(PlayerState *s);
+u16 GetLevelFlags(void *level);
+s32 DrawSync(s32 mode);
+s32 VSync(s32 mode);
 }
 #define HEAP_NEW void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
 #define HEAP_DELETE HEAP_NEW \

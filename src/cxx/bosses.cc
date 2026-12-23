@@ -13,9 +13,6 @@
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
-void SetAnimationLoopFrame(Entity *e, u32 cue);
-void SetAnimationSpriteCallback(Entity *e, u32 cue);
-void SetAnimationFrameCallback(Entity *e, u32 cue);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void EntitySwapChildPointer(Entity *e);
 }

@@ -4,7 +4,6 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-extern "C" void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 struct Portal : Entity {
     u8 p100[8]; Entity *glow;               /* 108 */
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TeleporterPortalEventHandler");

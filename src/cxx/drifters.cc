@@ -5,7 +5,6 @@
  */
 #include "game.hh"
 #include "events.hh"
-extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 struct Drifter : Entity { u8 p100[0x14]; Drifter(s32 scale, s16 px, s16 py, s32 vx, s32 vy); };
 struct DrifterSource : EntityBase {
     Point at; u16 wait, p22; SpawnDef *spawn; s32 parallaxX, parallaxY; /* 1C, 20, 24, 28 */

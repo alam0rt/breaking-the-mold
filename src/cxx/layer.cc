@@ -21,7 +21,6 @@ extern "C" {
 u16 GetClut(s32 x, s32 y);
 void LoadImage(void *rect, void *pixels);
 u16 LoadClut(void *colours, s32 x, s32 y);
-void DrawSync(s32 mode);
 void memset_entrypoint(void *p, s32 size, s32 v);
 void RenderSprite(SpriteRef *s, u16 frame, u8 *dst, s16 stride, s32 flipX, s32 flipY);
 void memmove(void *d, void *s, s32 n);

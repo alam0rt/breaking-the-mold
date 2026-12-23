@@ -8,8 +8,7 @@ struct PathShot : Entity {
     void Tick() asm("BouncingProjectileTick");
 };
 extern "C" {
-extern u8 D_8009BF28[];
-void InterpolateTimedPathPosition(s16 *time, Point *out, void *path, s32 points, s32 rate);
+extern Point D_8009BF28[];                  /* the way it flies */
 }
 void PathShot::Tick() {
     Point at;

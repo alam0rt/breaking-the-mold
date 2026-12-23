@@ -29,10 +29,6 @@ struct Spark : Placed { u8 p78[0x10]; Spark(Entity *of); };
 extern "C" {
 extern u32 D_8009B234[];
 extern Point D_8009B240[];
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, SpawnDef *d);
-void SetAnimationActive(Entity *e, u8 on);
-void AddToXPositionList(GameState *gs, Drawable *d);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 u8 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 void AddPlayerOrbs(PlayerState *p, s32 n);
 void AddUniverseEnemas(PlayerState *p, s32 n);

@@ -16,7 +16,6 @@ struct PathEntity : Entity { u8 p100[0xC]; PathEntity(PathDef *d); };
 struct DefNode { DefNode *next; SpawnDef *def; HEAP_DELETE };
 /* A TickNode that knows how to allocate itself. */
 struct TickLink : World::TickNode { HEAP_DELETE };
-extern "C" void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
 /* Functions of GameState that this file has inline. */
 struct LevelLists : GameState {
     void ProcessRemoval() {
@@ -70,7 +69,6 @@ extern "C" {
 u8 CheckPointInBox(Entity *e, s16 x, s16 y);
 void UpdateCameraPositionSmooth(GameState *gs);
 void DeferredEntityRemoval(GameState *gs);
-void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
 u16 GetEntityCount(u8 *level);
 SpawnDef *GetEntityDataPtr(u8 *level);
 u8 *GetTileSizeFlags(u8 *level);

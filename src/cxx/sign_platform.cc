@@ -10,7 +10,6 @@
 #include "events.hh"
 extern "C" {
 Point SetEntitySpawnData(GameState *gs, u16 path);
-void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
 }
 struct Sign : Entity {
     Entity *owner; u8 p104[8]; Point off; u8 p110, look, p112[2]; /* 100, 10C, 111 */

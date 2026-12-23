@@ -43,10 +43,6 @@
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
-void SetAnimationActive(Entity *e, s32 on);
-void SetAnimationLoopFrame(Entity *e, u32 cue);
-void SetAnimationSpriteCallback(Entity *e, u32 cue);
-void SetAnimationFrameCallback(Entity *e, u32 cue);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void CollectibleTickCallback(Entity *e);
 void EnemyUpdateWithCollisionAndDeath(Entity *e);

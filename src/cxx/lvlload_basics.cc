@@ -13,7 +13,6 @@ struct ZoneTint { u8 r, g, b; };
 struct Game : Lists { ~Game(); };
 extern "C" {
 extern ZoneTint zoneTints[] asm("D_8009D9C0");
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void HidePauseMenuHUD(PauseMenu *m);
 void ResumeAllVoicePitches();
 }

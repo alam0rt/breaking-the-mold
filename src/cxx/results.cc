@@ -12,8 +12,6 @@
 #include "asset_names.hh"
 
 extern "C" {
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
-void SetAnimationActive(Entity *e, u8 on);
 void BuildPasswordFromPlayerState(PlayerState *p, u8 *letters, u8 *count);
 void MarkLevelCompleteAndClearCollectibles(PlayerState *p);
 extern Point D_8009CB7C[12];

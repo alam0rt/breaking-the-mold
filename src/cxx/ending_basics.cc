@@ -16,7 +16,6 @@
 #include "game.hh"
 #include "asset_names.hh"
 
-extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 extern "C" u8 fadeSteps[] asm("D_8009CBBC");
 
 struct Credits : Entity {

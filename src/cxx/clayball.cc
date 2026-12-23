@@ -1,7 +1,6 @@
 #include "game.hh"
 #include "events.hh"
 
-extern "C" void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 
 struct Clayball : Entity {
     u8 p100[0x1C];

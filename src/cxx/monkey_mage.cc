@@ -15,8 +15,6 @@
 #include "events.hh"
 #include "boss.hh"
 extern "C" {
-void SetAnimationLoopFrame(Entity *e, u32 cue);
-void SetAnimationSpriteCallback(Entity *e, u32 cue);
 extern u32 D_8009BAF8[];
 extern Point D_8009B8C4[], D_8009B878[];
 }

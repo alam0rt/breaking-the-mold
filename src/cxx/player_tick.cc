@@ -13,8 +13,6 @@
 extern "C" {
 extern u16 g_GameFlags;
 void PlayerProcessTileCollision(Player *p);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
-void AddToXPositionList(GameState *gs, Drawable *d);
 }
 struct PlayerHalo : EntityBase {
     u8 p1C[8]; struct Icon : Drawable { u8 p10[0x1D0], p1E0; } *icon; u8 p28[4], done, p2D[3];

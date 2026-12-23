@@ -13,9 +13,6 @@
 #include "screen.hh"
 
 
-extern "C" {
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
-}
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 

@@ -7,7 +7,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
-extern "C" void CheckCollectibleOffscreen(Entity *e);
 struct FinnEnemy : Entity {
     FOE_FIELDS
     void Tick() asm("CollectibleTickFinnMode");

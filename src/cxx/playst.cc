@@ -297,9 +297,6 @@ void UniverseEnemaKillAllEnemies(Player *p) {
 
 
 extern "C" {
-u32 GetLevelFlags(void *level);
-void SetAnimationLoopFrame(Entity *e, u32 id);
-void SetAnimationSpriteCallback(Entity *e, u32 id);
 extern u16 g_JumpButtonMask asm("D_800A5970");
 
 void PlayerFireProjectile(Player *p) {
@@ -393,7 +390,6 @@ Halo::Halo(Entity *o) : MenuEntity(0x3E9) {
 
 extern "C" {
 s32 PlayerEntityEventHandler(Player *p, u16 ev, s32 arg, Entity *from);
-void SetAnimationFrameCallback(Entity *e, u32 id);
 }
 
 inline void MuzzleFlash(Player *p) {

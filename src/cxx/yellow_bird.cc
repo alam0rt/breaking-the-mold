@@ -9,7 +9,7 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
-extern "C" { extern u32 D_8009C3C4[]; void SetAnimationActive(Entity *e, u8 on); }
+extern "C" { extern u32 D_8009C3C4[]; }
 struct FlyingBird : Entity {
     Player *owner;                          /* 100 */
     s32 vx, vy; u8 p10C, p10D, idle;        /* 104, 108, 10C, 10E */

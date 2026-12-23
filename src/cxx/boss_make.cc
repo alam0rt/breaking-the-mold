@@ -50,7 +50,6 @@ extern Point D_8009B860[], D_8009BBA8[], D_8009BB04[];
 void AddToUpdateQueue(GameState *gs, Entity *e);
 void SetEntityAnimationState(Entity *e);
 void EntitySetRenderFlags(Entity *e, s32 flags);
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py);
 }
 struct Enemy : Entity {
     FOE_FIELDS

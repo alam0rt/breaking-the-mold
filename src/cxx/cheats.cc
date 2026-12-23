@@ -10,10 +10,8 @@
 extern "C" {
 extern u16 g_GameFlags;
 extern u16 g_CheatCodeTable[22][8] asm("D_8009DAE0");
-u16 GetLevelFlags(u8 *level);
 u8 GetCurrentLevelAssetIndex(u8 *level);
 void ResetPlayerUnlocksByLevel(PlayerState *s, u8 level);
-void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void ApplyRandomRGBEffect(Player *p);
 }
 /* Not a menu, results, underwater, running, flying or gliding level. */

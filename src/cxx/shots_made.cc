@@ -50,9 +50,6 @@ extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
 extern Point D_8009BC08[];
 void AddToUpdateQueue(GameState *gs, Entity *e);
 u8 RemoveCheckpointEntityById(GameState *gs, Entity *e);
-void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
-void SetAnimationLoopFrame(Entity *e, u32 cue);
-void SetAnimationSpriteCallback(Entity *e, u32 cue);
 }
 struct Projectile : Entity {
     Projectile(u32 *sprites, s16 z, s16 px, s16 py) : Entity(sprites, z, px, py) { }

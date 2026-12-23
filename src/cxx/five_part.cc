@@ -3,7 +3,6 @@
  */
 #include "game.hh"
 #include "events.hh"
-extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 struct FivePart : Entity {
     SpawnDef *spawn; Entity *parts[5]; Drawable *extra; u8 near, hidden; /* 100, 104, 118, 11C */
     void Tick() asm("MultiPartEntityTick");

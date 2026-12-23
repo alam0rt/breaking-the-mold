@@ -60,7 +60,6 @@
 #include "events.hh"
 
 extern "C" {
-void InterpolateTimedPathPosition(u16 *along, Point *out, Point *points, s16 count, s32 unused);
 void AddGreenBullets(PlayerState *p, u8 n);
 void AddPlayerOrbs(PlayerState *p, u8 n);
 void AddPlayerLives(PlayerState *p, u8 n);

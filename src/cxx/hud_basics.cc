@@ -64,7 +64,6 @@ struct Removable { u8 p00[0x1C]; Drawable *shape; u8 removed; }; /* 1C, 20 */
 
 extern "C" {
 void InitEntityDataPointers(PadState *p, void *where);
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void UpdateHUDEntityVisibility(PauseMenu *m);
 }
 extern "C" {
@@ -93,7 +92,7 @@ void EnableDemoPlaybackMode(PadState *p, u8 on) {
         }
     }
 }
-void initPlayerState(Totals *t) { t->Reset(); }
+void initPlayerState(PlayerState *s) { ((Totals *)s)->Reset(); }
 void ClearSwirlyQCount(Totals *t) { t->swirlyQs = 0; }
 void InitializePlayerState(Totals *t) { t->Reset(); }
 void MarkLevelCompleteAndClearCollectibles(Totals *t) {

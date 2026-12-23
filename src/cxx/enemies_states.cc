@@ -54,19 +54,13 @@ extern "C" {
 extern u32 jumpMonkeySprites[] asm("D_8009B4DC"), jumpMonkey2Sprites[] asm("D_8009B4EC");
 extern u32 walkSequenceA[] asm("D_8009B55C"), walkSequenceB[] asm("D_8009B57C"), walkSequenceC[] asm("D_8009B59C");
 extern u32 shootSequenceA[] asm("D_8009B5BC"), shootSequenceB[] asm("D_8009B5D4"), shootSequenceC[] asm("D_8009B5EC");
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
 void ApplyAnimationPositionOffsets(Entity *e);
-void SetAnimationLoopFrame(Entity *e, u32 event);
-void SetAnimationSpriteCallback(Entity *e, u32 event);
-void SetAnimationFrameCallback(Entity *e, u32 event);
 void SetAnimationLoopFrameIndex(Entity *e, s16 frame);
 void StartAnimationSequence(Entity *e, u32 *states, s16 count);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 u8 CheckEntityBehindCamera(Entity *e);
 void SpawnCollectibleParticles(Entity *e, s32 dx, s32 dy);
 void CollectibleTickCallback(Entity *e);
 void CollectibleSparkleTickCallback(Entity *e);
-void CheckCollectibleOffscreen(Entity *e);
 void InitEntityWithDeathSpawn(Entity *e);
 }
 

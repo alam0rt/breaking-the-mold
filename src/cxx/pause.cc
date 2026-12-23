@@ -13,9 +13,7 @@ struct PausedState {
 };
 extern "C" {
 void SaveAndMuteAllVoicePitches();
-void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void ShowPauseMenuHUD(Entity *hud);
-void DrawSync(s32 mode);
 }
 
 /* Only the pause menu and what must keep running stay on the tick list. */

@@ -8,10 +8,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-extern "C" {
-void CheckCollectibleOffscreen(Entity *e);
-void CalculateEntityScreenBounds(Entity *e);
-}
 /* Something thrown, or a small enemy: bursts when hit, gone when off screen. */
 struct Breakable : Entity {
     SpawnDef *def; u8 p104[2], hit, dying;  /* 100, 106 */

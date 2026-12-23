@@ -40,7 +40,6 @@ extern "C" {
 void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
 void GetEntityScreenBounds(Entity *e, Rect *r);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 void CheckPlayerHitByEnemy(Player *p, Entity *enemy, s32 kind);
 s32 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 }

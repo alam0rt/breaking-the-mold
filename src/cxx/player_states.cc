@@ -27,11 +27,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 extern "C" {
-u32 GetLevelFlags(void *level);
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
-void SetAnimationLoopFrame(Entity *e, u32 key);
-void SetAnimationSpriteCallback(Entity *e, u32 key);
-void SetAnimationFrameCallback(Entity *e, u32 key);
 void ClearEntityStateFlag(void *e);
 void PlayerFireProjectile(Player *p);
 void SendMessageToPlayerVariant(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);

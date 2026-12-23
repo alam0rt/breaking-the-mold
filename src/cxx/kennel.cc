@@ -6,7 +6,6 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-extern "C" { u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info); s32 PlaySoundEffect(u32 id, s32 pan, s32 loop); }
 struct BadDog : Entity { u8 p100[0x18]; BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale); };
 struct Kennel : EntityBase {
     Point at; u16 wait, p22; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */

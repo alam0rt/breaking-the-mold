@@ -37,7 +37,6 @@
 
 extern "C" {
 void AddToZOrderList(GameState *gs, EntityBase *e);
-void AddToXPositionList(GameState *gs, Drawable *d);
 extern u32 D_8009B174[], D_8009B180[], D_8009B18C[];
 }
 /* This file owns the pointer, so it reaches it through $gp. */

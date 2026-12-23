@@ -9,7 +9,6 @@
 #include "game.hh"
 
 extern "C" {
-u16 GetLevelFlags(u8 *level);
 s32 FindSaveSlotByName(u8 *level, u8 *name);
 extern u8 saveName[] asm("D_800A608C");
 

@@ -8,7 +8,6 @@
  */
 #include "game.hh"
 
-extern "C" s32 GetLevelFlags(u8 *level);
 
 struct DefNode { DefNode *next; SpawnDef *def; };
 struct LevelState { u8 p00[0x28]; DefNode *defs; u8 p2C[0x58]; u8 level[0x10A]; u8 f18E; };

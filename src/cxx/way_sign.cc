@@ -3,9 +3,6 @@
  */
 #include "game.hh"
 extern "C" {
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
-void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
-u16 GetLevelFlags(u8 *level);
 void EntityCheckTriggerZone(Entity *e);
 }
 struct WaySign : Entity {

@@ -11,8 +11,6 @@ struct PathPickup : Entity {
     void Setup(SpawnDef *s, u8 still) asm("InitPathFollowingDecorEntity");
 };
 extern "C" {
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
-void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
 void UpdateDecorEntityTriggerColors(Entity *e);
 }
 void PathPickup::Setup(SpawnDef *s, u8 still) {

@@ -1,7 +1,6 @@
 #include "game.hh"
 #include "events.hh"
 
-extern "C" void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 
 /* Tell the HUD which counter changed. */
 static inline void NotifyHUD(s32 counter) {

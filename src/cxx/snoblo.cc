@@ -14,7 +14,6 @@
 #include "game.hh"
 extern "C" {
 extern u32 D_8009B508[];
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
 void UpdateCollectibleTriggerZone(Entity *e);
 }
 struct Enemy : Entity {

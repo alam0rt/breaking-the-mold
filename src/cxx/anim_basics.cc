@@ -26,7 +26,6 @@ struct SpriteFrame { s32 event; u8 p04[0x20]; };
 extern "C" u8 IsEntityOffScreen(Placed *e);
 extern "C" void UploadCLUTToVRAM(SpriteContext *c, void *palette);
 extern "C" void UploadTextureToVRAM(SpriteContext *c, void *pixels);
-extern "C" void DrawSync(s32 mode);
 extern "C" SpriteFrame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */

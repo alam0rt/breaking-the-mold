@@ -12,7 +12,6 @@ struct Follower : Entity {
     void Idle() asm("FinnSubentityFollowWithDistanceCheck");
 };
 static inline s32 Sum(s32 a, s16 b) { return a + b; }
-extern "C" void SetAnimationActive(Entity *e, s32 on);
 extern "C" void EntityTick_FollowPlayerWithInterpolation(Follower *e) {
     if (e->show) {
         if (!e->shown) {

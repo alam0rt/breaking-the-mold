@@ -38,7 +38,6 @@ void SetDispMask(s32 on);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
 void SetDumpFnt(s32 id);
-void initPlayerState(PlayerState *p);
 void InitGameState(GameState *gs, Pad *p);
 u8 GetLevelCount(u8 *data);
 char *getLevelName(u8 *data, u8 i);
@@ -48,8 +47,6 @@ void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
 void RenderEntities(GameState *gs);
-void DrawSync(s32 mode);
-s32 VSync(s32 mode);
 void ProcessDebugMenuInput();
 }
 

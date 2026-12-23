@@ -66,7 +66,6 @@ struct SoundEmitter : EntityBase { SoundInfo *info; s32 voice; s16 x; }; /* 1C, 
 extern "C" {
 void CheckAndDisableSpawnRefOffscreen(Entity *e);
 void SetVoicePanning(s32 voice, s32 pan);
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 
 void TeleporterExitState(Teleporter *e) {
     if (e->child) e->child->ctx->visible = 0;
@@ -167,7 +166,6 @@ ScaledPlatform::ScaledPlatform(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->
     p70 = 0;
 }
 
-extern "C" { void RemoveEntityFromAllLists(GameState *gs, Entity *e); }
 extern "C" void TeleporterTickCallback(TeleporterGate *e) {
     u8 n = 3;
     if (e->def->type == 0x68) n = g_pPlayerState->swirlyQs;

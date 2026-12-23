@@ -3,7 +3,6 @@
  */
 #include "game.hh"
 #include "events.hh"
-extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 struct Scenery : Entity {
     SpawnDef *spawn; u8 p104[0xC], hurts, pushes, p112[2]; s32 push, p118; Entity *rider; /* 100, 110, 114, 11C */
     void Tick() asm("GenericSpriteEntityTickCallback");

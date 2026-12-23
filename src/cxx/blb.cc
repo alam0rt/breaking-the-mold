@@ -14,12 +14,11 @@ void RemoveFromZOrderList(PaletteGroups *z) {
 }
 }
 
-extern "C" void RemoveEntityFromAllLists(World *gs, EntityBase *e);
 
 void World::ProcessRemoval() {
     if (!pendingRemoval) return;
     if (!pendingDrawable) {
-        RemoveEntityFromAllLists(this, pendingRemoval);
+        RemoveEntityFromAllLists((GameState *)this, pendingRemoval);
     } else {
         RemoveEntityFromUpdateQueue(this, pendingRemoval);
         if (pendingDrawable != (void *)1) RemoveFromRenderList(this, pendingDrawable);

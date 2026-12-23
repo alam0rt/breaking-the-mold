@@ -37,13 +37,7 @@
 #include "enemy.hh"
 extern "C" {
 extern u32 D_8009B53C[], D_8009B54C[], D_8009B524[];
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, SpawnDef *d);
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
-void InterpolateTimedPathPosition(s16 *t, Point *pos, Point *points, s16 count, u8 rate);
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
 void AddToEntityDefList(GameState *gs, void *d);
-void SetAnimationLoopFrame(Entity *e, u32 id);
-void SetAnimationSpriteCallback(Entity *e, u32 id);
 }
 struct Enemy : Entity {
     FOE_FIELDS

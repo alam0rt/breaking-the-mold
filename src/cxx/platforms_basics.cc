@@ -30,7 +30,6 @@ struct Bird : Entity {
 };
 extern u32 revealSequence7[] asm("D_8009B7A4");
 extern u32 revealSequence13[] asm("D_8009B7DC");
-extern "C" s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
 extern "C" void ApplyAnimationPositionOffsets(Entity *e);
 extern "C" void StartAnimationSequence(Entity *e, u32 *states, s16 count);
 extern "C" void CollectibleTickFinnMode(Entity *e);

@@ -13,7 +13,6 @@ void AdvanceAnimationFrame(Entity *e);
 void ApplyPendingSpriteState(Entity *e);
 void UpdateSpriteFrameData(Entity *e);
 void TickEntityAnimation(Entity *e);
-void CalculateEntityScreenBounds(Placed *e);
 
 u8 IsEntityOffScreen(Placed *e) {
     Rect r;

@@ -45,13 +45,10 @@
 #include "screen.hh"
 
 extern "C" {
-s32 DrawSync(s32 mode);
-void AddToXPositionList(GameState *gs, Drawable *d);
 void UploadCLUTToVRAM(SpriteContext *c, u32 clut);
 void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
 struct TileDef; struct PathEntity;
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, TileDef *d);
 Point SetEntitySpawnData(GameState *gs, u16 path);
 void SetupAlternateEntitySpriteContext(PathEntity *e);
 extern u32 D_8009B144[];

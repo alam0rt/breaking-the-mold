@@ -33,12 +33,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-extern "C" {
-void SetAnimationLoopFrame(Entity *e, u32 id);
-void SetAnimationSpriteCallback(Entity *e, u32 id);
-void SetAnimationFrameCallback(Entity *e, u32 id);
-void SendMessageToPlayer(GameState *gs, s32 a, s32 ev, s32 arg, Entity *from);
-}
 
 /* Waits, then slides off to the right. */
 struct SoarLaunch : Entity {

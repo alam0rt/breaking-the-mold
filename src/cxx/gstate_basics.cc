@@ -14,7 +14,6 @@ Game::Game() { }
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 void StopAllSPUVoices();
-void DrawSync(s32 mode);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
 void SetDumpFnt(s32 stream);
@@ -31,7 +30,6 @@ void SpawnPlayerAndEntities(Lists *w);
 void AdvanceLevelSequence(LevelData *l);
 void SeekToLevelInSequence(LevelData *l, s32 level, s32 stage, s32 mode);
 u8 SetupAndStartLevel(Lists *w, s32 stage);
-void initPlayerState(PlayerState *s);
 
 void RespawnAfterDeath(Lists *w) {
     StopAllSPUVoices();

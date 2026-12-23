@@ -19,8 +19,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-extern "C" void SendMessageToPlayer(GameState *gs, s32 a, s32 ev, s32 arg, Entity *from);
-extern "C" void CalculateEntityScreenBounds(Entity *e);
 
 struct FallingDrop : Entity { s32 p100; FallingDrop(s16 x, s16 y); };
 

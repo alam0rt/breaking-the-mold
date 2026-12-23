@@ -25,7 +25,6 @@ void SetTexturePageParams(AnimatedPalette *p, u8 speed, u8 from, u8 to, s32 fade
 void CopyTilePixelData(u8 *data, s16 i, void *to, s32 size);
 void CalculateVRAMCoordinates(void *heap, Corner *at, u8 deep);
 void LoadImage(VramRect *r, void *p);
-void DrawSync(s32 mode);
 
 void LoadTileDataToVRAM(TileState *gs) {
     gs->tileCount = GetTotalTileCount(gs->level) + 1;

@@ -27,7 +27,6 @@ struct BigMap : Drawable {
 extern "C" {
 void LoadImage(VramRect *r, void *pixels);
 void LoadClut(void *colours, s32 x, s32 y);
-void DrawSync(s32 mode);
 
 void UploadTextureToVRAM(SpriteContext *s, void *pixels) {
     if (s->ownsVram) {

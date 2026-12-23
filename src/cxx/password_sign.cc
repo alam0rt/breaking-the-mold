@@ -14,7 +14,6 @@
 #include "screen.hh"
 extern "C" {
 extern u32 D_8009B3A0[], D_8009B3B4[];
-void AddToXPositionList(GameState *gs, void *d);
 }
 struct SignTop : Entity { u8 p100[0xC]; SignTop(u32 near, u32 far, s16 px, s16 py, u8 first); };
 struct Layer { s16 drawX, drawY, width, height, z; u8 visible, p0B; Layer(s16 depthKey); HEAP_DELETE virtual void Draw(); };
@@ -51,6 +50,6 @@ MultiPartEntity::MultiPartEntity(SpawnDef *s) : Entity(SPR_FLARE_DISC_6, 0x2BC, 
         AddEntityToSortedRenderList(g_pGameState, parts[i]);
     }
     extra = new ScreenHole;
-    AddToXPositionList(g_pGameState, extra);
+    AddToXPositionList(g_pGameState, (Drawable *)extra);
     hidden = 0;
 }

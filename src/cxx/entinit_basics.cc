@@ -496,7 +496,6 @@ extern "C" {
 extern u8 *textures asm("D_800A595C");
 extern u32 levelSprites[] asm("D_8009DAB4");
 extern u8 slopes[][16] asm("D_8009D228");
-s32 GetLevelFlags(u8 *level);
 void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
 void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
 

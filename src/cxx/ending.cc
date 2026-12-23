@@ -5,8 +5,6 @@
 #include "asset_names.hh"
 extern "C" {
 extern char D_800A603C[];
-void PlaySoundEffect(u32 id, s32 pan, s32 mode);
-void initPlayerState(PlayerState *p);
 void FindSaveSlotByName(void *level, char *name);
 }
 struct Ending : Entity {

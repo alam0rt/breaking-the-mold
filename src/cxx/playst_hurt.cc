@@ -11,13 +11,10 @@
 #include "events.hh"
 extern "C" {
 void EntitySetCallback(Entity *e, TickFn f);
-void SetAnimationFrameCallback(Entity *e, u32 key);
 extern u16 runButton asm("D_800A5970");
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
-void SetAnimationLoopFrame(Entity *e, u32 key);
 void ClearEntityStateFlag(void *e);
 void CleanupRespawnEntities(GameState *gs);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 void EntitySetRenderFlags(Entity *e, s32 flags);
 void SetGameMode(u8 mode);
 void SetCameraPositionDirect(GameState *gs, s16 x, s16 y);

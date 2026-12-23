@@ -3,7 +3,7 @@
  */
 #include "game.hh"
 #include "events.hh"
-extern "C" { extern s16 D_8009B684[16]; u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info); }
+extern "C" { extern s16 D_8009B684[16]; }
 struct Bobbing : Entity {
     SpawnDef *spawn; Entity *shadow; u8 phase, taken, step; /* 100, 104, 108 */
     void Tick() asm("TextBoxTickCallback");

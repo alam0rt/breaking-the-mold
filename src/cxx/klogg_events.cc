@@ -10,7 +10,6 @@
 #include "events.hh"
 #include "boss.hh"
 extern "C" {
-void PlaySoundEffect(u32 id, s32 pan, s32 a);
 extern u32 D_8009BB84[], D_8009BB90[], D_8009BB9C[];
 }
 struct Klogg : Entity {

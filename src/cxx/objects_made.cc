@@ -38,13 +38,6 @@ struct CannonShot : Entity { u8 p100[8]; CannonShot(s32 a, u8 b); };
 extern "C" {
 extern u32 D_8009B854[], D_8009B844[], D_8009B6BC[], D_8009B430[];
 extern s32 D_8009B6E4[];
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
-void InterpolateTimedPathPosition(s16 *t, Point *pos, Point *points, s16 count, u8 rate);
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
-void SetAnimationLoopFrame(Entity *e, u32 id);
-void SetAnimationSpriteCallback(Entity *e, u32 id);
-void SetAnimationActive(Entity *e, u8 on);
-u32 GetLevelFlags(void *level);
 s32 PlayGameSoundById(u16 id, s32 x);
 }
 struct Critter : Entity {

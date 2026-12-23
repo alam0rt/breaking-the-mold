@@ -11,7 +11,6 @@
  */
 #include "game.hh"
 
-extern "C" void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
 struct PathSprite : Drawable { u8 p10[0x2C]; PathSprite(s16 w, s16 h, s16 z, u8 f); virtual ~PathSprite(); };
 struct Rope : PathSprite {
     void *quads0, *quads1; s32 p44; void *lens; s32 p4C, p50; void *points; s16 count; u8 step, kind, p5C, p5D;
@@ -45,7 +44,7 @@ Ribbon::Ribbon(u8 k, s32 a, s32 b, s16 w, s16 h, s16 z, u8 f) : PathSprite(w + 2
 }
 
 struct SpriteLookup { u32 *header; u8 p04[8]; Point size; u8 p10[8]; Point Size() { return size; } };
-extern "C" { extern u32 D_8009B144[]; void InitSpriteContextWrapper(SpriteLookup *s, u32 id); s32 AddToXPositionList(GameState *gs, void *d); }
+extern "C" { extern u32 D_8009B144[]; void InitSpriteContextWrapper(SpriteLookup *s, u32 id); }
 struct PathDef { s32 look; s32 path; u8 p08[0x14]; u16 z; u8 p1E[2]; s32 table; u8 p24[0x14]; u32 behind; };
 struct PlainObject : Drawable { PlainObject(s16 z) asm("InitBasicEntityWithVtable"); };
 struct RopeBack : PlainObject { HEAP_DELETE RopeBack(s16 z) : PlainObject(z) { } virtual void Draw(); };

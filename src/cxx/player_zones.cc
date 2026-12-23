@@ -12,7 +12,6 @@ extern "C" {
 void SetSpawnOffsetGroup1(GameState *gs, s32 n);
 void SetSpawnOffsetGroup2(GameState *gs, s32 n);
 void SetGameMode(u8 mode);
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 }
 struct PlayerZones : Player {
     void DeathStart() asm("PlayerState_DeathStart");

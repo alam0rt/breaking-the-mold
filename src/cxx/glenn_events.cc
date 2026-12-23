@@ -9,7 +9,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
-extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct Glenn : Entity {
     FOE_FIELDS
     HARM_FIELDS

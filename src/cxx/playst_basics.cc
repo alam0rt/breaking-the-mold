@@ -55,14 +55,8 @@ extern "C" {
 extern u16 g_GameFlags;
 extern u16 runButton asm("D_800A5970");
 extern u32 tackOnSprites[] asm("D_8009C254");
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
-void SetAnimationActive(Entity *e, s32 on);
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
-void SetAnimationLoopFrame(Entity *e, u32 cue);
-void SetAnimationSpriteCallback(Entity *e, u32 cue);
-void SetAnimationFrameCallback(Entity *e, u32 cue);
 s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
 void PlayerTickCallback(Player *p);
 void PlayerEnterShrinkZone(Player *p);

@@ -10,11 +10,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
-extern "C" {
-void CheckCollectibleOffscreen(Entity *e);
-void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
-void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
-}
 struct Enemy : Entity {
     FOE_FIELDS
     HARM_FIELDS

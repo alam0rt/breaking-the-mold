@@ -304,7 +304,9 @@ u8 GetTileAttributeAtPosition(Lists *w, s16 px, s16 py) {
     }
     return 0;
 }
-u8 IsEntityOffScreen_EntityLoop(Lists *w, Rect *box) {
+u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *area) {
+    Lists *w = (Lists *)gs;
+    Rect *box = (Rect *)area;
     u8 off = 0;
     if (box->r < w->camX - 16 || w->camX + SCREEN->w + 16 < box->l
         || box->b < w->camY - 16 || w->camY + SCREEN->h + 16 < box->t) off = 1;
@@ -328,9 +330,10 @@ void InitPlayerSpawnPosition(Lists *w) {
     w->spawn.x = p.x * 16 + 8;
     w->spawn.y = p.y * 16 + 15;
 }
-void GetEntitySpawnData(Lists *w, u16 layer, void **data, u16 *width) {
-    *data = GetTilemapLayerDataPtr(&w->level, layer);
-    *width = GetTilemapLayerWidth(&w->level, layer);
+void GetEntitySpawnData(GameState *gs, u16 layer, void *data, void *width) {
+    Lists *w = (Lists *)gs;
+    *(void **)data = GetTilemapLayerDataPtr(&w->level, layer);
+    *(u16 *)width = GetTilemapLayerWidth(&w->level, layer);
 }
 Point SetEntitySpawnData(Lists *w, u16 layer) { return CopyTilemapLayerIndex(&w->level, layer); }
 void SetLead1(Lists *w, u8 dir) asm("SetSpawnOffsetGroup1");

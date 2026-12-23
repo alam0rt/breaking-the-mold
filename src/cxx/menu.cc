@@ -44,8 +44,6 @@ extern u8 D_800A607E, D_800A607F, D_800A6080;
 struct TitleButton { s16 x, y; u8 page, p05; };
 extern TitleButton D_8009CB0C[];
 extern Point D_8009CB24[], D_8009CB38[], D_8009CB4C[], D_800A6048[];
-void SetAnimationActive(Entity *e, u8 on);
-void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n);
 void SeekToLevelInSequence(u8 *level, u8 which, u8 stage, u8 last);
 }

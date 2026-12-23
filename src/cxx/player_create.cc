@@ -11,7 +11,7 @@
  * @const PlayerStateInit_Fall D_800A5D30
  */
 #include "game.hh"
-extern "C" { extern u32 D_8009C174[]; void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); s32 AddToXPositionList(GameState *gs, void *d); }
+extern "C" { extern u32 D_8009C174[]; void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); }
 /* The same object as Halo in playst.cc. */
 struct PlayerHalo : EntityBase { Entity *owner; s16 x, y; void *icon; s32 p28; u8 done; PlayerHalo(Entity *o); };
 /* Names for the callbacks the constructor installs. */

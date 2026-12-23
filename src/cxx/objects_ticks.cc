@@ -41,12 +41,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 
-extern "C" {
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *def);
-void RemoveEntityFromAllLists(GameState *gs, Entity *e);
-void SetAnimationLoopFrame(Entity *e, s32 event);
-void InterpolateTimedPathPosition(u16 *time, Point *out, u8 *path, s16 duration, s32 unused);
-}
 
 /* Once the object and its place in the level are both off the screen, let the
    level spawn it again and ask the game to remove it. */
@@ -82,7 +76,7 @@ struct TimedPlatform : Entity {
     void Tick() asm("PlatformTimerTickCallback");
 };
 struct Bubble : Entity {
-    SpawnDef *def; Point origin; u8 *path; s16 duration; u16 time, timer; /* 100 .. 110 */
+    SpawnDef *def; Point origin; Point *path; s16 duration; u16 time, timer; /* 100 .. 110 */
     ~Bubble();
     void Tick() asm("EntityTick_CollisionWithCleanup");
     void TimerTick() asm("HazardTimerTickCallback");

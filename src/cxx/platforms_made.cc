@@ -26,8 +26,6 @@ struct Platform;
 extern "C" {
 extern Point D_8009C0F4[];
 Point SetEntitySpawnData(GameState *gs, u16 path);
-void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
-void InterpolateTimedPathPosition(s16 *t, Point *pos, Point *points, s16 count, u8 rate);
 void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, s16 count, u8 open);
 void ClayballResetState(Platform *e);
 

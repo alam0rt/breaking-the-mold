@@ -21,7 +21,6 @@
 extern "C" {
 extern u32 highlightSprites[] asm("D_8009CBE8");
 extern u32 monkeySprites[] asm("D_8009CBDC");
-s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void ApplyAudioSettings(void *settings);
 }
 /* Read, and cleared, by the menu loop. This file owns it: it is reached through $gp. */

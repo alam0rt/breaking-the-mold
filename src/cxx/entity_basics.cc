@@ -35,8 +35,6 @@ Animated::~Animated() {
 struct OwnedSprite : SpriteContext { OwnedSprite(s16 z, s16 w, s16 h, u8 f); };
 
 extern "C" {
-void CalculateEntityScreenBounds(Entity *e);
-void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void SetVoicePanning(s32 voice, s32 pan);
 s32 DispatchEventToCollidingEntity(GameState *gs, Point lo, Point hi, u16 mask, u16 ev, s32 arg, Entity *from);
 s32 BroadcastBoxCollision(GameState *gs, Point lo, Point hi, u16 mask, u16 ev, s32 arg, Entity *from);

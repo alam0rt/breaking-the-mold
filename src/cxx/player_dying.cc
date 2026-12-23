@@ -3,7 +3,6 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
-extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct DyingPlayer : Player {
     void Start() asm("PlayerState_DeathStart");
     void Spin() asm("PlayerState_FallWithRotation");
