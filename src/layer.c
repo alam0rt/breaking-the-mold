@@ -1,87 +1,27 @@
 #include "common.h"
-#include "Game/entity.h"
-#include "Game/callback_slot.h"
-#include "Game/layer_records.h"
-#include "Game/sprite.h"
-
-extern void FreeAllLayerRenderSlots(LayerRenderSlot *base);
-extern void builtin_delete(void *ptr);
 
 /* Constructor and destructor of the table of preloaded sprites. */
 INCLUDE_ASM("build/cxx", ClearAllLayerRenderSlots); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", DestroyLayerRendererObject); /* src/cxx/layer.cc */
 
-
 /* Decodes every frame of a sprite into video memory. Class SlotTable in
  * src/cxx/layer.cc. */
 INCLUDE_ASM("build/cxx", LoadSpriteFramesToVRAM); /* src/cxx/layer.cc */
 
-void LoadSpriteHashArrayToVRAM(u8 *heap, u8 **arr) {
-    if (*arr == NULL) return;
-    do {
-        LoadSpriteFramesToVRAM(heap, *(u32 *)arr);
-        arr++;
-    } while (*arr != NULL);
-}
+INCLUDE_ASM("build/cxx", LoadSpriteHashArrayToVRAM); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", FreeLayerRenderSlot); /* src/cxx/layer.cc */
 
-extern void FreeLayerRenderSlot(u8 *base, u8 idx);
+INCLUDE_ASM("build/cxx", FreeLayerSlotByEntityPointer); /* src/cxx/layer.cc */
 
-void FreeLayerSlotByEntityPointer(LayerRenderSlot *base, Entity *needle) {
-    s16 i;
-    for (i = 0; i < 20; i++) {
-        LayerRenderSlot *slot = &base[i];
-        if (slot->entity == needle) {
-            FreeLayerRenderSlot((u8 *)base, (u8)i);
-            return;
-        }
-    }
-}
+INCLUDE_ASM("build/cxx", FreeLayerSlotsByEntityList); /* src/cxx/layer.cc */
 
-void FreeLayerSlotsByEntityList(LayerRenderSlot *base, Entity **list) {
-    while (1) {
-        Entity *needle;
-        s16 i;
-        if (*list == NULL) return;
-        needle = *list;
-        for (i = 0; i < 20; i++) {
-            LayerRenderSlot *slot = &base[i];
-            if (slot->entity == needle) {
-                FreeLayerRenderSlot((u8 *)base, (u8)i);
-                break;
-            }
-        }
-        list++;
-    }
-}
+INCLUDE_ASM("build/cxx", FreeAllLayerRenderSlots); /* src/cxx/layer.cc */
 
-void FreeAllLayerRenderSlots(LayerRenderSlot *base) {
-    s16 i;
-    for (i = 0; i < 20; i++) {
-        LayerRenderSlot *slot = &base[i];
-        if (slot->entity != NULL) {
-            FreeLayerRenderSlot((u8 *)base, (u8)i);
-        }
-    }
-}
+INCLUDE_ASM("build/cxx", func_800194F4); /* src/cxx/layer.cc */
 
-LayerRenderSlot *func_800194F4(LayerRenderSlot *base, Entity *needle) {
-    s16 i;
-    for (i = 0; i < 20; i++) {
-        LayerRenderSlot *slot = &base[i];
-        if (slot->entity == needle) {
-            return slot;
-        }
-    }
-    return NULL;
-}
-
-Entity *ZeroEntityField(Entity *e) {
-    *(s32 *)e = 0;
-    return e;
-}
+INCLUDE_ASM("build/cxx", ZeroEntityField); /* src/cxx/layer.cc */
 
 /* Constructor of a reference to a preloaded sprite, by sprite id. */
 INCLUDE_ASM("build/cxx", FindLayerSlotByEntityPointer); /* src/cxx/layer.cc */
@@ -94,58 +34,24 @@ INCLUDE_ASM("build/cxx", SpriteSlotRefGetSize); /* src/cxx/layer.cc */
 
 /* Returns the total animation frame count of the SpriteContext referenced by
  * the given slot (the slot's first member is a SpriteContext pointer). */
-u16 GetSpriteFrameCount(SpriteContext **ppSprite) {
-    return (*ppSprite)->total_frame_count;
-}
+INCLUDE_ASM("build/cxx", GetSpriteFrameCount); /* src/cxx/layer.cc */
 
 /* Resolve the pointer to a static sprite frame's metadata record: index the
  * slot's frame table (secondary_ptr) by frameIndex (0x14-byte entries) and
  * return that entry's first word. */
-void *GetSpriteFrameDataByIndex(SpriteContext **ppSprite, u16 frameIndex) {
-    u8 *table = (*ppSprite)->secondary_ptr;
-    return *(void **)(table + frameIndex * 0x14);
-}
+INCLUDE_ASM("build/cxx", GetSpriteFrameDataByIndex); /* src/cxx/layer.cc */
 
 /* Copy a static sprite frame's texture parameters into the render primitive:
  * tpage (preserving the primitive's semi-transparency bits 5-6), U/V texture
  * coords, the CLUT id from the sprite asset +0x12, and the dirty flag. */
-void SetupSpriteFromFrame(SpriteContext **ppSprite, u8 *rs, u16 frameIndex) {
-    u8 *frame = (u8 *)(*ppSprite)->secondary_ptr + frameIndex * 0x14;
-    u16 tpage = *(u16 *)(frame + 0xC);
-    u8 u = frame[0xE];
-    u8 v = frame[0xF];
+INCLUDE_ASM("build/cxx", SetupSpriteFromFrame); /* src/cxx/layer.cc */
 
-    rs[0x2E] = 1;
-    *(u16 *)(rs + 0x24) = (tpage & 0xFF9F) | (*(u16 *)(rs + 0x24) & 0x60);
-    rs[0x30] = u;
-    rs[0x31] = v;
-    *(u16 *)(rs + 0x26) = *(u16 *)((u8 *)*ppSprite + 0x12);
-}
-
-#ifdef TARGET_PC
-extern u8 D_8009AE58[];
-void FreeAllLayerRenderSlotsWrapper(void) {
-    FreeAllLayerRenderSlots((LayerRenderSlot *)D_8009AE58);
-}
+/* These two: what gcc made for the static SlotTable in layer.cc. */
+INCLUDE_ASM("build/cxx", FreeAllLayerRenderSlotsWrapper); /* src/cxx/layer.cc */
 
 /* CRT-init variant: unconditionally zero word 0 of all 20 layer-render slots
  * (base @ D_8009AE58). Stores offset 0 directly (NOT ->entity at +4). */
-void ClearAllLayerRenderSlots_CrtInit(void) {
-    LayerRenderSlot *base = (LayerRenderSlot *)D_8009AE58;
-    s16 i = 0;
-    do {
-        LayerRenderSlot *slot = &base[i];
-        *(s32 *)slot = 0;
-        i++;
-    } while (i < 0x14);
-}
-#else
-/* Generated from the static SlotTable in src/cxx/layer.cc. */
-INCLUDE_ASM("build/cxx", FreeAllLayerRenderSlotsWrapper);
-INCLUDE_ASM("build/cxx", ClearAllLayerRenderSlots_CrtInit);
-#endif
-
-extern u8 g_EntityVtable_Destroyed[];
+INCLUDE_ASM("build/cxx", ClearAllLayerRenderSlots_CrtInit); /* src/cxx/layer.cc */
 
 /* Zero-initialise the 0x1C-byte MenuEntityBase header and install the
  * "destroyed" placeholder vtable; callers overwrite the vtable once the
@@ -163,66 +69,16 @@ INCLUDE_ASM("build/cxx", CLUTColorLerpTickCallback); /* src/cxx/layer.cc */
 
 /* PSY-Q RECT (libgpu): 8-byte rectangle for VRAM transfers (same local
  * definition pattern as effects.c). */
-typedef struct TextureUploadRect {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} TextureUploadRect;
-
-extern void LoadImage(TextureUploadRect *r, u_long *p);
-extern void LoadClut(u_long *p, s32 x, s32 y);
 
 /* Upload a sprite render context's data to VRAM: type 0 (+0x34) is a texture
  * (16x1 LoadImage at the context's VRAM coords +0x28/+0x2A), type 1 a CLUT. */
-void UploadTextureOrClut(u8 *c, u_long *data) {
-    u8 type = c[0x34];
-
-    if (type == 0) {
-        TextureUploadRect r;
-        r.x = *(u16 *)(c + 0x28);
-        r.y = *(u16 *)(c + 0x2A);
-        r.w = 0x10;
-        r.h = 1;
-        LoadImage(&r, data);
-    } else if (type == 1) {
-        LoadClut(data, *(s16 *)(c + 0x28), *(s16 *)(c + 0x2A));
-    }
-}
+INCLUDE_ASM("build/cxx", UploadTextureOrClut); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", CopyTextureData); /* src/cxx/layer.cc */
 
-extern void CLUTPaletteCycleTickCallback();
-
 /* Install the palette-animation cycle callback + params on a sprite render
  * context (only if it has a CLUT backup buffer at +0x1C). */
-void SetTexturePageParams(void *ctx, u8 stepDelay, u8 startIdx, u8 count, u8 mode) {
-    PadSlot slot;
-    s16 m1;
-    register void (*fn)() PSX_REG("$3");
-    u8 *c = ctx;
-
-    if (*(s32 *)(c + 0x1C) != 0) {
-        m1 = -1;
-        /* fence: keep the callback-address lui below the param stores */
-        do {
-            c[0x35] = startIdx;
-            c[0x36] = count;
-            c[0x37] = mode;
-            c[0x38] = stepDelay;
-            c[0x39] = stepDelay;
-        } while (0);
-        fn = CLUTPaletteCycleTickCallback;
-        /* Pin fn to $v1 so cc1 keeps $v0 alive for m1=-1 and emits
-         * `li v0,-1` in the beqz delay slot. */
-        __asm__ volatile("" : "=r"(fn) : "0"(fn));
-        slot.s.markerLo = 0;
-        slot.s.markerHi = m1;
-        slot.s.fn = fn;
-        *(CallbackSlot *)c = slot.s;
-    }
-}
+INCLUDE_ASM("build/cxx", SetTexturePageParams); /* src/cxx/layer.cc */
 
 INCLUDE_ASM("build/cxx", InitCLUTColorLerpEffect); /* src/cxx/layer.cc */
-
 

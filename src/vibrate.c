@@ -8,5 +8,4 @@
  * first entry of the matching destructor list. Probably what gcc wrote for a
  * global object whose constructor and destructor do nothing.
  */
-void StubVibrateOff(void) {
-}
+INCLUDE_ASM("build/cxx", StubVibrateOff); /* src/cxx/empty_functions.cc */

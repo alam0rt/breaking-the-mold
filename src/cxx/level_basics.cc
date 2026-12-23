@@ -44,7 +44,7 @@ void ClearContextOffsets68to7C(Reader *r) {
     r->palette = 0;
 }
 void ClearLevelDataContext(Reader *r) {
-    r->unk00 = 0;
+    r->stage = 0;
     r->tileHeader = 0;
     r->vramSlots = 0;
     r->palettes = 0;

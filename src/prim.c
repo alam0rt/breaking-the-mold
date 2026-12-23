@@ -18,61 +18,26 @@
  *   Pool 6: 100 x 36-byte entries at 0x422C, count at 0x503C
  */
 
-#include "Game/prim_records.h"
-
 /*
  * Pool 0: 20-byte primitive slot (large pool, cap 200). Stride matches
  * PSY-Q SPRT or POLY_F3; given the sprite-heavy renderer this is most
  * likely the main SPRT pool used by world / actor draws.
  */
-u8 *AllocPrim20(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool0_count;
-
-    if (count == 200) {
-        return NULL;
-    }
-    gpu->pool0_count = count + 1;
-    pool = gpu->pool0_data;
-    return pool + count * 20;
-}
+INCLUDE_ASM("build/cxx", AllocPrim20); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 1: 8-byte primitive slot (cap 200). PSY-Q DR_TPAGE is the only
  * common 8-byte packet; this pool almost certainly holds the tpage /
  * drawmode switches AddPrim'd between sprite batches.
  */
-u8 *AllocPrim8(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool1_count;
-
-    if (count == 200) {
-        return NULL;
-    }
-    gpu->pool1_count = count + 1;
-    pool = gpu->pool1_data;
-    return pool + count * 8;
-}
+INCLUDE_ASM("build/cxx", AllocPrim8); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 2: 40-byte primitive slot (cap 100). Stride matches PSY-Q
  * POLY_FT4 (textured quad) or POLY_GT3; the FT4 reading fits a 2D
  * platformer's tilemap / large-sprite quads.
  */
-u8 *AllocPrim40(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool2_count;
-
-    if (count == 100) {
-        return NULL;
-    }
-    gpu->pool2_count = count + 1;
-    pool = gpu->pool2_data;
-    return pool + count * 40;
-}
+INCLUDE_ASM("build/cxx", AllocPrim40); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 3: second 20-byte primitive slot (cap 100). Same stride as Pool 0
@@ -81,68 +46,24 @@ u8 *AllocPrim40(Globals *g) {
  * POLY_F3). The "_Pool3" suffix is purely to disambiguate from
  * AllocPrim20 - it does not reflect any original naming.
  */
-u8 *AllocPrim20_Pool3(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool3_count;
-
-    if (count == 100) {
-        return NULL;
-    }
-    gpu->pool3_count = count + 1;
-    pool = gpu->pool3_data;
-    return pool + count * 20;
-}
+INCLUDE_ASM("build/cxx", AllocPrim20_Pool3); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 4: 24-byte primitive slot (cap 100). Stride matches PSY-Q
  * POLY_F4 (flat-shaded untextured quad) - the usual primitive for
  * solid-color fills, fade rects, and HUD backdrops.
  */
-u8 *AllocPrim24(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool4_count;
-
-    if (count == 100) {
-        return NULL;
-    }
-    gpu->pool4_count = count + 1;
-    pool = gpu->pool4_data;
-    return pool + count * 24;
-}
+INCLUDE_ASM("build/cxx", AllocPrim24); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 5: 28-byte primitive slot (cap 100). Stride matches PSY-Q
  * POLY_G3 (gouraud-shaded untextured triangle); could also be LINE_F4.
  */
-u8 *AllocPrim28(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool5_count;
-
-    if (count == 100) {
-        return NULL;
-    }
-    gpu->pool5_count = count + 1;
-    pool = gpu->pool5_data;
-    return pool + count * 28;
-}
+INCLUDE_ASM("build/cxx", AllocPrim28); /* src/cxx/prim_basics.cc */
 
 /*
  * Pool 6: 36-byte primitive slot (cap 100). Stride matches PSY-Q
  * POLY_G4 (gouraud-shaded untextured quad) - used for shaded
  * backgrounds, palette-tinted overlays, or gradient fills.
  */
-u8 *AllocPrim36(Globals *g) {
-    GpuPrimitiveContext *gpu = (GpuPrimitiveContext *)g->gpu;
-    u8 *pool;
-    s16 count = gpu->pool6_count;
-
-    if (count == 100) {
-        return NULL;
-    }
-    gpu->pool6_count = count + 1;
-    pool = gpu->pool6_data;
-    return pool + count * 36;
-}
+INCLUDE_ASM("build/cxx", AllocPrim36); /* src/cxx/prim_basics.cc */

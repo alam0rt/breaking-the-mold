@@ -1,11 +1,1 @@
-[
-  {
-    "_comment": "GetCurrentModeReservedData switch jump table (jtbl_800120EC). Migrated to C 2026-07-05. blbacc.o(.rodata) is emitted by splat at its natural src slot, so patch_ld relocates it up into the soar rodata hole.",
-    "rodata_file": "asm/data/soar.rodata.s",
-    "symbol": "jtbl_800120EC",
-    "part_b_file": "asm/data/soar_b.rodata.s",
-    "ld_asm_line": "build/asm/data/soar.rodata.o(.rodata);",
-    "ld_src_line": "build/src/blbacc.o(.rodata);",
-    "ld_part_b_line": "build/asm/data/soar_b.rodata.o(.rodata);"
-  }
-]
+[]

@@ -5,5 +5,4 @@
  * end-of-text under -G8 (see docs/compiler-quirks.md). Splat-assigned names
  * "crt0stub" / "early_stub" suggest a C runtime entry stub, but no evidence
  * supports that — purpose unknown. */
-void early_stub(void) {
-}
+INCLUDE_ASM("build/cxx", early_stub); /* src/cxx/empty_functions.cc */

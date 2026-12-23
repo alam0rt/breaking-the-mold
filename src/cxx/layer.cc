@@ -6,6 +6,7 @@
  * @symbol _GLOBAL_.I.__9SlotTable ClearAllLayerRenderSlots_CrtInit
  * @symbol _GLOBAL_.D.__9SlotTable FreeAllLayerRenderSlotsWrapper
  * @symbol __builtin_delete      builtin_delete
+ * @symbol __8FrameRef           ZeroEntityField
  * @symbol __8FrameRefUi         FindLayerSlotByEntityPointer
  * @symbol __9SpriteRefUi        InitSpriteContextWrapper
  * @symbol _vt.10EntityBase      g_EntityVtable_Destroyed
@@ -52,6 +53,10 @@ struct SlotTable {
     }
     void Load(u32 id) asm("LoadSpriteFramesToVRAM");
     void Free(u8 n) asm("FreeLayerRenderSlot");
+    void LoadList(u32 *ids) asm("LoadSpriteHashArrayToVRAM");
+    void FreeId(u32 id) asm("FreeLayerSlotByEntityPointer");
+    void FreeList(u32 *ids) asm("FreeLayerSlotsByEntityList");
+    Slot *FindSlot(u32 id) asm("func_800194F4");
 };
 extern "C" { SlotTable *D_800A595C; }
 
@@ -128,6 +133,10 @@ void SlotTable::Load(u32 id) {
 
 SlotTable::~SlotTable() { FreeAll(); }
 
+void SlotTable::LoadList(u32 *ids) {
+    while (*ids) Load(*ids++);
+}
+
 #ifndef TARGET_PC
 SlotTable spriteSlots asm("D_8009AE58");
 #endif
@@ -141,10 +150,45 @@ void SlotTable::Free(u8 n) {
     slots[n].id = 0;
 }
 
+void SlotTable::FreeId(u32 id) {
+    for (s16 i = 0; i < 20; i++) {
+        if (slots[i].id == id) {
+            Free(i);
+            return;
+        }
+    }
+}
+void SlotTable::FreeList(u32 *ids) {
+    while (*ids) {
+        FreeId(*ids);
+        ids++;
+    }
+}
+void SlotTable::FreeAll() {
+    for (s16 i = 0; i < 20; i++) if (slots[i].id) Free(i);
+}
+Slot *SlotTable::FindSlot(u32 id) { return Find(id); }
+
+FrameRef::FrameRef() { data = 0; }
 FrameRef::FrameRef(u32 id) { data = D_800A595C->Find(id); }
 void FrameRef::Set(u32 id) { data = D_800A595C->Find(id); }
 u8 FrameRef::IsSet() { return data != 0; }
 Point FrameRef::Size() { return ((Slot *)data)->size; }
+extern "C" {
+u16 GetSpriteFrameCount(FrameRef *f) { return ((Slot *)f->data)->count; }
+Frame *GetSpriteFrameDataByIndex(FrameRef *f, u16 n) { return ((Slot *)f->data)->frames[n].frame; }
+/* Draw a sprite with a frame that is already in video memory. */
+void SetupSpriteFromFrame(FrameRef *f, SpriteContext *s, u16 n) {
+    SlotFrame *frame = &((Slot *)f->data)->frames[n];
+    u16 page = frame->tpage;
+    u8 u = frame->u, v = frame->v;
+    s->ownsVram = 1;
+    s->tpage = (page & 0xFF9F) | (s->tpage & 0x60);
+    s->p30 = u;
+    s->p31 = v;
+    s->clutUsed = ((Slot *)f->data)->clutId;
+}
+}
 
 struct Rgb { s8 r, g, b; };
 struct Pal16 { u16 c[16]; };
@@ -161,6 +205,7 @@ struct AnimatedPalette : EntityBase {
     void Upload(u16 *c) asm("UploadTextureOrClut");
     void Cycle() asm("CLUTPaletteCycleTickCallback");
     void Tint() asm("CLUTColorLerpTickCallback");
+    void StartCycle(u8 speed, u8 from, u8 to, u8 back) asm("SetTexturePageParams");
     void StartTint(Rgb *t, u16 n, u8 speed, u8 from, u8 to) asm("InitCLUTColorLerpEffect");
 };
 inline EntityBase::EntityBase(s16 z) {
@@ -242,6 +287,19 @@ void AnimatedPalette::Tint() {
     Upload(shown);
 }
 
+void AnimatedPalette::Upload(u16 *c) {
+    if (depth == 0) {
+        VramRect r;
+        r.x = clut.x;
+        r.y = clut.y;
+        r.w = 16;
+        r.h = 1;
+        LoadImage(&r, c);
+    } else if (depth == 1) {
+        LoadClut(c, clut.x, clut.y);
+    }
+}
+
 void AnimatedPalette::SetColours(void *src) {
     if (depth == 0) {
         if (!colours) colours = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, 16, 0);
@@ -249,6 +307,17 @@ void AnimatedPalette::SetColours(void *src) {
     } else if (depth == 1) {
         if (!colours) colours = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, 256, 0);
         *(Pal256 *)colours = *(Pal256 *)src;
+    }
+}
+
+void AnimatedPalette::StartCycle(u8 speed, u8 from, u8 to, u8 back) {
+    if (colours) {
+        first = from;
+        last = to;
+        backwards = back;
+        period = speed;
+        timer = speed;
+        SetTick((TickFn)&AnimatedPalette::Cycle);
     }
 }
 
