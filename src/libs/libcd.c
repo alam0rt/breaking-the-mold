@@ -888,7 +888,64 @@ s32 CdReadMode(s32 mode) {
     return old;
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdRead2);
+/* Streaming: sectors of a film go into a ring of 2016-byte blocks, with one
+ * header for each block before them. */
+typedef struct {
+    u16 state;               /* StFree... */
+    u16 type;
+    u16 sector, sectors;     /* of this frame */
+    u32 frame, bytes;
+    u16 width, height;
+    u32 more[2];
+    CdlLOC pos;
+} StHEADER;
+#define HEADER(index) (stRing + (index) * 8)
+#define STATE(header) (*(volatile u16 *)(header))
+enum { StFree = 0, StWrap = 1, StReady = 2, StInUse = 4 };
+
+extern u32 *stRing asm("D_800AE3D8");
+extern s32 stRingSize asm("D_800AE3DC");
+extern s32 stReadIndex asm("D_800AE3C4");
+extern s32 stFrameStart asm("D_800AE3BC");
+extern s32 stWriteIndex asm("D_800AE3B8");
+extern s32 stBusy asm("D_800ACBA4");
+extern s32 stEndFrame asm("D_800AE3CC");
+extern s32 streamPending;
+extern u16 stSector asm("D_800ACB64");
+extern s32 stFrame asm("D_800ACB60");
+extern s32 stRgb24 asm("D_800ACB68");
+extern s32 stMemory asm("D_800ACB6C");
+extern void (*stOnFrame)(void) asm("D_800ACB70");
+extern void (*stOnEnd)(void) asm("D_800ACB74");
+extern s32 stUnknown94 asm("D_800ACB94");
+extern s32 stUnknown9C asm("D_800ACB9C");
+extern s32 stUnknownC8 asm("D_800AE3C8");
+extern CdlLOC stLastPos asm("D_800A85E8");
+extern s32 stLastFrame asm("D_800A85EC");
+extern s32 stUsesDs asm("D_8009DF3C");
+extern volatile u8 *stCdReg0 asm("D_8009E27C");
+extern volatile u8 *stCdReg3 asm("D_8009E288");
+extern void data_ready_callback(void);
+extern s32 StCdInterrupt2(void);
+extern void init_ring_status(u32 from, u32 count);
+extern void StSetMask(u32 mask, u32 start, u32 end);
+extern CallbackToken DsDataCallback(CallbackToken func);
+extern CallbackToken DsReadyCallback(CallbackToken func);
+enum { CdlReadS = 27 };
+
+s32 CdRead2(s32 mode) {
+    u8 param[8];
+
+    param[0] = mode;
+    CdControl(CdlSetmode, param, 0);
+    if (mode & 0x100) {
+        if (mode & 0x20) stMemory = 0;
+        else stMemory = 1;
+        CdDataCallback((CallbackToken)data_ready_callback);
+        CdReadyCallback((CdlCB)StCdInterrupt2);
+    }
+    return CdControl(CdlReadS, 0, 0);
+}
 
 extern s32 StCdInterrupt(void);
 
@@ -896,33 +953,160 @@ s32 StCdInterrupt2(void) {
     return StCdInterrupt();
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadFile);
+extern CdlFILE readFile asm("D_800A8590");
+extern char fileVersion[] asm("D_80012C18");
+extern char *strcpy(char *to, const char *from);
+extern char *strcat(char *to, const char *from);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadExec);
+u32 CdReadFile(char *path, u32 *to, u32 size) {
+    char name[80];
+    s32 i;
+
+    if (path) {
+        strcpy(name, path);
+        for (i = 0; name[i]; i++) {
+            if (name[i] >= 'a' && name[i] <= 'z') name[i] += 'A' - 'a';
+        }
+        if (name[i - 2] != ';') strcat(name, fileVersion);
+        if (CdSearchFile(&readFile, name) == 0) return 0;
+    }
+    if (size == 0 || size > readFile.size) size = readFile.size;
+    if (CdControl(CdlSetloc, (u8 *)&readFile.pos, 0) == 0) return 0;
+    i = (s32)(size + 2047) / 2048;
+    if (CdRead(i, to, 0x80) == 0) return 0;
+    CdIntToPos(CdPosToInt(&readFile.pos) + i, &readFile.pos);
+    readFile.size -= i;
+    return size;
+}
+
+typedef struct {
+    u32 pc, gp, text, textSize, data, dataSize, bss, bssSize, stack, stackSize;
+    u32 saved[5];
+} EXEC;
+extern EXEC readExec asm("D_800A85A8");
+
+EXEC *CdReadExec(char *path) {
+    struct { u32 magic[4]; EXEC exec; u8 rest[2048 - 16 - sizeof(EXEC)]; } header;
+
+    if (CdReadFile(path, (u32 *)&header, 2048) == 0) return 0;
+    if (CdReadSync(0, 0) != 0) return 0;
+    if (CdReadFile(0, (u32 *)header.exec.text, 0) == 0) return 0;
+    if (CdReadSync(0, 0) != 0) return 0;
+    readExec = header.exec;
+    readExec.stack = 0;
+    readExec.stackSize = 0;
+    return &readExec;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", strcat);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", strcpy);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StClearRing);
+void StClearRing(void) {
+    stReadIndex = 0;
+    stFrameStart = 0;
+    stWriteIndex = 0;
+    stBusy = 0;
+    init_ring_status(0, stRingSize);
+    streamPending = 0;
+    stSector = 0;
+    stFrame = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StUnSetRing);
+void StUnSetRing(void) {
+    EnterCriticalSection();
+    if (stUsesDs == 1) {
+        DsDataCallback(0);
+        DsReadyCallback(0);
+    } else {
+        CdDataCallback(0);
+        CdReadyCallback(0);
+    }
+    *stCdReg0 = 0;
+    *stCdReg3 = 0;
+    ExitCriticalSection();
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", EnterCriticalSection);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", ExitCriticalSection);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", data_ready_callback);
+void data_ready_callback(void) {
+    u32 *header = HEADER(stFrameStart);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StGetBackloc);
+    STATE(header) = StReady;
+    COPY4(&stLastPos, header + 7);
+    stLastFrame = header[2];
+    stFrameStart = stWriteIndex;
+    if (stOnFrame) stOnFrame();
+    stBusy = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StSetStream);
+s32 StGetBackloc(CdlLOC *pos) {
+    s32 frame;
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StFreeRing);
+    if (stMemory == 0) {
+        CdIntToPos(CdPosToInt(&stLastPos) + 1, pos);
+        frame = stLastFrame;
+    } else {
+        frame = -1;
+    }
+    return frame;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", init_ring_status);
+void StSetStream(u32 mode, u32 start, u32 end, void (*onFrame)(void), void (*onEnd)(void)) {
+    StSetMask(1, start, end);
+    stUnknownC8 = 0;
+    stOnFrame = onFrame;
+    stRgb24 = mode & 1;
+    stUnknown9C = 0;
+    stUnknown94 = 0;
+    stSector = 0;
+    stFrame = 0;
+    stOnEnd = onEnd;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StGetNext);
+u32 StFreeRing(u32 *block) {
+    s32 index = (block - HEADER(stRingSize)) / 504;
+    s16 *header = (s16 *)HEADER(index);
+    s16 state = header[0];
+    s16 sectors = header[3];
+    s32 i;
+
+    if (state != StInUse) return 1;
+    for (i = 0; i < sectors; i++) {
+        u16 *entry = (u16 *)HEADER(i + index);
+        *entry = StFree;
+    }
+    stReadIndex = i + index;
+    return 0;
+}
+
+void init_ring_status(u32 from, u32 count) {
+    u32 i;
+
+    u32 *header;
+
+    for (i = 0; i < count; i++) {
+        header = HEADER(i + from);
+        *header = StFree;
+    }
+}
+
+u32 StGetNext(u32 **block, u32 **header) {
+    u32 *next = HEADER(stReadIndex);
+
+    if (STATE(next) == StWrap) {
+        stReadIndex = 0;
+        if (stEndFrame) STATE(next) = StFree;
+        next = HEADER(stReadIndex);
+    }
+    if (STATE(next) != StReady) return 1;
+    STATE(next) = StInUse;
+    *block = HEADER(stRingSize) + stReadIndex * 504;
+    *header = next;
+    return 0;
+}
 
 extern u32 STREAM_MASK_VALUE[] asm("D_800AE3D0");
 extern u32 STREAM_MASK_START[] asm("D_800ACB98");
@@ -965,7 +1149,34 @@ CallbackToken DsDataCallback(CallbackToken func) {
     return DMACallback(3, func);
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", PadInit);
+extern s32 padMode asm("D_800ACBA0");
+extern s32 padData asm("D_800A85F8");
+extern s32 padStarted asm("D_8009E33C");
+extern volatile u16 *padPort asm("D_8009E340");
+extern volatile u32 *padIntr asm("D_8009E344");
+extern void *padPatch[4] asm("D_800A8600");
+extern void PAD_init(s32 pad1, void *data1, s32 pad2, void *data2);
+extern void PAD_init2(s32 pad1, void *data1, s32 pad2, void *data2);
+extern void InitPAD2(void *data1, s32 size1, void *data2, s32 size2);
+extern void SysEnqIntRP(s32 priority, void *patch);
+extern void SysDeqIntRP(s32 priority, void *patch);
+extern void remove_ChgclrPAD(void);
+extern void patch_pad(void);
+extern void send_pad(void);
+extern void DisablePAD(void);
+extern void StopPAD2(void);
+extern s32 SetPatchPad(void);
+extern s32 RemovePatchPad(void);
+extern s32 Pad1(void);
+extern s32 IsVSync(void);
+
+void PadInit(s32 mode) {
+    padMode = mode;
+    padData = -1;
+    ResetCallback();
+    ((void (*)(s32, void *))PAD_init)(0x20000001, &padData);
+    ChangeClearPAD(0);
+}
 
 extern void PAD_dr(void);
 extern u32 PAD_DATA_WORD[] asm("D_800A85F8");
@@ -995,9 +1206,29 @@ s32 ReadInitPadFlag(void) {
     return PAD_INIT_FLAG[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", PAD_init);
+void PAD_init(s32 pad1, void *data1, s32 pad2, void *data2) {
+    remove_ChgclrPAD();
+    EnterCriticalSection();
+    patch_pad();
+    ExitCriticalSection();
+    ChangeClearPAD(0);
+    SetPatchPad();
+    PAD_init2(pad1, data1, pad2, data2);
+    send_pad();
+    padStarted = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", InitPAD);
+void InitPAD(void *data1, s32 size1, void *data2, s32 size2) {
+    remove_ChgclrPAD();
+    EnterCriticalSection();
+    patch_pad();
+    ExitCriticalSection();
+    ChangeClearPAD(0);
+    SetPatchPad();
+    InitPAD2(data1, size1, data2, size2);
+    send_pad();
+    padStarted = 1;
+}
 
 extern void StartPAD2(void);
 extern void ChangeClearPAD(s32 mode);
@@ -1009,15 +1240,47 @@ void StartPAD(void) {
     EnablePAD();
 }
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", StopPAD);
+void StopPAD(void) {
+    DisablePAD();
+    StopPAD2();
+    RemovePatchPad();
+    padStarted = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetPatchPad);
+extern void *padPatchNext asm("D_800A8600");     /* padPatch[0] */
+s32 SetPatchPad(void) {
+    EnterCriticalSection();
+    padPatch[1] = Pad1;
+    padPatch[2] = IsVSync;
+    padPatchNext = 0;
+    padPatch[3] = 0;
+    SysDeqIntRP(1, padPatch);
+    SysEnqIntRP(1, padPatch);
+    ExitCriticalSection();
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", RemovePatchPad);
+s32 RemovePatchPad(void) {
+    EnterCriticalSection();
+    SysDeqIntRP(1, padPatch);
+    ExitCriticalSection();
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", Pad1);
+s32 Pad1(void) {
+    volatile s32 left;
+    s32 unused[2];
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", IsVSync);
+    padPort[5] = 0;
+    left = 10;
+    while (--left != -1);
+    return 0;
+}
+
+s32 IsVSync(void) {
+    if (!(padIntr[1] & 1) || !(padIntr[0] & 1)) return 0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", InitPAD2);
 
