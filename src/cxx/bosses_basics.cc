@@ -99,23 +99,21 @@ struct Staff : Entity {
     void AttackWait() asm("MonkeyMageLightningState_AttackWait");
     ~Staff();
 };
-extern "C" {
-void EntityTickWithReadyCheck(Staff *e) {
-    EntityUpdateCallback(e);
-    if (e->done) g_pGameState->Send(3, 0, e);
+void Staff::Tick() {
+    Update();
+    if (done) g_pGameState->Send(3, 0, this);
 }
-void MonkeyMageLightningState_Idle(Staff *e) {
+extern "C" void MonkeyMageLightningState_Idle(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
     e->SetEvent((EventFn)&Staff::OnCount);
     SetEntitySpriteId(e, SPR_BOSS_WIZARD_IDLE_LIGHTNING_01, 1);
     e->SetQueued((TickFn)&Staff::Attack);
 }
-void MonkeyMageLightningState_Attack(Staff *e) {
-    e->SetTick((TickFn)&Staff::Tick);
-    e->SetEvent((EventFn)&Staff::OnEnd);
-    SetEntitySpriteId(e, SPR_BOSS_WIZARD_ATTACK_LIGHTNING_01, 1);
-    e->SetQueued((TickFn)&Staff::AttackWait);
-}
+void Staff::Attack() {
+    SetTick((TickFn)&Staff::Tick);
+    SetEvent((EventFn)&Staff::OnEnd);
+    SetEntitySpriteId(this, SPR_BOSS_WIZARD_ATTACK_LIGHTNING_01, 1);
+    SetQueued((TickFn)&Staff::AttackWait);
 }
 
 struct Mage : Entity {
@@ -202,24 +200,23 @@ GlennYntis::~GlennYntis() {
     StopSPUVoice(voice);
     voice = -1;
 }
-extern "C" {
-void Hazard_TickWithBehaviorTransition(GlennYntis *e) {
-    CollectibleTickCallback(e);
-    if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&GlennYntis::AfterIdle);
+void GlennYntis::Tick() {
+    PlainTick();
+    if (timer && --timer == 0) EntitySetState(this, (TickFn)&GlennYntis::AfterIdle);
 }
-void GlennYntisState_Idle(GlennYntis *e) {
-    e->voice = PlayEntityPositionSound(e, FX_BOSS_YNT_IDLE_01);
-    e->timer = 300;
-    e->SetEvent((EventFn)&GlennYntis::OnIdle);
-    e->SetTick((TickFn)&GlennYntis::Tick);
-    SetEntitySpriteId(e, SPR_YNT_IDLE_1, 1);
-    EntitySetCallback(e, (TickFn)&GlennYntis::StopIdleSound);
+void GlennYntis::Idle() {
+    voice = PlayEntityPositionSound(this, FX_BOSS_YNT_IDLE_01);
+    timer = 300;
+    SetEvent((EventFn)&GlennYntis::OnIdle);
+    SetTick((TickFn)&GlennYntis::Tick);
+    SetEntitySpriteId(this, SPR_YNT_IDLE_1, 1);
+    EntitySetCallback(this, (TickFn)&GlennYntis::StopIdleSound);
 }
-void HazardStopSound(GlennYntis *e) {
-    StopSPUVoice(e->voice);
-    e->voice = -1;
+void GlennYntis::StopIdleSound() {
+    StopSPUVoice(voice);
+    voice = -1;
 }
-void GlennYntisState_Aggro(GlennYntis *e) {
+extern "C" void GlennYntisState_Aggro(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnOpen);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
     SetEntitySpriteId(e, SPR_BOSS_YNT_AGRO_1, 1);
@@ -227,7 +224,7 @@ void GlennYntisState_Aggro(GlennYntis *e) {
     e->loops = 3;
     e->SetQueued((TickFn)&GlennYntis::Attacks);
 }
-void GlennYntisState_Hit1(GlennYntis *e) {
+extern "C" void GlennYntisState_Hit1(GlennYntis *e) {
     e->voice = PlayEntityPositionSound(e, FX_BOSS_YNT_IDLE_02);
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
@@ -237,11 +234,11 @@ void GlennYntisState_Hit1(GlennYntis *e) {
     e->SetQueued((TickFn)&GlennYntis::Idle);
     EntitySetCallback(e, (TickFn)&GlennYntis::StopHitSound);
 }
-void HazardStopSoundAlt(GlennYntis *e) {
-    StopSPUVoice(e->voice);
-    e->voice = -1;
+void GlennYntis::StopHitSound() {
+    StopSPUVoice(voice);
+    voice = -1;
 }
-void GlennYntisState_Hit2(GlennYntis *e) {
+extern "C" void GlennYntisState_Hit2(GlennYntis *e) {
     e->SetEvent((EventFn)&GlennYntis::OnAttack);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
     SetEntitySpriteId(e, SPR_YNT_HIT_2, 1);
@@ -249,49 +246,48 @@ void GlennYntisState_Hit2(GlennYntis *e) {
     e->repeats = 0;
     e->SetQueued((TickFn)&GlennYntis::Attacks);
 }
-void GlennYntisSetPhaseFromHP(GlennYntis *e) {
-    e->repeats = 5 - g_pPlayerState->bossHP;
-    e->PickAttack();
-    e->SetQueued((TickFn)&GlennYntis::Idle);
+void GlennYntis::Attacks() {
+    repeats = 5 - g_pPlayerState->bossHP;
+    PickAttack();
+    SetQueued((TickFn)&GlennYntis::Idle);
 }
-void HazardSelectRandomBehavior(GlennYntis *e) {
-    e->repeats = 0;
-    e->PickAttack();
-    e->SetQueued((TickFn)&GlennYntis::Idle);
+void GlennYntis::AfterIdle() {
+    repeats = 0;
+    PickAttack();
+    SetQueued((TickFn)&GlennYntis::Idle);
 }
-void GlennYntisSelectRandomAnimState(GlennYntis *e) {
+void GlennYntis::PickAttack() {
     u32 r = rand() & 7;
-    if (r < 3) EntitySetState(e, (TickFn)&GlennYntis::AttackB);
-    else if (r < 6) EntitySetState(e, (TickFn)&GlennYntis::AttackA);
-    else EntitySetState(e, (TickFn)&GlennYntis::AttackC);
-    e->SetQueued((TickFn)&GlennYntis::Idle);
+    if (r < 3) EntitySetState(this, (TickFn)&GlennYntis::AttackB);
+    else if (r < 6) EntitySetState(this, (TickFn)&GlennYntis::AttackA);
+    else EntitySetState(this, (TickFn)&GlennYntis::AttackC);
+    SetQueued((TickFn)&GlennYntis::Idle);
 }
-void GlennYntisIdleAnimState(GlennYntis *e) {
-    e->SetEvent((EventFn)&GlennYntis::OnAttack);
-    e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_A, 1);
-    e->loops = 0;
+void GlennYntis::AttackA() {
+    SetEvent((EventFn)&GlennYntis::OnAttack);
+    SetTick((TickFn)&GlennYntis::PlainTick);
+    SetEntitySpriteId(this, SPR_GLENN_YNTIS_ANIM_A, 1);
+    loops = 0;
 }
-void GlennYntisAnimStateB(GlennYntis *e) {
-    e->SetEvent((EventFn)&GlennYntis::OnAttack);
-    e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_B, 1);
-    e->loops = 0;
+void GlennYntis::AttackB() {
+    SetEvent((EventFn)&GlennYntis::OnAttack);
+    SetTick((TickFn)&GlennYntis::PlainTick);
+    SetEntitySpriteId(this, SPR_GLENN_YNTIS_ANIM_B, 1);
+    loops = 0;
 }
-void GlennYntisAnimStateC(GlennYntis *e) {
-    e->SetEvent((EventFn)&GlennYntis::OnAttack);
-    e->SetTick((TickFn)&GlennYntis::PlainTick);
-    SetEntitySpriteId(e, SPR_GLENN_YNTIS_ANIM_C, 1);
-    e->loops = 0;
+void GlennYntis::AttackC() {
+    SetEvent((EventFn)&GlennYntis::OnAttack);
+    SetTick((TickFn)&GlennYntis::PlainTick);
+    SetEntitySpriteId(this, SPR_GLENN_YNTIS_ANIM_C, 1);
+    loops = 0;
 }
-void GlennYntisVictoryCallback(GlennYntis *e) {
+extern "C" void GlennYntisVictoryCallback(GlennYntis *e) {
     g_pGameState->f148 = e->level;
     e->ctx->visible = 0;
     SetAnimationActive(e, 0);
     e->SetTick((TickFn)&GlennYntis::PlainTick);
     e->SetRender(0);
     e->gone = 1;
-}
 }
 
 struct Guard : BossEnemy {
@@ -309,77 +305,76 @@ struct Guard : BossEnemy {
     void Spit() asm("ShrineyGuardIdleState");
     void Roll() asm("ShrineyGuardAttackAnimState");
 };
-extern "C" {
-void ShrineyGuardIdleTickCallback(Guard *e) {
-    if (e->repeats && --e->repeats == 0) EntitySetState(e, (TickFn)&Guard::NextRoll);
-    EnemyUpdateWithCollisionAndDeath(e);
+void Guard::IdleTick() {
+    if (repeats && --repeats == 0) EntitySetState(this, (TickFn)&Guard::NextRoll);
+    PlainTick();
 }
-void ShrineyGuardStunTickCallback(Guard *e) {
+extern "C" void ShrineyGuardStunTickCallback(Guard *e) {
     if (e->stun && --e->stun == 0) {
         e->open = 0;
         e->ready = 1;
     }
     EnemyUpdateWithCollisionAndDeath(e);
 }
-s32 ShrineyGuardActiveEventHandler(Guard *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->OnEvent(ev, arg, from);
+s32 Guard::OnLoop(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnEvent(ev, arg, from);
     if (ev == 2) {
-        if (e->loops) {
-            if (--e->loops == 0) SetAnimationTargetFrameIndex(e, -1);
-        } else EntityProcessCallbackQueue(e);
+        if (loops) {
+            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
+        } else ProcessQueue();
     }
     return result;
 }
-s32 ShrineyGuardAttackEventHandler(Guard *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->OnEvent(ev, arg, from);
+s32 Guard::OnRoll(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnEvent(ev, arg, from);
     if (ev == 1 && arg == 0x01084280) {
-        e->SetRender((TickFn)&Guard::Move);
-        e->ready = 1;
-        e->open = 0;
+        SetRender((TickFn)&Guard::Move);
+        ready = 1;
+        open = 0;
     }
     return result;
 }
-void BossRandomAttackChoice(Guard *e) {
-    e->repeats = 90;
-    if (!(rand() & 1)) e->WindUp();
-    else e->WindUpTwice();
+void Guard::Choose() {
+    repeats = 90;
+    if (!(rand() & 1)) WindUp();
+    else WindUpTwice();
 }
-void ShrineyGuardAttackCounterState(Guard *e) {
-    if (++e->rolls < 3) EntitySetState(e, (TickFn)&Guard::Roll);
+void Guard::NextRoll() {
+    if (++rolls < 3) EntitySetState(this, (TickFn)&Guard::Roll);
     else {
-        EntitySetState(e, (TickFn)&Guard::Spit);
-        e->rolls = 0;
+        EntitySetState(this, (TickFn)&Guard::Spit);
+        rolls = 0;
     }
 }
-void ShrineyGuardSetAttackState(Guard *e) {
-    e->SetEvent((EventFn)&Guard::OnEvent);
-    e->SetTick((TickFn)&Guard::IdleTick);
-    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_WINDUP, 1);
+void Guard::WindUp() {
+    SetEvent((EventFn)&Guard::OnEvent);
+    SetTick((TickFn)&Guard::IdleTick);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_WINDUP, 1);
 }
-void ShrineyGuardSetLoopingAttackState(Guard *e) {
-    e->SetEvent((EventFn)&Guard::OnLoop);
-    e->SetTick((TickFn)&Guard::IdleTick);
-    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_LOOP_LINK, 1);
-    e->loops = 2;
-    LOOP_BETWEEN_MARKS(e, FX_GUM_PIERCE_DN);
-    e->SetQueued((TickFn)&Guard::WindUp);
+void Guard::WindUpTwice() {
+    SetEvent((EventFn)&Guard::OnLoop);
+    SetTick((TickFn)&Guard::IdleTick);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_LOOP_LINK, 1);
+    loops = 2;
+    LOOP_BETWEEN_MARKS(this, FX_GUM_PIERCE_DN);
+    SetQueued((TickFn)&Guard::WindUp);
 }
-void ShrineyGuardIdleState(Guard *e) {
-    e->SetEvent((EventFn)&Guard::OnLoop);
-    e->loops = 0;
-    e->SetTick((TickFn)&Guard::PlainTick);
-    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_IDLE, 1);
-    e->SetQueued((TickFn)&Guard::Choose);
+void Guard::Spit() {
+    SetEvent((EventFn)&Guard::OnLoop);
+    loops = 0;
+    SetTick((TickFn)&Guard::PlainTick);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_IDLE, 1);
+    SetQueued((TickFn)&Guard::Choose);
 }
-void ShrineyGuardAttackAnimState(Guard *e) {
-    e->SetEvent((EventFn)&Guard::OnRoll);
-    e->SetTick((TickFn)&Guard::PlainTick);
-    SetEntitySpriteId(e, SPR_SHRINEY_GUARD_SLAM, 1);
-    e->speed = 0;
-    e->p11C = 0;
-    LOOP_BETWEEN_MARKS(e, 0x01084280);
+void Guard::Roll() {
+    SetEvent((EventFn)&Guard::OnRoll);
+    SetTick((TickFn)&Guard::PlainTick);
+    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_SLAM, 1);
+    speed = 0;
+    p11C = 0;
+    LOOP_BETWEEN_MARKS(this, 0x01084280);
 }
-void ShrineyGuardReadyAttackState(Guard *e) {
+extern "C" void ShrineyGuardReadyAttackState(Guard *e) {
     e->open = 1;
     e->ready = 0;
     SetEntityFacingDirection(e, 2);
@@ -390,10 +385,9 @@ void ShrineyGuardReadyAttackState(Guard *e) {
     e->SetRender(0);
     e->SetQueued((TickFn)&Guard::Choose);
 }
-void ShrineyGuardDeathCallback(Guard *e) {
+extern "C" void ShrineyGuardDeathCallback(Guard *e) {
     g_pGameState->f148 = e->level;
     e->gone = 1;
-}
 }
 
 struct JoeHead : BossEnemy {
@@ -407,18 +401,17 @@ struct JoeHead : BossEnemy {
     ~JoeHead();
 };
 JoeHead::~JoeHead() { voice = -1; }
-extern "C" {
-void JoeHeadJoe_CheckAttackAndUpdate(JoeHead *e) {
+extern "C" void JoeHeadJoe_CheckAttackAndUpdate(JoeHead *e) {
     JoeHeadJoeCheckPlayerInAttackRange(e);
     if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&JoeHead::PickAttack);
     JoeHeadJoeUpdateWithCollisionCheck(e);
 }
-s32 JoeHeadJoeBounceEventHandler(JoeHead *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(e);
+s32 JoeHead::OnEnd(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnEvent(ev, arg, from);
+    if (ev == 2) ProcessQueue();
     return result;
 }
-s32 JoeHeadJoeDeathEventHandler(JoeHead *e, u16 ev, s32 arg, Entity *from) {
+extern "C" s32 JoeHeadJoeDeathEventHandler(JoeHead *e, u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case 2:
         EntityProcessCallbackQueue(e);
@@ -432,8 +425,8 @@ s32 JoeHeadJoeDeathEventHandler(JoeHead *e, u16 ev, s32 arg, Entity *from) {
     }
     return 0;
 }
-void JoeHeadJoeClearVoice(JoeHead *e) { e->voice = -1; }
-void JoeHeadJoeState_Turn(JoeHead *e) {
+extern "C" void JoeHeadJoeClearVoice(JoeHead *e) { e->voice = -1; }
+extern "C" void JoeHeadJoeState_Turn(JoeHead *e) {
     e->walking = 0;
     SetEntityFacingDirection(e, 2);
     e->SetTick((TickFn)&JoeHead::Tick);
@@ -441,7 +434,7 @@ void JoeHeadJoeState_Turn(JoeHead *e) {
     SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_TURN, 1);
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
-void JoeHeadJoeState_Hit(JoeHead *e) {
+extern "C" void JoeHeadJoeState_Hit(JoeHead *e) {
     e->walking = 0;
     e->hurt = 1;
     e->SetTick((TickFn)&JoeHead::Tick);
@@ -449,15 +442,15 @@ void JoeHeadJoeState_Hit(JoeHead *e) {
     SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_HIT, 1);
     e->SetQueued((TickFn)&JoeHead::Walk);
 }
-void JoeHeadJoeClearVoiceAlt(JoeHead *e) { e->voice = -1; }
-void JoeHeadJoeState_Attack1(JoeHead *e) {
+extern "C" void JoeHeadJoeClearVoiceAlt(JoeHead *e) { e->voice = -1; }
+extern "C" void JoeHeadJoeState_Attack1(JoeHead *e) {
     e->walking = 0;
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
     SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_ATTACK_1, 1);
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
-void JoeHeadJoeState_Attack2(JoeHead *e) {
+extern "C" void JoeHeadJoeState_Attack2(JoeHead *e) {
     e->walking = 0;
     e->SetTick((TickFn)&JoeHead::Tick);
     e->SetEvent((EventFn)&JoeHead::OnEnd);
@@ -465,11 +458,10 @@ void JoeHeadJoeState_Attack2(JoeHead *e) {
     e->SetQueued((TickFn)&JoeHead::Idle);
 }
 /* Joe-Head-Joe's despite the name: Klogg's voice is at 110. */
-void KloggDeathCallback(JoeHead *e) {
+extern "C" void KloggDeathCallback(JoeHead *e) {
     e->ctx->visible = 0;
     g_pGameState->f148 = e->level;
     e->gone = 1;
-}
 }
 
 struct Klogg : Entity {
@@ -487,29 +479,28 @@ Klogg::~Klogg() {
     StopSPUVoice(voice);
     voice = -1;
 }
-extern "C" {
-void KloggUpdateWithSound(Klogg *e) {
-    UpdateEntitySoundPanning(e, e->voice);
-    if (e->quiet) e->quiet--;
-    EntityUpdateCallback(e);
+void Klogg::Tick() {
+    UpdateEntitySoundPanning(this, voice);
+    if (quiet) quiet--;
+    Update();
 }
-void KloggUpdateWithTimer(Klogg *e) {
-    if (e->timer && --e->timer == 0) EntityProcessCallbackQueue(e);
-    KloggUpdateWithSound(e);
+void Klogg::IdleTick() {
+    if (timer && --timer == 0) ProcessQueue();
+    Tick();
 }
-s32 EntityCollision_EnemyHitWithCallback(Klogg *e, u16 ev, s32 arg, Entity *from) {
-    s32 result = e->OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(e);
+s32 Klogg::OnEnd(u16 ev, s32 arg, Entity *from) {
+    s32 result = OnEvent(ev, arg, from);
+    if (ev == 2) ProcessQueue();
     return result;
 }
-void KloggSetMoveState(Klogg *e) {
-    e->SetRender((TickFn)&Klogg::MoveToTarget);
-    e->SetTick((TickFn)&Klogg::Tick);
-    e->SetEvent((EventFn)&Klogg::OnEvent);
-    SetEntitySpriteId(e, SPR_KLOGG_IDLE_1, 1);
-    e->SetQueued((TickFn)&Klogg::Throw);
+void Klogg::Move() {
+    SetRender((TickFn)&Klogg::MoveToTarget);
+    SetTick((TickFn)&Klogg::Tick);
+    SetEvent((EventFn)&Klogg::OnEvent);
+    SetEntitySpriteId(this, SPR_KLOGG_IDLE_1, 1);
+    SetQueued((TickFn)&Klogg::Throw);
 }
-void KloggState_Idle(Klogg *e) {
+extern "C" void KloggState_Idle(Klogg *e) {
     e->timer = 180;
     e->SetRender(0);
     e->SetTick((TickFn)&Klogg::IdleTick);
@@ -517,7 +508,7 @@ void KloggState_Idle(Klogg *e) {
     SetEntitySpriteId(e, SPR_KLOGG_IDLE_1, 1);
     e->SetQueued((TickFn)&Klogg::Move);
 }
-void KloggState_Hit(Klogg *e) {
+extern "C" void KloggState_Hit(Klogg *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Klogg::Tick);
     e->SetEvent((EventFn)&Klogg::OnEnd);
@@ -525,10 +516,9 @@ void KloggState_Hit(Klogg *e) {
     e->SetQueued((TickFn)&Klogg::Move);
 }
 /* Klogg's despite the name. */
-void MonkeyMageDeathCallback(Klogg *e) {
+extern "C" void MonkeyMageDeathCallback(Klogg *e) {
     e->ctx->visible = 0;
     g_pGameState->f148 = e->level;
-}
 }
 
 /* Destructors with nothing of their own to do. */

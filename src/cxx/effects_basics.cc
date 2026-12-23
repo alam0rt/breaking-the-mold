@@ -186,19 +186,17 @@ Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : OverlayShape(sprites, 
     SetEvent((EventFn)&Splash::OnEvent);
     done = 0;
 }
-extern "C" {
-s32 OverlayEntityCallback(Splash *e, u16 ev) {
+s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == 2) {
-        e->strip->visible = 0;
-        e->done = 1;
+        strip->visible = 0;
+        done = 1;
     }
     return 0;
 }
-void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(3, (s32)e->strip, (Entity *)e); }
-void DebrisParticleTickCallback(Entity *e) {
+extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(3, (s32)e->strip, (Entity *)e); }
+extern "C" void DebrisParticleTickCallback(Entity *e) {
     EntityUpdateCallback(e);
     if (IsEntityOffScreenY(e)) g_pGameState->Send(3, 0, e);
-}
 }
 
 struct WithSprite : Placed { ~WithSprite(); };

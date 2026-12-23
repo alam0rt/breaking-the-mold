@@ -23,30 +23,29 @@ enum {
 
 struct SpriteFrame { s32 event; u8 p04[0x20]; };
 
-extern "C" {
-u8 IsEntityOffScreen(Placed *e);
-void UploadCLUTToVRAM(SpriteContext *c, void *palette);
-void UploadTextureToVRAM(SpriteContext *c, void *pixels);
-void DrawSync(s32 mode);
-SpriteFrame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
+extern "C" u8 IsEntityOffScreen(Placed *e);
+extern "C" void UploadCLUTToVRAM(SpriteContext *c, void *palette);
+extern "C" void UploadTextureToVRAM(SpriteContext *c, void *pixels);
+extern "C" void DrawSync(s32 mode);
+extern "C" SpriteFrame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */
-void SetFrame(Entity *e, u16 frame) asm("SetAnimationFrameIndex");
-void SetLast(Entity *e, u16 frame) asm("SetAnimationTargetFrameIndex");
-void SetLoops(Entity *e, u8 on) asm("EntitySetRenderFlags");
+extern "C" void SetFrame(Entity *e, u16 frame) asm("SetAnimationFrameIndex");
+extern "C" void SetLast(Entity *e, u16 frame) asm("SetAnimationTargetFrameIndex");
+extern "C" void SetLoops(Entity *e, u8 on) asm("EntitySetRenderFlags");
 
-void SetFrame(Entity *e, u16 frame) {
+extern "C" void SetFrame(Entity *e, u16 frame) {
     e->newFrame = frame;
     e->animFlags |= NEW_FRAME;
     e->animFlags &= ~FRAME_BY_EVENT;
     SOON(e);
 }
-void SetAnimationFrameCallback(Entity *e, s32 event) {
+extern "C" void SetAnimationFrameCallback(Entity *e, s32 event) {
     e->newFrame = event;
     e->animFlags |= NEW_FRAME | FRAME_BY_EVENT;
     SOON(e);
 }
-void SetAnimationLoopFrameIndex(Entity *e, u16 frame) {
+extern "C" void SetAnimationLoopFrameIndex(Entity *e, u16 frame) {
     e->newLoop = frame;
     e->animFlags |= NEW_LOOP;
     e->animFlags &= ~LOOP_BY_EVENT;
@@ -57,7 +56,7 @@ void SetAnimationLoopFrameIndex(Entity *e, u16 frame) {
     }
     SOON(e);
 }
-void SetAnimationLoopFrame(Entity *e, s32 event) {
+extern "C" void SetAnimationLoopFrame(Entity *e, s32 event) {
     e->newLoop = event;
     e->animFlags |= NEW_LOOP | LOOP_BY_EVENT;
     if (e->animFlags & AT_LAST_FRAME) {
@@ -66,23 +65,23 @@ void SetAnimationLoopFrame(Entity *e, s32 event) {
     }
     SOON(e);
 }
-void SetLast(Entity *e, u16 frame) {
+extern "C" void SetLast(Entity *e, u16 frame) {
     e->newLast = frame;
     e->animFlags |= NEW_LAST;
     e->animFlags &= ~LAST_BY_EVENT;
     SOON(e);
 }
-void SetAnimationSpriteCallback(Entity *e, s32 event) {
+extern "C" void SetAnimationSpriteCallback(Entity *e, s32 event) {
     e->newLast = event;
     e->animFlags |= NEW_LAST | LAST_BY_EVENT;
     SOON(e);
 }
-void SetAnimationActive(Entity *e, u8 on) { e->newF2 = on; e->animFlags |= NEW_ACTIVE; SOON(e); }
-void SetLoops(Entity *e, u8 on) { e->newF1 = on; e->animFlags |= NEW_LOOPS; SOON(e); }
-void SetAnimationDirection(Entity *e, u8 back) { e->newF0 = back; e->animFlags |= NEW_DIR; SOON(e); }
+extern "C" void SetAnimationActive(Entity *e, u8 on) { e->newF2 = on; e->animFlags |= NEW_ACTIVE; SOON(e); }
+extern "C" void SetLoops(Entity *e, u8 on) { e->newF1 = on; e->animFlags |= NEW_LOOPS; SOON(e); }
+extern "C" void SetAnimationDirection(Entity *e, u8 back) { e->newF0 = back; e->animFlags |= NEW_DIR; SOON(e); }
 
 #define COUNT(e) (*(s16 *)&(e)->frameCount)
-void AdvanceAnimationFrame(Entity *e) {
+extern "C" void AdvanceAnimationFrame(Entity *e) {
     if (e->frame == e->lastFrame) {
         if (e->pF1) e->frame = e->loopFrame;
     } else if (!e->pF0) {
@@ -92,24 +91,24 @@ void AdvanceAnimationFrame(Entity *e) {
     }
 }
 
-void UploadEntityTextureIfDirty(Entity *e) {
-    if (!e->ctx) return;
-    if (e->pF8 && (e->drawAlways || !IsEntityOffScreen(e)) && !e->sharedPixels) {
-        UploadCLUTToVRAM(e->ctx, *(void **)e->sprite.p04);
+void Entity::Flush() {
+    if (!ctx) return;
+    if (pF8 && (drawAlways || !IsEntityOffScreen(this)) && !sharedPixels) {
+        UploadCLUTToVRAM(ctx, *(void **)sprite.p04);
         DrawSync(0);
-        e->pF8 = 0;
+        pF8 = 0;
     }
-    if (e->p76 && (e->drawAlways || !IsEntityOffScreen(e))) {
-        if (!e->sharedPixels) {
-            UploadTextureToVRAM(e->ctx, e->pixels);
+    if (p76 && (drawAlways || !IsEntityOffScreen(this))) {
+        if (!sharedPixels) {
+            UploadTextureToVRAM(ctx, pixels);
             DrawSync(0);
         }
-        e->p76 = 0;
+        p76 = 0;
     }
 }
 
 /* The frame that carries this event, or -1. */
-s16 FindFrameIndexByValue(Entity *e, s32 event) {
+extern "C" s16 FindFrameIndexByValue(Entity *e, s32 event) {
     if (!e->sharedPixels) {
         s16 i = 0;
         s32 n = COUNT(e);
@@ -126,17 +125,16 @@ s16 FindFrameIndexByValue(Entity *e, s32 event) {
     return -1;
 }
 
-void StartAnimationSequence(Entity *e, s32 states, s16 count) {
+extern "C" void StartAnimationSequence(Entity *e, s32 states, s16 count) {
     e->seqPos = 0;
     e->seqLen = count;
     e->p94 = states;
     e->StepSequence();
 }
 
-void EntitySetCallback(Entity *e, TickFn fn) {
+extern "C" void EntitySetCallback(Entity *e, TickFn fn) {
     if (e->onExit) (e->*e->onExit)();
     e->onExit = fn;
-}
 }
 
 void ScreenSprite::Tick() {

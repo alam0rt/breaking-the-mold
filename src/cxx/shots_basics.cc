@@ -80,28 +80,26 @@ struct PhoenixHand : Entity {
     void Fly() asm("PhoenixHandState_Fly");
 };
 PhoenixHand::~PhoenixHand() { }
-extern "C" {
-s32 EntityEvent_ClearTargetOnDestroy(PhoenixHand *e, u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1009 && from == e->target) e->target = 0;
+s32 PhoenixHand::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == 0x1009 && from == target) target = 0;
     return 0;
 }
-s32 EntityEventHandler_TokenReleaseAndQueueTick(PhoenixHand *e, u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1009 && from == e->target) e->target = 0;
-    if (ev == 2) EntityProcessCallbackQueue(e);
+s32 PhoenixHand::OnTurnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == 0x1009 && from == target) target = 0;
+    if (ev == 2) ProcessQueue();
     return 0;
 }
-void PhoenixHandState_Fly(PhoenixHand *e) {
-    SetEntitySpriteId(e, SPR_PROJECTILE_PHOENIX_FLY, 1);
-    e->SetEvent((EventFn)&PhoenixHand::OnEvent);
+void PhoenixHand::Fly() {
+    SetEntitySpriteId(this, SPR_PROJECTILE_PHOENIX_FLY, 1);
+    SetEvent((EventFn)&PhoenixHand::OnEvent);
 }
-void PhoenixHandState_Turn(PhoenixHand *e) {
+extern "C" void PhoenixHandState_Turn(PhoenixHand *e) {
     SetEntityFacingDirection(e, 2);
     SetEntitySpriteId(e, SPR_PROJECTILE_PHOENIX_TURN, 1);
     e->SetEvent((EventFn)&PhoenixHand::OnTurnEvent);
     e->SetQueued((TickFn)&PhoenixHand::Fly);
 }
-void MoveEntityForward5px(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
-}
+extern "C" void MoveEntityForward5px(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
 
 struct TimedShot : Entity {
     u8 angle, p101; s16 speed; u8 turns, p105; u16 life; u8 gone; /* 100 .. 108 */
@@ -128,24 +126,22 @@ TimedShot::TimedShot(s16 px, s16 py, u8 a, s32 s) : Entity(timedShotSprites, 0x3
     life = (rand() & 7) + 300;
     gone = 0;
 }
-extern "C" {
-s32 EntityCollision_ProcessQueueOnly(Entity *e, u16 ev) {
+extern "C" s32 EntityCollision_ProcessQueueOnly(Entity *e, u16 ev) {
     if (ev == 2) EntityProcessCallbackQueue(e);
     return 0;
 }
-void ProjectileEnterActiveState(TimedShot *e) {
+extern "C" void ProjectileEnterActiveState(TimedShot *e) {
     e->turns = 0xFF;
     SetEntitySpriteId(e, 0x9C6584D2, 1);
     e->SetEvent((EventFn)&TimedShot::OnEnd);
     e->SetQueued((TickFn)&TimedShot::Vanish);
 }
-void ProjectileDeactivate(TimedShot *e) {
-    e->ctx->visible = 0;
-    e->pF1 = 0;
-    e->gone = 1;
+void TimedShot::Vanish() {
+    ctx->visible = 0;
+    pF1 = 0;
+    gone = 1;
 }
-void ProjectileMoveHorizontal(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
-}
+extern "C" void ProjectileMoveHorizontal(Entity *e) { if (e->flipX) e->x -= 5; else e->x += 5; }
 
 struct BadDog : Entity {
     void Step() asm("ApplyAnimationPositionOffsets");
@@ -190,31 +186,29 @@ struct RollingBall : Entity {
     void Hide() asm("JoeHeadJoeState_HideAndNotifyGameState");
 };
 RollingBall::~RollingBall() { StopSPUVoice(sound); sound = -1; }
-extern "C" {
-void EntityCollisionStateChange(RollingBall *e) {
-    EntityUpdateCallback(e);
-    if (CollisionCheckWrapper(e, 2, 0x1000, 1)) EntitySetState(e, (TickFn)&RollingBall::Hide);
+void RollingBall::Tick() {
+    Update();
+    if (CollisionCheckWrapper(this, 2, 0x1000, 1)) EntitySetState(this, (TickFn)&RollingBall::Hide);
 }
-s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
+extern "C" s32 JoeHeadJoeEventHandler(Entity *e, u16 ev) {
     if (ev == 2) EntityProcessCallbackQueue(e);
     return 0;
 }
-void JoeHeadJoeBallRegularInitState(RollingBall *e) {
+extern "C" void JoeHeadJoeBallRegularInitState(RollingBall *e) {
     SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
     e->SetEvent((EventFn)&RollingBall::OnEnd);
     e->SetTick((TickFn)&RollingBall::Tick);
     e->SetQueued((TickFn)&RollingBall::Roll);
 }
-void JoeHeadJoeBallStopSound(RollingBall *e) {
+extern "C" void JoeHeadJoeBallStopSound(RollingBall *e) {
     StopSPUVoice(e->sound);
     e->sound = -1;
 }
-void JoeHeadJoeState_EnterCollisionState(RollingBall *e) {
+extern "C" void JoeHeadJoeState_EnterCollisionState(RollingBall *e) {
     SetEntitySpriteId(e, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
     e->SetEvent((EventFn)&RollingBall::OnEnd);
     e->SetTick((TickFn)&RollingBall::Tick);
     e->SetQueued((TickFn)&RollingBall::Hide);
-}
 }
 
 struct SpikyBall : Entity { u8 speed, p101[3]; s32 sound; ~SpikyBall(); }; /* 100, 104 */
@@ -229,47 +223,45 @@ struct BubbleBall : Entity {
     void Gone() asm("JoeHeadJoeClearChildFlag");
 };
 struct Falling : Entity { s32 vy; };        /* 100 */
-extern "C" {
-void JoeHeadJoeUpdatePosition(SpikyBall *e) { if (e->flipX) e->x += e->speed; else e->x -= e->speed; }
-void JoeHeadJoeTickWithCollision(Entity *e) {
+extern "C" void JoeHeadJoeUpdatePosition(SpikyBall *e) { if (e->flipX) e->x += e->speed; else e->x -= e->speed; }
+extern "C" void JoeHeadJoeTickWithCollision(Entity *e) {
     EntityUpdateCallback(e);
     CollisionCheckWrapper(e, 2, 0x1000, 2);
 }
-s32 JoeHeadJoeEventHandler2(Entity *e, u16 ev) {
+extern "C" s32 JoeHeadJoeEventHandler2(Entity *e, u16 ev) {
     if (ev == 2) EntityProcessCallbackQueue(e);
     return 0;
 }
-s32 JoeHeadJoeEventWithStateTransition(BubbleBall *e, u16 ev) {
-    if (ev == 2) EntityProcessCallbackQueue(e);
-    if (ev == 0x1001) EntitySetState(e, (TickFn)&BubbleBall::Burst);
+s32 BubbleBall::OnHit(u16 ev, s32 arg, Entity *from) {
+    if (ev == 2) ProcessQueue();
+    if (ev == 0x1001) EntitySetState(this, (TickFn)&BubbleBall::Burst);
     return 0;
 }
-void JoeHeadJoeState_CollisionTick(BubbleBall *e) {
+extern "C" void JoeHeadJoeState_CollisionTick(BubbleBall *e) {
     e->SetTick((TickFn)&BubbleBall::Tick);
     e->SetEvent((EventFn)&BubbleBall::OnHit);
     SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
     e->SetQueued((TickFn)&BubbleBall::Burst);
 }
-void JoeHeadJoeState_IdleAfterCollision(BubbleBall *e) {
-    e->SetTick((TickFn)&BubbleBall::Update);
-    e->SetEvent((EventFn)&BubbleBall::OnEnd);
-    SetEntitySpriteId(e, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
-    e->SetQueued((TickFn)&BubbleBall::Gone);
+void BubbleBall::Burst() {
+    SetTick((TickFn)&BubbleBall::Update);
+    SetEvent((EventFn)&BubbleBall::OnEnd);
+    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
+    SetQueued((TickFn)&BubbleBall::Gone);
 }
-void JoeHeadJoeApplyGravity(Falling *e) {
+extern "C" void JoeHeadJoeApplyGravity(Falling *e) {
     e->vy += 0x2000;
     if (e->vy > 0x40000) e->vy = 0x40000;
     s32 at = (e->y << 16) + e->yf + e->vy;
     e->y = at >> 16;
     e->yf = at;
 }
-void JoeHeadJoeApplyGravitySlow(Falling *e) {
+extern "C" void JoeHeadJoeApplyGravitySlow(Falling *e) {
     s32 at = (e->y << 16) + e->yf;
     e->vy += 0x1000;
     at += e->vy;
     e->y = at >> 16;
     e->yf = at;
-}
 }
 
 /* One class per vtable; which is which is not known for all of them. */

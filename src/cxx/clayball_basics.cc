@@ -52,11 +52,10 @@ struct Indicator : PathBase {
 };
 struct Faller : PathBase { s32 p124; u16 fall; }; /* 128 */
 
-extern "C" {
-void GenericSpriteEntityTickCallback(Entity *e);
-void UpdateChildEntityOffset(Entity *e);
+extern "C" void GenericSpriteEntityTickCallback(Entity *e);
+extern "C" void UpdateChildEntityOffset(Entity *e);
 
-void EntityCheckTriggerZone(PathBase *e) {
+extern "C" void EntityCheckTriggerZone(PathBase *e) {
     u32 zone;
     s32 arg;
     u8 r, g, b;
@@ -65,33 +64,32 @@ void EntityCheckTriggerZone(PathBase *e) {
     if (!HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) return;
     e->ctx->SetColour(r, g, b);
 }
-void ClayballIndicatorWaitTick(Indicator *e) {
-    if (e->wait && --e->wait == 0) EntitySetState(e, (TickFn)&Indicator::Burst);
-    GenericSpriteEntityTickCallback(e);
-    UpdateChildEntityOffset(e);
+void Indicator::WaitTick() {
+    if (wait && --wait == 0) EntitySetState(this, (TickFn)&Indicator::Burst);
+    GenericSpriteEntityTickCallback(this);
+    UpdateChildEntityOffset(this);
 }
-void ClayballIndicatorTimerTick(Indicator *e) {
+extern "C" void ClayballIndicatorTimerTick(Indicator *e) {
     if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&Indicator::Quiet);
     EntityUpdateCallback(e);
 }
-void ClayballState_HideIndicatorAndWait(Indicator *e) {
+extern "C" void ClayballState_HideIndicatorAndWait(Indicator *e) {
     e->wait = 30;
     SetAnimationTargetFrameIndex(e->sign, -1);
     e->SetTick((TickFn)&Indicator::WaitTick);
     e->SetEvent((EventFn)&Indicator::OnEvent);
 }
-void ClayballIndicatorState_Wait(Indicator *e) {
+extern "C" void ClayballIndicatorState_Wait(Indicator *e) {
     e->SetTick((TickFn)&Indicator::WaitTick);
     e->SetEvent((EventFn)&Indicator::OnEvent);
 }
-void PathFollowerTickWithCollision(PathBase *e) {
+extern "C" void PathFollowerTickWithCollision(PathBase *e) {
     EntityUpdateCallback(e);
     if (e->touches) CollisionCheckWrapper(e, 2, 0x1007, e->damage);
 }
-void PathFollowerApplyFallVelocity(Faller *e) {
+extern "C" void PathFollowerApplyFallVelocity(Faller *e) {
     e->y = e->y + e->fall;
     e->fall = e->fall + 1;
-}
 }
 
 /* Appears when its channel is signalled. */
