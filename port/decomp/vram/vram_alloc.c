@@ -412,7 +412,12 @@ u8 Screen_TakeTexture(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height)
     if (hwWidth < 2) hwWidth = 2;
     if (resW < 2) resW = 2;
     if (height < 1) height = 1;
-    if (resW > 64) resW = 64;           /* cannot exceed one texture page */
+    /* A drawing can reach 256 texels from the start of its page, which is one
+     * page of 64 halfwords at 4 bits a texel, two at 8 and four at 16. */
+    {
+        s32 most = mode == 0 ? 64 : mode == 1 ? 128 : 256;
+        if (resW > most) resW = most;
+    }
 
     /* Reuse a released reservation of the same size. */
     {
@@ -437,9 +442,9 @@ u8 Screen_TakeTexture(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height)
      * even fit, so every tall sprite forced a wrap. One shelf, growing to the
      * tallest texture placed in it, fits every level's working set. */
     (void)ci;
-    /* A texture must stay inside ONE 64-halfword page: the tpage comes from
-     * (x & ~0x3F) and U from (x & 0x3F), so straddling would address wrong. */
-    if (((s_port_tex_x & 63) + resW) > 64) {
+    /* The tpage comes from (x & ~0x3F) and U from (x & 0x3F). A texture stays
+     * inside one page, or starts at the start of one if it is wider. */
+    if ((s_port_tex_x & 63) && ((s_port_tex_x & 63) + resW) > 64) {
         s_port_tex_x = (s16)((s_port_tex_x + 63) & ~63);
     }
     if ((s32)s_port_tex_x + resW > PORT_VRAM_W) {
@@ -454,7 +459,7 @@ u8 Screen_TakeTexture(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height)
             s_port_t2_y = 0;
             s_port_t2_shelf = 0;
         }
-        if (((s_port_t2_x & 63) + resW) > 64) {
+        if ((s_port_t2_x & 63) && ((s_port_t2_x & 63) + resW) > 64) {
             s_port_t2_x = (s16)((s_port_t2_x + 63) & ~63);
         }
         if ((s32)s_port_t2_x + resW > PORT_SPR2_X1) {
