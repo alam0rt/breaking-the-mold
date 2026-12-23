@@ -31,7 +31,7 @@ struct ScreenSize { s16 w, h; };
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 
 extern "C" {
-void GetLevelDimensions(Point *size, u8 *level);
+Point GetLevelDimensions(u8 *level);
 u16 GetAsset100Field1C(u8 *level);
 void *GetLevelDataContextField3C(u8 *level);
 u16 GetLayerCount(u8 *level);
@@ -44,8 +44,7 @@ void AddLayerToRenderList_Standard(GameState *gs, BigLayer *l);
 
 extern "C" void InitLayersAndTileState(GameState *gs) {
     u8 rowsOnScreen = SCREEN->h >> 4;
-    Point size;
-    GetLevelDimensions(&size, gs->level);
+    Point size = GetLevelDimensions(gs->level);
     gs->levelRight = size.x << 4;
     gs->levelBottom = size.y << 4;
     gs->f78 = GetAsset100Field1C(gs->level);

@@ -49,10 +49,14 @@ char g_DebugMenuSubLevelStrs[10][8] = {
     "sub 06", "sub 07", "sub 08", "sub 09", "sub 10"
 };
 
-char *g_DebugMenuItemNames[10] = {
+/* One table in the ROM: these ten names, then a pointer for each level and
+ * movie, filled in at start-up through its second name D_8009DE08. The ROM has
+ * room for 40; this leaves more, because the port must not write past it. */
+char *g_DebugMenuItemNames[128] = {
     g_DebugMenuSubLevelStrs[0], g_DebugMenuSubLevelStrs[1],
     g_DebugMenuSubLevelStrs[2], g_DebugMenuSubLevelStrs[3],
     g_DebugMenuSubLevelStrs[4], g_DebugMenuSubLevelStrs[5],
     g_DebugMenuSubLevelStrs[6], g_DebugMenuSubLevelStrs[7],
     g_DebugMenuSubLevelStrs[8], g_DebugMenuSubLevelStrs[9]
 };
+asm(".globl D_8009DE08\n.set D_8009DE08, g_DebugMenuItemNames + 40");
