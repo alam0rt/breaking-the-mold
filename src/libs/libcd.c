@@ -25,8 +25,6 @@ void StSetRing(u32 *ring, s32 size) {
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdInit);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", EVENT_OBJ_84);
-
 extern void DeliverEvent(u32 event, u32 spec);
 
 void def_cbsync(void) {
@@ -62,8 +60,6 @@ u8 *CdLastPos(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReset);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SYS_OBJ_98);
 
 extern s32 CD_flush(void);
 
@@ -107,8 +103,6 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdControlF);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdControlB);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", SYS_OBJ_538);
-
 s32 CdMix(u8 *vol) {
     CD_vol(vol);
     return 1;
@@ -140,45 +134,11 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdPosToInt);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", getintr);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_64);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_26C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_36C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_3B8);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_43C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_4C0);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_80083E34);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_570);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_sync);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_6B4);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_6E4);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_7DC);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_ready);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_93C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_96C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_AA4);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_cw);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_DAC);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_DDC);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_EC8);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_vol);
 
@@ -192,8 +152,6 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_init);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_datasync);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_14A4);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_getsector);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_getsector2);
@@ -206,19 +164,11 @@ void CD_set_test_parmnum(s32 num) {
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", callback);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_OBJ_1728);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_800850C4);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", BIOS_puts);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdSearchFile);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_F8);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_29C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_2A8);
 
 extern s32 strncmp(const char *s1, const char *s2, s32 n);
 
@@ -228,19 +178,9 @@ s32 cmp(const char *s1, const char *s2) {
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_newmedia);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_5A4);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_searchdir);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_650);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CD_cachefile);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_7F4);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_810);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", ISO9660_OBJ_8F4);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", cd_read);
 
@@ -248,35 +188,21 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", strncmp);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", cb_read);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD_OBJ_A4);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_80085C1C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD_OBJ_1A4);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", cb_data);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", cd_read_retry);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD_OBJ_5C0);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadBreak);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdRead);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD_OBJ_6B8);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadSync);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD_OBJ_810);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadCallback);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadMode);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdRead2);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREAD2_OBJ_50);
 
 extern s32 StCdInterrupt(void);
 
@@ -286,11 +212,7 @@ s32 StCdInterrupt2(void) {
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadFile);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREADE_OBJ_168);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", CdReadExec);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", CDREADE_OBJ_24C);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", strcat);
 
@@ -308,13 +230,9 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", data_ready_callback);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", StGetBackloc);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_004_OBJ_DC);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", StSetStream);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", StFreeRing);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_007_OBJ_AC);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", init_ring_status);
 
@@ -332,22 +250,6 @@ void StSetMask(u32 mask, u32 start, u32 end) {
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", StCdInterrupt);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_270);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_3D0);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_80086E70);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_7BC);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_85C);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_80087304);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_900);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_960);
-
 void mem2mem(s32 *dst, s32 *src, u32 count) {
     u32 i;
     for (i = 0; i < count; i++) {
@@ -356,12 +258,6 @@ void mem2mem(s32 *dst, s32 *src, u32 count) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", dma_execute);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_A30);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", func_800874F0);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", C_011_OBJ_A90);
 
 extern CallbackToken DS_SYNC_CALLBACK[] asm("D_800ACBA8");
 
@@ -469,13 +365,7 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", remove_ChgclrPAD);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", VSync);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", VSYNC_OBJ_84);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", VSYNC_OBJ_130);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", v_wait);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", VSYNC_OBJ_1D4);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", ChangeClearRCnt);
 
@@ -528,17 +418,11 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", startIntr);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", trapIntr);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", INTR_OBJ_428);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", setIntr);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", INTR_OBJ_514);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", stopIntr);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", restartIntr);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", INTR_OBJ_6D0);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", memclr_1);
 
@@ -568,8 +452,6 @@ INCLUDE_ASM("asm/nonmatchings/libs/libcd", trapIntrDMA);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", setIntrDMA);
 
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", INTR_DMA_OBJ_274);
-
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", memclr_3);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", SetVideoMode);
@@ -581,8 +463,6 @@ s32 GetVideoMode(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", LoadTPage);
-
-INCLUDE_ASM("asm/nonmatchings/libs/libcd", EXT_OBJ_A8);
 
 INCLUDE_ASM("asm/nonmatchings/libs/libcd", LoadClut);
 
