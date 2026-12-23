@@ -323,7 +323,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_SuperWillieRecoverEventHandler); /* src/
 
 INCLUDE_ASM("build/cxx", PlayerCallback_UniverseEnemaEventHandler); /* src/cxx/playst_events.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", SpawnUniverseEnemaGlow);
+INCLUDE_ASM("build/cxx", SpawnUniverseEnemaGlow); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_EventHandlerAltWithQueue); /* src/cxx/playst_basics.cc */
 
@@ -787,7 +787,7 @@ INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc 
  * sprite (spriteContext->enabled=0), then EntitySetCallback(HiddenIdle pair). */
 INCLUDE_ASM("build/cxx", PlayerState_HideAndClearBounce); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_EnterLevel);
+INCLUDE_ASM("build/cxx", PlayerStateInit_EnterLevel); /* src/cxx/player_states.cc */
 
 /*
  * PlayerStateInit_DuckDown (0x8006A584, 0x160) — MATCHED 2026-07-04.
