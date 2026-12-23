@@ -15,6 +15,7 @@
  * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_80025964
  */
 #include "world.hh"
+#include "events.hh"
 
 extern "C" {
 u8 CdBLB_ReadSectors(u16 sector, u16 count);
@@ -64,7 +65,7 @@ void Lists::Render() {
     for (DrawLink *l = drawings; l; l = l->next) l->item->Draw();
 }
 extern "C" s32 EntityDestructCallback(Lists *w, u16 ev, Drawable *shape, EntityBase *e) {
-    if (ev == 3) {
+    if (ev == EV_GAME) {
         w->removing = e;
         w->removingShape = shape;
     }

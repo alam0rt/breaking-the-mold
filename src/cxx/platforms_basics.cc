@@ -15,8 +15,8 @@
  * @symbol __dl__5PlainPvUi    FreeEntityNoTeardown_80046d28
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "asset_names.hh"
+#include "events.hh"
 
 struct Bird : Entity {
     u8 p100[0x10], delay, p111[7];          /* 110 */
@@ -38,7 +38,7 @@ extern "C" void SmallBirdState_Run(Bird *e);
 
 s32 Bird::OnTimedWalk(u16 ev, s32 arg, Entity *from) {
     s32 result = OnWalk(ev, arg, from);
-    if (ev == EVT_ANIM_END && delay && --delay == 0) ProcessQueue();
+    if (ev == EV_ANIM_END && delay && --delay == 0) ProcessQueue();
     return result;
 }
 void Bird::Walk() {

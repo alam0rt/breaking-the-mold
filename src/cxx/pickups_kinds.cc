@@ -55,9 +55,9 @@
  * @const DecorPlaySoundAndAnimate D_800A59D8
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "pickup.hh"
 #include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void InterpolateTimedPathPosition(u16 *along, Point *out, Point *points, s16 count, s32 unused);
@@ -82,7 +82,7 @@ BurstDecor::~BurstDecor() { }
 s32 Pickup::OnTouch(u16 ev, s32 arg, Entity *from) { return TouchEvent(ev); }
 s32 Pickup::OnTouchOrEnd(u16 ev, s32 arg, Entity *from) {
     s32 result = TouchEvent(ev);
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 void Pickup::FollowPath() {
@@ -118,7 +118,7 @@ HaloPickup::~HaloPickup() {
     RemoveFromRenderList(g_pGameState, ring);
     FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
 }
-void HaloPickup::WaitForRing() { if (done) g_pGameState->Send(EVT_GAME_NOTIFY, 0, this); }
+void HaloPickup::WaitForRing() { if (done) g_pGameState->Send(EV_GAME, 0, this); }
 
 struct YellowBird : Pickup {
     YellowBird(SpawnDef *d);
@@ -318,7 +318,7 @@ struct TouchDeco : Pickup {
 };
 TouchDeco::~TouchDeco() { }
 void TouchDeco::Tick() {
-    CollisionCheckWrapper(this, 2, EVT_DAMAGE, 2);
+    CollisionCheckWrapper(this, 2, EV_HURT, 2);
     Pickup::Tick();
     if (taken) EntitySetState(this, (TickFn)&TouchDeco::Burst);
 }

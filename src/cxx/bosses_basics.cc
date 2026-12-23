@@ -37,8 +37,8 @@
  * @const JoeHeadJoeSelectAttackPattern D_800A5C20
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void EntitySetRenderFlags(Entity *e, s32 flags);
@@ -64,11 +64,11 @@ struct Sparkle : Entity { u8 off, fade; ~Sparkle(); }; /* 100 */
 
 extern "C" {
 s32 EntitySetReadyFlag(Sparkle *e, u16 ev) {
-    if (ev == EVT_ANIM_END) e->off = 1;
+    if (ev == EV_ANIM_END) e->off = 1;
     return 0;
 }
 s32 BackgroundSparkleContactEventHandler(Sparkle *e, u16 ev) {
-    if (ev == EVT_ANIM_END && e->off) {
+    if (ev == EV_ANIM_END && e->off) {
         e->ctx->visible = 0;
         SetAnimationTargetFrameIndex(e, e->frame);
         EntitySetRenderFlags(e, 0);
@@ -102,7 +102,7 @@ struct Staff : Entity {
 };
 void Staff::Tick() {
     Update();
-    if (done) g_pGameState->Send(EVT_GAME_NOTIFY, 0, this);
+    if (done) g_pGameState->Send(EV_GAME, 0, this);
 }
 extern "C" void MonkeyMageLightningState_Idle(Staff *e) {
     e->SetTick((TickFn)&Staff::Tick);
@@ -132,12 +132,12 @@ void EntityTickWithShortTimer(Mage *e) {
 }
 s32 MonkeyMageEventHandlerWithComplete(Mage *e, u16 ev, s32 arg, Entity *from) {
     s32 result = e->OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(e);
     return result;
 }
 s32 MonkeyMageIdleEventHandler(Mage *e, u16 ev, s32 arg, Entity *from) {
     s32 result = e->OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) {
+    if (ev == EV_ANIM_END) {
         e->shielded = 1;
         if (--e->loops == 0) EntityProcessCallbackQueue(e);
         else if (e->loops == 1) StartBackgroundSparkleFade(e->shield);
@@ -319,7 +319,7 @@ extern "C" void ShrineyGuardStunTickCallback(Guard *e) {
 }
 s32 Guard::OnLoop(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) {
+    if (ev == EV_ANIM_END) {
         if (loops) {
             if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
         } else ProcessQueue();
@@ -328,7 +328,7 @@ s32 Guard::OnLoop(u16 ev, s32 arg, Entity *from) {
 }
 s32 Guard::OnRoll(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_FRAME && arg == 0x01084280) {
+    if (ev == EV_ANIM_CUE && arg == 0x01084280) {
         SetRender((TickFn)&Guard::Move);
         ready = 1;
         open = 0;
@@ -409,15 +409,15 @@ extern "C" void JoeHeadJoe_CheckAttackAndUpdate(JoeHead *e) {
 }
 s32 JoeHead::OnEnd(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 extern "C" s32 JoeHeadJoeDeathEventHandler(JoeHead *e, u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case EVT_ANIM_END:
+    case EV_ANIM_END:
         EntityProcessCallbackQueue(e);
         break;
-    case EVT_ANIM_FRAME:
+    case EV_ANIM_CUE:
         if (arg == 0x46384180) {
             g_pGameState->canPause = 0;
             AddToZOrderList(g_pGameState, new FadeOverlay);
@@ -491,7 +491,7 @@ void Klogg::IdleTick() {
 }
 s32 Klogg::OnEnd(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EV_ANIM_END) ProcessQueue();
     return result;
 }
 void Klogg::Move() {

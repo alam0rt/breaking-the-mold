@@ -46,9 +46,9 @@
  * @const PlayerCallback_RestoreNormalHitbox D_800A5F5C
  */
 #include "game.hh"
-#include "Game/entity_events.h"
 #include "pad.hh"
 #include "asset_names.hh"
+#include "events.hh"
 
 struct Follower;
 extern "C" {
@@ -165,7 +165,7 @@ void PlayerNotifyEntityRelease(PB *p) {
     if (p->plat) {
         s16 speed = p->velY;
         if (p->scaleX == 0x8000) speed = speed >> 1;
-        p->plat->Send(EVT_RIDER_DETACH, speed, p);
+        p->plat->Send(EV_RIDER_OFF, speed, p);
         p->plat = 0;
     }
 }
@@ -244,21 +244,21 @@ extern "C" void PlayerState_UpdateAttachedEntity(PB *p) {
 extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case EVT_ENTER_SHRINK_ZONE:
+    case EV_SHRINK:
         PlayerEnterShrinkZone(p);
         break;
-    case EVT_EXIT_SHRINK_ZONE:
+    case EV_UNSHRINK:
         PlayerExitShrinkZone(p);
         break;
-    case EVT_LEVEL_EXIT_TELEPORT:
+    case EV_DISAPPEAR:
         if (!p->p178 && !p->levelExit) EntitySetState(p, P(LeaveLevel));
         break;
-    case EVT_ATTACH_TO_ENTITY:
+    case EV_APPEAR:
         p->x = from->x;
         p->y = from->Y() + 0x20;
         EntitySetState(p, P(EnterLevel));
         break;
-    case EVT_CAN_INTERACT_QUERY:
+    case EV_CAN_LEAVE:
         result = !p->p178 && !p->levelExit;
         break;
     }
@@ -266,17 +266,17 @@ extern "C" s32 PlayerEvent_ZoneTriggerHandler(PB *p, u16 ev, s32 arg, Entity *fr
 }
 extern "C" s32 PlayerCallback_EventHandlerWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnEvent(ev, arg, from);
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
     return result;
 }
 extern "C" s32 PlayerCallback_CollisionHandlerWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->PlayerEntityCollisionHandler(ev, arg, from);
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
     return result;
 }
 extern "C" s32 PlayerBounceCallback(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerCallback_CollisionHandlerWithQueue(p, ev, arg, from);
-    if (ev == EVT_ANIM_FRAME && arg == 0x1A800898) {
+    if (ev == EV_ANIM_CUE && arg == 0x1A800898) {
         p->landingTimer = 5;
         p->cushion = -0x1200;
         p->bounceLock = 0;
@@ -291,16 +291,16 @@ extern "C" s32 PlayerBounceCallback(PB *p, u16 ev, s32 arg, Entity *from) {
 }
 extern "C" s32 PlayerCallback_EventHandlerAltWithQueue(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnPole(ev, arg, from);
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
     return result;
 }
 s32 PlayerBasics::OnPoleFall(u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerEntityCollisionHandler(ev, arg, from);
     switch (ev) {
-    case EVT_ANIM_FRAME:
+    case EV_ANIM_CUE:
         if (arg == 0x50900004) PlayerClearClimbPoleTackOn(this);
         break;
-    case EVT_ANIM_END:
+    case EV_ANIM_END:
         SetEvent(EV(PlayerEntityCollisionHandler));
         SetEntitySpriteId(this, SPR_KLAY_FALL, 1);
         SetAnimationLoopFrame(this, 0x01084280);
@@ -311,7 +311,7 @@ s32 PlayerBasics::OnPoleFall(u16 ev, s32 arg, Entity *from) {
 }
 s32 PlayerBasics::OnRunStart(u16 ev, s32 arg, Entity *from) {
     s32 result = ::PlayerCallback_EventHandlerWithQueue(this, ev, arg, from);
-    if (ev == EVT_ANIM_FRAME && arg == 0x1210CD03) {
+    if (ev == EV_ANIM_CUE && arg == 0x1210CD03) {
         u16 ahead = PADLright;
         if (flipX) ahead = PADLleft;
         if (pInput->held & ahead) EntitySetState(this, P(RunOutOfTurn));
@@ -320,7 +320,7 @@ s32 PlayerBasics::OnRunStart(u16 ev, s32 arg, Entity *from) {
 }
 extern "C" s32 PlayerCallback_ChuteCloseEventHandler(PB *p, u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerCallback_CollisionHandlerWithQueue(p, ev, arg, from);
-    if (ev == EVT_ANIM_FRAME && arg == 0x10022814) SetEntityStateFlagWithValue((Follower *)p->bird, 1);
+    if (ev == EV_ANIM_CUE && arg == 0x10022814) SetEntityStateFlagWithValue((Follower *)p->bird, 1);
     return result;
 }
 
@@ -777,14 +777,14 @@ void FinnRenderCallback_ProjectToScreen(Halo *h) {
     }
     h->star->moving = 1;
 }
-void FinnDispatchGsEventOnFlag(Halo *h) { if (h->done) g_pGameState->Send(EVT_GAME_NOTIFY, (s32)h->star, (Entity *)h); }
+void FinnDispatchGsEventOnFlag(Halo *h) { if (h->done) g_pGameState->Send(EV_GAME, (s32)h->star, (Entity *)h); }
 }
 
 /* The Flighty Bird: trails behind the player until it is needed. */
 struct Follower : Entity { u8 p100[13], show, shown, quiet; ~Follower(); }; /* 10D .. 10F */
 extern "C" {
 s32 FinnSubEvent_ProcessQueueOnReady(Follower *f, u16 ev) {
-    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(f);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(f);
     return 0;
 }
 /* Called without a bird too. On the PlayStation that writes to address 0,
