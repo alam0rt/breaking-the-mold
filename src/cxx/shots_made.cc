@@ -46,6 +46,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "shot.hh"
+#include "cues.hh"
 extern "C" {
 extern u32 badDogSprites[] asm("D_8009BBC8"), roundBallSprites[] asm("D_8009BBEC"), specialBallSprites[] asm("D_8009C0E8"), fallShotSprites[] asm("D_8009C0DC");
 extern Point shotArc[] asm("D_8009BC08");
@@ -64,7 +65,7 @@ BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(badDogSprite
     else if (kind == 1) SetState((TickFn)&BadDog::ShotB);
     else SetState((TickFn)&BadDog::ShotC);
 }
-DartShot::DartShot(s16 px, s16 py, u8 left, s32 scale) : Entity(0x518B11B2, 0x3C8, px, py, 0) {
+DartShot::DartShot(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_UNNAMED_DART, 0x3C8, px, py, 0) {
     SetRender((TickFn)&DartShot::Move);
     SetTick((TickFn)&DartShot::Tick);
     SetFlipX(left);
@@ -80,8 +81,8 @@ Snowball::Snowball(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_PROJECTILE_S
     SetTick((TickFn)&Snowball::Tick);
     SetFlipX(left);
     Resize(this, scale);
-    SetLoopByCue(0x01084280);
-    SetLastByCue(0x02421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
 }
 AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Entity(SPR_PROJECTILE_NORMAL_BALL, 0x3DE, px, py, 0) {

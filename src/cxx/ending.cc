@@ -6,6 +6,7 @@
 #include "asset_names.hh"
 #include "results.hh"
 #include "pad.hh"
+#include "cues.hh"
 extern "C" {
 extern "C" char secondEnding[] asm("D_800A603C");
 }
@@ -52,7 +53,7 @@ void ResultsScreen::Skip() {
     done = 1;
     if (!ending) {
         SetTick((TickFn)&ResultsScreen::SlideOut);
-        PlaySoundEffect(0x02990901, 160, 0);
+        PlaySoundEffect(FX_UNNAMED_RESULTS_DONE, 160, 0);
         u8 i = 0;
         while (1) {
             if (i >= letterCount) break;

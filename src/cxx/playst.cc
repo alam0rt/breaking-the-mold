@@ -25,6 +25,7 @@
 #include "events.hh"
 #include "effects.hh"
 #include "player_parts.hh"
+#include "cues.hh"
 
 void Player::RidePlatform() {
     u8 t0, t1, t2, t3, t4;
@@ -328,7 +329,7 @@ void Player::BounceJump() {
     g_pGameState->bouncing = 1;
     SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEvent, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1); SetLoops(1);
-    SetLoopByCue(0x1084280); SetLastByCue(0x2421405);
+    SetLoopByCue(CUE_LOOP_START); SetLastByCue(CUE_LOOP_END);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 
@@ -380,15 +381,15 @@ s32 Player::OnShoot(u16 ev, s32 arg, Entity *from) {
     s32 r = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) ProcessQueue();
     if (ev == EV_ANIM_CUE) switch ((u32)arg) {
-        case 0x2809A510:
+        case CUE_SHOOT:
             Shoot();
             break;
-        case 0x382C92C1:
+        case CUE_MUZZLE_FLASH:
             MuzzleFlash();
             break;
-        case 0x221017CA:
+        case CUE_NEXT_SHOT:
             if (shotQueued) {
-            SetFrameByCue(0x2809A510);
+            SetFrameByCue(CUE_SHOOT);
             shotQueued = 0;
         } else isShooting = 0;
             break;

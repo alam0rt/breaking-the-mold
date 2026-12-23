@@ -41,6 +41,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "object.hh"
+#include "cues.hh"
 
 /* Once the object and its place in the level are both off the screen, let the
    level spawn it again and ask the game to remove it. */
@@ -128,7 +129,7 @@ void FireVent::GoOut() {
     SetTick((TickFn)&FireVent::BurnTick);
     SetEvent((EventFn)&FireVent::OnEndEvent);
     SetSprite(images[1], 1);
-    SetLoopByCue(0x20140828);
+    SetLoopByCue(CUE_END_WAIT);
     SetQueued((TickFn)&FireVent::Hide);
 }
 

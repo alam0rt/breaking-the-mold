@@ -7,6 +7,7 @@
 #include "events.hh"
 #include "enemy.hh"
 #include "shot.hh"
+#include "cues.hh"
 s32 HeadShooter::OnThrowEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     switch (ev) {
@@ -16,7 +17,7 @@ s32 HeadShooter::OnThrowEvent(u16 ev, s32 arg, Entity *from) {
         } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x7048025C) {
+        if (arg == CUE_THROW_DOG) {
             Point pos;
             pos.x = x - 0x23;
             pos.y = y - 0x14;

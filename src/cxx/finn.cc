@@ -20,6 +20,7 @@
 #include "events.hh"
 #include "shot.hh"
 #include "pad.hh"
+#include "cues.hh"
 
 
 u32 finnSprites[] asm("D_8009CAEC") = {
@@ -80,7 +81,7 @@ s32 Finn::OnEventHurt(u16 ev, s32 arg, Entity *from) {
 
 s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEventHurt(ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x2809A510 && hurt) {
+    if (ev == EV_ANIM_CUE && arg == CUE_SHOOT && hurt) {
         g_pGameState->Add(new FallingDrop(x, y - 0x30));
         hurt = 0;
     }
@@ -101,7 +102,7 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
                 g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             }
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
-        } else if (arg == 0x80CA433) {
+        } else if (arg == CUE_EXPLODE) {
             g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
             g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
             g_pGameState->Add(new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));

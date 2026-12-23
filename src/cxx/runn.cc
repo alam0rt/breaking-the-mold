@@ -21,6 +21,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
+#include "cues.hh"
 
 u32 runnSprites[] asm("D_8009CADC") = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
@@ -51,7 +52,7 @@ s32 RunnDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
                 g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             }
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
-        } else if (arg == 0x80CA433) {
+        } else if (arg == CUE_EXPLODE) {
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));

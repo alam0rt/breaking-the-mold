@@ -24,6 +24,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "object.hh"
+#include "cues.hh"
 
 extern "C" void SetVoicePanning(s32 voice, s32 pan);
 
@@ -58,7 +59,7 @@ void SoundSpot::Tick() {
 
 extern "C" { s32 catan(s32 v); s32 CalculateVectorMagnitude(s16 x, s16 y); }
 
-SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->x, d->y - 1, 0) {
+SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(SPR_UNNAMED_SIDE_BLAST, 0x3CA, d->x, d->y - 1, 0) {
     second = on;
     done = 0;
     spawn = d;

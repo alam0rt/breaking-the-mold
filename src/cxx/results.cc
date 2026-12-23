@@ -11,12 +11,13 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "results.hh"
+#include "cues.hh"
 
 extern "C" {
 extern "C" Point letterPlaces[12] asm("D_8009CB7C");
 }
 
-ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity(0xE4AC9451, 2000, x, y, 0) {
+ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity(SPR_UNNAMED_RESULT_DIGITS, 2000, x, y, 0) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     ctx->SetBlend(2);
@@ -88,11 +89,11 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
     }
     if (ending) {
         if (g_pPlayerState->swirlyQTotal >= 48)
-            g_pGameState->Add(new Entity(0xAA0DA270, 1000, 0, 0, 0));
+            g_pGameState->Add(new Entity(SPR_UNNAMED_RESULTS, 1000, 0, 0, 0));
     }
     if (ending) {
         SetTick((TickFn)&ResultsScreen::AddSecrets);
-        sound = PlaySoundEffect(0x121941C4, 160, 0);
+        sound = PlaySoundEffect(FX_UNNAMED_RESULTS_COUNT, 160, 0);
     } else SetTick((TickFn)&ResultsScreen::Reveal);
     if (!ending) g_pPlayerState->LevelDone();
 }

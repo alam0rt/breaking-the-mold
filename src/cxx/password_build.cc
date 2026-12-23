@@ -6,7 +6,7 @@
 #include "password.hh"
 void PlayerState::MakePassword(u8 *letters, u8 *count) {
     u8 values[8];
-    u8 now = p00[0];
+    u8 now = level;
     u8 world = now + 1;
     if (world == 5) world = now + 2;
     if (world == 17) world++;

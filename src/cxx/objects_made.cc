@@ -35,6 +35,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "object.hh"
+#include "cues.hh"
 extern "C" {
 extern u32 flyingBirdSprites[] asm("D_8009B854"), smallBirdSprites[] asm("D_8009B844"), bubbleSprites[] asm("D_8009B6BC"), decorationSprites[] asm("D_8009B430");
 extern s32 shrinkSizes[] asm("D_8009B6E4");
@@ -145,8 +146,8 @@ void FireVent::Burn() {
     SetTick((TickFn)&FireVent::BurnTick);
     SetEvent((EventFn)&FireVent::OnBurnEvent);
     SetSprite(images[1], 1);
-    SetLoopByCue(0x01084280);
-    SetLastByCue(0x02421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
     SetQueued((TickFn)&FireVent::GoOut);
 }
@@ -166,8 +167,8 @@ void FireWall::Burn() {
     SetTick((TickFn)&FireWall::BurnTick);
     SetEvent((EventFn)&FireWall::OnBurnEvent);
     SetSprite(SPR_OBJECT_FIRE_WALL, 1);
-    SetLoopByCue(0x01084280);
-    SetLastByCue(0x02421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
     SetQueued((TickFn)&FireWall::Move);
 }
@@ -175,7 +176,7 @@ void SideBlast::Burn() {
     ctx->visible = 1;
     SetTick((TickFn)&SideBlast::BurnTick);
     SetEvent((EventFn)&SideBlast::OnEvent);
-    SetSprite(0xFC209480, 1);
+    SetSprite(SPR_UNNAMED_SIDE_BLAST, 1);
     SetQueued((TickFn)&SideBlast::Hide);
 }
 s32 SideBlast::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -186,17 +187,17 @@ s32 SideBlast::OnEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0x070E0185:
-        case 0x870E0184: {
+        case CUE_SIDE_BLAST:
+        case CUE_SIDE_BLAST_2: {
             Point at;
             at.x = x;
             at.y = y;
-            Particle *p = new Particle(0xFC209480, at, flipX, baseScaleX, 0x3D4, 0);
+            Particle *p = new Particle(SPR_UNNAMED_SIDE_BLAST, at, flipX, baseScaleX, 0x3D4, 0);
             g_pGameState->Add(p);
             p->ctx->SetBlend(1);
             break;
         }
-        case 0x6C1951CD:
+        case CUE_SECOND_BLAST:
             if (!second) g_pGameState->Add(new SideBlast(spawn, 1));
             break;
         }

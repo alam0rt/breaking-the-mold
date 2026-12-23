@@ -4,6 +4,7 @@
 #include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "cues.hh"
 s32 Player::OnFrame(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) ProcessQueue();
@@ -13,15 +14,15 @@ s32 Player::OnFrame(u16 ev, s32 arg, Entity *from) {
         return result;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0x11022025:
+        case CUE_NIPPLES:
             attachedYOff = 0;
             ShowAttached(SPR_KLAY_IDLE_NIPPLES);
             return result;
-        case 0x1020AC7D:
+        case CUE_HEAD_BOUNCE:
             attachedYOff = 0;
             ShowAttached(SPR_KLAY_IDLE_HEAD_BOUNCE);
             return result;
-        case 0x70032814:
+        case CUE_ARM_WAVE:
             attachedYOff = 0;
             if (PlainScaleY() != 0x10000) {
                 attachedYOff = 2;
@@ -32,12 +33,12 @@ s32 Player::OnFrame(u16 ev, s32 arg, Entity *from) {
             }
             ShowAttached(SPR_KLAY_IDLE_ARM_WAVE);
             return result;
-        case 0x1002A434:
+        case CUE_HEAD_EXPLODES:
             attachedYOff = 0;
             ShowAttached(SPR_KLAY_IDLE_EXPLODE_HEAD);
             attached->ctx->SetBlend(1);
             return result;
-        case 0x20833814:
+        case CUE_HEAD_SMOKES:
             attachedYOff = 0;
             ShowAttached(SPR_KLAY_IDLE_EXPLODE_SMOKE);
             attached->ctx->SetBlend(1);

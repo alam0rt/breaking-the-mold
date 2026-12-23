@@ -90,8 +90,8 @@ u8 GameState::LoadLevel(u8 stage) {
                     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
                     WaitForVBlankIfNeeded(g_pBlbHeapBase);
                     ShowLoading(this);
-                    level.SeekLevel(g_pPlayerState->p00[0], 0, 0);
-                    stage = g_pPlayerState->p00[1];
+                    level.SeekLevel(g_pPlayerState->level, 0, 0);
+                    stage = g_pPlayerState->stage;
                     g_pPlayerState->Init();
                 }
                 break;
@@ -241,8 +241,8 @@ u8 GameState::StartLevel(u8 stage) {
     u8 skipped = LoadLevel(stage);
     u8 level = g_pGameState->level.Level();
     if (level) {
-        g_pPlayerState->p00[0] = level;
-        g_pPlayerState->p00[1] = this->level.Stage();
+        g_pPlayerState->level = level;
+        g_pPlayerState->stage = this->level.Stage();
     }
     paths = this->level.Paths();
     pathCount = this->level.PathCount();
@@ -366,7 +366,7 @@ void GameState::MakePlayer() {
     }
     hud = new Hud(pad);
     AddTicking(hud);
-    if (level.Level()) hud->Send(EV_COUNTER, 2, 0);
+    if (level.Level()) hud->Send(EV_COUNTER, HUD_LIVES, 0);
 }
 
 static inline void BackToTitle(GameState *gs) {

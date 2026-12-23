@@ -53,7 +53,7 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8,
     } else if (hidden) SetState((TickFn)&NewPlayer::Hide);
     else SetState((TickFn)&NewPlayer::Fall);
     halo = 0;
-    if (g_pPlayerState->powerups & 1) {
+    if (g_pPlayerState->powerups & HAS_HALO) {
         halo = new Halo(this);
         g_pGameState->AddTicking(halo);
         g_pGameState->AddDrawing(halo->star);

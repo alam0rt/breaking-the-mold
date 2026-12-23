@@ -10,6 +10,7 @@
 #include "events.hh"
 #include "boss.hh"
 #include "shot.hh"
+#include "cues.hh"
 s32 ShrineyGuard::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
@@ -28,15 +29,15 @@ s32 ShrineyGuard::OnEvent(u16 ev, s32 arg, Entity *from) {
         }
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x400B43A0) {
+        if (arg == CUE_GUARD_SHOOT) {
             Point pos;
             s16 dx = -0x38;
             if (flipX) dx = 0x38;
             pos.x = x + dx;
             pos.y = y - 0x32;
             g_pGameState->Add(new SlideShot(pos.x, pos.y, !flipX));
-        } else if (arg == 0x18443181) g_pGameState->shake = 20;
-        else if (arg == 0x46384180) {
+        } else if (arg == CUE_THUMP) g_pGameState->shake = 20;
+        else if (arg == CUE_FADE_OUT) {
             g_pGameState->canPause = 0;
             g_pGameState->AddTicking(new FadeOverlay);
         }

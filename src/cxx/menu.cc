@@ -35,6 +35,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
+#include "cues.hh"
 
 extern "C" {
 extern "C" u32 monkeySprites asm("D_8009CBDC"), highlightSprites asm("D_8009CBE8"), menuLogoSprites[] asm("D_8009CBF8"), menuSprites[] asm("D_8009CC08");
@@ -181,7 +182,7 @@ void PasswordDisplay::Left() {
         letters[*count]->ctx->visible = 0;
         MoveCursor();
         cursor->ctx->visible = 1;
-        PlaySoundEffect(0x880C1E, 0xA0, 0);
+        PlaySoundEffect(FX_UNNAMED_MENU_KEY, 0xA0, 0);
     }
 }
 
@@ -193,7 +194,7 @@ void PasswordDisplay::Press(u8 button) {
         ++*count;
         MoveCursor();
         if (*count >= 12) cursor->ctx->visible = 0;
-        PlaySoundEffect(0x880C1E, 0xA0, 0);
+        PlaySoundEffect(FX_UNNAMED_MENU_KEY, 0xA0, 0);
     }
 }
 

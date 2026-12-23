@@ -27,6 +27,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "player_parts.hh"
+#include "cues.hh"
 extern "C" {
 extern "C" Point glowPlaces[] asm("D_8009C2E0");
 }
@@ -38,7 +39,7 @@ void Player::HitTile(u8 tile) {
         pos.y = y;
         g_pGameState->Add(new Particle(SPR_FX_SPLASH, pos, flipX, scaleX, 0x3E9, 0));
     }
-    if (g_pPlayerState->powerups & 1) {
+    if (g_pPlayerState->powerups & HAS_HALO) {
         switch (tile) {
         case 0xB5: SetState((TickFn)&Player::BlownDownRight); break;
         case 0xB6: SetState((TickFn)&Player::BlownDown); break;
@@ -60,10 +61,10 @@ s32 Player::OnShootJumping(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0x2809A510:
+        case CUE_SHOOT:
             Shoot();
             break;
-        case 0x382C92C1: {
+        case CUE_MUZZLE_FLASH: {
             Point pos;
             pos.x = x + 0x14;
             if (flipX) pos.x = x - 0x14;
@@ -71,9 +72,9 @@ s32 Player::OnShootJumping(u16 ev, s32 arg, Entity *from) {
             g_pGameState->Add(new Particle(SPR_FX_SHOOT_NORMAL, pos, flipX, scaleX, 0x3D4, 0));
             break;
         }
-        case 0x221017CA:
+        case CUE_NEXT_SHOT:
             if (shotQueued) {
-                SetFrameByCue(0x2809A510);
+                SetFrameByCue(CUE_SHOOT);
                 shotQueued = 0;
             } else {
                 isShooting = 0;
@@ -222,8 +223,8 @@ void Player::Bounce() {
     SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEvent, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetLoops(1);
-    SetLoopByCue(0x01084280);
-    SetLastByCue(0x02421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void Player::ContinueShootStandingFromDuck() {

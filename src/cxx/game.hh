@@ -32,17 +32,19 @@ struct Pad {
     void Record(u8 on) asm("EnableDemoRecordingMode");
     void Play(u8 on) asm("EnableDemoPlaybackMode");
 };
+/* What the player goes about with. */
+enum { HAS_HALO = 1, HAS_BIRD = 2 };
 struct PlayerState {
-    u8 p00[2]; u16 total;
+    u8 level, stage; u16 total;
     u8 secrets, secretsFound, secretSeen[10]; /* 04: of this level */
     u8 levelsDone;                          /* 10 */
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
-    u8 powerups;                            /* 17: 1 = Halo, 2 = Yellow Bird */
+    u8 powerups;                            /* 17: HAS_... */
     u8 small, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
     u8 bossHP, p1E[6];
     void StartValues() {
-        p00[0] = 1;
-        p00[1] = 1;
+        level = 1;
+        stage = 1;
         lives = 5;
         orbs = 0;
         phoenixHands = 0;

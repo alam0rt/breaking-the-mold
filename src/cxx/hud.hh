@@ -6,6 +6,7 @@
 #define HUD_HH
 #include "screen.hh"
 #include "game.hh"
+#include "hud_groups.hh"
 
 /* Slides between a shown and a hidden height. */
 struct HudItem : Entity {
@@ -87,9 +88,6 @@ struct PauseArt : Entity {
     PauseArt(u32 *sprites, s16 py);
     ~PauseArt();
 };
-/* The counters, by the number EV_COUNTER gives. */
-enum { HUD_PAUSE, HUD_CLAY, HUD_LIVES, HUD_BULLETS, HUD_ICONS_1970, HUD_SWIRLY_QS,
-       HUD_PHOENIX_HANDS, HUD_PHART_HEADS, HUD_ENEMAS, HUD_WILLIES, HUD_HELD, HUD_GROUPS };
 struct Hud : EntityBase {
     Pad *pad;                               /* 1C */
     HudItem *clay; HudDigit *clayTens, *clayOnes; /* 20 */

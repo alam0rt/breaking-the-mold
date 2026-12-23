@@ -46,6 +46,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "effects.hh"
+#include "cues.hh"
 
 extern "C" {
 void memset_entrypoint(void *p, s32 size, s32 value);
@@ -110,7 +111,7 @@ static inline s32 ParticleEvent(Particle *e, u16 ev) {
 }
 s32 EnemaShock::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = ParticleEvent(this, ev);
-    if (ev == EV_ANIM_CUE && arg == 0x291E04) {
+    if (ev == EV_ANIM_CUE && arg == CUE_RAISE) {
         g_pGameState->ChangeDepth(ctx, 0x2329);
         raiseIn = 4;
     }

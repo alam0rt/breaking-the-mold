@@ -3,11 +3,12 @@
  */
 #include "player.hh"
 #include "asset_names.hh"
+#include "cues.hh"
 void Player::StartDying() {
     g_pGameState->canPause = 0;
     dying = 1;
     StopSPUVoice(soundHandle);
-    soundHandle = PlaySoundEffect(0x4810C2C4, 0xA0, 0);
+    soundHandle = PlaySoundEffect(FX_UNNAMED_DYING, 0xA0, 0);
     SetSize(0x30000);
     scaleX = 0x10000;
     scaleY = 0x10000;

@@ -35,6 +35,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"
+#include "cues.hh"
 extern "C" {
 extern u32 pokeMonkeySprites[] asm("D_8009B53C"), eatMonkeySprites[] asm("D_8009B54C"), headShooterSprites[] asm("D_8009B524");
 }
@@ -133,15 +134,15 @@ HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
     voice = Play(FX_SKULL_ROBOT_HOVER);
 }
 
-TimedMine::TimedMine(SpawnDef *s) : Enemy(s, 0x52186E1C) {
+TimedMine::TimedMine(SpawnDef *s) : Enemy(s, SPR_UNNAMED_TIMED_MINE) {
     SetFlipX(1);
     hasDebris = 0;
     harm = 1;
     phase = (u32)spawn->group % 152;
     if ((u16)(g_pGameState->frame % 76 - phase) >= 2) {
         SetTick((TickFn)&TimedMine::WaitTick);
-        SetLoopByCue(0x84100084);
-        SetLastByCue(0x84100084);
+        SetLoopByCue(CUE_MINE_WAIT);
+        SetLastByCue(CUE_MINE_WAIT);
     }
     StandOnFloor();
 }
@@ -186,7 +187,7 @@ s32 EatMonkey::OnRunEvent(u16 ev, s32 arg, Entity *from) {
         } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x01084280) SetRender((TickFn)&Enemy::MovePath);
+        if (arg == CUE_LOOP_START) SetRender((TickFn)&Enemy::MovePath);
         break;
     }
     return result;

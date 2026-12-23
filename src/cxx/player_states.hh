@@ -11,7 +11,7 @@ inline bool Player::IsRunning() {
 }
 /* Loses the Halo, then the Phart Head body, then the life. */
 inline void Player::HitBy(Entity *from) {
-    if (g_pPlayerState->powerups & 1) {
+    if (g_pPlayerState->powerups & HAS_HALO) {
         if (from->x > x) SetState((TickFn)&Player::KnockedLeft);
         else SetState((TickFn)&Player::KnockedRight);
     } else if (phartHeadTimer) SetState((TickFn)&Player::BackToBody);

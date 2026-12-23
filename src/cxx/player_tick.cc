@@ -55,24 +55,24 @@ void Player::Tick() {
             SetState((TickFn)&Player::StartDying);
         }
         if (!halo) {
-            if (g_pPlayerState->powerups & 1) {
+            if (g_pPlayerState->powerups & HAS_HALO) {
                 halo = new Halo(this);
                 Play(FX_PICKUP_SHIELD);
                 halo->star->size = 32;
                 g_pGameState->AddTicking(halo);
                 g_pGameState->AddDrawing(halo->star);
             }
-        } else if (!(g_pPlayerState->powerups & 1)) {
+        } else if (!(g_pPlayerState->powerups & HAS_HALO)) {
             halo->done = 1;
             halo = 0;
         }
         if (!bird) {
-            if (g_pPlayerState->powerups & 2) {
+            if (g_pPlayerState->powerups & HAS_BIRD) {
                 bird = new PlayerBird(this);
                 g_pGameState->AddTicking(bird);
                 g_pGameState->AddDrawing(bird->ctx);
             }
-        } else if (!(g_pPlayerState->powerups & 2)) {
+        } else if (!(g_pPlayerState->powerups & HAS_BIRD)) {
             g_pGameState->RemoveTicking(bird);
             g_pGameState->RemoveDrawing(bird->ctx);
             delete bird;

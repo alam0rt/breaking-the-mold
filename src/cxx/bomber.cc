@@ -8,6 +8,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "shot.hh"
+#include "cues.hh"
 s32 HoverRobot::OnShootEvent(u16 ev, s32 arg, Entity *from) {
     Point pos;
     if (ev == EV_SHOT) {
@@ -24,7 +25,7 @@ s32 HoverRobot::OnShootEvent(u16 ev, s32 arg, Entity *from) {
         return (s32)this;
     }
     if (ev == EV_ANIM_CUE) {
-        if (arg == 0x10022814) {
+        if (arg == CUE_LET_GO) {
             pos.x = x;
             pos.y = y;
             Particle *puff = new Particle(SPR_FX_ROBOT_SHOOT, pos, flipX, baseScaleX, 0x3D4, 0);
@@ -33,7 +34,7 @@ s32 HoverRobot::OnShootEvent(u16 ev, s32 arg, Entity *from) {
             g_pGameState->Add(puff);
             dropped.x = x;
             dropped.y = y;
-        } else if (arg == 0x3A130A24) {
+        } else if (arg == CUE_DROP_BALLS) {
             g_pGameState->Add(new SoftBall(dropped.x, dropped.y, 1));
             g_pGameState->Add(new SoftBall(dropped.x, dropped.y, 0));
         }

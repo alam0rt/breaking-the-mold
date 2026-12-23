@@ -50,6 +50,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "shot.hh"
+#include "cues.hh"
 
 extern u8 quarterSine[] asm("D_8009C09C");
 extern u32 timedShotSprites[] asm("D_8009BBFC");
@@ -114,7 +115,7 @@ s32 TimedShot::OnEndEvent(u16 ev, s32 arg, Entity *from) {
 }
 void TimedShot::GoOut() {
     straight = 0xFF;
-    SetSprite(0x9C6584D2, 1);
+    SetSprite(SPR_UNNAMED_SHOT_END, 1);
     SetEvent((EventFn)&TimedShot::OnEndEvent);
     SetQueued((TickFn)&TimedShot::Vanish);
 }

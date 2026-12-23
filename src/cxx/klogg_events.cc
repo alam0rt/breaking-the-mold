@@ -9,6 +9,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "cues.hh"
 extern "C" {
 extern u32 kloggSoundsA[] asm("D_8009BB84"), kloggSoundsB[] asm("D_8009BB90"), kloggHitSounds[] asm("D_8009BB9C");
 }
@@ -42,13 +43,13 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         switch (arg) {
-        case 0x308B4800:
+        case CUE_KLOGG_TALK:
             if (!quiet) {
                 Play(ANY(kloggSoundsA));
                 quiet = 180;
             }
             break;
-        case 0x24825800:
+        case CUE_KLOGG_MUTTER:
             if (!quiet && !(rand() & 3)) {
                 Play(ANY(kloggSoundsB));
                 quiet = 180;

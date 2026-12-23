@@ -38,6 +38,7 @@
 #include "effects.hh"
 #include "shot.hh"
 #include "player_states.hh"
+#include "cues.hh"
 
 struct PhartBody : Entity { PhartBody(s16 x, s16 y, u8 flip, s32 scale); };
 struct WillieBlast : Entity { u8 p100[8]; WillieBlast(s16 x, s16 y, u8 flip); };
@@ -141,7 +142,7 @@ s32 Player::OnPhoenix(u16 ev, s32 arg, Entity *from) {
         SetQueued((TickFn)&Player::Fall);
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x2809A510) {
+        if (arg == CUE_SHOOT) {
             Point pos;
             pos.x = x + 0x2A;
             if (flipX) pos.x = x - 0x2A;
@@ -161,7 +162,7 @@ s32 Player::OnHead(u16 ev, s32 arg, Entity *from) {
     s32 result = OnZone(ev, arg, from);
     switch (ev) {
     case EV_ANIM_CUE:
-        if (arg == 0x182D840C) {
+        if (arg == CUE_HEAD_BACK) {
             if (headBody) {
                 headBody->ctx->visible = 0;
                 g_pGameState->Remove(headBody);
@@ -199,7 +200,7 @@ s32 Player::OnWillie(u16 ev, s32 arg, Entity *from) {
     s32 result = OnZone(ev, arg, from);
     switch (ev) {
     case EV_ANIM_CUE:
-        if (arg == 0x10022814) {
+        if (arg == CUE_LET_GO) {
             Point pos;
             pos.x = WorldX();
             pos.y = ToWorldY(y - 0x46);
@@ -242,18 +243,18 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
     s32 result = OnClipEnd(ev, arg, from);
     if (ev == EV_ANIM_CUE) {
         switch ((u32)arg) {
-        case 0x920E2062:
+        case CUE_ENEMA_BLACK:
             SetTint(0, 0, 0);
             tintHold = 2;
             break;
-        case 0x8C5E41E4:
+        case CUE_ENEMA_GREY:
             SetTint(0xC0, 0xC0, 0xC0);
             tintHold = 2;
             break;
-        case 0x89038298:
+        case CUE_ENEMA_FADE:
             g_pGameState->AddTicking(new EnemaFade);
             break;
-        case 0x1023281C: {
+        case CUE_ENEMA_RING: {
             ShowGlow();
             Point pos;
             EnemaRing *ring;
@@ -280,17 +281,17 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
             blastStep++;
             break;
         }
-        case 0x10062824:
-        case 0x80062824:
-        case 0x92062824:
-        case 0x94062824:
-        case 0x98062824:
-        case 0xB0062824:
-        case 0xD0062824:
-            if (arg == 0x98062824) {
+        case CUE_ENEMA_TRAIL_FRONT:
+        case CUE_ENEMA_TRAIL_1:
+        case CUE_ENEMA_TRAIL_2:
+        case CUE_ENEMA_TRAIL_3:
+        case CUE_ENEMA_TRAIL_BLACK:
+        case CUE_ENEMA_TRAIL_4:
+        case CUE_ENEMA_TRAIL_5:
+            if (arg == CUE_ENEMA_TRAIL_BLACK) {
                 SetTint(0, 0, 0);
                 tintHold = 2;
-            } else if (arg == 0x10062824) g_pGameState->ChangeDepth(ctx, 1000);
+            } else if (arg == CUE_ENEMA_TRAIL_FRONT) g_pGameState->ChangeDepth(ctx, 1000);
             if (SCREEN->HasRoom()) {
                 s16 side = 0x10;
                 if (flipX) side = -0x10;
@@ -299,7 +300,7 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
             }
             trailStep++;
             break;
-        case 0x11232C94:
+        case CUE_ENEMA_SHOCK:
             if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = 0x10;
@@ -309,8 +310,8 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 g_pGameState->Add(new EnemaShock(pos, scaleX));
             }
             break;
-        case 0x94222814:
-        case 0x94422814:
+        case CUE_ENEMA_BOLT_UP:
+        case CUE_ENEMA_BOLT_DOWN:
             if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = 0x10;
@@ -320,29 +321,29 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_BOLT, pos, flipX, scaleX, 2000, 0);
                 puff->ctx->SetBlend(1);
                 puff->SetSize(0x20000);
-                if (arg == 0x94422814) puff->rotation = flipX ? 0xE00 : 0x200;
+                if (arg == CUE_ENEMA_BOLT_DOWN) puff->rotation = flipX ? 0xE00 : 0x200;
                 g_pGameState->Add(puff);
             }
             FLASH(enemaFlash);
             break;
-        case 0x080CA433:
-        case 0x12820D34:
+        case CUE_EXPLODE:
+        case CUE_ENEMA_FLASH:
             FLASH(whiteFlash);
             break;
-        case 0x0105080E:
+        case CUE_ENEMA_WHITE:
             FLASH(enemaFlash);
             SetTint(0xFF, 0xFF, 0xFF);
             tintHold = 2;
             g_pGameState->ChangeDepth(ctx, 9002);
             break;
-        case 0x1C0C66F2:
+        case CUE_ENEMA_FLASH_FRONT:
             FLASH(whiteFlash);
             g_pGameState->ChangeDepth(ctx, 1000);
             break;
-        case 0x384D0812:
+        case CUE_ENEMA_FLASH_2:
             FLASH(enemaFlash);
             break;
-        case 0x92120854: {
+        case CUE_ENEMA_BURST: {
             Point pos;
             pos.x = x;
             pos.y = y;
@@ -351,7 +352,7 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
             g_pGameState->Add(puff);
             break;
         }
-        case 0x30160814:
+        case CUE_ENEMA_WIPE:
             if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = x;
@@ -360,8 +361,8 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
                 puff->ctx->SetBlend(1);
                 g_pGameState->Add(puff);
             }
-        case 0x10022814:
-        case 0x404082C4:
+        case CUE_LET_GO:
+        case CUE_ENEMA_GLOW:
             ShowGlow();
             break;
         }
@@ -393,7 +394,7 @@ s32 Player::OnDead(u16 ev, s32 arg, Entity *from) {
                 SHED(Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x32, scaleX));
             }
             SHED(Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, scaleX, 0x8000, -0xD0000, 0x400));
-        } else if (arg == 0x080CA433) {
+        } else if (arg == CUE_EXPLODE) {
             SHED(Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x32, scaleX));
             SHED(Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x32, scaleX));
             SHED(Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x32, scaleX));

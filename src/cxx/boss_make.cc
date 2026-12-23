@@ -46,6 +46,7 @@
 #include "effects.hh"
 #include "shot.hh"
 #include "platform.hh"
+#include "cues.hh"
 extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 
 extern "C" {
@@ -200,7 +201,7 @@ s32 JoeHeadJoe::OnEvent(u16 ev, u32 arg, Entity *from) {
         }
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x684D3884) {
+        if (arg == CUE_KLOGG_THROW) {
             if (ball == 0) {
                 s32 dx = -18;
                 if (flipX) dx = 18;
@@ -254,14 +255,14 @@ s32 Klogg::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_CUE:
         switch (arg) {
-        case 0x80CA433: {
+        case CUE_EXPLODE: {
             Point pos;
             pos.x = 0;
             pos.y = 0;
             g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             break;
         }
-        case 0xE1C40AD: {
+        case CUE_KLOGG_BLAST: {
             Point pos;
             pos.x = x + kloggBlastPlaces[piece].x;
             pos.y = y + kloggBlastPlaces[piece].y;
@@ -272,20 +273,20 @@ s32 Klogg::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             piece++;
             break;
         }
-        case 0x63C00AD:
+        case CUE_KLOGG_PIECE:
             g_pGameState->Add(new Debris(SPR_BOSS_KLOGG_PIECE_01, x, y, baseScaleX, 0x10000, -0x40000, 0x800));
             break;
-        case 0x21444AD: {
+        case CUE_KLOGG_LAST_BLAST: {
             Point pos;
             pos.x = x;
             pos.y = y;
             g_pGameState->Add(new Particle(SPR_BOSS_KLOGG_PIECE_BIG, pos, flipX, baseScaleX, 0x3D4, 0));
         }
-        case 0xC44CB02:
+        case CUE_EXPLODE_PIECE:
             Burst(kloggBlastPlaces[piece].x, kloggBlastPlaces[piece].y);
             piece++;
             break;
-        case 0x46384180:
+        case CUE_FADE_OUT:
             g_pGameState->canPause = 0;
             g_pGameState->AddTicking(new FadeOverlay);
             break;
@@ -301,20 +302,20 @@ s32 GlennYntis::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_CUE:
         switch (arg) {
-        case 0xC44CB02:
+        case CUE_EXPLODE_PIECE:
             Explode(glennBlastPlaces[piece].x, glennBlastPlaces[piece].y);
             piece++;
             break;
-        case 0x80CA433: {
+        case CUE_EXPLODE: {
             Point pos;
             pos.x = 0;
             pos.y = 0;
             g_pGameState->AddSprite(new LayerSprite(whiteFlash, pos, 9000, 1));
             break;
         }
-        case 0x6284680:
-        case 0x629C680:
-        case 0x62AC680: {
+        case CUE_GLENN_BLAST_1:
+        case CUE_GLENN_BLAST_2:
+        case CUE_GLENN_BLAST_3: {
             Point pos;
             pos.x = x + glennBlastPlaces[piece].x;
             pos.y = y + glennBlastPlaces[piece].y;
@@ -324,10 +325,10 @@ s32 GlennYntis::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             piece++;
             break;
         }
-        case 0x6394380:
+        case CUE_GLENN_HEAD_OFF:
             g_pGameState->Add(new Debris(SPR_BOSS_YNT_PIECE_HEAD, x, y - 160, baseScaleX, -0x10000, -0x70000, 0x800));
             break;
-        case 0x46384180:
+        case CUE_FADE_OUT:
             g_pGameState->canPause = 0;
             g_pGameState->AddTicking(new FadeOverlay);
             break;

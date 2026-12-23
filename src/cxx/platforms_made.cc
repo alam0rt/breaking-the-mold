@@ -21,6 +21,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "platform.hh"
+#include "cues.hh"
 #define Apart(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
 extern "C" {
 extern Point ringPoints[] asm("D_8009C0F4");
@@ -71,7 +72,7 @@ s32 Platform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     if (ev != EV_ANIM_CUE) result = BaseEvent(this, ev);
     else {
-        if (!beam && !frame && arg != 0x1084280 && path) {
+        if (!beam && !frame && arg != CUE_LOOP_START && path) {
             Point at = g_pGameState->SwitchMapAt(path);
             if (at.x || at.y) {
                 at.x += home.x;

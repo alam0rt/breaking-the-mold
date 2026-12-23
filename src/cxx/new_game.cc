@@ -11,11 +11,11 @@ void GameState::Start(Pad *p) {
     LoadLevel(99);
     u8 world = g_pGameState->level.Level();
     if (world) {
-        g_pPlayerState->p00[0] = world;
-        g_pPlayerState->p00[1] = level.Stage();
+        g_pPlayerState->level = world;
+        g_pPlayerState->stage = level.Stage();
     } else {
-        g_pPlayerState->p00[0] = 1;
-        g_pPlayerState->p00[1] = 1;
+        g_pPlayerState->level = 1;
+        g_pPlayerState->stage = 1;
     }
     for (s16 i = 0; i < 8; i++) keys[i] = 0;
     keyPos = 0;

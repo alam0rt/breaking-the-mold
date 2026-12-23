@@ -24,7 +24,7 @@
 void YellowBird::Tick() {
     Pickup::Tick();
     if (taken || Touches(2)) {
-        g_pPlayerState->powerups |= 2;
+        g_pPlayerState->powerups |= HAS_BIRD;
         g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
         Play(FX_PICKUP_GLIDEY);

@@ -35,6 +35,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "hud.hh"
+#include "cues.hh"
 
 extern "C" {
 extern "C" u32 pausedSprites[] asm("D_8009B174"), continueSprites[] asm("D_8009B180"), quitSprites[] asm("D_8009B18C");
@@ -156,7 +157,7 @@ void HudItem::Release() {
     timer = 0;
 }
 
-HudDigit::HudDigit(s16 px, s16 inY, s16 outY, u16 n, u16 unit, s8 s) : HudItem(px, inY, outY, 0xE2F188, 1) {
+HudDigit::HudDigit(s16 px, s16 inY, s16 outY, u16 n, u16 unit, s8 s) : HudItem(px, inY, outY, SPR_UNNAMED_HUD_DIGITS, 1) {
     baseX = px;
     shift = s;
     value = n;
@@ -805,7 +806,7 @@ Hud::~Hud() {
 
 void PlayerState::LeaveLevel() {
     g_pPlayerState->small = 0;
-    powerups &= ~2;
+    powerups &= ~HAS_BIRD;
     for (s16 i = 0; i < 10; i++) {
         if (secretSeen[i]) {
             secretsFound++;

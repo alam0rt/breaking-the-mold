@@ -52,6 +52,7 @@
 #include "effects.hh"
 #include "player_parts.hh"
 #include "player_states.hh"
+#include "cues.hh"
 
 extern "C" {
 extern "C" u16 g_GameFlags;
@@ -185,7 +186,7 @@ s32 Player::OnAirEventClip(u16 ev, s32 arg, Entity *from) {
 }
 s32 Player::OnBounce(u16 ev, s32 arg, Entity *from) {
     s32 result = OnAirEventClip(ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x1A800898) {
+    if (ev == EV_ANIM_CUE && arg == CUE_TAKE_OFF) {
         landingTimer = 5;
         cushion = -0x1200;
         bounceLock = 0;
@@ -207,20 +208,20 @@ s32 Player::OnPoleFall(u16 ev, s32 arg, Entity *from) {
     s32 result = OnAirEvent(ev, arg, from);
     switch (ev) {
     case EV_ANIM_CUE:
-        if (arg == 0x50900004) DropPoleFront();
+        if (arg == CUE_OFF_POLE) DropPoleFront();
         break;
     case EV_ANIM_END:
         SetEvent(EV(OnAirEvent));
         SetSprite(SPR_KLAY_FALL, 1);
-        SetLoopByCue(0x01084280);
-        SetFrameByCue(0x01084280);
+        SetLoopByCue(CUE_LOOP_START);
+        SetFrameByCue(CUE_LOOP_START);
         break;
     }
     return result;
 }
 s32 Player::OnRunStart(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEventClip(ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x1210CD03) {
+    if (ev == EV_ANIM_CUE && arg == CUE_TURNED) {
         u16 ahead = PADLright;
         if (flipX) ahead = PADLleft;
         if (pInput->held & ahead) SetState(P(RunOutOfTurn));
@@ -229,7 +230,7 @@ s32 Player::OnRunStart(u16 ev, s32 arg, Entity *from) {
 }
 s32 Player::OnChuteClose(u16 ev, s32 arg, Entity *from) {
     s32 result = OnAirEventClip(ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x10022814) bird->Come(1);
+    if (ev == EV_ANIM_CUE && arg == CUE_LET_GO) bird->Come(1);
     return result;
 }
 
@@ -399,7 +400,7 @@ void Player::PushWall() {
     runTicks = 12;
     velY = 0;
     Setup(P(Tick), EV(OnEvent), P(PushInput), WALK(this), SPR_KLAY_PUSH_WALL);
-    SetLastByCue(0x02421405);
+    SetLastByCue(CUE_LOOP_END);
     SetLoopByCue(FX_KLAY_FOOTSTEP_LEFT_NORMAL);
     SetFrame(0);
 }
@@ -411,7 +412,7 @@ void Player::PushWallRelease() {
     SetQueued(P(Idle));
 }
 void Player::CrouchSlide() {
-    Setup(P(Tick), EV(OnEventClip), 0, P(GroundMove), 0x4A298690);
+    Setup(P(Tick), EV(OnEventClip), 0, P(GroundMove), SPR_UNNAMED_CROUCH_SLIDE);
     SetQueued(P(GetUp));
 }
 void Player::Stunned() {
@@ -652,7 +653,7 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
         SetXform(&Placed::ScaleX);
         SetYform(&Placed::ScaleY);
     }
-    SetFrameByCue(0x182D840C);
+    SetFrameByCue(CUE_HEAD_BACK);
     SetLoops(0);
 }
 

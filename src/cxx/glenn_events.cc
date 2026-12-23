@@ -9,6 +9,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "cues.hh"
 s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
@@ -34,15 +35,15 @@ s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0x18443181:
+        case CUE_THUMP:
             g_pGameState->shake = 20;
             break;
-        case 0x0C088092:
-        case 0x00088383:
-        case 0x8448C1C2: {
+        case CUE_GLENN_ARM_MID:
+        case CUE_GLENN_ARM_LOW:
+        case CUE_GLENN_ARM_HIGH: {
             u32 trail;
-            if (arg == 0x8448C1C2) trail = SPR_BOSS_YNT_ARM_HIGH;
-            else if (arg == 0x0C088092) trail = SPR_BOSS_YNT_ARM_MID;
+            if (arg == CUE_GLENN_ARM_HIGH) trail = SPR_BOSS_YNT_ARM_HIGH;
+            else if (arg == CUE_GLENN_ARM_MID) trail = SPR_BOSS_YNT_ARM_MID;
             else trail = SPR_BOSS_YNT_ARM_LOW;
             pos.x = x;
             pos.y = y;

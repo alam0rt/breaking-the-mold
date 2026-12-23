@@ -12,6 +12,7 @@
  */
 #include "game.hh"
 #include "effects.hh"
+#include "cues.hh"
 
 Rope::Rope(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 bits) : SpriteContext(depthKey + 1, w, h, bits) {
     backFar = far;
@@ -42,17 +43,17 @@ void PathEntity::MakeStrip() {
     SpriteRef s(pathSprites[def->look]);
     s16 w = (u16)(s.Size().x + 3) & 0xFFFC;
     Frame *first = s.frames;
-    if (s.frames->event == 0x180104 || s.frames->event == 0x1498810C) {
+    if (s.frames->event == CUE_ROPE || s.frames->event == CUE_ROPE_LIT) {
         Rope *r = new Rope(def->backZ < def->z, def->path, def->backPath, def->z, w, s.Size().y, 1);
         ctx = r;
-        r->lit = first->event == 0x1498810C;
+        r->lit = first->event == CUE_ROPE_LIT;
         back = new RopeBack(def->z - 1);
         g_pGameState->AddDrawing(back);
         isRope = 1;
     } else {
         Ribbon *r = new Ribbon(def->backZ < def->z, def->path, def->backPath, def->z, w, s.Size().y, 1);
         ctx = r;
-        r->lit = first->event == 0x8148080;
+        r->lit = first->event == CUE_RIBBON_LIT;
         isRope = 0;
         back = 0;
     }

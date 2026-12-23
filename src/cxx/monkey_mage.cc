@@ -14,6 +14,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "cues.hh"
 extern "C" {
 extern u32 mageSounds[] asm("D_8009BAF8");
 extern Point mageFallPath[] asm("D_8009B8C4"), mageFallBackPath[] asm("D_8009B878");
@@ -96,10 +97,10 @@ s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0xB0C10420:
+        case CUE_MAGE_SHIELD_OFF:
             harm = 0;
             break;
-        case 0x10D86282:
+        case CUE_MAGE_SHIELD_ON:
             harm = 1;
             break;
         }

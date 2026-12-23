@@ -50,6 +50,7 @@
 #include "events.hh"
 #include "enemy.hh"
 #include "shot.hh"
+#include "cues.hh"
 
 extern "C" {
 extern u32 jumpMonkeySprites[] asm("D_8009B4DC"), jumpMonkey2Sprites[] asm("D_8009B4EC");
@@ -60,7 +61,7 @@ u8 CheckEntityBehindCamera(Entity *e);
 
 /* Play the start once, then loop between two marked frames. */
 #define LOOP_BETWEEN_MARKS(e, last) \
-    e->SetLoopByCue(0x01084280); \
+    e->SetLoopByCue(CUE_LOOP_START); \
     e->SetLastByCue(last); \
     e->SetFrame(0)
 
@@ -151,7 +152,7 @@ void Walker::Look() {
     SetTick((TickFn)&Walker::SparkleTimerTick);
     SetEvent((EventFn)&Walker::OnLookEvent);
     SetSprite(images[5], 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
 }
 void Walker::Turn() {
     SetFlipX(2);
@@ -170,7 +171,7 @@ void Walker::Run() {
     SetTick((TickFn)&Walker::SparkleTick);
     SetEvent((EventFn)&Walker::OnRunEvent);
     SetSprite(images[0], 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
 }
 void Walker::WalkA() { StartSequence(walkSequenceA, 4); }
 void Walker::WalkB() { StartSequence(walkSequenceB, 4); }
@@ -230,7 +231,7 @@ void JumpMonkey::JumpTick() {
 s32 JumpMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END && --looks == 0) {
-        SetFrameByCue(0x20140828);
+        SetFrameByCue(CUE_END_WAIT);
         SetEvent((EventFn)&JumpMonkey::OnEvent);
     }
     return result;
@@ -303,7 +304,7 @@ s32 HoleMonkey::OnJumpEvent(u16 ev, s32 arg, Entity *from) {
         break;
     }
     if (ev == EV_ANIM_END) ProcessQueue();
-    if (ev == EV_ANIM_CUE && arg == 0x16287381) {
+    if (ev == EV_ANIM_CUE && arg == CUE_SMOKE) {
         Point pos;
         pos.x = x;
         pos.y = y + 31;
@@ -424,20 +425,20 @@ void HeadShooter::Regrow() {
     if (spawn->type == 0x2F) shots = 8;
     else shots = 3;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_REGROW_1, 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
     SetQueued((TickFn)&HeadShooter::Shoot);
 }
 void HeadShooter::Shoot() {
     if (spawn->type == 0x2F) shots = 8;
     else shots = 3;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
     SetQueued((TickFn)&HeadShooter::Regrow);
 }
 void HeadShooter::ShootFirst() {
     shots = 1;
     SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
     SetQueued((TickFn)&HeadShooter::Regrow);
 }
 
@@ -464,7 +465,7 @@ void PokeMonkey::Look() {
     looks = 3;
     SetEvent((EventFn)&PokeMonkey::OnLookEvent);
     SetSprite(SPR_SKULL_NORM_POKE_IDLE_2, 1);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
     SetQueued((TickFn)&PokeMonkey::Poke);
 }
 void PokeMonkey::Poke() {
@@ -518,7 +519,7 @@ void EatMonkey::Eat() {
     SetEvent((EventFn)&EatMonkey::OnEatEvent);
     SetSprite(SPR_SKULL_NORM_IDLE_EAT_03, 1);
     SetRender(0);
-    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_END);
     if (laps) SetQueued((TickFn)&EatMonkey::Run);
     else SetQueued((TickFn)&EatMonkey::Pick);
 }

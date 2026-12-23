@@ -10,6 +10,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "cues.hh"
 
 inline Enemy::~Enemy() { }
 MonkeyMage::~MonkeyMage() {
@@ -47,29 +48,29 @@ s32 MonkeyMage::OnEvent(u16 ev, s32 arg, Entity *from) {
         break;
     case EV_ANIM_CUE:
         switch ((u32)arg) {
-        case 0xB0C10420: {
+        case CUE_MAGE_SHIELD_OFF: {
             Shield *s = shield;
             s->off = 1;
             s->SetLastFrame(-1);
-            s->SetFrameByCue(0x02421405);
+            s->SetFrameByCue(CUE_LOOP_END);
             open = 1;
             touchHarm = 0;
             break;
         }
-        case 0x10D86282: {
+        case CUE_MAGE_SHIELD_ON: {
             Shield *s = shield;
             s->ctx->visible = 1;
             s->off = 0;
             s->SetLoops(1);
-            s->SetLoopByCue(0x01084280);
-            s->SetLastByCue(0x02421405);
+            s->SetLoopByCue(CUE_LOOP_START);
+            s->SetLastByCue(CUE_LOOP_END);
             s->SetFrame(0);
             TakeSkull();
             open = 0;
             touchHarm = 1;
             break;
         }
-        case 0x8CAA1108:
+        case CUE_MAGE_HUM:
             if (voice == -1) voice = Play(FX_BOSS_WIZARD_IDLE);
             break;
         }

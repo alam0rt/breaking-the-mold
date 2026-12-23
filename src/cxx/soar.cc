@@ -33,6 +33,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
+#include "cues.hh"
 
 
 u32 soarSprites[] asm("D_8009CABC") = {
@@ -92,7 +93,7 @@ s32 SoarDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
                 g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_03, px, py - 0x1E, baseScaleX));
             }
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_HEAD, px, y - 0x32, baseScaleX, 0x60000, -0xD0000, 0x400));
-        } else if (arg == 0x80CA433) {
+        } else if (arg == CUE_EXPLODE) {
             s16 px = (x << 16) / baseScaleX, py = (y << 16) / baseScaleY;
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_01, px, py - 0x1E, baseScaleX));
             g_pGameState->Add(new Debris(SPR_KLAY_EXPLODE_PIECE_02, px, py - 0x1E, baseScaleX));
@@ -435,8 +436,8 @@ void Soar::Jump() {
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
     SetSprite(SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
-    SetLoopByCue(0x1084280);
-    SetLastByCue(0x2421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
 }
 
@@ -451,8 +452,8 @@ void Soar::Fall() {
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
     SetSprite(SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
-    SetLoopByCue(0x1084280);
-    SetLastByCue(0x2421405);
+    SetLoopByCue(CUE_LOOP_START);
+    SetLastByCue(CUE_LOOP_END);
     SetFrame(0);
 }
 

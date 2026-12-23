@@ -4,6 +4,7 @@
 #ifndef BOSS_HH
 #define BOSS_HH
 #include "enemy.hh"
+#include "cues.hh"
 
 /* Beating a boss: leave for the level it was guarding. */
 static inline void BossBeaten(GameState *gs, u8 level) {
@@ -162,14 +163,14 @@ struct Shield : Entity {
         ctx->visible = 1;
         off = 0;
         SetLoops(1);
-        SetLoopByCue(0x01084280);
-        SetLastByCue(0x02421405);
+        SetLoopByCue(CUE_LOOP_START);
+        SetLastByCue(CUE_LOOP_END);
         SetFrame(0);
     }
     void Vanish() {
         off = 1;
         SetLastFrame(-1);
-        SetFrameByCue(0x02421405);
+        SetFrameByCue(CUE_LOOP_END);
     }
 };
 struct MonkeyMage : Enemy {

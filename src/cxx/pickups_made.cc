@@ -118,8 +118,8 @@ void HaloPickup::Tick() {
         EndRing(this);
     }
     if (taken || Touches(2)) {
-        if (g_pPlayerState->powerups & 1) g_pPlayerState->AddOrbs(5);
-        else g_pPlayerState->powerups |= 1;
+        if (g_pPlayerState->powerups & HAS_HALO) g_pPlayerState->AddOrbs(5);
+        else g_pPlayerState->powerups |= HAS_HALO;
         EndRing(this);
         Sparkle();
     }

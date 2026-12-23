@@ -40,6 +40,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"
+#include "cues.hh"
 
 extern "C" {
 void JoeHeadJoeCheckPlayerInAttackRange(Entity *e);
@@ -48,7 +49,7 @@ void JoeHeadJoeCheckPlayerInAttackRange(Entity *e);
 /* Play the start once, then loop between two marked frames. */
 #define LOOP_BETWEEN_MARKS(e, first) \
     e->SetLoopByCue(first); \
-    e->SetLastByCue(0x02421405); \
+    e->SetLastByCue(CUE_LOOP_END); \
     e->SetFrame(0)
 
 extern "C" s32 EntitySetReadyFlag(Shield *e, u16 ev) {
@@ -66,13 +67,13 @@ s32 Shield::OnEvent(u16 ev, s32 arg, Entity *from) {
 void Shield::Hide() {
     off = 1;
     SetLastFrame(-1);
-    SetFrameByCue(0x02421405);
+    SetFrameByCue(CUE_LOOP_END);
 }
 void Shield::Show() {
     ctx->visible = 1;
     off = 0;
     SetLoops(1);
-    LOOP_BETWEEN_MARKS(this, 0x01084280);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_START);
 }
 void Shield::Glow() { glow = 20; }
 
@@ -165,7 +166,7 @@ void GlennYntis::ShotLow() {
     SetEvent((EventFn)&GlennYntis::OnOpenEvent);
     SetTick((TickFn)&GlennYntis::Tick);
     SetSprite(SPR_BOSS_YNT_AGRO_1, 1);
-    LOOP_BETWEEN_MARKS(this, 0x01084280);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_START);
     loops = 3;
     SetQueued((TickFn)&GlennYntis::Attacks);
 }
@@ -257,7 +258,7 @@ s32 ShrineyGuard::OnLoopEvent(u16 ev, s32 arg, Entity *from) {
 }
 s32 ShrineyGuard::OnRollEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == EV_ANIM_CUE && arg == 0x01084280) {
+    if (ev == EV_ANIM_CUE && arg == CUE_LOOP_START) {
         SetRender((TickFn)&ShrineyGuard::Move);
         harm = 1;
         open = 0;
@@ -302,7 +303,7 @@ void ShrineyGuard::Roll() {
     SetSprite(SPR_SHRINEY_GUARD_SLAM, 1);
     speed = 0;
     steps = 0;
-    LOOP_BETWEEN_MARKS(this, 0x01084280);
+    LOOP_BETWEEN_MARKS(this, CUE_LOOP_START);
 }
 void ShrineyGuard::Stop() {
     open = 1;
@@ -337,7 +338,7 @@ s32 JoeHeadJoe::OnDyingEvent(u16 ev, s32 arg, Entity *from) {
         ProcessQueue();
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x46384180) {
+        if (arg == CUE_FADE_OUT) {
             g_pGameState->canPause = 0;
             g_pGameState->AddTicking(new FadeOverlay);
         }

@@ -10,6 +10,7 @@
 #include "player_parts.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "cues.hh"
 extern "C" {
 void SetGameMode(u8 mode);
 }
@@ -22,8 +23,8 @@ void Player::HurtState() {
     cushion = 0;
     timer13C = 0;
     LeavePlatform();
-    if (g_pPlayerState->powerups & 1) {
-        g_pPlayerState->powerups &= ~1;
+    if (g_pPlayerState->powerups & HAS_HALO) {
+        g_pPlayerState->powerups &= ~HAS_HALO;
         SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
         SetSprite(SPR_KLAY_HURT_NORMAL, 1);
         SetQueued((TickFn)&Player::Bounce);
@@ -116,7 +117,7 @@ void Player::JumpOffPole() {
     timer13C = 0;
     SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
-    SetFrameByCue(0x1A800898);
+    SetFrameByCue(CUE_TAKE_OFF);
     SetQueued((TickFn)&Player::Bounce);
     SetOnExit((TickFn)&Player::ClearBounceFlag);
     LeavePlatform();
@@ -174,7 +175,7 @@ void Player::Fall() {
     if (velY < -0x90000) velY = -0x90000;
     SetHandlers((TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEvent, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FALL, 1);
-    SetLoopByCue(0x1084280);
+    SetLoopByCue(CUE_LOOP_START);
     SetFrame(0);
     LeavePlatform();
 }
@@ -196,7 +197,7 @@ void Player::Elevator() {
     carryX = 0;
     SetHandlers((TickFn)&Player::Tick, (EventFn)&Player::OnAirEvent, 0, (TickFn)&Player::ElevatorMove);
     SetSprite(SPR_KLAY_FALL, 1);
-    SetLoopByCue(0x1084280);
+    SetLoopByCue(CUE_LOOP_START);
     SetFrame(0);
     LeavePlatform();
 }

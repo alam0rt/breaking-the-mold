@@ -44,7 +44,7 @@ u8 GameState::CheckCodes() {
         case 2:
             g_pPlayerState->lives = 99;
             g_pPlayerState->bullets = 20;
-            g_pPlayerState->powerups |= 1;
+            g_pPlayerState->powerups |= HAS_HALO;
             g_pPlayerState->phoenixHands = 7;
             g_pPlayerState->phartHeads = 7;
             g_pPlayerState->universeEnemas = 7;
@@ -57,7 +57,7 @@ u8 GameState::CheckCodes() {
             g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
             break;
         case 3: g_pPlayerState->bullets = 20; break;
-        case 4: g_pPlayerState->powerups |= 1; break;
+        case 4: g_pPlayerState->powerups |= HAS_HALO; break;
         case 5: g_pPlayerState->lives = 99; break;
         case 6:
             g_pPlayerState->universeEnemas = 7;

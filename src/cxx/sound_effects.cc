@@ -3,6 +3,7 @@
  */
 #include "asset_names.hh"
 #include "sound.hh"
+#include "cues.hh"
 extern "C" {
 u32 soundCount asm("D_800A6078") = 0;
 u8 variant asm("D_800A6082") = 0;           /* which level's own versions to play */
@@ -23,7 +24,7 @@ s32 PlaySoundEffect(u32 id, s16 pan, u8 force) {
         case FX_KLAY_FOOTSTEP_LEFT_NORMAL: which = 0; break;
         case FX_KLAY_FOOTSTEP_RIGHT_NORMAL: which = 1; break;
         case FX_KLAY_FOOTSTEP_QUIET: which = 2; break;
-        case 0x248E52: which = 3; break;
+        case FX_UNNAMED_FOOTSTEP: which = 3; break;
         case FX_KLAY_LAND: which = 4; break;
         }
         if (which != 0xFF) id = variants[variant * 5 + which];

@@ -5,6 +5,7 @@
 #define PICKUP_HH
 #include "game.hh"
 #include "events.hh"
+#include "cues.hh"
 struct Star;
 
 /* Anything the player collects by touching it. It hangs still, or follows the
@@ -153,7 +154,7 @@ struct PresentBall : Pickup {
             SetState((TickFn)&PresentBall::Burst);
             break;
         case EV_ANIM_CUE:
-            if (arg == 0x10022814) Open();
+            if (arg == CUE_LET_GO) Open();
             break;
         }
         return result;

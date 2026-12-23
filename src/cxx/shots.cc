@@ -8,6 +8,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "shot.hh"
+#include "cues.hh"
 
 void SpecialBall::Gone() {
     ctx->visible = 0;
@@ -49,10 +50,10 @@ void AimedShot::Move() {
 s32 HamsterShield::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     if (ev == EV_ANIM_CUE) switch (arg) {
-        case 0x24315A00:
+        case CUE_LOWER:
             g_pGameState->ChangeDepth(ctx, 0x3E7);
             break;
-        case 0x291E04:
+        case CUE_RAISE:
             g_pGameState->ChangeDepth(ctx, 0x3E9);
             break;
     }
@@ -63,10 +64,10 @@ s32 HamsterShield::OnEvent(u16 ev, s32 arg, Entity *from) {
 s32 HamsterShield::OnMakeEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_CUE) switch (arg) {
-        case 0x10022C1C:
+        case CUE_SHIELD_ON:
             g_pGameState->Add(new HamsterShield(0));
             break;
-        case 0x1002201C:
+        case CUE_SHIELD_AGAIN:
             g_pGameState->Add(new HamsterShield(0));
             SetEvent((EventFn)&HamsterShield::OnEvent);
             linger = 0;

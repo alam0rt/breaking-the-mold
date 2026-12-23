@@ -5,6 +5,7 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "object.hh"
+#include "cues.hh"
 s32 TeleporterOut::OnBurstEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
@@ -15,7 +16,7 @@ s32 TeleporterOut::OnBurstEvent(u16 ev, s32 arg, Entity *from) {
         g_pGameState->Send(EV_REMOVE, 0, this);
         break;
     case EV_ANIM_CUE:
-        if (arg == 0x4A212247 || arg == FX_OBJECT_BALL_BURST) g_pGameState->subject->Send(EV_APPEAR, 0, this);
+        if (arg == CUE_IN_BALL || arg == FX_OBJECT_BALL_BURST) g_pGameState->subject->Send(EV_APPEAR, 0, this);
         break;
     }
     return 0;

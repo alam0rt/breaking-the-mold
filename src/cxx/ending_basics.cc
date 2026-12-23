@@ -17,13 +17,14 @@
 #include "asset_names.hh"
 #include "results.hh"
 #include "menu.hh"
+#include "cues.hh"
 
 extern "C" u8 fadeSteps[] asm("D_8009CBBC");
 
 void ResultsScreen::Pause() {
     if (--wait == 0) {
         SetTick((TickFn)&ResultsScreen::AddSecrets);
-        sound = PlaySoundEffect(0x121941C4, 0xA0, 0);
+        sound = PlaySoundEffect(FX_UNNAMED_RESULTS_COUNT, 0xA0, 0);
     }
     Tick();
 }
@@ -52,7 +53,7 @@ void ResultsScreen::AddLives() {
             done = 1;
             if (!ending) {
                 SetTick((TickFn)&ResultsScreen::SlideOut);
-                PlaySoundEffect(0x02990901, 0xA0, 0);
+                PlaySoundEffect(FX_UNNAMED_RESULTS_DONE, 0xA0, 0);
             } else SetTick((TickFn)&ResultsScreen::Tick);
         }
     }
