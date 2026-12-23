@@ -19,17 +19,17 @@ static inline u8 IsPlatformLevel(LevelData *level) {
         && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);
 }
 
-extern "C" u8 CheckCheatCodeInput(GameState *gs) {
-    if (!gs->pad->pressed) return 0;
-    gs->keys[gs->keyPos] = gs->pad->pressed;
-    gs->keyPos++;
-    if (gs->keyPos >= 8) gs->keyPos = 0;
+u8 GameState::CheckCodes() {
+    if (!pad->pressed) return 0;
+    keys[keyPos] = pad->pressed;
+    keyPos++;
+    if (keyPos >= 8) keyPos = 0;
     u8 code;
     for (code = 0; code < 22; code++) {
-        u8 k = gs->keyPos;
+        u8 k = keyPos;
         s16 i;
         for (i = 0; i < 8; i++) {
-            if (gs->keys[k] != g_CheatCodeTable[code][i]) break;
+            if (keys[k] != g_CheatCodeTable[code][i]) break;
             k++;
             if (k >= 8) k = 0;
         }
@@ -79,26 +79,26 @@ extern "C" u8 CheckCheatCodeInput(GameState *gs) {
             break;
         case 10: g_pPlayerState->swirlyQs = 3; break;
         case 11: g_pPlayerState->icons1970 = 3; break;
-        case 12: gs->nextLevel = gs->level.Stage() + 1; return 1;
-        case 13: gs->nextLevel = 99; return 1;
+        case 12: nextLevel = level.Stage() + 1; return 1;
+        case 13: nextLevel = 99; return 1;
         case 14: g_GameFlags ^= 1; return 1;
-        case 15: gs->frameStep = !gs->frameStep; return 1;
+        case 15: frameStep = !frameStep; return 1;
         case 16:
-            if (IsPlatformLevel(&gs->level)) ApplyRandomRGBEffect(((Player *)gs->subject));
+            if (::IsPlatformLevel(&level)) ApplyRandomRGBEffect(((Player *)subject));
             return 1;
         case 17:
-            if (IsPlatformLevel(&gs->level)) ((Player *)gs->subject)->afterimages = 1;
+            if (::IsPlatformLevel(&level)) ((Player *)subject)->afterimages = 1;
             return 1;
         case 18:
             g_GameFlags ^= 2;
             g_GameFlags &= ~4;
             return 1;
-        case 19: gs->addPlayer = 1; return 1;
+        case 19: addPlayer = 1; return 1;
         case 20:
-            if (IsPlatformLevel(&gs->level)) ((Player *)gs->subject)->tiny = 1;
+            if (::IsPlatformLevel(&level)) ((Player *)subject)->tiny = 1;
             return 1;
         case 21:
-            if (IsPlatformLevel(&gs->level)) ((Player *)gs->subject)->fireHeads = 1;
+            if (::IsPlatformLevel(&level)) ((Player *)subject)->fireHeads = 1;
             return 1;
         }
     }

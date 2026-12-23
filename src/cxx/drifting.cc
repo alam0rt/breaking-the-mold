@@ -16,7 +16,7 @@ void PathHazard::Follow() {
     y = home.y + at.y;
     if (along >> 3 == count - 1) g_pGameState->Send(EV_REMOVE, 0, this);
     u32 zone; s32 arg;
-    if (CheckTriggerZoneCollision(g_pGameState, WorldX(), WorldY(), &zone, &arg) && zone == 0x2B) {
+    if (g_pGameState->FindZone(WorldX(), WorldY(), &zone, &arg) && zone == 0x2B) {
         if (!p10C) {
             PlayEntityPositionSound(this, FX_SKULL_BOMBER_DROP);
             g_pGameState->Add(new FallShot(x, y, 5));

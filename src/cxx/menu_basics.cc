@@ -113,13 +113,13 @@ void SliderButton::Left() {
     PlaceNeedle();
 }
 extern "C" void func_80075F24(void) { }
-void ColourButton::Right() {
+void LayoutButton::Right() {
     if (*value < 4) ++*value;
     else *value = 0;
     SetAnimationFrameIndex(picture, *value);
     PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }
-void ColourButton::Left() {
+void LayoutButton::Left() {
     if (*value) --*value;
     else *value = 4;
     SetAnimationFrameIndex(picture, *value);

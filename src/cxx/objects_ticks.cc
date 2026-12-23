@@ -46,7 +46,7 @@
    level spawn it again and ask the game to remove it. */
 #define REMOVE_OFFSCREEN(e) { \
     s32 off = 0; \
-    if ((e)->spawn && IsEntityOffScreen(e)) off = IsEntityOffScreen_EntityLoop(g_pGameState, (e)->spawn) != 0; \
+    if ((e)->spawn && IsEntityOffScreen(e)) off = g_pGameState->IsOffScreen((e)->spawn) != 0; \
     if (off) { \
         (e)->spawn->flags &= 0xFE; \
         (e)->spawn = 0; \

@@ -9,8 +9,6 @@
 #include "asset_names.hh"
 
 extern "C" {
-void SetSpawnOffsetGroup1(GameState *gs, s32 n);
-void SetSpawnOffsetGroup2(GameState *gs, s32 n);
 void SetGameMode(u8 mode);
 }
 struct PlayerZones : Player {
@@ -29,7 +27,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
     if (p->IsDying()) return;
     u32 zone;
     s32 value;
-    if (!CheckTriggerZoneCollision(g_pGameState, p->WorldX(), p->WorldY(), &zone, &value)) return;
+    if (!g_pGameState->FindZone(p->WorldX(), p->WorldY(), &zone, &value)) return;
     switch (zone) {
     case 0:
         SetStage(value);
@@ -49,27 +47,27 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
         break;
     case 65: p->driftY = -4; break;
     case 81:
-        SetSpawnOffsetGroup1(g_pGameState, 1);
+        g_pGameState->SetLeadX(1);
         p->leadX = 1;
         break;
     case 101:
-        SetSpawnOffsetGroup1(g_pGameState, 0);
+        g_pGameState->SetLeadX(0);
         p->leadX = 0;
         break;
     case 121:
-        SetSpawnOffsetGroup1(g_pGameState, 2);
+        g_pGameState->SetLeadX(2);
         p->leadX = 2;
         break;
     case 82:
-        SetSpawnOffsetGroup2(g_pGameState, 1);
+        g_pGameState->SetLeadY(1);
         p->leadY = 1;
         break;
     case 102:
-        SetSpawnOffsetGroup2(g_pGameState, 0);
+        g_pGameState->SetLeadY(0);
         p->leadY = 0;
         break;
     case 122:
-        SetSpawnOffsetGroup2(g_pGameState, 2);
+        g_pGameState->SetLeadY(2);
         p->leadY = 2;
         break;
     case 2:
@@ -97,7 +95,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
                 PlayEntityPositionSound(p, FX_PICKUP_SECRET_AREA);
             }
         } else if (!p->keepTint) {
-            HandleGenericTriggerZone(g_pGameState, zone, &p->savedR, &p->savedG, &p->savedB);
+            g_pGameState->ZoneTint(zone, &p->savedR, &p->savedG, &p->savedB);
         }
         break;
     }

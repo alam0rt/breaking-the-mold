@@ -21,7 +21,7 @@ void Platform::Setup(u16 way, u8 push, u8 hurt) {
     home.x = x;
     home.y = y;
     if (path) {
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             SetRender((TickFn)&Platform::MoveTimed);
             along = g_pGameState->frame % (count * rate);

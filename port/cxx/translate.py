@@ -255,22 +255,24 @@ def widen(text, methods):
     for m in NARROW_METHOD.finditer(code):
         # The body moves to Name_n; Name itself stays what callers use.
         edits.append((m.end(), m.end(), f' {m[1]} {m[2]}_n({m[3]});'))
-        methods[m[2]] = re.search(r'"(\w+)"', text[m.start():m.end()])[1]
+        struct = re.findall(r'^struct\s+(\w+)[^;]*?\{', code[:m.start()], re.M)
+        inside = code[code.rfind('\n', 0, m.start()) + 1:m.start() + 1].startswith(' ')
+        methods[struct[-1] if inside and struct else None, m[2]] = re.search(r'"(\w+)"', text[m.start():m.end()])[1]
     for m in NARROW.finditer(code):
         linkage, result, cls, name, params = m.groups()
-        if (cls and name not in methods) or re.search(r'\b(static|inline)\b', code[code.rfind('\n', 0, m.start()) + 1:m.start()]):
+        if (cls and (cls, name) not in methods) or re.search(r'\b(static|inline)\b', code[code.rfind('\n', 0, m.start()) + 1:m.start()]):
             continue
         params = split_args(text[m.start(5):m.end(5)])
         names = [re.search(r'(\w+)\s*$', p)[1] for p in params]
         full = ', '.join(params)
         if cls:
             wide = ', '.join([f'{cls} *self'] + params)
-            head = (f'extern "C" s32 {cls}_{name}_w({wide}) asm("{methods[name]}"); '
+            head = (f'extern "C" s32 {cls}_{name}_w({wide}) asm("{methods[cls, name]}"); '
                     f'extern "C" s32 {cls}_{name}_w({wide}) {{ return self->{name}_n({", ".join(names)}); }} '
                     f'{result} {cls}::{name}_n({full}) ')
         else:
             head = (f'extern "C" {{ {result} {name}({full}); static {result} {name}_b({full}); '
-                    f's32 {name}_w({full}) asm("{methods.get(name, name)}"); s32 {name}_w({full}) {{ return {name}_b({", ".join(names)}); }} }} '
+                    f's32 {name}_w({full}) asm("{methods.get((None, name), name)}"); s32 {name}_w({full}) {{ return {name}_b({", ".join(names)}); }} }} '
                     f'static {result} {name}_b({full}) ')
         edits.append((m.start(), m.end(), head))
     return apply(text, edits)

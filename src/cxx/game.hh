@@ -16,7 +16,7 @@
 #include "types.hh"
 #include "level_data.hh"
 struct Screen; struct Drawable; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
-struct BigLayer; struct MidLayer; struct SmallLayer;
+struct BigLayer; struct MidLayer; struct SmallLayer; struct PolyGT4;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
@@ -47,7 +47,6 @@ void EntitySetState(Entity *e, TickFn fn);
 void EntitySetCallback(Entity *e, TickFn fn);
 void EntitySetRenderFlags(Entity *e, s32 f);
 void SetAnimationTargetFrameIndex(Entity *e, s16 frame);
-void EntityProcessCallbackQueue(Entity *e);
 s32 PlayEntityPositionSound(Entity *e, u32 id);
 s32 CollisionCheckWrapper(Entity *e, s32 mask, s32 ev, s32 arg);
 u8 CheckEntityBoxCollision(Entity *e, s32 mask);
@@ -60,10 +59,6 @@ void FreeVRAMSlot(Screen *heap, VramRect r);
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
 void FreeCLUTSlot(Screen *heap, Point *at);
-void RemoveFromRenderList(World *gs, void *p);
-void RemoveFromTickList(World *gs, void *p);
-void RemoveEntityFromUpdateQueue(World *gs, void *p);
-u8 GetCurrentStageIndex(LevelData *level);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
 void SetAnimationLoopFrame(Entity *e, s32 cue);
 void SetAnimationSpriteCallback(Entity *e, s32 cue);
@@ -71,15 +66,9 @@ void SetAnimationFrameCallback(Entity *e, s32 cue);
 void SetAnimationActive(Entity *e, u8 on);
 void CalculateEntityScreenBounds(Placed *e);
 s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
-void CheckCollectibleOffscreen(Entity *e);
-void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
-void AddToXPositionList(GameState *gs, Drawable *d);
 u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *box);
-void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from);
-void GetEntitySpawnData(GameState *gs, u16 id, void *points, void *count);
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
 void initPlayerState(PlayerState *s);
-u16 GetLevelFlags(LevelData *level);
 s32 DrawSync(s32 mode);
 s32 VSync(s32 mode);
 }
@@ -312,24 +301,16 @@ struct LayerSprite : ScreenSprite {
 /* A projectile sprite. */
 struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
 extern "C" {
-void AddEntityToBothLists(GameState *gs, EntityBase *e);
 void UpdateEntitySoundPanning(Entity *e, s32 voice);
 void StopSPUVoice(s32 voice);
 extern u32 D_8009C288[], D_8009C9C4[];
-extern u16 jumpButton asm("D_800A596C");
-void AddToZOrderList(GameState *gs, EntityBase *e);
-void ChangeRenderZOrder(GameState *gs, SpriteContext *ctx, s32 z);
+/* What the player does with which button; the options page has five layouts. */
+extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 s32 csin(s32 a);
 s32 ccos(s32 a);
-void InitSpriteContext(void *anim, u32 sprite);
 void UpdateSpriteFrameData(Entity *e);
-u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *zone, s32 *arg);
-u8 HandleGenericTriggerZone(GameState *gs, u8 zone, u8 *r, u8 *g, u8 *b);
-void SetSpawnOffsetGroup1(GameState *gs, s32 n);
-void SetSpawnOffsetGroup2(GameState *gs, s32 n);
 }
 extern "C" {
-u8 GetSlopeHeightAtSubpixel(GameState *gs, u8 tile, s16 x);
 void SetEntityFacingDirection(Entity *e, s32 left);
 void SetupEntityScaleCallbacks(Entity *e);
 }
@@ -403,6 +384,54 @@ struct World : EntityBase {
     void FreeTiles() asm("RemoveFromUpdateQueue");
     void FreePalettes() asm("RemoveFromZOrderList");
     void SetAttributes(u8 *kinds, VramRect r) { attributes = kinds; attributeArea = r; }
+    s32 TileAt(s16 px, s16 py) asm("GetTileAttributeAtPosition");
+    void LoadBackColour() asm("LoadBGColorFromTileHeader");
+    void LoadSecondColour() asm("LoadSecondaryColorFromTileHeader");
+    void LoadStart() asm("InitPlayerSpawnPosition");
+    Point SwitchMapAt(u16 layer) asm("SetEntitySpawnData");
+    void SetLeadX(u8 dir) asm("SetSpawnOffsetGroup1");
+    void SetLeadY(u8 dir) asm("SetSpawnOffsetGroup2");
+    u8 Level() asm("GetLevelAssetIndexFromGameState");
+    char *LevelId() asm("GetLevelNameFromGameState");
+    u8 Stage() asm("GetStageIndexFromGameState");
+    LevelData *Data() asm("GetGameStateLevelContext");
+    u8 Tint1B() asm("GetGameStateLayer1TintB");
+    u8 Tint1G() asm("GetGameStateLayer1TintG");
+    u8 Tint1R() asm("GetGameStateLayer1TintR");
+    u8 TintB() asm("GetGameStateLayer0TintB");
+    u8 TintG() asm("GetGameStateLayer0TintG");
+    u8 TintR() asm("GetGameStateLayer0TintR");
+    void SetLookAhead(u8 on) asm("SetGameStateGlideBossFlag");
+    s32 Scale() asm("GetGameStateWorldScale");
+    void SetScale(s32 scale) asm("SetGameStateWorldScale");
+    void Shake() asm("StartScreenShakeFrom20");
+    void ShakeHard() asm("StartScreenShakeFrom29");
+    Point SpawnPoint() asm("GetGameStateSpawnPoint");
+    void SetSpawnPoint(Point p) asm("SetGameStateSpawnPoint");
+    void SetFrame(u32 frame) asm("SetGameStateFrameCounter");
+    u32 Frame() asm("GetGameStateFrameCounter");
+    void SetTileKinds(u8 *tiles, VramRect area) asm("SetGameStateTileCollision");
+    void SetLook(s16 x, s16 y) asm("SetGameStatePlayerHitbox");
+    void SetLookBehind(u8 dir) asm("SetGameStateCameraFollowDirection");
+    void SetCamLow(u8 mode) asm("SetGameStateCameraModeFlags");
+    void SetBouncing(u8 on) asm("SetGameStateBounceActive");
+    Entity *Subject() asm("GetGameStateSubject");
+    void SetSubject(Entity *e) asm("SetGameStateSubject");
+    void SetPlayer(Entity *e) asm("SetGameStatePlayer");
+    s16 LevelBottom() asm("GetGameStateCameraLimitY");
+    s16 LevelRight() asm("GetGameStateCameraLimitX");
+    void SetLevelBottom(s16 v) asm("SetGameStateCameraLimitY");
+    void SetLevelRight(s16 v) asm("SetGameStateCameraLimitX");
+    s16 CameraY() asm("GetGameStateCameraY");
+    s16 CameraX() asm("GetGameStateCameraX");
+    void SetCameraY(s16 v) asm("SetGameStateCameraY");
+    void SetCameraX(s16 v) asm("SetGameStateCameraX");
+    SolidNode *Solids() asm("GetGameStateCollisionList");
+    void Nothing1() asm("GameStateEmpty1");
+    void Nothing2() asm("GameStateEmpty2");
+    void LoadSprites() asm("LoadLevelSpriteAssets");
+    u8 SlopeHeight(u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
+    s32 IsPlatformLevel() asm("IsNormalPlatformLevel");
 };
 /* The game on top of it. */
 struct GameState : World {
@@ -413,7 +442,7 @@ struct GameState : World {
     u8 resumeSmall; Entity *hud;            /* 14B, 14C */
     u8 paused, unpauseAtZero, demo, p153;   /* 150 */
     u32 pausedFrame; u8 pausedFrozen; TickNode *pausedTicking; u8 pauseTimer, resumed; /* 154 .. 160 */
-    PathDef *paths; u16 pathCount; void *pool; /* 164 .. 16C */
+    PathDef *paths; u16 pathCount; PolyGT4 **polygons; /* 164 .. 16C */
     u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
     u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
     void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
@@ -423,7 +452,74 @@ struct GameState : World {
     void Tick() asm("GameModeCallback");
     s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
     s32 CamX() { return camX; }
-    u8 StageIndex() { return GetCurrentStageIndex(&level); }
+    u8 StageIndex() { return level.Stage(); }
+    u8 IsOffScreen(void *area) asm("IsEntityOffScreen_EntityLoop");
+    void SwitchMap(u16 layer, void *data, void *width) asm("GetEntitySpawnData");
+    s32 SendInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) asm("DispatchEventToCollidingEntity");
+    void SendToAllInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) asm("BroadcastBoxCollision");
+    s32 SendAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) asm("CheckPointCollisionAndNotify");
+    void SendToAllAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) asm("BroadcastPointCollision");
+    u8 AnyInBox(Point a, Point b, u16 mask) asm("CheckBoxCollision");
+    u8 AnyAt(s16 x, s16 y, u16 mask) asm("TestPointAgainstEntities");
+    void SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) asm("SendMessageToPlayer");
+    void MoveCamera() asm("UpdateCameraPositionSmooth");
+    void PlaceCamera(s16 dx, s16 dy) asm("SetCameraPositionDirect");
+    s32 SlowSpeed(s16 distance) asm("GetCameraSpeedSlow");
+    s32 FallSpeed(s16 distance) asm("GetCameraSpeedFalling");
+    s32 MoveSpeed(s16 distance) asm("GetCameraSpeedMoving");
+    u8 CheckCodes() asm("CheckCheatCodeInput");
+    void GetResumeTint(u8 *r, u8 *g, u8 *b) asm("GetGameStateBgColor");
+    void SetResumeTintTo(u8 r, u8 g, u8 b) asm("SetGameStateBgColor");
+    u8 ResumeMode() asm("GetGameStateReserved198");
+    void SetResumeMode(u8 mode) asm("SetGameStateReserved198");
+    void SeekEnding() asm("FindSaveSlotForCurrentLevel");
+    void SetBonus(u8 won, u8 target) asm("SetGameStateBossDefeatRecord");
+    u8 IsBonus() asm("GetGameStateBossDefeated");
+    u8 HasSplashes() asm("GetLevelDebugFlag");
+    u8 HasDust() asm("GetLevelShowHUDFlag");
+    u8 WorldFrozen() asm("GetGameStateCheckpointActive");
+    void SetDemo(u8 on) asm("SetGameStateDemoReturnFlag");
+    void SetCanPause(u8 on) asm("SetGameStateLevelActive");
+    u8 Resumed() asm("GetGameStateSpawnFreezeFlag");
+    void SetResumed(u8 on) asm("SetGameStateSpawnFreezeFlag");
+    void SetPaths(void *list, u16 count) asm("SetGameStateAlternateEntityList");
+    Entity *GetHud() asm("GetGameStateHudEntityPtr");
+    u8 ResumeSmall() asm("GetGameStateCheckpointPowerupState");
+    void SetResumeSmall(u8 on) asm("SetGameStateCheckpointPowerupState");
+    void SetPlayerDead(u8 on) asm("SetGameStateLevelClearPending");
+    u8 FreezeWorld() asm("GetGameStateCheckpointRestorePending");
+    void SetFreezeWorld(u8 on) asm("SetGameStateCheckpointRestorePending");
+    void SetNextLevel(u8 level) asm("SetGameStateDirectLevelLoad");
+    void SetLevelOver(u8 on) asm("SetGameStateAdvanceLevelFlag");
+    u8 FullSizeObjects() asm("GetLevelAutoScrollFlag");
+    void SetPad(Pad *pad) asm("SetGameStateInput");
+    void ForgetShownPaths() asm("ClearAlternateEntitySpawnFlags");
+    void AddPolygon(PolyGT4 *p) asm("AddToDepthBucket");
+    void DrawPolygons() asm("FlushDepthBuckets");
+    void ClearPolygons() asm("ClearEntityPoolArray");
+    void LoadHeader() asm("LoadBLBHeader");
+    void Respawn() asm("RespawnAfterDeath");
+    void StartOver(u8 next) asm("StartLevelWithResetOrAdvance");
+    void MakeLayers() asm("InitLayersAndTileState");
+    void LoadTileKinds() asm("InitTileAttributeState");
+    u8 FindZone(s16 x, s16 y, u32 *kind, s32 *arg) asm("CheckTriggerZoneCollision");
+    void MakePathEntities() asm("SpawnEntitiesAlternateSystem");
+    void MakeMovingTiles() asm("InitAnimatedTileEntities");
+    u8 LoadLevel(u8 stage) asm("InitializeAndLoadLevel");
+    u8 StartLevel(u8 stage) asm("SetupAndStartLevel");
+    void MakePlayer() asm("SpawnPlayerAndEntities");
+    void Freeze() asm("SaveCheckpointState");
+    void Unfreeze() asm("RestoreCheckpointEntities");
+    u8 KeepTicking(EntityBase *e) asm("RemoveCheckpointEntityById");
+    void StartUnpause() asm("PauseGameWithFadeOut");
+    void QuitLevel() asm("SetNextLevelFlagWithFade");
+    void Unpause() asm("UnpauseGameAndRestoreEntities");
+    void Clear() asm("ClearEntitiesAndFadeToBlack");
+    u8 ZoneTint(u8 zone, u8 *r, u8 *g, u8 *b) asm("HandleGenericTriggerZone");
+    void Pause() asm("PauseGameAndShowMenu");
+    void ShowLoadingPicture() asm("DisplayTransitionSprite");
+    void MakeNearObjects() asm("SpawnOnScreenEntities");
+    void LoadTiles() asm("LoadTileDataToVRAM");
 };
 /* The camera position as this layer depth sees it. */
 inline s16 Placed::ScrollX() {

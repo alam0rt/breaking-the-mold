@@ -19,7 +19,7 @@ void Pickup::Setup(SpawnDef *s, u8 still) {
     if (!still && spawn) path = spawn->group;
     if (path) {
         SetRender((TickFn)&Pickup::FollowPath);
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             Point at;
             along = FRAMES % (count * 8);

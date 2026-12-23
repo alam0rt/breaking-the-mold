@@ -176,6 +176,6 @@ struct SpawnInfo2 { u8 p00[0xC]; u16 mesh; };
 extern "C" void InitGridSpriteContext(Entity *e, s16 z) {
     void *mesh;
     s32 n;
-    GetEntitySpawnData(g_pGameState, (*(SpawnInfo2 **)&e->sprite)->mesh, &mesh, &n);
+    g_pGameState->SwitchMap((*(SpawnInfo2 **)&e->sprite)->mesh, &mesh, &n);
     e->ctx = new WarpedGrid(z, mesh, n);
 }

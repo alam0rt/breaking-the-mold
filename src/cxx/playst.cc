@@ -298,7 +298,6 @@ void UniverseEnemaKillAllEnemies(Player *p) {
 
 
 extern "C" {
-extern u16 g_JumpButtonMask asm("D_800A5970");
 
 void PlayerFireProjectile(Player *p) {
     Point pos;
@@ -347,7 +346,7 @@ void PlayerStateInit_ShootJumping(Player *p) {
 
 void PlayerStateInit_Jump(Player *p) {
     g_pGameState->bouncing = 1;
-    if (*(u16 *)p->pInput & g_JumpButtonMask) p->maxVel = 0x38000; else p->maxVel = 0x28000;
+    if (*(u16 *)p->pInput & runButton) p->maxVel = 0x38000; else p->maxVel = 0x28000;
     p->landingTimer = 0; p->bounceLock = 0; p->jumpHold = 0; p->altSpeed = 0; p->velX = 0; p->cushion = 0; p->timer13C = 0;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerBounceCallback, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)(p->plat ? &Player::PlayerCallback_IdleOnPlatform : &Player::PlayerCallback_WalkingCollisionHandler));
     SetEntitySpriteId(p, SPR_KLAY_JUMP_NORMAL, 1);

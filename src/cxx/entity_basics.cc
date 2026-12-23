@@ -24,9 +24,6 @@ Entity::~Entity() {
 
 extern "C" {
 void SetVoicePanning(s32 voice, s32 pan);
-s32 DispatchEventToCollidingEntity(GameState *gs, Point lo, Point hi, u16 mask, u16 ev, s32 arg, Entity *from);
-s32 BroadcastBoxCollision(GameState *gs, Point lo, Point hi, u16 mask, u16 ev, s32 arg, Entity *from);
-u8 CheckBoxCollision(GameState *gs, Point lo, Point hi, u16 mask);
 /* game.hh declares these for their callers, with wider arguments. */
 void SetFacing(Entity *e, u8 to) asm("SetEntityFacingDirection");
 s32 HitBox(Entity *e, u16 mask, u16 ev, s32 arg) asm("CollisionCheckWrapper");
@@ -103,15 +100,15 @@ u8 CheckBoxOverlap(Entity *e, Point lo, Point hi) {
 }
 s32 HitBox(Entity *e, u16 mask, u16 ev, s32 arg) {
     CalculateEntityScreenBounds(e);
-    return DispatchEventToCollidingEntity(g_pGameState, CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
+    return g_pGameState->SendInBox(CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
 }
-s32 EntityBroadcastBoxCollision(Entity *e, u16 mask, u16 ev, s32 arg) {
+void EntityBroadcastBoxCollision(Entity *e, u16 mask, u16 ev, s32 arg) {
     CalculateEntityScreenBounds(e);
-    return BroadcastBoxCollision(g_pGameState, CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
+    g_pGameState->SendToAllInBox(CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
 }
 u8 TouchesBox(Entity *e, u16 mask) {
     CalculateEntityScreenBounds(e);
-    return CheckBoxCollision(g_pGameState, CORNER_LO(e), CORNER_HI(e), mask);
+    return g_pGameState->AnyInBox(CORNER_LO(e), CORNER_HI(e), mask);
 }
 
 /* Heard from where the entity is on the screen. */

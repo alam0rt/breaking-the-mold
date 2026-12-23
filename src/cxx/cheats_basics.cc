@@ -8,48 +8,46 @@
  */
 #include "game.hh"
 
-extern "C" {
 extern char saveName[] asm("D_800A608C");
 
-void GetGameStateBgColor(GameState *gs, u8 *r, u8 *g, u8 *b) {
-    *r = gs->resumeTint[0];
-    *g = gs->resumeTint[1];
-    *b = gs->resumeTint[2];
+void GameState::GetResumeTint(u8 *r, u8 *g, u8 *b) {
+    *r = resumeTint[0];
+    *g = resumeTint[1];
+    *b = resumeTint[2];
 }
-void SetGameStateBgColor(GameState *gs, u8 r, u8 g, u8 b) {
-    gs->resumeTint[0] = r;
-    gs->resumeTint[1] = g;
-    gs->resumeTint[2] = b;
+void GameState::SetResumeTintTo(u8 r, u8 g, u8 b) {
+    resumeTint[0] = r;
+    resumeTint[1] = g;
+    resumeTint[2] = b;
 }
-u8 GetGameStateReserved198(GameState *gs) { return gs->resumeMode; }
-void SetGameStateReserved198(GameState *gs, u8 mode) { gs->resumeMode = mode; }
-void FindSaveSlotForCurrentLevel(GameState *gs) { gs->level.SeekMovie(saveName); }
-void SetGameStateBossDefeatRecord(GameState *gs, u8 won, u8 target) {
-    gs->bonusLevel = won;
-    gs->bonusTarget = target;
+u8 GameState::ResumeMode() { return resumeMode; }
+void GameState::SetResumeMode(u8 mode) { resumeMode = mode; }
+void GameState::SeekEnding() { level.SeekMovie(saveName); }
+void GameState::SetBonus(u8 won, u8 target) {
+    bonusLevel = won;
+    bonusTarget = target;
 }
-u8 GetGameStateBossDefeated(GameState *gs) { return gs->bonusLevel; }
-u8 GetLevelDebugFlag(GameState *gs) { return gs->level.Splashes(); }
-u8 GetLevelShowHUDFlag(GameState *gs) { return gs->level.Dust(); }
-u8 GetGameStateCheckpointActive(GameState *gs) { return gs->worldFrozen; }
-void SetGameStateDemoReturnFlag(GameState *gs, u8 on) { gs->demo = on; }
-void SetGameStateLevelActive(GameState *gs, u8 on) { gs->canPause = on; }
-u8 GetGameStateSpawnFreezeFlag(GameState *gs) { return gs->resumed; }
-void SetGameStateSpawnFreezeFlag(GameState *gs, u8 on) { gs->resumed = on; }
-void SetGameStateAlternateEntityList(GameState *gs, void *list, u16 count) {
-    gs->paths = (PathDef *)list;
-    gs->pathCount = count;
+u8 GameState::IsBonus() { return bonusLevel; }
+u8 GameState::HasSplashes() { return level.Splashes(); }
+u8 GameState::HasDust() { return level.Dust(); }
+u8 GameState::WorldFrozen() { return worldFrozen; }
+void GameState::SetDemo(u8 on) { demo = on; }
+void GameState::SetCanPause(u8 on) { canPause = on; }
+u8 GameState::Resumed() { return resumed; }
+void GameState::SetResumed(u8 on) { resumed = on; }
+void GameState::SetPaths(void *list, u16 count) {
+    paths = (PathDef *)list;
+    pathCount = count;
 }
-Entity *GetGameStateHudEntityPtr(GameState *gs) { return gs->hud; }
-u8 GetGameStateCheckpointPowerupState(GameState *gs) { return gs->resumeSmall; }
-void SetGameStateCheckpointPowerupState(GameState *gs, u8 on) { gs->resumeSmall = on; }
-void SetGameStateLevelClearPending(GameState *gs, u8 on) { gs->playerDead = on; }
-u8 GetGameStateCheckpointRestorePending(GameState *gs) { return gs->freezeWorld; }
-void SetGameStateCheckpointRestorePending(GameState *gs, u8 on) { gs->freezeWorld = on; }
-void SetGameStateDirectLevelLoad(GameState *gs, u8 level) { gs->nextLevel = level; }
-void SetGameStateAdvanceLevelFlag(GameState *gs, u8 on) { gs->levelOver = on; }
-u8 GetLevelAutoScrollFlag(GameState *gs) { return gs->level.FullSizeObjects(); }
-void MainNoopCallback_8008283C() { }
-void MainNoopCallback_80082844() { }
-}
+Entity *GameState::GetHud() { return hud; }
+u8 GameState::ResumeSmall() { return resumeSmall; }
+void GameState::SetResumeSmall(u8 on) { resumeSmall = on; }
+void GameState::SetPlayerDead(u8 on) { playerDead = on; }
+u8 GameState::FreezeWorld() { return freezeWorld; }
+void GameState::SetFreezeWorld(u8 on) { freezeWorld = on; }
+void GameState::SetNextLevel(u8 level) { nextLevel = level; }
+void GameState::SetLevelOver(u8 on) { levelOver = on; }
+u8 GameState::FullSizeObjects() { return level.FullSizeObjects(); }
+extern "C" void MainNoopCallback_8008283C() { }
+extern "C" void MainNoopCallback_80082844() { }
 #include "plain.hh"

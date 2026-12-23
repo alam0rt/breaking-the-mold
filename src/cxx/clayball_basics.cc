@@ -29,8 +29,8 @@ void Platform::TakeZoneColour() {
     s32 arg;
     u8 r, g, b;
     if (!spawn) return;
-    if (!CheckTriggerZoneCollision(g_pGameState, spawn->x, spawn->y, &zone, &arg)) return;
-    if (!HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) return;
+    if (!g_pGameState->FindZone(spawn->x, spawn->y, &zone, &arg)) return;
+    if (!g_pGameState->ZoneTint(zone, &r, &g, &b)) return;
     ctx->SetColour(r, g, b);
 }
 void ClockPlatform::Tick() {

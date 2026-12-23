@@ -29,7 +29,6 @@
 extern "C" {
 extern u32 D_8009B234[];
 extern Point D_8009B240[];
-u8 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 void AddPlayerOrbs(PlayerState *p, s32 n);
 void AddUniverseEnemas(PlayerState *p, s32 n);
 void AddPhartHeads(PlayerState *p, s32 n);
@@ -42,7 +41,7 @@ inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE
 inline Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
 void Pickup::Tick() {
     EntityUpdateCallback(this);
-    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
+    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
         g_pGameState->Send(EV_REMOVE, 0, this);
@@ -118,7 +117,7 @@ static inline void EndRing(HaloPickup *e) {
 }
 void HaloPickup::Tick() {
     EntityUpdateCallback(this);
-    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
+    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
         EndRing(this);
@@ -230,7 +229,7 @@ void PhartHead::Tick() {
         body = 0;
     } else if (taken || CheckEntityBoxCollision(this, 2)) {
         if (taken && g_pGameState->worldFrozen) {
-            if (RemoveCheckpointEntityById(g_pGameState, body)) g_pGameState->AddTicking(body);
+            if (g_pGameState->KeepTicking(body)) g_pGameState->AddTicking(body);
         }
         spawn->type = 7;
         AddPhartHeads(g_pPlayerState, 1);

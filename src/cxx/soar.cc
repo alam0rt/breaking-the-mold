@@ -148,7 +148,7 @@ Soar::~Soar() {
 
 s16 Soar::GroundY(u8 tile, s16 px, s16 py) {
     s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, tile, ToWorldX(px));
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
     gy = Unscale(gy, scaleY);
     if (scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
@@ -156,7 +156,7 @@ s16 Soar::GroundY(u8 tile, s16 px, s16 py) {
 
 u8 Soar::NearGround(u8 tile, s16 px, s16 py, s16 at) {
     s16 wy = ToWorldY(py);
-    s16 gy = (wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, tile, ToWorldX(px));
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
     gy = Unscale(gy, scaleY);
     return (u16)(at - gy) < 10;
 }
@@ -374,7 +374,7 @@ void Soar::Steer() {
 
 void Soar::CheckZones() {
     u32 zone; s32 arg;
-    if (CheckTriggerZoneCollision(g_pGameState, WorldX(), WorldY(), &zone, &arg)) {
+    if (g_pGameState->FindZone(WorldX(), WorldY(), &zone, &arg)) {
         switch (zone) {
         case 0x2D:
             if (active) {
@@ -393,14 +393,14 @@ void Soar::CheckZones() {
                 leaveTimer = 0x5A;
             }
             break;
-        case 0x51: SetSpawnOffsetGroup1(g_pGameState, 1); break;
-        case 0x65: SetSpawnOffsetGroup1(g_pGameState, 0); break;
-        case 0x79: SetSpawnOffsetGroup1(g_pGameState, 2); break;
-        case 0x52: SetSpawnOffsetGroup2(g_pGameState, 1); break;
-        case 0x66: SetSpawnOffsetGroup2(g_pGameState, 0); break;
-        case 0x7A: SetSpawnOffsetGroup2(g_pGameState, 2); break;
+        case 0x51: g_pGameState->SetLeadX(1); break;
+        case 0x65: g_pGameState->SetLeadX(0); break;
+        case 0x79: g_pGameState->SetLeadX(2); break;
+        case 0x52: g_pGameState->SetLeadY(1); break;
+        case 0x66: g_pGameState->SetLeadY(0); break;
+        case 0x7A: g_pGameState->SetLeadY(2); break;
         default:
-            if (HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) ctx->SetColour(r, g, b);
+            if (g_pGameState->ZoneTint(zone, &r, &g, &b)) ctx->SetColour(r, g, b);
             break;
         }
     }
@@ -501,7 +501,7 @@ void Soar::Touchdown() {
 
 void Soar::EnableInput() {
     active = 1;
-    SendMessageToPlayer(g_pGameState, 4, EV_APPEAR, 0, 0);
+    g_pGameState->SendToSubject(4, EV_APPEAR, 0, 0);
 }
 
 void Soar::Land() {

@@ -24,7 +24,6 @@
 #define Apart(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
 extern "C" {
 extern Point D_8009C0F4[];
-Point SetEntitySpawnData(GameState *gs, u16 path);
 void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, s16 count, u8 closed);
 
 /* How long a closed path is, on the longer axis of each leg. */
@@ -73,7 +72,7 @@ s32 Platform::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev != EV_ANIM_CUE) result = BaseEvent(this, ev);
     else {
         if (!beam && !frame && arg != 0x1084280 && path) {
-            Point at = SetEntitySpawnData(g_pGameState, path);
+            Point at = g_pGameState->SwitchMapAt(path);
             if (at.x || at.y) {
                 at.x += home.x;
                 at.y += home.y;
@@ -206,7 +205,7 @@ void TimedSwitch::Tick() {
         PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_ON);
         StopSPUVoice(hum);
         hum = PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_READY);
-        SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_ON, spawn->channel, this);
+        g_pGameState->SendToSubject(8, EV_SWITCH_ON, spawn->channel, this);
         pressed = 0;
     }
     if (left) {
@@ -223,7 +222,7 @@ void TimedSwitch::Tick() {
             StopSPUVoice(hum);
             hum = -1;
             PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_OFF);
-            SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_OFF, spawn->channel, this);
+            g_pGameState->SendToSubject(8, EV_SWITCH_OFF, spawn->channel, this);
         }
     }
     Platform::Tick();

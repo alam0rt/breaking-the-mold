@@ -10,7 +10,7 @@ struct FivePart : Entity {
         s32 gone = 0;
         if (IsEntityOffScreen(this)) {
             if (!spawn) gone = 1;
-            else if (IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) gone = 1;
+            else if (g_pGameState->IsOffScreen(spawn)) gone = 1;
         }
         return gone;
     }

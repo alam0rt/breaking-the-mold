@@ -31,56 +31,56 @@ SPEED_CURVE(Slow, D_8009B074)
 SPEED_CURVE(Falling, D_8009B0BC)
 SPEED_CURVE(Moving, D_8009B104)
 
-extern "C" void UpdateCameraPositionSmooth(GameState *gs) {
-    if (!gs->player || gs->camFrozen) return;
-    s16 ahead = gs->lookAhead;
-    if (gs->player->flipX == 1) ahead = -ahead;
-    if (gs->lookBehind) ahead = -ahead;
-    s16 down = gs->camLow ? 0x60 : 0;
-    s16 toX = gs->look.x + (gs->lead.x + (gs->player->WorldX() + (s16)(ahead - 0xA0)));
-    s16 toY = gs->look.y + (gs->lead.y + (gs->player->WorldY() + (s16)(down - 0x78)));
-    s16 movedY = gs->player->WorldY() - gs->lastSeen.y;
-    s16 movedX = gs->player->WorldX() - gs->lastSeen.x;
+void GameState::MoveCamera() {
+    if (!player || camFrozen) return;
+    s16 ahead = lookAhead;
+    if (player->flipX == 1) ahead = -ahead;
+    if (lookBehind) ahead = -ahead;
+    s16 down = camLow ? 0x60 : 0;
+    s16 toX = look.x + (lead.x + (player->WorldX() + (s16)(ahead - 0xA0)));
+    s16 toY = look.y + (lead.y + (player->WorldY() + (s16)(down - 0x78)));
+    s16 movedY = player->WorldY() - lastSeen.y;
+    s16 movedX = player->WorldX() - lastSeen.x;
     toY += movedY;
     toX += movedX;
-    if (gs->limitLeft && toX < 0) toX = 0;
-    if (gs->limitRight) {
-        if (toX > gs->levelRight - SCREEN->w) toX = gs->levelRight - SCREEN->w;
+    if (limitLeft && toX < 0) toX = 0;
+    if (limitRight) {
+        if (toX > levelRight - SCREEN->w) toX = levelRight - SCREEN->w;
         if (toX < 0) toX = 0;
     }
-    if (gs->limitTop && toY < 5) toY = 5;
-    if (gs->limitBottom) {
-        if (toY > gs->levelBottom - SCREEN->h - 5) toY = gs->levelBottom - SCREEN->h - 5;
+    if (limitTop && toY < 5) toY = 5;
+    if (limitBottom) {
+        if (toY > levelBottom - SCREEN->h - 5) toY = levelBottom - SCREEN->h - 5;
         if (toY < 0) toY = 0;
     }
     Rect near;
-    near.l = gs->camX - 50;
-    near.t = gs->camY - 0x66;
-    near.r = gs->camX + 50;
-    near.b = gs->camY + 0x10;
+    near.l = camX - 50;
+    near.t = camY - 0x66;
+    near.r = camX + 50;
+    near.b = camY + 0x10;
 
-    s16 dx = toX - gs->camX;
-    if (dx == 0) gs->camVelX = 0;
+    s16 dx = toX - camX;
+    if (dx == 0) camVelX = 0;
     else {
         s32 want;
         if (movedX) want = MovingSigned(dx);
         else want = SlowSigned(dx);
-        if (gs->camVelX < want) {
-            if (gs->camVelX < 0) gs->camVelX += 0x8000;
-            else gs->camVelX += 0x10000;
-            if (gs->camVelX > want) gs->camVelX = want;
-        } else if (gs->camVelX > want) {
-            if (gs->camVelX > 0) gs->camVelX -= 0x8000;
-            else gs->camVelX -= 0x10000;
-            if (gs->camVelX < want) gs->camVelX = want;
+        if (camVelX < want) {
+            if (camVelX < 0) camVelX += 0x8000;
+            else camVelX += 0x10000;
+            if (camVelX > want) camVelX = want;
+        } else if (camVelX > want) {
+            if (camVelX > 0) camVelX -= 0x8000;
+            else camVelX -= 0x10000;
+            if (camVelX < want) camVelX = want;
         }
     }
 
-    s16 dy = toY - gs->camY;
-    if (dy == 0) gs->camVelY = 0;
-    else if (gs->bouncing && toY >= near.t && toY <= near.b) {
-        if (gs->camVelY > 0) gs->camVelY = gs->camVelY + (movedY < 0 ? -0x10000 : -0x8000);
-        else if (gs->camVelY < 0) gs->camVelY = gs->camVelY + (movedY > 0 ? 0x10000 : 0x8000);
+    s16 dy = toY - camY;
+    if (dy == 0) camVelY = 0;
+    else if (bouncing && toY >= near.t && toY <= near.b) {
+        if (camVelY > 0) camVelY = camVelY + (movedY < 0 ? -0x10000 : -0x8000);
+        else if (camVelY < 0) camVelY = camVelY + (movedY > 0 ? 0x10000 : 0x8000);
     } else {
         s32 want;
         if (dy > 0) {
@@ -90,70 +90,68 @@ extern "C" void UpdateCameraPositionSmooth(GameState *gs) {
             if (movedY) want = MovingSigned(dy);
             else want = SlowSigned(dy);
         }
-        if (gs->camVelY < want) {
-            if (gs->camVelY < 0) gs->camVelY += 0x8000;
-            else gs->camVelY += 0x10000;
-            if (gs->camVelY > want) gs->camVelY = want;
-        } else if (gs->camVelY > want) {
+        if (camVelY < want) {
+            if (camVelY < 0) camVelY += 0x8000;
+            else camVelY += 0x10000;
+            if (camVelY > want) camVelY = want;
+        } else if (camVelY > want) {
             /* Both alike, unlike the other three: probably a slip in the original. */
-            if (gs->camVelY > 0) gs->camVelY -= 0x10000;
-            else gs->camVelY -= 0x10000;
-            if (gs->camVelY < want) gs->camVelY = want;
+            if (camVelY > 0) camVelY -= 0x10000;
+            else camVelY -= 0x10000;
+            if (camVelY < want) camVelY = want;
         }
     }
 
-    s32 px = (gs->camX << 16) + gs->camSubX;
-    s32 py = (gs->camY << 16) + gs->camSubY;
-    px += gs->camVelX;
-    py += gs->camVelY;
-    gs->camX = px >> 16;
-    gs->camY = py >> 16;
-    gs->camSubX = px;
-    gs->camSubY = py;
-    if (gs->limitLeft && gs->camX < 0) gs->camX = 0;
-    if (gs->limitRight) {
-        if (gs->camX > gs->levelRight - SCREEN->w) gs->camX = gs->levelRight - SCREEN->w;
-        if (gs->camX < 0) gs->camX = 0;
+    s32 px = (camX << 16) + camSubX;
+    s32 py = (camY << 16) + camSubY;
+    px += camVelX;
+    py += camVelY;
+    camX = px >> 16;
+    camY = py >> 16;
+    camSubX = px;
+    camSubY = py;
+    if (limitLeft && camX < 0) camX = 0;
+    if (limitRight) {
+        if (camX > levelRight - SCREEN->w) camX = levelRight - SCREEN->w;
+        if (camX < 0) camX = 0;
     }
-    if (gs->limitTop && gs->camY < 5) gs->camY = 5;
-    if (gs->limitBottom) {
-        if (gs->camY > gs->levelBottom - SCREEN->h - 5) gs->camY = gs->levelBottom - SCREEN->h - 5;
-        if (gs->camY < 0) gs->camY = 0;
+    if (limitTop && camY < 5) camY = 5;
+    if (limitBottom) {
+        if (camY > levelBottom - SCREEN->h - 5) camY = levelBottom - SCREEN->h - 5;
+        if (camY < 0) camY = 0;
     }
-    gs->camY += D_8009B038[gs->shake];
-    gs->lastSeen.x = gs->player->WorldX();
-    gs->lastSeen.y = gs->player->WorldY();
+    camY += D_8009B038[shake];
+    lastSeen.x = player->WorldX();
+    lastSeen.y = player->WorldY();
 }
 
 /* Put the camera straight on the player, with an offset. */
-extern "C" void SetCameraPositionDirect(GameState *gs, s16 dx, s16 dy) {
-    if (gs->camFrozen) return;
-    s16 ahead = gs->lookAhead;
-    if (gs->player->flipX == 1) ahead = -ahead;
-    if (gs->lookBehind) ahead = -ahead;
-    s16 down = gs->camLow ? 0x60 : 0;
-    s16 x = dx + (gs->look.x + (gs->lead.x + (gs->player->WorldX() + (s16)(ahead - 0xA0))));
-    s16 y = dy + (gs->look.y + (gs->lead.y + (gs->player->WorldY() + (s16)(down - 0x78))));
-    gs->camX = x;
-    gs->camY = y;
-    if (gs->limitLeft && gs->camX < 0) gs->camX = 0;
-    if (gs->limitRight) {
-        if (gs->camX > gs->levelRight - SCREEN->w) gs->camX = gs->levelRight - SCREEN->w;
-        if (gs->camX < 0) gs->camX = 0;
+void GameState::PlaceCamera(s16 dx, s16 dy) {
+    if (camFrozen) return;
+    s16 ahead = lookAhead;
+    if (player->flipX == 1) ahead = -ahead;
+    if (lookBehind) ahead = -ahead;
+    s16 down = camLow ? 0x60 : 0;
+    s16 x = dx + (look.x + (lead.x + (player->WorldX() + (s16)(ahead - 0xA0))));
+    s16 y = dy + (look.y + (lead.y + (player->WorldY() + (s16)(down - 0x78))));
+    camX = x;
+    camY = y;
+    if (limitLeft && camX < 0) camX = 0;
+    if (limitRight) {
+        if (camX > levelRight - SCREEN->w) camX = levelRight - SCREEN->w;
+        if (camX < 0) camX = 0;
     }
-    if (gs->limitTop && gs->camY < 5) gs->camY = 5;
-    if (gs->limitBottom) {
-        if (gs->camY > gs->levelBottom - SCREEN->h - 5) gs->camY = gs->levelBottom - SCREEN->h - 5;
-        if (gs->camY < 0) gs->camY = 0;
+    if (limitTop && camY < 5) camY = 5;
+    if (limitBottom) {
+        if (camY > levelBottom - SCREEN->h - 5) camY = levelBottom - SCREEN->h - 5;
+        if (camY < 0) camY = 0;
     }
-    gs->camY += D_8009B038[gs->shake];
-    gs->lastSeen.x = gs->player->WorldX();
-    gs->lastSeen.y = gs->player->WorldY();
+    camY += D_8009B038[shake];
+    lastSeen.x = player->WorldX();
+    lastSeen.y = player->WorldY();
 }
 
 /* The curves as GameState methods; nothing calls these copies. */
-extern "C" {
-s32 GetCameraSpeedSlow(GameState *gs, s16 distance) { return SlowSigned(distance); }
-s32 GetCameraSpeedFalling(GameState *gs, s16 distance) { return FallingSigned(distance); }
-s32 GetCameraSpeedMoving(GameState *gs, s16 distance) { return MovingSigned(distance); }
-}
+s32 GameState::SlowSpeed(s16 distance) { return SlowSigned(distance); }
+s32 GameState::FallSpeed(s16 distance) { return FallingSigned(distance); }
+s32 GameState::MoveSpeed(s16 distance) { return MovingSigned(distance); }

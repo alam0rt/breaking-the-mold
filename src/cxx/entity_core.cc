@@ -77,9 +77,8 @@ u8 IsEntityOffScreenY(Placed *e) {
     return e->ToWorldY(r.t) - cam > SCREEN->h + 0x10;
 }
 
-void BroadcastPointCollision(GameState *gs, s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from);
 void EntityBroadcastPointCollision(Entity *e, u16 mask, u16 ev, s32 arg) {
-    BroadcastPointCollision(g_pGameState, e->WorldX(), e->WorldY(), mask, ev, arg, e);
+    g_pGameState->SendToAllAt(e->WorldX(), e->WorldY(), mask, ev, arg, e);
 }
 }
 
@@ -203,9 +202,8 @@ void Entity::ProcessQueue() {
 }
 
 extern "C" {
-void CheckPointCollisionAndNotify(GameState *gs, s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from);
 void CheckEntityPointCollisionWithOffsets(Entity *e, u16 mask, u16 ev, s32 arg) {
-    CheckPointCollisionAndNotify(g_pGameState, e->WorldX(), e->WorldY(), mask, ev, arg, e);
+    g_pGameState->SendAt(e->WorldX(), e->WorldY(), mask, ev, arg, e);
 }
 }
 

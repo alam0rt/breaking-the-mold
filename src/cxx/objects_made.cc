@@ -47,7 +47,7 @@ FlyingBird::FlyingBird(SpawnDef *s) : Enemy(s, D_8009B854) {
     u16 path = spawn->group;
     if (path) {
         SetRender((TickFn)&FlyingBird::Follow);
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             Point at;
             along = g_pGameState->frame % (count * 8);
@@ -101,7 +101,7 @@ Bubble::Bubble(SpawnDef *s) : Entity(D_8009B6BC, 0x3CA, s->x, s->y) {
     u16 path = spawn->group;
     if (path) {
         SetRender((TickFn)&Bubble::Follow);
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             Point at;
             along = g_pGameState->frame % (count * 8);

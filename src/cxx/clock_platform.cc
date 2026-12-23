@@ -17,9 +17,9 @@ inline Platform::Platform(SpawnDef *s, u32 image, u8 push, u8 hurt) : Entity(ima
 static inline void TakeSpawnColour(Platform *e) {
     if (e->spawn) {
         u32 zone; s32 arg;
-        if (CheckTriggerZoneCollision(g_pGameState, e->spawn->x, e->spawn->y, &zone, &arg)) {
+        if (g_pGameState->FindZone(e->spawn->x, e->spawn->y, &zone, &arg)) {
             u8 r, g, b;
-            if (HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
+            if (g_pGameState->ZoneTint(zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
         }
     }
 }

@@ -46,14 +46,14 @@ void InitPlayerSpriteAvailability(SpriteAvailability *p) {
 extern "C" {
 s16 PlayerApplyPositionWithCollision(Entity *e, u8 tile, s16 px, s16 py) {
     s16 wy = e->ToWorldY(py);
-    s16 gy = (wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, tile, e->ToWorldX(px));
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->ToWorldX(px));
     gy = Unscale(gy, e->scaleY);
     if (e->scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
 }
 u8 IsEntityNearSoundTrigger(Entity *e, u8 tile, s16 px, s16 py, s16 at) {
     s16 wy = e->ToWorldY(py);
-    s16 gy = (wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, tile, e->ToWorldX(px));
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->ToWorldX(px));
     gy = Unscale(gy, e->scaleY);
     return (u16)(at - gy) < 10;
 }

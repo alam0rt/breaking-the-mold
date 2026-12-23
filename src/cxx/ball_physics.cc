@@ -30,7 +30,7 @@ void BouncyBall::Move() {
     u8 tile = EntityApplyMovementCallbacks(this, x, y);
     if (IsSolid(tile)) {
         landed = 1;
-        y = (y & 0xFFF0) - (GetSlopeHeightAtSubpixel(g_pGameState, tile, x) - 15);
+        y = (y & 0xFFF0) - (g_pGameState->SlopeHeight(tile, x) - 15);
     } else if (tile == 0x65) {
         landed = 1;
         y = (y & 0xFFF0) - 1;

@@ -13,28 +13,28 @@ void ShowPauseMenuHUD(Entity *hud);
 }
 
 /* Only the pause menu and what must keep running stay on the tick list. */
-extern "C" void PauseGameAndShowMenu(GameState *gs) {
+void GameState::Pause() {
     SaveAndMuteAllVoicePitches();
     PlaySoundEffect(FX_BUTTON_PAUSE, 0xA0, 1);
     TickNode *before;
-    gs->pauseTimer = 22;
-    gs->unpauseAtZero = 0;
-    gs->paused = 1;
-    gs->pausedFrame = gs->frame;
-    gs->pausedFrozen = gs->camFrozen;
-    gs->camFrozen = 1;
-    gs->pausedTicking = gs->ticking;
-    gs->ticking = 0;
-    gs->AddTicking(gs->hud);
+    pauseTimer = 22;
+    unpauseAtZero = 0;
+    paused = 1;
+    pausedFrame = frame;
+    pausedFrozen = camFrozen;
+    camFrozen = 1;
+    pausedTicking = ticking;
+    ticking = 0;
+    AddTicking(hud);
     before = 0;
-    ShowPauseMenuHUD(gs->hud);
+    ShowPauseMenuHUD(hud);
     TickNode *gone = 0;
-    TickNode *n = gs->pausedTicking;
+    TickNode *n = pausedTicking;
     while (1) {
         if (n == 0) return;
         if (n->item->mask == 0x10) {
-            gs->AddTicking((Entity *)n->item);
-            if (!before) gs->pausedTicking = n->next;
+            AddTicking((Entity *)n->item);
+            if (!before) pausedTicking = n->next;
             else before->next = n->next;
             gone = n;
         } else {
@@ -49,7 +49,7 @@ extern "C" void PauseGameAndShowMenu(GameState *gs) {
 }
 
 /* Draw one sprite by hand, outside the lists, before a level loads. */
-extern "C" void DisplayTransitionSprite(GameState *gs) {
+void GameState::ShowLoadingPicture() {
     Entity *e = new Entity(SPR_LOADING_SPRITE, 30000, 160, 124, 0);
     e->SetXform(&Placed::FixedX);
     e->SetYform(&Placed::FixedY);

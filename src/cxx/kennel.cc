@@ -17,7 +17,7 @@ void EnemySpawner::Tick() {
         if (++kind >= 3) kind = 0;
         wait = 120;
     }
-    if (spawn && IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) {
+    if (spawn && g_pGameState->IsOffScreen(spawn)) {
         spawn->flags &= ~1;
         spawn = 0;
         g_pGameState->Send(EV_REMOVE, 1, (Entity *)this);

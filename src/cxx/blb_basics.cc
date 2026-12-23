@@ -285,113 +285,109 @@ void World::FreeLists() {
         FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
     }
 }
-extern "C" {
-u8 GetTileAttributeAtPosition(World *w, s16 px, s16 py) {
-    if (w->attributes) {
+s32 World::TileAt(s16 px, s16 py) {
+    if (attributes) {
         s32 sx = px >> 4, sy = py >> 4;
-        s16 tx = sx - w->attributeArea.x;
-        s16 ty = sy - w->attributeArea.y;
-        if (tx >= 0 && tx < w->attributeArea.w && ty >= 0 && ty < w->attributeArea.h) {
-            u8 *row = w->attributes + ty * w->attributeArea.w;
+        s16 tx = sx - attributeArea.x;
+        s16 ty = sy - attributeArea.y;
+        if (tx >= 0 && tx < attributeArea.w && ty >= 0 && ty < attributeArea.h) {
+            u8 *row = attributes + ty * attributeArea.w;
             return row[tx];
         }
     }
     return 0;
 }
-u8 IsEntityOffScreen_EntityLoop(GameState *w, void *area) {
+u8 GameState::IsOffScreen(void *area) {
     Rect *box = (Rect *)area;
     u8 off = 0;
-    if (box->r < w->camX - 16 || w->camX + SCREEN->w + 16 < box->l
-        || box->b < w->camY - 16 || w->camY + SCREEN->h + 16 < box->t) off = 1;
+    if (box->r < camX - 16 || camX + SCREEN->w + 16 < box->l
+        || box->b < camY - 16 || camY + SCREEN->h + 16 < box->t) off = 1;
     return off;
 }
-void LoadBGColorFromTileHeader(World *w) {
-    u8 *c = w->level.BackColour();
-    w->newBackground = 1;
-    w->back[0] = c[0];
-    w->back[1] = c[1];
-    w->back[2] = c[2];
+void World::LoadBackColour() {
+    u8 *c = level.BackColour();
+    newBackground = 1;
+    back[0] = c[0];
+    back[1] = c[1];
+    back[2] = c[2];
 }
-void LoadSecondaryColorFromTileHeader(World *w) {
-    u8 *c = w->level.SecondColour();
-    w->tint1[0] = c[0];
-    w->tint1[1] = c[1];
-    w->tint1[2] = c[2];
+void World::LoadSecondColour() {
+    u8 *c = level.SecondColour();
+    tint1[0] = c[0];
+    tint1[1] = c[1];
+    tint1[2] = c[2];
 }
-void InitPlayerSpawnPosition(World *w) {
-    Point p = w->level.Start();
-    w->spawnPoint.x = (u16)p.x * 16 + 8;
-    w->spawnPoint.y = (u16)p.y * 16 + 15;
+void World::LoadStart() {
+    Point p = level.Start();
+    spawnPoint.x = (u16)p.x * 16 + 8;
+    spawnPoint.y = (u16)p.y * 16 + 15;
 }
-void GetEntitySpawnData(GameState *w, u16 layer, void *data, void *width) {
-    *(void **)data = w->level.SwitchMapTiles(layer);
-    *(u16 *)width = w->level.SwitchMapWidth(layer);
+void GameState::SwitchMap(u16 layer, void *data, void *width) {
+    *(void **)data = level.SwitchMapTiles(layer);
+    *(u16 *)width = level.SwitchMapWidth(layer);
 }
-Point SetEntitySpawnData(World *w, u16 layer) { return w->level.SwitchMapAt(layer); }
-void SetLead1(World *w, u8 dir) asm("SetSpawnOffsetGroup1");
-void SetLead1(World *w, u8 dir) {
+Point World::SwitchMapAt(u16 layer) { return level.SwitchMapAt(layer); }
+void World::SetLeadX(u8 dir) {
     switch (dir) {
-    case 0: w->lead.x = 0; break;
-    case 1: w->lead.x = -0x30; break;
-    case 2: w->lead.x = 0x30; break;
+    case 0: lead.x = 0; break;
+    case 1: lead.x = -0x30; break;
+    case 2: lead.x = 0x30; break;
     }
 }
-void SetLead2(World *w, u8 dir) asm("SetSpawnOffsetGroup2");
-void SetLead2(World *w, u8 dir) {
+void World::SetLeadY(u8 dir) {
     switch (dir) {
-    case 0: w->lead.y = 0; break;
-    case 1: w->lead.y = -0x30; break;
-    case 2: w->lead.y = 0x30; break;
+    case 0: lead.y = 0; break;
+    case 1: lead.y = -0x30; break;
+    case 2: lead.y = 0x30; break;
     }
 }
-u8 GetLevelAssetIndexFromGameState(World *w) { return w->level.Level(); }
-char *GetLevelNameFromGameState(World *w) { return w->level.Id(); }
-u8 GetStageIndexFromGameState(World *w) { return w->level.Stage(); }
-LevelData *GetGameStateLevelContext(World *w) { return &w->level; }
-u8 GetGameStateLayer1TintB(World *w) { return w->tint1[2]; }
-u8 GetGameStateLayer1TintG(World *w) { return w->tint1[1]; }
-u8 GetGameStateLayer1TintR(World *w) { return w->tint1[0]; }
-u8 GetGameStateLayer0TintB(World *w) { return w->tint[2]; }
-u8 GetGameStateLayer0TintG(World *w) { return w->tint[1]; }
-u8 GetGameStateLayer0TintR(World *w) { return w->tint[0]; }
-void SetGameStateGlideBossFlag(World *w, u8 on) { w->lookAhead = on; }
-s32 GetGameStateWorldScale(World *w) { return w->worldScale; }
-void SetGameStateWorldScale(World *w, s32 scale) { w->worldScale = scale; }
-void StartScreenShakeFrom20(World *w) { w->shake = 20; }
-void StartScreenShakeFrom29(World *w) { w->shake = 29; }
-Point GetGameStateSpawnPoint(World *w) { return w->spawnPoint; }
-void SetGameStateSpawnPoint(World *w, Point p) { w->spawnPoint = p; }
-void SetGameStateFrameCounter(World *w, u32 frame) { w->frame = frame; }
-u32 GetGameStateFrameCounter(World *w) { return w->frame; }
-void SetGameStateEntityTypeTable(World *w, void *makers, u16 count) {
+u8 World::Level() { return level.Level(); }
+char *World::LevelId() { return level.Id(); }
+u8 World::Stage() { return level.Stage(); }
+LevelData *World::Data() { return &level; }
+u8 World::Tint1B() { return tint1[2]; }
+u8 World::Tint1G() { return tint1[1]; }
+u8 World::Tint1R() { return tint1[0]; }
+u8 World::TintB() { return tint[2]; }
+u8 World::TintG() { return tint[1]; }
+u8 World::TintR() { return tint[0]; }
+void World::SetLookAhead(u8 on) { lookAhead = on; }
+s32 World::Scale() { return worldScale; }
+void World::SetScale(s32 scale) { worldScale = scale; }
+void World::Shake() { shake = 20; }
+void World::ShakeHard() { shake = 29; }
+Point World::SpawnPoint() { return spawnPoint; }
+void World::SetSpawnPoint(Point p) { spawnPoint = p; }
+void World::SetFrame(u32 frame) { this->frame = frame; }
+u32 World::Frame() { return frame; }
+extern "C" void SetGameStateEntityTypeTable(World *w, void *makers, u16 count) {
     w->makers = (MakeFn *)makers;
     w->makerCount = count;
 }
-void SetGameStateTileCollision(World *w, u8 *tiles, VramRect area) {
-    w->attributes = tiles;
-    w->attributeArea = area;
+void World::SetTileKinds(u8 *tiles, VramRect area) {
+    attributes = tiles;
+    attributeArea = area;
 }
-void SetGameStatePlayerHitbox(World *w, s16 x, s16 y) {
-    w->look.x = x;
-    w->look.y = y;
+void World::SetLook(s16 x, s16 y) {
+    look.x = x;
+    look.y = y;
 }
-void SetGameStateCameraFollowDirection(World *w, u8 dir) { w->lookBehind = dir; }
-void SetGameStateCameraModeFlags(World *w, u8 mode) { w->camLow = mode; }
-void SetGameStateBounceActive(World *w, u8 on) { w->bouncing = on; }
-Entity *GetGameStateSubject(World *w) { return w->subject; }
-void SetGameStateSubject(World *w, Entity *e) { w->subject = e; }
-void SetGameStatePlayer(World *w, Entity *e) { w->player = e; }
-s16 GetGameStateCameraLimitY(World *w) { return w->levelBottom; }
-s16 GetGameStateCameraLimitX(World *w) { return w->levelRight; }
-void SetGameStateCameraLimitY(World *w, s16 v) { w->levelBottom = v; }
-void SetGameStateCameraLimitX(World *w, s16 v) { w->levelRight = v; }
-s16 GetGameStateCameraY(World *w) { return w->camY; }
-s16 GetGameStateCameraX(World *w) { return w->camX; }
-void SetGameStateCameraY(World *w, s16 v) { w->camY = v; }
-void SetGameStateCameraX(World *w, s16 v) { w->camX = v; }
-SolidNode *GetGameStateCollisionList(World *w) { return w->solids; }
-void GameStateEmpty1(World *w) { }
-void GameStateEmpty2(World *w) { }
-}
+void World::SetLookBehind(u8 dir) { lookBehind = dir; }
+void World::SetCamLow(u8 mode) { camLow = mode; }
+void World::SetBouncing(u8 on) { bouncing = on; }
+Entity *World::Subject() { return subject; }
+void World::SetSubject(Entity *e) { subject = e; }
+void World::SetPlayer(Entity *e) { player = e; }
+s16 World::LevelBottom() { return levelBottom; }
+s16 World::LevelRight() { return levelRight; }
+void World::SetLevelBottom(s16 v) { levelBottom = v; }
+void World::SetLevelRight(s16 v) { levelRight = v; }
+s16 World::CameraY() { return camY; }
+s16 World::CameraX() { return camX; }
+void World::SetCameraY(s16 v) { camY = v; }
+void World::SetCameraX(s16 v) { camX = v; }
+SolidNode *World::Solids() { return solids; }
+void World::Nothing1() { }
+void World::Nothing2() { }
 
 #include "plain.hh"

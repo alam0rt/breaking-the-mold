@@ -54,7 +54,6 @@
 
 extern "C" {
 extern u16 g_GameFlags;
-extern u16 runButton asm("D_800A5970");
 extern u32 tackOnSprites[] asm("D_8009C254");
 void SetAnimationFrameIndex(Entity *e, s16 frame);
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);

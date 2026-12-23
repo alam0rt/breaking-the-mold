@@ -5,38 +5,37 @@
  */
 #include "layers.hh"
 struct Corner { s16 x, y; s32 X() { return x; } s32 Y() { return y; } };
-extern "C" {
-void CalculateVRAMCoordinates(void *heap, Corner *at, u8 deep);
-void LoadImage(VramRect *r, void *p);
+extern "C" void CalculateVRAMCoordinates(void *heap, Corner *at, u8 deep);
+extern "C" void LoadImage(VramRect *r, void *p);
 
-void LoadTileDataToVRAM(GameState *gs) {
-    gs->tileCount = gs->level.TileCount() + 1;
-    gs->tiles = (TileInfo *)AllocateFromHeap(g_pBlbHeapBase, 8, gs->tileCount, 0);
-    gs->paletteCount = gs->level.PaletteCount();
-    gs->palettes = (AnimatedPalette **)AllocateFromHeap(g_pBlbHeapBase, 4, gs->paletteCount, 0);
-    PaletteMotion *motion = gs->level.PaletteAnims();
-    for (s16 i = 0; i < gs->paletteCount; i++) {
-        gs->palettes[i] = new AnimatedPalette(1);
-        gs->palettes[i]->Upload(gs->level.Palette(i));
+void GameState::LoadTiles() {
+    tileCount = level.TileCount() + 1;
+    tiles = (TileInfo *)AllocateFromHeap(g_pBlbHeapBase, 8, tileCount, 0);
+    paletteCount = level.PaletteCount();
+    palettes = (AnimatedPalette **)AllocateFromHeap(g_pBlbHeapBase, 4, paletteCount, 0);
+    PaletteMotion *motion = level.PaletteAnims();
+    for (s16 i = 0; i < paletteCount; i++) {
+        palettes[i] = new AnimatedPalette(1);
+        palettes[i]->Upload(level.Palette(i));
         if (motion) {
             PaletteMotion *m = motion + i;
             if (m->flags & 1) {
-                gs->palettes[i]->SetColours(gs->level.Palette(i));
-                gs->palettes[i]->StartCycle(m->speed, m->from, m->to, m->flags & 2);
+                palettes[i]->SetColours(level.Palette(i));
+                palettes[i]->StartCycle(m->speed, m->from, m->to, m->flags & 2);
             }
         }
     }
-    u8 *paletteOf = gs->level.TilePalettes();
-    u8 *flags = gs->level.TileFlags();
+    u8 *paletteOf = level.TilePalettes();
+    u8 *flags = level.TileFlags();
     u8 *pixels = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, 0x100, 0);
-    for (s16 i = 1; i < gs->tileCount; i++) {
+    for (s16 i = 1; i < tileCount; i++) {
         if (flags[i - 1] & 4) continue;
         u8 two = flags[i - 1] & 2;
         u8 deep = two == 0;
-        u16 clut = gs->palettes[paletteOf[i - 1]]->clutId;
+        u16 clut = palettes[paletteOf[i - 1]]->clutId;
         s32 size = 16;
         if (deep == 0) size = 8;
-        gs->level.CopyTile(i, pixels, size);
+        level.CopyTile(i, pixels, size);
         Corner at;
         CalculateVRAMCoordinates(g_pBlbHeapBase, &at, deep);
         VramRect r;
@@ -46,13 +45,12 @@ void LoadTileDataToVRAM(GameState *gs) {
         r.h = 16;
         LoadImage(&r, pixels);
         DrawSync(0);
-        gs->tiles[i].tpage = GetTPage(deep, 0, at.X() & ~0x3F, at.Y() & ~0xFF);
-        gs->tiles[i].clut = clut;
-        if (deep == 0) gs->tiles[i].u = (at.x & 0x3F) << 2;
-        else if (deep == 1) gs->tiles[i].u = (at.x & 0x3F) << 1;
-        gs->tiles[i].v = at.y;
-        gs->tiles[i].semi = flags[i - 1] & 1;
+        tiles[i].tpage = GetTPage(deep, 0, at.X() & ~0x3F, at.Y() & ~0xFF);
+        tiles[i].clut = clut;
+        if (deep == 0) tiles[i].u = (at.x & 0x3F) << 2;
+        else if (deep == 1) tiles[i].u = (at.x & 0x3F) << 1;
+        tiles[i].v = at.y;
+        tiles[i].semi = flags[i - 1] & 1;
     }
     FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-}
 }

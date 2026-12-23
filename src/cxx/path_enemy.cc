@@ -38,7 +38,7 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *pics, u8 hurts, u8 stun, u8 turn) : Enemy
     u16 path = spawn->group;
     if (path) {
         SetRender((TickFn)&PathEnemy::Follow);
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             along = g_pGameState->frame % (count << 3);
             Point at;

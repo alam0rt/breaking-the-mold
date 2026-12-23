@@ -8,7 +8,6 @@
 
 extern "C" {
 extern u8 D_8009B3C8[16];                   /* a pulse of light */
-void AddToDepthBucket(GameState *gs, void *p);
 s16 CalculateVectorMagnitude(s16 x, s16 y);
 }
 /* A rough distance: half the sum of both sides, at most 512. */
@@ -193,7 +192,7 @@ void Rope::Draw() {
             p->g3 = v;
             p->b3 = v;
         }
-        AddToDepthBucket(g_pGameState, p);
+        g_pGameState->AddPolygon(p);
         phase = (phase + 1) & 0xF;
         u += step;
     }

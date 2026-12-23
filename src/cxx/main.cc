@@ -8,6 +8,7 @@
  * @symbol _GLOBAL_.D.g_GameStateBase DestroyStaticGameState
  */
 #include "game.hh"
+#include "pad.hh"
 #include "screen.hh"
 
 extern "C" {
@@ -22,7 +23,6 @@ u16 levelItems asm("D_800A60BC") = 0;
 u16 movieItems asm("D_800A60BE") = 0;
 Pad *g_pCurrentInputState = 0;
 extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
-extern u16 shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 extern u16 g_GameFlags;
 extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
 extern char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
@@ -70,9 +70,9 @@ int main() {
         movieItems++;
     }
     u8 skip = 0;
-    jumpButton = 0x40;
-    shootButton = 0x20;
-    runButton = 0x80;
+    jumpButton = PADRdown;
+    shootButton = PADRright;
+    runButton = PADRleft;
     g_pCurrentInputState = pad1;
     for (;;) {
         TickCDStreamBuffer();

@@ -9,7 +9,7 @@ void Platform::Tick() {
     if (hurts) CollisionCheckWrapper(this, 2, EV_HURT, 1);
     else if (pushes) CollisionCheckWrapper(this, 2, EV_PUSHED, riseY);
     s32 gone = 0;
-    if (spawn && IsEntityOffScreen(this)) gone = IsEntityOffScreen_EntityLoop(g_pGameState, spawn) != 0;
+    if (spawn && IsEntityOffScreen(this)) gone = g_pGameState->IsOffScreen(spawn) != 0;
     if (gone) {
         spawn->flags &= ~1;
         spawn = 0;

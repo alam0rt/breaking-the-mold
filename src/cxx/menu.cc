@@ -12,18 +12,18 @@
  * @symbol _vt.10MenuButton                               D_80012034
  * @symbol _vt.10PageButton                               D_80011FDC
  * @symbol _vt.12SliderButton                             D_80011F84
- * @symbol _vt.12ColourButton                             D_80011F2C
+ * @symbol _vt.12LayoutButton                             D_80011F2C
  * @symbol _vt.15PasswordDisplay                          D_80011ED4
  * @symbol _vt.8MenuLogo                                  D_80011EB4
  * @symbol _vt.11OptionsMenu                              D_80011E94
  * @symbol __12SliderButtonUissP5PointUcPUcP11OptionsMenu InitMenuLevelSelectButton
- * @symbol __12ColourButtonssPUc                          InitMenuSkullIconButton
+ * @symbol __12LayoutButtonssPUc                          InitMenuSkullIconButton
  * @symbol __15PasswordDisplayssPUcT3                     InitPasswordDisplayEntity
  * @symbol __8MenuLogo                                    InitMenuLogoEntity
  * @symbol __11OptionsMenuP3PadPUcUc                      InitMenuEntity
  * @symbol _._11OptionsMenu                               OptionsMenuDestroyCallback
  * @symbol _._15PasswordDisplay                           EndingEntityDestroyCallback_2034
- * @symbol _._12ColourButton                              EndingEntityDestroyCallback_2034_V2
+ * @symbol _._12LayoutButton                              EndingEntityDestroyCallback_2034_V2
  * @symbol _._12SliderButton                              EndingEntityDestroyCallback_2034_V3
  * @symbol _._10PageButton                                EndingEntityDestroyCallback_2034_V4
  * @symbol _._10MenuButton                                EndingEntityDestroyCallback_2034_V5
@@ -37,7 +37,7 @@
 
 extern "C" {
 extern u32 D_8009CBDC, D_8009CBE8, D_8009CBF8[], D_8009CC08[];
-extern u8 D_8009CB00[12], D_800A6041, D_800A6042;
+extern u8 D_8009CB00[12], D_800A6041, layout asm("D_800A6042");
 /* Defined in this file, so reached through $gp. */
 u8 D_800A6043 = 0, D_800A6045 = 0;
 extern u8 D_800A607E, D_800A607F, D_800A6080;
@@ -109,7 +109,7 @@ void SliderButton::Deselect() {
     ctx->visible = 1;
 }
 
-ColourButton::ColourButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
+LayoutButton::LayoutButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
     value = setting;
     picture = new Entity(SPR_MENU_SKULL_ICON, 0x7D0, 0xE8, 0xAC, 0);
     picture->ctx->SetBlend(2);
@@ -119,12 +119,12 @@ ColourButton::ColourButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
     SetAnimationFrameIndex(picture, *value);
 }
 
-void ColourButton::Select() {
+void LayoutButton::Select() {
     MenuButton::Select();
     ctx->visible = 0;
 }
 
-void ColourButton::Deselect() {
+void LayoutButton::Deselect() {
     MenuButton::Deselect();
     ctx->visible = 1;
 }
@@ -221,13 +221,13 @@ OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLL
     demos = levels;
     demoCount = n;
     SetTick((TickFn)&OptionsMenu::Tick);
-    UpdateBackground();
+    ApplyControls();
     u8 page = g_pGameState->StageIndex();
     if (page > 4) page = 1;
     switch (page) {
     case 2: Password(); break;
-    case 3: SoundMode(); break;
-    case 4: Options(); break;
+    case 3: Controls(); break;
+    case 4: Sound(); break;
     case 1: Title(); break;     /* its own line: the original keeps the 1 in a register */
     default: Title(); break;
     }
@@ -239,13 +239,13 @@ Highlight::~Highlight() { }
 MenuButton::~MenuButton() { }
 PageButton::~PageButton() { }
 SliderButton::~SliderButton() { }
-ColourButton::~ColourButton() { }
+LayoutButton::~LayoutButton() { }
 PasswordDisplay::~PasswordDisplay() { }
 OptionsMenu::~OptionsMenu() {
     u8 page = g_pGameState->StageIndex();
     if (page > 4) page = 1;
     switch (page) {
-    case 3: SaveBackgroundColour(); break;
+    case 3: SaveControls(); break;
     case 4: ApplyAudio(); break;
     }
 }
@@ -292,13 +292,13 @@ void OptionsMenu::Password() {
     current = 1;
 }
 
-void OptionsMenu::SoundMode() {
-    Add(new ColourButton(0x5F, 0x9B, &D_800A6042));
+void OptionsMenu::Controls() {
+    Add(new LayoutButton(0x5F, 0x9B, &layout));
     Add(new PageButton(0x59, 0xB7, 1, 1));
     current = 1;
 }
 
-void OptionsMenu::Options() {
+void OptionsMenu::Sound() {
     effects = D_800A607F;
     music = D_800A6080;
     mode = D_800A607E - 1;

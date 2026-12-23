@@ -15,8 +15,8 @@
 
 Rope::Rope(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 bits) : SpriteContext(depthKey + 1, w, h, bits) {
     backFar = far;
-    GetEntitySpawnData(g_pGameState, frontPath, &front, &count);
-    GetEntitySpawnData(g_pGameState, backPath, &back, &backCount);
+    g_pGameState->SwitchMap(frontPath, &front, &count);
+    g_pGameState->SwitchMap(backPath, &back, &backCount);
     step = w / (count - 1);
     quads[0] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
     quads[1] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
@@ -26,8 +26,8 @@ Rope::Rope(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 b
 }
 Ribbon::Ribbon(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 bits) : SpriteContext(depthKey + 2, w, h, bits) {
     backFar = far;
-    GetEntitySpawnData(g_pGameState, frontPath, &front, &count);
-    GetEntitySpawnData(g_pGameState, backPath, &back, &backCount);
+    g_pGameState->SwitchMap(frontPath, &front, &count);
+    g_pGameState->SwitchMap(backPath, &back, &backCount);
     step = w / (count - 1);
     quads[0] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
     quads[1] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);

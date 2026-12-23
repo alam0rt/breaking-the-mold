@@ -49,7 +49,7 @@ void SoundSpot::Tick() {
     s32 x = this->x;
     x -= g_pGameState->camX;
     SetVoicePanning(voice, x);
-    if (spawn && IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) {
+    if (spawn && g_pGameState->IsOffScreen(spawn)) {
         spawn->flags &= 0xFE;
         spawn = 0;
         g_pGameState->Send(EV_REMOVE, 1, (Entity *)this);
@@ -158,7 +158,7 @@ void TeleporterIn::Tick() {
         }
     } else {
         s32 off = 0;
-        if (spawn && IsEntityOffScreen(this)) off = IsEntityOffScreen_EntityLoop(g_pGameState, spawn) != 0;
+        if (spawn && IsEntityOffScreen(this)) off = g_pGameState->IsOffScreen(spawn) != 0;
         if (off) {
             spawn->flags &= 0xFE;
             spawn = 0;
@@ -209,7 +209,7 @@ TeleporterOut::TeleporterOut(s16 px, s16 py, s32 s) : Entity(teleporterImages, 0
     u8 blue = 0, pink = 0;
     u32 zone; s32 arg;
     s32 wx = WorldX();
-    if (CheckTriggerZoneCollision(g_pGameState, wx, WorldY(), &zone, &arg)) {
+    if (g_pGameState->FindZone(wx, WorldY(), &zone, &arg)) {
         switch (zone) {
         case 0x2C: blue = 1; break;
         case 0x2E: pink = 1; break;

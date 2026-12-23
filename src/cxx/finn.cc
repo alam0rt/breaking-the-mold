@@ -113,7 +113,7 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
             LayerSprite *flash = new LayerSprite(D_8009C9C4, pos, 0x3D6, 0);
             flash->ctx->blend = 3;
             g_pGameState->AddSprite(flash);
-            SendMessageToPlayer(g_pGameState, 4, 0x1019, 1, this);
+            g_pGameState->SendToSubject(4, 0x1019, 1, this);
         }
         break;
     }

@@ -11,13 +11,11 @@
 #include "events.hh"
 extern "C" {
 void EntitySetCallback(Entity *e, TickFn f);
-extern u16 runButton asm("D_800A5970");
 void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 void ClearEntityStateFlag(void *e);
 void CleanupRespawnEntities(GameState *gs);
 void EntitySetRenderFlags(Entity *e, s32 flags);
 void SetGameMode(u8 mode);
-void SetCameraPositionDirect(GameState *gs, s16 x, s16 y);
 }
 struct HurtPlayer : Player {
     void Scale(s32 s) { scaleX = s; scaleY = s; baseScaleX = s; baseScaleY = s; }
@@ -110,11 +108,11 @@ void HurtPlayer::BackToBody() {
     if (g_pPlayerState->small) Scale(0x8000);
     else Scale(g_pGameState->worldScale);
     SetGameMode(gameMode = headMode);
-    SetSpawnOffsetGroup1(g_pGameState, (u8)headLeadX);
-    SetSpawnOffsetGroup2(g_pGameState, (u8)headLeadY);
+    g_pGameState->SetLeadX((u8)headLeadX);
+    g_pGameState->SetLeadY((u8)headLeadY);
     leadX = headLeadX;
     leadY = headLeadY;
-    SetCameraPositionDirect(g_pGameState, 0, 0);
+    g_pGameState->PlaceCamera(0, 0);
     ctx->ghost = 0;
     SetTint(savedR, savedG, savedB);
     phartHeadTimer = 0;

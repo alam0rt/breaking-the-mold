@@ -43,7 +43,6 @@ void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
 void GetEntityScreenBounds(Entity *e, Rect *r);
 void CheckPlayerHitByEnemy(Player *p, Entity *enemy, s32 kind);
-s32 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 }
 struct PhartBody : Entity { PhartBody(s16 x, s16 y, u8 flip, s32 scale); };
 struct WillieBlast : Entity { u8 p100[8]; WillieBlast(s16 x, s16 y, u8 flip); };
@@ -231,7 +230,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             if (p->headBody) {
                 p->headBody->ctx->visible = 0;
                 g_pGameState->Remove(p->headBody);
-                RemoveCheckpointEntityById(g_pGameState, p->headBody);
+                g_pGameState->KeepTicking(p->headBody);
                 p->headBody = 0;
             }
             p->headPos.x = p->x;

@@ -51,7 +51,6 @@ extern "C" {
 void UploadCLUTToVRAM(SpriteContext *c, void *colours);
 void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
-Point SetEntitySpawnData(GameState *gs, u16 path);
 extern u32 D_8009B144[];
 }
 
@@ -190,7 +189,7 @@ TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
     x = def->x;
     y = def->y;
     if (onPath) {
-        Point at = SetEntitySpawnData(g_pGameState, def->path);
+        Point at = g_pGameState->SwitchMapAt(def->path);
         x = at.x;
         y = at.y;
         SetXform(&Placed::FixedX);
@@ -201,7 +200,7 @@ TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
 }
 void TileSet::Tick() {
     s32 off = 0;
-    if (IsEntityOffScreen(this)) off = IsEntityOffScreen_EntityLoop(g_pGameState, def) != 0;
+    if (IsEntityOffScreen(this)) off = g_pGameState->IsOffScreen(def) != 0;
     if (off) {
         if (def) {
             def->flags &= ~1;

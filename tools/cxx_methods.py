@@ -192,7 +192,7 @@ def convert(path):
                     return f'{scope}{method}(' + (c[2] or '')
             return c[0]
         body = re.sub(rf'(?<![\w>.:])(\w+)\({var}(?:(\))|, )', call, body)
-        body = re.sub(rf'\b{var}\b', 'this', body)
+        body = re.sub(rf'(?<!\.)(?<!->)\b{var}\b', 'this', body)
         done[m['name']] = name
         return f"{m['ret']}{owner}::{name}({args}) {{{body}"
     new = FUNC.sub(swap, text)

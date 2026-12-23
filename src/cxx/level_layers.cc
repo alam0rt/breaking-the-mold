@@ -11,25 +11,25 @@
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 
-extern "C" void InitLayersAndTileState(GameState *gs) {
+void GameState::MakeLayers() {
     u8 rowsOnScreen = SCREEN->h >> 4;
-    Point size = gs->level.MapSize();
-    gs->levelRight = size.x << 4;
-    gs->levelBottom = size.y << 4;
-    gs->zoneCount = gs->level.ZoneCount();
-    gs->zones = gs->level.Zones();
-    for (u16 i = 0; i < gs->level.LayerCount(); i++) {
-        LayerDef *def = gs->level.Layer(i);
+    Point size = level.MapSize();
+    levelRight = size.x << 4;
+    levelBottom = size.y << 4;
+    zoneCount = level.ZoneCount();
+    zones = level.Zones();
+    for (u16 i = 0; i < level.LayerCount(); i++) {
+        LayerDef *def = level.Layer(i);
         if (i == 0) {
-            gs->tint[0] = def->tint.r;
-            gs->tint[1] = def->tint.g;
-            gs->tint[2] = def->tint.b;
+            tint[0] = def->tint.r;
+            tint[1] = def->tint.g;
+            tint[2] = def->tint.b;
         }
         if (def->skip || def->kind == 3) continue;
-        if (def->limitTop) gs->limitTop = 1;
-        if (def->limitRight) gs->limitRight = 1;
-        if (def->limitLeft) gs->limitLeft = 1;
-        if (def->limitBottom) gs->limitBottom = 1;
+        if (def->limitTop) limitTop = 1;
+        if (def->limitRight) limitRight = 1;
+        if (def->limitLeft) limitLeft = 1;
+        if (def->limitBottom) limitBottom = 1;
         Rect area;
         area.l = def->area.l;
         area.t = def->area.t;
@@ -49,16 +49,16 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
         if (((wrapX && w != 0x40) || (wrapY && h != 0x40)) && w != 0x80) middling = 0;
         Layer *layer;
         if (small) {
-            SmallLayer *l = new SmallLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
-            gs->AddLayer(l);
+            SmallLayer *l = new SmallLayer(&def->tint, def->z, tiles, level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            AddLayer(l);
             layer = l;
         } else if (middling) {
-            MidLayer *l = new MidLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
-            gs->AddLayer(l);
+            MidLayer *l = new MidLayer(&def->tint, def->z, tiles, level.Tilemap(i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            AddLayer(l);
             layer = l;
         } else {
-            BigLayer *l = new BigLayer(&def->tint, def->z, gs->tiles, gs->level.Tilemap(i), area, w, h, wrapX, wrapY, def->kind);
-            gs->AddLayer(l);
+            BigLayer *l = new BigLayer(&def->tint, def->z, tiles, level.Tilemap(i), area, w, h, wrapX, wrapY, def->kind);
+            AddLayer(l);
             layer = l;
         }
         layer->scrollX = def->scrollX;

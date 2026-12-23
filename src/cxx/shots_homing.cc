@@ -8,9 +8,7 @@
 #include "shot.hh"
 extern "C" {
 s32 csqrt(s32 v);
-s32 catan(s32 v);
 extern u8 atanTable[] asm("D_8009C01C"), sinTable[] asm("D_8009C09C");
-s32 CalculateVectorMagnitude(s16 x, s16 y);
 }
 #define Abs __builtin_abs
 extern "C" u8 VectorToAngle(s16 dx, s16 dy) {

@@ -55,29 +55,27 @@ struct LevelLists : GameState {
         }
     }
 };
-extern "C" {
-u8 CheckPointInBox(Entity *e, s16 x, s16 y);
-void UpdateCameraPositionSmooth(GameState *gs);
+extern "C" u8 CheckPointInBox(Entity *e, s16 x, s16 y);
 
-void SendMessageToPlayer(GameState *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
-    if (mask == 2 && gs->subject) {
-        gs->subject->Send(ev, arg, from);
+void GameState::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
+    if (mask == 2 && subject) {
+        subject->Send(ev, arg, from);
         return;
     }
-    for (SolidNode *n = gs->solids; n; n = n->next) n->item->Send(ev, arg, from);
+    for (SolidNode *n = solids; n; n = n->next) n->item->Send(ev, arg, from);
 }
-void SendMessageToPlayerVariant(LevelLists *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
+extern "C" void SendMessageToPlayerVariant(LevelLists *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && gs->subject) {
         gs->subject->Send(ev, arg, from);
         return;
     }
     for (TickNode *n = gs->ticking; n; n = n->next) n->item->Send(ev, arg, from);
 }
-u8 TestPointAgainstEntities(GameState *gs, s16 x, s16 y, u16 mask) {
-    if (mask == 2 && gs->subject) {
-        if (CheckPointInBox(gs->subject, x, y)) return 1;
+u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
+    if (mask == 2 && subject) {
+        if (CheckPointInBox(subject, x, y)) return 1;
     } else {
-        for (SolidNode *n = gs->solids; n; n = n->next) {
+        for (SolidNode *n = solids; n; n = n->next) {
             Entity *e = n->item;
             s32 hit = 0;
             if (e->mask & mask) hit = CheckPointInBox(e, x, y) != 0;
@@ -86,24 +84,24 @@ u8 TestPointAgainstEntities(GameState *gs, s16 x, s16 y, u16 mask) {
     }
     return 0;
 }
-void EntityTickLoopWithCamera(LevelLists *gs) {
+extern "C" void EntityTickLoopWithCamera(LevelLists *gs) {
     TickNode *n = gs->ticking;
     u8 moved = 0;
     while (n) {
         EntityBase *e = n->item;
         if (!moved && e->allocSize >= 2000) {
-            UpdateCameraPositionSmooth(gs);
+            gs->MoveCamera();
             moved = 1;
         }
         if (e->tick) (e->*e->tick)();
         n = n->next;
         gs->World::ProcessRemoval();
     }
-    if (!moved) UpdateCameraPositionSmooth(gs);
+    if (!moved) gs->MoveCamera();
     if (gs->shake) gs->shake--;
     gs->frame++;
 }
-void CleanupDeadEntities(LevelLists *gs) {
+extern "C" void CleanupDeadEntities(LevelLists *gs) {
     DefNode *before = 0;
     DefNode *n = gs->defs;
     while (n) {
@@ -121,7 +119,7 @@ void CleanupDeadEntities(LevelLists *gs) {
         }
     }
 }
-void LoadEntitiesFromAsset501(LevelLists *gs) {
+extern "C" void LoadEntitiesFromAsset501(LevelLists *gs) {
     if (gs->defs) {
         do {
         DefNode *n = gs->defs;
@@ -144,7 +142,7 @@ void LoadEntitiesFromAsset501(LevelLists *gs) {
         }
     }
 }
-void AddPreInitEntitiesToList(LevelLists *gs) {
+extern "C" void AddPreInitEntitiesToList(LevelLists *gs) {
     PaletteMotion *motion = gs->level.PaletteAnims();
     if (motion) {
         for (s16 i = 0; i < gs->paletteCount; i++) {
@@ -153,21 +151,21 @@ void AddPreInitEntitiesToList(LevelLists *gs) {
         }
     }
 }
-void InitTileAttributeState(GameState *gs) {
-    if (gs->level.HasTileKinds()) {
-        Point at = gs->level.TileKindsAt();
-        Point size = gs->level.TileKindsSize();
+void GameState::LoadTileKinds() {
+    if (level.HasTileKinds()) {
+        Point at = level.TileKindsAt();
+        Point size = level.TileKindsSize();
         VramRect r;
         r.x = at.x;
         r.y = at.y;
         r.w = size.x;
         r.h = size.y;
-        gs->SetAttributes(gs->level.TileKinds(), r);
-    } else gs->attributes = 0;
+        SetAttributes(level.TileKinds(), r);
+    } else attributes = 0;
 }
-u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *kind, s32 *arg) {
-    Zone *z = gs->zones;
-    for (u16 i = 0; i < gs->zoneCount; z++, i++) {
+u8 GameState::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
+    Zone *z = zones;
+    for (u16 i = 0; i < zoneCount; z++, i++) {
         if (x >= z->area.l && x < z->area.r && y >= z->area.t && y < z->area.b) {
             *kind = z->kind;
             *arg = z->arg;
@@ -176,7 +174,7 @@ u8 CheckTriggerZoneCollision(GameState *gs, s16 x, s16 y, u32 *kind, s32 *arg) {
     }
     return 0;
 }
-void CleanupRespawnEntities(LevelLists *gs) {
+extern "C" void CleanupRespawnEntities(LevelLists *gs) {
     TickNode *n = gs->ticking;
 again:
     if (n) {
@@ -197,12 +195,12 @@ again:
         } while (d);
     }
 }
-void SpawnEntitiesAlternateSystem(GameState *gs) {
-    u32 odd = gs->frame & 1;
-    PathDef *d = gs->paths + odd;
-    for (u16 i = odd; i < gs->pathCount; d += 2, i += 2) {
-    u32 sx = (u32)(gs->camX * d->parallaxX) >> 16;
-    u32 sy = (u32)(gs->camY * d->parallaxY) >> 16;
+void GameState::MakePathEntities() {
+    u32 odd = frame & 1;
+    PathDef *d = paths + odd;
+    for (u16 i = odd; i < pathCount; d += 2, i += 2) {
+    u32 sx = (u32)(camX * d->parallaxX) >> 16;
+    u32 sy = (u32)(camY * d->parallaxY) >> 16;
     s16 w = SCREEN->w, h = SCREEN->h;
     Rect r;
         Rect spare;
@@ -211,38 +209,37 @@ void SpawnEntitiesAlternateSystem(GameState *gs) {
     r.r = w + sx + 16;
     r.b = h + sy + 16;
         if (d->area.l < r.r && r.l < d->area.r && !d->shown && d->area.t < r.b && r.t < d->area.b) {
-            gs->Add(new PathEntity(d));
+            Add(new PathEntity(d));
             d->shown = 1;
         }
     }
 }
-}
 
 /* Each animated tile gets its picture from one hidden sprite. */
 static inline void GetUV(SpriteContext *c, u8 *u, u8 *v) { *u = c->texU; *v = c->texV; }
-extern "C" void InitAnimatedTileEntities(GameState *gs) {
+void GameState::MakeMovingTiles() {
     Entity *maker = 0;
     SpriteContext *c = 0;
     u8 across;
-    u8 *flags = gs->level.TileFlags();
-    for (s16 i = 1; i < gs->tileCount; i++) {
+    u8 *flags = level.TileFlags();
+    for (s16 i = 1; i < tileCount; i++) {
         if (flags[i - 1] & 4) {
-            u32 n = gs->level.MovingTile(i) - 1;
+            u32 n = level.MovingTile(i) - 1;
             if (!maker) {
                 maker = new HiddenActor;
-                gs->Add(maker);
+                Add(maker);
                 c = maker->ctx;
                 across = (u32)(c->width + 15) >> 4;
             }
             u32 row = n / across;
             u32 col = n % across;
-            gs->tiles[i].tpage = c->tpage;
-            gs->tiles[i].clut = c->clutUsed;
+            tiles[i].tpage = c->tpage;
+            tiles[i].clut = c->clutUsed;
             TexturePlace at;
             GetUV(c, &at.u, &at.v);
-            gs->tiles[i].u = at.u + col * 16;
-            gs->tiles[i].v = at.v + row * 16;
-            gs->tiles[i].semi = 1;
+            tiles[i].u = at.u + col * 16;
+            tiles[i].v = at.v + row * 16;
+            tiles[i].semi = 1;
         }
     }
 }

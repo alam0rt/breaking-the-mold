@@ -4,16 +4,12 @@
 #include "game.hh"
 extern "C" {
 extern u8 D_8009D5F8[];
-void LoadBLBHeader(GameState *gs);
-void InitializeAndLoadLevel(GameState *gs, u8 level);
 void RemapEntityTypesForLevel(GameState *gs);
-void ClearAlternateEntitySpawnFlags(GameState *gs);
 void StartCDAudioForLevel(u8 level, u8 stage);
-void SpawnPlayerAndEntities(GameState *gs);
 }
 void GameState::Start(Pad *p) {
-    LoadBLBHeader(g_pGameState);
-    InitializeAndLoadLevel(this, 99);
+    g_pGameState->LoadHeader();
+    LoadLevel(99);
     u8 world = g_pGameState->level.Level();
     if (world) {
         g_pPlayerState->p00[0] = world;
@@ -31,7 +27,7 @@ void GameState::Start(Pad *p) {
     resumed = 0;
     resumeMode = 0;
     SetResumeTint(0x40, 0x40, 0x40);
-    pool = 0;
+    polygons = 0;
     pad = p;
     resumeSmall = 0;
     savedDefs = 0;
@@ -53,7 +49,7 @@ void GameState::Start(Pad *p) {
     RemapEntityTypesForLevel(this);
     paths = level.Paths();
     pathCount = level.PathCount();
-    ClearAlternateEntitySpawnFlags(this);
+    ForgetShownPaths();
     makers = (MakeFn *)D_8009D5F8;
     makerCount = 121;
     StartCDAudioForLevel(level.Level(), level.Stage());
@@ -68,5 +64,5 @@ void GameState::Start(Pad *p) {
         }
     }
     g_pPlayerState->secrets = level.Secrets();
-    SpawnPlayerAndEntities(this);
+    MakePlayer();
 }

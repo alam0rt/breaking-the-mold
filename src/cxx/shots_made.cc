@@ -49,7 +49,6 @@
 extern "C" {
 extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
 extern Point D_8009BC08[];
-u8 RemoveCheckpointEntityById(GameState *gs, Entity *e);
 }
 BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(D_8009BBC8, px, py) {
     allocSize = 0x38E;
@@ -174,7 +173,7 @@ void WillieShot::Tick() {
     bx1 = (box.r * baseScaleX) >> 16;
     by1 = (box.b * baseScaleY) >> 16;
     Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, EV_TAKE, 0);
-    if (hit && RemoveCheckpointEntityById(g_pGameState, hit)) g_pGameState->AddTicking(hit);
+    if (hit && g_pGameState->KeepTicking(hit)) g_pGameState->AddTicking(hit);
     if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new DeathTrail(this));
 }
 void WillieShot::WaitTick() {
@@ -247,7 +246,7 @@ void FallShot::Move() {
     yf = fy;
     u8 tile = EntityApplyMovementCallbacks(this, x, y);
     if (IsSolid(tile)) {
-        y = (y & 0xFFF0) - (GetSlopeHeightAtSubpixel(g_pGameState, tile, x) - 15);
+        y = (y & 0xFFF0) - (g_pGameState->SlopeHeight(tile, x) - 15);
         SetRender(0);
         PlayEntityPositionSound(this, FX_SKULL_BOMBER_STICK);
         SetEntitySpriteId(this, SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 1);
@@ -267,7 +266,7 @@ FallingDrop::FallingDrop(s16 px, s16 py) : Entity(SPR_BOSS_KLOGG_DROP_GOOD, 0x3C
 void FallingDrop::Tick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) {
-        SendMessageToPlayer(g_pGameState, 4, 0x1019, 0, this);
+        g_pGameState->SendToSubject(4, 0x1019, 0, this);
         Remove(this);
     }
     if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove(this);

@@ -63,7 +63,6 @@
 #include "effects.hh"
 
 extern "C" {
-void FlushDepthBuckets(GameState *gs);
 u8 IsEntityOffScreenY(Placed *e);
 }
 
@@ -106,7 +105,7 @@ Ribbon::~Ribbon() {
     FreeFromHeap(g_pBlbHeapBase, quads[1], 0, 0);
 }
 RopeBack::RopeBack(s16 z) : PlainObject(z) { }
-extern "C" void FlushDepthBucketsGlobal(void) { FlushDepthBuckets(g_pGameState); }
+extern "C" void FlushDepthBucketsGlobal(void) { g_pGameState->DrawPolygons(); }
 
 PathEntity::~PathEntity() {
     if (back) {

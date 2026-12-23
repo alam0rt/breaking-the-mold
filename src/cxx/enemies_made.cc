@@ -57,7 +57,7 @@ void Enemy::Setup(SpawnDef *s) {
     TakeZoneColour();
 }
 void Enemy::DropFarAway() {
-    s32 far = !gone && !attacker && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
+    s32 far = !gone && !attacker && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         if (spawn) {
             spawn->flags &= ~1;
@@ -217,7 +217,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA,
     home.y = y;
     u16 path = s->group;
     if (path) {
-        GetEntitySpawnData(g_pGameState, path, &points, &count);
+        g_pGameState->SwitchMap(path, &points, &count);
         if (count) {
             Point at;
             along = 0;

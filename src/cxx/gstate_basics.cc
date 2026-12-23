@@ -10,67 +10,58 @@
 #include "screen.hh"
 
 GameState::GameState() { }
-extern "C" {
 extern u8 *textures asm("D_800A595C");
-void StopAllSPUVoices();
-void FntLoad(s32 x, s32 y);
-s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
-void SetDumpFnt(s32 stream);
-void RestoreCheckpointEntities(GameState *w);
-void FreeAllLayerRenderSlots(u8 *t);
-void CleanupDeadEntities(GameState *w);
-void ClearAlternateEntitySpawnFlags(GameState *w);
-void DecrementPlayerLives(PlayerState *s);
-void LoadBGColorFromTileHeader(GameState *w);
-void AddPreInitEntitiesToList(GameState *w);
-void InitAnimatedTileEntities(GameState *w);
-void InitLayersAndTileState(GameState *w);
-void SpawnPlayerAndEntities(GameState *w);
-u8 SetupAndStartLevel(GameState *w, s32 stage);
+extern "C" void StopAllSPUVoices();
+extern "C" void FntLoad(s32 x, s32 y);
+extern "C" s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
+extern "C" void SetDumpFnt(s32 stream);
+extern "C" void FreeAllLayerRenderSlots(u8 *t);
+extern "C" void CleanupDeadEntities(GameState *w);
+extern "C" void DecrementPlayerLives(PlayerState *s);
+extern "C" void AddPreInitEntitiesToList(GameState *w);
 
-void RespawnAfterDeath(GameState *w) {
+void GameState::Respawn() {
     StopAllSPUVoices();
     ClearOrderingTables(g_pBlbHeapBase);
     DrawSync(0);
     SCREEN->SetBackground(0, 0, 0);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
-    w->newBackground = 1;
+    newBackground = 1;
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
-    if (w->worldFrozen) {
-        RestoreCheckpointEntities(w);
-        w->freezeWorld = 0;
+    if (worldFrozen) {
+        Unfreeze();
+        freezeWorld = 0;
     }
-    if (w->savedDefs) {
-        w->defs = w->savedDefs;
-        w->savedDefs = 0;
+    if (savedDefs) {
+        defs = savedDefs;
+        savedDefs = 0;
     }
-    g_pPlayerState->small = w->resumeSmall;
-    w->levelOver = 0;
-    w->quit = 0;
-    w->playerDead = 0;
-    w->deathShown = 0;
-    w->nextLevel = 0;
-    w->lead.x = 0;
-    w->lead.y = 0;
-    w->bouncing = 0;
-    w->frame = 0;
-    w->FreeLists();
+    g_pPlayerState->small = resumeSmall;
+    levelOver = 0;
+    quit = 0;
+    playerDead = 0;
+    deathShown = 0;
+    nextLevel = 0;
+    lead.x = 0;
+    lead.y = 0;
+    bouncing = 0;
+    frame = 0;
+    FreeLists();
     FreeAllLayerRenderSlots(textures);
-    CleanupDeadEntities(w);
-    ClearAlternateEntitySpawnFlags(w);
+    CleanupDeadEntities(this);
+    ForgetShownPaths();
     DecrementPlayerLives(g_pPlayerState);
-    LoadBGColorFromTileHeader(w);
-    AddPreInitEntitiesToList(w);
-    InitAnimatedTileEntities(w);
-    InitLayersAndTileState(w);
-    SpawnPlayerAndEntities(w);
+    LoadBackColour();
+    AddPreInitEntitiesToList(this);
+    MakeMovingTiles();
+    MakeLayers();
+    MakePlayer();
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
 }
-void StartLevelWithResetOrAdvance(GameState *w, u8 next) {
-    if (next) w->level.SeekLast();
-    else w->level.SeekLevel(0, 1, 0);
-    if (!SetupAndStartLevel(w, 99)) initPlayerState(g_pPlayerState);
-}
+void GameState::StartOver(u8 next) {
+    if (next) level.SeekLast();
+    else level.SeekLevel(0, 1, 0);
+    if (!StartLevel(99)) initPlayerState(g_pPlayerState);
 }

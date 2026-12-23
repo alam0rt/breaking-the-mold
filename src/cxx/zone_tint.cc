@@ -7,8 +7,8 @@ static inline void TakeZoneTint(Entity *e) {
     u32 zone;
     s32 value;
     u8 r, g, b;
-    if (CheckTriggerZoneCollision(g_pGameState, e->WorldX(), e->WorldY(), &zone, &value)) {
-        if (HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
+    if (g_pGameState->FindZone(e->WorldX(), e->WorldY(), &zone, &value)) {
+        if (g_pGameState->ZoneTint(zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
     }
 }
 extern "C" {

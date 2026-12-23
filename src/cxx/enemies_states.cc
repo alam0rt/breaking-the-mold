@@ -55,7 +55,6 @@ extern "C" {
 extern u32 jumpMonkeySprites[] asm("D_8009B4DC"), jumpMonkey2Sprites[] asm("D_8009B4EC");
 extern u32 walkSequenceA[] asm("D_8009B55C"), walkSequenceB[] asm("D_8009B57C"), walkSequenceC[] asm("D_8009B59C");
 extern u32 shootSequenceA[] asm("D_8009B5BC"), shootSequenceB[] asm("D_8009B5D4"), shootSequenceC[] asm("D_8009B5EC");
-void ApplyAnimationPositionOffsets(Entity *e);
 void SetAnimationLoopFrameIndex(Entity *e, s16 frame);
 void StartAnimationSequence(Entity *e, u32 *states, s16 count);
 u8 CheckEntityBehindCamera(Entity *e);

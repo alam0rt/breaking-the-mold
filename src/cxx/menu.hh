@@ -65,11 +65,11 @@ struct SliderButton : MenuButton {
         needle->y = points[*value].y;
     }
 };
-/* The background colour: a skull in one of five colours. */
-struct ColourButton : MenuButton {
+/* The button layout: a picture of one of five. */
+struct LayoutButton : MenuButton {
     u8 *value; Entity *picture;             /* 108, 10C */
-    ColourButton(s16 px, s16 py, u8 *setting);
-    ~ColourButton();
+    LayoutButton(s16 px, s16 py, u8 *setting);
+    ~LayoutButton();
     void Select() asm("MenuActivateSkullIconButton");
     void Deselect() asm("MenuDeactivateSkullIconButton");
     void Confirm(u8 start) asm("func_80075F24");
@@ -112,11 +112,11 @@ struct OptionsMenu : Entity {
     void Add(MenuButton *b);
     void Title() asm("InitMenuStage1");
     void Password() asm("InitMenuStage2");
-    void SoundMode() asm("InitMenuStage3");
-    void Options() asm("InitMenuStage4");
-    void SaveBackgroundColour() asm("UpdateBackgroundColorWrapper");
+    void Controls() asm("InitMenuStage3");
+    void Sound() asm("InitMenuStage4");
+    void SaveControls() asm("UpdateBackgroundColorWrapper");
     void ApplyAudio() asm("ApplyAudioSettings");
-    void UpdateBackground() asm("UpdateBackgroundColor");
+    void ApplyControls() asm("UpdateBackgroundColor");
     Pad *GetInput() asm("GetEndingEntityStateValue_80079f84");
     void Tick() asm("MenuTickCallback");
     void Countdown() asm("DemoCountdownCallback");

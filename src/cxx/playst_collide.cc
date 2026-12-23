@@ -29,19 +29,14 @@
 extern "C" {
 s16 PlayerApplyPositionWithCollision(Player *p, u8 tile, s16 x, s16 y);
 s32 CheckWallCollision(Player *p, u8 left);
-s32 CheckPlayerHitByEnemy(Player *p, Entity *from, s32 arg);
-void PlayerEnterShrinkZone(Player *p); void PlayerExitShrinkZone(Player *p);
-void SetCameraPositionDirect(GameState *gs, s32 x, s32 y);
 void FntPrint(char *fmt, ...);
 extern char fmtS[] asm("g_FntFmt_PercentS"), fmtPos[] asm("g_FntFmt_StagePos");
-extern u16 runButton asm("D_800A5970");
 }
 extern "C" {
 u8 IsEntityNearSoundTrigger(Entity *e, u8 tile, s16 px, s16 py, s16 at);
 s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
 void SpawnPlayerDeathEffect(Player *p, s32 big);
 Entity *CheckEntityPointCollisionWithOffsets(Entity *e, s32 mask, s32 ev, s32 arg);
-Entity *CheckPointCollisionAndNotify(GameState *gs, s16 x, s16 y, s32 mask, s32 ev, s32 arg, Entity *from);
 }
 
 /* Something that can be stood on. */
@@ -99,7 +94,7 @@ extern "C" void PlayerCallback_DebugCameraInput(Player *p) {
     else if (p->pInput->held & 0x2000) p->x += Unscale(step, p->PlainScaleX());
     if (p->pInput->held & 0x1000) p->y -= Unscale(step, p->PlainScaleY());
     else if (p->pInput->held & 0x4000) p->y += Unscale(step, p->PlainScaleY());
-    SetCameraPositionDirect(g_pGameState, 0, 0);
+    g_pGameState->PlaceCamera(0, 0);
     FntPrint(fmtS, g_pGameState->level.Id());
     FntPrint(fmtPos, g_pGameState->StageIndex(), p->WorldX() >> 4, p->WorldY() >> 4);
 }
@@ -398,7 +393,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
         Lift *on = (Lift *)CheckEntityPointCollisionWithOffsets(e, 8, EV_FIND_PLATFORM, 0);
         if (!on) {
             s32 px = e->ToWorldX(e->x + d);
-            on = (Lift *)CheckPointCollisionAndNotify(g_pGameState, px, e->WorldY(), 8, EV_FIND_PLATFORM, 0, e);
+            on = (Lift *)g_pGameState->SendAt(px, e->WorldY(), 8, EV_FIND_PLATFORM, 0, e);
         }
         if (on) {
             s32 speed = on->speed;

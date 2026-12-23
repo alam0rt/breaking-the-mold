@@ -10,9 +10,6 @@
 #include "asset_names.hh"
 #include "events.hh"
 #include "platform.hh"
-extern "C" {
-Point SetEntitySpawnData(GameState *gs, u16 path);
-}
 static inline s32 PlainEvent(Platform *e, u16 ev) {
     s32 result = 0;
     if (ev == EV_FIND_PLATFORM) result = (s32)e;
@@ -23,7 +20,7 @@ static inline s32 PlatformEvent(Platform *e, u16 ev, s32 arg) {
     if (ev != EV_ANIM_CUE) result = PlainEvent(e, ev);
     else {
         if (!e->beam && !e->frame && arg != 0x1084280 && e->path) {
-            Point at = SetEntitySpawnData(g_pGameState, e->path);
+            Point at = g_pGameState->SwitchMapAt(e->path);
             if (at.x || at.y) {
                 at.x += e->home.x;
                 at.y += e->home.y;
@@ -41,7 +38,7 @@ s32 StepPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = PlatformEvent(this, ev, arg);
     switch (ev) {
     case EV_RIDER_ON:
-        if (spawn->channel) SendMessageToPlayer(g_pGameState, 8, EV_SWITCH_ON, spawn->channel, this);
+        if (spawn->channel) g_pGameState->SendToSubject(8, EV_SWITCH_ON, spawn->channel, this);
         SetRender((TickFn)&StepPlatform::Move);
         SetTick((TickFn)&StepPlatform::MoveTick);
         rider = from;

@@ -3,32 +3,30 @@
  */
 #include "game.hh"
 #include "screen.hh"
-extern "C" {
-GameState *g_pGameState = 0;
+extern "C" GameState *g_pGameState = 0;
 extern u32 magicCopy asm("D_801FC400");
-void InitSPUDefaults();
-u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
-u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
-void InitLevelDataContext(LevelData *level, void *header, u8 (*read)(u32, u32));
-void SetSpriteTables(void *a, LevelData *level);
-void LoadBLBHeader(GameState *gs) {
+extern "C" void InitSPUDefaults();
+extern "C" u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
+extern "C" u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
+extern "C" void InitLevelDataContext(LevelData *level, void *header, u8 (*read)(u32, u32));
+extern "C" void SetSpriteTables(void *a, LevelData *level);
+void GameState::LoadHeader() {
     InitSPUDefaults();
-    g_pGameState = gs;
-    gs->paletteCount = 0;
-    gs->newBackground = 0;
-    gs->worldScale = 0x10000;
-    gs->defs = 0;
-    gs->tileCount = 0;
-    gs->tiles = 0;
-    gs->palettes = 0;
-    gs->look.x = 0;
-    gs->look.y = 0;
-    gs->magic = 0x1234567;
+    g_pGameState = this;
+    paletteCount = 0;
+    newBackground = 0;
+    worldScale = 0x10000;
+    defs = 0;
+    tileCount = 0;
+    tiles = 0;
+    palettes = 0;
+    look.x = 0;
+    look.y = 0;
+    magic = 0x1234567;
     magicCopy = 0x1234567;
-    gs->header = SCREEN->work;
-    gs->buffer = gs->header + 0x1000;
-    CdBLB_ReadSectors(0, 2, gs->header);
-    gs->level.Init((Header *)gs->header, BLB_ReadSectorsWrapper);
-    SetSpriteTables(0, &gs->level);
-}
+    header = SCREEN->work;
+    buffer = header + 0x1000;
+    CdBLB_ReadSectors(0, 2, header);
+    level.Init((Header *)header, BLB_ReadSectorsWrapper);
+    SetSpriteTables(0, &level);
 }

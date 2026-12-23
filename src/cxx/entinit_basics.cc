@@ -439,60 +439,57 @@ void EntityType095_SoundEmitterPanning_Init(World *w, SpawnDef *s) { w->AddTicki
 void EntityType008_KloggCatchableBall_Init(World *w, SpawnDef *s) { }
 }
 
-struct Prim { Prim *next; u8 p04[0x22]; u16 depth; };   /* a polygon; its page field is used for the depth */
-extern "C" {
 extern u8 *textures asm("D_800A595C");
 extern u32 levelSprites[] asm("D_8009DAB4");
 extern u8 slopes[][16] asm("D_8009D228");
-void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
-void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
+extern "C" void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
+extern "C" void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
 
-void LoadLevelSpriteAssets(World *w) {
+void World::LoadSprites() {
     LoadSpriteHashArrayToVRAM(textures, levelSprites);
-    if (w->level.Flags() & LEVEL_GLIDE) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
+    if (level.Flags() & LEVEL_GLIDE) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
-u8 SlopeHeight(World *w, u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
-u8 SlopeHeight(World *w, u32 tile, u32 x) { return slopes[tile & 0xFF][x & 15]; }
-void SetGameStateInput(GameState *gs, Pad *pad) {
-    gs->pad = pad;
-    if (gs->subject) {
-        LevelData *level = &gs->level;
+u8 World::SlopeHeight(u32 tile, u32 x) { return slopes[tile & 0xFF][x & 15]; }
+void GameState::SetPad(Pad *pad) {
+    this->pad = pad;
+    if (subject) {
+        LevelData *level = &this->level;
         /* A class of player for each; all have the pad in the same place. */
-        if (level->Flags() & LEVEL_FINN) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (level->Flags() & LEVEL_MENU) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (level->Flags() & LEVEL_RESULTS) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (level->Flags() & LEVEL_RUNN) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (level->Flags() & LEVEL_SOAR) ((Player *)gs->subject)->pInput = gs->pad;
-        else if (level->Flags() & LEVEL_GLIDE) ((Player *)gs->subject)->pInput = gs->pad;
-        else ((Player *)gs->subject)->pInput = gs->pad;
+        if (level->Flags() & LEVEL_FINN) ((Player *)subject)->pInput = this->pad;
+        else if (level->Flags() & LEVEL_MENU) ((Player *)subject)->pInput = this->pad;
+        else if (level->Flags() & LEVEL_RESULTS) ((Player *)subject)->pInput = this->pad;
+        else if (level->Flags() & LEVEL_RUNN) ((Player *)subject)->pInput = this->pad;
+        else if (level->Flags() & LEVEL_SOAR) ((Player *)subject)->pInput = this->pad;
+        else if (level->Flags() & LEVEL_GLIDE) ((Player *)subject)->pInput = this->pad;
+        else ((Player *)subject)->pInput = this->pad;
     }
-    if (gs->hud) ((Hud *)gs->hud)->pad = gs->pad;
+    if (hud) ((Hud *)hud)->pad = this->pad;
 }
-void ClearAlternateEntitySpawnFlags(GameState *gs) {
-    PathDef *p = gs->paths;
-    for (s16 i = 0; i < gs->pathCount; i++) {
+void GameState::ForgetShownPaths() {
+    PathDef *p = paths;
+    for (s16 i = 0; i < pathCount; i++) {
         p->shown = 0;
         p++;
     }
 }
 /* Polygons are sorted into 256 lists by depth, then drawn. */
-void AddToDepthBucket(GameState *w, Prim *p) {
-    s32 half = p->depth >> 1;
+void GameState::AddPolygon(PolyGT4 *p) {
+    s32 half = p->pad2 >> 1;              /* a field that the hardware ignores holds the depth */
     u16 n = half;
     if (half >= 256) n = 255;
-    if (((Prim **)w->pool)[n]) p->next = ((Prim **)w->pool)[n];
-    else p->next = 0;
-    ((Prim **)w->pool)[n] = p;
+    if (polygons[n]) p->tag = (u32)polygons[n];
+    else p->tag = 0;
+    polygons[n] = p;
 }
-void FlushDepthBuckets(GameState *w) {
-    Prim **list = (Prim **)w->pool;
+void GameState::DrawPolygons() {
+    PolyGT4 **list = polygons;
     for (s16 i = 0; i < 256; i++) {
-        Prim *first = *list;
+        PolyGT4 *first = *list;
         if (first) {
-            Prim *p = first;
+            PolyGT4 *p = first;
             while (p) {
-                Prim *next = p->next;
+                PolyGT4 *next = (PolyGT4 *)p->tag;
                 SetPolyGT4(p);
                 ADD(p);
                 p = next;
@@ -502,10 +499,9 @@ void FlushDepthBuckets(GameState *w) {
         list++;
     }
 }
-void ClearEntityPoolArray(GameState *w) { for (s16 i = 0; i < 256; i++) ((Prim **)w->pool)[i] = 0; }
-s32 IsNormalPlatformLevel(World *w) {
-    LevelData *level = &w->level;
+void GameState::ClearPolygons() { for (s16 i = 0; i < 256; i++) polygons[i] = 0; }
+s32 World::IsPlatformLevel() {
+    LevelData *level = &this->level;
     return !(level->Flags() & LEVEL_FINN) && !(level->Flags() & LEVEL_MENU) && !(level->Flags() & LEVEL_RESULTS)
         && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);
-}
 }

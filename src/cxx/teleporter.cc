@@ -22,7 +22,7 @@ TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y -
     size = g_pGameState->subject->baseScaleX;
     flashed = 0;
     faded = 0;
-    if (CheckTriggerZoneCollision(g_pGameState, WorldX(), WorldY() + 16, &zone, &value)) {
+    if (g_pGameState->FindZone(WorldX(), WorldY() + 16, &zone, &value)) {
         switch (zone) {
         case 0x2C: dark = 1; break;
         case 0x2E: red = 1; break;

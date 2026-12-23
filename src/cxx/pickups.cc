@@ -76,7 +76,7 @@ CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, D_8009B214, 0) {
     u8 t = EntityApplyMovementCallbacks(this, x, y + 2);
     if (t != 0 && t < 0x3C) {
         s16 wy = ToWorldY(y + 2);
-        y = Unscale((wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, t, WorldX()), scaleY);
+        y = Unscale((wy | 0xF) - g_pGameState->SlopeHeight(t, WorldX()), scaleY);
         if (scaleX == 0xC000 && ((y & 3) == 1 || (y & 3) == 2)) y++;
     }
     Point at = g_pGameState->spawnPoint;
