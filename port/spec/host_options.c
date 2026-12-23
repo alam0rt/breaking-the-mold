@@ -11,6 +11,7 @@
 
 #include "port_runtime.h"
 #include "host_options.h"
+#include "super.h"
 #include "view.h"
 
 #if defined(PORT_HAVE_SDL2)
@@ -24,6 +25,7 @@ HostOptions g_host_options = {
     0,      /* integer_scale */
     1,      /* vsync */
     1,      /* pause_unfocused */
+    0,      /* super */
     1,      /* films */
     100,    /* volume */
 };
@@ -40,6 +42,7 @@ static const struct {
     { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
+    { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
     { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
     { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },
 };
@@ -57,6 +60,15 @@ int port_view_forced(void) {
         if (width < VIEW_W) width = 0;
     }
     return width;
+}
+
+int super_wanted(void) {
+    static int forced = -1;
+    if (forced < 0) {
+        const char *env = getenv("PORT_SUPER");
+        forced = env && atoi(env);
+    }
+    return forced || g_host_options.super;
 }
 
 int host_options_scripted(void) {

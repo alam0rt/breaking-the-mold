@@ -251,6 +251,11 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     switch (key->keysym.sym) {
     case SDLK_q:      if (ctrl) s_quit = 1; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
+    case SDLK_F9:
+        g_host_options.super = !g_host_options.super;
+        host_options_changed();
+        port_log("Super Clay Boy %s", g_host_options.super ? "on" : "off");
+        break;
     case SDLK_F10:    port_window_toggle_wide(); s_redraw = 1; break;
     case SDLK_F11:    port_window_toggle_fullscreen(); break;
     case SDLK_F12:    port_gpu_request_screenshot(); s_redraw = 1; break;
