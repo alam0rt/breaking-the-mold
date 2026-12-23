@@ -52,7 +52,7 @@ void BigGrid_Fill(void *layer, u32 buf, s16 screen_x, s16 screen_y,
 /* Screen height in 16px tile rows (+1 partial row), from the GPU context's
  * screen height u16 at heap+0x2. */
 static s32 screen_tile_rows(void) {
-    return (((s32)*(u16 *)((u8 *)g_pBlbHeapBase + 2) << 16) >> 20) + 1;
+    return (((s32)*(u16 *)((u8 *)g_pScreen + 2) << 16) >> 20) + 1;
 }
 
 void *BigGrid_ctor(void *storage, void *colorTable, s16 tileSizeFlag,
@@ -116,10 +116,10 @@ void *BigGrid_ctor(void *storage, void *colorTable, s16 tileSizeFlag,
     hTiles = screen_tile_rows() & 0xFF;
     primCount = hTiles * 0x15;
 
-    *(u8 **)(c + 0x10) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x10, primCount, 0);
-    *(u8 **)(c + 0x14) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x10, primCount, 0);
-    *(u8 **)(c + 0x18) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 8, primCount, 0);
-    *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 8, primCount, 0);
+    *(u8 **)(c + 0x10) = AllocateFromHeap((u8 *)g_pScreen, 0x10, primCount, 0);
+    *(u8 **)(c + 0x14) = AllocateFromHeap((u8 *)g_pScreen, 0x10, primCount, 0);
+    *(u8 **)(c + 0x18) = AllocateFromHeap((u8 *)g_pScreen, 8, primCount, 0);
+    *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pScreen, 8, primCount, 0);
 
     /* pre-chain dr[0]->spr[0]->dr[1]->spr[1]->... per buffer */
     for (buf = 0; buf < 2; buf++) {
@@ -261,7 +261,7 @@ extern void AddPrim(void *ot, void *prim);
 extern void AddPrims(void *ot, void *head, void *tail);
 
 static u32 *port_gpu_ot(void) {
-    return *(u32 **)(*(u8 **)((u8 *)g_pBlbHeapBase + 0xA084) + 0x70);
+    return *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
 }
 
 /* Re-stamp the full 21 x screenH window for `buf` at the current scroll,
@@ -300,7 +300,7 @@ static void port_rts16_window(u8 *c, u32 buf) {
 
 void BigGrid_Queue(void *layer) {
     u8  *c = (u8 *)layer;
-    u32  buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
+    u32  buf = *(u8 *)((u8 *)g_pScreen + 0xA088);
     u32 *ot = port_gpu_ot();
     u16  ofs[2];
     u8  *offReset  = c + buf * 12 + 0x20;   /* embedded DR_OFFSET pair */
@@ -325,7 +325,7 @@ void BigGrid_ScrollX(void *layer) {
     if (c[0x0A] == 0) {                     /* active flag */
         return;
     }
-    buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
+    buf = *(u8 *)((u8 *)g_pScreen + 0xA088);
     cur = (s16)(-(s32)*(s16 *)(c + 0x00) >> 4);
     if (cur != *(s16 *)(c + 0x50 + buf * 4)) {
         port_rts16_window(c, buf);
@@ -340,7 +340,7 @@ void BigGrid_ScrollY(void *layer) {
     if (c[0x0A] == 0) {
         return;
     }
-    buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
+    buf = *(u8 *)((u8 *)g_pScreen + 0xA088);
     cur = (s16)(-(s32)*(s16 *)(c + 0x02) >> 4);
     if (cur != *(s16 *)(c + 0x52 + buf * 4)) {
         port_rts16_window(c, buf);

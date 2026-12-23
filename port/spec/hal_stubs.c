@@ -56,7 +56,6 @@
 #pragma weak SpuSetVoiceVolume
 #pragma weak SpuSetCommonCDVolume
 #pragma weak SpuVoiceRegisters
-#pragma weak SsUtReverbOn
 #pragma weak CdInit
 #pragma weak CdControl
 #pragma weak CdControlB
@@ -133,7 +132,6 @@ void   SpuSetCommonCDVolume(short l, short r) { (void)l;(void)r; STUB(SpuSetComm
 long   SpuVoiceRegisters(int rw, u_long voice, u_long attr, void *arg) { (void)rw;(void)voice;(void)attr;(void)arg; STUB(SpuVoiceRegisters); return 0; }
 
 /* ---- libsnd -------------------------------------------------------------- */
-void   SsUtReverbOn(void) { STUB(SsUtReverbOn); }
 
 /* ---- CD ------------------------------------------------------------------ */
 /* CdlLOC/CdlFILE are not in psyq_pc.h (gamecd.c owns its own typedefs), so the

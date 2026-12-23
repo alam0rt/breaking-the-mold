@@ -68,7 +68,7 @@ void PathEntity_MakeStrip(Entity *e) {
 
     if (kind == 0x00180104 || kind == 0x1498810C) {
         /* ---- rope variant ---- */
-        c = AllocateFromHeap(g_pBlbHeapBase, 0x60, 1, 0);
+        c = AllocateFromHeap(g_pScreen, 0x60, 1, 0);
         SpriteContext_ctor_s16_s16_s16_u8(c, (s16)(recW + 1), (s16)roundedW, height, 1);
         c[0x5B] = (u8)((u32)lim < (u32)recW);
         *(void **)(c + 0x0C) = VT_ROPE_SEGMENTS;
@@ -82,16 +82,16 @@ void PathEntity_MakeStrip(Entity *e) {
         /* PC guard: the ROM relies on the MIPS divide trap here; a zero-length
          * segment list would divide by zero rather than fault usefully. */
         c[0x5A] = (u8)(segs != 0 ? roundedW / segs : 0);
-        *(u8 **)(c + 0x3C) = AllocateFromHeap(g_pBlbHeapBase, 0x34, (u32)segs, 0);
-        *(u8 **)(c + 0x40) = AllocateFromHeap(g_pBlbHeapBase, 0x34, (u32)segs, 0);
-        *(u8 **)(c + 0x48) = AllocateFromHeap(g_pBlbHeapBase, 0x02, (u32)segs, 0);
+        *(u8 **)(c + 0x3C) = AllocateFromHeap(g_pScreen, 0x34, (u32)segs, 0);
+        *(u8 **)(c + 0x40) = AllocateFromHeap(g_pScreen, 0x34, (u32)segs, 0);
+        *(u8 **)(c + 0x48) = AllocateFromHeap(g_pScreen, 0x02, (u32)segs, 0);
         c[0x5C] = 1;
         c[0x5D] = 0;
         e->spriteContext = c;
         c[0x5D] = (u8)(kind == 0x1498810C);
 
         {
-            u8 *companion = AllocateFromHeap(g_pBlbHeapBase, 0x10, 1, 0);
+            u8 *companion = AllocateFromHeap(g_pScreen, 0x10, 1, 0);
             rec = *(u8 **)(tail + 0x100);
             Drawable_ctor(companion, (u16)(*(u16 *)(rec + 0x1C) - 1));
             *(void **)(companion + 0x0C) = VT_DEPTH_FLUSH;
@@ -101,7 +101,7 @@ void PathEntity_MakeStrip(Entity *e) {
         }
     } else {
         /* ---- path variant ---- */
-        c = AllocateFromHeap(g_pBlbHeapBase, 0x5C, 1, 0);
+        c = AllocateFromHeap(g_pScreen, 0x5C, 1, 0);
         SpriteContext_ctor_s16_s16_s16_u8(c, (s16)(recW + 2), (s16)roundedW, height, 1);
         c[0x57] = (u8)((u32)lim < (u32)recW);
         *(void **)(c + 0x0C) = VT_PATH_SEGMENTS;
@@ -113,8 +113,8 @@ void PathEntity_MakeStrip(Entity *e) {
 
         segs = *(s16 *)(c + 0x54) - 1;
         c[0x56] = (u8)(segs != 0 ? roundedW / segs : 0);
-        *(u8 **)(c + 0x3C) = AllocateFromHeap(g_pBlbHeapBase, 0x34, (u32)segs, 0);
-        *(u8 **)(c + 0x40) = AllocateFromHeap(g_pBlbHeapBase, 0x34, (u32)segs, 0);
+        *(u8 **)(c + 0x3C) = AllocateFromHeap(g_pScreen, 0x34, (u32)segs, 0);
+        *(u8 **)(c + 0x40) = AllocateFromHeap(g_pScreen, 0x34, (u32)segs, 0);
         c[0x58] = 0;
         e->spriteContext = c;
         c[0x58] = (u8)(kind == 0x08148080);
@@ -126,6 +126,6 @@ void PathEntity_MakeStrip(Entity *e) {
     {
         s32 n = (s32)(s16)roundedW * height;
         *(s32 *)(tail + 0xD4) = n;
-        *(u8 **)(tail + 0xB0) = AllocateFromHeap(g_pBlbHeapBase, 1, (u32)n, 0);
+        *(u8 **)(tail + 0xB0) = AllocateFromHeap(g_pScreen, 1, (u32)n, 0);
     }
 }

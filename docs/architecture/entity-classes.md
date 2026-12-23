@@ -5,11 +5,11 @@ source in `src/cxx/`. Class and member names are ours.
 
 | Class | Vtable | Adds | Source |
 |---|---|---|---|
-| `EntityBase` | `g_EntityVtable_Destroyed` | tick and event callbacks, depth, collision mask, active flag (to 0x1C) | `entity_core.cc` |
-| `Placed : EntityBase` | `g_EntityVtable_PartialDestroy` | render and coordinate callbacks, position, scale, bounds, screen parallax (to 0x78) | `entity_core.cc` |
-| `Entity : Placed` | `g_EntityVtable_SpriteBase` | animated sprite, frame decoding, state callbacks (to 0x100) | `entity_core.cc`, `entity_anim.cc` |
-| `BigLayer`, `MidLayer`, `SmallLayer` : `EntityBase` | `g_EntityVtable_ResourceType1` to `3` | the three kinds of scrolling tile layer | `anim_layers.cc` |
-| `ScreenSprite : EntityBase` | `g_EntityVtable_ResourceType4` | an animated strip fixed to the screen or the level | `anim_layers.cc` |
+| `EntityBase` | `EntityBase_vtable` | tick and event callbacks, depth, collision mask, active flag (to 0x1C) | `entity_core.cc` |
+| `Placed : EntityBase` | `Placed_vtable` | render and coordinate callbacks, position, scale, bounds, screen parallax (to 0x78) | `entity_core.cc` |
+| `Entity : Placed` | `Entity_vtable` | animated sprite, frame decoding, state callbacks (to 0x100) | `entity_core.cc`, `entity_anim.cc` |
+| `BigLayer`, `MidLayer`, `SmallLayer` : `EntityBase` | `BigLayer_vtable` to `3` | the three kinds of scrolling tile layer | `anim_layers.cc` |
+| `ScreenSprite : EntityBase` | `ScreenSprite_vtable` | an animated strip fixed to the screen or the level | `anim_layers.cc` |
 
 Evidence for the order: each constructor stores the vtables of its bases in
 turn. `Placed_ctor` stores `Destroyed` then `PartialDestroy`, and the

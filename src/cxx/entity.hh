@@ -35,7 +35,7 @@ struct EntityBase {
     /* Defined after the destructor: gcc emits a local sized delete for it,
        but inlines the same operation into later derived destructors. */
     HEAP_NEW
-    void operator delete(void *p, u32) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+    void operator delete(void *p, u32) { FreeFromHeap(g_pScreen, p, 0, 0); }
 };
 static inline s16 Unscale(s16 v, s32 sc) { return (v << 16) / sc; }
 /* A level's palette, which may turn its colours round or fade between tints. */

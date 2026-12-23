@@ -126,7 +126,7 @@ m2c context still parses.
 
 `-G8` makes cc1 address any *known-size ≤ 8 byte* extern via `$gp`
 (`lw $x, %gp_rel(sym)($gp)`). Several original sites instead use absolute
-`lui/lw %hi/%lo` for sdata symbols — e.g. `g_pBlbHeapBase @ 0x800A5954`
+`lui/lw %hi/%lo` for sdata symbols — e.g. `g_pScreen @ 0x800A5954`
 in `func_80019F88`.
 
 **Workaround:** declare the symbol with unknown size to suppress the
@@ -1300,12 +1300,12 @@ sbss) BREAKS the build.** Tested: adding code to parse `.extern` and
 add small symbols to `sbss_entries` caused linker errors:
 
 ```
-relocation truncated to fit: R_MIPS_GPREL16 against `g_pBlbHeapBase'
+relocation truncated to fit: R_MIPS_GPREL16 against `g_pScreen'
 ```
 
-This occurs in `src/soar.c`/`src/finn.c` (formerly `vehicle.c`) where `g_pBlbHeapBase`
+This occurs in `src/soar.c`/`src/finn.c` (formerly `vehicle.c`) where `g_pScreen`
 (also `extern void *`, also size 4) is accessed. Even though
-`g_pBlbHeapBase` *is* in `.sdata` at `gp+0` (so the relocation should
+`g_pScreen` *is* in `.sdata` at `gp+0` (so the relocation should
 fit), the link fails — likely because the linker tracks small-data
 symbol attributes per-relocation-record and a GPREL16 reloc emitted
 against a symbol the linker doesn't believe is small-data fails the
@@ -1314,7 +1314,7 @@ check.
 In the ORIGINAL binary:
 - `g_pGameState` uses GP-rel for **exactly ONE** store in `World_LoadHeader`
   and `lui+lw` everywhere else
-- `g_pBlbHeapBase` uses `lui+lw` **everywhere** (no GP-rel)
+- `g_pScreen` uses `lui+lw` **everywhere** (no GP-rel)
 
 So ASPSX wasn't doing a blanket "size ≤ G_VALUE → always GP-rel" — it
 made per-instance decisions we don't fully understand. The most likely

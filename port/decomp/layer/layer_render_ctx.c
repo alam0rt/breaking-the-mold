@@ -18,7 +18,7 @@
  *   +0x28/+0x2C accum, +0x30/+0x32 speed, +0x3A/+0x3B reverse (all 0 here)
  *
  * Per-variant differences:
- *   Standard: final vtable g_EntityVtable_ResourceType1; sub-object alloc 0x84;
+ *   Standard: final vtable BigLayer_vtable; sub-object alloc 0x84;
  *             BigGrid_ctor; no sizeE arg (passes flagA?w:0/flagB?h:0);
  *             callback BigLayer_Scroll.
  *   Medium  : vtable ResourceType2; alloc 0x70; MidGrid_ctor (takes
@@ -45,15 +45,15 @@ extern void MidLayer_Scroll(void *ctx);
 extern void SmallLayer_Scroll(void *ctx);
 
 /* 0x20-byte entity vtables at fixed rodata addresses (weak-backed on PC). */
-extern u8 g_EntityVtable_Destroyed[]      asm("g_EntityVtable_Destroyed");
-extern u8 g_EntityVtable_ResourceType1[]  asm("g_EntityVtable_ResourceType1");
-extern u8 g_EntityVtable_ResourceType2[]  asm("g_EntityVtable_ResourceType2");
-extern u8 g_EntityVtable_ResourceType3[]  asm("g_EntityVtable_ResourceType3");
+extern u8 EntityBase_vtable[]      asm("EntityBase_vtable");
+extern u8 BigLayer_vtable[]  asm("BigLayer_vtable");
+extern u8 MidLayer_vtable[]  asm("MidLayer_vtable");
+extern u8 SmallLayer_vtable[]  asm("SmallLayer_vtable");
 
 /* Shared header init (the fields all three write identically before the
  * variant-specific sub-object setup). */
 static void layerCtxHeaderInit(u8 *c) {
-    *(void **)(c + 0x18) = g_EntityVtable_Destroyed;
+    *(void **)(c + 0x18) = EntityBase_vtable;
     *(u16 *)(c + 0x00) = 0;
     *(u16 *)(c + 0x02) = 0;
     *(s32 *)(c + 0x04) = 0;
@@ -88,14 +88,14 @@ void *BigLayer_ctor(void *storage, void *colorPtr, s16 tileId, s32 tileState,
 
     layerCtxHeaderInit(c);
     c[0x38] = flagA;
-    *(void **)(c + 0x18) = g_EntityVtable_ResourceType1;
+    *(void **)(c + 0x18) = BigLayer_vtable;
     *(u16 *)(c + 0x34) = w;
     *(u16 *)(c + 0x36) = h;
     c[0x39] = flagB;
     wrapW = flagA ? *(u16 *)(c + 0x34) : 0;
     wrapH = flagB ? *(u16 *)(c + 0x36) : 0;
 
-    sub = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x84, 1, 0);
+    sub = AllocateFromHeap((u8 *)g_pScreen, 0x84, 1, 0);
     sub = BigGrid_ctor(sub, colorPtr, tileId, tileState, tilemap,
                                     pos0, pos1, wrapW, wrapH, mode);
     layerCtxTail(c, sub, BigLayer_Scroll);
@@ -108,9 +108,9 @@ void *MidLayer_ctor(void *storage, void *colorPtr, s16 tileId, s32 tileState,
     void *sub;
 
     layerCtxHeaderInit(c);
-    *(void **)(c + 0x18) = g_EntityVtable_ResourceType2;
+    *(void **)(c + 0x18) = MidLayer_vtable;
 
-    sub = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x70, 1, 0);
+    sub = AllocateFromHeap((u8 *)g_pScreen, 0x70, 1, 0);
     sub = MidGrid_ctor(sub, colorPtr, tileId, tileState, tilemap,
                                 pos0, pos1, sizeE, flagA, flagB, mode);
     *(void **)(c + 0x1C) = sub;
@@ -139,14 +139,14 @@ void *SmallLayer_ctor(void *storage, void *colorPtr, s16 tileId, s32 tileState,
 
     layerCtxHeaderInit(c);
     c[0x38] = flagA;
-    *(void **)(c + 0x18) = g_EntityVtable_ResourceType3;
+    *(void **)(c + 0x18) = SmallLayer_vtable;
     *(u16 *)(c + 0x34) = w;
     *(u16 *)(c + 0x36) = h;
     c[0x39] = flagB;
     wrapW = flagA ? *(u16 *)(c + 0x34) : 0;
     wrapH = flagB ? *(u16 *)(c + 0x36) : 0;
 
-    sub = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x80, 1, 0);
+    sub = AllocateFromHeap((u8 *)g_pScreen, 0x80, 1, 0);
     sub = SmallGrid_ctor(sub, colorPtr, tileId, tileState, tilemap,
                                   pos0, pos1, sizeE, wrapW, wrapH, mode);
     layerCtxTail(c, sub, SmallLayer_Scroll);

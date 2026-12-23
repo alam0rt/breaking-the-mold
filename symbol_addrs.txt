@@ -157,10 +157,10 @@ gte_ApplyRotMatrix = 0x20000260; // size:0x1
 memset_entrypoint = 0x80010000; // size:0x68
 DecodeRLESpriteCore = 0x80010068; // size:0x2B4
 GpuDmaTransferCallback = 0x800127EC; // size:0x1
-GetFrameReadyFlag = 0x800131F0; // size:0xC
+ProgEnd = 0x800131F0; // size:0xC
 TriggerBufferSwapIfReady = 0x800131FC; // size:0x44
 Screen_Unused = 0x80013240; // size:0x8
-SsUtReverbOn = 0x80013248; // size:0x20
+Screen_UsePal = 0x80013248; // size:0x20
 Screen_Init = 0x80013268; // size:0x228
 ConditionalFreeMemory = 0x80013490; // size:0x28
 Screen_ClearLists = 0x800134B8; // size:0x48
@@ -764,10 +764,10 @@ MovieFrameDecodeCallback = 0x80039E5C; // size:0x140
 StubMovieStreamCallback = 0x80039F9C; // size:0x8
 DecodeNextMovieFrame = 0x80039FA4; // size:0x80
 GetNextStreamSector = 0x8003A024; // size:0x118
-DecodeStaticFrame = 0x8003A13C; // size:0x90
-WaitForDecodeBufferSync = 0x8003A1CC; // size:0x98
+DecodeFilmFrame = 0x8003A13C; // size:0x90
+WaitForPicture = 0x8003A1CC; // size:0x98
 SeekAndStartCDRead = 0x8003A264; // size:0x74
-SetMovieDisplayEnvironment = 0x8003A2D8; // size:0xBC
+BlankScreens = 0x8003A2D8; // size:0xBC
 LineSegmentIntersectsRect = 0x8003A394; // size:0x1F0
 Enemy_ctor_SpawnDef_u32 = 0x8003A584; // size:0x74
 Enemy_ctor_SpawnDef_u32s = 0x8003A5F8; // size:0x70
@@ -2462,27 +2462,27 @@ g_GameStateBase = 0x8009DC40; // type:GameState // Main game state structure
 D_80010344 = 0x80010344; // PrimObject vtable (INIT_TABLES)
 D_8001039C = 0x8001039C; // PrimObject base vtable (INIT_TABLES)
 
-// Named globals (sdata) - BLB heap base pointer and game state pointer
-g_pBlbHeapBase = 0x800A5954; // size:4
+// Named globals (sdata): the Screen, which also hands out memory, and the game
+g_pScreen = 0x800A5954; // size:4
 g_FrameReady = 0x800A595A;   // size:1  byte flag set by VSync, polled by TriggerBufferSwapIfReady
 g_SwapInFlight = 0x800A595B; // size:1  byte flag, nonzero while a buffer swap is queued
 g_pGameState = 0x800A5960; // size:4
 
 // Entity callback table base vtables (rodata in .text)
-g_EntityVtable_SpriteBase = 0x8001044C; // size:0x20
-g_EntityVtable_PartialDestroy = 0x8001046C; // size:0x20
-g_EntityVtable_Destroyed = 0x800104AC; // size:0x20
-g_EntityVtable_SimpleDestruct = 0x800104CC; // size:0x20
-g_EntityVtable_LevelDestroy = 0x800104EC; // size:0x20
-g_EntityVtable_ResourceType1 = 0x8001042C; // size:0x20
-g_EntityVtable_ResourceType2 = 0x8001040C; // size:0x20
+Entity_vtable = 0x8001044C; // size:0x20
+Placed_vtable = 0x8001046C; // size:0x20
+EntityBase_vtable = 0x800104AC; // size:0x20
+World_vtable = 0x800104CC; // size:0x20
+EntityBase_vtable_World = 0x800104EC; // size:0x20
+BigLayer_vtable = 0x8001042C; // size:0x20
+MidLayer_vtable = 0x8001040C; // size:0x20
 
 // Player-specific callback table (see PlayerCallbackTable in include/Game/entity.h).
 // Installed on Player.collisionVtable while the player is alive; swapped to
-// g_EntityVtable_Destroyed at death T+0 and restored at respawn T+2.
-g_PlayerCallbackTable = 0x80011804; // size:0x80
-g_EntityVtable_ResourceType3 = 0x800103EC; // size:0x20
-g_EntityVtable_ResourceType4 = 0x800103CC; // size:0x20
+// EntityBase_vtable at death T+0 and restored at respawn T+2.
+Player_vtable = 0x80011804; // size:0x80
+SmallLayer_vtable = 0x800103EC; // size:0x20
+ScreenSprite_vtable = 0x800103CC; // size:0x20
 
 // Debug-menu HUD globals & rodata (see docs/analysis/prototype-debug-prints.md §5)
 // Surviving FntPrint HUD; entry point ProcessDebugMenuInput @ 0x80082C10.

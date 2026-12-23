@@ -61,7 +61,7 @@ void World_LoadHeader(void *arg0) {
     *(s32 *)(gs + 0x12C) = 0x1234567;
 
     /* BLB header read buffer, stashed at heap+0xA650 by Screen_Init. */
-    buffer = *(u8 **)((u8 *)g_pBlbHeapBase + 0xA650);
+    buffer = *(u8 **)((u8 *)g_pScreen + 0xA650);
     D_801FC400 = 0x1234567;
     *(u8 **)(gs + 0x40) = buffer;
     *(u8 **)(gs + 0x3C) = buffer + 0x1000;

@@ -32,7 +32,7 @@
 
 #include <stdint.h>
 
-/* Scratch buffer returned by the GetFrameReadyFlag *function entry* (see below).
+/* Scratch buffer returned by the ProgEnd *function entry* (see below).
  * Screen_Init aligns it up and stores it at base+0xA650 as the BLB header
  * read destination (World_LoadHeader reads 0x1000 bytes into it, and the level
  * loader carves a ~1 MB sub-heap starting just after it -- see the Screen_SetMemory
@@ -78,7 +78,7 @@ static u8 *ctx_ot(void *base, u32 ctx_off) {
     return *(u8 **)((u8 *)base + ctx_off + GPU_OT_OFF);
 }
 
-/* GetFrameReadyFlag @ 0x800131F0 is a DUAL-ENTRY function:
+/* ProgEnd @ 0x800131F0 is a DUAL-ENTRY function:
  *   - entry (0x800131F0): returns &D_800AE3E0 -- a scratch BUFFER POINTER
  *     (`lui/addiu` of the symbol). This is what Screen_Init calls.
  *   - entry+0xC (0x800131FC): `lbu g_FrameReady` -- returns the frame-ready
@@ -86,7 +86,7 @@ static u8 *ctx_ot(void *base, u32 ctx_off) {
  *     reading g_FrameReady directly).
  * The gfx.c plate comment describes only the +0xC behaviour; the function ENTRY
  * returns the buffer pointer, so that is what this C definition returns. */
-u32 GetFrameReadyFlag(void) {
+u32 ProgEnd(void) {
     return (u32)(uintptr_t)port_psx2host(PSX_LEVEL_STAGING);
 }
 
@@ -104,7 +104,7 @@ void TriggerBufferSwapIfReady(void) {
     if (g_FrameReady && !g_SwapInFlight) {
         g_SwapInFlight = 1;
         g_FrameReady = 0;
-        Screen_Swap(g_pBlbHeapBase);
+        Screen_Swap(g_pScreen);
     }
 }
 
@@ -148,9 +148,9 @@ void Screen_Init(void *base) {
     u8 *ctx0 = b + GPU_CTX0_OFF;
     u8 *ctx1 = b + GPU_CTX1_OFF;
 
-    /* BLB-header read buffer: align the GetFrameReadyFlag scratch pointer up to
+    /* BLB-header read buffer: align the ProgEnd scratch pointer up to
      * 16 and stash it at base+0xA650 (World_LoadHeader reads it via gs+0x40). */
-    *(s32 *)(b + GG_BLBBUF_OFF) = (GetFrameReadyFlag() + 0xF) & ~0xF;
+    *(s32 *)(b + GG_BLBBUF_OFF) = (ProgEnd() + 0xF) & ~0xF;
 
     ResetGraph(0);
     SetGraphDebug(0);

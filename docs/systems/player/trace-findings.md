@@ -204,8 +204,8 @@ Captured with the dynarec-safe `scripts/struct_watcher.lua` (no breakpoints, GPU
 
 | Address | Symbol | State |
 |---|---|---|
-| `0x80011804` | `g_PlayerCallbackTable` | Alive |
-| `0x800104AC` | `g_EntityVtable_Destroyed` | Dead / mid-transition |
+| `0x80011804` | `Player_vtable` | Alive |
+| `0x800104AC` | `EntityBase_vtable` | Dead / mid-transition |
 
 Every observed death (frames 663, 4596) and bonus-room transition (frames 3021→3185) is bracketed by a vtable swap. **The vtable swap is a more reliable death signal than `PS.lives--`** because lives can also change at password-load time (frame 238 of this trace, when the engine writes 5 lives on top of the boot defaults).
 

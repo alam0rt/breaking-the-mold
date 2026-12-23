@@ -25,7 +25,7 @@ extern u8   D_80010384[] asm("D_80010384");
 
 void SpriteContext_dtor(void *resource, s32 flags) {
     u8 *r = (u8 *)resource;
-    u8 *heap = (u8 *)g_pBlbHeapBase;
+    u8 *heap = (u8 *)g_pScreen;
 
     *(void **)(r + 0x0C) = D_80010384;
 

@@ -80,7 +80,7 @@ void RotTrans(ShortVector *in, Vector *out, s32 *flag);
 /* Setting up, and the screen. */
 s32 ResetCallback();
 void ResetGraph(s32 mode);
-s32 GetFrameReadyFlag();
+s32 ProgEnd();
 s32 SetGraphDebug(s32 level);
 s32 SetVideoMode(s32 mode);
 void SetDispMask(s32 on);

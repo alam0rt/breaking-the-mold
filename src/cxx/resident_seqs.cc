@@ -26,7 +26,7 @@ void ResidentSeqs::Load(u32 id) {
         s->size = r.Size();
         s->blend = r.blend;
         u8 depth = 1;
-        if (g_pBlbHeapBase->TakePalette(&s->clut, 1)) s->clutId = GetClut(s->clut.x, s->clut.y);
+        if (g_pScreen->TakePalette(&s->clut, 1)) s->clutId = GetClut(s->clut.x, s->clut.y);
         else s->clutId = 0;
         VramRect to;
         if (depth == 0) {
@@ -39,7 +39,7 @@ void ResidentSeqs::Load(u32 id) {
             LoadClut(r.palette, s->clut.x, s->clut.y);
         }
         DrawSync(0);
-        ResidentFrame *p = (ResidentFrame *)AllocateFromHeap(g_pBlbHeapBase, sizeof(ResidentFrame), s->count, 0);
+        ResidentFrame *p = (ResidentFrame *)AllocateFromHeap(g_pScreen, sizeof(ResidentFrame), s->count, 0);
         s->frames = p;
         s32 even = ~1;
         for (s16 n = 0; n < s->count; p++, n++) {
@@ -48,7 +48,7 @@ void ResidentSeqs::Load(u32 id) {
             u16 w = f->box.r + 3;
             w &= 0xFFFC;
             s32 all = w;
-            p->owned = g_pBlbHeapBase->TakeTexture(&p->vram, depth, w, f->box.b);
+            p->owned = g_pScreen->TakeTexture(&p->vram, depth, w, f->box.b);
             if (p->owned) {
                 p->tpage = GetTPage(depth, 0, p->vram.X() & ~0x3F, p->vram.Y() & ~0xFF);
                 if (depth == 0) p->u = (p->vram.x & 0x3F) << 2;
@@ -57,7 +57,7 @@ void ResidentSeqs::Load(u32 id) {
                 p->v = p->vram.y;
                 s32 t = all << 16;
                 s32 wide = t >> 16;
-                u8 *buf = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, wide * f->box.b, 0);
+                u8 *buf = (u8 *)AllocateFromHeap(g_pScreen, 1, wide * f->box.b, 0);
                 memset_entrypoint(buf, (u16)(all * (u16)f->box.b), 0);
                 r.Draw(n, buf, wide, 0, 0);
                 to.x = p->vram.x;
@@ -73,7 +73,7 @@ void ResidentSeqs::Load(u32 id) {
                 if (buf) t = 0;
                 to.h = f->box.b;
                 LoadImage(&to, buf);
-                FreeFromHeap(g_pBlbHeapBase, buf, 0, 0);
+                FreeFromHeap(g_pScreen, buf, 0, 0);
                 DrawSync(0);
             }
         }
@@ -85,11 +85,11 @@ void ResidentSeqs::LoadList(u32 *ids) {
 }
 
 void ResidentSeqs::Free(u8 n) {
-    if (slots[n].clutId) g_pBlbHeapBase->FreePalette(&slots[n].clut);
+    if (slots[n].clutId) g_pScreen->FreePalette(&slots[n].clut);
     ResidentFrame *p = slots[n].frames;
     for (s16 i = 0; i < slots[n].count; i++, p++)
-        if (p->owned) g_pBlbHeapBase->FreeTexture(p->vram);
-    FreeFromHeap(g_pBlbHeapBase, slots[n].frames, 0, 0);
+        if (p->owned) g_pScreen->FreeTexture(p->vram);
+    FreeFromHeap(g_pScreen, slots[n].frames, 0, 0);
     slots[n].id = 0;
 }
 

@@ -34,17 +34,16 @@ char chosen[] = "> ", notChosen[] = "  ", newLine[] = "\n";
 extern char chosenCell[], notChosenCell[], newLineCell[], endingCell[];
 #endif
 extern "C" {
-void SsUtReverbOn(void *heap);
 void ProcessDebugMenuInput();
 }
 
 static inline void RunMode(GameState *gs) { if (gs->tick) (gs->*(gs->tick))(); }
 
 int main() {
-    SsUtReverbOn(g_pBlbHeapBase);
+    g_pScreen->UsePal();
     ResetCallback();
     LoadGameAssetLocations();
-    g_pBlbHeapBase->Init();
+    g_pScreen->Init();
     g_pGameState = &g_GameStateBase;
     PadInit(0);
     InitGeom();
@@ -78,7 +77,7 @@ int main() {
         }
         RunMode(g_pGameState);
         g_pGameState->PlaceEntities();
-        WaitForVBlankIfNeeded(g_pBlbHeapBase);
+        WaitForVBlankIfNeeded(g_pScreen);
         g_pGameState->Render();
         DrawSync(0);
         g_pGameState->Flush();
@@ -89,7 +88,7 @@ int main() {
         }
         ProcessDebugMenuInput();
         skip = 0;
-        FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+        FlushDebugFontAndEndFrame(g_pScreen);
     }
 }
 

@@ -157,7 +157,7 @@ HaloPickup::HaloPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 
 
 HaloPickup::~HaloPickup() {
     g_pGameState->RemoveDrawing(ring);
-    FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
+    FreeFromHeap(g_pScreen, ring, 0, 0);
 }
 static inline void EndRing(HaloPickup *e) {
     e->ring->visible = 0;
@@ -546,7 +546,7 @@ void PresentBall::Open() {
     s16 wy = TransformY(y);
     if (spawn->group == 0) g_pGameState->Add(new FiveClay(wx, wy));
     else {
-        SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
+        SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pScreen, 0x18, 1, 0);
         d->x = wx + 0x10;
         d->y = wy + 0x10;
         Rect *r = (Rect *)d;
@@ -571,7 +571,7 @@ s32 FiveClay::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev);
     if (ev == EV_ANIM_END) {
         for (s16 i = 0; i < 5; i++) {
-            SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
+            SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pScreen, 0x18, 1, 0);
             d->group = 0;
             d->x = fiveClayPlaces[i].x + WorldX();
             d->y = fiveClayPlaces[i].y + WorldY();

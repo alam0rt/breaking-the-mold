@@ -46,7 +46,7 @@ extern void *LevelData_TilePalettes(void *ldc, s32 arg);
 extern void *LevelData_TileFlags(void *ldc);
 
 /* Sprite-render-context vtable + callback (asm aliases / weak stub). */
-extern u8 g_EntityVtable_Destroyed[] asm("g_EntityVtable_Destroyed");
+extern u8 EntityBase_vtable[] asm("EntityBase_vtable");
 extern u8 D_8001048C[] asm("D_8001048C");
 extern void AnimatedPalette_Cycle(void);
 
@@ -54,14 +54,14 @@ extern void AnimatedPalette_Cycle(void);
  * Initialise a 0x3C-byte sprite render context and allocate its CLUT slot. */
 void *AnimatedPalette_ctor(void *arg0, s8 type) {
     u8 *c = (u8 *)arg0;
-    *(void **)(c + 0x18) = g_EntityVtable_Destroyed;
+    *(void **)(c + 0x18) = EntityBase_vtable;
     *(s16 *)(c + 0x00) = 0;  *(s16 *)(c + 0x02) = 0;  *(s32 *)(c + 0x04) = 0;
     *(u16 *)(c + 0x14) = 1;
     c[0x34] = (u8)type;
     *(s16 *)(c + 0x08) = 0;  *(s16 *)(c + 0x0A) = 0;
     *(s32 *)(c + 0x0C) = 0;  *(s16 *)(c + 0x10) = 0;  *(s16 *)(c + 0x12) = 0;
     *(void **)(c + 0x18) = D_8001048C;
-    Screen_TakePalette(g_pBlbHeapBase, c + 0x28, type & 0xFF);
+    Screen_TakePalette(g_pScreen, c + 0x28, type & 0xFF);
     *(u16 *)(c + 0x2C) = GetClut(*(u16 *)(c + 0x28), *(u16 *)(c + 0x2A));
     *(s32 *)(c + 0x1C) = 0;
     c[0x35] = 0; c[0x36] = 0xFF; c[0x37] = 0; c[0x38] = 1; c[0x39] = 0;
@@ -81,12 +81,12 @@ void AnimatedPalette_SetColours(void *arg0, void *data) {
     u8 type = c[0x34];
     if (type == 0) {
         if (*(u8 **)(c + 0x1C) == NULL) {
-            *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 2, 0x10, 0);
+            *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pScreen, 2, 0x10, 0);
         }
         memcpy(*(u8 **)(c + 0x1C), data, 0x20);   /* 0x10 shorts = 0x20 bytes */
     } else if (type == 1) {
         if (*(u8 **)(c + 0x1C) == NULL) {
-            *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 2, 0x100, 0);
+            *(u8 **)(c + 0x1C) = AllocateFromHeap((u8 *)g_pScreen, 2, 0x100, 0);
         }
         memcpy(*(u8 **)(c + 0x1C), data, 0x200);  /* 0x100 shorts = 0x200 bytes */
     }
@@ -103,7 +103,7 @@ void AnimatedPalette_SetColours(void *arg0, void *data) {
 void World_LoadTiles(void *arg0) {
     u8 *gs = (u8 *)arg0;
     u8 *ldc = gs + 0x84;
-    u8 *heap = (u8 *)g_pBlbHeapBase;
+    u8 *heap = (u8 *)g_pScreen;
     u16 tileCount = (u16)(LevelData_TileCount(ldc) + 1);
     u8  palCount;
     u8 *animData;

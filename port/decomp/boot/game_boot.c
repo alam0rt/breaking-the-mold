@@ -80,17 +80,17 @@ extern void *g_LayerRenderSlots asm("D_800A595C");    /* -> D_8009AE58       */
 /* PC-port link backing for the gfx.c sdata-island pointer initializers.
  * When the 0x800A5954 engine-globals island was migrated into src/gfx.c as
  * natural C, its pointer members took the ROM initializers &D_800907EC
- * (g_pBlbHeapBase), &D_8009B14C (g_pInputStateA) and &D_8009B160
+ * (g_pScreen), &D_8009B14C (g_pInputStateA) and &D_8009B160
  * (g_pInputStateB) -- PSX .bss/.data addresses that don't exist on PC. These
  * asm-aliased externs make gen_port_stubs.py emit weak zero backing so the
  * native link resolves; the live pointers are re-seeded at boot below
  * (input states -> s_inputStateA/s_inputStateB; heap base via Screen_Init). */
-extern u8    D_800907EC[] asm("D_800907EC");           /* g_pBlbHeapBase init */
+extern u8    D_800907EC[] asm("D_800907EC");           /* g_pScreen init */
 extern u8    D_8009B14C[] asm("D_8009B14C");           /* g_pInputStateA init */
 extern u8    D_8009B160[] asm("D_8009B160");           /* g_pInputStateB init */
 
 /* ---- boot/frame callees (HAL, matched C, or weak-stub-until-converted) ---- */
-extern void SsUtReverbOn(void);
+extern void Screen_UsePal(void);
 extern void ResetCallback(void);
 extern void LoadGameAssetLocations(void);
 extern void Screen_Init(void *base);
@@ -150,10 +150,10 @@ void port_game_boot_init(void) {
     void *gs;
     void *ctx;
 
-    SsUtReverbOn();
+    Screen_UsePal();
     ResetCallback();
     LoadGameAssetLocations();
-    Screen_Init(g_pBlbHeapBase);
+    Screen_Init(g_pScreen);
 
     g_pGameState = (GameState *)g_GameStateBase;
     /* PSX static-ctor equivalent: installs the GameState vtable (D_80012100)
@@ -264,7 +264,7 @@ void port_demo_prestart(void *arg0) {
 
     /* the "demo" overlay banner (sprite 0x28C080DF, z 0x7530, at 160/32) */
     {
-        u8 *e = AllocateFromHeap(g_pBlbHeapBase, 0x100, 1, 0);
+        u8 *e = AllocateFromHeap(g_pScreen, 0x100, 1, 0);
         u8 *prim;
         Entity_ctor_u32_s16_s16_s16_u8((Entity *)e, 0x28C080DF, 0x7530, 0xA0, 0x20, 0);
         *(u32 *)(e + 0x24) = 0xFFFF0000u;
@@ -345,7 +345,7 @@ void port_game_boot_frame(void) {
         }
     }
     World_PlaceEntities(gs);
-    WaitForVBlankIfNeeded(g_pBlbHeapBase);
+    WaitForVBlankIfNeeded(g_pScreen);
     World_Render(gs);
     DrawSync(0);
 
@@ -370,5 +370,5 @@ void port_game_boot_frame(void) {
     }
 
     ProcessDebugMenuInput();
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
 }

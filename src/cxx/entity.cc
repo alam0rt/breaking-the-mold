@@ -35,7 +35,7 @@ EntityBase::EntityBase(s16 z) {
 
 AnimatedPalette::AnimatedPalette(u8 d) : EntityBase(0) {
     depth = d;
-    g_pBlbHeapBase->TakePalette(&clut, depth);
+    g_pScreen->TakePalette(&clut, depth);
     clutId = GetClut(clut.x, clut.y);
     colours = 0;
     first = 0;
@@ -52,9 +52,9 @@ AnimatedPalette::AnimatedPalette(u8 d) : EntityBase(0) {
 }
 
 AnimatedPalette::~AnimatedPalette() {
-    g_pBlbHeapBase->FreePalette(&clut);
-    if (colours) FreeFromHeap(g_pBlbHeapBase, colours, 0, 0);
-    if (shown) FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
+    g_pScreen->FreePalette(&clut);
+    if (colours) FreeFromHeap(g_pScreen, colours, 0, 0);
+    if (shown) FreeFromHeap(g_pScreen, shown, 0, 0);
 }
 
 void AnimatedPalette::Cycle() {
@@ -119,10 +119,10 @@ void AnimatedPalette::Upload(u16 *c) {
 
 void AnimatedPalette::SetColours(void *src) {
     if (depth == 0) {
-        if (!colours) colours = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, 16, 0);
+        if (!colours) colours = (u16 *)AllocateFromHeap(g_pScreen, 2, 16, 0);
         *(Pal16 *)colours = *(Pal16 *)src;
     } else if (depth == 1) {
-        if (!colours) colours = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, 256, 0);
+        if (!colours) colours = (u16 *)AllocateFromHeap(g_pScreen, 2, 256, 0);
         *(Pal256 *)colours = *(Pal256 *)src;
     }
 }
@@ -149,7 +149,7 @@ void AnimatedPalette::StartTint(Tone *t, u16 n, u8 speed, u8 from, u8 to) {
         period = speed;
         timer = speed;
         SetTick((TickFn)&AnimatedPalette::Tint);
-        if (!shown) shown = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, 256, 0);
+        if (!shown) shown = (u16 *)AllocateFromHeap(g_pScreen, 2, 256, 0);
         *(Pal256 *)shown = *(Pal256 *)colours;
     }
 }
@@ -444,7 +444,7 @@ void Entity::ResetAnimation() {
     onExit = 0;
     pixels = 0;
     pixelBytes = 0;
-    unpacker = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
+    unpacker = (Unpacker *)AllocateFromHeap(g_pScreen, sizeof(Unpacker), 1, 0);
     aheadSprite = 0;
     aheadFrame = 0;
     decoding = 0;
@@ -454,13 +454,13 @@ void Entity::ResetAnimation() {
     cleared = 0;
 }
 Entity::~Entity() {
-    if (pixels) FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, unpacker, 4, 0);
+    if (pixels) FreeFromHeap(g_pScreen, pixels, 0, 0);
+    FreeFromHeap(g_pScreen, unpacker, 4, 0);
 }
 
 void Entity::AllocPixels() {
     pixelBytes = ctx->width * ctx->height;
-    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
+    pixels = AllocateFromHeap(g_pScreen, 1, pixelBytes, 0);
 }
 
 void Entity::Update() {
@@ -483,7 +483,7 @@ void Entity::MoveByFrame() {
 void Entity::MakeContextAndPixels(s16 z, s16 w, s16 h, u8 bits) {
     ctx = new SpriteContext(z, (u16)(w + 3) & 0xFFFC, h, bits);
     pixelBytes = ctx->width * ctx->height;
-    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
+    pixels = AllocateFromHeap(g_pScreen, 1, pixelBytes, 0);
 }
 
 void Entity::AllocOwn(s16 z, u32 id) {
@@ -492,7 +492,7 @@ void Entity::AllocOwn(s16 z, u32 id) {
     s16 h = sprite.Size().y;
     ctx = new SpriteContext(z, w, h, 1);
     pixelBytes = ctx->width * ctx->height;
-    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
+    pixels = AllocateFromHeap(g_pScreen, 1, pixelBytes, 0);
 }
 
 /* Sized for the largest of several sprites; the list ends with 0. */
@@ -509,7 +509,7 @@ void Entity::AllocForAll(s16 z, u32 *ids) {
     s16 ww = (u16)(w + 3) & 0xFFFC;
     ctx = new SpriteContext(z, ww, h, 1);
     pixelBytes = ctx->width * ctx->height;
-    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
+    pixels = AllocateFromHeap(g_pScreen, 1, pixelBytes, 0);
 }
 void Entity::AllocShared(s16 z) { ctx = new SpriteContext(z); }
 
@@ -1001,7 +1001,7 @@ ScreenSprite::ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen) : 
 }
 
 ScreenSprite::~ScreenSprite() {
-    if (ctx) FreeFromHeap(g_pBlbHeapBase, ctx, 0, 0);
+    if (ctx) FreeFromHeap(g_pScreen, ctx, 0, 0);
 }
 
 void ScreenSprite::Tick() {

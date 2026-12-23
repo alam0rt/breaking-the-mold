@@ -11,6 +11,18 @@ Ghidra project still use the old names.
 
 | Address | Old name | Name now |
 |---|---|---|
+| 0x800103CC | g_EntityVtable_ResourceType4 | ScreenSprite_vtable |
+| 0x800103EC | g_EntityVtable_ResourceType3 | SmallLayer_vtable |
+| 0x8001040C | g_EntityVtable_ResourceType2 | MidLayer_vtable |
+| 0x8001042C | g_EntityVtable_ResourceType1 | BigLayer_vtable |
+| 0x8001044C | g_EntityVtable_SpriteBase | Entity_vtable |
+| 0x8001046C | g_EntityVtable_PartialDestroy | Placed_vtable |
+| 0x800104AC | g_EntityVtable_Destroyed | EntityBase_vtable |
+| 0x800104CC | g_EntityVtable_SimpleDestruct | World_vtable |
+| 0x800104EC | g_EntityVtable_LevelDestroy | EntityBase_vtable_World |
+| 0x80011804 | g_PlayerCallbackTable | Player_vtable |
+| 0x800131F0 | GetFrameReadyFlag | ProgEnd |
+| 0x80013248 | SsUtReverbOn | Screen_UsePal |
 | 0x80013268 | InitGraphicsSystem | Screen_Init |
 | 0x800134B8 | ClearOrderingTables | Screen_ClearLists |
 | 0x80013554 | SwapBuffersAndClearOT | Screen_Swap |
@@ -651,6 +663,9 @@ Ghidra project still use the old names.
 | 0x80038970 | NopStub_80038970 | EntityBase_Place_Effects |
 | 0x80038978 | EntityDestroyCallback_Vt80010BC8 | EntityBase_dtor_Effects |
 | 0x800389AC | FreeEntityNoTeardown_800389ac | EntityBase_delete_Effects |
+| 0x8003A13C | DecodeStaticFrame | DecodeFilmFrame |
+| 0x8003A1CC | WaitForDecodeBufferSync | WaitForPicture |
+| 0x8003A2D8 | SetMovieDisplayEnvironment | BlankScreens |
 | 0x8003A584 | InitCollectibleEntityFromSpawn | Enemy_ctor_SpawnDef_u32 |
 | 0x8003A5F8 | CreateCollectibleFromSpawn | Enemy_Init |
 | 0x8003A5F8 | Enemy_Init | Enemy_ctor_SpawnDef_u32s |
@@ -1823,3 +1838,4 @@ Ghidra project still use the old names.
 | 0x80082880 | FreeSpecialEntity2120Memory | EntityBase_delete_Gamestate |
 | 0x80082EF0 | BLBEntityDestroyCallback_2758 | EntityBase_dtor_Main |
 | 0x80082F24 | FreeBLBMemory | EntityBase_delete_Main |
+| 0x800A5954 | g_pBlbHeapBase | g_pScreen |

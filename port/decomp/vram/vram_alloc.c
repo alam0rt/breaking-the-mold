@@ -12,7 +12,7 @@
  * as on hardware. This replaces the earlier simplified Screen_TakePalette +
  * minimal Screen_SetTexturePages bring-up stubs.
  *
- * Slot-table layout in the BLB heap (base = g_pBlbHeapBase / render context):
+ * Slot-table layout in the BLB heap (base = g_pScreen / render context):
  *   VRAM slab free-list: 0x58 six-byte records, record i at base + i*6:
  *     +0xA08C u16 mask        (per-row occupancy bitmap of the slab)
  *     +0xA08E u8  heightCap   (max contiguous free rows in the slab)

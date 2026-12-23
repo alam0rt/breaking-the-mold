@@ -2,7 +2,7 @@
  * port_heap.c  --  PSX-mirror RAM arena + boot-global setup (TARGET_PC)
  * =============================================================================
  * On PSX the early-init routine (`main_8008E6E0`, the gcc `__main` slot) points
- * the global `g_pBlbHeapBase` (0x800A5954) at the game's working-RAM region at
+ * the global `g_pScreen` (0x800A5954) at the game's working-RAM region at
  * 0x800907EC. Everything downstream -- the GPU context + double-buffered
  * draw/disp envs + ordering table (Screen_Init), the heap block
  * descriptors, the level/sprite buffers -- lives at fixed offsets from it
@@ -45,7 +45,7 @@
 #define ARENA_SLACK   (14u * 1024u * 1024u)    /* overrun headroom (unmirrored) */
 #define ARENA_TOTAL   (PSX_RAM_SIZE + ARENA_SLACK)
 
-/* PSX address g_pBlbHeapBase points at (start of the .data working region). */
+/* PSX address g_pScreen points at (start of the .data working region). */
 #define PSX_HEAP_OWNER 0x800907ECu
 
 static unsigned char *s_arena;      /* host address of PSX 0x80000000        */
@@ -89,11 +89,11 @@ int port_heap_init(void) {
         memset(s_arena, 0, ARENA_TOTAL);
     }
 
-    g_pBlbHeapBase = port_psx2host(PSX_HEAP_OWNER);
+    g_pScreen = port_psx2host(PSX_HEAP_OWNER);
     port_log("heap: PSX arena @ %p (%s, 2MB mirror + %uMB slack), "
-             "g_pBlbHeapBase = %p",
+             "g_pScreen = %p",
              (void *)s_arena, s_mirrored ? "MIRRORED at 0x80000000" : "offset",
-             ARENA_SLACK / (1024 * 1024), (void *)g_pBlbHeapBase);
+             ARENA_SLACK / (1024 * 1024), (void *)g_pScreen);
 
     /* Seed the arena with the PS-EXE image, exactly as the PS1 BIOS loads it
      * (t_addr/t_size from the header, payload at file +0x800). This is the
@@ -153,6 +153,6 @@ void port_heap_shutdown(void) {
         s_arena = NULL;
         s_mirrored = 0;
         s_arena_mmap = 0;
-        g_pBlbHeapBase = NULL;
+        g_pScreen = NULL;
     }
 }

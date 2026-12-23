@@ -78,6 +78,8 @@ extern char BigLayer_SetSpeedX[] __attribute__((weak));
 extern char BigLayer_SetSpeedY[] __attribute__((weak));
 extern char BigLayer_ctor[] __attribute__((weak));
 extern char BigLayer_dtor[] __attribute__((weak));
+extern char BigLayer_vtable[] __attribute__((weak));
+extern char BlankScreens[] __attribute__((weak));
 extern char BossBar_Tick[] __attribute__((weak));
 extern char BossBar_ctor[] __attribute__((weak));
 extern char BossBar_dtor[] __attribute__((weak));
@@ -476,9 +478,9 @@ extern char DecDCToutSync[] __attribute__((weak));
 extern char DecDCTvlc2[] __attribute__((weak));
 extern char DecDCTvlcBuild[] __attribute__((weak));
 extern char DecDCTvlcSize2[] __attribute__((weak));
+extern char DecodeFilmFrame[] __attribute__((weak));
 extern char DecodeNextMovieFrame[] __attribute__((weak));
 extern char DecodeRLESpriteCore[] __attribute__((weak));
-extern char DecodeStaticFrame[] __attribute__((weak));
 extern char Decoration_Tick[] __attribute__((weak));
 extern char Decoration_ctor[] __attribute__((weak));
 extern char Decoration_dtor[] __attribute__((weak));
@@ -643,6 +645,8 @@ extern char EntityBase_dtor_Runn[] __attribute__((weak));
 extern char EntityBase_dtor_Shots[] __attribute__((weak));
 extern char EntityBase_dtor_Soar[] __attribute__((weak));
 extern char EntityBase_dtor_World[] __attribute__((weak));
+extern char EntityBase_vtable[] __attribute__((weak));
+extern char EntityBase_vtable_World[] __attribute__((weak));
 extern char Entity_AllocForAll[] __attribute__((weak));
 extern char Entity_AllocOwn[] __attribute__((weak));
 extern char Entity_AllocPixels[] __attribute__((weak));
@@ -692,6 +696,7 @@ extern char Entity_ctor_s16[] __attribute__((weak));
 extern char Entity_ctor_u32_s16_s16_s16_u8[] __attribute__((weak));
 extern char Entity_ctor_u32s_s16_s16_s16[] __attribute__((weak));
 extern char Entity_dtor[] __attribute__((weak));
+extern char Entity_vtable[] __attribute__((weak));
 extern char ExitCriticalSection[] __attribute__((weak));
 extern char ExtraLife_Tick[] __attribute__((weak));
 extern char ExtraLife_ctor[] __attribute__((weak));
@@ -932,7 +937,6 @@ extern char GameState_dtor[] __attribute__((weak));
 extern char GetClut[] __attribute__((weak));
 extern char GetDispEnv[] __attribute__((weak));
 extern char GetDrawEnv[] __attribute__((weak));
-extern char GetFrameReadyFlag[] __attribute__((weak));
 extern char GetGraphDebug[] __attribute__((weak));
 extern char GetGraphType[] __attribute__((weak));
 extern char GetIntrMask[] __attribute__((weak));
@@ -1301,6 +1305,7 @@ extern char MidLayer_SetSpeedX[] __attribute__((weak));
 extern char MidLayer_SetSpeedY[] __attribute__((weak));
 extern char MidLayer_ctor[] __attribute__((weak));
 extern char MidLayer_dtor[] __attribute__((weak));
+extern char MidLayer_vtable[] __attribute__((weak));
 extern char MonkeyMage_Attack[] __attribute__((weak));
 extern char MonkeyMage_Beaten[] __attribute__((weak));
 extern char MonkeyMage_Dying[] __attribute__((weak));
@@ -1504,6 +1509,7 @@ extern char Placed_X[] __attribute__((weak));
 extern char Placed_Y[] __attribute__((weak));
 extern char Placed_ctor[] __attribute__((weak));
 extern char Placed_dtor[] __attribute__((weak));
+extern char Placed_vtable[] __attribute__((weak));
 extern char PlainShot_Move[] __attribute__((weak));
 extern char PlainShot_Tick[] __attribute__((weak));
 extern char PlainShot_ctor[] __attribute__((weak));
@@ -1728,6 +1734,7 @@ extern char Player_WalkOnPlatform[] __attribute__((weak));
 extern char Player_WallMove[] __attribute__((weak));
 extern char Player_ctor[] __attribute__((weak));
 extern char Player_dtor[] __attribute__((weak));
+extern char Player_vtable[] __attribute__((weak));
 extern char PokeMonkey_Idle[] __attribute__((weak));
 extern char PokeMonkey_Look[] __attribute__((weak));
 extern char PokeMonkey_OnLookEvent[] __attribute__((weak));
@@ -1749,6 +1756,7 @@ extern char PresentBall_ctor[] __attribute__((weak));
 extern char PresentBall_dtor[] __attribute__((weak));
 extern char ProcessCDStreamState[] __attribute__((weak));
 extern char ProcessDebugMenuInput[] __attribute__((weak));
+extern char ProgEnd[] __attribute__((weak));
 extern char PutDispEnv[] __attribute__((weak));
 extern char PutDrawEnv[] __attribute__((weak));
 extern char ReadInitPadFlag[] __attribute__((weak));
@@ -1969,6 +1977,7 @@ extern char ScreenSprite_Place[] __attribute__((weak));
 extern char ScreenSprite_Tick[] __attribute__((weak));
 extern char ScreenSprite_ctor[] __attribute__((weak));
 extern char ScreenSprite_dtor[] __attribute__((weak));
+extern char ScreenSprite_vtable[] __attribute__((weak));
 extern char Screen_ClearLists[] __attribute__((weak));
 extern char Screen_FillFree[] __attribute__((weak));
 extern char Screen_FillMemory[] __attribute__((weak));
@@ -1996,6 +2005,7 @@ extern char Screen_TakePalette[] __attribute__((weak));
 extern char Screen_TakeTexture[] __attribute__((weak));
 extern char Screen_TakeTile[] __attribute__((weak));
 extern char Screen_Unused[] __attribute__((weak));
+extern char Screen_UsePal[] __attribute__((weak));
 extern char Screen_WidestSlot[] __attribute__((weak));
 extern char SeekAndStartCDRead[] __attribute__((weak));
 extern char SendPAD[] __attribute__((weak));
@@ -2024,7 +2034,6 @@ extern char SetLineF4[] __attribute__((weak));
 extern char SetLineG2[] __attribute__((weak));
 extern char SetLineG3[] __attribute__((weak));
 extern char SetLineG4[] __attribute__((weak));
-extern char SetMovieDisplayEnvironment[] __attribute__((weak));
 extern char SetPatchPad[] __attribute__((weak));
 extern char SetPolyF3[] __attribute__((weak));
 extern char SetPolyF4[] __attribute__((weak));
@@ -2143,6 +2152,7 @@ extern char SmallLayer_SetSpeedX[] __attribute__((weak));
 extern char SmallLayer_SetSpeedY[] __attribute__((weak));
 extern char SmallLayer_ctor[] __attribute__((weak));
 extern char SmallLayer_dtor[] __attribute__((weak));
+extern char SmallLayer_vtable[] __attribute__((weak));
 extern char SmokeRing_Flush[] __attribute__((weak));
 extern char SmokeRing_Place[] __attribute__((weak));
 extern char SmokeRing_Tick[] __attribute__((weak));
@@ -2287,7 +2297,6 @@ extern char SpuStart[] __attribute__((weak));
 extern char Square0[] __attribute__((weak));
 extern char Square12[] __attribute__((weak));
 extern char SsUtReverbOff[] __attribute__((weak));
-extern char SsUtReverbOn[] __attribute__((weak));
 extern char StCdInterrupt[] __attribute__((weak));
 extern char StCdInterrupt2[] __attribute__((weak));
 extern char StClearRing[] __attribute__((weak));
@@ -2412,7 +2421,7 @@ extern char VSyncCallbacks[] __attribute__((weak));
 extern char VectorToAngle[] __attribute__((weak));
 extern char VectorToAngle2[] __attribute__((weak));
 extern char Volume_Set[] __attribute__((weak));
-extern char WaitForDecodeBufferSync[] __attribute__((weak));
+extern char WaitForPicture[] __attribute__((weak));
 extern char WaitForVBlankIfNeeded[] __attribute__((weak));
 extern char Walker_Blink[] __attribute__((weak));
 extern char Walker_Bob[] __attribute__((weak));
@@ -2545,6 +2554,7 @@ extern char World_TintG[] __attribute__((weak));
 extern char World_TintR[] __attribute__((weak));
 extern char World_ctor[] __attribute__((weak));
 extern char World_dtor[] __attribute__((weak));
+extern char World_vtable[] __attribute__((weak));
 extern char YellowBird_Tick[] __attribute__((weak));
 extern char YellowBird_ctor[] __attribute__((weak));
 extern char YellowBird_dtor[] __attribute__((weak));
@@ -2586,26 +2596,16 @@ extern char g_DebugMenuNewlineStr[] __attribute__((weak));
 extern char g_DebugMenuScrollTop[] __attribute__((weak));
 extern char g_DebugMenuSentinelStr[] __attribute__((weak));
 extern char g_DebugMenuSubLevelStrs[] __attribute__((weak));
-extern char g_EntityVtable_Destroyed[] __attribute__((weak));
-extern char g_EntityVtable_LevelDestroy[] __attribute__((weak));
-extern char g_EntityVtable_PartialDestroy[] __attribute__((weak));
-extern char g_EntityVtable_ResourceType1[] __attribute__((weak));
-extern char g_EntityVtable_ResourceType2[] __attribute__((weak));
-extern char g_EntityVtable_ResourceType3[] __attribute__((weak));
-extern char g_EntityVtable_ResourceType4[] __attribute__((weak));
-extern char g_EntityVtable_SimpleDestruct[] __attribute__((weak));
-extern char g_EntityVtable_SpriteBase[] __attribute__((weak));
 extern char g_FntFmt_PercentS[] __attribute__((weak));
 extern char g_FntFmt_StagePos[] __attribute__((weak));
 extern char g_FrameReady[] __attribute__((weak));
 extern char g_GameFlags[] __attribute__((weak));
 extern char g_GameStateBase[] __attribute__((weak));
-extern char g_PlayerCallbackTable[] __attribute__((weak));
 extern char g_SwapInFlight[] __attribute__((weak));
 extern char g_TotalMenuItems[] __attribute__((weak));
-extern char g_pBlbHeapBase[] __attribute__((weak));
 extern char g_pCurrentInputState[] __attribute__((weak));
 extern char g_pGameState[] __attribute__((weak));
+extern char g_pScreen[] __attribute__((weak));
 extern char get_alarm[] __attribute__((weak));
 extern char get_ce[] __attribute__((weak));
 extern char get_cs[] __attribute__((weak));
@@ -2742,6 +2742,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { BigLayer_SetSpeedY, 0x10u, 0x80020170u },
     { BigLayer_ctor, 0x1B4u, 0x8001ECC0u },
     { BigLayer_dtor, 0x78u, 0x8001EE74u },
+    { BigLayer_vtable, 0x20u, 0x8001042Cu },
+    { BlankScreens, 0xBCu, 0x8003A2D8u },
     { BossBar_Tick, 0x128u, 0x8004992Cu },
     { BossBar_ctor, 0x104u, 0x80049828u },
     { BossBar_dtor, 0x64u, 0x8004EE30u },
@@ -3140,9 +3142,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DecDCTvlc2, 0x33Cu, 0x8008E1F0u },
     { DecDCTvlcBuild, 0xB0u, 0x8008E550u },
     { DecDCTvlcSize2, 0x30u, 0x8008E1C0u },
+    { DecodeFilmFrame, 0x90u, 0x8003A13Cu },
     { DecodeNextMovieFrame, 0x80u, 0x80039FA4u },
     { DecodeRLESpriteCore, 0x2B4u, 0x80010068u },
-    { DecodeStaticFrame, 0x90u, 0x8003A13Cu },
     { Decoration_Tick, 0x128u, 0x80045750u },
     { Decoration_ctor, 0xD8u, 0x80045678u },
     { Decoration_dtor, 0x64u, 0x80045AA4u },
@@ -3307,6 +3309,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityBase_dtor_Shots, 0x34u, 0x8005572Cu },
     { EntityBase_dtor_Soar, 0x34u, 0x800732D4u },
     { EntityBase_dtor_World, 0x34u, 0x80025930u },
+    { EntityBase_vtable, 0x20u, 0x800104ACu },
+    { EntityBase_vtable_World, 0x20u, 0x800104ECu },
     { Entity_AllocForAll, 0x180u, 0x8001CEA4u },
     { Entity_AllocOwn, 0xF8u, 0x8001CDACu },
     { Entity_AllocPixels, 0x5Cu, 0x8001CB2Cu },
@@ -3356,6 +3360,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Entity_ctor_u32_s16_s16_s16_u8, 0x148u, 0x8001C720u },
     { Entity_ctor_u32s_s16_s16_s16, 0x118u, 0x8001C868u },
     { Entity_dtor, 0xCCu, 0x8001CA60u },
+    { Entity_vtable, 0x20u, 0x8001044Cu },
     { ExitCriticalSection, 0x10u, 0x80086720u },
     { ExtraLife_Tick, 0x8Cu, 0x8002E870u },
     { ExtraLife_ctor, 0xB4u, 0x8002E7BCu },
@@ -3596,7 +3601,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetClut, 0x18u, 0x80089720u },
     { GetDispEnv, 0x38u, 0x8008B00Cu },
     { GetDrawEnv, 0x38u, 0x8008AB2Cu },
-    { GetFrameReadyFlag, 0x10u, 0x800131F0u },
     { GetGraphDebug, 0x10u, 0x8008A190u },
     { GetGraphType, 0x10u, 0x8008A180u },
     { GetIntrMask, 0x18u, 0x80087F7Cu },
@@ -3965,6 +3969,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { MidLayer_SetSpeedY, 0x10u, 0x80020134u },
     { MidLayer_ctor, 0x1A0u, 0x8001F150u },
     { MidLayer_dtor, 0x78u, 0x8001F2F0u },
+    { MidLayer_vtable, 0x20u, 0x8001040Cu },
     { MonkeyMage_Attack, 0x114u, 0x80048E2Cu },
     { MonkeyMage_Beaten, 0x94u, 0x800496C8u },
     { MonkeyMage_Dying, 0x20Cu, 0x8004906Cu },
@@ -4168,6 +4173,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Placed_Y, 0x10u, 0x80020588u },
     { Placed_ctor, 0x118u, 0x8001A0C8u },
     { Placed_dtor, 0x8Cu, 0x8001A1E0u },
+    { Placed_vtable, 0x20u, 0x8001046Cu },
     { PlainShot_Move, 0x30u, 0x8004F8ACu },
     { PlainShot_Tick, 0x1A8u, 0x8004F704u },
     { PlainShot_ctor, 0x1E4u, 0x8004F520u },
@@ -4392,6 +4398,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Player_WallMove, 0x670u, 0x8006120Cu },
     { Player_ctor, 0x3CCu, 0x800596A4u },
     { Player_dtor, 0x70u, 0x80059B58u },
+    { Player_vtable, 0x80u, 0x80011804u },
     { PokeMonkey_Idle, 0xB0u, 0x8003F9ACu },
     { PokeMonkey_Look, 0xE4u, 0x8003FA5Cu },
     { PokeMonkey_OnLookEvent, 0x124u, 0x8003F888u },
@@ -4413,6 +4420,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PresentBall_dtor, 0x64u, 0x80030658u },
     { ProcessCDStreamState, 0x1A4u, 0x80038EF0u },
     { ProcessDebugMenuInput, 0x280u, 0x80082C10u },
+    { ProgEnd, 0x10u, 0x800131F0u },
     { PutDispEnv, 0xA8u, 0x8008AB64u },
     { PutDrawEnv, 0x104u, 0x8008A90Cu },
     { ReadInitPadFlag, 0x10u, 0x800876F4u },
@@ -4633,6 +4641,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ScreenSprite_Tick, 0x134u, 0x8001FB0Cu },
     { ScreenSprite_ctor, 0x144u, 0x8001F944u },
     { ScreenSprite_dtor, 0x84u, 0x8001FA88u },
+    { ScreenSprite_vtable, 0x20u, 0x800103CCu },
     { Screen_ClearLists, 0x48u, 0x800134B8u },
     { Screen_FillFree, 0x80u, 0x80014968u },
     { Screen_FillMemory, 0x40u, 0x80014928u },
@@ -4660,6 +4669,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Screen_TakeTexture, 0x1C0u, 0x800138F0u },
     { Screen_TakeTile, 0x12Cu, 0x80014278u },
     { Screen_Unused, 0x10u, 0x80013240u },
+    { Screen_UsePal, 0x20u, 0x80013248u },
     { Screen_WidestSlot, 0x70u, 0x800150C4u },
     { SeekAndStartCDRead, 0x74u, 0x8003A264u },
     { SendPAD, 0x28u, 0x80087B04u },
@@ -4688,7 +4698,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetLineG2, 0x14u, 0x80089A54u },
     { SetLineG3, 0x20u, 0x80089A88u },
     { SetLineG4, 0x20u, 0x80089AC8u },
-    { SetMovieDisplayEnvironment, 0xBCu, 0x8003A2D8u },
     { SetPatchPad, 0x80u, 0x800878A4u },
     { SetPolyF3, 0x14u, 0x80089914u },
     { SetPolyF4, 0x14u, 0x80089964u },
@@ -4807,6 +4816,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SmallLayer_SetSpeedY, 0x10u, 0x800200F8u },
     { SmallLayer_ctor, 0x1CCu, 0x8001F534u },
     { SmallLayer_dtor, 0x78u, 0x8001F700u },
+    { SmallLayer_vtable, 0x20u, 0x800103ECu },
     { SmokeRing_Flush, 0xACu, 0x80037418u },
     { SmokeRing_Place, 0x40u, 0x800373D8u },
     { SmokeRing_Tick, 0x30u, 0x800373A8u },
@@ -4951,7 +4961,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Square0, 0x28u, 0x8008D6B4u },
     { Square12, 0x28u, 0x8008D68Cu },
     { SsUtReverbOff, 0x20u, 0x8008E7FCu },
-    { SsUtReverbOn, 0x20u, 0x80013248u },
     { StCdInterrupt, 0x270u, 0x80086A80u },
     { StCdInterrupt2, 0x20u, 0x80086390u },
     { StClearRing, 0x60u, 0x8008662Cu },
@@ -5076,7 +5085,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { VectorToAngle, 0x114u, 0x8004F190u },
     { VectorToAngle2, 0x114u, 0x8004F3C4u },
     { Volume_Set, 0x210u, 0x8007C818u },
-    { WaitForDecodeBufferSync, 0x98u, 0x8003A1CCu },
+    { WaitForPicture, 0x98u, 0x8003A1CCu },
     { WaitForVBlankIfNeeded, 0x28u, 0x8001352Cu },
     { Walker_Blink, 0x94u, 0x8003C114u },
     { Walker_Bob, 0xC0u, 0x8003C1A8u },
@@ -5209,6 +5218,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { World_TintR, 0x10u, 0x800257B0u },
     { World_ctor, 0x44u, 0x8002086Cu },
     { World_dtor, 0xA8u, 0x80020974u },
+    { World_vtable, 0x20u, 0x800104CCu },
     { YellowBird_Tick, 0x114u, 0x8002DAC8u },
     { YellowBird_ctor, 0xA4u, 0x8002DA24u },
     { YellowBird_dtor, 0x64u, 0x80030B6Cu },
@@ -5250,26 +5260,16 @@ PortAddrMapEntry g_port_addrmap[] = {
     { g_DebugMenuScrollTop, 0x10u, 0x800A60B8u },
     { g_DebugMenuSentinelStr, 0x10u, 0x800A60A8u },
     { g_DebugMenuSubLevelStrs, 0x50u, 0x800A60C4u },
-    { g_EntityVtable_Destroyed, 0x20u, 0x800104ACu },
-    { g_EntityVtable_LevelDestroy, 0x20u, 0x800104ECu },
-    { g_EntityVtable_PartialDestroy, 0x20u, 0x8001046Cu },
-    { g_EntityVtable_ResourceType1, 0x20u, 0x8001042Cu },
-    { g_EntityVtable_ResourceType2, 0x20u, 0x8001040Cu },
-    { g_EntityVtable_ResourceType3, 0x20u, 0x800103ECu },
-    { g_EntityVtable_ResourceType4, 0x20u, 0x800103CCu },
-    { g_EntityVtable_SimpleDestruct, 0x20u, 0x800104CCu },
-    { g_EntityVtable_SpriteBase, 0x20u, 0x8001044Cu },
     { g_FntFmt_PercentS, 0x10u, 0x800A5EC8u },
     { g_FntFmt_StagePos, 0x10u, 0x80011774u },
     { g_FrameReady, 0x10u, 0x800A595Au },
     { g_GameFlags, 0x10u, 0x800A5958u },
     { g_GameStateBase, 0x1A0u, 0x8009DC40u },
-    { g_PlayerCallbackTable, 0x80u, 0x80011804u },
     { g_SwapInFlight, 0x10u, 0x800A595Bu },
     { g_TotalMenuItems, 0x10u, 0x800A60C0u },
-    { g_pBlbHeapBase, 0x10u, 0x800A5954u },
     { g_pCurrentInputState, 0x10u, 0x800A6120u },
     { g_pGameState, 0x10u, 0x800A5960u },
+    { g_pScreen, 0x10u, 0x800A5954u },
     { get_alarm, 0x15Cu, 0x8008CBF8u },
     { get_ce, 0x40u, 0x8008B7C8u },
     { get_cs, 0x40u, 0x8008B6FCu },

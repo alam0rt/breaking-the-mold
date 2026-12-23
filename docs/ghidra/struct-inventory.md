@@ -489,7 +489,7 @@ The `0x8009B1D8..0x8009B1F5` byte-by-byte cluster is the giveaway pattern: when 
 
 1. **Define `PlayerState` struct** (HIGH) — Apply at `0x8009B1D8`. Header `include/Game/player_state.h` does not exist yet. Trace `PlayerState_Reset @ 0x800260D0` to derive field layout.
 2. **Identify `0x800907EC` singleton** (HIGH) — Decompile callers; determine whether it's `g_MenuGameState`, `g_TilemapLayerScratch`, or a true `GameState` alias. Apply correct type & rename.
-3. **Identify `0x8009A870` render pointer** (MEDIUM) — Cross-check with `g_pBlbHeapBase + 0xa084` which `SpriteContext_Draw` uses as the "current primitive list" lookup. May be redundant.
+3. **Identify `0x8009A870` render pointer** (MEDIUM) — Cross-check with `g_pScreen + 0xa084` which `SpriteContext_Draw` uses as the "current primitive list" lookup. May be redundant.
 4. **Type known-named globals** (LOW, mechanical) — `g_GameFlags`, `g_DefaultBGColorR/G/B`, `g_SoundTableCount`, `g_SPUUploadBlockCount`, `g_DebugMenuCursor` — change from `undefined*` to proper int types (and add bitfield/enum where appropriate).
 5. **Sweep `null_FFFF0000h_*` clusters** (MEDIUM) — These are all FSM slot heads. Build a small inventory of subsystem mode tables and type each as a `[s32 marker; void* fn;]` pair (matches `mode_base_offset`/`mode_callback_ptr` in GameState).
 
@@ -512,13 +512,13 @@ After the survey, drilled into each high-xref item and applied types in Ghidra. 
 **Source-header gap:** `include/Game/player_state.h` does not exist. Should be created mirroring the Ghidra struct (existing `PlayerCallbackTable` in Ghidra is unrelated — that's the FSM dispatch table at `0x800A5D20`).
 
 #### 2. 0x800907EC mystery (784 xrefs) → g_BlbHeapBase
-**Status: RESOLVED.** This is **NOT** a struct — it's the base of the 86 KB **BLB heap / working RAM region** that begins at the start of `.data` (block `0x800907EC..0x800A5953`). The 784 xrefs were dereference-tracking artifacts: when Ghidra sees the pattern `lui $a0,0x800a; lw $a0,0x5954($a0)` (= load value at `0x800A5954` = the pointer `g_pBlbHeapBase`), it follows the pointer to `0x800907EC` and creates a PARAM ref there. Every `AllocateFromHeap(g_pBlbHeapBase, …)` callsite generates one — and the codebase has hundreds.
+**Status: RESOLVED.** This is **NOT** a struct — it's the base of the 86 KB **BLB heap / working RAM region** that begins at the start of `.data` (block `0x800907EC..0x800A5953`). The 784 xrefs were dereference-tracking artifacts: when Ghidra sees the pattern `lui $a0,0x800a; lw $a0,0x5954($a0)` (= load value at `0x800A5954` = the pointer `g_pScreen`), it follows the pointer to `0x800907EC` and creates a PARAM ref there. Every `AllocateFromHeap(g_pScreen, …)` callsite generates one — and the codebase has hundreds.
 
 **Memory map clarified:**
 | Range | Symbol | Type |
 |-------|--------|------|
 | `0x800907EC..0x800A5953` | `g_BlbHeapBase` (heap region itself, in `.data`) | 86 KB scratch RAM (initially all zeros, populated at boot) |
-| `0x800A5954..0x800A611F` | `.sdata` (GP-relative) — `g_pBlbHeapBase` is the FIRST sdata symbol (matches `gp_value: 0x800A5954` in splat YAML) | primitive globals |
+| `0x800A5954..0x800A611F` | `.sdata` (GP-relative) — `g_pScreen` is the FIRST sdata symbol (matches `gp_value: 0x800A5954` in splat YAML) | primitive globals |
 | `0x800A6120..0x800AD953` | `.sbss` | GP-relative BSS |
 | `0x800AD954..0x800AE397` | `.bss` | regular BSS |
 
@@ -565,7 +565,7 @@ Plus five more named via filtered scan:
 | `0x800A6120` | `g_pCurrentInputState` | `InputState *` |
 
 #### 5. Movie streaming state @ 0x800A5A1A..0x800A5A44
-**Status: RESOLVED.** Cluster of 7 undefined items (xrefs 7–18 each) — all read/written by `InitMovieStreamingBuffers`, `PlayMovieFromCD`, `PlayMovieFromBLBSectors`, `DecodeStaticFrame`, `DecodeNextMovieFrame`, `GetNextStreamSector`, `DisplayLoadingScreen`. Derived field layout from `InitMovieStreamingBuffers` decomp and applied types + names:
+**Status: RESOLVED.** Cluster of 7 undefined items (xrefs 7–18 each) — all read/written by `InitMovieStreamingBuffers`, `PlayMovieFromCD`, `PlayMovieFromBLBSectors`, `DecodeFilmFrame`, `DecodeNextMovieFrame`, `GetNextStreamSector`, `DisplayLoadingScreen`. Derived field layout from `InitMovieStreamingBuffers` decomp and applied types + names:
 
 | Addr | Name | Type | Meaning |
 |------|------|------|---------|
@@ -603,7 +603,7 @@ Many remaining `undefined*` items are PSY-Q library internals (LIBCD, LIBSPU, LI
 These would only become relevant if/when we port PSY-Q sources into the repo. Left as-is.
 
 ### Heap-internal dereference artifacts
-The remaining ~150 undefined4's at addresses in `0x80090000..0x800A5953` (the BLB heap) are dereferenced values from `g_pBlbHeapBase + offset` patterns. They are NOT separate globals — they are positions WITHIN the runtime heap struct. To type them properly we would need to define a `BlbHeap` mega-struct mapping all the known sub-regions (level data buffer, render context, primitive lists, etc.). That's a substantial project on its own; deferred until a unified `BlbHeap` definition is built. Examples that fall in this category and were intentionally NOT named individually:
+The remaining ~150 undefined4's at addresses in `0x80090000..0x800A5953` (the BLB heap) are dereferenced values from `g_pScreen + offset` patterns. They are NOT separate globals — they are positions WITHIN the runtime heap struct. To type them properly we would need to define a `BlbHeap` mega-struct mapping all the known sub-regions (level data buffer, render context, primitive lists, etc.). That's a substantial project on its own; deferred until a unified `BlbHeap` definition is built. Examples that fall in this category and were intentionally NOT named individually:
 
 - `0x8009A870` (47 xrefs) — render-context pointer at heap+0xA084
 - `0x800907EE` (46 xrefs) — `g_BlbHeapBase[1]` (second short of heap header)

@@ -42,12 +42,12 @@ void SeekAndStartCDRead(CdLoc *loc);
 void InitMovieDecoder(CdLoc *loc, void (*f)());
 void InitMovieStreamingBuffers(s16 height, u8 colour24, u8 second);
 void SetupMovieDisplay(s32 which);
-void SetMovieDisplayEnvironment();
+void BlankScreens();
 void MovieFrameDecodeCallback();
 s32 DecodeNextMovieFrame();
 u32 *GetNextStreamSector();
-u8 DecodeStaticFrame(u32 frame);
-void WaitForDecodeBufferSync();
+u8 DecodeFilmFrame(u32 frame);
+void WaitForPicture();
 
 u8 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
     DispEnv env;
@@ -82,7 +82,7 @@ u8 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
             if (at > lastFrame || at <= 0) loc = file.pos;
             SeekAndStartCDRead(&loc);
         }
-        WaitForDecodeBufferSync();
+        WaitForPicture();
         VSync(0);
         SetDefDispEnv(&env, 0, screen == 0 ? 0xF0 : 0, 0x1E0, 0x100);
         env.disp.w = env.disp.w * 2 / 3;
@@ -156,13 +156,13 @@ u8 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
     DecDCToutCallback(MovieFrameDecodeCallback);
     s32 frame = 1;
     DecDCTvlcBuild(work);
-    DecodeStaticFrame(0);
+    DecodeFilmFrame(0);
     finished = 0;
     while (!finished) {
         DecDCTin(codes[codeBuffer], 3);
         DecDCTout(slices[sliceBuffer], slice.w * slice.h / 2);
-        if (!DecodeStaticFrame(frame++)) finished = 1;
-        WaitForDecodeBufferSync();
+        if (!DecodeFilmFrame(frame++)) finished = 1;
+        WaitForPicture();
         if (!first) {
             s32 i = 0;
             for (;;) {
@@ -258,7 +258,7 @@ u8 DisplayLoadingScreen(u16 sector, u16 count, u8 *memory, u16 least, u16 most) 
         DecDCTvlc2(work + 0x67000, codes[codeBuffer], work);
         DecDCTin(codes[codeBuffer], 2);
         DecDCTout(slices[sliceBuffer], slice.w * slice.h / 2);
-        WaitForDecodeBufferSync();
+        WaitForPicture();
         VSync(0);
         SetDefDispEnv(&env, 0, screen == 0 ? 0x100 : 0, 0x140, 0x100);
         env.screen.x = 0;
@@ -295,7 +295,7 @@ u8 DisplayLoadingScreen(u16 sector, u16 count, u8 *memory, u16 least, u16 most) 
 
 void SetupMovieDisplay(s32 which) {
     DispEnv env;
-    SetMovieDisplayEnvironment();
+    BlankScreens();
     SetDefDispEnv(&env, 0, which == 0 ? 0x100 : 0, 0x1E0, 0x100);
     env.disp.w = env.disp.w * 2 / 3;
     env.screen.x = 0;
@@ -396,7 +396,7 @@ u32 *GetNextStreamSector() {
     return addr;
 }
 
-u8 DecodeStaticFrame(u32 frame) {
+u8 DecodeFilmFrame(u32 frame) {
     if (frame >= work[0x67000]) return 0;
     {
         FilmFrame *f = (FilmFrame *)(work + (frame * 12 + 0x67004));
@@ -406,7 +406,7 @@ u8 DecodeStaticFrame(u32 frame) {
     }
 }
 
-void WaitForDecodeBufferSync() {
+void WaitForPicture() {
     volatile u32 patience = 0x800000;
     while (!pictureDone) {
         if (--patience == 0) {
@@ -428,7 +428,7 @@ void SeekAndStartCDRead(CdLoc *at) {
     } while (!CdRead2(0x1E0));
 }
 
-void SetMovieDisplayEnvironment() {
+void BlankScreens() {
     DispEnv env;
     SonyRect r;
     VSync(0);

@@ -25,8 +25,8 @@ extern void AddPrims(void *ot, void *head, void *tail);
 
 void SmallGrid_Draw(void *layer) {
     u8  *c = (u8 *)layer;
-    u32  buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
-    u32 *ot = *(u32 **)(*(u8 **)((u8 *)g_pBlbHeapBase + 0xA084) + 0x70);
+    u32  buf = *(u8 *)((u8 *)g_pScreen + 0xA088);
+    u32 *ot = *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
     u8  *offReset  = c + buf * 12 + 0x20;
     u8  *offScroll = c + buf * 12 + 0x38;
     u8  *chains = *(u8 **)(c + 0x68 + buf * 4);

@@ -38,7 +38,7 @@ extern void AddPrim(void *ot, void *prim);
 
 void WarpedGrid_Draw(void *arg0) {
     u8 *e = (u8 *)arg0;
-    u8 *base = (u8 *)g_pBlbHeapBase;
+    u8 *base = (u8 *)g_pScreen;
     void *ot = *(u32 **)(*(u8 **)(base + 0xA084) + 0x70);
     u32 buf = *(u8 *)(base + 0xA088);
     s32 w, h, cols, rows, count, cellW, cellH, i;

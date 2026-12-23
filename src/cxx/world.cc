@@ -73,7 +73,7 @@ World::~World() {
 void World::FreeTiles() {
     SCREEN->nextCell = 0;
     if (tiles) {
-        FreeFromHeap(g_pBlbHeapBase, tiles, 0, 0);
+        FreeFromHeap(g_pScreen, tiles, 0, 0);
         tiles = 0;
         tileCount = 0;
     }
@@ -82,7 +82,7 @@ void World::FreeTiles() {
 void World::FreePalettes() {
     for (s16 i = 0; i < paletteCount; i++) delete (EntityBase *)palettes[i];
     if (palettes) {
-        FreeFromHeap(g_pBlbHeapBase, palettes, 0, 0);
+        FreeFromHeap(g_pScreen, palettes, 0, 0);
         palettes = 0;
         paletteCount = 0;
     }
@@ -284,7 +284,7 @@ u8 World::RemoveTicking(EntityBase *e) {
         if (l->item == e) {
             if (!prev) ticking = l->next;
             else prev->next = l->next;
-            FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+            FreeFromHeap(g_pScreen, l, sizeof *l, 0);
             return 1;
         }
         prev = l;
@@ -297,7 +297,7 @@ u8 World::RemoveDrawing(Drawable *d) {
         if (l->item == d) {
             if (!prev) drawing = l->next;
             else prev->next = l->next;
-            FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+            FreeFromHeap(g_pScreen, l, sizeof *l, 0);
             return 1;
         }
         prev = l;
@@ -310,7 +310,7 @@ void World::RemoveSolid(EntityBase *e) {
         if (l->item == e) {
             if (!prev) solids = l->next;
             else prev->next = l->next;
-            FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+            FreeFromHeap(g_pScreen, l, sizeof *l, 0);
             return;
         }
         prev = l;
@@ -337,7 +337,7 @@ void World::ClearTicking() {
     while (ticking) {
         l = ticking;
         ticking = l->next;
-        FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+        FreeFromHeap(g_pScreen, l, sizeof *l, 0);
     }
 }
 void World::ClearDrawing() {
@@ -345,7 +345,7 @@ void World::ClearDrawing() {
     while (drawing) {
         l = drawing;
         drawing = l->next;
-        FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+        FreeFromHeap(g_pScreen, l, sizeof *l, 0);
     }
 }
 void World::ClearSolids() {
@@ -353,16 +353,16 @@ void World::ClearSolids() {
     while (solids) {
         l = solids;
         solids = l->next;
-        FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+        FreeFromHeap(g_pScreen, l, sizeof *l, 0);
     }
 }
 void World::ClearDefs() {
     DefNode *l;
     while (defs) {
         l = defs;
-        FreeFromHeap(g_pBlbHeapBase, l->item, 0, 0);
+        FreeFromHeap(g_pScreen, l->item, 0, 0);
         defs = l->next;
-        FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+        FreeFromHeap(g_pScreen, l, sizeof *l, 0);
     }
 }
 void World::FreeLists() {
@@ -373,7 +373,7 @@ void World::FreeLists() {
         ticking = l->next;
         EntityBase *e = l->item;
         if (e->active) delete e;
-        FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+        FreeFromHeap(g_pScreen, l, sizeof *l, 0);
     }
 }
 /* The same for a point. Mask 2 means the player alone. */
@@ -682,10 +682,10 @@ void World::ForgetDead() {
         if (n->item->flags & 2) {
             if (before) before->next = n->next;
             else defs = n->next;
-            FreeFromHeap(g_pBlbHeapBase, n->item, 0, 0);
+            FreeFromHeap(g_pScreen, n->item, 0, 0);
             DefNode *dead = n;
             n = n->next;
-            FreeFromHeap(g_pBlbHeapBase, dead, 8, 0);
+            FreeFromHeap(g_pScreen, dead, 8, 0);
         } else {
             before = n;
             n->item->flags = 0;
@@ -812,9 +812,9 @@ void World::LoadObjects() {
     if (defs) {
         do {
         DefNode *n = defs;
-        FreeFromHeap(g_pBlbHeapBase, n->item, 0, 0);
+        FreeFromHeap(g_pScreen, n->item, 0, 0);
         defs = n->next;
-        FreeFromHeap(g_pBlbHeapBase, n, 8, 0);
+        FreeFromHeap(g_pScreen, n, 8, 0);
         } while (defs);
     }
     u16 count = level.ObjectCount();
@@ -822,7 +822,7 @@ void World::LoadObjects() {
         SpawnDef *from = level.Objects();
         for (u16 i = 0; i < count; i++) {
             SpawnDef *f = (SpawnDef *)(i * sizeof(SpawnDef) + (u32)from);
-            SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SpawnDef), 1, 0);
+            SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pScreen, sizeof(SpawnDef), 1, 0);
             *d = *f;
             DefNode *n = new DefNode;
             n->next = defs;
@@ -906,9 +906,9 @@ void World::AddPalettes() {
 
 void World::LoadTiles() {
     tileCount = level.TileCount() + 1;
-    tiles = (TileInfo *)AllocateFromHeap(g_pBlbHeapBase, 8, tileCount, 0);
+    tiles = (TileInfo *)AllocateFromHeap(g_pScreen, 8, tileCount, 0);
     paletteCount = level.PaletteCount();
-    palettes = (AnimatedPalette **)AllocateFromHeap(g_pBlbHeapBase, 4, paletteCount, 0);
+    palettes = (AnimatedPalette **)AllocateFromHeap(g_pScreen, 4, paletteCount, 0);
     PaletteMotion *motion = level.PaletteAnims();
     for (s16 i = 0; i < paletteCount; i++) {
         palettes[i] = new AnimatedPalette(1);
@@ -923,7 +923,7 @@ void World::LoadTiles() {
     }
     u8 *paletteOf = level.TilePalettes();
     u8 *flags = level.TileFlags();
-    u8 *pixels = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, 0x100, 0);
+    u8 *pixels = (u8 *)AllocateFromHeap(g_pScreen, 1, 0x100, 0);
     for (s16 i = 1; i < tileCount; i++) {
         if (flags[i - 1] & 4) continue;
         u8 two = flags[i - 1] & 2;
@@ -933,7 +933,7 @@ void World::LoadTiles() {
         if (deep == 0) size = 8;
         level.CopyTile(i, pixels, size);
         Corner at;
-        g_pBlbHeapBase->TakeTile(&at, deep);
+        g_pScreen->TakeTile(&at, deep);
         VramRect r;
         r.x = at.x;
         r.y = at.y;
@@ -948,7 +948,7 @@ void World::LoadTiles() {
         tiles[i].v = at.y;
         tiles[i].semi = flags[i - 1] & 1;
     }
-    FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
+    FreeFromHeap(g_pScreen, pixels, 0, 0);
 }
 void World::SwitchMap(u16 layer, void *data, void *width) {
     *(void **)data = level.SwitchMapTiles(layer);

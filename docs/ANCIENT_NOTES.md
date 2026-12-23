@@ -549,7 +549,7 @@ The decompiled C code is **functionally equivalent** but produces different mach
 | 0x000034F4 | 0x80012CF4 | .rodata | Switch jump table |
 | 0x00003970 | 0x80013170 | .rodata | Function pointer array |
 | 0x00003A1C | 0x8001321C | .text | GP-relative load in func_80013200 |
-| 0x00003A50 | 0x80013250 | .text | JAL target in SsUtReverbOn |
+| 0x00003A50 | 0x80013250 | .text | JAL target in Screen_UsePal |
 | 0x00003A98 | 0x80013298 | .text | JAL target in func_80013268 |
 | 0x00003ADC | 0x800132DC | .text | JAL target in func_80013268 |
 

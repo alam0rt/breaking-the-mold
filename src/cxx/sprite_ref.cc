@@ -54,10 +54,10 @@ missing:
 }
 void SpriteRef::Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
     if (found) {
-        Unpacker *u = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
+        Unpacker *u = (Unpacker *)AllocateFromHeap(g_pScreen, sizeof(Unpacker), 1, 0);
         StartUnpacking(u, frame, to, stride, flipX, flipY);
         Unpack(u, 0xFFFF);
-        FreeFromHeap(g_pBlbHeapBase, u, 0, 0);
+        FreeFromHeap(g_pScreen, u, 0, 0);
     }
 }
 void SpriteRef::StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {

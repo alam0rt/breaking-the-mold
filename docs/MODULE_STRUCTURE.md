@@ -34,7 +34,7 @@ The earliest game code that runs after the PSX BIOS. Contains:
 
 ### core/graphics (0x800131F0 - 0x8001A0C7)
 Graphics subsystem initialization and rendering primitives:
-- `GetFrameReadyFlag`, `TriggerBufferSwapIfReady` - Frame sync
+- `ProgEnd`, `TriggerBufferSwapIfReady` - Frame sync
 - `Screen_Init` - Display init
 - `AllocPrimSlot_*` - GPU primitive allocation
 - `Screen_TakeTexture`, `Screen_FreeTexture` - VRAM management
@@ -102,7 +102,7 @@ Following the General-Workflow from splat documentation:
 #include "common.h"
 #include "include_asm.h"
 
-INCLUDE_ASM("asm/pal/core/graphics", GetFrameReadyFlag);
+INCLUDE_ASM("asm/pal/core/graphics", ProgEnd);
 INCLUDE_ASM("asm/pal/core/graphics", TriggerBufferSwapIfReady);
 ```
 

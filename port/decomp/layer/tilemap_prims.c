@@ -76,8 +76,8 @@ void *MidGrid_ctor(void *storage, void *colorTable, s16 tileId, s32 tileTable,
     SUB_U16(c, 0x66) = (u16)(pos1 >> 16);
 
     /* ---- DR_TPAGE descriptor arrays (double-buffered, 0x2C entries) ---- */
-    SUB_PTR(c, 0x10) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 8, 0x2C, 0);
-    SUB_PTR(c, 0x14) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 8, 0x2C, 0);
+    SUB_PTR(c, 0x10) = AllocateFromHeap((u8 *)g_pScreen, 8, 0x2C, 0);
+    SUB_PTR(c, 0x14) = AllocateFromHeap((u8 *)g_pScreen, 8, 0x2C, 0);
     for (i = 0; i < 0x2C; i++) {
         u32 sub = (u32)(i % 0xB) + 5;
         s32 tpage;
@@ -91,8 +91,8 @@ void *MidGrid_ctor(void *storage, void *colorTable, s16 tileId, s32 tileTable,
     }
 
     /* ---- SPRT_16 arrays (double-buffered, `count` entries) ---- */
-    SUB_PTR(c, 0x18) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x10, (s32)count, 0);
-    SUB_PTR(c, 0x1C) = AllocateFromHeap((u8 *)g_pBlbHeapBase, 0x10, (s32)count, 0);
+    SUB_PTR(c, 0x18) = AllocateFromHeap((u8 *)g_pScreen, 0x10, (s32)count, 0);
+    SUB_PTR(c, 0x1C) = AllocateFromHeap((u8 *)g_pScreen, 0x10, (s32)count, 0);
 
     for (buf = 0; buf < 2; buf++) {
         u8 *tpageArr = SUB_PTR(c, 0x10 + buf * 4);

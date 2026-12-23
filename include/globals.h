@@ -184,7 +184,7 @@ extern u8 g_SwapInFlight;          /* 0x800A595B - nonzero while a buffer swap i
 /* Game flags — see the DEBUG MENU section below for the full declaration. */
 
 /* BLB heap base pointer (first word of sdata, also GP value) */
-extern void* g_pBlbHeapBase;       /* 0x800A5954 */
+extern void* g_pScreen;       /* 0x800A5954 */
 
 /* Active game state pointer */
 extern GameState* g_pGameState;    /* 0x800A5960 */
@@ -267,14 +267,14 @@ extern u8 blbHeaderBufferBase[];  /* 0x800AE3E0 */
  * ENTITY CALLBACK VTABLES (.text section, used as constant pointers)
  * ============================================================================= */
 
-extern u8 g_EntityVtable_SpriteBase[];       /* 0x8001044C - base sprite entity vtable */
-extern u8 g_EntityVtable_PartialDestroy[];   /* 0x8001046C - partially destroyed vtable */
-extern u8 g_EntityVtable_Destroyed[];        /* 0x800104AC - fully destroyed / menu base */
-extern u8 g_EntityVtable_SimpleDestruct[];   /* 0x800104CC - simple destruct vtable */
-extern u8 g_EntityVtable_LevelDestroy[];     /* 0x800104EC - level/extended destroy */
-extern u8 g_EntityVtable_ResourceType1[];    /* 0x8001042C - resource type 1 teardown */
-extern u8 g_EntityVtable_ResourceType2[];    /* 0x8001040C - resource type 2 teardown */
-extern u8 g_EntityVtable_ResourceType3[];    /* 0x800103EC - resource type 3 teardown */
-extern u8 g_EntityVtable_ResourceType4[];    /* 0x800103CC - resource type 4 teardown */
+extern u8 Entity_vtable[];       /* 0x8001044C - base sprite entity vtable */
+extern u8 Placed_vtable[];   /* 0x8001046C - partially destroyed vtable */
+extern u8 EntityBase_vtable[];        /* 0x800104AC - fully destroyed / menu base */
+extern u8 World_vtable[];   /* 0x800104CC - simple destruct vtable */
+extern u8 EntityBase_vtable_World[];     /* 0x800104EC - level/extended destroy */
+extern u8 BigLayer_vtable[];    /* 0x8001042C - resource type 1 teardown */
+extern u8 MidLayer_vtable[];    /* 0x8001040C - resource type 2 teardown */
+extern u8 SmallLayer_vtable[];    /* 0x800103EC - resource type 3 teardown */
+extern u8 ScreenSprite_vtable[];    /* 0x800103CC - resource type 4 teardown */
 
 #endif /* GLOBALS_H */

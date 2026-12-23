@@ -3019,7 +3019,7 @@ Halo::Halo(Entity *o) : EntityBase(1001) {
     done = 0;
 }
 
-Halo::~Halo() { FreeFromHeap(g_pBlbHeapBase, star, 0, 0); }
+Halo::~Halo() { FreeFromHeap(g_pScreen, star, 0, 0); }
 void Halo::Follow() {
     scale = owner->scaleX;
     x = owner->x;

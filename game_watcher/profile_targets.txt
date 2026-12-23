@@ -49,7 +49,7 @@ FlushCache
 Walker_ctor
 Soar_NearGround
 CD_sync
-WaitForDecodeBufferSync
+WaitForPicture
 AnimatedPalette_Upload
 UpdateEntityAlongPath
 SetDumpFnt
@@ -106,7 +106,7 @@ Glide_Move
 Glide_TurnSprite
 MonkeyMage_OnEvent
 ShrineyGuard_Tick
-DecodeStaticFrame
+DecodeFilmFrame
 DecodeNextMovieFrame
 Screen_ClearLists
 SwitchedPlatform_Hide
@@ -131,7 +131,7 @@ StClearRing
 StartPAD2
 startIntrVSync
 startIntrDMA
-SsUtReverbOn
+Screen_UsePal
 SpuSetCommonAttr
 SpuRSetVoiceAttr
 spu_note2pitch
@@ -144,7 +144,7 @@ FrameRef_ShowOn
 SetupMovieDisplay
 PathEntity_MakeStrip
 AnimatedPalette_StartCycle
-SetMovieDisplayEnvironment
+BlankScreens
 setjmp
 World_SendToAll
 Runn_Steer

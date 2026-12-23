@@ -262,11 +262,11 @@ void GameState::Start(Pad *p) {
 
 void GameState::Respawn() {
     StopAllSPUVoices();
-    g_pBlbHeapBase->ClearLists();
+    g_pScreen->ClearLists();
     DrawSync(0);
     SCREEN->SetBackground(0, 0, 0);
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
-    WaitForVBlankIfNeeded(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
+    WaitForVBlankIfNeeded(g_pScreen);
     newBackground = 1;
     FntLoad(0x3C0, 0x100);
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
@@ -298,7 +298,7 @@ void GameState::Respawn() {
     MakeMovingTiles();
     MakeLayers();
     MakePlayer();
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
 }
 void GameState::StartOver(u8 next) {
     if (next) level.SeekLast();
@@ -327,8 +327,8 @@ s32 nextBackground = 0;    /* which menu background comes next */
  * screens and then the next level. */
 u8 GameState::LoadLevel(u8 stage) {
     SCREEN->SetBackground(0, 0, 0);
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
-    WaitForVBlankIfNeeded(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
+    WaitForVBlankIfNeeded(g_pScreen);
     u8 skipped = 0;
     FreeTiles();
     FreePalettes();
@@ -346,14 +346,14 @@ u8 GameState::LoadLevel(u8 stage) {
                 break;
             case 4:
             case 5:
-                FlushDebugFontAndEndFrame(g_pBlbHeapBase);
-                WaitForVBlankIfNeeded(g_pBlbHeapBase);
+                FlushDebugFontAndEndFrame(g_pScreen);
+                WaitForVBlankIfNeeded(g_pScreen);
                 skipped = !ShowLoading(this);
                 if (skipped) {
                     level.SeekLevel(0, 1, 0);
                     mode = level.Advance();
-                    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
-                    WaitForVBlankIfNeeded(g_pBlbHeapBase);
+                    FlushDebugFontAndEndFrame(g_pScreen);
+                    WaitForVBlankIfNeeded(g_pScreen);
                     ShowLoading(this);
                     level.SeekLevel(g_pPlayerState->level, 0, 0);
                     stage = g_pPlayerState->stage;
@@ -397,15 +397,15 @@ u8 GameState::LoadLevel(u8 stage) {
     if (kept == 0) kept = whole;
     s32 spare = whole - kept;
     u8 *start = buffer + kept;
-    g_pBlbHeapBase->SetMemory(start, MEMORY_END - (s32)start);
-    g_pBlbHeapBase->InitRuns();
+    g_pScreen->SetMemory(start, MEMORY_END - (s32)start);
+    g_pScreen->InitRuns();
     void *hold = 0;
-    if (spare) hold = AllocateFromHeap(g_pBlbHeapBase, 1, spare, 1);
-    g_pBlbHeapBase->FillFree(0xEEEEEEEE);
+    if (spare) hold = AllocateFromHeap(g_pScreen, 1, spare, 1);
+    g_pScreen->FillFree(0xEEEEEEEE);
     s32 a = level.TexturePages(0);
     s32 b = level.TexturePages(1);
     if (!a && !b) b = 2;
-    g_pBlbHeapBase->SetTexturePages(a, b);
+    g_pScreen->SetTexturePages(a, b);
     tileCount = 0;
     tiles = 0;
     SetTick((TickFn)&GameState::Tick);
@@ -447,8 +447,8 @@ u8 GameState::LoadLevel(u8 stage) {
     lookAhead = 40;
     LoadTiles();
     level.LoadStage(stage, 0);
-    if (hold) FreeFromHeap(g_pBlbHeapBase, hold, spare, 1);
-    g_pBlbHeapBase->FillFree(0xEEEEEEEE);
+    if (hold) FreeFromHeap(g_pScreen, hold, spare, 1);
+    g_pScreen->FillFree(0xEEEEEEEE);
     SCREEN->lowest = SCREEN->unitsLeft;
     LoadStart();
     LoadBackColour();
@@ -465,7 +465,7 @@ u8 GameState::LoadLevel(u8 stage) {
 u8 GameState::StartLevel(u8 stage) {
     StopAllSPUVoices();
     StopCDStreaming();
-    g_pBlbHeapBase->ClearLists();
+    g_pScreen->ClearLists();
     DrawSync(0);
     if (stage == 98) {
         this->level.Advance();
@@ -484,7 +484,7 @@ u8 GameState::StartLevel(u8 stage) {
         savedDefs = 0;
     }
     if (polygons) {
-        FreeFromHeap(g_pBlbHeapBase, polygons, 0, 0);
+        FreeFromHeap(g_pScreen, polygons, 0, 0);
         polygons = 0;
     }
     resumed = 0;
@@ -534,7 +534,7 @@ u8 GameState::StartLevel(u8 stage) {
     bool normal = !(this->level.Flags() & LEVEL_MENU) && !(this->level.Flags() & LEVEL_RESULTS);
     if (normal) g_pPlayerState->LimitToLevel(g_pGameState->level.Level());
     MakePlayer();
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
     return skipped;
 }
 
@@ -552,8 +552,8 @@ void GameState::ShowLoadingPicture() {
     e->Flush();
     DrawSync(0);
     SCREEN->SetBackground(0, 0, 0);
-    FlushDebugFontAndEndFrame(g_pBlbHeapBase);
-    WaitForVBlankIfNeeded(g_pBlbHeapBase);
+    FlushDebugFontAndEndFrame(g_pScreen);
+    WaitForVBlankIfNeeded(g_pScreen);
     delete e;
 }
 
@@ -571,7 +571,7 @@ void GameState::MakePlayer() {
         spawnPoint.y = ((spawnPoint.y + 1) & ~0xF) - (SlopeHeight(tile, spawnPoint.x) - 15);
     bool needsPool = (level.Flags() & LEVEL_POLYGONS) || (level.Flags() & LEVEL_GLIDE);
     if (needsPool) {
-        if (!polygons) polygons = (PolyGT4 **)AllocateFromHeap(g_pBlbHeapBase, 4, 0x100, 0);
+        if (!polygons) polygons = (PolyGT4 **)AllocateFromHeap(g_pScreen, 4, 0x100, 0);
         ClearPolygons();
     }
     Entity *e;
@@ -652,7 +652,7 @@ void GameState::MakePlayer() {
     AddTicking(hud);
     if (level.Level()) hud->Send(EV_COUNTER, HUD_LIVES, 0);
 }
-GameState::~GameState() { if (polygons) FreeFromHeap(g_pBlbHeapBase, polygons, 0, 0); }
+GameState::~GameState() { if (polygons) FreeFromHeap(g_pScreen, polygons, 0, 0); }
 
 static inline void BackToTitle(GameState *gs) {
     if (!gs->StartLevel(99)) g_pPlayerState->Reset();
@@ -737,7 +737,7 @@ void GameState::Unfreeze() {
         TickNode *done = l;
         AddTicking(l->item);
         l = l->next;
-        FreeFromHeap(g_pBlbHeapBase, done, sizeof *done, 0);
+        FreeFromHeap(g_pScreen, done, sizeof *done, 0);
     }
 }
 u8 GameState::KeepTicking(EntityBase *e) {
@@ -746,7 +746,7 @@ u8 GameState::KeepTicking(EntityBase *e) {
         if (l->item == e) {
             if (!prev) savedTicking = l->next;
             else prev->next = l->next;
-            FreeFromHeap(g_pBlbHeapBase, l, sizeof *l, 0);
+            FreeFromHeap(g_pScreen, l, sizeof *l, 0);
             return 1;
         }
         prev = l;
@@ -784,7 +784,7 @@ void GameState::Pause() {
         }
         n = n->next;
         if (gone) {
-            FreeFromHeap(g_pBlbHeapBase, gone, 8, 0);
+            FreeFromHeap(g_pScreen, gone, 8, 0);
             gone = 0;
         }
     }

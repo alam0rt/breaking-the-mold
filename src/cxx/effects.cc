@@ -6,8 +6,8 @@
 #include "effects.hh"
 #include "cues.hh"
 
-#define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
-#define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
+#define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pScreen, sizeof(T), n, 0))
+#define FREE_ARRAY(p) FreeFromHeap(g_pScreen, p, 0, 0)
 
 
 /* What a path entity looks like: looks 101 to 150. */
@@ -77,7 +77,7 @@ TurnedFrame::TurnedFrame() : Drawable(-30000) {
 
 /* The last frame shown, turned about the middle of the screen. */
 void TurnedFrame::Draw() {
-    PolyFT4 *p = g_pBlbHeapBase->NewTexturedQuad();
+    PolyFT4 *p = g_pScreen->NewTexturedQuad();
     SetPolyFT4(p);
     p->r0 = shade + colour[0];
     p->g0 = shade + colour[1];
@@ -156,7 +156,7 @@ FrameDrift::FrameDrift() : EntityBase((s16)0) {
     lookGoal = 15;
 }
 
-FrameDrift::~FrameDrift() { FreeFromHeap(g_pBlbHeapBase, effect, 0, 0); }
+FrameDrift::~FrameDrift() { FreeFromHeap(g_pScreen, effect, 0, 0); }
 
 void FrameDrift::Tick() {
     u8 done = 0;
@@ -219,14 +219,14 @@ void FrameDrift::Tick() {
     }
 }
 VRAMOverlay::VRAMOverlay() : Drawable(1999) {
-    allocated = g_pBlbHeapBase->TakeTexture(&vram, 2, 8, 16);
+    allocated = g_pScreen->TakeTexture(&vram, 2, 8, 16);
     if (allocated) {
         tpage = GetTPage(2, 0, vram.X() & ~0x3F, vram.Y() & ~0xFF);
         u = vram.x & 0x3F;
         v = vram.y;
     }
 }
-VRAMOverlay::~VRAMOverlay() { if (allocated) g_pBlbHeapBase->FreeTexture(vram); }
+VRAMOverlay::~VRAMOverlay() { if (allocated) g_pScreen->FreeTexture(vram); }
 static inline u8 Same(s32 v) { return v; }
 
 static inline s32 Wide(s16 v) { return v; }
@@ -513,17 +513,17 @@ Rope::Rope(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 b
     g_pGameState->SwitchMap(frontPath, &front, &count);
     g_pGameState->SwitchMap(backPath, &back, &backCount);
     step = w / (count - 1);
-    quads[0] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
-    quads[1] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
-    lengths = (u16 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(u16), count - 1, 0);
+    quads[0] = (PolyGT4 *)AllocateFromHeap(g_pScreen, sizeof(PolyGT4), count - 1, 0);
+    quads[1] = (PolyGT4 *)AllocateFromHeap(g_pScreen, sizeof(PolyGT4), count - 1, 0);
+    lengths = (u16 *)AllocateFromHeap(g_pScreen, sizeof(u16), count - 1, 0);
     measure = 1;
     lit = 0;
 }
 
 Rope::~Rope() {
-    FreeFromHeap(g_pBlbHeapBase, quads[0], 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, quads[1], 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, lengths, 0, 0);
+    FreeFromHeap(g_pScreen, quads[0], 0, 0);
+    FreeFromHeap(g_pScreen, quads[1], 0, 0);
+    FreeFromHeap(g_pScreen, lengths, 0, 0);
 }
 /* A rough distance: half the sum of both sides, at most 512. */
 static inline s16 RoughLength(s16 x, s16 y) {
@@ -630,13 +630,13 @@ Ribbon::Ribbon(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, 
     g_pGameState->SwitchMap(frontPath, &front, &count);
     g_pGameState->SwitchMap(backPath, &back, &backCount);
     step = w / (count - 1);
-    quads[0] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
-    quads[1] = (PolyGT4 *)AllocateFromHeap(g_pBlbHeapBase, sizeof(PolyGT4), count - 1, 0);
+    quads[0] = (PolyGT4 *)AllocateFromHeap(g_pScreen, sizeof(PolyGT4), count - 1, 0);
+    quads[1] = (PolyGT4 *)AllocateFromHeap(g_pScreen, sizeof(PolyGT4), count - 1, 0);
     lit = 0;
 }
 Ribbon::~Ribbon() {
-    FreeFromHeap(g_pBlbHeapBase, quads[0], 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, quads[1], 0, 0);
+    FreeFromHeap(g_pScreen, quads[0], 0, 0);
+    FreeFromHeap(g_pScreen, quads[1], 0, 0);
 }
 
 void Ribbon::Draw() {
@@ -747,7 +747,7 @@ PathEntity::PathEntity(PathDef *d) : Entity(1100) {
 PathEntity::~PathEntity() {
     if (back) {
         g_pGameState->RemoveDrawing(back);
-        FreeFromHeap(g_pBlbHeapBase, back, 0, 0);
+        FreeFromHeap(g_pScreen, back, 0, 0);
     }
 }
 /* A sprite whose first picture carries one of these two events hangs as a rope;
@@ -771,7 +771,7 @@ void PathEntity::MakeStrip() {
         back = 0;
     }
     pixelBytes = w * s.Size().y;
-    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
+    pixels = AllocateFromHeap(g_pScreen, 1, pixelBytes, 0);
 }
 void PathEntity::Tick() {
     Update();
@@ -1146,7 +1146,7 @@ void Afterimage::Flush() {
         SpriteRef s(image);
         ctx->UploadPalette(s.palette);
         DrawSync(0);
-        u8 *k = (u8 *)AllocateFromHeap(g_pBlbHeapBase, 1, ctx->width * ctx->height, 0);
+        u8 *k = (u8 *)AllocateFromHeap(g_pScreen, 1, ctx->width * ctx->height, 0);
         s32 full = Width(ctx);
         s16 w = full;
         u8 *pixels = k;
@@ -1157,7 +1157,7 @@ void Afterimage::Flush() {
         s.Draw(frame, pixels + skip, w, flipX, flipY);
         if (solid) ctx->SetSeeThrough(s.Blend());
         ctx->UploadPixels(pixels);
-        FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
+        FreeFromHeap(g_pScreen, pixels, 0, 0);
         DrawSync(0);
         changed = 0;
     }
@@ -1302,7 +1302,7 @@ SmokeRing::SmokeRing(s16 px, s16 py, s16 unused, s32 scale) : EntityBase(1100) {
 }
 SmokeRing::~SmokeRing() {
     g_pGameState->RemoveDrawing(ring);
-    FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
+    FreeFromHeap(g_pScreen, ring, 0, 0);
 }
 void SmokeRing::Tick() {
     if (--left == 0) {
@@ -1385,7 +1385,7 @@ EnemaTrail::EnemaTrail(s16 px, s16 py, s16 turn, s16 speed, s16 time) : EntityBa
 }
 EnemaTrail::~EnemaTrail() {
     g_pGameState->RemoveDrawing(beam);
-    FreeFromHeap(g_pBlbHeapBase, beam, 0, 0);
+    FreeFromHeap(g_pScreen, beam, 0, 0);
 }
 void EnemaTrail::Tick() {
     angle += spin;
@@ -1434,7 +1434,7 @@ EnemaFade::EnemaFade() : EntityBase(1100) {
 
 EnemaFade::~EnemaFade() {
     g_pGameState->RemoveDrawing(shade);
-    FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
+    FreeFromHeap(g_pScreen, shade, 0, 0);
 }
 void EnemaFade::Tick() {
     if (--left < 30) {
@@ -1488,7 +1488,7 @@ ScreenFade::ScreenFade() : EntityBase(1100) {
 
 ScreenFade::~ScreenFade() {
     g_pGameState->RemoveDrawing(shade);
-    FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
+    FreeFromHeap(g_pScreen, shade, 0, 0);
 }
 void ScreenFade::Tick() {
     level += 8;

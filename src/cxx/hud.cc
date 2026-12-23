@@ -393,7 +393,7 @@ HudShade::HudShade() : EntityBase(1100) {
 
 HudShade::~HudShade() {
     g_pGameState->RemoveDrawing(overlay);
-    FreeFromHeap(g_pBlbHeapBase, overlay, 0, 0);
+    FreeFromHeap(g_pScreen, overlay, 0, 0);
 }
 void HudShade::Flush() {
     if (on) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this);

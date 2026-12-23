@@ -355,14 +355,14 @@ sdata analog of the rodata migration in `docs/plans/rodata-sdata-migration.md`.
 
 Cause (verified, byte-safe — **not a correctness bug**): the `clayball` rodata segment
 (`0x80011628`–`0x80011844`) bundles **player**-owned rodata at its tail —
-`g_PlayerCallbackTable` (`0x80011804`–`0x80011844`, an entity destructor/render callback
+`Player_vtable` (`0x80011804`–`0x80011844`, an entity destructor/render callback
 vtable) is referenced only by `Player_ctor` @ `0x800596E8` (player text unit
 `0x800596A4`), via **absolute** `lui/%hi + addiu/%lo`, not gp_rel. Because the order is
 still clayball-rodata < player-rodata < playst-rodata (matching clayball-text <
 player-text < playst-text), the bytes are correct; only the *label* is coarse. splat's
 jumptable-alignment heuristic correctly infers a missed file split at `0x2004`. To clear
 the warning and set up a future `player.o(.rodata)` migration, split the `clayball`
-rodata subsegment so `g_PlayerCallbackTable` (and any preceding player vtables) form a
+rodata subsegment so `Player_vtable` (and any preceding player vtables) form a
 `player` rodata segment. Byte-match-neutral; deferred (not applied this pass).
 
 ## Where the addresses are

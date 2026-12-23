@@ -123,7 +123,7 @@ The main function initializes all subsystems and runs an infinite game loop:
 int main(void) {
     // === INITIALIZATION PHASE ===
     __main();                           // C runtime init
-    SsUtReverbOn();                     // Enable audio reverb
+    Screen_UsePal();                     // Enable audio reverb
     ResetCallback();                    // PSX interrupt setup
     LoadGameAssetLocations();           // Find GAME.BLB on CD
     Screen_Init(blbHeaderBufferBase);  // Double-buffer GPU (320x256)

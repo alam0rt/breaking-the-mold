@@ -260,14 +260,14 @@ __dl__10EntityBasePvUi EntityBase_delete_Enemies
 
 [entity]
 _vt.8TileAnim D_800103AC 32
-_vt.12ScreenSprite g_EntityVtable_ResourceType4 32
-_vt.10SmallLayer g_EntityVtable_ResourceType3 32
-_vt.8MidLayer g_EntityVtable_ResourceType2 32
-_vt.8BigLayer g_EntityVtable_ResourceType1 32
-_vt.6Entity g_EntityVtable_SpriteBase 32
-_vt.6Placed g_EntityVtable_PartialDestroy 32
+_vt.12ScreenSprite ScreenSprite_vtable 32
+_vt.10SmallLayer SmallLayer_vtable 32
+_vt.8MidLayer MidLayer_vtable 32
+_vt.8BigLayer BigLayer_vtable 32
+_vt.6Entity Entity_vtable 32
+_vt.6Placed Placed_vtable 32
 _vt.15AnimatedPalette D_8001048C 32
-_vt.10EntityBase g_EntityVtable_Destroyed 32
+_vt.10EntityBase EntityBase_vtable 32
 __10EntityBases EntityBase_ctor
 __15AnimatedPaletteUc AnimatedPalette_ctor
 _._15AnimatedPalette AnimatedPalette_dtor
@@ -633,7 +633,7 @@ _vt.10PlayerBird D_80011784 32
 _vt.4Halo D_800117A4 32
 _vt.8LeftBody D_800117C4 32
 _vt.9PoleFront D_800117E4 32
-_vt.6Player g_PlayerCallbackTable 32
+_vt.6Player Player_vtable 32
 _vt.10EntityBase D_80011824 32
 __6PlayerP3PadssUc Player_ctor
 _._6Player Player_dtor
@@ -769,8 +769,8 @@ _GLOBAL_.D.theResidentSeqs DestroyStaticResidentSeqs
 _GLOBAL_.I.theResidentSeqs ConstructStaticResidentSeqs
 
 [world]
-_vt.5World g_EntityVtable_SimpleDestruct 32
-_vt.10EntityBase g_EntityVtable_LevelDestroy 32
+_vt.5World World_vtable 32
+_vt.10EntityBase EntityBase_vtable_World 32
 __5World World_ctor
 _._5World World_dtor
 AddLayer__5WorldP8BigLayer World_AddLayer_Big

@@ -4,9 +4,9 @@
 # Format: address | size | module | submodule | name
 #
 
-0x800131F0 |    16 | Game/RENDER     | -               | GetFrameReadyFlag
+0x800131F0 |    16 | Game/RENDER     | -               | ProgEnd
 0x80013200 |    64 | Game/RENDER     | -               | TriggerBufferSwapIfReady
-0x80013248 |    32 | Game/RENDER     | -               | SsUtReverbOn
+0x80013248 |    32 | Game/RENDER     | -               | Screen_UsePal
 0x80013268 |   552 | Game/RENDER     | graphics        | Screen_Init
 0x80013490 |    40 | Game/RENDER     | -               | ConditionalFreeMemory
 0x800134B8 |    72 | Game/RENDER     | -               | Screen_ClearLists
@@ -523,10 +523,10 @@
 0x80039F9C |     8 | Game/OBJECT     | -               | StubMovieStreamCallback
 0x80039FA4 |   128 | Game/OBJECT     | -               | DecodeNextMovieFrame
 0x8003A024 |   280 | Game/OBJECT     | -               | GetNextStreamSector
-0x8003A13C |   144 | Game/OBJECT     | -               | DecodeStaticFrame
-0x8003A1CC |   152 | Game/OBJECT     | -               | WaitForDecodeBufferSync
+0x8003A13C |   144 | Game/OBJECT     | -               | DecodeFilmFrame
+0x8003A1CC |   152 | Game/OBJECT     | -               | WaitForPicture
 0x8003A264 |   116 | Game/OBJECT     | -               | SeekAndStartCDRead
-0x8003A2D8 |   188 | Game/OBJECT     | -               | SetMovieDisplayEnvironment
+0x8003A2D8 |   188 | Game/OBJECT     | -               | BlankScreens
 0x8003A394 |   496 | Game/OBJECT     | -               | LineSegmentIntersectsRect
 0x8003A584 |   116 | Game/OBJECT     | collectible     | Enemy_ctor_SpawnDef_u32
 0x8003A5F8 |   112 | Game/OBJECT     | collectible     | Enemy_ctor_SpawnDef_u32s

@@ -1,7 +1,7 @@
 #ifndef SCREEN_HH
 #define SCREEN_HH
 /*
- * The main block, which g_pBlbHeapBase points to: the screen, the two buffers
+ * The main block, which g_pScreen points to: the screen, the two buffers
  * drawn to in turn, and what hands out texture memory and main memory.
  */
 #include "gpu.hh"
@@ -49,6 +49,7 @@ struct Screen {
     /* Is there room left for more effects? */
     u8 HasRoom() { return unitsLeft >= 0xA00 && columnsLeft >= 0x10; }
     void ClearLists();
+    void UsePal();
     void Init();
     void SetTexturePages(u8 upper, u8 lower);
     u8 TakePalette(Point *at, u8 depth);
@@ -77,7 +78,7 @@ struct Screen {
     void FreeColumns(Point at, u8 h);
 };
 extern "C" {
-extern Screen *g_pBlbHeapBase;
+extern Screen *g_pScreen;
 /* These give 0 when this frame has no room left. */
 /* The frame */
 void FlushDebugFontAndEndFrame(Screen *s);
@@ -85,6 +86,6 @@ void WaitForVBlankIfNeeded(Screen *s);
 /* Texture memory; depth: 0 = 16 colours, 1 = 256, 2 = no palette */
 /* Main memory */
 }
-#define SCREEN g_pBlbHeapBase
+#define SCREEN g_pScreen
 #define ADD(p) AddPrim(SCREEN->frame->ot, p)
 #endif

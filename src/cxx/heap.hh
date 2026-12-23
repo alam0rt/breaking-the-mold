@@ -7,12 +7,12 @@
 
 struct Screen;
 extern "C" {
-extern Screen *g_pBlbHeapBase;
+extern Screen *g_pScreen;
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 void FreeFromHeap(Screen *heap, void *p, s32 a, s32 b);
 }
-#define HEAP_NEW void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+#define HEAP_NEW void *operator new(u32 size) { return AllocateFromHeap(g_pScreen, size, 1, 0); }
 #define HEAP_DELETE HEAP_NEW \
-    void operator delete(void *p) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+    void operator delete(void *p) { FreeFromHeap(g_pScreen, p, 0, 0); }
 
 #endif

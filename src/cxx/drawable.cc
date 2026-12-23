@@ -7,8 +7,8 @@
 #include "screen.hh"
 #include "shapes.hh"
 
-#define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
-#define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
+#define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pScreen, sizeof(T), n, 0))
+#define FREE_ARRAY(p) FreeFromHeap(g_pScreen, p, 0, 0)
 
 #define AT(a, i) ((DrOffset *)((i) * 12 + (u32)this + a))
 
@@ -36,7 +36,7 @@ SpriteContext::SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits) : Drawable(dep
     angle = 0;
     pivotX = 0;
     pivotY = 0;
-    ownsVram = g_pBlbHeapBase->TakeTexture(&vram, depth, w, h);
+    ownsVram = g_pScreen->TakeTexture(&vram, depth, w, h);
     if (ownsVram) {
         SetBlend(0);
         if (depth == 0) texU = (vram.x & 0x3F) << 2;
@@ -44,7 +44,7 @@ SpriteContext::SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits) : Drawable(dep
         else texU = vram.x & 0x3F;
         texV = vram.y;
     }
-    if (depth != 2 && g_pBlbHeapBase->TakePalette(&clut, depth)) clutUsed = GetClut(clut.x, clut.y);
+    if (depth != 2 && g_pScreen->TakePalette(&clut, depth)) clutUsed = GetClut(clut.x, clut.y);
     else clutUsed = 0;
 }
 
@@ -70,8 +70,8 @@ SpriteContext::SpriteContext(s16 depthKey) : Drawable(depthKey) {
 
 SpriteContext::~SpriteContext() {
     if (ownsAny) {
-        if (ownsVram) g_pBlbHeapBase->FreeTexture(vram);
-        if (clutUsed) g_pBlbHeapBase->FreePalette(&clut);
+        if (ownsVram) g_pScreen->FreeTexture(vram);
+        if (clutUsed) g_pScreen->FreePalette(&clut);
     }
 }
 
@@ -86,7 +86,7 @@ void SpriteContext::Draw() {
         if (drawY > SCREEN->h) return;
         if (drawX + width < 0) return;
         if (drawY + height < 0) return;
-        Sprt *s = g_pBlbHeapBase->NewSprite();
+        Sprt *s = g_pScreen->NewSprite();
         SetSprt(s);
         s->r0 = r;
         s->g0 = g;
@@ -101,7 +101,7 @@ void SpriteContext::Draw() {
         s->v0 = texV;
         s->clut = clutUsed;
         ADD(s);
-        DrMode *m = g_pBlbHeapBase->NewMode();
+        DrMode *m = g_pScreen->NewMode();
         SetDrawTPage(m, 0, 0, tpage);
         ADD(m);
     } else {
@@ -113,7 +113,7 @@ void SpriteContext::Draw() {
         if (drawY - 0x200 > SCREEN->h) return;
         if (drawX + w + 0x200 < 0) return;
         if (drawY + h + 0x200 < 0) return;
-        PolyFT4 *p = g_pBlbHeapBase->NewTexturedQuad();
+        PolyFT4 *p = g_pScreen->NewTexturedQuad();
         SetPolyFT4(p);
         p->r0 = r;
         p->g0 = g;
@@ -205,7 +205,7 @@ void SpriteContext::UploadPalette(void *palette) {
     u16 *shown = (u16 *)palette;
     if (ghost) {                           /* every colour but the first see-through */
         u16 n = depth == 0 ? 16 : 256;
-        shown = (u16 *)AllocateFromHeap(g_pBlbHeapBase, 2, n, 0);
+        shown = (u16 *)AllocateFromHeap(g_pScreen, 2, n, 0);
         shown[0] = ((u16 *)palette)[0];
         for (u16 i = 1; i < n; i++) shown[i] = ((u16 *)palette)[i] | 0x8000;
     }
@@ -221,7 +221,7 @@ void SpriteContext::UploadPalette(void *palette) {
     }
     if (ghost) {
         DrawSync(0);
-        FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
+        FreeFromHeap(g_pScreen, shown, 0, 0);
     }
 }
 
@@ -766,22 +766,22 @@ void ShapeList::Draw() {
             Packet *p;
             switch (((Packet *)shapes[i])->code & 0xFC) {
             case 0x20:
-                p = (Packet *)g_pBlbHeapBase->NewTriangle();
+                p = (Packet *)g_pScreen->NewTriangle();
                 memcpy(p, shapes[i], 20);
                 ADD(p);
                 break;
             case 0x28:
-                p = (Packet *)g_pBlbHeapBase->NewQuad();
+                p = (Packet *)g_pScreen->NewQuad();
                 memcpy(p, shapes[i], 24);
                 ADD(p);
                 break;
             case 0x30:
-                p = (Packet *)g_pBlbHeapBase->NewShadedTriangle();
+                p = (Packet *)g_pScreen->NewShadedTriangle();
                 memcpy(p, shapes[i], 28);
                 ADD(p);
                 break;
             case 0x38:
-                p = (Packet *)g_pBlbHeapBase->NewShadedQuad();
+                p = (Packet *)g_pScreen->NewShadedQuad();
                 memcpy(p, shapes[i], 36);
                 ADD(p);
                 break;

@@ -155,8 +155,8 @@ struct Entity {
     /* Collision System (0x18-0x1F) */
     /* 0x18 */ void           *collisionVtable;  /* Collision handler vtable.
                                                   * For the player entity, swaps between:
-                                                  *   g_PlayerCallbackTable    (0x80011804) -- alive
-                                                  *   g_EntityVtable_Destroyed (0x800104AC) -- dead/transition
+                                                  *   Player_vtable    (0x80011804) -- alive
+                                                  *   EntityBase_vtable (0x800104AC) -- dead/transition
                                                   * Death timeline (verified 20260621_104346):
                                                   *   T-2: hitbox shrinks (death sprite)
                                                   *   T+0: vtable -> Destroyed, frame_counter=0, PS.lives--

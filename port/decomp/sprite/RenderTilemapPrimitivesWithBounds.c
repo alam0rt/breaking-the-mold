@@ -9,8 +9,8 @@
  *
  * The SPRT_16 chain + the two DR_OFFSET slots live inside the layer struct
  * (param_1), pre-allocated/pre-filled by MidGrid_ctor at level load.
- * The active frame buffer index is g_pBlbHeapBase+0xA088 (uVar1); the GPU
- * context ptr is g_pBlbHeapBase+0xA084 and its OT head is at +0x70.
+ * The active frame buffer index is g_pScreen+0xA088 (uVar1); the GPU
+ * context ptr is g_pScreen+0xA084 and its OT head is at +0x70.
  *
  * param_1 is u_short* -> param_1[N] is the short at byte N*2; primitive slots
  * are addressed as `param_1 + wordIndex` (short-pointer arithmetic).
@@ -22,13 +22,13 @@
 #include "globals.h"
 #include <stdint.h>
 
-extern void *g_pBlbHeapBase;
+extern void *g_pScreen;
 extern void  SetDrawOffset(void *p, u16 *ofs);
 extern void  AddPrim(void *ot, void *prim);
 extern void  AddPrims(void *ot, void *head, void *tail);
 
 void MidGrid_Draw(u16 *param_1) {
-    u8  *heap = (u8 *)g_pBlbHeapBase;
+    u8  *heap = (u8 *)g_pScreen;
     u32  uVar1;
     /* One array, NOT two adjacent locals. SetDrawOffset reads ofs[0] and
      * ofs[1], and m2c's split `u16 local_28; s16 local_26;` only works if the

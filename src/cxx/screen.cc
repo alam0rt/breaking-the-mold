@@ -1,7 +1,7 @@
 /*
  * The screen, and what is shared out from the main block: the two buffers drawn
  * to in turn, this frame's drawing packets, texture memory, palettes and the
- * game's own heap. There is one Screen, and g_pBlbHeapBase points to it.
+ * game's own heap. There is one Screen, and g_pScreen points to it.
  *
  * Texture memory is cut into columns; each column is a chain of slots, and a slot
  * marks which of its sixteen rows are taken. A palette block holds sixteen
@@ -11,7 +11,7 @@
 #include "screen.hh"
 
 Screen theScreen;
-extern "C" Screen *g_pBlbHeapBase = &theScreen;
+extern "C" Screen *g_pScreen = &theScreen;
 extern "C" u16 g_GameFlags = 0;
 extern "C" u8 g_FrameReady = 0;
 extern "C" u8 g_SwapInFlight = 0;
@@ -34,15 +34,15 @@ extern "C" void TriggerBufferSwapIfReady() {
     if (g_FrameReady && !g_SwapInFlight) {
         g_SwapInFlight = 1;
         g_FrameReady = 0;
-        g_pBlbHeapBase->Swap();
+        g_pScreen->Swap();
     }
 }
 /* Returns its argument. Nothing calls it. */
 extern "C" void *Screen_Unused(void *p) { return p; }
 
-extern "C" void SsUtReverbOn(void) { SetVideoMode(1); }
+void Screen::UsePal() { SetVideoMode(1); }
 void Screen::Init() {
-    work = (u8 *)((GetFrameReadyFlag() + 15) & ~15);
+    work = (u8 *)((ProgEnd() + 15) & ~15);
     ResetGraph(0);
     SetGraphDebug(0);
     VSyncCallback(TriggerBufferSwapIfReady);

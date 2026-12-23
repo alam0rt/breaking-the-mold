@@ -308,7 +308,7 @@ Observed in `game_watcher/logs/struct_watch_20260621_104346.jsonl`:
 | 238 | Password load: `PS.clayball_flag_0 0→1` (carried in password payload) |
 | 3021 | Bonus-room entry: `PS.clayball_flag_0 1→0` AND `PS.total_1ups 0→1` in same frame |
 
-Confirms `clayball_flag_N` is a **redeemable token** (not a permanent collected-flag): the password preserves uncollected redemptions across sessions, and they get consumed into `total_1ups` only when the player actually reaches the bonus-room trigger. The vtable swap to `g_EntityVtable_Destroyed` on the same frame as the flag clear indicates the clayball entity is destroyed as part of the redemption.
+Confirms `clayball_flag_N` is a **redeemable token** (not a permanent collected-flag): the password preserves uncollected redemptions across sessions, and they get consumed into `total_1ups` only when the player actually reaches the bonus-room trigger. The vtable swap to `EntityBase_vtable` on the same frame as the flag clear indicates the clayball entity is destroyed as part of the redemption.
 
 ### 100-orb → 1UP wrap (verified)
 

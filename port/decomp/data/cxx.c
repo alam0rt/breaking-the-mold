@@ -333,7 +333,7 @@ void *D_800103AC[8] = {
     (void *)Entity_Flush
 };
 
-void *g_EntityVtable_ResourceType4[8] = {
+void *ScreenSprite_vtable[8] = {
     0,
     0,
     0,
@@ -344,7 +344,7 @@ void *g_EntityVtable_ResourceType4[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_ResourceType3[8] = {
+void *SmallLayer_vtable[8] = {
     0,
     0,
     0,
@@ -355,7 +355,7 @@ void *g_EntityVtable_ResourceType3[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_ResourceType2[8] = {
+void *MidLayer_vtable[8] = {
     0,
     0,
     0,
@@ -366,7 +366,7 @@ void *g_EntityVtable_ResourceType2[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_ResourceType1[8] = {
+void *BigLayer_vtable[8] = {
     0,
     0,
     0,
@@ -377,7 +377,7 @@ void *g_EntityVtable_ResourceType1[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_SpriteBase[8] = {
+void *Entity_vtable[8] = {
     0,
     0,
     0,
@@ -388,7 +388,7 @@ void *g_EntityVtable_SpriteBase[8] = {
     (void *)Entity_Flush
 };
 
-void *g_EntityVtable_PartialDestroy[8] = {
+void *Placed_vtable[8] = {
     0,
     0,
     0,
@@ -410,7 +410,7 @@ void *D_8001048C[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_Destroyed[8] = {
+void *EntityBase_vtable[8] = {
     0,
     0,
     0,
@@ -421,7 +421,7 @@ void *g_EntityVtable_Destroyed[8] = {
     (void *)EntityBase_Flush_Entity
 };
 
-void *g_EntityVtable_SimpleDestruct[8] = {
+void *World_vtable[8] = {
     0,
     0,
     0,
@@ -432,7 +432,7 @@ void *g_EntityVtable_SimpleDestruct[8] = {
     (void *)World_Flush
 };
 
-void *g_EntityVtable_LevelDestroy[8] = {
+void *EntityBase_vtable_World[8] = {
     0,
     0,
     0,
@@ -1850,7 +1850,7 @@ void *D_800117E4[8] = {
     (void *)Entity_Flush
 };
 
-void *g_PlayerCallbackTable[8] = {
+void *Player_vtable[8] = {
     0,
     0,
     0,

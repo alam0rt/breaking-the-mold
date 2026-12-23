@@ -18,12 +18,12 @@ struct BigLayer; struct MidLayer; struct SmallLayer; struct World;
 /* One link of a list. */
 template <class T> struct Link {
     Link *next; T *item;
-    void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+    void *operator new(u32 size) { return AllocateFromHeap(g_pScreen, size, 1, 0); }
 };
 /* One object of a level file. flags: 1 = made, 2 = added by the game. */
 struct SpawnDef {
     Rect area; s16 x, y; s32 group; u16 once, type; u8 layer, channel, flags; /* 00, 08, 0C, 10, 14 */
-    void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+    void *operator new(u32 size) { return AllocateFromHeap(g_pScreen, size, 1, 0); }
 };
 typedef Link<EntityBase> TickNode;
 typedef Link<Entity> SolidNode;
