@@ -54,35 +54,35 @@ BadDog::BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale) : Enemy(D_8009BBC8, 
     allocSize = 0x38E;
     g_pGameState->AddSolid(this);
     SetTick((TickFn)&BadDog::Tick);
-    SetEntityFacingDirection(this, !left);
+    SetFlipX(!left);
     Resize(this, scale);
     speed = 1;
     angle = !left ? 0x20 : 0x60;
     nextWait = 20;
     wait = 0;
-    if (kind == 0) EntitySetState(this, (TickFn)&BadDog::ShotA);
-    else if (kind == 1) EntitySetState(this, (TickFn)&BadDog::ShotB);
-    else EntitySetState(this, (TickFn)&BadDog::ShotC);
+    if (kind == 0) SetState((TickFn)&BadDog::ShotA);
+    else if (kind == 1) SetState((TickFn)&BadDog::ShotB);
+    else SetState((TickFn)&BadDog::ShotC);
 }
 DartShot::DartShot(s16 px, s16 py, u8 left, s32 scale) : Entity(0x518B11B2, 0x3C8, px, py, 0) {
     SetRender((TickFn)&DartShot::Move);
     SetTick((TickFn)&DartShot::Tick);
-    SetEntityFacingDirection(this, left);
+    SetFlipX(left);
     Resize(this, scale);
 }
 void DartShot::Tick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) Remove(this);
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove(this);
+    if (IsOffScreen()) Remove(this);
+    if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
 Snowball::Snowball(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_PROJECTILE_SNOWBALL_01, 0x3CB, px, py, 0) {
     SetRender((TickFn)&Snowball::Move);
     SetTick((TickFn)&Snowball::Tick);
-    SetEntityFacingDirection(this, left);
+    SetFlipX(left);
     Resize(this, scale);
-    SetAnimationLoopFrame(this, 0x01084280);
-    SetAnimationSpriteCallback(this, 0x02421405);
-    SetAnimationFrameIndex(this, 0);
+    SetLoopByCue(0x01084280);
+    SetLastByCue(0x02421405);
+    SetFrame(0);
 }
 AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Entity(SPR_PROJECTILE_NORMAL_BALL, 0x3DE, px, py, 0) {
     allocSize = 100;
@@ -95,17 +95,17 @@ AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Entity(
 }
 void AimedShot::Tick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) Remove(this);
-    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove(this);
+    if (IsOffScreen()) Remove(this);
+    if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }
 void PlainShot::Tick() {
     EntityUpdateCallback(this);
     u8 tile = EntityApplyMovementCallbacks(this, x, y);
-    if (IsEntityOffScreen(this) || tile == 0x65) Remove(this);
-    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove(this);
+    if (IsOffScreen() || tile == 0x65) Remove(this);
+    if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }
 SoftBall::SoftBall(s16 px, s16 py, u8 toLeft) : Entity(SPR_PROJECTILE_ROBOT, 0x3C8, px, py, 0) {
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     x = px;
     y = py;
     left = toLeft;
@@ -118,38 +118,38 @@ SoftBall::SoftBall(s16 px, s16 py, u8 toLeft) : Entity(SPR_PROJECTILE_ROBOT, 0x3
     life = 180;
 }
 SpikyBall::SpikyBall(s16 px, s16 py, u8 left, u8 n) : Entity(SPR_PROJECTILE_FIRE_SHOT_1, 0x3CA, px, py, 0) {
-    voice = PlayEntityPositionSound(this, FX_AMBIENT_TORCH);
+    voice = Play(FX_AMBIENT_TORCH);
     ctx->SetBlend(1);
     speed = n;
     allocSize = 0x38E;
     SetRender((TickFn)&SpikyBall::Move);
     SetTick((TickFn)&SpikyBall::Tick);
-    SetEntityFacingDirection(this, left);
+    SetFlipX(left);
 }
 void SpikyBall::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) Remove(this);
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove(this);
+    if (IsOffScreen()) Remove(this);
+    if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
 SlideShot::SlideShot(s16 px, s16 py, u8 left) : Entity(SPR_BOSS_MEGA_PROJECTILE, 0x3CA, px, py, 0) {
     allocSize = 0x38E;
     SetTick((TickFn)&SlideShot::Tick);
     SetRender((TickFn)&SlideShot::Move);
-    SetEntityFacingDirection(this, !left);
-    SetEntitySpriteId(this, SPR_BOSS_MEGA_PROJECTILE, 1);
+    SetFlipX(!left);
+    SetSprite(SPR_BOSS_MEGA_PROJECTILE, 1);
     homeX = x;
     homeY = y;
     step = 0;
 }
 struct DeathTrail : EntityBase { u8 p1C[0x6C]; DeathTrail(Entity *of); };
 WillieShot::WillieShot(s16 px, s16 py, u8 left) : Entity(SPR_PROJECTILE_SUPER_WILLIE, 9000, px, py, 0) {
-    SetEntityFacingDirection(this, left);
+    SetFlipX(left);
     SetRender((TickFn)&WillieShot::Move);
     SetTick((TickFn)&WillieShot::Tick);
     wait = 0;
     step = 0;
-    pF6 = 0;
+    useBlend = 0;
     homeX = x;
     homeY = y;
     ctx->seeThrough = 0;
@@ -172,7 +172,7 @@ void WillieShot::Tick() {
     by0 = (box.t * baseScaleY) >> 16;
     bx1 = (box.r * baseScaleX) >> 16;
     by1 = (box.b * baseScaleY) >> 16;
-    Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, EV_TAKE, 0);
+    Entity *hit = (Entity *)HitBox(0x20, EV_TAKE, 0);
     if (hit && g_pGameState->KeepTicking(hit)) g_pGameState->AddTicking(hit);
     if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new DeathTrail(this));
 }
@@ -187,23 +187,23 @@ RoundBall::RoundBall(s16 px, s16 py, u8 left) : Entity(D_8009BBEC, 0x3CA, px, py
     allocSize = 0x38E;
     SetTick((TickFn)&RoundBall::Tick);
     SetRender((TickFn)&RoundBall::MovePath);
-    SetEntityFacingDirection(this, left);
-    EntitySetState(this, (TickFn)&RoundBall::Start);
+    SetFlipX(left);
+    SetState((TickFn)&RoundBall::Start);
     voice = -1;
 }
 void RoundBall::Roll() {
-    voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_EYE_ROLL);
-    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYE_ROLL, 1);
+    voice = Play(FX_BOSS_HEAD_EYE_ROLL);
+    SetSprite(SPR_BOSS_JOEHEAD_EYE_ROLL, 1);
     SetEvent((EventFn)&RoundBall::OnNothing);
     SetTick((TickFn)&RoundBall::RollTick);
     SetQueued((TickFn)&RoundBall::Burst);
-    EntitySetCallback(this, (TickFn)&RoundBall::StopSound);
+    SetOnExit((TickFn)&RoundBall::StopSound);
 }
 void RoundBall::RollTick() {
-    UpdateEntitySoundPanning(this, voice);
-    if (EntityApplyMovementCallbacks(this, x, y + 8) != 0x65) EntitySetState(this, (TickFn)&RoundBall::Burst);
+    PanVoice(voice);
+    if (EntityApplyMovementCallbacks(this, x, y + 8) != 0x65) SetState((TickFn)&RoundBall::Burst);
     EntityUpdateCallback(this);
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) EntitySetState(this, (TickFn)&RoundBall::Hide);
+    if (HitBox(2, EV_HURT, 1)) SetState((TickFn)&RoundBall::Hide);
 }
 SplitBall::SplitBall(u32 image, s16 px, s16 py, u8 small) : Entity(image, 0x3CC, px, py, 0) {
     damage = 2;
@@ -215,18 +215,18 @@ SplitBall::SplitBall(u32 image, s16 px, s16 py, u8 small) : Entity(image, 0x3CC,
 }
 void SplitBall::Tick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) Remove(this);
-    if (CollisionCheckWrapper(this, 2, EV_HURT, damage)) Remove(this);
+    if (IsOffScreen()) Remove(this);
+    if (HitBox(2, EV_HURT, damage)) Remove(this);
 }
 SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(D_8009C0E8, 0x3CA, px, py) {
     allocSize = 0x38E;
     flipX = left;
     g_pGameState->AddSolid(this);
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     SetRender((TickFn)&RoundBall::MovePath);
-    EntitySetState(this, (TickFn)&SpecialBall::Start);
+    SetState((TickFn)&SpecialBall::Start);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 FallShot::FallShot(s16 px, s16 py, s16 speed) : Entity(D_8009C0DC, 0x3C8, px, py) {
     allocSize = 0x38E;
@@ -248,14 +248,14 @@ void FallShot::Move() {
     if (IsSolid(tile)) {
         y = (y & 0xFFF0) - (g_pGameState->SlopeHeight(tile, x) - 15);
         SetRender(0);
-        PlayEntityPositionSound(this, FX_SKULL_BOMBER_STICK);
-        SetEntitySpriteId(this, SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 1);
+        Play(FX_SKULL_BOMBER_STICK);
+        SetSprite(SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 1);
     }
 }
 void FallShot::Tick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) Remove(this);
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove(this);
+    if (IsOffScreen()) Remove(this);
+    if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
 FallingDrop::FallingDrop(s16 px, s16 py) : Entity(SPR_BOSS_KLOGG_DROP_GOOD, 0x3CC, px, py, 0) {
     allocSize = 0x44C;
@@ -265,9 +265,9 @@ FallingDrop::FallingDrop(s16 px, s16 py) : Entity(SPR_BOSS_KLOGG_DROP_GOOD, 0x3C
 }
 void FallingDrop::Tick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) {
+    if (IsOffScreen()) {
         g_pGameState->SendToSubject(4, 0x1019, 0, this);
         Remove(this);
     }
-    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove(this);
+    if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }

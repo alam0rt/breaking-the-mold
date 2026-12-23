@@ -29,7 +29,7 @@ ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity
 void ResultDigit::Tick() {
     u16 n = *value;
     if (place) n = n / place;
-    SetAnimationFrameIndex(this, n % 10);
+    SetFrame(n % 10);
     if ((!*value && !showZero) || *value < place) ctx->visible = 0;
     else ctx->visible = 1;
     Update();
@@ -81,9 +81,9 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
             letters[i]->SetXform(&Placed::FixedX);
             letters[i]->SetYform(&Placed::FixedY);
             g_pGameState->Add(letters[i]);
-            if (i < letterCount) SetAnimationFrameIndex(letters[i], code[i]);
+            if (i < letterCount) letters[i]->SetFrame(code[i]);
             letters[i]->ctx->visible = 0;
-            SetAnimationActive(letters[i], 0);
+            letters[i]->SetAnimating(0);
         }
     }
     if (ending) {

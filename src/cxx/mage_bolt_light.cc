@@ -23,7 +23,7 @@ void BoltLight::Tick() {
     baseScaleX -= 0x800;
     if (!fading && left < 12) {
         if (owner) owner->Send(EV_LIGHT, 0, this);
-        SetAnimationTargetFrameIndex(this, 1);
+        SetLastFrame(1);
         fading = 1;
         p10D = 1;
     }

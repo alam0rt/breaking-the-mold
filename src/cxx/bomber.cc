@@ -29,7 +29,7 @@ s32 HoverRobot::OnShootEvent(u16 ev, s32 arg, Entity *from) {
             pos.y = y;
             Particle *puff = new Particle(SPR_FX_ROBOT_SHOOT, pos, flipX, baseScaleX, 0x3D4, 0);
             puff->ctx->SetBlend(1);
-            SetEntityFacingDirection(puff, 1);
+            puff->SetFlipX(1);
             g_pGameState->Add(puff);
             dropped.x = x;
             dropped.y = y;

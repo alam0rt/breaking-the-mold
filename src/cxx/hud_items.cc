@@ -94,7 +94,7 @@ HudItem::HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share) : Entity(id, 10000
     shownY = inY;
     hiddenY = outY;
     gone = 1;
-    EntitySetState(this, (TickFn)&HudItem::Stop);
+    SetState((TickFn)&HudItem::Stop);
     held = 0;
 }
 
@@ -200,9 +200,9 @@ void HudDigit::Show() {
         if (!v) ctx->visible = 0;
         n = v % 10;
     }
-    SetAnimationFrameIndex(this, n);
-    SetAnimationTargetFrameIndex(this, n);
-    EntitySetRenderFlags(this, 0);
+    SetFrame(n);
+    SetLastFrame(n);
+    SetLoops(0);
 }
 
 HudPiece::HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i) : HudItem(px, inY, -32, id, 1) {
@@ -212,7 +212,7 @@ HudPiece::HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i) : HudItem(px, inY, -32, 
     SetTick((TickFn)&HudPiece::Tick);
     Show();
     countdown = 10;
-    pF6 = 0;
+    useBlend = 0;
     ctx->seeThrough = 1;
 }
 
@@ -307,7 +307,7 @@ Hud::Hud(Pad *p) : EntityBase(30000) {
     life = new HudItem(280, 15, -32, SPR_PREFIX_ONE_UP, 1);
     lifeTens = new HudDigit(255, 32, -32, g_pPlayerState->lives, 10, 0);
     lifeOnes = new HudDigit(267, 32, -32, g_pPlayerState->lives, 0, 0);
-    life->pF6 = 0;
+    life->useBlend = 0;
     sc = life->ctx;
     sc->seeThrough = 0;
     bullet = new HudItem(152, 22, -32, SPR_OBJECT_BALL_SHOOT, 1);
@@ -324,7 +324,7 @@ Hud::Hud(Pad *p) : EntityBase(30000) {
     phoenixOnes = new HudDigit(49, 210, SCREEN->h + 32, g_pPlayerState->phoenixHands, 0, 12);
     phartHead = new HudGlow;
     phartBody = new HudItem(14, 136, SCREEN->h + 32, SPR_PREFIX_ONE_UP, 1);
-    phartBody->pF6 = 0;
+    phartBody->useBlend = 0;
     sc = phartBody->ctx;
     sc->Setup(0, 0x20, 0x60, 0x30, 10010);
     phartTens = new HudDigit(37, 162, SCREEN->h + 32, g_pPlayerState->phartHeads, 10, 0);

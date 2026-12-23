@@ -22,115 +22,111 @@ enum {
 };
 #define SOON(e) if (!((e)->animFlags & WHEN_SET)) (e)->animFlags |= 1
 
-extern "C" u8 IsEntityOffScreen(Placed *e);
 extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */
-extern "C" void SetFrame(Entity *e, u16 frame) asm("SetAnimationFrameIndex");
-extern "C" void SetLast(Entity *e, u16 frame) asm("SetAnimationTargetFrameIndex");
-extern "C" void SetLoops(Entity *e, u8 on) asm("EntitySetRenderFlags");
 
-extern "C" void SetFrame(Entity *e, u16 frame) {
-    e->newFrame = frame;
-    e->animFlags |= NEW_FRAME;
-    e->animFlags &= ~FRAME_BY_EVENT;
-    SOON(e);
+void Entity::SetFrame(s16 frame) {
+    newFrame = (u16)frame;
+    animFlags |= NEW_FRAME;
+    animFlags &= ~FRAME_BY_EVENT;
+    SOON(this);
 }
-extern "C" void SetAnimationFrameCallback(Entity *e, s32 event) {
-    e->newFrame = event;
-    e->animFlags |= NEW_FRAME | FRAME_BY_EVENT;
-    SOON(e);
+void Entity::SetFrameByCue(s32 event) {
+    newFrame = event;
+    animFlags |= NEW_FRAME | FRAME_BY_EVENT;
+    SOON(this);
 }
-extern "C" void SetAnimationLoopFrameIndex(Entity *e, u16 frame) {
-    e->newLoop = frame;
-    e->animFlags |= NEW_LOOP;
-    e->animFlags &= ~LOOP_BY_EVENT;
-    if (e->animFlags & AT_LAST_FRAME) {
-        e->newFrame = e->newLoop;
-        e->animFlags |= NEW_FRAME;
-        e->animFlags &= ~FRAME_BY_EVENT;
+void Entity::SetLoopFrame(u16 frame) {
+    newLoop = frame;
+    animFlags |= NEW_LOOP;
+    animFlags &= ~LOOP_BY_EVENT;
+    if (animFlags & AT_LAST_FRAME) {
+        newFrame = newLoop;
+        animFlags |= NEW_FRAME;
+        animFlags &= ~FRAME_BY_EVENT;
     }
-    SOON(e);
+    SOON(this);
 }
-extern "C" void SetAnimationLoopFrame(Entity *e, s32 event) {
-    e->newLoop = event;
-    e->animFlags |= NEW_LOOP | LOOP_BY_EVENT;
-    if (e->animFlags & AT_LAST_FRAME) {
-        e->newFrame = e->newLoop;
-        e->animFlags |= NEW_FRAME | FRAME_BY_EVENT;
+void Entity::SetLoopByCue(s32 event) {
+    newLoop = event;
+    animFlags |= NEW_LOOP | LOOP_BY_EVENT;
+    if (animFlags & AT_LAST_FRAME) {
+        newFrame = newLoop;
+        animFlags |= NEW_FRAME | FRAME_BY_EVENT;
     }
-    SOON(e);
+    SOON(this);
 }
-extern "C" void SetLast(Entity *e, u16 frame) {
-    e->newLast = frame;
-    e->animFlags |= NEW_LAST;
-    e->animFlags &= ~LAST_BY_EVENT;
-    SOON(e);
+void Entity::SetLastFrame(s16 frame) {
+    newLast = (u16)frame;
+    animFlags |= NEW_LAST;
+    animFlags &= ~LAST_BY_EVENT;
+    SOON(this);
 }
-extern "C" void SetAnimationSpriteCallback(Entity *e, s32 event) {
-    e->newLast = event;
-    e->animFlags |= NEW_LAST | LAST_BY_EVENT;
-    SOON(e);
+void Entity::SetLastByCue(s32 event) {
+    newLast = event;
+    animFlags |= NEW_LAST | LAST_BY_EVENT;
+    SOON(this);
 }
-extern "C" void SetAnimationActive(Entity *e, u8 on) { e->newF2 = on; e->animFlags |= NEW_ACTIVE; SOON(e); }
-extern "C" void SetLoops(Entity *e, u8 on) { e->newF1 = on; e->animFlags |= NEW_LOOPS; SOON(e); }
-extern "C" void SetAnimationDirection(Entity *e, u8 back) { e->newF0 = back; e->animFlags |= NEW_DIR; SOON(e); }
+void Entity::SetAnimating(u8 on) { newAnimating = on; animFlags |= NEW_ACTIVE; SOON(this); }
+void Entity::SetLoops(u8 on) { newLoops = on; animFlags |= NEW_LOOPS; SOON(this); }
+void Entity::SetBackwards(u8 back) { newBackwards = back; animFlags |= NEW_DIR; SOON(this); }
 
 #define COUNT(e) (*(s16 *)&(e)->frameCount)
-extern "C" void AdvanceAnimationFrame(Entity *e) {
-    if (e->frame == e->lastFrame) {
-        if (e->pF1) e->frame = e->loopFrame;
-    } else if (!e->pF0) {
-        if (++e->frame >= COUNT(e)) e->frame = 0;
+void Entity::NextFrame() {
+    if (frame == lastFrame) {
+        if (loops) frame = loopFrame;
+    } else if (!backwards) {
+        if (++frame >= COUNT(this)) frame = 0;
     } else {
-        if (--e->frame < 0) e->frame = e->frameCount - 1;
+        if (--frame < 0) frame = frameCount - 1;
     }
 }
 
 void Entity::Flush() {
     if (!ctx) return;
-    if (pF8 && (drawAlways || !IsEntityOffScreen(this)) && !sharedPixels) {
+    if (paletteChanged && (drawAlways || !IsOffScreen()) && !sharedPixels) {
         ctx->UploadPalette(sprite.palette);
         DrawSync(0);
-        pF8 = 0;
+        paletteChanged = 0;
     }
-    if (p76 && (drawAlways || !IsEntityOffScreen(this))) {
+    if (changed && (drawAlways || !IsOffScreen())) {
         if (!sharedPixels) {
             ctx->UploadPixels(pixels);
             DrawSync(0);
         }
-        p76 = 0;
+        changed = 0;
     }
 }
 
 /* The frame that carries this event, or -1. */
-extern "C" s16 FindFrameIndexByValue(Entity *e, s32 event) {
-    if (!e->sharedPixels) {
+s16 Entity::FindCue(s32 event) {
+    if (!sharedPixels) {
         s16 i = 0;
-        s32 n = COUNT(e);
+        s32 n = COUNT(this);
     next:
         if (i >= n) return -1;
-        Frame *f = e->sprite.frames + (u16)i;
+        Frame *f = sprite.frames + (u16)i;
         if (f->event == event) return i;
         i++;
         goto next;
     } else {
-        for (s16 i = 0; i < COUNT(e); i++)
-            if (GetSpriteFrameDataByIndex(&e->frames, i)->event == event) return i;
+        for (s16 i = 0; i < COUNT(this); i++)
+            if (GetSpriteFrameDataByIndex(&frames, i)->event == event) return i;
     }
     return -1;
 }
 
-extern "C" void StartAnimationSequence(Entity *e, s32 states, s16 count) {
-    e->seqPos = 0;
-    e->seqLen = count;
-    e->p94 = states;
-    e->StepSequence();
+void Entity::StartSequence(TickFn *states, s16 count) {
+    seqPos = 0;
+    seqLen = count;
+    sequence = states;
+    StepSequence();
 }
 
-extern "C" void EntitySetCallback(Entity *e, TickFn fn) {
-    if (e->onExit) (e->*e->onExit)();
-    e->onExit = fn;
+void Entity::SetOnExit(TickFn fn) {
+    if (onExit) (this->*onExit)();
+    onExit = fn;
 }
 
 void ScreenSprite::Tick() {
@@ -151,79 +147,77 @@ inline Entity::~Entity() {
 }
 HiddenActor::~HiddenActor() { }
 
-extern "C" {
-s32 GetObjectField20(Layer *l) { return l->scrollX; }
-void SetLayerReverseScrollY(Layer *l, u8 v) { l->fromBottom = v; }
-void SetLayerReverseScrollX(Layer *l, u8 v) { l->fromRight = v; }
-void SetLayerAutoScrollSpeedY(Layer *l, s16 v) { l->speedY = v; }
-void SetLayerAutoScrollSpeedX(Layer *l, s16 v) { l->speedX = v; }
-void SetLayerScrollFactorY(Layer *l, s32 v) { l->scrollY = v; }
-void SetLayerScrollFactorX(Layer *l, s32 v) { l->scrollX = v; }
-Drawable *GetLayerField1C(Layer *l) { return l->grid; }
-void SetLayerReverseScrollY_80020124(Layer *l, u8 v) { l->fromBottom = v; }
-void SetLayerReverseScrollX_8002012c(Layer *l, u8 v) { l->fromRight = v; }
-void SetLayerAutoScrollSpeedY_80020134(Layer *l, s16 v) { l->speedY = v; }
-void SetLayerAutoScrollSpeedX_8002013c(Layer *l, s16 v) { l->speedX = v; }
-void SetLayerScrollFactorY_80020144(Layer *l, s32 v) { l->scrollY = v; }
-void SetLayerScrollFactorX_8002014c(Layer *l, s32 v) { l->scrollX = v; }
-Drawable *GetLayerField1C_80020154(Layer *l) { return l->grid; }
-void SetLayerReverseScrollY_80020160(Layer *l, u8 v) { l->fromBottom = v; }
-void SetLayerReverseScrollX_80020168(Layer *l, u8 v) { l->fromRight = v; }
-void SetLayerAutoScrollSpeedY_80020170(Layer *l, s16 v) { l->speedY = v; }
-void SetLayerAutoScrollSpeedX_80020178(Layer *l, s16 v) { l->speedX = v; }
-void SetLayerScrollFactorY_80020180(Layer *l, s32 v) { l->scrollY = v; }
-void SetLayerScrollFactorX_80020188(Layer *l, s32 v) { l->scrollX = v; }
-Drawable *GetLayerField1C_80020190(Layer *l) { return l->grid; }
+extern "C" s32 GetObjectField20(Layer *l) { return l->scrollX; }
+extern "C" void SetLayerReverseScrollY(Layer *l, u8 v) { l->fromBottom = v; }
+extern "C" void SetLayerReverseScrollX(Layer *l, u8 v) { l->fromRight = v; }
+extern "C" void SetLayerAutoScrollSpeedY(Layer *l, s16 v) { l->speedY = v; }
+extern "C" void SetLayerAutoScrollSpeedX(Layer *l, s16 v) { l->speedX = v; }
+extern "C" void SetLayerScrollFactorY(Layer *l, s32 v) { l->scrollY = v; }
+extern "C" void SetLayerScrollFactorX(Layer *l, s32 v) { l->scrollX = v; }
+extern "C" Drawable *GetLayerField1C(Layer *l) { return l->grid; }
+extern "C" void SetLayerReverseScrollY_80020124(Layer *l, u8 v) { l->fromBottom = v; }
+extern "C" void SetLayerReverseScrollX_8002012c(Layer *l, u8 v) { l->fromRight = v; }
+extern "C" void SetLayerAutoScrollSpeedY_80020134(Layer *l, s16 v) { l->speedY = v; }
+extern "C" void SetLayerAutoScrollSpeedX_8002013c(Layer *l, s16 v) { l->speedX = v; }
+extern "C" void SetLayerScrollFactorY_80020144(Layer *l, s32 v) { l->scrollY = v; }
+extern "C" void SetLayerScrollFactorX_8002014c(Layer *l, s32 v) { l->scrollX = v; }
+extern "C" Drawable *GetLayerField1C_80020154(Layer *l) { return l->grid; }
+extern "C" void SetLayerReverseScrollY_80020160(Layer *l, u8 v) { l->fromBottom = v; }
+extern "C" void SetLayerReverseScrollX_80020168(Layer *l, u8 v) { l->fromRight = v; }
+extern "C" void SetLayerAutoScrollSpeedY_80020170(Layer *l, s16 v) { l->speedY = v; }
+extern "C" void SetLayerAutoScrollSpeedX_80020178(Layer *l, s16 v) { l->speedX = v; }
+extern "C" void SetLayerScrollFactorY_80020180(Layer *l, s32 v) { l->scrollY = v; }
+extern "C" void SetLayerScrollFactorX_80020188(Layer *l, s32 v) { l->scrollX = v; }
+extern "C" Drawable *GetLayerField1C_80020190(Layer *l) { return l->grid; }
 
-void *GetEntityPixelBuffer(Entity *e) { return e->pixels; }
-void SetEntityHidden(Entity *e, u8 v) { e->pF6 = v; }
-void QueueEntityStateCallback(Entity *e, TickFn fn) { e->queued = fn; }
-s16 GetEntityCurrentFrame(Entity *e) { return e->frame; }
-u32 GetEntityCurrentSpriteId(Entity *e) { return e->spriteId; }
-u16 GetEntityTargetX(Entity *e) { return *(u16 *)&e->p70; }
-u16 GetEntityTargetY(Entity *e) { return *(u16 *)&e->rotation; }
-void SetEntityTargetY(Entity *e, u16 v) { e->rotation = v; }
-s32 GetEntityScalePowerupY(Entity *e) { return e->scaleY; }
-s32 GetEntityScalePowerupX(Entity *e) { return e->scaleX; }
-void SetEntityScalePowerupY(Entity *e, s32 v) { e->PlainScaleY() = v; }
-void SetEntityScalePowerupX(Entity *e, s32 v) { e->PlainScaleX() = v; }
-void SetEntityScalePowerupUniform(Entity *e, s32 v) { e->scaleX = v; e->PlainScaleY() = v; }
-s32 GetEntityScaleRender2(Entity *e) { return e->baseScaleY; }
-s32 GetEntityScaleRender(Entity *e) { return e->baseScaleX; }
-void SetEntityScaleRender2(Entity *e, s32 v) { e->baseScaleY = v; }
-void SetEntityScaleRender(Entity *e, s32 v) { e->baseScaleX = v; }
-void SetEntityScaleRenderUniform(Entity *e, s32 v) { e->SetSize(v); }
-u8 GetEntityFlipY(Entity *e) { return e->flipY; }
-u8 GetEntityFacing(Entity *e) { return e->flipX; }
-s32 StubReturnZero(void) { return 0; }
-void SetEntityWorldPosition(Entity *e, s16 x, s16 y) { e->x = x; e->y = y; }
-void SetEntityWorldY(Entity *e, s16 y) { e->y = y; }
-void SetEntityWorldX(Entity *e, s16 x) { e->x = x; }
+void *Entity::Pixels() { return pixels; }
+void Entity::SetUseBlend(u8 v) { useBlend = v; }
+void Entity::QueueState(TickFn fn) { queued = fn; }
+s16 Entity::CurrentFrame() { return frame; }
+u32 Entity::SpriteId() { return spriteId; }
+u16 Placed::GoesWithHead() { return *(u16 *)&goesWithHead; }
+u16 Placed::Rotation() { return *(u16 *)&rotation; }
+void Placed::SetRotation(u16 v) { rotation = v; }
+s32 Placed::GetScaleY() { return scaleY; }
+s32 Placed::GetScaleX() { return scaleX; }
+void Placed::SetScaleY(s32 v) { PlainScaleY() = v; }
+void Placed::SetScaleX(s32 v) { PlainScaleX() = v; }
+void Placed::SetScaleOnly(s32 v) { scaleX = v; PlainScaleY() = v; }
+s32 Placed::GetBaseScaleY() { return baseScaleY; }
+s32 Placed::GetBaseScaleX() { return baseScaleX; }
+void Placed::SetBaseScaleY(s32 v) { baseScaleY = v; }
+void Placed::SetBaseScaleX(s32 v) { baseScaleX = v; }
+void Placed::SetBaseScale(s32 v) { SetSize(v); }
+u8 Placed::FlipY() { return flipY; }
+u8 Placed::FlipX() { return flipX; }
+extern "C" s32 StubReturnZero(void) { return 0; }
+void Placed::MoveTo(s16 x, s16 y) { this->x = x; this->y = y; }
+void Placed::SetY(s16 y) { this->y = y; }
+void Placed::SetX(s16 x) { this->x = x; }
 
-void ScaleRectByEntityPowerup(Entity *e, Rect *r) {
-    r->l = (r->l << 16) / e->scaleX;
-    r->r = (r->r << 16) / e->scaleX;
-    r->t = (r->t << 16) / e->scaleY;
-    r->b = (r->b << 16) / e->scaleY;
+void Placed::UnscaleRect(Rect *r) {
+    r->l = (r->l << 16) / scaleX;
+    r->r = (r->r << 16) / scaleX;
+    r->t = (r->t << 16) / scaleY;
+    r->b = (r->b << 16) / scaleY;
 }
-s32 InverseScaleYByEntityPowerup(Entity *e, s32 v) { return (v << 16) / e->scaleY; }
-s32 InverseScaleXByEntityPowerup(Entity *e, s32 v) { return (v << 16) / e->scaleX; }
-Rect *CopyEntityRenderBounds(Rect *r, Entity *e) { *r = e->box; return r; }
+s32 Placed::UnscaleY(s32 v) { return (v << 16) / scaleY; }
+s32 Placed::UnscaleX(s32 v) { return (v << 16) / scaleX; }
+extern "C" Rect *CopyEntityRenderBounds(Rect *r, Entity *e) { *r = e->box; return r; }
 
-s16 GetEntityYPosition(Entity *e) { return e->WorldY(); }
-s16 GetEntityXPosition(Entity *e) { return e->WorldX(); }
-s16 GetEntityWorldYRaw(Entity *e) { return e->y; }
-s16 GetEntityWorldXRaw(Entity *e) { return e->x; }
-SpriteContext *GetEntitySpriteContext(Entity *e) { return e->ctx; }
-void SetEntityMoveCallbackY(Entity *e, CoordFn fn) { e->yform = fn; }
-s16 TransformYCoord(Entity *e, s16 y) { if (e->yform) return (e->*e->yform)(y); return y; }
-void SetEntityMoveCallbackX(Entity *e, CoordFn fn) { e->xform = fn; }
-s16 TransformXCoord(Entity *e, s16 x) { if (e->xform) return (e->*e->xform)(x); return x; }
-void SetEntityRenderCallbackSlot(Entity *e, TickFn fn) { e->render = fn; }
-void InvokeEntityRenderCallback(Entity *e) { e->Render(); }
-u16 GetEntityMoveMarkerYOffset(Entity *e) { return *(u16 *)&e->yform; }
-void NopStub_800207d4(void) { }
-void NopStub_800207dc(void) { }
-}
+s16 Placed::GetWorldY() { return WorldY(); }
+s16 Placed::GetWorldX() { return WorldX(); }
+s16 Placed::GetY() { return y; }
+s16 Placed::GetX() { return x; }
+SpriteContext *Placed::Context() { return ctx; }
+void Placed::SetYformTo(CoordFn fn) { yform = fn; }
+s16 Placed::TransformY(s16 y) { if (yform) return (this->*yform)(y); return y; }
+void Placed::SetXformTo(CoordFn fn) { xform = fn; }
+s16 Placed::TransformX(s16 x) { if (xform) return (this->*xform)(x); return x; }
+void Placed::SetRenderTo(TickFn fn) { render = fn; }
+void Placed::CallRender() { Render(); }
+extern "C" u16 GetEntityMoveMarkerYOffset(Entity *e) { return *(u16 *)&e->yform; }
+extern "C" void NopStub_800207d4(void) { }
+extern "C" void NopStub_800207dc(void) { }
 
 #include "plain.hh"

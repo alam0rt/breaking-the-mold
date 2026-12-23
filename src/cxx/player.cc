@@ -3,23 +3,20 @@
  */
 #include "game.hh"
 
-extern "C" void CheckTileCollisionOverride(Entity *e, u8 *t);
 
-extern "C" {
-s32 CheckWallCollision(Player *p, u8 left) {
+u8 Player::CanMove(u8 left) {
     s32 d = 2;
     if (left) d = -2;
     u8 t0, t1, t2, t3;
-    t0 = EntityApplyMovementCallbacks(p, p->x + d, p->y - 0xF);
-    t1 = EntityApplyMovementCallbacks(p, p->x + d, p->y - 0x10);
-    t2 = EntityApplyMovementCallbacks(p, p->x + d, p->y - 0x20);
-    t3 = EntityApplyMovementCallbacks(p, p->x + d, p->y - 0x30);
-    CheckTileCollisionOverride(p, &t0);
-    CheckTileCollisionOverride(p, &t1);
-    CheckTileCollisionOverride(p, &t2);
-    CheckTileCollisionOverride(p, &t3);
+    t0 = EntityApplyMovementCallbacks(this, x + d, y - 0xF);
+    t1 = EntityApplyMovementCallbacks(this, x + d, y - 0x10);
+    t2 = EntityApplyMovementCallbacks(this, x + d, y - 0x20);
+    t3 = EntityApplyMovementCallbacks(this, x + d, y - 0x30);
+    IsLethal(&t0);
+    IsLethal(&t1);
+    IsLethal(&t2);
+    IsLethal(&t3);
     return t0 != 0x65 && t1 != 0x65 && t2 != 0x65 && t3 != 0x65;
-}
 }
 
 struct SpriteAvailability { u8 p00[0x180]; u32 ids[7]; u8 count, current; }; /* 180, 19C, 19D */
@@ -43,18 +40,16 @@ void InitPlayerSpriteAvailability(SpriteAvailability *p) {
 }
 }
 
-extern "C" {
-s16 PlayerApplyPositionWithCollision(Entity *e, u8 tile, s16 px, s16 py) {
-    s16 wy = e->ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->ToWorldX(px));
-    gy = Unscale(gy, e->scaleY);
-    if (e->scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
+s16 Player::GroundY(u8 tile, s16 px, s16 py) {
+    s16 wy = ToWorldY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    gy = Unscale(gy, scaleY);
+    if (scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
 }
-u8 IsEntityNearSoundTrigger(Entity *e, u8 tile, s16 px, s16 py, s16 at) {
-    s16 wy = e->ToWorldY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->ToWorldX(px));
-    gy = Unscale(gy, e->scaleY);
+u8 Player::NearGround(u8 tile, s16 px, s16 py, s16 at) {
+    s16 wy = ToWorldY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, ToWorldX(px));
+    gy = Unscale(gy, scaleY);
     return (u16)(at - gy) < 10;
-}
 }

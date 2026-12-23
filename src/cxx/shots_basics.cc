@@ -81,12 +81,12 @@ s32 Phoenix::OnTurnEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 void Phoenix::Fly() {
-    SetEntitySpriteId(this, SPR_PROJECTILE_PHOENIX_FLY, 1);
+    SetSprite(SPR_PROJECTILE_PHOENIX_FLY, 1);
     SetEvent((EventFn)&Phoenix::OnEvent);
 }
 void Phoenix::Turn() {
-    SetEntityFacingDirection(this, 2);
-    SetEntitySpriteId(this, SPR_PROJECTILE_PHOENIX_TURN, 1);
+    SetFlipX(2);
+    SetSprite(SPR_PROJECTILE_PHOENIX_TURN, 1);
     SetEvent((EventFn)&Phoenix::OnTurnEvent);
     SetQueued((TickFn)&Phoenix::Fly);
 }
@@ -114,13 +114,13 @@ s32 TimedShot::OnEndEvent(u16 ev, s32 arg, Entity *from) {
 }
 void TimedShot::GoOut() {
     straight = 0xFF;
-    SetEntitySpriteId(this, 0x9C6584D2, 1);
+    SetSprite(0x9C6584D2, 1);
     SetEvent((EventFn)&TimedShot::OnEndEvent);
     SetQueued((TickFn)&TimedShot::Vanish);
 }
 void TimedShot::Vanish() {
     ctx->visible = 0;
-    pF1 = 0;
+    loops = 0;
     gone = 1;
 }
 void Snowball::Move() { if (flipX) x -= 5; else x += 5; }
@@ -128,39 +128,39 @@ void Snowball::Move() { if (flipX) x -= 5; else x += 5; }
 void BadDog::ShotA() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT_3, 1);
+    SetSprite(SPR_BAD_DOG_SHOT_3, 1);
     SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotB() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT, 1);
+    SetSprite(SPR_BAD_DOG_SHOT, 1);
     SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotC() {
     SetRender((TickFn)&BadDog::MovePath);
     SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(this, SPR_BAD_DOG_SHOT_2, 1);
+    SetSprite(SPR_BAD_DOG_SHOT_2, 1);
     SetQueued((TickFn)&BadDog::Idle);
 }
 void BadDog::Bite() {
     SetRender((TickFn)&BadDog::Chase);
     SetEvent((EventFn)&BadDog::OnEndEvent);
-    SetEntitySpriteId(this, SPR_BAD_DOG_BITE, 1);
+    SetSprite(SPR_BAD_DOG_BITE, 1);
     SetQueued((TickFn)&BadDog::Idle);
 }
 
 RoundBall::~RoundBall() { StopSPUVoice(voice); voice = -1; }
 void RoundBall::Tick() {
     Update();
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) EntitySetState(this, (TickFn)&RoundBall::Hide);
+    if (HitBox(2, EV_HURT, 1)) SetState((TickFn)&RoundBall::Hide);
 }
 s32 RoundBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
 void RoundBall::Start() {
-    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYEBALLS, 1);
+    SetSprite(SPR_BOSS_JOEHEAD_EYEBALLS, 1);
     SetEvent((EventFn)&RoundBall::OnEndEvent);
     SetTick((TickFn)&RoundBall::Tick);
     SetQueued((TickFn)&RoundBall::Roll);
@@ -170,7 +170,7 @@ void RoundBall::StopSound() {
     voice = -1;
 }
 void RoundBall::Burst() {
-    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
+    SetSprite(SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 1);
     SetEvent((EventFn)&RoundBall::OnEndEvent);
     SetTick((TickFn)&RoundBall::Tick);
     SetQueued((TickFn)&RoundBall::Hide);
@@ -181,7 +181,7 @@ SpikyBall::~SpikyBall() { StopSPUVoice(voice); voice = -1; }
 void SpikyBall::Move() { if (flipX) x += speed; else x -= speed; }
 void SpecialBall::Tick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 2);
+    HitBox(2, EV_HURT, 2);
 }
 s32 SpecialBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
@@ -189,19 +189,19 @@ s32 SpecialBall::OnEndEvent(u16 ev, s32 arg, Entity *from) {
 }
 s32 SpecialBall::OnHitEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
-    if (ev == EV_STOMPED) EntitySetState(this, (TickFn)&SpecialBall::Burst);
+    if (ev == EV_STOMPED) SetState((TickFn)&SpecialBall::Burst);
     return 0;
 }
 void SpecialBall::Start() {
     SetTick((TickFn)&SpecialBall::Tick);
     SetEvent((EventFn)&SpecialBall::OnHitEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_RISE, 1);
     SetQueued((TickFn)&SpecialBall::Burst);
 }
 void SpecialBall::Burst() {
     SetTick((TickFn)&SpecialBall::PlainTick);
     SetEvent((EventFn)&SpecialBall::OnEndEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     SetQueued((TickFn)&SpecialBall::Gone);
 }
 void SplitBall::Move() {

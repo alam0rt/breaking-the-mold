@@ -62,10 +62,6 @@
 #include "events.hh"
 #include "effects.hh"
 
-extern "C" {
-u8 IsEntityOffScreenY(Placed *e);
-}
-
 static inline s32 CamY() { return g_pGameState->camY; }
 
 s32 Particle::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -159,7 +155,7 @@ s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
 extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EV_REMOVE, (s32)e->strip, (Entity *)e); }
 extern "C" void DebrisParticleTickCallback(Entity *e) {
     EntityUpdateCallback(e);
-    if (IsEntityOffScreenY(e)) g_pGameState->Send(EV_REMOVE, 0, e);
+    if (e->IsOffY()) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 
 extern "C" void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)e); }

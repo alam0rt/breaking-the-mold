@@ -9,13 +9,12 @@
 
 extern "C" {
 extern u32 D_8009B6A4[], D_8009B6CC[], D_8009B6D8[];
-void SetupEntityScaleCallbacks(Entity *e);
 }
 TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y - 1) {
     allocSize = 900;
     spawn = s;
     SetTick((TickFn)&TeleporterIn::Tick);
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     u8 dark = 0, red = 0;
     u32 zone;
     s32 value;
@@ -34,12 +33,12 @@ TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y -
     if (spawn->type == 0x68) {
         ctx->SetColour(0x38, 0x38, 0x60);
         sign = new Entity(D_8009B6CC, 0x3CB, s->x, s->y - 1);
-        SetupEntityScaleCallbacks(sign);
+        sign->UseWorldScale();
         g_pGameState->Add(sign);
     } else if (spawn->type == 0x69) {
         ctx->SetColour(0x40, 0x40, 0x60);
         sign = new Entity(D_8009B6D8, 0x3CB, s->x, s->y - 1);
-        SetupEntityScaleCallbacks(sign);
+        sign->UseWorldScale();
         g_pGameState->Add(sign);
     }
 }

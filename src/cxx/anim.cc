@@ -1,20 +1,18 @@
 #include "game.hh"
 
-extern "C" {
-void EntitySetState(Entity *e, TickFn fn) {
-    e->state = 0;
-    if (e->onExit) {
-        TickFn f = e->onExit;
-        e->onExit = 0;
-        (e->*f)();
+void Entity::SetState(TickFn fn) {
+    state = 0;
+    if (onExit) {
+        TickFn f = onExit;
+        onExit = 0;
+        (this->*f)();
     }
-    if (!e->state) {
-        e->p94 = 0;
-        e->queued = 0;
-        e->state = fn;
-        if (e->state) (e->*e->state)();
+    if (!state) {
+        sequence = 0;
+        queued = 0;
+        state = fn;
+        if (state) (this->*state)();
     }
-}
 }
 
 /* Declared u8 in game.hh; the original returns the attribute unmasked. */

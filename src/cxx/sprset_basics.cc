@@ -1,20 +1,17 @@
 /* Asking for another sprite. The change is made at the next update. */
 #include "game.hh"
 
-extern "C" {
-void SetSprite(Entity *e, u32 sprite, u16 flags) asm("SetEntitySpriteId");
-void SetSprite(Entity *e, u32 sprite, u16 flags) {
-    e->animFlags = flags | 0x1FC;
-    e->newLast = 0xFFFF;
-    e->newSprite = sprite;
-    e->newFrame = 0;
-    e->newLoop = 0;
-    e->newF0 = 0;
-    e->newF1 = 1;
-    e->newF2 = 1;
+void Entity::SetSprite(u32 sprite, u16 flags) {
+    animFlags = flags | 0x1FC;
+    newLast = 0xFFFF;
+    newSprite = sprite;
+    newFrame = 0;
+    newLoop = 0;
+    newBackwards = 0;
+    newLoops = 1;
+    newAnimating = 1;
 }
-void SetAnimationSpriteFlags(Entity *e, u32 sprite, u16 flags) {
-    e->animFlags = flags | 4;
-    e->newSprite = sprite;
-}
+void Entity::SwapSprite(u32 sprite, u16 flags) {
+    animFlags = flags | 4;
+    newSprite = sprite;
 }

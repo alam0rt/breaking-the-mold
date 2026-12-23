@@ -31,7 +31,7 @@ RunnDeath::RunnDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, p
     SetScale(0xC000);
     allocSize = 0x442;
     SetEvent((EventFn)&RunnDeath::OnEvent);
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetRender((TickFn)&RunnDeath::Animate);
     ctx->SetBlend(1);
 }
@@ -77,7 +77,7 @@ Runn::Runn(Pad *pad, s16 px, s16 py) : Entity(runnSprites, 0x3E8, px, py) {
     shooting = 0;
     SetTick((TickFn)&Runn::Tick);
     SetRender((TickFn)&Runn::Move);
-    EntitySetState(this, (TickFn)&Runn::Idle);
+    SetState((TickFn)&Runn::Idle);
 }
 
 Runn::~Runn() {
@@ -86,18 +86,18 @@ Runn::~Runn() {
 }
 
 void Runn::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     Steer();
     EntityUpdateCallback(this);
 }
 
 s32 Runn::OnEventIdle(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Runn::Die);
+    if (ev == EV_HURT) SetState((TickFn)&Runn::Die);
     return 0;
 }
 
 s32 Runn::OnEventShoot(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Runn::Die);
+    if (ev == EV_HURT) SetState((TickFn)&Runn::Die);
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
@@ -123,7 +123,7 @@ void Runn::Move() {
         if (velY < 0) velY = 0;
     }
     if (velY) {
-        if (voice == -1) voice = PlayEntityPositionSound(this, FX_KLAY_CLIMB_POLE_DOWN);
+        if (voice == -1) voice = Play(FX_KLAY_CLIMB_POLE_DOWN);
     } else if (voice != -1) {
         StopSPUVoice(voice);
         voice = -1;
@@ -138,13 +138,13 @@ void Runn::Steer() {
     EntityApplyMovementCallbacks(this, x, y);
     if (input->held & 0x1000) velY += -0xC000;
     else if (input->held & 0x4000) velY += 0xC000;
-    if (input->pressed & 0xF0) EntitySetState(this, (TickFn)&Runn::Shoot);
+    if (input->pressed & 0xF0) SetState((TickFn)&Runn::Shoot);
 }
 
 void Runn::Idle() {
     shooting = 0;
     SetEvent((EventFn)&Runn::OnEventIdle);
-    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_IDLE, 1);
+    SetSprite(SPR_KLAYMEN_YNT_SUB_IDLE, 1);
 }
 
 void Runn::Shoot() {
@@ -154,7 +154,7 @@ void Runn::Shoot() {
     g_pGameState->Add(new Shot(pos.x, pos.y, flipX, baseScaleX, SPR_PROJECTILE_NORMAL_BALL));
     shooting = 1;
     SetEvent((EventFn)&Runn::OnEventShoot);
-    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_SHOT_1, 1);
+    SetSprite(SPR_KLAYMEN_YNT_SUB_SHOT_1, 1);
     SetQueued((TickFn)&Runn::Idle);
 }
 
@@ -162,7 +162,7 @@ void Runn::Die() {
     g_pGameState->Add(new RunnDeath(x, y));
     shooting = 0;
     SetEvent((EventFn)&Runn::OnEventDying);
-    SetEntitySpriteId(this, SPR_KLAYMEN_YNT_SUB_DIE, 1);
+    SetSprite(SPR_KLAYMEN_YNT_SUB_DIE, 1);
     SetRender((TickFn)&Runn::Animate);
     SetTick((TickFn)&Runn::Update);
     SetQueued((TickFn)&Runn::Hide);
@@ -170,7 +170,7 @@ void Runn::Die() {
 
 void Runn::Hide() {
     ctx->visible = 0;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
 }
 
 Pad *Runn::GetInput() { return input; }

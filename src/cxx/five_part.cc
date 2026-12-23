@@ -8,7 +8,7 @@ struct FivePart : Entity {
     void Tick() asm("MultiPartEntityTick");
     s32 IsGone() {
         s32 gone = 0;
-        if (IsEntityOffScreen(this)) {
+        if (IsOffScreen()) {
             if (!spawn) gone = 1;
             else if (g_pGameState->IsOffScreen(spawn)) gone = 1;
         }

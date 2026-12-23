@@ -17,10 +17,10 @@ void PoleFront::Tick() {
     case SPR_KLAY_CLIMB_POLE_UP: image = SPR_KLAY_CLIMB_POLE_UP_TACK_ON; break;
     case SPR_KLAY_CLIMB_POLE_FALL: image = SPR_KLAY_CLIMB_POLE_FALL_TACK_ON; break;
     }
-    if (image != spriteId) SetEntitySpriteId(this, image, 1);
+    if (image != spriteId) SetSprite(image, 1);
     s32 v = player->frame;
     s32 t = v << 16;
-    if (frame != v) SetAnimationFrameIndex(this, t >> 16);
+    if (frame != v) SetFrame(t >> 16);
     u8 c[3];
     Player *p = player;
     c[0] = p->rgb[0];

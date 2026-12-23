@@ -70,18 +70,18 @@ s32 Hud::Choose() {
         if (!choice) return 1;
         asking = 1;
         choice = 1;
-        SetEntitySpriteId(title, SPR_QUIT_GAME, 1);
-        SetEntitySpriteId(choices[0], SPR_YES, 1);
-        SetEntitySpriteId(choices[1], SPR_NO, 1);
+        title->SetSprite(SPR_QUIT_GAME, 1);
+        choices[0]->SetSprite(SPR_YES, 1);
+        choices[1]->SetSprite(SPR_NO, 1);
         choices[0]->ctx->SetColour(0x40, 0x40, 0x40);
         choices[1]->ctx->SetColour(0x80, 0x80, 0x80);
     } else {
         if (!choice) return 2;
         asking = 0;
         choice = 0;
-        SetEntitySpriteId(title, SPR_PAUSED, 1);
-        SetEntitySpriteId(choices[0], SPR_CONTINUE, 1);
-        SetEntitySpriteId(choices[1], SPR_QUIT, 1);
+        title->SetSprite(SPR_PAUSED, 1);
+        choices[0]->SetSprite(SPR_CONTINUE, 1);
+        choices[1]->SetSprite(SPR_QUIT, 1);
         choices[0]->ctx->SetColour(0x80, 0x80, 0x80);
         choices[1]->ctx->SetColour(0x40, 0x40, 0x40);
     }

@@ -51,7 +51,6 @@ extern "C" u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe);
 extern "C" {
 extern "C" u32 D_8009BA64[], D_8009BAE4[], D_8009BA48[], D_8009BA88[], D_8009BAAC[], D_8009BACC[];
 extern "C" Point D_8009B860[], D_8009BBA8[], D_8009BB04[];
-void EntitySetRenderFlags(Entity *e, s32 flags);
 }
 
 Staff::Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
@@ -64,7 +63,7 @@ Staff::Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
     ctx->SetBlend(1);
     SetRender((TickFn)&Staff::MovePath);
     count = 5;
-    EntitySetState(this, (TickFn)&Staff::Idle);
+    SetState((TickFn)&Staff::Idle);
 }
 Shield::Shield(s16 px, s16 py) : Entity(SPR_BOSS_WIZARD_INVULNERABLE_BUBBLE, 0x3C0, px, py, 0) {
     allocSize = 0x447;
@@ -89,7 +88,7 @@ MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
     level = spawn->group;
     allocSize = 0x442;
     mask = 4;
-    p70 = 0;
+    goesWithHead = 0;
     touchHarm = 1;
     open = 0;
     held = 0;
@@ -104,14 +103,14 @@ MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
     g_pGameState->AddSolid(staff);
     shield = new Shield(x, y);
     g_pGameState->Add(shield);
-    EntitySetState(this, (TickFn)&MonkeyMage::Idle);
+    SetState((TickFn)&MonkeyMage::Idle);
 }
 
 BossBar::BossBar(u32 sprite, s16 dy) : Entity(sprite, 10000, 162, dy + 244, 0) {
     SetTick((TickFn)&BossBar::Tick);
-    SetAnimationTargetFrameIndex(this, 0);
-    SetAnimationFrameIndex(this, 0);
-    EntitySetRenderFlags(this, 0);
+    SetLastFrame(0);
+    SetFrame(0);
+    SetLoops(0);
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     shown = g_pPlayerState->bossHP;
@@ -125,9 +124,9 @@ void BossBar::Tick() {
         left = shown - 1;
     }
     if (frame != left) {
-        SetAnimationTargetFrameIndex(this, left);
-        SetAnimationFrameIndex(this, left);
-        EntitySetRenderFlags(this, 0);
+        SetLastFrame(left);
+        SetFrame(left);
+        SetLoops(0);
     }
     Update();
 }
@@ -140,7 +139,7 @@ GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, D_8009BA64) {
     SetEvent((EventFn)&GlennYntis::OnIdleEvent);
     SetRender((TickFn)&Enemy::MovePath);
     voice = -1;
-    EntitySetState(this, (TickFn)&GlennYntis::Idle);
+    SetState((TickFn)&GlennYntis::Idle);
 }
 
 ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, D_8009BA88) {
@@ -158,7 +157,7 @@ ShrineyGuard::ShrineyGuard(SpawnDef *s) : Enemy(s, D_8009BA88) {
     SetEvent((EventFn)&ShrineyGuard::OnEvent);
     rolls = 0;
     wait = 0;
-    EntitySetState(this, (TickFn)&ShrineyGuard::Choose);
+    SetState((TickFn)&ShrineyGuard::Choose);
     wait = 180;
     open = 1;
 }
@@ -206,7 +205,7 @@ s32 JoeHeadJoe::OnEvent(u16 ev, u32 arg, Entity *from) {
                 s32 dx = -18;
                 if (flipX) dx = 18;
                 g_pGameState->Add(new RoundBall(x + dx, y - 62, flipX));
-                PlayEntityPositionSound(this, FX_BOSS_HEAD_ATTACK_01);
+                Play(FX_BOSS_HEAD_ATTACK_01);
             } else if (ball == 1) {
                 s32 dx = -42;
                 if (flipX) dx = 42;
@@ -214,12 +213,12 @@ s32 JoeHeadJoe::OnEvent(u16 ev, u32 arg, Entity *from) {
                 if (g_pPlayerState->bossHP < 2) speed = 4;
                 else if (g_pPlayerState->bossHP < 3) speed = 3;
                 g_pGameState->Add(new SpikyBall(x + dx, y - 44, flipX, speed));
-                PlayEntityPositionSound(this, FX_BOSS_HEAD_ATTACK_01);
+                Play(FX_BOSS_HEAD_ATTACK_01);
             } else {
                 s32 dx = -20;
                 if (flipX) dx = 20;
                 g_pGameState->Add(new SpecialBall(x + dx, y - 32, flipX));
-                PlayEntityPositionSound(this, FX_BOSS_HEAD_ATTACK_02);
+                Play(FX_BOSS_HEAD_ATTACK_02);
             }
         }
         break;
@@ -351,11 +350,11 @@ Klogg::Klogg(SpawnDef *s) : Entity(D_8009BAE4, 0x3CA, s->x, s->y) {
     velX = 0;
     timer = 0;
     quiet = 0;
-    EntitySetState(this, (TickFn)&Klogg::Idle);
+    SetState((TickFn)&Klogg::Idle);
     stage = 0;
     mask = 4;
-    p70 = 0;
-    voice = PlayEntityPositionSound(this, FX_BOSS_KLOGG_IDLE);
+    goesWithHead = 0;
+    voice = Play(FX_BOSS_KLOGG_IDLE);
 }
 
 void JoeHeadJoe::Walk() {
@@ -372,17 +371,17 @@ void JoeHeadJoe::Walk() {
             if (g_pPlayerState->bossHP) wait += 20;
             SetTick((TickFn)&JoeHeadJoe::IdleTick);
             SetEvent((EventFn)&JoeHeadJoe::OnEvent);
-            SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_IDLE_1, 1);
-            do { voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_IDLE_01); } while (0);
-            EntitySetCallback(this, (TickFn)&JoeHeadJoe::IdleVoiceOver);
+            SetSprite(SPR_BOSS_JOEHEAD_IDLE_1, 1);
+            do { voice = Play(FX_BOSS_HEAD_IDLE_01); } while (0);
+            SetOnExit((TickFn)&JoeHeadJoe::IdleVoiceOver);
         }
     } else {
         SetTick((TickFn)&JoeHeadJoe::Tick);
         SetEvent((EventFn)&JoeHeadJoe::OnEndEvent);
-        SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_WALK, 1);
+        SetSprite(SPR_BOSS_JOEHEAD_WALK, 1);
         SetQueued((TickFn)&JoeHeadJoe::Idle);
-        voice = PlayEntityPositionSound(this, FX_SKULL_GRUNT_01);
-        EntitySetCallback(this, (TickFn)&JoeHeadJoe::WalkVoiceOver);
+        voice = Play(FX_SKULL_GRUNT_01);
+        SetOnExit((TickFn)&JoeHeadJoe::WalkVoiceOver);
     }
 }
 /* Turn round if the player is level and behind. */

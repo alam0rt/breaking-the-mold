@@ -28,7 +28,6 @@
 #include "events.hh"
 #include "player_parts.hh"
 extern "C" {
-void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 void PlayerFireProjectile(Player *p);
 void SendMessageToPlayerVariant(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
 extern "C" Point D_8009C2E0[];
@@ -96,7 +95,7 @@ struct StatePlayer : Player {
     s32 OnShootJumping(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_ShootJumpingEventHandler");
     s32 OnDead(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_DeathDebrisSpawner");
     void HitTile(u8 tile) asm("PlayerProcessBounceCollision");
-    u8 Harmless(u8 *tile) asm("CheckTileCollisionOverride");
+    u8 IsLethal(u8 *tile) asm("CheckTileCollisionOverride");
     void ShowGlow() asm("SpawnUniverseEnemaGlow");
     void StopMoving() {
         maxVel = 0x28000;
@@ -120,19 +119,19 @@ void StatePlayer::HitTile(u8 tile) {
     }
     if (g_pPlayerState->powerups & 1) {
         switch (tile) {
-        case 0xB5: EntitySetState(this, (TickFn)&StatePlayer::DownRight); break;
-        case 0xB6: EntitySetState(this, (TickFn)&StatePlayer::Down); break;
-        case 0xB7: EntitySetState(this, (TickFn)&StatePlayer::DownLeft); break;
-        case 0xC9: EntitySetState(this, (TickFn)&StatePlayer::Right); break;
-        case 0xCB: EntitySetState(this, (TickFn)&StatePlayer::Left); break;
-        case 0xDD: EntitySetState(this, (TickFn)&StatePlayer::UpRight); break;
-        case 0xDE: EntitySetState(this, (TickFn)&StatePlayer::Up); break;
-        case 0xDF: EntitySetState(this, (TickFn)&StatePlayer::UpLeft); break;
+        case 0xB5: SetState((TickFn)&StatePlayer::DownRight); break;
+        case 0xB6: SetState((TickFn)&StatePlayer::Down); break;
+        case 0xB7: SetState((TickFn)&StatePlayer::DownLeft); break;
+        case 0xC9: SetState((TickFn)&StatePlayer::Right); break;
+        case 0xCB: SetState((TickFn)&StatePlayer::Left); break;
+        case 0xDD: SetState((TickFn)&StatePlayer::UpRight); break;
+        case 0xDE: SetState((TickFn)&StatePlayer::Up); break;
+        case 0xDF: SetState((TickFn)&StatePlayer::UpLeft); break;
         }
     } else if (phartHeadTimer) {
-        EntitySetState(this, (TickFn)&StatePlayer::BackToBody);
+        SetState((TickFn)&StatePlayer::BackToBody);
     } else {
-        EntitySetState(this, (TickFn)&StatePlayer::Die);
+        SetState((TickFn)&StatePlayer::Die);
     }
 }
 s32 StatePlayer::OnShootJumping(u16 ev, s32 arg, Entity *from) {
@@ -153,7 +152,7 @@ s32 StatePlayer::OnShootJumping(u16 ev, s32 arg, Entity *from) {
         }
         case 0x221017CA:
             if (shotQueued) {
-                SetAnimationFrameCallback(this, 0x2809A510);
+                SetFrameByCue(0x2809A510);
                 shotQueued = 0;
             } else {
                 isShooting = 0;
@@ -173,14 +172,14 @@ void StatePlayer::Enema() {
     trailStep = 0;
     blastStep = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnEnema, 0, (TickFn)(plat ? &StatePlayer::Follow : &StatePlayer::Ground));
-    SetEntitySpriteId(this, SPR_KLAY_PU_UNIVERSE_ENEMA, 1);
-    EntitySetCallback(this, (TickFn)&StatePlayer::KillAll);
+    SetSprite(SPR_KLAY_PU_UNIVERSE_ENEMA, 1);
+    SetOnExit((TickFn)&StatePlayer::KillAll);
     SetQueued((TickFn)&StatePlayer::Stunned);
 }
 void StatePlayer::PoleStop() {
     if (spriteId == SPR_KLAY_CLIMB_POLE_DOWN) {
         SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnPole, (TickFn)&StatePlayer::PoleInput, 0);
-        SetEntitySpriteId(this, SPR_KLAY_CLIMB_POLE_IDLE, 1);
+        SetSprite(SPR_KLAY_CLIMB_POLE_IDLE, 1);
     } else {
         SetRender(0);
         SetEvent((EventFn)&StatePlayer::OnPoleQueue);
@@ -193,9 +192,9 @@ void StatePlayer::EnterLevel() {
     ctx->visible = 1;
     g_pGameState->bouncing = 1;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&StatePlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_ENTER_LEVEL, 1);
+    SetSprite(SPR_KLAY_ENTER_LEVEL, 1);
     SetQueued((TickFn)&StatePlayer::Bounce);
-    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void StatePlayer::PoleMoveInput() {
     u8 moved = 0;
@@ -204,17 +203,17 @@ void StatePlayer::PoleMoveInput() {
     else if (keys & 1) moved = 1;
     else if (keys & 8) moved = 1;
     else if (keys & 2) moved = 1;
-    if (moved) PlayEntityPositionSound(this, FX_BUTTON_BUZZER);
+    if (moved) Play(FX_BUTTON_BUZZER);
     if (pInput->pressed & jumpButton) {
         u8 tile = EntityApplyMovementCallbacks(this, x, y - 0x40);
-        Harmless(&tile);
+        IsLethal(&tile);
         if (!Wall(tile)) {
-            if (pInput->held & 0x8000) SetEntityFacingDirection(this, 1);
-            else if (pInput->held & 0x2000) SetEntityFacingDirection(this, 0);
-            EntitySetState(this, (TickFn)&StatePlayer::JumpOffPole);
+            if (pInput->held & 0x8000) SetFlipX(1);
+            else if (pInput->held & 0x2000) SetFlipX(0);
+            SetState((TickFn)&StatePlayer::JumpOffPole);
         }
     } else if (!(pInput->held & 0x5000)) {
-        EntitySetState(this, (TickFn)&StatePlayer::PoleStop);
+        SetState((TickFn)&StatePlayer::PoleStop);
     } else if (pInput->pressed & 0x8000) {
         g_pGameState->lookBehind = !flipX;
     } else if (pInput->pressed & 0x2000) {
@@ -226,8 +225,8 @@ void StatePlayer::PhartHead() {
     StopMoving();
     carryX = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnHead, 0, (TickFn)&StatePlayer::Draw);
-    SetEntitySpriteId(this, SPR_KLAY_PU_FARTHEAD, 1);
-    EntitySetCallback(this, (TickFn)&StatePlayer::HeadDone);
+    SetSprite(SPR_KLAY_PU_FARTHEAD, 1);
+    SetOnExit((TickFn)&StatePlayer::HeadDone);
     SetQueued((TickFn)&StatePlayer::Bounce);
 }
 void StatePlayer::ChuteTurn() {
@@ -237,9 +236,9 @@ void StatePlayer::ChuteTurn() {
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x10;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&StatePlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_FLIGHTY_TURN, 1);
+    SetSprite(SPR_KLAY_FLIGHTY_TURN, 1);
     SetQueued((TickFn)&StatePlayer::ChuteFloat);
-    EntitySetCallback(this, (TickFn)&StatePlayer::NormalHitbox);
+    SetOnExit((TickFn)&StatePlayer::NormalHitbox);
 }
 void StatePlayer::ChuteClose() {
     bird->Leave();
@@ -248,9 +247,9 @@ void StatePlayer::ChuteClose() {
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x30;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&StatePlayer::OnChuteClose, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_FLIGHTY_CHUTE_CLOSE, 1);
+    SetSprite(SPR_KLAY_FLIGHTY_CHUTE_CLOSE, 1);
     SetQueued((TickFn)&StatePlayer::Bounce);
-    EntitySetCallback(this, (TickFn)&StatePlayer::NormalHitbox);
+    SetOnExit((TickFn)&StatePlayer::NormalHitbox);
 }
 void StatePlayer::PoleLand() {
     if (!poleFront) {
@@ -258,34 +257,34 @@ void StatePlayer::PoleLand() {
         g_pGameState->Add(poleFront);
     }
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnPoleQueue, (TickFn)&StatePlayer::PoleInput, (TickFn)&StatePlayer::PoleMove);
-    SetEntitySpriteId(this, SPR_KLAY_CLIMB_POLE_LAND, 1);
+    SetSprite(SPR_KLAY_CLIMB_POLE_LAND, 1);
     SetQueued((TickFn)&StatePlayer::PoleIdle);
 }
 void StatePlayer::Willie() {
     g_pGameState->freezeWorld = 1;
     carryX = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnWillie, 0, (TickFn)(plat ? &StatePlayer::Follow : &StatePlayer::Ground));
-    SetEntitySpriteId(this, SPR_KLAY_PU_SUPERWILLIE, 1);
+    SetSprite(SPR_KLAY_PU_SUPERWILLIE, 1);
     SetQueued((TickFn)&StatePlayer::WillieLand);
 }
 void StatePlayer::WakeUp() {
     velY = 0;
     carryX = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnClipEnd, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(plat ? &StatePlayer::Ride : &StatePlayer::Walls));
-    SetEntitySpriteId(this, SPR_KLAY_WAKE_UP, 1);
+    SetSprite(SPR_KLAY_WAKE_UP, 1);
     SetQueued((TickFn)&Player::PlayerStateInit_Idle);
 }
 void StatePlayer::RunStop() {
     carryX = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerCallback_EventHandlerWithQueue, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(plat ? &StatePlayer::Ride : &StatePlayer::Walls));
-    SetEntitySpriteId(this, SPR_KLAY_RUN_STOP, 1);
+    SetSprite(SPR_KLAY_RUN_STOP, 1);
     SetQueued((TickFn)&Player::PlayerStateInit_Idle);
 }
 void StatePlayer::HurtStanding() {
     carryX = 0;
     invuln = 0x78;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerCallback_EventHandlerWithQueue, 0, (TickFn)(plat ? &StatePlayer::Ride : &StatePlayer::Walls));
-    SetEntitySpriteId(this, SPR_KLAY_HURT_NORMAL, 1);
+    SetSprite(SPR_KLAY_HURT_NORMAL, 1);
     SetQueued((TickFn)&Player::PlayerStateInit_Idle);
 }
 void StatePlayer::Die() {
@@ -293,18 +292,18 @@ void StatePlayer::Die() {
     dying = 1;
     ctx->SetBlend(1);
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&StatePlayer::OnDead, 0, (TickFn)&StatePlayer::Draw);
-    SetEntitySpriteId(this, SPR_KLAY_DIE_EXPLODE, 1);
+    SetSprite(SPR_KLAY_DIE_EXPLODE, 1);
     invuln = 0;
     deathLoops = 1;
 }
 void StatePlayer::Bounce() {
     g_pGameState->bouncing = 1;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_JUMP_NORMAL, 1);
-    EntitySetRenderFlags(this, 1);
-    SetAnimationLoopFrame(this, 0x01084280);
-    SetAnimationSpriteCallback(this, 0x02421405);
-    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
+    SetLoops(1);
+    SetLoopByCue(0x01084280);
+    SetLastByCue(0x02421405);
+    SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void StatePlayer::ShootStanding() {
     shotY = -0x28;
@@ -316,9 +315,9 @@ void StatePlayer::ShootStanding() {
     SetInput((TickFn)&Player::PlayerCallback_IdleInputHandler);
     if (plat) SetRender((TickFn)&StatePlayer::Ride);
     else SetRender((TickFn)&StatePlayer::Walls);
-    SetAnimationSpriteFlags(this, SPR_KLAY_SHOOT_STANDING, 1);
+    SwapSprite(SPR_KLAY_SHOOT_STANDING, 1);
     SetQueued((TickFn)&Player::PlayerStateInit_Idle);
-    EntitySetCallback(this, (TickFn)&StatePlayer::StopShooting);
+    SetOnExit((TickFn)&StatePlayer::StopShooting);
 }
 void StatePlayer::ShootDucking() {
     shotY = -0x17;
@@ -328,9 +327,9 @@ void StatePlayer::ShootDucking() {
     SetInput((TickFn)&StatePlayer::DuckInput);
     if (plat) SetRender((TickFn)&StatePlayer::Ride);
     else SetRender((TickFn)&StatePlayer::Walls);
-    SetAnimationSpriteFlags(this, SPR_KLAY_SHOOT_DUCKING, 1);
+    SwapSprite(SPR_KLAY_SHOOT_DUCKING, 1);
     SetQueued((TickFn)&StatePlayer::DuckIdle);
-    EntitySetCallback(this, (TickFn)&StatePlayer::StopShooting);
+    SetOnExit((TickFn)&StatePlayer::StopShooting);
 }
 void StatePlayer::ShowGlow() {
     Point pos;
@@ -345,5 +344,5 @@ void StatePlayer::ShowGlow() {
 }
 void StatePlayer::IdleHandlers() {
     SetHandlers((TickFn)&StatePlayer::IdleTick, (EventFn)&StatePlayer::OnIdle, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(plat ? &StatePlayer::Ride : &StatePlayer::Walls));
-    SetEntitySpriteId(this, SPR_KLAY_IDLE_NORMAL, 1);
+    SetSprite(SPR_KLAY_IDLE_NORMAL, 1);
 }

@@ -12,8 +12,8 @@ void Enemy::FinnTick() {
     if (small) mask = 4;
     else mask = 0;
     EntityUpdateCallback(this);
-    if (small) CollisionCheckWrapper(this, 2, EV_HURT, 0);
-    else if (CheckEntityBoxCollision(this, 2)) hit = 1;
+    if (small) HitBox(2, EV_HURT, 0);
+    else if (Touches(2)) hit = 1;
     if (hit) {
         if (attacker) attacker->Send(EV_GONE, 0, this);
         if (spawn && (spawn->once & 1)) {

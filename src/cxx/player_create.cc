@@ -49,9 +49,9 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(D_8009C174, 0x3E8, px
         SetGameMode(gameMode);
         GameState *gs = g_pGameState;
         savedR = gs->resumeTint[0]; savedG = gs->resumeTint[1]; savedB = gs->resumeTint[2];
-        EntitySetState(this, (TickFn)&NewPlayer::Idle);
-    } else if (hidden) EntitySetState(this, (TickFn)&NewPlayer::Hide);
-    else EntitySetState(this, (TickFn)&NewPlayer::Fall);
+        SetState((TickFn)&NewPlayer::Idle);
+    } else if (hidden) SetState((TickFn)&NewPlayer::Hide);
+    else SetState((TickFn)&NewPlayer::Fall);
     halo = 0;
     if (g_pPlayerState->powerups & 1) {
         halo = new Halo(this);

@@ -118,7 +118,7 @@ void PathPlatform::SpeedUp() {
 }
 
 StepPlatform::StepPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, image, push, 0) {
-    p70 = 1;
+    goesWithHead = 1;
     SetEvent((EventFn)&StepPlatform::OnEvent);
     SetRender(0);
     along = 0;
@@ -132,7 +132,7 @@ StepPlatform::StepPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, image,
 }
 void StepPlatform::DropTick() {
     EntityUpdateCallback(this);
-    if (IsEntityOffScreen(this)) {
+    if (IsOffScreen()) {
         g_pGameState->Send(EV_REMOVE, 0, this);
         if (beam) {
             beam->Send(EV_GONE, 0, this);
@@ -200,20 +200,20 @@ TimedSwitch::TimedSwitch(SpawnDef *s, u32 image, u8 push) : Platform(s, image, p
     hum = -1;
 }
 void TimedSwitch::Tick() {
-    UpdateEntitySoundPanning(this, hum);
+    PanVoice(hum);
     if (pressed) {
-        PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_ON);
+        Play(FX_SHUTTLE_HOLOGRAM_ON);
         StopSPUVoice(hum);
-        hum = PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_READY);
+        hum = Play(FX_SHUTTLE_HOLOGRAM_READY);
         g_pGameState->SendToSubject(8, EV_SWITCH_ON, spawn->channel, this);
         pressed = 0;
     }
     if (left) {
-        UpdateEntitySoundPanning(this, tickVoice);
+        PanVoice(tickVoice);
         left--;
         if (!hurry && left < 90) {
             StopSPUVoice(tickVoice);
-            tickVoice = PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_TIMER);
+            tickVoice = Play(FX_SHUTTLE_HOLOGRAM_TIMER);
             hurry = 1;
         }
         if (!left) {
@@ -221,7 +221,7 @@ void TimedSwitch::Tick() {
             tickVoice = -1;
             StopSPUVoice(hum);
             hum = -1;
-            PlayEntityPositionSound(this, FX_SHUTTLE_HOLOGRAM_OFF);
+            Play(FX_SHUTTLE_HOLOGRAM_OFF);
             g_pGameState->SendToSubject(8, EV_SWITCH_OFF, spawn->channel, this);
         }
     }
@@ -251,9 +251,9 @@ void ClockPlatform::GrowTick() {
     EntityUpdateCallback(this);
     if (baseScaleX >= size) {
         PlaceHand();
-        SetAnimationTargetFrameIndex(hand, 0);
-        SetAnimationFrameIndex(hand, 0);
-        EntitySetRenderFlags(hand, 0);
+        hand->SetLastFrame(0);
+        hand->SetFrame(0);
+        hand->SetLoops(0);
         hand->ctx->visible = 1;
         SetSize(size);
         SetTick((TickFn)&ClockPlatform::Tick);
@@ -261,7 +261,7 @@ void ClockPlatform::GrowTick() {
     }
 }
 void ClockPlatform::Grow() {
-    PlayEntityPositionSound(this, FX_OBJECT_REAPPEAR);
+    Play(FX_OBJECT_REAPPEAR);
     SetSize(0);
     ctx->visible = 1;
     if (points) SetRender((TickFn)&Platform::MoveTimed);

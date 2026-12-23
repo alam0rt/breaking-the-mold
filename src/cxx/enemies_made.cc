@@ -52,12 +52,12 @@ void Enemy::Setup(SpawnDef *s) {
     SetTick((TickFn)&Enemy::Tick);
     SetEvent((EventFn)&Enemy::OnEvent);
     mask = 4;
-    p70 = 0;
-    SetupEntityScaleCallbacks(this);
+    goesWithHead = 0;
+    UseWorldScale();
     TakeZoneColour();
 }
 void Enemy::DropFarAway() {
-    s32 far = !gone && !attacker && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
+    s32 far = !gone && !attacker && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         if (spawn) {
             spawn->flags &= ~1;
@@ -104,20 +104,20 @@ Walker::Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b) : Enemy(s, pics) {
     if (!canLook) hasDebris = 1;
     switch (spawn->type) {
     case 0: case 86: case 112: case 115:
-        EntitySetState(this, (TickFn)&Walker::WalkA);
+        SetState((TickFn)&Walker::WalkA);
         break;
     case 3: case 87: case 113: case 116:
-        EntitySetState(this, (TickFn)&Walker::WalkB);
+        SetState((TickFn)&Walker::WalkB);
         break;
     case 4: case 88: case 114: case 117:
-        EntitySetState(this, (TickFn)&Walker::WalkC);
+        SetState((TickFn)&Walker::WalkC);
         break;
     }
     StandOnFloor();
 }
 
 HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
-    SetEntityFacingDirection(this, 1);
+    SetFlipX(1);
     SetEvent((EventFn)&HoverRobot::OnShootEvent);
     SetRender((TickFn)&Enemy::MovePath);
     SetTick((TickFn)&HoverRobot::Tick);
@@ -125,23 +125,23 @@ HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
     part = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
     part->ctx->SetBlend(1);
     part->SetRender((TickFn)&Enemy::MovePath);
-    SetEntityFacingDirection(part, 1);
-    SetupEntityScaleCallbacks(part);
+    part->SetFlipX(1);
+    part->UseWorldScale();
     g_pGameState->Add(part);
     dropped.x = 0;
     dropped.y = 0;
-    voice = PlayEntityPositionSound(this, FX_SKULL_ROBOT_HOVER);
+    voice = Play(FX_SKULL_ROBOT_HOVER);
 }
 
 TimedMine::TimedMine(SpawnDef *s) : Enemy(s, 0x52186E1C) {
-    SetEntityFacingDirection(this, 1);
+    SetFlipX(1);
     hasDebris = 0;
     harm = 1;
     phase = (u32)spawn->group % 152;
     if ((u16)(g_pGameState->frame % 76 - phase) >= 2) {
         SetTick((TickFn)&TimedMine::WaitTick);
-        SetAnimationLoopFrame(this, 0x84100084);
-        SetAnimationSpriteCallback(this, 0x84100084);
+        SetLoopByCue(0x84100084);
+        SetLastByCue(0x84100084);
     }
     StandOnFloor();
 }
@@ -149,8 +149,8 @@ PokeMonkey::PokeMonkey(SpawnDef *s) : Enemy(s, D_8009B53C) {
     hasDebris = 1;
     harm = 1;
     phase = spawn->group & 0x7F;
-    if ((g_pGameState->frame & 0x7F) - phase < 2) EntitySetState(this, (TickFn)&PokeMonkey::Poke);
-    else EntitySetState(this, (TickFn)&PokeMonkey::Idle);
+    if ((g_pGameState->frame & 0x7F) - phase < 2) SetState((TickFn)&PokeMonkey::Poke);
+    else SetState((TickFn)&PokeMonkey::Idle);
     StandOnFloor();
 }
 EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, D_8009B54C) {
@@ -160,7 +160,7 @@ EatMonkey::EatMonkey(SpawnDef *s) : Enemy(s, D_8009B54C) {
     if (spawn->type == 0x6A) laps = 1;
     else if (spawn->type == 0x6B) laps = 2;
     StandOnFloor();
-    EntitySetState(this, (TickFn)&EatMonkey::Idle);
+    SetState((TickFn)&EatMonkey::Idle);
 }
 HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, D_8009B524) {
     hasDebris = 1;
@@ -168,7 +168,7 @@ HeadShooter::HeadShooter(SpawnDef *s) : Enemy(s, D_8009B524) {
     StandOnFloor();
     shots = 0;
     which = 1;
-    EntitySetState(this, (TickFn)&HeadShooter::ShootFirst);
+    SetState((TickFn)&HeadShooter::ShootFirst);
 }
 s32 EatMonkey::OnEatEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
@@ -182,7 +182,7 @@ s32 EatMonkey::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
         if (left) {
-            if (--left == 0) SetAnimationTargetFrameIndex(this, -1);
+            if (--left == 0) SetLastFrame(-1);
         } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
@@ -196,8 +196,8 @@ s32 PokeMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) {
         if (!looks) {
             SetEvent((EventFn)&Enemy::OnEvent);
-            SetEntitySpriteId(this, SPR_SKULL_NORM_POKE_IDLE_1, 1);
-        } else if (--looks == 0) SetAnimationTargetFrameIndex(this, -1);
+            SetSprite(SPR_SKULL_NORM_POKE_IDLE_1, 1);
+        } else if (--looks == 0) SetLastFrame(-1);
     }
     return result;
 }
@@ -232,7 +232,7 @@ PathHazard::PathHazard(SpawnDef *s) : Entity(SPR_SKULL_DRIVEY_RUN_BOMBER, 0x3CA,
         y = home.y;
     }
     p10C = 0;
-    voice = PlayEntityPositionSound(this, FX_SKULL_BOMBER_FLY);
+    voice = Play(FX_SKULL_BOMBER_FLY);
 }
 
 void PathEnemy::Follow() {
@@ -243,19 +243,19 @@ void PathEnemy::Follow() {
     x = home.x + at.x;
     y = home.y + at.y;
     if (turns) {
-        if (x < was ? flipX == 1 : (x > was && !flipX)) EntitySetState(this, (TickFn)&PathEnemy::Turn);
+        if (x < was ? flipX == 1 : (x > was && !flipX)) SetState((TickFn)&PathEnemy::Turn);
     }
     if (closed) {
         if (at.x == points[count - 1].x && at.y == points[count - 1].y) along = 0;
     }
 }
 void PathEnemy::Recover() {
-    if (spawn->type == 0x1B) voice = PlayEntityPositionSound(this, FX_SKULL_FLAP);
+    if (spawn->type == 0x1B) voice = Play(FX_SKULL_FLAP);
     hit = 0;
     ctx->visible = 1;
     if (points) SetRender((TickFn)&PathEnemy::Follow);
     SetEvent((EventFn)&PathEnemy::OnRecoverEvent);
     SetTick((TickFn)&PathEnemy::StunnedTick);
-    SetEntitySpriteId(this, images[2], 1);
+    SetSprite(images[2], 1);
     SetQueued((TickFn)&PathEnemy::Fly);
 }

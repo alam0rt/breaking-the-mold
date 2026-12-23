@@ -56,7 +56,7 @@ Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : 
     allocSize = 1200;
     SetTick((TickFn)&Particle::Tick);
     SetEvent((EventFn)&Particle::OnEvent);
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     flipX = flip;
     if (scale != 0x10000) {
         scaleX = scale;
@@ -144,10 +144,10 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     image = owner->spriteId;
     frame = owner->frame;
     life = 24;
-    p76 = 1;
+    changed = 1;
 }
 void Afterimage::Flush() {
-    if (p76) {
+    if (changed) {
         SpriteRef s(image);
         ctx->UploadPalette(s.palette);
         DrawSync(0);
@@ -164,7 +164,7 @@ void Afterimage::Flush() {
         ctx->UploadPixels(pixels);
         FreeFromHeap(g_pBlbHeapBase, pixels, 0, 0);
         DrawSync(0);
-        p76 = 0;
+        changed = 0;
     }
 }
 void Spark::Tick() {
@@ -180,7 +180,7 @@ void Spark::Tick() {
 
 TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
     parallax = depth;
-    p64 = depth;
+    parallaxY = depth;
     SetTick((TickFn)&TileSet::Tick);
     def = d;
     MakeContext(z);
@@ -198,7 +198,7 @@ TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
 }
 void TileSet::Tick() {
     s32 off = 0;
-    if (IsEntityOffScreen(this)) off = g_pGameState->IsOffScreen(def) != 0;
+    if (IsOffScreen()) off = g_pGameState->IsOffScreen(def) != 0;
     if (off) {
         if (def) {
             def->flags &= ~1;
@@ -385,13 +385,13 @@ PathEntity::PathEntity(PathDef *d) : Entity(1100) {
     MakeStrip();
     x = def->at.x;
     y = def->at.y;
-    SetEntitySpriteId(this, D_8009B144[def->look], 1);
+    Entity::SetSprite(D_8009B144[def->look], 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
         ctx->shaded = 1;
     }
     parallax = def->parallaxX;
-    p64 = def->parallaxY;
+    parallaxY = def->parallaxY;
     gone = 0;
 }
 u8 PathEntity::Outside() {
@@ -400,7 +400,7 @@ u8 PathEntity::Outside() {
     if (parallax != 0x10000) sx = (cx * parallax) >> 16;
     s32 cy = g_pGameState->camY;
     s16 sy = cy;
-    if (p64 != 0x10000) sy = (cy * p64) >> 16;
+    if (parallaxY != 0x10000) sy = (cy * parallaxY) >> 16;
     u8 out = 0;
     if (def->area.r < sx - 16 || sx + SCREEN->w + 16 < def->area.l || def->area.b < sy - 16 || sy + SCREEN->h + 16 < def->area.t) out = 1;
     return out;

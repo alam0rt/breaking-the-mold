@@ -62,7 +62,7 @@ void Phoenix::FindTarget() {
         Entity *t = n->item;
         if (t->mask & 4) {
             Rect b;
-            GetEntityScreenBounds(t, &b);
+            t->GetScreenBox(&b);
             UnscaleBounds(this, &b);
             s16 dx = b.l + ((b.r - b.l) >> 1) - x;
             s16 dy = b.t + ((b.b - b.t) >> 1) - y;
@@ -80,7 +80,7 @@ void TimedShot::Move() {
     Entity *t = g_pGameState->subject;
     if (!straight && t) {
         Rect b;
-        GetEntityScreenBounds(t, &b);
+        t->GetScreenBox(&b);
         UnscaleBounds(this, &b);
         s16 cx = b.l + ((b.r - b.l) >> 1);
         s16 cy = b.t + ((b.b - b.t) >> 1) + 0x10;
@@ -100,7 +100,7 @@ void BadDog::Chase() {
     Entity *t = g_pGameState->subject;
     if (t) {
         Rect b;
-        GetEntityScreenBounds(t, &b);
+        t->GetScreenBox(&b);
         UnscaleBounds(this, &b);
         s16 cx = b.l + ((b.r - b.l) >> 1);
         s16 cy = b.t + ((b.b - b.t) >> 1) + 0x10;
@@ -127,7 +127,7 @@ void Phoenix::Move() {
         else if (turning == 1) d = 4;
         else {
             Rect b;
-            GetEntityScreenBounds(target, &b);
+            target->GetScreenBox(&b);
             UnscaleBounds(this, &b);
             s16 cx = b.l + ((b.r - b.l) >> 1);
             s16 cy = b.t + ((b.b - b.t) >> 1);
@@ -137,8 +137,8 @@ void Phoenix::Move() {
         ::Turn(&angle, d, 4);
     }
     s32 vx = ScaleByCosine(angle, speed);
-    if (vx < 0) { if (flipX != 1) EntitySetState(this, (TickFn)&Phoenix::Turn); }
-    else if (flipX) EntitySetState(this, (TickFn)&Phoenix::Turn);
+    if (vx < 0) { if (flipX != 1) SetState((TickFn)&Phoenix::Turn); }
+    else if (flipX) SetState((TickFn)&Phoenix::Turn);
     nx += vx;
     ny -= ScaleBySine(angle, (s16)(speed) >> 1);
     x = nx >> 16;

@@ -86,19 +86,12 @@ extern Screen *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerStat
 void FreeFromHeap(Screen *heap, void *p, s32 a, s32 b);
 s32 rand();
 void EntityUpdateCallback(Entity *e);
-void SetEntitySpriteId(Entity *e, u32 id, u8 f);
 void EntitySetState(Entity *e, TickFn fn);
-void EntitySetCallback(Entity *e, TickFn fn);
 void EntitySetRenderFlags(Entity *e, s32 f);
 void SetAnimationTargetFrameIndex(Entity *e, s16 frame);
-s32 PlayEntityPositionSound(Entity *e, u32 id);
-s32 CollisionCheckWrapper(Entity *e, s32 mask, s32 ev, s32 arg);
-u8 CheckEntityBoxCollision(Entity *e, s32 mask);
 u8 IsEntityOffScreen(Placed *e);
 u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y);
-void GetEntityScreenBounds(Entity *e, Rect *r);
 void PlayerProcessBounceCollision(Player *e, u8 tile);
-s16 TransformXCoordWithScaleSnapped(Entity *e, s16 x);
 void FreeVRAMSlot(Screen *heap, VramRect r);
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
@@ -106,8 +99,6 @@ s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
 void SetAnimationLoopFrame(Entity *e, s32 cue);
 void SetAnimationSpriteCallback(Entity *e, s32 cue);
 void SetAnimationFrameCallback(Entity *e, s32 cue);
-void SetAnimationActive(Entity *e, u8 on);
-void CalculateEntityScreenBounds(Placed *e);
 s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
 u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *box);
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
@@ -191,7 +182,7 @@ struct Placed : EntityBase {
     Rect box; s16 bx0, by0, bx1, by1; Rect screen; /* 38, 40, 48 */
     s32 baseScaleX, baseScaleY;             /* 50 */
     volatile s32 scaleX, scaleY;            /* 58 */
-    s32 parallax, p64; s16 x, y; u16 xf, yf; s16 p70, rotation; u8 flipX, flipY, p76, boundsValid;
+    s32 parallax, parallaxY; s16 x, y; u16 xf, yf; s16 goesWithHead, rotation; u8 flipX, flipY, changed, boundsValid;
     Placed(s16 z);
     ~Placed();
     void Place() asm("UpdateParallaxLayerPosition");
@@ -241,6 +232,52 @@ struct Placed : EntityBase {
     s16 FixedX(s16 v) asm("GetWorldPositionX");
     s16 FixedY(s16 v) asm("GetWorldPositionY");
     void Render() { if (render) (this->*render)(); }
+    u16 GoesWithHead() asm("GetEntityTargetX");
+    u16 Rotation() asm("GetEntityTargetY");
+    void SetRotation(u16 v) asm("SetEntityTargetY");
+    s32 GetScaleY() asm("GetEntityScalePowerupY");
+    s32 GetScaleX() asm("GetEntityScalePowerupX");
+    void SetScaleY(s32 v) asm("SetEntityScalePowerupY");
+    void SetScaleX(s32 v) asm("SetEntityScalePowerupX");
+    void SetScaleOnly(s32 v) asm("SetEntityScalePowerupUniform");
+    s32 GetBaseScaleY() asm("GetEntityScaleRender2");
+    s32 GetBaseScaleX() asm("GetEntityScaleRender");
+    void SetBaseScaleY(s32 v) asm("SetEntityScaleRender2");
+    void SetBaseScaleX(s32 v) asm("SetEntityScaleRender");
+    void SetBaseScale(s32 v) asm("SetEntityScaleRenderUniform");
+    u8 FlipY() asm("GetEntityFlipY");
+    u8 FlipX() asm("GetEntityFacing");
+    void MoveTo(s16 x, s16 y) asm("SetEntityWorldPosition");
+    void SetY(s16 y) asm("SetEntityWorldY");
+    void SetX(s16 x) asm("SetEntityWorldX");
+    void UnscaleRect(Rect *r) asm("ScaleRectByEntityPowerup");
+    s32 UnscaleY(s32 v) asm("InverseScaleYByEntityPowerup");
+    s32 UnscaleX(s32 v) asm("InverseScaleXByEntityPowerup");
+    s16 GetWorldY() asm("GetEntityYPosition");
+    s16 GetWorldX() asm("GetEntityXPosition");
+    s16 GetY() asm("GetEntityWorldYRaw");
+    s16 GetX() asm("GetEntityWorldXRaw");
+    SpriteContext *Context() asm("GetEntitySpriteContext");
+    void SetYformTo(CoordFn fn) asm("SetEntityMoveCallbackY");
+    s16 TransformY(s16 y) asm("TransformYCoord");
+    void SetXformTo(CoordFn fn) asm("SetEntityMoveCallbackX");
+    s16 TransformX(s16 x) asm("TransformXCoord");
+    void SetRenderTo(TickFn fn) asm("SetEntityRenderCallbackSlot");
+    void CallRender() asm("InvokeEntityRenderCallback");
+    void MakeContext(s16 w, s16 h, s16 z, u8 f) asm("CreateEntityRenderContext");
+    void GetScreenBox(Rect *r) asm("GetEntityScreenBounds");
+    void GetDrawnBox(Rect *r) asm("CalculateEntityRenderBounds");
+    void SetFlipX(u8 to) asm("SetEntityFacingDirection");
+    void SetFlipY(u8 to) asm("func_8001AAE4");
+    u8 Contains(s16 x, s16 y) asm("CheckPointInBox");
+    u8 Overlaps(Point lo, Point hi) asm("CheckBoxOverlap");
+    s32 Play(u32 id) asm("PlayEntityPositionSound");
+    void PanVoice(s32 voice) asm("UpdateEntitySoundPanning");
+    u8 IsOffScreen() asm("IsEntityOffScreen");
+    void UpdateScreenBox() asm("CalculateEntityScreenBounds");
+    u8 IsOffLeft() asm("IsEntityOffScreenLeft");
+    u8 IsOffRight() asm("IsEntityOffScreenRight");
+    u8 IsOffY() asm("IsEntityOffScreenY");
 };
 /* What an Entity knows about its sprite, and about the frame being shown. */
 /* One picture of an animation. */
@@ -268,8 +305,8 @@ struct SpriteRef {
 struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm("FindOrderingTableSlotById"); u8 IsSet() asm("SpriteSlotRefIsSet"); Point Size() asm("SpriteSlotRefGetSize"); };
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
-    SpriteRef sprite; FrameRef frames; Unpacker *unpacker; s32 p94; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
-    void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 pF0, pF1, pF2, newF0, newF1, newF2, pF6, sharedPixels, pF8, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, pFE, pFF;
+    SpriteRef sprite; FrameRef frames; Unpacker *unpacker; TickFn *sequence; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
+    void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 backwards, loops, animating, newBackwards, newLoops, newAnimating, useBlend, sharedPixels, paletteChanged, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, halfRate, pFF;
     Entity(s16 z);
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
@@ -284,6 +321,40 @@ struct Entity : Placed {
     void ProcessQueue() asm("EntityProcessCallbackQueue");
     void StepSequence() asm("StepAnimationSequence");
     void SetQueued(TickFn f) { queued = f; }
+    void SetState(TickFn fn) asm("EntitySetState");
+    void SetFrame(s16 frame) asm("SetAnimationFrameIndex");
+    void SetFrameByCue(s32 event) asm("SetAnimationFrameCallback");
+    void SetLoopFrame(u16 frame) asm("SetAnimationLoopFrameIndex");
+    void SetLoopByCue(s32 event) asm("SetAnimationLoopFrame");
+    void SetLastFrame(s16 frame) asm("SetAnimationTargetFrameIndex");
+    void SetLastByCue(s32 event) asm("SetAnimationSpriteCallback");
+    void SetAnimating(u8 on) asm("SetAnimationActive");
+    void SetLoops(u8 on) asm("EntitySetRenderFlags");
+    void SetBackwards(u8 back) asm("SetAnimationDirection");
+    void NextFrame() asm("AdvanceAnimationFrame");
+    s16 FindCue(s32 event) asm("FindFrameIndexByValue");
+    void StartSequence(TickFn *states, s16 count) asm("StartAnimationSequence");
+    void SetOnExit(TickFn fn) asm("EntitySetCallback");
+    void *Pixels() asm("GetEntityPixelBuffer");
+    void SetUseBlend(u8 v) asm("SetEntityHidden");
+    void QueueState(TickFn fn) asm("QueueEntityStateCallback");
+    s16 CurrentFrame() asm("GetEntityCurrentFrame");
+    u32 SpriteId() asm("GetEntityCurrentSpriteId");
+    s32 HitBox(u16 mask, u16 ev, s32 arg) asm("CollisionCheckWrapper");
+    void HitAllInBox(u16 mask, u16 ev, s32 arg) asm("EntityBroadcastBoxCollision");
+    u8 Touches(u16 mask) asm("CheckEntityBoxCollision");
+    void AllocPixels() asm("AllocateEntityPixelBuffer");
+    void MoveByFrame() asm("ApplyAnimationPositionOffsets");
+    void MakeContextAndPixels(s16 w, s16 h, s16 z, u8 f) asm("InitEntitySpriteAndPixelBuffer");
+    void HitAllAtPoint(u16 mask, u16 ev, s32 arg) asm("EntityBroadcastPointCollision");
+    s32 HitAtPoint(u16 mask, u16 ev, s32 arg) asm("CheckEntityPointCollisionWithOffsets");
+    void UseWorldScale() asm("SetupEntityScaleCallbacks");
+    void ApplyChanges() asm("ApplyPendingSpriteState");
+    void StepAnimation() asm("TickEntityAnimation");
+    void LoadFrame() asm("UpdateSpriteFrameData");
+    void MoveByStep() asm("ApplyEntityPositionUpdate");
+    void SetSprite(u32 sprite, u16 flags) asm("SetEntitySpriteId");
+    void SwapSprite(u32 sprite, u16 flags) asm("SetAnimationSpriteFlags");
 };
 /* An invisible stand-in at the centre of the screen, where a level has no player. */
 struct HiddenActor : Entity {
@@ -328,6 +399,14 @@ struct Player : Entity {
         }
         return 0;
     }
+    s16 GroundY(u8 tile, s16 px, s16 py) asm("PlayerApplyPositionWithCollision");
+    u8 NearGround(u8 tile, s16 px, s16 py, s16 at) asm("IsEntityNearSoundTrigger");
+    s16 SnapY(s16 v) asm("TransformYCoordWithScaleSnapped");
+    s16 SnapDownX(s16 v) asm("TransformXCoordWithScale");
+    s16 SnapUpX(s16 v) asm("TransformXCoordWithScaleSnapped");
+    s16 SnapDownY(s16 v) asm("TransformYCoordWithScale");
+    s32 IsLethal(u8 *t) asm("CheckTileCollisionOverride");
+    u8 CanMove(u8 left) asm("CheckWallCollision");
 };
 static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
 static inline s32 SnapLeft(Entity *e, s16 x) { return (s16)(((e->ToWorldX(x) & ~0xF) << 16) / e->scaleX); }
@@ -374,18 +453,14 @@ struct LayerSprite : ScreenSprite {
 /* A projectile sprite. */
 struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
 extern "C" {
-void UpdateEntitySoundPanning(Entity *e, s32 voice);
 void StopSPUVoice(s32 voice);
 extern u32 D_8009C288[], D_8009C9C4[];
 /* What the player does with which button; the options page has five layouts. */
 extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970");
 s32 csin(s32 a);
 s32 ccos(s32 a);
-void UpdateSpriteFrameData(Entity *e);
 }
 extern "C" {
-void SetEntityFacingDirection(Entity *e, s32 left);
-void SetupEntityScaleCallbacks(Entity *e);
 }
 /* Where and what to spawn, from the level data. */
 /* One link of a list. */
@@ -600,8 +675,8 @@ inline s16 Placed::ScrollX() {
     return (g_pGameState->camX * parallax) >> 16;
 }
 inline s16 Placed::ScrollY() {
-    if (p64 == 0x10000) return g_pGameState->camY;
-    return (g_pGameState->camY * p64) >> 16;
+    if (parallaxY == 0x10000) return g_pGameState->camY;
+    return (g_pGameState->camY * parallaxY) >> 16;
 }
 /* Fades the screen out. */
 struct FadeOverlay : EntityBase { u8 p1C[8]; FadeOverlay(); };

@@ -40,7 +40,7 @@ Glide::Glide(Pad *pad, s16 px, s16 py) : Entity(glideSprites, 0x3E8, px, py) {
     thrusting = 0;
     turning = 0;
     timer = 0x14;
-    EntitySetState(this, (TickFn)&Glide::Fly);
+    SetState((TickFn)&Glide::Fly);
     touching = 0;
     exitLevel = 0;
 }
@@ -59,12 +59,12 @@ s32 Glide::AboveFalling() { u8 fx = x & 0xF, fy = y & 0xF; s32 d = fx + 0xF; ret
 
 void Glide::Tick() {
     if (voice >= 0) {
-        if (thrusting || turning) UpdateEntitySoundPanning(this, voice);
+        if (thrusting || turning) PanVoice(voice);
         else {
             StopSPUVoice(voice);
             voice = -1;
         }
-    } else if (thrusting || turning) voice = PlayEntityPositionSound(this, FX_PUFF_FALL_3);
+    } else if (thrusting || turning) voice = Play(FX_PUFF_FALL_3);
     if (--timer == 0) {
         rand();
         timer = 0x14;
@@ -97,12 +97,12 @@ void Glide::TickExit() {
 }
 
 s32 Glide::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Glide::Die);
+    if (ev == EV_HURT) SetState((TickFn)&Glide::Die);
     return 0;
 }
 
 s32 Glide::OnEventQueue(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_HURT) EntitySetState(this, (TickFn)&Glide::Die);
+    if (ev == EV_HURT) SetState((TickFn)&Glide::Die);
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
@@ -173,7 +173,7 @@ void Glide::Move() {
         case 0xB9: y -= fy + 1; velY = 0; break;
         case 0xCE: x = x - fx + 0x10; velX = 0; break;
         case 0xE1: y = y - fy + 0x10; velY = 0; break;
-        case 0x52: EntitySetState(this, (TickFn)&Glide::Die); break;
+        case 0x52: SetState((TickFn)&Glide::Die); break;
         default:
             if (IsBouncy(&tile)) {
                 if (tile == 0xB5 && AboveRising()) {
@@ -226,7 +226,7 @@ void Glide::Move() {
         }
     }
     if (hit) {
-        if (!touching) PlayEntityPositionSound(this, FX_KLAY_SUB_BUMP);
+        if (!touching) Play(FX_KLAY_SUB_BUMP);
         touching = 1;
     } else touching = 0;
     s32 nx = (x << 16) + xf, ny = (y << 16) + yf;
@@ -273,9 +273,9 @@ void Glide::TurnSprite() {
         u16 keep = animFrame;
         spriteId = glideHeadings[now];
         sprite.Load(spriteId);
-        UpdateSpriteFrameData(this);
+        LoadFrame();
         animFrame = keep;
-        p76 = 1;
+        changed = 1;
     }
 }
 
@@ -286,7 +286,7 @@ void Glide::Fly() {
     u8 now = ((a + 0x80) >> 8) & 0xF;
     heading = now;
     rotation = (s8)a;
-    SetEntitySpriteId(this, glideHeadings[now], 1);
+    SetSprite(glideHeadings[now], 1);
 }
 
 void Glide::Die() {
@@ -301,15 +301,15 @@ void Glide::Die() {
     for (u16 dir = 0; dir < 0x1000; dir += 0x200) Throw(dir, (dir >> 9) + 0x10);
     SetTick((TickFn)&Glide::Update);
     SetEvent((EventFn)&Glide::OnEventDying);
-    SetEntitySpriteId(this, SPR_SUB_DIE, 1);
+    SetSprite(SPR_SUB_DIE, 1);
     rotation = angle;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetQueued((TickFn)&Glide::EndLevel);
 }
 
 void Glide::EndLevel() {
     g_pGameState->levelOver = 1;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
 }
 
 void Glide::Exit() {
@@ -329,7 +329,7 @@ void Glide::CheckZones() {
     if (g_pGameState->FindZone(WorldX(), WorldY(), &zone, &arg)) {
         switch (zone) {
         case 0:
-            EntitySetState(this, (TickFn)&Glide::Exit);
+            SetState((TickFn)&Glide::Exit);
             exitLevel = arg;
             break;
         case 0x51: g_pGameState->SetLeadX(1); break;

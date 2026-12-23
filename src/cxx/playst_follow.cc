@@ -9,17 +9,17 @@ static inline s32 Sum(s32 a, s16 b) { return a + b; }
 void PlayerBird::Chase() {
     if (show) {
         if (!shown) {
-            SetAnimationActive(this, 1);
+            SetAnimating(1);
             ctx->visible = 1;
             shown = 1;
-            if (!quiet) EntitySetState(this, (TickFn)&PlayerBird::Flap);
+            if (!quiet) SetState((TickFn)&PlayerBird::Flap);
         }
     } else if (shown) {
-        SetAnimationActive(this, 0);
+        SetAnimating(0);
         ctx->visible = 0;
         shown = 0;
     }
-    s32 f = owner->flipX; s32 g = flipX; if (g != f) EntitySetState(this, (TickFn)&PlayerBird::Turn);
+    s32 f = owner->flipX; s32 g = flipX; if (g != f) SetState((TickFn)&PlayerBird::Turn);
     s32 off = owner->flipX ? 0x14 : -0x14;
     s16 tx = owner->X() + off;
     s32 oy = (u16)owner->Box().t; s16 ty = owner->Y() + oy - 10;

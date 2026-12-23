@@ -55,7 +55,6 @@ struct LevelLists : GameState {
         }
     }
 };
-extern "C" u8 CheckPointInBox(Entity *e, s16 x, s16 y);
 
 void GameState::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
@@ -73,12 +72,12 @@ extern "C" void SendMessageToPlayerVariant(LevelLists *gs, u16 mask, u16 ev, s32
 }
 u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
     if (mask == 2 && subject) {
-        if (CheckPointInBox(subject, x, y)) return 1;
+        if (subject->Contains(x, y)) return 1;
     } else {
         for (SolidNode *n = solids; n; n = n->next) {
             Entity *e = n->item;
             s32 hit = 0;
-            if (e->mask & mask) hit = CheckPointInBox(e, x, y) != 0;
+            if (e->mask & mask) hit = e->Contains(x, y) != 0;
             if (hit) return 1;
         }
     }
@@ -180,8 +179,8 @@ again:
     if (n) {
         Entity *e = (Entity *)n->item;
         Entity *gone = 0;
-        if (e->mask == 8) gone = (u16)e->p70 == 1 ? e : 0;
-        if (e->mask == 0x20 && (u16)e->p70 == 1) gone = e;
+        if (e->mask == 8) gone = (u16)e->goesWithHead == 1 ? e : 0;
+        if (e->mask == 0x20 && (u16)e->goesWithHead == 1) gone = e;
         n = n->next;
         gs->Remove((Placed *)gone);
         goto again;

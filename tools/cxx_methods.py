@@ -177,8 +177,11 @@ def convert(path):
                 return m[0]
             cls = found[0][0]
         owner, name, args, _ = found[0]
-        if owner != cls or 'static' in m['ret']:
+        if 'static' in m['ret']:
             return m[0]
+        if owner != cls and re.search(rf'^struct {cls}\b[^;]*\{{', text, re.M):
+            return m[0]                         # a class of this file, with helpers of its own
+        cls = owner
         var, body = m['var'], m['body']
         mine = m['rest'].lstrip(', ')
         if mine and [a.split()[-1] for a in mine.split(',')] != [a.split()[-1] for a in args.split(',')][:mine.count(',') + 1]:

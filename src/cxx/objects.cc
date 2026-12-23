@@ -33,14 +33,14 @@ void TeleporterOut::Burst() {
     baseScaleY = size;
     SetTick((TickFn)&TeleporterOut::PlainTick);
     SetEvent((EventFn)&TeleporterOut::OnBurstEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 1);
-    EntitySetRenderFlags(this, 0);
+    SetSprite(SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 1);
+    SetLoops(0);
 }
 
 void SideBlast::WaitTick() {
     if (second) {
         if (done) g_pGameState->Send(EV_REMOVE, 0, this);
-    } else if ((u8)g_pGameState->frame == spawn->group) EntitySetState(this, (TickFn)&SideBlast::Burn);
+    } else if ((u8)g_pGameState->frame == spawn->group) SetState((TickFn)&SideBlast::Burn);
     Update();
     DropFarAway();
 }
@@ -63,14 +63,14 @@ SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->x, d->y 
     done = 0;
     spawn = d;
     SetTick((TickFn)&SideBlast::WaitTick);
-    if (spawn->type == 0x25) SetEntityFacingDirection(this, 1);
+    if (spawn->type == 0x25) Placed::SetFlipX(1);
     if (second) {
         if (flipX) x -= 0x40;
         else x += 0x40;
-        EntitySetState(this, (TickFn)&SideBlast::Burn);
+        Entity::SetState((TickFn)&SideBlast::Burn);
         allocSize = 0x38E;
     } else {
-        EntitySetState(this, (TickFn)&SideBlast::Hide);
+        Entity::SetState((TickFn)&SideBlast::Hide);
         allocSize = 0x384;
     }
     ctx->SetBlend(1);
@@ -78,7 +78,7 @@ SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->x, d->y 
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ScaleY);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 
 FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y - 1, 0) {
@@ -93,9 +93,9 @@ FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ParallaxY);
     ctx->SetBlend(1);
-    EntitySetState(this, (TickFn)&FireWall::Hide);
+    Entity::SetState((TickFn)&FireWall::Hide);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 
 FireVent::FireVent(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->y - 1) {
@@ -115,14 +115,14 @@ FireVent::FireVent(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->y - 1) {
     } else {
         off.x = 0;
         off.y = 0;
-        SetupEntityScaleCallbacks(this);
+        Entity::UseWorldScale();
     }
     loops = 0;
     odd = 0;
     ctx->SetBlend(1);
-    EntitySetState(this, (TickFn)&FireVent::Hide);
+    Entity::SetState((TickFn)&FireVent::Hide);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 
 void TeleporterIn::Tick() {
@@ -152,13 +152,13 @@ void TeleporterIn::Tick() {
     }
     baseScaleY = baseScaleX;
     if (sign) sign->baseScaleY = sign->baseScaleX = baseScaleX;
-    if (CheckEntityBoxCollision(this, 2)) {
+    if (Touches(2)) {
         if (spawn->type == 0x55 || (spawn->type == 0x68 && g_pPlayerState->swirlyQs >= 3) || (spawn->type == 0x69 && g_pPlayerState->icons1970 >= 3)) {
-            if (g_pGameState->subject->Send(EV_CAN_LEAVE, 0, this)) EntitySetState(this, (TickFn)&TeleporterIn::Swallow);
+            if (g_pGameState->subject->Send(EV_CAN_LEAVE, 0, this)) SetState((TickFn)&TeleporterIn::Swallow);
         }
     } else {
         s32 off = 0;
-        if (spawn && IsEntityOffScreen(this)) off = g_pGameState->IsOffScreen(spawn) != 0;
+        if (spawn && IsOffScreen()) off = g_pGameState->IsOffScreen(spawn) != 0;
         if (off) {
             spawn->flags &= 0xFE;
             spawn = 0;
@@ -174,16 +174,16 @@ void TeleporterIn::Tick() {
 
 void TeleporterIn::Swallow() {
     Entity *p = g_pGameState->subject;
-    if (x < Unscale(p->WorldX(), scaleX)) SetEntityFacingDirection(this, 1);
+    if (x < Unscale(p->WorldX(), scaleX)) SetFlipX(1);
     p->Send(EV_DISAPPEAR, 0, this);
     baseScaleX = size;
     baseScaleY = size;
     SetTick((TickFn)&TeleporterIn::PlainTick);
     SetEvent((EventFn)&TeleporterIn::OnEndEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_LEVEL_EXIT_BALL_SPLOOSH, 1);
+    SetSprite(SPR_OBJECT_LEVEL_EXIT_BALL_SPLOOSH, 1);
     if (sign) {
-        if (spawn->type == 0x68) SetEntitySpriteId(sign, SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 1);
-        else if (spawn->type == 0x69) SetEntitySpriteId(sign, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 1);
+        if (spawn->type == 0x68) sign->SetSprite(SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 1);
+        else if (spawn->type == 0x69) sign->SetSprite(SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 1);
         else sign->ctx->visible = 0;
     }
     SetQueued((TickFn)&TeleporterIn::Leave);
@@ -204,7 +204,7 @@ TeleporterOut::TeleporterOut(s16 px, s16 py, s32 s) : Entity(teleporterImages, 0
             x = nx;
             y = ny;
         }
-    } else SetupEntityScaleCallbacks(this);
+    } else UseWorldScale();
     size = baseScaleX;
     u8 blue = 0, pink = 0;
     u32 zone; s32 arg;

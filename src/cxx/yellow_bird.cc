@@ -35,7 +35,7 @@ PlayerBird::PlayerBird(Player *p) : Entity(D_8009C3C4, 0x3E7, 0, 0) {
     s32 ty = owner->Y() + (u16)box2.t;
     ty -= 10;
     y = ty;
-    EntitySetState(this, (TickFn)&PlayerBird::Rest);
+    SetState((TickFn)&PlayerBird::Rest);
 }
 void PlayerBird::Near() {
     s32 off = owner->flipX ? 0x14 : -0x14;
@@ -53,15 +53,15 @@ void PlayerBird::Near() {
     EntityUpdateCallback(this);
 }
 void PlayerBird::Turn() {
-    SetEntityFacingDirection(this, 2);
+    SetFlipX(2);
     SetEvent((EventFn)&PlayerBird::OnEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_FLIGHTY_BIRD_TURN, 1);
-    if (!shown) SetAnimationActive(this, 0);
+    SetSprite(SPR_OBJECT_FLIGHTY_BIRD_TURN, 1);
+    if (!shown) SetAnimating(0);
     SetQueued((TickFn)&PlayerBird::Rest);
 }
 void PlayerBird::Flap() {
     SetEvent((EventFn)&PlayerBird::OnEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_FLIGHTY_BIRD_LET_GO, 1);
-    if (!shown) SetAnimationActive(this, 0);
+    SetSprite(SPR_OBJECT_FLIGHTY_BIRD_LET_GO, 1);
+    if (!shown) SetAnimating(0);
     SetQueued((TickFn)&PlayerBird::Rest);
 }

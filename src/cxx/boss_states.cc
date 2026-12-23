@@ -29,10 +29,10 @@ s32 GlennYntis::OnIdleEvent(u16 ev, s32 arg, Entity *from) {
         pos.x = from->x;
         pos.y = from->Y();
         if (y - pos.y < 40) {
-            EntitySetState(this, (TickFn)&GlennYntis::ShotLow);
+            SetState((TickFn)&GlennYntis::ShotLow);
             pos.x = pos.x + 32;
         } else {
-            EntitySetState(this, (TickFn)&GlennYntis::ShotHigh);
+            SetState((TickFn)&GlennYntis::ShotHigh);
         }
         Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
@@ -48,7 +48,7 @@ void GlennYntis::Dying() {
     piece = 0;
     SetEvent((EventFn)&GlennYntis::OnDyingEvent);
     SetTick((TickFn)&GlennYntis::Tick);
-    SetEntitySpriteId(this, SPR_YNT_DIE, 1);
+    SetSprite(SPR_YNT_DIE, 1);
     SetRender(0);
     SetQueued((TickFn)&GlennYntis::Beaten);
 }
@@ -57,7 +57,7 @@ void Klogg::Dying() {
     piece = 0;
     SetEvent((EventFn)&Klogg::OnDyingEvent);
     SetTick((TickFn)&Klogg::Tick);
-    SetEntitySpriteId(this, SPR_KLOGG_DIE, 1);
+    SetSprite(SPR_KLOGG_DIE, 1);
     SetRender(0);
     SetQueued((TickFn)&Klogg::Beaten);
 }
@@ -91,9 +91,9 @@ void ShrineyGuard::Dying() {
     SetEvent((EventFn)&ShrineyGuard::OnLoopEvent);
     loops = 0;
     SetTick((TickFn)&ShrineyGuard::Tick);
-    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_DEATH, 1);
+    SetSprite(SPR_SHRINEY_GUARD_DEATH, 1);
     SetRender(0);
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetQueued((TickFn)&ShrineyGuard::Beaten);
 }
 void ShrineyGuard::Hurt() {
@@ -103,7 +103,7 @@ void ShrineyGuard::Hurt() {
     SetEvent((EventFn)&ShrineyGuard::OnLoopEvent);
     loops = 0;
     SetTick((TickFn)&ShrineyGuard::StunTick);
-    SetEntitySpriteId(this, SPR_SHRINEY_GUARD_LOOP_START, 1);
+    SetSprite(SPR_SHRINEY_GUARD_LOOP_START, 1);
     SetRender(0);
     SetQueued((TickFn)&ShrineyGuard::NextRoll);
 }
@@ -117,7 +117,7 @@ void ShrineyGuard::Move() {
     if (steps > 24) {
         speed -= 0x1800;
         if (speed < 0) speed = 0;
-        if (speed == 0) EntitySetState(this, (TickFn)&ShrineyGuard::Stop);
+        if (speed == 0) SetState((TickFn)&ShrineyGuard::Stop);
     } else {
         speed += 0x8000;
         if (speed > 0x50000) speed = 0x50000;
@@ -132,9 +132,9 @@ void JoeHeadJoe::Idle() {
         if (g_pPlayerState->bossHP >= 1) wait += 20;
         SetTick((TickFn)&JoeHeadJoe::IdleTick);
         SetEvent((EventFn)&JoeHeadJoe::OnEvent);
-        SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_IDLE_1, 1);
-        voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_IDLE_01);
-        EntitySetCallback(this, (TickFn)&JoeHeadJoe::IdleVoiceOver);
+        SetSprite(SPR_BOSS_JOEHEAD_IDLE_1, 1);
+        voice = Play(FX_BOSS_HEAD_IDLE_01);
+        SetOnExit((TickFn)&JoeHeadJoe::IdleVoiceOver);
     }
 }
 void JoeHeadJoe::PickAttack() {
@@ -142,8 +142,8 @@ void JoeHeadJoe::PickAttack() {
         s16 round = 5 - g_pPlayerState->bossHP;
         if (round >= 5) round = 0;
         ball = D_8009BB28[round][turn];
-        if (ball == 0) EntitySetState(this, (TickFn)&JoeHeadJoe::RollBall);
-        else EntitySetState(this, (TickFn)&JoeHeadJoe::ThrowBall);
+        if (ball == 0) SetState((TickFn)&JoeHeadJoe::RollBall);
+        else SetState((TickFn)&JoeHeadJoe::ThrowBall);
         if (++turn >= 18) turn = 0;
     }
 }
@@ -153,6 +153,6 @@ void JoeHeadJoe::Dying() {
     hurt = 1;
     SetTick((TickFn)&JoeHeadJoe::Tick);
     SetEvent((EventFn)&JoeHeadJoe::OnDyingEvent);
-    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_DIE, 1);
+    SetSprite(SPR_BOSS_JOEHEAD_DIE, 1);
     SetQueued((TickFn)&JoeHeadJoe::Beaten);
 }

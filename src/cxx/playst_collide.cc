@@ -27,16 +27,11 @@
 #include "events.hh"
 
 extern "C" {
-s16 PlayerApplyPositionWithCollision(Player *p, u8 tile, s16 x, s16 y);
-s32 CheckWallCollision(Player *p, u8 left);
 void FntPrint(char *fmt, ...);
 extern char fmtS[] asm("g_FntFmt_PercentS"), fmtPos[] asm("g_FntFmt_StagePos");
 }
 extern "C" {
-u8 IsEntityNearSoundTrigger(Entity *e, u8 tile, s16 px, s16 py, s16 at);
-s16 TransformYCoordWithScaleSnapped(Entity *e, s16 y);
 void SpawnPlayerDeathEffect(Player *p, s32 big);
-Entity *CheckEntityPointCollisionWithOffsets(Entity *e, s32 mask, s32 ev, s32 arg);
 }
 
 /* Something that can be stood on. */
@@ -81,9 +76,9 @@ extern "C" void PlayerState_PlayRandomIdleAnimation(PlayerMoves *p) {
     }
     if (id == SPR_KLAY_IDLE_EXPLODE_BODY) p->ctx->SetBlend(1);
     p->SetHandlers((TickFn)&PlayerMoves::Attached, (EventFn)&PlayerMoves::OnFrame, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(p->plat ? &PlayerMoves::OnLift : &PlayerMoves::Walls));
-    SetEntitySpriteId(p, id, 1);
+    p->SetSprite(id, 1);
     p->SetQueued((TickFn)&PlayerMoves::Next);
-    EntitySetCallback(p, (TickFn)&PlayerMoves::Leave);
+    p->SetOnExit((TickFn)&PlayerMoves::Leave);
 }
 
 extern "C" void PlayerCallback_DebugCameraInput(Player *p) {
@@ -134,16 +129,16 @@ void Player::PlayerCallback_WalkingCollisionHandler() {
     if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
     if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
-        if (carryX < 0) x = TransformXCoordWithScaleSnapped(this, x + step);
+        if (carryX < 0) x = SnapUpX(x + step);
         else x = SnapLeft(this, x + step) - 1;
         xf = 0;
         return;
     }
     t4 = EntityApplyMovementCallbacks(this, x, y - 7);
-    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y - 7); return; }
+    if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
     t4 = EntityApplyMovementCallbacks(this, x, y + 2);
     if (Lethal(&t4)) { PlayerProcessBounceCollision(this, t4); return; }
-    if (IsSolid(t4)) y = PlayerApplyPositionWithCollision(this, t4, x, y + 2);
+    if (IsSolid(t4)) y = GroundY(t4, x, y + 2);
 }
 void PlayerMoves::Walls() {
     u8 t0, t1, t2, t3, t4;
@@ -159,24 +154,24 @@ void PlayerMoves::Walls() {
     if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
     if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
-        if (push < 0) x = TransformXCoordWithScaleSnapped(this, x + step);
+        if (push < 0) x = SnapUpX(x + step);
         else x = SnapLeft(this, x + step) - 1;
         xf = 0;
-        if (EntityApplyMovementCallbacks(this, x, y) == 0x53) { EntitySetState(this, (TickFn)&PlayerMoves::Elevator); return; }
+        if (EntityApplyMovementCallbacks(this, x, y) == 0x53) { SetState((TickFn)&PlayerMoves::Elevator); return; }
     } else carryX = push << 16;
     t4 = EntityApplyMovementCallbacks(this, x, y - 7);
-    if (t4 == 0x53) { EntitySetState(this, (TickFn)&PlayerMoves::Elevator); return; }
-    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y - 7); return; }
+    if (t4 == 0x53) { SetState((TickFn)&PlayerMoves::Elevator); return; }
+    if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
     t4 = EntityApplyMovementCallbacks(this, x, y + 2);
     if (Lethal(&t4)) { PlayerProcessBounceCollision(this, t4); return; }
-    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y + 2); return; }
+    if (IsSolid(t4)) { y = GroundY(t4, x, y + 2); return; }
     if (t4 == 0) {
         t4 = EntityApplyMovementCallbacks(this, x, y + 0x10);
-        if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y + 0x10); return; }
+        if (IsSolid(t4)) { y = GroundY(t4, x, y + 0x10); return; }
         s16 d = 0xC;
         if (flipX) d = -0xC;
         t4 = EntityApplyMovementCallbacks(this, x + d, y + 2);
-        if (t4 == 0) EntitySetState(this, (TickFn)&Player::Fall);
+        if (t4 == 0) SetState((TickFn)&Player::Fall);
     }
 }
 void Player::PlayerCallback_HandleMovementAndCollision() {
@@ -203,25 +198,25 @@ void Player::PlayerCallback_HandleMovementAndCollision() {
     if (Lethal(&t2)) { PlayerProcessBounceCollision(this, t2); return; }
     if (Lethal(&t3)) { PlayerProcessBounceCollision(this, t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
-        if (dx < 0) x = TransformXCoordWithScaleSnapped(this, x + step);
+        if (dx < 0) x = SnapUpX(x + step);
         else if (dx > 0) x = SnapLeft(this, x + step) - 1;
         xf = 0;
-        if (!isShooting && state != (TickFn)&Player::PushWall && state != (TickFn)&PlayerMoves::PushRelease && !(u8)CheckWallCollision(this, flipX)) {
-            EntitySetState(this, (TickFn)&Player::PushWall);
+        if (!isShooting && state != (TickFn)&Player::PushWall && state != (TickFn)&PlayerMoves::PushRelease && !(u8)CanMove(flipX)) {
+            SetState((TickFn)&Player::PushWall);
             return;
         }
     } else if (dx < 0) carryX = (push << 16) - stepX;
     else carryX = stepX + (push << 16);
     t4 = EntityApplyMovementCallbacks(this, x, y - 7);
-    if (t4 == 0x53) { EntitySetState(this, (TickFn)&PlayerMoves::Elevator); return; }
-    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y - 7); return; }
+    if (t4 == 0x53) { SetState((TickFn)&PlayerMoves::Elevator); return; }
+    if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
     t4 = EntityApplyMovementCallbacks(this, x, y + 2);
     if (Lethal(&t4)) { PlayerProcessBounceCollision(this, t4); return; }
-    if (IsSolid(t4)) { y = PlayerApplyPositionWithCollision(this, t4, x, y + 2); return; }
+    if (IsSolid(t4)) { y = GroundY(t4, x, y + 2); return; }
     if (t4 == 0) {
         t4 = EntityApplyMovementCallbacks(this, x, y + 0x10);
-        if (IsSolid(t4)) y = PlayerApplyPositionWithCollision(this, t4, x, y + 0x10);
-        else EntitySetState(this, (TickFn)&Player::Fall);
+        if (IsSolid(t4)) y = GroundY(t4, x, y + 0x10);
+        else SetState((TickFn)&Player::Fall);
     }
 }
 
@@ -263,7 +258,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
             e->xf = 0;
         } else if (e->carryX < 0) {
             e->carryX = 0;
-            e->x = TransformXCoordWithScaleSnapped(e, e->x);
+            e->x = e->SnapUpX(e->x);
             e->xf = 0;
         }
     }
@@ -293,9 +288,9 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
             e->bounceLock = 0;
             e->jumpHold = 0;
             e->altSpeed = 0;
-            PlayEntityPositionSound(e, FX_KLAY_HIT_HEAD);
+            e->Play(FX_KLAY_HIT_HEAD);
             e->y = SnapUp(e, e->y - 0x40) + 0x40;
-            EntitySetState(e, (TickFn)&Player::Fall);
+            e->SetState((TickFn)&Player::Fall);
         }
     } else if (e->velY > 0) {
         s16 d = 0xC;
@@ -303,63 +298,63 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
         u8 t = EntityApplyMovementCallbacks(e, e->x, e->y);
         u8 lethal = e->Lethal(&t);
         if (t == 0x5B || e->y > Unscale(g_pGameState->levelBottom, e->scaleY)) {
-            if (!e->phartHeadTimer) EntitySetState(e, (TickFn)&PlayerMoves::DeathStart);
-            else EntitySetState(e, (TickFn)&PlayerMoves::LoseHead);
+            if (!e->phartHeadTimer) e->SetState((TickFn)&PlayerMoves::DeathStart);
+            else e->SetState((TickFn)&PlayerMoves::LoseHead);
             return;
         }
         if (lethal) {
-            e->y = TransformYCoordWithScaleSnapped(e, e->y) - 1;
+            e->y = e->SnapY(e->y) - 1;
             PlayerProcessBounceCollision(e, t);
         } else if (t == 0x7D) {
             t = EntityApplyMovementCallbacks(e, e->x, e->y - 0x40);
             if (t == 0x7D) {
                 e->x = SnapLeft(e, e->x) + 8;
-                EntitySetState(e, (TickFn)&PlayerMoves::GrabPole);
+                e->SetState((TickFn)&PlayerMoves::GrabPole);
             }
         } else {
             u8 caught = 0;
             if (t == 0x65) {
-                e->y = TransformYCoordWithScaleSnapped(e, e->y) - 1;
+                e->y = e->SnapY(e->y) - 1;
                 landed = 1;
             } else {
-                s32 on = IsSolid(t) && IsEntityNearSoundTrigger(e, t, e->x, e->y, e->y);
+                s32 on = IsSolid(t) && e->NearGround(t, e->x, e->y, e->y);
                 if (on) {
                     landed = 1;
-                    e->y = PlayerApplyPositionWithCollision(e, t, e->x, e->y);
+                    e->y = e->GroundY(t, e->x, e->y);
                 } else {
                     u8 above = EntityApplyMovementCallbacks(e, e->x, e->y - 8);
-                    s32 on = IsSolid(above) && IsEntityNearSoundTrigger(e, above, e->x, e->y - 8, e->y);
+                    s32 on = IsSolid(above) && e->NearGround(above, e->x, e->y - 8, e->y);
                     if (on) {
-                        e->y = PlayerApplyPositionWithCollision(e, above, e->x, e->y - 8);
+                        e->y = e->GroundY(above, e->x, e->y - 8);
                         landed = 1;
                     }
                 }
             }
             if (!landed) {
-                t = EntityApplyMovementCallbacks(e, e->x + d, TransformYCoordWithScaleSnapped(e, e->y) - 1);
+                t = EntityApplyMovementCallbacks(e, e->x + d, e->SnapY(e->y) - 1);
                 e->Lethal(&t);
                 if (t != 0x65) {
                     t = EntityApplyMovementCallbacks(e, e->x + d, e->y);
                     lethal = e->Lethal(&t);
                     if (lethal) {
-                        e->y = TransformYCoordWithScaleSnapped(e, e->y) - 1;
+                        e->y = e->SnapY(e->y) - 1;
                         PlayerProcessBounceCollision(e, t);
                     } else if (t == 0x65) {
                         e->x += d;
-                        e->y = TransformYCoordWithScaleSnapped(e, e->y) - 1;
+                        e->y = e->SnapY(e->y) - 1;
                         landed = 1;
                     } else {
-                        s32 on = IsSolid(t) && IsEntityNearSoundTrigger(e, t, e->x + d, e->y, e->y);
+                        s32 on = IsSolid(t) && e->NearGround(t, e->x + d, e->y, e->y);
                         if (on) {
                             e->x += d;
-                            e->y = PlayerApplyPositionWithCollision(e, t, e->x + d, e->y);
+                            e->y = e->GroundY(t, e->x + d, e->y);
                             landed = 1;
                         } else {
                             s32 above = EntityApplyMovementCallbacks(e, e->x + d, e->y - 8);
-                            s32 on = IsSolid(above) && IsEntityNearSoundTrigger(e, above, e->x + d, e->y - 8, e->y);
+                            s32 on = IsSolid(above) && e->NearGround(above, e->x + d, e->y - 8, e->y);
                             if (on) {
                                 e->x += d;
-                                e->y = PlayerApplyPositionWithCollision(e, above, e->x + d, e->y - 8);
+                                e->y = e->GroundY(above, e->x + d, e->y - 8);
                                 landed = 1;
                             }
                         }
@@ -372,7 +367,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
                     t = EntityApplyMovementCallbacks(e, e->x + 0x10, e->y - 0x40);
                     if (t == 0x7D) {
                         e->x = SnapLeft(e, e->x + 0x10) + 8;
-                        EntitySetState(e, (TickFn)&PlayerMoves::GrabPole);
+                        e->SetState((TickFn)&PlayerMoves::GrabPole);
                     }
                 } else {
                     t = EntityApplyMovementCallbacks(e, e->x - 0x10, e->y);
@@ -380,7 +375,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
                         t = EntityApplyMovementCallbacks(e, e->x - 0x10, e->y - 0x40);
                         if (t == 0x7D) {
                             e->x = SnapLeft(e, e->x - 0x10) + 8;
-                            EntitySetState(e, (TickFn)&PlayerMoves::GrabPole);
+                            e->SetState((TickFn)&PlayerMoves::GrabPole);
                         }
                     }
                 }
@@ -390,7 +385,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
     if (!landed) {
         s16 d = 0xC;
         if (e->flipX) d = -0xC;
-        Lift *on = (Lift *)CheckEntityPointCollisionWithOffsets(e, 8, EV_FIND_PLATFORM, 0);
+        Lift *on = (Lift *)e->HitAtPoint(8, EV_FIND_PLATFORM, 0);
         if (!on) {
             s32 px = e->ToWorldX(e->x + d);
             on = (Lift *)g_pGameState->SendAt(px, e->WorldY(), 8, EV_FIND_PLATFORM, 0, e);
@@ -399,7 +394,7 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
             s32 speed = on->speed;
             if (e->scaleX == 0x8000) speed <<= 1;
             Rect b;
-            GetEntityScreenBounds(on, &b);
+            on->GetScreenBox(&b);
             b.l = Unscale(b.l, e->scaleX);
             b.r = Unscale(b.r, e->scaleX);
             b.t = Unscale(b.t, e->scaleY);
@@ -421,24 +416,24 @@ extern "C" void PlayerCallback_FallingPhysicsMain(PlayerMoves *e) {
     if (landed) {
         if (e->timer13C && (e->pInput->held & jumpButton)) {
             SpawnPlayerDeathEffect(e, 1);
-            if (e->isShooting) EntitySetState(e, (TickFn)&PlayerMoves::ShootJump);
-            else EntitySetState(e, (TickFn)&PlayerMoves::Ride);
+            if (e->isShooting) e->SetState((TickFn)&PlayerMoves::ShootJump);
+            else e->SetState((TickFn)&PlayerMoves::Ride);
         } else if (e->pInput->held & 0x2000) {
             SpawnPlayerDeathEffect(e, 1);
             e->flipX = 0;
-            if (e->isShooting) EntitySetState(e, (TickFn)&PlayerMoves::ShootRun);
-            else EntitySetState(e, (TickFn)&PlayerMoves::Run);
+            if (e->isShooting) e->SetState((TickFn)&PlayerMoves::ShootRun);
+            else e->SetState((TickFn)&PlayerMoves::Run);
         } else if (e->pInput->held & 0x8000) {
             SpawnPlayerDeathEffect(e, 1);
             e->flipX = 1;
-            if (e->isShooting) EntitySetState(e, (TickFn)&PlayerMoves::ShootRun);
-            else EntitySetState(e, (TickFn)&PlayerMoves::Run);
+            if (e->isShooting) e->SetState((TickFn)&PlayerMoves::ShootRun);
+            else e->SetState((TickFn)&PlayerMoves::Run);
         } else if (e->isShooting) {
             SpawnPlayerDeathEffect(e, 1);
-            EntitySetState(e, (TickFn)&PlayerMoves::ShootStand);
+            e->SetState((TickFn)&PlayerMoves::ShootStand);
         } else {
             SpawnPlayerDeathEffect(e, 0);
-            EntitySetState(e, (TickFn)&PlayerMoves::Land);
+            e->SetState((TickFn)&PlayerMoves::Land);
         }
     } else if (e->velY > 0) {
         s16 d = 0x10;

@@ -6,7 +6,7 @@
 #define FRAMES (((u32 *)g_pGameState)[0x10C / 4])
 void Pickup::Setup(SpawnDef *s, u8 still) {
     gone = 0;
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     spawn = s;
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&Pickup::OnEvent);

@@ -19,18 +19,18 @@ void RoundBall::Hide() {
 }
 void SlideShot::Tick() {
     Update();
-    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
+    if (HitBox(2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 void Snowball::Tick() {
     Update();
-    if (IsEntityOffScreen(this)) g_pGameState->Send(EV_REMOVE, 0, this);
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    if (IsOffScreen()) g_pGameState->Send(EV_REMOVE, 0, this);
+    HitBox(2, EV_HURT, 1);
 }
 
 
 void HamsterShield::Tick() {
     Update();
-    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) dead = 1;
+    if (HitBox(4, EV_SHOT, 0)) dead = 1;
     if (--life == 0) dead = 1;
     if (dead && !linger) g_pGameState->Send(EV_REMOVE, 0, this);
 }
@@ -86,7 +86,7 @@ HamsterShield::HamsterShield(u8 n) : Entity(SPR_PROJECTILE_HAMSTER, 0x3E9, 0xA0,
     offX = 0;
     offY = 0;
     Entity *p = g_pGameState->subject;
-    if (p->scaleX == 0xC000) SetupEntityScaleCallbacks(this);
+    if (p->scaleX == 0xC000) UseWorldScale();
     x = Unscale(p->WorldX(), scaleX);
     y = Unscale(p->WorldY(), scaleY) - 0x20;
 }

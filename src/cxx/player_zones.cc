@@ -33,7 +33,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
         SetStage(value);
         break;
     case 42:
-        if (p->IsRunning()) EntitySetState(p, (TickFn)&PlayerZones::CrouchSlide);
+        if (p->IsRunning()) p->SetState((TickFn)&PlayerZones::CrouchSlide);
         break;
     case 61: p->push = -1; break;
     case 62: p->push = 1; break;
@@ -92,7 +92,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
             u8 secret = zone - 50;
             if (!g_pPlayerState->secretSeen[secret]) {
                 g_pPlayerState->secretSeen[secret] = 1;
-                PlayEntityPositionSound(p, FX_PICKUP_SECRET_AREA);
+                p->Play(FX_PICKUP_SECRET_AREA);
             }
         } else if (!p->keepTint) {
             g_pGameState->ZoneTint(zone, &p->savedR, &p->savedG, &p->savedB);

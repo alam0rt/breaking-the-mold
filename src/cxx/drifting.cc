@@ -18,7 +18,7 @@ void PathHazard::Follow() {
     u32 zone; s32 arg;
     if (g_pGameState->FindZone(WorldX(), WorldY(), &zone, &arg) && zone == 0x2B) {
         if (!p10C) {
-            PlayEntityPositionSound(this, FX_SKULL_BOMBER_DROP);
+            Play(FX_SKULL_BOMBER_DROP);
             g_pGameState->Add(new FallShot(x, y, 5));
             p10C = 1;
         }

@@ -53,18 +53,16 @@
 
 extern "C" {
 extern u32 jumpMonkeySprites[] asm("D_8009B4DC"), jumpMonkey2Sprites[] asm("D_8009B4EC");
-extern u32 walkSequenceA[] asm("D_8009B55C"), walkSequenceB[] asm("D_8009B57C"), walkSequenceC[] asm("D_8009B59C");
-extern u32 shootSequenceA[] asm("D_8009B5BC"), shootSequenceB[] asm("D_8009B5D4"), shootSequenceC[] asm("D_8009B5EC");
-void SetAnimationLoopFrameIndex(Entity *e, s16 frame);
-void StartAnimationSequence(Entity *e, u32 *states, s16 count);
+extern TickFn walkSequenceA[] asm("D_8009B55C"), walkSequenceB[] asm("D_8009B57C"), walkSequenceC[] asm("D_8009B59C");
+extern TickFn shootSequenceA[] asm("D_8009B5BC"), shootSequenceB[] asm("D_8009B5D4"), shootSequenceC[] asm("D_8009B5EC");
 u8 CheckEntityBehindCamera(Entity *e);
 }
 
 /* Play the start once, then loop between two marked frames. */
 #define LOOP_BETWEEN_MARKS(e, last) \
-    SetAnimationLoopFrame(e, 0x01084280); \
-    SetAnimationSpriteCallback(e, last); \
-    SetAnimationFrameIndex(e, 0)
+    e->SetLoopByCue(0x01084280); \
+    e->SetLastByCue(last); \
+    e->SetFrame(0)
 
 Enemy::Enemy(SpawnDef *s, u32 image) : Entity(image, 0x3CA, s->x, s->y - 1, 0) { Setup(s); }
 Enemy::Enemy(SpawnDef *s, u32 *images) : Entity(images, 0x3CA, s->x, s->y - 1) { Setup(s); }
@@ -144,29 +142,29 @@ extern "C" void WalkerState_Idle(Walker *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Walker::IdleTick);
     e->SetEvent((EventFn)&Walker::OnEvent);
-    SetEntitySpriteId(e, e->images[1], 1);
+    e->SetSprite(e->images[1], 1);
 }
 extern "C" void WalkerState_IdleBlink(Walker *e) {
     e->SetRender(0);
     e->SetTick((TickFn)&Walker::SparkleTimerTick);
     e->SetEvent((EventFn)&Walker::OnBlinkEvent);
-    SetEntitySpriteId(e, e->images[3], 1);
+    e->SetSprite(e->images[3], 1);
 }
 extern "C" void WalkerState_IdleAlt(Walker *e) {
     e->steps = 3;
     e->SetRender(0);
     e->SetTick((TickFn)&Walker::SparkleTimerTick);
     e->SetEvent((EventFn)&Walker::OnLookEvent);
-    SetEntitySpriteId(e, e->images[5], 1);
+    e->SetSprite(e->images[5], 1);
     LOOP_BETWEEN_MARKS(e, 0x02421405);
 }
 extern "C" void WalkerState_Turn(Walker *e) {
-    SetEntityFacingDirection(e, 2);
+    e->SetFlipX(2);
     e->SetRender((TickFn)&Walker::MovePath);
     e->SetTick((TickFn)&Walker::SparkleTick);
     e->SetEvent((EventFn)&Walker::OnTurnEvent);
-    SetEntitySpriteId(e, e->images[2], 1);
-    SetAnimationFrameIndex(e, 2);
+    e->SetSprite(e->images[2], 1);
+    e->SetFrame(2);
 }
 extern "C" void WalkerState_RunDelay3(Walker *e) { e->steps = 3; WalkerState_Run(e); }
 extern "C" void WalkerState_RunDelay2(Walker *e) { e->steps = 2; WalkerState_Run(e); }
@@ -176,16 +174,16 @@ extern "C" void WalkerState_Run(Walker *e) {
     e->SetRender((TickFn)&Walker::Follow);
     e->SetTick((TickFn)&Walker::SparkleTick);
     e->SetEvent((EventFn)&Walker::OnRunEvent);
-    SetEntitySpriteId(e, e->images[0], 1);
+    e->SetSprite(e->images[0], 1);
     LOOP_BETWEEN_MARKS(e, 0x02421405);
 }
-void Walker::WalkA() { StartAnimationSequence(this, walkSequenceA, 4); }
-void Walker::WalkB() { StartAnimationSequence(this, walkSequenceB, 4); }
-void Walker::WalkC() { StartAnimationSequence(this, walkSequenceC, 4); }
+void Walker::WalkA() { StartSequence(walkSequenceA, 4); }
+void Walker::WalkB() { StartSequence(walkSequenceB, 4); }
+void Walker::WalkC() { StartSequence(walkSequenceC, 4); }
 
 PathEnemy::~PathEnemy() { StopSPUVoice(voice); }
 void PathEnemy::StunnedTick() {
-    if (stunned && --stunned == 0) EntitySetState(this, (TickFn)&PathEnemy::Recover);
+    if (stunned && --stunned == 0) SetState((TickFn)&PathEnemy::Recover);
     Update();
     DropFarAway();
 }
@@ -196,13 +194,13 @@ s32 PathEnemy::OnRecoverEvent(u16 ev, s32 arg, Entity *from) {
 void PathEnemy::Fly() {
     SetEvent((EventFn)&PathEnemy::OnEvent);
     SetTick((TickFn)&PathEnemy::Tick);
-    SetEntitySpriteId(this, images[0], 1);
+    SetSprite(images[0], 1);
 }
 void PathEnemy::Turn() {
-    SetEntityFacingDirection(this, 2);
+    SetFlipX(2);
     SetEvent((EventFn)&PathEnemy::OnEndEvent);
     SetTick((TickFn)&PathEnemy::Tick);
-    SetEntitySpriteId(this, images[1], 1);
+    SetSprite(images[1], 1);
     SetQueued((TickFn)&PathEnemy::Fly);
 }
 
@@ -215,8 +213,8 @@ JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
     hasDebris = 1;
     SetRender((TickFn)&JumpMonkey::MovePath);
     phase = spawn->group & 0x7F;
-    if ((g_pGameState->frame & 0x7F) - phase < 2) EntitySetState(this, (TickFn)&JumpMonkey::Jump);
-    else EntitySetState(this, (TickFn)&JumpMonkey::Idle);
+    if ((g_pGameState->frame & 0x7F) - phase < 2) SetState((TickFn)&JumpMonkey::Jump);
+    else SetState((TickFn)&JumpMonkey::Idle);
     StandOnFloor();
 }
 void JumpMonkey::WaitTick() {
@@ -237,7 +235,7 @@ void JumpMonkey::JumpTick() {
 s32 JumpMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END && --looks == 0) {
-        SetAnimationFrameCallback(this, 0x20140828);
+        SetFrameByCue(0x20140828);
         SetEvent((EventFn)&JumpMonkey::OnEvent);
     }
     return result;
@@ -245,20 +243,20 @@ s32 JumpMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
 void JumpMonkey::Idle() {
     SetTick((TickFn)&JumpMonkey::WaitTick);
     SetEvent((EventFn)&JumpMonkey::OnEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_IDLE_1, 1);
+    SetSprite(SPR_SKULL_NORM_JUMP_IDLE_1, 1);
     SetQueued((TickFn)&JumpMonkey::Jump);
 }
 void JumpMonkey::Look() {
     SetTick((TickFn)&JumpMonkey::WaitTick);
     looks = 3;
     SetEvent((EventFn)&JumpMonkey::OnLookEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 1);
+    SetSprite(SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 1);
     SetQueued((TickFn)&JumpMonkey::Jump);
 }
 void JumpMonkey::Jump() {
     SetTick((TickFn)&JumpMonkey::JumpTick);
     SetEvent((EventFn)&JumpMonkey::OnEndEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_01, 1);
+    SetSprite(SPR_SKULL_NORM_JUMP_01, 1);
     if (rand() & 1) SetQueued((TickFn)&JumpMonkey::Look);
     else SetQueued((TickFn)&JumpMonkey::Idle);
 }
@@ -266,7 +264,7 @@ void JumpMonkey::Jump() {
 HoleMonkey::HoleMonkey(SpawnDef *s) : Enemy(s, jumpMonkey2Sprites) {
     hasDebris = 1;
     other = 0;
-    EntitySetState(this, (TickFn)&HoleMonkey::Idle);
+    SetState((TickFn)&HoleMonkey::Idle);
     StandOnFloor();
     fell = 0;
 }
@@ -276,7 +274,7 @@ void HoleMonkey::WaitTick() {
 }
 void HoleMonkey::FallTick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 0);
+    HitBox(2, EV_HURT, 0);
     if (!attacker && CheckEntityBehindCamera(this)) {
         hit = 1;
         fell = 1;
@@ -342,7 +340,7 @@ void HoleMonkey::Fall() {
             hit = 1;
             fell = 1;
         }
-        if (landed) EntitySetState(this, (TickFn)&HoleMonkey::Land);
+        if (landed) SetState((TickFn)&HoleMonkey::Land);
     }
 }
 void HoleMonkey::Idle() {
@@ -350,8 +348,8 @@ void HoleMonkey::Idle() {
     SetRender(0);
     SetTick((TickFn)&HoleMonkey::WaitTick);
     SetEvent((EventFn)&HoleMonkey::OnEvent);
-    if (other) SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_IDLE_2_B, 1);
-    else SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_IDLE_2, 1);
+    if (other) SetSprite(SPR_SKULL_NORM_JUMP_IDLE_2_B, 1);
+    else SetSprite(SPR_SKULL_NORM_JUMP_IDLE_2, 1);
     SetQueued((TickFn)&HoleMonkey::Jump);
 }
 void HoleMonkey::Jump() {
@@ -361,18 +359,18 @@ void HoleMonkey::Jump() {
     SetRender((TickFn)&HoleMonkey::Fall);
     SetTick((TickFn)&HoleMonkey::FallTick);
     SetEvent((EventFn)&HoleMonkey::OnJumpEvent);
-    if (other) SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_2_A, 1);
-    else SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_2_A_2, 1);
-    SetAnimationLoopFrameIndex(this, 0x17);
-    SetAnimationTargetFrameIndex(this, 0x18);
-    SetAnimationFrameIndex(this, 0);
+    if (other) SetSprite(SPR_SKULL_NORM_JUMP_2_A, 1);
+    else SetSprite(SPR_SKULL_NORM_JUMP_2_A_2, 1);
+    SetLoopFrame(0x17);
+    SetLastFrame(0x18);
+    SetFrame(0);
 }
 void HoleMonkey::Land() {
     SetRender(0);
     SetTick((TickFn)&HoleMonkey::FallTick);
     SetEvent((EventFn)&HoleMonkey::OnEndEvent);
-    if (other) SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_2_B, 1);
-    else SetEntitySpriteId(this, SPR_SKULL_NORM_JUMP_2_B_2, 1);
+    if (other) SetSprite(SPR_SKULL_NORM_JUMP_2_B, 1);
+    else SetSprite(SPR_SKULL_NORM_JUMP_2_B_2, 1);
     SetQueued((TickFn)&HoleMonkey::Idle);
 }
 
@@ -380,80 +378,80 @@ extern "C" void ShootMonkeyState_IdleHigh30(SnoBlo *e) {
     e->timer = 30;
     e->SetTick((TickFn)&SnoBlo::TimerTick);
     e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
 extern "C" void ShootMonkeyState_IdleLow30(SnoBlo *e) {
     e->timer = 30;
     e->SetTick((TickFn)&SnoBlo::TimerTick);
     e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
 extern "C" void ShootMonkeyState_IdleHigh60(SnoBlo *e) {
     e->timer = 60;
     e->SetTick((TickFn)&SnoBlo::TimerTick);
     e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
 extern "C" void ShootMonkeyState_IdleLow60(SnoBlo *e) {
     e->timer = 60;
     e->SetTick((TickFn)&SnoBlo::TimerTick);
     e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
 void SnoBlo::ShootHigh() {
     height = 47;
     SetTick((TickFn)&SnoBlo::Tick);
     SetEvent((EventFn)&SnoBlo::OnShootEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HIGH_1, 1);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_1, 1);
 }
 void SnoBlo::ShootLow() {
     height = 20;
     SetTick((TickFn)&SnoBlo::Tick);
     SetEvent((EventFn)&SnoBlo::OnShootEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_LOW_1, 1);
+    SetSprite(SPR_SKULL_NORM_SHOOT_LOW_1, 1);
 }
 extern "C" void ShootMonkeyState_Raise(SnoBlo *e) {
     e->SetTick((TickFn)&SnoBlo::Tick);
     e->SetEvent((EventFn)&SnoBlo::OnEndEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_LOW_RAISE, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_RAISE, 1);
 }
 extern "C" void ShootMonkeyState_Lower(SnoBlo *e) {
     e->SetTick((TickFn)&SnoBlo::Tick);
     e->SetEvent((EventFn)&SnoBlo::OnEndEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
+    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
 }
 
-void SnoBlo::ShootA() { StartAnimationSequence(this, shootSequenceA, 3); }
-void SnoBlo::ShootB() { StartAnimationSequence(this, shootSequenceB, 3); }
-void SnoBlo::ShootC() { StartAnimationSequence(this, shootSequenceC, 9); }
+void SnoBlo::ShootA() { StartSequence(shootSequenceA, 3); }
+void SnoBlo::ShootB() { StartSequence(shootSequenceB, 3); }
+void SnoBlo::ShootC() { StartSequence(shootSequenceC, 9); }
 
 void HeadShooter::Regrow() {
     if (spawn->type == 0x2F) shots = 8;
     else shots = 3;
-    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HEAD_REGROW_1, 1);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_REGROW_1, 1);
     LOOP_BETWEEN_MARKS(this, 0x02421405);
     SetQueued((TickFn)&HeadShooter::Shoot);
 }
 void HeadShooter::Shoot() {
     if (spawn->type == 0x2F) shots = 8;
     else shots = 3;
-    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     LOOP_BETWEEN_MARKS(this, 0x02421405);
     SetQueued((TickFn)&HeadShooter::Regrow);
 }
 void HeadShooter::ShootFirst() {
     shots = 1;
-    SetEntitySpriteId(this, SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HEAD_1, 1);
     LOOP_BETWEEN_MARKS(this, 0x02421405);
     SetQueued((TickFn)&HeadShooter::Regrow);
 }
 
 PathHazard::~PathHazard() { StopSPUVoice(voice); }
 void PathHazard::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     if (points && !render && g_pGameState->frame >= 170) SetRender((TickFn)&PathHazard::Follow);
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    HitBox(2, EV_HURT, 1);
 }
 
 void PokeMonkey::WaitTick() {
@@ -463,29 +461,29 @@ void PokeMonkey::WaitTick() {
 void PokeMonkey::Idle() {
     SetTick((TickFn)&PokeMonkey::WaitTick);
     SetEvent((EventFn)&PokeMonkey::OnEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_POKE_IDLE_1, 1);
+    SetSprite(SPR_SKULL_NORM_POKE_IDLE_1, 1);
     SetQueued((TickFn)&PokeMonkey::Poke);
 }
 void PokeMonkey::Look() {
     SetTick((TickFn)&PokeMonkey::WaitTick);
     looks = 3;
     SetEvent((EventFn)&PokeMonkey::OnLookEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_POKE_IDLE_2, 1);
+    SetSprite(SPR_SKULL_NORM_POKE_IDLE_2, 1);
     LOOP_BETWEEN_MARKS(this, 0x02421405);
     SetQueued((TickFn)&PokeMonkey::Poke);
 }
 void PokeMonkey::Poke() {
     SetTick((TickFn)&PokeMonkey::Tick);
     SetEvent((EventFn)&PokeMonkey::OnEndEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_POKE, 1);
+    SetSprite(SPR_SKULL_NORM_POKE, 1);
     if (rand() & 1) SetQueued((TickFn)&PokeMonkey::Look);
     else SetQueued((TickFn)&PokeMonkey::Idle);
 }
 extern "C" void CollectibleFrameConditionalTick(PokeMonkey *e) {
     if (g_pGameState->frame % 152 == e->phase) {
-        SetAnimationTargetFrameIndex(e, -1);
-        SetAnimationLoopFrameIndex(e, 0);
-        SetAnimationFrameIndex(e, 0);
+        e->SetLastFrame(-1);
+        e->SetLoopFrame(0);
+        e->SetFrame(0);
         e->SetTick((TickFn)&PokeMonkey::Tick);
     }
     e->Tick();
@@ -504,7 +502,7 @@ void EatMonkey::Idle() {
     wait = 60;
     SetTick((TickFn)&EatMonkey::WaitTick);
     SetEvent((EventFn)&EatMonkey::OnEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_IDLE_03, 1);
+    SetSprite(SPR_SKULL_NORM_IDLE_03, 1);
     SetRender(0);
     if (laps) SetQueued((TickFn)&EatMonkey::Run);
     else SetQueued((TickFn)&EatMonkey::Pick);
@@ -513,18 +511,18 @@ void EatMonkey::Run() {
     left = laps;
     SetTick((TickFn)&EatMonkey::EatTick);
     SetEvent((EventFn)&EatMonkey::OnRunEvent);
-    SetEntitySpriteId(this, SPR_SKULL_NORM_RUN_3, 1);
+    SetSprite(SPR_SKULL_NORM_RUN_3, 1);
     SetRender(0);
     LOOP_BETWEEN_MARKS(this, FX_KLAY_FOOTSTEP_QUIET);
     SetQueued((TickFn)&EatMonkey::Pick);
-    EntitySetCallback(this, (TickFn)&EatMonkey::Turn);
+    SetOnExit((TickFn)&EatMonkey::Turn);
 }
-void EatMonkey::Turn() { SetEntityFacingDirection(this, 2); }
+void EatMonkey::Turn() { SetFlipX(2); }
 extern "C" void EatMonkeyState_IdleEat(EatMonkey *e) {
     e->left = (rand() & 3) + 2;
     e->SetTick((TickFn)&EatMonkey::EatTick);
     e->SetEvent((EventFn)&EatMonkey::OnEatEvent);
-    SetEntitySpriteId(e, SPR_SKULL_NORM_IDLE_EAT_03, 1);
+    e->SetSprite(SPR_SKULL_NORM_IDLE_EAT_03, 1);
     e->SetRender(0);
     LOOP_BETWEEN_MARKS(e, 0x02421405);
     if (e->laps) e->SetQueued((TickFn)&EatMonkey::Run);
@@ -534,7 +532,7 @@ extern "C" void EatMonkeyState_IdleEat(EatMonkey *e) {
 ThrownBall::ThrownBall(s16 px, s16 py) : Entity(SPR_OBJECT_BALL_COLLECT_ONE, 0x3DE, px, py, 1) {
     SetRender((TickFn)&ThrownBall::Follow);
     step = 0;
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
 }
 ThrownBall::~ThrownBall() { }
 
@@ -544,7 +542,7 @@ HoverRobot::~HoverRobot() {
     part = 0;
 }
 void HoverRobot::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     Enemy::Tick();
 }
 

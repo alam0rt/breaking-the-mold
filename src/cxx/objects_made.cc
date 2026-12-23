@@ -62,9 +62,9 @@ FlyingBird::FlyingBird(SpawnDef *s) : Enemy(s, D_8009B854) {
         y = home.y;
     }
     mask = 0;
-    p70 = 0;
-    voice = PlayEntityPositionSound(this, FX_BIRD_FLY_01);
-    EntitySetState(this, (TickFn)&FlyingBird::Fly);
+    goesWithHead = 0;
+    voice = Play(FX_BIRD_FLY_01);
+    SetState((TickFn)&FlyingBird::Fly);
 }
 void FlyingBird::Follow() {
     s16 was = x;
@@ -73,28 +73,28 @@ void FlyingBird::Follow() {
     InterpolateTimedPathPosition(&along, &at, points, count, 8);
     x = home.x + at.x;
     y = home.y + at.y;
-    if (x < was ? flipX : (x > was && !flipX)) EntitySetState(this, (TickFn)&FlyingBird::Turn);
+    if (x < was ? flipX : (x > was && !flipX)) SetState((TickFn)&FlyingBird::Turn);
 }
 SmallBird::SmallBird(SpawnDef *s) : Enemy(s, D_8009B844) {
-    if (spawn->type == 0x34) EntitySetState(this, (TickFn)&SmallBird::WalkA);
-    else EntitySetState(this, (TickFn)&SmallBird::WalkB);
+    if (spawn->type == 0x34) SetState((TickFn)&SmallBird::WalkA);
+    else SetState((TickFn)&SmallBird::WalkB);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
     StandOnFloor();
 }
 void SmallBird::Turn() {
-    SetEntityFacingDirection(this, 2);
+    SetFlipX(2);
     SetRender(0);
     SetTick((TickFn)&SmallBird::Tick);
     SetEvent((EventFn)&SmallBird::OnEndEvent);
-    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_TURN_01, 1);
+    SetSprite(SPR_SMALL_BIRD_RUN_TURN_01, 1);
     SetQueued((TickFn)&SmallBird::Idle);
 }
 
 Bubble::Bubble(SpawnDef *s) : Entity(D_8009B6BC, 0x3CA, s->x, s->y) {
     allocSize = 900;
     spawn = s;
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     timer = 0;
     home.x = x;
     home.y = y;
@@ -115,14 +115,14 @@ Bubble::Bubble(SpawnDef *s) : Entity(D_8009B6BC, 0x3CA, s->x, s->y) {
         x = home.x;
         y = home.y;
     }
-    EntitySetState(this, (TickFn)&Bubble::Idle);
+    SetState((TickFn)&Bubble::Idle);
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 void Bubble::Grow() {
     SetTick((TickFn)&Bubble::Tick);
     SetEvent((EventFn)&Bubble::OnGrowEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
     ctx->visible = 1;
     SetQueued((TickFn)&Bubble::Idle);
 }
@@ -144,10 +144,10 @@ void FireVent::Burn() {
     ctx->visible = 1;
     SetTick((TickFn)&FireVent::BurnTick);
     SetEvent((EventFn)&FireVent::OnBurnEvent);
-    SetEntitySpriteId(this, images[1], 1);
-    SetAnimationLoopFrame(this, 0x01084280);
-    SetAnimationSpriteCallback(this, 0x02421405);
-    SetAnimationFrameIndex(this, 0);
+    SetSprite(images[1], 1);
+    SetLoopByCue(0x01084280);
+    SetLastByCue(0x02421405);
+    SetFrame(0);
     SetQueued((TickFn)&FireVent::GoOut);
 }
 void FireVent::Smoke() {
@@ -156,7 +156,7 @@ void FireVent::Smoke() {
     ctx->visible = 1;
     SetTick((TickFn)&FireVent::SmokeTick);
     SetEvent((EventFn)&FireVent::OnEndEvent);
-    SetEntitySpriteId(this, images[0], 1);
+    SetSprite(images[0], 1);
     SetQueued((TickFn)&FireVent::Burn);
 }
 void FireWall::Burn() {
@@ -165,17 +165,17 @@ void FireWall::Burn() {
     ctx->visible = 1;
     SetTick((TickFn)&FireWall::BurnTick);
     SetEvent((EventFn)&FireWall::OnBurnEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_FIRE_WALL, 1);
-    SetAnimationLoopFrame(this, 0x01084280);
-    SetAnimationSpriteCallback(this, 0x02421405);
-    SetAnimationFrameIndex(this, 0);
+    SetSprite(SPR_OBJECT_FIRE_WALL, 1);
+    SetLoopByCue(0x01084280);
+    SetLastByCue(0x02421405);
+    SetFrame(0);
     SetQueued((TickFn)&FireWall::Move);
 }
 void SideBlast::Burn() {
     ctx->visible = 1;
     SetTick((TickFn)&SideBlast::BurnTick);
     SetEvent((EventFn)&SideBlast::OnEvent);
-    SetEntitySpriteId(this, 0xFC209480, 1);
+    SetSprite(0xFC209480, 1);
     SetQueued((TickFn)&SideBlast::Hide);
 }
 s32 SideBlast::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -211,8 +211,8 @@ TextBox::TextBox(SpawnDef *s) : Entity(SPR_OBJECT_TEXT_BOX_MESSAGES, 0x3DE, s->x
     SetTick((TickFn)&TextBox::Tick);
     SetEvent((EventFn)&TextBox::OnEvent);
     phase = g_pGameState->frame & 3;
-    if ((u32)spawn->group < 15) SetAnimationFrameIndex(this, spawn->group);
-    SetAnimationActive(this, 0);
+    if ((u32)spawn->group < 15) SetFrame(spawn->group);
+    SetAnimating(0);
     back = new Entity(SPR_OBJECT_TEXT_BOX, 0x3DD, spawn->x - 30, spawn->y + 2, 0);
     g_pGameState->Add(back);
     read = 0;
@@ -228,7 +228,7 @@ ElectroBeam::ElectroBeam(u32 sprite, s16 z) : Entity(sprite, z, 160, 120, 0) {
     fromOff.y = 0;
     toOff.x = 0;
     toOff.y = 0;
-    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) UseWorldScale();
     SetTick((TickFn)&ElectroBeam::Tick);
     SetEvent((EventFn)&ElectroBeam::OnEvent);
     squash = 1;
@@ -250,17 +250,17 @@ void TeleporterOut::Tick() {
         left--;
         if (left < 32) SetSize((D_8009B6E4[left & 7] * size) >> 8);
         else if (left >= 60) SetSize(size - (left - 60) * (size / 30));
-    } else EntitySetState(this, (TickFn)&TeleporterOut::Burst);
+    } else SetState((TickFn)&TeleporterOut::Burst);
     if (glow) glow->SetSize(baseScaleX);
     EntityUpdateCallback(this);
 }
 void TeleporterIn::Leave() {
     left = 108;
-    SetEntitySpriteId(this, SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, 1);
+    SetSprite(SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, 1);
     SetTick((TickFn)&TeleporterIn::LeaveTick);
     if (sign) {
-        if (spawn->type == 0x68) SetEntitySpriteId(sign, SPR_OBJECT_CURLY_BONUS_EXIT, 1);
-        else if (spawn->type == 0x69) SetEntitySpriteId(sign, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_1, 1);
+        if (spawn->type == 0x68) sign->SetSprite(SPR_OBJECT_CURLY_BONUS_EXIT, 1);
+        else if (spawn->type == 0x69) sign->SetSprite(SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_1, 1);
     }
 }
 

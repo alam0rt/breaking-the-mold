@@ -35,8 +35,8 @@ Finn::Finn(Pad *pad, s16 px, s16 py) : Entity(finnSprites, 0x3E8, px, py) {
     hurt = 0;
     SetTick((TickFn)&Finn::Tick);
     SetRender((TickFn)&Finn::Move);
-    voice = PlayEntityPositionSound(this, FX_KLAY_CAR_DRIVE);
-    EntitySetState(this, (TickFn)&Finn::Drive);
+    voice = Play(FX_KLAY_CAR_DRIVE);
+    SetState((TickFn)&Finn::Drive);
 }
 
 Finn::~Finn() {
@@ -44,7 +44,7 @@ Finn::~Finn() {
 }
 
 void Finn::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     Steer();
     EntityUpdateCallback(this);
     driver->x = x;
@@ -56,14 +56,14 @@ s32 Finn::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     if (ev == EV_HURT) {
         if (arg == 1) {
-            EntitySetState(this, (TickFn)&Finn::Die);
+            SetState((TickFn)&Finn::Die);
             result = 1;
         } else if (!hurt) {
             Rect r;
-            GetEntityScreenBounds(from, &r);
-            CalculateEntityScreenBounds(this);
+            from->GetScreenBox(&r);
+            UpdateScreenBox();
             if (r.b - screen.t < 8) {
-                EntitySetState(this, (TickFn)&Finn::Hurt);
+                SetState((TickFn)&Finn::Hurt);
                 result = 1;
             }
         }
@@ -145,29 +145,29 @@ void Finn::Steer() {
     EntityApplyMovementCallbacks(this, x, y);
     if (input->held & 0x8000) velX += -0x20000;
     else if (input->held & 0x2000) velX += 0x20000;
-    if (input->pressed & 0xF0) EntitySetState(this, (TickFn)&Finn::Jump);
+    if (input->pressed & 0xF0) SetState((TickFn)&Finn::Jump);
 }
 
 void Finn::Drive() {
     SetEvent((EventFn)&Finn::OnEvent);
-    SetEntitySpriteId(this, SPR_KLAY_CAR_DRIVE, 1);
+    SetSprite(SPR_KLAY_CAR_DRIVE, 1);
     if (hurt) {
         driver->ctx->visible = 1;
-        SetEntitySpriteId(driver, SPR_KLAY_CAR_DRIVE_TACK_ON, 1);
+        driver->SetSprite(SPR_KLAY_CAR_DRIVE_TACK_ON, 1);
     }
 }
 
 void Finn::Hurt() {
     hurt = 1;
     SetEvent((EventFn)&Finn::OnEventHurt);
-    SetEntitySpriteId(this, SPR_KLAY_CAR_CATCH, 1);
+    SetSprite(SPR_KLAY_CAR_CATCH, 1);
     SetQueued((TickFn)&Finn::Drive);
 }
 
 void Finn::Jump() {
     driver->ctx->visible = 0;
     SetEvent((EventFn)&Finn::OnEventJump);
-    SetEntitySpriteId(this, SPR_KLAY_CAR_SHOOT, 1);
+    SetSprite(SPR_KLAY_CAR_SHOOT, 1);
     SetQueued((TickFn)&Finn::Drive);
 }
 
@@ -177,7 +177,7 @@ void Finn::Die() {
     SetRender(0);
     SetEvent((EventFn)&Finn::OnEventDying);
     SetTick((TickFn)&Finn::Update);
-    SetEntitySpriteId(this, SPR_KLAY_CAR_EXPLODE, 1);
+    SetSprite(SPR_KLAY_CAR_EXPLODE, 1);
     SetQueued((TickFn)&Finn::EndLevel);
 }
 

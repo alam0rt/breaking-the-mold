@@ -43,43 +43,41 @@ Placed::Placed(s16 z) : EntityBase(z) {
     bx0 = 0; by0 = 0; bx1 = 0; by1 = 0;
     screen.l = 0; screen.t = 0; screen.r = 0; screen.b = 0;
     boundsValid = 0;
-    p70 = 0;
+    goesWithHead = 0;
     baseScaleX = 0x10000;
     baseScaleY = 0x10000;
     scaleX = 0x10000;
     scaleY = 0x10000;
     rotation = 0;
     parallax = 0x10000;
-    p64 = 0x10000;
+    parallaxY = 0x10000;
     xf = 0;
     yf = 0;
-    p76 = 0;
+    changed = 0;
 }
 
 /* Off the left, right and bottom of the screen, by more than 16 pixels. */
-extern "C" {
-u8 IsEntityOffScreenLeft(Placed *e) {
+u8 Placed::IsOffLeft() {
     Rect r;
-    e->GetDrawBox(&r);
-    s16 cam = e->ScrollX();
-    return e->ToWorldX(r.r) - cam < -0x10;
+    GetDrawBox(&r);
+    s16 cam = ScrollX();
+    return ToWorldX(r.r) - cam < -0x10;
 }
-u8 IsEntityOffScreenRight(Placed *e) {
+u8 Placed::IsOffRight() {
     Rect r;
-    e->GetDrawBox(&r);
-    s16 cam = e->ScrollX();
-    return e->ToWorldX(r.l) - cam > SCREEN->w + 0x10;
+    GetDrawBox(&r);
+    s16 cam = ScrollX();
+    return ToWorldX(r.l) - cam > SCREEN->w + 0x10;
 }
-u8 IsEntityOffScreenY(Placed *e) {
+u8 Placed::IsOffY() {
     Rect r;
-    e->GetDrawBox(&r);
-    s16 cam = e->ScrollY();
-    return e->ToWorldY(r.t) - cam > SCREEN->h + 0x10;
+    GetDrawBox(&r);
+    s16 cam = ScrollY();
+    return ToWorldY(r.t) - cam > SCREEN->h + 0x10;
 }
 
-void EntityBroadcastPointCollision(Entity *e, u16 mask, u16 ev, s32 arg) {
-    g_pGameState->SendToAllAt(e->WorldX(), e->WorldY(), mask, ev, arg, e);
-}
+void Entity::HitAllAtPoint(u16 mask, u16 ev, s32 arg) {
+    g_pGameState->SendToAllAt(WorldX(), WorldY(), mask, ev, arg, this);
 }
 
 Entity::Entity(u32 id, s16 z, s16 px, s16 py, u8 shared) : Placed(0x44C) {
@@ -90,7 +88,7 @@ Entity::Entity(u32 id, s16 z, s16 px, s16 py, u8 shared) : Placed(0x44C) {
     else AllocShared(z);
     x = px;
     y = py;
-    SetEntitySpriteId(this, id, 1);
+    SetSprite(id, 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
         ctx->shaded = 1;
@@ -103,7 +101,7 @@ Entity::Entity(u32 *ids, s16 z, s16 px, s16 py) : Placed(0x44C) {
     AllocForAll(z, ids);
     x = px;
     y = py;
-    SetEntitySpriteId(this, *ids, 1);
+    SetSprite(*ids, 1);
     if (ctx) {
         ctx->SetColour(g_pGameState->tint[0], g_pGameState->tint[1], g_pGameState->tint[2]);
         ctx->shaded = 1;
@@ -111,27 +109,27 @@ Entity::Entity(u32 *ids, s16 z, s16 px, s16 py) : Placed(0x44C) {
 }
 
 void Entity::ResetAnimation() {
-    pFE = 1;
+    halfRate = 1;
     drawAlways = 0;
-    pF6 = 1;
+    useBlend = 1;
     sharedPixels = 0;
-    pF8 = 0;
+    paletteChanged = 0;
     xf = 0;
     yf = 0;
     spriteId = 0;
     frame = 0;
     loopFrame = 0;
     lastFrame = 0;
-    pF0 = 0;
-    pF1 = 1;
-    pF2 = 1;
+    backwards = 0;
+    loops = 1;
+    animating = 1;
     animFrame = 0;
     stepX = 0;
     stepY = 0;
     stepDX = 0;
     stepDY = 0;
     animFlags = 0;
-    p94 = 0;
+    sequence = 0;
     queued = 0;
     state = 0;
     onExit = 0;
@@ -179,8 +177,8 @@ void Entity::StepSequence() {
         onExit = 0;
         (this->*f)();
     }
-    state = ((TickFn *)p94)[seqPos];
-    if (++seqPos >= seqLen) p94 = 0;
+    state = sequence[seqPos];
+    if (++seqPos >= seqLen) sequence = 0;
     (this->*state)();
 }
 
@@ -194,17 +192,15 @@ void Entity::ProcessQueue() {
         state = queued;
         queued = 0;
         (this->*state)();
-    } else if (p94) {
+    } else if (sequence) {
         StepSequence();
     } else {
         state = 0;
     }
 }
 
-extern "C" {
-void CheckEntityPointCollisionWithOffsets(Entity *e, u16 mask, u16 ev, s32 arg) {
-    g_pGameState->SendAt(e->WorldX(), e->WorldY(), mask, ev, arg, e);
-}
+s32 Entity::HitAtPoint(u16 mask, u16 ev, s32 arg) {
+    return g_pGameState->SendAt(WorldX(), WorldY(), mask, ev, arg, this);
 }
 
 HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {

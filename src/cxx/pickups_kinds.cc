@@ -89,10 +89,10 @@ GreenBullet::GreenBullet(SpawnDef *d) : Pickup(d, SPR_OBJECT_BALL_SHOOT, 1, 0) {
 GreenBullet::~GreenBullet() { }
 void GreenBullet::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         g_pPlayerState->AddBullets(1);
         FlyTo(0x98, 0x16, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_BULLET);
+        Play(FX_PICKUP_BULLET);
     }
 }
 
@@ -110,10 +110,10 @@ YellowBird::~YellowBird() { }
 ClayPickup::~ClayPickup() { }
 void ClayPickup::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         g_pPlayerState->AddOrbs(1);
         FlyTo(0x18, 0x16, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
+        Play(FX_PICKUP_OBJECT);
     }
 }
 
@@ -121,38 +121,38 @@ CheckpointFlag::~CheckpointFlag() { }
 void CheckpointFlag::Unchecked() {
     SetTick((TickFn)&CheckpointFlag::Tick);
     SetEvent(0);
-    SetEntitySpriteId(this, SPR_OBJECT_FLAG_UNCHECKED, 1);
+    SetSprite(SPR_OBJECT_FLAG_UNCHECKED, 1);
 }
 void CheckpointFlag::Checked() {
     SetTick((TickFn)&CheckpointFlag::Tick);
-    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECKED, 1);
+    SetSprite(SPR_OBJECT_FLAG_CHECKED, 1);
 }
 void CheckpointFlag::CheckFirst() {
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&CheckpointFlag::OnEndEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECK_ONCE, 1);
+    SetSprite(SPR_OBJECT_FLAG_CHECK_ONCE, 1);
     SetQueued((TickFn)&CheckpointFlag::Checked);
 }
 void CheckpointFlag::CheckAgain() {
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&CheckpointFlag::OnEndEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
+    SetSprite(SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
     SetQueued((TickFn)&CheckpointFlag::Checked);
 }
 
 ExtraLife::ExtraLife(SpawnDef *d) : Pickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
     SetTick((TickFn)&ExtraLife::Tick);
-    pF6 = 0;
+    useBlend = 0;
     ctx->seeThrough = 0;
 }
 ExtraLife::~ExtraLife() { }
 void ExtraLife::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->AddLives(1);
         FlyTo(0x118, 0xF, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_ONE_UP);
+        Play(FX_PICKUP_ONE_UP);
     }
 }
 
@@ -163,46 +163,46 @@ PhoenixHand::PhoenixHand(SpawnDef *d) : Pickup(d, SPR_PROJECTILE_PHOENIX_FLY, 1,
 PhoenixHand::~PhoenixHand() { }
 void PhoenixHand::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->AddPhoenixHands(1);
         FlyTo(0x18, 0xC8, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_PHOENIX);
+        Play(FX_PICKUP_PHOENIX);
     }
 }
 
 Shrink::Shrink(SpawnDef *d) : Pickup(d, SPR_PREFIX_SHRINK, 0, 0) {
-    p70 = 1;
+    goesWithHead = 1;
     SetTick((TickFn)&Shrink::Tick);
 }
 Shrink::~Shrink() { }
 
 Grow::Grow(SpawnDef *d) : Pickup(d, SPR_PREFIX_GROW, 0, 0) {
-    p70 = 1;
+    goesWithHead = 1;
     SetTick((TickFn)&Grow::Tick);
 }
 Grow::~Grow() { }
 
 Icon1970::Icon1970(SpawnDef *d) : Pickup(d, SPR_OBJECT_1970S_LEVEL, 1, 0) {
     SetTick((TickFn)&Icon1970::Tick);
-    pF6 = 0;
+    useBlend = 0;
     ctx->seeThrough = 0;
 }
 Icon1970::~Icon1970() { }
 
 SwirlyQ::SwirlyQ(SpawnDef *d) : Pickup(d, SPR_OBJECT_CURLY_BONUS_EXIT, 1, 0) {
     SetTick((TickFn)&SwirlyQ::Tick);
-    pF6 = 0;
+    useBlend = 0;
     ctx->seeThrough = 0;
 }
 SwirlyQ::~SwirlyQ() { }
 void SwirlyQ::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->AddSwirlyQs(1);
         FlyTo(0xD0, 0x1C, 1);
-        PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
+        Play(g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
     }
 }
 
@@ -212,36 +212,36 @@ SuperWillie::SuperWillie(SpawnDef *d) : Pickup(d, SPR_PREFIX_WILLIE, 1, 0) {
 SuperWillie::~SuperWillie() { }
 void SuperWillie::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->AddSuperWillies(1);
         FlyTo(0x118, 0x88, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_SUPER_WILLIE);
+        Play(FX_PICKUP_SUPER_WILLIE);
     }
 }
 
 Hamster::~Hamster() { }
 void Hamster::Wait() {
     timer = (rand() & 0x7F) + 0x30;
-    SetEntitySpriteId(this, SPR_PREFIX_HAMSTER, 1);
+    SetSprite(SPR_PREFIX_HAMSTER, 1);
     SetEvent((EventFn)&Hamster::OnEvent);
 }
 void Hamster::Blink() {
-    SetEntitySpriteId(this, SPR_OBJECT_HAMSTER_BLINK, 1);
+    SetSprite(SPR_OBJECT_HAMSTER_BLINK, 1);
     SetEvent((EventFn)&Hamster::OnEndEvent);
     SetQueued((TickFn)&Hamster::Wait);
 }
 PresentBall::~PresentBall() { }
 void PresentBall::Tick() {
-    CollisionCheckWrapper(this, 2, EV_HURT, 2);
+    HitBox(2, EV_HURT, 2);
     Pickup::Tick();
-    if (taken) EntitySetState(this, (TickFn)&PresentBall::Burst);
+    if (taken) SetState((TickFn)&PresentBall::Burst);
 }
 void PresentBall::Burst() {
-    PlayEntityPositionSound(this, FX_PICKUP_PRESENT_BALL);
+    Play(FX_PICKUP_PRESENT_BALL);
     SetTick((TickFn)&Pickup::Tick);
     SetEvent((EventFn)&PresentBall::OnEndEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BALL_COLLECT_BURST, 1);
+    SetSprite(SPR_OBJECT_BALL_COLLECT_BURST, 1);
     SetQueued((TickFn)&PresentBall::Vanish);
 }
 

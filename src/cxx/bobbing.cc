@@ -12,7 +12,7 @@ void TextBox::Tick() {
         if (++step >= 16) step = 0;
     }
     EntityUpdateCallback(this);
-    if (CheckEntityBoxCollision(this, 2)) {
+    if (Touches(2)) {
         spawn->flags |= 2;
         read = 1;
     }

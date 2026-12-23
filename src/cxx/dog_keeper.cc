@@ -12,7 +12,7 @@ s32 HeadShooter::OnThrowEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
         if (shots) {
-            if (--shots == 0) SetAnimationTargetFrameIndex(this, -1);
+            if (--shots == 0) SetLastFrame(-1);
         } else ProcessQueue();
         break;
     case EV_ANIM_CUE:

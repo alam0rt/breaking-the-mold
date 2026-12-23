@@ -49,7 +49,7 @@ extern "C" Point D_8009CB24[], D_8009CB38[], D_800A6048[];
 inline OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(&D_8009CBDC, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
-    EntitySetState(this, (TickFn)&OptionMonkey::Idle);
+    SetState((TickFn)&OptionMonkey::Idle);
 }
 inline Highlight::Highlight(s16 px, s16 py) : Entity(&D_8009CBE8, 2000, px, py) {
     SetXform(&Placed::FixedX);
@@ -70,7 +70,7 @@ void MenuButton::Select() {
     Highlight *h = highlight;
     active = 1;
     h->SetEvent((EventFn)&Highlight::OnEvent);
-    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
+    h->SetSprite(SPR_MENU_HIGHLIGHT_ACTIVE, 1);
     h->SetQueued((TickFn)&Highlight::RestAfter);
 }
 
@@ -78,7 +78,7 @@ void MenuButton::Deselect() {
     Highlight *h = highlight;
     active = 0;
     h->SetEvent(0);
-    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
+    h->SetSprite(SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
 
 void PageButton::Select() {
@@ -114,8 +114,8 @@ LayoutButton::LayoutButton(s16 px, s16 py, u8 *setting) : MenuButton(px, py) {
     picture->ctx->SetBlend(2);
     picture->allocSize = 0x4B0;
     g_pGameState->Add(picture);
-    SetAnimationActive(picture, 0);
-    SetAnimationFrameIndex(picture, *value);
+    picture->SetAnimating(0);
+    picture->SetFrame(*value);
 }
 
 void LayoutButton::Select() {
@@ -137,9 +137,9 @@ PasswordDisplay::PasswordDisplay(s16 x, s16 y, u8 *b, u8 *n) : MenuButton(x, y) 
     for (u8 i = 0; i < 12; i++) {
         letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 0x7D0, passwordPlaces[i].x, passwordPlaces[i].y, 0);
         g_pGameState->Add(letters[i]);
-        if (i < *count) SetAnimationFrameIndex(letters[i], buttons[i]);
+        if (i < *count) letters[i]->SetFrame(buttons[i]);
         else letters[i]->ctx->visible = 0;
-        SetAnimationActive(letters[i], 0);
+        letters[i]->SetAnimating(0);
     }
 }
 
@@ -187,7 +187,7 @@ void PasswordDisplay::Left() {
 void PasswordDisplay::Press(u8 button) {
     if (*count < 12) {
         buttons[*count] = button;
-        SetAnimationFrameIndex(letters[*count], button);
+        (letters[*count])->SetFrame(button);
         letters[*count]->ctx->visible = 1;
         ++*count;
         MoveCursor();
@@ -203,7 +203,7 @@ MenuLogo::MenuLogo() : Entity(D_8009CBF8, 0x44C, 0x9F, 0xA8) {
 
 s32 MenuLogo::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) {
-        if (++step < 3) SetEntitySpriteId(this, D_8009CBF8[step], 1);
+        if (++step < 3) SetSprite(D_8009CBF8[step], 1);
         else g_pGameState->Send(EV_REMOVE, 0, this);
     }
     return 0;

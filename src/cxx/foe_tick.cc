@@ -5,7 +5,7 @@
 #include "events.hh"
 void Enemy::Tick() {
     EntityUpdateCallback(this);
-    if (harm != 2) CollisionCheckWrapper(this, 2, EV_HURT, harm);
+    if (harm != 2) HitBox(2, EV_HURT, harm);
     if (hit) {
         LetGo();
         FreeSpawn();

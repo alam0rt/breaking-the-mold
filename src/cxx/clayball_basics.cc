@@ -34,17 +34,17 @@ void Platform::TakeZoneColour() {
     ctx->SetColour(r, g, b);
 }
 void ClockPlatform::Tick() {
-    if (wait && --wait == 0) EntitySetState(this, (TickFn)&ClockPlatform::Shatter);
+    if (wait && --wait == 0) SetState((TickFn)&ClockPlatform::Shatter);
     Platform::Tick();
     PlaceHand();
 }
 void ClockPlatform::HiddenTick() {
-    if (timer && --timer == 0) EntitySetState(this, (TickFn)&ClockPlatform::Grow);
+    if (timer && --timer == 0) SetState((TickFn)&ClockPlatform::Grow);
     Update();
 }
 void ClockPlatform::Start() {
     wait = 30;
-    SetAnimationTargetFrameIndex(hand, -1);
+    hand->SetLastFrame(-1);
     SetTick((TickFn)&ClockPlatform::Tick);
     SetEvent((EventFn)&ClockPlatform::OnEvent);
 }
@@ -54,7 +54,7 @@ void ClockPlatform::Idle() {
 }
 void StepPlatform::MoveTick() {
     Update();
-    if (pushes) CollisionCheckWrapper(this, 2, EV_PUSHED, riseY);
+    if (pushes) HitBox(2, EV_PUSHED, riseY);
 }
 void StepPlatform::Drop() {
     y = y + fall;

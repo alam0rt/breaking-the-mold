@@ -46,7 +46,7 @@
    level spawn it again and ask the game to remove it. */
 #define REMOVE_OFFSCREEN(e) { \
     s32 off = 0; \
-    if ((e)->spawn && IsEntityOffScreen(e)) off = g_pGameState->IsOffScreen((e)->spawn) != 0; \
+    if ((e)->spawn && e->IsOffScreen()) off = g_pGameState->IsOffScreen((e)->spawn) != 0; \
     if (off) { \
         (e)->spawn->flags &= 0xFE; \
         (e)->spawn = 0; \
@@ -63,14 +63,14 @@ FireBall::FireBall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_BALL, 0x3CA, d->x, d->y
     allocSize = 0x384;
     spawn = d;
     SetTick((TickFn)&FireBall::WaitTick);
-    SetEntitySpriteId(this, SPR_OBJECT_FIRE_BALL, 1);
-    SetAnimationTargetFrameIndex(this, 0);
-    EntitySetRenderFlags(this, 0);
+    SetSprite(SPR_OBJECT_FIRE_BALL, 1);
+    SetLastFrame(0);
+    SetLoops(0);
     ctx->visible = 0;
     ctx->SetBlend(1);
-    SetupEntityScaleCallbacks(this);
+    UseWorldScale();
     mask = 0;
-    p70 = 0;
+    goesWithHead = 0;
 }
 
 
@@ -80,19 +80,19 @@ void FireBall::WaitTick() {
     if ((g_pGameState->frame + spawn->group) % 80 < 2) {
         ctx->visible = 1;
         SetTick((TickFn)&FireBall::BurnTick);
-        SetEntitySpriteId(this, SPR_OBJECT_FIRE_BALL, 1);
+        SetSprite(SPR_OBJECT_FIRE_BALL, 1);
     }
     DropFarAway();
 }
 void FireBall::BurnTick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
 extern "C" void CheckAndDisableChildEntityOffscreen(FireBall *e) REMOVE_OFFSCREEN(e)
 
 void FireVent::WaitTick() {
-    if ((g_pGameState->frame & 0x7F) == spawn->group) EntitySetState(this, (TickFn)&FireVent::Smoke);
+    if ((g_pGameState->frame & 0x7F) == spawn->group) SetState((TickFn)&FireVent::Smoke);
     Update();
     DropFarAway();
 }
@@ -102,7 +102,7 @@ void FireVent::SmokeTick() {
 }
 void FireVent::BurnTick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
 extern "C" void CheckAndDisableSpawnDataOffscreen(FireVent *e) REMOVE_OFFSCREEN(e)
@@ -120,48 +120,48 @@ s32 FireVent::OnBurnEvent(u16 ev, s32 arg, Entity *from) {
 }
 void FireVent::Hide() {
     ctx->visible = 0;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetTick((TickFn)&FireVent::WaitTick);
     SetEvent(0);
 }
 void FireVent::GoOut() {
     SetTick((TickFn)&FireVent::BurnTick);
     SetEvent((EventFn)&FireVent::OnEndEvent);
-    SetEntitySpriteId(this, images[1], 1);
-    SetAnimationLoopFrame(this, 0x20140828);
+    SetSprite(images[1], 1);
+    SetLoopByCue(0x20140828);
     SetQueued((TickFn)&FireVent::Hide);
 }
 
 void SideBlast::BurnTick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
 extern "C" void CheckAndDisableSpawnRefOffscreen(SideBlast *e) REMOVE_OFFSCREEN(e)
 void SideBlast::Hide() {
     ctx->visible = 0;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetTick((TickFn)&SideBlast::WaitTick);
     SetEvent(0);
 }
 
 void Bubble::Tick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 2);
+    HitBox(2, EV_HURT, 2);
     DropFarAway();
 }
 void Bubble::HiddenTick() {
     Update();
     DropFarAway();
-    if (timer && --timer == 0) EntitySetState(this, (TickFn)&Bubble::Grow);
+    if (timer && --timer == 0) SetState((TickFn)&Bubble::Grow);
 }
 extern "C" void EntityOffScreenChildCleanup(Bubble *e) REMOVE_OFFSCREEN(e)
 s32 Bubble::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_STOMPED) EntitySetState(this, (TickFn)&Bubble::Burst);
+    if (ev == EV_STOMPED) SetState((TickFn)&Bubble::Burst);
     return 0;
 }
 s32 Bubble::OnGrowEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == EV_STOMPED) EntitySetState(this, (TickFn)&Bubble::Burst);
+    if (ev == EV_STOMPED) SetState((TickFn)&Bubble::Burst);
     if (ev == EV_ANIM_END) ProcessQueue();
     return 0;
 }
@@ -179,21 +179,21 @@ void Bubble::Follow() {
 void Bubble::Idle() {
     SetTick((TickFn)&Bubble::Tick);
     SetEvent((EventFn)&Bubble::OnEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_IDLE, 1);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_IDLE, 1);
 }
 void Bubble::Burst() {
     timer = 300;
     SetTick((TickFn)&Bubble::HiddenTick);
     SetEvent((EventFn)&Bubble::OnBurstEvent);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     SetQueued((TickFn)&Bubble::Hide);
 }
 void Bubble::Hide() {
     SetEvent(0);
     SetTick((TickFn)&Bubble::HiddenTick);
-    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
-    SetAnimationTargetFrameIndex(this, 0);
-    EntitySetRenderFlags(this, 0);
+    SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
+    SetLastFrame(0);
+    SetLoops(0);
     ctx->visible = 0;
 }
 
@@ -207,7 +207,7 @@ void FireWall::BurnTick() {
 }
 void FireWall::MoveTick() {
     Update();
-    CollisionCheckWrapper(this, 2, EV_HURT, 1);
+    HitBox(2, EV_HURT, 1);
 }
 s32 FireWall::OnBurnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END && (spawn->type == 0x22 || spawn->type == 0x23 || spawn->type == 0x24)) g_pGameState->shake = 0x14;
@@ -217,7 +217,7 @@ void FireWall::Drift() { x++; }
 void FireWall::Hide() {
     timer = 30;
     ctx->visible = 0;
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     SetTick((TickFn)&FireWall::WaitTick);
     SetEvent(0);
     SetQueued((TickFn)&FireWall::Burn);

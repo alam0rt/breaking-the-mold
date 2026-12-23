@@ -2,138 +2,131 @@
 #include "game.hh"
 #include "events.hh"
 #include "screen.hh"
-extern "C" {
-s32 FindOrderingTableSlotById(FrameRef *r, u32 id);
-u16 GetSpriteFrameCount(FrameRef *r);
-Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
-s16 FindFrameIndexByValue(Entity *e, s32 v);
-void AdvanceAnimationFrame(Entity *e);
-void ApplyPendingSpriteState(Entity *e);
-void UpdateSpriteFrameData(Entity *e);
-void TickEntityAnimation(Entity *e);
+extern "C" s32 FindOrderingTableSlotById(FrameRef *r, u32 id);
+extern "C" u16 GetSpriteFrameCount(FrameRef *r);
+extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
-u8 IsEntityOffScreen(Placed *e) {
+u8 Placed::IsOffScreen() {
     Rect r;
-    e->GetDrawBox(&r);
-    s16 cx = e->ScrollX();
-    s16 cy = e->ScrollY();
-    return e->ToWorldX(r.r) - cx < -0x10 || e->ToWorldX(r.l) - cx > SCREEN->w + 0x10 ||
-           e->ToWorldY(r.b) - cy < -0x10 || e->ToWorldY(r.t) - cy > SCREEN->h + 0x10;
+    GetDrawBox(&r);
+    s16 cx = ScrollX();
+    s16 cy = ScrollY();
+    return ToWorldX(r.r) - cx < -0x10 || ToWorldX(r.l) - cx > SCREEN->w + 0x10 ||
+           ToWorldY(r.b) - cy < -0x10 || ToWorldY(r.t) - cy > SCREEN->h + 0x10;
 }
 
-void CalculateEntityScreenBounds(Placed *e) {
-    if (!e->boundsValid) {
-        if (e->flipX) {
-            e->screen.l = e->ToWorldX(e->x - e->bx0 - e->bx1 + 1);
-            e->screen.r = e->ToWorldX(e->x - e->bx0);
+void Placed::UpdateScreenBox() {
+    if (!boundsValid) {
+        if (flipX) {
+            screen.l = ToWorldX(x - bx0 - bx1 + 1);
+            screen.r = ToWorldX(x - bx0);
         } else {
-            e->screen.l = e->ToWorldX(e->x + e->bx0);
-            e->screen.r = e->ToWorldX(e->bx1 + (e->x + e->bx0) - 1);
+            screen.l = ToWorldX(x + bx0);
+            screen.r = ToWorldX(bx1 + (x + bx0) - 1);
         }
-        if (e->flipY) {
-            e->screen.t = e->ToWorldY(e->y - e->by0 - e->by1 + 1);
-            e->screen.b = e->ToWorldY(e->y - e->by0);
+        if (flipY) {
+            screen.t = ToWorldY(y - by0 - by1 + 1);
+            screen.b = ToWorldY(y - by0);
         } else {
-            e->screen.t = e->ToWorldY(e->y + e->by0);
-            e->screen.b = e->ToWorldY(e->by1 + (e->y + e->by0) - 1);
+            screen.t = ToWorldY(y + by0);
+            screen.b = ToWorldY(by1 + (y + by0) - 1);
         }
-        e->boundsValid = 1;
+        boundsValid = 1;
     }
 }
 
-void ApplyPendingSpriteState(Entity *e) {
-    if (e->animFlags & 4) {
-        e->spriteId = e->newSprite;
-        if (!e->sharedPixels) {
-            e->sprite.Load(e->spriteId);
-            e->frameCount = e->sprite.count;
+void Entity::ApplyChanges() {
+    if (animFlags & 4) {
+        spriteId = newSprite;
+        if (!sharedPixels) {
+            sprite.Load(spriteId);
+            frameCount = sprite.count;
         } else {
-            FindOrderingTableSlotById(&e->frames, e->spriteId);
-            e->frameCount = GetSpriteFrameCount(&e->frames);
+            FindOrderingTableSlotById(&frames, spriteId);
+            frameCount = GetSpriteFrameCount(&frames);
         }
-        e->pF8 = 1;
+        paletteChanged = 1;
     }
-    if (e->animFlags & 8) {
-        if (e->animFlags & 0x200) e->frame = FindFrameIndexByValue(e, e->newFrame);
-        else if ((s16)e->newFrame == -1) e->frame = e->frameCount - 1;
-        else e->frame = e->newFrame;
+    if (animFlags & 8) {
+        if (animFlags & 0x200) frame = FindCue(newFrame);
+        else if ((s16)newFrame == -1) frame = frameCount - 1;
+        else frame = newFrame;
     }
-    if (e->animFlags & 0x10) {
-        if (e->animFlags & 0x400) e->loopFrame = FindFrameIndexByValue(e, e->newLoop);
-        else if ((s16)e->newLoop == -1) e->loopFrame = e->frameCount - 1;
-        else e->loopFrame = e->newLoop;
+    if (animFlags & 0x10) {
+        if (animFlags & 0x400) loopFrame = FindCue(newLoop);
+        else if ((s16)newLoop == -1) loopFrame = frameCount - 1;
+        else loopFrame = newLoop;
     }
-    if (e->animFlags & 0x20) {
-        if (e->animFlags & 0x800) e->lastFrame = FindFrameIndexByValue(e, e->newLast);
-        else if ((s16)e->newLast == -1) e->lastFrame = e->frameCount - 1;
-        else e->lastFrame = e->newLast;
+    if (animFlags & 0x20) {
+        if (animFlags & 0x800) lastFrame = FindCue(newLast);
+        else if ((s16)newLast == -1) lastFrame = frameCount - 1;
+        else lastFrame = newLast;
     }
-    if (e->animFlags & 0x40) e->pF0 = e->newF0;
-    if (e->animFlags & 0x80) e->pF1 = e->newF1;
-    if (e->animFlags & 0x100) e->pF2 = e->newF2;
-    e->animFlags = 0;
+    if (animFlags & 0x40) backwards = newBackwards;
+    if (animFlags & 0x80) loops = newLoops;
+    if (animFlags & 0x100) animating = newAnimating;
+    animFlags = 0;
 }
 
-void TickEntityAnimation(Entity *e) {
+void Entity::StepAnimation() {
     u8 changed = 0;
-    if (e->pF2 && (e->animFrame == 0 || --e->animFrame == 0)) {
-        if (e->frame == e->lastFrame) {
-            if (!(e->animFlags & 3)) e->Send(EV_ANIM_END, 0, e);
-            if ((e->animFlags & 3) == 3) {
-                changed = (e->animFlags >> 3) & 1;
-                ApplyPendingSpriteState(e);
+    if (animating && (animFrame == 0 || --animFrame == 0)) {
+        if (frame == lastFrame) {
+            if (!(animFlags & 3)) Send(EV_ANIM_END, 0, this);
+            if ((animFlags & 3) == 3) {
+                changed = (animFlags >> 3) & 1;
+                ApplyChanges();
             }
         }
-        if ((e->animFlags & 3) == 2) {
-            changed = (e->animFlags >> 3) & 1;
-            ApplyPendingSpriteState(e);
+        if ((animFlags & 3) == 2) {
+            changed = (animFlags >> 3) & 1;
+            ApplyChanges();
         }
     }
-    if ((e->animFlags & 3) == 1) {
-        changed = (e->animFlags >> 3) & 1;
-        ApplyPendingSpriteState(e);
+    if ((animFlags & 3) == 1) {
+        changed = (animFlags >> 3) & 1;
+        ApplyChanges();
     }
     u8 ended = 0;
-    if (e->frame == e->lastFrame) ended = e->pF1 == 0;
-    if (e->pF2 && !changed && !e->animFrame) AdvanceAnimationFrame(e);
-    if (changed || (!e->animFrame && e->pF2 && !ended)) {
-        UpdateSpriteFrameData(e);
-        if ((e->animFlags & 3) == 1) {
-            changed = (e->animFlags >> 3) & 1;
-            ApplyPendingSpriteState(e);
-            if (changed) UpdateSpriteFrameData(e);
+    if (frame == lastFrame) ended = loops == 0;
+    if (animating && !changed && !animFrame) NextFrame();
+    if (changed || (!animFrame && animating && !ended)) {
+        LoadFrame();
+        if ((animFlags & 3) == 1) {
+            changed = (animFlags >> 3) & 1;
+            ApplyChanges();
+            if (changed) LoadFrame();
         }
     }
 }
 
-void UpdateSpriteFrameData(Entity *e) {
+void Entity::LoadFrame() {
     Frame *f;
-    if (!e->sharedPixels) f = e->sprite.frames + (u16)e->frame;
-    else f = GetSpriteFrameDataByIndex(&e->frames, e->frame);
-    e->animFrame = f->duration;
-    if (e->pFE) e->animFrame *= 2;
-    e->box = f->box;
-    e->stepDX = f->dx;
-    s32 sx = ((*(s16 *)&e->stepDX) << 16) / e->animFrame;
-    e->stepDY = f->dy;
-    s32 sy = ((*(s16 *)&e->stepDY) << 16) / e->animFrame;
-    e->stepX = sx;
-    e->stepY = sy;
-    *(Rect *)&e->bx0 = f->hit;
-    if (e->ctx) {
-        e->ctx->height = e->box.b;
-        e->ctx->width = (e->box.r + 3) & 0xFFFC;
+    if (!sharedPixels) f = sprite.frames + (u16)frame;
+    else f = GetSpriteFrameDataByIndex(&frames, frame);
+    animFrame = f->duration;
+    if (halfRate) animFrame *= 2;
+    box = f->box;
+    stepDX = f->dx;
+    s32 sx = ((*(s16 *)&stepDX) << 16) / animFrame;
+    stepDY = f->dy;
+    s32 sy = ((*(s16 *)&stepDY) << 16) / animFrame;
+    stepX = sx;
+    stepY = sy;
+    *(Rect *)&bx0 = f->hit;
+    if (ctx) {
+        ctx->height = box.b;
+        ctx->width = (box.r + 3) & 0xFFFC;
     }
-    e->p76 = 1;
+    changed = 1;
     if (f->event) {
-        if (f->flags & 1) PlayEntityPositionSound(e, f->event);
-        e->Send(EV_ANIM_CUE, f->event, e);
+        if (f->flags & 1) Play(f->event);
+        Send(EV_ANIM_CUE, f->event, this);
     }
 }
 
-void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
-void memset_entrypoint(void *p, s32 size, s32 v);
-}
+extern "C" void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
+extern "C" void memset_entrypoint(void *p, s32 size, s32 v);
 
 /* Places the sprite on screen and keeps its pixels up to date. After showing
  * a frame it starts decoding the next one, a few rows per call. */
@@ -167,17 +160,17 @@ void Entity::Place() {
         c->pivotY = py;
     }
     if (sharedPixels) {
-        if (!p76) return;
-        if (!drawAlways && IsEntityOffScreen(this)) return;
+        if (!changed) return;
+        if (!drawAlways && IsOffScreen()) return;
         SetupSpriteFromFrame(&frames, ctx, frame);
-        if (pF6) { u8 b = ((u8 *)frames.data)[0x14]; ctx->seeThrough = b; }
-        p76 = 0;
-        pF8 = 0;
+        if (useBlend) { u8 b = ((u8 *)frames.data)[0x14]; ctx->seeThrough = b; }
+        changed = 0;
+        paletteChanged = 0;
         return;
     }
     if (!pixels) return;
-    if (!drawAlways && IsEntityOffScreen(this)) return;
-    if (p76) {
+    if (!drawAlways && IsOffScreen()) return;
+    if (changed) {
         if (aheadSprite == spriteId && aheadFrame == frame && aheadFlipX == flipX && aheadFlipY == flipY) {
             if (decoding) {
                 if (!cleared) {
@@ -187,14 +180,14 @@ void Entity::Place() {
                 }
                 sprite.Unpack(unpacker, 0xFFFF);
                 decoding = 0;
-                if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
+                if (useBlend) { u8 b = sprite.blend; ctx->seeThrough = b; }
             }
         } else {
             s16 w = (u16)(box.r + 3) & 0xFFFC;
             s16 off = flipX ? w - box.r : 0;
             memset_entrypoint(pixels, (w * box.b) & 0xFFFC, 0);
             sprite.Draw(frame, (u8 *)pixels + off, w, flipX, flipY);
-            if (pF6) { u8 b = sprite.blend; ctx->seeThrough = b; }
+            if (useBlend) { u8 b = sprite.blend; ctx->seeThrough = b; }
         }
         aheadSprite = spriteId;
         aheadFrame = frame + 1;

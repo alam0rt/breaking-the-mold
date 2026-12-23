@@ -25,10 +25,6 @@ Entity::~Entity() {
 extern "C" {
 void SetVoicePanning(s32 voice, s32 pan);
 /* game.hh declares these for their callers, with wider arguments. */
-void SetFacing(Entity *e, u8 to) asm("SetEntityFacingDirection");
-s32 HitBox(Entity *e, u16 mask, u16 ev, s32 arg) asm("CollisionCheckWrapper");
-u8 TouchesBox(Entity *e, u16 mask) asm("CheckEntityBoxCollision");
-void PlayAt(Entity *e, u32 id) asm("PlayEntityPositionSound");
 }
 #define CORNER_LO(e) (*(Point *)&(e)->screen.l)
 #define CORNER_HI(e) (*(Point *)&(e)->screen.r)
@@ -57,86 +53,84 @@ s16 Placed::ParallaxX(s16 v) {
     return (v * s >> 16) + g_pGameState->camX;
 }
 
-extern "C" {
 
-void CreateEntityRenderContext(Entity *e, s16 w, s16 h, s16 z, u8 f) { e->ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f); }
+void Placed::MakeContext(s16 w, s16 h, s16 z, u8 f) { ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f); }
 
-void GetEntityScreenBounds(Entity *e, Rect *r) {
-    CalculateEntityScreenBounds(e);
-    *r = e->screen;
+void Placed::GetScreenBox(Rect *r) {
+    UpdateScreenBox();
+    *r = screen;
 }
-void CalculateEntityRenderBounds(Entity *e, Rect *r) { e->GetDrawBox(r); }
+void Placed::GetDrawnBox(Rect *r) { GetDrawBox(r); }
 
 /* 0 right, 1 left, 2 turn round. */
-void SetFacing(Entity *e, u8 to) {
-    if (to == 2) to = e->flipX == 0;
-    e->flipX = to;
-    e->p76 = 1;
+void Placed::SetFlipX(u8 to) {
+    if (to == 2) to = flipX == 0;
+    flipX = to;
+    changed = 1;
 }
-void func_8001AAE4(Entity *e, u8 to) {
-    if (to == 2) to = e->flipY == 0;
-    e->flipY = to;
-    e->p76 = 1;
+void Placed::SetFlipY(u8 to) {
+    if (to == 2) to = flipY == 0;
+    flipY = to;
+    changed = 1;
 }
-void func_8001B344(Entity *e) { if (e->p76) e->p76 = 0; }
+void Placed::Flush() { if (changed) changed = 0; }
 
-u8 CheckPointInBox(Entity *e, s16 x, s16 y) {
-    CalculateEntityScreenBounds(e);
-    if (x < e->screen.l) goto out;
-    if (e->screen.r < x) goto out;
-    if (y < e->screen.t) goto out;
-    if (e->screen.b < y) goto out;
+u8 Placed::Contains(s16 x, s16 y) {
+    UpdateScreenBox();
+    if (x < screen.l) goto out;
+    if (screen.r < x) goto out;
+    if (y < screen.t) goto out;
+    if (screen.b < y) goto out;
     return 1;
 out:
     return 0;
 }
-u8 CheckBoxOverlap(Entity *e, Point lo, Point hi) {
-    CalculateEntityScreenBounds(e);
-    if (e->screen.l > hi.x) return 0;
-    if (e->screen.r < lo.x) return 0;
-    if (e->screen.t > hi.y) return 0;
-    if (e->screen.b < lo.y) return 0;
+u8 Placed::Overlaps(Point lo, Point hi) {
+    UpdateScreenBox();
+    if (screen.l > hi.x) return 0;
+    if (screen.r < lo.x) return 0;
+    if (screen.t > hi.y) return 0;
+    if (screen.b < lo.y) return 0;
     return 1;
 }
-s32 HitBox(Entity *e, u16 mask, u16 ev, s32 arg) {
-    CalculateEntityScreenBounds(e);
-    return g_pGameState->SendInBox(CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
+s32 Entity::HitBox(u16 mask, u16 ev, s32 arg) {
+    UpdateScreenBox();
+    return g_pGameState->SendInBox(CORNER_LO(this), CORNER_HI(this), mask, ev, arg, this);
 }
-void EntityBroadcastBoxCollision(Entity *e, u16 mask, u16 ev, s32 arg) {
-    CalculateEntityScreenBounds(e);
-    g_pGameState->SendToAllInBox(CORNER_LO(e), CORNER_HI(e), mask, ev, arg, e);
+void Entity::HitAllInBox(u16 mask, u16 ev, s32 arg) {
+    UpdateScreenBox();
+    g_pGameState->SendToAllInBox(CORNER_LO(this), CORNER_HI(this), mask, ev, arg, this);
 }
-u8 TouchesBox(Entity *e, u16 mask) {
-    CalculateEntityScreenBounds(e);
-    return g_pGameState->AnyInBox(CORNER_LO(e), CORNER_HI(e), mask);
+u8 Entity::Touches(u16 mask) {
+    UpdateScreenBox();
+    return g_pGameState->AnyInBox(CORNER_LO(this), CORNER_HI(this), mask);
 }
 
 /* Heard from where the entity is on the screen. */
-void PlayAt(Entity *e, u32 id) {
-    s16 cam = e->ScrollX();
-    PlaySoundEffect(id, e->WorldX() - cam, 0);
+s32 Placed::Play(u32 id) {
+    s16 cam = ScrollX();
+    return PlaySoundEffect(id, WorldX() - cam, 0);
 }
-void UpdateEntitySoundPanning(Entity *e, s32 voice) {
+void Placed::PanVoice(s32 voice) {
     if (voice < 0) return;
-    s16 cam = e->ScrollX();
-    SetVoicePanning(voice, e->WorldX() - cam);
+    s16 cam = ScrollX();
+    SetVoicePanning(voice, WorldX() - cam);
 }
 
-void AllocateEntityPixelBuffer(Entity *e) {
-    e->pixelBytes = e->ctx->width * e->ctx->height;
-    e->pixels = AllocateFromHeap(g_pBlbHeapBase, 1, e->pixelBytes, 0);
+void Entity::AllocPixels() {
+    pixelBytes = ctx->width * ctx->height;
+    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
-void ApplyAnimationPositionOffsets(Entity *e) {
-    if (e->flipX) e->x -= e->stepDX; else e->x += e->stepDX;
-    if (e->flipY) e->y -= e->stepDY; else e->y += e->stepDY;
-    *(s16 *)&e->stepDX = 0;
-    *(s16 *)&e->stepDY = 0;
+void Entity::MoveByFrame() {
+    if (flipX) x -= stepDX; else x += stepDX;
+    if (flipY) y -= stepDY; else y += stepDY;
+    *(s16 *)&stepDX = 0;
+    *(s16 *)&stepDY = 0;
 }
-void InitEntitySpriteAndPixelBuffer(Entity *e, s16 w, s16 h, s16 z, u8 f) {
-    e->ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f);
-    e->pixelBytes = e->ctx->width * e->ctx->height;
-    e->pixels = AllocateFromHeap(g_pBlbHeapBase, 1, e->pixelBytes, 0);
-}
+void Entity::MakeContextAndPixels(s16 w, s16 h, s16 z, u8 f) {
+    ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f);
+    pixelBytes = ctx->width * ctx->height;
+    pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }
 void Entity::AllocShared(s16 z) { ctx = new SpriteContext(z); }
 

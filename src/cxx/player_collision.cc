@@ -19,42 +19,39 @@ static inline s16 Snap(s32 v, s32 scale) {
     return v;
 }
 
-extern "C" {
-s32 CheckTileCollisionOverride(Player *p, u8 *t);
 
-s32 CheckCollisionAbove40(Player *p) {
+extern "C" s32 CheckCollisionAbove40(Player *p) {
     u8 t = EntityApplyMovementCallbacks(p, p->x, p->y - 0x40);
-    CheckTileCollisionOverride(p, &t);
+    p->IsLethal(&t);
     return t != 0x65;
 }
-s32 CheckCollisionAbove41(Player *p) {
+extern "C" s32 CheckCollisionAbove41(Player *p) {
     u8 t = EntityApplyMovementCallbacks(p, p->x, p->y - 0x41);
-    CheckTileCollisionOverride(p, &t);
+    p->IsLethal(&t);
     return t == 0x7D;
 }
-s32 CheckCollisionBelow1(Player *p) {
+extern "C" s32 CheckCollisionBelow1(Player *p) {
     u8 t = EntityApplyMovementCallbacks(p, p->x, p->y + 1);
-    CheckTileCollisionOverride(p, &t);
+    p->IsLethal(&t);
     return t == 0x7D;
 }
 
-s16 TransformYCoordWithScaleSnapped(Entity *e, s16 v) { return Snap(((e->ToWorldY(v) & ~0xF) << 16) / e->scaleY, e->scaleX); }
-s16 TransformXCoordWithScale(Entity *e, s16 v) { return Unscale(e->ToWorldX(v) & ~0xF, e->scaleX); }
-s16 TransformXCoordWithScaleSnapped(Entity *e, s16 v) {
-    s16 to = (e->ToWorldX(v) & ~0xF) + 0x10;
-    s32 scale = e->scaleX;
+s16 Player::SnapY(s16 v) { return Snap(((ToWorldY(v) & ~0xF) << 16) / scaleY, scaleX); }
+s16 Player::SnapDownX(s16 v) { return Unscale(ToWorldX(v) & ~0xF, scaleX); }
+s16 Player::SnapUpX(s16 v) {
+    s16 to = (ToWorldX(v) & ~0xF) + 0x10;
+    s32 scale = scaleX;
     return Snap(Quotient(to, scale), scale);
 }
-s16 TransformYCoordWithScale(Entity *e, s16 v) { return Unscale(e->ToWorldY(v) | 0xF, e->scaleY); }
+s16 Player::SnapDownY(s16 v) { return Unscale(ToWorldY(v) | 0xF, scaleY); }
 
 /* After its callers, or it is inlined into them. */
 /* Tiles that hurt, unless the player is invulnerable: then they count as open. */
-s32 CheckTileCollisionOverride(Player *p, u8 *t) {
+s32 Player::IsLethal(u8 *t) {
     u8 v = *t;
     if ((u8)(v + 0x4B) < 3 || (v & 0xFF) == 0xC9 || (v & 0xFF) == 0xCB || (u8)(v + 0x23) < 3) {
-        if (p->invuln != 0) { *t = 0x65; return 0; }
+        if (invuln != 0) { *t = 0x65; return 0; }
         return 1;
     }
     return 0;
-}
 }

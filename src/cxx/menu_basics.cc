@@ -28,7 +28,7 @@ u8 chosen asm("D_800A6045") = 0;
 OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(monkeySprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
-    EntitySetState(this, (TickFn)&OptionMonkey::Idle);
+    SetState((TickFn)&OptionMonkey::Idle);
 }
 void OptionMonkey::Tick() {
     if (timer && --timer == 0) ProcessQueue();
@@ -42,13 +42,13 @@ void OptionMonkey::Idle() {
     timer = (rand() & 0x7F) + 240;
     SetTick((TickFn)&OptionMonkey::Tick);
     SetEvent(0);
-    SetEntitySpriteId(this, SPR_OPTION_MONKEY_IDLE, 1);
+    SetSprite(SPR_OPTION_MONKEY_IDLE, 1);
     SetQueued((TickFn)&OptionMonkey::Screech);
 }
 void OptionMonkey::Screech() {
     SetTick((TickFn)&OptionMonkey::PlainTick);
     SetEvent((EventFn)&OptionMonkey::OnEvent);
-    SetEntitySpriteId(this, SPR_OPTION_MONKEY_SCREECH, 1);
+    SetSprite(SPR_OPTION_MONKEY_SCREECH, 1);
     SetQueued((TickFn)&OptionMonkey::Idle);
 }
 Highlight::Highlight(s16 px, s16 py) : Entity(highlightSprites, 2000, px, py) {
@@ -61,16 +61,16 @@ s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 void Highlight::Point() {
     SetEvent((EventFn)&Highlight::OnEvent);
-    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
+    SetSprite(SPR_MENU_HIGHLIGHT_ACTIVE, 1);
     SetQueued((TickFn)&Highlight::RestAfter);
 }
 void Highlight::Rest() {
     SetEvent(0);
-    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_IDLE, 1);
+    SetSprite(SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
 void Highlight::RestAfter() {
     SetEvent(0);
-    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
+    SetSprite(SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
 }
 inline MenuButton::MenuButton(s16 px, s16 py) : Entity((u32)SPR_MENU_BUTTON_NAV, 1000, px, py, 0) { AttachCursor(); }
 MenuButton::MenuButton(u32 image, s16 px, s16 py) : Entity(image, 1000, px, py, 0) { AttachCursor(); }
@@ -116,12 +116,12 @@ extern "C" void func_80075F24(void) { }
 void LayoutButton::Right() {
     if (*value < 4) ++*value;
     else *value = 0;
-    SetAnimationFrameIndex(picture, *value);
+    picture->SetFrame(*value);
     PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }
 void LayoutButton::Left() {
     if (*value) --*value;
     else *value = 4;
-    SetAnimationFrameIndex(picture, *value);
+    picture->SetFrame(*value);
     PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
 }

@@ -17,9 +17,8 @@
 #include "events.hh"
 #include "object.hh"
 
-extern u32 revealSequence7[] asm("D_8009B7A4");
-extern u32 revealSequence13[] asm("D_8009B7DC");
-extern "C" void StartAnimationSequence(Entity *e, u32 *states, s16 count);
+extern TickFn revealSequence7[] asm("D_8009B7A4");
+extern TickFn revealSequence13[] asm("D_8009B7DC");
 
 s32 SmallBird::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
@@ -39,7 +38,7 @@ void SmallBird::Idle() {
     SetRender(0);
     SetTick((TickFn)&SmallBird::Tick);
     SetEvent((EventFn)&SmallBird::OnEndEvent);
-    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_IDLE_01, 1);
+    SetSprite(SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
 extern "C" void SmallBirdState_RunDelay1(SmallBird *e) {
     e->delay = 1;
@@ -57,24 +56,24 @@ void SmallBird::Run() {
     SetRender((TickFn)&SmallBird::Follow);
     SetTick((TickFn)&SmallBird::Tick);
     SetEvent((EventFn)&SmallBird::OnRunEvent);
-    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_01, 1);
+    SetSprite(SPR_SMALL_BIRD_RUN_01, 1);
 }
-void SmallBird::WalkB() { StartAnimationSequence(this, revealSequence7, 7); }
-void SmallBird::WalkA() { StartAnimationSequence(this, revealSequence13, 13); }
+void SmallBird::WalkB() { StartSequence(revealSequence7, 7); }
+void SmallBird::WalkA() { StartSequence(revealSequence13, 13); }
 Enemy::~Enemy() { }
 FlyingBird::~FlyingBird() { StopSPUVoice(voice); }
 void FlyingBird::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     FinnTick();
 }
 void FlyingBird::Fly() {
     SetEvent((EventFn)&FlyingBird::OnEvent);
-    SetEntitySpriteId(this, SPR_SMALL_BIRD_FLY_01, 1);
+    SetSprite(SPR_SMALL_BIRD_FLY_01, 1);
 }
 void FlyingBird::Turn() {
-    SetEntityFacingDirection(this, 2);
+    SetFlipX(2);
     SetEvent((EventFn)&FlyingBird::OnEndEvent);
-    SetEntitySpriteId(this, SPR_SMALL_BIRD_FLY_TURN_01, 1);
+    SetSprite(SPR_SMALL_BIRD_FLY_TURN_01, 1);
     SetQueued((TickFn)&FlyingBird::Fly);
 }
 SmallBird::~SmallBird() { }

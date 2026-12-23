@@ -26,7 +26,7 @@ s32 GlennYntis::OnAttackEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
         if (loops) {
-            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
+            if (--loops == 0) SetLastFrame(-1);
         } else if (repeats) {
             repeats--;
             PickAttack();
@@ -69,8 +69,8 @@ s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
         } else {
             PlaySoundEffect(FX_SKULL_SCREAM_01, 0xA0, 0);
             g_pPlayerState->bossHP--;
-            if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&GlennYntis::Dying);
-            else EntitySetState(this, (TickFn)&GlennYntis::Hurt);
+            if (g_pPlayerState->bossHP == 0) SetState((TickFn)&GlennYntis::Dying);
+            else SetState((TickFn)&GlennYntis::Hurt);
             image = SPR_FX_EXPLODE_NORMAL;
         }
         Particle *burst = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
@@ -81,7 +81,7 @@ s32 GlennYntis::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
     if (!result) result = OnEvent(ev, arg, from);
     if (ev == EV_ANIM_END) {
         if (loops) {
-            if (--loops == 0) SetAnimationTargetFrameIndex(this, -1);
+            if (--loops == 0) SetLastFrame(-1);
         } else ProcessQueue();
     }
     return result;

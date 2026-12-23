@@ -22,28 +22,28 @@ SnoBlo::SnoBlo(SpawnDef *s) : Enemy(s, D_8009B508) {
     frozen = 0;
     switch (spawn->type) {
     case 0x2A:
-        EntitySetState(this, (TickFn)&SnoBlo::ShootA);
+        SetState((TickFn)&SnoBlo::ShootA);
         break;
     case 0x2B:
-        EntitySetState(this, (TickFn)&SnoBlo::ShootB);
+        SetState((TickFn)&SnoBlo::ShootB);
         break;
     case 0x2C:
-        EntitySetState(this, (TickFn)&SnoBlo::ShootC);
+        SetState((TickFn)&SnoBlo::ShootC);
         break;
     case 0x35:
         frozen = 1;
-        EntitySetState(this, (TickFn)&SnoBlo::ShootA);
+        SetState((TickFn)&SnoBlo::ShootA);
         break;
     case 0x36:
         frozen = 1;
-        EntitySetState(this, (TickFn)&SnoBlo::ShootB);
+        SetState((TickFn)&SnoBlo::ShootB);
         break;
     case 0x3C:
-        SetEntityFacingDirection(this, 1);
+        SetFlipX(1);
         /* and then the same */
     case 0x37:
         frozen = 1;
-        EntitySetState(this, (TickFn)&SnoBlo::ShootC);
+        SetState((TickFn)&SnoBlo::ShootC);
         break;
     }
     if (frozen) {

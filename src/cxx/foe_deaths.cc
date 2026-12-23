@@ -15,7 +15,7 @@ void BadDog::Idle() {
     nextWait -= 4;
     if (nextWait) {
         SetEvent((EventFn)&BadDog::OnEvent);
-        SetEntitySpriteId(this, SPR_BAD_DOG_IDLE, 1);
+        SetSprite(SPR_BAD_DOG_IDLE, 1);
     } else {
         LetGo();
         Remove();
@@ -23,9 +23,9 @@ void BadDog::Idle() {
     }
 }
 void BadDog::Tick() {
-    if (wait && --wait == 0) EntitySetState(this, (TickFn)&BadDog::Bite);
+    if (wait && --wait == 0) SetState((TickFn)&BadDog::Bite);
     EntityUpdateCallback(this);
-    CollisionCheckWrapper(this, 2, EV_HURT, 0);
+    HitBox(2, EV_HURT, 0);
     if (hit) {
         LetGo();
         Remove();
@@ -34,7 +34,7 @@ void BadDog::Tick() {
 }
 void ShrineyGuard::Tick() {
     EntityUpdateCallback(this);
-    if (harm != 2) CollisionCheckWrapper(this, 2, EV_HURT, harm);
+    if (harm != 2) HitBox(2, EV_HURT, harm);
     if (hit) {
         LetGo();
         FreeSpawn();

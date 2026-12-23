@@ -10,11 +10,8 @@
 #include "asset_names.hh"
 #include "events.hh"
 extern "C" {
-void EntitySetCallback(Entity *e, TickFn f);
-void SetAnimationSpriteFlags(Entity *e, u32 id, u8 f);
 void ClearEntityStateFlag(void *e);
 void CleanupRespawnEntities(GameState *gs);
-void EntitySetRenderFlags(Entity *e, s32 flags);
 void SetGameMode(u8 mode);
 }
 struct HurtPlayer : Player {
@@ -81,14 +78,14 @@ void HurtPlayer::Hurt() {
     if (g_pPlayerState->powerups & 1) {
         g_pPlayerState->powerups &= ~1;
         SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-        SetEntitySpriteId(this, SPR_KLAY_HURT_NORMAL, 1);
+        SetSprite(SPR_KLAY_HURT_NORMAL, 1);
         SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
-        EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+        SetOnExit((TickFn)&Player::ClearBounceFlag);
     } else {
         dying = 1;
         SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnClipEnd, 0, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-        SetEntitySpriteId(this, SPR_KLAY_HURT_NORMAL, 1);
-        EntitySetCallback(this, (TickFn)&HurtPlayer::ToExit);
+        SetSprite(SPR_KLAY_HURT_NORMAL, 1);
+        SetOnExit((TickFn)&HurtPlayer::ToExit);
         SetQueued((TickFn)&HurtPlayer::Exit);
     }
 }
@@ -121,9 +118,9 @@ void HurtPlayer::BackToBody() {
     carryX = 0;
     wakeTimer = 60;
     SetHandlers((TickFn)&HurtPlayer::WaitTick, (EventFn)&Player::OnZoneTrigger, 0, 0);
-    SetEntitySpriteId(this, SPR_KLAY_PU_FARTHEAD, 1);
-    SetAnimationFrameIndex(this, -1);
-    EntitySetRenderFlags(this, 0);
+    SetSprite(SPR_KLAY_PU_FARTHEAD, 1);
+    SetFrame(-1);
+    SetLoops(0);
     SetQueued((TickFn)&HurtPlayer::WakeUp);
 }
 void HurtPlayer::ButtBounce() {
@@ -150,9 +147,9 @@ void HurtPlayer::ButtBounce() {
     velY = -0x60000;
     timer13C = 0;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&HurtPlayer::JumpInput, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, image, 1);
+    SetSprite(image, 1);
     SetQueued((TickFn)&HurtPlayer::Jump);
-    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void HurtPlayer::JumpOffPole() {
     g_pGameState->lookBehind = 0;
@@ -171,10 +168,10 @@ void HurtPlayer::JumpOffPole() {
     velY = -0x24000;
     timer13C = 0;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_JUMP_NORMAL, 1);
-    SetAnimationFrameCallback(this, 0x1A800898);
+    SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
+    SetFrameByCue(0x1A800898);
     SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
-    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    SetOnExit((TickFn)&Player::ClearBounceFlag);
     LeavePlatform();
 }
 void HurtPlayer::LandFromRide() {
@@ -190,10 +187,10 @@ void HurtPlayer::LandFromRide() {
     LeavePlatformUnscaled();
     timer13C = 0;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_JUMP_NORMAL, 1);
-    SetAnimationFrameIndex(this, 1);
+    SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
+    SetFrame(1);
     SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
-    EntitySetCallback(this, (TickFn)&Player::ClearBounceFlag);
+    SetOnExit((TickFn)&Player::ClearBounceFlag);
 }
 void HurtPlayer::ShootJumping() {
     g_pGameState->bouncing = 1;
@@ -213,9 +210,9 @@ void HurtPlayer::ShootJumping() {
     SetInput((TickFn)&Player::PlayerCallback_JumpInputAndCounters);
     isShooting = 1;
     SetRender((TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetAnimationSpriteFlags(this, SPR_KLAY_SHOOT_JUMPING, 1);
+    SwapSprite(SPR_KLAY_SHOOT_JUMPING, 1);
     SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
-    EntitySetCallback(this, (TickFn)&HurtPlayer::StopShooting);
+    SetOnExit((TickFn)&HurtPlayer::StopShooting);
     LeavePlatform();
 }
 void HurtPlayer::StartFall() {
@@ -229,9 +226,9 @@ void HurtPlayer::StartFall() {
     timer13C = 0;
     if (velY < -0x90000) velY = -0x90000;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_FALL, 1);
-    SetAnimationLoopFrame(this, 0x1084280);
-    SetAnimationFrameIndex(this, 0);
+    SetSprite(SPR_KLAY_FALL, 1);
+    SetLoopByCue(0x1084280);
+    SetFrame(0);
     LeavePlatform();
 }
 void HurtPlayer::ChuteOpen() {
@@ -242,18 +239,18 @@ void HurtPlayer::ChuteOpen() {
     g_pGameState->look.x = 0x28;
     g_pGameState->look.y = -0x10;
     SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&HurtPlayer::OnHit, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(this, SPR_KLAY_FLIGHTY_CHUTE_OPEN, 1);
+    SetSprite(SPR_KLAY_FLIGHTY_CHUTE_OPEN, 1);
     SetQueued((TickFn)&HurtPlayer::ChuteFloat);
-    EntitySetCallback(this, (TickFn)&HurtPlayer::NormalHitbox);
+    SetOnExit((TickFn)&HurtPlayer::NormalHitbox);
 }
 void HurtPlayer::Elevator() {
-    PlayEntityPositionSound(this, FX_OBJECT_ELEVATOR);
+    Play(FX_OBJECT_ELEVATOR);
     velY = 0;
     carryX = 0;
     SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerEntityCollisionHandler, 0, (TickFn)&HurtPlayer::OnElevator);
-    SetEntitySpriteId(this, SPR_KLAY_FALL, 1);
-    SetAnimationLoopFrame(this, 0x1084280);
-    SetAnimationFrameIndex(this, 0);
+    SetSprite(SPR_KLAY_FALL, 1);
+    SetLoopByCue(0x1084280);
+    SetFrame(0);
     LeavePlatform();
 }
 void HurtPlayer::DebugCamera() {
@@ -262,6 +259,6 @@ void HurtPlayer::DebugCamera() {
         poleFront = 0;
     }
     SetHandlers((TickFn)&HurtPlayer::DebugTick, 0, (TickFn)&HurtPlayer::DebugInput, 0);
-    SetEntitySpriteId(this, SPR_OBJECT_CURLY_BONUS_EXIT, 1);
+    SetSprite(SPR_OBJECT_CURLY_BONUS_EXIT, 1);
     LeavePlatform();
 }

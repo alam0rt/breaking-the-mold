@@ -13,7 +13,7 @@ inline Particle::Particle(u32 image, Point pos, u8 flip, s32 scale, s16 z, u8 fl
     allocSize = 1200;
     SetTick((TickFn)&Particle::Tick);
     SetEvent((EventFn)&Particle::OnEvent);
-    EntitySetRenderFlags(this, 0);
+    SetLoops(0);
     flipX = flip;
     if (scale != 0x10000) {
         scaleX = scale;

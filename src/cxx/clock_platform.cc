@@ -28,7 +28,7 @@ ClockPlatform::ClockPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, imag
     TakeSpawnColour(this);
     rider = 0;
     wait = 0;
-    EntitySetState(this, (TickFn)&ClockPlatform::Idle);
+    SetState((TickFn)&ClockPlatform::Idle);
     if (spawn->type == 0x13) {
         at.x = 0x21;
         at.y = 0x17;
@@ -41,11 +41,11 @@ ClockPlatform::ClockPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, imag
     }
     hand = new Entity(SPR_SHUTTLE_CLOCK_HAND, 0x3C5, x + at.x, y + at.y, 0);
     hand->allocSize = 0x38E;
-    SetAnimationTargetFrameIndex(hand, 0);
-    SetAnimationFrameIndex(hand, 0);
-    EntitySetRenderFlags(hand, 0);
+    hand->SetLastFrame(0);
+    hand->SetFrame(0);
+    hand->SetLoops(0);
     hand->active = 0;
-    SetupEntityScaleCallbacks(hand);
+    hand->UseWorldScale();
     g_pGameState->Add(hand);
     size = baseScaleX;
 }

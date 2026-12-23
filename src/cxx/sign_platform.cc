@@ -42,7 +42,7 @@ s32 StepPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
         SetRender((TickFn)&StepPlatform::Move);
         SetTick((TickFn)&StepPlatform::MoveTick);
         rider = from;
-        if (spawn->type == 0x39) PlayEntityPositionSound(this, FX_SHUTTLE_CASTLE);
+        if (spawn->type == 0x39) Play(FX_SHUTTLE_CASTLE);
         break;
     case EV_RIDER_OFF:
         rider = 0;
@@ -68,8 +68,8 @@ void SwitchedPlatform::Show() {
     beam->SetEnd(at);
     beam->squash = squash;
     SetEvent((EventFn)&SwitchedPlatform::OnEvent);
-    SetAnimationTargetFrameIndex(this, -1);
-    EntitySetRenderFlags(this, 1);
+    SetLastFrame(-1);
+    SetLoops(1);
     ctx->visible = 1;
 }
 s32 RingPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -129,7 +129,7 @@ s32 ClockPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_RIDER_ON:
         rider = from;
-        EntitySetState(this, (TickFn)&ClockPlatform::Start);
+        SetState((TickFn)&ClockPlatform::Start);
         break;
     case EV_RIDER_OFF:
         rider = 0;

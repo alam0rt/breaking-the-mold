@@ -37,7 +37,7 @@ inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE
 inline Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
 void Pickup::Tick() {
     EntityUpdateCallback(this);
-    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
+    s32 far = (g_pGameState->frame & 3) == phase && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
         g_pGameState->Send(EV_REMOVE, 0, this);
@@ -60,7 +60,7 @@ ClayPickup::ClayPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 
     allocSize = 0x458;
     SetTick((TickFn)&ClayPickup::Tick);
     ctx->SetBlend(1);
-    SetAnimationFrameIndex(this, rand() & 7);
+    SetFrame(rand() & 7);
     s32 spare[3];                           /* never used; keeps c where the ROM has it */
     Color c;
     SpriteContext *k = ctx;
@@ -89,7 +89,7 @@ ClayPickup::ClayPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 
 
 HaloPickup::HaloPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 0) {
     SetTick((TickFn)&HaloPickup::Tick);
-    SetAnimationActive(this, 0);
+    SetAnimating(0);
     ctx->visible = 0;
     ring = new Star(1);
     ring->moving = 1;
@@ -113,12 +113,12 @@ static inline void EndRing(HaloPickup *e) {
 }
 void HaloPickup::Tick() {
     EntityUpdateCallback(this);
-    s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || g_pGameState->IsOffScreen(spawn));
+    s32 far = (g_pGameState->frame & 3) == phase && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
         EndRing(this);
     }
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         if (g_pPlayerState->powerups & 1) g_pPlayerState->AddOrbs(5);
         else g_pPlayerState->powerups |= 1;
         EndRing(this);
@@ -140,33 +140,33 @@ FiveClay::FiveClay(s16 px, s16 py) : Pickup(px, py, SPR_OBJECT_BALL_COLLECT_5_BA
 
 void Shrink::Tick() {
     Pickup::Tick();
-    if (CheckEntityBoxCollision(this, 2)) {
+    if (Touches(2)) {
         g_pGameState->subject->Send(EV_SHRINK, 0, this);
         g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, FX_PICKUP_SHRINK);
+        Play(FX_PICKUP_SHRINK);
     }
 }
 void Grow::Tick() {
     Pickup::Tick();
-    if (CheckEntityBoxCollision(this, 2)) {
+    if (Touches(2)) {
         g_pGameState->subject->Send(EV_UNSHRINK, 0, this);
         g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, FX_PICKUP_GROW);
+        Play(FX_PICKUP_GROW);
     }
 }
 
 void Hamster::Tick() {
     if (timer) {
-        if (--timer == 0) EntitySetState(this, (TickFn)&Hamster::Blink);
+        if (--timer == 0) SetState((TickFn)&Hamster::Blink);
     }
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         g_pGameState->Add(new HamsterShield(1));
         g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
+        Play(FX_PICKUP_OBJECT);
     }
 }
 void Icon1970::Tick() {
@@ -176,11 +176,11 @@ void Icon1970::Tick() {
         g_pGameState->AddDrawing(s->ctx);
     }
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->Add1970Icons(1);
         FlyTo(0x60, 0x16, 1);
-        PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_1970_03 : FX_PICKUP_1970);
+        Play(g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_1970_03 : FX_PICKUP_1970);
     }
 }
 
@@ -201,11 +201,11 @@ void UniverseEnema::Tick() {
     if (b > 0x2000) b = 0x4000 - b;
     baseScaleY = b + 0x10000;
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         spawn->type = 7;
         g_pPlayerState->AddUniverseEnemas(1);
         FlyTo(0x120, 0xC8, 1);
-        PlayEntityPositionSound(this, FX_PICKUP_UNIVERSE_ENEMA);
+        Play(FX_PICKUP_UNIVERSE_ENEMA);
     }
 }
 void PhartHead::Tick() {
@@ -223,7 +223,7 @@ void PhartHead::Tick() {
     if (gone) {
         g_pGameState->Remove(body);
         body = 0;
-    } else if (taken || CheckEntityBoxCollision(this, 2)) {
+    } else if (taken || Touches(2)) {
         if (taken && g_pGameState->worldFrozen) {
             if (g_pGameState->KeepTicking(body)) g_pGameState->AddTicking(body);
         }
@@ -231,7 +231,7 @@ void PhartHead::Tick() {
         g_pPlayerState->AddPhartHeads(1);
         FlyTo(0x18, 0x98, 1);
         body->FlyTo(0x10, 0x88, 0);
-        PlayEntityPositionSound(this, FX_PICKUP_FARTHEAD);
+        Play(FX_PICKUP_FARTHEAD);
     }
 }
 void Pickup::Sparkle() {

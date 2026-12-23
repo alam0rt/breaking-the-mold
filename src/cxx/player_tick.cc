@@ -35,7 +35,7 @@ static inline s16 Clamp(s16 v) {
 }
 
 extern "C" void PlayerTickCallback(PlayerTick *p) {
-    if ((g_GameFlags & 1) && p->spriteId != SPR_KLAY_DIE_FALL) EntitySetState(p, (TickFn)&PlayerTick::DebugCamera);
+    if ((g_GameFlags & 1) && p->spriteId != SPR_KLAY_DIE_FALL) p->SetState((TickFn)&PlayerTick::DebugCamera);
     if (p->input) (p->*(p->input))();
     p->Update();
     if (p->tiny) {
@@ -50,10 +50,10 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         PlayerProcessTileCollision(p);
         if (p->invuln) p->invuln--;
         if (p->phartHeadTimer && --p->phartHeadTimer == 0) {
-            PlayEntityPositionSound(p, FX_KLAY_BOINK);
+            p->Play(FX_KLAY_BOINK);
             p->ctx->seeThrough = 0;
             p->ctx->ghost = 0;
-            p->pF8 = 1;
+            p->paletteChanged = 1;
             p->SetTint(p->savedR, p->savedG, p->savedB);
             if (p->headBody) {
                 p->headBody->ctx->visible = 0;
@@ -63,12 +63,12 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         }
         if (p->mustDie) {
             p->mustDie = 0;
-            EntitySetState(p, (TickFn)&PlayerTick::StartDying);
+            p->SetState((TickFn)&PlayerTick::StartDying);
         }
         if (!p->halo) {
             if (g_pPlayerState->powerups & 1) {
                 p->halo = new Halo(p);
-                PlayEntityPositionSound(p, FX_PICKUP_SHIELD);
+                p->Play(FX_PICKUP_SHIELD);
                 p->halo->star->size = 32;
                 g_pGameState->AddTicking(p->halo);
                 g_pGameState->AddDrawing(p->halo->star);

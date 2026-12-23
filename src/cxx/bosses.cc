@@ -11,11 +11,6 @@
 #include "events.hh"
 #include "boss.hh"
 
-extern "C" {
-void EntitySetRenderFlags(Entity *e, s32 flags);
-void SetAnimationFrameIndex(Entity *e, s16 frame);
-}
-
 inline Enemy::~Enemy() { }
 MonkeyMage::~MonkeyMage() {
     StopSPUVoice(voice);
@@ -55,8 +50,8 @@ s32 MonkeyMage::OnEvent(u16 ev, s32 arg, Entity *from) {
         case 0xB0C10420: {
             Shield *s = shield;
             s->off = 1;
-            SetAnimationTargetFrameIndex(s, -1);
-            SetAnimationFrameCallback(s, 0x02421405);
+            s->SetLastFrame(-1);
+            s->SetFrameByCue(0x02421405);
             open = 1;
             touchHarm = 0;
             break;
@@ -65,17 +60,17 @@ s32 MonkeyMage::OnEvent(u16 ev, s32 arg, Entity *from) {
             Shield *s = shield;
             s->ctx->visible = 1;
             s->off = 0;
-            EntitySetRenderFlags(s, 1);
-            SetAnimationLoopFrame(s, 0x01084280);
-            SetAnimationSpriteCallback(s, 0x02421405);
-            SetAnimationFrameIndex(s, 0);
+            s->SetLoops(1);
+            s->SetLoopByCue(0x01084280);
+            s->SetLastByCue(0x02421405);
+            s->SetFrame(0);
             TakeSkull();
             open = 0;
             touchHarm = 1;
             break;
         }
         case 0x8CAA1108:
-            if (voice == -1) voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_IDLE);
+            if (voice == -1) voice = Play(FX_BOSS_WIZARD_IDLE);
             break;
         }
         break;

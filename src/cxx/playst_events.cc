@@ -41,7 +41,6 @@
 extern "C" {
 void PlayerEnterShrinkZone(Player *p);
 void PlayerExitShrinkZone(Player *p);
-void GetEntityScreenBounds(Entity *e, Rect *r);
 void CheckPlayerHitByEnemy(Player *p, Entity *enemy, s32 kind);
 }
 struct PhartBody : Entity { PhartBody(s16 x, s16 y, u8 flip, s32 scale); };
@@ -64,12 +63,12 @@ struct PlayerHits : Player {
         case EV_SHRINK: PlayerEnterShrinkZone(this); break;
         case EV_UNSHRINK: PlayerExitShrinkZone(this); break;
         case EV_DISAPPEAR:
-            if (!dying && !levelExit) EntitySetState(this, (TickFn)&PlayerHits::LeaveLevel);
+            if (!dying && !levelExit) SetState((TickFn)&PlayerHits::LeaveLevel);
             break;
         case EV_APPEAR:
             x = from->x;
             y = from->Y() + 0x20;
-            EntitySetState(this, (TickFn)&PlayerHits::EnterLevel);
+            SetState((TickFn)&PlayerHits::EnterLevel);
             break;
         case EV_CAN_LEAVE:
             result = !dying && !levelExit;
@@ -81,10 +80,10 @@ struct PlayerHits : Player {
     u8 Hurt(Entity *from) {
         if (invuln) return 0;
         if (g_pPlayerState->powerups & 1) {
-            if (from->x > x) EntitySetState(this, (TickFn)&PlayerHits::KnockedLeft);
-            else EntitySetState(this, (TickFn)&PlayerHits::KnockedRight);
-        } else if (phartHeadTimer) EntitySetState(this, (TickFn)&PlayerHits::BackToHead);
-        else EntitySetState(this, (TickFn)&PlayerHits::Die);
+            if (from->x > x) SetState((TickFn)&PlayerHits::KnockedLeft);
+            else SetState((TickFn)&PlayerHits::KnockedRight);
+        } else if (phartHeadTimer) SetState((TickFn)&PlayerHits::BackToHead);
+        else SetState((TickFn)&PlayerHits::Die);
         return 1;
     }
     void LeavePlatform() {
@@ -104,7 +103,7 @@ struct PlayerHits : Player {
     void Bounce() {
         if (state == (TickFn)&PlayerHits::ButtBounce || state == (TickFn)&PlayerHits::BounceJump) bounces++;
         else bounces = 0;
-        EntitySetState(this, (TickFn)&PlayerHits::ButtBounce);
+        SetState((TickFn)&PlayerHits::ButtBounce);
     }
 };
 
@@ -115,8 +114,8 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
         Rect theirs, mine;
         u8 harmful = arg == 1;
         u8 always = arg == 2;
-        GetEntityScreenBounds(from, &theirs);
-        GetEntityScreenBounds(p, &mine);
+        from->GetScreenBox(&theirs);
+        p->GetScreenBox(&mine);
         if (always || (!harmful && theirs.b - mine.b >= 2)) {
             if (p->velY > 0) g_pGameState->shake = 0x14;
             if (!always || p->velY > 0) {
@@ -184,7 +183,7 @@ extern "C" s32 PlayerEntityEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *
     switch (ev) {
     case EV_CARRIER_GONE:
         p->velY += arg;
-        EntitySetState(p, (TickFn)&Player::Fall);
+        p->SetState((TickFn)&Player::Fall);
         break;
     case EV_HURT:
         if (arg != 2) result = p->Hurt(from);
@@ -244,7 +243,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             if (!p->flipX) p->x = p->x + 0x3E; else p->x = p->x - 0x3E;
             p->y -= 0x11;
             g_pPlayerState->phartHeads--;
-            SetEntitySpriteId(p, SPR_KLAY_PU_FARTHEAD_SMOKE, 1);
+            p->SetSprite(SPR_KLAY_PU_FARTHEAD_SMOKE, 1);
             p->LeavePlatform();
             p->ctx->ghost = 1;
             p->SetTint(0x20, 0x60, 0x30);
@@ -331,7 +330,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 ring = new EnemaRing(pos, p->scaleX, 0);
                 ring->ctx->SetBlend(1);
                 ring->life = 50;
-                EntitySetRenderFlags(ring, 1);
+                ring->SetLoops(1);
             } else {
                 pos.x = 0x10;
                 if (p->flipX) pos.x = -0x10;
@@ -340,7 +339,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 ring = new EnemaRing(pos, p->scaleX, 1);
                 ring->ctx->SetBlend(1);
                 ring->life = 202;
-                EntitySetRenderFlags(ring, 1);
+                ring->SetLoops(1);
             }
             g_pGameState->Add(ring);
             p->blastStep++;

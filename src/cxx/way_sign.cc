@@ -6,13 +6,13 @@
 void Platform::Setup(u16 way, u8 push, u8 hurt) {
     allocSize = 900;
     mask = 8;
-    p70 = 0;
+    goesWithHead = 0;
     pushes = push;
     hurts = hurt;
     SetTick((TickFn)&Platform::Tick);
     SetEvent((EventFn)&Platform::OnEvent);
     ctx->SetBlend(1);
-    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !g_pGameState->level.FullSizeObjects()) UseWorldScale();
     path = way;
     rate = 8;
     squash = 0;

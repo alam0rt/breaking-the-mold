@@ -15,13 +15,13 @@ extern "C" void WalkerState_IdleBob(Walker *e) {
     else e->SetEvent((EventFn)&Walker::OnEvent);
     e->SetRender(0);
     e->SetTick((TickFn)&Walker::SparkleTimerTick);
-    SetEntitySpriteId(e, e->images[4], 1);
+    e->SetSprite(e->images[4], 1);
 }
 s32 Walker::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END && steps) {
         if (--steps == 0) ProcessQueue();
-        else if (steps == 1) SetAnimationTargetFrameIndex(this, -1);
+        else if (steps == 1) SetLastFrame(-1);
     }
     return result;
 }
@@ -29,7 +29,7 @@ s32 Walker::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END) {
         if (steps) {
-            if (--steps == 0) SetAnimationTargetFrameIndex(this, -1);
+            if (--steps == 0) SetLastFrame(-1);
         } else {
             wait = (rand() & 0xF) + 8;
             WalkerState_Idle(this);
@@ -67,7 +67,6 @@ struct PathShot : Entity { u8 step; };      /* 100 */
 
 extern "C" {
 extern Point D_8009B634[];                  /* per-frame offsets */
-void CalculateEntityRenderBounds(Entity *e, Rect *r);
 }
 
 extern "C" {
@@ -83,7 +82,7 @@ void ProjectilePathFollowerTick(PathShot *e) {
 
 s32 CheckEntityBehindCamera(Entity *e) {
     Rect r;
-    CalculateEntityRenderBounds(e, &r);
+    e->GetDrawnBox(&r);
     s16 cam;
     if (e->parallax == 0x10000) cam = g_pGameState->camX;
     else cam = (u32)(g_pGameState->camX * e->parallax) >> 16;

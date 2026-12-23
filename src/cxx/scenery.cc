@@ -6,10 +6,10 @@
 #include "platform.hh"
 void Platform::Tick() {
     EntityUpdateCallback(this);
-    if (hurts) CollisionCheckWrapper(this, 2, EV_HURT, 1);
-    else if (pushes) CollisionCheckWrapper(this, 2, EV_PUSHED, riseY);
+    if (hurts) HitBox(2, EV_HURT, 1);
+    else if (pushes) HitBox(2, EV_PUSHED, riseY);
     s32 gone = 0;
-    if (spawn && IsEntityOffScreen(this)) gone = g_pGameState->IsOffScreen(spawn) != 0;
+    if (spawn && IsOffScreen()) gone = g_pGameState->IsOffScreen(spawn) != 0;
     if (gone) {
         spawn->flags &= ~1;
         spawn = 0;

@@ -23,11 +23,11 @@
 
 void YellowBird::Tick() {
     Pickup::Tick();
-    if (taken || CheckEntityBoxCollision(this, 2)) {
+    if (taken || Touches(2)) {
         g_pPlayerState->powerups |= 2;
         g_pGameState->Send(EV_REMOVE, 0, this);
         Sparkle();
-        PlayEntityPositionSound(this, FX_PICKUP_GLIDEY);
+        Play(FX_PICKUP_GLIDEY);
     }
 }
 s32 PresentBall::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -49,7 +49,7 @@ inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image,
 inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
 Hamster::Hamster(SpawnDef *i) : Pickup(i, &D_8009B228, 0) {
     SetTick((TickFn)&Hamster::Tick);
-    EntitySetState(this, (TickFn)&Hamster::Wait);
+    SetState((TickFn)&Hamster::Wait);
     timer = (rand() & 0x3F) + 8;
 }
 
@@ -60,7 +60,7 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     body = new Pickup(spawn, SPR_PREFIX_ONE_UP, 0, 0);
     body->x = x - 8;
     body->y = y - 0x10;
-    body->pF6 = 0;
+    body->useBlend = 0;
     body->SetTick((TickFn)&Pickup::PlainTick);
     body->ctx->Setup(0, 0x20, 0x60, 0x30, 0x3E0);
     g_pGameState->Add(body);
@@ -82,6 +82,6 @@ CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, D_8009B214, 0) {
     Point at = g_pGameState->spawnPoint;
     reached = at.x == ToWorldX(x) && at.y == ToWorldY(y);
     armed = 1;
-    if (reached) EntitySetState(this, (TickFn)&CheckpointFlag::Checked);
-    else EntitySetState(this, (TickFn)&CheckpointFlag::Unchecked);
+    if (reached) SetState((TickFn)&CheckpointFlag::Checked);
+    else SetState((TickFn)&CheckpointFlag::Unchecked);
 }

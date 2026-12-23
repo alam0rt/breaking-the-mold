@@ -14,7 +14,7 @@ void SwitchedPlatform::Hide() {
         rider = 0;
     }
     SetEvent((EventFn)&SwitchedPlatform::OnHiddenEvent);
-    SetAnimationTargetFrameIndex(this, frame);
-    EntitySetRenderFlags(this, 0);
+    SetLastFrame(frame);
+    SetLoops(0);
     ctx->visible = 0;
 }

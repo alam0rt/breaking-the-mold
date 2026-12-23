@@ -25,6 +25,6 @@ void DyingPlayer::Start() {
     carryX = 0;
     velY = 0;
     SetHandlers((TickFn)&DyingPlayer::Spin, (EventFn)&DyingPlayer::OnEvent, 0, 0);
-    SetEntitySpriteId(this, SPR_KLAY_DIE_FALL, 1);
+    SetSprite(SPR_KLAY_DIE_FALL, 1);
     deathLoops = 1;
 }

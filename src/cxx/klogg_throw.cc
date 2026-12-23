@@ -22,5 +22,5 @@ void Klogg::Throw() {
     if (D_8009BA34[stage][move].left == 3) move = 0;
     SetTick((TickFn)&Klogg::Tick);
     SetEvent((EventFn)&Klogg::OnEndEvent);
-    SetEntitySpriteId(this, SPR_KLOGG_SHOOT, 1);
+    SetSprite(SPR_KLOGG_SHOOT, 1);
 }

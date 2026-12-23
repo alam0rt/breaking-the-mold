@@ -16,16 +16,16 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *pics, u8 hurts, u8 stun, u8 turn) : Enemy
     turns = turn;
     u16 type = spawn->type;
     if (type == 10) {
-        voice = PlayEntityPositionSound(this, FX_SKULL_FLY_01);
+        voice = Play(FX_SKULL_FLY_01);
         hasDebris = 1;
     } else if (type == 0x1B) {
-        voice = PlayEntityPositionSound(this, FX_SKULL_FLAP);
+        voice = Play(FX_SKULL_FLAP);
         hasDebris = 1;
     } else if (type == 0x1A) {
-        voice = PlayEntityPositionSound(this, FX_SKULL_FLY_02);
+        voice = Play(FX_SKULL_FLY_02);
         hasDebris = 1;
-    } else if (type == 0x54) voice = PlayEntityPositionSound(this, FX_YNT_SWARM_01);
-    else if (type == 0x60) voice = PlayEntityPositionSound(this, FX_YNT_FLY_01);
+    } else if (type == 0x54) voice = Play(FX_YNT_SWARM_01);
+    else if (type == 0x60) voice = Play(FX_YNT_FLY_01);
     else voice = -1;
     SetTick((TickFn)&PathEnemy::Tick);
     images = pics;
@@ -58,9 +58,9 @@ PathEnemy::PathEnemy(SpawnDef *s, u32 *pics, u8 hurts, u8 stun, u8 turn) : Enemy
     }
 }
 void PathEnemy::Tick() {
-    UpdateEntitySoundPanning(this, voice);
+    PanVoice(voice);
     EntityUpdateCallback(this);
-    CollisionCheckWrapper(this, 2, EV_HURT, touchHarm);
+    HitBox(2, EV_HURT, touchHarm);
     if (hit) {
         if (!stuns) {
             if (attacker) attacker->Send(EV_GONE, 0, this);

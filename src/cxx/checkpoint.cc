@@ -9,10 +9,10 @@
 #include "pickup.hh"
 static inline void Remember(GameState *gs, Point at) { gs->spawnPoint = at; }
 void CheckpointFlag::Tick() {
-    if (CheckEntityBoxCollision(this, 2)) {
-        if (armed && CollisionCheckWrapper(this, 2, EV_CHECKPOINT, 0)) {
-            if (reached) EntitySetState(this, (TickFn)&CheckpointFlag::CheckAgain);
-            else EntitySetState(this, (TickFn)&CheckpointFlag::CheckFirst);
+    if (Touches(2)) {
+        if (armed && HitBox(2, EV_CHECKPOINT, 0)) {
+            if (reached) SetState((TickFn)&CheckpointFlag::CheckAgain);
+            else SetState((TickFn)&CheckpointFlag::CheckFirst);
             Point at;
             at.x = WorldX();
             at.y = WorldY();

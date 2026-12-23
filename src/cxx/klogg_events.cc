@@ -25,8 +25,8 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
             stage++;
             move = 0;
         }
-        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Klogg::Dying);
-        else EntitySetState(this, (TickFn)&Klogg::Hit);
+        if (g_pPlayerState->bossHP == 0) SetState((TickFn)&Klogg::Dying);
+        else SetState((TickFn)&Klogg::Hit);
         Particle *burst = new Particle(SPR_FX_EXPLODE_NORMAL, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         g_pGameState->Add(burst);
@@ -35,7 +35,7 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
     }
     case 0x1019:
         if (!quiet) {
-            if (arg == 1) PlayEntityPositionSound(this, FX_BOSS_KLOGG_KLAY_DIE);
+            if (arg == 1) Play(FX_BOSS_KLOGG_KLAY_DIE);
             else PlaySoundEffect(ANY(D_8009BB9C), 0xA0, 0);
             quiet = 180;
         }
@@ -44,13 +44,13 @@ s32 Klogg::OnEvent(u16 ev, s32 arg, Entity *from) {
         switch (arg) {
         case 0x308B4800:
             if (!quiet) {
-                PlayEntityPositionSound(this, ANY(D_8009BB84));
+                Play(ANY(D_8009BB84));
                 quiet = 180;
             }
             break;
         case 0x24825800:
             if (!quiet && !(rand() & 3)) {
-                PlayEntityPositionSound(this, ANY(D_8009BB90));
+                Play(ANY(D_8009BB90));
                 quiet = 180;
             }
             break;

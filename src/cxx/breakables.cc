@@ -14,11 +14,11 @@
 
 void JoeHeadJoe::Tick() {
     Update();
-    if (!hurt && CheckEntityBoxCollision(this, 2)) {
+    if (!hurt && Touches(2)) {
         Entity *player = g_pGameState->subject;
-        CalculateEntityScreenBounds(this);
-        if (walking || player->WorldY() - screen.t > 20) CollisionCheckWrapper(this, 2, EV_HURT, 1);
-        else CollisionCheckWrapper(this, 2, EV_HURT, 2);
+        UpdateScreenBox();
+        if (walking || player->WorldY() - screen.t > 20) HitBox(2, EV_HURT, 1);
+        else HitBox(2, EV_HURT, 2);
     }
     if (hit) {
         LetGo();
@@ -43,8 +43,8 @@ void SmallBird::Tick() {
     else mask = 0;
     Update();
     if (small) {
-        CollisionCheckWrapper(this, 2, EV_HURT, 0);
-    } else if (CheckEntityBoxCollision(this, 2)) {
+        HitBox(2, EV_HURT, 0);
+    } else if (Touches(2)) {
         LetGo();
         FreeSpawn();
         Remove();
