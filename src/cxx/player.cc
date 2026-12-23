@@ -8,10 +8,10 @@ u8 Player::CanMove(u8 left) {
     s32 d = 2;
     if (left) d = -2;
     u8 t0, t1, t2, t3;
-    t0 = EntityApplyMovementCallbacks(this, x + d, y - 0xF);
-    t1 = EntityApplyMovementCallbacks(this, x + d, y - 0x10);
-    t2 = EntityApplyMovementCallbacks(this, x + d, y - 0x20);
-    t3 = EntityApplyMovementCallbacks(this, x + d, y - 0x30);
+    t0 = TileAt(x + d, y - 0xF);
+    t1 = TileAt(x + d, y - 0x10);
+    t2 = TileAt(x + d, y - 0x20);
+    t3 = TileAt(x + d, y - 0x30);
     IsLethal(&t0);
     IsLethal(&t1);
     IsLethal(&t2);

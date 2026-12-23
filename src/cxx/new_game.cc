@@ -4,7 +4,6 @@
 #include "game.hh"
 extern "C" {
 extern u8 D_8009D5F8[];
-void RemapEntityTypesForLevel(GameState *gs);
 void StartCDAudioForLevel(u8 level, u8 stage);
 }
 void GameState::Start(Pad *p) {
@@ -46,7 +45,7 @@ void GameState::Start(Pad *p) {
     bonusTarget = 0;
     pauseTimer = 0;
     SetTick((TickFn)&GameState::Tick);
-    RemapEntityTypesForLevel(this);
+    RenumberObjects();
     paths = level.Paths();
     pathCount = level.PathCount();
     ForgetShownPaths();

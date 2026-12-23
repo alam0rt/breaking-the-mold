@@ -150,7 +150,7 @@ struct PresentBall : Pickup {
         s32 result = TakeEvent(ev);
         switch (ev) {
         case EV_STOMPED:
-            EntitySetState(this, (TickFn)&PresentBall::Burst);
+            SetState((TickFn)&PresentBall::Burst);
             break;
         case EV_ANIM_CUE:
             if (arg == 0x10022814) Open();

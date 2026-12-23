@@ -11,7 +11,7 @@ void TextBox::Tick() {
         back->y = y;
         if (++step >= 16) step = 0;
     }
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (Touches(2)) {
         spawn->flags |= 2;
         read = 1;

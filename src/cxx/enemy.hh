@@ -51,7 +51,7 @@ struct Enemy : Entity {
     }
     /* Come down onto the floor, if there is one below. */
     void StandOnFloor() {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y + 2);
+        u8 tile = TileAt(x, y + 2);
         if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
     }
     void LetGo() { if (attacker) attacker->Send(EV_GONE, 0, this); }
@@ -68,7 +68,7 @@ struct Enemy : Entity {
         pos.y = y - up;
         Particle *puff = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
         puff->ctx->SetBlend(1);
-        AddEntityToSortedRenderList(g_pGameState, puff);
+        g_pGameState->Add(puff);
     }
 };
 
@@ -89,6 +89,17 @@ struct Walker : Enemy {
     void WalkA() asm("StartAnimSequence4A");
     void WalkB() asm("StartAnimSequence4B");
     void WalkC() asm("StartAnimSequence4C");
+    void Bob() asm("WalkerState_IdleBob");
+    void IdleLong() asm("EntityStartWalkWithTimer0x2d");
+    void IdleShort() asm("EntityStartWalkWithTimer10");
+    void Idle() asm("WalkerState_Idle");
+    void Blink() asm("WalkerState_IdleBlink");
+    void Look() asm("WalkerState_IdleAlt");
+    void Turn() asm("WalkerState_Turn");
+    void Run3() asm("WalkerState_RunDelay3");
+    void Run2() asm("WalkerState_RunDelay2");
+    void Run1() asm("WalkerState_RunDelay1");
+    void Run() asm("WalkerState_Run");
 };
 /* Follows a path, buzzing. It may turn round, or go round only once. */
 struct PathEnemy : Enemy {
@@ -141,6 +152,12 @@ struct SnoBlo : Enemy {
     void ShootA() asm("StartAnimSequence3A");
     void ShootB() asm("StartAnimSequence3B");
     void ShootC() asm("StartAnimSequence9Frames");
+    void WaitHigh30() asm("ShootMonkeyState_IdleHigh30");
+    void WaitLow30() asm("ShootMonkeyState_IdleLow30");
+    void WaitHigh60() asm("ShootMonkeyState_IdleHigh60");
+    void WaitLow60() asm("ShootMonkeyState_IdleLow60");
+    void Raise() asm("ShootMonkeyState_Raise");
+    void Lower() asm("ShootMonkeyState_Lower");
 };
 /* Throws bad dogs, three kinds in turn. */
 struct HeadShooter : Enemy {
@@ -161,6 +178,7 @@ struct PokeMonkey : Enemy {
     void Idle() asm("PokeMonkeyState_Idle");
     void Look() asm("PokeMonkeyState_IdleAlt");
     void Poke() asm("PokeMonkeyState_Poke");
+    void StartTick() asm("CollectibleFrameConditionalTick");
 };
 /* Leaves its ball flying when it dies. */
 struct EatMonkey : Enemy {
@@ -175,6 +193,7 @@ struct EatMonkey : Enemy {
     void Pick() asm("EatMonkeyState_PickIdle");
     void Run() asm("EatMonkeyState_Run");
     void Turn() asm("EntitySetFacingRight");
+    void Eat() asm("EatMonkeyState_IdleEat");
 };
 struct ThrownBall : Entity {
     u8 step;                                /* 100: in a table of offsets */

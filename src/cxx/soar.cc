@@ -52,7 +52,7 @@ void SoarLaunch::Tick() {
         countdown--;
         if (countdown == 0) SetRender((TickFn)&SoarLaunch::MoveRight);
     }
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 
 void SoarLaunch::MoveRight() {
@@ -169,7 +169,7 @@ void Soar::Tick() {
     screenX = WorldX() - g_pGameState->CamX();
     if (active) Steer();
     CheckZones();
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 
 s32 Soar::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -207,23 +207,23 @@ void Soar::AdvanceX() {
 /* Tile 0xB5 kills. */
 void Soar::Run() {
     AdvanceX();
-    u8 t0 = EntityApplyMovementCallbacks(this, x + 2, y - 0xF);
-    u8 t1 = EntityApplyMovementCallbacks(this, x + 2, y - 0x10);
-    u8 t2 = EntityApplyMovementCallbacks(this, x + 2, y - 0x20);
-    u8 t3 = EntityApplyMovementCallbacks(this, x + 2, y - 0x30);
-    u8 t4 = EntityApplyMovementCallbacks(this, x + 2, y - 0x40);
+    u8 t0 = TileAt(x + 2, y - 0xF);
+    u8 t1 = TileAt(x + 2, y - 0x10);
+    u8 t2 = TileAt(x + 2, y - 0x20);
+    u8 t3 = TileAt(x + 2, y - 0x30);
+    u8 t4 = TileAt(x + 2, y - 0x40);
     if (t0 == 0xB5 || t1 == 0xB5 || t2 == 0xB5 || t3 == 0xB5 || t4 == 0xB5) {
         SetState((TickFn)&Soar::Die);
         return;
     }
-    u8 tile = EntityApplyMovementCallbacks(this, x, y - 7);
+    u8 tile = TileAt(x, y - 7);
     if (IsSolid(tile)) y = GroundY(tile, x, y - 7);
     else {
-        tile = EntityApplyMovementCallbacks(this, x, y + 2);
+        tile = TileAt(x, y + 2);
         if (tile == 0xB5) SetState((TickFn)&Soar::Die);
         else if (IsSolid(tile)) y = GroundY(tile, x, y + 2);
         else if (tile == 0) {
-            tile = EntityApplyMovementCallbacks(this, x, y + 0x10);
+            tile = TileAt(x, y + 0x10);
             if (IsSolid(tile)) y = GroundY(tile, x, y + 0x10);
             else SetState((TickFn)&Soar::Fall);
         }
@@ -250,10 +250,10 @@ void Soar::Fly() {
     u8 landed = 0;
     AdvanceX();
     s32 ny = (y << 16) + yf;
-    u8 t0 = EntityApplyMovementCallbacks(this, x, y);
-    u8 t1 = EntityApplyMovementCallbacks(this, x, y - 0x10);
-    u8 t2 = EntityApplyMovementCallbacks(this, x, y - 0x20);
-    u8 t3 = EntityApplyMovementCallbacks(this, x, y - 0x30);
+    u8 t0 = TileAt(x, y);
+    u8 t1 = TileAt(x, y - 0x10);
+    u8 t2 = TileAt(x, y - 0x20);
+    u8 t3 = TileAt(x, y - 0x30);
     if (t0 == 0xB5 || t1 == 0xB5 || t2 == 0xB5 || t3 == 0xB5) {
         SetState((TickFn)&Soar::Die);
         return;
@@ -270,12 +270,12 @@ void Soar::Fly() {
     y = ny >> 16;
     yf = ny;
     if (velY < 0) {
-        if (EntityApplyMovementCallbacks(this, x, y - 0x40) == 0xB5) {
+        if (TileAt(x, y - 0x40) == 0xB5) {
             y = ((y - 0x40) & ~0xF) + 0x50;
             SetState((TickFn)&Soar::Die);
         }
     } else if (velY > 0) {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y);
+        u8 tile = TileAt(x, y);
         if (tile == 0x5B || y > Unscale(g_pGameState->levelBottom, scaleY)) SetState((TickFn)&Soar::EndLevel);
         else if (tile == 0xB5) {
             y = (y & ~0xF) - 1;
@@ -285,14 +285,14 @@ void Soar::Fly() {
                 y = GroundY(tile, x, y);
                 landed = 1;
             } else {
-                u8 above = EntityApplyMovementCallbacks(this, x, y - 8);
+                u8 above = TileAt(x, y - 8);
                 if (IsSolid(above) && NearGround(above, x, y - 8, y)) {
                     y = GroundY(above, x, y - 8);
                     landed = 1;
                 }
             }
             if (!landed) {
-                tile = EntityApplyMovementCallbacks(this, x + 0xC, y);
+                tile = TileAt(x + 0xC, y);
                 if (tile == 0xB5) {
                     y = (y & ~0xF) - 1;
                     SetState((TickFn)&Soar::Die);
@@ -302,7 +302,7 @@ void Soar::Fly() {
                         y = GroundY(tile, x + 0xC, y);
                         landed = 1;
                     } else {
-                        s32 above = EntityApplyMovementCallbacks(this, x + 0xC, y - 8);
+                        s32 above = TileAt(x + 0xC, y - 8);
                         if (IsSolid(above) && NearGround(above, x + 0xC, y - 8, y)) {
                             x += 0xC;
                             y = GroundY(above, x + 0xC, y - 8);

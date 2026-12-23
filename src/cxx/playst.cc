@@ -45,22 +45,22 @@ void Player::RidePlatform() {
     velY = dy << 16;
     carryX = dx << 16;
     x += dx;
-    t0 = EntityApplyMovementCallbacks(this, x, y);
+    t0 = TileAt(x, y);
     if (Lethal(&t0)) { HitTile(t0); return; }
-    t1 = EntityApplyMovementCallbacks(this, x, y - 0x10);
+    t1 = TileAt(x, y - 0x10);
     if (Lethal(&t1)) { HitTile(t1); return; }
     if (by1 < 0x18) {
         t2 = 0;
         t3 = 0;
     } else {
-        t2 = EntityApplyMovementCallbacks(this, x, y - 0x20);
+        t2 = TileAt(x, y - 0x20);
         if (Lethal(&t2)) { HitTile(t2); return; }
-        t3 = EntityApplyMovementCallbacks(this, x, y - 0x30);
+        t3 = TileAt(x, y - 0x30);
         if (Lethal(&t3)) { HitTile(t3); return; }
     }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (dx > 0) {
-            x = SnapLeft(this, x) - 1;
+            x = SnapLeft(x) - 1;
             xf = 0;
             offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
         } else if (dx < 0) {
@@ -71,8 +71,8 @@ void Player::RidePlatform() {
     }
     y += dy;
     if (dy < 0) {
-        if (by1 < 0x18) t4 = EntityApplyMovementCallbacks(this, x, y + 0x18);
-        else t4 = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        if (by1 < 0x18) t4 = TileAt(x, y + 0x18);
+        else t4 = TileAt(x, y - 0x40);
         if (Lethal(&t4)) {
             y += 0xE;
             HitTile(t4);
@@ -123,13 +123,13 @@ void Player::WalkOnPlatform() {
     if (flipX) carryX = (dx << 16) - stepX; else carryX = stepX + (dx << 16);
     step = 1;
     if (flipX) step = -1;
-    t0 = EntityApplyMovementCallbacks(this, x + step, y);
+    t0 = TileAt(x + step, y);
     if (Lethal(&t0)) { HitTile(t0); return; }
-    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
+    t1 = TileAt(x + step, y - 0x10);
     if (Lethal(&t1)) { HitTile(t1); return; }
-    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
+    t2 = TileAt(x + step, y - 0x20);
     if (Lethal(&t2)) { HitTile(t2); return; }
-    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    t3 = TileAt(x + step, y - 0x30);
     if (Lethal(&t3)) { HitTile(t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (flipX) {
@@ -141,7 +141,7 @@ void Player::WalkOnPlatform() {
             }
             carryX = 0;
         } else {
-            x = SnapLeft(this, x + step) - 1;
+            x = SnapLeft(x + step) - 1;
             xf = 0;
             offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
             if (dx > 0) {
@@ -152,7 +152,7 @@ void Player::WalkOnPlatform() {
     }
     y += dy;
     if (dy < 0) {
-        t4 = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        t4 = TileAt(x, y - 0x40);
         if (Lethal(&t4)) {
             y += 0xE;
             HitTile(t4);
@@ -194,22 +194,22 @@ void Player::StandOnPlatform() {
     velY = dy << 16;
     offX += x - oldX;
     x += dx;
-    t0 = EntityApplyMovementCallbacks(this, x, y);
+    t0 = TileAt(x, y);
     if (Lethal(&t0)) { HitTile(t0); return; }
-    t1 = EntityApplyMovementCallbacks(this, x, y - 0x10);
+    t1 = TileAt(x, y - 0x10);
     if (Lethal(&t1)) { HitTile(t1); return; }
     if (by1 < 0x18) {
         t2 = 0;
         t3 = 0;
     } else {
-        t2 = EntityApplyMovementCallbacks(this, x, y - 0x20);
+        t2 = TileAt(x, y - 0x20);
         if (Lethal(&t2)) { HitTile(t2); return; }
-        t3 = EntityApplyMovementCallbacks(this, x, y - 0x30);
+        t3 = TileAt(x, y - 0x30);
         if (Lethal(&t3)) { HitTile(t3); return; }
     }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (dx > 0) {
-            x = SnapLeft(this, x) - 1;
+            x = SnapLeft(x) - 1;
             xf = 0;
             offX = x - (plat->ToWorldX(plat->x) << 16) / scaleX;
         } else if (dx < 0) {
@@ -220,8 +220,8 @@ void Player::StandOnPlatform() {
     }
     y += dy;
     if (dy < 0) {
-        if (by1 < 0x18) t4 = EntityApplyMovementCallbacks(this, x, y + 0x18);
-        else t4 = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        if (by1 < 0x18) t4 = TileAt(x, y + 0x18);
+        else t4 = TileAt(x, y - 0x40);
         if (Lethal(&t4)) {
             y += 0xE;
             HitTile(t4);
@@ -274,11 +274,11 @@ void Player::LeaveLevel() {
 }
 
 void Player::StickToGround() {
-    u8 tile = EntityApplyMovementCallbacks(this, x, y - 7);
+    u8 tile = TileAt(x, y - 7);
     if (IsSolid(tile)) {
         y = GroundY(tile, x, y - 7);
     } else {
-        tile = EntityApplyMovementCallbacks(this, x, y + 2);
+        tile = TileAt(x, y + 2);
         if (IsSolid(tile)) y = GroundY(tile, x, y + 2);
     }
 }
@@ -364,16 +364,16 @@ Halo::Halo(Entity *o) : EntityBase(1001) {
     done = 0;
 }
 
-inline void MuzzleFlash(Player *p) {
+inline void Player::MuzzleFlash() {
     Point pos;
-    pos.x = p->x + 0x14;
-    if (p->flipX) pos.x = p->x - 0x14;
-    pos.y = p->y + p->shotY;
-    g_pGameState->Add(new Particle(SPR_FX_SHOOT_NORMAL, pos, p->flipX, p->scaleX, 0x3D4, 0));
+    pos.x = x + 0x14;
+    if (flipX) pos.x = x - 0x14;
+    pos.y = y + shotY;
+    g_pGameState->Add(new Particle(SPR_FX_SHOOT_NORMAL, pos, flipX, scaleX, 0x3D4, 0));
 }
 
 void Player::ShowMuzzleFlash() {
-    MuzzleFlash(this);
+    MuzzleFlash();
 }
 
 s32 Player::OnShoot(u16 ev, s32 arg, Entity *from) {
@@ -384,7 +384,7 @@ s32 Player::OnShoot(u16 ev, s32 arg, Entity *from) {
             Shoot();
             break;
         case 0x382C92C1:
-            MuzzleFlash(this);
+            MuzzleFlash();
             break;
         case 0x221017CA:
             if (shotQueued) {

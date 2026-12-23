@@ -88,7 +88,7 @@ Runn::~Runn() {
 void Runn::Tick() {
     PanVoice(voice);
     Steer();
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 
 s32 Runn::OnEventIdle(u16 ev, s32 arg, Entity *from) {
@@ -110,7 +110,7 @@ s32 Runn::OnEventDying(u16 ev, s32 arg, Entity *from) {
 /* Tiles 0xDE and 0xB6 are the soft lower and upper edges of the track. */
 void Runn::Move() {
     s32 most = 0x40000, least = -0x40000;
-    u8 tile = EntityApplyMovementCallbacks(this, x, y);
+    u8 tile = TileAt(x, y);
     if (tile == 0xDE) most = (0xF - (y & 0xF)) << 14;
     if (tile == 0xB6) least = -((y & 0xF) << 14);
     if (velY > most) velY = most;
@@ -135,7 +135,7 @@ void Runn::Move() {
 }
 
 void Runn::Steer() {
-    EntityApplyMovementCallbacks(this, x, y);
+    TileAt(x, y);
     if (input->held & 0x1000) velY += -0xC000;
     else if (input->held & 0x4000) velY += 0xC000;
     if (input->pressed & 0xF0) SetState((TickFn)&Runn::Shoot);

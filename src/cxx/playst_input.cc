@@ -34,36 +34,12 @@
 #include "asset_names.hh"
 
 
-/* Can the player stand up or jump here? */
-static inline u8 HasHeadroom(Player *p) {
-    u8 tile = EntityApplyMovementCallbacks(p, p->x, p->y - 0x40);
-    p->IsLethal(&tile);
-    return tile != 0x65;
-}
-
-static inline u8 IsPole(Player *p, s16 dy) {
-    u8 tile = EntityApplyMovementCallbacks(p, p->x, p->y + dy);
-    p->IsLethal(&tile);
-    return tile == 0x7D;
-}
-
-/* Any of the four shoulder buttons. */
-static inline u8 PressedShoulder(Player *p) {
-    u8 any = 0;
-    u16 pressed = p->pInput->pressed;
-    if (pressed & 4) any = 1;
-    else if (pressed & 1) any = 1;
-    else if (pressed & 8) any = 1;
-    else if (pressed & 2) any = 1;
-    return any;
-}
-
 void Player::IdleInput() {
     if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootStanding);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
@@ -104,7 +80,7 @@ void Player::IdleInput() {
 }
 
 void Player::AirInput() {
-    if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
+    if (PressedShoulder()) Play(FX_BUTTON_BUZZER);
     if (!drifting && g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootJumping);
@@ -140,7 +116,7 @@ void Player::AirInput() {
 }
 
 void Player::JumpInput() {
-    if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
+    if (PressedShoulder()) Play(FX_BUTTON_BUZZER);
     if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootJumping);
@@ -177,15 +153,15 @@ void Player::JumpInput() {
 }
 
 void Player::PoleInput() {
-    if (PressedShoulder(this)) Play(FX_BUTTON_BUZZER);
+    if (PressedShoulder()) Play(FX_BUTTON_BUZZER);
     if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (pInput->held & 0x8000) SetFlipX(1);
             else if (pInput->held & 0x2000) SetFlipX(0);
             SetState((TickFn)&Player::JumpOffPole);
         }
-    } else if ((pInput->held & 0x1000) && IsPole(this, -0x41)) SetState((TickFn)&Player::PoleUp);
-    else if ((pInput->held & 0x4000) && IsPole(this, 1)) SetState((TickFn)&Player::PoleDown);
+    } else if ((pInput->held & 0x1000) && IsPole(-0x41)) SetState((TickFn)&Player::PoleUp);
+    else if ((pInput->held & 0x4000) && IsPole(1)) SetState((TickFn)&Player::PoleDown);
     else if (pInput->pressed & 0x8000) g_pGameState->lookBehind = !flipX;
     else if (pInput->pressed & 0x2000) g_pGameState->lookBehind = flipX;
 }
@@ -197,7 +173,7 @@ void Player::RunFastInput() {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootRunning);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
@@ -219,7 +195,7 @@ void Player::PushInput() {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootRunning);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
@@ -242,7 +218,7 @@ void Player::DuckInput() {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootDucking);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
@@ -271,7 +247,7 @@ void Player::RunInput() {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootRunning);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }
@@ -291,7 +267,7 @@ void Player::RunStartInput() {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootRunning);
     } else if (pInput->pressed & jumpButton) {
-        if (HasHeadroom(this)) {
+        if (HasHeadroom()) {
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::Jump);
         }

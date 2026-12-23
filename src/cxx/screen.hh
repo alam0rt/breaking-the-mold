@@ -79,7 +79,6 @@ extern Screen *g_pBlbHeapBase;
 void FlushDebugFontAndEndFrame(Screen *s);
 void WaitForVBlankIfNeeded(Screen *s);
 /* Texture memory; depth: 0 = 16 colours, 1 = 256, 2 = no palette */
-u8 AllocateVRAMSlot(Screen *s, VramRect *r, u8 depth, s16 w, s16 h);
 /* Main memory */
 }
 #define SCREEN g_pBlbHeapBase

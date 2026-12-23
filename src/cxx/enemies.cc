@@ -7,15 +7,14 @@
 #include "enemy.hh"
 #include "shot.hh"
 
-extern "C" void WalkerState_Idle(Entity *e);
 
 
-extern "C" void WalkerState_IdleBob(Walker *e) {
-    if (rand() & 1) e->SetEvent((EventFn)&Walker::OnBlinkEvent);
-    else e->SetEvent((EventFn)&Walker::OnEvent);
-    e->SetRender(0);
-    e->SetTick((TickFn)&Walker::SparkleTimerTick);
-    e->SetSprite(e->images[4], 1);
+void Walker::Bob() {
+    if (rand() & 1) SetEvent((EventFn)&Walker::OnBlinkEvent);
+    else SetEvent((EventFn)&Walker::OnEvent);
+    SetRender(0);
+    SetTick((TickFn)&Walker::SparkleTimerTick);
+    SetSprite(images[4], 1);
 }
 s32 Walker::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
@@ -32,7 +31,7 @@ s32 Walker::OnLookEvent(u16 ev, s32 arg, Entity *from) {
             if (--steps == 0) SetLastFrame(-1);
         } else {
             wait = (rand() & 0xF) + 8;
-            WalkerState_Idle(this);
+            Idle();
         }
     }
     return result;
@@ -63,31 +62,27 @@ void Walker::SparkleTick() {
     }
 }
 
-struct PathShot : Entity { u8 step; };      /* 100 */
-
 extern "C" {
 extern Point D_8009B634[];                  /* per-frame offsets */
 }
 
-extern "C" {
 
-void ProjectilePathFollowerTick(PathShot *e) {
-    e->x += D_8009B634[e->step].x;
-    e->y += D_8009B634[e->step].y;
-    if (++e->step >= 20) {
-        ((Enemy *)e)->ThrowPart();
-        g_pGameState->Send(EV_REMOVE, 0, e);
+void ThrownBall::Follow() {
+    x += D_8009B634[step].x;
+    y += D_8009B634[step].y;
+    if (++step >= 20) {
+        ((Enemy *)this)->ThrowPart();
+        g_pGameState->Send(EV_REMOVE, 0, this);
     }
 }
 
-s32 CheckEntityBehindCamera(Entity *e) {
+extern "C" s32 CheckEntityBehindCamera(Entity *e) {
     Rect r;
     e->GetDrawnBox(&r);
     s16 cam;
     if (e->parallax == 0x10000) cam = g_pGameState->camX;
     else cam = (u32)(g_pGameState->camX * e->parallax) >> 16;
     return e->ToWorldX(r.r) - cam < -0x140;
-}
 }
 
 /* The ground under a point: its tile's slope, in this entity's own scale. */

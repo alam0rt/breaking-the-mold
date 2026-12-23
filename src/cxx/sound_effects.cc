@@ -12,7 +12,6 @@ extern u32 variants[] asm("D_8009D0FC");
 s32 rand();
 s32 SpuGetKeyStatus(u32 voices);
 void SpuSetVoiceAttr(VoiceAttr *a);
-void CalculateStereoVolume(Volume *out, s16 volume, s16 pan);
 
 /* Returns the voice used, or -1 if the sound was not played. */
 s32 PlaySoundEffect(u32 id, s16 pan, u8 force) {
@@ -69,7 +68,7 @@ s32 PlaySoundEffect(u32 id, s16 pan, u8 force) {
     voiceSounds[voice] = i;
     voiceAttr.voice = 1 << voice;
     voiceAttr.address = sounds[i].address;
-    CalculateStereoVolume(&voiceAttr.volume, sounds[i].volume, pan);
+    voiceAttr.volume.Set(sounds[i].volume, pan);
     voiceAttr.pitch = 0x400;
     if (sounds[i].flags & 1) voiceAttr.pitch = 0x800;
     if (sounds[i].flags & 0xF0) {

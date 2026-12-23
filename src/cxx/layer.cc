@@ -168,20 +168,18 @@ FrameRef::FrameRef(u32 id) { data = D_800A595C->Find(id); }
 void FrameRef::Set(u32 id) { data = D_800A595C->Find(id); }
 u8 FrameRef::IsSet() { return data != 0; }
 Point FrameRef::Size() { return ((Slot *)data)->size; }
-extern "C" {
-u16 GetSpriteFrameCount(FrameRef *f) { return ((Slot *)f->data)->count; }
-Frame *GetSpriteFrameDataByIndex(FrameRef *f, u16 n) { return ((Slot *)f->data)->frames[n].frame; }
+u16 FrameRef::Count() { return ((Slot *)data)->count; }
+Frame *FrameRef::FrameAt(u16 n) { return ((Slot *)data)->frames[n].frame; }
 /* Draw a sprite with a frame that is already in video memory. */
-void SetupSpriteFromFrame(FrameRef *f, SpriteContext *s, u16 n) {
-    SlotFrame *frame = &((Slot *)f->data)->frames[n];
+void FrameRef::ShowOn(SpriteContext *s, u16 n) {
+    SlotFrame *frame = &((Slot *)data)->frames[n];
     u16 page = frame->tpage;
     u8 u = frame->u, v = frame->v;
     s->ownsVram = 1;
     s->tpage = (page & 0xFF9F) | (s->tpage & 0x60);
     s->texU = u;
     s->texV = v;
-    s->clutUsed = ((Slot *)f->data)->clutId;
-}
+    s->clutUsed = ((Slot *)data)->clutId;
 }
 
 struct Pal16 { u16 c[16]; };

@@ -66,14 +66,14 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     g_pGameState->Add(body);
 }
 
-extern "C" { u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y); extern u32 D_8009B214[]; }
+extern "C" { extern u32 D_8009B214[]; }
 
 CheckpointFlag::CheckpointFlag(SpawnDef *i) : Pickup(i, D_8009B214, 0) {
     mask = 0;
     x = Unscale(spawn->x + 8, scaleX);
     y = Unscale(spawn->y + 0x10, scaleY);
     SetTick((TickFn)&CheckpointFlag::Tick);
-    u8 t = EntityApplyMovementCallbacks(this, x, y + 2);
+    u8 t = TileAt(x, y + 2);
     if (t != 0 && t < 0x3C) {
         s16 wy = ToWorldY(y + 2);
         y = Unscale((wy | 0xF) - g_pGameState->SlopeHeight(t, WorldX()), scaleY);

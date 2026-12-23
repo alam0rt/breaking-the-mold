@@ -75,7 +75,7 @@ void Glide::Tick() {
     Steer();
     Move();
     TurnSprite();
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 
 void Glide::TickExit() {
@@ -93,7 +93,7 @@ void Glide::TickExit() {
     velX += 0x2000;
     Move();
     TurnSprite();
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 
 s32 Glide::OnEvent(u16 ev, s32 arg, Entity *from) {
@@ -136,7 +136,7 @@ void Glide::Move() {
     }
     /* The two register pins and the do-while only reproduce the original's
      * register choice; the original source must differ from this in some way. */
-    register u8 at asm("$4") = EntityApplyMovementCallbacks(this, x, y);
+    register u8 at asm("$4") = TileAt(x, y);
     u8 tile;
     do tile = at; while (0);
     register s32 kind asm("$3") = at;
@@ -179,34 +179,34 @@ void Glide::Move() {
                 if (tile == 0xB5 && AboveRising()) {
                     if (velX < velY) {
                         if (velY < 0) { velY = -(velY >> 1); if (velX < 0) velX = -(velX >> 1); }
-                        while (tile == 0xB5 && AboveRising()) { y++; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xB5 && AboveRising()) { y++; tile = TileAt(x, y); }
                     } else {
                         if (velX < 0) { velX = -(velX >> 1); if (velY < 0) velY = -(velY >> 1); }
-                        while (tile == 0xB5 && AboveRising()) { x++; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xB5 && AboveRising()) { x++; tile = TileAt(x, y); }
                     }
                 } else if (tile == 0xB7 && AboveFalling()) {
                     if (-velX < velY) {
                         if (velY < 0) { velY = -(velY >> 1); if (velX > 0) velX = -(velX >> 1); }
-                        while (tile == 0xB7 && AboveFalling()) { y++; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xB7 && AboveFalling()) { y++; tile = TileAt(x, y); }
                     } else {
                         if (velX > 0) { velX = -(velX >> 1); if (velY < 0) velY = -(velY >> 1); }
-                        while (tile == 0xB7 && AboveFalling()) { x--; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xB7 && AboveFalling()) { x--; tile = TileAt(x, y); }
                     }
                 } else if (tile == 0xDD && BelowFalling()) {
                     if (velX < -velY) {
                         if (velY > 0) { velY = -(velY >> 1); if (velX < 0) velX = -(velX >> 1); }
-                        while (tile == 0xDD && BelowFalling()) { y--; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xDD && BelowFalling()) { y--; tile = TileAt(x, y); }
                     } else {
                         if (velX < 0) { velX = -(velX >> 1); if (velY > 0) velY = -(velY >> 1); }
-                        while (tile == 0xDD && BelowFalling()) { x++; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xDD && BelowFalling()) { x++; tile = TileAt(x, y); }
                     }
                 } else if (tile == 0xDF && BelowRising()) {
                     if (-velX < -velY) {
                         if (velY > 0) { velY = -(velY >> 1); if (velX > 0) velX = -(velX >> 1); }
-                        while (tile == 0xDF && BelowRising()) { y--; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xDF && BelowRising()) { y--; tile = TileAt(x, y); }
                     } else {
                         if (velX > 0) { velX = -(velX >> 1); if (velY > 0) velY = -(velY >> 1); }
-                        while (tile == 0xDF && BelowRising()) { x--; tile = EntityApplyMovementCallbacks(this, x, y); }
+                        while (tile == 0xDF && BelowRising()) { x--; tile = TileAt(x, y); }
                     }
                 } else if (tile == 0xB6) {
                     if (velY < 0) velY = -(velY >> 1);

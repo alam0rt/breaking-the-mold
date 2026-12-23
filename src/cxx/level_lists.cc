@@ -8,53 +8,39 @@
 #include "effects.hh"
 struct TexturePlace { u8 u, v; };
 /* Functions of GameState that this file has inline. */
-struct LevelLists : GameState {
-    void ProcessRemoval() {
-        if (!removing) return;
-        if (!removingShape) Remove((Placed *)removing);
-        else {
-            RemoveSolid(removing);
-            if (removingShape != (Drawable *)1) RemoveDrawing(removingShape);
-            RemoveTicking(removing);
-            delete removing;
-        }
-        removing = 0;
-        removingShape = 0;
+inline void GameState::AddTickHere(EntityBase *e) {
+    if (!ticking) {
+        TickNode *made = new TickNode;
+        ticking = made;
+        made->next = 0;
+        made->item = e;
+        return;
     }
-    void AddTickHere(EntityBase *e) {
-        if (!ticking) {
+    TickNode *n = ticking;
+    TickNode *before = 0;
+    u8 done = 0;
+    s32 key = e->allocSize;
+    while (n) {
+        if (n->item->allocSize >= key) {
             TickNode *made = new TickNode;
-            ticking = made;
-            made->next = 0;
+            if (!before) ticking = made;
+            else before->next = made;
+            made->next = n;
             made->item = e;
-            return;
-        }
-        TickNode *n = ticking;
-        TickNode *before = 0;
-        u8 done = 0;
-        s32 key = e->allocSize;
-        while (n) {
-            if (n->item->allocSize >= key) {
-                TickNode *made = new TickNode;
-                if (!before) ticking = made;
-                else before->next = made;
-                made->next = n;
-                made->item = e;
-                done = 1;
-                break;
-            } else {
-                before = n;
-                n = n->next;
-            }
-        }
-        if (!done) {
-            TickNode *made = new TickNode;
-            before->next = made;
-            made->next = 0;
-            made->item = e;
+            done = 1;
+            break;
+        } else {
+            before = n;
+            n = n->next;
         }
     }
-};
+    if (!done) {
+        TickNode *made = new TickNode;
+        before->next = made;
+        made->next = 0;
+        made->item = e;
+    }
+}
 
 void GameState::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
@@ -63,12 +49,12 @@ void GameState::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
     }
     for (SolidNode *n = solids; n; n = n->next) n->item->Send(ev, arg, from);
 }
-extern "C" void SendMessageToPlayerVariant(LevelLists *gs, u16 mask, u16 ev, s32 arg, Entity *from) {
-    if (mask == 2 && gs->subject) {
-        gs->subject->Send(ev, arg, from);
+void GameState::SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) {
+    if (mask == 2 && subject) {
+        subject->Send(ev, arg, from);
         return;
     }
-    for (TickNode *n = gs->ticking; n; n = n->next) n->item->Send(ev, arg, from);
+    for (TickNode *n = ticking; n; n = n->next) n->item->Send(ev, arg, from);
 }
 u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
     if (mask == 2 && subject) {
@@ -83,30 +69,30 @@ u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
     }
     return 0;
 }
-extern "C" void EntityTickLoopWithCamera(LevelLists *gs) {
-    TickNode *n = gs->ticking;
+void GameState::TickAll() {
+    TickNode *n = ticking;
     u8 moved = 0;
     while (n) {
         EntityBase *e = n->item;
         if (!moved && e->allocSize >= 2000) {
-            gs->MoveCamera();
+            MoveCamera();
             moved = 1;
         }
         if (e->tick) (e->*e->tick)();
         n = n->next;
-        gs->World::ProcessRemoval();
+        ProcessRemoval();
     }
-    if (!moved) gs->MoveCamera();
-    if (gs->shake) gs->shake--;
-    gs->frame++;
+    if (!moved) MoveCamera();
+    if (shake) shake--;
+    frame++;
 }
-extern "C" void CleanupDeadEntities(LevelLists *gs) {
+void GameState::ForgetDead() {
     DefNode *before = 0;
-    DefNode *n = gs->defs;
+    DefNode *n = defs;
     while (n) {
         if (n->item->flags & 2) {
             if (before) before->next = n->next;
-            else gs->defs = n->next;
+            else defs = n->next;
             FreeFromHeap(g_pBlbHeapBase, n->item, 0, 0);
             DefNode *dead = n;
             n = n->next;
@@ -118,35 +104,35 @@ extern "C" void CleanupDeadEntities(LevelLists *gs) {
         }
     }
 }
-extern "C" void LoadEntitiesFromAsset501(LevelLists *gs) {
-    if (gs->defs) {
+void GameState::LoadObjects() {
+    if (defs) {
         do {
-        DefNode *n = gs->defs;
+        DefNode *n = defs;
         FreeFromHeap(g_pBlbHeapBase, n->item, 0, 0);
-        gs->defs = n->next;
+        defs = n->next;
         FreeFromHeap(g_pBlbHeapBase, n, 8, 0);
-        } while (gs->defs);
+        } while (defs);
     }
-    u16 count = gs->level.ObjectCount();
+    u16 count = level.ObjectCount();
     if (count) {
-        SpawnDef *from = gs->level.Objects();
+        SpawnDef *from = level.Objects();
         for (u16 i = 0; i < count; i++) {
             SpawnDef *f = (SpawnDef *)(i * sizeof(SpawnDef) + (u32)from);
             SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SpawnDef), 1, 0);
             *d = *f;
             DefNode *n = new DefNode;
-            n->next = gs->defs;
+            n->next = defs;
             n->item = d;
-            gs->defs = n;
+            defs = n;
         }
     }
 }
-extern "C" void AddPreInitEntitiesToList(LevelLists *gs) {
-    PaletteMotion *motion = gs->level.PaletteAnims();
+void GameState::AddPalettes() {
+    PaletteMotion *motion = level.PaletteAnims();
     if (motion) {
-        for (s16 i = 0; i < gs->paletteCount; i++) {
+        for (s16 i = 0; i < paletteCount; i++) {
             PaletteMotion *m = motion + i;
-            if (m->flags & 1) gs->AddTickHere(gs->palettes[i]);
+            if (m->flags & 1) AddTickHere(palettes[i]);
         }
     }
 }
@@ -173,8 +159,8 @@ u8 GameState::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
     }
     return 0;
 }
-extern "C" void CleanupRespawnEntities(LevelLists *gs) {
-    TickNode *n = gs->ticking;
+void GameState::RemoveHeadThings() {
+    TickNode *n = ticking;
 again:
     if (n) {
         Entity *e = (Entity *)n->item;
@@ -182,10 +168,10 @@ again:
         if (e->mask == 8) gone = (u16)e->goesWithHead == 1 ? e : 0;
         if (e->mask == 0x20 && (u16)e->goesWithHead == 1) gone = e;
         n = n->next;
-        gs->Remove((Placed *)gone);
+        Remove((Placed *)gone);
         goto again;
     }
-    DefNode *d = gs->defs;
+    DefNode *d = defs;
     if (d) {
         do {
             SpawnDef *s = d->item;

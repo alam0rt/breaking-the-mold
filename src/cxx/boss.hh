@@ -68,8 +68,8 @@ struct ShrineyGuard : Enemy {
     void Beaten() asm("ShrineyGuardDeathCallback");
     void LoseHeart() {
         g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&ShrineyGuard::Dying);
-        else EntitySetState(this, (TickFn)&ShrineyGuard::Hurt);
+        if (g_pPlayerState->bossHP == 0) SetState((TickFn)&ShrineyGuard::Dying);
+        else SetState((TickFn)&ShrineyGuard::Hurt);
     }
 };
 struct JoeHeadJoe : Enemy {
@@ -95,8 +95,8 @@ struct JoeHeadJoe : Enemy {
     void LoseHeart() {
         turn = 0;
         g_pPlayerState->bossHP--;
-        if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&JoeHeadJoe::Dying);
-        else EntitySetState(this, (TickFn)&JoeHeadJoe::Hit);
+        if (g_pPlayerState->bossHP == 0) SetState((TickFn)&JoeHeadJoe::Dying);
+        else SetState((TickFn)&JoeHeadJoe::Hit);
     }
     void Turn() asm("JoeHeadJoeState_Turn");
 };
@@ -161,15 +161,15 @@ struct Shield : Entity {
     void Appear() {
         ctx->visible = 1;
         off = 0;
-        EntitySetRenderFlags(this, 1);
-        SetAnimationLoopFrame(this, 0x01084280);
-        SetAnimationSpriteCallback(this, 0x02421405);
-        SetAnimationFrameIndex(this, 0);
+        SetLoops(1);
+        SetLoopByCue(0x01084280);
+        SetLastByCue(0x02421405);
+        SetFrame(0);
     }
     void Vanish() {
         off = 1;
-        SetAnimationTargetFrameIndex(this, -1);
-        SetAnimationFrameCallback(this, 0x02421405);
+        SetLastFrame(-1);
+        SetFrameByCue(0x02421405);
     }
 };
 struct MonkeyMage : Enemy {
@@ -200,10 +200,10 @@ struct MonkeyMage : Enemy {
     void LoseHeart() {
         g_pPlayerState->bossHP--;
         if (g_pPlayerState->bossHP == 0) {
-            EntitySetState(this, (TickFn)&MonkeyMage::Dying);
+            SetState((TickFn)&MonkeyMage::Dying);
             staff->Send(EV_TAKE, 0, this);
         } else {
-            EntitySetState(this, (TickFn)&MonkeyMage::Hit);
+            SetState((TickFn)&MonkeyMage::Hit);
             staff->Send(EV_STOMPED, 0, this);
         }
     }

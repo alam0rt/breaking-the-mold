@@ -46,7 +46,7 @@ Finn::~Finn() {
 void Finn::Tick() {
     PanVoice(voice);
     Steer();
-    EntityUpdateCallback(this);
+    Entity::Update();
     driver->x = x;
     driver->y = y;
 }
@@ -123,7 +123,7 @@ s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
 /* Tiles 0xCB and 0xC9 are the soft right and left edges of the road. */
 void Finn::Move() {
     s32 most = 0x40000, least = -0x40000;
-    u8 tile = EntityApplyMovementCallbacks(this, x, y);
+    u8 tile = TileAt(x, y);
     if (tile == 0xCB) most = (0xF - (x & 0xF)) << 14;
     if (tile == 0xC9) least = -((x & 0xF) << 14);
     if (velX > most) velX = most;
@@ -142,7 +142,7 @@ void Finn::Move() {
 }
 
 void Finn::Steer() {
-    EntityApplyMovementCallbacks(this, x, y);
+    TileAt(x, y);
     if (input->held & 0x8000) velX += -0x20000;
     else if (input->held & 0x2000) velX += 0x20000;
     if (input->pressed & 0xF0) SetState((TickFn)&Finn::Jump);

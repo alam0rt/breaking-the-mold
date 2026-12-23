@@ -229,7 +229,6 @@ void Chunk::Tick() {
     if (baseScaleX <= 0x2000) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
-static inline s32 CamY() { return g_pGameState->camY; }
 static inline s16 Project(s16 v, s16 cam, s32 near, s32 half) { return cam + ((u32)((v - half - cam) * near) >> 16) + half; }
 static inline s32 Scaled(s16 d, s32 near, s32 half) { return ((d * near) >> 16) + half; }
 SignTop::SignTop(u32 sprite, u32 depth, s16 px, s16 py, u8 spin) : Entity(sprite, 2000, px, py, 0) {
@@ -251,8 +250,8 @@ void SignTop::Tick() {
     x = g_pGameState->CamX() + Scaled(dx, nearness, 160);
     if (spins) rotation = (dx << 2) & 0xFFC;
     dy = at.y - 120;
-    dy -= CamY();
-    y = CamY() + Scaled(dy, nearness, 120);
+    dy -= g_pGameState->CamY();
+    y = g_pGameState->CamY() + Scaled(dy, nearness, 120);
     Update();
     if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }

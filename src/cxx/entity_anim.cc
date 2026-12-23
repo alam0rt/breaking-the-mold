@@ -2,9 +2,6 @@
 #include "game.hh"
 #include "events.hh"
 #include "screen.hh"
-extern "C" s32 FindOrderingTableSlotById(FrameRef *r, u32 id);
-extern "C" u16 GetSpriteFrameCount(FrameRef *r);
-extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 u8 Placed::IsOffScreen() {
     Rect r;
@@ -42,8 +39,8 @@ void Entity::ApplyChanges() {
             sprite.Load(spriteId);
             frameCount = sprite.count;
         } else {
-            FindOrderingTableSlotById(&frames, spriteId);
-            frameCount = GetSpriteFrameCount(&frames);
+            frames.Set(spriteId);
+            frameCount = frames.Count();
         }
         paletteChanged = 1;
     }
@@ -103,7 +100,7 @@ void Entity::StepAnimation() {
 void Entity::LoadFrame() {
     Frame *f;
     if (!sharedPixels) f = sprite.frames + (u16)frame;
-    else f = GetSpriteFrameDataByIndex(&frames, frame);
+    else f = frames.FrameAt(frame);
     animFrame = f->duration;
     if (halfRate) animFrame *= 2;
     box = f->box;
@@ -125,7 +122,6 @@ void Entity::LoadFrame() {
     }
 }
 
-extern "C" void SetupSpriteFromFrame(FrameRef *f, SpriteContext *ctx, u16 frame);
 extern "C" void memset_entrypoint(void *p, s32 size, s32 v);
 
 /* Places the sprite on screen and keeps its pixels up to date. After showing
@@ -162,7 +158,7 @@ void Entity::Place() {
     if (sharedPixels) {
         if (!changed) return;
         if (!drawAlways && IsOffScreen()) return;
-        SetupSpriteFromFrame(&frames, ctx, frame);
+        frames.ShowOn(ctx, frame);
         if (useBlend) { u8 b = ((u8 *)frames.data)[0x14]; ctx->seeThrough = b; }
         changed = 0;
         paletteChanged = 0;

@@ -90,23 +90,23 @@ void Player::WalkMove() {
     x = fx >> 16;
     xf = fx;
     if (carryX < 0) step = -1;
-    t0 = EntityApplyMovementCallbacks(this, x + step, y - 0xF);
-    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
-    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
-    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    t0 = TileAt(x + step, y - 0xF);
+    t1 = TileAt(x + step, y - 0x10);
+    t2 = TileAt(x + step, y - 0x20);
+    t3 = TileAt(x + step, y - 0x30);
     if (Lethal(&t0)) { HitTile(t0); return; }
     if (Lethal(&t1)) { HitTile(t1); return; }
     if (Lethal(&t2)) { HitTile(t2); return; }
     if (Lethal(&t3)) { HitTile(t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (carryX < 0) x = SnapUpX(x + step);
-        else x = SnapLeft(this, x + step) - 1;
+        else x = SnapLeft(x + step) - 1;
         xf = 0;
         return;
     }
-    t4 = EntityApplyMovementCallbacks(this, x, y - 7);
+    t4 = TileAt(x, y - 7);
     if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
-    t4 = EntityApplyMovementCallbacks(this, x, y + 2);
+    t4 = TileAt(x, y + 2);
     if (Lethal(&t4)) { HitTile(t4); return; }
     if (IsSolid(t4)) y = GroundY(t4, x, y + 2);
 }
@@ -115,32 +115,32 @@ void Player::WallMove() {
     s16 step = 1;
     x += push;
     if (push < 0) step = -1;
-    t0 = EntityApplyMovementCallbacks(this, x + step, y - 0xF);
-    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
-    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
-    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    t0 = TileAt(x + step, y - 0xF);
+    t1 = TileAt(x + step, y - 0x10);
+    t2 = TileAt(x + step, y - 0x20);
+    t3 = TileAt(x + step, y - 0x30);
     if (Lethal(&t0)) { HitTile(t0); return; }
     if (Lethal(&t1)) { HitTile(t1); return; }
     if (Lethal(&t2)) { HitTile(t2); return; }
     if (Lethal(&t3)) { HitTile(t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (push < 0) x = SnapUpX(x + step);
-        else x = SnapLeft(this, x + step) - 1;
+        else x = SnapLeft(x + step) - 1;
         xf = 0;
-        if (EntityApplyMovementCallbacks(this, x, y) == 0x53) { SetState((TickFn)&Player::Elevator); return; }
+        if (TileAt(x, y) == 0x53) { SetState((TickFn)&Player::Elevator); return; }
     } else carryX = push << 16;
-    t4 = EntityApplyMovementCallbacks(this, x, y - 7);
+    t4 = TileAt(x, y - 7);
     if (t4 == 0x53) { SetState((TickFn)&Player::Elevator); return; }
     if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
-    t4 = EntityApplyMovementCallbacks(this, x, y + 2);
+    t4 = TileAt(x, y + 2);
     if (Lethal(&t4)) { HitTile(t4); return; }
     if (IsSolid(t4)) { y = GroundY(t4, x, y + 2); return; }
     if (t4 == 0) {
-        t4 = EntityApplyMovementCallbacks(this, x, y + 0x10);
+        t4 = TileAt(x, y + 0x10);
         if (IsSolid(t4)) { y = GroundY(t4, x, y + 0x10); return; }
         s16 d = 0xC;
         if (flipX) d = -0xC;
-        t4 = EntityApplyMovementCallbacks(this, x + d, y + 2);
+        t4 = TileAt(x + d, y + 2);
         if (t4 == 0) SetState((TickFn)&Player::Fall);
     }
 }
@@ -159,17 +159,17 @@ void Player::GroundMove() {
     s16 step;
     step = 2; if (dx == 0) step = 0;
     else if (dx < 0) step = -2;
-    t0 = EntityApplyMovementCallbacks(this, x + step, y - 0xF);
-    t1 = EntityApplyMovementCallbacks(this, x + step, y - 0x10);
-    t2 = EntityApplyMovementCallbacks(this, x + step, y - 0x20);
-    t3 = EntityApplyMovementCallbacks(this, x + step, y - 0x30);
+    t0 = TileAt(x + step, y - 0xF);
+    t1 = TileAt(x + step, y - 0x10);
+    t2 = TileAt(x + step, y - 0x20);
+    t3 = TileAt(x + step, y - 0x30);
     if (Lethal(&t0)) { HitTile(t0); return; }
     if (Lethal(&t1)) { HitTile(t1); return; }
     if (Lethal(&t2)) { HitTile(t2); return; }
     if (Lethal(&t3)) { HitTile(t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (dx < 0) x = SnapUpX(x + step);
-        else if (dx > 0) x = SnapLeft(this, x + step) - 1;
+        else if (dx > 0) x = SnapLeft(x + step) - 1;
         xf = 0;
         if (!isShooting && state != (TickFn)&Player::PushWall && state != (TickFn)&Player::PushWallRelease && !(u8)CanMove(flipX)) {
             SetState((TickFn)&Player::PushWall);
@@ -177,20 +177,19 @@ void Player::GroundMove() {
         }
     } else if (dx < 0) carryX = (push << 16) - stepX;
     else carryX = stepX + (push << 16);
-    t4 = EntityApplyMovementCallbacks(this, x, y - 7);
+    t4 = TileAt(x, y - 7);
     if (t4 == 0x53) { SetState((TickFn)&Player::Elevator); return; }
     if (IsSolid(t4)) { y = GroundY(t4, x, y - 7); return; }
-    t4 = EntityApplyMovementCallbacks(this, x, y + 2);
+    t4 = TileAt(x, y + 2);
     if (Lethal(&t4)) { HitTile(t4); return; }
     if (IsSolid(t4)) { y = GroundY(t4, x, y + 2); return; }
     if (t4 == 0) {
-        t4 = EntityApplyMovementCallbacks(this, x, y + 0x10);
+        t4 = TileAt(x, y + 0x10);
         if (IsSolid(t4)) y = GroundY(t4, x, y + 0x10);
         else SetState((TickFn)&Player::Fall);
     }
 }
 
-static inline s16 SnapUp(Entity *e, s16 y) { return Unscale(e->ToWorldY(y) | 0xF, e->scaleY); }
 void Player::AirMove() {
     u8 t0, t1, t2, t3;
     u8 landed = 0;
@@ -213,18 +212,18 @@ void Player::AirMove() {
     if (drifting) fx += push << 16;
     x = fx >> 16;
     xf = fx;
-    t0 = EntityApplyMovementCallbacks(this, x, y);
+    t0 = TileAt(x, y);
     if (Lethal(&t0)) { HitTile(t0); return; }
-    t1 = EntityApplyMovementCallbacks(this, x, y - 0x10);
+    t1 = TileAt(x, y - 0x10);
     if (Lethal(&t1)) { HitTile(t1); return; }
-    t2 = EntityApplyMovementCallbacks(this, x, y - 0x20);
+    t2 = TileAt(x, y - 0x20);
     if (Lethal(&t2)) { HitTile(t2); return; }
-    t3 = EntityApplyMovementCallbacks(this, x, y - 0x30);
+    t3 = TileAt(x, y - 0x30);
     if (Lethal(&t3)) { HitTile(t3); return; }
     if (t0 == 0x65 || t1 == 0x65 || t2 == 0x65 || t3 == 0x65) {
         if (carryX > 0) {
             carryX = 0;
-            x = SnapLeft(this, x) - 1;
+            x = SnapLeft(x) - 1;
             xf = 0;
         } else if (carryX < 0) {
             carryX = 0;
@@ -248,9 +247,9 @@ void Player::AirMove() {
     y = fy >> 16;
     yf = fy;
     if (velY < 0) {
-        u8 head = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        u8 head = TileAt(x, y - 0x40);
         if (Lethal(&head)) {
-            y = SnapUp(this, y - 0x40) + 0x40;
+            y = SnapUp(y - 0x40) + 0x40;
             HitTile(head);
         } else if (head == 0x65) {
             velY = 0;
@@ -259,13 +258,13 @@ void Player::AirMove() {
             jumpHold = 0;
             altSpeed = 0;
             Play(FX_KLAY_HIT_HEAD);
-            y = SnapUp(this, y - 0x40) + 0x40;
+            y = SnapUp(y - 0x40) + 0x40;
             SetState((TickFn)&Player::Fall);
         }
     } else if (velY > 0) {
         s16 d = 0xC;
         if (flipX) d = -0xC;
-        u8 t = EntityApplyMovementCallbacks(this, x, y);
+        u8 t = TileAt(x, y);
         u8 lethal = Lethal(&t);
         if (t == 0x5B || y > Unscale(g_pGameState->levelBottom, scaleY)) {
             if (!phartHeadTimer) SetState((TickFn)&Player::StartDying);
@@ -276,9 +275,9 @@ void Player::AirMove() {
             y = SnapY(y) - 1;
             HitTile(t);
         } else if (t == 0x7D) {
-            t = EntityApplyMovementCallbacks(this, x, y - 0x40);
+            t = TileAt(x, y - 0x40);
             if (t == 0x7D) {
-                x = SnapLeft(this, x) + 8;
+                x = SnapLeft(x) + 8;
                 SetState((TickFn)&Player::GrabPole);
             }
         } else {
@@ -292,7 +291,7 @@ void Player::AirMove() {
                     landed = 1;
                     y = GroundY(t, x, y);
                 } else {
-                    u8 above = EntityApplyMovementCallbacks(this, x, y - 8);
+                    u8 above = TileAt(x, y - 8);
                     s32 on = IsSolid(above) && NearGround(above, x, y - 8, y);
                     if (on) {
                         y = GroundY(above, x, y - 8);
@@ -301,10 +300,10 @@ void Player::AirMove() {
                 }
             }
             if (!landed) {
-                t = EntityApplyMovementCallbacks(this, x + d, SnapY(y) - 1);
+                t = TileAt(x + d, SnapY(y) - 1);
                 Lethal(&t);
                 if (t != 0x65) {
-                    t = EntityApplyMovementCallbacks(this, x + d, y);
+                    t = TileAt(x + d, y);
                     lethal = Lethal(&t);
                     if (lethal) {
                         y = SnapY(y) - 1;
@@ -320,7 +319,7 @@ void Player::AirMove() {
                             y = GroundY(t, x + d, y);
                             landed = 1;
                         } else {
-                            s32 above = EntityApplyMovementCallbacks(this, x + d, y - 8);
+                            s32 above = TileAt(x + d, y - 8);
                             s32 on = IsSolid(above) && NearGround(above, x + d, y - 8, y);
                             if (on) {
                                 x += d;
@@ -332,19 +331,19 @@ void Player::AirMove() {
                 }
             }
             if (!landed && !caught) {
-                t = EntityApplyMovementCallbacks(this, x + 0x10, y);
+                t = TileAt(x + 0x10, y);
                 if (t == 0x7D) {
-                    t = EntityApplyMovementCallbacks(this, x + 0x10, y - 0x40);
+                    t = TileAt(x + 0x10, y - 0x40);
                     if (t == 0x7D) {
-                        x = SnapLeft(this, x + 0x10) + 8;
+                        x = SnapLeft(x + 0x10) + 8;
                         SetState((TickFn)&Player::GrabPole);
                     }
                 } else {
-                    t = EntityApplyMovementCallbacks(this, x - 0x10, y);
+                    t = TileAt(x - 0x10, y);
                     if (t == 0x7D) {
-                        t = EntityApplyMovementCallbacks(this, x - 0x10, y - 0x40);
+                        t = TileAt(x - 0x10, y - 0x40);
                         if (t == 0x7D) {
-                            x = SnapLeft(this, x - 0x10) + 8;
+                            x = SnapLeft(x - 0x10) + 8;
                             SetState((TickFn)&Player::GrabPole);
                         }
                     }
@@ -408,9 +407,9 @@ void Player::AirMove() {
     } else if (velY > 0) {
         s16 d = 0x10;
         if (flipX) d = -0x10;
-        u8 mid = EntityApplyMovementCallbacks(this, x + d, y);
-        u8 low = EntityApplyMovementCallbacks(this, x + d, y + 0x10);
-        u8 high = EntityApplyMovementCallbacks(this, x + d, y - 0xF);
+        u8 mid = TileAt(x + d, y);
+        u8 low = TileAt(x + d, y + 0x10);
+        u8 high = TileAt(x + d, y - 0xF);
         s32 edge = ((IsSolid(low) || low == 0x65) && !(IsSolid(mid) || mid == 0x65)) || ((IsSolid(mid) || mid == 0x65) && !(IsSolid(high) || high == 0x65));
         if (edge) g_pGameState->bouncing = 0;
     }

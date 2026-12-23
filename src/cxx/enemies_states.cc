@@ -70,11 +70,6 @@ Enemy::Enemy(u32 image, s16 px, s16 py) : Entity(image, 0x3CA, px, py, 0) { Setu
 Enemy::Enemy(u32 *images, s16 px, s16 py) : Entity(images, 0x3CA, px, py) { Setup(0); }
 Enemy::~Enemy() { }
 
-extern "C" void WalkerState_Idle(Walker *e);
-extern "C" void WalkerState_IdleBlink(Walker *e);
-extern "C" void WalkerState_IdleBob(Walker *e);
-extern "C" void WalkerState_IdleAlt(Walker *e);
-extern "C" void WalkerState_Run(Walker *e);
 
 void Enemy::TimerTick() {
     if (timer && --timer == 0) ProcessQueue();
@@ -93,9 +88,9 @@ void Walker::SparkleTimerTick() {
 }
 void Walker::IdleTick() {
     if (wait && --wait == 0) {
-        if (canLook && (rand() & 1)) WalkerState_IdleAlt(this);
-        else if (rand() & 1) WalkerState_IdleBlink(this);
-        else WalkerState_IdleBob(this);
+        if (canLook && (rand() & 1)) Look();
+        else if (rand() & 1) Blink();
+        else Bob();
     }
     if (timer && --timer == 0) ProcessQueue();
     SparkleTick();
@@ -109,7 +104,7 @@ s32 Walker::OnBlinkEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = TakeEvent(ev, from);
     if (ev == EV_ANIM_END) {
         wait = (rand() & 0xF) + 8;
-        WalkerState_Idle(this);
+        Idle();
     }
     return result;
 }
@@ -121,61 +116,61 @@ void Walker::Follow() {
             waitOneLoop = 0;
         }
     } else MovePath();
-    u8 tile = EntityApplyMovementCallbacks(this, x, y - 7);
+    u8 tile = TileAt(x, y - 7);
     if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y - 7);
     else {
-        tile = EntityApplyMovementCallbacks(this, x, y + 2);
+        tile = TileAt(x, y + 2);
         if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
     }
 }
-extern "C" void EntityStartWalkWithTimer0x2d(Walker *e) {
-    e->wait = (rand() & 0xF) + 4;
-    e->timer = 45;
-    WalkerState_Idle(e);
+void Walker::IdleLong() {
+    wait = (rand() & 0xF) + 4;
+    timer = 45;
+    Idle();
 }
-extern "C" void EntityStartWalkWithTimer10(Walker *e) {
-    e->wait = (rand() & 0xF) + 4;
-    e->timer = 10;
-    WalkerState_Idle(e);
+void Walker::IdleShort() {
+    wait = (rand() & 0xF) + 4;
+    timer = 10;
+    Idle();
 }
-extern "C" void WalkerState_Idle(Walker *e) {
-    e->SetRender(0);
-    e->SetTick((TickFn)&Walker::IdleTick);
-    e->SetEvent((EventFn)&Walker::OnEvent);
-    e->SetSprite(e->images[1], 1);
+void Walker::Idle() {
+    SetRender(0);
+    SetTick((TickFn)&Walker::IdleTick);
+    SetEvent((EventFn)&Walker::OnEvent);
+    SetSprite(images[1], 1);
 }
-extern "C" void WalkerState_IdleBlink(Walker *e) {
-    e->SetRender(0);
-    e->SetTick((TickFn)&Walker::SparkleTimerTick);
-    e->SetEvent((EventFn)&Walker::OnBlinkEvent);
-    e->SetSprite(e->images[3], 1);
+void Walker::Blink() {
+    SetRender(0);
+    SetTick((TickFn)&Walker::SparkleTimerTick);
+    SetEvent((EventFn)&Walker::OnBlinkEvent);
+    SetSprite(images[3], 1);
 }
-extern "C" void WalkerState_IdleAlt(Walker *e) {
-    e->steps = 3;
-    e->SetRender(0);
-    e->SetTick((TickFn)&Walker::SparkleTimerTick);
-    e->SetEvent((EventFn)&Walker::OnLookEvent);
-    e->SetSprite(e->images[5], 1);
-    LOOP_BETWEEN_MARKS(e, 0x02421405);
+void Walker::Look() {
+    steps = 3;
+    SetRender(0);
+    SetTick((TickFn)&Walker::SparkleTimerTick);
+    SetEvent((EventFn)&Walker::OnLookEvent);
+    SetSprite(images[5], 1);
+    LOOP_BETWEEN_MARKS(this, 0x02421405);
 }
-extern "C" void WalkerState_Turn(Walker *e) {
-    e->SetFlipX(2);
-    e->SetRender((TickFn)&Walker::MovePath);
-    e->SetTick((TickFn)&Walker::SparkleTick);
-    e->SetEvent((EventFn)&Walker::OnTurnEvent);
-    e->SetSprite(e->images[2], 1);
-    e->SetFrame(2);
+void Walker::Turn() {
+    SetFlipX(2);
+    SetRender((TickFn)&Walker::MovePath);
+    SetTick((TickFn)&Walker::SparkleTick);
+    SetEvent((EventFn)&Walker::OnTurnEvent);
+    SetSprite(images[2], 1);
+    SetFrame(2);
 }
-extern "C" void WalkerState_RunDelay3(Walker *e) { e->steps = 3; WalkerState_Run(e); }
-extern "C" void WalkerState_RunDelay2(Walker *e) { e->steps = 2; WalkerState_Run(e); }
-extern "C" void WalkerState_RunDelay1(Walker *e) { e->steps = 1; WalkerState_Run(e); }
-extern "C" void WalkerState_Run(Walker *e) {
-    e->waitOneLoop = 1;
-    e->SetRender((TickFn)&Walker::Follow);
-    e->SetTick((TickFn)&Walker::SparkleTick);
-    e->SetEvent((EventFn)&Walker::OnRunEvent);
-    e->SetSprite(e->images[0], 1);
-    LOOP_BETWEEN_MARKS(e, 0x02421405);
+void Walker::Run3() { steps = 3; Run(); }
+void Walker::Run2() { steps = 2; Run(); }
+void Walker::Run1() { steps = 1; Run(); }
+void Walker::Run() {
+    waitOneLoop = 1;
+    SetRender((TickFn)&Walker::Follow);
+    SetTick((TickFn)&Walker::SparkleTick);
+    SetEvent((EventFn)&Walker::OnRunEvent);
+    SetSprite(images[0], 1);
+    LOOP_BETWEEN_MARKS(this, 0x02421405);
 }
 void Walker::WalkA() { StartSequence(walkSequenceA, 4); }
 void Walker::WalkB() { StartSequence(walkSequenceB, 4); }
@@ -329,7 +324,7 @@ void HoleMonkey::Fall() {
     }
     u8 landed = 0;
     if (y > before) {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y);
+        u8 tile = TileAt(x, y);
         if (tile == 0x65) {
             y = ((ToWorldY(y) & ~0xF) << 16) / scaleY - 1;
             landed = 1;
@@ -374,29 +369,29 @@ void HoleMonkey::Land() {
     SetQueued((TickFn)&HoleMonkey::Idle);
 }
 
-extern "C" void ShootMonkeyState_IdleHigh30(SnoBlo *e) {
-    e->timer = 30;
-    e->SetTick((TickFn)&SnoBlo::TimerTick);
-    e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
+void SnoBlo::WaitHigh30() {
+    timer = 30;
+    SetTick((TickFn)&SnoBlo::TimerTick);
+    SetEvent((EventFn)&SnoBlo::OnEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
-extern "C" void ShootMonkeyState_IdleLow30(SnoBlo *e) {
-    e->timer = 30;
-    e->SetTick((TickFn)&SnoBlo::TimerTick);
-    e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
+void SnoBlo::WaitLow30() {
+    timer = 30;
+    SetTick((TickFn)&SnoBlo::TimerTick);
+    SetEvent((EventFn)&SnoBlo::OnEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
-extern "C" void ShootMonkeyState_IdleHigh60(SnoBlo *e) {
-    e->timer = 60;
-    e->SetTick((TickFn)&SnoBlo::TimerTick);
-    e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
+void SnoBlo::WaitHigh60() {
+    timer = 60;
+    SetTick((TickFn)&SnoBlo::TimerTick);
+    SetEvent((EventFn)&SnoBlo::OnEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, 1);
 }
-extern "C" void ShootMonkeyState_IdleLow60(SnoBlo *e) {
-    e->timer = 60;
-    e->SetTick((TickFn)&SnoBlo::TimerTick);
-    e->SetEvent((EventFn)&SnoBlo::OnEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
+void SnoBlo::WaitLow60() {
+    timer = 60;
+    SetTick((TickFn)&SnoBlo::TimerTick);
+    SetEvent((EventFn)&SnoBlo::OnEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, 1);
 }
 void SnoBlo::ShootHigh() {
     height = 47;
@@ -410,15 +405,15 @@ void SnoBlo::ShootLow() {
     SetEvent((EventFn)&SnoBlo::OnShootEvent);
     SetSprite(SPR_SKULL_NORM_SHOOT_LOW_1, 1);
 }
-extern "C" void ShootMonkeyState_Raise(SnoBlo *e) {
-    e->SetTick((TickFn)&SnoBlo::Tick);
-    e->SetEvent((EventFn)&SnoBlo::OnEndEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_LOW_RAISE, 1);
+void SnoBlo::Raise() {
+    SetTick((TickFn)&SnoBlo::Tick);
+    SetEvent((EventFn)&SnoBlo::OnEndEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_LOW_RAISE, 1);
 }
-extern "C" void ShootMonkeyState_Lower(SnoBlo *e) {
-    e->SetTick((TickFn)&SnoBlo::Tick);
-    e->SetEvent((EventFn)&SnoBlo::OnEndEvent);
-    e->SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
+void SnoBlo::Lower() {
+    SetTick((TickFn)&SnoBlo::Tick);
+    SetEvent((EventFn)&SnoBlo::OnEndEvent);
+    SetSprite(SPR_SKULL_NORM_SHOOT_HIGH_LOWER, 1);
 }
 
 void SnoBlo::ShootA() { StartSequence(shootSequenceA, 3); }
@@ -479,23 +474,22 @@ void PokeMonkey::Poke() {
     if (rand() & 1) SetQueued((TickFn)&PokeMonkey::Look);
     else SetQueued((TickFn)&PokeMonkey::Idle);
 }
-extern "C" void CollectibleFrameConditionalTick(PokeMonkey *e) {
-    if (g_pGameState->frame % 152 == e->phase) {
-        e->SetLastFrame(-1);
-        e->SetLoopFrame(0);
-        e->SetFrame(0);
-        e->SetTick((TickFn)&PokeMonkey::Tick);
+void PokeMonkey::StartTick() {
+    if (g_pGameState->frame % 152 == phase) {
+        SetLastFrame(-1);
+        SetLoopFrame(0);
+        SetFrame(0);
+        SetTick((TickFn)&PokeMonkey::Tick);
     }
-    e->Tick();
+    Tick();
 }
 
-extern "C" void EatMonkeyState_IdleEat(EatMonkey *e);
 void EatMonkey::WaitTick() {
     if (wait && --wait == 0) ProcessQueue();
     EatTick();
 }
 void EatMonkey::Pick() {
-    if (rand() & 1) EatMonkeyState_IdleEat(this);
+    if (rand() & 1) Eat();
     else Idle();
 }
 void EatMonkey::Idle() {
@@ -518,15 +512,15 @@ void EatMonkey::Run() {
     SetOnExit((TickFn)&EatMonkey::Turn);
 }
 void EatMonkey::Turn() { SetFlipX(2); }
-extern "C" void EatMonkeyState_IdleEat(EatMonkey *e) {
-    e->left = (rand() & 3) + 2;
-    e->SetTick((TickFn)&EatMonkey::EatTick);
-    e->SetEvent((EventFn)&EatMonkey::OnEatEvent);
-    e->SetSprite(SPR_SKULL_NORM_IDLE_EAT_03, 1);
-    e->SetRender(0);
-    LOOP_BETWEEN_MARKS(e, 0x02421405);
-    if (e->laps) e->SetQueued((TickFn)&EatMonkey::Run);
-    else e->SetQueued((TickFn)&EatMonkey::Pick);
+void EatMonkey::Eat() {
+    left = (rand() & 3) + 2;
+    SetTick((TickFn)&EatMonkey::EatTick);
+    SetEvent((EventFn)&EatMonkey::OnEatEvent);
+    SetSprite(SPR_SKULL_NORM_IDLE_EAT_03, 1);
+    SetRender(0);
+    LOOP_BETWEEN_MARKS(this, 0x02421405);
+    if (laps) SetQueued((TickFn)&EatMonkey::Run);
+    else SetQueued((TickFn)&EatMonkey::Pick);
 }
 
 ThrownBall::ThrownBall(s16 px, s16 py) : Entity(SPR_OBJECT_BALL_COLLECT_ONE, 0x3DE, px, py, 1) {

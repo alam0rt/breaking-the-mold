@@ -47,10 +47,6 @@ void PopSPUUploadBlock();
 void StopAllSPUVoices();
 void StopCDStreaming();
 void FreeAllLayerRenderSlots(void *slots);
-void AddPreInitEntitiesToList(GameState *gs);
-void LoadEntitiesFromAsset501(GameState *gs);
-void RemapEntityTypesForLevel(GameState *gs);
-void EntityTickLoopWithCamera(GameState *gs);
 }
 
 static inline void UploadSounds(LevelData *level) {
@@ -191,9 +187,9 @@ u8 GameState::LoadLevel(u8 stage) {
     LoadStart();
     LoadBackColour();
     LoadSecondColour();
-    AddPreInitEntitiesToList(this);
+    AddPalettes();
     LoadTileKinds();
-    LoadEntitiesFromAsset501(this);
+    LoadObjects();
     MakeMovingTiles();
     MakeLayers();
     return skipped;
@@ -251,7 +247,7 @@ u8 GameState::StartLevel(u8 stage) {
     pathCount = this->level.PathCount();
     ForgetShownPaths();
     SetTick((TickFn)&GameState::Tick);
-    RemapEntityTypesForLevel(this);
+    RenumberObjects();
     makers = (MakeFn *)D_8009D5F8;
     makerCount = 121;
     StartCDAudioForLevel(this->level.Level(), this->level.Stage());
@@ -432,6 +428,6 @@ void GameState::Tick() {
         MakePathEntities();
         MakeNearObjects();
     }
-    if (!frozen) EntityTickLoopWithCamera(this);
+    if (!frozen) TickAll();
     if (!paused && playerDead && !deathShown) Clear();
 }

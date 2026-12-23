@@ -286,7 +286,7 @@ void Entity::MoveByStep() {
 void Player::PoleMove() {
     MoveByStep();
     if (stepY < 0) {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        u8 tile = TileAt(x, y - 0x40);
         if (Lethal(&tile)) {
             DropPoleFront();
             HitTile(tile);
@@ -296,7 +296,7 @@ void Player::PoleMove() {
             SetState(P(PoleStop));
         }
     } else {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y);
+        u8 tile = TileAt(x, y);
         if (Lethal(&tile)) {
             DropPoleFront();
             HitTile(tile);
@@ -305,7 +305,7 @@ void Player::PoleMove() {
 }
 void Player::ElevatorMove() {
     s32 fy = (y << 16) + yf;
-    if (EntityApplyMovementCallbacks(this, x, y) == 0x53) {
+    if (TileAt(x, y) == 0x53) {
         velY -= 0x5000;
         if (velY < -0x80000) velY = -0x80000;
     } else SetState(P(Fall));
@@ -657,7 +657,6 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
 }
 
 Halo::~Halo() { FreeFromHeap(g_pBlbHeapBase, star, 0, 0); }
-static inline s32 CamY() { return g_pGameState->camY; }
 void Halo::Follow() {
     scale = owner->scaleX;
     x = owner->x;
@@ -669,10 +668,10 @@ void Halo::Follow() {
 void Halo::Place() {
     if (scale == 0x10000) {
         star->drawX = x - g_pGameState->CamX();
-        star->drawY = y - CamY();
+        star->drawY = y - g_pGameState->CamY();
     } else {
         star->drawX = ((x * scale) >> 16) - g_pGameState->CamX();
-        star->drawY = ((y * scale) >> 16) - CamY();
+        star->drawY = ((y * scale) >> 16) - g_pGameState->CamY();
     }
     star->moving = 1;
 }

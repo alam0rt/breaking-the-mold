@@ -16,9 +16,6 @@ void Entity::SetState(TickFn fn) {
 }
 
 /* Declared u8 in game.hh; the original returns the attribute unmasked. */
-extern "C" {
-s32 TileAttributeAt(Entity *e, s16 x, s16 y) asm("EntityApplyMovementCallbacks");
-s32 TileAttributeAt(Entity *e, s16 x, s16 y) {
-    return g_pGameState->TileAt(e->ToWorldX(x), e->ToWorldY(y));
-}
+u8 Entity::TileAt(s16 x, s16 y) {
+    return g_pGameState->TileAt(ToWorldX(x), ToWorldY(y));
 }

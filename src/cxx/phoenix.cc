@@ -40,7 +40,7 @@ void Phoenix::Tick() {
         turning = rand() & 7;
         wander = (rand() & 0x1F) + 0x20;
     }
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (!target && IsOffScreen()) g_pGameState->Send(EV_REMOVE, 0, this);
     Entity *hit = (Entity *)HitBox(4, EV_SHOT, 0);
     if (hit && hit == target) g_pGameState->Send(EV_REMOVE, 0, this);

@@ -370,11 +370,11 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
 }
 
 /* A piece in the player's own colour. */
-#define SHED(sprite, motion) \
-    piece = new Debris(sprite, x, y - 0x32, scaleX motion); \
+/* Throws off a piece of the body. */
+#define SHED(debris) \
+    piece = new debris; \
     piece->ctx->SetColour(savedR, savedG, savedB); \
     g_pGameState->Add(piece)
-#define COMMA ,
 
 /* Klaymen dies: he bursts into pieces on cue. */
 s32 Player::OnDead(u16 ev, s32 arg, Entity *from) {
@@ -388,15 +388,15 @@ s32 Player::OnDead(u16 ev, s32 arg, Entity *from) {
         if (arg == FX_KLAY_DIE_EXPLODE) {
             g_pGameState->shake = 29;
             for (s16 i = 0; i < 2; i++) {
-                SHED(SPR_KLAY_EXPLODE_PIECE_01, );
-                SHED(SPR_KLAY_EXPLODE_PIECE_02, );
-                SHED(SPR_KLAY_EXPLODE_PIECE_03, );
+                SHED(Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x32, scaleX));
+                SHED(Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x32, scaleX));
+                SHED(Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x32, scaleX));
             }
-            SHED(SPR_KLAY_EXPLODE_HEAD, COMMA 0x8000 COMMA -0xD0000 COMMA 0x400);
+            SHED(Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, scaleX, 0x8000, -0xD0000, 0x400));
         } else if (arg == 0x080CA433) {
-            SHED(SPR_KLAY_EXPLODE_PIECE_01, );
-            SHED(SPR_KLAY_EXPLODE_PIECE_02, );
-            SHED(SPR_KLAY_EXPLODE_PIECE_03, );
+            SHED(Debris(SPR_KLAY_EXPLODE_PIECE_01, x, y - 0x32, scaleX));
+            SHED(Debris(SPR_KLAY_EXPLODE_PIECE_02, x, y - 0x32, scaleX));
+            SHED(Debris(SPR_KLAY_EXPLODE_PIECE_03, x, y - 0x32, scaleX));
             Point pos;
             pos.x = 0;
             pos.y = 0;

@@ -22,7 +22,6 @@ enum {
 };
 #define SOON(e) if (!((e)->animFlags & WHEN_SET)) (e)->animFlags |= 1
 
-extern "C" Frame *GetSpriteFrameDataByIndex(FrameRef *r, u16 i);
 
 /* game.hh declares these for their callers. */
 
@@ -112,7 +111,7 @@ s16 Entity::FindCue(s32 event) {
         goto next;
     } else {
         for (s16 i = 0; i < COUNT(this); i++)
-            if (GetSpriteFrameDataByIndex(&frames, i)->event == event) return i;
+            if (frames.FrameAt(i)->event == event) return i;
     }
     return -1;
 }
@@ -147,28 +146,28 @@ inline Entity::~Entity() {
 }
 HiddenActor::~HiddenActor() { }
 
-extern "C" s32 GetObjectField20(Layer *l) { return l->scrollX; }
-extern "C" void SetLayerReverseScrollY(Layer *l, u8 v) { l->fromBottom = v; }
-extern "C" void SetLayerReverseScrollX(Layer *l, u8 v) { l->fromRight = v; }
-extern "C" void SetLayerAutoScrollSpeedY(Layer *l, s16 v) { l->speedY = v; }
-extern "C" void SetLayerAutoScrollSpeedX(Layer *l, s16 v) { l->speedX = v; }
-extern "C" void SetLayerScrollFactorY(Layer *l, s32 v) { l->scrollY = v; }
-extern "C" void SetLayerScrollFactorX(Layer *l, s32 v) { l->scrollX = v; }
-extern "C" Drawable *GetLayerField1C(Layer *l) { return l->grid; }
-extern "C" void SetLayerReverseScrollY_80020124(Layer *l, u8 v) { l->fromBottom = v; }
-extern "C" void SetLayerReverseScrollX_8002012c(Layer *l, u8 v) { l->fromRight = v; }
-extern "C" void SetLayerAutoScrollSpeedY_80020134(Layer *l, s16 v) { l->speedY = v; }
-extern "C" void SetLayerAutoScrollSpeedX_8002013c(Layer *l, s16 v) { l->speedX = v; }
-extern "C" void SetLayerScrollFactorY_80020144(Layer *l, s32 v) { l->scrollY = v; }
-extern "C" void SetLayerScrollFactorX_8002014c(Layer *l, s32 v) { l->scrollX = v; }
-extern "C" Drawable *GetLayerField1C_80020154(Layer *l) { return l->grid; }
-extern "C" void SetLayerReverseScrollY_80020160(Layer *l, u8 v) { l->fromBottom = v; }
-extern "C" void SetLayerReverseScrollX_80020168(Layer *l, u8 v) { l->fromRight = v; }
-extern "C" void SetLayerAutoScrollSpeedY_80020170(Layer *l, s16 v) { l->speedY = v; }
-extern "C" void SetLayerAutoScrollSpeedX_80020178(Layer *l, s16 v) { l->speedX = v; }
-extern "C" void SetLayerScrollFactorY_80020180(Layer *l, s32 v) { l->scrollY = v; }
-extern "C" void SetLayerScrollFactorX_80020188(Layer *l, s32 v) { l->scrollX = v; }
-extern "C" Drawable *GetLayerField1C_80020190(Layer *l) { return l->grid; }
+u16 *AnimatedPalette::Shown() { return shown; }
+void SmallLayer::SetFromBottom(u8 v) { fromBottom = v; }
+void SmallLayer::SetFromRight(u8 v) { fromRight = v; }
+void SmallLayer::SetSpeedY(s16 v) { speedY = v; }
+void SmallLayer::SetSpeedX(s16 v) { speedX = v; }
+void SmallLayer::SetScrollY(s32 v) { scrollY = v; }
+void SmallLayer::SetScrollX(s32 v) { scrollX = v; }
+Drawable *SmallLayer::Grid() { return grid; }
+void MidLayer::SetFromBottom(u8 v) { fromBottom = v; }
+void MidLayer::SetFromRight(u8 v) { fromRight = v; }
+void MidLayer::SetSpeedY(s16 v) { speedY = v; }
+void MidLayer::SetSpeedX(s16 v) { speedX = v; }
+void MidLayer::SetScrollY(s32 v) { scrollY = v; }
+void MidLayer::SetScrollX(s32 v) { scrollX = v; }
+Drawable *MidLayer::Grid() { return grid; }
+void BigLayer::SetFromBottom(u8 v) { fromBottom = v; }
+void BigLayer::SetFromRight(u8 v) { fromRight = v; }
+void BigLayer::SetSpeedY(s16 v) { speedY = v; }
+void BigLayer::SetSpeedX(s16 v) { speedX = v; }
+void BigLayer::SetScrollY(s32 v) { scrollY = v; }
+void BigLayer::SetScrollX(s32 v) { scrollX = v; }
+Drawable *BigLayer::Grid() { return grid; }
 
 void *Entity::Pixels() { return pixels; }
 void Entity::SetUseBlend(u8 v) { useBlend = v; }

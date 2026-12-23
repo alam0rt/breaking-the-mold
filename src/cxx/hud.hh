@@ -20,8 +20,8 @@ struct HudItem : Entity {
     HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share);
     /* Slide in while the timer runs or the item is held, then back out. */
     void Slide() {
-        if ((timer || held) && !shown) EntitySetState(this, (TickFn)&HudItem::SlideIn);
-        else if (!timer && !held && shown) EntitySetState(this, (TickFn)&HudItem::SlideOut);
+        if ((timer || held) && !shown) SetState((TickFn)&HudItem::SlideIn);
+        else if (!timer && !held && shown) SetState((TickFn)&HudItem::SlideOut);
         if (timer && !held) timer--;
     }
     void Move() asm("PlatformInterpolatePosition");

@@ -85,21 +85,10 @@ extern "C" {
 extern Screen *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
 void FreeFromHeap(Screen *heap, void *p, s32 a, s32 b);
 s32 rand();
-void EntityUpdateCallback(Entity *e);
-void EntitySetState(Entity *e, TickFn fn);
-void EntitySetRenderFlags(Entity *e, s32 f);
-void SetAnimationTargetFrameIndex(Entity *e, s16 frame);
-u8 IsEntityOffScreen(Placed *e);
-u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y);
-void FreeVRAMSlot(Screen *heap, VramRect r);
 void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
-void SetAnimationLoopFrame(Entity *e, s32 cue);
-void SetAnimationSpriteCallback(Entity *e, s32 cue);
-void SetAnimationFrameCallback(Entity *e, s32 cue);
 s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
-u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *box);
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
 s32 DrawSync(s32 mode);
 s32 VSync(s32 mode);
@@ -301,7 +290,17 @@ struct SpriteRef {
     void StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("GetFrameMetadata");
     u8 Unpack(Unpacker *u, u16 rows) asm("DecodeRLESpriteChecked");
 };
-struct FrameRef { void *data; FrameRef(); FrameRef(u32 id); void Set(u32 id) asm("FindOrderingTableSlotById"); u8 IsSet() asm("SpriteSlotRefIsSet"); Point Size() asm("SpriteSlotRefGetSize"); };
+struct FrameRef {
+    void *data;
+    FrameRef();
+    FrameRef(u32 id);
+    void Set(u32 id) asm("FindOrderingTableSlotById");
+    u8 IsSet() asm("SpriteSlotRefIsSet");
+    Point Size() asm("SpriteSlotRefGetSize");
+    u16 Count() asm("GetSpriteFrameCount");
+    Frame *FrameAt(u16 n) asm("GetSpriteFrameDataByIndex");
+    void ShowOn(SpriteContext *s, u16 n) asm("SetupSpriteFromFrame");
+};
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; Unpacker *unpacker; TickFn *sequence; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
@@ -320,6 +319,8 @@ struct Entity : Placed {
     void ProcessQueue() asm("EntityProcessCallbackQueue");
     void StepSequence() asm("StepAnimationSequence");
     void SetQueued(TickFn f) { queued = f; }
+    /* The kind of tile at a point. */
+    u8 TileAt(s16 x, s16 y) asm("EntityApplyMovementCallbacks");
     void SetState(TickFn fn) asm("EntitySetState");
     void SetFrame(s16 frame) asm("SetAnimationFrameIndex");
     void SetFrameByCue(s32 event) asm("SetAnimationFrameCallback");
@@ -360,20 +361,20 @@ struct HiddenActor : Entity {
     HiddenActor();
     ~HiddenActor();
 };
+/* For Debris: a motion picked at random. */
+enum { RANDOM_MOTION = 0x7FFFFFFF };
+/* What the player does with which button; the options page has five layouts. */
 extern "C" { extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970"); }
 #include "events.hh"
+#include "pad.hh"
 #include "player.hh"
 static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
-static inline s32 SnapLeft(Entity *e, s16 x) { return (s16)(((e->ToWorldX(x) & ~0xF) << 16) / e->scaleX); }
 
 
 extern "C" {
-void AddEntityToSortedRenderList(GameState *gs, Entity *e);
-void SetAnimationFrameIndex(Entity *e, s16 frame);
 }
 
-/* A piece of debris. Leaving out the motion picks a random one. */
-enum { RANDOM_MOTION = 0x7FFFFFFF };
+/* A piece of debris. */
 struct Debris : Entity {
     u8 p100[0xC];
     Debris(u32 sprite, s16 x, s16 y, s32 scale, s32 vx = RANDOM_MOTION, s32 vy = RANDOM_MOTION, s32 gravity = RANDOM_MOTION);
@@ -410,7 +411,6 @@ struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
 extern "C" {
 void StopSPUVoice(s32 voice);
 extern u32 D_8009C288[], D_8009C9C4[];
-/* What the player does with which button; the options page has five layouts. */
 s32 csin(s32 a);
 s32 ccos(s32 a);
 }
@@ -534,6 +534,7 @@ struct World : EntityBase {
     void LoadSprites() asm("LoadLevelSpriteAssets");
     u8 SlopeHeight(u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
     s32 IsPlatformLevel() asm("IsNormalPlatformLevel");
+    void SetMakers(void *makers, u16 count) asm("SetGameStateEntityTypeTable");
 };
 /* The game on top of it. */
 struct GameState : World {
@@ -554,6 +555,7 @@ struct GameState : World {
     void Tick() asm("GameModeCallback");
     s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
     s32 CamX() { return camX; }
+    s32 CamY() { return camY; }
     u8 StageIndex() { return level.Stage(); }
     u8 IsOffScreen(void *area) asm("IsEntityOffScreen_EntityLoop");
     void SwitchMap(u16 layer, void *data, void *width) asm("GetEntitySpawnData");
@@ -622,6 +624,14 @@ struct GameState : World {
     void ShowLoadingPicture() asm("DisplayTransitionSprite");
     void MakeNearObjects() asm("SpawnOnScreenEntities");
     void LoadTiles() asm("LoadTileDataToVRAM");
+    void AddTickHere(EntityBase *e);        /* AddTicking, inline in level_lists.cc */
+    void SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) asm("SendMessageToPlayerVariant");
+    void TickAll() asm("EntityTickLoopWithCamera");
+    void ForgetDead() asm("CleanupDeadEntities");
+    void LoadObjects() asm("LoadEntitiesFromAsset501");
+    void AddPalettes() asm("AddPreInitEntitiesToList");
+    void RemoveHeadThings() asm("CleanupRespawnEntities");
+    void RenumberObjects() asm("RemapEntityTypesForLevel");
 };
 /* The camera position as this layer depth sees it. */
 inline s16 Placed::ScrollX() {

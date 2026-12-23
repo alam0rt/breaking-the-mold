@@ -21,9 +21,9 @@ struct TextBox : Entity {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
     s32 IsGone() {
         s32 gone = 0;
-        if ((g_pGameState->frame & 3) == phase && IsEntityOffScreen(this)) {
+        if ((g_pGameState->frame & 3) == phase && IsOffScreen()) {
             if (!spawn) gone = 1;
-            else if (IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) gone = 1;
+            else if (g_pGameState->IsOffScreen(spawn)) gone = 1;
         }
         return gone;
     }
@@ -37,6 +37,7 @@ struct FireBall : Entity {
     void WaitTick() asm("EntityTimedStateSwitchTick");
     void BurnTick() asm("EntityUpdateWithCollisionOffscreen");
     void DropFarAway() asm("CheckAndDisableChildEntityOffscreen");
+    void DropOffscreen() asm("CheckAndDisableChildEntityOffscreen");
 };
 /* Smokes, then blasts fire up a number of times, depending on its type. */
 struct FireVent : Entity {
@@ -53,6 +54,7 @@ struct FireVent : Entity {
     void Smoke() asm("EntityShowAndActivate");
     void Burn() asm("InitEntityWithTypeBasedTimer");
     void GoOut() asm("InitPlatformEntityState");
+    void DropOffscreen() asm("CheckAndDisableSpawnDataOffscreen");
 };
 /* Shoots out to one side; the first one sets off a second in front of it. */
 struct SideBlast : Entity {
@@ -65,6 +67,7 @@ struct SideBlast : Entity {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlatformEventHandlerSpawnEffect");
     void Burn() asm("PlatformShowAndActivate");
     void Hide() asm("PlatformHideAndDisable");
+    void DropOffscreen() asm("CheckAndDisableSpawnRefOffscreen");
 };
 /* Burns for 30 frames, then moves on to the right. */
 struct FireWall : Entity {
@@ -96,6 +99,7 @@ struct Bubble : Entity {
     void Burst() asm("BounceClay_DestroyingState");
     void Hide() asm("BounceClay_HiddenState");
     void Grow() asm("HazardActiveState");
+    void DropOffscreen() asm("EntityOffScreenChildCleanup");
 };
 
 /* The way in. Those of types 0x68 and 0x69 lead to bonus rooms and only open
@@ -146,6 +150,9 @@ struct SmallBird : Enemy {
     void Run() asm("SmallBirdState_Run");
     void WalkA() asm("StartAnimSequence13Frames");
     void WalkB() asm("StartAnimSequence7Frames");
+    void Run1() asm("SmallBirdState_RunDelay1");
+    void Run2() asm("SmallBirdState_RunDelay2");
+    void Run3() asm("SmallBirdState_RunDelay3");
 };
 struct FlyingBird : Enemy {
     Point home; Point *points; s32 voice; s16 count, along; /* 110, 114, 118, 11C, 11E */

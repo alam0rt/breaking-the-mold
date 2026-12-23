@@ -62,7 +62,6 @@
 #include "events.hh"
 #include "effects.hh"
 
-static inline s32 CamY() { return g_pGameState->camY; }
 
 s32 Particle::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END && !left) done = 1;
@@ -74,7 +73,7 @@ FrameDrift::~FrameDrift() { FreeFromHeap(g_pBlbHeapBase, effect, 0, 0); }
 void PasswordSign::Place() {
     Entity::Place();
     overlay->drawX = x - g_pGameState->CamX();
-    overlay->drawY = y - CamY();
+    overlay->drawY = y - g_pGameState->CamY();
 }
 s32 SignTop::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
@@ -139,6 +138,7 @@ struct Splash : OverlayShape {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("OverlayEntityCallback");
     Splash(u32 *sprites, Point pos, s16 z, u8 flag);
     ~Splash();
+    void RemoveWhenDone() asm("DispatchGsEventOnFlag34");
 };
 Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : OverlayShape(sprites, z, pos.x, pos.y, flag) {
     allocSize = 1100;
@@ -152,13 +152,13 @@ s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
     }
     return 0;
 }
-extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EV_REMOVE, (s32)e->strip, (Entity *)e); }
+void Splash::RemoveWhenDone() { if (done) g_pGameState->Send(EV_REMOVE, (s32)strip, (Entity *)this); }
 extern "C" void DebrisParticleTickCallback(Entity *e) {
     e->Update();
     if (e->IsOffY()) g_pGameState->Send(EV_REMOVE, 0, e);
 }
 
-extern "C" void EntityDespawnIfFlagSet(TileSet *e) { if (e->gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)e); }
+void TileSet::RemoveWhenDone() { if (gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this); }
 void Afterimage::Tick() { if (life && --life == 0) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this); }
 
 Ripple::Ripple(u8 size) : PlainObject(0x3CA) {
@@ -178,12 +178,12 @@ void SmokeRing::Tick() {
         ring->visible = 0;
     }
 }
-extern "C" void RippleEffectRenderCallback(SmokeRing *e) {
-    e->ring->drawX = e->at.x - g_pGameState->CamX();
-    e->ring->drawY = e->at.y - CamY();
-    e->ring->moving = 1;
+void SmokeRing::Show() {
+    ring->drawX = at.x - g_pGameState->CamX();
+    ring->drawY = at.y - g_pGameState->CamY();
+    ring->moving = 1;
 }
-extern "C" void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
+void SmokeRing::RemoveWhenDone() { if (done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this); }
 
 Beam::Beam() : PlainObject(3000) { }
 EnemaTrail::~EnemaTrail() {
@@ -197,12 +197,12 @@ void EnemaTrail::Tick() {
         done = 1;
     }
 }
-extern "C" void BeamEffectRenderCallback(EnemaTrail *e) {
-    e->beam->drawX = e->at.x - g_pGameState->CamX();
-    e->beam->drawY = e->at.y - CamY();
-    e->beam->angle = e->angle;
+void EnemaTrail::Show() {
+    beam->drawX = at.x - g_pGameState->CamX();
+    beam->drawY = at.y - g_pGameState->CamY();
+    beam->angle = angle;
 }
-extern "C" void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
+void EnemaTrail::RemoveWhenDone() { if (done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this); }
 
 EnemaFade::~EnemaFade() {
     g_pGameState->RemoveDrawing(shade);
@@ -219,7 +219,7 @@ void EnemaFade::Tick() {
         done = 1;
     }
 }
-extern "C" void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)e); }
+void EnemaFade::RemoveWhenDone() { if (done) g_pGameState->Send(EV_REMOVE, 1, (Entity *)this); }
 s32 EnemaFade::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ENEMA) done = 1;
     return 0;
@@ -253,16 +253,16 @@ Chunk::~Chunk() { }
 Shrapnel::~Shrapnel() { }
 Splash::~Splash() { }
 void Shade::SetColourTo(u8 r, u8 g, u8 b) { SetColour(r, g, b); }
-extern "C" void SetEffectByte58Value58(Ribbon *r, u8 on) { r->lit = on; }
-extern "C" void SetEntityHitboxHeight(Ribbon *r, s16 y) { r->backY = y; }
-extern "C" void SetEntityHitboxWidth(Ribbon *r, s16 x) { r->backX = x; }
-extern "C" void SetEffectByte58Value5D(Rope *r, u8 on) { r->lit = on; }
-extern "C" void SetEntityHitboxHeight_80038870(Rope *r, s16 y) { r->backY = y; }
-extern "C" void SetEntityHitboxWidth_80038878(Rope *r, s16 x) { r->backX = x; }
+void Ribbon::SetLit(u8 on) { lit = on; }
+void Ribbon::SetBackY(s16 y) { backY = y; }
+void Ribbon::SetBackX(s16 x) { backX = x; }
+void Rope::SetLit(u8 on) { lit = on; }
+void Rope::SetBackY(s16 y) { backY = y; }
+void Rope::SetBackX(s16 x) { backX = x; }
 void Star::SetMoving(u8 on) { moving = on; }
 void Star::Start() { size = 0x20; }
 SignTop::~SignTop() { }
-extern "C" void *GetEntityRenderMarker_800388F8(FrameDrift *e) { return e->effect; }
+void *FrameDrift::Effect() { return effect; }
 extern "C" void NopStub_80038968(void) { }
 extern "C" void NopStub_80038970(void) { }
 

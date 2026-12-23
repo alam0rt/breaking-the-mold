@@ -20,14 +20,15 @@ struct VRAMOverlay : PlainObject {
     ~VRAMOverlay();
     void Draw();
     u8 HitsKeyColour();
+    u8 IsKeyColour() asm("CheckVRAMSlotPixelColor");
 };
 #define VRAM_OVERLAY_CTOR VRAMOverlay::VRAMOverlay() : PlainObject(1999) { \
-    allocated = AllocateVRAMSlot(g_pBlbHeapBase, &vram, 2, 8, 16); \
+    allocated = g_pBlbHeapBase->TakeTexture(&vram, 2, 8, 16); \
     if (allocated) { \
         tpage = GetTPage(2, 0, VramX() & ~0x3F, VramY() & ~0xFF); \
         u = vram.x & 0x3F; \
         v = vram.y; \
     } \
 }
-#define VRAM_OVERLAY_DTOR VRAMOverlay::~VRAMOverlay() { if (allocated) FreeVRAMSlot(g_pBlbHeapBase, vram); }
+#define VRAM_OVERLAY_DTOR VRAMOverlay::~VRAMOverlay() { if (allocated) g_pBlbHeapBase->FreeTexture(vram); }
 #endif

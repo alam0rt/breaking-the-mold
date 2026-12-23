@@ -33,5 +33,5 @@ void TeleporterIn::LeaveTick() {
         NEXT_MODE = mode;
     }
     if (sign) sign->SetSize(baseScaleX);
-    EntityUpdateCallback(this);
+    Entity::Update();
 }

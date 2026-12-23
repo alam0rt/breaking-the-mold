@@ -21,7 +21,6 @@ void SpuSetCommonCDVolume(s16 left, s16 right);
 s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void ProcessCDStreamState();
 void PlayCDAudioTrack(s32 track, s32 channel);
-void CalculateStereoVolume(Volume *v, s32 volume, s32 pan);
 void SpuSetVoiceVolume(s32 voice, s16 left, s16 right);
 void SpuGetVoicePitch(s32 voice, u16 *pitch);
 void SpuSetVoicePitch(s32 voice, u16 pitch);
@@ -56,7 +55,7 @@ void StopAllSPUVoices() {
 void SetVoicePanning(s32 voice, s16 pan) {
     if ((u32)voice < 24) {
         Volume v;
-        CalculateStereoVolume(&v, sounds[voiceSounds[voice]].volume, pan);
+        v.Set(sounds[voiceSounds[voice]].volume, pan);
         SpuSetVoiceVolume(voice, v.left, v.right);
     }
 }

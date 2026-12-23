@@ -21,17 +21,17 @@ static inline s16 Snap(s32 v, s32 scale) {
 
 
 s32 Player::Headroom40() {
-    u8 t = EntityApplyMovementCallbacks(this, x, y - 0x40);
+    u8 t = TileAt(x, y - 0x40);
     IsLethal(&t);
     return t != 0x65;
 }
 s32 Player::Headroom41() {
-    u8 t = EntityApplyMovementCallbacks(this, x, y - 0x41);
+    u8 t = TileAt(x, y - 0x41);
     IsLethal(&t);
     return t == 0x7D;
 }
 s32 Player::OnPoleTile() {
-    u8 t = EntityApplyMovementCallbacks(this, x, y + 1);
+    u8 t = TileAt(x, y + 1);
     IsLethal(&t);
     return t == 0x7D;
 }

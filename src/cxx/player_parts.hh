@@ -25,7 +25,7 @@ struct PoleFront : Entity {
     PoleFront(Player *p);
     ~PoleFront();
     void Tick() asm("ClimbPoleTackOnTickCallback");
-    void ShowFrame(s16 f) { if (frame != f) SetAnimationFrameIndex(this, f); }
+    void ShowFrame(s16 f) { if (frame != f) SetFrame(f); }
     void SetGhost(u8 v) { ctx->ghost = v; }
 };
 /* The Yellow Bird, which flies behind the player's head until it is needed. */

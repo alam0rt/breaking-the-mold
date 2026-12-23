@@ -62,6 +62,7 @@ struct TileSet : Placed {
     void Tick() asm("CheckChildEntityOffscreenDespawn");
     TileSet(TileDef *d, s16 z, u8 onPath, s32 depth);
     ~TileSet();
+    void RemoveWhenDone() asm("EntityDespawnIfFlagSet");
 };
 
 /* Debris falls, growing until it nearly fills the screen and shrinking away. */
@@ -127,6 +128,7 @@ struct EnemaFade : EntityBase {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("HandleCollisionEvent0x1018");
     EnemaFade();
     ~EnemaFade();
+    void RemoveWhenDone() asm("FadeExpireEntityDespawnEvent");
 };
 
 /* A ring of light that spreads out; smaller things make coarser ones. */
@@ -143,6 +145,8 @@ struct SmokeRing : EntityBase {
     void Tick() asm("CountdownTimerTickCallback");
     SmokeRing(s16 px, s16 py, s16 unused, s32 scale);
     ~SmokeRing();
+    void RemoveWhenDone() asm("ExpiredEntityDespawnEvent");
+    void Show() asm("RippleEffectRenderCallback");
 };
 /* A cone of light. */
 struct Beam : PlainObject {
@@ -157,6 +161,8 @@ struct EnemaTrail : EntityBase {
     void Tick() asm("BeamEffectTickWithRotation");
     EnemaTrail(s16 px, s16 py, s16 turn, s16 speed, s16 time);
     ~EnemaTrail();
+    void RemoveWhenDone() asm("BeamEffectDespawnEvent");
+    void Show() asm("BeamEffectRenderCallback");
 };
 
 /* A turning star of eight points, drawn round the player and round halos. */
@@ -186,6 +192,7 @@ struct FrameDrift : EntityBase {
     void Tick() asm("RandomizedEntityBehaviorTick");
     FrameDrift();
     ~FrameDrift();
+    void *Effect() asm("GetEntityRenderMarker_800388F8");
 };
 
 /* Strips of quads between two rows of points, one of which can belong to a
@@ -197,6 +204,9 @@ struct Rope : SpriteContext {
     Rope(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 bits);
     void Draw() asm("RenderPathEntitySegments");
     virtual ~Rope();
+    void SetLit(u8 on) asm("SetEffectByte58Value5D");
+    void SetBackY(s16 y) asm("SetEntityHitboxHeight_80038870");
+    void SetBackX(s16 x) asm("SetEntityHitboxWidth_80038878");
 };
 struct Ribbon : SpriteContext {
     PolyGT4 *quads[2]; s16 backX, backY;    /* 3C, 44 */
@@ -204,6 +214,9 @@ struct Ribbon : SpriteContext {
     Ribbon(u8 far, s32 frontPath, s32 backPath, s16 depthKey, s16 w, s16 h, u8 bits);
     void Draw() asm("RenderRopeSegments");
     virtual ~Ribbon();
+    void SetLit(u8 on) asm("SetEffectByte58Value58");
+    void SetBackY(s16 y) asm("SetEntityHitboxHeight");
+    void SetBackX(s16 x) asm("SetEntityHitboxWidth");
 };
 /* Goes just behind a rope and draws everything queued up to there. */
 struct RopeBack : PlainObject { HEAP_DELETE RopeBack(s16 z); void Draw(); };

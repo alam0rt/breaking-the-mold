@@ -131,7 +131,7 @@ StepPlatform::StepPlatform(SpawnDef *s, u32 image, u8 push) : Platform(s, image,
     squash = 0;
 }
 void StepPlatform::DropTick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) {
         g_pGameState->Send(EV_REMOVE, 0, this);
         if (beam) {
@@ -248,7 +248,7 @@ s32 SwitchedPlatform::OnEvent(u16 ev, s32 arg, Entity *from) {
 
 void ClockPlatform::GrowTick() {
     SetSize(baseScaleX + size / 30);
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (baseScaleX >= size) {
         PlaceHand();
         hand->SetLastFrame(0);

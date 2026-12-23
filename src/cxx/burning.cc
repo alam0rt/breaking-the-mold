@@ -7,7 +7,7 @@
 #include "events.hh"
 #include "shot.hh"
 void TimedShot::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (straight == 0 || --straight == 0) {
         if (HitBox(2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
     }

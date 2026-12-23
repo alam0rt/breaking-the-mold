@@ -41,7 +41,7 @@ void AimedShot::Move() {
     ny += vy;
     x = nx >> 16;
     y = ny >> 16;
-    if (EntityApplyMovementCallbacks(this, x, y)) g_pGameState->Send(EV_REMOVE, 0, this);
+    if (TileAt(x, y)) g_pGameState->Send(EV_REMOVE, 0, this);
     xf = nx;
     yf = ny;
 }

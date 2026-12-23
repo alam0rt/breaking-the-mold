@@ -11,7 +11,10 @@ struct Sound { u32 id, address; s16 volume; u16 flags; };
 /* The sounds of one file, loaded together. */
 struct Bank { s32 address, size; u16 sounds; };
 
-struct Volume { s16 left, right; };
+struct Volume {
+    s16 left, right;
+    void Set(s16 volume, s16 at) asm("CalculateStereoVolume");
+};
 struct ExtAttr { Volume volume; s32 reverb, mix; };
 struct CommonAttr { u32 mask; Volume main, mode, now; ExtAttr cd, ext; };
 struct VoiceAttr {

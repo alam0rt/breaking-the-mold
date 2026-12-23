@@ -362,7 +362,7 @@ void JoeHeadJoe::Walk() {
     walking = 1;
     hurt = 0;
     if (flipX) dx = 0x30;
-    if (EntityApplyMovementCallbacks(this, x + dx, y + 8) != 0x65) {
+    if (TileAt(x + dx, y + 8) != 0x65) {
         if (!JoeHeadJoeCheckPlayerInAttackRange(this)) {
             walking = 0;
             wait = 40;

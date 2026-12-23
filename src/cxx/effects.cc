@@ -32,8 +32,8 @@ inline u8 VRAMOverlay::HitsKeyColour() {
     return hit;
 }
 
-extern "C" u8 CheckVRAMSlotPixelColor(VRAMOverlay *o) {
-    return o->HitsKeyColour();
+u8 VRAMOverlay::IsKeyColour() {
+    return HitsKeyColour();
 }
 
 void PasswordSign::Flush() {

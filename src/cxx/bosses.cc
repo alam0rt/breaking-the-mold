@@ -78,12 +78,13 @@ s32 MonkeyMage::OnEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 
-struct TimedEffect : Entity { u8 p100, expired, timer; };   /* 101, 102 */
+struct TimedEffect : Entity {
+    u8 p100, expired, timer;                /* 101, 102 */
+    void Tick() asm("EntityTickWithTimer");
+};
 
-extern "C" {
-void EntityTickWithTimer(TimedEffect *e) {
-    if (e->timer && --e->timer == 0) e->ProcessQueue();
-    e->Update();
-    if (e->expired) g_pGameState->Send(EV_REMOVE, 0, e);
-}
+void TimedEffect::Tick() {
+    if (timer && --timer == 0) ProcessQueue();
+    Update();
+    if (expired) g_pGameState->Send(EV_REMOVE, 0, this);
 }

@@ -27,10 +27,10 @@ s32 SmallBird::OnRunEvent(u16 ev, s32 arg, Entity *from) {
 }
 void SmallBird::Follow() {
     MovePath();
-    u8 tile = EntityApplyMovementCallbacks(this, x, y - 7);
+    u8 tile = TileAt(x, y - 7);
     if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y - 7);
     else {
-        tile = EntityApplyMovementCallbacks(this, x, y + 2);
+        tile = TileAt(x, y + 2);
         if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
     }
 }
@@ -40,17 +40,17 @@ void SmallBird::Idle() {
     SetEvent((EventFn)&SmallBird::OnEndEvent);
     SetSprite(SPR_SMALL_BIRD_RUN_IDLE_01, 1);
 }
-extern "C" void SmallBirdState_RunDelay1(SmallBird *e) {
-    e->delay = 1;
-    e->Run();
+void SmallBird::Run1() {
+    delay = 1;
+    Run();
 }
-extern "C" void SmallBirdState_RunDelay2(SmallBird *e) {
-    e->delay = 2;
-    e->Run();
+void SmallBird::Run2() {
+    delay = 2;
+    Run();
 }
-extern "C" void SmallBirdState_RunDelay3(SmallBird *e) {
-    e->delay = 3;
-    e->Run();
+void SmallBird::Run3() {
+    delay = 3;
+    Run();
 }
 void SmallBird::Run() {
     SetRender((TickFn)&SmallBird::Follow);

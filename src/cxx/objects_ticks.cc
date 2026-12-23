@@ -44,13 +44,13 @@
 
 /* Once the object and its place in the level are both off the screen, let the
    level spawn it again and ask the game to remove it. */
-#define REMOVE_OFFSCREEN(e) { \
+#define REMOVE_OFFSCREEN { \
     s32 off = 0; \
-    if ((e)->spawn && e->IsOffScreen()) off = g_pGameState->IsOffScreen((e)->spawn) != 0; \
+    if (spawn && IsOffScreen()) off = g_pGameState->IsOffScreen(spawn) != 0; \
     if (off) { \
-        (e)->spawn->flags &= 0xFE; \
-        (e)->spawn = 0; \
-        g_pGameState->Send(EV_REMOVE, 0, e); \
+        spawn->flags &= 0xFE; \
+        spawn = 0; \
+        g_pGameState->Send(EV_REMOVE, 0, this); \
     } \
 }
 
@@ -89,7 +89,7 @@ void FireBall::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-extern "C" void CheckAndDisableChildEntityOffscreen(FireBall *e) REMOVE_OFFSCREEN(e)
+void FireBall::DropOffscreen() REMOVE_OFFSCREEN
 
 void FireVent::WaitTick() {
     if ((g_pGameState->frame & 0x7F) == spawn->group) SetState((TickFn)&FireVent::Smoke);
@@ -105,7 +105,7 @@ void FireVent::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-extern "C" void CheckAndDisableSpawnDataOffscreen(FireVent *e) REMOVE_OFFSCREEN(e)
+void FireVent::DropOffscreen() REMOVE_OFFSCREEN
 
 s32 FireVent::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
@@ -137,7 +137,7 @@ void SideBlast::BurnTick() {
     HitBox(2, EV_HURT, 1);
     DropFarAway();
 }
-extern "C" void CheckAndDisableSpawnRefOffscreen(SideBlast *e) REMOVE_OFFSCREEN(e)
+void SideBlast::DropOffscreen() REMOVE_OFFSCREEN
 void SideBlast::Hide() {
     ctx->visible = 0;
     SetLoops(0);
@@ -155,7 +155,7 @@ void Bubble::HiddenTick() {
     DropFarAway();
     if (timer && --timer == 0) SetState((TickFn)&Bubble::Grow);
 }
-extern "C" void EntityOffScreenChildCleanup(Bubble *e) REMOVE_OFFSCREEN(e)
+void Bubble::DropOffscreen() REMOVE_OFFSCREEN
 s32 Bubble::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_STOMPED) SetState((TickFn)&Bubble::Burst);
     return 0;
@@ -231,7 +231,7 @@ s32 TeleporterIn::OnEndEvent(u16 ev, s32 arg, Entity *from) {
     return 0;
 }
 void Decoration::Tick() {
-    REMOVE_OFFSCREEN(this)
+    REMOVE_OFFSCREEN
     Update();
 }
 

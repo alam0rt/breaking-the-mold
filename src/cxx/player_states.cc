@@ -28,7 +28,6 @@
 #include "events.hh"
 #include "player_parts.hh"
 extern "C" {
-void SendMessageToPlayerVariant(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from);
 extern "C" Point D_8009C2E0[];
 }
 static inline u8 Wall(u8 tile) { return tile == 0x65; }
@@ -87,7 +86,7 @@ s32 Player::OnShootJumping(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 void Player::UniverseEnema() {
-    SendMessageToPlayerVariant(g_pGameState, 0x40, EV_ENEMA, 0, this);
+    g_pGameState->SendToAll(0x40, EV_ENEMA, 0, this);
     g_pGameState->freezeWorld = 1;
     carryX = 0;
     glowStep = 0;
@@ -127,7 +126,7 @@ void Player::PoleMoveInput() {
     else if (keys & 2) moved = 1;
     if (moved) Play(FX_BUTTON_BUZZER);
     if (pInput->pressed & jumpButton) {
-        u8 tile = EntityApplyMovementCallbacks(this, x, y - 0x40);
+        u8 tile = TileAt(x, y - 0x40);
         IsLethal(&tile);
         if (!Wall(tile)) {
             if (pInput->held & 0x8000) SetFlipX(1);

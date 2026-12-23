@@ -5,7 +5,7 @@
 #include "events.hh"
 #include "platform.hh"
 void Platform::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (hurts) HitBox(2, EV_HURT, 1);
     else if (pushes) HitBox(2, EV_PUSHED, riseY);
     s32 gone = 0;

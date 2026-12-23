@@ -3,7 +3,6 @@
  */
 #include "game.hh"
 #include "pickup.hh"
-static inline s32 CamY(GameState *g) { return g->camY; }
 void Pickup::FlyTo(s16 tx, s16 ty, u8 burst) {
     if (burst) Sparkle();
     mask = 0x10;
@@ -11,7 +10,7 @@ void Pickup::FlyTo(s16 tx, s16 ty, u8 burst) {
     to.x = tx;
     to.y = ty;
     x = WorldX() - g_pGameState->CamX();
-    y = WorldY() - CamY(g_pGameState);
+    y = WorldY() - g_pGameState->CamY();
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);
     from.x = x;

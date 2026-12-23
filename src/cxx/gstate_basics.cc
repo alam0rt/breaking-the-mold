@@ -16,8 +16,6 @@ extern "C" void FntLoad(s32 x, s32 y);
 extern "C" s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
 extern "C" void SetDumpFnt(s32 stream);
 extern "C" void FreeAllLayerRenderSlots(u8 *t);
-extern "C" void CleanupDeadEntities(GameState *w);
-extern "C" void AddPreInitEntitiesToList(GameState *w);
 
 void GameState::Respawn() {
     StopAllSPUVoices();
@@ -49,11 +47,11 @@ void GameState::Respawn() {
     frame = 0;
     FreeLists();
     FreeAllLayerRenderSlots(textures);
-    CleanupDeadEntities(this);
+    ForgetDead();
     ForgetShownPaths();
     g_pPlayerState->LoseLife();
     LoadBackColour();
-    AddPreInitEntitiesToList(this);
+    AddPalettes();
     MakeMovingTiles();
     MakeLayers();
     MakePlayer();

@@ -252,7 +252,7 @@ void TeleporterOut::Tick() {
         else if (left >= 60) SetSize(size - (left - 60) * (size / 30));
     } else SetState((TickFn)&TeleporterOut::Burst);
     if (glow) glow->SetSize(baseScaleX);
-    EntityUpdateCallback(this);
+    Entity::Update();
 }
 void TeleporterIn::Leave() {
     left = 108;

@@ -7,11 +7,10 @@
  * @const PlayerState_TransitionToLevelExit D_800A5F24
  */
 #include "game.hh"
+#include "player_parts.hh"
 #include "asset_names.hh"
 #include "events.hh"
 extern "C" {
-void ClearEntityStateFlag(void *e);
-void CleanupRespawnEntities(GameState *gs);
 void SetGameMode(u8 mode);
 }
 void Player::HurtState() {
@@ -38,7 +37,7 @@ void Player::HurtState() {
     }
 }
 void Player::BackToBody() {
-    CleanupRespawnEntities(g_pGameState);
+    g_pGameState->RemoveHeadThings();
     g_pGameState->Remove(headBody);
     x = headPos.x;
     y = headPos.y;
@@ -181,7 +180,7 @@ void Player::Fall() {
 }
 void Player::ChuteOpen() {
     LeavePlatform();
-    ClearEntityStateFlag(bird);
+    bird->Leave();
     drifting = 1;
     g_pGameState->bouncing = 0;
     g_pGameState->look.x = 0x28;

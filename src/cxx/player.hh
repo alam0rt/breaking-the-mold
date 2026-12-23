@@ -22,6 +22,30 @@ struct Player : Entity {
         rgb[2] = b;
         ctx->SetColour(rgb[0], rgb[1], rgb[2]);
     }
+    /* The bottom of the tile under a point, or over one. */
+    s16 SnapUp(s16 v) { return Unscale(ToWorldY(v) | 0xF, scaleY); }
+    s32 SnapLeft(s16 v) { return (s16)(((ToWorldX(v) & ~0xF) << 16) / scaleX); }
+    /* Can the player stand up or jump here? */
+    u8 HasHeadroom() {
+        u8 tile = TileAt(x, y - 0x40);
+        IsLethal(&tile);
+        return tile != 0x65;
+    }
+    u8 IsPole(s16 dy) {
+        u8 tile = TileAt(x, y + dy);
+        IsLethal(&tile);
+        return tile == 0x7D;
+    }
+    /* Any of the four shoulder buttons. */
+    u8 PressedShoulder() {
+        u8 any = 0;
+        u16 pressed = pInput->pressed;
+        if (pressed & PADL1) any = 1;
+        else if (pressed & PADL2) any = 1;
+        else if (pressed & PADR1) any = 1;
+        else if (pressed & PADR2) any = 1;
+        return any;
+    }
     void SetAllScales(s32 s) { scaleX = s; scaleY = s; baseScaleX = s; baseScaleY = s; }
     void SetTopSpeed() { if (pInput->held & runButton) maxVel = 0x38000; else maxVel = 0x28000; }
     void StopMoving() {
@@ -174,6 +198,7 @@ struct Player : Entity {
     void ContinueShootDucking() asm("PlayerStateInit_ContinueShootDucking");
     void ContinueShootJumping() asm("PlayerStateInit_ContinueShootJumping");
     void Shoot() asm("PlayerFireProjectile");
+    void MuzzleFlash();                     /* inline in playst.cc */
     void ShowMuzzleFlash() asm("PlayerSpawnMuzzleFlash");
     /* states: on a pole */
     void GrabPole() asm("PlayerStateInit_ClimbPoleLand");

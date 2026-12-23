@@ -71,7 +71,7 @@ DartShot::DartShot(s16 px, s16 py, u8 left, s32 scale) : Entity(0x518B11B2, 0x3C
     Resize(this, scale);
 }
 void DartShot::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) Remove(this);
     if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
@@ -94,13 +94,13 @@ AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Entity(
     if (tick) (this->*tick)();
 }
 void AimedShot::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) Remove(this);
     if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }
 void PlainShot::Tick() {
-    EntityUpdateCallback(this);
-    u8 tile = EntityApplyMovementCallbacks(this, x, y);
+    Entity::Update();
+    u8 tile = TileAt(x, y);
     if (IsOffScreen() || tile == 0x65) Remove(this);
     if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }
@@ -128,7 +128,7 @@ SpikyBall::SpikyBall(s16 px, s16 py, u8 left, u8 n) : Entity(SPR_PROJECTILE_FIRE
 }
 void SpikyBall::Tick() {
     PanVoice(voice);
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) Remove(this);
     if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
@@ -167,7 +167,7 @@ void WillieShot::Move() {
 }
 void WillieShot::Tick() {
     SetSize(baseScaleX + 0x270);
-    EntityUpdateCallback(this);
+    Entity::Update();
     bx0 = (box.l * baseScaleX) >> 16;
     by0 = (box.t * baseScaleY) >> 16;
     bx1 = (box.r * baseScaleX) >> 16;
@@ -177,7 +177,7 @@ void WillieShot::Tick() {
     if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new DeathTrail(this));
 }
 void WillieShot::WaitTick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (--wait == 0) {
         g_pGameState->subject->Send(EV_GONE, 0, this);
         Remove(this);
@@ -201,8 +201,8 @@ void RoundBall::Roll() {
 }
 void RoundBall::RollTick() {
     PanVoice(voice);
-    if (EntityApplyMovementCallbacks(this, x, y + 8) != 0x65) SetState((TickFn)&RoundBall::Burst);
-    EntityUpdateCallback(this);
+    if (TileAt(x, y + 8) != 0x65) SetState((TickFn)&RoundBall::Burst);
+    Entity::Update();
     if (HitBox(2, EV_HURT, 1)) SetState((TickFn)&RoundBall::Hide);
 }
 SplitBall::SplitBall(u32 image, s16 px, s16 py, u8 small) : Entity(image, 0x3CC, px, py, 0) {
@@ -214,7 +214,7 @@ SplitBall::SplitBall(u32 image, s16 px, s16 py, u8 small) : Entity(image, 0x3CC,
     SetTick((TickFn)&SplitBall::Tick);
 }
 void SplitBall::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) Remove(this);
     if (HitBox(2, EV_HURT, damage)) Remove(this);
 }
@@ -244,7 +244,7 @@ void FallShot::Move() {
     x = nx;
     y = fy >> 16;
     yf = fy;
-    u8 tile = EntityApplyMovementCallbacks(this, x, y);
+    u8 tile = TileAt(x, y);
     if (IsSolid(tile)) {
         y = (y & 0xFFF0) - (g_pGameState->SlopeHeight(tile, x) - 15);
         SetRender(0);
@@ -253,7 +253,7 @@ void FallShot::Move() {
     }
 }
 void FallShot::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) Remove(this);
     if (HitBox(2, EV_HURT, 1)) Remove(this);
 }
@@ -264,7 +264,7 @@ FallingDrop::FallingDrop(s16 px, s16 py) : Entity(SPR_BOSS_KLOGG_DROP_GOOD, 0x3C
     SetTick((TickFn)&FallingDrop::Tick);
 }
 void FallingDrop::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (IsOffScreen()) {
         g_pGameState->SendToSubject(4, 0x1019, 0, this);
         Remove(this);

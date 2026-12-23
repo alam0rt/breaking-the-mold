@@ -360,9 +360,9 @@ Point World::SpawnPoint() { return spawnPoint; }
 void World::SetSpawnPoint(Point p) { spawnPoint = p; }
 void World::SetFrame(u32 frame) { this->frame = frame; }
 u32 World::Frame() { return frame; }
-extern "C" void SetGameStateEntityTypeTable(World *w, void *makers, u16 count) {
-    w->makers = (MakeFn *)makers;
-    w->makerCount = count;
+void World::SetMakers(void *makers, u16 count) {
+    this->makers = (MakeFn *)makers;
+    makerCount = count;
 }
 void World::SetTileKinds(u8 *tiles, VramRect area) {
     attributes = tiles;

@@ -24,7 +24,7 @@ void BadDog::Idle() {
 }
 void BadDog::Tick() {
     if (wait && --wait == 0) SetState((TickFn)&BadDog::Bite);
-    EntityUpdateCallback(this);
+    Entity::Update();
     HitBox(2, EV_HURT, 0);
     if (hit) {
         LetGo();
@@ -33,7 +33,7 @@ void BadDog::Tick() {
     }
 }
 void ShrineyGuard::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     if (harm != 2) HitBox(2, EV_HURT, harm);
     if (hit) {
         LetGo();

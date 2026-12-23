@@ -30,13 +30,12 @@ extern "C" {
 extern "C" u32 D_8009B234[];
 extern "C" Point D_8009B240[];
 }
-static inline s32 CamY() { return g_pGameState->camY; }
 static inline s32 Low(s32 v) { return v - 24; }
 inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
 inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
 inline Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
 void Pickup::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     s32 far = (g_pGameState->frame & 3) == phase && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
@@ -100,10 +99,10 @@ void HaloPickup::Place() {
     Entity::Place();
     if (PlainScaleX() == 0x10000) {
         ring->drawX = x - g_pGameState->CamX();
-        ring->drawY = y - CamY();
+        ring->drawY = y - g_pGameState->CamY();
     } else {
         ring->drawX = ((x * PlainScaleX()) >> 16) - g_pGameState->CamX();
-        ring->drawY = ((y * PlainScaleX()) >> 16) - CamY();
+        ring->drawY = ((y * PlainScaleX()) >> 16) - g_pGameState->CamY();
     }
     ring->moving = 1;
 }
@@ -112,7 +111,7 @@ static inline void EndRing(HaloPickup *e) {
     e->done = 1;
 }
 void HaloPickup::Tick() {
-    EntityUpdateCallback(this);
+    Entity::Update();
     s32 far = (g_pGameState->frame & 3) == phase && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
         FreeSpawn();
