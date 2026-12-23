@@ -1,37 +1,36 @@
 /*
  * Starting a level, and starting it again after a death.
  *
- * @symbol __4Game    InitEntityWithTableAndSprite
- * @symbol __5Lists   InitEntityWithTable
- * @symbol _vt.4Game  D_80012100
- * @symbol _vt.5Lists D_80012100
+ * @symbol __9GameState   InitEntityWithTableAndSprite
+ * @symbol __5World       InitEntityWithTable
+ * @symbol _vt.9GameState  D_80012100
+ * @symbol _vt.5World      D_80012100
  */
-#include "world.hh"
+#include "game.hh"
 #include "screen.hh"
 
-struct Game : Lists { Game(); ~Game(); void Place(); };
-Game::Game() { }
+GameState::GameState() { }
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 void StopAllSPUVoices();
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
 void SetDumpFnt(s32 stream);
-void RestoreCheckpointEntities(Lists *w);
+void RestoreCheckpointEntities(GameState *w);
 void FreeAllLayerRenderSlots(u8 *t);
-void CleanupDeadEntities(Lists *w);
-void ClearAlternateEntitySpawnFlags(Lists *w);
+void CleanupDeadEntities(GameState *w);
+void ClearAlternateEntitySpawnFlags(GameState *w);
 void DecrementPlayerLives(PlayerState *s);
-void LoadBGColorFromTileHeader(Lists *w);
-void AddPreInitEntitiesToList(Lists *w);
-void InitAnimatedTileEntities(Lists *w);
-void InitLayersAndTileState(Lists *w);
-void SpawnPlayerAndEntities(Lists *w);
+void LoadBGColorFromTileHeader(GameState *w);
+void AddPreInitEntitiesToList(GameState *w);
+void InitAnimatedTileEntities(GameState *w);
+void InitLayersAndTileState(GameState *w);
+void SpawnPlayerAndEntities(GameState *w);
 void AdvanceLevelSequence(LevelData *l);
 void SeekToLevelInSequence(LevelData *l, s32 level, s32 stage, s32 mode);
-u8 SetupAndStartLevel(Lists *w, s32 stage);
+u8 SetupAndStartLevel(GameState *w, s32 stage);
 
-void RespawnAfterDeath(Lists *w) {
+void RespawnAfterDeath(GameState *w) {
     StopAllSPUVoices();
     ClearOrderingTables(g_pBlbHeapBase);
     DrawSync(0);
@@ -45,9 +44,9 @@ void RespawnAfterDeath(Lists *w) {
         RestoreCheckpointEntities(w);
         w->freezeWorld = 0;
     }
-    if (w->keptSpawns) {
-        w->spawns = w->keptSpawns;
-        w->keptSpawns = 0;
+    if (w->savedDefs) {
+        w->defs = w->savedDefs;
+        w->savedDefs = 0;
     }
     g_pPlayerState->small = w->resumeSmall;
     w->levelOver = 0;
@@ -71,7 +70,7 @@ void RespawnAfterDeath(Lists *w) {
     SpawnPlayerAndEntities(w);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
 }
-void StartLevelWithResetOrAdvance(Lists *w, u8 next) {
+void StartLevelWithResetOrAdvance(GameState *w, u8 next) {
     if (next) AdvanceLevelSequence(&w->level);
     else SeekToLevelInSequence(&w->level, 0, 1, 0);
     if (!SetupAndStartLevel(w, 99)) initPlayerState(g_pPlayerState);

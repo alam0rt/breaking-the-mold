@@ -286,9 +286,9 @@ void PlayerCallback_VerticalCollisionCheck(Player *p) {
 }
 
 void UniverseEnemaKillAllEnemies(Player *p) {
-    for (ListNode *n = g_pGameState->updateList;; n = n->next) {
+    for (SolidNode *n = g_pGameState->solids;; n = n->next) {
         if (!n) break;
-        if (n->entity->mask & 4) n->entity->Send(EV_SHOT, 0, p);
+        if (n->item->mask & 4) n->item->Send(EV_SHOT, 0, p);
     }
     g_pPlayerState->universeEnemas--;
     g_pGameState->freezeWorld = 0;
@@ -312,7 +312,7 @@ void PlayerFireProjectile(Player *p) {
 
 void SpawnPlayerDeathEffect(Player *p, u8 sound) {
     if (sound) PlayEntityPositionSound(p, FX_KLAY_LAND);
-    if ((GetLevelFlags(g_pGameState->level) >> 14) & 1) {
+    if ((GetLevelFlags(&g_pGameState->level) >> 14) & 1) {
         Point pos; pos.x = p->x; pos.y = p->y;
         Particle *q = new Particle(SPR_FX_CLOUD_PUFF, pos, p->flipX, p->scaleX, 0x3D4, 0);
         q->ctx->SetBlend(1);

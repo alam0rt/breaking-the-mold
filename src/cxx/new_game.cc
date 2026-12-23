@@ -6,25 +6,25 @@ extern "C" {
 extern u8 D_8009D5F8[];
 void LoadBLBHeader(GameState *gs);
 void InitializeAndLoadLevel(GameState *gs, u8 level);
-u8 GetCurrentLevelAssetIndex(u8 *level);
+u8 GetCurrentLevelAssetIndex(LevelData *level);
 void RemapEntityTypesForLevel(GameState *gs);
-void *GetVehicleDataPtr(u8 *level);
-u16 GetTileHeaderField16(u8 *level);
+void *GetVehicleDataPtr(LevelData *level);
+u16 GetTileHeaderField16(LevelData *level);
 void ClearAlternateEntitySpawnFlags(GameState *gs);
 void StartCDAudioForLevel(u8 level, u8 stage);
-u8 GetLevelCount(u8 *level);
-u8 GetLevelFlagByIndex(u8 *level, u8 i);
-u8 GetLevelAssetIndex(u8 *level, u8 i);
-u8 GetTileHeaderWorldIndex(u8 *level);
+u8 GetLevelCount(LevelData *level);
+u8 GetLevelFlagByIndex(LevelData *level, u8 i);
+u8 GetLevelAssetIndex(LevelData *level, u8 i);
+u8 GetTileHeaderWorldIndex(LevelData *level);
 void SpawnPlayerAndEntities(GameState *gs);
 }
 void GameState::Start(Pad *p) {
     LoadBLBHeader(g_pGameState);
     InitializeAndLoadLevel(this, 99);
-    u8 world = GetCurrentLevelAssetIndex(g_pGameState->level);
+    u8 world = GetCurrentLevelAssetIndex(&g_pGameState->level);
     if (world) {
         g_pPlayerState->p00[0] = world;
-        g_pPlayerState->p00[1] = GetCurrentStageIndex(level);
+        g_pPlayerState->p00[1] = GetCurrentStageIndex(&level);
     } else {
         g_pPlayerState->p00[0] = 1;
         g_pPlayerState->p00[1] = 1;
@@ -42,7 +42,7 @@ void GameState::Start(Pad *p) {
     pad = p;
     resumeSmall = 0;
     savedDefs = 0;
-    f134 = 0;
+    savedTicking = 0;
     playerDead = 0;
     deathShown = 0;
     levelOver = 0;
@@ -58,22 +58,22 @@ void GameState::Start(Pad *p) {
     pauseTimer = 0;
     SetTick((TickFn)&GameState::Tick);
     RemapEntityTypesForLevel(this);
-    vehicleData = GetVehicleDataPtr(level);
-    pathCount = GetTileHeaderField16(level);
+    vehicleData = GetVehicleDataPtr(&level);
+    pathCount = GetTileHeaderField16(&level);
     ClearAlternateEntitySpawnFlags(this);
-    makers = D_8009D5F8;
+    makers = (MakeFn *)D_8009D5F8;
     makerCount = 121;
-    StartCDAudioForLevel(GetCurrentLevelAssetIndex(level), GetCurrentStageIndex(level));
+    StartCDAudioForLevel(GetCurrentLevelAssetIndex(&level), GetCurrentStageIndex(&level));
     menuStage = 0;
-    for (u8 i = 0; i < GetLevelCount(level); i++) {
-        if (menuStage < 10 && GetLevelFlagByIndex(level, i)) {
-            u8 n = GetLevelAssetIndex(level, i);
+    for (u8 i = 0; i < GetLevelCount(&level); i++) {
+        if (menuStage < 10 && GetLevelFlagByIndex(&level, i)) {
+            u8 n = GetLevelAssetIndex(&level, i);
             if (n) {
                 password[menuStage] = n;
                 menuStage++;
             }
         }
     }
-    g_pPlayerState->p04 = GetTileHeaderWorldIndex(level);
+    g_pPlayerState->p04 = GetTileHeaderWorldIndex(&level);
     SpawnPlayerAndEntities(this);
 }

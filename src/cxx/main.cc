@@ -28,7 +28,7 @@ extern char *levelNames[] asm("D_8009DE08"), *g_DebugMenuItemNames[];
 extern char g_DebugMenuSentinelStr[], g_DebugMenuArrowStr[], g_DebugMenuIndentStr[], g_DebugMenuNewlineStr[];
 void FntPrint(char *fmt, ...);
 s32 strcmp(const char *a, const char *b);
-void SetSequenceIndexByMode(u8 *data, u8 mode, u8 n);
+void SetSequenceIndexByMode(LevelData *data, u8 mode, u8 n);
 void SsUtReverbOn(void *heap);
 void ResetCallback();
 void LoadGameAssetLocations();
@@ -39,10 +39,10 @@ void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
 void SetDumpFnt(s32 id);
 void InitGameState(GameState *gs, Pad *p);
-u8 GetLevelCount(u8 *data);
-char *getLevelName(u8 *data, u8 i);
-u8 GetAssetCount(u8 *data);
-char *GetMovieEntryByIndex(u8 *data, u8 i);
+u8 GetLevelCount(LevelData *data);
+char *getLevelName(LevelData *data, u8 i);
+u8 GetAssetCount(LevelData *data);
+char *GetMovieEntryByIndex(LevelData *data, u8 i);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
@@ -65,7 +65,7 @@ int main() {
     SetDumpFnt(FntOpen(16, 32, 288, 200, 0, 512));
     initPlayerState(g_pPlayerState);
     InitGameState(&g_GameStateBase, pad1);
-    u8 *data = g_pGameState->level;
+    LevelData *data = &g_pGameState->level;
     for (u8 i = 0; i < GetLevelCount(data); i++) {
         levelNames[i] = getLevelName(data, i);
         g_TotalMenuItems++;
@@ -132,10 +132,10 @@ void ProcessDebugMenuInput() {
         g_GameFlags &= ~0x80;
         if (cur >= levelItems + 10) {
             if (strcmp(g_DebugMenuItemNames[cur], g_DebugMenuSentinelStr) == 0) return;
-            SetSequenceIndexByMode(g_pGameState->level, 1, (u8)(pick - 10) - (u8)levelItems);
+            SetSequenceIndexByMode(&g_pGameState->level, 1, (u8)(pick - 10) - (u8)levelItems);
             pick = 99;
         } else if (cur >= 10) {
-            SetSequenceIndexByMode(g_pGameState->level, 4, pick - 10);
+            SetSequenceIndexByMode(&g_pGameState->level, 4, pick - 10);
             pick = 99;
         } else pick++;
         g_pGameState->nextLevel = pick;

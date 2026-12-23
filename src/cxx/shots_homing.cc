@@ -68,8 +68,8 @@ extern "C" {
 void FindNearestTargetEntity(Phoenix *e) {
     s16 best = 10000;
     e->target = 0;
-    for (ListNode *n = g_pGameState->updateList; n; n = n->next) {
-        Entity *t = n->entity;
+    for (SolidNode *n = g_pGameState->solids; n; n = n->next) {
+        Entity *t = n->item;
         if (t->mask & 4) {
             Rect b;
             GetEntityScreenBounds(t, &b);

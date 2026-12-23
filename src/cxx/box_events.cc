@@ -12,8 +12,8 @@ s32 DispatchEventToCollidingEntity(GameState *gs, Point a, Point b, u16 mask, u1
         if (CheckBoxOverlap(gs->subject, a, b)) return gs->subject->Send(ev, arg, from);
         return 0;
     }
-    for (ListNode *n = gs->updateList; n; n = n->next) {
-        Entity *e = n->entity;
+    for (SolidNode *n = gs->solids; n; n = n->next) {
+        Entity *e = n->item;
         s32 hit = 0;
         if (e != from && (e->mask & mask)) hit = CheckBoxOverlap(e, a, b) != 0;
         if (hit) return e->Send(ev, arg, from);
@@ -26,8 +26,8 @@ void BroadcastBoxCollision(GameState *gs, Point a, Point b, u16 mask, u16 ev, s3
         if (CheckBoxOverlap(gs->subject, a, b)) gs->subject->Send(ev, arg, from);
         return;
     }
-    for (ListNode *n = gs->updateList; n; n = n->next) {
-        Entity *e = n->entity;
+    for (SolidNode *n = gs->solids; n; n = n->next) {
+        Entity *e = n->item;
         s32 hit = 0;
         if (e != from && (e->mask & mask)) hit = CheckBoxOverlap(e, a, b) != 0;
         if (hit) e->Send(ev, arg, from);
@@ -39,8 +39,8 @@ s32 CheckPointCollisionAndNotify(GameState *gs, s16 x, s16 y, u16 mask, u16 ev, 
         if (CheckPointInBox(gs->subject, x, y)) return gs->subject->Send(ev, arg, from);
         return 0;
     }
-    for (ListNode *n = gs->updateList; n; n = n->next) {
-        Entity *e = n->entity;
+    for (SolidNode *n = gs->solids; n; n = n->next) {
+        Entity *e = n->item;
         s32 hit = 0;
         if (e != from && (e->mask & mask)) hit = CheckPointInBox(e, x, y) != 0;
         if (hit) return e->Send(ev, arg, from);
@@ -52,8 +52,8 @@ void BroadcastPointCollision(GameState *gs, s16 x, s16 y, u16 mask, u16 ev, s32 
         if (CheckPointInBox(gs->subject, x, y)) gs->subject->Send(ev, arg, from);
         return;
     }
-    for (ListNode *n = gs->updateList; n; n = n->next) {
-        Entity *e = n->entity;
+    for (SolidNode *n = gs->solids; n; n = n->next) {
+        Entity *e = n->item;
         s32 hit = 0;
         if (e != from && (e->mask & mask)) hit = CheckPointInBox(e, x, y) != 0;
         if (hit) e->Send(ev, arg, from);
@@ -63,8 +63,8 @@ u8 CheckBoxCollision(GameState *gs, Point a, Point b, u16 mask) {
     if (mask == 2 && gs->subject) {
         if (CheckBoxOverlap(gs->subject, a, b)) return 1;
     } else {
-        for (ListNode *n = gs->updateList; n; n = n->next) {
-            Entity *e = n->entity;
+        for (SolidNode *n = gs->solids; n; n = n->next) {
+            Entity *e = n->item;
             s32 hit = 0;
             if (e->mask & mask) hit = CheckBoxOverlap(e, a, b) != 0;
             if (hit) return 1;

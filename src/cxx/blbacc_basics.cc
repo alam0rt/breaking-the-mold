@@ -26,10 +26,9 @@ struct TileAttributes { Cell p00, size; u8 kinds[1]; };
 struct SwitchMap { Cell at; u16 width; u8 tiles[1]; };
 
 /* A sprite file has a list of its animations, then their frames. */
-struct Rect { s16 x, y, w, h; };
 struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
 struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
-struct SpriteFrame { u8 p00[6]; Rect box; u8 p0E[0x12]; u32 pixels; }; /* 20 */
+struct SpriteFrame { u8 p00[6]; VramRect box; u8 p0E[0x12]; u32 pixels; }; /* 20 */
 struct SpriteRef {
     SpriteFrame *frames; void *palette; u8 *pixels; /* 00 .. 08 */
     s16 w, h; u16 count; u8 flags, found;   /* 0C .. 13 */
@@ -61,25 +60,25 @@ u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
 void ClearSpriteContext(SpriteRef *s);
 void GetFrameMetadata(SpriteRef *s, Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
 u8 DecodeRLESpriteChecked(SpriteRef *s, Unpacker *u, u16 rows);
-void *FindSpriteInTOC(Reader *r, u32 id);
+void *FindSpriteInTOC(LevelData *r, u32 id);
 void *LookupSpriteById(u32 id);
 u8 *commonSprites asm("D_800A6060") = 0;
-Reader *levelSprites asm("D_800A6064") = 0;
+LevelData *levelSprites asm("D_800A6064") = 0;
 
-u8 GetLevelCount(Reader *r) { return r->header->levelCount; }
-u8 GetLevelAssetIndex(Reader *r, u8 n) { return r->header->levels[n].index; }
-char *GetLevelIdByIndex(Reader *r, u8 n) { return r->header->levels[n].id; }
-char *getLevelName(Reader *r, u8 n) { return r->header->levels[n].name; }
-u8 GetLevelFlagByIndex(Reader *r, u8 n) { return r->header->levels[n].hasPassword; }
-u8 GetCurrentLevelAssetIndex(Reader *r) {
+u8 GetLevelCount(LevelData *r) { return r->header->levelCount; }
+u8 GetLevelAssetIndex(LevelData *r, u8 n) { return r->header->levels[n].index; }
+char *GetLevelIdByIndex(LevelData *r, u8 n) { return r->header->levels[n].id; }
+char *getLevelName(LevelData *r, u8 n) { return r->header->levels[n].name; }
+u8 GetLevelFlagByIndex(LevelData *r, u8 n) { return r->header->levels[n].hasPassword; }
+u8 GetCurrentLevelAssetIndex(LevelData *r) {
     if (r->header->stepKind[r->step] == STEP_LEVEL) return r->header->levels[r->header->stepArg[r->step]].index;
     return 0;
 }
-char *GetCurrentLevelDisplayName(Reader *r) {
+char *GetCurrentLevelDisplayName(LevelData *r) {
     if (r->header->stepKind[r->step] != STEP_LEVEL) return 0;
     return r->header->levels[r->header->stepArg[r->step]].id;
 }
-char *GetCurrentSequenceLevelName(Reader *r) {
+char *GetCurrentSequenceLevelName(LevelData *r) {
     Header *h = r->header;
     u8 step = r->step;
     u8 kind = h->stepKind[step];
@@ -90,55 +89,55 @@ char *GetCurrentSequenceLevelName(Reader *r) {
     else return 0;
     return h->levels[level].name;
 }
-u8 GetLoadingScreenMinDisplayTime(Reader *r) {
+u8 GetLoadingScreenMinDisplayTime(LevelData *r) {
     u8 kind = r->header->stepKind[r->step];
     if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return r->header->sectors[r->header->stepArg[r->step]].minSeconds;
     return 0;
 }
-u8 GetLoadingScreenMaxDisplayTime(Reader *r) {
+u8 GetLoadingScreenMaxDisplayTime(LevelData *r) {
     u8 kind = r->header->stepKind[r->step];
     if (kind >= STEP_SCREEN && kind <= STEP_SCREEN2) return r->header->sectors[r->header->stepArg[r->step]].maxSeconds;
     return 0;
 }
-u16 GetCurrentSectorOffset(Reader *r) {
+u16 GetCurrentSectorOffset(LevelData *r) {
     switch (r->header->stepKind[r->step]) {
     case STEP_SCREEN: case STEP_SCREEN2: return r->header->sectors[r->header->stepArg[r->step]].sector;
     case STEP_CREDITS: return r->header->credits[r->header->stepArg[r->step]].sector;
     }
     return 0;
 }
-u16 GetCurrentSectorCount(Reader *r) {
+u16 GetCurrentSectorCount(LevelData *r) {
     switch (r->header->stepKind[r->step]) {
     case STEP_SCREEN: case STEP_SCREEN2: return r->header->sectors[r->header->stepArg[r->step]].sectors;
     case STEP_CREDITS: return r->header->credits[r->header->stepArg[r->step]].sectors;
     }
     return 0;
 }
-u8 GetAssetCount(Reader *r) { return r->header->movieCount; }
-char *GetMovieEntryByIndex(Reader *r, u8 n) { return r->header->movies[n].id; }
-char *GetMovieShortNameByIndex(Reader *r, u8 n) { return r->header->movies[n].shortName; }
-char *GetCurrentMovieReserved(Reader *r) {
+u8 GetAssetCount(LevelData *r) { return r->header->movieCount; }
+char *GetMovieEntryByIndex(LevelData *r, u8 n) { return r->header->movies[n].id; }
+char *GetMovieShortNameByIndex(LevelData *r, u8 n) { return r->header->movies[n].shortName; }
+char *GetCurrentMovieReserved(LevelData *r) {
     if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
     return r->header->movies[r->header->stepArg[r->step]].id;
 }
-char *GetMovieDataForLevel(Reader *r) {
+char *GetMovieDataForLevel(LevelData *r) {
     if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
     return r->header->movies[r->header->stepArg[r->step]].shortName;
 }
-char *GetCurrentMovieFilename(Reader *r) {
+char *GetCurrentMovieFilename(LevelData *r) {
     if (r->header->stepKind[r->step] != STEP_MOVIE) return 0;
     return r->header->movies[r->header->stepArg[r->step]].path;
 }
-u16 GetMovieFrameField00(Reader *r) {
+u16 GetMovieFrameField00(LevelData *r) {
     if (r->header->stepKind[r->step] == STEP_MOVIE) return r->header->movies[r->header->stepArg[r->step]].reserved;
     return 0;
 }
-u16 GetMovieSectorCount(Reader *r) {
+u16 GetMovieSectorCount(LevelData *r) {
     if (r->header->stepKind[r->step] == STEP_MOVIE) return r->header->movies[r->header->stepArg[r->step]].sectors;
     return 0;
 }
 /* The four-letter name of whatever this step is. */
-char *GetCurrentModeReservedData(Reader *r) {
+char *GetCurrentModeReservedData(LevelData *r) {
     switch (r->header->stepKind[r->step]) {
     case STEP_LEVEL: return r->header->levels[r->header->stepArg[r->step]].id;
     case STEP_MOVIE: return r->header->movies[r->header->stepArg[r->step]].id;
@@ -147,13 +146,13 @@ char *GetCurrentModeReservedData(Reader *r) {
     }
     return 0;
 }
-u8 GetCurrentLevelExtraFlag(Reader *r) {
+u8 GetCurrentLevelExtraFlag(LevelData *r) {
     u8 kind = r->header->stepKind[r->step];
     if (kind == STEP_AGAIN) return 1;
     if (kind != STEP_LEVEL) return 0;
     return r->header->levels[r->header->stepArg[r->step]].p0E;
 }
-u32 GetCurrentTertiaryDataSize(Reader *r) {
+u32 GetCurrentTertiaryDataSize(LevelData *r) {
     u8 kind = r->header->stepKind[r->step];
     if (kind == STEP_AGAIN) return 500 * 1024;
     if (kind == STEP_LEVEL) if (r->stage) return r->header->levels[r->header->stepArg[r->step]].stageSize[r->stage - 1] << 5;
@@ -161,7 +160,7 @@ u32 GetCurrentTertiaryDataSize(Reader *r) {
 }
 /* Finds the assets of a stage. A stage that cannot be read is replaced by the
  * first one. */
-void LoadAssetContainer(Reader *r, s32 stage, u8 second) {
+void LoadAssetContainer(LevelData *r, s32 stage, u8 second) {
     if (r->header->stepKind[r->step] < STEP_LEVEL) return;
     if (r->header->stepKind[r->step] != STEP_LEVEL && !second) return;
     r->stage = 0;
@@ -237,29 +236,29 @@ void LoadAssetContainer(Reader *r, s32 stage, u8 second) {
         }
     }
 }
-u8 GetCurrentStageIndex(Reader *r) { return r->stage & 0xFF; }
-void *GetAsset101Entry(Reader *r, u16 n) {
+u8 GetCurrentStageIndex(LevelData *r) { return r->stage & 0xFF; }
+void *GetAsset101Entry(LevelData *r, u16 n) {
     if (r->vramSlots) if (n < 2) return ((void **)r->vramSlots)[n];
     return 0;
 }
-Cell GetLevelDimensions(Reader *r) { return r->tileHeader->size; }
-Cell GetSpawnPosition(Reader *r) { return r->tileHeader->start; }
-u16 GetLevelFlags(Reader *r) { return r->tileHeader->flags; }
-u16 GetTileHeaderWorldIndex(Reader *r) { return r->tileHeader->world; }
-u16 GetTileHeaderField1A(Reader *r) { return r->tileHeader->p1A; }
-u8 *GetTileHeaderPtr(Reader *r) { return r->tileHeader->back; }
-u8 *GetSecondaryColorPtr(Reader *r) { return r->tileHeader->second; }
-u8 GetPaletteGroupCount(Reader *r) { return r->palettes ? *(u8 *)r->palettes : 0; }
-u8 *GetPaletteDataPtr(Reader *r, u8 n) {
+Cell GetLevelDimensions(LevelData *r) { return r->tileHeader->size; }
+Cell GetSpawnPosition(LevelData *r) { return r->tileHeader->start; }
+u16 GetLevelFlags(LevelData *r) { return r->tileHeader->flags; }
+u16 GetTileHeaderWorldIndex(LevelData *r) { return r->tileHeader->world; }
+u16 GetTileHeaderField1A(LevelData *r) { return r->tileHeader->p1A; }
+u8 *GetTileHeaderPtr(LevelData *r) { return r->tileHeader->back; }
+u8 *GetSecondaryColorPtr(LevelData *r) { return r->tileHeader->second; }
+u8 GetPaletteGroupCount(LevelData *r) { return r->palettes ? *(u8 *)r->palettes : 0; }
+u8 *GetPaletteDataPtr(LevelData *r, u8 n) {
     if (!r->palettes) return 0;
     return ((Contents *)r->palettes)->Get(n);
 }
-void *GetPaletteAnimData(Reader *r) { return r->paletteAnims; }
-s32 GetTotalTileCount(Reader *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles + r->tileHeader->movingTiles; }
-s32 GetBaseTileCount(Reader *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles; }
-u16 GetTileCountC(Reader *r) { return r->tileHeader->movingTiles; }
+void *GetPaletteAnimData(LevelData *r) { return r->paletteAnims; }
+s32 GetTotalTileCount(LevelData *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles + r->tileHeader->movingTiles; }
+s32 GetBaseTileCount(LevelData *r) { return r->tileHeader->bigTiles + r->tileHeader->smallTiles; }
+u16 GetTileCountC(LevelData *r) { return r->tileHeader->movingTiles; }
 /* Big tiles are 16 pixels wide and small ones 8; all are 16 high. */
-s32 CopyTilePixelData(Reader *r, u32 tile, u8 *to, u16 stride) {
+s32 CopyTilePixelData(LevelData *r, u32 tile, u8 *to, u16 stride) {
     if (!tile) return 0;
     tile--;
     u8 *out = to;
@@ -280,42 +279,42 @@ s32 CopyTilePixelData(Reader *r, u32 tile, u8 *to, u16 stride) {
     }
     return 1;
 }
-void *GetAnimatedTileData(Reader *r, u32 tile) {
+void *GetAnimatedTileData(LevelData *r, u32 tile) {
     u16 still = r->tileHeader->bigTiles + r->tileHeader->smallTiles;
     tile--;
     if (tile >= still) if (r->animatedTiles) return ((void **)r->animatedTiles)[tile - still];
     return 0;
 }
-void *GetPaletteIndices(Reader *r) { return r->tilePalettes; }
-void *GetTileSizeFlags(Reader *r) { return r->tileFlags; }
-u16 GetLayerCount(Reader *r) { return *(u16 *)r->tilemaps; }
-u8 *GetTilemapDataPtr(Reader *r, u16 n) { return ((Contents *)r->tilemaps)->Get(n); }
-Layer *GetLayerEntry(Reader *r, u16 n) { return &((Layer *)r->layers)[n]; }
-u8 *GetLayerEntryField2C(Reader *r, u16 n) { return ((Layer *)r->layers)[n].colours; }
-s32 HasTileAttributes(Reader *r) { return r->tileAttributes != 0; }
-Cell GetTileAttributeUnknown(Reader *r) { return ((TileAttributes *)r->tileAttributes)->p00; }
-Cell GetTileAttributeDimensions(Reader *r) { return ((TileAttributes *)r->tileAttributes)->size; }
-u8 *GetTileAttributeData(Reader *r) { return ((TileAttributes *)r->tileAttributes)->kinds; }
-u16 GetEntityCount(Reader *r) { return r->tileHeader->objects; }
-void *GetEntityDataPtr(Reader *r) { return r->spawns; }
-u16 GetAsset100Field1C(Reader *r) { return r->tileHeader->p1C; }
-void *GetLevelDataContextField3C(Reader *r) { return r->zones; }
+void *GetPaletteIndices(LevelData *r) { return r->tilePalettes; }
+void *GetTileSizeFlags(LevelData *r) { return r->tileFlags; }
+u16 GetLayerCount(LevelData *r) { return *(u16 *)r->tilemaps; }
+u8 *GetTilemapDataPtr(LevelData *r, u16 n) { return ((Contents *)r->tilemaps)->Get(n); }
+Layer *GetLayerEntry(LevelData *r, u16 n) { return &((Layer *)r->layers)[n]; }
+u8 *GetLayerEntryField2C(LevelData *r, u16 n) { return ((Layer *)r->layers)[n].colours; }
+s32 HasTileAttributes(LevelData *r) { return r->tileAttributes != 0; }
+Cell GetTileAttributeUnknown(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->p00; }
+Cell GetTileAttributeDimensions(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->size; }
+u8 *GetTileAttributeData(LevelData *r) { return ((TileAttributes *)r->tileAttributes)->kinds; }
+u16 GetEntityCount(LevelData *r) { return r->tileHeader->objects; }
+void *GetEntityDataPtr(LevelData *r) { return r->spawns; }
+u16 GetAsset100Field1C(LevelData *r) { return r->tileHeader->p1C; }
+void *GetLevelDataContextField3C(LevelData *r) { return r->zones; }
 /* The parts of the map that a switch turns on; numbered from 1. */
-u16 GetAnimTilemapLayerCount(Reader *r) {
+u16 GetAnimTilemapLayerCount(LevelData *r) {
     if (r->animOffsets) return *(u16 *)r->animOffsets;
     return 0;
 }
-u16 GetTilemapLayerWidth(Reader *r, u16 n) {
+u16 GetTilemapLayerWidth(LevelData *r, u16 n) {
     n--;
     if (r->animOffsets) return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->width;
     return 0;
 }
-u8 *GetTilemapLayerDataPtr(Reader *r, u16 n) {
+u8 *GetTilemapLayerDataPtr(LevelData *r, u16 n) {
     n--;
     if (r->animOffsets) return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->tiles;
     return 0;
 }
-Cell CopyTilemapLayerIndex(Reader *r, u16 n) {
+Cell CopyTilemapLayerIndex(LevelData *r, u16 n) {
     if (r->animOffsets) {
         n--;
         return ((SwitchMap *)((Contents *)r->animOffsets)->Get(n))->at;
@@ -326,36 +325,36 @@ Cell CopyTilemapLayerIndex(Reader *r, u16 n) {
         return none;
     }
 }
-u16 GetTileHeaderField16(Reader *r) { return r->tileHeader->p16; }
-void *GetVehicleDataPtr(Reader *r) { return r->vehicle; }
-u16 GetTotalSpriteCount(Reader *r) {
+u16 GetTileHeaderField16(LevelData *r) { return r->tileHeader->p16; }
+void *GetVehicleDataPtr(LevelData *r) { return r->vehicle; }
+u16 GetTotalSpriteCount(LevelData *r) {
     s32 n = 0;
     if (r->sprites) n = *(u16 *)r->sprites;
     if (r->stageSprites) n += ((Contents *)r->stageSprites)->count;
     return (u16)n;
 }
-u32 GetAsset601Size(Reader *r) {
+u32 GetAsset601Size(LevelData *r) {
     if (r->tileHeader) return r->stageSoundsSize;
     return r->soundsSize;
 }
-void *GetAsset601Ptr(Reader *r) {
+void *GetAsset601Ptr(LevelData *r) {
     if (r->tileHeader) return r->stageSounds;
     return r->sounds;
 }
-void *GetAsset602Ptr(Reader *r) {
+void *GetAsset602Ptr(LevelData *r) {
     if (r->tileHeader) return r->stagePalette;
     return r->palette;
 }
 /* A demo recording starts after 16 bytes. */
-u8 *GetDemoDataPtr(Reader *r) {
+u8 *GetDemoDataPtr(LevelData *r) {
     if (r->demo) return (u8 *)r->demo + 16;
     return 0;
 }
-u32 GetAssetHeaderPtr(Reader *r) {
+u32 GetAssetHeaderPtr(LevelData *r) {
     if (r->demoSize) return r->demoSize - 16;
     return 0;
 }
-void SetSpriteTables(u8 *common, Reader *level) {
+void SetSpriteTables(u8 *common, LevelData *level) {
     commonSprites = common;
     levelSprites = level;
 }
@@ -382,7 +381,7 @@ s32 SpriteRef::Load(u32 id) {
     if (f->palette) palette = file + f->palette;
     /* As big as its biggest frame. */
     for (n = 0; ; n++) {
-        Rect box;
+        VramRect box;
         if (n >= count) goto measured;
         box = frames[n].box;
         if (w < box.w) w = box.w;
@@ -464,7 +463,7 @@ struct Row { u32 before, number, size, offset; };
             } while (i < count); \
         } \
     }
-void *FindSpriteInTOC(Reader *r, u32 id) {
+void *FindSpriteInTOC(LevelData *r, u32 id) {
     SEARCH(r->sprites)
     SEARCH(r->stageSprites)
     return 0;

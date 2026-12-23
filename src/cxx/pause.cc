@@ -7,38 +7,34 @@
 #include "asset_names.hh"
 #include "screen.hh"
 
-struct PausedState {
-    u8 p00[0x1C]; ListNode *ticking; u8 p20[0x43], camFrozen; u8 p64[0xA8]; u32 frame; u8 p110[0x3C]; Entity *hud; /* 1C, 63, 10C, 14C */
-    u8 paused, unpauseAtZero, demo, p153; u32 savedFrame; u8 savedFrozen, p159[3]; ListNode *savedTicking; u8 pauseTimer; /* 150 .. 160 */
-};
 extern "C" {
 void SaveAndMuteAllVoicePitches();
 void ShowPauseMenuHUD(Entity *hud);
 }
 
 /* Only the pause menu and what must keep running stay on the tick list. */
-extern "C" void PauseGameAndShowMenu(PausedState *gs) {
+extern "C" void PauseGameAndShowMenu(GameState *gs) {
     SaveAndMuteAllVoicePitches();
     PlaySoundEffect(FX_BUTTON_PAUSE, 0xA0, 1);
-    ListNode *before;
+    TickNode *before;
     gs->pauseTimer = 22;
     gs->unpauseAtZero = 0;
     gs->paused = 1;
-    gs->savedFrame = gs->frame;
-    gs->savedFrozen = gs->camFrozen;
+    gs->pausedFrame = gs->frame;
+    gs->pausedFrozen = gs->camFrozen;
     gs->camFrozen = 1;
-    gs->savedTicking = gs->ticking;
+    gs->pausedTicking = gs->ticking;
     gs->ticking = 0;
-    AddToZOrderList((GameState *)gs, gs->hud);
+    AddToZOrderList(gs, gs->hud);
     before = 0;
     ShowPauseMenuHUD(gs->hud);
-    ListNode *gone = 0;
-    ListNode *n = gs->savedTicking;
+    TickNode *gone = 0;
+    TickNode *n = gs->pausedTicking;
     while (1) {
         if (n == 0) return;
-        if (n->entity->mask == 0x10) {
-            AddToZOrderList((GameState *)gs, n->entity);
-            if (!before) gs->savedTicking = n->next;
+        if (n->item->mask == 0x10) {
+            AddToZOrderList(gs, (Entity *)n->item);
+            if (!before) gs->pausedTicking = n->next;
             else before->next = n->next;
             gone = n;
         } else {

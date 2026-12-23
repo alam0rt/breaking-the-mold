@@ -306,7 +306,7 @@ Sign::Sign(u32 sprite, s16 z) : Entity(sprite, z, 160, 120, 0) {
     p108.y = 0;
     off.x = 0;
     off.y = 0;
-    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(&g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
     SetTick((TickFn)&Sign::Tick);
     SetEvent((EventFn)&Sign::OnEvent);
     look = 1;

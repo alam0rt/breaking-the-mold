@@ -5,7 +5,7 @@
  */
 #ifndef LEVEL_DATA_HH
 #define LEVEL_DATA_HH
-typedef unsigned char u8; typedef signed char s8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
+#include "types.hh"
 
 struct LevelEntry {                         /* 70 bytes, hex */
     u16 sector, sectors;                    /* 00 */
@@ -31,7 +31,7 @@ struct Header {
     u8 stepKind[0x5C], stepArg[0x6E];       /* F36, F92 */
 };
 typedef u8 (*ReadFn)(u16 sector, u16 count, void *to);
-struct Reader {
+struct LevelData {
     /* The current stage's assets, by asset number. */
     s32 stage;                              /* 1.. ; 0 = none */
     struct TileHeader *tileHeader;          /* 04: 100 */
@@ -51,8 +51,8 @@ struct Reader {
     ReadFn read;                            /* 64 */
     void *primary, *secondary;              /* 68 */
     void *sprites, *sounds; u32 soundsSize; void *palette; /* 70 */
-    Reader();
-    Reader(Header *h, void *fn);
-    ~Reader();
+    LevelData();
+    LevelData(Header *h, void *fn);
+    ~LevelData();
 };
 #endif

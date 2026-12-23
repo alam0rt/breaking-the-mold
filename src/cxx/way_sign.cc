@@ -22,7 +22,7 @@ void WaySign::Setup(u16 way, u8 a, u8 b) {
     SetTick((TickFn)&WaySign::Tick);
     SetEvent((EventFn)&WaySign::OnEvent);
     ctx->SetBlend(1);
-    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
+    if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(&g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
     path = way;
     ticks = 8;
     p11A = 0;

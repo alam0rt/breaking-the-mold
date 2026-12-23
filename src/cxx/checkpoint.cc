@@ -13,7 +13,7 @@ struct Checkpoint : Entity {
     void Again() asm("CheckpointFlagState_CheckAgain");
     void First() asm("CheckpointFlagState_CheckFirst");
 };
-static inline void Remember(GameState *gs, Point at) { gs->checkpoint = at; }
+static inline void Remember(GameState *gs, Point at) { gs->spawnPoint = at; }
 void Checkpoint::Tick() {
     if (CheckEntityBoxCollision(this, 2)) {
         if (armed && CollisionCheckWrapper(this, 2, EV_CHECKPOINT, 0)) {

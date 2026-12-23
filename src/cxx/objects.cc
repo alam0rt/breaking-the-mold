@@ -80,7 +80,7 @@ void TeleporterExitState(Teleporter *e) {
 void PlatformTimerTickCallback(TimedPlatform *e) {
     if (e->shown) {
         if (e->expired) g_pGameState->Send(EV_GAME, 0, e);
-    } else if (g_pGameState->level[0x88] == e->def->group) EntitySetState(e, (TickFn)&TimedPlatform::Show);
+    } else if ((u8)g_pGameState->frame == e->def->group) EntitySetState(e, (TickFn)&TimedPlatform::Show);
     EntityUpdateCallback(e);
     CheckAndDisableSpawnRefOffscreen(e);
 }

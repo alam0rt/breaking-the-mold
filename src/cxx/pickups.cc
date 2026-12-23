@@ -138,7 +138,7 @@ CheckpointFlag::CheckpointFlag(SpawnInfo *i) : PathPickup(D_8009B214, i) {
         y = Unscale((wy | 0xF) - GetSlopeHeightAtSubpixel(g_pGameState, t, WorldX()), scaleY);
         if (scaleX == 0xC000 && ((y & 3) == 1 || (y & 3) == 2)) y++;
     }
-    Point at = g_pGameState->checkpoint;
+    Point at = g_pGameState->spawnPoint;
     reached = at.x == ToWorldX(x) && at.y == ToWorldY(y);
     p121 = 1;
     if (reached) EntitySetState(this, (TickFn)&CheckpointFlag::Reached);

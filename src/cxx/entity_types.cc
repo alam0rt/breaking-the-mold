@@ -9,15 +9,13 @@
 #include "game.hh"
 
 
-struct DefNode { DefNode *next; SpawnDef *def; };
-struct LevelState { u8 p00[0x28]; DefNode *defs; u8 p2C[0x58]; u8 level[0x10A]; u8 f18E; };
 
-extern "C" void RemapEntityTypesForLevel(LevelState *gs) {
+extern "C" void RemapEntityTypesForLevel(GameState *gs) {
     DefNode *n = gs->defs;
-    gs->f18E = 0;
+    gs->bossPlayer = 0;
     if (n) do {
-        SpawnDef *def = n->def;
-        switch (def->p14[0]) {
+        SpawnDef *def = n->item;
+        switch (def->layer) {
         case 1:
             switch (def->type) {
             case 5: def->type = 112; break;
@@ -114,7 +112,7 @@ extern "C" void RemapEntityTypesForLevel(LevelState *gs) {
             case 61: def->type = 94; break;
             case 62: def->group = 201; def->type = 95; break;
             case 81: def->type = 65; break;
-            case 167: if (GetLevelFlags(gs->level) & 0x2000) gs->f18E = 1; break;
+            case 167: if (GetLevelFlags(&gs->level) & 0x2000) gs->bossPlayer = 1; break;
             default: def->type = 8; break;
             }
             break;

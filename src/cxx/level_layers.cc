@@ -30,12 +30,12 @@ struct LayerDef {
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 
 extern "C" {
-Point GetLevelDimensions(u8 *level);
-u16 GetAsset100Field1C(u8 *level);
-void *GetLevelDataContextField3C(u8 *level);
-u16 GetLayerCount(u8 *level);
-LayerDef *GetLayerEntry(u8 *level, u16 i);
-void *GetTilemapDataPtr(u8 *level, u16 i);
+Point GetLevelDimensions(LevelData *level);
+u16 GetAsset100Field1C(LevelData *level);
+void *GetLevelDataContextField3C(LevelData *level);
+u16 GetLayerCount(LevelData *level);
+LayerDef *GetLayerEntry(LevelData *level, u16 i);
+void *GetTilemapDataPtr(LevelData *level, u16 i);
 void AddLayerToRenderList_Small(GameState *gs, SmallLayer *l);
 void AddLayerToRenderList_Medium(GameState *gs, MidLayer *l);
 void AddLayerToRenderList_Standard(GameState *gs, BigLayer *l);
@@ -43,13 +43,13 @@ void AddLayerToRenderList_Standard(GameState *gs, BigLayer *l);
 
 extern "C" void InitLayersAndTileState(GameState *gs) {
     u8 rowsOnScreen = SCREEN->h >> 4;
-    Point size = GetLevelDimensions(gs->level);
+    Point size = GetLevelDimensions(&gs->level);
     gs->levelRight = size.x << 4;
     gs->levelBottom = size.y << 4;
-    gs->zoneCount = GetAsset100Field1C(gs->level);
-    gs->zones = GetLevelDataContextField3C(gs->level);
-    for (u16 i = 0; i < GetLayerCount(gs->level); i++) {
-        LayerDef *def = GetLayerEntry(gs->level, i);
+    gs->zoneCount = GetAsset100Field1C(&gs->level);
+    gs->zones = GetLevelDataContextField3C(&gs->level);
+    for (u16 i = 0; i < GetLayerCount(&gs->level); i++) {
+        LayerDef *def = GetLayerEntry(&gs->level, i);
         if (i == 0) {
             gs->tint[0] = def->tint[0];
             gs->tint[1] = def->tint[1];
@@ -79,15 +79,15 @@ extern "C" void InitLayersAndTileState(GameState *gs) {
         if (((wrapX && w != 0x40) || (wrapY && h != 0x40)) && w != 0x80) middling = 0;
         Layer *layer;
         if (small) {
-            SmallLayer *l = new SmallLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            SmallLayer *l = new SmallLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Small(gs, l);
             layer = l;
         } else if (middling) {
-            MidLayer *l = new MidLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
+            MidLayer *l = new MidLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, def->tiles, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Medium(gs, l);
             layer = l;
         } else {
-            BigLayer *l = new BigLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(gs->level, i), area, w, h, wrapX, wrapY, def->kind);
+            BigLayer *l = new BigLayer(def->tint, def->z, gs->tiles, GetTilemapDataPtr(&gs->level, i), area, w, h, wrapX, wrapY, def->kind);
             AddLayerToRenderList_Standard(gs, l);
             layer = l;
         }

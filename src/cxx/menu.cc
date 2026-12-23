@@ -45,7 +45,7 @@ struct TitleButton { s16 x, y; u8 page, p05; };
 extern TitleButton D_8009CB0C[];
 extern Point D_8009CB24[], D_8009CB38[], D_8009CB4C[], D_800A6048[];
 u8 DecodePassword(PlayerState *ps, u8 *buttons, u8 n);
-void SeekToLevelInSequence(u8 *level, u8 which, u8 stage, u8 last);
+void SeekToLevelInSequence(LevelData *level, u8 which, u8 stage, u8 last);
 }
 
 struct MenuCursor : Entity {
@@ -237,7 +237,7 @@ void PasswordDisplay::Confirm(u8 start) {
     if (start) {
         u8 level = DecodePassword(g_pPlayerState, buttons, *count);
         if (level) {
-            SeekToLevelInSequence(g_pGameState->level, level, 1, 1);
+            SeekToLevelInSequence(&g_pGameState->level, level, 1, 1);
             PlaySoundEffect(FX_PICKUP_CURLY, 0xA0, 0);
             D_800A6045 = 99;
         } else {
@@ -391,7 +391,7 @@ void OptionsMenu::Tick() {
     if (page > 4) page = 1;
     if (pad->held) idleFrames = 0;
     else if (page == 1 && ++idleFrames > 1800 && demoCount) {
-        SeekToLevelInSequence(g_pGameState->level, demos[D_800A6043], 1, 0);
+        SeekToLevelInSequence(&g_pGameState->level, demos[D_800A6043], 1, 0);
         g_pGameState->nextLevel = 99;
         g_pGameState->demo = 1;
         if (++D_800A6043 >= demoCount) D_800A6043 = 0;

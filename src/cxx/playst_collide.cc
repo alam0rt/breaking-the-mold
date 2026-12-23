@@ -102,7 +102,7 @@ void PlayerCallback_DebugCameraInput(Player *p) {
     if (p->pInput->held & 0x1000) p->y -= Unscale(step, p->PlainScaleY());
     else if (p->pInput->held & 0x4000) p->y += Unscale(step, p->PlainScaleY());
     SetCameraPositionDirect(g_pGameState, 0, 0);
-    FntPrint(fmtS, GetCurrentLevelDisplayName(g_pGameState->level));
+    FntPrint(fmtS, GetCurrentLevelDisplayName(&g_pGameState->level));
     FntPrint(fmtPos, g_pGameState->StageIndex(), p->WorldX() >> 4, p->WorldY() >> 4);
 }
 void PlayerCallback_PlatformFollowUpdate(Player *e) {

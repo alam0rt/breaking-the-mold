@@ -14,6 +14,7 @@
  * they are what reproduces the original register use and stack copies.
  */
 #include "types.hh"
+#include "level_data.hh"
 struct Screen; struct Drawable; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
@@ -200,38 +201,6 @@ struct Entity : Placed {
     void StepSequence() asm("StepAnimationSequence");
     void SetQueued(TickFn f) { queued = f; }
 };
-struct ListNode { ListNode *next; Entity *entity; };
-/* 800104CC and 80012100 share Flush, but each uses its own file's empty Place. */
-struct World : EntityBase {
-    struct TickNode { TickNode *next; EntityBase *entity; };
-    TickNode *ticking; void *drawing;        /* 1C, 20 */
-    ListNode *updateList, *defs; Entity *subject, *player;
-    EntityBase *pendingRemoval; void *pendingDrawable; /* 34, 38 */
-    u8 *buffer; u8 p40[4]; s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 4C .. 5E */
-    u8 bouncing, camLow, lookBehind, camFrozen; Point look; u8 p68[0xC]; void *zones; u16 zoneCount; void *makers; u16 makerCount, p82; /* 74, 7C */
-    u8 level[0x80]; u16 tileCount; void *tiles; u32 frame; s32 paletteGroups; u8 paletteGroupCount; Point checkpoint; u8 shake, p11B; s32 worldScale; Point lead; u8 tint[3], tint1[3], lookAhead, p12B[9];
-    ~World();
-    void ProcessRemoval() asm("DeferredEntityRemoval");
-    void PlaceEntities() asm("EntityTickLoop");
-    void Flush() asm("EntityRemoval");
-};
-struct GameState : World {
-    void *f134; s32 f138; ListNode *savedDefs; Pad *pad; 
-    u8 playerDead, deathShown, levelOver, quit, nextLevel; /* 144 */
-    u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
-    u8 resumeSmall; Entity *hud;
-    u8 paused, unpauseAtZero, demo, p153[0xD], pauseTimer, resumed; void *vehicleData; u16 pathCount; void *pool; /* 150, 160, 164 */
-    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
-    u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
-    void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
-    GameState();
-    ~GameState();
-    void Start(Pad *p) asm("InitGameState");
-    void Tick() asm("GameModeCallback");
-    s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
-    s32 CamX() { return camX; }
-    u8 StageIndex() { return GetCurrentStageIndex(level); }
-};
 struct Player : Entity {
     Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
     u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *poleFront; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headSmall, p155; s16 runTicks; u8 deathLoops, mustDie, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165; u16 wakeTimer;
@@ -338,7 +307,99 @@ void SetEntityFacingDirection(Entity *e, s32 left);
 void SetupEntityScaleCallbacks(Entity *e);
 }
 /* Where and what to spawn, from the level data. */
-struct SpawnDef { u8 p00[8]; s16 x, y; s32 group; u16 once; u16 type; u8 p14[2], flags; };
+/* One link of a list. */
+template <class T> struct Link {
+    Link *next; T *item;
+    void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+};
+/* One object of a level file. flags: 1 = made, 2 = added by the game. */
+struct SpawnDef {
+    Rect area; s16 x, y; s32 group; u16 once, type; u8 layer, p15, flags; /* 00, 08, 0C, 10, 14 */
+    void *operator new(u32 size) { return AllocateFromHeap(g_pBlbHeapBase, size, 1, 0); }
+};
+typedef Link<EntityBase> TickNode;
+typedef Link<Entity> SolidNode;
+typedef Link<Drawable> DrawNode;
+typedef Link<SpawnDef> DefNode;
+typedef void (World::*MakeFn)(SpawnDef *);
+struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
+struct Zone { Rect area; u32 kind; s32 arg; };
+struct Layered : EntityBase { Drawable *shape; };             /* 1C */
+struct Layered20 : EntityBase { s32 p1C; Drawable *shape; };  /* 20 */
+/* The level: what is in it, and in which order it is updated, drawn and
+   tested for collisions. 800104CC and 80012100 share Flush, but each uses its
+   own file's empty Place. */
+struct World : EntityBase {
+    TickNode *ticking; DrawNode *drawing;   /* 1C, 20 */
+    SolidNode *solids; DefNode *defs;       /* 24, 28 */
+    Entity *subject, *player;               /* 2C */
+    EntityBase *removing;                   /* 34 */
+    Drawable *removingShape;                /* 38: 0 = an Entity, 1 = none */
+    u8 *buffer, *header;                    /* 3C */
+    s16 camX, camY, levelRight, levelBottom; s32 camVelX, camVelY; Point lastSeen; /* 44, 4C, 54 */
+    u8 limitLeft, limitTop, limitRight, limitBottom; u16 camSubX, camSubY; /* 58, 5C */
+    u8 bouncing, camLow, lookBehind, camFrozen; Point look; /* 60, 64 */
+    u8 *attributes; VramRect attributeArea; /* 68: what each tile of the level is */
+    Zone *zones; u16 zoneCount;             /* 74 */
+    MakeFn *makers; u16 makerCount;         /* 7C: by SpawnDef::type */
+    LevelData level;                        /* 84 */
+    u16 tileCount; TileInfo *tiles; u32 frame; /* 104 */
+    struct AnimatedPalette **palettes; u8 paletteCount; /* 110 */
+    Point spawnPoint; u8 shake, p11B; s32 worldScale; Point lead; /* 116, 11A, 120 */
+    u8 tint[3], tint1[3], lookAhead, p12B;  /* 124 */
+    u32 magic; u8 newBackground, back[3];   /* 12C */
+
+    World();
+    ~World();
+    void Flush() asm("EntityRemoval");
+    void ProcessRemoval() asm("DeferredEntityRemoval");
+    void PlaceEntities() asm("EntityTickLoop");
+    void Render() asm("RenderEntities");
+    void Add(Placed *e) asm("AddEntityToSortedRenderList");
+    void AddLayer1(Layered *e) asm("AddLayerToRenderList_Standard");
+    void AddLayer2(Layered *e) asm("AddLayerToRenderList_Medium");
+    void AddLayer3(Layered *e) asm("AddLayerToRenderList_Small");
+    void AddLayer4(Layered20 *e) asm("AddEntityToBothLists");
+    void AddTicking(EntityBase *e) asm("AddToZOrderList");
+    void AddDrawing(Drawable *d) asm("AddToXPositionList");
+    void AddSolid(EntityBase *e) asm("AddToUpdateQueue");
+    void AddDefCopy(SpawnDef *s) asm("AddToEntityList");
+    void AddDef(SpawnDef *s) asm("AddToEntityDefList");
+    void Remove(Placed *e) asm("RemoveEntityFromAllLists");
+    u8 RemoveTicking(EntityBase *e) asm("RemoveFromTickList");
+    u8 RemoveDrawing(Drawable *d) asm("RemoveFromRenderList");
+    void RemoveSolid(EntityBase *e) asm("RemoveEntityFromUpdateQueue");
+    void ChangeDepth(Drawable *d, s16 z) asm("ChangeRenderZOrder");
+    void ClearTicking() asm("ClearTickList");
+    void ClearDrawing() asm("FreeEntityListA");
+    void ClearSolids() asm("FreeEntityListB");
+    void ClearDefs() asm("ClearEntityDefList");
+    void FreeLists() asm("FreeEntityLists");
+    void FreeTiles() asm("RemoveFromUpdateQueue");
+    void FreePalettes() asm("RemoveFromZOrderList");
+    void SetAttributes(u8 *kinds, VramRect r) { attributes = kinds; attributeArea = r; }
+};
+/* The game on top of it. */
+struct GameState : World {
+    /* What the player left behind on turning into a Phart Head. */
+    TickNode *savedTicking; u32 savedFrame; DefNode *savedDefs; Pad *pad; /* 134, 138, 13C, 140 */
+    u8 playerDead, deathShown, levelOver, quit, nextLevel; /* 144 */
+    u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
+    u8 resumeSmall; Entity *hud;            /* 14B, 14C */
+    u8 paused, unpauseAtZero, demo, p153;   /* 150 */
+    u32 pausedFrame; u8 pausedFrozen; TickNode *pausedTicking; u8 pauseTimer, resumed; /* 154 .. 160 */
+    void *vehicleData; u16 pathCount; void *pool; /* 164 .. 16C */
+    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
+    u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
+    void SetResumeTint(u8 r, u8 g, u8 b) { resumeTint[0] = r; resumeTint[1] = g; resumeTint[2] = b; }
+    GameState();
+    ~GameState();
+    void Start(Pad *p) asm("InitGameState");
+    void Tick() asm("GameModeCallback");
+    s32 Event(u16 ev, s32 arg, Entity *from) asm("EntityDestructCallback");
+    s32 CamX() { return camX; }
+    u8 StageIndex() { return GetCurrentStageIndex(&level); }
+};
 /* The camera position as this layer depth sees it. */
 inline s16 Placed::ScrollX() {
     if (parallax == 0x10000) return g_pGameState->camX;

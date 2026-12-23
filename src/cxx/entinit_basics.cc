@@ -57,7 +57,7 @@
  * @symbol __13UniverseEnemaP8SpawnDef      InitUniverseEnemaCollectible
  * @symbol __10YellowBirdP8SpawnDef         InitYellowBirdCollectible
  */
-#include "world.hh"
+#include "game.hh"
 #include "Game/asset_ids.h"
 #include "screen.hh"
 
@@ -133,337 +133,337 @@ struct WaypointBall : Entity { u8 more[0x2C]; WaypointBall(SpawnDef *s, u32 spri
 struct YellowBird : Entity { u8 more[0x20]; YellowBird(SpawnDef *s); ~YellowBird(); };
 
 extern "C" {
-void EntityType000_003_004_PickupVariant_Init(Lists *w, SpawnDef *s) {
+void EntityType000_003_004_PickupVariant_Init(World *w, SpawnDef *s) {
     Skullmonkey *e = new Skullmonkey(s, skullmonkey, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType086_087_088_InvisibleHazard_Init(Lists *w, SpawnDef *s) {
+void EntityType086_087_088_InvisibleHazard_Init(World *w, SpawnDef *s) {
     Skullmonkey *e = new Skullmonkey(s, skullmonkeyB, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType106_107_108_EatMonkey_Init(Lists *w, SpawnDef *s) {
+void EntityType106_107_108_EatMonkey_Init(World *w, SpawnDef *s) {
     EatMonkey *e = new EatMonkey(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType112_113_114_AnimatedDecor_Init(Lists *w, SpawnDef *s) {
+void EntityType112_113_114_AnimatedDecor_Init(World *w, SpawnDef *s) {
     Skullmonkey *e = new Skullmonkey(s, skullmonkey, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType115_116_117_ParallaxDecor_Init(Lists *w, SpawnDef *s) {
+void EntityType115_116_117_ParallaxDecor_Init(World *w, SpawnDef *s) {
     Skullmonkey *e = new Skullmonkey(s, skullmonkeyFar, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType010_EggBeater_Init(Lists *w, SpawnDef *s) {
+void EntityType010_EggBeater_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, eggBeater, 0, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType026_FlyingEnemy_Init(Lists *w, SpawnDef *s) {
+void EntityType026_FlyingEnemy_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, flyer, 1, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType027_FlyingEnemyVariant_Init(Lists *w, SpawnDef *s) {
+void EntityType027_FlyingEnemyVariant_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, flyerB, 0, 1, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType076_PathEnemy_Init(Lists *w, SpawnDef *s) {
+void EntityType076_PathEnemy_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, walker, 1, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType024_118_JumpMonkey_Init(Lists *w, SpawnDef *s) {
+void EntityType024_118_JumpMonkey_Init(World *w, SpawnDef *s) {
     JumpMonkey *e = new JumpMonkey(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType099_PokeMonkey_Init(Lists *w, SpawnDef *s) {
+void EntityType099_PokeMonkey_Init(World *w, SpawnDef *s) {
     PokeMonkey *e = new PokeMonkey(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType109_TimedCollectible_Init(Lists *w, SpawnDef *s) {
+void EntityType109_TimedCollectible_Init(World *w, SpawnDef *s) {
     TimedPickup *e = new TimedPickup(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType084_PathEnemyAlt_Init(Lists *w, SpawnDef *s) {
+void EntityType084_PathEnemyAlt_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, walkerB, 0, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType096_PathPlatformEnemy_Init(Lists *w, SpawnDef *s) {
+void EntityType096_PathPlatformEnemy_Init(World *w, SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, walkerC, 1, 0, 1);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType120_HoverRobot_Init(Lists *w, SpawnDef *s) {
+void EntityType120_HoverRobot_Init(World *w, SpawnDef *s) {
     HoverRobot *e = new HoverRobot(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType001_BossEntity_Init(Lists *w, SpawnDef *s) {
+void EntityType001_BossEntity_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_A, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType005_MovingPlatformA_Init(Lists *w, SpawnDef *s) {
+void EntityType005_MovingPlatformA_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_B, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType006_MovingPlatformB_Init(Lists *w, SpawnDef *s) {
+void EntityType006_MovingPlatformB_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_C, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType012_MovingPlatformC_Init(Lists *w, SpawnDef *s) {
+void EntityType012_MovingPlatformC_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_VARIANT_D, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType017_EnemyCluster_Init(Lists *w, SpawnDef *s) {
+void EntityType017_EnemyCluster_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_ENEMY_CLUSTER_A, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType018_EnemyCluster_Init(Lists *w, SpawnDef *s) {
+void EntityType018_EnemyCluster_Init(World *w, SpawnDef *s) {
     BallPlatform *e = new BallPlatform(s, SPR_ENEMY_CLUSTER_B, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType019_ClockPlatformA_Init(Lists *w, SpawnDef *s) {
+void EntityType019_ClockPlatformA_Init(World *w, SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType020_ClockPlatformB_Init(Lists *w, SpawnDef *s) {
+void EntityType020_ClockPlatformB_Init(World *w, SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType021_ClockPlatformC_Init(Lists *w, SpawnDef *s) {
+void EntityType021_ClockPlatformC_Init(World *w, SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType049_ClayballOnPathA_Init(Lists *w, SpawnDef *s) {
+void EntityType049_ClayballOnPathA_Init(World *w, SpawnDef *s) {
     PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType050_ClayballOnPathB_Init(Lists *w, SpawnDef *s) {
+void EntityType050_ClayballOnPathB_Init(World *w, SpawnDef *s) {
     PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType051_ClayballOnPathC_Init(Lists *w, SpawnDef *s) {
+void EntityType051_ClayballOnPathC_Init(World *w, SpawnDef *s) {
     PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType057_WaypointClayballA_Init(Lists *w, SpawnDef *s) {
+void EntityType057_WaypointClayballA_Init(World *w, SpawnDef *s) {
     WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType058_WaypointClayballB_Init(Lists *w, SpawnDef *s) {
+void EntityType058_WaypointClayballB_Init(World *w, SpawnDef *s) {
     WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType059_WaypointClayballC_Init(Lists *w, SpawnDef *s) {
+void EntityType059_WaypointClayballC_Init(World *w, SpawnDef *s) {
     WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType062_ClayballVariantA_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
-void EntityType063_ClayballVariantB_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
-void EntityType064_Particle_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_PARTICLE_DECOR, 0, 0)); }
-void EntityType066_ClayballVariantC_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
-void EntityType067_ClayballVariantD_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
-void EntityType068_ClayballVariantE_Init(Lists *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
-void EntityType090_SwitchClayballA_Init(Lists *w, SpawnDef *s) {
+void EntityType062_ClayballVariantA_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
+void EntityType063_ClayballVariantB_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
+void EntityType064_Particle_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_PARTICLE_DECOR, 0, 0)); }
+void EntityType066_ClayballVariantC_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
+void EntityType067_ClayballVariantD_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
+void EntityType068_ClayballVariantE_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
+void EntityType090_SwitchClayballA_Init(World *w, SpawnDef *s) {
     SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType091_SwitchClayballB_Init(Lists *w, SpawnDef *s) {
+void EntityType091_SwitchClayballB_Init(World *w, SpawnDef *s) {
     SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType092_SwitchClayballC_Init(Lists *w, SpawnDef *s) {
+void EntityType092_SwitchClayballC_Init(World *w, SpawnDef *s) {
     SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType093_BonusClayball_Init(Lists *w, SpawnDef *s) {
+void EntityType093_BonusClayball_Init(World *w, SpawnDef *s) {
     BonusBall *e = new BonusBall(s, SPR_BONUS_CLAYBALL, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType002_GreenBullets_Init(Lists *w, SpawnDef *s) {
+void EntityType002_GreenBullets_Init(World *w, SpawnDef *s) {
     GreenBullet *e = new GreenBullet(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType022_EnemyCluster_Init(Lists *w, SpawnDef *s) {
+void EntityType022_EnemyCluster_Init(World *w, SpawnDef *s) {
     ItemBox *e = new ItemBox(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType007_Clayball_Init(Lists *w, SpawnDef *s) {
+void EntityType007_Clayball_Init(World *w, SpawnDef *s) {
     ClayPickup *e = new ClayPickup(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType011_ExtraLife_Init(Lists *w, SpawnDef *s) {
+void EntityType011_ExtraLife_Init(World *w, SpawnDef *s) {
     ExtraLife *e = new ExtraLife(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType009_CheckpointFlag_Init(Lists *w, SpawnDef *s) {
+void EntityType009_CheckpointFlag_Init(World *w, SpawnDef *s) {
     CheckpointFlag *e = new CheckpointFlag(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType023_PhoenixHand_Init(Lists *w, SpawnDef *s) {
+void EntityType023_PhoenixHand_Init(World *w, SpawnDef *s) {
     PhoenixHand *e = new PhoenixHand(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType025_PhartHeadCollectible_Init(Lists *w, SpawnDef *s) {
+void EntityType025_PhartHeadCollectible_Init(World *w, SpawnDef *s) {
     PhartHead *e = new PhartHead(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType028_ShrinkCollectible_Init(Lists *w, SpawnDef *s) {
+void EntityType028_ShrinkCollectible_Init(World *w, SpawnDef *s) {
     Shrink *e = new Shrink(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType029_GrowCollectible_Init(Lists *w, SpawnDef *s) {
+void EntityType029_GrowCollectible_Init(World *w, SpawnDef *s) {
     Grow *e = new Grow(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType061_UniverseEnema_Init(Lists *w, SpawnDef *s) {
+void EntityType061_UniverseEnema_Init(World *w, SpawnDef *s) {
     UniverseEnema *e = new UniverseEnema(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType069_1970Icon_Init(Lists *w, SpawnDef *s) {
+void EntityType069_1970Icon_Init(World *w, SpawnDef *s) {
     Icon1970 *e = new Icon1970(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType070_SwirlyQ_Init(Lists *w, SpawnDef *s) {
+void EntityType070_SwirlyQ_Init(World *w, SpawnDef *s) {
     SwirlyQ *e = new SwirlyQ(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType072_SuperWillie_Init(Lists *w, SpawnDef *s) {
+void EntityType072_SuperWillie_Init(World *w, SpawnDef *s) {
     SuperWillie *e = new SuperWillie(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType075_YellowBird_Init(Lists *w, SpawnDef *s) {
+void EntityType075_YellowBird_Init(World *w, SpawnDef *s) {
     YellowBird *e = new YellowBird(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType081_Hamster_Init(Lists *w, SpawnDef *s) {
+void EntityType081_Hamster_Init(World *w, SpawnDef *s) {
     Hamster *e = new Hamster(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType083_InteractiveDecor_Init(Lists *w, SpawnDef *s) {
+void EntityType083_InteractiveDecor_Init(World *w, SpawnDef *s) {
     ActiveDecor *e = new ActiveDecor(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType119_TextBox_Init(Lists *w, SpawnDef *s) {
+void EntityType119_TextBox_Init(World *w, SpawnDef *s) {
     TextBox *e = new TextBox(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType030_FireBall_Init(Lists *w, SpawnDef *s) { w->Add(new FireBall(s)); }
-void EntityType031_032_033_ScaledMovingPlatform_Init(Lists *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, movingPlatform)); }
-void EntityType034_035_036_TriggerPlatform_Init(Lists *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, triggerPlatform)); }
-void EntityType037_038_DirectionalScaled_Init(Lists *w, SpawnDef *s) { w->Add(new TimedPlatform(s, 0)); }
-void EntityType046_FireWall_Init(Lists *w, SpawnDef *s) { w->Add(new FireWall(s)); }
-void EntityType039_052_FloatingEnemy_Init(Lists *w, SpawnDef *s) {
+void EntityType030_FireBall_Init(World *w, SpawnDef *s) { w->Add(new FireBall(s)); }
+void EntityType031_032_033_ScaledMovingPlatform_Init(World *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, movingPlatform)); }
+void EntityType034_035_036_TriggerPlatform_Init(World *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, triggerPlatform)); }
+void EntityType037_038_DirectionalScaled_Init(World *w, SpawnDef *s) { w->Add(new TimedPlatform(s, 0)); }
+void EntityType046_FireWall_Init(World *w, SpawnDef *s) { w->Add(new FireWall(s)); }
+void EntityType039_052_FloatingEnemy_Init(World *w, SpawnDef *s) {
     Floater *e = new Floater(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType040_FlyingBird_Init(Lists *w, SpawnDef *s) {
+void EntityType040_FlyingBird_Init(World *w, SpawnDef *s) {
     FlyingBird *e = new FlyingBird(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType041_JumpMonkey2_Init(Lists *w, SpawnDef *s) {
+void EntityType041_JumpMonkey2_Init(World *w, SpawnDef *s) {
     HoleMonkey *e = new HoleMonkey(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType042_thru_060_SnoBlo_Init(Lists *w, SpawnDef *s) {
+void EntityType042_thru_060_SnoBlo_Init(World *w, SpawnDef *s) {
     SnoBlo *e = new SnoBlo(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType047_048_HeadShooterMonkey_Init(Lists *w, SpawnDef *s) {
+void EntityType047_048_HeadShooterMonkey_Init(World *w, SpawnDef *s) {
     HeadShooter *e = new HeadShooter(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType080_TimerMenu_Init(Lists *w, SpawnDef *s) { w->AddUpdate(new MakerTimer(s)); }
-void EntityType045_BounceClay_Init(Lists *w, SpawnDef *s) {
+void EntityType080_TimerMenu_Init(World *w, SpawnDef *s) { w->AddTicking(new MakerTimer(s)); }
+void EntityType045_BounceClay_Init(World *w, SpawnDef *s) {
     BounceClay *e = new BounceClay(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType065_Password_Init(Lists *w, SpawnDef *s) { w->Add(new PasswordSign(s)); }
-void EntityType071_Boss_MonkeyMage_Init(Lists *w, SpawnDef *s) {
+void EntityType065_Password_Init(World *w, SpawnDef *s) { w->Add(new PasswordSign(s)); }
+void EntityType071_Boss_MonkeyMage_Init(World *w, SpawnDef *s) {
     MonkeyMage *e = new MonkeyMage(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType100_Boss_GlennYntis_Init(Lists *w, SpawnDef *s) {
+void EntityType100_Boss_GlennYntis_Init(World *w, SpawnDef *s) {
     GlennYntis *e = new GlennYntis(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType101_Boss_ShrineyGuard_Init(Lists *w, SpawnDef *s) {
+void EntityType101_Boss_ShrineyGuard_Init(World *w, SpawnDef *s) {
     ShrineyGuard *e = new ShrineyGuard(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType102_Boss_JoeHeadJoe_Init(Lists *w, SpawnDef *s) {
+void EntityType102_Boss_JoeHeadJoe_Init(World *w, SpawnDef *s) {
     JoeHeadJoe *e = new JoeHeadJoe(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType103_Boss_Klogg_Init(Lists *w, SpawnDef *s) {
+void EntityType103_Boss_Klogg_Init(World *w, SpawnDef *s) {
     Klogg *e = new Klogg(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType079_EnemySpawner_Init(Lists *w, SpawnDef *s) { w->AddUpdate(new Spawner(s)); }
-void EntityType082_PathHazard_Init(Lists *w, SpawnDef *s) {
+void EntityType079_EnemySpawner_Init(World *w, SpawnDef *s) { w->AddTicking(new Spawner(s)); }
+void EntityType082_PathHazard_Init(World *w, SpawnDef *s) {
     PathHazard *e = new PathHazard(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType085_104_105_TriggerZone_Init(Lists *w, SpawnDef *s) { w->Add(new Teleporter(s)); }
-void EntityType089_097_098_110_111_GridHelper_Init(Lists *w, SpawnDef *s) {
+void EntityType085_104_105_TriggerZone_Init(World *w, SpawnDef *s) { w->Add(new Teleporter(s)); }
+void EntityType089_097_098_110_111_GridHelper_Init(World *w, SpawnDef *s) {
     s32 length = 1200;
     u8 vertical = 0;
     s32 parallax = 0x10000;
@@ -480,18 +480,17 @@ void EntityType089_097_098_110_111_GridHelper_Init(Lists *w, SpawnDef *s) {
     }
     w->Add(new GridLine(s, length, vertical, parallax));
 }
-void EntityType094_IndexedSprite_Init(Lists *w, SpawnDef *s) {
+void EntityType094_IndexedSprite_Init(World *w, SpawnDef *s) {
     if (s->group < 181 || s->group > 220) s->group = 181;
     w->Add(new NumberedSprite(s));
 }
-void EntityType095_SoundEmitterPanning_Init(Lists *w, SpawnDef *s) { w->AddUpdate(new SoundSource(s)); }
-void EntityType008_KloggCatchableBall_Init(Lists *w, SpawnDef *s) { }
+void EntityType095_SoundEmitterPanning_Init(World *w, SpawnDef *s) { w->AddTicking(new SoundSource(s)); }
+void EntityType008_KloggCatchableBall_Init(World *w, SpawnDef *s) { }
 }
 
 struct Prim { Prim *next; u8 p04[0x22]; u16 depth; };   /* a polygon; its page field is used for the depth */
 struct Placement { u8 p00[0x3C]; s32 made; };           /* 64 bytes, in vehicle levels */
 struct PauseMenu { u8 p00[0x1C]; Pad *pad; };
-struct Level4 { u8 p00[0x84]; u8 level[1]; };
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 extern u32 levelSprites[] asm("D_8009DAB4");
@@ -499,17 +498,17 @@ extern u8 slopes[][16] asm("D_8009D228");
 void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
 void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
 
-void LoadLevelSpriteAssets(Level4 *w) {
+void LoadLevelSpriteAssets(World *w) {
     LoadSpriteHashArrayToVRAM(textures, levelSprites);
-    if (GetLevelFlags(w->level) & 4) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
+    if (GetLevelFlags(&w->level) & 4) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
-u8 SlopeHeight(Lists *w, u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
-u8 SlopeHeight(Lists *w, u32 tile, u32 x) { return slopes[tile & 0xFF][x & 15]; }
+u8 SlopeHeight(World *w, u32 tile, u32 x) asm("GetSlopeHeightAtSubpixel");
+u8 SlopeHeight(World *w, u32 tile, u32 x) { return slopes[tile & 0xFF][x & 15]; }
 void SetGameStateInput(GameState *gs, Pad *pad) {
     gs->pad = pad;
     if (gs->subject) {
-        u8 *level = gs->level;
+        LevelData *level = &gs->level;
         /* A class of player for each; all have the pad in the same place. */
         if (GetLevelFlags(level) & 0x400) ((Player *)gs->subject)->pInput = gs->pad;
         else if (GetLevelFlags(level) & 0x200) ((Player *)gs->subject)->pInput = gs->pad;
@@ -529,7 +528,7 @@ void ClearAlternateEntitySpawnFlags(GameState *gs) {
     }
 }
 /* Polygons are sorted into 256 lists by depth, then drawn. */
-void AddToDepthBucket(Lists *w, Prim *p) {
+void AddToDepthBucket(GameState *w, Prim *p) {
     s32 half = p->depth >> 1;
     u16 n = half;
     if (half >= 256) n = 255;
@@ -537,7 +536,7 @@ void AddToDepthBucket(Lists *w, Prim *p) {
     else p->next = 0;
     ((Prim **)w->pool)[n] = p;
 }
-void FlushDepthBuckets(Lists *w) {
+void FlushDepthBuckets(GameState *w) {
     Prim **list = (Prim **)w->pool;
     for (s16 i = 0; i < 256; i++) {
         Prim *first = *list;
@@ -554,9 +553,9 @@ void FlushDepthBuckets(Lists *w) {
         list++;
     }
 }
-void ClearEntityPoolArray(Lists *w) { for (s16 i = 0; i < 256; i++) ((Prim **)w->pool)[i] = 0; }
-s32 IsNormalPlatformLevel(Level4 *w) {
-    u8 *level = w->level;
+void ClearEntityPoolArray(GameState *w) { for (s16 i = 0; i < 256; i++) ((Prim **)w->pool)[i] = 0; }
+s32 IsNormalPlatformLevel(World *w) {
+    LevelData *level = &w->level;
     return !(GetLevelFlags(level) & 0x400) && !(GetLevelFlags(level) & 0x200) && !(GetLevelFlags(level) & 0x2000)
         && !(GetLevelFlags(level) & 0x100) && !(GetLevelFlags(level) & 0x10) && !(GetLevelFlags(level) & 4);
 }
