@@ -1,7 +1,7 @@
 /*
  * @symbol __9SpriteRefUi InitSpriteContextWrapper
  */
-#include "game.hh"
+#include "player.hh"
 
 
 u8 Player::CanMove(u8 left) {

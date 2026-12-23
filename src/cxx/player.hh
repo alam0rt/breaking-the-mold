@@ -1,5 +1,8 @@
 #ifndef PLAYER_HH
 #define PLAYER_HH
+#include "game.hh"
+#include "events.hh"
+#include "pad.hh"
 /* Klaymen, as the player moves him on foot. */
 struct Player : Entity {
     Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;

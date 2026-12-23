@@ -6,7 +6,7 @@
  * @const PlayerCallback_RestoreNormalHitbox D_800A5F5C
  * @const PlayerState_TransitionToLevelExit D_800A5F24
  */
-#include "game.hh"
+#include "player.hh"
 #include "player_parts.hh"
 #include "asset_names.hh"
 #include "events.hh"

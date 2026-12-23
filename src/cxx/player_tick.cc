@@ -7,7 +7,7 @@
  * @const PlayerStateInit_DebugCamera D_800A5D90
  * @const PlayerState_DeathStart D_800A5D98
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "effects.hh"
 #include "player_parts.hh"

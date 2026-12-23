@@ -1,7 +1,7 @@
 /*
  * The player falling out of the screen when they die.
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 void Player::StartDying() {
     g_pGameState->canPause = 0;

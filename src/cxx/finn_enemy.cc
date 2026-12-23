@@ -3,7 +3,7 @@
  *
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "enemy.hh"

@@ -1,7 +1,7 @@
 /*
  * The portal's animation: it lets the player out part way through.
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "object.hh"

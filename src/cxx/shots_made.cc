@@ -41,7 +41,7 @@
  * @const JoeHeadJoeBallStopSound D_800A5CC8
  * @const JoeHeadJoeState_CollisionTick D_800A5CD0
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"

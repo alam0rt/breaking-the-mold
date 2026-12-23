@@ -30,7 +30,7 @@
  * @const PlayerStateInit_ClimbPoleUp D_800A5EB0
  * @const PlayerStateInit_ClimbPoleDown D_800A5EB8
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 
 

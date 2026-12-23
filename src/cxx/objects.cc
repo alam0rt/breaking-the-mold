@@ -19,7 +19,7 @@
  * @symbol _vt.13TeleporterOut      D_80011088
  * @symbol __13TeleporterOutssi     CreateCameraEntity
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"

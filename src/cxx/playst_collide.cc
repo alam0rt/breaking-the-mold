@@ -22,7 +22,7 @@
  * @const PlayerStateInit_ContinueShootStandingFromAir D_800A5EE4
  * @const PlayerStateInit_Land D_800A5EEC
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 

@@ -4,7 +4,7 @@
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
  * @symbol __9SmokeRingsssi           InitScaledMenuEntityWithChild
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"

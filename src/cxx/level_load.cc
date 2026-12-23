@@ -24,6 +24,7 @@
 #include "vehicle.hh"
 #include "results.hh"
 #include "hud.hh"
+#include "player.hh"
 
 
 extern "C" {

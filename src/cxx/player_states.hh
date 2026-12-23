@@ -4,6 +4,7 @@
  */
 #ifndef PLAYER_STATES_HH
 #define PLAYER_STATES_HH
+#include "player.hh"
 inline bool Player::IsDying() { return state == (TickFn)&Player::StartDying; }
 inline bool Player::IsRunning() {
     return (TickFn)&Player::Run == state || (TickFn)&Player::RunFast == state;

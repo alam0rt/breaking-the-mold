@@ -1,7 +1,7 @@
 /*
  * The camera: follows the player with a little inertia.
  */
-#include "game.hh"
+#include "player.hh"
 #include "screen.hh"
 
 extern "C" {

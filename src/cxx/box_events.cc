@@ -1,7 +1,7 @@
 /*
  * Sending an event to whatever a box touches.
  */
-#include "game.hh"
+#include "player.hh"
 
 /* The first one touched answers. Mask 2 means the player alone. */
 s32 GameState::SendInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) {

@@ -366,8 +366,6 @@ enum { RANDOM_MOTION = 0x7FFFFFFF };
 /* What the player does with which button; the options page has five layouts. */
 extern "C" { extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970"); }
 #include "events.hh"
-#include "pad.hh"
-#include "player.hh"
 static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
 
 

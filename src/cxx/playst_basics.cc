@@ -45,7 +45,7 @@
  * @const PlayerState_SuperWillieComplete D_800A5F54
  * @const PlayerCallback_RestoreNormalHitbox D_800A5F5C
  */
-#include "game.hh"
+#include "player.hh"
 #include "pad.hh"
 #include "asset_names.hh"
 #include "events.hh"

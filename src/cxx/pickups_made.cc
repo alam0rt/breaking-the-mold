@@ -20,7 +20,7 @@
  * @symbol __5SparkP6Entity            InitPlayerSparkParticle
  * @const DecorStartWithRandomTimer      D_800A59D0
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"

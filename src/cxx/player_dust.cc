@@ -1,7 +1,7 @@
 /*
  * Dust and splashes the player's animations ask for by name.
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 s32 Player::OnFrame(u16 ev, s32 arg, Entity *from) {

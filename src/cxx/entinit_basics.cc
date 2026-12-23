@@ -57,7 +57,7 @@
  * @symbol __13UniverseEnemaP8SpawnDef        InitUniverseEnemaCollectible
  * @symbol __10YellowBirdP8SpawnDef           InitYellowBirdCollectible
  */
-#include "game.hh"
+#include "player.hh"
 #include "Game/asset_ids.h"
 #include "screen.hh"
 #include "boss.hh"

@@ -20,7 +20,7 @@
  * @symbol _vt.4Halo                  D_800117A4
  * @symbol __4HaloP6Entity            CreateHaloEntity
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "effects.hh"

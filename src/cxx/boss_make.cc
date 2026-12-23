@@ -39,7 +39,7 @@
  * @const JoeHeadJoeClearVoice D_800A5C48
  * @const JoeHeadJoeClearVoiceAlt D_800A5C50
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "boss.hh"

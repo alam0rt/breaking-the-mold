@@ -23,7 +23,7 @@
  * @const PlayerStateInit_ReturnToPhartHeadBody D_800A5D78
  * @const PlayerState_Death D_800A5D80
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "player_parts.hh"

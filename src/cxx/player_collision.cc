@@ -6,7 +6,7 @@
  * @symbol _._11PlayerVoice EntityDestructor_WithSPUVoiceStop
  * @symbol _._6Entity       DestroyEntityAndFreeMemory
  */
-#include "game.hh"
+#include "player.hh"
 
 /* The player as its destructor sees it. */
 struct PlayerVoice : Entity { u8 p100[0x74]; s32 soundHandle; ~PlayerVoice(); }; /* 174 */

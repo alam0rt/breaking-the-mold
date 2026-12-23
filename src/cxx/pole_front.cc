@@ -1,7 +1,7 @@
 /*
  * The part of the pole drawn in front of the player: it copies them.
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "player_parts.hh"
 void PoleFront::Tick() {

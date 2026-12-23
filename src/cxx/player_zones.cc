@@ -5,7 +5,7 @@
  * @const PlayerStateInit_CrouchSlide D_800A5D88
  * @switch PlayerProcessTileCollision jtbl_800118F4
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "player_states.hh"
 

@@ -2,7 +2,7 @@
  * @const FinnSubState_AnimateAndQueueIdle D_800A5F6C
  * @const FinnSubState_FaceRightAndAnimate D_800A5F74
  */
-#include "game.hh"
+#include "player.hh"
 #include "player_parts.hh"
 
 static inline s32 Sum(s32 a, s16 b) { return a + b; }

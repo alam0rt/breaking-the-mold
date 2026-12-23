@@ -31,7 +31,7 @@
  * @symbol __9EnemaFade                 InitFadeMenuEntityWithChild
  * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"

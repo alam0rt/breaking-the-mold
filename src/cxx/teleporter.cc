@@ -4,7 +4,7 @@
  * @symbol __12TeleporterInP8SpawnDef InitTriggerZoneEntity
  * @symbol _vt.12TeleporterIn         D_800110A8
  */
-#include "game.hh"
+#include "player.hh"
 #include "object.hh"
 
 extern "C" {

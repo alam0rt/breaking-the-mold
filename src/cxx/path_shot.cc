@@ -1,7 +1,7 @@
 /*
  * A shot that flies along a recorded path, and ends the scene when it lands.
  */
-#include "game.hh"
+#include "player.hh"
 #include "events.hh"
 #include "shot.hh"
 extern "C" {

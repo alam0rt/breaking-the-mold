@@ -10,7 +10,7 @@
  * @const PlayerState_HideAndClearBounce D_800A5D28
  * @const PlayerStateInit_Fall D_800A5D30
  */
-#include "game.hh"
+#include "player.hh"
 #include "player_parts.hh"
 extern "C" { extern u32 D_8009C174[]; void InitPlayerSpriteAvailability(void *p); void SetGameMode(u8 m); }
 /* Names for the callbacks the constructor installs. */

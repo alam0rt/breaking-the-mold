@@ -7,7 +7,7 @@
  * @symbol _vt.10PlayerBird       D_80011784
  * @const FinnSubState_SetIdleSpriteAndPause D_800A5F64
  */
-#include "game.hh"
+#include "player.hh"
 #include "asset_names.hh"
 #include "player_parts.hh"
 extern "C" { extern u32 D_8009C3C4[]; }
