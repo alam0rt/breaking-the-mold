@@ -5,11 +5,8 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "screen.hh"
 
-struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1;
-    void SetBackground(u8 r, u8 g, u8 b) { r0 = r; g0 = g; b0 = b; r1 = r; g1 = g; b1 = b; }
-};
-#define HEAP ((Heap *)g_pBlbHeapBase)
 struct PausedState {
     u8 p00[0x1C]; ListNode *ticking; u8 p20[0x43], camFrozen; u8 p64[0xA8]; u32 frame; u8 p110[0x3C]; Entity *hud; /* 1C, 63, 10C, 14C */
     u8 paused, unpauseAtZero, demo, p153; u32 savedFrame; u8 savedFrozen, p159[3]; ListNode *savedTicking; u8 pauseTimer; /* 150 .. 160 */
@@ -19,8 +16,6 @@ void SaveAndMuteAllVoicePitches();
 void PlaySoundEffect(u32 id, s32 pan, s32 flag);
 void ShowPauseMenuHUD(Entity *hud);
 void DrawSync(s32 mode);
-void FlushDebugFontAndEndFrame(u8 *heap);
-void WaitForVBlankIfNeeded(u8 *heap);
 }
 
 /* Only the pause menu and what must keep running stay on the tick list. */
@@ -77,7 +72,7 @@ extern "C" void DisplayTransitionSprite(GameState *gs) {
     DrawSync(0);
     e->Flush();
     DrawSync(0);
-    HEAP->SetBackground(0, 0, 0);
+    SCREEN->SetBackground(0, 0, 0);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
     delete e;

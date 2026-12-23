@@ -8,6 +8,7 @@
  * @symbol _GLOBAL_.D.g_GameStateBase DestroyStaticGameState
  */
 #include "game.hh"
+#include "screen.hh"
 
 extern "C" {
 #ifdef TARGET_PC
@@ -31,7 +32,6 @@ void SetSequenceIndexByMode(u8 *data, u8 mode, u8 n);
 void SsUtReverbOn(void *heap);
 void ResetCallback();
 void LoadGameAssetLocations();
-void InitGraphicsSystem(void *heap);
 void PadInit(s32 mode);
 void InitGeom();
 void SetDispMask(s32 on);
@@ -47,12 +47,10 @@ char *GetMovieEntryByIndex(u8 *data, u8 i);
 void TickCDStreamBuffer();
 u32 PadRead(s32 id);
 void UpdateInputState(Pad *p, u16 buttons);
-void WaitForVBlankIfNeeded(void *heap);
 void RenderEntities(GameState *gs);
 void DrawSync(s32 mode);
 s32 VSync(s32 mode);
 void ProcessDebugMenuInput();
-void FlushDebugFontAndEndFrame(void *heap);
 }
 
 static inline void RunMode(GameState *gs) { if (gs->tick) (gs->*(gs->tick))(); }

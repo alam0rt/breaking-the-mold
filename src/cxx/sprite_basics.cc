@@ -5,6 +5,7 @@
  * @symbol _vt.4Bare  D_8001039C
  */
 #include "game.hh"
+#include "screen.hh"
 
 /* A Drawable whose constructor was not inlined. */
 struct Bare { s16 x, y, w, h, z; u8 visible, p0B; Bare(u16 depthKey); virtual void Draw(); };
@@ -16,7 +17,6 @@ Bare::Bare(u16 depthKey) {
     h = 0;
     visible = 1;
 }
-struct Screen { u8 p00[0xA088]; u8 buffer; };
 /* Tile maps of big tiles; see tile_grids.cc. */
 struct BigMap : Drawable {
     u8 p10[0x40]; Point seen[2];            /* 50 */
@@ -55,13 +55,13 @@ void UploadCLUTToVRAM(SpriteContext *s, u16 *palette) {
     }
     if (s->depth == 0) {
         VramRect r;
-        r.x = ((Point *)s->clut)->x;
-        r.y = ((Point *)s->clut)->y;
+        r.x = s->clut.x;
+        r.y = s->clut.y;
         r.w = 16;
         r.h = 1;
         LoadImage(&r, shown);
     } else {
-        LoadClut(shown, ((Point *)s->clut)->x, ((Point *)s->clut)->y);
+        LoadClut(shown, s->clut.x, s->clut.y);
     }
     if (s->ghost) {
         DrawSync(0);
@@ -72,7 +72,7 @@ void RenderTilemapLayerWithScroll(BigMap *m) {
     m->ScrollX();
     m->ScrollY();
     m->Queue();
-    u8 n = ((Screen *)g_pBlbHeapBase)->buffer;
+    u8 n = SCREEN->buffer;
     m->seen[n].x = -m->drawX >> 4;
     m->seen[n].y = -m->drawY >> 4;
 }

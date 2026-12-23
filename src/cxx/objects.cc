@@ -19,6 +19,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 
 /* The way out of a bonus room; fades in, then carries the player along. */
 struct Teleporter : Entity {
@@ -139,21 +140,20 @@ FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y
     p70 = 0;
 }
 
-struct Heap { s16 w, h; };
 ScaledPlatform::ScaledPlatform(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->y - 1) {
     sprites = s;
     allocSize = 0x384;
     def = d;
     if (d->type == 0x22 || d->type == 0x23 || d->type == 0x24) {
         scaleX = baseScaleX = g_pGameState->worldScale * 2;
-        if (((Heap *)g_pBlbHeapBase)->h == 0xF0) scaleY = baseScaleY = 0x20000;
+        if (SCREEN->h == 0xF0) scaleY = baseScaleY = 0x20000;
         else scaleY = baseScaleY = 0x21800;
         x = Unscale(x, scaleX);
         y = 0;
         SetXform(&Entity::ScaleX);
         SetYform(&Entity::ParallaxY);
         left = 0xE;
-        top = ((Heap *)g_pBlbHeapBase)->h - 0x7C;
+        top = SCREEN->h - 0x7C;
     } else {
         left = 0;
         top = 0;

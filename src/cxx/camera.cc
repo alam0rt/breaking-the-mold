@@ -2,9 +2,8 @@
  * The camera: follows the player with a little inertia.
  */
 #include "game.hh"
+#include "screen.hh"
 
-struct ScreenSize { s16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 extern "C" {
 extern s16 D_8009B038[];                    /* shake, by frames left */
 extern s32 D_8009B074[18], D_8009B0BC[18], D_8009B104[18]; /* speed by distance */

@@ -4,35 +4,8 @@
  * @const RenderRotatedTexturedQuad D_800108B0
  */
 #include "game.hh"
+#include "screen.hh"
 
-struct PolyG3 { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; u8 r2, g2, b2, p2; s16 x2, y2; };
-struct PolyFT4 {
-    u32 tag; u8 r, g, b, code;
-    s16 x0, y0; u8 u0, v0; u16 clut;
-    s16 x1, y1; u8 u1, v1; u16 tpage;
-    s16 x2, y2; u8 u2, v2; u16 pad2;
-    s16 x3, y3; u8 u3, v3; u16 pad3;
-};
-struct DrMode { u32 p[2]; };
-struct Matrix { s16 m[3][3]; s32 t[3]; };
-struct ShortVector { s16 x, y, z, pad; };
-struct Vector { s32 x, y, z, pad; };
-struct DrawLists { u8 p00[0x70]; u32 *layers; };
-struct Screen { s16 w, h; u8 p04[0xA080]; DrawLists *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
-extern "C" {
-PolyFT4 *AllocPrim40(void *heap);
-void SetPolyFT4(void *p);
-void SetPolyG3(void *p);
-void SetSemiTrans(void *p, s32 on);
-void SetShadeTex(void *p, s32 off);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
-void AddPrim(void *list, void *p);
-void SetTransMatrix(Matrix *m);
-void SetRotMatrix(Matrix *m);
-void RotMatrixZ(s32 angle, Matrix *m);
-void RotTrans(ShortVector *in, Vector *out, s32 *flag);
-}
 
 /* The last frame shown, turned about the middle of the screen. */
 struct TurnedFrame : Drawable {
@@ -42,9 +15,9 @@ struct TurnedFrame : Drawable {
 void TurnedFrame::DrawFrame() {
     PolyFT4 *p = AllocPrim40(g_pBlbHeapBase);
     SetPolyFT4(p);
-    p->r = shade + colour[0];
-    p->g = shade + colour[1];
-    p->b = shade + colour[2];
+    p->r0 = shade + colour[0];
+    p->g0 = shade + colour[1];
+    p->b0 = shade + colour[2];
     SetShadeTex(p, 0);
     SetSemiTrans(p, 0);
     s16 wide = w;
@@ -102,7 +75,7 @@ void TurnedFrame::DrawFrame() {
     p->v3 = SCREEN->h - 1;
     p->clut = 0;
     p->tpage = GetTPage(2, 0, 0, other << 8);
-    AddPrim(SCREEN->lists->layers, p);
+    ADD(p);
 }
 
 struct Beam : Drawable {
@@ -138,7 +111,7 @@ void Beam::DrawBeam() {
         p->y1 = leftY;
         p->x2 = midX;
         p->y2 = midY;
-        AddPrim(SCREEN->lists->layers, p);
+        ADD(p);
         SetSemiTrans(q, 1);
         q->x0 = drawX;
         q->y0 = drawY;
@@ -155,9 +128,9 @@ void Beam::DrawBeam() {
         q->y1 = rightY;
         q->x2 = midX;
         q->y2 = midY;
-        AddPrim(SCREEN->lists->layers, q);
+        ADD(q);
         DrMode *m = &mode[buffer];
         SetDrawTPage(m, 0, 0, (u16)GetTPage(0, 1, 0, 0));
-        AddPrim(SCREEN->lists->layers, m);
+        ADD(m);
     }
 }

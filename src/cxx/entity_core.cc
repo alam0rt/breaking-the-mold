@@ -17,10 +17,9 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "screen.hh"
 
 struct OwnedSprite : SpriteContext { OwnedSprite(s16 z, s16 w, s16 h, u8 f); };
-struct ScreenSize { s16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 
 EntityBase::EntityBase(s16 z) {
     tick = 0;

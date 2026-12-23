@@ -5,6 +5,7 @@
  * @symbol __10PathEntityP7PathDef InitAlternateEntity
  */
 #include "game.hh"
+#include "screen.hh"
 struct HiddenActor : Entity { HiddenActor(); };
 struct PaletteMotion { u8 flags, from, to, speed; };
 struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
@@ -15,8 +16,6 @@ struct PathEntity : Entity { u8 p100[0xC]; PathEntity(PathDef *d); };
 struct DefNode { DefNode *next; SpawnDef *def; HEAP_DELETE };
 /* A TickNode that knows how to allocate itself. */
 struct TickLink : World::TickNode { HEAP_DELETE };
-struct Screen { s16 w, h; u8 p04[0xA64C]; u8 *work; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
 extern "C" void RemoveEntityFromAllLists(GameState *gs, EntityBase *e);
 /* Functions of GameState that this file has inline. */
 struct LevelLists : GameState {

@@ -33,9 +33,8 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 
-struct ScreenSize { s16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 extern "C" {
 void AddToZOrderList(GameState *gs, EntityBase *e);
 void AddToXPositionList(GameState *gs, Drawable *d);

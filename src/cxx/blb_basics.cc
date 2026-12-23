@@ -41,7 +41,7 @@ Lists::~Lists() {
     if (spawnBuffer) FreeBuffer(spawnBuffer);
 }
 void Lists::FreeTileState() {
-    HEAP->busy = 0;
+    SCREEN->nextCell = 0;
     if (tileState) {
         FreeFromHeap(g_pBlbHeapBase, tileState, 0, 0);
         tileState = 0;
@@ -50,14 +50,7 @@ void Lists::FreeTileState() {
 }
 void Lists::Render() {
     if (newBackground) {
-        Heap *heap = HEAP;
-        u8 r = back[0], g = back[1], b = back[2];
-        heap->r0 = r;
-        heap->g0 = g;
-        heap->b0 = b;
-        heap->r1 = r;
-        heap->g1 = g;
-        heap->b1 = b;
+        SCREEN->SetBackground(back[0], back[1], back[2]);
         newBackground = 0;
     }
     EntityLink *u = updates;
@@ -313,8 +306,8 @@ u8 GetTileAttributeAtPosition(Lists *w, s16 px, s16 py) {
 }
 u8 IsEntityOffScreen_EntityLoop(Lists *w, Rect *box) {
     u8 off = 0;
-    if (box->r < w->camX - 16 || w->camX + HEAP->w + 16 < box->l
-        || box->b < w->camY - 16 || w->camY + HEAP->h + 16 < box->t) off = 1;
+    if (box->r < w->camX - 16 || w->camX + SCREEN->w + 16 < box->l
+        || box->b < w->camY - 16 || w->camY + SCREEN->h + 16 < box->t) off = 1;
     return off;
 }
 void LoadBGColorFromTileHeader(Lists *w) {

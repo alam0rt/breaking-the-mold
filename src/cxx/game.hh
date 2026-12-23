@@ -13,11 +13,8 @@
  * or gcc emits a call. Small accessors and by-value setters are deliberate:
  * they are what reproduces the original register use and stack copies.
  */
-typedef signed char s8; typedef short s16; typedef int s32; typedef unsigned short u16; typedef unsigned char u8; typedef unsigned int u32;
-struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
-struct Rect { s16 l, t, r, b; };
-struct Point { s16 x, y; };
-struct VramRect { s16 x, y, w, h; };
+#include "types.hh"
+struct Screen; struct EntityBase; struct Placed; struct Entity; struct World; struct GameState; struct Player;
 typedef s16 (Placed::*CoordFn)(s16);
 typedef void (EntityBase::*TickFn)();
 typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
@@ -35,8 +32,8 @@ struct PlayerState {
     u8 bossHP, p1E[6];
 };
 extern "C" {
-extern void *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
-void FreeFromHeap(void *heap, void *p, s32 a, s32 b);
+extern Screen *g_pBlbHeapBase; extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
+void FreeFromHeap(Screen *heap, void *p, s32 a, s32 b);
 s32 rand();
 void EntityUpdateCallback(Entity *e);
 void SetEntitySpriteId(Entity *e, u32 id, u8 f);
@@ -53,10 +50,10 @@ u8 EntityApplyMovementCallbacks(Entity *e, s16 x, s16 y);
 void GetEntityScreenBounds(Entity *e, Rect *r);
 void PlayerProcessBounceCollision(Player *e, u8 tile);
 s16 TransformXCoordWithScaleSnapped(Entity *e, s16 x);
-void FreeVRAMSlot(void *heap, VramRect r);
-void *AllocateFromHeap(void *heap, s32 size, s32 count, s32 mode);
+void FreeVRAMSlot(Screen *heap, VramRect r);
+void *AllocateFromHeap(Screen *heap, s32 size, s32 count, s32 mode);
 s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
-void FreeCLUTSlot(void *heap, void *slot);
+void FreeCLUTSlot(Screen *heap, Point *at);
 void RemoveFromRenderList(World *gs, void *p);
 void RemoveFromTickList(World *gs, void *p);
 void RemoveEntityFromUpdateQueue(World *gs, void *p);
@@ -74,7 +71,7 @@ struct Drawable {
 };
 struct SpriteContext : Drawable {
     VramRect vram;                          /* 10 */
-    u8 clut[4]; s32 sx, sy;                 /* 18, 1C */
+    Point clut; s32 sx, sy;                 /* 18, 1C */
     u16 tpage, clutUsed; u16 angle; s16 pivotX, pivotY; /* 24, 26 */
     u8 ownsVram, ownsAny;                   /* 2E, 2F */
     u8 texU, texV, depth, shaded;                  /* 32 */

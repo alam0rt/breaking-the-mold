@@ -3,19 +3,11 @@
  * triangles, that grows a little every frame.
  */
 #include "game.hh"
+#include "screen.hh"
 
-struct PolyG3 { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; u8 r2, g2, b2, p2; s16 x2, y2; };
-struct DrMode { u32 p[2]; };
-struct DrawLists { u8 p00[0x70]; u32 *layers; };
-struct Screen { s16 w, h; u8 p04[0xA080]; DrawLists *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
 extern "C" {
 s32 csin(s32 angle);
 s32 ccos(s32 angle);
-void SetPolyG3(void *p);
-void SetSemiTrans(void *p, s32 on);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
-void AddPrim(void *list, void *p);
 }
 
 struct Ripple : Drawable {
@@ -72,7 +64,7 @@ void Ripple::DrawRipple() {
             p->r2 = 0x40;
             p->g2 = 0;
             p->b2 = 0;
-            AddPrim(SCREEN->lists->layers, p);
+            ADD(p);
             SetSemiTrans(q, 1);
             q->x0 = outer[i].x;
             q->y0 = outer[i].y;
@@ -89,11 +81,11 @@ void Ripple::DrawRipple() {
             q->r2 = glow + 0x60;
             q->g2 = 0x40;
             q->b2 = 0x30;
-            AddPrim(SCREEN->lists->layers, q);
+            ADD(q);
         }
         DrMode *m = &mode[buffer];
         SetDrawTPage(m, 0, 0, (u16)GetTPage(0, 1, 0, 0));
-        AddPrim(SCREEN->lists->layers, m);
+        ADD(m);
     }
     if (moving) {
         moving = 0;

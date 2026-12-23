@@ -42,20 +42,11 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 
-struct Screen { s16 w, h; u8 p04[0xA080]; struct { u8 p00[0x70]; u32 *layers; } *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
-#define ADD(p) AddPrim(SCREEN->lists->layers, p)
-struct Tile { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, w, h; };
-struct DrMode { u32 p[2]; };
 extern "C" {
-void SetTile(void *p);
-void SetSemiTrans(void *p, s32 on);
-void AddPrim(void *list, void *p);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
 s32 DrawSync(s32 mode);
 void AddToXPositionList(GameState *gs, Drawable *d);
-u8 AllocateVRAMSlot(void *heap, VramRect *r, s32 depth, s32 w, s32 h);
 void UploadCLUTToVRAM(SpriteContext *c, u32 clut);
 void UploadTextureToVRAM(SpriteContext *c, void *pixels);
 void memset_entrypoint(void *p, s32 size, s32 value);
@@ -383,7 +374,7 @@ void Shrapnel::Tick() {
 
 /* Covers the screen with one colour, blended. */
 struct Shade : PlainObject {
-    Tile tile[2]; DrMode mode[2]; u8 r, g, b, blend; /* 10, 30, 40 */
+    TilePrim tile[2]; DrMode mode[2]; u8 r, g, b, blend; /* 10, 30, 40 */
     HEAP_DELETE
     Shade(u8 red, u8 green, u8 blue, u8 how, s16 z) : PlainObject(z) { blend = how; r = red; g = green; b = blue; }
     virtual void Draw() asm("RenderFullScreenTileOverlay");
@@ -392,7 +383,7 @@ struct Shade : PlainObject {
 void Shade::Draw() {
     if (visible) {
         u8 page = SCREEN->buffer;
-        Tile *t = &tile[page];
+        TilePrim *t = &tile[page];
         SetTile(t);
         SetSemiTrans(t, 1);
         t->x0 = 0;

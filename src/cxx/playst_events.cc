@@ -34,6 +34,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 
 extern "C" {
 void PlayerEnterShrinkZone(Player *p);
@@ -298,12 +299,6 @@ extern TrailTint D_8009C37C[];
 extern u32 D_8009C2C0[];
 }
 
-/* Is there room left for more effects? */
-struct Heap {
-    u8 p0[0xA29E], freeSlots, pA29F[0xA64C - 0xA29F]; u16 freeBlocks;
-    u8 HasRoom() { return freeBlocks >= 0xA00 && freeSlots >= 0x10; }
-};
-#define HEAP ((Heap *)g_pBlbHeapBase)
 
 #define FLASH(image) { \
     Point pos; \
@@ -366,7 +361,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 p->SetTint(0, 0, 0);
                 p->tintHold = 2;
             } else if (arg == 0x10062824) ChangeRenderZOrder(g_pGameState, p->ctx, 1000);
-            if (HEAP->HasRoom()) {
+            if (SCREEN->HasRoom()) {
                 s16 side = 0x10;
                 if (p->flipX) side = -0x10;
                 AddToZOrderList(g_pGameState, new EnemaTrail(p->ToWorldX(p->x + side), p->ToWorldY(p->y - 0x97),
@@ -375,7 +370,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             p->trailStep++;
             break;
         case 0x11232C94:
-            if (HEAP->HasRoom()) {
+            if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = 0x10;
                 if (p->flipX) pos.x = -0x10;
@@ -386,7 +381,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             break;
         case 0x94222814:
         case 0x94422814:
-            if (HEAP->HasRoom()) {
+            if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = 0x10;
                 if (p->flipX) pos.x = -0x10;
@@ -427,7 +422,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             break;
         }
         case 0x30160814:
-            if (HEAP->HasRoom()) {
+            if (SCREEN->HasRoom()) {
                 Point pos;
                 pos.x = p->x;
                 pos.y = p->y;

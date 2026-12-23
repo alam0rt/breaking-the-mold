@@ -1,29 +1,20 @@
 /*
  * Handing out palettes. A palette block holds sixteen rows, one bit each.
  */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32;
-struct Point { s16 x, y; };
-struct VramRect { s16 x, y, w, h; };
-struct PaletteBlock { u8 flags, p01; u16 used; Point at; };   /* flags: 1 = 256 colours, 2 = in use */
-struct VramHeap { s16 x, y; u8 p04[0xA29C]; PaletteBlock blocks[12]; u8 p300[4]; u16 big, small; }; /* A304 */
-extern "C" {
-void FreeAndCoalesceVRAMSlot(VramHeap *heap, Point cell, u8 rows);
-}
+#include "screen.hh"
 static inline void SetRect(VramRect *r, s16 x, s16 y, s16 w, s16 h) { r->x = x; r->y = y; r->w = w; r->h = h; }
-static inline void FreeSlot(VramHeap *heap, VramRect r) {
+static inline void FreeSlot(Screen *heap, VramRect r) {
     s32 h = r.h + 15;
     if (h < 0) h = r.h + 30;
     u8 rows = (unsigned int)h >> 4;
     Point cell;
-    cell.x = (r.x - heap->x) >> 3;
+    cell.x = (r.x - heap->w) >> 3;
     cell.y = (r.y - 0x100) >> 4;
     FreeAndCoalesceVRAMSlot(heap, cell, rows);
 }
 extern "C" {
-void FreeAndCoalesceVRAMSlot(VramHeap *heap, Point cell, u8 rows);
-u8 AllocateVRAMSlot(VramHeap *heap, VramRect *r, u8 depth, s16 w, s16 h);
-u8 AllocateCLUTSlot(VramHeap *heap, Point *at, u8 depth) {
-    PaletteBlock *b = heap->blocks;
+u8 AllocateCLUTSlot(Screen *heap, Point *at, u8 depth) {
+    PaletteBlock *b = heap->palettes;
     for (s16 i = 0; i < 12; b++, i++) {
         if ((b->flags & 2) && (b->flags & 1) == depth && b->used < 0xFFFF) {
             u16 bit = 1;
@@ -32,15 +23,15 @@ u8 AllocateCLUTSlot(VramHeap *heap, Point *at, u8 depth) {
                     b->used |= bit;
                     *at = b->at;
                     at->y += row;
-                    if (depth == 1) heap->big++;
-                    else heap->small++;
+                    if (depth == 1) heap->rowsBig++;
+                    else heap->rowsSmall++;
                     return 1;
                 }
                 bit <<= 1;
             }
         }
     }
-    b = heap->blocks;
+    b = heap->palettes;
     for (s16 i = 0; i < 12; b++, i++) {
         if (!(b->flags & 2)) {
             VramRect r;
@@ -50,8 +41,8 @@ u8 AllocateCLUTSlot(VramHeap *heap, Point *at, u8 depth) {
                 b->at.x = r.x;
                 b->at.y = r.y;
                 *at = b->at;
-                if (depth == 1) heap->big++;
-                else heap->small++;
+                if (depth == 1) heap->rowsBig++;
+                else heap->rowsSmall++;
                 return 1;
             }
         }
@@ -59,14 +50,14 @@ u8 AllocateCLUTSlot(VramHeap *heap, Point *at, u8 depth) {
     return 0;
 }
 /* Give one row back; the block goes with its last row unless it is kept. */
-void FreeCLUTSlot(VramHeap *heap, Point *at) {
-    PaletteBlock *b = heap->blocks;
+void FreeCLUTSlot(Screen *heap, Point *at) {
+    PaletteBlock *b = heap->palettes;
     for (s16 i = 0; i < 12; b++, i++) {
         if ((b->flags & 2) && b->at.x == at->x && b->at.y == (s16)(at->y & 0xFFF0)) {
             u16 bit = 1 << (at->y - b->at.y);
             if (b->used & bit) {
-                if (b->flags & 1) heap->big--;
-                else heap->small--;
+                if (b->flags & 1) heap->rowsBig--;
+                else heap->rowsSmall--;
             }
             b->used &= ~bit;
             if (b->used == 0 && !(b->flags & 4)) {

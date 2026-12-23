@@ -2,7 +2,7 @@
  * Setting up the game state and reading the directory of the BLB file.
  */
 #include "game.hh"
-struct Screen { s16 w, h; u8 p04[0xA64C]; u8 *work; };
+#include "screen.hh"
 extern "C" {
 GameState *g_pGameState = 0;
 extern u32 magicCopy asm("D_801FC400");
@@ -26,7 +26,7 @@ void LoadBLBHeader(GameState *gs) {
     gs->look.y = 0;
     ((StateTail *)gs)->magic = 0x1234567;
     magicCopy = 0x1234567;
-    *(u8 **)gs->p40 = ((Screen *)g_pBlbHeapBase)->work;
+    *(u8 **)gs->p40 = SCREEN->work;
     gs->buffer = *(u8 **)gs->p40 + 0x1000;
     CdBLB_ReadSectors(0, 2, *(u8 **)gs->p40);
     InitLevelDataContext(gs->level, *(u8 **)gs->p40, BLB_ReadSectorsWrapper);

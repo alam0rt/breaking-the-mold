@@ -3,8 +3,7 @@
  * every other entry of the level's list.
  */
 #include "game.hh"
-struct ScreenSize { u16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
+#include "screen.hh"
 struct Spawnable { s16 l, t, r, b; u8 p08[0xA]; u16 type; u8 p14[2], flags; };
 struct SpawnNode { SpawnNode *next; Spawnable *def; };
 struct Spawner : Entity { };

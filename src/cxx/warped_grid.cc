@@ -10,34 +10,10 @@
  * @symbol __10WarpedGridsPvUs    InitGridDistortionEffect
  */
 #include "game.hh"
+#include "screen.hh"
 
-struct DrawLists { u8 p00[0x70]; u32 *layers; };
-struct Screen { s16 w, h; u8 p04[0xA080]; DrawLists *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
-struct Sprt { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; s16 w, h; };
-struct PolyFT4 {
-    u32 tag; u8 r, g, b, code;
-    s16 x0, y0; u8 u0, v0; u16 clut;
-    s16 x1, y1; u8 u1, v1; u16 tpage;
-    s16 x2, y2; u8 u2, v2; u16 pad2;
-    s16 x3, y3; u8 u3, v3; u16 pad3;
-};
-struct DrMode { u32 p[2]; };
-struct TilePrim { u32 tag; u8 r, g, b, code; s16 x, y, w, h; };
-struct DrArea { u32 p[3]; };
-struct DrOffset { u32 p[3]; };
-struct ShortVector { s16 x, y, z, pad; };
 
 extern "C" {
-void SetSprt(void *p);
-void SetTile(void *p);
-void SetPolyFT4(void *p);
-void SetSemiTrans(void *p, s32 on);
-void SetShadeTex(void *p, s32 off);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
-void SetDrawOffset(void *p, u16 *xy);
-void SetDrawArea(void *p, VramRect *r);
-void AddPrim(void *list, void *p);
 void GetEntitySpawnData(GameState *gs, u16 id, void *data, void *count);
 }
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
@@ -85,9 +61,9 @@ void WarpedGrid::Draw() {
     for (s16 i = 0; i < count; i++) {
         PolyFT4 *p = &quads[buffer][i];
         SetPolyFT4(p);
-        p->r = r;
-        p->g = g;
-        p->b = b;
+        p->r0 = r;
+        p->g0 = g;
+        p->b0 = b;
         SetShadeTex(p, !shaded);
         SetSemiTrans(p, seeThrough || ghost);
         u8 n = i * (cols + 1) / cols + 2;
@@ -118,7 +94,7 @@ void WarpedGrid::Draw() {
         p->v3 = cellH + (texV + cellH * (i / cols));
         p->clut = clutUsed;
         p->tpage = tpage;
-        AddPrim(SCREEN->lists->layers, p);
+        ADD(p);
     }
 
     s16 x = drawX;
@@ -148,55 +124,55 @@ void WarpedGrid::Draw() {
     at[0] = 0;
     at[1] = b << 8;
     SetDrawOffset(&move[buffer], at);
-    AddPrim(SCREEN->lists->layers, &move[buffer]);
+    ADD(&move[buffer]);
     VramRect clip;
     clip.x = 0;
     clip.y = b << 8;
     clip.w = SCREEN->w;
     clip.h = SCREEN->h;
     SetDrawArea(&area[buffer], &clip);
-    AddPrim(SCREEN->lists->layers, &area[buffer]);
+    ADD(&area[buffer]);
     u8 fromV = fromY;
     if (w > 0 && h > 0) {
         Sprt *s = &copy[buffer];
         SetSprt(s);
-        s->r = 0xFF;
-        s->g = 0xFF;
-        s->b = 0xFF;
+        s->r0 = 0xFF;
+        s->g0 = 0xFF;
+        s->b0 = 0xFF;
         SetShadeTex(s, 1);
         SetSemiTrans(s, 0);
-        s->u = fromU;
-        s->v = fromV;
+        s->u0 = fromU;
+        s->v0 = fromV;
         s->w = w;
         s->h = h;
-        s->x = toX;
-        s->y = toY;
+        s->x0 = toX;
+        s->y0 = toY;
         s->clut = 0;
-        AddPrim(SCREEN->lists->layers, s);
+        ADD(s);
         s32 fy = fromY;
         SetDrawTPage(&mode[buffer], 0, 0, (u16)GetTPage(2, 0, left & ~0x3F, fy & ~0xFF));
-        AddPrim(SCREEN->lists->layers, &mode[buffer]);
+        ADD(&mode[buffer]);
     }
     TilePrim *t = &clear[buffer];
     SetTile(t);
     t->w = vram.w;
     t->h = vram.h;
-    t->x = vram.x;
-    t->y = vram.y;
-    t->r = 0;
-    t->g = 0;
-    t->b = 0;
-    AddPrim(SCREEN->lists->layers, t);
+    t->x0 = vram.x;
+    t->y0 = vram.y;
+    t->r0 = 0;
+    t->g0 = 0;
+    t->b0 = 0;
+    ADD(t);
     at[0] = 0;
     at[1] = 0;
     SetDrawOffset(&moveBack[buffer], at);
-    AddPrim(SCREEN->lists->layers, &moveBack[buffer]);
+    ADD(&moveBack[buffer]);
     clip.x = 0;
     clip.y = 0;
     clip.w = 0x400;
     clip.h = 0x200;
     SetDrawArea(&areaBack[buffer], &clip);
-    AddPrim(SCREEN->lists->layers, &areaBack[buffer]);
+    ADD(&areaBack[buffer]);
 }
 
 struct SpawnInfo2 { u8 p00[0xC]; u16 mesh; };

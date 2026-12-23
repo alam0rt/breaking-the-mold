@@ -2,17 +2,13 @@
  * Handing out texture memory. VRAM is cut into columns; each column is a chain
  * of slots, and a slot marks which of its sixteen rows are taken.
  */
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32;
-struct VramSlot { u16 rows; u8 freeRows, next, width; };
-struct VramHeap { u8 p00[0xA08C]; VramSlot slots[88]; u8 first, rows, columnsLeft; }; /* A29C .. A29E */
-struct SlotPlace { s16 x, y; };
+#include "screen.hh"
 extern "C" {
-u8 FindFreeVRAMSlotEntry(VramHeap *heap);
 
 /* Takes w columns and h rows. A picture may not cross the edge of the texture
    page it starts in, so some columns can be skipped first. */
-u8 AllocateVRAMSlotAligned(VramHeap *heap, u16 *at, u8 w, u8 h, u8 depth) {
-    u8 slot = heap->first;
+u8 AllocateVRAMSlotAligned(Screen *heap, Point *at, u8 w, u8 h, u8 depth) {
+    u8 slot = heap->firstSlot;
     u8 x = 0;
     while (slot != 0xFF) {
         if (heap->slots[slot].width >= w && heap->slots[slot].rows == 0) {
@@ -56,8 +52,8 @@ u8 AllocateVRAMSlotAligned(VramHeap *heap, u16 *at, u8 w, u8 h, u8 depth) {
                 }
                 heap->slots[slot].rows = mask;
                 heap->slots[slot].freeRows = heap->rows - h;
-                at[0] = x;
-                at[1] = 0;
+                at->x = x;
+                at->y = 0;
                 heap->columnsLeft -= heap->slots[slot].width + skip;
                 return 1;
             }
@@ -69,9 +65,9 @@ u8 AllocateVRAMSlotAligned(VramHeap *heap, u16 *at, u8 w, u8 h, u8 depth) {
 }
 
 /* Looks for a slot of just this width with h rows free, and takes them. */
-u8 FindVRAMSlotBySize(VramHeap *heap, u16 *at, u8 w, u8 h) {
+u8 FindVRAMSlotBySize(Screen *heap, Point *at, u8 w, u8 h) {
     u8 x = 0;
-    u8 slot = heap->first;
+    u8 slot = heap->firstSlot;
     while (slot != 0xFF) {
         if (heap->slots[slot].width == w && heap->slots[slot].freeRows >= h) {
             u16 bit = 1;
@@ -97,8 +93,8 @@ u8 FindVRAMSlotBySize(VramHeap *heap, u16 *at, u8 w, u8 h) {
                 bit = 1;
                 u8 most = 0;
                 heap->slots[slot].rows = rows;
-                at[0] = x;
-                at[1] = top;
+                at->x = x;
+                at->y = top;
                 /* run is not cleared first, so the count can start too high */
                 for (i = 0; i < heap->rows; i++) {
                     if (bit & rows) run = 0;
@@ -119,10 +115,10 @@ u8 FindVRAMSlotBySize(VramHeap *heap, u16 *at, u8 w, u8 h) {
 }
 
 /* Gives rows back, and joins the slot to its neighbours if they are free too. */
-void FreeAndCoalesceVRAMSlot(VramHeap *heap, SlotPlace at, u8 h) {
+void FreeAndCoalesceVRAMSlot(Screen *heap, Point at, u8 h) {
     u8 before = 0xFF;
     u8 x = 0;
-    u8 slot = heap->first;
+    u8 slot = heap->firstSlot;
     while (slot != 0xFF) {
         if (x == at.x) {
             u16 rows = heap->slots[slot].rows;

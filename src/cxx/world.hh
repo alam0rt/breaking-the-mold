@@ -6,9 +6,8 @@
 #ifndef WORLD_HH
 #define WORLD_HH
 #include "game.hh"
+#include "screen.hh"
 
-struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1; u8 p5060[0xA08A - 0x5060]; u16 busy; };
-#define HEAP ((Heap *)g_pBlbHeapBase)
 
 /* Has a second virtual function, which the update loop calls. */
 struct Updated {

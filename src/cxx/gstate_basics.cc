@@ -7,16 +7,14 @@
  * @symbol _vt.5Lists D_80012100
  */
 #include "world.hh"
+#include "screen.hh"
 
 struct Game : Lists { Game(); ~Game(); void Place(); };
 Game::Game() { }
 extern "C" {
 extern u8 *textures asm("D_800A595C");
 void StopAllSPUVoices();
-void ClearOrderingTables(void *heap);
 void DrawSync(s32 mode);
-void FlushDebugFontAndEndFrame(void *heap);
-void WaitForVBlankIfNeeded(void *heap);
 void FntLoad(s32 x, s32 y);
 s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
 void SetDumpFnt(s32 stream);
@@ -39,13 +37,7 @@ void RespawnAfterDeath(Lists *w) {
     StopAllSPUVoices();
     ClearOrderingTables(g_pBlbHeapBase);
     DrawSync(0);
-    Heap *heap = HEAP;
-    heap->r0 = 0;
-    heap->g0 = 0;
-    heap->b0 = 0;
-    heap->r1 = 0;
-    heap->g1 = 0;
-    heap->b1 = 0;
+    SCREEN->SetBackground(0, 0, 0);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
     w->newBackground = 1;

@@ -14,31 +14,15 @@
  * @symbol __9SmallGridP5ColorsP4TilePUsG4RectsssUc InitTileLayerPrimitives
  */
 #include "game.hh"
+#include "screen.hh"
 
 struct Color { u8 r, g, b; };
 struct Tile { u16 tpage, clut; u8 u, v, semi, p7; };
-struct DrMode { u32 p[2]; };
-struct Sprt16 { u32 tag; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; };
-extern "C" {
-void CatPrim(void *a, void *b);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
-void SetSprt16(void *p);
-void SetSemiTrans(void *p, s32 on);
-void SetShadeTex(void *p, s32 off);
-void SetDrawOffset(void *p, u16 *xy);
-void AddPrim(void *list, void *p);
-void AddPrims(void *list, void *p0, void *p1);
-}
-/* The start of the main block: screen size, and the packet lists of the frame. */
-struct DrawLists { u8 p00[0x70]; u32 *layers; };
-struct Screen { s16 w, h; u8 p04[0xA080]; DrawLists *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
-struct DrOffset { u32 p[3]; };
 static inline u8 Buffer() { return SCREEN->buffer; }
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 
-static inline void Queue(DrOffset &o) { AddPrim(SCREEN->lists->layers, &o); }
+static inline void Queue(DrOffset &o) { ADD(&o); }
 
 /* Large layers: only the tiles on screen exist, and are refilled on scrolling. */
 struct BigGrid : Drawable {
@@ -84,7 +68,7 @@ struct SmallGrid : Drawable {
         if (i + len > count) len = count - i;
         for (s16 k = i; k < i + len; k++) {
             Chain *c = &chains[b][k];
-            if (c->head) AddPrims(SCREEN->lists->layers, c->head, c->tail);
+            if (c->head) AddPrims(SCREEN->frame->ot, c->head, c->tail);
         }
     }
     virtual ~SmallGrid();
@@ -173,13 +157,13 @@ void BigGrid::Fill(u8 b, s16 px, s16 py, s16 col, s16 row, s16 mapX, s16 mapY, s
                 SetSprt16(s);
                 SetSemiTrans(s, q->semi);
                 SetShadeTex(s, 0);
-                s->r = k->r;
-                s->g = k->g;
-                s->b = k->b;
-                s->x = x;
-                s->y = y;
-                s->u = q->u;
-                s->v = q->v;
+                s->r0 = k->r;
+                s->g0 = k->g;
+                s->b0 = k->b;
+                s->x0 = x;
+                s->y0 = y;
+                s->u0 = q->u;
+                s->v0 = q->v;
                 s->clut = q->clut;
                 SetDrawTPage(d, 0, 0, q->tpage | (blend << 5));
             } else {
@@ -317,7 +301,7 @@ void BigGrid::Queue() {
     xy[1] = b << 8;
     SetDrawOffset(&reset[b], xy);
     ::Queue(reset[b]);
-    AddPrims(SCREEN->lists->layers, first[b], last[b]);
+    AddPrims(SCREEN->frame->ot, first[b], last[b]);
     if (drawX < 0) xy[0] = drawX - 0x8000;
     else xy[0] = drawX;
     if (drawY + (b << 8) < 0) xy[1] = drawY + ((b << 8) - 0x8000);
@@ -364,13 +348,13 @@ MidGrid::MidGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count, u8 
                     SetSprt16(s);
                     SetSemiTrans(s, q->semi);
                     SetShadeTex(s, 0);
-                    s->r = k->r;
-                    s->g = k->g;
-                    s->b = k->b;
-                    s->x = x;
-                    s->y = y;
-                    s->u = q->u;
-                    s->v = q->v;
+                    s->r0 = k->r;
+                    s->g0 = k->g;
+                    s->b0 = k->b;
+                    s->x0 = x;
+                    s->y0 = y;
+                    s->u0 = q->u;
+                    s->v0 = q->v;
                     s->clut = q->clut;
                     u32 bank = ((q->tpage & 0x180) >> 7) * 22 + 0xFFFB;
                     u16 at = bank + (q->tpage & 0xF);
@@ -416,7 +400,7 @@ inline void MidGrid::Queue() {
     xy[1] = b << 8;
     SetDrawOffset(&reset[b], xy);
     ::Queue(reset[b]);
-    AddPrims(SCREEN->lists->layers, first[b], last[b]);
+    AddPrims(SCREEN->frame->ot, first[b], last[b]);
     if (drawX < 0) xy[0] = drawX - 0x8000;
     else xy[0] = drawX;
     if (drawY + (b << 8) < 0) xy[1] = drawY + ((b << 8) - 0x8000);
@@ -471,13 +455,13 @@ SmallGrid::SmallGrid(Color *c, s16 depthKey, Tile *t, u16 *m, Rect r, s16 count,
                     SetSprt16(s);
                     SetSemiTrans(s, q->semi);
                     SetShadeTex(s, 0);
-                    s->r = k->r;
-                    s->g = k->g;
-                    s->b = k->b;
-                    s->x = x;
-                    s->y = y;
-                    s->u = q->u;
-                    s->v = q->v;
+                    s->r0 = k->r;
+                    s->g0 = k->g;
+                    s->b0 = k->b;
+                    s->x0 = x;
+                    s->y0 = y;
+                    s->u0 = q->u;
+                    s->v0 = q->v;
                     s->clut = q->clut;
                     SetDrawTPage(d, 0, 0, q->tpage | (f << 5));
                     u16 line = row;

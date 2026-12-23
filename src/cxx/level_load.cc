@@ -17,12 +17,8 @@
 #include "menu.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 
-/* The parts of the main block used here. */
-struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1; u8 p5060[0xA08A - 0x5060]; u16 fA08A; u8 pA08C[0xA64C - 0xA08C]; u16 fA64C, fA64E;
-    void SetBackground(u8 r, u8 g, u8 b) { r0 = r; g0 = g; b0 = b; r1 = r; g1 = g; b1 = b; }
-};
-#define HEAP ((Heap *)g_pBlbHeapBase)
 
 extern "C" {
 extern Pad *D_800A5964;
@@ -69,13 +65,6 @@ s32 GetAsset101Entry(u8 *level, s32 i);
 void *GetVehicleDataPtr(u8 *level);
 void *GetDemoDataPtr(u8 *level);
 void StartCDAudioForLevel(u8 level, u8 stage);
-void InitHeapConfig(u8 *heap, u8 *start, s32 size);
-void InitHeapFreeList(u8 *heap);
-void ClearHeapBlocks(u8 *heap, u32 fill);
-void InitVRAMSlotTable(u8 *heap, u8 a, u8 b);
-void FlushDebugFontAndEndFrame(u8 *heap);
-void WaitForVBlankIfNeeded(u8 *heap);
-void ClearOrderingTables(u8 *heap);
 void PopSPUUploadBlock();
 void StopAllSPUVoices();
 void StopCDStreaming();
@@ -150,7 +139,7 @@ static inline u8 ShowLoading(GameState *gs) {
 /* Load a stage. 99 goes on with the running order of the disc: films, loading
  * screens and then the next level. */
 extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
-    HEAP->SetBackground(0, 0, 0);
+    SCREEN->SetBackground(0, 0, 0);
     FlushDebugFontAndEndFrame(g_pBlbHeapBase);
     WaitForVBlankIfNeeded(g_pBlbHeapBase);
     u8 skipped = 0;
@@ -273,7 +262,7 @@ extern "C" u8 InitializeAndLoadLevel(GameState *gs, u8 stage) {
     LoadAssetContainer(gs->level, stage, 0);
     if (hold) FreeFromHeap(g_pBlbHeapBase, hold, spare, 1);
     ClearHeapBlocks(g_pBlbHeapBase, 0xEEEEEEEE);
-    HEAP->fA64E = HEAP->fA64C;
+    SCREEN->lowest = SCREEN->unitsLeft;
     InitPlayerSpawnPosition(gs);
     LoadBGColorFromTileHeader(gs);
     LoadSecondaryColorFromTileHeader(gs);
@@ -324,7 +313,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
     gs->frame = 0;
     FreeEntityLists(gs);
     FreeAllLayerRenderSlots(D_800A595C);
-    HEAP->fA08A = 0;
+    SCREEN->nextCell = 0;
     ResetPlayerCollectibles(g_pPlayerState);
     if (stage >= 98) ClearSwirlyQCount(g_pPlayerState);
     u8 skipped = InitializeAndLoadLevel(gs, stage);

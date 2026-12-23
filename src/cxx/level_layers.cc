@@ -6,6 +6,7 @@
  * @symbol __10SmallLayerPvsT1T1G4RectsssbT9Uc InitLayerRenderContext_Small
  */
 #include "game.hh"
+#include "screen.hh"
 
 #define LAYER_FIELDS \
     s32 scrollX, scrollY;                   /* 20: share of the camera's movement */ \
@@ -25,8 +26,6 @@ struct LayerDef {
     u8 limitTop, limitBottom, limitLeft, limitRight, repeatX, stretchX; u16 repeatY, kind, skip, p2A; /* 1E, 24 */
     u8 tint[4];                             /* 2C: then the palette */
 };
-struct ScreenSize { s16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 

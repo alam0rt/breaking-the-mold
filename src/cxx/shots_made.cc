@@ -44,6 +44,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
+#include "screen.hh"
 extern "C" {
 extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
 extern Point D_8009BC08[];
@@ -53,12 +54,6 @@ void SendMessageToPlayer(GameState *gs, s32 mask, s32 ev, s32 arg, Entity *from)
 void SetAnimationLoopFrame(Entity *e, u32 cue);
 void SetAnimationSpriteCallback(Entity *e, u32 cue);
 }
-/* Room for a few more sprites. */
-struct Heap {
-    u8 p0[0xA29E], freeSlots, pA29F[0xA64C - 0xA29F]; u16 freeBlocks;
-    u8 HasRoom() { return freeBlocks >= 0xA00 && freeSlots >= 0x10; }
-};
-#define HEAP ((Heap *)g_pBlbHeapBase)
 struct Projectile : Entity {
     Projectile(u32 *sprites, s16 z, s16 px, s16 py) : Entity(sprites, z, px, py) { }
     Projectile(u32 image, s16 z, s16 px, s16 py) : Entity(image, z, px, py, 0) { }
@@ -260,7 +255,7 @@ void WillieShot::Tick() {
     by1 = (box.b * baseScaleY) >> 16;
     Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, EV_TAKE, 0);
     if (hit && RemoveCheckpointEntityById(g_pGameState, hit)) AddToZOrderList(g_pGameState, hit);
-    if (!(g_pGameState->frame & 3) && spriteId && HEAP->HasRoom()) AddEntityToSortedRenderList(g_pGameState, (Entity *)new DeathTrail(this));
+    if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) AddEntityToSortedRenderList(g_pGameState, (Entity *)new DeathTrail(this));
 }
 void WillieShot::WaitTick() {
     EntityUpdateCallback(this);

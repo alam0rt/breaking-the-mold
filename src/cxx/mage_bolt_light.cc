@@ -3,8 +3,7 @@
  */
 #include "game.hh"
 #include "events.hh"
-struct ScreenSize { u16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
+#include "screen.hh"
 struct BoltLight : Entity {
     u8 p100, done, left, p103; Entity *owner; s32 p108; u8 fading, p10D; /* 101, 104, 10C */
     void Tick() asm("MonkeyMageLightningLightTickCallback");
@@ -12,7 +11,7 @@ struct BoltLight : Entity {
 static inline s16 Lower(s16 a, s16 b) { return b > a ? a : b; }
 void BoltLight::Tick() {
     s16 at = 0;
-    s32 sum = g_pGameState->camY + SCREEN->h;
+    s32 sum = g_pGameState->camY + (u16)SCREEN->h;
     s16 low = sum;
     Entity *o = owner;
     if (o) {

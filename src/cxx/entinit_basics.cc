@@ -59,6 +59,7 @@
  */
 #include "world.hh"
 #include "Game/asset_ids.h"
+#include "screen.hh"
 
 /* The sprites each kind is shown with; 0 ends a list. */
 extern "C" {
@@ -488,8 +489,6 @@ void EntityType008_KloggCatchableBall_Init(Lists *w, SpawnDef *s) { }
 }
 
 struct Prim { Prim *next; u8 p04[0x22]; u16 depth; };   /* a polygon; its page field is used for the depth */
-struct DrawLists { u8 p00[0x70]; void *layers; };
-struct Screen { u8 p00[0xA084]; DrawLists *lists; };
 struct Placement { u8 p00[0x3C]; s32 made; };           /* 64 bytes, in vehicle levels */
 struct PauseMenu { u8 p00[0x1C]; Pad *pad; };
 struct Level4 { u8 p00[0x84]; u8 level[1]; };
@@ -500,8 +499,6 @@ extern u8 slopes[][16] asm("D_8009D228");
 s32 GetLevelFlags(u8 *level);
 void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
 void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
-void SetPolyGT4(Prim *p);
-void AddPrim(void *list, Prim *p);
 
 void LoadLevelSpriteAssets(Level4 *w) {
     LoadSpriteHashArrayToVRAM(textures, levelSprites);
@@ -550,7 +547,7 @@ void FlushDepthBuckets(Lists *w) {
             while (p) {
                 Prim *next = p->next;
                 SetPolyGT4(p);
-                AddPrim(((Screen *)g_pBlbHeapBase)->lists->layers, p);
+                ADD(p);
                 p = next;
             }
             *list = 0;

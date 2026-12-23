@@ -5,32 +5,15 @@
  * @symbol Draw__11VRAMOverlay RenderVRAMSlotOverlay
  */
 #include "game.hh"
+#include "screen.hh"
 
-struct DrawPart { u32 p[3]; };
-struct DrMode { u32 p[2]; };
-struct Sprt { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; };
-struct Tile1 { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; };
-struct DrawLists { u8 p00[0x70]; u32 *layers; };
-struct Screen { s16 w, h; u8 p04[0xA080]; DrawLists *lists; u8 buffer; };
-#define SCREEN ((Screen *)g_pBlbHeapBase)
-#define ADD(p) AddPrim(SCREEN->lists->layers, p)
-extern "C" {
-void SetDrawOffset(void *p, Point *at);
-void SetDrawArea(void *p, VramRect *r);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
-void SetSprt(void *p);
-void SetTile1(void *p);
-void SetShadeTex(void *p, s32 on);
-void SetSemiTrans(void *p, s32 on);
-void AddPrim(void *list, void *p);
-}
 static inline s32 Wide(s16 v) { return v; }
 static inline u8 Same(s32 v) { return v; }
 struct VRAMOverlay : Drawable {
     u8 allocated, p11[5];                   /* 10 */
     VramRect vram; u8 p1E[2];               /* 16 */
-    DrawPart fullArea[2], area[2], noOffset[2], offset[2]; /* 20, 38, 50, 68 */
-    DrMode mode[2]; Sprt sprt[2]; Tile1 dot[2]; /* 80, 90, B8 */
+    DrArea fullArea[2], area[2]; DrOffset noOffset[2], offset[2]; /* 20, 38, 50, 68 */
+    DrMode mode[2]; Sprt sprt[2]; TilePrim1 dot[2]; /* 80, 90, B8 */
     void Draw();
 };
 
@@ -45,7 +28,7 @@ void VRAMOverlay::Draw() {
         Point at;
         at.x = 0;
         at.y = page << 8;
-        DrawPart *o = &offset[page];
+        DrOffset *o = &offset[page];
         SetDrawOffset(o, &at);
         ADD(o);
         VramRect r;
@@ -53,7 +36,7 @@ void VRAMOverlay::Draw() {
         r.y = page << 8;
         r.w = SCREEN->w;
         r.h = SCREEN->h;
-        DrawPart *a = &area[page];
+        DrArea *a = &area[page];
         SetDrawArea(a, &r);
         ADD(a);
         u8 u = px & 0x3F;
@@ -79,7 +62,7 @@ void VRAMOverlay::Draw() {
             SetDrawTPage(m, 0, 0, tpage);
             ADD(m);
         }
-        Tile1 *t = &dot[buffer];
+        TilePrim1 *t = &dot[buffer];
         SetTile1(t);
         t->x0 = vram.x;
         t->y0 = vram.y;
@@ -89,14 +72,14 @@ void VRAMOverlay::Draw() {
         ADD(t);
         at.x = 0;
         at.y = 0;
-        DrawPart *o2 = &noOffset[buffer];
+        DrOffset *o2 = &noOffset[buffer];
         SetDrawOffset(o2, &at);
         ADD(o2);
         r.x = 0;
         r.y = 0;
         r.w = 0x400;
         r.h = 0x200;
-        DrawPart *a2 = &fullArea[buffer];
+        DrArea *a2 = &fullArea[buffer];
         SetDrawArea(a2, &r);
         ADD(a2);
     }

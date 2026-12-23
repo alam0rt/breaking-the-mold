@@ -1,8 +1,7 @@
 /* The animation half of Entity: bounds, frame stepping and rendering. */
 #include "game.hh"
 #include "events.hh"
-struct ScreenSize { s16 w, h; };
-#define SCREEN ((ScreenSize *)g_pBlbHeapBase)
+#include "screen.hh"
 struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u8 p20[4];
     s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
 extern "C" {

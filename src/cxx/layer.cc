@@ -15,10 +15,9 @@
  * @symbol _._15AnimatedPalette   MenuEntityDestroyCallback
  */
 #include "game.hh"
+#include "screen.hh"
 
 extern "C" {
-u8 AllocateVRAMSlot(u8 *heap, VramRect *r, u8 depth, s16 w, s16 h);
-u8 AllocateCLUTSlot(u8 *heap, void *clut, u8 depth);
 u16 GetClut(s32 x, s32 y);
 void LoadImage(void *rect, void *pixels);
 u16 LoadClut(void *colours, s32 x, s32 y);
@@ -235,7 +234,7 @@ AnimatedPalette::AnimatedPalette(u8 d) : EntityBase(0) {
 }
 
 AnimatedPalette::~AnimatedPalette() {
-    FreeCLUTSlot(g_pBlbHeapBase, (u8 *)&clut);
+    FreeCLUTSlot(g_pBlbHeapBase, &clut);
     if (colours) FreeFromHeap(g_pBlbHeapBase, colours, 0, 0);
     if (shown) FreeFromHeap(g_pBlbHeapBase, shown, 0, 0);
 }

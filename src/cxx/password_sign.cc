@@ -11,9 +11,9 @@
  */
 #include "game.hh"
 #include "asset_names.hh"
+#include "screen.hh"
 extern "C" {
 extern u32 D_8009B3A0[], D_8009B3B4[];
-u8 AllocateVRAMSlot(void *heap, VramRect *r, u8 depth, s16 w, s16 h);
 void AddToXPositionList(GameState *gs, void *d);
 }
 struct SignTop : Entity { u8 p100[0xC]; SignTop(u32 near, u32 far, s16 px, s16 py, u8 first); };
