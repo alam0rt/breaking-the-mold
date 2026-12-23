@@ -5,10 +5,6 @@
 #include "shot.hh"
 #include "cues.hh"
 
-extern "C" {
-u8 CheckEntityBehindCamera(Entity *e);
-}
-
 /* Play the start once, then loop between two marked frames. */
 #define LOOP_BETWEEN_MARKS(e, last) \
     e->SetLoopByCue(CUE_LOOP_START); \
@@ -112,11 +108,11 @@ void Enemy::Setup(SpawnDef *s) {
 }
 
 /* The ground under a point: its tile's slope, in this entity's own scale. */
-extern "C" s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 px, s16 py) {
-    s16 wy = e->TransformY(py);
-    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, e->TransformX(px));
-    gy = Unscale(gy, e->scaleY);
-    if (e->scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
+s16 Entity::GroundY(u8 tile, s16 px, s16 py) {
+    s16 wy = TransformY(py);
+    s16 gy = (wy | 0xF) - g_pGameState->SlopeHeight(tile, TransformX(px));
+    gy = Unscale(gy, scaleY);
+    if (scaleX == 0xC000 && ((gy & 3) == 1 || (gy & 3) == 2)) gy++;
     return gy;
 }
 static inline void TakeZoneTint(Entity *e) {
@@ -127,7 +123,7 @@ static inline void TakeZoneTint(Entity *e) {
         if (g_pGameState->ZoneTint(zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
     }
 }
-extern "C" void Enemy_TakeZoneColour(Entity *e) { TakeZoneTint(e); }
+void Enemy::TakeZoneColour() { TakeZoneTint(this); }
 void Enemy::DropFarAway() {
     s32 far = !gone && !attacker && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));
     if (far) {
@@ -306,10 +302,10 @@ void Walker::Follow() {
         }
     } else MovePath();
     u8 tile = TileAt(x, y - 7);
-    if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y - 7);
+    if (tile && tile < 0x3C) y = GroundY(tile, x, y - 7);
     else {
         tile = TileAt(x, y + 2);
-        if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
+        if (tile && tile < 0x3C) y = GroundY(tile, x, y + 2);
     }
 }
 void Walker::IdleLong() {
@@ -559,7 +555,7 @@ HoleMonkey::HoleMonkey(SpawnDef *s) : Enemy(s, jumpMonkey2Sprites) {
 void HoleMonkey::FallTick() {
     Update();
     HitBox(2, EV_HURT, 0);
-    if (!attacker && CheckEntityBehindCamera(this)) {
+    if (!attacker && LeftBehind()) {
         hit = 1;
         fell = 1;
     }
@@ -622,7 +618,7 @@ void HoleMonkey::Fall() {
             y = ((TransformY(y) & ~0xF) << 16) / scaleY - 1;
             landed = 1;
         } else if (tile && tile < 0x3C) {
-            y = CalcEntityYFromTileHeight(this, tile, x, y);
+            y = GroundY(tile, x, y);
             landed = 1;
         } else if (y > Unscale(g_pGameState->levelBottom, scaleY)) {
             hit = 1;
@@ -662,13 +658,14 @@ void HoleMonkey::Land() {
     QueueState((TickFn)&HoleMonkey::Idle);
 }
 
-extern "C" u8 CheckEntityBehindCamera(Entity *e) {
+/* True once it is a screen's width behind the picture. */
+u8 Enemy::LeftBehind() {
     Rect r;
-    e->GetDrawnBox(&r);
+    GetDrawnBox(&r);
     s16 cam;
-    if (e->parallax == 0x10000) cam = g_pGameState->camX;
-    else cam = (u32)(g_pGameState->camX * e->parallax) >> 16;
-    return e->TransformX(r.r) - cam < -0x140;
+    if (parallax == 0x10000) cam = g_pGameState->camX;
+    else cam = (u32)(g_pGameState->camX * parallax) >> 16;
+    return TransformX(r.r) - cam < -0x140;
 }
 SnoBlo::SnoBlo(SpawnDef *s) : Enemy(s, snoBloSprites) {
     hasDebris = 1;

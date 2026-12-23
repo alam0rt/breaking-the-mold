@@ -6,9 +6,6 @@
 #include "effects.hh"
 #include "cues.hh"
 
-extern "C" {
-void memset_entrypoint(void *p, s32 size, s32 value);
-}
 struct FivePart : Entity {
     SpawnDef *spawn; Entity *parts[5]; Drawable *extra; u8 near, hidden; /* 100, 104, 118, 11C */
     void Tick() asm("MultiPartEntityTick");
@@ -21,16 +18,9 @@ struct FivePart : Entity {
         return gone;
     }
 };
-extern "C" {
-s32 csin(s32 angle);
-s32 ccos(s32 angle);
-s16 CalculateVectorMagnitude(s16 x, s16 y);
-}
-
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 
-struct SpawnInfo2 { u8 p00[0xC]; u16 mesh; };
 
 /* What a path entity looks like: looks 101 to 150. */
 u32 pathSprites[] asm("D_8009B2D8") = {
@@ -1086,7 +1076,7 @@ void WarpedGrid::Draw() {
     ADD(&areaBack[buffer]);
 }
 
-TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
+TileSet::TileSet(SpawnDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
     parallax = depth;
     parallaxY = depth;
     SetTick((TickFn)&TileSet::Tick);
@@ -1095,7 +1085,7 @@ TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
     x = def->x;
     y = def->y;
     if (onPath) {
-        Point at = g_pGameState->SwitchMapAt(def->path);
+        Point at = g_pGameState->SwitchMapAt((u16)def->group);
         x = at.x;
         y = at.y;
         SetXform(&Placed::FixedX);
@@ -1116,11 +1106,11 @@ void TileSet::Tick() {
         gone = 1;
     }
 }
-extern "C" void InitGridSpriteContext(Entity *e, s16 z) {
+void TileSet::MakeContext(s16 z) {
     void *mesh;
     s32 n;
-    g_pGameState->SwitchMap((*(SpawnInfo2 **)&e->sprite)->mesh, &mesh, &n);
-    e->ctx = new WarpedGrid(z, mesh, n);
+    g_pGameState->SwitchMap((u16)def->group, &mesh, &n);
+    ctx = new WarpedGrid(z, mesh, n);
 }
 
 void TileSet::Flush() { if (gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)this); }
@@ -1493,18 +1483,18 @@ s32 EnemaShock::OnEvent(u16 ev, s32 arg, Entity *from) {
     }
     return result;
 }
-FadeDown::FadeDown() : EntityBase(1100) {
+ScreenFade::ScreenFade() : EntityBase(1100) {
     level = 0;
     shade = new Shade(level, level, level, 2, 20000);
     g_pGameState->AddDrawing(shade);
-    SetTick((TickFn)&FadeDown::Tick);
+    SetTick((TickFn)&ScreenFade::Tick);
 }
 
-FadeDown::~FadeDown() {
+ScreenFade::~ScreenFade() {
     g_pGameState->RemoveDrawing(shade);
     FreeFromHeap(g_pBlbHeapBase, shade, 0, 0);
 }
-void FadeDown::Tick() {
+void ScreenFade::Tick() {
     level += 8;
     if (level >= 0x100) level = 0xFF;
     shade->SetColour(level, level, level);

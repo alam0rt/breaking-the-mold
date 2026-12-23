@@ -9,10 +9,6 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-/* UNRESOLVED mid-function label 0x80018d4c (splat left it un-named);
- * faithful behaviour is a bare return. */
-static void unresolved_80018d4c(void) {}
-
 extern char BLBEntityDestroyCallback_2758[];
 extern char BeamEffectDespawnEvent[];
 extern char BeamEffectRenderCallback[];
@@ -280,6 +276,7 @@ extern char UpdateEntityRender[];
 extern char UpdateEntityScreenPosition[];
 extern char UploadEntityTextureIfDirty[];
 extern char World_Flush[];
+extern char func_80018D4C[];
 
 void *D_80010344[4] = {
     0,
@@ -322,7 +319,7 @@ void *D_8001039C[4] = {
     0,
     0,
     0,
-    (void *)unresolved_80018d4c  /* UNRESOLVED 0x80018d4c */
+    (void *)func_80018D4C
 };
 
 void *D_800103AC[8] = {

@@ -74,5 +74,33 @@ void SetTransMatrix(Matrix *m);
 void SetRotMatrix(Matrix *m);
 void RotMatrixZ(s32 angle, Matrix *m);
 void RotTrans(ShortVector *in, Vector *out, s32 *flag);
+/* Setting up, and the screen. */
+s32 ResetCallback();
+void ResetGraph(s32 mode);
+s32 GetFrameReadyFlag();
+s32 SetGraphDebug(s32 level);
+s32 SetVideoMode(s32 mode);
+void SetDispMask(s32 on);
+s32 VSync(s32 mode);
+s32 VSyncCallback(void (*f)());
+DrawEnv *SetDefDrawEnv(DrawEnv *e, s32 x, s32 y, s32 w, s32 h);
+DispEnv *SetDefDispEnv(DispEnv *e, s32 x, s32 y, s32 w, s32 h);
+DrawEnv *PutDrawEnv(DrawEnv *e);
+DispEnv *PutDispEnv(DispEnv *e);
+void DrawOTag(u32 *ot);
+s32 ClearImage(SonyRect *r, u8 red, u8 green, u8 blue);
+s32 LoadImage(void *rect, void *pixels);
+u16 LoadClut(void *colours, s32 x, s32 y);
+/* Debugging text. */
+void FntLoad(s32 x, s32 y);
+s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
+void SetDumpFnt(s32 id);
+void FntPrint(char *fmt, ...);
+u32 *FntFlush(s32 id);
+/* Mathematics. */
+void InitGeom();
+s32 csin(s32 angle);
+s32 ccos(s32 angle);
+s32 csqrt(s32 x);
 }
 #endif

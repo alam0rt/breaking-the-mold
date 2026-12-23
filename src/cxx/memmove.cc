@@ -1,6 +1,8 @@
 /* The game's own memmove. Returns where it stopped, not where it began. */
-typedef unsigned char u8; typedef int s32;
-extern "C" u8 *memmove(u8 *to, u8 *from, s32 size) {
+#include "types.hh"
+extern "C" void *memmove(void *dest, const void *source, s32 size) {
+    u8 *to = (u8 *)dest;
+    u8 *from = (u8 *)source;
     if (to >= from) {
         while (size-- > 0) to[size] = from[size];
     } else {

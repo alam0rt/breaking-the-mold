@@ -4,13 +4,6 @@
 #include "screen.hh"
 #include "sprite_slots.hh"
 
-extern "C" {
-u16 GetClut(s32 x, s32 y);
-void LoadImage(void *rect, void *pixels);
-u16 LoadClut(void *colours, s32 x, s32 y);
-void memset_entrypoint(void *p, s32 size, s32 v);
-}
-
 SlotTable slotTable asm("D_8009AE58");
 SlotTable *spriteTable = &slotTable;
 

@@ -12,10 +12,6 @@
 #include "enemy.hh"
 #include "boss.hh"
 
-extern "C" s32 csqrt(s32 x);
-extern "C" {
-s32 csqrt(s32 v);
-}
 #define Abs __builtin_abs
 u32 badDogSprites[] asm("D_8009BBC8") = {
     SPR_BAD_DOG_SHOT, SPR_BAD_DOG_BITE, SPR_BAD_DOG_IDLE, SPR_BAD_DOG_SHOT_2, SPR_BAD_DOG_SHOT_3,
@@ -97,9 +93,6 @@ static inline void UnscaleBounds(Entity *e, Rect *b) {
     b->t = Unscale(b->t, e->scaleY);
     b->b = Unscale(b->b, e->scaleY);
 }
-extern "C" {
-}
-struct DeathTrail : EntityBase { u8 p1C[0x6C]; DeathTrail(Entity *of); };
 struct BouncyBall : Entity {
     s32 vy, vx; u8 left;                    /* 100, 104, 108 */
     void Move() asm("JoeHeadJoeApplyPhysicsWithBounce");
@@ -134,7 +127,7 @@ extern "C" s32 ScaleByCosine(u8 a, s16 v) { return (v * Sin(a + 0x40)) << 8; }
 extern "C" s32 ScaleBySine(u8 a, s16 v) { return (v * Sin(a)) << 8; }
 /* The same again; the original has both. */
 extern "C" u8 VectorToAngle2(s16 dx, s16 dy) { return VectorToAngle(dx, dy); }
-extern "C" s32 CalculateVectorMagnitude(s16 x, s16 y) { return (csqrt((x * x + y * y) << 12) << 4) >> 16; }
+extern "C" s16 CalculateVectorMagnitude(s16 x, s16 y) { return (csqrt((x * x + y * y) << 12) << 4) >> 16; }
 PlainShot::PlainShot(s16 px, s16 py, u8 left, s32 scale, u32 image) : Entity(image, 0x406, px, py, 0) {
     allocSize = 100;
     SetRender((TickFn)&PlainShot::Move);
@@ -560,7 +553,7 @@ void WillieShot::Tick() {
     by1 = (box.b * baseScaleY) >> 16;
     Entity *hit = (Entity *)HitBox(0x20, EV_TAKE, 0);
     if (hit && g_pGameState->KeepTicking(hit)) g_pGameState->AddTicking(hit);
-    if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new DeathTrail(this));
+    if (!(g_pGameState->frame & 3) && spriteId && SCREEN->HasRoom()) g_pGameState->Add((Entity *)new Ghost(this));
 }
 void WillieShot::WaitTick() {
     Entity::Update();

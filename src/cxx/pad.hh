@@ -30,4 +30,10 @@ struct Pad {
     void Record(u8 on) asm("EnableDemoRecordingMode");
     void Play(u8 on) asm("EnableDemoPlaybackMode");
 };
+
+extern "C" {
+void PadInit(s32 mode);
+u32 PadRead(s32 id);
+extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
+}
 #endif

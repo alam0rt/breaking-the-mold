@@ -170,42 +170,12 @@ StripFrame blastFlash[] asm("D_8009C9C4") = {
     { 0 }
 };
 
-extern "C" {
- extern u32 playerSprites[] asm("D_8009C174"); 
-void SetGameMode(u8 m); 
-}
-/* Names for the callbacks the constructor installs. */
-struct NewPlayer : Entity {
-    void Draw() asm("ApplyEntityPositionUpdate");
-    void Tick() asm("PlayerTickCallback");
-    void Idle() asm("PlayerStateInit_Idle");
-    void Hide() asm("PlayerState_HideAndClearBounce");
-    void Fall() asm("PlayerStateInit_Fall");
-};
-extern "C" {
- extern u32 allIdleSprites[] asm("D_8009C3A8"); 
-extern "C" u16 g_GameFlags;
-}
 
 #define P(f) ((TickFn)&Player::f)
 #define EV(f) ((EventFn)&Player::f)
 #define STAND(p) ((TickFn)((p)->plat ? &Player::RidePlatform : &Player::WallMove))
 #define WALK(p) ((TickFn)((p)->plat ? &Player::WalkOnPlatform : &Player::GroundMove))
 #define KNEEL(p) ((TickFn)((p)->plat ? &Player::FollowPlatform : &Player::StickToGround))
-extern "C" {
-void SetGameMode(u8 mode);
-}
-
-extern "C" void StopCDStreaming();
-extern "C" {
-extern u16 g_GameFlags;
-}
-
-struct PhartBody : Entity { PhartBody(s16 x, s16 y, u8 flip, s32 scale); };
-struct WillieBlast : Entity { u8 p100[8]; WillieBlast(s16 x, s16 y, u8 flip); };
-
-struct EnemaRing : Entity { s16 life; u8 p102[0xE]; EnemaRing(Point pos, s32 scale, u8 high); };
-
 #define FLASH(image) { \
     Point pos; \
     pos.x = 0; \
@@ -213,27 +183,20 @@ struct EnemaRing : Entity { s16 life; u8 p102[0xE]; EnemaRing(Point pos, s32 sca
     g_pGameState->AddSprite(new LayerSprite(image, pos, 9000, 1)); \
 }
 
-/* A piece in the player's own colour. */
-/* Throws off a piece of the body. */
+/* Throws off a piece of the body, in the player's own colour. */
 #define SHED(debris) \
     piece = new debris; \
     piece->ctx->SetColour(savedR, savedG, savedB); \
     g_pGameState->Add(piece)
-extern "C" {
-void FntPrint(char *fmt, ...);
-}
 /* Something that can be stood on. */
 struct Lift : Entity { u8 p100[0x14]; s32 speed; };
-extern "C" {
- extern u32 yellowBirdSprites[] asm("D_8009C3C4"); 
-}
 
 Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8, px, py) {
     allocSize = 0x3E8;
     pInput = p;
     soundHandle = -1;
-    SetRender((TickFn)&NewPlayer::Draw);
-    SetTick((TickFn)&NewPlayer::Tick);
+    SetRender((TickFn)&Player::MoveByStep);
+    SetTick((TickFn)&Player::Tick);
     SetXform(&Entity::ScaleX);
     SetYform(&Entity::ScaleY);
     if (g_pPlayerState->small) scaleX = 0x8000; else scaleX = g_pGameState->worldScale;
@@ -256,9 +219,9 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8,
         SetGameMode(gameMode);
         GameState *gs = g_pGameState;
         savedR = gs->resumeTint[0]; savedG = gs->resumeTint[1]; savedB = gs->resumeTint[2];
-        SetState((TickFn)&NewPlayer::Idle);
-    } else if (hidden) SetState((TickFn)&NewPlayer::Hide);
-    else SetState((TickFn)&NewPlayer::Fall);
+        SetState((TickFn)&Player::Idle);
+    } else if (hidden) SetState((TickFn)&Player::HideAndBounce);
+    else SetState((TickFn)&Player::Fall);
     halo = 0;
     if (g_pPlayerState->powerups & HAS_HALO) {
         halo = new Halo(this);
@@ -479,8 +442,8 @@ void Player::Shoot() {
     pos.x = x + 0x14;
     if (flipX) pos.x = x - 0x14;
     pos.y = y + shotY;
-    if (fireHeads) g_pGameState->Add(new Shot(pos.x, pos.y, flipX, scaleX, SPR_KLAY_EXPLODE_HEAD));
-    else g_pGameState->Add(new Shot(pos.x, pos.y, flipX, scaleX, SPR_PROJECTILE_NORMAL_BALL));
+    if (fireHeads) g_pGameState->Add(new PlainShot(pos.x, pos.y, flipX, scaleX, SPR_KLAY_EXPLODE_HEAD));
+    else g_pGameState->Add(new PlainShot(pos.x, pos.y, flipX, scaleX, SPR_PROJECTILE_NORMAL_BALL));
     g_pPlayerState->bullets--;
 }
 
@@ -1056,7 +1019,7 @@ s32 Player::OnHead(u16 ev, s32 arg, Entity *from) {
             ctx->ghost = 1;
             SetTint(0x20, 0x60, 0x30);
             phartHeadTimer = 0x4B0;
-            headBody = new PhartBody(headPos.x, headPos.y, flipX, scaleX);
+            headBody = new LeftBody(headPos.x, headPos.y, flipX, scaleX);
             g_pGameState->Add(headBody);
         }
         break;
@@ -1075,7 +1038,7 @@ s32 Player::OnWillie(u16 ev, s32 arg, Entity *from) {
             Point pos;
             pos.x = WorldX();
             pos.y = TransformY(y - 0x46);
-            g_pGameState->Add(new WillieBlast(pos.x, pos.y, flipX));
+            g_pGameState->Add(new WillieShot(pos.x, pos.y, flipX));
             g_pPlayerState->superWillies--;
         }
         break;
@@ -1111,24 +1074,24 @@ s32 Player::OnEnema(u16 ev, s32 arg, Entity *from) {
         case CUE_ENEMA_RING: {
             ShowGlow();
             Point pos;
-            EnemaRing *ring;
+            Ring *ring;
             if (!blastStep) {
                 pos.x = 0x2A;
                 if (flipX) pos.x = -0x2A;
                 pos.x += x;
                 pos.y = y - 0x1C;
-                ring = new EnemaRing(pos, scaleX, 0);
+                ring = new Ring(pos, scaleX, 0);
                 ring->ctx->SetBlend(1);
-                ring->life = 50;
+                ring->left = 50;
                 ring->SetLoops(1);
             } else {
                 pos.x = 0x10;
                 if (flipX) pos.x = -0x10;
                 pos.x += x;
                 pos.y = y - 0x97;
-                ring = new EnemaRing(pos, scaleX, 1);
+                ring = new Ring(pos, scaleX, 1);
                 ring->ctx->SetBlend(1);
-                ring->life = 202;
+                ring->left = 202;
                 ring->SetLoops(1);
             }
             g_pGameState->Add(ring);

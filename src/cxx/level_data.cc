@@ -4,7 +4,6 @@
  */
 #include "level_data.hh"
 
-extern "C" s32 strcmp(const char *a, const char *b);
 char lastCredits[] = "CRD2";
 #ifdef TARGET_PC
 #define lastCreditsCell lastCredits
@@ -18,7 +17,6 @@ struct Contents {
     struct Item { u32 number, size, offset; } items[1];
     u8 *Get(u32 n) { return (u8 *)this + items[n].offset; }
 };
-extern "C" void *memcpy(void *to, const void *from, u32 size);
 struct Asset { u32 type, size, offset; };
 struct AssetList { u16 count, p02; Asset assets[1]; };
 

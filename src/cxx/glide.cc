@@ -69,7 +69,7 @@ void Glide::Tick() {
 void Glide::TickExit() {
     if (--exitTimer == 0) g_pGameState->nextLevel = exitLevel;
     else if (!fading && exitTimer < 0x21) {
-        g_pGameState->AddTicking(new FadeOverlay);
+        g_pGameState->AddTicking(new ScreenFade);
         fading = 1;
     }
     if (voice >= 0) {

@@ -49,6 +49,8 @@ extern char ApplyAnimationPositionOffsets[] __attribute__((weak));
 extern char ApplyAudioSettings[] __attribute__((weak));
 extern char ApplyEntityPositionUpdate[] __attribute__((weak));
 extern char ApplyPendingSpriteState[] __attribute__((weak));
+extern char ArmFinnPointerTargetTimer[] __attribute__((weak));
+extern char ArmLargeEffectValue1E0[] __attribute__((weak));
 extern char AttachCursorToButton[] __attribute__((weak));
 extern char AverageZ3[] __attribute__((weak));
 extern char AverageZ4[] __attribute__((weak));
@@ -652,6 +654,7 @@ extern char EatMonkey_WaitTick[] __attribute__((weak));
 extern char ElectroBeam_Init[] __attribute__((weak));
 extern char ElectroBeam_OnEvent[] __attribute__((weak));
 extern char EnableDemoPlaybackMode[] __attribute__((weak));
+extern char EnableDemoRecordingMode[] __attribute__((weak));
 extern char EnableEvent[] __attribute__((weak));
 extern char EnablePAD[] __attribute__((weak));
 extern char EndingEntityDestroyCallback[] __attribute__((weak));
@@ -968,6 +971,7 @@ extern char FindOrderingTableSlotById[] __attribute__((weak));
 extern char FindSaveSlotForCurrentLevel[] __attribute__((weak));
 extern char FindSpriteInTOC[] __attribute__((weak));
 extern char FindVRAMSlotBySize[] __attribute__((weak));
+extern char FinnAdvanceXByVelocity[] __attribute__((weak));
 extern char FinnAnimationEndCallback[] __attribute__((weak));
 extern char FinnCheckTriggerZones[] __attribute__((weak));
 extern char FinnCollisionEventHandler[] __attribute__((weak));
@@ -1002,6 +1006,10 @@ extern char FinnStateInit_SetSpriteByAngle[] __attribute__((weak));
 extern char FinnStateInit_SetTimerAndTick[] __attribute__((weak));
 extern char FinnState_Spawn[] __attribute__((weak));
 extern char FinnSubentityDestroyCallback_Simple[] __attribute__((weak));
+extern char FinnSubtileTest_DiffGe15[] __attribute__((weak));
+extern char FinnSubtileTest_DiffLt16[] __attribute__((weak));
+extern char FinnSubtileTest_SumGe15[] __attribute__((weak));
+extern char FinnSubtileTest_SumLt16[] __attribute__((weak));
 extern char FinnTick_LevelExitCountdown[] __attribute__((weak));
 extern char FinnUpdateRotationSprite[] __attribute__((weak));
 extern char FinnVehicleMovementUpdate[] __attribute__((weak));
@@ -1076,6 +1084,7 @@ extern char GameState_StartUnpause[] __attribute__((weak));
 extern char GenericEntityDestroyCallback[] __attribute__((weak));
 extern char GenericSpriteEntityInitCallback[] __attribute__((weak));
 extern char GenericSpriteEntityTickCallback[] __attribute__((weak));
+extern char GetAnimTilemapLayerCount[] __attribute__((weak));
 extern char GetAnimatedTileData[] __attribute__((weak));
 extern char GetAsset100Field1C[] __attribute__((weak));
 extern char GetAsset101Entry[] __attribute__((weak));
@@ -1083,22 +1092,27 @@ extern char GetAsset601Ptr[] __attribute__((weak));
 extern char GetAsset601Size[] __attribute__((weak));
 extern char GetAsset602Ptr[] __attribute__((weak));
 extern char GetAssetHeaderPtr[] __attribute__((weak));
+extern char GetBaseTileCount[] __attribute__((weak));
 extern char GetCameraSpeedFalling[] __attribute__((weak));
 extern char GetCameraSpeedMoving[] __attribute__((weak));
 extern char GetCameraSpeedSlow[] __attribute__((weak));
 extern char GetClut[] __attribute__((weak));
 extern char GetCurrentLevelAssetIndex[] __attribute__((weak));
 extern char GetCurrentLevelDisplayName[] __attribute__((weak));
+extern char GetCurrentLevelExtraFlag[] __attribute__((weak));
 extern char GetCurrentModeReservedData[] __attribute__((weak));
 extern char GetCurrentMovieFilename[] __attribute__((weak));
 extern char GetCurrentMovieReserved[] __attribute__((weak));
 extern char GetCurrentSectorCount[] __attribute__((weak));
 extern char GetCurrentSectorOffset[] __attribute__((weak));
+extern char GetCurrentSequenceLevelName[] __attribute__((weak));
 extern char GetCurrentStageIndex[] __attribute__((weak));
 extern char GetCurrentTertiaryDataSize[] __attribute__((weak));
 extern char GetDemoDataPtr[] __attribute__((weak));
 extern char GetDispEnv[] __attribute__((weak));
 extern char GetDrawEnv[] __attribute__((weak));
+extern char GetEndingEntityStateValue_80079d74[] __attribute__((weak));
+extern char GetEndingEntityStateValue_80079f84[] __attribute__((weak));
 extern char GetEntityCount[] __attribute__((weak));
 extern char GetEntityCurrentFrame[] __attribute__((weak));
 extern char GetEntityCurrentSpriteId[] __attribute__((weak));
@@ -1107,6 +1121,7 @@ extern char GetEntityFacing[] __attribute__((weak));
 extern char GetEntityFlipY[] __attribute__((weak));
 extern char GetEntityMoveMarkerYOffset[] __attribute__((weak));
 extern char GetEntityPixelBuffer[] __attribute__((weak));
+extern char GetEntityRenderMarker_800388F8[] __attribute__((weak));
 extern char GetEntityScreenBounds[] __attribute__((weak));
 extern char GetEntitySpawnData[] __attribute__((weak));
 extern char GetEntitySpriteContext[] __attribute__((weak));
@@ -1114,14 +1129,23 @@ extern char GetEntityWorldXRaw[] __attribute__((weak));
 extern char GetEntityWorldYRaw[] __attribute__((weak));
 extern char GetEntityXPosition[] __attribute__((weak));
 extern char GetEntityYPosition[] __attribute__((weak));
+extern char GetFinnPointerTarget[] __attribute__((weak));
+extern char GetFinnStateValue[] __attribute__((weak));
+extern char GetFinnStateValue_800704F0[] __attribute__((weak));
 extern char GetFrameMetadata[] __attribute__((weak));
 extern char GetFrameReadyFlag[] __attribute__((weak));
+extern char GetGameStateBgColor[] __attribute__((weak));
+extern char GetGameStateBossDefeated[] __attribute__((weak));
 extern char GetGameStateCameraLimitX[] __attribute__((weak));
 extern char GetGameStateCameraLimitY[] __attribute__((weak));
 extern char GetGameStateCameraX[] __attribute__((weak));
 extern char GetGameStateCameraY[] __attribute__((weak));
+extern char GetGameStateCheckpointActive[] __attribute__((weak));
+extern char GetGameStateCheckpointPowerupState[] __attribute__((weak));
+extern char GetGameStateCheckpointRestorePending[] __attribute__((weak));
 extern char GetGameStateCollisionList[] __attribute__((weak));
 extern char GetGameStateFrameCounter[] __attribute__((weak));
+extern char GetGameStateHudEntityPtr[] __attribute__((weak));
 extern char GetGameStateLayer0TintB[] __attribute__((weak));
 extern char GetGameStateLayer0TintG[] __attribute__((weak));
 extern char GetGameStateLayer0TintR[] __attribute__((weak));
@@ -1129,6 +1153,8 @@ extern char GetGameStateLayer1TintB[] __attribute__((weak));
 extern char GetGameStateLayer1TintG[] __attribute__((weak));
 extern char GetGameStateLayer1TintR[] __attribute__((weak));
 extern char GetGameStateLevelContext[] __attribute__((weak));
+extern char GetGameStateReserved198[] __attribute__((weak));
+extern char GetGameStateSpawnFreezeFlag[] __attribute__((weak));
 extern char GetGameStateSpawnPoint[] __attribute__((weak));
 extern char GetGameStateSubject[] __attribute__((weak));
 extern char GetGameStateWorldScale[] __attribute__((weak));
@@ -1137,6 +1163,7 @@ extern char GetGraphType[] __attribute__((weak));
 extern char GetIntrMask[] __attribute__((weak));
 extern char GetLayerCount[] __attribute__((weak));
 extern char GetLayerEntry[] __attribute__((weak));
+extern char GetLayerEntryField2C[] __attribute__((weak));
 extern char GetLevelAssetIndex[] __attribute__((weak));
 extern char GetLevelAssetIndexFromGameState[] __attribute__((weak));
 extern char GetLevelAutoScrollFlag[] __attribute__((weak));
@@ -1145,6 +1172,7 @@ extern char GetLevelDataContextField3C[] __attribute__((weak));
 extern char GetLevelDimensions[] __attribute__((weak));
 extern char GetLevelFlagByIndex[] __attribute__((weak));
 extern char GetLevelFlags[] __attribute__((weak));
+extern char GetLevelIdByIndex[] __attribute__((weak));
 extern char GetLevelNameFromGameState[] __attribute__((weak));
 extern char GetLevelShowHUDFlag[] __attribute__((weak));
 extern char GetLoadingScreenMaxDisplayTime[] __attribute__((weak));
@@ -1153,13 +1181,24 @@ extern char GetMaxVRAMSlotSize[] __attribute__((weak));
 extern char GetMovieDataForLevel[] __attribute__((weak));
 extern char GetMovieFrameField00[] __attribute__((weak));
 extern char GetMovieSectorCount[] __attribute__((weak));
+extern char GetMovieShortNameByIndex[] __attribute__((weak));
 extern char GetNextStreamSector[] __attribute__((weak));
 extern char GetODE[] __attribute__((weak));
 extern char GetPaletteAnimData[] __attribute__((weak));
 extern char GetPaletteDataPtr[] __attribute__((weak));
 extern char GetPaletteGroupCount[] __attribute__((weak));
 extern char GetPaletteIndices[] __attribute__((weak));
+extern char GetPlayerCurrentRGB[] __attribute__((weak));
 extern char GetPrimaryBufferSize[] __attribute__((weak));
+extern char GetRenderSpriteClut[] __attribute__((weak));
+extern char GetRenderSpriteColor[] __attribute__((weak));
+extern char GetRenderSpriteRotation[] __attribute__((weak));
+extern char GetRenderSpriteScaleX[] __attribute__((weak));
+extern char GetRenderSpriteScaleY[] __attribute__((weak));
+extern char GetRenderSpriteSemiTrans[] __attribute__((weak));
+extern char GetRenderSpriteSemiTrans2[] __attribute__((weak));
+extern char GetRenderSpriteTPage[] __attribute__((weak));
+extern char GetRenderSpriteTexPageBytes[] __attribute__((weak));
 extern char GetSecondaryColorPtr[] __attribute__((weak));
 extern char GetSlopeHeightAtSubpixel[] __attribute__((weak));
 extern char GetSpawnPosition[] __attribute__((weak));
@@ -1171,6 +1210,7 @@ extern char GetTileAttributeAtPosition[] __attribute__((weak));
 extern char GetTileAttributeData[] __attribute__((weak));
 extern char GetTileAttributeDimensions[] __attribute__((weak));
 extern char GetTileAttributeUnknown[] __attribute__((weak));
+extern char GetTileCountC[] __attribute__((weak));
 extern char GetTileHeaderField16[] __attribute__((weak));
 extern char GetTileHeaderField1A[] __attribute__((weak));
 extern char GetTileHeaderPtr[] __attribute__((weak));
@@ -1178,6 +1218,7 @@ extern char GetTileSizeFlags[] __attribute__((weak));
 extern char GetTilemapDataPtr[] __attribute__((weak));
 extern char GetTilemapLayerDataPtr[] __attribute__((weak));
 extern char GetTilemapLayerWidth[] __attribute__((weak));
+extern char GetTotalSpriteCount[] __attribute__((weak));
 extern char GetTotalTileCount[] __attribute__((weak));
 extern char GetVehicleDataPtr[] __attribute__((weak));
 extern char GetVideoMode[] __attribute__((weak));
@@ -1425,6 +1466,7 @@ extern char IsEntityOffScreenRight[] __attribute__((weak));
 extern char IsEntityOffScreenY[] __attribute__((weak));
 extern char IsEntityOffScreen_EntityLoop[] __attribute__((weak));
 extern char IsEntityOutsideSpawnBounds[] __attribute__((weak));
+extern char IsNonzeroAndBelow60[] __attribute__((weak));
 extern char IsNormalPlatformLevel[] __attribute__((weak));
 extern char IsTileTypeSolidOrHazard[] __attribute__((weak));
 extern char IsVSync[] __attribute__((weak));
@@ -1951,8 +1993,6 @@ extern char ResultsScreen_SlideOut[] __attribute__((weak));
 extern char ResumeAllVoicePitches[] __attribute__((weak));
 extern char ResumeCDAudio[] __attribute__((weak));
 extern char ReturnFromException[] __attribute__((weak));
-extern char ReturnZero[] __attribute__((weak));
-extern char ReturnZero2[] __attribute__((weak));
 extern char RingPlatform_Tick[] __attribute__((weak));
 extern char RippleEffectRenderCallback[] __attribute__((weak));
 extern char RotMatrixZ[] __attribute__((weak));
@@ -2121,6 +2161,7 @@ extern char SetAnimationSpriteFlags[] __attribute__((weak));
 extern char SetAnimationTargetFrameIndex[] __attribute__((weak));
 extern char SetAudioVolume[] __attribute__((weak));
 extern char SetCameraPositionDirect[] __attribute__((weak));
+extern char SetColoredOverlayRGB[] __attribute__((weak));
 extern char SetDefDispEnv[] __attribute__((weak));
 extern char SetDefDrawEnv[] __attribute__((weak));
 extern char SetDispMask[] __attribute__((weak));
@@ -2133,9 +2174,16 @@ extern char SetDrawMove[] __attribute__((weak));
 extern char SetDrawOffset[] __attribute__((weak));
 extern char SetDrawTPage[] __attribute__((weak));
 extern char SetDumpFnt[] __attribute__((weak));
+extern char SetEffectByte58Value58[] __attribute__((weak));
+extern char SetEffectByte58Value5D[] __attribute__((weak));
+extern char SetEffectWord90[] __attribute__((weak));
 extern char SetEndingEntityStateValue_80079d80[] __attribute__((weak));
 extern char SetEntityAnimationState[] __attribute__((weak));
 extern char SetEntityFacingDirection[] __attribute__((weak));
+extern char SetEntityHitboxHeight[] __attribute__((weak));
+extern char SetEntityHitboxHeight_80038870[] __attribute__((weak));
+extern char SetEntityHitboxWidth[] __attribute__((weak));
+extern char SetEntityHitboxWidth_80038878[] __attribute__((weak));
 extern char SetEntityMoveCallbackX[] __attribute__((weak));
 extern char SetEntityMoveCallbackY[] __attribute__((weak));
 extern char SetEntityRenderCallbackSlot[] __attribute__((weak));
@@ -2147,7 +2195,15 @@ extern char SetEntityStateFlagWithValue[] __attribute__((weak));
 extern char SetEntityWorldPosition[] __attribute__((weak));
 extern char SetEntityWorldX[] __attribute__((weak));
 extern char SetEntityWorldY[] __attribute__((weak));
+extern char SetFinnPairValue[] __attribute__((weak));
+extern char SetFinnPointerSmallFlag[] __attribute__((weak));
+extern char SetFinnStateValue[] __attribute__((weak));
+extern char SetFinnStateValue_800704FC[] __attribute__((weak));
 extern char SetGameMode[] __attribute__((weak));
+extern char SetGameStateAdvanceLevelFlag[] __attribute__((weak));
+extern char SetGameStateAlternateEntityList[] __attribute__((weak));
+extern char SetGameStateBgColor[] __attribute__((weak));
+extern char SetGameStateBossDefeatRecord[] __attribute__((weak));
 extern char SetGameStateBounceActive[] __attribute__((weak));
 extern char SetGameStateCameraFollowDirection[] __attribute__((weak));
 extern char SetGameStateCameraLimitX[] __attribute__((weak));
@@ -2155,10 +2211,18 @@ extern char SetGameStateCameraLimitY[] __attribute__((weak));
 extern char SetGameStateCameraModeFlags[] __attribute__((weak));
 extern char SetGameStateCameraX[] __attribute__((weak));
 extern char SetGameStateCameraY[] __attribute__((weak));
+extern char SetGameStateCheckpointPowerupState[] __attribute__((weak));
+extern char SetGameStateCheckpointRestorePending[] __attribute__((weak));
+extern char SetGameStateDemoReturnFlag[] __attribute__((weak));
+extern char SetGameStateDirectLevelLoad[] __attribute__((weak));
 extern char SetGameStateFrameCounter[] __attribute__((weak));
 extern char SetGameStateGlideBossFlag[] __attribute__((weak));
 extern char SetGameStateInput[] __attribute__((weak));
+extern char SetGameStateLevelActive[] __attribute__((weak));
+extern char SetGameStateLevelClearPending[] __attribute__((weak));
 extern char SetGameStatePlayer[] __attribute__((weak));
+extern char SetGameStateReserved198[] __attribute__((weak));
+extern char SetGameStateSpawnFreezeFlag[] __attribute__((weak));
 extern char SetGameStateSpawnPoint[] __attribute__((weak));
 extern char SetGameStateSubject[] __attribute__((weak));
 extern char SetGameStateTileCollision[] __attribute__((weak));
@@ -2168,6 +2232,7 @@ extern char SetGraphQueue[] __attribute__((weak));
 extern char SetGraphReverse[] __attribute__((weak));
 extern char SetInitPadFlag[] __attribute__((weak));
 extern char SetIntrMask[] __attribute__((weak));
+extern char SetLargeEffectValue1E7[] __attribute__((weak));
 extern char SetLineF2[] __attribute__((weak));
 extern char SetLineF3[] __attribute__((weak));
 extern char SetLineF4[] __attribute__((weak));
@@ -2177,6 +2242,10 @@ extern char SetLineG4[] __attribute__((weak));
 extern char SetMovieDisplayEnvironment[] __attribute__((weak));
 extern char SetNextLevelFlagWithFade[] __attribute__((weak));
 extern char SetPatchPad[] __attribute__((weak));
+extern char SetPlayerCurrentRGB[] __attribute__((weak));
+extern char SetPlayerFireHeadsCheatFlag[] __attribute__((weak));
+extern char SetPlayerParticleFlag[] __attribute__((weak));
+extern char SetPlayerShrinkFlag[] __attribute__((weak));
 extern char SetPolyF3[] __attribute__((weak));
 extern char SetPolyF4[] __attribute__((weak));
 extern char SetPolyFT3[] __attribute__((weak));
@@ -2186,7 +2255,21 @@ extern char SetPolyG4[] __attribute__((weak));
 extern char SetPolyGT3[] __attribute__((weak));
 extern char SetPolyGT4[] __attribute__((weak));
 extern char SetPriority[] __attribute__((weak));
+extern char SetRenderSpriteClut[] __attribute__((weak));
+extern char SetRenderSpriteColor[] __attribute__((weak));
+extern char SetRenderSpriteColorModulate[] __attribute__((weak));
+extern char SetRenderSpriteFlag54[] __attribute__((weak));
+extern char SetRenderSpriteRotation[] __attribute__((weak));
+extern char SetRenderSpriteRotationPivot[] __attribute__((weak));
+extern char SetRenderSpriteScaleUniform[] __attribute__((weak));
+extern char SetRenderSpriteScaleX[] __attribute__((weak));
+extern char SetRenderSpriteScaleY[] __attribute__((weak));
+extern char SetRenderSpriteSemiTrans[] __attribute__((weak));
+extern char SetRenderSpriteSemiTrans2[] __attribute__((weak));
+extern char SetRenderSpriteTPageAndTexBytes[] __attribute__((weak));
+extern char SetRenderSpriteVRAMOrigin[] __attribute__((weak));
 extern char SetReverbLevel[] __attribute__((weak));
+extern char SetRippleExpandPhase[] __attribute__((weak));
 extern char SetRotMatrix[] __attribute__((weak));
 extern char SetSemiTrans[] __attribute__((weak));
 extern char SetSequenceIndexByMode[] __attribute__((weak));
@@ -2492,6 +2575,7 @@ extern char do_global_dtors[] __attribute__((weak));
 extern char drs[] __attribute__((weak));
 extern char dws[] __attribute__((weak));
 extern char exeque[] __attribute__((weak));
+extern char func_80018D4C[] __attribute__((weak));
 extern char g_DebugMenuArrowStr[] __attribute__((weak));
 extern char g_DebugMenuCursor[] __attribute__((weak));
 extern char g_DebugMenuIndentStr[] __attribute__((weak));
@@ -2629,6 +2713,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ApplyAudioSettings, 0x50u, 0x8007787Cu },
     { ApplyEntityPositionUpdate, 0x8Cu, 0x80061180u },
     { ApplyPendingSpriteState, 0x1F4u, 0x8001D554u },
+    { ArmFinnPointerTargetTimer, 0x10u, 0x8006EB20u },
+    { ArmLargeEffectValue1E0, 0x10u, 0x80038888u },
     { AttachCursorToButton, 0x140u, 0x800754CCu },
     { AverageZ3, 0x20u, 0x8008D6DCu },
     { AverageZ4, 0x24u, 0x8008D6FCu },
@@ -3232,6 +3318,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ElectroBeam_Init, 0x138u, 0x800437ACu },
     { ElectroBeam_OnEvent, 0x20u, 0x80043EF0u },
     { EnableDemoPlaybackMode, 0x44u, 0x80025BC0u },
+    { EnableDemoRecordingMode, 0x34u, 0x80025B8Cu },
     { EnableEvent, 0x10u, 0x8008E9A0u },
     { EnablePAD, 0x14u, 0x80087A64u },
     { EndingEntityDestroyCallback, 0x64u, 0x80079D88u },
@@ -3548,6 +3635,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FindSaveSlotForCurrentLevel, 0x28u, 0x80082708u },
     { FindSpriteInTOC, 0xE8u, 0x8007B968u },
     { FindVRAMSlotBySize, 0x25Cu, 0x80014A9Cu },
+    { FinnAdvanceXByVelocity, 0x28u, 0x80071778u },
     { FinnAnimationEndCallback, 0x58u, 0x80074EB8u },
     { FinnCheckTriggerZones, 0x2ECu, 0x80070128u },
     { FinnCollisionEventHandler, 0xD0u, 0x800743D4u },
@@ -3582,6 +3670,10 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FinnStateInit_SetTimerAndTick, 0x44u, 0x80070094u },
     { FinnState_Spawn, 0x90u, 0x80074BF4u },
     { FinnSubentityDestroyCallback_Simple, 0x34u, 0x8006ED54u },
+    { FinnSubtileTest_DiffGe15, 0x24u, 0x8006EFA4u },
+    { FinnSubtileTest_DiffLt16, 0x20u, 0x8006EF84u },
+    { FinnSubtileTest_SumGe15, 0x20u, 0x8006EF64u },
+    { FinnSubtileTest_SumLt16, 0x1Cu, 0x8006EF48u },
     { FinnTick_LevelExitCountdown, 0xE8u, 0x8006F0A8u },
     { FinnUpdateRotationSprite, 0xACu, 0x8006FD48u },
     { FinnVehicleMovementUpdate, 0x980u, 0x8006F250u },
@@ -3656,29 +3748,35 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GenericEntityDestroyCallback, 0x64u, 0x8004FAF4u },
     { GenericSpriteEntityInitCallback, 0x2A4u, 0x800561D4u },
     { GenericSpriteEntityTickCallback, 0x200u, 0x80056518u },
+    { GetAnimTilemapLayerCount, 0x24u, 0x8007B7E8u },
     { GetAnimatedTileData, 0x58u, 0x8007B658u },
     { GetAsset100Field1C, 0x14u, 0x8007B7C8u },
     { GetAsset101Entry, 0x38u, 0x8007B3FCu },
     { GetAsset601Ptr, 0x28u, 0x8007BA78u },
     { GetAsset601Size, 0x28u, 0x8007BA50u },
     { GetAsset602Ptr, 0x28u, 0x8007BAA0u },
-    { GetAssetHeaderPtr, 0x10u, 0x8007BAE4u },
+    { GetAssetHeaderPtr, 0x1Cu, 0x8007BAE4u },
+    { GetBaseTileCount, 0x18u, 0x8007B55Cu },
     { GetCameraSpeedFalling, 0x64u, 0x800232F8u },
     { GetCameraSpeedMoving, 0x64u, 0x8002335Cu },
     { GetCameraSpeedSlow, 0x64u, 0x80023294u },
     { GetClut, 0x18u, 0x80089720u },
     { GetCurrentLevelAssetIndex, 0x44u, 0x8007AA4Cu },
     { GetCurrentLevelDisplayName, 0x4Cu, 0x8007AA90u },
+    { GetCurrentLevelExtraFlag, 0x54u, 0x8007AFA4u },
     { GetCurrentModeReservedData, 0x108u, 0x8007AE9Cu },
     { GetCurrentMovieFilename, 0x4Cu, 0x8007ADC8u },
     { GetCurrentMovieReserved, 0x4Cu, 0x8007AD30u },
     { GetCurrentSectorCount, 0x88u, 0x8007AC54u },
     { GetCurrentSectorOffset, 0x88u, 0x8007ABCCu },
+    { GetCurrentSequenceLevelName, 0x68u, 0x8007AADCu },
     { GetCurrentStageIndex, 0x10u, 0x8007B3F0u },
     { GetCurrentTertiaryDataSize, 0x7Cu, 0x8007AFF8u },
     { GetDemoDataPtr, 0x1Cu, 0x8007BAC8u },
     { GetDispEnv, 0x38u, 0x8008B00Cu },
     { GetDrawEnv, 0x38u, 0x8008AB2Cu },
+    { GetEndingEntityStateValue_80079d74, 0x10u, 0x80079D74u },
+    { GetEndingEntityStateValue_80079f84, 0x10u, 0x80079F84u },
     { GetEntityCount, 0x14u, 0x8007B7A8u },
     { GetEntityCurrentFrame, 0x10u, 0x800201D0u },
     { GetEntityCurrentSpriteId, 0x10u, 0x800201DCu },
@@ -3687,6 +3785,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetEntityFlipY, 0x10u, 0x80020270u },
     { GetEntityMoveMarkerYOffset, 0x10u, 0x800207C8u },
     { GetEntityPixelBuffer, 0x10u, 0x8002019Cu },
+    { GetEntityRenderMarker_800388F8, 0x10u, 0x800388F8u },
     { GetEntityScreenBounds, 0x54u, 0x8001A448u },
     { GetEntitySpawnData, 0x68u, 0x800255C8u },
     { GetEntitySpriteContext, 0x10u, 0x800205A0u },
@@ -3694,14 +3793,23 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetEntityWorldYRaw, 0x10u, 0x80020588u },
     { GetEntityXPosition, 0x9Cu, 0x800204ECu },
     { GetEntityYPosition, 0x9Cu, 0x80020450u },
+    { GetFinnPointerTarget, 0x10u, 0x8006EB30u },
+    { GetFinnStateValue, 0x10u, 0x8006ED30u },
+    { GetFinnStateValue_800704F0, 0x10u, 0x800704F0u },
     { GetFrameMetadata, 0xC0u, 0x8007BEBCu },
     { GetFrameReadyFlag, 0x10u, 0x800131F0u },
+    { GetGameStateBgColor, 0x24u, 0x800826C0u },
+    { GetGameStateBossDefeated, 0x10u, 0x8008273Cu },
     { GetGameStateCameraLimitX, 0x10u, 0x800258D0u },
     { GetGameStateCameraLimitY, 0x10u, 0x800258C4u },
     { GetGameStateCameraX, 0x10u, 0x800258F8u },
     { GetGameStateCameraY, 0x10u, 0x800258ECu },
+    { GetGameStateCheckpointActive, 0x10u, 0x80082790u },
+    { GetGameStateCheckpointPowerupState, 0x10u, 0x800827D8u },
+    { GetGameStateCheckpointRestorePending, 0x10u, 0x800827F4u },
     { GetGameStateCollisionList, 0x10u, 0x80025914u },
     { GetGameStateFrameCounter, 0x10u, 0x80025838u },
+    { GetGameStateHudEntityPtr, 0x10u, 0x800827CCu },
     { GetGameStateLayer0TintB, 0x10u, 0x80025798u },
     { GetGameStateLayer0TintG, 0x10u, 0x800257A4u },
     { GetGameStateLayer0TintR, 0x10u, 0x800257B0u },
@@ -3709,6 +3817,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetGameStateLayer1TintG, 0x10u, 0x80025780u },
     { GetGameStateLayer1TintR, 0x10u, 0x8002578Cu },
     { GetGameStateLevelContext, 0x10u, 0x8002576Cu },
+    { GetGameStateReserved198, 0x10u, 0x800826F4u },
+    { GetGameStateSpawnFreezeFlag, 0x10u, 0x800827ACu },
     { GetGameStateSpawnPoint, 0x20u, 0x800257F0u },
     { GetGameStateSubject, 0x10u, 0x800258A8u },
     { GetGameStateWorldScale, 0x10u, 0x800257C4u },
@@ -3717,6 +3827,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetIntrMask, 0x18u, 0x80087F7Cu },
     { GetLayerCount, 0x14u, 0x8007B6C8u },
     { GetLayerEntry, 0x24u, 0x8007B700u },
+    { GetLayerEntryField2C, 0x28u, 0x8007B724u },
     { GetLevelAssetIndex, 0x24u, 0x8007A9C4u },
     { GetLevelAssetIndexFromGameState, 0x20u, 0x8002570Cu },
     { GetLevelAutoScrollFlag, 0x24u, 0x80082818u },
@@ -3725,21 +3836,33 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetLevelDimensions, 0x24u, 0x8007B434u },
     { GetLevelFlagByIndex, 0x24u, 0x8007AA28u },
     { GetLevelFlags, 0x14u, 0x8007B47Cu },
+    { GetLevelIdByIndex, 0x20u, 0x8007A9E8u },
     { GetLevelNameFromGameState, 0x20u, 0x8002572Cu },
     { GetLevelShowHUDFlag, 0x24u, 0x8008276Cu },
     { GetLoadingScreenMaxDisplayTime, 0x44u, 0x8007AB88u },
     { GetLoadingScreenMinDisplayTime, 0x44u, 0x8007AB44u },
     { GetMaxVRAMSlotSize, 0x70u, 0x800150C4u },
-    { GetMovieDataForLevel, 0x3Cu, 0x8007AD7Cu },
+    { GetMovieDataForLevel, 0x4Cu, 0x8007AD7Cu },
     { GetMovieFrameField00, 0x44u, 0x8007AE14u },
     { GetMovieSectorCount, 0x44u, 0x8007AE58u },
+    { GetMovieShortNameByIndex, 0x20u, 0x8007AD10u },
     { GetNextStreamSector, 0x118u, 0x8003A024u },
     { GetODE, 0x30u, 0x8008B044u },
     { GetPaletteAnimData, 0x10u, 0x8007B530u },
     { GetPaletteDataPtr, 0x38u, 0x8007B4F8u },
     { GetPaletteGroupCount, 0x28u, 0x8007B4D0u },
     { GetPaletteIndices, 0x10u, 0x8007B6B0u },
+    { GetPlayerCurrentRGB, 0x24u, 0x8006ECE4u },
     { GetPrimaryBufferSize, 0x60u, 0x8007A5CCu },
+    { GetRenderSpriteClut, 0x10u, 0x80018BE8u },
+    { GetRenderSpriteColor, 0x24u, 0x80018C9Cu },
+    { GetRenderSpriteRotation, 0x10u, 0x80018C4Cu },
+    { GetRenderSpriteScaleX, 0x10u, 0x80018C6Cu },
+    { GetRenderSpriteScaleY, 0x10u, 0x80018C60u },
+    { GetRenderSpriteSemiTrans, 0x10u, 0x80018C18u },
+    { GetRenderSpriteSemiTrans2, 0x10u, 0x80018C24u },
+    { GetRenderSpriteTPage, 0x10u, 0x80018C0Cu },
+    { GetRenderSpriteTexPageBytes, 0x18u, 0x80018BF4u },
     { GetSecondaryColorPtr, 0x10u, 0x8007B4C4u },
     { GetSlopeHeightAtSubpixel, 0x28u, 0x80081C0Cu },
     { GetSpawnPosition, 0x24u, 0x8007B458u },
@@ -3751,6 +3874,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetTileAttributeData, 0x10u, 0x8007B79Cu },
     { GetTileAttributeDimensions, 0x24u, 0x8007B778u },
     { GetTileAttributeUnknown, 0x20u, 0x8007B758u },
+    { GetTileCountC, 0x14u, 0x8007B574u },
     { GetTileHeaderField16, 0x14u, 0x8007B910u },
     { GetTileHeaderField1A, 0x14u, 0x8007B4A4u },
     { GetTileHeaderPtr, 0x10u, 0x8007B4B8u },
@@ -3758,6 +3882,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { GetTilemapDataPtr, 0x24u, 0x8007B6DCu },
     { GetTilemapLayerDataPtr, 0x44u, 0x8007B850u },
     { GetTilemapLayerWidth, 0x44u, 0x8007B80Cu },
+    { GetTotalSpriteCount, 0x38u, 0x8007B930u },
     { GetTotalTileCount, 0x20u, 0x8007B53Cu },
     { GetVehicleDataPtr, 0x10u, 0x8007B924u },
     { GetVideoMode, 0x10u, 0x80088970u },
@@ -4005,6 +4130,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { IsEntityOffScreenY, 0x1ECu, 0x8001C178u },
     { IsEntityOffScreen_EntityLoop, 0x80u, 0x8002453Cu },
     { IsEntityOutsideSpawnBounds, 0xD4u, 0x800346F4u },
+    { IsNonzeroAndBelow60, 0x18u, 0x8006EC28u },
     { IsNormalPlatformLevel, 0xA8u, 0x8008200Cu },
     { IsTileTypeSolidOrHazard, 0x50u, 0x800700D8u },
     { IsVSync, 0x40u, 0x800879C4u },
@@ -4531,8 +4657,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ResumeAllVoicePitches, 0x68u, 0x8007CBC0u },
     { ResumeCDAudio, 0x50u, 0x80038EA0u },
     { ReturnFromException, 0x10u, 0x80088558u },
-    { ReturnZero, 0x10u, 0x8007ADB8u },
-    { ReturnZero2, 0x10u, 0x8007BAF0u },
     { RingPlatform_Tick, 0x20Cu, 0x800584A8u },
     { RippleEffectRenderCallback, 0x40u, 0x800373D8u },
     { RotMatrixZ, 0x64u, 0x8008D81Cu },
@@ -4701,6 +4825,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetAnimationTargetFrameIndex, 0x30u, 0x8001D1C0u },
     { SetAudioVolume, 0x50u, 0x8007CC68u },
     { SetCameraPositionDirect, 0x438u, 0x80023DBCu },
+    { SetColoredOverlayRGB, 0x10u, 0x80038840u },
     { SetDefDispEnv, 0x3Cu, 0x80088BF4u },
     { SetDefDrawEnv, 0x78u, 0x80088B3Cu },
     { SetDispMask, 0x9Cu, 0x8008A1FCu },
@@ -4713,9 +4838,16 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetDrawOffset, 0x44u, 0x8008B134u },
     { SetDrawTPage, 0x2Cu, 0x80089AE8u },
     { SetDumpFnt, 0x40u, 0x80088C30u },
+    { SetEffectByte58Value58, 0x10u, 0x80038850u },
+    { SetEffectByte58Value5D, 0x10u, 0x80038868u },
+    { SetEffectWord90, 0x10u, 0x80038574u },
     { SetEndingEntityStateValue_80079d80, 0x10u, 0x80079D80u },
     { SetEntityAnimationState, 0x68u, 0x80047214u },
     { SetEntityFacingDirection, 0x30u, 0x8001AAB4u },
+    { SetEntityHitboxHeight, 0x10u, 0x80038858u },
+    { SetEntityHitboxHeight_80038870, 0x10u, 0x80038870u },
+    { SetEntityHitboxWidth, 0x10u, 0x80038860u },
+    { SetEntityHitboxWidth_80038878, 0x10u, 0x80038878u },
     { SetEntityMoveCallbackX, 0x20u, 0x80020668u },
     { SetEntityMoveCallbackY, 0x20u, 0x800205ACu },
     { SetEntityRenderCallbackSlot, 0x20u, 0x80020724u },
@@ -4727,7 +4859,15 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetEntityWorldPosition, 0x10u, 0x80020290u },
     { SetEntityWorldX, 0x10u, 0x800202A4u },
     { SetEntityWorldY, 0x10u, 0x8002029Cu },
+    { SetFinnPairValue, 0x20u, 0x8006EC40u },
+    { SetFinnPointerSmallFlag, 0x10u, 0x8006EB14u },
+    { SetFinnStateValue, 0x10u, 0x8006ED3Cu },
+    { SetFinnStateValue_800704FC, 0x10u, 0x800704FCu },
     { SetGameMode, 0x1Cu, 0x8007C36Cu },
+    { SetGameStateAdvanceLevelFlag, 0x10u, 0x80082810u },
+    { SetGameStateAlternateEntityList, 0x10u, 0x800827C0u },
+    { SetGameStateBgColor, 0x10u, 0x800826E4u },
+    { SetGameStateBossDefeatRecord, 0x10u, 0x80082730u },
     { SetGameStateBounceActive, 0x10u, 0x800258A0u },
     { SetGameStateCameraFollowDirection, 0x10u, 0x80025890u },
     { SetGameStateCameraLimitX, 0x10u, 0x800258E4u },
@@ -4735,10 +4875,18 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetGameStateCameraModeFlags, 0x10u, 0x80025898u },
     { SetGameStateCameraX, 0x10u, 0x8002590Cu },
     { SetGameStateCameraY, 0x10u, 0x80025904u },
+    { SetGameStateCheckpointPowerupState, 0x10u, 0x800827E4u },
+    { SetGameStateCheckpointRestorePending, 0x10u, 0x80082800u },
+    { SetGameStateDemoReturnFlag, 0x10u, 0x8008279Cu },
+    { SetGameStateDirectLevelLoad, 0x10u, 0x80082808u },
     { SetGameStateFrameCounter, 0x10u, 0x80025830u },
     { SetGameStateGlideBossFlag, 0x10u, 0x800257BCu },
     { SetGameStateInput, 0xD8u, 0x80081C34u },
+    { SetGameStateLevelActive, 0x10u, 0x800827A4u },
+    { SetGameStateLevelClearPending, 0x10u, 0x800827ECu },
     { SetGameStatePlayer, 0x10u, 0x800258BCu },
+    { SetGameStateReserved198, 0x10u, 0x80082700u },
+    { SetGameStateSpawnFreezeFlag, 0x10u, 0x800827B8u },
     { SetGameStateSpawnPoint, 0x20u, 0x80025810u },
     { SetGameStateSubject, 0x10u, 0x800258B4u },
     { SetGameStateTileCollision, 0x34u, 0x80025850u },
@@ -4748,6 +4896,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetGraphReverse, 0x8Cu, 0x80089F5Cu },
     { SetInitPadFlag, 0x10u, 0x800876E4u },
     { SetIntrMask, 0x1Cu, 0x80087F94u },
+    { SetLargeEffectValue1E7, 0x10u, 0x80038880u },
     { SetLineF2, 0x14u, 0x80089A40u },
     { SetLineF3, 0x20u, 0x80089A68u },
     { SetLineF4, 0x20u, 0x80089AA8u },
@@ -4757,6 +4906,10 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetMovieDisplayEnvironment, 0xBCu, 0x8003A2D8u },
     { SetNextLevelFlagWithFade, 0x18u, 0x8007ED84u },
     { SetPatchPad, 0x80u, 0x800878A4u },
+    { SetPlayerCurrentRGB, 0x28u, 0x8006ED08u },
+    { SetPlayerFireHeadsCheatFlag, 0x10u, 0x8006EC04u },
+    { SetPlayerParticleFlag, 0x10u, 0x8006EC1Cu },
+    { SetPlayerShrinkFlag, 0x10u, 0x8006EC10u },
     { SetPolyF3, 0x14u, 0x80089914u },
     { SetPolyF4, 0x14u, 0x80089964u },
     { SetPolyFT3, 0x14u, 0x80089928u },
@@ -4766,7 +4919,21 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetPolyGT3, 0x14u, 0x80089950u },
     { SetPolyGT4, 0x14u, 0x800899A0u },
     { SetPriority, 0x2Cu, 0x8008B178u },
+    { SetRenderSpriteClut, 0x10u, 0x80018CD0u },
+    { SetRenderSpriteColor, 0x10u, 0x80018CC0u },
+    { SetRenderSpriteColorModulate, 0x10u, 0x80018C94u },
+    { SetRenderSpriteFlag54, 0x10u, 0x80018BD8u },
+    { SetRenderSpriteRotation, 0x10u, 0x80018C58u },
+    { SetRenderSpriteRotationPivot, 0x10u, 0x80018C40u },
+    { SetRenderSpriteScaleUniform, 0x10u, 0x80018C88u },
+    { SetRenderSpriteScaleX, 0x10u, 0x80018C80u },
+    { SetRenderSpriteScaleY, 0x10u, 0x80018C78u },
+    { SetRenderSpriteSemiTrans, 0x10u, 0x80018C30u },
+    { SetRenderSpriteSemiTrans2, 0x10u, 0x80018C38u },
+    { SetRenderSpriteTPageAndTexBytes, 0x28u, 0x80018CD8u },
+    { SetRenderSpriteVRAMOrigin, 0x10u, 0x80018BE0u },
     { SetReverbLevel, 0x1Cu, 0x8007CC4Cu },
+    { SetRippleExpandPhase, 0x10u, 0x8003857Cu },
     { SetRotMatrix, 0x30u, 0x8008D58Cu },
     { SetSemiTrans, 0x20u, 0x800898C4u },
     { SetSequenceIndexByMode, 0x70u, 0x8007A33Cu },
@@ -5072,6 +5239,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { drs, 0x60u, 0x8008BFA4u },
     { dws, 0x64u, 0x8008BD68u },
     { exeque, 0x2ECu, 0x8008C634u },
+    { func_80018D4C, 0x10u, 0x80018D4Cu },
     { g_DebugMenuArrowStr, 0x10u, 0x800A6114u },
     { g_DebugMenuCursor, 0x10u, 0x800A60BAu },
     { g_DebugMenuIndentStr, 0x10u, 0x800A6118u },
@@ -5164,4 +5332,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2578;
+unsigned int g_port_addrmap_len = 2662;

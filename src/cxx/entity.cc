@@ -10,20 +10,8 @@
 #include "sprite_slots.hh"
 #include "world.hh"
 
-extern "C" {
-u16 GetClut(s32 x, s32 y);
-void LoadImage(void *rect, void *pixels);
-u16 LoadClut(void *colours, s32 x, s32 y);
-void memset_entrypoint(void *p, s32 size, s32 v);
-void memmove(void *d, void *s, s32 n);
-}
-
 struct Pal16 { u16 c[16]; };
 struct Pal256 { u16 c[256]; };
-extern "C" {
-void SetVoicePanning(s32 voice, s32 pan);
-/* game.hh declares these for their callers, with wider arguments. */
-}
 #define CORNER_LO(e) (*(Point *)&(e)->screen.l)
 #define CORNER_HI(e) (*(Point *)&(e)->screen.r)
 

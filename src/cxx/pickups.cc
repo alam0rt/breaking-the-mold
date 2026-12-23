@@ -68,7 +68,7 @@ static inline void TakeZoneTint(Entity *e) {
         if (g_pGameState->ZoneTint(zone, &r, &g, &b)) e->ctx->SetColour(r, g, b);
     }
 }
-extern "C" void UpdateDecorEntityTriggerColors(Entity *e) { TakeZoneTint(e); }
+void Pickup::TakeZoneColour() { TakeZoneTint(this); }
 void Pickup::Tick() {
     Entity::Update();
     s32 far = (g_pGameState->frame & 3) == phase && IsOffScreen() && (!spawn || g_pGameState->IsOffScreen(spawn));

@@ -110,7 +110,7 @@ SetBlend__13SpriteContextUc SetSpriteTPageFromVRAMCoords
 Draw__8Drawable func_80018D4C
 
 [effects]
-_vt.8FadeDown D_800108D0 32
+_vt.10ScreenFade D_800108D0 32
 _vt.10EnemaShock D_800108F0 32
 _vt.9EnemaFade D_80010910 32
 _vt.4Ring D_80010930 32
@@ -163,7 +163,7 @@ __8Shrapnelissii InitShrapnel
 __6DebrisUissiiii InitDebrisParticleEntity
 __10WarpedGridsPvUs InitGridDistortionEffect
 _._10WarpedGrid DestroyGridDistortionEffect
-__7TileSetP7TileDefsUci InitGridLineEntity
+__7TileSetP8SpawnDefsUci InitGridLineEntity
 __10AfterimageP6Entity CreatePlayerParticleEntity
 __5GhostP6Entity InitPlayerDeathParticle
 __5SparkP6Entity InitPlayerSparkParticle
@@ -177,8 +177,8 @@ __4RingG5PointiUc InitScalableTimerEntity
 __9EnemaFade EnemaFade_Init
 _._9EnemaFade DestroyOscillatingScaleEntity
 __10EnemaShockG5Pointi InitUniverseEnemaShockEntity
-__8FadeDown CreateFadeOverlayEntity
-_._8FadeDown DestroyTimedFadeEntity
+__10ScreenFade CreateFadeOverlayEntity
+_._10ScreenFade DestroyTimedFadeEntity
 _._10EnemaShock EntityDestroyCallback_Vt80010BA8
 _._4Ring EntityDestroyCallback_Vt80010BA8_80038510
 SetAngle__4Beams SetEffectWord90
@@ -819,18 +819,11 @@ _._5Chunk EntityDestroyCallback_Vt80010A48
 _._6Splash EntityDestroyResourceType4
 _GLOBAL_.D.__9SlotTable FreeAllLayerRenderSlotsWrapper
 _GLOBAL_.I.__9SlotTable ClearAllLayerRenderSlots_CrtInit
-__10DeathTrailP6Entity InitPlayerDeathParticle
-__11FadeOverlay CreateFadeOverlayEntity
 __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
-__11WillieBlastssUc InitSuperWillieProjectile
-__12ColorOverlayUcUcUcis InitColoredOverlayEntity
 __12OverlayShapePUisssUc InitLayerScrollContext
-__4ShotssUciUi InitScaledEntityWithSprite
 __5PieceUissiiii InitDebrisParticleEntity
 __6SplashPUiG5PointsUc InitScrollingLayerEntity
 __8GridLineP8SpawnDefiUci InitGridLineEntity
-__9EnemaRingG5PointiUc InitScalableTimerEntity
-__9PhartBodyssUci InitPhartHeadBodyEntity
 __builtin_delete builtin_delete
 __main main_8008E6E0
 _vt.11PlayerVoice g_PlayerCallbackTable

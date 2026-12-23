@@ -55,16 +55,6 @@ extern Point stereoStepsCell[];
 extern char secondEnding[];
 #endif
 extern u8 levelChosen asm("D_800A6045");
-extern "C" {
-extern "C" u8 stereo asm("D_800A607E");
-extern "C" u8 effectVolume asm("D_800A607F");
-extern "C" u8 musicVolume asm("D_800A6080");
-}
-
-extern "C" void SetReverbLevel(u8 level);
-extern "C" void SetAudioVolume(u8 level);
-extern "C" void SetStereoMode(u8 mode);
-
 OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(monkeySprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);

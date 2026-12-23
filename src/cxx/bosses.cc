@@ -500,7 +500,7 @@ void MonkeyMage::Gone() {
     SetRender(0);
     if (falls == 5) {
         g_pGameState->canPause = 0;
-        g_pGameState->AddTicking(new FadeOverlay);
+        g_pGameState->AddTicking(new ScreenFade);
     }
     if (falls >= 6) QueueState((TickFn)&MonkeyMage::Beaten);
     else if (falls & 1) QueueState((TickFn)&MonkeyMage::FallBack);
@@ -745,7 +745,7 @@ s32 GlennYntis::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             break;
         case CUE_FADE_OUT:
             g_pGameState->canPause = 0;
-            g_pGameState->AddTicking(new FadeOverlay);
+            g_pGameState->AddTicking(new ScreenFade);
             break;
         }
         break;
@@ -927,7 +927,7 @@ s32 ShrineyGuard::OnEvent(u16 ev, s32 arg, Entity *from) {
         } else if (arg == CUE_THUMP) g_pGameState->shake = 20;
         else if (arg == CUE_FADE_OUT) {
             g_pGameState->canPause = 0;
-            g_pGameState->AddTicking(new FadeOverlay);
+            g_pGameState->AddTicking(new ScreenFade);
         }
         break;
     }
@@ -1160,7 +1160,7 @@ s32 JoeHeadJoe::OnDyingEvent(u16 ev, s32 arg, Entity *from) {
     case EV_ANIM_CUE:
         if (arg == CUE_FADE_OUT) {
             g_pGameState->canPause = 0;
-            g_pGameState->AddTicking(new FadeOverlay);
+            g_pGameState->AddTicking(new ScreenFade);
         }
         break;
     }
@@ -1407,7 +1407,7 @@ s32 Klogg::OnDyingEvent(u16 ev, u32 arg, Entity *from) {
             break;
         case CUE_FADE_OUT:
             g_pGameState->canPause = 0;
-            g_pGameState->AddTicking(new FadeOverlay);
+            g_pGameState->AddTicking(new ScreenFade);
             break;
         }
         break;

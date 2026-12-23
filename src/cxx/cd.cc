@@ -8,20 +8,6 @@
 #include "cd.hh"
 
 extern "C" {
-void CdInit();
-void CdFlush();
-CdFile *CdSearchFile(CdFile *f, char *name);
-s32 CdPosToInt(CdLoc *p);
-CdLoc *CdIntToPos(s32 sector, CdLoc *at);
-s32 CdControl(u8 command, void *param, u8 *result);
-s32 CdControlB(u8 command, void *param, u8 *result);
-s32 CdControlF(u8 command, void *param);
-s32 CdSync(s32 mode, u8 *result);
-s32 CdLastCom();
-s32 CdRead(s32 sectors, void *to, s32 mode);
-s32 CdRead2(s32 mode);
-s32 CdReadSync(s32 mode, u8 *result);
-s32 CdReadFile(char *name, void *to, s32 size);
 
 /* Where each music file starts, in sectors; and how long each song is, in steps
    of eight sectors. */
@@ -84,7 +70,7 @@ s32 LoadGameAssetLocations() {
 }
 
 void Cd_Unused() { }
-s32 CdBLB_ReadSectors(u16 sector, u16 count, void *to) {
+u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to) {
     CdLoc at;
     CdIntToPos(archiveAt + sector, &at);
     CdControl(2, &at, 0);

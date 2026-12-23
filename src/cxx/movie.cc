@@ -3,6 +3,7 @@
  * short strips kept inside the level archive. It follows Sony's sample player.
  */
 #include "cd.hh"
+#include "audio.hh"
 #include "gpu.hh"
 #include "pad.hh"
 
@@ -34,40 +35,9 @@ u8 *work asm("D_800A5A44") = 0;
 extern SonyRect sliceCell;
 #endif
 SonyRect areas[2] asm("D_8009B4CC") = { { 0 } };
-extern u8 musicVolume asm("D_800A6080");
 extern s32 streamPending asm("D_800ACB78");
 
-u32 PadRead(s32 id);
-void SetAudioVolume(u8 volume);
-void *CdSearchFile(CdFile *f, char *name);
-CdLoc *CdIntToPos(s32 sector, CdLoc *loc);
-s32 CdControl(u8 cmd, void *param, u8 *result);
-s32 CdRead2(s32 mode);
-void StSetRing(u8 *ring, s32 sectors);
-void StSetStream(s32 mode, s32 from, s32 to, void (*lost)(), void (*ended)());
 void StubMovieStreamCallback();
-s32 CdControlB(u8 cmd, u8 *param, u8 *result);
-u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
-void StartCDAudioForLevel(s32 a, s32 b);
-void TickCDStreamBuffer();
-void StopCDStreaming();
-void DecDCTReset(s32 mode);
-void DecDCToutCallback(void (*f)());
-void DecDCTvlcBuild(void *table);
-s32 DecDCTvlc2(void *bits, u32 *out, void *table);
-void DecDCTin(u32 *buf, s32 mode);
-void DecDCTout(u32 *buf, s32 size);
-u32 StGetNext(u32 **addr, u32 **header);
-u32 StFreeRing(u32 *base);
-s32 StGetBackloc(CdLoc *loc);
-void StUnSetRing();
-void StCdInterrupt();
-s32 VSync(s32 mode);
-void SetDispMask(s32 on);
-DispEnv *SetDefDispEnv(DispEnv *env, s32 x, s32 y, s32 w, s32 h);
-DispEnv *PutDispEnv(DispEnv *env);
-s32 ClearImage(SonyRect *r, u8 red, u8 green, u8 blue);
-s32 LoadImage(SonyRect *r, u32 *p);
 void SeekAndStartCDRead(CdLoc *loc);
 void InitMovieDecoder(CdLoc *loc, void (*f)());
 void InitMovieStreamingBuffers(s16 height, u8 colour24, u8 second);
@@ -79,7 +49,7 @@ u32 *GetNextStreamSector();
 u8 DecodeStaticFrame(u32 frame);
 void WaitForDecodeBufferSync();
 
-s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
+u8 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
     DispEnv env;
     CdFile file;
     SonyRect r;
@@ -168,7 +138,7 @@ s32 PlayMovieFromCD(char *name, s32 sector, s32 frames, u8 *memory) {
     return completed;
 }
 
-s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
+u8 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
     DispEnv env;
     SonyRect r;
     u32 pad;
@@ -266,7 +236,7 @@ s32 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *memory) {
 }
 
 /* Shows one picture for at least so many seconds and at most so many. */
-s32 DisplayLoadingScreen(u16 sector, u16 count, u8 *memory, u16 least, u16 most) {
+u8 DisplayLoadingScreen(u16 sector, u16 count, u8 *memory, u16 least, u16 most) {
     DispEnv env;
     u8 choice = most == 99;
     work = memory;

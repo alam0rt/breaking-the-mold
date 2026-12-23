@@ -7,14 +7,9 @@
 #include "screen.hh"
 #include "shapes.hh"
 
-extern "C" void LoadImage(VramRect *r, void *pixels);
-extern "C" void LoadClut(void *colours, s32 x, s32 y);
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 
-extern "C" {
-void *memcpy(void *to, const void *from, u32 n);
-}
 #define AT(a, i) ((DrOffset *)((i) * 12 + (u32)this + a))
 
 Drawable::Drawable(s16 depthKey) {

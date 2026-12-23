@@ -17,6 +17,8 @@ extern char endingMovieCell[];
 #include "platform.hh"
 #include "asset_names.hh"
 #include "pad.hh"
+#include "cd.hh"
+#include "sprite_slots.hh"
 
 char endingMovie[] = "END2";
 
@@ -108,12 +110,12 @@ MakeFn objectMakers[] asm("D_8009D5F8") = {
     (MakeFn)&GameState::MakeMine, 0, 0, (MakeFn)&GameState::MakeDriftSource,
     (MakeFn)&GameState::MakeEnemySpawner, (MakeFn)&GameState::MakeHamster, (MakeFn)&GameState::MakePathHazard, (MakeFn)&GameState::MakePresentBall,  /* 80 */
     (MakeFn)&GameState::MakeFlyingYnt, (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeYntMonkey, (MakeFn)&GameState::MakeYntMonkey,
-    (MakeFn)&GameState::MakeYntMonkey, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeSwitchedPlatformA, (MakeFn)&GameState::MakeSwitchedPlatformB,
+    (MakeFn)&GameState::MakeYntMonkey, (MakeFn)&GameState::MakeTileSet, (MakeFn)&GameState::MakeSwitchedPlatformA, (MakeFn)&GameState::MakeSwitchedPlatformB,
     (MakeFn)&GameState::MakeSwitchedPlatformC, (MakeFn)&GameState::MakeTimedSwitch, (MakeFn)&GameState::MakeDecoration, (MakeFn)&GameState::MakeSoundSpot,
-    (MakeFn)&GameState::MakeStrongYntFlyer, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakePokeMonkey,
+    (MakeFn)&GameState::MakeStrongYntFlyer, (MakeFn)&GameState::MakeTileSet, (MakeFn)&GameState::MakeTileSet, (MakeFn)&GameState::MakePokeMonkey,
     (MakeFn)&GameState::MakeGlennYntis, (MakeFn)&GameState::MakeShrineyGuard, (MakeFn)&GameState::MakeJoeHeadJoe, (MakeFn)&GameState::MakeKlogg,  /* 100 */
     (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeEatMonkey, (MakeFn)&GameState::MakeEatMonkey,
-    (MakeFn)&GameState::MakeEatMonkey, (MakeFn)&GameState::MakeTimedMine, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeGridLine,
+    (MakeFn)&GameState::MakeEatMonkey, (MakeFn)&GameState::MakeTimedMine, (MakeFn)&GameState::MakeTileSet, (MakeFn)&GameState::MakeTileSet,
     (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeFastMonkey,
     (MakeFn)&GameState::MakeFastMonkey, (MakeFn)&GameState::MakeFastMonkey, (MakeFn)&GameState::MakeJumpMonkey, (MakeFn)&GameState::MakeTextBox,
     (MakeFn)&GameState::MakeHoverRobot,  /* 120 */
@@ -196,47 +198,6 @@ u16 cheatCodes[22][8] asm("D_8009DAE0") = {
     { PADR1, PADLleft, PADRleft, PADRup, PADR1, PADLleft, PADRleft, PADRup },
     { PADLdown, PADRleft, PADRup, PADLdown, PADLdown, PADRleft, PADRleft, PADLright },
 };
-
-extern u8 *textures asm("D_800A595C");
-extern "C" void StopAllSPUVoices();
-extern "C" void FntLoad(s32 x, s32 y);
-extern "C" s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 size);
-extern "C" void SetDumpFnt(s32 stream);
-extern "C" void FreeAllLayerRenderSlots(u8 *t);
-extern "C" {
-void StartCDAudioForLevel(u8 level, u8 stage);
-extern "C" Pad *player1Pad asm("D_800A5964");
-extern "C" void *spriteTable asm("D_800A595C");
-extern u16 jumpWith[] asm("D_800A596C");
-extern u16 shootWith[] asm("D_800A596E");
-extern u16 runWith[] asm("D_800A5970");
-s32 strcmp(const char *a, const char *b);
-void srand(u32 seed);
-void FntLoad(s32 x, s32 y);
-s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 clear, s32 n);
-void SetDumpFnt(s32 id);
-u8 DisplayLoadingScreen(u16 sector, u16 count, u8 *buffer, u8 least, u8 most);
-u8 PlayMovieFromCD(char *name, s32 frames, s32 sectors, u8 *buffer);
-u8 PlayMovieFromBLBSectors(u16 sector, u16 count, u8 *buffer);
-void UploadAudioToSPU(void *samples, void *table, u32 size);
-void PopSPUUploadBlock();
-void StopAllSPUVoices();
-void StopCDStreaming();
-void FreeAllLayerRenderSlots(u8 *slots);
-void SaveAndMuteAllVoicePitches();
-}
-
-extern "C" {
-void ResumeAllVoicePitches();
-/* The sprites each kind is shown with; 0 ends a list. */
-}
-
-struct GridLine : Placed { u8 more[0x8]; GridLine(SpawnDef *s, s32 length, u8 vertical, s32 parallax); ~GridLine(); };
-extern "C" void LoadSpriteHashArrayToVRAM(u8 *t, u32 *sprites);
-extern "C" void LoadSpriteFramesToVRAM(u8 *t, u32 sprite);
-extern "C" {
-extern "C" u16 g_GameFlags;
-}
 
 GameState::GameState() { }
 void GameState::Start(Pad *p) {
@@ -328,7 +289,7 @@ void GameState::Respawn() {
     bouncing = 0;
     frame = 0;
     FreeLists();
-    FreeAllLayerRenderSlots(textures);
+    spriteTable->FreeAll();
     ForgetDead();
     ForgetShownPaths();
     g_pPlayerState->LoseLife();
@@ -538,7 +499,7 @@ u8 GameState::StartLevel(u8 stage) {
     worldFrozen = 0;
     frame = 0;
     FreeLists();
-    FreeAllLayerRenderSlots((u8 *)spriteTable);
+    spriteTable->FreeAll();
     SCREEN->nextCell = 0;
     g_pPlayerState->LeaveLevel();
     if (stage >= 98) g_pPlayerState->NoSwirlyQs();
@@ -557,9 +518,9 @@ u8 GameState::StartLevel(u8 stage) {
     makerCount = 121;
     StartCDAudioForLevel(this->level.Level(), this->level.Stage());
     if (demo) {
-        jumpWith[0] = PADRdown;
-        shootWith[0] = PADRright;
-        runWith[0] = PADRleft;
+        jumpButton = PADRdown;
+        shootButton = PADRright;
+        runButton = PADRleft;
         srand(1);
         pad->SetRecording(this->level.Demo());
         pad->Play(1);
@@ -617,7 +578,7 @@ void GameState::MakePlayer() {
     if (level.Flags() & LEVEL_FINN) {
         look.x = 0;
         look.y = -80;
-        e = new Finn(player1Pad, spawnPoint.x, spawnPoint.y);
+        e = new Finn(pad1, spawnPoint.x, spawnPoint.y);
         ((Finn *)e)->input = pad;
         lead.x = 0;
         lead.y = 0;
@@ -627,14 +588,14 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_MENU) {
         look.x = 0;
         look.y = 0;
-        e = new OptionsMenu(player1Pad, password, menuStage);
+        e = new OptionsMenu(pad1, password, menuStage);
         ((OptionsMenu *)e)->pad = pad;
         player = e;
         PlaceCamera(0, 0);
     } else if (level.Flags() & LEVEL_RESULTS) {
         look.x = 0;
         look.y = 0;
-        e = new ResultsScreen(player1Pad, bossPlayer);
+        e = new ResultsScreen(pad1, bossPlayer);
         ((ResultsScreen *)e)->pad = pad;
         lead.x = 0;
         lead.y = 0;
@@ -644,14 +605,14 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_RUNN) {
         look.x = 40;
         look.y = -48;
-        e = new Runn(player1Pad, spawnPoint.x, spawnPoint.y);
+        e = new Runn(pad1, spawnPoint.x, spawnPoint.y);
         ((Runn *)e)->input = pad;
         player = e;
         PlaceCamera(0, 0);
     } else if (level.Flags() & LEVEL_SOAR) {
         look.x = 40;
         look.y = -96;
-        e = new Soar(player1Pad, spawnPoint.x, spawnPoint.y - 0x80);
+        e = new Soar(pad1, spawnPoint.x, spawnPoint.y - 0x80);
         ((Soar *)e)->input = pad;
         player = e;
         Add(new TeleporterOut(spawnPoint.x, spawnPoint.y - 0x80, 0xA000));
@@ -659,7 +620,7 @@ void GameState::MakePlayer() {
     } else if (level.Flags() & LEVEL_GLIDE) {
         look.x = 0;
         look.y = 0;
-        e = new Glide(player1Pad, spawnPoint.x, spawnPoint.y);
+        e = new Glide(pad1, spawnPoint.x, spawnPoint.y);
         ((Glide *)e)->input = pad;
         lead.x = 0;
         lead.y = 0;
@@ -669,7 +630,7 @@ void GameState::MakePlayer() {
     } else {
         look.x = 40;
         look.y = -48;
-        e = new Player(player1Pad, spawnPoint.x, spawnPoint.y, (level.Flags() & LEVEL_NO_TELEPORTER) == 0);
+        e = new Player(pad1, spawnPoint.x, spawnPoint.y, (level.Flags() & LEVEL_NO_TELEPORTER) == 0);
         ((Player *)e)->pInput = pad;
         player = e;
         if (!resumed && !(level.Flags() & LEVEL_NO_TELEPORTER)) {
@@ -1227,22 +1188,22 @@ void GameState::MakePathHazard(SpawnDef *s) {
     AddSolid(e);
 }
 void GameState::MakeTeleporterIn(SpawnDef *s) { Add(new TeleporterIn(s)); }
-void GameState::MakeGridLine(SpawnDef *s) {
-    s32 length = 1200;
-    u8 vertical = 0;
+void GameState::MakeTileSet(SpawnDef *s) {
+    s32 z = 1200;
+    u8 onPath = 0;
     s32 parallax = 0x10000;
     if (s->type == 98) {
-        vertical = 1;
+        onPath = 1;
     } else if (s->type == 97) {
-        length = 900;
+        z = 900;
     } else if (s->type == 110) {
-        length = 1400;
+        z = 1400;
         parallax = 0x20000;
     } else if (s->type == 111) {
-        length = 1600;
+        z = 1600;
         parallax = 0x40000;
     }
-    Add(new GridLine(s, length, vertical, parallax));
+    Add(new TileSet(s, z, onPath, parallax));
 }
 void GameState::MakeDecoration(SpawnDef *s) {
     if (s->group < 181 || s->group > 220) s->group = 181;
@@ -1398,8 +1359,8 @@ void GameState::RenumberObjects() {
 }
 
 void GameState::LoadSprites() {
-    LoadSpriteHashArrayToVRAM(textures, everyLevelSprites);
-    if (level.Flags() & LEVEL_GLIDE) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
+    spriteTable->LoadList(everyLevelSprites);
+    if (level.Flags() & LEVEL_GLIDE) spriteTable->Load(SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
 u8 GameState::SlopeHeight(u32 tile, u32 x) { return slopes[(tile & 0xFF) - 1][x & 15]; }

@@ -65,16 +65,10 @@ struct PlayerState {
     void LoseLife() asm("DecrementPlayerLives");
 };
 extern "C" {
+extern u16 g_GameFlags;                     /* debugging: what the debug menu turned on */
 extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
-s32 rand();
-s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
-void StopSPUVoice(s32 voice);
-s16 CalcEntityYFromTileHeight(Entity *e, u8 tile, s16 x, s16 y);
+s16 CalculateVectorMagnitude(s16 x, s16 y);     /* shots.cc */
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
-s32 DrawSync(s32 mode);
-s32 VSync(s32 mode);
-s32 csin(s32 a);
-s32 ccos(s32 a);
 extern StripFrame whiteFlash[] asm("D_8009C288"), blastFlash[] asm("D_8009C9C4");
 }
 /* What the player does with which button; the options page has five layouts. */
@@ -247,14 +241,9 @@ struct GameState : World {
     void MakeDriftSource(SpawnDef *s) asm("EntityType079_EnemySpawner_Init");
     void MakePathHazard(SpawnDef *s) asm("EntityType082_PathHazard_Init");
     void MakeTeleporterIn(SpawnDef *s) asm("EntityType085_104_105_TriggerZone_Init");
-    void MakeGridLine(SpawnDef *s) asm("EntityType089_097_098_110_111_GridHelper_Init");
+    void MakeTileSet(SpawnDef *s) asm("EntityType089_097_098_110_111_GridHelper_Init");
     void MakeDecoration(SpawnDef *s) asm("EntityType094_IndexedSprite_Init");
     void MakeSoundSpot(SpawnDef *s) asm("EntityType095_SoundEmitterPanning_Init");
     void MakeCatchableBall(SpawnDef *s) asm("EntityType008_KloggCatchableBall_Init");
 };
-/* Fades the screen out. */
-struct FadeOverlay : EntityBase { u8 p1C[8]; FadeOverlay(); };
-/* A projectile sprite. */
-struct Shot : Entity { Shot(s16 x, s16 y, u8 flip, s32 scale, u32 sprite); };
-
 #endif

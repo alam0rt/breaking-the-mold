@@ -7,6 +7,7 @@
 #include "screen.hh"
 #include "game.hh"
 #include "hud_groups.hh"
+#include "effects.hh"
 
 /* The words of the pause menu: PAUSED, CONTINUE, QUIT. */
 struct PauseArt : Entity {
@@ -56,11 +57,6 @@ struct HudGlow : HudItem {
     void Tick() asm("PlatformOscillateWithBobbingTick");
     HudGlow();
 };
-struct ColorOverlay : Drawable {
-    u8 p10[0x34];
-    ColorOverlay(u8 r, u8 g, u8 b, s32 mode, s16 depth);
-    ~ColorOverlay();
-};
 /* The Universe Enema, which turns and wobbles. */
 struct HudSpin : HudItem {
     void Tick() asm("PlatformOscillateWithRotationTick");
@@ -68,7 +64,7 @@ struct HudSpin : HudItem {
 };
 /* Darkens the screen behind the pause menu. */
 struct HudShade : EntityBase {
-    ColorOverlay *overlay; u8 on, p21[3];   /* 1C, 20 */
+    Shade *overlay; u8 on, p21[3];   /* 1C, 20 */
     HudShade();
     void Flush() asm("TriggerFadeTransition");
     ~HudShade();

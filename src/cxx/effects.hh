@@ -76,7 +76,6 @@ struct Star : Drawable {
 };
 
 /* A picture made of level tiles. */
-struct TileDef { u8 p00[8]; s16 x, y; u16 path; u8 p0E[8], flags; };
 /* Strips of quads between two rows of points, one of which can belong to a
    different layer: backX and backY place it. */
 struct Rope : SpriteContext {
@@ -167,10 +166,10 @@ struct WarpedGrid : SpriteContext {
     virtual ~WarpedGrid();
 };
 struct TileSet : Placed {
-    TileDef *def; u8 gone;                  /* 78, 7C */
+    SpawnDef *def; u8 gone;                  /* 78, 7C */
     void MakeContext(s16 z) asm("InitGridSpriteContext");
     void Tick() asm("CheckChildEntityOffscreenDespawn");
-    TileSet(TileDef *d, s16 z, u8 onPath, s32 depth);
+    TileSet(SpawnDef *d, s16 z, u8 onPath, s32 depth);
     void Flush() asm("EntityDespawnIfFlagSet");
 };
 /* A still copy of someone's current frame. */
@@ -254,10 +253,11 @@ struct PathDef {
     s32 backPath; u8 p24[8]; Point backAt; s32 backParallaxX, backParallaxY; u32 backZ; /* 20 .. 38 */
     s32 shown;                              /* 3C */
 };
-struct FadeDown : EntityBase {
+/* Fades the screen out. */
+struct ScreenFade : EntityBase {
     Shade *shade; s16 p20, level;           /* 1C, 20, 22 */
     void Tick() asm("EntityFadeInTickCallback");
-    FadeDown();
-    ~FadeDown();
+    ScreenFade();
+    ~ScreenFade();
 };
 #endif

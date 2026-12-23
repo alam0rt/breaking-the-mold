@@ -25,6 +25,7 @@ struct Enemy : Entity {
     s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("Enemy_OnEndEvent");
     void MovePath() asm("ApplyAnimationPositionOffsets");
     void DropFarAway() asm("Enemy_DropFarAway");
+    u8 LeftBehind() asm("CheckEntityBehindCamera");
     void TakeZoneColour() asm("Enemy_TakeZoneColour");
     void ThrowPart() asm("Enemy_ThrowPart");
     void Explode(s16 dx, s16 dy) asm("Enemy_Explode");
@@ -52,7 +53,7 @@ struct Enemy : Entity {
     /* Come down onto the floor, if there is one below. */
     void StandOnFloor() {
         u8 tile = TileAt(x, y + 2);
-        if (tile && tile < 0x3C) y = CalcEntityYFromTileHeight(this, tile, x, y + 2);
+        if (tile && tile < 0x3C) y = GroundY(tile, x, y + 2);
     }
     void LetGo() { if (attacker) attacker->Send(EV_GONE, 0, this); }
     void FreeSpawn() {

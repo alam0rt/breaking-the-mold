@@ -3,6 +3,7 @@
  * a level.
  */
 #include "sound.hh"
+#include "cd.hh"
 #include "asset_names.hh"
 #include "cues.hh"
 
@@ -11,25 +12,6 @@ struct SoundEntry { u32 id, size, offset; };
    interleaved in it. */
 struct Song { u8 track, channel; };
 extern "C" {
-void SsUtReverbOff();
-void SpuSetCommonAttr(CommonAttr *a);
-void SpuSetTransferMode(s32 mode);
-void SpuSetTransferStartAddr(u32 a);
-void SpuRead(void *p, u32 size);
-void SpuIsTransferCompleted(s32 wait);
-void SpuQuit();
-void SpuSetCommonCDVolume(s16 left, s16 right);
-void SpuSetVoiceVolume(s32 voice, s16 left, s16 right);
-void SpuGetVoicePitch(s32 voice, u16 *pitch);
-void SpuSetVoicePitch(s32 voice, u16 pitch);
-s32 SpuGetKeyStatus(u32 voices);
-void SpuSetVoiceAttr(VoiceAttr *a);
-void StopCDAudio();
-void PauseCDAudio();
-void ResumeCDAudio();
-void ProcessCDStreamState();
-void PlayCDAudioTrack(s32 track, s32 channel);
-s32 rand();
 
 u32 musicTicks asm("D_800A6074") = 0;
 u32 soundCount asm("D_800A6078") = 0;
@@ -288,7 +270,7 @@ void Volume::Set(s16 volume, s16 at) {
         right = right * effectVolume / 4;
     }
 }
-extern "C" void SetVoicePanning(s32 voice, s16 pan) {
+extern "C" void SetVoicePanning(s32 voice, s32 pan) {
     if ((u32)voice < 24) {
         Volume v;
         v.Set(sounds[voiceSounds[voice]].volume, pan);

@@ -386,7 +386,7 @@ void HudSpin::Tick() {
 }
 
 HudShade::HudShade() : EntityBase(1100) {
-    overlay = new ColorOverlay(32, 32, 32, 2, 9000);
+    overlay = new Shade(32, 32, 32, 2, 9000);
     g_pGameState->AddDrawing(overlay);
     on = 0;
 }

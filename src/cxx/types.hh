@@ -14,4 +14,14 @@ struct VramRect {
     s32 Y() { return y; }
 #endif
 };
+
+/* Sony's C library, and the fast fill from crt0.s. */
+extern "C" {
+s32 rand();
+void srand(u32 seed);
+s32 strcmp(const char *a, const char *b);
+void *memcpy(void *to, const void *from, u32 size);
+void *memmove(void *to, const void *from, s32 size);
+void memset_entrypoint(void *to, s32 size, s32 value);
+}
 #endif

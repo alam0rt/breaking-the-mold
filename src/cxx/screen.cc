@@ -15,24 +15,7 @@ extern "C" Screen *g_pBlbHeapBase = &theScreen;
 extern "C" u16 g_GameFlags = 0;
 extern "C" u8 g_FrameReady = 0;
 extern "C" u8 g_SwapInFlight = 0;
-extern "C" s32 GetFrameReadyFlag();
-extern "C" s32 VSyncCallback(void (*f)());
-extern "C" {
- void ResetGraph(s32 mode); 
-void SetGraphDebug(s32 level); 
-}
-extern "C" void SetDefDrawEnv(DrawEnv *e, s32 x, s32 y, s32 w, s32 h);
-extern "C" void SetDefDispEnv(DispEnv *e, s32 x, s32 y, s32 w, s32 h);
-extern "C" u32 *FntFlush(s32 id);
-extern "C" s32 VSync(s32 mode);
-extern "C" void SetVideoMode(s32 mode);
 extern "C" void builtin_delete(void *p);
-extern "C" {
- s32 VSync(s32 mode); 
-void PutDispEnv(DispEnv *e); 
-void PutDrawEnv(DrawEnv *e); 
-void DrawOTag(u32 *ot); 
-}
 #define TAKE(T, pool, size) \
     FrameBuffer *f = frame; \
     s16 n = f->pool.used; \

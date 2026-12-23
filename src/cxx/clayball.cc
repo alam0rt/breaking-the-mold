@@ -6,9 +6,7 @@
 #include "cues.hh"
 
 #define ApartM(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
-extern "C" {
-void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, s16 count, u8 closed);
-}
+extern "C" void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, s16 count, u8 closed);
 
 #define DISTANCE(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
 #define PIECE(sprite) g_pGameState->Add(new Debris(sprite, x + at.x, y + at.y, baseScaleX))

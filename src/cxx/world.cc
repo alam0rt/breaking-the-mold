@@ -6,11 +6,9 @@
 #include "layers.hh"
 #include "screen.hh"
 #include "world.hh"
+#include "cd.hh"
 
-extern "C" {
-u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
-void FreeBuffer(void *p) asm("builtin_delete");
-}
+extern "C" void FreeBuffer(void *p) asm("builtin_delete");
 World *g_pWorld = 0;
 
 /* How far the picture jumps while the screen shakes, by frames left. */
@@ -36,16 +34,12 @@ s32 movingSpeeds[18] asm("D_8009B104") = {
     0x60000, 0x70000, 0x70000, 0x80000, 0x90000, 0x90000
 };
 extern u32 magicCopy asm("D_801FC400");
-extern "C" void InitSPUDefaults();
 extern "C" u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
-extern "C" void InitLevelDataContext(LevelData *level, void *header, u8 (*read)(u32, u32));
-extern "C" void SetSpriteTables(void *a, LevelData *level);
 struct TexturePlace { u8 u, v; };
 
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 struct Corner : Point { s32 X() { return x; } s32 Y() { return y; } };
-extern "C" void LoadImage(VramRect *r, void *p);
 
 extern "C" u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to) { return CdBLB_ReadSectors(sector, count, to); }
 World::World() : EntityBase(0) { }

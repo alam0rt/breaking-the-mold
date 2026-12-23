@@ -153,6 +153,8 @@ struct Entity : Placed {
     void StepSequence() asm("StepAnimationSequence");
     /* The kind of tile at a point. */
     u8 TileAt(s16 x, s16 y) asm("Entity_TileAt");
+    /* How high the ground is there, in this entity's own scale. */
+    s16 GroundY(u8 tile, s16 px, s16 py) asm("CalcEntityYFromTileHeight");
     void SetState(TickFn fn) asm("EntitySetState");
     void SetFrame(s16 frame) asm("SetAnimationFrameIndex");
     void SetFrameByCue(s32 event) asm("SetAnimationFrameCallback");

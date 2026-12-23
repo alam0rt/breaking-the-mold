@@ -3,6 +3,7 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "cd.hh"
 
 /* What the startup code sets up before main: 2 MB of memory and 16 KB of stack. */
 extern "C" { s32 _ramsize asm("D_800A60B0") = 0x200000, _stacksize asm("D_800A60B4") = 0x4000; }
@@ -33,25 +34,7 @@ char chosen[] = "> ", notChosen[] = "  ", newLine[] = "\n";
 extern char chosenCell[], notChosenCell[], newLineCell[], endingCell[];
 #endif
 extern "C" {
-extern Pad *pad1 asm("D_800A5964");
-extern Pad *pad2 asm("D_800A5968");
-extern "C" u16 g_GameFlags;
-extern "C" char g_DebugMenuArrowStr[];
-extern "C" char g_DebugMenuIndentStr[];
-extern "C" char g_DebugMenuNewlineStr[];
-void FntPrint(char *fmt, ...);
-s32 strcmp(const char *a, const char *b);
 void SsUtReverbOn(void *heap);
-void ResetCallback();
-void LoadGameAssetLocations();
-void PadInit(s32 mode);
-void InitGeom();
-void SetDispMask(s32 on);
-void FntLoad(s32 x, s32 y);
-s32 FntOpen(s32 x, s32 y, s32 w, s32 h, s32 back, s32 n);
-void SetDumpFnt(s32 id);
-void TickCDStreamBuffer();
-u32 PadRead(s32 id);
 void ProcessDebugMenuInput();
 }
 

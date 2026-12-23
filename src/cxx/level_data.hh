@@ -166,4 +166,7 @@ struct LevelData {
     u8 LoadByNumber(void *to, u8 level) asm("LoadLevelByWorldId");
     u8 LoadLevel(void *to) asm("LevelData_LoadLevel");
 };
+/* sprite_lookup.cc: the sprites every level uses, and the level's own. */
+extern "C" void SetSpriteTables(u8 *common, LevelData *level);
+
 #endif

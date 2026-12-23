@@ -9,6 +9,7 @@
 #ifndef WORLD_HH
 #define WORLD_HH
 #include "entity.hh"
+#include "audio.hh"
 #include "layers.hh"
 #include "level_data.hh"
 
@@ -157,7 +158,6 @@ struct World : EntityBase {
 };
 /* The level being played. It is the GameState, which this file knows nothing of. */
 extern "C" World *g_pWorld asm("g_pGameState");
-extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 force);
 static inline u8 StageIndex(World *const w) { return w->level.Stage(); }
 /* The camera position as this layer depth sees it. */
 static inline s16 ScrollX(Placed *const e) {

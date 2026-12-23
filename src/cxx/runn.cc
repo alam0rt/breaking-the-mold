@@ -2,6 +2,7 @@
  * The Runn level: the auto-running player and its death.
  */
 #include "vehicle.hh"
+#include "shot.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "pad.hh"
@@ -138,7 +139,7 @@ void Runn::Shoot() {
     Point pos;
     pos.x = x + 0x30;
     pos.y = y - 10;
-    g_pGameState->Add(new Shot(pos.x, pos.y, flipX, baseScaleX, SPR_PROJECTILE_NORMAL_BALL));
+    g_pGameState->Add(new PlainShot(pos.x, pos.y, flipX, baseScaleX, SPR_PROJECTILE_NORMAL_BALL));
     shooting = 1;
     SetEvent((EventFn)&Runn::OnEventShoot);
     SetSprite(SPR_KLAYMEN_YNT_SUB_SHOT_1, 1);

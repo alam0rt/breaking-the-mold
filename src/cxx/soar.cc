@@ -519,7 +519,7 @@ void Soar::Leave() {
 }
 
 void Soar::FadeOut() {
-    g_pGameState->AddTicking(new FadeOverlay);
+    g_pGameState->AddTicking(new ScreenFade);
     exitTimer = 0x20;
     SetSprite(SPR_OBJECT_DRIVEY_IDLE, 1);
     SetEvent((EventFn)&Soar::OnEvent);

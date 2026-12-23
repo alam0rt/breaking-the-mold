@@ -9,13 +9,7 @@
 #include "effects.hh"
 
 extern "C" {
-s32 PlayGameSoundById(u16 id, s32 x);
-}
-
-extern "C" void SetVoicePanning(s32 voice, s32 pan);
-extern "C" {
  s32 catan(s32 v); 
-s32 CalculateVectorMagnitude(s16 x, s16 y); 
 }
 #define NEXT_MODE (((u8 *)g_pGameState)[0x148])
 
@@ -518,7 +512,7 @@ void ElectroBeam::Tick() {
     dy = ty - y;
     s32 len;
     if (dx >= 0x200 || dy >= 0x200 || dx < -0x1FF || dy < -0x1FF) len = 0x200;
-    else len = (s16)CalculateVectorMagnitude(dx, dy);
+    else len = CalculateVectorMagnitude(dx, dy);
     if (len == 0) len = 1;
     baseScaleY = (len << 16) / box.b;
     if (squash) baseScaleX = (box.b << 14) / len;
@@ -635,7 +629,7 @@ void TeleporterIn::LeaveTick() {
         if (left <= 32) {
             if (!faded) {
                 g_pGameState->canPause = 0;
-                g_pGameState->AddTicking(new FadeOverlay);
+                g_pGameState->AddTicking(new ScreenFade);
                 faded = 1;
             }
         } else if (left <= 48) {
