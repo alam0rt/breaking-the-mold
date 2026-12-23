@@ -4,8 +4,9 @@
 Usage: compare_runs.py OLD_BINARY NEW_BINARY [-f FRAMES] [-j JOBS] [-s OLD_SYMBOL_ADDRS.txt] [LEVEL ...]
 
 A word may differ only if it is a pointer to the same symbol, at the same
-offset, in both programs. Anything else is a real difference, reported with
-its first frame and address. The builds should be windowless (configure with
+offset, in both programs, or the rest of such a pointer after both programs wrote
+the same bytes over part of it (freed memory in new use). Anything else is a real
+difference, reported with its first frame and address. The builds should be windowless (configure with
 -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON), which also drops the frame delay.
 -s names functions renamed since OLD was built: two names of one ROM address, there
 and in symbol_addrs.txt, are the same symbol.
@@ -78,7 +79,14 @@ def frame(stream):
     return data
 
 
+def leftover(new, old):
+    """Is each byte either the same in both programs or as it was in the pointers old?"""
+    return all(x == y or (x, y) == was for x, y, was in
+               zip(*(v.to_bytes(4, 'little') for v in new), zip(*(v.to_bytes(4, 'little') for v in old))))
+
+
 def compare(level, frames, binaries, symbols, limit):
+    pointers = {}                            # address: the last pointers there that agreed
     lines, known, counts, first, reported = [], {}, [0, 0], None, 0
     with tempfile.TemporaryDirectory() as tmp:
         logs = [open(os.path.join(tmp, f'log{i}'), 'w+', errors='replace') for i in (0, 1)]
@@ -106,9 +114,10 @@ def compare(level, frames, binaries, symbols, limit):
                     if (x, y) not in known:
                         (nx, ox), (ny, oy) = symbols[0].find(x), symbols[1].find(y)
                         known[x, y] = bool(nx & ny) and ox == oy
-                        if not known[x, y]:
-                            known[x, y] = False
                     if known[x, y]:
+                        pointers[at + i * 4] = x, y
+                        continue
+                    if at + i * 4 in pointers and leftover((x, y), pointers[at + i * 4]):
                         continue
                     first = first or counts[0]
                     if reported < limit:

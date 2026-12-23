@@ -154,7 +154,7 @@ method or an inline ([unused-functions.md](unused-functions.md) lists them by ad
 |---|---|---|
 | `entity.hh` | every file with entities | the destructor chain is repeated in each derived class; `Unscale` and `Rescale` appear inline in the player, enemies, pickups, objects, shots, Runn and Soar |
 | `enemy.hh` | enemies, bosses | `TakeEvent`, `StandOnFloor`, `Puff` inline in most `OnEvent`s |
-| `vehicle.hh` | Glide, Soar, Runn, Finn, gamestate | one base class; each file has its own copies of its small setters |
+| `vehicle.hh` | Glide, Soar, Runn, Finn, gamestate | gamestate makes all four craft; each file ends with the same pair, `GetInput` and `SetInput` |
 | `drawable.hh`, `layers.hh` | drawable, entity, world | three equal sets of layer setters at `800200E8`, one for each layer class |
 
 Private copies are the other sign: a virtual or inline method that could not be inlined
