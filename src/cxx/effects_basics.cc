@@ -59,6 +59,7 @@
  * @symbol __dl__5PlainPvUi        FreeEntityNoTeardown_800389ac
  */
 #include "game.hh"
+#include "Game/entity_events.h"
 
 extern "C" {
 void FlushDepthBuckets(GameState *gs);
@@ -75,7 +76,7 @@ struct PlainObject : Drawable { PlainObject(s16 z) asm("InitBasicEntityWithVtabl
 /* A one-shot sprite, gone when its animation or its timer ends. */
 struct Burst : Entity { u16 left; u8 done, p103[5], raiseIn; ~Burst(); }; /* 100, 102, 108 */
 extern "C" s32 DecorHandleCallback(Burst *e, u16 ev) {
-    if (ev == 2 && !e->left) e->done = 1;
+    if (ev == EVT_ANIM_END && !e->left) e->done = 1;
     return 0;
 }
 
@@ -91,13 +92,13 @@ void EntityRenderCallbackUpdateScreenPos(MultiPartEntity *e) {
 }
 s32 MultiPartEntityMessageHandler(MultiPartEntity *e, u16 ev) {
     switch (ev) {
-    case 0x1009:
+    case EVT_TOKEN_RELEASE:
         e->released = 1;
         break;
-    case 0x1010:
+    case EVT_LEVEL_EXIT_TELEPORT:
         e->ctx->visible = 0;
         break;
-    case 0x100F:
+    case EVT_ATTACH_TO_ENTITY:
         e->ctx->visible = 1;
         break;
     }
@@ -151,7 +152,7 @@ void EntityTickWithSpawnBoundsCheck(PathEntity *e) {
 }
 void EntityTick_UploadTextureWithCallback(PathEntity *e) {
     UploadEntityTextureIfDirty(e);
-    if (e->gone) g_pGameState->Send(3, 0, e);
+    if (e->gone) g_pGameState->Send(EVT_GAME_NOTIFY, 0, e);
 }
 }
 
@@ -187,16 +188,16 @@ Splash::Splash(u32 *sprites, Point pos, s16 z, u8 flag) : OverlayShape(sprites, 
     done = 0;
 }
 s32 Splash::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == 2) {
+    if (ev == EVT_ANIM_END) {
         strip->visible = 0;
         done = 1;
     }
     return 0;
 }
-extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(3, (s32)e->strip, (Entity *)e); }
+extern "C" void DispatchGsEventOnFlag34(Splash *e) { if (e->done) g_pGameState->Send(EVT_GAME_NOTIFY, (s32)e->strip, (Entity *)e); }
 extern "C" void DebrisParticleTickCallback(Entity *e) {
     EntityUpdateCallback(e);
-    if (IsEntityOffScreenY(e)) g_pGameState->Send(3, 0, e);
+    if (IsEntityOffScreenY(e)) g_pGameState->Send(EVT_GAME_NOTIFY, 0, e);
 }
 
 struct WithSprite : Placed { ~WithSprite(); };
@@ -207,8 +208,8 @@ struct Afterimage : WithSprite {
     ~Afterimage();
 };
 extern "C" {
-void EntityDespawnIfFlagSet(TileSet *e) { if (e->done) g_pGameState->Send(3, 0, (Entity *)e); }
-void EntityTimerDespawnCallback(Afterimage *e) { if (e->life && --e->life == 0) g_pGameState->Send(3, 0, (Entity *)e); }
+void EntityDespawnIfFlagSet(TileSet *e) { if (e->done) g_pGameState->Send(EVT_GAME_NOTIFY, 0, (Entity *)e); }
+void EntityTimerDespawnCallback(Afterimage *e) { if (e->life && --e->life == 0) g_pGameState->Send(EVT_GAME_NOTIFY, 0, (Entity *)e); }
 }
 struct Ghost : Afterimage {
     void Tick() asm("EntityFadeOutTickCallback");
@@ -246,7 +247,7 @@ void RippleEffectRenderCallback(SmokeRing *e) {
     e->ring->d02 = e->y - CamY();
     e->ring->moving = 1;
 }
-void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(3, 1, (Entity *)e); }
+void ExpiredEntityDespawnEvent(SmokeRing *e) { if (e->done) g_pGameState->Send(EVT_GAME_NOTIFY, 1, (Entity *)e); }
 }
 
 struct Beam : PlainObject { u8 p10[0x80]; s16 angle; Beam(); virtual void Draw(); }; /* 90 */
@@ -269,7 +270,7 @@ void BeamEffectRenderCallback(EnemaTrail *e) {
     e->beam->d02 = e->y - CamY();
     e->beam->angle = e->angle;
 }
-void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(3, 1, (Entity *)e); }
+void BeamEffectDespawnEvent(EnemaTrail *e) { if (e->done) g_pGameState->Send(EVT_GAME_NOTIFY, 1, (Entity *)e); }
 }
 
 struct EnemaFade : EntityBase { Shade *shade; s16 life, level; u8 done; ~EnemaFade(); }; /* 1C, 20, 24 */
@@ -289,9 +290,9 @@ void FadeAndExpireEntityTick(EnemaFade *e) {
         e->done = 1;
     }
 }
-void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(3, 1, (Entity *)e); }
+void FadeExpireEntityDespawnEvent(EnemaFade *e) { if (e->done) g_pGameState->Send(EVT_GAME_NOTIFY, 1, (Entity *)e); }
 s32 HandleCollisionEvent0x1018(EnemaFade *e, u16 ev) {
-    if (ev == 0x1018) e->done = 1;
+    if (ev == EVT_WORLD_FREEZE) e->done = 1;
     return 0;
 }
 void ZOrderChangeAndTimerTick(Burst *e) {

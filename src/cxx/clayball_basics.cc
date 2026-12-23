@@ -27,6 +27,7 @@
  * @const ShrineyGuardDeactivateWithSound D_800A5CF8
  */
 #include "game.hh"
+#include "Game/entity_events.h"
 
 struct BallSpawn { u8 p00[8]; s16 x, y; u16 way; u8 p0E[7], channel; }; /* 08 .. 0C, 15 */
 struct PathBase : Entity {
@@ -85,7 +86,7 @@ extern "C" void ClayballIndicatorState_Wait(Indicator *e) {
 }
 extern "C" void PathFollowerTickWithCollision(PathBase *e) {
     EntityUpdateCallback(e);
-    if (e->touches) CollisionCheckWrapper(e, 2, 0x1007, e->damage);
+    if (e->touches) CollisionCheckWrapper(e, 2, EVT_ENEMY_HIT_BOUNDS, e->damage);
 }
 extern "C" void PathFollowerApplyFallVelocity(Faller *e) {
     e->y = e->y + e->fall;
@@ -109,7 +110,7 @@ SwitchBall::SwitchBall(BallSpawn *s, u32 image, u8 flags) : PathBase(s, image, f
     ClayballResetState(this);
 }
 extern "C" s32 ClayballSpawnOnSignalHandler(SwitchBall *e, u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1014 && arg == e->spawn->channel) {
+    if (ev == EVT_SIGNAL_FIRE && arg == e->spawn->channel) {
         e->carrier = from;
         ClayballSpawnSwitchBlock(e);
     }

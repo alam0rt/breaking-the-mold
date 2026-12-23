@@ -46,6 +46,7 @@
  * @const EntitySetFacingRight D_800A5AD0
  */
 #include "game.hh"
+#include "Game/entity_events.h"
 #include "asset_names.hh"
 
 extern "C" {
@@ -87,15 +88,15 @@ struct Enemy : Entity {
     s32 Base(u16 ev, Entity *from) {
         s32 result = 0;
         switch (ev) {
-        case 0x1002:
+        case EVT_TOKEN_QUERY:
             hit = 1;
             if (from == holder) holder = 0;
             result = (s32)this;
             break;
-        case 0x1001:
+        case EVT_SET_READY:
             hit = 1;
             break;
-        case 0x1008:
+        case EVT_TOKEN_CLAIM:
             if (!holder) {
                 holder = from;
                 result = 1;
@@ -144,7 +145,7 @@ void Enemy::TimerTick() {
 s32 Enemy::OnEvent(u16 ev, s32 arg, Entity *from) { return Base(ev, from); }
 s32 Enemy::OnEnd(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
-    if (ev == 2) ProcessQueue();
+    if (ev == EVT_ANIM_END) ProcessQueue();
     return result;
 }
 
@@ -163,12 +164,12 @@ void Walker::IdleTick() {
 }
 extern "C" s32 EntityEventHandler0x1001_1002_1008_V2(Enemy *e, u16 ev, s32 arg, Entity *from) {
     s32 result = e->Base(ev, from);
-    if (ev == 2) EntityProcessCallbackQueue(e);
+    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
     return result;
 }
 s32 Walker::OnBlinkEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
-    if (ev == 2) {
+    if (ev == EVT_ANIM_END) {
         wait = (rand() & 0xF) + 8;
         WalkerState_Idle(this);
     }
@@ -257,7 +258,7 @@ extern "C" void SoundEmitterStunnedTickCallback(Flyer *e) {
     CheckCollectibleOffscreen(e);
 }
 extern "C" s32 EntitySimpleEventPassthrough(Entity *e, u16 ev) {
-    if (ev == 2) EntityProcessCallbackQueue(e);
+    if (ev == EVT_ANIM_END) EntityProcessCallbackQueue(e);
     return 0;
 }
 void Flyer::Fly() {
@@ -316,7 +317,7 @@ void JumpMonkey::JumpTick() {
 }
 s32 JumpMonkey::OnLookEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = Base(ev, from);
-    if (ev == 2 && --looks == 0) {
+    if (ev == EVT_ANIM_END && --looks == 0) {
         SetAnimationFrameCallback(this, 0x20140828);
         SetEvent((EventFn)&JumpMonkey::OnEvent);
     }
@@ -369,41 +370,41 @@ void HoleMonkey::WaitTick() {
 }
 void HoleMonkey::FallTick() {
     Update();
-    CollisionCheckWrapper(this, 2, 0x1000, 0);
+    CollisionCheckWrapper(this, 2, EVT_DAMAGE, 0);
     if (!holder && CheckEntityBehindCamera(this)) {
         hit = 1;
         fell = 1;
     }
     if (hit) {
-        if (holder) holder->Send(0x1009, 0, this);
+        if (holder) holder->Send(EVT_TOKEN_RELEASE, 0, this);
         if (spawn && (spawn->once & 1)) {
             spawn->flags &= ~1;
             spawn = 0;
         }
-        g_pGameState->Send(3, 0, this);
+        g_pGameState->Send(EVT_GAME_NOTIFY, 0, this);
         if (!fell) SpawnCollectibleParticles(this, 0, -20);
     }
 }
 s32 HoleMonkey::OnJumpEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case 0x1002:
+    case EVT_TOKEN_QUERY:
         hit = 1;
         if (from == holder) holder = 0;
         result = (s32)this;
         break;
-    case 0x1001:
+    case EVT_SET_READY:
         hit = 1;
         break;
-    case 0x1008:
+    case EVT_TOKEN_CLAIM:
         if (!holder) {
             holder = from;
             result = 1;
         }
         break;
     }
-    if (ev == 2) ProcessQueue();
-    if (ev == 1 && arg == 0x16287381) {
+    if (ev == EVT_ANIM_END) ProcessQueue();
+    if (ev == EVT_ANIM_FRAME && arg == 0x16287381) {
         Point pos;
         pos.x = x;
         pos.y = y + 31;
@@ -557,7 +558,7 @@ extern "C" void SoundEmitterIdleTickCallback(PathHazard *e) {
     UpdateEntitySoundPanning(e, e->voice);
     if (e->path && !e->render && g_pGameState->frame >= 170) e->SetRender((TickFn)&PathHazard::Follow);
     EntityUpdateCallback(e);
-    CollisionCheckWrapper(e, 2, 0x1000, 1);
+    CollisionCheckWrapper(e, 2, EVT_DAMAGE, 1);
 }
 
 struct PokeMonkey : Enemy {
