@@ -1,17 +1,18 @@
 /*
  * The pickups, checkpoint flags and hamsters: how they are made, what taking
- * one does, and their destructors.
+ * one does, and their destructors. pickups.cc and pickups_made.cc have the rest;
+ * in the original it is all one file.
  *
  * @symbol __6EntityUisssUc                 InitEntitySprite
  * @symbol __6EntityPUisss                  InitEntityWithSprite
  * @symbol _._6Entity                       DestroyEntityAndFreeMemory
  * @symbol _vt.10EntityBase                 D_80010890
- * @symbol _vt.10PathPickup                 D_80010870
- * @symbol _._10PathPickup                  DestroyBoxClay
- * @symbol __10PathPickupP8SpawnDefUiUcUc   InitPathDecorEntity
- * @symbol __10PathPickupP8SpawnDefPUiUc    InitPathDecorEntityWithSprite
- * @symbol __10PathPickupssUiUc             InitPathDecorNoData
- * @symbol __10PathPickupssPUi              InitPathDecorNoDataWithSprite
+ * @symbol _vt.6Pickup                      D_80010870
+ * @symbol _._10BurstDecor                  DestroyBoxClay
+ * @symbol __6PickupP8SpawnDefUiUcUc        InitPathDecorEntity
+ * @symbol __6PickupP8SpawnDefPUiUc         InitPathDecorEntityWithSprite
+ * @symbol __6PickupssUiUc                  InitPathDecorNoData
+ * @symbol __6PickupssPUi                   InitPathDecorNoDataWithSprite
  * @symbol _vt.11GreenBullet                D_80010850
  * @symbol __11GreenBulletP8SpawnDef        InitGreenBulletsCollectible
  * @symbol _vt.10YellowBird                 D_80010810
@@ -30,36 +31,35 @@
  * @symbol __7SwirlyQP8SpawnDef             InitSwirlyQCollectible
  * @symbol _vt.11SuperWillie                D_800106B0
  * @symbol __11SuperWillieP8SpawnDef        InitSuperWillieCollectible
- * @symbol _vt.7HudIcon                     D_80010830
- * @symbol _._7HudIcon                      DestroyHaloPickup
+ * @symbol _vt.10HaloPickup                     D_80010830
+ * @symbol _._10HaloPickup                      DestroyHaloPickup
  * @symbol _vt.5Plain                       D_80010890
  * @symbol _._5Plain                        DestroyPickupEntityBase
  * @symbol __dl__5PlainPvUi                 FreeEntityNoTeardown_80030cdc
- * @symbol _._6Kind01                       DestroyInteractiveDecor
- * @symbol _._6Kind02                       DestroyHamsterCollectible
- * @symbol _._6Kind03                       DestroySuperWillieCollectible
- * @symbol _._6Kind04                       DestroySwirlyQCollectible
- * @symbol _._6Kind05                       Destroy1970IconCollectible
- * @symbol _._6Kind06                       DestroyGrowCollectible
- * @symbol _._6Kind07                       DestroyShrinkCollectible
- * @symbol _._6Kind08                       DestroyUniverseEnemaCollectible
- * @symbol _._6Kind09                       DestroyPhartHeadCollectible
- * @symbol _._6Kind10                       DestroyPhoenixHandCollectible
- * @symbol _._6Kind11                       DestroyExtraLifeCollectible
- * @symbol _._6Kind12                       DestroyCheckpointFlag
- * @symbol _._6Kind13                       DestroyClayPickup
- * @symbol _._6Kind14                       DestroyYellowBirdCollectible
- * @symbol _._6Kind15                       DestroyGreenBulletsCollectible
- * @symbol _._6Kind16                       DestroyPickup
+ * @symbol _._9TouchDeco                    DestroyInteractiveDecor
+ * @symbol _._7Hamster                      DestroyHamsterCollectible
+ * @symbol _._11SuperWillie                 DestroySuperWillieCollectible
+ * @symbol _._7SwirlyQ                      DestroySwirlyQCollectible
+ * @symbol _._8Icon1970                     Destroy1970IconCollectible
+ * @symbol _._4Grow                         DestroyGrowCollectible
+ * @symbol _._6Shrink                       DestroyShrinkCollectible
+ * @symbol _._11EnemaPickup                 DestroyUniverseEnemaCollectible
+ * @symbol _._9PhartHead                    DestroyPhartHeadCollectible
+ * @symbol _._11PhoenixHand                 DestroyPhoenixHandCollectible
+ * @symbol _._9ExtraLife                    DestroyExtraLifeCollectible
+ * @symbol _._14CheckpointFlag              DestroyCheckpointFlag
+ * @symbol _._10ClayPickup                  DestroyClayPickup
+ * @symbol _._10YellowBird                  DestroyYellowBirdCollectible
+ * @symbol _._11GreenBullet                 DestroyGreenBulletsCollectible
+ * @symbol _._6Pickup                       DestroyPickup
  * @const DecorPlaySoundAndAnimate D_800A59D8
  */
 #include "game.hh"
+#include "pickup.hh"
 #include "asset_names.hh"
 
 extern "C" {
-void InterpolateTimedPathPosition(u16 *time, Point *out, u8 *path, s16 duration, s32 unused);
-void DecorEntityTickWithOffscreenCheck(Entity *e);
-void InitDecorEntityWithScreenOffset(Entity *e, s32 dx, s32 dy, s32 flag);
+void InterpolateTimedPathPosition(u16 *along, Point *out, Point *points, s16 count, s32 unused);
 void AddGreenBullets(PlayerState *p, u8 n);
 void AddPlayerOrbs(PlayerState *p, u8 n);
 void AddPlayerLives(PlayerState *p, u8 n);
@@ -68,280 +68,275 @@ void AddSwirlyQs(PlayerState *p, u8 n);
 void AddSuperWillies(PlayerState *p, u8 n);
 }
 
-/* A pickup that can follow a path. */
-struct PathPickup : Entity {
-    SpawnDef *def; Point origin; u8 *path; s16 duration; u16 time; u8 p110[0xD], taken, p11E[2]; /* 100, 104, 108, 10C, 11D */
-    void InitPath(SpawnDef *d, u8 fixed) asm("InitPathFollowingDecorEntity");
-    void DriftTick() asm("DecorEntityTickWithOffscreenCheck");
-    s32 OnTake(u16 ev, s32 arg, Entity *from) asm("EntityCollisionHandler_SpecialTrigger");
-    s32 OnTakeOrEnd(u16 ev, s32 arg, Entity *from) asm("EntityCollision_FlagAndDispatch");
-    s32 Base(u16 ev) {
-        s32 result = 0;
-        if (ev == 0x1016) {
-            taken = 1;
-            mask = 0;
-            result = (s32)this;
-        }
-        return result;
-    }
-    PathPickup(SpawnDef *d, u32 image, u8 flag, u8 fixed);
-    PathPickup(SpawnDef *d, u32 *images, u8 fixed);
-    PathPickup(s16 px, s16 py, u32 image, u8 flag);
-    PathPickup(s16 px, s16 py, u32 *images);
-    ~PathPickup();
-};
-PathPickup::PathPickup(SpawnDef *d, u32 image, u8 flag, u8 fixed) : Entity(image, 0x3DE, d->x, d->y, flag) { InitPath(d, fixed); }
-PathPickup::PathPickup(SpawnDef *d, u32 *images, u8 fixed) : Entity(images, 0x3DE, d->x, d->y) { InitPath(d, fixed); }
-PathPickup::PathPickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { InitPath(0, 1); }
-PathPickup::PathPickup(s16 px, s16 py, u32 *images) : Entity(images, 0x3DE, px, py) { InitPath(0, 1); }
-PathPickup::~PathPickup() { }
+Pickup::Pickup(SpawnDef *d, u32 image, u8 flag, u8 fixed) : Entity(image, 0x3DE, d->x, d->y, flag) { Setup(d, fixed); }
+Pickup::Pickup(SpawnDef *d, u32 *images, u8 fixed) : Entity(images, 0x3DE, d->x, d->y) { Setup(d, fixed); }
+Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
+Pickup::Pickup(s16 px, s16 py, u32 *images) : Entity(images, 0x3DE, px, py) { Setup(0, 1); }
+Pickup::~Pickup() { }
 
-extern "C" {
-s32 EntityCollisionHandler_SpecialTrigger(PathPickup *e, u16 ev) { return e->Base(ev); }
-s32 EntityCollision_FlagAndDispatch(PathPickup *e, u16 ev) {
-    s32 result = e->Base(ev);
-    if (ev == 2) EntityProcessCallbackQueue(e);
+/* Vanishes in a burst; made in pickups_made.cc. */
+struct BurstDecor : Pickup { ~BurstDecor(); };
+BurstDecor::~BurstDecor() { }
+
+s32 Pickup::OnTouch(u16 ev, s32 arg, Entity *from) { return TouchEvent(ev); }
+s32 Pickup::OnTouchOrEnd(u16 ev, s32 arg, Entity *from) {
+    s32 result = TouchEvent(ev);
+    if (ev == 2) ProcessQueue();
     return result;
 }
-void EntityTick_PathFollowUpdate(PathPickup *e) {
+void Pickup::FollowPath() {
     Point at;
-    e->time++;
-    InterpolateTimedPathPosition(&e->time, &at, e->path, e->duration, 8);
-    e->x = e->origin.x + at.x;
-    e->y = e->origin.y + at.y;
-}
+    along++;
+    InterpolateTimedPathPosition(&along, &at, points, count, 8);
+    x = home.x + at.x;
+    y = home.y + at.y;
 }
 
-struct GreenBullet : PathPickup {
+struct GreenBullet : Pickup {
     GreenBullet(SpawnDef *d);
-    void Tick() asm("CollectibleGreenBulletsTickCallback");
+    ~GreenBullet();
+    void Wait() asm("CollectibleGreenBulletsTickCallback");
 };
-GreenBullet::GreenBullet(SpawnDef *d) : PathPickup(d, SPR_OBJECT_BALL_SHOOT, 1, 0) {
-    SetTick((TickFn)&GreenBullet::Tick);
+GreenBullet::GreenBullet(SpawnDef *d) : Pickup(d, SPR_OBJECT_BALL_SHOOT, 1, 0) {
+    SetTick((TickFn)&GreenBullet::Wait);
     ctx->SetBlend(1);
 }
-extern "C" void CollectibleGreenBulletsTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
+GreenBullet::~GreenBullet() { }
+void GreenBullet::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
         AddGreenBullets(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0x98, 0x16, 1);
-        PlayEntityPositionSound(e, FX_PICKUP_BULLET);
+        FlyTo(0x98, 0x16, 1);
+        PlayEntityPositionSound(this, FX_PICKUP_BULLET);
     }
 }
 
-/* What a taken pickup becomes: it flies to its place on the HUD. */
-struct HudIcon : PathPickup { void *slot; u8 landed; ~HudIcon(); }; /* 120, 124 */
-HudIcon::~HudIcon() {
-    RemoveFromRenderList(g_pGameState, slot);
-    FreeFromHeap(g_pBlbHeapBase, slot, 0, 0);
+/* Drawn as a ring instead of a sprite; made in pickups_made.cc. */
+struct HaloPickup : Pickup { void *ring; u8 done; ~HaloPickup(); void WaitForRing() asm("func_8002D978"); }; /* 120, 124 */
+HaloPickup::~HaloPickup() {
+    RemoveFromRenderList(g_pGameState, ring);
+    FreeFromHeap(g_pBlbHeapBase, ring, 0, 0);
 }
-extern "C" void func_8002D978(HudIcon *e) { if (e->landed) g_pGameState->Send(3, 0, e); }
+void HaloPickup::WaitForRing() { if (done) g_pGameState->Send(3, 0, this); }
 
-struct YellowBird : PathPickup {
+struct YellowBird : Pickup {
     YellowBird(SpawnDef *d);
-    void Tick() asm("CollectibleYellowBirdTickCallback");
+    ~YellowBird();
+    void Wait() asm("CollectibleYellowBirdTickCallback");
 };
-YellowBird::YellowBird(SpawnDef *d) : PathPickup(d, SPR_OBJECT_FLIGHTY_BIRD_FLY, 0, 0) {
-    SetTick((TickFn)&YellowBird::Tick);
+YellowBird::YellowBird(SpawnDef *d) : Pickup(d, SPR_OBJECT_FLIGHTY_BIRD_FLY, 0, 0) {
+    SetTick((TickFn)&YellowBird::Wait);
 }
-extern "C" void CollectibleClaySingleTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
+YellowBird::~YellowBird() { }
+
+struct ClayPickup : Pickup {
+    ~ClayPickup();
+    void Wait() asm("CollectibleClaySingleTickCallback");
+};
+ClayPickup::~ClayPickup() { }
+void ClayPickup::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
         AddPlayerOrbs(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0x18, 0x16, 1);
-        PlayEntityPositionSound(e, FX_PICKUP_OBJECT);
+        FlyTo(0x18, 0x16, 1);
+        PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
     }
 }
 
-struct CheckpointFlag : PathPickup {
-    void Tick() asm("CheckpointSwampTickCallback");
+struct CheckpointFlag : Pickup {
+    ~CheckpointFlag();
+    void Wait() asm("CheckpointSwampTickCallback");
+    void Unchecked() asm("CheckpointFlagState_Unchecked");
     void Checked() asm("CheckpointFlagState_Checked");
+    void CheckFirst() asm("CheckpointFlagState_CheckFirst");
+    void CheckAgain() asm("CheckpointFlagState_CheckAgain");
 };
-extern "C" {
-void CheckpointFlagState_Unchecked(CheckpointFlag *e) {
-    e->SetTick((TickFn)&CheckpointFlag::Tick);
-    e->SetEvent(0);
-    SetEntitySpriteId(e, SPR_OBJECT_FLAG_UNCHECKED, 1);
+CheckpointFlag::~CheckpointFlag() { }
+void CheckpointFlag::Unchecked() {
+    SetTick((TickFn)&CheckpointFlag::Wait);
+    SetEvent(0);
+    SetEntitySpriteId(this, SPR_OBJECT_FLAG_UNCHECKED, 1);
 }
-void CheckpointFlagState_Checked(CheckpointFlag *e) {
-    e->SetTick((TickFn)&CheckpointFlag::Tick);
-    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECKED, 1);
+void CheckpointFlag::Checked() {
+    SetTick((TickFn)&CheckpointFlag::Wait);
+    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECKED, 1);
 }
-void CheckpointFlagState_CheckFirst(CheckpointFlag *e) {
-    e->SetTick((TickFn)&CheckpointFlag::DriftTick);
-    e->SetEvent((EventFn)&CheckpointFlag::OnTakeOrEnd);
-    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECK_ONCE, 1);
-    e->SetQueued((TickFn)&CheckpointFlag::Checked);
+void CheckpointFlag::CheckFirst() {
+    SetTick((TickFn)&CheckpointFlag::Tick);
+    SetEvent((EventFn)&CheckpointFlag::OnTouchOrEnd);
+    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECK_ONCE, 1);
+    SetQueued((TickFn)&CheckpointFlag::Checked);
 }
-void CheckpointFlagState_CheckAgain(CheckpointFlag *e) {
-    e->SetTick((TickFn)&CheckpointFlag::DriftTick);
-    e->SetEvent((EventFn)&CheckpointFlag::OnTakeOrEnd);
-    SetEntitySpriteId(e, SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
-    e->SetQueued((TickFn)&CheckpointFlag::Checked);
-}
+void CheckpointFlag::CheckAgain() {
+    SetTick((TickFn)&CheckpointFlag::Tick);
+    SetEvent((EventFn)&CheckpointFlag::OnTouchOrEnd);
+    SetEntitySpriteId(this, SPR_OBJECT_FLAG_CHECK_AGAIN, 1);
+    SetQueued((TickFn)&CheckpointFlag::Checked);
 }
 
-struct ExtraLife : PathPickup {
+struct ExtraLife : Pickup {
     ExtraLife(SpawnDef *d);
-    void Tick() asm("CollectibleExtraLifeTickCallback");
+    ~ExtraLife();
+    void Wait() asm("CollectibleExtraLifeTickCallback");
 };
-ExtraLife::ExtraLife(SpawnDef *d) : PathPickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
-    SetTick((TickFn)&ExtraLife::Tick);
+ExtraLife::ExtraLife(SpawnDef *d) : Pickup(d, SPR_PREFIX_ONE_UP, 1, 0) {
+    SetTick((TickFn)&ExtraLife::Wait);
     pF6 = 0;
     ctx->f37 = 0;
 }
-extern "C" void CollectibleExtraLifeTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
-        e->def->type = 7;
+ExtraLife::~ExtraLife() { }
+void ExtraLife::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
+        spawn->type = 7;
         AddPlayerLives(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0x118, 0xF, 1);
-        PlayEntityPositionSound(e, FX_PICKUP_ONE_UP);
-    }
-}
-struct PhoenixHand : PathPickup {
-    PhoenixHand(SpawnDef *d);
-    void Tick() asm("CollectiblePhoenixHandTickCallback");
-};
-PhoenixHand::PhoenixHand(SpawnDef *d) : PathPickup(d, SPR_PROJECTILE_PHOENIX_FLY, 1, 0) {
-    SetSize(0x8000);
-    SetTick((TickFn)&PhoenixHand::Tick);
-}
-extern "C" void CollectiblePhoenixHandTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
-        e->def->type = 7;
-        AddPhoenixHands(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0x18, 0xC8, 1);
-        PlayEntityPositionSound(e, FX_PICKUP_PHOENIX);
-    }
-}
-struct Shrink : PathPickup {
-    Shrink(SpawnDef *d);
-    void Tick() asm("CollectibleShrinkTickCallback");
-};
-Shrink::Shrink(SpawnDef *d) : PathPickup(d, SPR_PREFIX_SHRINK, 0, 0) {
-    p70 = 1;
-    SetTick((TickFn)&Shrink::Tick);
-}
-struct Grow : PathPickup {
-    Grow(SpawnDef *d);
-    void Tick() asm("CollectibleGrowTickCallback");
-};
-Grow::Grow(SpawnDef *d) : PathPickup(d, SPR_PREFIX_GROW, 0, 0) {
-    p70 = 1;
-    SetTick((TickFn)&Grow::Tick);
-}
-struct Icon1970 : PathPickup {
-    Icon1970(SpawnDef *d);
-    void Tick() asm("Collectible1970IconTickCallback");
-};
-Icon1970::Icon1970(SpawnDef *d) : PathPickup(d, SPR_OBJECT_1970S_LEVEL, 1, 0) {
-    SetTick((TickFn)&Icon1970::Tick);
-    pF6 = 0;
-    ctx->f37 = 0;
-}
-struct SwirlyQ : PathPickup {
-    SwirlyQ(SpawnDef *d);
-    void Tick() asm("CollectibleSwirlyQTickCallback");
-};
-SwirlyQ::SwirlyQ(SpawnDef *d) : PathPickup(d, SPR_OBJECT_CURLY_BONUS_EXIT, 1, 0) {
-    SetTick((TickFn)&SwirlyQ::Tick);
-    pF6 = 0;
-    ctx->f37 = 0;
-}
-extern "C" void CollectibleSwirlyQTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
-        e->def->type = 7;
-        AddSwirlyQs(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0xD0, 0x1C, 1);
-        PlayEntityPositionSound(e, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
-    }
-}
-struct SuperWillie : PathPickup {
-    SuperWillie(SpawnDef *d);
-    void Tick() asm("CollectibleSuperWillieTickCallback");
-};
-SuperWillie::SuperWillie(SpawnDef *d) : PathPickup(d, SPR_PREFIX_WILLIE, 1, 0) {
-    SetTick((TickFn)&SuperWillie::Tick);
-}
-extern "C" void CollectibleSuperWillieTickCallback(PathPickup *e) {
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken || CheckEntityBoxCollision(e, 2)) {
-        e->def->type = 7;
-        AddSuperWillies(g_pPlayerState, 1);
-        InitDecorEntityWithScreenOffset(e, 0x118, 0x88, 1);
-        PlayEntityPositionSound(e, FX_PICKUP_SUPER_WILLIE);
+        FlyTo(0x118, 0xF, 1);
+        PlayEntityPositionSound(this, FX_PICKUP_ONE_UP);
     }
 }
 
-/* Squeaks now and then; bursts when hit. */
-struct Hamster : PathPickup {
+struct PhoenixHand : Pickup {
+    PhoenixHand(SpawnDef *d);
+    ~PhoenixHand();
+    void Wait() asm("CollectiblePhoenixHandTickCallback");
+};
+PhoenixHand::PhoenixHand(SpawnDef *d) : Pickup(d, SPR_PROJECTILE_PHOENIX_FLY, 1, 0) {
+    SetSize(0x8000);
+    SetTick((TickFn)&PhoenixHand::Wait);
+}
+PhoenixHand::~PhoenixHand() { }
+void PhoenixHand::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
+        spawn->type = 7;
+        AddPhoenixHands(g_pPlayerState, 1);
+        FlyTo(0x18, 0xC8, 1);
+        PlayEntityPositionSound(this, FX_PICKUP_PHOENIX);
+    }
+}
+
+struct Shrink : Pickup {
+    Shrink(SpawnDef *d);
+    ~Shrink();
+    void Wait() asm("CollectibleShrinkTickCallback");
+};
+Shrink::Shrink(SpawnDef *d) : Pickup(d, SPR_PREFIX_SHRINK, 0, 0) {
+    p70 = 1;
+    SetTick((TickFn)&Shrink::Wait);
+}
+Shrink::~Shrink() { }
+
+struct Grow : Pickup {
+    Grow(SpawnDef *d);
+    ~Grow();
+    void Wait() asm("CollectibleGrowTickCallback");
+};
+Grow::Grow(SpawnDef *d) : Pickup(d, SPR_PREFIX_GROW, 0, 0) {
+    p70 = 1;
+    SetTick((TickFn)&Grow::Wait);
+}
+Grow::~Grow() { }
+
+struct Icon1970 : Pickup {
+    Icon1970(SpawnDef *d);
+    ~Icon1970();
+    void Wait() asm("Collectible1970IconTickCallback");
+};
+Icon1970::Icon1970(SpawnDef *d) : Pickup(d, SPR_OBJECT_1970S_LEVEL, 1, 0) {
+    SetTick((TickFn)&Icon1970::Wait);
+    pF6 = 0;
+    ctx->f37 = 0;
+}
+Icon1970::~Icon1970() { }
+
+struct SwirlyQ : Pickup {
+    SwirlyQ(SpawnDef *d);
+    ~SwirlyQ();
+    void Wait() asm("CollectibleSwirlyQTickCallback");
+};
+SwirlyQ::SwirlyQ(SpawnDef *d) : Pickup(d, SPR_OBJECT_CURLY_BONUS_EXIT, 1, 0) {
+    SetTick((TickFn)&SwirlyQ::Wait);
+    pF6 = 0;
+    ctx->f37 = 0;
+}
+SwirlyQ::~SwirlyQ() { }
+void SwirlyQ::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
+        spawn->type = 7;
+        AddSwirlyQs(g_pPlayerState, 1);
+        FlyTo(0xD0, 0x1C, 1);
+        PlayEntityPositionSound(this, g_pPlayerState->swirlyQs == 3 ? FX_PICKUP_CURLY_03 : FX_PICKUP_CURLY);
+    }
+}
+
+struct SuperWillie : Pickup {
+    SuperWillie(SpawnDef *d);
+    ~SuperWillie();
+    void Wait() asm("CollectibleSuperWillieTickCallback");
+};
+SuperWillie::SuperWillie(SpawnDef *d) : Pickup(d, SPR_PREFIX_WILLIE, 1, 0) {
+    SetTick((TickFn)&SuperWillie::Wait);
+}
+SuperWillie::~SuperWillie() { }
+void SuperWillie::Wait() {
+    Pickup::Tick();
+    if (taken || CheckEntityBoxCollision(this, 2)) {
+        spawn->type = 7;
+        AddSuperWillies(g_pPlayerState, 1);
+        FlyTo(0x118, 0x88, 1);
+        PlayEntityPositionSound(this, FX_PICKUP_SUPER_WILLIE);
+    }
+}
+
+/* Waits a random time between blinks. */
+struct Hamster : Pickup {
+    ~Hamster();
     u8 timer;                               /* 120 */
-    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandlerExt");
+    void Appear() asm("DecorStartWithRandomTimer");
     void Wait() asm("DecorSetRandomTimer");
+};
+Hamster::~Hamster() { }
+void Hamster::Wait() {
+    timer = (rand() & 0x7F) + 0x30;
+    SetEntitySpriteId(this, SPR_PREFIX_HAMSTER, 1);
+    SetEvent((EventFn)&Hamster::OnTouch);
+}
+void Hamster::Appear() {
+    SetEntitySpriteId(this, SPR_OBJECT_HAMSTER_BLINK, 1);
+    SetEvent((EventFn)&Hamster::OnTouchOrEnd);
+    SetQueued((TickFn)&Hamster::Wait);
+}
+/* A present ball: bursts when the player touches it (made in pickups_made.cc). */
+struct TouchDeco : Pickup {
+    ~TouchDeco();
+    void Tick() asm("DecorEntityTickWithCollision");
     void Burst() asm("DecorPlaySoundAndAnimate");
+    s32 OnHit(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandlerExt");
     void Remove() asm("DecorEntityDestroyWithParticles");
 };
-extern "C" {
-void DecorSetRandomTimer(Hamster *e) {
-    e->timer = (rand() & 0x7F) + 0x30;
-    SetEntitySpriteId(e, SPR_PREFIX_HAMSTER, 1);
-    e->SetEvent((EventFn)&Hamster::OnTake);
+TouchDeco::~TouchDeco() { }
+void TouchDeco::Tick() {
+    CollisionCheckWrapper(this, 2, 0x1000, 2);
+    Pickup::Tick();
+    if (taken) EntitySetState(this, (TickFn)&TouchDeco::Burst);
 }
-void DecorStartWithRandomTimer(Hamster *e) {
-    SetEntitySpriteId(e, SPR_OBJECT_HAMSTER_BLINK, 1);
-    e->SetEvent((EventFn)&Hamster::OnTakeOrEnd);
-    e->SetQueued((TickFn)&Hamster::Wait);
-}
-void DecorEntityTickWithCollision(Hamster *e) {
-    CollisionCheckWrapper(e, 2, 0x1000, 2);
-    DecorEntityTickWithOffscreenCheck(e);
-    if (e->taken) EntitySetState(e, (TickFn)&Hamster::Burst);
-}
-void DecorPlaySoundAndAnimate(Hamster *e) {
-    PlayEntityPositionSound(e, FX_PICKUP_PRESENT_BALL);
-    e->SetTick((TickFn)&Hamster::DriftTick);
-    e->SetEvent((EventFn)&Hamster::OnHit);
-    SetEntitySpriteId(e, SPR_OBJECT_BALL_COLLECT_BURST, 1);
-    e->SetQueued((TickFn)&Hamster::Remove);
-}
+void TouchDeco::Burst() {
+    PlayEntityPositionSound(this, FX_PICKUP_PRESENT_BALL);
+    SetTick((TickFn)&Pickup::Tick);
+    SetEvent((EventFn)&TouchDeco::OnHit);
+    SetEntitySpriteId(this, SPR_OBJECT_BALL_COLLECT_BURST, 1);
+    SetQueued((TickFn)&TouchDeco::Remove);
 }
 
-/* Kinds that add nothing to PathPickup's destructor. */
-struct Kind01 : PathPickup { ~Kind01(); };
-Kind01::~Kind01() { }
-struct Kind02 : PathPickup { ~Kind02(); };
-Kind02::~Kind02() { }
-struct Kind03 : PathPickup { ~Kind03(); };
-Kind03::~Kind03() { }
-struct Kind04 : PathPickup { ~Kind04(); };
-Kind04::~Kind04() { }
-struct Kind05 : PathPickup { ~Kind05(); };
-Kind05::~Kind05() { }
-struct Kind06 : PathPickup { ~Kind06(); };
-Kind06::~Kind06() { }
-struct Kind07 : PathPickup { ~Kind07(); };
-Kind07::~Kind07() { }
-struct Kind08 : PathPickup { ~Kind08(); };
-Kind08::~Kind08() { }
-struct Kind09 : PathPickup { ~Kind09(); };
-Kind09::~Kind09() { }
-struct Kind10 : PathPickup { ~Kind10(); };
-Kind10::~Kind10() { }
-struct Kind11 : PathPickup { ~Kind11(); };
-Kind11::~Kind11() { }
-struct Kind12 : PathPickup { ~Kind12(); };
-Kind12::~Kind12() { }
-struct Kind13 : PathPickup { ~Kind13(); };
-Kind13::~Kind13() { }
-struct Kind14 : PathPickup { ~Kind14(); };
-Kind14::~Kind14() { }
-struct Kind15 : PathPickup { ~Kind15(); };
-Kind15::~Kind15() { }
-struct Kind16 : PathPickup { ~Kind16(); };
-Kind16::~Kind16() { }
+/* Kinds whose other functions are in pickups.cc and pickups_made.cc. */
+struct EnemaPickup : Pickup { ~EnemaPickup(); };
+EnemaPickup::~EnemaPickup() { }
+
+struct PhartHead : Pickup { ~PhartHead(); };
+PhartHead::~PhartHead() { }
+
+/* This file's copies of EntityBase's empty Place() and Flush(). */
 extern "C" void func_80030C98(void) { }
 extern "C" void func_80030CA0(void) { }
 
