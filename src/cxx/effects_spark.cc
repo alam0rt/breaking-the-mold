@@ -33,7 +33,7 @@ Spark::Spark(Entity *of) : Afterimage(of) {
     s16 sy = ScrollY();
     x = WorldX() - sx;
     y = WorldY() - sy;
-    SetXform((CoordFn)&Spark::PlainX);
-    SetYform((CoordFn)&Spark::PlainY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     life = 30;
 }

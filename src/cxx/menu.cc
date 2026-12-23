@@ -51,11 +51,9 @@ void SeekToLevelInSequence(LevelData *level, u8 which, u8 stage, u8 last);
 struct MenuCursor : Entity {
     u8 p100[4];
     void Idle() asm("SetupMenuIdleAnimation");
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
     MenuCursor(s16 x, s16 y) : Entity(&D_8009CBDC, 0x7D0, x, y) {
-        SetXform((CoordFn)&MenuCursor::WorldX);
-        SetYform((CoordFn)&MenuCursor::WorldY);
+        SetXform(&Placed::FixedX);
+        SetYform(&Placed::FixedY);
         EntitySetState(this, (TickFn)&MenuCursor::Idle);
     }
 };
@@ -63,11 +61,9 @@ struct MenuCursor : Entity {
 struct Highlight : Entity {
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MenuButtonCallback");
     void Idle() asm("MenuSetEntityIdle2");
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
     Highlight(s16 x, s16 y) : Entity(&D_8009CBE8, 0x7D0, x, y) {
-        SetXform((CoordFn)&Highlight::WorldX);
-        SetYform((CoordFn)&Highlight::WorldY);
+        SetXform(&Placed::FixedX);
+        SetYform(&Placed::FixedY);
     }
 };
 
@@ -89,8 +85,8 @@ void MenuButton::AttachCursor() {
     highlight = new Highlight(x + 0x6A, y + 0xE);
     AddEntityToSortedRenderList(g_pGameState, highlight);
     active = 0;
-    SetXform((CoordFn)&Highlight::WorldX);
-    SetYform((CoordFn)&Highlight::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
 }
 
 void MenuButton::Select() {

@@ -48,8 +48,6 @@ struct HudItem : Entity {
     u8 duration, step; u16 timer;           /* 10A, 10B, 10C */
     u8 shown, arrived, gone, held;          /* 10E .. 111 */
     s32 Ignore(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
     void Tick() asm("EntityTick_PlatformRideIdle");
     void SlideIn() asm("PlatformRideStartUp");
     void SlideOut() asm("PlatformRideStartDown");
@@ -136,8 +134,8 @@ struct Hud : EntityBase {
 };
 
 PauseArt::PauseArt(u32 *sprites, s16 py) : Entity(sprites, 10010, 160, py) {
-    SetXform((CoordFn)&HudItem::WorldX);
-    SetYform((CoordFn)&HudItem::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     active = 0;
     ctx->SetBlend(1);
     p101 = 1;
@@ -179,8 +177,8 @@ void PauseArt::Vanish() {
 HudItem::HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share) : Entity(id, 10000, px, outY, share) {
     SetEvent((EventFn)&HudItem::Ignore);
     SetTick((TickFn)&HudItem::Tick);
-    SetXform((CoordFn)&HudItem::WorldX);
-    SetYform((CoordFn)&HudItem::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     active = 0;
     shown = 0;
     timer = 0;

@@ -16,8 +16,6 @@ struct BossBar : Entity {
     BossBar(u32 sprite, s16 dy);
     ~BossBar();
     void Tick() asm("BossHPBarTickCallback");
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
 };
 
 /* In all of them: level = where to go once it is beaten. */
@@ -186,8 +184,6 @@ struct MonkeyMage : Enemy {
     s32 OnIdleEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageIdleEventHandler");
     s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandlerWithComplete");
     void Follow() asm("EntityFollowPathTick");
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
     void Idle() asm("MonkeyMageState_Idle");
     void Attack() asm("MonkeyMageState_Attack");
     void Hit() asm("MonkeyMageState_Hit");

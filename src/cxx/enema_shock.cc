@@ -19,8 +19,8 @@ inline Particle::Particle(u32 image, Point pos, u8 flip, s32 scale, s16 z, u8 fl
         scaleX = scale;
         scaleY = scale;
         SetSize(scale);
-        SetXform((CoordFn)&Placed::ScaleX);
-        SetYform((CoordFn)&Placed::ScaleY);
+        SetXform(&Placed::ScaleX);
+        SetYform(&Placed::ScaleY);
     }
     done = 0;
     left = 0;

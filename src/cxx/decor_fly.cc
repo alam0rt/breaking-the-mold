@@ -12,8 +12,8 @@ void Pickup::FlyTo(s16 tx, s16 ty, u8 burst) {
     to.y = ty;
     x = WorldX() - g_pGameState->CamX();
     y = WorldY() - CamY(g_pGameState);
-    SetXform((CoordFn)&Pickup::PlainX);
-    SetYform((CoordFn)&Pickup::PlainY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     from.x = x;
     from.y = y;
     if (to.x > x) right = 0;

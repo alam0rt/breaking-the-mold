@@ -11,8 +11,8 @@ static inline void Resize(Entity *e, s32 s) {
         e->SetSize(s);
         e->scaleX = s;
         e->scaleY = s;
-        e->SetXform((CoordFn)&Placed::ScaleX);
-        e->SetYform((CoordFn)&Placed::ScaleY);
+        e->SetXform(&Placed::ScaleX);
+        e->SetYform(&Placed::ScaleY);
     }
 }
 

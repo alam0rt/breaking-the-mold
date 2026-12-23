@@ -180,8 +180,8 @@ void MonkeyMage::FallFront() {
     voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_FRONT);
     ChangeRenderZOrder(g_pGameState, ctx, 2000);
     SetSize(0x20000);
-    SetXform((CoordFn)&MonkeyMage::PlainX);
-    SetYform((CoordFn)&MonkeyMage::PlainY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     ctx->visible = 1;
     falls++;
     SetTick((TickFn)&MonkeyMage::Tick);
@@ -197,8 +197,8 @@ void MonkeyMage::FallBack() {
     voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_BACK);
     ChangeRenderZOrder(g_pGameState, ctx, 900);
     SetSize(0x10000);
-    SetXform((CoordFn)&MonkeyMage::PlainX);
-    SetYform((CoordFn)&MonkeyMage::PlainY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     ctx->visible = 1;
     falls++;
     SetTick((TickFn)&MonkeyMage::Tick);

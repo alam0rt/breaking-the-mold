@@ -52,8 +52,8 @@ u32 runnSprites[] asm("D_8009CADC") = {
 };
 
 RunnDeath::RunnDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, py, 0) {
-    SetXform((CoordFn)&RunnDeath::ScaleX);
-    SetYform((CoordFn)&RunnDeath::ScaleY);
+    SetXform(&Placed::ScaleX);
+    SetYform(&Placed::ScaleY);
     SetScale(0xC000);
     allocSize = 0x442;
     SetEvent((EventFn)&RunnDeath::OnEvent);

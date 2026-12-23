@@ -48,16 +48,11 @@ extern "C" void PauseGameAndShowMenu(GameState *gs) {
     }
 }
 
-struct Picture : Entity {
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
-};
-
 /* Draw one sprite by hand, outside the lists, before a level loads. */
 extern "C" void DisplayTransitionSprite(GameState *gs) {
     Entity *e = new Entity(SPR_LOADING_SPRITE, 30000, 160, 124, 0);
-    e->SetXform((CoordFn)&Picture::WorldX);
-    e->SetYform((CoordFn)&Picture::WorldY);
+    e->SetXform(&Placed::FixedX);
+    e->SetYform(&Placed::FixedY);
     e->ctx->SetColour(0x40, 0x40, 0x40);
     if (e->tick) (e->*(e->tick))();
     e->Place();

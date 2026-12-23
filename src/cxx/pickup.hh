@@ -24,8 +24,6 @@ struct Pickup : Entity {
     void FollowPath() asm("EntityTick_PathFollowUpdate");
     void FlyTo(s16 tx, s16 ty, u8 burst) asm("InitDecorEntityWithScreenOffset");
     void Fly() asm("EntityTick_EasedMovementInterpolation");
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
     void Sparkle() asm("SpawnDecorParticleEffect");
     void TakeZoneColour() asm("UpdateDecorEntityTriggerColors");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollisionHandler_SpecialTrigger");

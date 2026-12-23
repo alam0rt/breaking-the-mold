@@ -50,8 +50,6 @@ struct Ghost : Afterimage {
 struct Spark : Afterimage {
     u8 colour[3];                           /* 84 */
     void Tick() asm("ParticleMovementAndFadeTick");
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
     Spark(Entity *of);
     ~Spark();
 };
@@ -60,8 +58,6 @@ struct Spark : Afterimage {
 struct TileDef { u8 p00[8]; s16 x, y; u16 path; u8 p0E[8], flags; };
 struct TileSet : Placed {
     TileDef *def; u8 gone;                  /* 78, 7C */
-    s16 PlainX(s16 v) asm("GetWorldPositionX");
-    s16 PlainY(s16 v) asm("GetWorldPositionY");
     void MakeContext(s16 z) asm("InitGridSpriteContext");
     void Tick() asm("CheckChildEntityOffscreenDespawn");
     TileSet(TileDef *d, s16 z, u8 onPath, s32 depth);

@@ -27,8 +27,6 @@ void ApplyAudioSettings(void *settings);
 u8 chosen asm("D_800A6045") = 0;
 
 struct MenuSprite : Entity {
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
     MenuSprite(u32 *sprites, s16 z, s16 px, s16 py) : Entity(sprites, z, px, py) { }
     MenuSprite(u32 image, s16 z, s16 px, s16 py) : Entity(image, z, px, py, 0) { }
 };
@@ -76,8 +74,8 @@ struct PictureButton : MenuButton {
 };
 
 Monkey::Monkey(s16 px, s16 py) : MenuSprite(monkeySprites, 2000, px, py) {
-    SetXform((CoordFn)&Monkey::WorldX);
-    SetYform((CoordFn)&Monkey::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     EntitySetState(this, (TickFn)&Monkey::Idle);
 }
 void Monkey::Tick() {
@@ -102,8 +100,8 @@ void Monkey::Screech() {
     SetQueued((TickFn)&Monkey::Idle);
 }
 Highlight::Highlight(s16 px, s16 py) : MenuSprite(highlightSprites, 2000, px, py) {
-    SetXform((CoordFn)&Highlight::WorldX);
-    SetYform((CoordFn)&Highlight::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
 }
 s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();

@@ -214,12 +214,10 @@ void CheckEntityPointCollisionWithOffsets(Entity *e, u16 mask, u16 ev, s32 arg) 
 /* An invisible stand-in at the centre of the screen. */
 struct HiddenActor : Entity {
     HiddenActor();
-    s16 WorldXOf(s16 v) asm("GetWorldPositionX");
-    s16 WorldYOf(s16 v) asm("GetWorldPositionY");
 };
 HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
     SetTick((TickFn)&Entity::Update);
     if (ctx) ctx->visible = 0;
-    SetXform((CoordFn)&HiddenActor::WorldXOf);
-    SetYform((CoordFn)&HiddenActor::WorldYOf);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
 }

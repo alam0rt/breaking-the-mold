@@ -126,8 +126,8 @@ SoarDeath::SoarDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, p
     SetEvent((EventFn)&SoarDeath::OnEvent);
     EntitySetRenderFlags(this, 0);
     SetRender((TickFn)&SoarDeath::Slide);
-    SetXform((CoordFn)&SoarDeath::ScaleX);
-    SetYform((CoordFn)&SoarDeath::ScaleY);
+    SetXform(&Placed::ScaleX);
+    SetYform(&Placed::ScaleY);
 }
 
 void SoarDeath::Slide() {

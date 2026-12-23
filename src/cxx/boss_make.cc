@@ -114,8 +114,8 @@ BossBar::BossBar(u32 sprite, s16 dy) : Entity(sprite, 10000, 162, dy + 244, 0) {
     SetAnimationTargetFrameIndex(this, 0);
     SetAnimationFrameIndex(this, 0);
     EntitySetRenderFlags(this, 0);
-    SetXform((CoordFn)&BossBar::PlainX);
-    SetYform((CoordFn)&BossBar::PlainY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     shown = g_pPlayerState->bossHP;
 }
 void BossBar::Tick() {

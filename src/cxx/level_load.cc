@@ -122,7 +122,6 @@ struct Runn : Controlled { u8 p104[0xC]; Runn(Pad *pad, s16 x, s16 y); };
 struct Soar : Controlled { u8 p104[0x24]; Soar(Pad *pad, s16 x, s16 y); };
 struct Glide : Controlled { u8 p104[0x18]; Glide(Pad *pad, s16 x, s16 y); };
 struct Hud : EntityBase { u8 p1C[0x94]; Hud(Pad *pad); };
-struct ScreenPicture : Entity { s16 WorldX(s16 v) asm("GetWorldPositionX"); s16 WorldY(s16 v) asm("GetWorldPositionY"); };
 
 static inline void UploadSounds(LevelData *level) {
     UploadAudioToSPU(GetAsset601Ptr(level), GetAsset602Ptr(level), GetAsset601Size(level));
@@ -334,8 +333,8 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         InitEntityDataPointers(gs->pad, GetDemoDataPtr(&gs->level));
         EnableDemoPlaybackMode(gs->pad, 1);
         Entity *sign = new Entity(SPR_OPTION_DEMO_TEXT, 30000, 160, 32, 0);
-        sign->SetXform((CoordFn)&ScreenPicture::WorldX);
-        sign->SetYform((CoordFn)&ScreenPicture::WorldY);
+        sign->SetXform(&Placed::FixedX);
+        sign->SetYform(&Placed::FixedY);
         sign->ctx->SetBlend(1);
         AddEntityToSortedRenderList(gs, sign);
     }

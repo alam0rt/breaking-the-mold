@@ -730,8 +730,8 @@ TackOn::TackOn(Player *p) : Entity(tackOnSprites, 0x424, 0, 0) {
     owner = p;
     allocSize = 1001;
     SetTick((TickFn)&TackOn::Tick);
-    SetXform((CoordFn)&Placed::ScaleX);
-    SetYform((CoordFn)&Placed::ScaleY);
+    SetXform(&Placed::ScaleX);
+    SetYform(&Placed::ScaleY);
 }
 /* The body, while the player is a Phart Head. */
 struct LeftBody : Entity { LeftBody(s16 px, s16 py, u8 left, s32 scale); ~LeftBody(); };
@@ -742,8 +742,8 @@ LeftBody::LeftBody(s16 px, s16 py, u8 left, s32 scale) : Entity(SPR_KLAY_PU_FART
         SetSize(scale);
         scaleX = scale;
         scaleY = scale;
-        SetXform((CoordFn)&Placed::ScaleX);
-        SetYform((CoordFn)&Placed::ScaleY);
+        SetXform(&Placed::ScaleX);
+        SetYform(&Placed::ScaleY);
     }
     SetAnimationFrameCallback(this, 0x182D840C);
     EntitySetRenderFlags(this, 0);

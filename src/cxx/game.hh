@@ -176,7 +176,11 @@ struct Placed : EntityBase {
     void SetScale(s32 s) { RescaleX(s); RescaleY(s); baseScaleX = s; baseScaleY = s; }
     s16 ScaleX(s16 v) asm("ScaleXByEntityScale");
     s16 ScaleY(s16 v) asm("ScaleYByEntityScale");
+    s16 ParallaxX(s16 v) asm("CalculateParallaxXOffset");
     s16 ParallaxY(s16 v) asm("WorldToScreenYWithParallax");
+    /* Stays where it is on the screen. */
+    s16 FixedX(s16 v) asm("GetWorldPositionX");
+    s16 FixedY(s16 v) asm("GetWorldPositionY");
     void Render() { if (render) (this->*render)(); }
 };
 /* What an Entity knows about its sprite, and about the frame being shown. */

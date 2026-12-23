@@ -64,8 +64,8 @@ Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : 
         scaleX = scale;
         scaleY = scale;
         SetSize(scale);
-        SetXform((CoordFn)&Placed::ScaleX);
-        SetYform((CoordFn)&Placed::ScaleY);
+        SetXform(&Placed::ScaleX);
+        SetYform(&Placed::ScaleY);
     }
     done = 0;
     left = 0;
@@ -138,8 +138,8 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
     scaleY = s;
     if (PlainScaleX() != 0x10000) {
         CoordFn f;
-        SetXform((CoordFn)&Placed::ScaleX);
-        SetYform((CoordFn)&Placed::ScaleY);
+        SetXform(&Placed::ScaleX);
+        SetYform(&Placed::ScaleY);
     }
     flipX = owner->flipX;
     flipY = owner->flipY;
@@ -192,8 +192,8 @@ TileSet::TileSet(TileDef *d, s16 z, u8 onPath, s32 depth) : Placed(1100) {
         Point at = SetEntitySpawnData(g_pGameState, def->path);
         x = at.x;
         y = at.y;
-        SetXform((CoordFn)&TileSet::PlainX);
-        SetYform((CoordFn)&TileSet::PlainY);
+        SetXform(&Placed::FixedX);
+        SetYform(&Placed::FixedY);
         ctx->SetColour(0x40, 0x40, 0x40);
     }
     gone = 0;

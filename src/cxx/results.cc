@@ -20,8 +20,6 @@ extern Point D_8009CB7C[12];
 /* One decimal place of a counter. */
 struct ResultDigit : Entity {
     u16 *value, place; u8 showZero;         /* 100, 104, 106 */
-    s16 WorldX(s16 v) asm("GetWorldPositionX");
-    s16 WorldY(s16 v) asm("GetWorldPositionY");
     void Tick() asm("HUDDigitDisplayTickCallback");
     ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero);
     ~ResultDigit();
@@ -39,8 +37,8 @@ struct ResultsScreen : Entity {
 };
 
 ResultDigit::ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero) : Entity(0xE4AC9451, 2000, x, y, 0) {
-    SetXform((CoordFn)&ResultDigit::WorldX);
-    SetYform((CoordFn)&ResultDigit::WorldY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     ctx->SetBlend(2);
     SetTick((TickFn)&ResultDigit::Tick);
     value = counter;
@@ -100,8 +98,8 @@ ResultsScreen::ResultsScreen(void *pad, u8 last) : Entity(SPR_OPTION_PASSWORD_BU
         letter = 0;
         for (u8 i = 0; i < 12; i++) {
             letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 2000, D_8009CB7C[i].x, D_8009CB7C[i].y, 0);
-            letters[i]->SetXform((CoordFn)&ResultDigit::WorldX);
-            letters[i]->SetYform((CoordFn)&ResultDigit::WorldY);
+            letters[i]->SetXform(&Placed::FixedX);
+            letters[i]->SetYform(&Placed::FixedY);
             AddEntityToSortedRenderList(g_pGameState, letters[i]);
             if (i < letterCount) SetAnimationFrameIndex(letters[i], code[i]);
             letters[i]->ctx->visible = 0;

@@ -29,7 +29,7 @@ Piece::Piece(u32 image, s16 px, s16 py, s32 scale, s32 dx, s32 dy, s32 g) : Enti
     SetSize(scale);
     scaleX = scale;
     scaleY = scale;
-    SetXform((CoordFn)&Placed::ScaleX);
-    SetYform((CoordFn)&Placed::ScaleY);
+    SetXform(&Placed::ScaleX);
+    SetYform(&Placed::ScaleY);
     gravity = gravity * scale >> 16;
 }

@@ -64,15 +64,15 @@ s16 Placed::ParallaxY(s16 v) {
     if (s == 0x10000) return v + g_pGameState->camY;
     return (v * s >> 16) + g_pGameState->camY;
 }
-
-extern "C" {
-s16 GetWorldPositionX(Entity *e, s16 v) { return v + g_pGameState->camX; }
-s16 GetWorldPositionY(Entity *e, s16 v) { return v + g_pGameState->camY; }
-s16 CalculateParallaxXOffset(Entity *e, s16 v) {
-    s32 s = e->scaleX;
+s16 Placed::FixedX(s16 v) { return v + g_pGameState->camX; }
+s16 Placed::FixedY(s16 v) { return v + g_pGameState->camY; }
+s16 Placed::ParallaxX(s16 v) {
+    s32 s = scaleX;
     if (s == 0x10000) return v + g_pGameState->camX;
     return (v * s >> 16) + g_pGameState->camX;
 }
+
+extern "C" {
 
 void CreateEntityRenderContext(Entity *e, s16 w, s16 h, s16 z, u8 f) { e->ctx = new OwnedSprite(w, (u16)(h + 3) & 0xFFFC, z, f); }
 

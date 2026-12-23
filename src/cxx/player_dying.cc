@@ -7,8 +7,6 @@ struct DyingPlayer : Player {
     void Start() asm("PlayerState_DeathStart");
     void Spin() asm("PlayerState_FallWithRotation");
     s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlayerCallback_DeathDebrisSpawner");
-    s16 ScreenX(s16 v) asm("GetWorldPositionX");
-    s16 ScreenY(s16 v) asm("GetWorldPositionY");
 };
 void DyingPlayer::Start() {
     g_pGameState->canPause = 0;
@@ -19,8 +17,8 @@ void DyingPlayer::Start() {
     scaleX = 0x10000;
     scaleY = 0x10000;
     g_pGameState->playerDead = 1;
-    SetXform((CoordFn)&DyingPlayer::ScreenX);
-    SetYform((CoordFn)&DyingPlayer::ScreenY);
+    SetXform(&Placed::FixedX);
+    SetYform(&Placed::FixedY);
     x = 160;
     y = 120;
     invuln = 0;
