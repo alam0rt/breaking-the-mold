@@ -42,7 +42,7 @@ SECTIONS
         build/src/runn.o(.rodata);
         build/src/finn.o(.rodata);
         build/src/menu.o(.rodata);
-        build/asm/data/level.rodata.o(.rodata);
+        build/src/level_data.o(.rodata);
         build/src/gamestate.o(.rodata);
         build/src/main.o(.rodata);
         build/asm/data/libs/libcd.rodata.o(.rodata);
@@ -62,7 +62,8 @@ SECTIONS
         build/src/blb.o(.rodata);
         build/src/pad.o(.rodata);
         build/src/movie.o(.rodata);
-        build/src/blbacc.o(.rodata);
+        build/src/sprite_lookup.o(.rodata);
+        build/src/sprite_ref.o(.rodata);
         build/src/sound.o(.rodata);
         build/src/bios_calls.o(.rodata);
         build/src/memmove.o(.rodata);
@@ -102,8 +103,9 @@ SECTIONS
         build/src/runn.o(.text);
         build/src/finn.o(.text);
         build/src/menu.o(.text);
-        build/src/level.o(.text);
-        build/src/blbacc.o(.text);
+        build/src/level_data.o(.text);
+        build/src/sprite_lookup.o(.text);
+        build/src/sprite_ref.o(.text);
         build/src/sound.o(.text);
         build/src/gamestate.o(.text);
         build/src/main.o(.text);
@@ -140,7 +142,8 @@ SECTIONS
         build/asm/data/8BBD8.data.o(.data);
         build/src/gamecd.o(.data);
         build/src/movie.o(.data);
-        build/src/blbacc.o(.data);
+        build/src/sprite_lookup.o(.data);
+        build/src/sprite_ref.o(.data);
         build/src/enemies.o(.data);
         build/src/objects.o(.data);
         build/src/platforms.o(.data);
@@ -153,7 +156,7 @@ SECTIONS
         build/src/runn.o(.data);
         build/src/finn.o(.data);
         build/src/menu.o(.data);
-        build/src/level.o(.data);
+        build/src/level_data.o(.data);
         build/src/sound.o(.data);
         build/src/bios_calls.o(.data);
         build/src/memmove.o(.data);
@@ -180,12 +183,6 @@ SECTIONS
         build/src/effects.o(.sdata);
         build/asm/data/gamecd.sdata.o(.sdata);
         build/asm/data/movie.sdata.o(.sdata);
-        build/src/blbacc.o(.sdata);
-        build/src/sound.o(.sdata);
-        build/src/bios_calls.o(.sdata);
-        build/src/memmove.o(.sdata);
-        build/src/libs/libvoice.o(.sdata);
-        build/src/libs/libspu2.o(.sdata);
         build/src/enemies.o(.sdata);
         build/src/objects.o(.sdata);
         build/src/platforms.o(.sdata);
@@ -198,8 +195,14 @@ SECTIONS
         build/src/runn.o(.sdata);
         build/src/finn.o(.sdata);
         build/src/menu.o(.sdata);
-        build/src/level.o(.sdata);
-        build/asm/data/96858.sdata.o(.sdata);
+        build/src/level_data.o(.sdata);
+        build/src/sprite_lookup.o(.sdata);
+        build/src/sprite_ref.o(.sdata);
+        build/src/sound.o(.sdata);
+        build/src/bios_calls.o(.sdata);
+        build/src/memmove.o(.sdata);
+        build/src/libs/libvoice.o(.sdata);
+        build/src/libs/libspu2.o(.sdata);
         build/src/gamestate.o(.sdata);
         build/src/main.o(.sdata);
         build/src/libs/libcd.o(.sdata);
@@ -240,7 +243,7 @@ SECTIONS
         build/src/runn.o(.sbss);
         build/src/finn.o(.sbss);
         build/src/menu.o(.sbss);
-        build/src/level.o(.sbss);
+        build/src/level_data.o(.sbss);
         build/src/gamestate.o(.sbss);
         build/src/main.o(.sbss);
         build/src/libs/libcd.o(.sbss);
@@ -260,7 +263,8 @@ SECTIONS
         build/src/blb.o(.sbss);
         build/src/pad.o(.sbss);
         build/src/movie.o(.sbss);
-        build/src/blbacc.o(.sbss);
+        build/src/sprite_lookup.o(.sbss);
+        build/src/sprite_ref.o(.sbss);
         build/src/sound.o(.sbss);
         build/src/bios_calls.o(.sbss);
         build/src/memmove.o(.sbss);
@@ -289,7 +293,7 @@ SECTIONS
         build/src/runn.o(.bss);
         build/src/finn.o(.bss);
         build/src/menu.o(.bss);
-        build/src/level.o(.bss);
+        build/src/level_data.o(.bss);
         build/src/gamestate.o(.bss);
         build/src/main.o(.bss);
         build/src/libs/libcd.o(.bss);
@@ -309,7 +313,8 @@ SECTIONS
         build/src/blb.o(.bss);
         build/src/pad.o(.bss);
         build/src/movie.o(.bss);
-        build/src/blbacc.o(.bss);
+        build/src/sprite_lookup.o(.bss);
+        build/src/sprite_ref.o(.bss);
         build/src/sound.o(.bss);
         build/src/bios_calls.o(.bss);
         build/src/memmove.o(.bss);

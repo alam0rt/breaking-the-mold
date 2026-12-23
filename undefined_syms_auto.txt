@@ -189,3 +189,4 @@ endingCell = 0x800A60A8;
 chosenCell = 0x800A6114;
 notChosenCell = 0x800A6118;
 newLineCell = 0x800A611C;
+lastCreditsCell = 0x800A6058;

@@ -5,7 +5,7 @@
 #include "game.hh"
 #include "screen.hh"
 static inline void SetRect(Rect *q, s16 l, s16 t, s16 r, s16 b) { q->l = l; q->t = t; q->r = r; q->b = b; }
-void GameState::MakeNearObjects() {
+void World::MakeNearObjects() {
     Rect r;
     SetRect(&r, camX - 16, camY - 16, camX + SCREEN->w + 16, camY + SCREEN->h + 16);
     s32 turn = frame & 1;

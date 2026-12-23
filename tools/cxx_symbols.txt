@@ -609,6 +609,15 @@ Place__10EntityBase EntityBase_Place_Main
 _._10EntityBase BLBEntityDestroyCallback_2758
 __dl__10EntityBasePvUi FreeBLBMemory
 
+[sprite_ref]
+__9SpriteRef ClearSpriteContextWrapper
+__9SpriteRefUi InitSpriteContextWrapper
+
+[level_data]
+__9LevelData PassThroughFunction
+__9LevelDataP6HeaderPv InitEndingSequence
+_._9LevelData ConditionalDelete
+
 [elsewhere]
 _._10SmallLayer EntityDestructor_FreeResourceType3
 _._11HiddenActor EntityDestructor_FreeWithChildRef
@@ -626,7 +635,6 @@ _._7BigGrid FreeMultiAllocResource
 _._7MidGrid FreeResourceType2
 _._8BigLayer EntityDestructor_FreeMultiAlloc
 _._8MidLayer EntityDestructor_FreeResourceType2
-_._9LevelData ConditionalDelete
 _._9SlotTable DestroyLayerRendererObject
 _._9SmallGrid FreeResourceType3
 _GLOBAL_.D.__9SlotTable FreeAllLayerRenderSlotsWrapper
@@ -663,14 +671,10 @@ __8FrameRefUi FindLayerSlotByEntityPointer
 __8GridLineP8SpawnDefiUci InitGridLineEntity
 __8MidLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc InitLayerRenderContext_Medium
 __9EnemaRingG5PointiUc InitScalableTimerEntity
-__9LevelData PassThroughFunction
-__9LevelDataP6HeaderPv InitEndingSequence
 __9PhartBodyssUci InitPhartHeadBodyEntity
 __9ShapeLists InitSpriteObject
 __9SlotTable ClearAllLayerRenderSlots
 __9SmallGridP5ColorsP8TileInfoPUsG4RectsssUc InitTileLayerPrimitives
-__9SpriteRef ClearSpriteContextWrapper
-__9SpriteRefUi InitSpriteContextWrapper
 __builtin_delete builtin_delete
 __main main_8008E6E0
 _vt.10SmallLayer g_EntityVtable_ResourceType3

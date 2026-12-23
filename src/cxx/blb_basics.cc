@@ -52,7 +52,7 @@ void World::Render() {
     for (DrawNode *l = drawing; l; l = l->next) l->item->Draw();
 }
 /* Something asks to be taken out: an Entity sends 0, others 1 or their shape. */
-s32 GameState::Event(u16 ev, s32 arg, Entity *from) {
+s32 World::Event(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_REMOVE) {
         removing = from;
         removingShape = (Drawable *)arg;
@@ -298,7 +298,7 @@ s32 World::TileAt(s16 px, s16 py) {
     }
     return 0;
 }
-u8 GameState::IsOffScreen(void *area) {
+u8 World::IsOffScreen(void *area) {
     Rect *box = (Rect *)area;
     u8 off = 0;
     if (box->r < camX - 16 || camX + SCREEN->w + 16 < box->l
@@ -323,7 +323,7 @@ void World::LoadStart() {
     spawnPoint.x = (u16)p.x * 16 + 8;
     spawnPoint.y = (u16)p.y * 16 + 15;
 }
-void GameState::SwitchMap(u16 layer, void *data, void *width) {
+void World::SwitchMap(u16 layer, void *data, void *width) {
     *(void **)data = level.SwitchMapTiles(layer);
     *(u16 *)width = level.SwitchMapWidth(layer);
 }

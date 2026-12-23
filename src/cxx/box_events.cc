@@ -4,7 +4,7 @@
 #include "player.hh"
 
 /* The first one touched answers. Mask 2 means the player alone. */
-s32 GameState::SendInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) {
+s32 World::SendInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         if (subject->Overlaps(a, b)) return subject->Send(ev, arg, from);
         return 0;
@@ -18,7 +18,7 @@ s32 GameState::SendInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *fr
     return 0;
 }
 /* Everything touched is told. */
-void GameState::SendToAllInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) {
+void World::SendToAllInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         if (subject->Overlaps(a, b)) subject->Send(ev, arg, from);
         return;
@@ -31,7 +31,7 @@ void GameState::SendToAllInBox(Point a, Point b, u16 mask, u16 ev, s32 arg, Enti
     }
 }
 /* The same for a point. Mask 2 means the player alone. */
-s32 GameState::SendAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) {
+s32 World::SendAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         if (subject->Contains(x, y)) return subject->Send(ev, arg, from);
         return 0;
@@ -44,7 +44,7 @@ s32 GameState::SendAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) {
     }
     return 0;
 }
-void GameState::SendToAllAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) {
+void World::SendToAllAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         if (subject->Contains(x, y)) subject->Send(ev, arg, from);
         return;
@@ -56,7 +56,7 @@ void GameState::SendToAllAt(s16 x, s16 y, u16 mask, u16 ev, s32 arg, Entity *fro
         if (hit) e->Send(ev, arg, from);
     }
 }
-u8 GameState::AnyInBox(Point a, Point b, u16 mask) {
+u8 World::AnyInBox(Point a, Point b, u16 mask) {
     if (mask == 2 && subject) {
         if (subject->Overlaps(a, b)) return 1;
     } else {

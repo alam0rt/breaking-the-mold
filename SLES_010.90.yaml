@@ -138,8 +138,8 @@
     - "menu"
   -
     - 10476
-    - "rodata"
-    - "level"
+    - ".rodata"
+    - "level_data"
   -
     - 10496
     - ".rodata"
@@ -287,11 +287,15 @@
   -
     - 436560
     - "c"
-    - "level"
+    - "level_data"
   -
-    - 438704
+    - 443136
     - "c"
-    - "blbacc"
+    - "sprite_lookup"
+  -
+    - 443324
+    - "c"
+    - "sprite_ref"
   -
     - 444344
     - "c"
@@ -429,7 +433,7 @@
     - ".data"
     - "sound"
   -
-    - 580136
+    - 580152
     - ".data"
     - "gamestate"
   -
@@ -524,7 +528,16 @@
     - "menu"
   -
     - 616536
-    - "sdata"
+    - ".sdata"
+    - "level_data"
+  -
+    - 616544
+    - ".sdata"
+    - "sprite_lookup"
+  -
+    - 616564
+    - ".sdata"
+    - "sound"
   -
     - 616588
     - ".sdata"

@@ -22,8 +22,7 @@ char endingMovie[] = "END2";
 
 /* How high the ground is at each pixel across a tile, for the kinds of tile that
    can be stood on: level ones, then the slopes from steep to gentle. */
-u8 slopes[][16] asm("D_8009D228") = {
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+u8 slopes[][16] asm("D_8009D238") = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 },
     { 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15 },
@@ -87,37 +86,37 @@ u8 slopes[][16] asm("D_8009D228") = {
 };
 /* What makes each type of object, by the number that the levels use. */
 MakeFn objectMakers[] asm("D_8009D5F8") = {
-    &World::MakeSkullmonkey, &World::MakePlatformA, &World::MakeGreenBullet, &World::MakeSkullmonkey,  /* 0 */
-    &World::MakeSkullmonkey, &World::MakePlatformB, &World::MakePlatformC, &World::MakeClayPickup,
-    &World::MakeCatchableBall, &World::MakeCheckpointFlag, &World::MakeFlyingMonkey, &World::MakeExtraLife,
-    &World::MakePushingPlatformA, 0, 0, 0,
-    0, &World::MakePushingPlatformB, &World::MakePushingPlatformC, &World::MakeClockPlatformA,
-    &World::MakeClockPlatformB, &World::MakeClockPlatformC, &World::MakeHaloPickup, &World::MakePhoenixHand,  /* 20 */
-    &World::MakeJumpMonkey, &World::MakePhartHead, &World::MakeStrongFlyer, &World::MakeRegrowingFlyer,
-    &World::MakeShrink, &World::MakeGrow, &World::MakeFireBall, &World::MakeFireVentA,
-    &World::MakeFireVentA, &World::MakeFireVentA, &World::MakeFireVentB, &World::MakeFireVentB,
-    &World::MakeFireVentB, &World::MakeSideBlast, &World::MakeSideBlast, &World::MakeSmallBird,
-    &World::MakeFlyingBird, &World::MakeHoleMonkey, &World::MakeSnoBlo, &World::MakeSnoBlo,  /* 40 */
-    &World::MakeSnoBlo, &World::MakeBubble, &World::MakeFireWall, &World::MakeHeadShooter,
-    &World::MakeHeadShooter, &World::MakePathPlatformA, &World::MakePathPlatformB, &World::MakePathPlatformC,
-    &World::MakeSmallBird, &World::MakeSnoBlo, &World::MakeSnoBlo, &World::MakeSnoBlo,
-    0, &World::MakeStepPlatformA, &World::MakeStepPlatformB, &World::MakeStepPlatformC,
-    &World::MakeSnoBlo, &World::MakeUniverseEnema, &World::MakePlatformD, &World::MakePlatformE,  /* 60 */
-    &World::MakePlatformF, &World::MakePasswordSign, &World::MakeHarmfulPlatformA, &World::MakeHarmfulPlatformB,
-    &World::MakeHarmfulPlatformC, &World::MakeIcon1970, &World::MakeSwirlyQ, &World::MakeMonkeyMage,
-    &World::MakeSuperWillie, 0, 0, &World::MakeYellowBird,
-    &World::MakeMine, 0, 0, &World::MakeDriftSource,
-    &World::MakeEnemySpawner, &World::MakeHamster, &World::MakePathHazard, &World::MakePresentBall,  /* 80 */
-    &World::MakeFlyingYnt, &World::MakeTeleporterIn, &World::MakeYntMonkey, &World::MakeYntMonkey,
-    &World::MakeYntMonkey, &World::MakeGridLine, &World::MakeSwitchedPlatformA, &World::MakeSwitchedPlatformB,
-    &World::MakeSwitchedPlatformC, &World::MakeTimedSwitch, &World::MakeDecoration, &World::MakeSoundSpot,
-    &World::MakeStrongYntFlyer, &World::MakeGridLine, &World::MakeGridLine, &World::MakePokeMonkey,
-    &World::MakeGlennYntis, &World::MakeShrineyGuard, &World::MakeJoeHeadJoe, &World::MakeKlogg,  /* 100 */
-    &World::MakeTeleporterIn, &World::MakeTeleporterIn, &World::MakeEatMonkey, &World::MakeEatMonkey,
-    &World::MakeEatMonkey, &World::MakeTimedMine, &World::MakeGridLine, &World::MakeGridLine,
-    &World::MakeHotMonkey, &World::MakeHotMonkey, &World::MakeHotMonkey, &World::MakeFastMonkey,
-    &World::MakeFastMonkey, &World::MakeFastMonkey, &World::MakeJumpMonkey, &World::MakeTextBox,
-    &World::MakeHoverRobot,  /* 120 */
+    (MakeFn)&GameState::MakeSkullmonkey, (MakeFn)&GameState::MakePlatformA, (MakeFn)&GameState::MakeGreenBullet, (MakeFn)&GameState::MakeSkullmonkey,  /* 0 */
+    (MakeFn)&GameState::MakeSkullmonkey, (MakeFn)&GameState::MakePlatformB, (MakeFn)&GameState::MakePlatformC, (MakeFn)&GameState::MakeClayPickup,
+    (MakeFn)&GameState::MakeCatchableBall, (MakeFn)&GameState::MakeCheckpointFlag, (MakeFn)&GameState::MakeFlyingMonkey, (MakeFn)&GameState::MakeExtraLife,
+    (MakeFn)&GameState::MakePushingPlatformA, 0, 0, 0,
+    0, (MakeFn)&GameState::MakePushingPlatformB, (MakeFn)&GameState::MakePushingPlatformC, (MakeFn)&GameState::MakeClockPlatformA,
+    (MakeFn)&GameState::MakeClockPlatformB, (MakeFn)&GameState::MakeClockPlatformC, (MakeFn)&GameState::MakeHaloPickup, (MakeFn)&GameState::MakePhoenixHand,  /* 20 */
+    (MakeFn)&GameState::MakeJumpMonkey, (MakeFn)&GameState::MakePhartHead, (MakeFn)&GameState::MakeStrongFlyer, (MakeFn)&GameState::MakeRegrowingFlyer,
+    (MakeFn)&GameState::MakeShrink, (MakeFn)&GameState::MakeGrow, (MakeFn)&GameState::MakeFireBall, (MakeFn)&GameState::MakeFireVentA,
+    (MakeFn)&GameState::MakeFireVentA, (MakeFn)&GameState::MakeFireVentA, (MakeFn)&GameState::MakeFireVentB, (MakeFn)&GameState::MakeFireVentB,
+    (MakeFn)&GameState::MakeFireVentB, (MakeFn)&GameState::MakeSideBlast, (MakeFn)&GameState::MakeSideBlast, (MakeFn)&GameState::MakeSmallBird,
+    (MakeFn)&GameState::MakeFlyingBird, (MakeFn)&GameState::MakeHoleMonkey, (MakeFn)&GameState::MakeSnoBlo, (MakeFn)&GameState::MakeSnoBlo,  /* 40 */
+    (MakeFn)&GameState::MakeSnoBlo, (MakeFn)&GameState::MakeBubble, (MakeFn)&GameState::MakeFireWall, (MakeFn)&GameState::MakeHeadShooter,
+    (MakeFn)&GameState::MakeHeadShooter, (MakeFn)&GameState::MakePathPlatformA, (MakeFn)&GameState::MakePathPlatformB, (MakeFn)&GameState::MakePathPlatformC,
+    (MakeFn)&GameState::MakeSmallBird, (MakeFn)&GameState::MakeSnoBlo, (MakeFn)&GameState::MakeSnoBlo, (MakeFn)&GameState::MakeSnoBlo,
+    0, (MakeFn)&GameState::MakeStepPlatformA, (MakeFn)&GameState::MakeStepPlatformB, (MakeFn)&GameState::MakeStepPlatformC,
+    (MakeFn)&GameState::MakeSnoBlo, (MakeFn)&GameState::MakeUniverseEnema, (MakeFn)&GameState::MakePlatformD, (MakeFn)&GameState::MakePlatformE,  /* 60 */
+    (MakeFn)&GameState::MakePlatformF, (MakeFn)&GameState::MakePasswordSign, (MakeFn)&GameState::MakeHarmfulPlatformA, (MakeFn)&GameState::MakeHarmfulPlatformB,
+    (MakeFn)&GameState::MakeHarmfulPlatformC, (MakeFn)&GameState::MakeIcon1970, (MakeFn)&GameState::MakeSwirlyQ, (MakeFn)&GameState::MakeMonkeyMage,
+    (MakeFn)&GameState::MakeSuperWillie, 0, 0, (MakeFn)&GameState::MakeYellowBird,
+    (MakeFn)&GameState::MakeMine, 0, 0, (MakeFn)&GameState::MakeDriftSource,
+    (MakeFn)&GameState::MakeEnemySpawner, (MakeFn)&GameState::MakeHamster, (MakeFn)&GameState::MakePathHazard, (MakeFn)&GameState::MakePresentBall,  /* 80 */
+    (MakeFn)&GameState::MakeFlyingYnt, (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeYntMonkey, (MakeFn)&GameState::MakeYntMonkey,
+    (MakeFn)&GameState::MakeYntMonkey, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeSwitchedPlatformA, (MakeFn)&GameState::MakeSwitchedPlatformB,
+    (MakeFn)&GameState::MakeSwitchedPlatformC, (MakeFn)&GameState::MakeTimedSwitch, (MakeFn)&GameState::MakeDecoration, (MakeFn)&GameState::MakeSoundSpot,
+    (MakeFn)&GameState::MakeStrongYntFlyer, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakePokeMonkey,
+    (MakeFn)&GameState::MakeGlennYntis, (MakeFn)&GameState::MakeShrineyGuard, (MakeFn)&GameState::MakeJoeHeadJoe, (MakeFn)&GameState::MakeKlogg,  /* 100 */
+    (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeTeleporterIn, (MakeFn)&GameState::MakeEatMonkey, (MakeFn)&GameState::MakeEatMonkey,
+    (MakeFn)&GameState::MakeEatMonkey, (MakeFn)&GameState::MakeTimedMine, (MakeFn)&GameState::MakeGridLine, (MakeFn)&GameState::MakeGridLine,
+    (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeHotMonkey, (MakeFn)&GameState::MakeFastMonkey,
+    (MakeFn)&GameState::MakeFastMonkey, (MakeFn)&GameState::MakeFastMonkey, (MakeFn)&GameState::MakeJumpMonkey, (MakeFn)&GameState::MakeTextBox,
+    (MakeFn)&GameState::MakeHoverRobot,  /* 120 */
 };
 /* The colours of the zones that tint whoever is inside them. */
 struct ZoneTint { u8 r, g, b; };
@@ -449,7 +448,7 @@ u8 GameState::LoadLevel(u8 stage) {
     tileCount = 0;
     tiles = 0;
     SetTick((TickFn)&GameState::Tick);
-    SetEvent((EventFn)&GameState::Event);
+    SetEvent((EventFn)&World::Event);
     ticking = 0;
     drawing = 0;
     solids = 0;
@@ -898,337 +897,337 @@ again:
     }
 }
 
-void World::MakeSkullmonkey(SpawnDef *s) {
+void GameState::MakeSkullmonkey(SpawnDef *s) {
     Walker *e = new Walker(s, skullmonkeySprites, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeYntMonkey(SpawnDef *s) {
+void GameState::MakeYntMonkey(SpawnDef *s) {
     Walker *e = new Walker(s, yntMonkeySprites, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeEatMonkey(SpawnDef *s) {
+void GameState::MakeEatMonkey(SpawnDef *s) {
     EatMonkey *e = new EatMonkey(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHotMonkey(SpawnDef *s) {
+void GameState::MakeHotMonkey(SpawnDef *s) {
     Walker *e = new Walker(s, skullmonkeySprites, 1, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeFastMonkey(SpawnDef *s) {
+void GameState::MakeFastMonkey(SpawnDef *s) {
     Walker *e = new Walker(s, fastMonkeySprites, 0, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeFlyingMonkey(SpawnDef *s) {
+void GameState::MakeFlyingMonkey(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, flyingMonkeySprites, 0, 0, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeStrongFlyer(SpawnDef *s) {
+void GameState::MakeStrongFlyer(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, strongFlyerSprites, 1, 0, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeRegrowingFlyer(SpawnDef *s) {
+void GameState::MakeRegrowingFlyer(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, regrowingFlyerSprites, 0, 1, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeMine(SpawnDef *s) {
+void GameState::MakeMine(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, mineSprites, 1, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeJumpMonkey(SpawnDef *s) {
+void GameState::MakeJumpMonkey(SpawnDef *s) {
     JumpMonkey *e = new JumpMonkey(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePokeMonkey(SpawnDef *s) {
+void GameState::MakePokeMonkey(SpawnDef *s) {
     PokeMonkey *e = new PokeMonkey(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeTimedMine(SpawnDef *s) {
+void GameState::MakeTimedMine(SpawnDef *s) {
     TimedMine *e = new TimedMine(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeFlyingYnt(SpawnDef *s) {
+void GameState::MakeFlyingYnt(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, flyingYntSprites, 0, 0, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeStrongYntFlyer(SpawnDef *s) {
+void GameState::MakeStrongYntFlyer(SpawnDef *s) {
     PathEnemy *e = new PathEnemy(s, strongYntFlyerSprites, 1, 0, 1);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHoverRobot(SpawnDef *s) {
+void GameState::MakeHoverRobot(SpawnDef *s) {
     HoverRobot *e = new HoverRobot(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePlatformA(SpawnDef *s) {
+void GameState::MakePlatformA(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_PLATFORM_BALL_A, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePlatformB(SpawnDef *s) {
+void GameState::MakePlatformB(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_PLATFORM_BALL_B, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePlatformC(SpawnDef *s) {
+void GameState::MakePlatformC(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_PLATFORM_BALL_C, 0, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePushingPlatformA(SpawnDef *s) {
+void GameState::MakePushingPlatformA(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_PLATFORM_VARIANT_D, 1, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePushingPlatformB(SpawnDef *s) {
+void GameState::MakePushingPlatformB(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_ENEMY_CLUSTER_A, 1, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePushingPlatformC(SpawnDef *s) {
+void GameState::MakePushingPlatformC(SpawnDef *s) {
     Platform *e = new Platform(s, SPR_ENEMY_CLUSTER_B, 1, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeClockPlatformA(SpawnDef *s) {
+void GameState::MakeClockPlatformA(SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_A, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeClockPlatformB(SpawnDef *s) {
+void GameState::MakeClockPlatformB(SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_B, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeClockPlatformC(SpawnDef *s) {
+void GameState::MakeClockPlatformC(SpawnDef *s) {
     ClockPlatform *e = new ClockPlatform(s, SPR_CLOCK_PLATFORM_C, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePathPlatformA(SpawnDef *s) {
+void GameState::MakePathPlatformA(SpawnDef *s) {
     PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_A, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePathPlatformB(SpawnDef *s) {
+void GameState::MakePathPlatformB(SpawnDef *s) {
     PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_B, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePathPlatformC(SpawnDef *s) {
+void GameState::MakePathPlatformC(SpawnDef *s) {
     PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_C, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeStepPlatformA(SpawnDef *s) {
+void GameState::MakeStepPlatformA(SpawnDef *s) {
     StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_A, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeStepPlatformB(SpawnDef *s) {
+void GameState::MakeStepPlatformB(SpawnDef *s) {
     StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_B, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeStepPlatformC(SpawnDef *s) {
+void GameState::MakeStepPlatformC(SpawnDef *s) {
     StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_C, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakePlatformD(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
-void World::MakePlatformE(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
-void World::MakePlatformF(SpawnDef *s) { Add(new Platform(s, SPR_PARTICLE_DECOR, 0, 0)); }
-void World::MakeHarmfulPlatformA(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
-void World::MakeHarmfulPlatformB(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
-void World::MakeHarmfulPlatformC(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
-void World::MakeSwitchedPlatformA(SpawnDef *s) {
+void GameState::MakePlatformD(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
+void GameState::MakePlatformE(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
+void GameState::MakePlatformF(SpawnDef *s) { Add(new Platform(s, SPR_PARTICLE_DECOR, 0, 0)); }
+void GameState::MakeHarmfulPlatformA(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
+void GameState::MakeHarmfulPlatformB(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
+void GameState::MakeHarmfulPlatformC(SpawnDef *s) { Add(new Platform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
+void GameState::MakeSwitchedPlatformA(SpawnDef *s) {
     SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_A, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeSwitchedPlatformB(SpawnDef *s) {
+void GameState::MakeSwitchedPlatformB(SpawnDef *s) {
     SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_B, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeSwitchedPlatformC(SpawnDef *s) {
+void GameState::MakeSwitchedPlatformC(SpawnDef *s) {
     SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_C, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeTimedSwitch(SpawnDef *s) {
+void GameState::MakeTimedSwitch(SpawnDef *s) {
     TimedSwitch *e = new TimedSwitch(s, SPR_BONUS_CLAYBALL, 0);
     Add(e);
     AddSolid(e);
 }
-void World::MakeGreenBullet(SpawnDef *s) {
+void GameState::MakeGreenBullet(SpawnDef *s) {
     GreenBullet *e = new GreenBullet(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHaloPickup(SpawnDef *s) {
+void GameState::MakeHaloPickup(SpawnDef *s) {
     HaloPickup *e = new HaloPickup(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeClayPickup(SpawnDef *s) {
+void GameState::MakeClayPickup(SpawnDef *s) {
     ClayPickup *e = new ClayPickup(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeExtraLife(SpawnDef *s) {
+void GameState::MakeExtraLife(SpawnDef *s) {
     ExtraLife *e = new ExtraLife(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeCheckpointFlag(SpawnDef *s) {
+void GameState::MakeCheckpointFlag(SpawnDef *s) {
     CheckpointFlag *e = new CheckpointFlag(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePhoenixHand(SpawnDef *s) {
+void GameState::MakePhoenixHand(SpawnDef *s) {
     PhoenixHand *e = new PhoenixHand(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePhartHead(SpawnDef *s) {
+void GameState::MakePhartHead(SpawnDef *s) {
     PhartHead *e = new PhartHead(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeShrink(SpawnDef *s) {
+void GameState::MakeShrink(SpawnDef *s) {
     Shrink *e = new Shrink(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeGrow(SpawnDef *s) {
+void GameState::MakeGrow(SpawnDef *s) {
     Grow *e = new Grow(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeUniverseEnema(SpawnDef *s) {
+void GameState::MakeUniverseEnema(SpawnDef *s) {
     UniverseEnema *e = new UniverseEnema(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeIcon1970(SpawnDef *s) {
+void GameState::MakeIcon1970(SpawnDef *s) {
     Icon1970 *e = new Icon1970(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeSwirlyQ(SpawnDef *s) {
+void GameState::MakeSwirlyQ(SpawnDef *s) {
     SwirlyQ *e = new SwirlyQ(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeSuperWillie(SpawnDef *s) {
+void GameState::MakeSuperWillie(SpawnDef *s) {
     SuperWillie *e = new SuperWillie(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeYellowBird(SpawnDef *s) {
+void GameState::MakeYellowBird(SpawnDef *s) {
     YellowBird *e = new YellowBird(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHamster(SpawnDef *s) {
+void GameState::MakeHamster(SpawnDef *s) {
     Hamster *e = new Hamster(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePresentBall(SpawnDef *s) {
+void GameState::MakePresentBall(SpawnDef *s) {
     PresentBall *e = new PresentBall(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeTextBox(SpawnDef *s) {
+void GameState::MakeTextBox(SpawnDef *s) {
     TextBox *e = new TextBox(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeFireBall(SpawnDef *s) { Add(new FireBall(s)); }
-void World::MakeFireVentA(SpawnDef *s) { Add(new FireVent(s, firePlatformSprites)); }
-void World::MakeFireVentB(SpawnDef *s) { Add(new FireVent(s, fireWallSprites)); }
-void World::MakeSideBlast(SpawnDef *s) { Add(new SideBlast(s, 0)); }
-void World::MakeFireWall(SpawnDef *s) { Add(new FireWall(s)); }
-void World::MakeSmallBird(SpawnDef *s) {
+void GameState::MakeFireBall(SpawnDef *s) { Add(new FireBall(s)); }
+void GameState::MakeFireVentA(SpawnDef *s) { Add(new FireVent(s, firePlatformSprites)); }
+void GameState::MakeFireVentB(SpawnDef *s) { Add(new FireVent(s, fireWallSprites)); }
+void GameState::MakeSideBlast(SpawnDef *s) { Add(new SideBlast(s, 0)); }
+void GameState::MakeFireWall(SpawnDef *s) { Add(new FireWall(s)); }
+void GameState::MakeSmallBird(SpawnDef *s) {
     SmallBird *e = new SmallBird(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeFlyingBird(SpawnDef *s) {
+void GameState::MakeFlyingBird(SpawnDef *s) {
     FlyingBird *e = new FlyingBird(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHoleMonkey(SpawnDef *s) {
+void GameState::MakeHoleMonkey(SpawnDef *s) {
     HoleMonkey *e = new HoleMonkey(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeSnoBlo(SpawnDef *s) {
+void GameState::MakeSnoBlo(SpawnDef *s) {
     SnoBlo *e = new SnoBlo(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeHeadShooter(SpawnDef *s) {
+void GameState::MakeHeadShooter(SpawnDef *s) {
     HeadShooter *e = new HeadShooter(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeEnemySpawner(SpawnDef *s) { AddTicking(new EnemySpawner(s)); }
-void World::MakeBubble(SpawnDef *s) {
+void GameState::MakeEnemySpawner(SpawnDef *s) { AddTicking(new EnemySpawner(s)); }
+void GameState::MakeBubble(SpawnDef *s) {
     Bubble *e = new Bubble(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakePasswordSign(SpawnDef *s) { Add(new PasswordSign(s)); }
-void World::MakeMonkeyMage(SpawnDef *s) {
+void GameState::MakePasswordSign(SpawnDef *s) { Add(new PasswordSign(s)); }
+void GameState::MakeMonkeyMage(SpawnDef *s) {
     MonkeyMage *e = new MonkeyMage(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeGlennYntis(SpawnDef *s) {
+void GameState::MakeGlennYntis(SpawnDef *s) {
     GlennYntis *e = new GlennYntis(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeShrineyGuard(SpawnDef *s) {
+void GameState::MakeShrineyGuard(SpawnDef *s) {
     ShrineyGuard *e = new ShrineyGuard(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeJoeHeadJoe(SpawnDef *s) {
+void GameState::MakeJoeHeadJoe(SpawnDef *s) {
     JoeHeadJoe *e = new JoeHeadJoe(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeKlogg(SpawnDef *s) {
+void GameState::MakeKlogg(SpawnDef *s) {
     Klogg *e = new Klogg(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeDriftSource(SpawnDef *s) { AddTicking(new DriftSource(s)); }
-void World::MakePathHazard(SpawnDef *s) {
+void GameState::MakeDriftSource(SpawnDef *s) { AddTicking(new DriftSource(s)); }
+void GameState::MakePathHazard(SpawnDef *s) {
     PathHazard *e = new PathHazard(s);
     Add(e);
     AddSolid(e);
 }
-void World::MakeTeleporterIn(SpawnDef *s) { Add(new TeleporterIn(s)); }
-void World::MakeGridLine(SpawnDef *s) {
+void GameState::MakeTeleporterIn(SpawnDef *s) { Add(new TeleporterIn(s)); }
+void GameState::MakeGridLine(SpawnDef *s) {
     s32 length = 1200;
     u8 vertical = 0;
     s32 parallax = 0x10000;
@@ -1245,12 +1244,12 @@ void World::MakeGridLine(SpawnDef *s) {
     }
     Add(new GridLine(s, length, vertical, parallax));
 }
-void World::MakeDecoration(SpawnDef *s) {
+void GameState::MakeDecoration(SpawnDef *s) {
     if (s->group < 181 || s->group > 220) s->group = 181;
     Add(new Decoration(s));
 }
-void World::MakeSoundSpot(SpawnDef *s) { AddTicking(new SoundSpot(s)); }
-void World::MakeCatchableBall(SpawnDef *s) { }
+void GameState::MakeSoundSpot(SpawnDef *s) { AddTicking(new SoundSpot(s)); }
+void GameState::MakeCatchableBall(SpawnDef *s) { }
 
 void GameState::RenumberObjects() {
     DefNode *n = defs;
@@ -1398,12 +1397,12 @@ void GameState::RenumberObjects() {
     } while (n);
 }
 
-void World::LoadSprites() {
+void GameState::LoadSprites() {
     LoadSpriteHashArrayToVRAM(textures, everyLevelSprites);
     if (level.Flags() & LEVEL_GLIDE) LoadSpriteFramesToVRAM(textures, SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
-u8 World::SlopeHeight(u32 tile, u32 x) { return slopes[tile & 0xFF][x & 15]; }
+u8 GameState::SlopeHeight(u32 tile, u32 x) { return slopes[(tile & 0xFF) - 1][x & 15]; }
 void GameState::SetPad(Pad *pad) {
     this->pad = pad;
     if (subject) {
@@ -1477,7 +1476,7 @@ static inline u8 IsPlatformLevel(LevelData *level) {
     return !(level->Flags() & LEVEL_FINN) && !(level->Flags() & LEVEL_MENU) && !(level->Flags() & LEVEL_RESULTS)
         && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);
 }
-s32 World::IsPlatformLevel() {
+s32 GameState::IsPlatformLevel() {
     LevelData *level = &this->level;
     return !(level->Flags() & LEVEL_FINN) && !(level->Flags() & LEVEL_MENU) && !(level->Flags() & LEVEL_RESULTS)
         && !(level->Flags() & LEVEL_RUNN) && !(level->Flags() & LEVEL_SOAR) && !(level->Flags() & LEVEL_GLIDE);

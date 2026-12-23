@@ -1,13 +1,16 @@
 /*
- * What GAME.BLB says: the levels, movies and loading screens in its header,
- * and the assets of the stage being played. Below that, the sprites: finding
- * one by its number, and unpacking its frames.
- *
- * @symbol __9SpriteRef   ClearSpriteContextWrapper
- * @symbol __9SpriteRefUi InitSpriteContextWrapper
- * @switch GetCurrentModeReservedData jtbl_800120EC
+ * What GAME.BLB says. Its header has the playing order (levels, films and
+ * loading screens), and each level has a list of assets for each stage.
  */
-#include "game.hh"
+#include "level_data.hh"
+
+extern "C" s32 strcmp(const char *a, const char *b);
+char lastCredits[] = "CRD2";
+#ifdef TARGET_PC
+#define lastCreditsCell lastCredits
+#else
+extern char lastCreditsCell[];                /* lastCredits, by its full address */
+#endif
 
 /* Most assets hold several things, and start with a list of them. */
 struct Contents {
@@ -15,15 +18,180 @@ struct Contents {
     struct Item { u32 number, size, offset; } items[1];
     u8 *Get(u32 n) { return (u8 *)this + items[n].offset; }
 };
-/* A sprite file has a list of its animations, then their frames. */
-struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
-struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
 extern "C" void *memcpy(void *to, const void *from, u32 size);
-extern "C" u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
-extern "C" void *LookupSpriteById(u32 id);
-extern "C" u8 *commonSprites asm("D_800A6060") = 0;
-extern "C" LevelData *levelSprites asm("D_800A6064") = 0;
+struct Asset { u32 type, size, offset; };
+struct AssetList { u16 count, p02; Asset assets[1]; };
 
+LevelData::LevelData() { }
+LevelData::LevelData(Header *h, void *fn) {
+    header = h;
+    read = (ReadFn)fn;
+    step = 0xFF;
+    Clear();
+}
+LevelData::~LevelData() { }
+void LevelData::Init(Header *h, ReadFn fn) {
+    header = h;
+    read = fn;
+    step = 0xFF;
+    Clear();
+}
+void LevelData::Clear() {
+    ClearLevel();
+    ClearStage();
+}
+void LevelData::ClearLevel() {
+    primary = 0;
+    secondary = 0;
+    sprites = 0;
+    sounds = 0;
+    soundsSize = 0;
+    palette = 0;
+}
+void LevelData::ClearStage() {
+    stage = 0;
+    tileHeader = 0;
+    texturePages = 0;
+    palettes = 0;
+    paletteAnims = 0;
+    tilemaps = 0;
+    layers = 0;
+    tileKinds = 0;
+    tilePixels = 0;
+    tilePalettes = 0;
+    tileFlags = 0;
+    movingTiles = 0;
+    objects = 0;
+    zones = 0;
+    paths = 0;
+    switchMaps = 0;
+    stageSprites = 0;
+    stageSpritesSize = 0;
+    stageSounds = 0;
+    stageSoundsSize = 0;
+    stagePalette = 0;
+    demo = 0;
+    demoSize = 0;
+}
+/* Moves to the next step and says what it is. The last credits stay on. */
+u8 LevelData::Advance() {
+    if (header->stepKind[step] == STEP_CREDITS) {
+        if (strcmp(header->credits[header->stepArg[step]].name, lastCreditsCell) == 0) return STEP_END;
+    }
+    step++;
+    u8 kind;
+    if (step < header->stepCount) kind = header->stepKind[step];
+    else kind = STEP_END;
+    return kind;
+}
+/* The step before the skip-th one of a kind. */
+void LevelData::SeekKind(u8 kind, u8 skip) {
+    for (u8 i = 1; i < header->stepCount; i++) {
+        if (header->stepKind[i] == kind) {
+            if (!skip) {
+                step = i - 1;
+                return;
+            }
+            skip--;
+        }
+    }
+}
+/* The step before a level, or before the movie that introduces it. */
+void LevelData::SeekLevel(u8 level, u8 oneBack, u8 withMovie) {
+    for (s16 i = 0; i < header->stepCount; i++) {
+        if (header->stepKind[i] == STEP_LEVEL && header->levels[header->stepArg[i]].index == level) {
+            step = i - 1;
+            if (withMovie) {
+                for (i--; i >= 0; i--) {
+                    if (header->stepKind[i] == STEP_MOVIE) {
+                        step = i - 1;
+                        return;
+                    }
+                    if (header->stepKind[i] == STEP_LEVEL) break;
+                }
+            }
+            if (oneBack) step--;
+            return;
+        }
+    }
+}
+/* The step before a movie. */
+void LevelData::SeekMovie(const char *id) {
+    for (u8 i = 0; i < header->stepCount; i++) {
+        if (header->stepKind[i] == STEP_MOVIE && strcmp(header->movies[header->stepArg[i]].id, id) == 0) {
+            step = i - 1;
+            return;
+        }
+    }
+}
+void LevelData::SeekLast() { step = header->stepCount - 2; }
+u8 LevelData::NextKind() {
+    if (step >= header->stepCount - 1) return STEP_END;
+    return header->stepKind[step + 1];
+}
+u32 LevelData::LevelSize() {
+    if (header->stepKind[step] < STEP_LEVEL) return 0;
+    if (header->stepKind[step] != STEP_LEVEL) return 500 * 1024;
+    return header->levels[header->stepArg[step]].bufferSize;
+}
+u8 LevelData::LoadLevel(void *to) {
+    Header *h = header;
+    s32 step = this->step;
+    primary = 0; secondary = 0; sprites = 0; sounds = 0; soundsSize = 0; palette = 0;
+    stage = 0; tileHeader = 0; texturePages = 0; palettes = 0; paletteAnims = 0; tilemaps = 0; layers = 0; tileKinds = 0;
+    tilePixels = 0; tilePalettes = 0; tileFlags = 0; movingTiles = 0; objects = 0; zones = 0; paths = 0; switchMaps = 0;
+    stageSprites = 0; stageSpritesSize = 0; stageSounds = 0; stageSoundsSize = 0; stagePalette = 0; demo = 0; demoSize = 0;
+    u8 kind = h->stepKind[step];
+    if (kind > STEP_CREDITS) {
+        u16 sector = 0, sectors = 0;
+        u8 slot = h->stepArg[step];
+        switch (kind) {
+        case STEP_LEVEL:
+            sector = h->levels[slot].sector;
+            sectors = h->levels[slot].sectors;
+            break;
+        case STEP_AGAIN:
+            sector = h->bonus[slot].sector;
+            sectors = h->bonus[slot].sectors;
+            break;
+        }
+        if (!read(sector, sectors, to)) return 0;
+        primary = (AssetList *)to;
+        if (header->stepKind[this->step] == STEP_LEVEL) secondary = (u8 *)to + header->levels[slot].secondOffset;
+        else secondary = 0;
+        AssetList *list = primary;
+        for (u16 i = 0; i < list->count; i++) {
+            u8 *data = (u8 *)primary + list->assets[i].offset;
+            u32 size = list->assets[i].size;
+            switch (list->assets[i].type) {
+            case 600: sprites = data; break;
+            case 601: sounds = data; soundsSize = size; break;
+            case 602: palette = data; break;
+            }
+        }
+        if (header->stepKind[this->step] != STEP_LEVEL) LoadStage(1, 1);
+        return 1;
+    }
+    return 0;
+}
+u8 LevelData::LoadByIndex(void *to, u8 level) {
+    for (u8 i = 0; i < header->stepCount; i++) {
+        if (header->stepKind[i] >= STEP_LEVEL && header->stepArg[i] == level) {
+            step = i;
+            break;
+        }
+    }
+    return LoadLevel(to);
+}
+u8 LevelData::LoadByNumber(void *to, u8 level) {
+    for (u8 i = 0; i < header->stepCount; i++) {
+        if (header->stepKind[i] >= STEP_LEVEL && header->levels[header->stepArg[i]].index == level) {
+            step = i;
+            break;
+        }
+    }
+    return LoadLevel(to);
+}
 u8 LevelData::LevelCount() { return header->levelCount; }
 u8 LevelData::LevelNumber(u8 n) { return header->levels[n].index; }
 char *LevelData::LevelId(u8 n) { return header->levels[n].id; }
@@ -292,6 +460,21 @@ u16 LevelData::SpriteCount() {
     if (stageSprites) n += ((Contents *)stageSprites)->count;
     return (u16)n;
 }
+void *LevelData::FindSprite(u32 id) {
+    if (sprites) {
+        Contents *c = (Contents *)sprites;
+        for (u16 i = 0; i < c->count; i++) {
+            if (c->items[i].number == id) return (u8 *)sprites + c->items[i].offset;
+        }
+    }
+    if (stageSprites) {
+        Contents *c = (Contents *)stageSprites;
+        for (u16 i = 0; i < c->count; i++) {
+            if (c->items[i].number == id) return (u8 *)stageSprites + c->items[i].offset;
+        }
+    }
+    return 0;
+}
 u32 LevelData::SoundsSize() {
     if (tileHeader) return stageSoundsSize;
     return soundsSize;
@@ -311,124 +494,5 @@ u8 *LevelData::Demo() {
 }
 u32 LevelData::DemoSize() {
     if (demoSize) return demoSize - 16;
-    return 0;
-}
-extern "C" void SetSpriteTables(u8 *common, LevelData *level) {
-    commonSprites = common;
-    levelSprites = level;
-}
-SpriteRef::SpriteRef() { SpriteRef::Clear(); }
-SpriteRef::SpriteRef(u32 id) { Load(id); }
-void SpriteRef::Clear() {
-    frames = 0;
-    palette = 0;
-    pixels = 0;
-    size.x = 0;
-    size.y = 0;
-    count = 0;
-    blend = 0;
-    found = 0;
-}
-s32 SpriteRef::Load(u32 id) {
-    Clear();
-    u8 *file = (u8 *)LookupSpriteById(id);
-    SpriteFile *f;
-    Animation *list, *a;
-    u32 i, n;
-    if (!file) goto missing;
-    f = (SpriteFile *)file;
-    list = (Animation *)(file + 12);
-    for (i = 0; i < f->count; i++) if (list[i].id == id) break;
-    if (i >= f->count) goto missing;
-    a = (Animation *)(i * sizeof(Animation) + (u32)list);
-    count = a->frames;
-    frames = (Frame *)(file + f->frames + a->firstFrame);
-    pixels = file + f->pixels;
-    blend = a->flags;
-    if (f->palette) palette = file + f->palette;
-    /* As big as its biggest frame. */
-    for (n = 0; ; n++) {
-        Rect box;
-        if (n >= count) goto measured;
-        box = frames[n].box;
-        if (size.x < box.r) size.x = box.r;
-        if (size.y < box.b) size.y = box.b;
-    }
-measured:
-    found = 1;
-    return 1;
-missing:
-    return 0;
-}
-void SpriteRef::Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
-    if (found) {
-        Unpacker *u = (Unpacker *)AllocateFromHeap(g_pBlbHeapBase, sizeof(Unpacker), 1, 0);
-        StartUnpacking(u, frame, to, stride, flipX, flipY);
-        Unpack(u, 0xFFFF);
-        FreeFromHeap(g_pBlbHeapBase, u, 0, 0);
-    }
-}
-void SpriteRef::StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) {
-    if (found) {
-        u16 width = frames[frame].box.r;
-        u16 height = frames[frame].box.b;
-        u->run = (u16 *)(pixels + frames[frame].pixels);
-        u->runs = *u->run;
-        u->run++;
-        u->pixels = (u8 *)(u->run + u->runs);
-        u->stride = (u16)stride;
-        u->to = to;
-        u->flipX = flipX;
-        if (flipY) {
-            u->stride = -u->stride;
-            u->to += stride * (height - 1);
-        }
-        if (flipX) u->to += width - 1;
-    }
-}
-u8 SpriteRef::Unpack(Unpacker *u, u16 rows) {
-    if (!found) return 1;
-    return DecodeRLESpriteCore(0, u, rows);
-}
-/* These two come before their callers in the original, which did not copy them
- * into those; this compiler would. */
-static inline void *FindCommon(u8 *b, u32 id) {
-    u32 *ids = (u32 *)(b + 16);
-    u32 *items = (u32 *)(b + (*(u32 *)(b + 12) * 4 + 16)); /* five words each */
-    u32 i;
-    for (i = 0; ; i++) {
-        if (i >= *(u32 *)(b + 12)) goto none;
-        if (ids[i] == id) return b + items[i * 5 + 2];
-    }
-none:
-    return 0;
-}
-extern "C" void *LookupSpriteById(u32 id) {
-    if (levelSprites) {
-        void *found = levelSprites->FindSprite(id);
-        if (found) return found;
-    }
-    if (!commonSprites) return 0;
-    return FindCommon(commonSprites, id);
-}
-/* The level's own sprites, then the stage's. A list with the number of things
- * in it is searched by both. */
-struct Row { u32 before, number, size, offset; };
-#define SEARCH(list) \
-    if (list) { \
-        Contents *c = (Contents *)(list); \
-        u16 i = 0; \
-        if (c->count) { \
-            u32 count = c->count; \
-            do { \
-                Row *item = (Row *)((u32 *)c + i * 3); \
-                if (item->number == id) return (u8 *)(list) + item->offset; \
-                i++; \
-            } while (i < count); \
-        } \
-    }
-void *LevelData::FindSprite(u32 id) {
-    SEARCH(sprites)
-    SEARCH(stageSprites)
     return 0;
 }

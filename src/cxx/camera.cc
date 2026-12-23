@@ -31,7 +31,7 @@ SPEED_CURVE(Slow, slowSpeeds)
 SPEED_CURVE(Falling, fallingSpeeds)
 SPEED_CURVE(Moving, movingSpeeds)
 
-void GameState::MoveCamera() {
+void World::MoveCamera() {
     if (!player || camFrozen) return;
     s16 ahead = lookAhead;
     if (player->flipX == 1) ahead = -ahead;
@@ -126,7 +126,7 @@ void GameState::MoveCamera() {
 }
 
 /* Put the camera straight on the player, with an offset. */
-void GameState::PlaceCamera(s16 dx, s16 dy) {
+void World::PlaceCamera(s16 dx, s16 dy) {
     if (camFrozen) return;
     s16 ahead = lookAhead;
     if (player->flipX == 1) ahead = -ahead;
@@ -152,6 +152,6 @@ void GameState::PlaceCamera(s16 dx, s16 dy) {
 }
 
 /* The curves as GameState methods; nothing calls these copies. */
-s32 GameState::SlowSpeed(s16 distance) { return SlowSigned(distance); }
-s32 GameState::FallSpeed(s16 distance) { return FallingSigned(distance); }
-s32 GameState::MoveSpeed(s16 distance) { return MovingSigned(distance); }
+s32 World::SlowSpeed(s16 distance) { return SlowSigned(distance); }
+s32 World::FallSpeed(s16 distance) { return FallingSigned(distance); }
+s32 World::MoveSpeed(s16 distance) { return MovingSigned(distance); }

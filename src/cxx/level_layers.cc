@@ -11,7 +11,7 @@
 /* The most 16-pixel tiles that can be on screen at once. */
 #define ON_SCREEN (((SCREEN->h >> 4) + 1) * 21)
 
-void GameState::MakeLayers() {
+void World::MakeLayers() {
     u8 rowsOnScreen = SCREEN->h >> 4;
     Point size = level.MapSize();
     levelRight = size.x << 4;

@@ -7,8 +7,8 @@
 #include "layers.hh"
 #include "effects.hh"
 struct TexturePlace { u8 u, v; };
-/* Functions of GameState that this file has inline. */
-static inline void AddTicker(GameState *const game, EntityBase *e) {
+/* Functions of World that this file has inline. */
+static inline void AddTicker(World *const game, EntityBase *e) {
     if (!game->ticking) {
         TickNode *made = new TickNode;
         game->ticking = made;
@@ -42,21 +42,21 @@ static inline void AddTicker(GameState *const game, EntityBase *e) {
     }
 }
 
-void GameState::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
+void World::SendToSubject(u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         subject->Send(ev, arg, from);
         return;
     }
     for (SolidNode *n = solids; n; n = n->next) n->item->Send(ev, arg, from);
 }
-void GameState::SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) {
+void World::SendToAll(u16 mask, u16 ev, s32 arg, Entity *from) {
     if (mask == 2 && subject) {
         subject->Send(ev, arg, from);
         return;
     }
     for (TickNode *n = ticking; n; n = n->next) n->item->Send(ev, arg, from);
 }
-u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
+u8 World::AnyAt(s16 x, s16 y, u16 mask) {
     if (mask == 2 && subject) {
         if (subject->Contains(x, y)) return 1;
     } else {
@@ -69,7 +69,7 @@ u8 GameState::AnyAt(s16 x, s16 y, u16 mask) {
     }
     return 0;
 }
-void GameState::TickAll() {
+void World::TickAll() {
     TickNode *n = ticking;
     u8 moved = 0;
     while (n) {
@@ -86,7 +86,7 @@ void GameState::TickAll() {
     if (shake) shake--;
     frame++;
 }
-void GameState::ForgetDead() {
+void World::ForgetDead() {
     DefNode *before = 0;
     DefNode *n = defs;
     while (n) {
@@ -104,7 +104,7 @@ void GameState::ForgetDead() {
         }
     }
 }
-void GameState::LoadObjects() {
+void World::LoadObjects() {
     if (defs) {
         do {
         DefNode *n = defs;
@@ -127,7 +127,7 @@ void GameState::LoadObjects() {
         }
     }
 }
-void GameState::AddPalettes() {
+void World::AddPalettes() {
     PaletteMotion *motion = level.PaletteAnims();
     if (motion) {
         for (s16 i = 0; i < paletteCount; i++) {
@@ -136,7 +136,7 @@ void GameState::AddPalettes() {
         }
     }
 }
-void GameState::LoadTileKinds() {
+void World::LoadTileKinds() {
     if (level.HasTileKinds()) {
         Point at = level.TileKindsAt();
         Point size = level.TileKindsSize();
@@ -148,7 +148,7 @@ void GameState::LoadTileKinds() {
         SetAttributes(level.TileKinds(), r);
     } else attributes = 0;
 }
-u8 GameState::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
+u8 World::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
     Zone *z = zones;
     for (u16 i = 0; i < zoneCount; z++, i++) {
         if (x >= z->area.l && x < z->area.r && y >= z->area.t && y < z->area.b) {
@@ -162,7 +162,7 @@ u8 GameState::FindZone(s16 x, s16 y, u32 *kind, s32 *arg) {
 
 /* Each animated tile gets its picture from one hidden sprite. */
 static inline void GetUV(SpriteContext *c, u8 *u, u8 *v) { *u = c->texU; *v = c->texV; }
-void GameState::MakeMovingTiles() {
+void World::MakeMovingTiles() {
     Entity *maker = 0;
     SpriteContext *c = 0;
     u8 across;

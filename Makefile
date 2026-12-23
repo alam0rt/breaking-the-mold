@@ -198,7 +198,7 @@ BIN_SRCS := $(shell find assets -name '*.bin' 2>/dev/null)
 # Object files - paths must match what splat generates in the linker script
 # splat outputs: build/asm/file.o (build_path + source path with .s -> .o)
 # Files that are C++ from end to end; they have no .c file.
-CXX_UNITS := glide soar runn finn platforms objects shots hud pickups effects enemies bosses clayball menu player pad gamestate main
+CXX_UNITS := glide soar runn finn platforms objects shots hud pickups effects enemies bosses clayball menu player pad gamestate main sprite_ref level_data sprite_lookup sound
 CXX_OBJS := $(addprefix $(BUILD_DIR)/src/,$(addsuffix .o,$(CXX_UNITS)))
 C_OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o)
 S_OBJS := $(S_SRCS:%.s=$(BUILD_DIR)/%.o)

@@ -1,18 +1,18 @@
 /*
  * Setting up the game state and reading the directory of the BLB file.
  */
-#include "game.hh"
+#include "world.hh"
 #include "screen.hh"
-extern "C" GameState *g_pGameState = 0;
+World *g_pWorld = 0;
 extern u32 magicCopy asm("D_801FC400");
 extern "C" void InitSPUDefaults();
 extern "C" u8 CdBLB_ReadSectors(u16 sector, u16 count, void *to);
 extern "C" u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
 extern "C" void InitLevelDataContext(LevelData *level, void *header, u8 (*read)(u32, u32));
 extern "C" void SetSpriteTables(void *a, LevelData *level);
-void GameState::LoadHeader() {
+void World::LoadHeader() {
     InitSPUDefaults();
-    g_pGameState = this;
+    g_pWorld = this;
     paletteCount = 0;
     newBackground = 0;
     worldScale = 0x10000;

@@ -133,7 +133,7 @@ local bss(start, kind, vram) = {
         subsegment('25B4', '.rodata', 'runn'),
         subsegment('2614', '.rodata', 'finn'),
         subsegment('2654', '.rodata', 'menu'),
-        rodata('28EC', 'level'),
+        subsegment('28EC', '.rodata', 'level_data'),
         subsegment('2900', '.rodata', 'gamestate'),
         subsegment('2F58', '.rodata', 'main'),
         rodata('2F78', 'libs/libcd'),
@@ -175,8 +175,9 @@ local bss(start, kind, vram) = {
         c('63B38', 'runn'),           // 0x80073338 Runn                                         [T]
         c('64900', 'finn'),           // 0x80074100 Finn                                         [T]
         c('65798', 'menu'),                              // 0x80074F98 cursor/buttons/options/level-select [T]
-        c('6A950', 'level'),                             // 0x8007A150 level-data ctx + playback sequence  [T]
-        c('6B1B0', 'blbacc'),                          // 0x8007A9B0 BLB/level/tile/sprite TOC getters
+        c('6A950', 'level_data'),      // 0x8007A150 what GAME.BLB says
+        c('6C300', 'sprite_lookup'),   // 0x8007BB00 finding a sprite by its number
+        c('6C3BC', 'sprite_ref'),      // 0x8007BBBC one sprite, and unpacking it
         c('6C7B8', 'sound'),                             // 0x8007BFB8 SPU upload, SFX, voice, CD audio
         c('6D4FC', 'gamestate'),                         // 0x8007CCFC level start, loading, object types, cheats
         c('730B0', 'main'),                       // 0x800828B0 main(), debug menu                  [T]
@@ -223,7 +224,7 @@ local bss(start, kind, vram) = {
         dotdata('8D2EC', 'finn'),      // 0x8009CAEC (20B: sprite list)
         dotdata('8D300', 'menu'), // 0x8009CB00
         dotdata('8D418', 'sound'),     // 0x8009CC18 (1552B: sound bank/voice tables grouped, D_8009CC2F..D_8009D224 aliased) -> build/src/sound.o(.data)
-        dotdata('8DA28', 'gamestate'), // 0x8009D228
+        dotdata('8DA38', 'gamestate'), // 0x8009D238
         dotdata('8E440', 'main'),      // 0x8009DC40
         data('8E680', 'data'),         // 0x8009DE80 libcd tables (asm)
         dotdata('8E9C4', 'libs/libcd'), // 0x8009E1C4 (28B: libcd table) -> build/src/libs/libcd.o(.data)
@@ -260,7 +261,9 @@ local bss(start, kind, vram) = {
         dotsdata('967F4', 'runn'),     // 0x800A5FF4
         dotsdata('96814', 'finn'),     // 0x800A6014
         dotsdata('9683C', 'menu'),     // 0x800A603C
-        data('96858', 'sdata'),        // 0x800A6058 level, blbacc and sound
+        dotsdata('96858', 'level_data'),    // 0x800A6058
+        dotsdata('96860', 'sprite_lookup'), // 0x800A6060
+        dotsdata('96874', 'sound'),    // 0x800A6074
         dotsdata('9688C', 'gamestate'), // 0x800A608C
         dotsdata('968A8', 'main'),     // 0x800A60A8
 

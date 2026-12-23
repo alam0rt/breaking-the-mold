@@ -7,7 +7,7 @@
 struct Corner : Point { s32 X() { return x; } s32 Y() { return y; } };
 extern "C" void LoadImage(VramRect *r, void *p);
 
-void GameState::LoadTiles() {
+void World::LoadTiles() {
     tileCount = level.TileCount() + 1;
     tiles = (TileInfo *)AllocateFromHeap(g_pBlbHeapBase, 8, tileCount, 0);
     paletteCount = level.PaletteCount();
