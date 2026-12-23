@@ -1,23 +1,19 @@
 /*
- * What comes out of a box: a clayball, or whatever its spawn entry names.
+ * What comes out of a present ball: five clayballs, or whatever its spawn record names.
  *
- * @symbol __9LooseClayss InitEntityType0x3DE
+ * @symbol __8FiveClayss InitEntityType0x3DE
  */
 #include "game.hh"
+#include "pickup.hh"
 extern "C" {
 extern u8 D_8009B1F8[];
 void AddToEntityDefList(GameState *gs, SpawnDef *d);
 }
-struct LooseClay : Entity { u8 p100[0x20]; LooseClay(s16 px, s16 py); };
-struct ItemBox : Entity {
-    SpawnDef *spawn;                        /* 100 */
-    void Open() asm("SpawnEntityOrTriggerZone");
-};
-void ItemBox::Open() {
+void PresentBall::Open() {
     spawn->flags |= 2;
     s16 wx = ToWorldX(x);
     s16 wy = ToWorldY(y);
-    if (spawn->group == 0) AddEntityToSortedRenderList(g_pGameState, new LooseClay(wx, wy));
+    if (spawn->group == 0) AddEntityToSortedRenderList(g_pGameState, new FiveClay(wx, wy));
     else {
         SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);
         d->x = wx + 0x10;

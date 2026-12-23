@@ -4,11 +4,8 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct Portal : Entity {
-    u8 p100[8]; Entity *glow;               /* 108 */
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TeleporterPortalEventHandler");
-};
-s32 Portal::OnEvent(u16 ev, s32 arg, Entity *from) {
+#include "object.hh"
+s32 TeleporterOut::OnBurstEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
     case EV_ANIM_END:
         if (glow) {

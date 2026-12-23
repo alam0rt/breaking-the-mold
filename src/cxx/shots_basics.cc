@@ -241,11 +241,4 @@ PlainShot::~PlainShot() { }
 extern "C" void NopStub_8005571c(void) { }
 extern "C" void NopStub_80055724(void) { }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"

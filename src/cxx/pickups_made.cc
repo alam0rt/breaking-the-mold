@@ -1,23 +1,23 @@
 /*
  * Pickups: the things that can follow a path until the player touches them.
  *
- * @symbol __6EntityUisssUc           InitEntitySprite
- * @symbol __6EntityPUisss            InitEntityWithSprite
- * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol _vt.6Pickup                D_80010870
- * @symbol __10ClayPickupP8SpawnDef   InitClayballWithRandomColor
- * @symbol _vt.10ClayPickup           D_800107F0
- * @symbol __10HaloPickupP8SpawnDef   InitDecorEntityWithHUDIcon
- * @symbol _vt.10HaloPickup           D_80010830
- * @symbol __9TouchDecoP8SpawnDef     InitInteractiveDecorEntity
- * @symbol _vt.9TouchDeco             D_80010670
- * @symbol __11EnemaPickupP8SpawnDef  InitUniverseEnemaCollectible
- * @symbol _vt.11EnemaPickup          D_80010750
- * @symbol __10BurstDecorss           InitEntityType0x3DE
- * @symbol _vt.10BurstDecor           D_80010650
- * @symbol __4Stari                   InitHUDIconEntity
- * @symbol __13HamsterShieldUc        InitHamsterShieldEntity
- * @symbol __5SparkP6Entity           InitPlayerSparkParticle
+ * @symbol __6EntityUisssUc            InitEntitySprite
+ * @symbol __6EntityPUisss             InitEntityWithSprite
+ * @symbol __8ParticleUiG5PointUcisUc  InitParticleEntity
+ * @symbol _vt.6Pickup                 D_80010870
+ * @symbol __10ClayPickupP8SpawnDef    InitClayballWithRandomColor
+ * @symbol _vt.10ClayPickup            D_800107F0
+ * @symbol __10HaloPickupP8SpawnDef    InitDecorEntityWithHUDIcon
+ * @symbol _vt.10HaloPickup            D_80010830
+ * @symbol __11PresentBallP8SpawnDef   InitInteractiveDecorEntity
+ * @symbol _vt.11PresentBall           D_80010670
+ * @symbol __13UniverseEnemaP8SpawnDef InitUniverseEnemaCollectible
+ * @symbol _vt.13UniverseEnema         D_80010750
+ * @symbol __8FiveClayss               InitEntityType0x3DE
+ * @symbol _vt.8FiveClay               D_80010650
+ * @symbol __4Stari                    InitHUDIconEntity
+ * @symbol __13HamsterShieldUc         InitHamsterShieldEntity
+ * @symbol __5SparkP6Entity            InitPlayerSparkParticle
  * @const DecorStartWithRandomTimer      D_800A59D0
  */
 #include "game.hh"
@@ -25,6 +25,7 @@
 #include "events.hh"
 #include "effects.hh"
 #include "shot.hh"
+#include "pickup.hh"
 extern "C" {
 extern u32 D_8009B234[];
 extern Point D_8009B240[];
@@ -38,41 +39,14 @@ void UpdateEntityRender(Entity *e);
 static inline s32 CamY() { return g_pGameState->camY; }
 struct Rgb { u8 r, g, b; };
 static inline s32 Low(s32 v) { return v - 24; }
-static inline s32 Rnd(s32 n) { return rand() % n; }
-static inline s16 Sum(s32 a, s32 b) { return a + b; }
-static inline s32 Around(s32 mid, s32 w) { return rand() % (w * 2) + (mid - w); }
-static inline s32 Range(s32 lo, s32 n) { return rand() % n + lo; }
-struct Pickup : Entity {
-    SpawnDef *spawn; Point home; Point *points; s16 count, along; /* 100, 104, 108, 10C, 10E */
-    Point to, from; u8 p118[2]; u16 step;   /* 110, 114, 11A */
-    u8 phase, taken, gone, p11F;            /* 11C .. 11E */
-    void Setup(SpawnDef *s, u8 still) asm("InitPathFollowingDecorEntity");
-    void Tick() asm("DecorEntityTickWithOffscreenCheck");
-    void Fly() asm("EntityTick_EasedMovementInterpolation");
-    s16 Ease(s16 a, s16 b, s16 e) { return a + (((s16)(b - a) * -e) >> 7); }
-    s16 Ease2(s16 a, s16 b, s32 e) { return a + ((-e * (s16)(b - a)) >> 7); }
-    s32 Part(s16 d, s16 e) { return (d * -e) >> 7; }
-    s32 Part2(s16 d, s16 e) { return (-e * d) >> 7; }
-    void FlyTo(s16 tx, s16 ty, u8 burst) asm("InitDecorEntityWithScreenOffset");
-    void Sparkle() asm("SpawnDecorParticleEffect");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandler");
-    void Forget() {
-        if (spawn) {
-            spawn->flags &= ~1;
-            spawn = 0;
-        }
-    }
-    u8 Touched() { return taken || CheckEntityBoxCollision(this, 2); }
-    Pickup(u32 image, SpawnDef *s, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
-    Pickup(u32 *images, SpawnDef *s, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
-    Pickup(u32 image, s16 px, s16 py) : Entity(image, 0x3DE, px, py, 0) { Setup(0, 1); }
-    ~Pickup();
-};
+inline Pickup::Pickup(SpawnDef *s, u32 image, u8 flag, u8 still) : Entity(image, 0x3DE, s->x, s->y, flag) { Setup(s, still); }
+inline Pickup::Pickup(SpawnDef *s, u32 *images, u8 still) : Entity(images, 0x3DE, s->x, s->y) { Setup(s, still); }
+inline Pickup::Pickup(s16 px, s16 py, u32 image, u8 flag) : Entity(image, 0x3DE, px, py, flag) { Setup(0, 1); }
 void Pickup::Tick() {
     EntityUpdateCallback(this);
     s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
     if (far) {
-        Forget();
+        FreeSpawn();
         g_pGameState->Send(EV_GAME, 0, this);
         gone = 1;
     }
@@ -89,12 +63,7 @@ void Pickup::Fly() {
     }
 }
 
-struct ClayPickup : Pickup {
-    void Tick() asm("CollectibleClaySingleTickCallback");
-    ClayPickup(SpawnDef *s);
-    ~ClayPickup();
-};
-ClayPickup::ClayPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 0) {
+ClayPickup::ClayPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 0) {
     allocSize = 0x458;
     SetTick((TickFn)&ClayPickup::Tick);
     ctx->SetBlend(1);
@@ -125,16 +94,7 @@ ClayPickup::ClayPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 
     q->SetColour(c.r, c.g, c.b);
 }
 
-/* Drawn as a ring instead of a sprite. */
-struct HaloPickup : Pickup {
-    Star *ring; u8 done;                 /* 120, 124 */
-    void Tick() asm("CollectibleOrbTickCallback");
-    void Draw() asm("EntityRenderWithScaledPosition");
-    void Finish() { ring->visible = 0; done = 1; }
-    HaloPickup(SpawnDef *s);
-    ~HaloPickup();
-};
-HaloPickup::HaloPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 0) {
+HaloPickup::HaloPickup(SpawnDef *s) : Pickup(s, SPR_OBJECT_BALL_COLLECT_ONE, 1, 0) {
     SetTick((TickFn)&HaloPickup::Tick);
     SetAnimationActive(this, 0);
     ctx->visible = 0;
@@ -143,7 +103,7 @@ HaloPickup::HaloPickup(SpawnDef *s) : Pickup(SPR_OBJECT_BALL_COLLECT_ONE, s, 1, 
     AddToXPositionList(g_pGameState, ring);
     done = 0;
 }
-void HaloPickup::Draw() {
+void HaloPickup::Place() {
     UpdateEntityRender(this);
     if (PlainScaleX() == 0x10000) {
         ring->drawX = x - g_pGameState->CamX();
@@ -154,48 +114,38 @@ void HaloPickup::Draw() {
     }
     ring->moving = 1;
 }
+static inline void EndRing(HaloPickup *e) {
+    e->ring->visible = 0;
+    e->done = 1;
+}
 void HaloPickup::Tick() {
     EntityUpdateCallback(this);
     s32 far = (g_pGameState->frame & 3) == phase && IsEntityOffScreen(this) && (!spawn || IsEntityOffScreen_EntityLoop(g_pGameState, spawn));
     if (far) {
-        Forget();
-        Finish();
+        FreeSpawn();
+        EndRing(this);
     }
     if (taken || CheckEntityBoxCollision(this, 2)) {
         if (g_pPlayerState->powerups & 1) AddPlayerOrbs(g_pPlayerState, 5);
         else g_pPlayerState->powerups |= 1;
-        Finish();
+        EndRing(this);
         Sparkle();
     }
 }
 
-struct TouchDeco : Pickup {
-    void Tick() asm("DecorEntityTickWithCollision");
-    TouchDeco(SpawnDef *s);
-    ~TouchDeco();
-};
-TouchDeco::TouchDeco(SpawnDef *s) : Pickup(D_8009B234, s, 1) {
+PresentBall::PresentBall(SpawnDef *s) : Pickup(s, D_8009B234, 1) {
     allocSize = 0x454;
-    SetTick((TickFn)&TouchDeco::Tick);
-    SetEvent((EventFn)&Pickup::OnEvent);
+    SetTick((TickFn)&PresentBall::Tick);
+    SetEvent((EventFn)&PresentBall::OnEvent);
     ctx->SetBlend(1);
 }
-struct BurstDecor : Pickup {
-    s32 OnBurst(u16 ev, s32 arg, Entity *from) asm("DecorEntitySpawnExplosionPieces");
-    BurstDecor(s16 px, s16 py);
-    ~BurstDecor();
-};
-BurstDecor::BurstDecor(s16 px, s16 py) : Pickup(SPR_OBJECT_BALL_COLLECT_5_BALLS, px, py) {
+FiveClay::FiveClay(s16 px, s16 py) : Pickup(px, py, SPR_OBJECT_BALL_COLLECT_5_BALLS, 0) {
     allocSize = 0x456;
-    SetEvent((EventFn)&BurstDecor::OnBurst);
+    SetEvent((EventFn)&FiveClay::OnEvent);
     ctx->SetBlend(1);
 }
 
-struct ScalePickup : Pickup {
-    void Shrink() asm("CollectibleShrinkTickCallback");
-    void Grow() asm("CollectibleGrowTickCallback");
-};
-void ScalePickup::Shrink() {
+void Shrink::Tick() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
         g_pGameState->subject->Send(EV_SHRINK, 0, this);
@@ -204,7 +154,7 @@ void ScalePickup::Shrink() {
         PlayEntityPositionSound(this, FX_PICKUP_SHRINK);
     }
 }
-void ScalePickup::Grow() {
+void Grow::Tick() {
     Pickup::Tick();
     if (CheckEntityBoxCollision(this, 2)) {
         g_pGameState->subject->Send(EV_UNSHRINK, 0, this);
@@ -214,14 +164,9 @@ void ScalePickup::Grow() {
     }
 }
 
-struct Hamster : Pickup {
-    u8 timer;                               /* 120 */
-    void Tick() asm("CollectibleHamsterTickCallback");
-    void Start() asm("DecorStartWithRandomTimer");
-};
 void Hamster::Tick() {
     if (timer) {
-        if (--timer == 0) EntitySetState(this, (TickFn)&Hamster::Start);
+        if (--timer == 0) EntitySetState(this, (TickFn)&Hamster::Blink);
     }
     Pickup::Tick();
     if (taken || CheckEntityBoxCollision(this, 2)) {
@@ -231,7 +176,6 @@ void Hamster::Tick() {
         PlayEntityPositionSound(this, FX_PICKUP_OBJECT);
     }
 }
-struct Icon1970 : Pickup { void Tick() asm("Collectible1970IconTickCallback"); };
 void Icon1970::Tick() {
     if ((g_pGameState->frame & 7) == 0 && spriteId) {
         Spark *s = new Spark(this);
@@ -247,17 +191,12 @@ void Icon1970::Tick() {
     }
 }
 
-struct EnemaPickup : Pickup {
-    void Tick() asm("CollectibleUniverseEnemaTickCallback");
-    EnemaPickup(SpawnDef *s);
-    ~EnemaPickup();
-};
-EnemaPickup::EnemaPickup(SpawnDef *s) : Pickup(SPR_PREFIX_UNIVERSE_ENEMA_1, s, 0, 0) {
-    SetTick((TickFn)&EnemaPickup::Tick);
+UniverseEnema::UniverseEnema(SpawnDef *s) : Pickup(s, SPR_PREFIX_UNIVERSE_ENEMA_1, 0, 0) {
+    SetTick((TickFn)&UniverseEnema::Tick);
     ctx->z = 0x3E0;
     ctx->SetBlend(1);
 }
-void EnemaPickup::Tick() {
+void UniverseEnema::Tick() {
     u32 f = g_pGameState->frame;
     s16 turn = (f << 2) & 0xFFC;
     u16 t = f;
@@ -276,11 +215,7 @@ void EnemaPickup::Tick() {
         PlayEntityPositionSound(this, FX_PICKUP_UNIVERSE_ENEMA);
     }
 }
-struct HeadPickup : Pickup {
-    Pickup *body;                           /* 120 */
-    void Tick() asm("CollectiblePhartHeadTickCallback");
-};
-void HeadPickup::Tick() {
+void PhartHead::Tick() {
     u32 f = g_pGameState->frame;
     s16 turn = (f << 4) & 0xFF0;
     u16 t = f;

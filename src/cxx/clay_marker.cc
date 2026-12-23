@@ -1,21 +1,17 @@
 /*
  * @symbol __8ParticleUiG5PointUcisUc InitParticleEntity
- * @symbol __6DebrisUissiiii     InitDebrisParticleEntity
+ * @symbol __6DebrisUissiiii          InitDebrisParticleEntity
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
-struct ClayMarker : Entity {
-    u8 p100[8]; s32 path; u8 p10C[0x1C]; Entity *rider; s16 dx, dy; Entity *arrow; s16 wait; /* 108, 128 .. 134 */
-    void Wait() asm("ClayballIndicatorTimerTick");
-    void Shatter() asm("ClayballState_DestroyWithDebris");
-};
-#define PIECE(sprite) AddEntityToSortedRenderList(g_pGameState, new Debris(sprite, x + dx, y + dy, baseScaleX))
-void ClayMarker::Shatter() {
-    if (arrow) arrow->ctx->visible = 0;
+#include "platform.hh"
+#define PIECE(sprite) AddEntityToSortedRenderList(g_pGameState, new Debris(sprite, x + at.x, y + at.y, baseScaleX))
+void ClockPlatform::Shatter() {
+    if (hand) hand->ctx->visible = 0;
     Point pos;
-    pos.x = x + dx;
-    pos.y = y + dy;
+    pos.x = x + at.x;
+    pos.y = y + at.y;
     Particle *burst = new Particle(SPR_SHUTTLE_EXPLODE, pos, flipX, baseScaleX, 0x3D4, 0);
     burst->ctx->SetBlend(1);
     AddEntityToSortedRenderList(g_pGameState, burst);
@@ -27,9 +23,9 @@ void ClayMarker::Shatter() {
         rider->Send(EV_CARRIER_GONE, 0, this);
         rider = 0;
     }
-    if (path) SetRender(0);
-    wait = 300;
+    if (points) SetRender(0);
+    timer = 300;
     SetEvent(0);
-    SetTick((TickFn)&ClayMarker::Wait);
+    SetTick((TickFn)&ClockPlatform::HiddenTick);
     ctx->visible = 0;
 }

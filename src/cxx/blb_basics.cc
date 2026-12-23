@@ -2,17 +2,17 @@
  * The level: the sorted lists of what to update, draw and test for collisions,
  * the tile map lookup, and small accessors.
  *
- * @symbol __10EntityBases          InitMenuEntityWithVtable
- * @symbol _vt.10EntityBase         g_EntityVtable_LevelDestroy
- * @symbol _vt.5World               g_EntityVtable_SimpleDestruct
- * @symbol __5World                 InitEntityWithTable
- * @symbol _._5World                DestroyEntity
- * @symbol __9LevelData             PassThroughFunction
- * @symbol _._9LevelData            ConditionalDelete
- * @symbol __builtin_delete         builtin_delete
- * @symbol _vt.5Plain               g_EntityVtable_LevelDestroy
- * @symbol _._5Plain                EntityDestructor_Simple2
- * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_80025964
+ * @symbol __10EntityBases  InitMenuEntityWithVtable
+ * @symbol _vt.10EntityBase g_EntityVtable_LevelDestroy
+ * @symbol _vt.5World       g_EntityVtable_SimpleDestruct
+ * @symbol __5World         InitEntityWithTable
+ * @symbol _._5World        DestroyEntity
+ * @symbol __9LevelData     PassThroughFunction
+ * @symbol _._9LevelData    ConditionalDelete
+ * @symbol __builtin_delete builtin_delete
+ * @symbol _vt.5Plain       g_EntityVtable_LevelDestroy
+ * @symbol _._5Plain        EntityDestructor_Simple2
+ * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_80025964
  */
 #include "game.hh"
 #include "events.hh"
@@ -402,11 +402,4 @@ void GameStateEmpty1(World *w) { }
 void GameStateEmpty2(World *w) { }
 }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"

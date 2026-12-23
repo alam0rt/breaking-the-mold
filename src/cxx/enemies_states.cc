@@ -76,7 +76,6 @@ Enemy::Enemy(u32 image, s16 px, s16 py) : Entity(image, 0x3CA, px, py, 0) { Setu
 Enemy::Enemy(u32 *images, s16 px, s16 py) : Entity(images, 0x3CA, px, py) { Setup(0); }
 Enemy::~Enemy() { }
 
-
 extern "C" void WalkerState_Idle(Walker *e);
 extern "C" void WalkerState_IdleBlink(Walker *e);
 extern "C" void WalkerState_IdleBob(Walker *e);
@@ -569,11 +568,4 @@ EatMonkey::~EatMonkey() { }
 extern "C" void NopStub_80041424(void) { }
 extern "C" void NopStub_8004142c(void) { }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"

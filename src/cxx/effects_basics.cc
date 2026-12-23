@@ -2,61 +2,61 @@
  * The effects' simpler ticks and event handlers, some constructors, and their
  * destructors.
  *
- * @symbol _._6Entity              DestroyEntityAndFreeMemory
- * @symbol _._6Placed              FreeWithCallback
- * @symbol _._13SpriteContext      FreeTextureResource
- * @symbol _vt.10EntityBase        D_80010BC8
- * @symbol _vt.10FrameDrift        D_80010B78
- * @symbol _._10FrameDrift         DestroyEntityWithData
- * @symbol _vt.4Rope               D_80010B00
- * @symbol _._4Rope                DestroyPathFollowEntity
- * @symbol _vt.6Ribbon             D_80010AE8
- * @symbol _._6Ribbon              EntityDestructor_WithTextureAndMemory
- * @symbol _vt.8RopeBack           D_80010AD8
- * @symbol __8RopeBacks            InitEntityWithCallbackVtable
- * @symbol _vt.10PathEntity        D_80010AB8
- * @symbol _._10PathEntity         DestroyCompoundEntity
- * @symbol _vt.5Shade              D_80010AA8
- * @symbol __5ShadeUcUcUcUcs       InitColoredOverlayEntity
+ * @symbol _._6Entity               DestroyEntityAndFreeMemory
+ * @symbol _._6Placed               FreeWithCallback
+ * @symbol _._13SpriteContext       FreeTextureResource
+ * @symbol _vt.10EntityBase         D_80010BC8
+ * @symbol _vt.10FrameDrift         D_80010B78
+ * @symbol _._10FrameDrift          DestroyEntityWithData
+ * @symbol _vt.4Rope                D_80010B00
+ * @symbol _._4Rope                 DestroyPathFollowEntity
+ * @symbol _vt.6Ribbon              D_80010AE8
+ * @symbol _._6Ribbon               EntityDestructor_WithTextureAndMemory
+ * @symbol _vt.8RopeBack            D_80010AD8
+ * @symbol __8RopeBacks             InitEntityWithCallbackVtable
+ * @symbol _vt.10PathEntity         D_80010AB8
+ * @symbol _._10PathEntity          DestroyCompoundEntity
+ * @symbol _vt.5Shade               D_80010AA8
+ * @symbol __5ShadeUcUcUcUcs        InitColoredOverlayEntity
  * @symbol __12OverlayShapePUisssUc InitLayerScrollContext
- * @symbol _._12OverlayShape       FreeResourceType4
- * @symbol _vt.6Splash             D_80010A88
- * @symbol __6SplashPUiG5PointsUc  InitScrollingLayerEntity
- * @symbol _._6Splash              EntityDestroyResourceType4
- * @symbol __10AfterimageP6Entity  CreatePlayerParticleEntity
- * @symbol _vt.10Afterimage        D_800109F0
- * @symbol _._10Afterimage         EntityDestroyWithFreeCallback1
- * @symbol _vt.5Ghost              D_800109D0
- * @symbol __5GhostP6Entity        InitPlayerDeathParticle
- * @symbol _._5Ghost               EntityDestroyWithFreeCallback2
- * @symbol _._5Spark               EntityDestroyWithFreeCallback3
- * @symbol _vt.6Ripple             D_800109A0
- * @symbol __6RippleUc             InitRippleExpandEffect
- * @symbol _vt.9SmokeRing          D_80010980
- * @symbol _._9SmokeRing           DestroyRippleExpandEffect
- * @symbol _vt.4Beam               D_80010970
- * @symbol __4Beam                 InitMenuItemEntity
- * @symbol _vt.10EnemaTrail        D_80010950
- * @symbol _._10EnemaTrail         DestroySpotlightBeamEffect
- * @symbol _vt.9EnemaFade          D_80010910
- * @symbol _._9EnemaFade           DestroyOscillatingScaleEntity
- * @symbol _vt.8FadeDown           D_800108D0
- * @symbol _._8FadeDown            DestroyTimedFadeEntity
- * @symbol _vt.8Particle           D_80010BA8
- * @symbol _._10EnemaShock         EntityDestroyCallback_Vt80010BA8
- * @symbol _._4Ring                EntityDestroyCallback_Vt80010BA8_80038510
- * @symbol _._8Particle            EntityDestroyCallback_Vt80010BA8_80038904
- * @symbol _vt.7TileSet            D_80010A10
- * @symbol _._7TileSet             EntityDestroyWithFreeCallback4
- * @symbol _vt.5Chunk              D_80010A48
- * @symbol _._5Chunk               EntityDestroyCallback_Vt80010A48
- * @symbol _vt.8Shrapnel           D_80010A68
- * @symbol _._8Shrapnel            DestroyShrapnel
- * @symbol _vt.7SignTop            D_80010B28
- * @symbol _._7SignTop             EntityDestroyCallback_Vt80010B28
- * @symbol _vt.5Plain              D_80010BC8
- * @symbol _._5Plain               EntityDestroyCallback_Vt80010BC8
- * @symbol __dl__5PlainPvUi        FreeEntityNoTeardown_800389ac
+ * @symbol _._12OverlayShape        FreeResourceType4
+ * @symbol _vt.6Splash              D_80010A88
+ * @symbol __6SplashPUiG5PointsUc   InitScrollingLayerEntity
+ * @symbol _._6Splash               EntityDestroyResourceType4
+ * @symbol __10AfterimageP6Entity   CreatePlayerParticleEntity
+ * @symbol _vt.10Afterimage         D_800109F0
+ * @symbol _._10Afterimage          EntityDestroyWithFreeCallback1
+ * @symbol _vt.5Ghost               D_800109D0
+ * @symbol __5GhostP6Entity         InitPlayerDeathParticle
+ * @symbol _._5Ghost                EntityDestroyWithFreeCallback2
+ * @symbol _._5Spark                EntityDestroyWithFreeCallback3
+ * @symbol _vt.6Ripple              D_800109A0
+ * @symbol __6RippleUc              InitRippleExpandEffect
+ * @symbol _vt.9SmokeRing           D_80010980
+ * @symbol _._9SmokeRing            DestroyRippleExpandEffect
+ * @symbol _vt.4Beam                D_80010970
+ * @symbol __4Beam                  InitMenuItemEntity
+ * @symbol _vt.10EnemaTrail         D_80010950
+ * @symbol _._10EnemaTrail          DestroySpotlightBeamEffect
+ * @symbol _vt.9EnemaFade           D_80010910
+ * @symbol _._9EnemaFade            DestroyOscillatingScaleEntity
+ * @symbol _vt.8FadeDown            D_800108D0
+ * @symbol _._8FadeDown             DestroyTimedFadeEntity
+ * @symbol _vt.8Particle            D_80010BA8
+ * @symbol _._10EnemaShock          EntityDestroyCallback_Vt80010BA8
+ * @symbol _._4Ring                 EntityDestroyCallback_Vt80010BA8_80038510
+ * @symbol _._8Particle             EntityDestroyCallback_Vt80010BA8_80038904
+ * @symbol _vt.7TileSet             D_80010A10
+ * @symbol _._7TileSet              EntityDestroyWithFreeCallback4
+ * @symbol _vt.5Chunk               D_80010A48
+ * @symbol _._5Chunk                EntityDestroyCallback_Vt80010A48
+ * @symbol _vt.8Shrapnel            D_80010A68
+ * @symbol _._8Shrapnel             DestroyShrapnel
+ * @symbol _vt.7SignTop             D_80010B28
+ * @symbol _._7SignTop              EntityDestroyCallback_Vt80010B28
+ * @symbol _vt.5Plain               D_80010BC8
+ * @symbol _._5Plain                EntityDestroyCallback_Vt80010BC8
+ * @symbol __dl__5PlainPvUi         FreeEntityNoTeardown_800389ac
  */
 #include "game.hh"
 #include "events.hh"
@@ -290,11 +290,4 @@ extern "C" void *GetEntityRenderMarker_800388F8(FrameDrift *e) { return e->effec
 extern "C" void NopStub_80038968(void) { }
 extern "C" void NopStub_80038970(void) { }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"

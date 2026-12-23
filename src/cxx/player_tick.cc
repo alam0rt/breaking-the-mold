@@ -2,7 +2,7 @@
  * What the player does every frame, whatever its state.
  *
  * @symbol __10PlayerHaloP6Entity CreateHaloEntity
- * @symbol __10YellowBirdP6Entity CreateYellowBirdEntity
+ * @symbol __10PlayerBirdP6Player CreateYellowBirdEntity
  * @symbol __10AfterimageP6Entity CreatePlayerParticleEntity
  * @const PlayerStateInit_DebugCamera D_800A5D90
  * @const PlayerState_DeathStart D_800A5D98
@@ -10,6 +10,7 @@
 #include "game.hh"
 #include "asset_names.hh"
 #include "effects.hh"
+#include "pickup.hh"
 
 extern "C" {
 extern u16 g_GameFlags;
@@ -19,7 +20,6 @@ struct PlayerHalo : EntityBase {
     u8 p1C[8]; struct Icon : Drawable { u8 p10[0x1D0], p1E0; } *icon; u8 p28[4], done, p2D[3];
     PlayerHalo(Entity *owner);
 };
-struct YellowBird : Entity { u8 p100[0x10]; YellowBird(Entity *owner); };
 
 struct PlayerTick : Player {
     void DebugCamera() asm("PlayerStateInit_DebugCamera");
@@ -84,7 +84,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         }
         if (!p->bird) {
             if (g_pPlayerState->powerups & 2) {
-                p->bird = new YellowBird(p);
+                p->bird = new PlayerBird(p);
                 AddToZOrderList(g_pGameState, p->bird);
                 AddToXPositionList(g_pGameState, p->bird->ctx);
             }

@@ -3,64 +3,67 @@
  * entity_types.cc turns those numbers into an index of the table of these
  * makers. The numbers in the function names are those indexes.
  *
- * @symbol __6WalkerP8SpawnDefPUiUcUc       CreateCollectibleWithFlags
- * @symbol __8Icon1970P8SpawnDef            Init1970IconEntity
- * @symbol __9TimedMineP8SpawnDef           InitAnimatedTimedCollectible
- * @symbol __9BonusBallP8SpawnDefUiUc       InitBonusClayballEntity
- * @symbol __10BounceClayP8SpawnDef         InitBounceableClayEntity
- * @symbol __11SoundSourceP8SpawnDef        InitCameraTrackingEntity
- * @symbol __14CheckpointFlagP8SpawnDef     InitCheckpointFlag
- * @symbol __12WaypointBallP8SpawnDefUiUc   InitClayballAtWaypoint
- * @symbol __8PathBallP8SpawnDefUiUc        InitClayballOnPath
- * @symbol __10ClayPickupP8SpawnDef         InitClayballWithRandomColor
- * @symbol __10SwitchBallP8SpawnDefUiUc     InitClayballWithSwitchBlock
- * @symbol __13ClockPlatformP8SpawnDefUiUc  InitClockPlatformWithTimer
- * @symbol __7ItemBoxP8SpawnDef             InitDecorEntityWithHUDIcon
- * @symbol __13TimedPlatformP8SpawnDefUc    InitDirectionalScaledEntity
- * @symbol __9EatMonkeyP8SpawnDef           InitEatMonkey
- * @symbol __7SpawnerP8SpawnDef             InitEnemySpawnerEntity
- * @symbol __9ExtraLifeP8SpawnDef           InitExtraLifeCollectible
- * @symbol __8FireBallP8SpawnDef            InitFireBall
- * @symbol __8FireWallP8SpawnDef            InitFireWall
- * @symbol __7FloaterP8SpawnDef             InitFloatingPlatformEntity
- * @symbol __10FlyingBirdP8SpawnDef         InitFlyingBird
- * @symbol __12BallPlatformP8SpawnDefUiUcUc InitGenericSpriteEntity
- * @symbol __10GlennYntisP8SpawnDef         InitGlennYntisBoss
- * @symbol __11GreenBulletP8SpawnDef        InitGreenBulletsCollectible
- * @symbol __8GridLineP8SpawnDefiUci        InitGridLineEntity
- * @symbol __4GrowP8SpawnDef                InitGrowCollectible
- * @symbol __7HamsterP8SpawnDef             InitHamsterCollectible
- * @symbol __11HeadShooterP8SpawnDef        InitHeadShooterMonkey
- * @symbol __10HoverRobotP8SpawnDef         InitHoverRobot
- * @symbol __14NumberedSpriteP8SpawnDef     InitIndexedSpriteEntity
- * @symbol __11ActiveDecorP8SpawnDef        InitInteractiveDecorEntity
- * @symbol __10JoeHeadJoeP8SpawnDef         InitJoeHeadJoeBoss
- * @symbol __10JumpMonkeyP8SpawnDef         InitJumpMonkey
- * @symbol __10HoleMonkeyP8SpawnDef         InitJumpMonkey2
- * @symbol __5KloggP8SpawnDef               InitKloggBoss
- * @symbol __10MonkeyMageP8SpawnDef         InitMonkeyMageBoss
- * @symbol __12PasswordSignP8SpawnDef       InitPasswordEntity
- * @symbol __9PathEnemyP8SpawnDefPUiUcUcUc  InitPathFollowingEnemy
- * @symbol __10PathHazardP8SpawnDef         InitPathFollowingHazard
- * @symbol __9PhartHeadP8SpawnDef           InitPhartHeadCollectible
- * @symbol __11PhoenixHandP8SpawnDef        InitPhoenixHandCollectible
- * @symbol __10PokeMonkeyP8SpawnDef         InitPokeMonkey
- * @symbol __14ScaledPlatformP8SpawnDefPUi  InitScaledPlatformEntity
- * @symbol __12ShrineyGuardP8SpawnDef       InitShrineyGuardBoss
- * @symbol __6ShrinkP8SpawnDef              InitShrinkCollectible
- * @symbol __6SnoBloP8SpawnDef              InitSnoBloEnemy
- * @symbol __11SuperWillieP8SpawnDef        InitSuperWillieCollectible
- * @symbol __7SwirlyQP8SpawnDef             InitSwirlyQCollectible
- * @symbol __7TextBoxP8SpawnDef             InitTextBoxEntity
- * @symbol __12EnemySpawnerP8SpawnDef       InitTimerBasedMenuEntity
- * @symbol __10TeleporterP8SpawnDef         InitTriggerZoneEntity
- * @symbol __13UniverseEnemaP8SpawnDef      InitUniverseEnemaCollectible
- * @symbol __10YellowBirdP8SpawnDef         InitYellowBirdCollectible
+ * @symbol __6WalkerP8SpawnDefPUiUcUc         CreateCollectibleWithFlags
+ * @symbol __8Icon1970P8SpawnDef              Init1970IconEntity
+ * @symbol __9TimedMineP8SpawnDef             InitAnimatedTimedCollectible
+ * @symbol __11TimedSwitchP8SpawnDefUiUc      InitBonusClayballEntity
+ * @symbol __6BubbleP8SpawnDef                InitBounceableClayEntity
+ * @symbol __9SoundSpotP8SpawnDef             InitCameraTrackingEntity
+ * @symbol __14CheckpointFlagP8SpawnDef       InitCheckpointFlag
+ * @symbol __12StepPlatformP8SpawnDefUiUc     InitClayballAtWaypoint
+ * @symbol __12PathPlatformP8SpawnDefUiUc     InitClayballOnPath
+ * @symbol __10ClayPickupP8SpawnDef           InitClayballWithRandomColor
+ * @symbol __16SwitchedPlatformP8SpawnDefUiUc InitClayballWithSwitchBlock
+ * @symbol __13ClockPlatformP8SpawnDefUiUc    InitClockPlatformWithTimer
+ * @symbol __10HaloPickupP8SpawnDef           InitDecorEntityWithHUDIcon
+ * @symbol __9SideBlastP8SpawnDefUc           InitDirectionalScaledEntity
+ * @symbol __9EatMonkeyP8SpawnDef             InitEatMonkey
+ * @symbol __11DriftSourceP8SpawnDef          InitEnemySpawnerEntity
+ * @symbol __9ExtraLifeP8SpawnDef             InitExtraLifeCollectible
+ * @symbol __8FireBallP8SpawnDef              InitFireBall
+ * @symbol __8FireWallP8SpawnDef              InitFireWall
+ * @symbol __9SmallBirdP8SpawnDef             InitFloatingPlatformEntity
+ * @symbol __10FlyingBirdP8SpawnDef           InitFlyingBird
+ * @symbol __8PlatformP8SpawnDefUiUcUc        InitGenericSpriteEntity
+ * @symbol __10GlennYntisP8SpawnDef           InitGlennYntisBoss
+ * @symbol __11GreenBulletP8SpawnDef          InitGreenBulletsCollectible
+ * @symbol __8GridLineP8SpawnDefiUci          InitGridLineEntity
+ * @symbol __4GrowP8SpawnDef                  InitGrowCollectible
+ * @symbol __7HamsterP8SpawnDef               InitHamsterCollectible
+ * @symbol __11HeadShooterP8SpawnDef          InitHeadShooterMonkey
+ * @symbol __10HoverRobotP8SpawnDef           InitHoverRobot
+ * @symbol __10DecorationP8SpawnDef           InitIndexedSpriteEntity
+ * @symbol __11PresentBallP8SpawnDef          InitInteractiveDecorEntity
+ * @symbol __10JoeHeadJoeP8SpawnDef           InitJoeHeadJoeBoss
+ * @symbol __10JumpMonkeyP8SpawnDef           InitJumpMonkey
+ * @symbol __10HoleMonkeyP8SpawnDef           InitJumpMonkey2
+ * @symbol __5KloggP8SpawnDef                 InitKloggBoss
+ * @symbol __10MonkeyMageP8SpawnDef           InitMonkeyMageBoss
+ * @symbol __12PasswordSignP8SpawnDef         InitPasswordEntity
+ * @symbol __9PathEnemyP8SpawnDefPUiUcUcUc    InitPathFollowingEnemy
+ * @symbol __10PathHazardP8SpawnDef           InitPathFollowingHazard
+ * @symbol __9PhartHeadP8SpawnDef             InitPhartHeadCollectible
+ * @symbol __11PhoenixHandP8SpawnDef          InitPhoenixHandCollectible
+ * @symbol __10PokeMonkeyP8SpawnDef           InitPokeMonkey
+ * @symbol __8FireVentP8SpawnDefPUi           InitScaledPlatformEntity
+ * @symbol __12ShrineyGuardP8SpawnDef         InitShrineyGuardBoss
+ * @symbol __6ShrinkP8SpawnDef                InitShrinkCollectible
+ * @symbol __6SnoBloP8SpawnDef                InitSnoBloEnemy
+ * @symbol __11SuperWillieP8SpawnDef          InitSuperWillieCollectible
+ * @symbol __7SwirlyQP8SpawnDef               InitSwirlyQCollectible
+ * @symbol __7TextBoxP8SpawnDef               InitTextBoxEntity
+ * @symbol __12EnemySpawnerP8SpawnDef         InitTimerBasedMenuEntity
+ * @symbol __12TeleporterInP8SpawnDef         InitTriggerZoneEntity
+ * @symbol __13UniverseEnemaP8SpawnDef        InitUniverseEnemaCollectible
+ * @symbol __10YellowBirdP8SpawnDef           InitYellowBirdCollectible
  */
 #include "game.hh"
 #include "Game/asset_ids.h"
 #include "screen.hh"
 #include "boss.hh"
+#include "pickup.hh"
+#include "platform.hh"
+#include "effects.hh"
 
 /* The sprites each kind is shown with; 0 ends a list. */
 extern "C" {
@@ -73,48 +76,11 @@ extern u32 flyerB[] asm("D_8009DA68");
 extern u32 buzzer[] asm("D_8009DA78");
 extern u32 buzzerB[] asm("D_8009DA84");
 extern u32 buzzerC[] asm("D_8009DA90");
-extern u32 movingPlatform[] asm("D_8009DA9C");
-extern u32 triggerPlatform[] asm("D_8009DAA8");
+extern u32 firePlatform[] asm("D_8009DA9C");
+extern u32 fireWall[] asm("D_8009DAA8");
 }
 
-/* Only the sizes matter here. The classes themselves are in the files of the
- * objects. */
-struct ActiveDecor : Entity { u8 more[0x20]; ActiveDecor(SpawnDef *s); ~ActiveDecor(); };
-struct BallPlatform : Entity { u8 more[0x24]; BallPlatform(SpawnDef *s, u32 sprite, u8 a, u8 b); ~BallPlatform(); };
-struct BonusBall : Entity { u8 more[0x30]; BonusBall(SpawnDef *s, u32 sprite, u8 a); ~BonusBall(); };
-struct BounceClay : Entity { u8 more[0x14]; BounceClay(SpawnDef *s); ~BounceClay(); };
-struct CheckpointFlag : Entity { u8 more[0x24]; CheckpointFlag(SpawnDef *s); ~CheckpointFlag(); };
-struct ClayPickup : Entity { u8 more[0x20]; ClayPickup(SpawnDef *s); ~ClayPickup(); };
-struct ClockPlatform : Entity { u8 more[0x3C]; ClockPlatform(SpawnDef *s, u32 sprite, u8 a); ~ClockPlatform(); };
-struct ExtraLife : Entity { u8 more[0x20]; ExtraLife(SpawnDef *s); ~ExtraLife(); };
-struct FireBall : Entity { u8 more[0x4]; FireBall(SpawnDef *s); ~FireBall(); };
-struct FireWall : Entity { u8 more[0x8]; FireWall(SpawnDef *s); ~FireWall(); };
-struct Floater : Entity { u8 more[0x14]; Floater(SpawnDef *s); ~Floater(); };
-struct FlyingBird : Entity { u8 more[0x20]; FlyingBird(SpawnDef *s); ~FlyingBird(); };
-struct GreenBullet : Entity { u8 more[0x20]; GreenBullet(SpawnDef *s); ~GreenBullet(); };
 struct GridLine : Placed { u8 more[0x8]; GridLine(SpawnDef *s, s32 length, u8 vertical, s32 parallax); ~GridLine(); };
-struct Grow : Entity { u8 more[0x20]; Grow(SpawnDef *s); ~Grow(); };
-struct Hamster : Entity { u8 more[0x24]; Hamster(SpawnDef *s); ~Hamster(); };
-struct Icon1970 : Entity { u8 more[0x20]; Icon1970(SpawnDef *s); ~Icon1970(); };
-struct ItemBox : Entity { u8 more[0x28]; ItemBox(SpawnDef *s); ~ItemBox(); };
-struct NumberedSprite : Entity { u8 more[0x4]; NumberedSprite(SpawnDef *s); ~NumberedSprite(); };
-struct PasswordSign : Entity { u8 more[0x20]; PasswordSign(SpawnDef *s); ~PasswordSign(); };
-struct PathBall : Entity { u8 more[0x28]; PathBall(SpawnDef *s, u32 sprite, u8 a); ~PathBall(); };
-struct PhartHead : Entity { u8 more[0x24]; PhartHead(SpawnDef *s); ~PhartHead(); };
-struct PhoenixHand : Entity { u8 more[0x20]; PhoenixHand(SpawnDef *s); ~PhoenixHand(); };
-struct ScaledPlatform : Entity { u8 more[0x10]; ScaledPlatform(SpawnDef *s, u32 *sprites); ~ScaledPlatform(); };
-struct Shrink : Entity { u8 more[0x20]; Shrink(SpawnDef *s); ~Shrink(); };
-struct SoundSource : EntityBase { u8 more[0xC]; SoundSource(SpawnDef *s); ~SoundSource(); };
-struct Spawner : EntityBase { u8 more[0x14]; Spawner(SpawnDef *s); ~Spawner(); };
-struct SuperWillie : Entity { u8 more[0x20]; SuperWillie(SpawnDef *s); ~SuperWillie(); };
-struct SwirlyQ : Entity { u8 more[0x20]; SwirlyQ(SpawnDef *s); ~SwirlyQ(); };
-struct SwitchBall : Entity { u8 more[0x2C]; SwitchBall(SpawnDef *s, u32 sprite, u8 a); ~SwitchBall(); };
-struct Teleporter : Entity { u8 more[0x10]; Teleporter(SpawnDef *s); ~Teleporter(); };
-struct TextBox : Entity { u8 more[0xC]; TextBox(SpawnDef *s); ~TextBox(); };
-struct TimedPlatform : Entity { u8 more[0x8]; TimedPlatform(SpawnDef *s, u8 a); ~TimedPlatform(); };
-struct UniverseEnema : Entity { u8 more[0x20]; UniverseEnema(SpawnDef *s); ~UniverseEnema(); };
-struct WaypointBall : Entity { u8 more[0x2C]; WaypointBall(SpawnDef *s, u32 sprite, u8 a); ~WaypointBall(); };
-struct YellowBird : Entity { u8 more[0x20]; YellowBird(SpawnDef *s); ~YellowBird(); };
 
 extern "C" {
 void EntityType000_003_004_PickupVariant_Init(World *w, SpawnDef *s) {
@@ -193,32 +159,32 @@ void EntityType120_HoverRobot_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType001_BossEntity_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_A, 0, 0);
+    Platform *e = new Platform(s, SPR_PLATFORM_BALL_A, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType005_MovingPlatformA_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_B, 0, 0);
+    Platform *e = new Platform(s, SPR_PLATFORM_BALL_B, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType006_MovingPlatformB_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_BALL_C, 0, 0);
+    Platform *e = new Platform(s, SPR_PLATFORM_BALL_C, 0, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType012_MovingPlatformC_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_PLATFORM_VARIANT_D, 1, 0);
+    Platform *e = new Platform(s, SPR_PLATFORM_VARIANT_D, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType017_EnemyCluster_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_ENEMY_CLUSTER_A, 1, 0);
+    Platform *e = new Platform(s, SPR_ENEMY_CLUSTER_A, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType018_EnemyCluster_Init(World *w, SpawnDef *s) {
-    BallPlatform *e = new BallPlatform(s, SPR_ENEMY_CLUSTER_B, 1, 0);
+    Platform *e = new Platform(s, SPR_ENEMY_CLUSTER_B, 1, 0);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -238,58 +204,58 @@ void EntityType021_ClockPlatformC_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType049_ClayballOnPathA_Init(World *w, SpawnDef *s) {
-    PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_A, 0);
+    PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType050_ClayballOnPathB_Init(World *w, SpawnDef *s) {
-    PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_B, 0);
+    PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType051_ClayballOnPathC_Init(World *w, SpawnDef *s) {
-    PathBall *e = new PathBall(s, SPR_PLATFORM_BALL_C, 0);
+    PathPlatform *e = new PathPlatform(s, SPR_PLATFORM_BALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType057_WaypointClayballA_Init(World *w, SpawnDef *s) {
-    WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_A, 0);
+    StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType058_WaypointClayballB_Init(World *w, SpawnDef *s) {
-    WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_B, 0);
+    StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType059_WaypointClayballC_Init(World *w, SpawnDef *s) {
-    WaypointBall *e = new WaypointBall(s, SPR_PLATFORM_BALL_C, 0);
+    StepPlatform *e = new StepPlatform(s, SPR_PLATFORM_BALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType062_ClayballVariantA_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
-void EntityType063_ClayballVariantB_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
-void EntityType064_Particle_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_PARTICLE_DECOR, 0, 0)); }
-void EntityType066_ClayballVariantC_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
-void EntityType067_ClayballVariantD_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
-void EntityType068_ClayballVariantE_Init(World *w, SpawnDef *s) { w->Add(new BallPlatform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
+void EntityType062_ClayballVariantA_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_CLAYBALL_DECOR_A, 0, 0)); }
+void EntityType063_ClayballVariantB_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_CLAYBALL_DECOR_B, 0, 0)); }
+void EntityType064_Particle_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_PARTICLE_DECOR, 0, 0)); }
+void EntityType066_ClayballVariantC_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_CLAYBALL_PARALLAX_A, 0, 1)); }
+void EntityType067_ClayballVariantD_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_CLAYBALL_PARALLAX_B, 0, 1)); }
+void EntityType068_ClayballVariantE_Init(World *w, SpawnDef *s) { w->Add(new Platform(s, SPR_CLAYBALL_PARALLAX_C, 0, 1)); }
 void EntityType090_SwitchClayballA_Init(World *w, SpawnDef *s) {
-    SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_A, 0);
+    SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_A, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType091_SwitchClayballB_Init(World *w, SpawnDef *s) {
-    SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_B, 0);
+    SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_B, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType092_SwitchClayballC_Init(World *w, SpawnDef *s) {
-    SwitchBall *e = new SwitchBall(s, SPR_SWITCH_CLAYBALL_C, 0);
+    SwitchedPlatform *e = new SwitchedPlatform(s, SPR_SWITCH_CLAYBALL_C, 0);
     w->Add(e);
     w->AddSolid(e);
 }
 void EntityType093_BonusClayball_Init(World *w, SpawnDef *s) {
-    BonusBall *e = new BonusBall(s, SPR_BONUS_CLAYBALL, 0);
+    TimedSwitch *e = new TimedSwitch(s, SPR_BONUS_CLAYBALL, 0);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -299,7 +265,7 @@ void EntityType002_GreenBullets_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType022_EnemyCluster_Init(World *w, SpawnDef *s) {
-    ItemBox *e = new ItemBox(s);
+    HaloPickup *e = new HaloPickup(s);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -369,7 +335,7 @@ void EntityType081_Hamster_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType083_InteractiveDecor_Init(World *w, SpawnDef *s) {
-    ActiveDecor *e = new ActiveDecor(s);
+    PresentBall *e = new PresentBall(s);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -379,12 +345,12 @@ void EntityType119_TextBox_Init(World *w, SpawnDef *s) {
     w->AddSolid(e);
 }
 void EntityType030_FireBall_Init(World *w, SpawnDef *s) { w->Add(new FireBall(s)); }
-void EntityType031_032_033_ScaledMovingPlatform_Init(World *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, movingPlatform)); }
-void EntityType034_035_036_TriggerPlatform_Init(World *w, SpawnDef *s) { w->Add(new ScaledPlatform(s, triggerPlatform)); }
-void EntityType037_038_DirectionalScaled_Init(World *w, SpawnDef *s) { w->Add(new TimedPlatform(s, 0)); }
+void EntityType031_032_033_ScaledMovingPlatform_Init(World *w, SpawnDef *s) { w->Add(new FireVent(s, firePlatform)); }
+void EntityType034_035_036_TriggerPlatform_Init(World *w, SpawnDef *s) { w->Add(new FireVent(s, fireWall)); }
+void EntityType037_038_DirectionalScaled_Init(World *w, SpawnDef *s) { w->Add(new SideBlast(s, 0)); }
 void EntityType046_FireWall_Init(World *w, SpawnDef *s) { w->Add(new FireWall(s)); }
 void EntityType039_052_FloatingEnemy_Init(World *w, SpawnDef *s) {
-    Floater *e = new Floater(s);
+    SmallBird *e = new SmallBird(s);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -410,7 +376,7 @@ void EntityType047_048_HeadShooterMonkey_Init(World *w, SpawnDef *s) {
 }
 void EntityType080_TimerMenu_Init(World *w, SpawnDef *s) { w->AddTicking(new EnemySpawner(s)); }
 void EntityType045_BounceClay_Init(World *w, SpawnDef *s) {
-    BounceClay *e = new BounceClay(s);
+    Bubble *e = new Bubble(s);
     w->Add(e);
     w->AddSolid(e);
 }
@@ -440,13 +406,13 @@ void EntityType103_Boss_Klogg_Init(World *w, SpawnDef *s) {
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType079_EnemySpawner_Init(World *w, SpawnDef *s) { w->AddTicking(new Spawner(s)); }
+void EntityType079_EnemySpawner_Init(World *w, SpawnDef *s) { w->AddTicking(new DriftSource(s)); }
 void EntityType082_PathHazard_Init(World *w, SpawnDef *s) {
     PathHazard *e = new PathHazard(s);
     w->Add(e);
     w->AddSolid(e);
 }
-void EntityType085_104_105_TriggerZone_Init(World *w, SpawnDef *s) { w->Add(new Teleporter(s)); }
+void EntityType085_104_105_TriggerZone_Init(World *w, SpawnDef *s) { w->Add(new TeleporterIn(s)); }
 void EntityType089_097_098_110_111_GridHelper_Init(World *w, SpawnDef *s) {
     s32 length = 1200;
     u8 vertical = 0;
@@ -466,9 +432,9 @@ void EntityType089_097_098_110_111_GridHelper_Init(World *w, SpawnDef *s) {
 }
 void EntityType094_IndexedSprite_Init(World *w, SpawnDef *s) {
     if (s->group < 181 || s->group > 220) s->group = 181;
-    w->Add(new NumberedSprite(s));
+    w->Add(new Decoration(s));
 }
-void EntityType095_SoundEmitterPanning_Init(World *w, SpawnDef *s) { w->AddTicking(new SoundSource(s)); }
+void EntityType095_SoundEmitterPanning_Init(World *w, SpawnDef *s) { w->AddTicking(new SoundSpot(s)); }
 void EntityType008_KloggCatchableBall_Init(World *w, SpawnDef *s) { }
 }
 

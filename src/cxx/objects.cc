@@ -1,97 +1,58 @@
 /*
+ * Setting up fire walls, vents and side blasts, and how teleporters and
+ * electric beams work.
+ *
  * @const PlatformShowAndActivate D_800A5AF0
  * @const PlatformHideAndDisable D_800A5AF8
  * @const EntityHideAndDisable D_800A5AE0
  * @const EntityHideWithTimer D_800A5B18
  * @const TeleporterActivate D_800A5B20
- * @symbol __6EntityUisssUc     InitEntitySprite
- * @symbol __6EntityPUisss     InitEntityWithSprite
- * @symbol _._6Entity          DestroyEntityAndFreeMemory
- * @symbol _vt.8FireWall       D_80011108
- * @symbol __8FireWallP8SpawnDef InitFireWall
- * @symbol _vt.14ScaledPlatform D_80011168
- * @symbol __14ScaledPlatformP8SpawnDefPUi InitScaledPlatformEntity
- * @symbol _vt.13TimedPlatform D_80011148
- * @symbol __13TimedPlatformP8SpawnDefUc InitDirectionalScaledEntity
- * @symbol _vt.10Teleporter    D_80011088
- * @symbol __10Teleporterssi   CreateCameraEntity
+ * @symbol __6EntityUisssUc         InitEntitySprite
+ * @symbol __6EntityPUisss          InitEntityWithSprite
+ * @symbol _._6Entity               DestroyEntityAndFreeMemory
+ * @symbol _vt.8FireWall            D_80011108
+ * @symbol __8FireWallP8SpawnDef    InitFireWall
+ * @symbol _vt.8FireVent            D_80011168
+ * @symbol __8FireVentP8SpawnDefPUi InitScaledPlatformEntity
+ * @symbol _vt.9SideBlast           D_80011148
+ * @symbol __9SideBlastP8SpawnDefUc InitDirectionalScaledEntity
+ * @symbol _vt.13TeleporterOut      D_80011088
+ * @symbol __13TeleporterOutssi     CreateCameraEntity
  */
 #include "game.hh"
 #include "asset_names.hh"
 #include "events.hh"
 #include "screen.hh"
-
-/* The way out of a bonus room; fades in, then carries the player along. */
-struct Teleporter : Entity {
-    u8 life, p101[3];                       /* 100 */
-    s32 savedScale;                         /* 104 */
-    Entity *child;                          /* 108 */
-    Teleporter(s16 px, s16 py, s32 scale);
-    void Tick() asm("TeleporterTransitionTickCallback");
-    void Update() asm("EntityUpdateCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TeleporterPortalEventHandler");
-};
-/* A gate placed in the level. Types 0x68 and 0x69 lead to bonus rooms and only
-   open once three Swirly Qs or three 1970 icons have been collected. */
-struct TeleporterGate : Entity {
-    SpawnDef *def; Entity *sign; s32 savedScale;
-    void Update() asm("EntityUpdateCallback");
-    s32 OnEvent2(u16 ev, s32 arg, Entity *from) asm("TeleporterEventPassthrough_Event2");
-    void Activate() asm("TeleporterActivate");
-    void Activating() asm("InitTeleporterActivatingState");
-};
-struct TimedPlatform : Entity {
-    u8 shown, expired, p102[2]; SpawnDef *def;
-    TimedPlatform(SpawnDef *d, u8 on);
-    void Tick() asm("PlatformTimerTickCallback");
-    void Show() asm("PlatformShowAndActivate");
-    void Hide() asm("PlatformHideAndDisable");
-};
-struct FireWall : Entity {
-    SpawnDef *def;
-    FireWall(SpawnDef *d);
-    void Hide() asm("EntityHideWithTimer");
-};
-struct ScaledPlatform : Entity {
-    u32 *sprites; u8 p104, p105, p106[2]; SpawnDef *def; s16 left, top;
-    ScaledPlatform(SpawnDef *d, u32 *s);
-    void Hide() asm("EntityHideAndDisable");
-};
-struct Tracker : Entity {
-    Entity *from, *to; Point fromOff, toOff; u8 once, squash;
-};
-struct SoundInfo { u8 p00[0x16], flags; };
-struct SoundEmitter : EntityBase { SoundInfo *info; s32 voice; s16 x; }; /* 1C, 20, 24 */
+#include "object.hh"
 
 extern "C" {
-void CheckAndDisableSpawnRefOffscreen(Entity *e);
 void SetVoicePanning(s32 voice, s32 pan);
 
-void TeleporterExitState(Teleporter *e) {
-    if (e->child) e->child->ctx->visible = 0;
-    e->baseScaleX = e->savedScale;
-    e->baseScaleY = e->savedScale;
-    e->SetTick((TickFn)&Teleporter::Update);
-    e->SetEvent((EventFn)&Teleporter::OnEvent);
+void TeleporterExitState(TeleporterOut *e) {
+    if (e->glow) e->glow->ctx->visible = 0;
+    e->baseScaleX = e->size;
+    e->baseScaleY = e->size;
+    e->SetTick((TickFn)&TeleporterOut::PlainTick);
+    e->SetEvent((EventFn)&TeleporterOut::OnBurstEvent);
     SetEntitySpriteId(e, SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 1);
     EntitySetRenderFlags(e, 0);
 }
 
-void PlatformTimerTickCallback(TimedPlatform *e) {
-    if (e->shown) {
-        if (e->expired) g_pGameState->Send(EV_GAME, 0, e);
-    } else if ((u8)g_pGameState->frame == e->def->group) EntitySetState(e, (TickFn)&TimedPlatform::Show);
+void PlatformTimerTickCallback(SideBlast *e) {
+    if (e->second) {
+        if (e->done) g_pGameState->Send(EV_GAME, 0, e);
+    } else if ((u8)g_pGameState->frame == e->spawn->group) EntitySetState(e, (TickFn)&SideBlast::Burn);
     EntityUpdateCallback(e);
-    CheckAndDisableSpawnRefOffscreen(e);
+    e->DropFarAway();
 }
 
-void SoundEmitterWithPanningTick(SoundEmitter *e) {
+void SoundEmitterWithPanningTick(SoundSpot *e) {
     s32 x = e->x;
     x -= g_pGameState->camX;
     SetVoicePanning(e->voice, x);
-    if (e->info && IsEntityOffScreen_EntityLoop(g_pGameState, e->info)) {
-        e->info->flags &= 0xFE;
-        e->info = 0;
+    if (e->spawn && IsEntityOffScreen_EntityLoop(g_pGameState, e->spawn)) {
+        e->spawn->flags &= 0xFE;
+        e->spawn = 0;
         g_pGameState->Send(EV_GAME, 1, (Entity *)e);
     }
 }
@@ -99,19 +60,19 @@ void SoundEmitterWithPanningTick(SoundEmitter *e) {
 
 extern "C" { s32 catan(s32 v); s32 CalculateVectorMagnitude(s16 x, s16 y); }
 
-TimedPlatform::TimedPlatform(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->x, d->y - 1, 0) {
-    shown = on;
-    expired = 0;
-    def = d;
-    SetTick((TickFn)&TimedPlatform::Tick);
-    if (def->type == 0x25) SetEntityFacingDirection(this, 1);
-    if (shown) {
+SideBlast::SideBlast(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->x, d->y - 1, 0) {
+    second = on;
+    done = 0;
+    spawn = d;
+    SetTick((TickFn)&SideBlast::WaitTick);
+    if (spawn->type == 0x25) SetEntityFacingDirection(this, 1);
+    if (second) {
         if (flipX) x -= 0x40;
         else x += 0x40;
-        EntitySetState(this, (TickFn)&TimedPlatform::Show);
+        EntitySetState(this, (TickFn)&SideBlast::Burn);
         allocSize = 0x38E;
     } else {
-        EntitySetState(this, (TickFn)&TimedPlatform::Hide);
+        EntitySetState(this, (TickFn)&SideBlast::Hide);
         allocSize = 0x384;
     }
     ctx->SetBlend(1);
@@ -124,7 +85,7 @@ TimedPlatform::TimedPlatform(SpawnDef *d, u8 on) : Entity(0xFC209480, 0x3CA, d->
 
 FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y - 1, 0) {
     allocSize = 0x384;
-    def = d;
+    spawn = d;
     s32 s = g_pGameState->worldScale * 2;
     RescaleX(s);
     y = 0;
@@ -139,10 +100,10 @@ FireWall::FireWall(SpawnDef *d) : Entity(SPR_OBJECT_FIRE_WALL, 0x3CA, d->x, d->y
     p70 = 0;
 }
 
-ScaledPlatform::ScaledPlatform(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->y - 1) {
-    sprites = s;
+FireVent::FireVent(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->y - 1) {
+    images = s;
     allocSize = 0x384;
-    def = d;
+    spawn = d;
     if (d->type == 0x22 || d->type == 0x23 || d->type == 0x24) {
         scaleX = baseScaleX = g_pGameState->worldScale * 2;
         if (SCREEN->h == 0xF0) scaleY = baseScaleY = 0x20000;
@@ -151,25 +112,25 @@ ScaledPlatform::ScaledPlatform(SpawnDef *d, u32 *s) : Entity(s, 0x3CA, d->x, d->
         y = 0;
         SetXform(&Entity::ScaleX);
         SetYform(&Entity::ParallaxY);
-        left = 0xE;
-        top = SCREEN->h - 0x7C;
+        off.x = 0xE;
+        off.y = SCREEN->h - 0x7C;
     } else {
-        left = 0;
-        top = 0;
+        off.x = 0;
+        off.y = 0;
         SetupEntityScaleCallbacks(this);
     }
-    p104 = 0;
-    p105 = 0;
+    loops = 0;
+    odd = 0;
     ctx->SetBlend(1);
-    EntitySetState(this, (TickFn)&ScaledPlatform::Hide);
+    EntitySetState(this, (TickFn)&FireVent::Hide);
     mask = 0;
     p70 = 0;
 }
 
-extern "C" void TeleporterTickCallback(TeleporterGate *e) {
+extern "C" void TeleporterTickCallback(TeleporterIn *e) {
     u8 n = 3;
-    if (e->def->type == 0x68) n = g_pPlayerState->swirlyQs;
-    else if (e->def->type == 0x69) n = g_pPlayerState->icons1970;
+    if (e->spawn->type == 0x68) n = g_pPlayerState->swirlyQs;
+    else if (e->spawn->type == 0x69) n = g_pPlayerState->icons1970;
     if (n >= 3) {
         e->ctx->visible = 1;
         if (e->sign) e->sign->ctx->visible = 1;
@@ -178,31 +139,31 @@ extern "C" void TeleporterTickCallback(TeleporterGate *e) {
         if (e->sign) e->sign->ctx->visible = 0;
     }
     Entity *p = g_pGameState->subject;
-    e->savedScale = p->baseScaleX;
-    if (e->savedScale == 0x8000) {
+    e->size = p->baseScaleX;
+    if (e->size == 0x8000) {
         e->bx0 = -0x10; e->by0 = -0x10; e->bx1 = 0x20; e->by1 = 0x20;
-    } else if (e->savedScale == 0x10000) {
+    } else if (e->size == 0x10000) {
         e->bx0 = -0x20; e->by0 = -0x20; e->bx1 = 0x40; e->by1 = 0x40;
     }
     s16 d = Unscale(p->WorldX(), e->scaleX) - e->x;
     if (d < 0) d = -d;
-    if (d < 0x20) e->baseScaleX = e->savedScale;
+    if (d < 0x20) e->baseScaleX = e->size;
     else {
-        e->baseScaleX = e->savedScale - (d - 0x20) * (e->savedScale / 160);
+        e->baseScaleX = e->size - (d - 0x20) * (e->size / 160);
         if (e->baseScaleX < 0) e->baseScaleX = 0;
     }
     e->baseScaleY = e->baseScaleX;
     if (e->sign) e->sign->baseScaleY = e->sign->baseScaleX = e->baseScaleX;
     if (CheckEntityBoxCollision(e, 2)) {
-        if (e->def->type == 0x55 || (e->def->type == 0x68 && g_pPlayerState->swirlyQs >= 3) || (e->def->type == 0x69 && g_pPlayerState->icons1970 >= 3)) {
-            if (g_pGameState->subject->Send(EV_CAN_LEAVE, 0, e)) EntitySetState(e, (TickFn)&TeleporterGate::Activate);
+        if (e->spawn->type == 0x55 || (e->spawn->type == 0x68 && g_pPlayerState->swirlyQs >= 3) || (e->spawn->type == 0x69 && g_pPlayerState->icons1970 >= 3)) {
+            if (g_pGameState->subject->Send(EV_CAN_LEAVE, 0, e)) EntitySetState(e, (TickFn)&TeleporterIn::Swallow);
         }
     } else {
         s32 off = 0;
-        if (e->def && IsEntityOffScreen(e)) off = IsEntityOffScreen_EntityLoop(g_pGameState, e->def) != 0;
+        if (e->spawn && IsEntityOffScreen(e)) off = IsEntityOffScreen_EntityLoop(g_pGameState, e->spawn) != 0;
         if (off) {
-            e->def->flags &= 0xFE;
-            e->def = 0;
+            e->spawn->flags &= 0xFE;
+            e->spawn = 0;
             g_pGameState->Send(EV_GAME, 0, e);
             if (e->sign) {
                 RemoveEntityFromAllLists(g_pGameState, e->sign);
@@ -213,27 +174,27 @@ extern "C" void TeleporterTickCallback(TeleporterGate *e) {
     EntityUpdateCallback(e);
 }
 
-extern "C" void TeleporterActivate(TeleporterGate *e) {
+extern "C" void TeleporterActivate(TeleporterIn *e) {
     Entity *p = g_pGameState->subject;
     if (e->x < Unscale(p->WorldX(), e->scaleX)) SetEntityFacingDirection(e, 1);
     p->Send(EV_DISAPPEAR, 0, e);
-    e->baseScaleX = e->savedScale;
-    e->baseScaleY = e->savedScale;
-    e->SetTick((TickFn)&TeleporterGate::Update);
-    e->SetEvent((EventFn)&TeleporterGate::OnEvent2);
+    e->baseScaleX = e->size;
+    e->baseScaleY = e->size;
+    e->SetTick((TickFn)&TeleporterIn::PlainTick);
+    e->SetEvent((EventFn)&TeleporterIn::OnEndEvent);
     SetEntitySpriteId(e, SPR_OBJECT_LEVEL_EXIT_BALL_SPLOOSH, 1);
     if (e->sign) {
-        if (e->def->type == 0x68) SetEntitySpriteId(e->sign, SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 1);
-        else if (e->def->type == 0x69) SetEntitySpriteId(e->sign, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 1);
+        if (e->spawn->type == 0x68) SetEntitySpriteId(e->sign, SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 1);
+        else if (e->spawn->type == 0x69) SetEntitySpriteId(e->sign, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 1);
         else e->sign->ctx->visible = 0;
     }
-    e->SetQueued((TickFn)&TeleporterGate::Activating);
+    e->SetQueued((TickFn)&TeleporterIn::Leave);
 }
 
-extern "C" u32 teleporterSprites[] asm("D_8009B6B0");
-Teleporter::Teleporter(s16 px, s16 py, s32 s) : Entity(teleporterSprites, 0x3CA, px, py) {
+extern "C" u32 teleporterImages[] asm("D_8009B6B0");
+TeleporterOut::TeleporterOut(s16 px, s16 py, s32 s) : Entity(teleporterImages, 0x3CA, px, py) {
     allocSize = 0x384;
-    SetTick((TickFn)&Teleporter::Tick);
+    SetTick((TickFn)&TeleporterOut::Tick);
     if (s) {
         if (s != 0x10000) {
             baseScaleX = s; baseScaleY = s;
@@ -246,7 +207,7 @@ Teleporter::Teleporter(s16 px, s16 py, s32 s) : Entity(teleporterSprites, 0x3CA,
             y = ny;
         }
     } else SetupEntityScaleCallbacks(this);
-    savedScale = baseScaleX;
+    size = baseScaleX;
     u8 blue = 0, pink = 0;
     u32 zone; s32 arg;
     s32 wx = WorldX();
@@ -257,13 +218,13 @@ Teleporter::Teleporter(s16 px, s16 py, s32 s) : Entity(teleporterSprites, 0x3CA,
         }
     }
     if (((u8 *)g_pGameState)[0x19C]) blue = 1;
-    child = 0;
+    glow = 0;
     if (pink) ctx->SetColour(0x74, 0x24, 0x38);
     else if (blue) ctx->SetColour(0x38, 0x38, 0x60);
-    life = 0x5A;
+    left = 0x5A;
 }
 
-extern "C" void TrackerEntityTickCallback(Tracker *e) {
+extern "C" void TrackerEntityTickCallback(ElectroBeam *e) {
     s16 tx, ty;
     EntityUpdateCallback(e);
     if (e->from) {
@@ -302,5 +263,5 @@ extern "C" void TrackerEntityTickCallback(Tracker *e) {
     e->baseScaleY = (len << 16) / e->box.b;
     if (e->squash) e->baseScaleX = (e->box.b << 14) / len;
     else e->baseScaleX = 0x10000;
-    if (e->once) g_pGameState->Send(EV_GAME, 0, e);
+    if (e->gone) g_pGameState->Send(EV_GAME, 0, e);
 }

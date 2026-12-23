@@ -1,20 +1,17 @@
 /*
  * Lets something small drift past every second or so.
  *
- * @symbol __7Drifterissii InitShrapnel
+ * @symbol __8Shrapnelissii InitShrapnel
  */
 #include "game.hh"
 #include "events.hh"
-struct Drifter : Entity { u8 p100[0x14]; Drifter(s32 scale, s16 px, s16 py, s32 vx, s32 vy); };
-struct DrifterSource : EntityBase {
-    Point at; u16 wait, p22; SpawnDef *spawn; s32 parallaxX, parallaxY; /* 1C, 20, 24, 28 */
-    void Tick() asm("SpawnerEntityTickCallback");
-};
-void DrifterSource::Tick() {
+#include "object.hh"
+#include "effects.hh"
+void DriftSource::Tick() {
     if (--wait == 0) {
         s16 px = (at.x << 15) / parallaxX;
         s16 py = (at.y << 15) / parallaxY;
-        AddEntityToSortedRenderList(g_pGameState, new Drifter(0x8000, px, py, 0, 0));
+        AddEntityToSortedRenderList(g_pGameState, new Shrapnel(0x8000, px, py, 0, 0));
         wait = (rand() & 0x7F) + 8;
     }
     if (spawn && IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) {

@@ -2,14 +2,14 @@
  * Changing an entity's animation, the animated strip's clock, and the small
  * accessors of Entity and the tile layers.
  *
- * @symbol _vt.10EntityBase    g_EntityVtable_Destroyed
- * @symbol _vt.10WithSprite    g_EntityVtable_PartialDestroy
- * @symbol _vt.8Animated       g_EntityVtable_SpriteBase
- * @symbol _vt.6Hidden         D_800103AC
- * @symbol _._6Hidden          EntityDestructor_FreeWithChildRef
- * @symbol _vt.5Plain          g_EntityVtable_Destroyed
- * @symbol _._5Plain           EntityDestructor_Simple
- * @symbol __dl__5PlainPvUi    FreeEntityNoTeardown_80020818
+ * @symbol _vt.10EntityBase g_EntityVtable_Destroyed
+ * @symbol _vt.10WithSprite g_EntityVtable_PartialDestroy
+ * @symbol _vt.8Animated    g_EntityVtable_SpriteBase
+ * @symbol _vt.6Hidden      D_800103AC
+ * @symbol _._6Hidden       EntityDestructor_FreeWithChildRef
+ * @symbol _vt.5Plain       g_EntityVtable_Destroyed
+ * @symbol _._5Plain        EntityDestructor_Simple
+ * @symbol __dl__5PlainPvUi FreeEntityNoTeardown_80020818
  */
 #include "game.hh"
 #include "layers.hh"
@@ -21,7 +21,6 @@ enum {
     FRAME_BY_EVENT = 0x200, LOOP_BY_EVENT = 0x400, LAST_BY_EVENT = 0x800
 };
 #define SOON(e) if (!((e)->animFlags & WHEN_SET)) (e)->animFlags |= 1
-
 
 extern "C" u8 IsEntityOffScreen(Placed *e);
 extern "C" void UploadCLUTToVRAM(SpriteContext *c, void *palette);
@@ -237,11 +236,4 @@ void NopStub_800207d4(void) { }
 void NopStub_800207dc(void) { }
 }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"

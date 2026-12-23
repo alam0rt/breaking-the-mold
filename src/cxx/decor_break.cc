@@ -1,32 +1,19 @@
 /*
- * A piece of scenery that breaks into clayballs.
+ * What a present ball leaves breaks into five clayballs.
  *
  * @symbol __10ClayPickupP8SpawnDef InitClayballWithRandomColor
  */
 #include "game.hh"
 #include "events.hh"
+#include "pickup.hh"
 extern "C" {
 extern Point D_8009B2C4[];
 void AddToUpdateQueue(GameState *gs, Entity *e);
 void AddToEntityDefList(GameState *gs, SpawnDef *d);
 }
-struct ClayPickup : Entity { u8 p100[0x20]; ClayPickup(SpawnDef *d); };
-struct Decor : Entity {
-    u8 p100[0x1D], broken;                  /* 11D */
-    s32 OnHit(u16 ev) {
-        s32 result = 0;
-        if (ev == EV_TAKE) {
-            result = (s32)this;
-            broken = 1;
-            mask = 0;
-        }
-        return result;
-    }
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntitySpawnExplosionPieces");
-};
 /* When hit it stops being solid; when its clip ends it leaves five clayballs. */
-s32 Decor::OnEvent(u16 ev, s32 arg, Entity *from) {
-    s32 result = OnHit(ev);
+s32 FiveClay::OnEvent(u16 ev, s32 arg, Entity *from) {
+    s32 result = TakeEvent(ev);
     if (ev == EV_ANIM_END) {
         for (s16 i = 0; i < 5; i++) {
             SpawnDef *d = (SpawnDef *)AllocateFromHeap(g_pBlbHeapBase, 0x18, 1, 0);

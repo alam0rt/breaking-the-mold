@@ -1,33 +1,27 @@
 /*
- * @symbol __6EntityUisssUc       InitEntitySprite
- * @symbol __6EntityPUisss       InitEntityWithSprite
- * @symbol __10TeleporterP8SpawnDef InitTriggerZoneEntity
- * @symbol _vt.10Teleporter      D_800110A8
+ * @symbol __6EntityUisssUc           InitEntitySprite
+ * @symbol __6EntityPUisss            InitEntityWithSprite
+ * @symbol __12TeleporterInP8SpawnDef InitTriggerZoneEntity
+ * @symbol _vt.12TeleporterIn         D_800110A8
  */
 #include "game.hh"
+#include "object.hh"
 
 extern "C" {
 extern u32 D_8009B6A4[], D_8009B6CC[], D_8009B6D8[];
 void SetupEntityScaleCallbacks(Entity *e);
 }
-/* A doorway to somewhere else in the level. */
-struct Teleporter : Entity {
-    SpawnDef *spawn; Entity *sign; s32 playerSize; u8 p10C, p10D, p10E; /* 100 .. 10E */
-    void Tick() asm("TeleporterTickCallback");
-    Teleporter(SpawnDef *s);
-    ~Teleporter();
-};
-Teleporter::Teleporter(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y - 1) {
+TeleporterIn::TeleporterIn(SpawnDef *s) : Entity(D_8009B6A4, 0x3CA, s->x, s->y - 1) {
     allocSize = 900;
     spawn = s;
-    SetTick((TickFn)&Teleporter::Tick);
+    SetTick((TickFn)&TeleporterIn::Tick);
     SetupEntityScaleCallbacks(this);
     u8 dark = 0, red = 0;
     u32 zone;
     s32 value;
-    playerSize = g_pGameState->subject->baseScaleX;
-    p10D = 0;
-    p10E = 0;
+    size = g_pGameState->subject->baseScaleX;
+    flashed = 0;
+    faded = 0;
     if (CheckTriggerZoneCollision(g_pGameState, WorldX(), WorldY() + 16, &zone, &value)) {
         switch (zone) {
         case 0x2C: dark = 1; break;

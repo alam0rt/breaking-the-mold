@@ -6,27 +6,21 @@
  */
 #include "game.hh"
 #include "events.hh"
-struct Checkpoint : Entity {
-    u8 p100[0x20], used, armed;             /* 120, 121 */
-    void Tick() asm("CheckpointSwampTickCallback");
-    void BaseTick() asm("DecorEntityTickWithOffscreenCheck");
-    void Again() asm("CheckpointFlagState_CheckAgain");
-    void First() asm("CheckpointFlagState_CheckFirst");
-};
+#include "pickup.hh"
 static inline void Remember(GameState *gs, Point at) { gs->spawnPoint = at; }
-void Checkpoint::Tick() {
+void CheckpointFlag::Tick() {
     if (CheckEntityBoxCollision(this, 2)) {
         if (armed && CollisionCheckWrapper(this, 2, EV_CHECKPOINT, 0)) {
-            if (used) EntitySetState(this, (TickFn)&Checkpoint::Again);
-            else EntitySetState(this, (TickFn)&Checkpoint::First);
+            if (reached) EntitySetState(this, (TickFn)&CheckpointFlag::CheckAgain);
+            else EntitySetState(this, (TickFn)&CheckpointFlag::CheckFirst);
             Point at;
             at.x = WorldX();
             at.y = WorldY();
             Remember(g_pGameState, at);
             g_pGameState->resumed = 1;
-            used = 1;
+            reached = 1;
             armed = 0;
         }
     } else armed = 1;
-    BaseTick();
+    Pickup::Tick();
 }

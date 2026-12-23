@@ -1,17 +1,17 @@
 /*
  * Loading a level, putting the player in it, and the tick of the game itself.
  *
- * @symbol __4FinnP3Padss         CreateFinnPlayerEntity
- * @symbol __4RunnP3Padss         CreateRunnPlayerEntity
- * @symbol __4SoarP3Padss         CreateSoarPlayerEntity
- * @symbol __5GlideP3Padss        CreateGlidePlayerEntity
+ * @symbol __4FinnP3Padss            CreateFinnPlayerEntity
+ * @symbol __4RunnP3Padss            CreateRunnPlayerEntity
+ * @symbol __4SoarP3Padss            CreateSoarPlayerEntity
+ * @symbol __5GlideP3Padss           CreateGlidePlayerEntity
  * @symbol __11OptionsMenuP3PadPUcUc InitMenuEntity
- * @symbol __13ResultsScreenP3PadUc CreateResultsScreenEntity
- * @symbol __6PlayerP3PadssUc     CreatePlayerEntity
- * @symbol __10Teleporterssi      CreateCameraEntity
- * @symbol __10FrameDrift         InitMenuSpriteEntity
- * @symbol __3HudP3Pad            CreateMenuEntities
- * @symbol __6EntityUisssUc       InitEntitySprite
+ * @symbol __13ResultsScreenP3PadUc  CreateResultsScreenEntity
+ * @symbol __6PlayerP3PadssUc        CreatePlayerEntity
+ * @symbol __13TeleporterOutssi      CreateCameraEntity
+ * @symbol __10FrameDrift            InitMenuSpriteEntity
+ * @symbol __3HudP3Pad               CreateMenuEntities
+ * @symbol __6EntityUisssUc          InitEntitySprite
  * @switch InitializeAndLoadLevel jtbl_80012140
  */
 #include "menu.hh"
@@ -19,6 +19,7 @@
 #include "events.hh"
 #include "screen.hh"
 #include "effects.hh"
+#include "object.hh"
 
 
 extern "C" {
@@ -120,7 +121,6 @@ struct ResultsScreen : Controlled { u8 p104[0x54]; ResultsScreen(Pad *pad, u8 la
 struct Runn : Controlled { u8 p104[0xC]; Runn(Pad *pad, s16 x, s16 y); };
 struct Soar : Controlled { u8 p104[0x24]; Soar(Pad *pad, s16 x, s16 y); };
 struct Glide : Controlled { u8 p104[0x18]; Glide(Pad *pad, s16 x, s16 y); };
-struct Teleporter : Entity { u8 p100[0xC]; Teleporter(s16 x, s16 y, s32 scale); };
 struct Hud : EntityBase { u8 p1C[0x94]; Hud(Pad *pad); };
 struct ScreenPicture : Entity { s16 WorldX(s16 v) asm("GetWorldPositionX"); s16 WorldY(s16 v) asm("GetWorldPositionY"); };
 
@@ -405,7 +405,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         e = new Soar(D_800A5964, gs->spawnPoint.x, gs->spawnPoint.y - 0x80);
         e->pad = gs->pad;
         gs->player = e;
-        AddEntityToSortedRenderList(gs, new Teleporter(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
+        AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y - 0x80, 0xA000));
         SetCameraPositionDirect(gs, 0, 0x80);
     } else if (GetLevelFlags(&gs->level) & 4) {
         gs->look.x = 0;
@@ -424,7 +424,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
         e->pad = gs->pad;
         gs->player = e;
         if (!gs->resumed && !(GetLevelFlags(&gs->level) & 0x1000)) {
-            AddEntityToSortedRenderList(gs, new Teleporter(gs->spawnPoint.x, gs->spawnPoint.y, 0));
+            AddEntityToSortedRenderList(gs, new TeleporterOut(gs->spawnPoint.x, gs->spawnPoint.y, 0));
             SetCameraPositionDirect(gs, 0, 0x60);
         } else {
             SetCameraPositionDirect(gs, 0, 0);

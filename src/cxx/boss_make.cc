@@ -1,34 +1,34 @@
 /*
  * Making the bosses, and what happens during their death animations.
  *
- * @symbol __6EntityUisssUc             InitEntitySprite
- * @symbol __6EntityPUisss              InitEntityWithSprite
- * @symbol __5EnemyP8SpawnDefPUi        CreateCollectibleFromSpawn
- * @symbol __7BossBarUis                InitBonusItemEntity
- * @symbol __5SkullUissP6EntityUc       InitCircularPlatformEntity
- * @symbol __8ParticleUiG5PointUcisUc   InitParticleEntity
- * @symbol __6DebrisUissiiii            InitDebrisParticleEntity
- * @symbol __11LayerSpritePUiG5PointsUc InitScrollingLayerEntity
- * @symbol __11FadeOverlay              CreateFadeOverlayEntity
- * @symbol __9SmokeRingsssi             InitScaledMenuEntityWithChild
- * @symbol __9RoundBallssUc             InitJoeHeadJoeBallRegular
- * @symbol __9SpikyBallssUcUc           InitJoeHeadJoeBallSpiky
- * @symbol __11SpecialBallssUc          InitJoeHeadJoeBallSpecial
- * @symbol __5Staffss                   InitMonkeyMageLightningEntity
- * @symbol __6Shieldss                  InitBackgroundSparkleEntity
- * @symbol __10MonkeyMageP8SpawnDef     InitMonkeyMageBoss
- * @symbol __12ShrineyGuardP8SpawnDef   InitShrineyGuardBoss
- * @symbol __10JoeHeadJoeP8SpawnDef     InitJoeHeadJoeBoss
- * @symbol __10GlennYntisP8SpawnDef     InitGlennYntisBoss
- * @symbol __5KloggP8SpawnDef           InitKloggBoss
- * @symbol _vt.10GlennYntis             D_800112C8
- * @symbol _vt.5Klogg                   D_80011268
- * @symbol _vt.10MonkeyMage             D_80011308
- * @symbol _vt.5Staff                   D_80011328
- * @symbol _vt.6Shield                  D_80011348
- * @symbol _vt.12ShrineyGuard           D_800112A8
- * @symbol _vt.10JoeHeadJoe             D_80011288
- * @symbol _vt.7BossBar                 D_800112E8
+ * @symbol __6EntityUisssUc               InitEntitySprite
+ * @symbol __6EntityPUisss                InitEntityWithSprite
+ * @symbol __5EnemyP8SpawnDefPUi          CreateCollectibleFromSpawn
+ * @symbol __7BossBarUis                  InitBonusItemEntity
+ * @symbol __12RingPlatformUissP6EntityUc InitCircularPlatformEntity
+ * @symbol __8ParticleUiG5PointUcisUc     InitParticleEntity
+ * @symbol __6DebrisUissiiii              InitDebrisParticleEntity
+ * @symbol __11LayerSpritePUiG5PointsUc   InitScrollingLayerEntity
+ * @symbol __11FadeOverlay                CreateFadeOverlayEntity
+ * @symbol __9SmokeRingsssi               InitScaledMenuEntityWithChild
+ * @symbol __9RoundBallssUc               InitJoeHeadJoeBallRegular
+ * @symbol __9SpikyBallssUcUc             InitJoeHeadJoeBallSpiky
+ * @symbol __11SpecialBallssUc            InitJoeHeadJoeBallSpecial
+ * @symbol __5Staffss                     InitMonkeyMageLightningEntity
+ * @symbol __6Shieldss                    InitBackgroundSparkleEntity
+ * @symbol __10MonkeyMageP8SpawnDef       InitMonkeyMageBoss
+ * @symbol __12ShrineyGuardP8SpawnDef     InitShrineyGuardBoss
+ * @symbol __10JoeHeadJoeP8SpawnDef       InitJoeHeadJoeBoss
+ * @symbol __10GlennYntisP8SpawnDef       InitGlennYntisBoss
+ * @symbol __5KloggP8SpawnDef             InitKloggBoss
+ * @symbol _vt.10GlennYntis               D_800112C8
+ * @symbol _vt.5Klogg                     D_80011268
+ * @symbol _vt.10MonkeyMage               D_80011308
+ * @symbol _vt.5Staff                     D_80011328
+ * @symbol _vt.6Shield                    D_80011348
+ * @symbol _vt.12ShrineyGuard             D_800112A8
+ * @symbol _vt.10JoeHeadJoe               D_80011288
+ * @symbol _vt.7BossBar                   D_800112E8
  * @const MonkeyMageLightningState_Idle D_800A5B60
  * @const MonkeyMageState_Idle   D_800A5B70
  * @const BossRandomAttackChoice D_800A5BE8
@@ -45,6 +45,7 @@
 #include "boss.hh"
 #include "effects.hh"
 #include "shot.hh"
+#include "platform.hh"
 extern "C" { u8 JoeHeadJoeCheckPlayerInAttackRange(Entity *joe); void JoeHeadJoeState_Turn(Entity *joe); }
 
 extern "C" {
@@ -55,7 +56,6 @@ void SetEntityAnimationState(Entity *e);
 void EntitySetRenderFlags(Entity *e, s32 flags);
 }
 
-struct Skull : Entity { u8 p100[0x30]; Skull(u32 sprite, s16 x, s16 y, Entity *owner, u8 number); };
 Staff::Staff(s16 px, s16 py) : Entity(D_8009BACC, 0x3D4, px, py) {
     allocSize = 0x447;
     homeX = px;
@@ -97,7 +97,7 @@ MonkeyMage::MonkeyMage(SpawnDef *s) : Enemy(s, D_8009BA48) {
     held = 0;
     StandOnFloor();
     for (s16 i = 0; i < 6; i++) {
-        skulls[i] = new Skull(SPR_PLATFORM_BALL_C, x + D_8009B860[i].x, y + D_8009B860[i].y, this, i);
+        skulls[i] = new RingPlatform(SPR_PLATFORM_BALL_C, x + D_8009B860[i].x, y + D_8009B860[i].y, this, i);
         AddEntityToSortedRenderList(g_pGameState, skulls[i]);
         AddToUpdateQueue(g_pGameState, skulls[i]);
     }

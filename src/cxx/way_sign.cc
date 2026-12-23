@@ -1,47 +1,37 @@
 /*
- * Something that can follow a path, takes the level's colour, and puts up a sign.
+ * Setting up a platform: its path, if it has one, and its colour.
  */
 #include "game.hh"
-extern "C" {
-void EntityCheckTriggerZone(Entity *e);
-}
-struct WaySign : Entity {
-    u8 p100[4]; Point home; Point *points; s16 count, time; u8 p110, look, p112[2]; s32 p114; u8 loops, ticks, p11A, p11B; Entity *sign; u16 path; /* 104 .. 120 */
-    void Tint(u8 r, u8 g, u8 b) { ctx->SetColour(r, g, b); }
-    void Tick() asm("GenericSpriteEntityTickCallback");
-    void Follow() asm("EntityTick_InterpolateTimedPath");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_SpawnSwitchBlock");
-    void Setup(u16 way, u8 a, u8 b) asm("GenericSpriteEntityInitCallback");
-};
-void WaySign::Setup(u16 way, u8 a, u8 b) {
+#include "platform.hh"
+void Platform::Setup(u16 way, u8 push, u8 hurt) {
     allocSize = 900;
     mask = 8;
     p70 = 0;
-    look = a;
-    p110 = b;
-    SetTick((TickFn)&WaySign::Tick);
-    SetEvent((EventFn)&WaySign::OnEvent);
+    pushes = push;
+    hurts = hurt;
+    SetTick((TickFn)&Platform::Tick);
+    SetEvent((EventFn)&Platform::OnEvent);
     ctx->SetBlend(1);
     if (g_pGameState->worldScale == 0xC000 && !((GetLevelFlags(&g_pGameState->level) >> 11) & 1)) SetupEntityScaleCallbacks(this);
     path = way;
-    ticks = 8;
-    p11A = 0;
-    p114 = 0;
-    loops = 0;
+    rate = 8;
+    squash = 0;
+    riseY = 0;
+    closed = 0;
     home.x = x;
     home.y = y;
     if (path) {
         GetEntitySpawnData(g_pGameState, path, &points, &count);
         if (count) {
-            SetRender((TickFn)&WaySign::Follow);
-            time = g_pGameState->frame % (count * ticks);
+            SetRender((TickFn)&Platform::MoveTimed);
+            along = g_pGameState->frame % (count * rate);
             Point at;
-            InterpolateTimedPathPosition(&time, &at, points, count, ticks);
+            InterpolateTimedPathPosition(&along, &at, points, count, rate);
             x = home.x + at.x;
             y = home.y + at.y;
         } else path = 0;
         if (points[count - 1].x == points[0].x && points[count - 1].y == points[0].y) {
-            loops = 1;
+            closed = 1;
             count--;
         }
     }
@@ -51,7 +41,7 @@ void WaySign::Setup(u16 way, u8 a, u8 b) {
         points = 0;
         count = 0;
     }
-    sign = 0;
+    beam = 0;
     Tint(g_pGameState->tint1[0], g_pGameState->tint1[1], g_pGameState->tint1[2]);
-    EntityCheckTriggerZone(this);
+    TakeZoneColour();
 }

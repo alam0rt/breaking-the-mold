@@ -56,7 +56,6 @@ void JoeHeadJoeUpdateWithCollisionCheck(Entity *e);
     SetAnimationSpriteCallback(e, 0x02421405); \
     SetAnimationFrameIndex(e, 0)
 
-
 extern "C" {
 s32 EntitySetReadyFlag(Shield *e, u16 ev) {
     if (ev == EV_ANIM_END) e->off = 1;
@@ -448,11 +447,4 @@ DeathSmoke::~DeathSmoke() { }
 extern "C" void func_8004F024(void) { }
 extern "C" void func_8004F02C(void) { }
 
-/* EntityBase with its delete operator called, not inlined. */
-struct Plain {
-    u8 p00[0x18];
-    void operator delete(void *p, unsigned n);
-    virtual ~Plain();
-};
-Plain::~Plain() { }
-void Plain::operator delete(void *p, unsigned n) { FreeFromHeap(g_pBlbHeapBase, p, 0, 0); }
+#include "plain.hh"
