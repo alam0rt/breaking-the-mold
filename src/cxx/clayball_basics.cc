@@ -27,6 +27,7 @@
  * @const ShrineyGuardDeactivateWithSound D_800A5CF8
  */
 #include "game.hh"
+#include "Game/entity_events.h"
 
 struct BallSpawn { u8 p00[8]; s16 x, y; u16 way; u8 p0E[7], channel; }; /* 08 .. 0C, 15 */
 struct PathBase : Entity {
@@ -52,11 +53,10 @@ struct Indicator : PathBase {
 };
 struct Faller : PathBase { s32 p124; u16 fall; }; /* 128 */
 
-extern "C" {
-void GenericSpriteEntityTickCallback(Entity *e);
-void UpdateChildEntityOffset(Entity *e);
+extern "C" void GenericSpriteEntityTickCallback(Entity *e);
+extern "C" void UpdateChildEntityOffset(Entity *e);
 
-void EntityCheckTriggerZone(PathBase *e) {
+extern "C" void EntityCheckTriggerZone(PathBase *e) {
     u32 zone;
     s32 arg;
     u8 r, g, b;
@@ -65,33 +65,32 @@ void EntityCheckTriggerZone(PathBase *e) {
     if (!HandleGenericTriggerZone(g_pGameState, zone, &r, &g, &b)) return;
     e->ctx->SetColour(r, g, b);
 }
-void ClayballIndicatorWaitTick(Indicator *e) {
-    if (e->wait && --e->wait == 0) EntitySetState(e, (TickFn)&Indicator::Burst);
-    GenericSpriteEntityTickCallback(e);
-    UpdateChildEntityOffset(e);
+void Indicator::WaitTick() {
+    if (wait && --wait == 0) EntitySetState(this, (TickFn)&Indicator::Burst);
+    GenericSpriteEntityTickCallback(this);
+    UpdateChildEntityOffset(this);
 }
-void ClayballIndicatorTimerTick(Indicator *e) {
+extern "C" void ClayballIndicatorTimerTick(Indicator *e) {
     if (e->timer && --e->timer == 0) EntitySetState(e, (TickFn)&Indicator::Quiet);
     EntityUpdateCallback(e);
 }
-void ClayballState_HideIndicatorAndWait(Indicator *e) {
+extern "C" void ClayballState_HideIndicatorAndWait(Indicator *e) {
     e->wait = 30;
     SetAnimationTargetFrameIndex(e->sign, -1);
     e->SetTick((TickFn)&Indicator::WaitTick);
     e->SetEvent((EventFn)&Indicator::OnEvent);
 }
-void ClayballIndicatorState_Wait(Indicator *e) {
+extern "C" void ClayballIndicatorState_Wait(Indicator *e) {
     e->SetTick((TickFn)&Indicator::WaitTick);
     e->SetEvent((EventFn)&Indicator::OnEvent);
 }
-void PathFollowerTickWithCollision(PathBase *e) {
+extern "C" void PathFollowerTickWithCollision(PathBase *e) {
     EntityUpdateCallback(e);
-    if (e->touches) CollisionCheckWrapper(e, 2, 0x1007, e->damage);
+    if (e->touches) CollisionCheckWrapper(e, 2, EVT_ENEMY_HIT_BOUNDS, e->damage);
 }
-void PathFollowerApplyFallVelocity(Faller *e) {
+extern "C" void PathFollowerApplyFallVelocity(Faller *e) {
     e->y = e->y + e->fall;
     e->fall = e->fall + 1;
-}
 }
 
 /* Appears when its channel is signalled. */
@@ -111,7 +110,7 @@ SwitchBall::SwitchBall(BallSpawn *s, u32 image, u8 flags) : PathBase(s, image, f
     ClayballResetState(this);
 }
 extern "C" s32 ClayballSpawnOnSignalHandler(SwitchBall *e, u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1014 && arg == e->spawn->channel) {
+    if (ev == EVT_SIGNAL_FIRE && arg == e->spawn->channel) {
         e->carrier = from;
         ClayballSpawnSwitchBlock(e);
     }

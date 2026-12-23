@@ -30,10 +30,9 @@ struct Credits : Entity {
     void SlideOut() asm("EndingCreditsFadeOutTick");
 };
 
-extern "C" {
-void EndingTickCallback(Credits *e);
+extern "C" void EndingTickCallback(Credits *e);
 
-void EndingCreditsDelayTick(Credits *e) {
+extern "C" void EndingCreditsDelayTick(Credits *e) {
     if (--e->delay == 0) {
         e->SetTick((TickFn)&Credits::Scroll1);
         e->sound = PlaySoundEffect(0x121941C4, 0xA0, 0);
@@ -41,45 +40,44 @@ void EndingCreditsDelayTick(Credits *e) {
     EndingTickCallback(e);
 }
 /* Three stretches, one line every four frames. */
-void EndingCreditsScrollTick(Credits *e) {
+void Credits::Scroll1() {
     if (!(g_pGameState->frame & 3)) {
-        if (e->lines1) { e->lines1--; e->scroll++; }
-        else e->SetTick((TickFn)&Credits::Scroll2);
+        if (lines1) { lines1--; scroll++; }
+        else SetTick((TickFn)&Credits::Scroll2);
     }
-    EndingTickCallback(e);
+    Tick();
 }
-void EndingCreditsScrollTick2(Credits *e) {
+void Credits::Scroll2() {
     if (!(g_pGameState->frame & 3)) {
-        if (e->lines2) { e->lines2--; e->scroll++; }
-        else e->SetTick((TickFn)&Credits::Scroll3);
+        if (lines2) { lines2--; scroll++; }
+        else SetTick((TickFn)&Credits::Scroll3);
     }
-    EndingTickCallback(e);
+    Tick();
 }
-void EndingCreditsCompleteTick(Credits *e) {
+void Credits::Scroll3() {
     if (!(g_pGameState->frame & 3)) {
-        if (e->lines3) { e->lines3--; e->scroll++; }
+        if (lines3) { lines3--; scroll++; }
         else {
-            StopSPUVoice(e->sound);
-            e->sound = -1;
+            StopSPUVoice(sound);
+            sound = -1;
             PlaySoundEffect(FX_PICKUP_PRESENT_BALL, 0xA0, 0);
-            e->done = 1;
-            if (!e->stay) {
-                e->SetTick((TickFn)&Credits::SlideOut);
+            done = 1;
+            if (!stay) {
+                SetTick((TickFn)&Credits::SlideOut);
                 PlaySoundEffect(0x02990901, 0xA0, 0);
-            } else e->SetTick((TickFn)&Credits::Tick);
+            } else SetTick((TickFn)&Credits::Tick);
         }
     }
-    EndingTickCallback(e);
+    Tick();
 }
-void EndingCreditsFadeOutTick(Credits *e) {
-    e->x += fadeSteps[e->step];
-    e->step++;
-    if (e->step >= 32) {
-        e->done = 1;
-        e->SetTick((TickFn)&Credits::Tick);
+void Credits::SlideOut() {
+    x += fadeSteps[step];
+    step++;
+    if (step >= 32) {
+        done = 1;
+        SetTick((TickFn)&Credits::Tick);
     }
-    EndingTickCallback(e);
-}
+    Tick();
 }
 
 /* The destructors and leftovers, in ROM order. */

@@ -15,6 +15,7 @@
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "game.hh"
+#include "Game/entity_events.h"
 #include "asset_names.hh"
 
 extern "C" {
@@ -80,51 +81,47 @@ Monkey::Monkey(s16 px, s16 py) : MenuSprite(monkeySprites, 2000, px, py) {
     SetYform((CoordFn)&Monkey::WorldY);
     EntitySetState(this, (TickFn)&Monkey::Idle);
 }
-extern "C" {
-void TimerEntityTick(Monkey *m) {
-    if (m->timer && --m->timer == 0) EntityProcessCallbackQueue(m);
-    EntityUpdateCallback(m);
+void Monkey::Tick() {
+    if (timer && --timer == 0) ProcessQueue();
+    PlainTick();
 }
-s32 MenuEntityCallback(Monkey *m, u16 ev) {
-    if (ev == 2) EntityProcessCallbackQueue(m);
+s32 Monkey::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EVT_ANIM_END) ProcessQueue();
     return 0;
 }
-void SetupMenuIdleAnimation(Monkey *m) {
-    m->timer = (rand() & 0x7F) + 240;
-    m->SetTick((TickFn)&Monkey::Tick);
-    m->SetEvent(0);
-    SetEntitySpriteId(m, SPR_OPTION_MONKEY_IDLE, 1);
-    m->SetQueued((TickFn)&Monkey::Screech);
+void Monkey::Idle() {
+    timer = (rand() & 0x7F) + 240;
+    SetTick((TickFn)&Monkey::Tick);
+    SetEvent(0);
+    SetEntitySpriteId(this, SPR_OPTION_MONKEY_IDLE, 1);
+    SetQueued((TickFn)&Monkey::Screech);
 }
-void InitRunnLevelEntity(Monkey *m) {
-    m->SetTick((TickFn)&Monkey::PlainTick);
-    m->SetEvent((EventFn)&Monkey::OnEvent);
-    SetEntitySpriteId(m, SPR_OPTION_MONKEY_SCREECH, 1);
-    m->SetQueued((TickFn)&Monkey::Idle);
-}
+void Monkey::Screech() {
+    SetTick((TickFn)&Monkey::PlainTick);
+    SetEvent((EventFn)&Monkey::OnEvent);
+    SetEntitySpriteId(this, SPR_OPTION_MONKEY_SCREECH, 1);
+    SetQueued((TickFn)&Monkey::Idle);
 }
 Highlight::Highlight(s16 px, s16 py) : MenuSprite(highlightSprites, 2000, px, py) {
     SetXform((CoordFn)&Highlight::WorldX);
     SetYform((CoordFn)&Highlight::WorldY);
 }
-extern "C" {
-s32 MenuButtonCallback(Highlight *h, u16 ev) {
-    if (ev == 2) EntityProcessCallbackQueue(h);
+s32 Highlight::OnEvent(u16 ev, s32 arg, Entity *from) {
+    if (ev == EVT_ANIM_END) ProcessQueue();
     return 0;
 }
-void SetupMenuButtonAnimation(Highlight *h) {
+extern "C" void SetupMenuButtonAnimation(Highlight *h) {
     h->SetEvent((EventFn)&Highlight::OnEvent);
     SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
     h->SetQueued((TickFn)&Highlight::Dance);
 }
-void MenuSetEntityIdle(Highlight *h) {
+extern "C" void MenuSetEntityIdle(Highlight *h) {
     h->SetEvent(0);
     SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
-void MenuSetEntityIdle2(Highlight *h) {
-    h->SetEvent(0);
-    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
-}
+void Highlight::Dance() {
+    SetEvent(0);
+    SetEntitySpriteId(this, SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
 }
 MenuButton::MenuButton(u32 image, s16 px, s16 py) : MenuSprite(image, 1000, px, py) { AttachCursor(); }
 MenuButton::MenuButton(u32 *sprites, s16 px, s16 py) : MenuSprite(sprites, 1000, px, py) { AttachCursor(); }
