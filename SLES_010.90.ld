@@ -29,8 +29,6 @@ SECTIONS
         build/asm/data/hud.rodata.o(.rodata);
         build/asm/data/clayball.rodata.o(.rodata);
         build/asm/data/playst.rodata.o(.rodata);
-        build/src/playst.o(.rodata);
-        build/asm/data/playst_b.rodata.o(.rodata);
         build/asm/data/soar.rodata.o(.rodata);
         build/src/blbacc.o(.rodata);
         build/asm/data/soar_b.rodata.o(.rodata);

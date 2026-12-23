@@ -1,27 +1,21 @@
+#include "common.h"
+#include "Game/asset_ids.h"
+#include "Game/entity.h"
+
+extern void FinnState_Spawn();
+extern void FinnSetActiveState();
+extern void FinnSetTurnState();
+extern void FinnSetInitState();
+
 /*
  * src/cxx/finn.cc holds this file as C++ classes (all but the private base-class
  * copies at the end) and every function matches. The functions still written in
  * C here are the ones the PC port compiles.
  */
-#include "common.h"
-#include "functions.h"
-#include "Game/entity.h"
-#include "Game/entity_events.h"
-#include "Game/callback_slot.h"
-
-extern u8 *g_pBlbHeapBase;
 
 INCLUDE_ASM("build/cxx", CreateFinnPlayerEntity); /* src/cxx/finn.cc */
 
-extern u8 D_80011E14[];
-void FinnDestroyWithSoundCleanup(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011E14;
-    StopSPUVoice(*(s32 *)(e + 0x110));
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", FinnDestroyWithSoundCleanup); /* src/cxx/finn_basics.cc */
 
 INCLUDE_ASM("build/cxx", FinnMainTickCallback); /* src/cxx/finn.cc */
 
@@ -50,36 +44,17 @@ INCLUDE_ASM("build/cxx", FinnSetActiveState); /* src/cxx/finn.cc */
 INCLUDE_ASM("build/cxx", FinnAnimationEndCallback); /* src/cxx/finn.cc */
 
 /* Accessors for the input pointer at +0x100; nothing calls them. */
-void *FinnGetInput(u8 *e) {
-    return *(void **)(e + 0x100);
-}
+INCLUDE_ASM("build/cxx", FinnGetInput); /* src/cxx/finn_basics.cc */
 
-void FinnSetInput(u8 *e, void *input) {
-    *(void **)(e + 0x100) = input;
-}
+INCLUDE_ASM("build/cxx", FinnSetInput); /* src/cxx/finn_basics.cc */
 
-void NopStub_80074f24(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_80074f24); /* src/cxx/finn_basics.cc */
 
-void NopStub_80074f2c(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_80074f2c); /* src/cxx/finn_basics.cc */
 
-extern u8 D_80011E34[];
-extern void FreeEntityNoTeardown_80074f68(u8 *e, s32 arg);
-void FinnDestroyCallback_Vtable0x80011e34(u8 *e, s32 flags) {
-    *(void **)(e + 0x18) = D_80011E34;
-    if (flags & 1) {
-        FreeEntityNoTeardown_80074f68(e, 0x1C);
-    }
-}
+INCLUDE_ASM("build/cxx", FinnDestroyCallback_Vtable0x80011e34); /* src/cxx/finn_basics.cc */
 
-void FreeEntityNoTeardown_80074f68(u8 *e, s32 arg) {
-    FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-}
-extern void FinnState_Spawn();
-extern void FinnSetActiveState();
-extern void FinnSetTurnState();
-extern void FinnSetInitState();
+INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_80074f68); /* src/cxx/finn_basics.cc */
 u32 D_800A6014[2] asm("D_800A6014") = {0x32444E45, 0x00000000};
 u32 D_800A601C asm("D_800A601C") = 0xFFFF0000;
 EntityCallback D_800A6020 asm("D_800A6020") = (EntityCallback)FinnState_Spawn;

@@ -46,14 +46,22 @@ def probes(name):
     """(label, expression) for everything visible in one .cc file."""
     out, texts = [], []
     text = open(os.path.join(SRC, name)).read()
-    for header in ['game.hh'] * ('.hh"' in text) + [h for h in re.findall(r'#include "(\w+\.hh)"', text) if h != 'game.hh']:
-        texts.append(open(os.path.join(SRC, header)).read())
+    headers = []
+    def visit(code):
+        for header in re.findall(r'#include "(\w+\.hh)"', code):
+            if header not in headers:
+                headers.append(header)
+                texts.append(open(os.path.join(SRC, header)).read())
+                visit(texts[-1])
+    visit(text)
     for source in texts + [text]:
         code = blank(source)
         spans = [(m[1], m.end(), close(code, m.end() - 1)) for m in CLASS.finditer(code)]
         for cls, start, end in spans:
             if any(s < start and end < e for _, s, e in spans):
                 continue                          # nested: covered by the outer size
+            if re.search(r'template\s*<[^<>]*>\s*$', code[:code.rfind('struct', 0, start)]):
+                continue                          # a template has no size of its own
             # Local structs inside a function cannot be named from outside it.
             if code[:start].count('{') - code[:start].count('}') - 1 > code[:start].count('extern  '):
                 if re.search(r'\)\s*\{[^}]*$', code[:start - 1]):
@@ -88,9 +96,9 @@ def check(args):
         text = open(os.path.join(translated, name)).read()
         cut = text.rindex('\n}')
         open(new, 'w').write(text[:cut] + '\n' + table + text[cut:])
-        subprocess.run([host, '-E', '-x', 'c++', '-P', '-nostdinc', '-undef', '-I', SRC, old, '-o', old + '.ii'], check=True)
+        subprocess.run([host, '-E', '-x', 'c++', '-P', '-nostdinc', '-undef', '-I', SRC, '-I', os.path.join(SRC, '../../include'), old, '-o', old + '.ii'], check=True)
         a = subprocess.run([CC1PLUS, '-quiet', '-O2', '-G8', '-mcpu=3000', old + '.ii', '-o', old + '.s'], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        b = subprocess.run([host, '-x', 'c++', '-std=gnu++14', '-m32', '-S', '-fpermissive', '-w', '-I', translated, '-I', HERE, new, '-o', new + '.s'], capture_output=True, text=True)
+        b = subprocess.run([host, '-x', 'c++', '-std=gnu++14', '-m32', '-S', '-fpermissive', '-w', '-I', translated, '-I', os.path.join(SRC, '../../include'), '-I', HERE, new, '-o', new + '.s'], capture_output=True, text=True)
         try:
             va, vb = values(open(old + '.s').read()), values(open(new + '.s').read())
         except (OSError, IndexError, ValueError) as e:

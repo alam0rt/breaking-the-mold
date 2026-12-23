@@ -1,51 +1,12 @@
 #include "common.h"
-#include "Game/asset_ids.h"
-#include "functions.h"
-#include "globals.h"
-#include "Game/callback_slot.h"
-#include "Game/fsm_dispatch.h"
-#include "Game/pickups_entities.h"
-#include "Game/entity_events.h"
-#include "Game/effect_entities.h"
-u32 D_800A59E0[2] asm("D_800A59E0") = {0x32444E45, 0x00000000};
 
-extern void *g_pBlbHeapBase;
-extern void FlushDepthBuckets(GameState *entity);
-extern Entity *InitBasicEntityWithVtable(Entity *e, s16 val);
-extern u8 IsEntityOutsideSpawnBounds(Entity *e);
-extern void ChangeRenderZOrder(GameState *gs, Entity *layer, u32 zOrder);
-extern void EntityTimerTickAndNotify(Entity *e);
-extern void *PARTICLE_EFFECT_VTABLE asm("D_80010A48");
-extern void *VFX_ENTITY_VTABLE_10A68 asm("D_80010A68");
-extern void *GRID_DISTORTION_EVENT_VTABLE asm("D_80010A30");
-extern void *CALLBACK_ENTITY_EVENT_VTABLE asm("D_80010AD8");
-extern void *VFX_ENTITY_VTABLE_10AE8 asm("D_80010AE8");
-extern void *PATH_ENTITY_EVENT_VTABLE asm("D_80010B00");
-extern void *ROPE_SEGMENT_ENTITY_VTABLE asm("D_80010B28");
-extern void *VFX_ENTITY_VTABLE_10B78 asm("D_80010B78");
-extern void *FADE_EFFECT_ENTITY_VTABLE asm("D_80010BA8");
-extern void *TIMED_FADE_ENTITY_VTABLE asm("D_80010BC8");
-extern void *MENU_ITEM_ENTITY_VTABLE asm("D_80010970");
-extern void *FREE_CALLBACK_ENTITY_VTABLE asm("D_800109F0");
-extern void *RESOURCE_TYPE4_ENTITY_VTABLE asm("D_80010A88");
-extern void *VFX_ENTITY_VTABLE_10A10 asm("D_80010A10");
-extern void FreeResourceType4(Entity *e, s32 mode);
-extern void FreeWithCallback(Entity *e, s32 mode);
-extern void FreeTextureResource(Entity *e, s32 mode);
-extern void UpdateEntityRender(Entity *e);
-extern void UploadEntityTextureIfDirty(Entity *e);
-extern u8 IsEntityOffScreenY(Entity *e);
+u32 D_800A59E0[2] asm("D_800A59E0") = {0x32444E45, 0x00000000};
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitParticleEntity);
 
 INCLUDE_ASM("asm/nonmatchings/effects", EntityTimerTickAndNotify);
 
-s32 DecorHandleCallback(DecorEventEntity *e, u16 event) {
-    if (event == EVT_ANIM_END && e->timer == 0) {
-        e->notifyFlag = 1;
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", DecorHandleCallback); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitBlbOverlayEntity);
 
@@ -58,14 +19,7 @@ INCLUDE_ASM("build/cxx", RenderRotatedTexturedQuad); /* src/cxx/effects_turned.c
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitMenuSpriteEntity);
 
-void DestroyEntityWithData(EntityWithOwnedData *e, s32 flags) {
-    e->collisionVtable = &VFX_ENTITY_VTABLE_10B78;
-    FreeFromHeap(g_pBlbHeapBase, e->ownedData, 0, 0);
-    e->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyEntityWithData); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RandomizedEntityBehaviorTick); /* src/cxx/effects_drift.cc */
 
@@ -95,16 +49,7 @@ INCLUDE_ASM("build/cxx", MultiPartEntityTick); /* src/cxx/five_part.cc */
  * slot — splat had the boundary 4 bytes too early; fixed in
  * symbol_addrs.txt.) */
 
-void EntityRenderCallbackUpdateScreenPos(EntityWithRenderTarget *e) {
-    GameState *gs;
-    s32 cx, cy;
-    UpdateEntityRender((Entity *)e);
-    gs = g_pGameState;
-    cx = gs->camera_x;
-    e->renderScreenPos[0] = e->worldX - cx;
-    cy = gs->camera_y;
-    e->renderScreenPos[1] = e->worldY - cy;
-}
+INCLUDE_ASM("build/cxx", EntityRenderCallbackUpdateScreenPos); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", MultiPartEntityRenderTick); /* src/cxx/effects.cc */
 
@@ -112,20 +57,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitPasswordSymbolEntity);
 
 INCLUDE_ASM("asm/nonmatchings/effects", EntityTick_ParallaxScrollPosition);
 
-u32 MultiPartEntityMessageHandler(MultiPartEffectEntity *e, s32 event) {
-    switch (event & 0xFFFF) {
-        case EVT_TOKEN_RELEASE:
-            e->releaseFlag = 1;
-            break;
-        case 0x1010:
-            ((EffectChildContext *)e->sprite.base.spriteContext)->activeFlag = 0;
-            break;
-        case EVT_ATTACH_TO_ENTITY:
-            ((EffectChildContext *)e->sprite.base.spriteContext)->activeFlag = 1;
-            break;
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", MultiPartEntityMessageHandler); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitHUDIconEntity);
 
@@ -133,47 +65,21 @@ INCLUDE_ASM("build/cxx", Render_RotatingStarEffect); /* src/cxx/effects_star.cc 
 
 INCLUDE_ASM("build/cxx", InitPathFollowEntity); /* src/cxx/effects_path.cc */
 
-void DestroyPathFollowEntity(PathFollowResourceEntity *e, s32 flags) {
-    e->eventVtable = &PATH_ENTITY_EVENT_VTABLE;
-    FreeFromHeap(g_pBlbHeapBase, e->pathData, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, e->segmentData, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, e->extraData, 0, 0);
-    FreeTextureResource(e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyPathFollowEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderPathEntitySegments); /* src/cxx/effects_strips.cc */
 
 INCLUDE_ASM("build/cxx", InitPathFollowEntityAlt); /* src/cxx/effects_path.cc */
 
-void EntityDestructor_WithTextureAndMemory(EntityWithTextureMemory *e, s32 flags) {
-    e->eventVtable = &VFX_ENTITY_VTABLE_10AE8;
-    FreeFromHeap(g_pBlbHeapBase, e->textureData0, 0, 0);
-    FreeFromHeap(g_pBlbHeapBase, e->textureData1, 0, 0);
-    FreeTextureResource(e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestructor_WithTextureAndMemory); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderRopeSegments); /* src/cxx/effects_strips.cc */
 
-Entity *InitEntityWithCallbackVtable(Entity *e, s16 val) {
-    InitBasicEntityWithVtable(e, val);
-    e->eventCallback = (EntityCallback)&CALLBACK_ENTITY_EVENT_VTABLE;
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitEntityWithCallbackVtable); /* src/cxx/effects_basics.cc */
 
-void FlushDepthBucketsGlobal(void) {
-    FlushDepthBuckets(g_pGameState);
-}
+INCLUDE_ASM("build/cxx", FlushDepthBucketsGlobal); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitAlternateEntity);
-
-extern void *ALTERNATE_ENTITY_INTERMEDIATE_VTABLE asm("D_80010AB8");
-extern void RemoveFromRenderList(GameState *gs, void *slot);
 
 /* Compound-entity destructor: an alternate-entity wrapper that owns a
  * detached child render-list slot at +0x104 (allocated by
@@ -187,29 +93,11 @@ extern void RemoveFromRenderList(GameState *gs, void *slot);
  * folds it into the beqz delay slot (where it runs unconditionally).
  * Two separate e->child reads bracket the RemoveFromRenderList call
  * exactly as TARGET does. */
-void DestroyCompoundEntity(CompoundEntity *e, s32 flags) {
-    e->sprite.base.collisionVtable = &ALTERNATE_ENTITY_INTERMEDIATE_VTABLE;
-    if (e->child != NULL) {
-        RemoveFromRenderList(g_pGameState, e->child);
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e->child, 0, 0);
-    }
-    DestroyEntityAndFreeMemory((SpriteEntity *)e, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyCompoundEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", SetupAlternateEntitySpriteContext); /* src/cxx/effects_path.cc */
 
-void EntityTickWithSpawnBoundsCheck(SpawnBoundsEffectEntity *e) {
-    EntityUpdateCallback((Entity *)e);
-    if ((u8)IsEntityOutsideSpawnBounds((Entity *)e)) {
-        e->record->active = 0;
-        e->record = 0;
-        ((EffectChildContext *)e->sprite.base.spriteContext)->activeFlag = 0;
-        e->despawnedFlag = 1;
-    }
-}
+INCLUDE_ASM("build/cxx", EntityTickWithSpawnBoundsCheck); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", CalculateChildEntityRenderPos); /* src/cxx/effects_drift.cc */
 
@@ -220,138 +108,31 @@ INCLUDE_ASM("asm/nonmatchings/effects", IsEntityOutsideSpawnBounds);
  * (EVT_GAME_NOTIFY, arg 0, srcEntity=e). S-reg dispatch family: the
  * pre-call pushes the slot pair into callee-saved $s0/$s1 (fn $t0,
  * self $s2). */
-void EntityTick_UploadTextureWithCallback(Entity *e) {
-    GS_NOTIFY_DECLS_S(Entity *);
+INCLUDE_ASM("build/cxx", EntityTick_UploadTextureWithCallback); /* src/cxx/effects_basics.cc */
 
-    self = e;
-    UploadEntityTextureIfDirty(self);
-    if (*((u8 *)self + 0x109) != 0) {
-        GS_NOTIFY_DISPATCH(0, self);
-    }
-}
-
-extern void *COLORED_OVERLAY_EVENT_VTABLE asm("D_80010AA8");
-
-ColoredOverlayEntity *InitColoredOverlayEntity(ColoredOverlayEntity *e, u8 r, u8 g, u8 b, u8 alpha, s16 vtableArg) {
-    InitBasicEntityWithVtable((Entity *)e, vtableArg);
-    e->eventVtable = &COLORED_OVERLAY_EVENT_VTABLE;
-    e->r = r;
-    e->g = g;
-    e->b = b;
-    e->alpha = alpha;
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitColoredOverlayEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", RenderFullScreenTileOverlay);
 
 /* 8-byte FSM callback slot: { markerLo, markerHi, fn }. { 0, -1, fn } means
  * "direct call fn(entity, ...)". Assigned by value into the entity's slot. */
-typedef struct EntCallbackSlot {
-    /* 0x0 */ s16 markerLo;
-    /* 0x2 */ s16 markerHi;
-    /* 0x4 */ void (*fn)();
-} EntCallbackSlot;
 
 /* Padded wrapper: the leading/trailing s32 pad pins the original's 0x30 stack
  * frame (the bare 8-byte slot yields a 0x28 frame). Only .s is used. */
-typedef struct PaddedEntSlot {
-    s32             pad;
-    EntCallbackSlot s;
-    s32             pad2;
-} PaddedEntSlot;
 
 /* The scroll context takes a packed pair of s16s by value in one register. */
-typedef struct ScrollLayerDims {
-    /* 0x0 */ s16 a;
-    /* 0x2 */ s16 b;
-} ScrollLayerDims;
 
-extern void InitLayerScrollContext(Entity *e, s32 ctx, s16 a, s16 b, s16 c, u8 flags);
-s32 OverlayEntityCallback(OverlayCallbackEntity *e, u32 ev);
+INCLUDE_ASM("build/cxx", InitScrollingLayerEntity); /* src/cxx/effects_basics.cc */
 
-void InitScrollingLayerEntity(Entity *e, s32 ctx, ScrollLayerDims dims, s16 a3, u8 flags) {
-    PaddedEntSlot u;
-    s16 m1;
-    void (*fn)();
-    OverlayCallbackEntity *o;
-
-    InitLayerScrollContext(e, ctx, a3, dims.a, dims.b, flags);
-    e->collisionVtable = &RESOURCE_TYPE4_ENTITY_VTABLE;
-    e->allocSize = 0x44C;
-    do {} while (0);
-    fn = (void (*)())OverlayEntityCallback;
-    m1 = -1;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(EntCallbackSlot *)&e->eventMarker = u.s;
-    /* separate pointer + barrier reproduces the `move $v0,$s0` before the store */
-    o = (OverlayCallbackEntity *)e;
-    /* @hack: pointer barrier prevents cc1 from coalescing `o` back into $s0 so the trailing `move $v0,$s0; sb $zero,...` sequence is emitted (Quirk 6i). */
-    __asm__ volatile("" : "=r"(o) : "0"(o));
-    o->hiddenFlag = 0;
-}
-
-s32 OverlayEntityCallback(OverlayCallbackEntity *e, u32 ev) {
-    if ((ev & 0xFFFF) == EVT_ANIM_END) {
-        e->child->activeFlag = 0;
-        e->hiddenFlag = 1;
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", OverlayEntityCallback); /* src/cxx/effects_basics.cc */
 
 /* If entity flag +0x34 is set, dispatch g_pGameState's event FSM callback
  * (marker +0x8/0xA, fn +0xC) with eventId 3, forwarding entity+0x20 as the arg
  * and the entity itself as srcEntity. Same FSM-slot forwarder shape as
  * InvokeEntityRenderCallback (fn/then-fn pinned to $t2/$t1); the gs-as-u8* and
  * slotArg-via-int copies reproduce cc1's register staging. */
-typedef void (*GsEventCB)();
-typedef struct { s32 arg; GsEventCB fn; } GsEventSlot;
 
-void DispatchGsEventOnFlag34(OverlayCallbackEntity *e) {
-    GameState *gs;
-    s32 arg;
-    u8 *gsb;
-    s16 m;
-    FSM_REG(GsEventCB, fn, "$10"); /* $t2 home (jalr target) */
-    FSM_REG(GsEventCB, ft, "$9");  /* $t1 then-fn (relays into $t2) */
-    FSM_REG(s32, slotArg, "$8");   /* $t0 slot arg */
-    s32 adj;
-    s16 sCopy;
-    int slotArgWide;
-    s32 lo;
-    FSM_REG(s16, s, "$11");        /* $t3 marker survivor (staged via $v0) */
-
-    if (e->hiddenFlag == 0) {
-        return;
-    }
-    gs = g_pGameState;
-    m = ((s16 *)&gs->event_marker)[1];
-    arg = (s32)e->child;
-    gsb = (u8 *)gs;
-    if (m == 0) {
-        return;
-    }
-    s = m;
-    sCopy = s;
-    if (s > 0) {
-        GsEventSlot *base =
-            *(GsEventSlot **)(gsb + *(s16 *)&gs->event_callback);
-        slotArg = base[sCopy - 1].arg;
-        ft = base[sCopy - 1].fn;
-        FSM_RELAY(fn, ft);
-    } else {
-        fn = (GsEventCB)gs->event_callback;
-    }
-    slotArgWide = slotArg;
-    lo = ((s16 *)&gs->event_marker)[0];
-    if (sCopy > 0) {
-        adj = (s16)slotArgWide + lo;
-    } else {
-        adj = lo;
-    }
-    fn((void *)((u8 *)gs + adj), 3, arg, e);
-}
+INCLUDE_ASM("build/cxx", DispatchGsEventOnFlag34); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitEntity_168254b5);
 
@@ -362,15 +143,7 @@ INCLUDE_ASM("asm/nonmatchings/effects", InitDebrisParticleEntity);
 /* Debris particle tick: standard entity update, then once the particle
  * exits the screen vertically, notify the GameState event FSM
  * (EVT_GAME_NOTIFY, arg 0, srcEntity=e) so the emitter can recycle it. */
-void DebrisParticleTickCallback(Entity *e) {
-    GS_NOTIFY_DECLS_S(Entity *);
-
-    self = e;
-    EntityUpdateCallback(self);
-    if (IsEntityOffScreenY(self) != 0) {
-        GS_NOTIFY_DISPATCH(0, self);
-    }
-}
+INCLUDE_ASM("build/cxx", DebrisParticleTickCallback); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", DebrisParticlePhysicsTick);
 
@@ -395,68 +168,20 @@ INCLUDE_ASM("build/cxx", InitGridSpriteContext); /* src/cxx/warped_grid.cc */
  * DispatchGsEventOnFlag34; the constant 3/1 args free $a1/$a2, so the marker
  * survivor pins to $a2 instead of $t3. Formerly split as
  * "NotifyGameStateZero" (phantom symbol, merged 2026-07-02). */
-void EntityDespawnIfFlagSet(Entity *e) {
-    GS_NOTIFY_DECLS_T;
-
-    if (*((u8 *)e + 0x7C) == 0) {
-        return;
-    }
-    GS_NOTIFY_DISPATCH(0, e);
-}
+INCLUDE_ASM("build/cxx", EntityDespawnIfFlagSet); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", CreatePlayerParticleEntity);
 
 /* Down-counts the u8 timer at +0x80 each tick; when it reaches zero, fires
  * the GameState event FSM with EVT_GAME_NOTIFY (3, arg 0, srcEntity=e).
  * Same a3-family template as EntityDespawnIfFlagSet. */
-void EntityTimerDespawnCallback(Entity *e) {
-    GS_NOTIFY_DECLS_T;
-    u8 timer;
-
-    timer = *((u8 *)e + 0x80);
-    if (timer == 0) {
-        return;
-    }
-    timer--;
-    *((u8 *)e + 0x80) = timer;
-    if (timer != 0) {
-        return;
-    }
-    GS_NOTIFY_DISPATCH(0, e);
-}
+INCLUDE_ASM("build/cxx", EntityTimerDespawnCallback); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", UpdateAndUploadSpriteToVRAM);
 
-extern Entity *CreatePlayerParticleEntity(Entity *e, s32 spawnArg);
-extern s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-extern void *PARTICLE_FADE_VTABLE asm("D_800109D0");
-void EntityFadeOutTickCallback(Entity *e);
-
 /* Fading sprite fragment spawned on player death: semi-transparent (blend mode
  * 1) + a fade-out tick = the dissolving death debris. */
-SpriteEntity *InitPlayerDeathParticle(SpriteEntity *e, s32 spawnArg) {
-    RenderSpriteObj *ctx;
-    PaddedEntSlot u;
-    s16 m1;
-    void (*fn)();
-    s32 cx, cy;
-
-    CreatePlayerParticleEntity((Entity *)e, spawnArg);
-    e->base.collisionVtable = &PARTICLE_FADE_VTABLE;
-    e->_pad80[4] = 0x40;
-    do {} while (0);
-    fn = (void (*)())EntityFadeOutTickCallback;
-    m1 = -1;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(EntCallbackSlot *)&e->base.tickMarker = u.s;
-    ctx = (RenderSpriteObj *)e->base.spriteContext;
-    cx = ctx->vramX;
-    cy = ctx->vramY;
-    ctx->tpage = GetTPage(ctx->colorMode, 1, cx & -0x40, cy & -0x100);
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitPlayerDeathParticle); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", EntityFadeOutTickCallback); /* src/cxx/effects.cc */
 
@@ -464,119 +189,47 @@ INCLUDE_ASM("build/cxx", InitPlayerSparkParticle); /* src/cxx/effects_spark.cc *
 
 INCLUDE_ASM("asm/nonmatchings/effects", ParticleMovementAndFadeTick);
 
-extern void *RIPPLE_EXPAND_EVENT_VTABLE asm("D_800109A0");
-
-RippleExpandEntity *InitRippleExpandEffect(RippleExpandEntity *e, s32 color) {
-    GameState *gs;
-    u8 c;
-    InitBasicEntityWithVtable((Entity *)e, 0x3CA);
-    e->eventVtable = &RIPPLE_EXPAND_EVENT_VTABLE;
-    e->phase = 0;
-    gs = g_pGameState;
-    c = color;
-    e->red = c;
-    e->green = c;
-    e->blue = c;
-    e->frameSeed = (u8)gs->frame_counter;
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitRippleExpandEffect); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderRippleExpandEffect); /* src/cxx/effects_ripple.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitScaledMenuEntityWithChild);
-
-extern void *SCALED_MENU_VTABLE asm("D_80010980");
 
 /* Sister of DestroyOscillatingScaleEntity for the scaled-menu / ripple
  * expand effect entity (initialized by InitScaledMenuEntityWithChild).
  * Same two-stage destructor shape, but the child sub-entity sits at
  * +0x20 (renderCallback slot, repurposed as a pointer) instead of +0x1C,
  * and the intermediate vtable is SCALED_MENU_VTABLE (D_80010980). */
-void DestroyRippleExpandEffect(Entity *e, s32 flags) {
-    e->collisionVtable = &SCALED_MENU_VTABLE;
-    RemoveFromRenderList(g_pGameState, (void *)e->renderCallback);
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)e->renderCallback, 0, 0);
-    e->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyRippleExpandEffect); /* src/cxx/effects_basics.cc */
 
-void CountdownTimerTickCallback(CountdownTimerEntity *e) {
-    u8 v = e->timer - 1;
-    e->timer = v;
-    if (v == 0) {
-        e->expiredFlag = 1;
-        e->child->activeFlag = 0;
-    }
-}
+INCLUDE_ASM("build/cxx", CountdownTimerTickCallback); /* src/cxx/effects_basics.cc */
 
 /* Per-frame render callback for ripple-expand effects: projects the
  * entity's local world position (+0x24/+0x26) into the child primitive's
  * screen-space coords (-camera), then bumps the child's phase byte at
  * +0x3A7 to 1 so the next tick of the ripple shader sees fresh input. */
-void RippleEffectRenderCallback(RippleExpandEntity *e) {
-    GameState *gs = g_pGameState;
-    void *child;
-    s32 cx, cy;
-    cx = gs->camera_x;
-    *(s16 *)((u8 *)e->renderPrim + 0) = e->localX - cx;
-    cy = gs->camera_y;
-    *(s16 *)((u8 *)e->renderPrim + 2) = e->localY - cy;
-    child = e->renderPrim;
-    *((u8 *)child + 0x3A7) = 1;
-}
+INCLUDE_ASM("build/cxx", RippleEffectRenderCallback); /* src/cxx/effects_basics.cc */
 
 /* Countdown-timer variant of the game-progression notifier quartet: fires
  * EVT_GAME_NOTIFY (3, arg 1, srcEntity=e) at g_pGameState's event FSM slot
  * once the timer tick has set expiredFlag (+0x29). Same recipe as
  * EntityDespawnIfFlagSet. Formerly split as "NotifyGameStateOne" +
  * "NullStubFunction" (phantom symbols, merged 2026-07-02). */
-void ExpiredEntityDespawnEvent(CountdownTimerEntity *e) {
-    GS_NOTIFY_DECLS_T;
+INCLUDE_ASM("build/cxx", ExpiredEntityDespawnEvent); /* src/cxx/effects_basics.cc */
 
-    if (e->expiredFlag == 0) {
-        return;
-    }
-    GS_NOTIFY_DISPATCH(1, e);
-}
-
-Entity *InitMenuItemEntity(Entity *e) {
-    InitBasicEntityWithVtable(e, 0xBB8);
-    e->eventCallback = (EntityCallback)&MENU_ITEM_ENTITY_VTABLE;
-    return e;
-}
+INCLUDE_ASM("build/cxx", InitMenuItemEntity); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("build/cxx", RenderSpotlightBeamEffect); /* src/cxx/effects_turned.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitMenuEntityWithChildAndParams);
 
-extern void *MENU_ENTITY_CHILD_PARAMS_VTABLE asm("D_80010950");
-
 /* Sister of DestroyOscillatingScaleEntity for the menu/spotlight-beam
  * entity (initialized by InitMenuEntityWithChildAndParams). Same
  * two-stage destructor shape with child at +0x20 (renderCallback slot)
  * and intermediate vtable MENU_ENTITY_CHILD_PARAMS_VTABLE (D_80010950). */
-void DestroySpotlightBeamEffect(Entity *e, s32 flags) {
-    e->collisionVtable = &MENU_ENTITY_CHILD_PARAMS_VTABLE;
-    RemoveFromRenderList(g_pGameState, (void *)e->renderCallback);
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)e->renderCallback, 0, 0);
-    e->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroySpotlightBeamEffect); /* src/cxx/effects_basics.cc */
 
-void BeamEffectTickWithRotation(BeamEffectEntity *e) {
-    s16 timer;
-    e->rotation += e->rotationStep;
-    timer = (s16)(e->timer - 1);
-    e->timer = timer;
-    if (timer == 0) {
-        e->child->activeFlag = 0;
-        e->expiredFlag = 1;
-    }
-}
+INCLUDE_ASM("build/cxx", BeamEffectTickWithRotation); /* src/cxx/effects_basics.cc */
 
 /* Per-frame render callback for spotlight-beam effects: copies the
  * entity's local world position (+0x24/+0x26) into the linked render
@@ -584,36 +237,19 @@ void BeamEffectTickWithRotation(BeamEffectEntity *e) {
  * field (+0x28, the beam's tip-height parameter) to the primitive's
  * +0x90 slot for the shader stage to pick up. Pure projection helper -
  * the actual draw call is handled elsewhere by the primitive renderer. */
-void BeamEffectRenderCallback(BeamEffectEntity *e) {
-    GameState *gs = g_pGameState;
-    s32 cx, cy;
-    cx = gs->camera_x;
-    *(s16 *)((u8 *)e->child + 0) = *(u16 *)((u8 *)e + 0x24) - cx;
-    cy = gs->camera_y;
-    *(s16 *)((u8 *)e->child + 2) = *(u16 *)((u8 *)e + 0x26) - cy;
-    *(s16 *)((u8 *)e->child + 0x90) = *(u16 *)((u8 *)e + 0x28);
-}
+INCLUDE_ASM("build/cxx", BeamEffectRenderCallback); /* src/cxx/effects_basics.cc */
 
 /* Beam-effect variant of the notifier quartet: guard is
  * BeamEffectEntity.expiredFlag (+0x1E, set by BeamEffectTickWithRotation
  * when the beam timer runs out). Formerly split as "NotifyGameStateOneAlt"
  * (phantom symbol, merged 2026-07-02). */
-void BeamEffectDespawnEvent(BeamEffectEntity *e) {
-    GS_NOTIFY_DECLS_T;
-
-    if (e->expiredFlag == 0) {
-        return;
-    }
-    GS_NOTIFY_DISPATCH(1, e);
-}
+INCLUDE_ASM("build/cxx", BeamEffectDespawnEvent); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitScalableTimerEntity);
 
 INCLUDE_ASM("asm/nonmatchings/effects", OscillateScaleAndRotationTick);
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitFadeMenuEntityWithChild);
-
-extern void *OSCILLATING_SCALE_VTABLE asm("D_80010910");
 
 /* Two-stage destructor for the fade-menu/oscillating-scale entity
  * (initialized by InitFadeMenuEntityWithChild). Stage 1: swap vtable to
@@ -629,78 +265,24 @@ extern void *OSCILLATING_SCALE_VTABLE asm("D_80010910");
  * delay slot. Access e->renderMarker twice (not via a cached local) so
  * cc1 emits two separate loads bracketing the function call as TARGET
  * does. */
-void DestroyOscillatingScaleEntity(Entity *e, s32 flags) {
-    e->collisionVtable = &OSCILLATING_SCALE_VTABLE;
-    RemoveFromRenderList(g_pGameState, (void *)e->renderMarker);
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)e->renderMarker, 0, 0);
-    e->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyOscillatingScaleEntity); /* src/cxx/effects_basics.cc */
 
-void FadeAndExpireEntityTick(u8 *e) {
-    s16 c = *(u16 *)(e + 0x20) - 1;
-    *(s16 *)(e + 0x20) = c;
-    if (c < 0x1E) {
-        s16 f = *(u16 *)(e + 0x22) - 8;
-        *(s16 *)(e + 0x22) = f;
-        if (f < 0) {
-            *(s16 *)(e + 0x22) = 0;
-        }
-        {
-            u8 fade = e[0x22];
-            u8 *prim = *(u8 **)(e + 0x1C);
-            prim[0x40] = fade;
-            prim[0x41] = fade;
-            prim[0x42] = fade;
-        }
-    }
-    if (*(s16 *)(e + 0x20) == 0) {
-        u8 *prim = *(u8 **)(e + 0x1C);
-        prim[0xA] = 0;
-        e[0x24] = 1;
-    }
-}
+INCLUDE_ASM("build/cxx", FadeAndExpireEntityTick); /* src/cxx/effects_basics.cc */
 
 /* Fade-and-expire variant of the notifier quartet: guard byte at +0x24
  * (set by FadeAndExpireEntityTick when the fade completes). Formerly split
  * as "NotifyGameStateOneAlt2" (phantom symbol, merged 2026-07-02). */
-void FadeExpireEntityDespawnEvent(Entity *e) {
-    GS_NOTIFY_DECLS_T;
+INCLUDE_ASM("build/cxx", FadeExpireEntityDespawnEvent); /* src/cxx/effects_basics.cc */
 
-    if (*((u8 *)e + 0x24) == 0) {
-        return;
-    }
-    GS_NOTIFY_DISPATCH(1, e);
-}
-
-s32 HandleCollisionEvent0x1018(BeamEffectEntity *e, u16 event) {
-    if (event == EVT_WORLD_FREEZE) {
-        e->worldFreezeFlag = 1;
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", HandleCollisionEvent0x1018); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", InitUniverseEnemaShockEntity);
 
-void ZOrderChangeAndTimerTick(ZOrderTimerEntity *e) {
-    u8 timer = e->timer;
-    if (timer != 0) {
-        timer -= 1;
-        e->timer = timer;
-        if (timer == 0) {
-            ChangeRenderZOrder(g_pGameState, e->sprite.base.spriteContext, 0x3D4);
-        }
-    }
-    EntityTimerTickAndNotify((Entity *)e);
-}
+INCLUDE_ASM("build/cxx", ZOrderChangeAndTimerTick); /* src/cxx/effects_basics.cc */
 
 INCLUDE_ASM("asm/nonmatchings/effects", HandleEventAndChangeZOrder);
 
 INCLUDE_ASM("asm/nonmatchings/effects", CreateFadeOverlayEntity);
-
-extern void *FADE_OVERLAY_VTABLE asm("D_800108D0");
 
 /* Sister of DestroyOscillatingScaleEntity for the timed-fade overlay
  * entity (e.g. created by CreateFadeOverlayEntity). Same two-stage
@@ -708,186 +290,63 @@ extern void *FADE_OVERLAY_VTABLE asm("D_800108D0");
  * vtable to TIMED_FADE_ENTITY_VTABLE, then conditionally free the
  * wrapper. Only difference is the intermediate vtable: D_800108D0
  * (FADE_OVERLAY_VTABLE) instead of D_80010910. */
-void DestroyTimedFadeEntity(Entity *e, s32 flags) {
-    e->collisionVtable = &FADE_OVERLAY_VTABLE;
-    RemoveFromRenderList(g_pGameState, (void *)e->renderMarker);
-    FreeFromHeap(g_pBlbHeapBase, (u8 *)e->renderMarker, 0, 0);
-    e->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, (u8 *)e, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", DestroyTimedFadeEntity); /* src/cxx/effects_basics.cc */
 
-void EntityFadeInTickCallback(FadeInEntity *e) {
-    s16 v = e->alpha + 8;
-    e->alpha = v;
-    if (v >= 0x100) {
-        e->alpha = 0xFF;
-    }
-    {
-        u8 c = e->alpha;
-        ColoredOverlayEntity *q = e->overlay;
-        q->r = c;
-        q->g = c;
-        q->b = c;
-    }
-}
+INCLUDE_ASM("build/cxx", EntityFadeInTickCallback); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010BA8(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FADE_EFFECT_ENTITY_VTABLE;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010BA8); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010BA8_80038510(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FADE_EFFECT_ENTITY_VTABLE;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010BA8_80038510); /* src/cxx/effects_basics.cc */
 
-void SetEffectWord90(EffectWord90Entity *e, u16 val) {
-    e->value90 = val;
-}
+INCLUDE_ASM("build/cxx", SetEffectWord90); /* src/cxx/effects_basics.cc */
 
-void SetRippleExpandPhase(RippleExpandEntity *e, u8 val) {
-    e->phase = val;
-}
+INCLUDE_ASM("build/cxx", SetRippleExpandPhase); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyWithFreeCallback1(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FREE_CALLBACK_ENTITY_VTABLE;
-    FreeWithCallback(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyWithFreeCallback1); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyWithFreeCallback2(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FREE_CALLBACK_ENTITY_VTABLE;
-    FreeWithCallback(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyWithFreeCallback2); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyWithFreeCallback3(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FREE_CALLBACK_ENTITY_VTABLE;
-    FreeWithCallback(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyWithFreeCallback3); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyWithFreeCallback4(Entity *entity, s32 flags) {
-    entity->collisionVtable = &VFX_ENTITY_VTABLE_10A10;
-    FreeWithCallback(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyWithFreeCallback4); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010A48(Entity *entity, s32 flags) {
-    entity->collisionVtable = &PARTICLE_EFFECT_VTABLE;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010A48); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010A68(Entity *entity, s32 flags) {
-    entity->collisionVtable = &VFX_ENTITY_VTABLE_10A68;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010A68); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyResourceType4(Entity *entity, s32 flags) {
-    entity->collisionVtable = &RESOURCE_TYPE4_ENTITY_VTABLE;
-    FreeResourceType4(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyResourceType4); /* src/cxx/effects_basics.cc */
 
-void SetColoredOverlayRGB(ColoredOverlayEntity *e, u8 b40, u8 b41, u8 b42) {
-    e->r = b40;
-    e->g = b41;
-    e->b = b42;
-}
+INCLUDE_ASM("build/cxx", SetColoredOverlayRGB); /* src/cxx/effects_basics.cc */
 
-void SetEffectByte58Value58(EffectByte58Entity *e, u8 val) {
-    e->value58 = val;
-}
+INCLUDE_ASM("build/cxx", SetEffectByte58Value58); /* src/cxx/effects_basics.cc */
 
-void SetEntityHitboxHeight(Entity *e, u16 val) {
-    e->hitboxHeight = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityHitboxHeight); /* src/cxx/effects_basics.cc */
 
-void SetEntityHitboxWidth(Entity *e, u16 val) {
-    e->hitboxWidth = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityHitboxWidth); /* src/cxx/effects_basics.cc */
 
-void SetEffectByte58Value5D(EffectByte58Entity *e, u8 val) {
-    e->value5D = val;
-}
+INCLUDE_ASM("build/cxx", SetEffectByte58Value5D); /* src/cxx/effects_basics.cc */
 
-void SetEntityHitboxHeight_80038870(Entity *e, u16 val) {
-    e->hitboxHeight = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityHitboxHeight_80038870); /* src/cxx/effects_basics.cc */
 
-void SetEntityHitboxWidth_80038878(Entity *e, u16 val) {
-    e->hitboxWidth = val;
-}
+INCLUDE_ASM("build/cxx", SetEntityHitboxWidth_80038878); /* src/cxx/effects_basics.cc */
 
-void SetLargeEffectValue1E7(LargeEffectStateEntity *e, u8 val) {
-    e->value1E7 = val;
-}
+INCLUDE_ASM("build/cxx", SetLargeEffectValue1E7); /* src/cxx/effects_basics.cc */
 
-void ArmLargeEffectValue1E0(LargeEffectStateEntity *e) {
-    e->value1E0 = 0x20;
-}
+INCLUDE_ASM("build/cxx", ArmLargeEffectValue1E0); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010B28(Entity *entity, s32 flags) {
-    entity->collisionVtable = &ROPE_SEGMENT_ENTITY_VTABLE;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010B28); /* src/cxx/effects_basics.cc */
 
-u32 GetEntityRenderMarker_800388F8(Entity *e) {
-    return e->renderMarker;
-}
+INCLUDE_ASM("build/cxx", GetEntityRenderMarker_800388F8); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010BA8_80038904(Entity *entity, s32 flags) {
-    entity->collisionVtable = &FADE_EFFECT_ENTITY_VTABLE;
-    DestroyEntityAndFreeMemory(entity, 0);
-    if (flags & 1) {
-        FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010BA8_80038904); /* src/cxx/effects_basics.cc */
 
-void NopStub_80038968(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_80038968); /* src/cxx/effects_basics.cc */
 
-void NopStub_80038970(void) {
-}
+INCLUDE_ASM("build/cxx", NopStub_80038970); /* src/cxx/effects_basics.cc */
 
-void EntityDestroyCallback_Vt80010BC8(Entity *entity, u32 flag) {
-    entity->collisionVtable = &TIMED_FADE_ENTITY_VTABLE;
-    if (flag & 1) {
-        FreeEntityNoTeardown_800389ac(entity, 0x1C);
-    }
-}
+INCLUDE_ASM("build/cxx", EntityDestroyCallback_Vt80010BC8); /* src/cxx/effects_basics.cc */
 
-void FreeEntityNoTeardown_800389ac(Entity *entity, u32 size) {
-    FreeFromHeap(g_pBlbHeapBase, entity, 0, 0);
-}
-
+INCLUDE_ASM("build/cxx", FreeEntityNoTeardown_800389ac); /* src/cxx/effects_basics.cc */
 
 /* .data migration (Phase 4): pooled-blob island carved to this TU's .o(.data). */
 u8 D_8009B3A0[20] asm("D_8009B3A0") = {

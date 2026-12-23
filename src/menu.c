@@ -1,27 +1,6 @@
 #include "common.h"
 #include "Game/asset_ids.h"
-#include "functions.h"
-#include "Game/entity.h"
-#include "Game/entity_events.h"
-#include "Game/menu_entities.h"
 
-extern void SetEntitySpriteId(Entity *entity, u32 spriteId, s32 flags);
-extern void SetAnimationFrameIndex(Entity *animEntity, u32 value);
-extern void ApplyAudioSettings(u8 *audioCtx);
-extern void InitRunnLevelEntity(Entity *entity);
-extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z,
-                                s16 x, s16 y, s32 flags);
-extern Entity *InitEntityWithSprite(Entity *entity, u8 *spriteDef, s32 z,
-                                    s16 x, s16 y);
-extern void AttachCursorToButton(Entity *button);
-extern void *g_pBlbHeapBase;
-extern void *g_pGameState;
-extern u8 MENU_BUTTON_VTABLE[] asm("D_80012034"); /* menu-button vtable, +0x18 install slot */
-extern u8 MENU_HIGHLIGHT_VTABLE[] asm("D_8001208C"); /* menu-button-highlight vtable */
-extern u8 PASSWORD_BUTTON_VTABLE[] asm("D_80011FDC"); /* password-button vtable (post-cursor override) */
-extern u32 MENU_HIGHLIGHT_SPRITE_TABLE[] asm("D_8009CBE8"); /* menu-button-highlight sprite table */
-extern s32 GetWorldPositionX(Entity *entity, s16 localX);
-extern s32 GetWorldPositionY(Entity *entity, s16 localY);
 
 /* GP-rel unlock: this small global lives in the shared .sdata blob
  * (96154.sdata.o) as a strong .globl definition. The ORIGINAL menu.o
@@ -34,51 +13,27 @@ extern s32 GetWorldPositionY(Entity *entity, s16 localY);
  * override) that stays a GLOBAL common symbol, so the blob's strong def wins
  * at link time (no extra bytes allocated, value unchanged) while maspsx now
  * emits the matching %gp_rel store. See memories/repo/gp-rel-extern-blocker.md. */
-u8 MENU_SELECT_SOUND_DEBOUNCE asm("D_800A6045"); /* menu select/confirm SFX debounce flag */
 
 /* Same gp-rel unlock as D_800A6045: the cursor's idle FSM state pair
  * (marker 0xFFFF0000 + &SetupMenuIdleAnimation) lives in the .sdata blob;
  * tentative defs let maspsx emit the matching single-instruction gp_rel
  * loads in InitMenuCursorEntity. */
-u32 MENU_CURSOR_IDLE_STATE_MARKER asm("D_800A6050"); /* FSM marker (0xFFFF0000 = direct call) */
-EntityCallback MENU_CURSOR_IDLE_STATE_CALLBACK asm("D_800A6054"); /* FSM handler = &SetupMenuIdleAnimation */
 
 /* Cursor entity vtable + sprite table -- both outside gp range, addressed
  * absolute (lui/lo), so plain externs are correct here. */
-extern u8 MENU_CURSOR_VTABLE[] asm("D_800120AC");
-extern u8 MENU_CURSOR_SPRITE_TABLE[] asm("D_8009CBDC");
-extern void EntitySetState(Entity *entity, u32 marker, EntityCallback fn);
 
 /* Forward decls for in-TU helpers used by Setup*Animation before their
  * own definitions appear below. */
-void MenuSetEntityIdle2(Entity *entity);
-void TimerEntityTick();
-void SetupMenuIdleAnimation(Entity *entity);
 
 /* Local 8-byte (markerLo, markerHi, fn) FSM callback-install slot used
  * by the menu set-idle helpers. Wrapped in a padded 2-element array to
  * reproduce the 4-byte stack hole + 8 bytes of trailing scratch in the
  * original codegen (cc1 Quirk 3 in docs/compiler-quirks.md). */
-typedef struct {
-    s16  markerLo;
-    s16  markerHi;
-    void (*fn)(Entity *);
-} MenuCallbackSlot;
-
-typedef struct {
-    s32 pad;
-    MenuCallbackSlot s[2];
-} PaddedSlotPair;
 
 /* Variant with trailing pad: used in activate-button helpers where 3
  * callee-saved regs are spilled. Sandwiches the slot between two pads so
  * cc1 puts the slot at sp+0x14 with frame 0x30, same as PaddedSlotPair
  * in the simpler set-idle helpers. */
-typedef struct {
-    s32 pad;
-    MenuCallbackSlot s;
-    s32 pad2;
-} TripadSlot;
 
 /* Allocates+inits the menu cursor SpriteEntity via InitEntityWithSprite
  * using the D_8009CBDC sprite table at z-order 0x7D0 (2000) and the
@@ -91,55 +46,20 @@ typedef struct {
  * named fn/m1 locals for the fn->$v1 / -1->$v0 coloring + post-vtable-store
  * scheduling fence); the D_800A6050/6054 reads are gp_rel via the .comm
  * tentative defs above. */
-Entity *InitMenuCursorEntity(Entity *entity, s16 x, s16 y) {
-    TripadSlot u;
-    s16 m1;
-    void (*fn)(Entity *);
-    InitEntityWithSprite(entity, MENU_CURSOR_SPRITE_TABLE, 0x7D0, x, y);
-    entity->collisionVtable = MENU_CURSOR_VTABLE;
-    do {} while (0);
-    fn = (void (*)(Entity *))GetWorldPositionX;
-    m1 = -1;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->moveMarkerX = u.s;
-    fn = (void (*)(Entity *))GetWorldPositionY;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->moveMarkerY = u.s;
-    EntitySetState(entity, MENU_CURSOR_IDLE_STATE_MARKER, MENU_CURSOR_IDLE_STATE_CALLBACK);
-    return entity;
-}
+INCLUDE_ASM("build/cxx", InitMenuCursorEntity); /* src/cxx/menu_basics.cc */
 
 /* Generic tick callback that drives a countdown timer at entity+0x100:
  * if nonzero, decrements it and on reaching 0 fires
  * EntityProcessCallbackQueue to consume the queued next-state callback
  * (+0x98/+0x9C). Always falls through to EntityUpdateCallback for the
  * regular per-frame sprite/animation/render housekeeping. */
-void TimerEntityTick(TimedMenuEntity *entity) {
-    u16 v = entity->timer;
-    if (v != 0) {
-        v -= 1;
-        entity->timer = v;
-        if (v == 0) {
-            EntityProcessCallbackQueue((Entity *)entity);
-        }
-    }
-    EntityUpdateCallback((Entity *)entity);
-}
+INCLUDE_ASM("build/cxx", TimerEntityTick); /* src/cxx/menu_basics.cc */
 
 /* Minimal event-callback for the Klaymen/runner-style idle helper
  * entities. Returns 0 for every event id except 2, which dispatches
  * EntityProcessCallbackQueue to fire the queued state transition
  * (typical "animation finished" hand-off). */
-s32 MenuEntityCallback(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_ANIM_END) {
-        EntityProcessCallbackQueue(entity);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", MenuEntityCallback); /* src/cxx/menu_basics.cc */
 
 /* Sets up the menu-character "idle then loop" state. Seeds entity+0x100
  * with a randomised hold timer (0xF0 + rand()&0x7F frames), installs
@@ -150,31 +70,7 @@ s32 MenuEntityCallback(Entity *entity, u32 event) {
  *
  * Random hold timer at +0x100, TimerEntityTick tick slot, cleared event
  * slot, sprite 0x5C699, queues InitRunnLevelEntity at +0x98. */
-void SetupMenuIdleAnimation(Entity *entity) {
-    PaddedSlotPair u;
-    register s16 m1 PSX_REG("$17"); /* $s1 (entity stays $s0) */
-    void (*fn)(Entity *);
-
-    *(s16 *)((u8 *)entity + 0x100) = (s16)((rand() & 0x7F) + 0xF0);
-    do {
-        fn = (void (*)(Entity *))TimerEntityTick;
-        m1 = -1;
-        u.s[0].markerLo = 0;
-        u.s[0].markerHi = m1;
-    } while (0);
-    u.s[0].fn = fn;
-    *(MenuCallbackSlot *)&entity->tickMarker = u.s[0];
-    u.s[0].markerLo = 0;
-    u.s[0].markerHi = 0;
-    u.s[0].fn = NULL;
-    *(MenuCallbackSlot *)&entity->eventMarker = u.s[0];
-    SetEntitySpriteId(entity, SPR_OPTION_MONKEY_IDLE, 1);
-    fn = (void (*)(Entity *))InitRunnLevelEntity;
-    u.s[0].markerLo = 0;
-    u.s[0].markerHi = m1;
-    u.s[0].fn = fn;
-    { SpriteEntity *se = (SpriteEntity *)entity; *(MenuCallbackSlot *)&se->queuedStateMarker = u.s[0]; }
-}
+INCLUDE_ASM("build/cxx", SetupMenuIdleAnimation); /* src/cxx/menu_basics.cc */
 
 /* Transition handler that swaps the menu character from idle to its
  * active running animation. Installs EntityUpdateCallback at the tick
@@ -188,33 +84,7 @@ void SetupMenuIdleAnimation(Entity *entity) {
  * markerHi. Modern cc1 does `sw s0; li s0, -1` immediately together
  * and stores markerHi first. Same diff class as SetupMenuIdleAnimation
  * (4-instr reorder). Permuter candidate. */
-void InitRunnLevelEntity(Entity *entity) {
-    TripadSlot u;
-    s16 m1;
-    void (*fn)(Entity *);
-
-    /* do-while fences the fn-load/m1 setup after the reg saves, matching the
-     * target's prologue schedule (sw ra; sw s0; lui fn; li s0,-1). */
-    do {
-        fn = (void (*)(Entity *))EntityUpdateCallback;
-        m1 = -1;
-        u.s.markerLo = 0;
-        u.s.markerHi = m1;
-    } while (0);
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->tickMarker = u.s;
-    fn = (void (*)(Entity *))MenuEntityCallback;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->eventMarker = u.s;
-    SetEntitySpriteId(entity, SPR_OPTION_MONKEY_SCREECH, 1);
-    fn = SetupMenuIdleAnimation;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    { SpriteEntity *se = (SpriteEntity *)entity; *(MenuCallbackSlot *)&se->queuedStateMarker = u.s; }
-}
+INCLUDE_ASM("build/cxx", InitRunnLevelEntity); /* src/cxx/menu_basics.cc */
 
 /* Allocates+inits a "button highlight" SpriteEntity from the D_8009CBE8
  * sprite table at z-order 0x7D0 (2000), with sign-extended s16 (x,y)
@@ -234,38 +104,14 @@ void InitRunnLevelEntity(Entity *entity) {
  *    vtable store stops cc1 from hoisting the fn lui/addiu pair ABOVE the
  *    vtable store (the last remaining diff). Same zero-byte barrier idiom
  *    used in src/libs/libvoice.c. */
-Entity *InitMenuButtonEntity(Entity *entity, s16 x, s16 y) {
-    TripadSlot u;
-    s16 m1;
-    void (*fn)(Entity *);
-    InitEntityWithSprite(entity, MENU_HIGHLIGHT_SPRITE_TABLE, 0x7D0, x, y);
-    entity->collisionVtable = MENU_HIGHLIGHT_VTABLE;
-    do {} while (0);
-    fn = (void (*)(Entity *))GetWorldPositionX;
-    m1 = -1;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->moveMarkerX = u.s;
-    fn = (void (*)(Entity *))GetWorldPositionY;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->moveMarkerY = u.s;
-    return entity;
-}
+INCLUDE_ASM("build/cxx", InitMenuButtonEntity); /* src/cxx/menu_basics.cc */
 
 /* Event-handler installed on the button-highlight child by
  * MenuActivate*Button helpers. Same body as MenuEntityCallback: only
  * event id 2 triggers EntityProcessCallbackQueue, which consumes the
  * queued MenuSetEntityIdle2 transition that returns the highlight to
  * its resting sprite after the activation flash. */
-s32 MenuButtonCallback(Entity *entity, u32 event) {
-    if ((event & 0xFFFF) == EVT_ANIM_END) {
-        EntityProcessCallbackQueue(entity);
-    }
-    return 0;
-}
+INCLUDE_ASM("build/cxx", MenuButtonCallback); /* src/cxx/menu_basics.cc */
 
 /* Primes a freshly-built button highlight with the press-flash sequence.
  * Installs MenuButtonCallback at +0x08/+0x0C, sets the current sprite
@@ -275,74 +121,31 @@ s32 MenuButtonCallback(Entity *entity, u32 event) {
  *
  * MenuButtonCallback event slot, sprite 0x63848E59, queues
  * MenuSetEntityIdle2 at +0x98. */
-void SetupMenuButtonAnimation(Entity *entity) {
-    TripadSlot u;
-    register s16 m1 PSX_REG("$17"); /* $s1 */
-    void (*fn)(Entity *);
-
-    do {
-        fn = (void (*)(Entity *))MenuButtonCallback;
-        m1 = -1;
-        u.s.markerLo = 0;
-        u.s.markerHi = m1;
-    } while (0);
-    u.s.fn = fn;
-    *(MenuCallbackSlot *)&entity->eventMarker = u.s;
-    SetEntitySpriteId(entity, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
-    fn = MenuSetEntityIdle2;
-    u.s.markerLo = 0;
-    u.s.markerHi = m1;
-    u.s.fn = fn;
-    { SpriteEntity *se = (SpriteEntity *)entity; *(MenuCallbackSlot *)&se->queuedStateMarker = u.s; }
-}
+INCLUDE_ASM("build/cxx", SetupMenuButtonAnimation); /* src/cxx/menu_basics.cc */
 
 /* Tail-call helper: clears the event-callback pair at +0x08/+0x0C and
  * switches the sprite id to SPR_MENU_HIGHLIGHT_IDLE (the primary "idle"
  * button-highlight sprite) via SetEntitySpriteId. */
-void MenuSetEntityIdle(Entity *entity) {
-    PaddedSlotPair u;
-    u.s[0].markerLo = 0;
-    u.s[0].markerHi = 0;
-    u.s[0].fn = NULL;
-    *(MenuCallbackSlot *)&entity->eventMarker = u.s[0];
-    SetEntitySpriteId(entity, SPR_MENU_HIGHLIGHT_IDLE, 1);
-}
+INCLUDE_ASM("build/cxx", MenuSetEntityIdle); /* src/cxx/menu_basics.cc */
 
 /* Variant of MenuSetEntityIdle that switches to the alternate idle
  * sprite SPR_MENU_HIGHLIGHT_IDLE_ALT; otherwise identical (clears event pair, calls
  * SetEntitySpriteId). Used as the post-flash resting state queued by
  * MenuActivateButton-family helpers. */
-void MenuSetEntityIdle2(Entity *entity) {
-    PaddedSlotPair u;
-    u.s[0].markerLo = 0;
-    u.s[0].markerHi = 0;
-    u.s[0].fn = NULL;
-    *(MenuCallbackSlot *)&entity->eventMarker = u.s[0];
-    SetEntitySpriteId(entity, SPR_MENU_HIGHLIGHT_IDLE_ALT, 1);
-}
+INCLUDE_ASM("build/cxx", MenuSetEntityIdle2); /* src/cxx/menu_basics.cc */
 
 /* Allocates+inits a menu button with a caller-supplied direct sprite
  * hash via InitEntitySprite(entity, sprite_id, 0x3E8, x, y, 0). Installs
  * the temporary D_80012034 vtable, then calls AttachCursorToButton to
  * spawn the highlight sub-entity (stored at +0x100) and wire the shared
  * move-callbacks. Returns the button entity. */
-Entity *InitMenuButtonWithSpriteId(Entity *entity, u32 spriteId, s16 x, s16 y) {
-    InitEntitySprite(entity, spriteId, 0x3E8, x, y, 0);
-    entity->collisionVtable = MENU_BUTTON_VTABLE;
-    AttachCursorToButton(entity);
-    return entity;
-}
+INCLUDE_ASM("build/cxx", InitMenuButtonWithSpriteId); /* src/cxx/menu_basics.cc */
 
 /* Same as InitMenuButtonWithSpriteId but passes a sprite-*table* pointer
  * to InitEntityWithSprite (so the underlying sprite is resolved through
  * a lookup table -- used when the button art is animated/multi-frame).
  * Sets vtable=D_80012034 then AttachCursorToButton. */
-Entity *InitMenuButtonWithSpritePtr(Entity *entity, u8 *spriteDef, s16 x, s16 y) {
-    InitEntityWithSprite(entity, spriteDef, 0x3E8, x, y);
-    entity->collisionVtable = MENU_BUTTON_VTABLE;
-    AttachCursorToButton(entity);
-    return entity;
-}
+INCLUDE_ASM("build/cxx", InitMenuButtonWithSpritePtr); /* src/cxx/menu_basics.cc */
 
 /* Builds the highlight child entity that follows a button. Allocates
  * 0x100 bytes from the BLB heap, inits via InitEntityWithSprite with
@@ -352,34 +155,6 @@ Entity *InitMenuButtonWithSpritePtr(Entity *entity, u8 *spriteDef, s16 x, s16 y)
  * parent+0x100 (with parent+0x104 cleared to "inactive"). Finally
  * installs matching GetWorldPositionX/Y move-callbacks on the parent. */
 INCLUDE_ASM("build/cxx", AttachCursorToButton); /* src/cxx/menu.cc */
-#if 0
-void AttachCursorToButton(MenuButtonEntity *parent) {
-    Entity *child;
-    struct { s32 pad; MenuCallbackSlot s; s32 pad2[5]; } u; /* 0x20: slot@sp+0x1C, frame 0x50 */
-    s16 m1;
-    void (*fnX)(Entity *);
-    void (*fnY)(Entity *);
-    fnX = (void (*)(Entity *))GetWorldPositionX;
-    fnY = (void (*)(Entity *))GetWorldPositionY;
-    child = AllocateFromHeap(g_pBlbHeapBase, 0x100, 1, 0);
-    InitEntityWithSprite(child, MENU_HIGHLIGHT_SPRITE_TABLE, 0x7D0,
-                         parent->sprite.base.worldX + 0x6A,
-                         parent->sprite.base.worldY + 0xE);
-    child->collisionVtable = MENU_HIGHLIGHT_VTABLE;
-    m1 = -1;
-    u.s.markerLo = 0; u.s.markerHi = m1; u.s.fn = fnX;
-    *(MenuCallbackSlot *)&child->moveMarkerX = u.s;
-    u.s.markerLo = 0; u.s.markerHi = m1; u.s.fn = fnY;
-    *(MenuCallbackSlot *)&child->moveMarkerY = u.s;
-    parent->highlight = child;
-    AddEntityToSortedRenderList(g_pGameState, child);
-    parent->active = 0;
-    u.s.markerLo = 0; u.s.markerHi = m1; u.s.fn = fnX;
-    *(MenuCallbackSlot *)&parent->sprite.base.moveMarkerX = u.s;
-    u.s.markerLo = 0; u.s.markerHi = m1; u.s.fn = fnY;
-    *(MenuCallbackSlot *)&parent->sprite.base.moveMarkerY = u.s;
-}
-#endif
 
 /* Cursor-focus enter handler for a plain menu button. Loads the
  * highlight child at parent+0x100, sets parent+0x104=1 (active),
@@ -397,11 +172,6 @@ void AttachCursorToButton(MenuButtonEntity *parent) {
  * Marks parent+0x104 active, installs MenuButtonCallback on the sub-entity
  * (parent+0x100) event slot, sets sprite 0x63848E59, queues MenuSetEntityIdle2 */
 INCLUDE_ASM("build/cxx", MenuActivateButton); /* src/cxx/menu.cc */
-#if 0
-/* See git log for the C draft (TripadSlot u; ...; SetEntitySpriteId(
- * child, SPR_MENU_HIGHLIGHT_ACTIVE, 1); ...). Frame matched at 0x30, all loads/stores
- * matched, only the constant-build hoist differs. */
-#endif
 
 /* Cursor-focus exit handler -- clears parent+0x104, zeroes the
  * highlight child's event-callback pair (+0x08/+0x0C), and switches
@@ -412,10 +182,7 @@ INCLUDE_ASM("build/cxx", MenuDeactivateButton); /* src/cxx/menu.cc */
  * unconditionally and sets the gp-relative debounce byte D_800A6045 to
  * 1 so the *IfEnabled variants below know a sound has already been
  * issued this frame. (Unlocked: see the D_800A6045 .comm note above.) */
-void Menu_PlayConfirmSound(void) {
-    PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
-    MENU_SELECT_SOUND_DEBOUNCE = 1;
-}
+INCLUDE_ASM("build/cxx", Menu_PlayConfirmSound); /* src/cxx/menu_basics.cc */
 
 /* Builds a password-screen button via
  * InitEntitySprite(entity, SPR_MENU_BUTTON_NAV, 0x3E8, x, y, 0). Sets vtable
@@ -423,15 +190,7 @@ void Menu_PlayConfirmSound(void) {
  * overrides vtable to D_80011FDC (password-button vtable). Stores
  * caller's type byte at +0x108 and the back-flag byte (5th arg) at
  * +0x109 -- these gate which Menu_Play*SoundIfEnabled helpers fire. */
-MenuButtonEntity *InitMenuPasswordButton(MenuButtonEntity *entity, s16 x, s16 y, u8 typeByte, u8 backFlag) {
-    InitEntitySprite((Entity *)entity, SPR_MENU_BUTTON_NAV, 0x3E8, x, y, 0);
-    entity->sprite.base.collisionVtable = MENU_BUTTON_VTABLE;
-    AttachCursorToButton((Entity *)entity);
-    entity->sprite.base.collisionVtable = PASSWORD_BUTTON_VTABLE;
-    entity->typeByte = typeByte;
-    entity->backFlag = backFlag;
-    return entity;
-}
+INCLUDE_ASM("build/cxx", InitMenuPasswordButton); /* src/cxx/menu_basics.cc */
 
 /* MenuActivateButton variant for buttons that own a label/value
  * sub-entity at parent+0x34 (e.g. password symbols or option labels).
@@ -548,30 +307,19 @@ INCLUDE_ASM("build/cxx", MenuActivateButtonWithReset); /* src/cxx/menu.cc */
  * blocker, so one crack unshelves six functions. */
 INCLUDE_ASM("asm/nonmatchings/menu", FINN_ClearSubentityState);
 
-
 /* Conditional select-SFX helper. If entity+0x108 (the type byte set by
  * InitMenuPasswordButton) is nonzero, calls
  * PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0) and copies that type byte into
  * the gp-relative D_800A6045 debounce flag. Lets only "real" buttons
  * (non-zero type) emit the click sound. (Unlocked: D_800A6045 .comm.) */
-void Menu_PlaySelectSoundIfEnabled(MenuButtonEntity *entity) {
-    if (entity->typeByte != 0) {
-        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
-        MENU_SELECT_SOUND_DEBOUNCE = entity->typeByte;
-    }
-}
+INCLUDE_ASM("build/cxx", Menu_PlaySelectSoundIfEnabled); /* src/cxx/menu_basics.cc */
 
 /* Conditional confirm-SFX helper. If entity+0x109 (the back-flag byte
  * set by InitMenuPasswordButton) is nonzero, calls
  * PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0) and writes 1 to D_800A6045.
  * Used so only the password screen's "back/confirm" button actually
  * fires the confirm sound. (Unlocked: D_800A6045 .comm.) */
-void Menu_PlayConfirmSoundIfEnabled(MenuButtonEntity *entity) {
-    if (entity->backFlag != 0) {
-        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 0);
-        MENU_SELECT_SOUND_DEBOUNCE = 1;
-    }
-}
+INCLUDE_ASM("build/cxx", Menu_PlayConfirmSoundIfEnabled); /* src/cxx/menu_basics.cc */
 
 /* Builds the level-picker button. Main body:
  * InitEntitySprite(SPR_MENU_BUTTON_NAV, z=0x3E8) -> vtable D_80012034 ->
@@ -601,8 +349,7 @@ INCLUDE_ASM("build/cxx", MenuDeactivateLevelSelectButton); /* src/cxx/menu.cc */
 /* No-op stub @ 0x80075B7C (8 bytes: jr $ra; nop). Empty C body already
  * present -- likely an unused callback slot in the level-select button's
  * MenuCallbackTable (e.g. onCancel/onShoulder/onDpad ignored). */
-void func_80075B7C(void) {
-}
+INCLUDE_ASM("build/cxx", func_80075B7C); /* src/cxx/menu_basics.cc */
 
 /* Level-select "cycle up" handler. If *(u8*)(entity+0x110) <
  * entity+0x10C - 1, increments the current-level index, calls
@@ -610,54 +357,13 @@ void func_80075B7C(void) {
  * (PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0)). Always recomputes the
  * level-icon entity (+0x114) worldX/worldY from the (x,y) table at
  * +0x108 indexed by new_index*4 so the icon slides to the next slot. */
-void Menu_IncrementSelection(MenuLevelSelectEntity *entity) {
-    u8 *slider = entity->currentIndex;
-    u8 max = entity->levelCount;
-    u8 cur = *slider;
-    if ((s32)cur < (s32)(max - 1)) {
-        *slider = cur + 1;
-        ApplyAudioSettings(entity->audioSettings);
-        PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
-    }
-    {
-        u8 idx = *entity->currentIndex;
-        MenuPoint *table = entity->positionTable;
-        Entity *display = entity->levelIcon;
-        display->worldX = table[idx].x;
-    }
-    {
-        u8 idx = *entity->currentIndex;
-        MenuPoint *table = entity->positionTable;
-        Entity *display = entity->levelIcon;
-        display->worldY = table[idx].y;
-    }
-}
+INCLUDE_ASM("build/cxx", Menu_IncrementSelection); /* src/cxx/menu_basics.cc */
 
 /* Cycle-down counterpart of Menu_IncrementSelection. If
  * *(u8*)(entity+0x110) > 0, decrements, calls ApplyAudioSettings, and
  * plays the FX_MENU_CYCLE SFX. Always repositions the level-icon
  * entity at +0x114 using the (x,y) lookup at +0x108 + new_index*4. */
-void Menu_DecrementAndPlaySound(MenuLevelSelectEntity *entity) {
-    u8 *slider = entity->currentIndex;
-    u8 cur = *slider;
-    if (cur != 0) {
-        *slider = cur - 1;
-        ApplyAudioSettings(entity->audioSettings);
-        PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
-    }
-    {
-        u8 idx = *entity->currentIndex;
-        MenuPoint *table = entity->positionTable;
-        Entity *display = entity->levelIcon;
-        display->worldX = table[idx].x;
-    }
-    {
-        u8 idx = *entity->currentIndex;
-        MenuPoint *table = entity->positionTable;
-        Entity *display = entity->levelIcon;
-        display->worldY = table[idx].y;
-    }
-}
+INCLUDE_ASM("build/cxx", Menu_DecrementAndPlaySound); /* src/cxx/menu_basics.cc */
 
 /* Builds the skull-icon style multi-state button (used on the options
  * screen for difficulty/continues/sound-level selection). Scaffold
@@ -686,34 +392,20 @@ INCLUDE_ASM("build/cxx", MenuDeactivateSkullIconButton); /* src/cxx/menu.cc */
 /* No-op stub @ 0x80075F24 (8 bytes: jr $ra; nop). Empty C body already
  * present -- same role as func_80075B7C, an unused callback slot in the
  * skull-icon button's MenuCallbackTable. */
-void func_80075F24(void) {
-}
+INCLUDE_ASM("build/cxx", func_80075F24); /* src/cxx/menu_basics.cc */
 
 /* Skull-icon "cycle up" handler. Reads *(u8*)(entity+0x108),
  * increments it, wrapping to 0 if it was >= 4 (values cycle through
  * 0..4). Then SetAnimationFrameIndex(entity+0x10C, new_value) to update
  * the displayed icon frame and plays the menu-cycle SFX
  * (PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0)). */
-void Menu_CycleOptionAndPlaySound(MenuSkullIconEntity *entity) {
-    u8 *counter = entity->value;
-    u8 v = *counter;
-    if (v < 4) *counter = v + 1; else *counter = 0;
-    SetAnimationFrameIndex(entity->icon, *entity->value);
-    PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
-}
+INCLUDE_ASM("build/cxx", Menu_CycleOptionAndPlaySound); /* src/cxx/menu_basics.cc */
 
 /* Cycle-down counterpart of Menu_CycleOptionAndPlaySound. Decrements
  * *(u8*)(entity+0x108); if it was already 0, wraps back to 4 so the
  * range stays 0..4. Updates the icon via SetAnimationFrameIndex(
  * entity+0x10C, new_value) and plays the FX_MENU_CYCLE SFX. */
-void Menu_DecrementCounter(MenuSkullIconEntity *entity) {
-    u8 *counter = entity->value;
-    u8 v = *counter;
-    if (v == 0) v = 4; else v -= 1;
-    *counter = v;
-    SetAnimationFrameIndex(entity->icon, *entity->value);
-    PlaySoundEffect(FX_MENU_CYCLE, 0xA0, 0);
-}
+INCLUDE_ASM("build/cxx", Menu_DecrementCounter); /* src/cxx/menu_basics.cc */
 
 /* .data island 0x8009CBE8..0x8009CBF8 (16B, menu highlight sprite table) migrated from asm. */
 /* 3 packed 32-bit sprite ids followed by a null terminator word. */

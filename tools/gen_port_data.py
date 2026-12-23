@@ -118,6 +118,17 @@ def parse_file(path: str):
     return blocks
 
 
+
+def cxx_vtables() -> set[int]:
+    """Vtables the C++ names. Splat sometimes made one table of two of them."""
+    found = set()
+    folder = os.path.join(REPO, "src", "cxx")
+    for name in os.listdir(folder):
+        with open(os.path.join(folder, name), encoding="utf-8") as fh:
+            found |= {int(a, 16) for a in re.findall(r"@symbol _vt\.\S+\s+D_([0-9A-F]{8})\b", fh.read())}
+    return found
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
@@ -125,6 +136,7 @@ def main() -> int:
     args = ap.parse_args()
 
     addr2sym = load_symbol_addrs()
+    sym2addr = {name: addr for addr, name in addr2sym.items()}
     os.makedirs(args.out, exist_ok=True)
 
     for path in args.files:
@@ -177,6 +189,10 @@ def main() -> int:
             body_lines.append(
                 f"void *{label}[{len(entries)}] = {{\n    {joined}\n}};\n"
             )
+            start = sym2addr.get(label) or int((re.fullmatch(r"D_([0-9A-F]{8})", label) or [0, "0"])[1], 16)
+            for addr in sorted(cxx_vtables()):
+                if start < addr < start + 4 * len(entries):
+                    body_lines.append(f'asm(".globl D_{addr:08X}\\n.set D_{addr:08X}, {label} + {addr - start}");\n')
 
         with open(out_path, "w", encoding="utf-8") as out:
             out.write(
