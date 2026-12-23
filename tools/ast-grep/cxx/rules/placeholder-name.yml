@@ -1,0 +1,19 @@
+id: placeholder-name
+language: cpp
+severity: error
+message: "`$NAME` is a placeholder. Name it after what it does."
+note: |
+  Names made of an offset or a number (p1C, unk4, field_0x10, pad_08, local_8,
+  iVar3) are what a decompiler gives. If nothing uses the field:
+  - delete it when it is only alignment; the compiler puts the gap there itself
+  - otherwise call it `unused`
+rule:
+  pattern: $NAME
+  any:
+    - kind: field_identifier
+    - kind: identifier
+    - kind: type_identifier
+constraints:
+  NAME:
+    # p1, p2 and p3 are Sony's own names (gpu.hh), so `p` needs two digits.
+    regex: '^(p[A-F]?[0-9][0-9A-F]+|p[0-9A-F]*[0-9][A-F]|p[A-F]{1,4}|_?unk(nown)?_?(0x)?[0-9A-Fa-f]*|field_?(0x)?[0-9A-Fa-f]+|_?pad_(0x)?[0-9A-Fa-f]+|_?pad[0-9A-F]{2,}|unused[0-9A-F]{3,}|(local|param|arg|stack)_(0x)?[0-9A-Fa-f]+|[a-z]{1,3}Var[0-9]+)$'

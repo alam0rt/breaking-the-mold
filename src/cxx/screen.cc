@@ -10,7 +10,7 @@
  */
 #include "screen.hh"
 
-Screen theScreen asm("D_800907EC");
+Screen theScreen;
 extern "C" Screen *g_pBlbHeapBase = &theScreen;
 extern "C" u16 g_GameFlags = 0;
 extern "C" u8 g_FrameReady = 0;
@@ -25,7 +25,7 @@ extern "C" void builtin_delete(void *p);
     return (T *)(items + n * sizeof(T));
 /* Where the palettes go: two blocks for pictures of 256 colours, which are kept
    for good, and the first for those of 16. */
-PaletteBlock paletteBlocks[3] asm("D_8009AE40") = {
+PaletteBlock paletteBlocks[3] = {
     { 7, 0, 0, { 0x300, 0 } }, { 7, 0, 0, { 0x200, 0 } }, { 6, 0, 0, { 0x1F0, 0 } }
 };
 

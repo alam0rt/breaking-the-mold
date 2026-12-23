@@ -8,40 +8,40 @@
 #include "results.hh"
 
 /* The password being entered, and what the options menu leaves behind. */
-u8 passwordButtons[12] asm("D_8009CB00") = { 0 };
-u8 passwordLength asm("D_800A6041") = 0, layout asm("D_800A6042") = 0;
-u8 nextDemo asm("D_800A6043") = 0, unused6044 asm("D_800A6044") = 0, levelChosen asm("D_800A6045") = 0;
+u8 passwordButtons[12] = { 0 };
+u8 passwordLength = 0, layout = 0;
+u8 nextDemo = 0, menuUnused = 0, levelChosen = 0;
 
 /* Where things go on the menu's pages. */
-struct TitleButton { s16 x, y; u8 page, p05; };
-TitleButton pageButtons[4] asm("D_8009CB0C") = { { 44, 99, 98 }, { 39, 126, 3 }, { 40, 154, 4 }, { 34, 184, 2 } };
-Point musicSteps[5] asm("D_8009CB24") = { { 196, 107 }, { 212, 107 }, { 228, 107 }, { 244, 107 }, { 260, 107 } };
-Point effectSteps[5] asm("D_8009CB38") = { { 192, 138 }, { 209, 138 }, { 227, 138 }, { 244, 138 }, { 262, 138 } };
-Point stereoSteps[2] asm("D_800A6048") = { { 194, 76 }, { 264, 76 } };
-Point passwordPlaces[12] asm("D_8009CB4C") = {
+struct TitleButton { s16 x, y; u8 page; };
+TitleButton pageButtons[4] = { { 44, 99, 98 }, { 39, 126, 3 }, { 40, 154, 4 }, { 34, 184, 2 } };
+Point musicSteps[5] = { { 196, 107 }, { 212, 107 }, { 228, 107 }, { 244, 107 }, { 260, 107 } };
+Point effectSteps[5] = { { 192, 138 }, { 209, 138 }, { 227, 138 }, { 244, 138 }, { 262, 138 } };
+Point stereoSteps[2] = { { 194, 76 }, { 264, 76 } };
+Point passwordPlaces[12] = {
     { 178, 118 }, { 196, 117 }, { 213, 117 }, { 231, 117 }, { 248, 118 }, { 267, 118 },
     { 179, 148 }, { 196, 147 }, { 214, 147 }, { 231, 147 }, { 249, 149 }, { 267, 148 },
 };
 /* The same twelve letters on the results screen. */
-Point letterPlaces[12] asm("D_8009CB7C") = {
+Point letterPlaces[12] = {
     { 192, 70 }, { 209, 70 }, { 227, 69 }, { 245, 69 }, { 262, 70 }, { 280, 71 },
     { 192, 101 }, { 210, 101 }, { 228, 101 }, { 244, 100 }, { 263, 102 }, { 281, 102 },
 };
 /* The five button layouts to choose from. */
 struct Layout { u8 run, jump, shoot; };
-Layout layouts[5] asm("D_8009CBAC") = {
+Layout layouts[5] = {
     { PADRleft, PADRdown, PADRright }, { PADRup, PADRright, PADRleft }, { PADRdown, PADRleft, PADRright },
     { PADRright, PADRup, PADRleft }, { PADRright, PADRdown, PADRleft },
 };
 /* How far the results screen slides each frame. */
-u8 fadeSteps[32] asm("D_8009CBBC") = {
+u8 fadeSteps[32] = {
     1, 1, 1, 2, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5,
     5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 2, 1, 1, 1,
 };
-u32 monkeySprites[] asm("D_8009CBDC") = { SPR_OPTION_MONKEY_IDLE, SPR_OPTION_MONKEY_SCREECH, 0 };
-u32 highlightSprites[] asm("D_8009CBE8") = { SPR_MENU_HIGHLIGHT_IDLE, SPR_MENU_HIGHLIGHT_ACTIVE, SPR_MENU_HIGHLIGHT_IDLE_ALT, 0 };
-u32 menuLogoSprites[] asm("D_8009CBF8") = { SPR_OPTION_WILLIE_01, SPR_OPTION_WILLIE_02, SPR_OPTION_WILLIE_03, 0 };
-u32 menuSprites[] asm("D_8009CC08") = { SPR_OPTION_KLAY_01, SPR_OPTION_WILLIE_01, SPR_OPTION_KLAY_02, 0 };
+u32 monkeySprites[] = { SPR_OPTION_MONKEY_IDLE, SPR_OPTION_MONKEY_SCREECH, 0 };
+u32 highlightSprites[] = { SPR_MENU_HIGHLIGHT_IDLE, SPR_MENU_HIGHLIGHT_ACTIVE, SPR_MENU_HIGHLIGHT_IDLE_ALT, 0 };
+u32 menuLogoSprites[] = { SPR_OPTION_WILLIE_01, SPR_OPTION_WILLIE_02, SPR_OPTION_WILLIE_03, 0 };
+u32 menuSprites[] = { SPR_OPTION_KLAY_01, SPR_OPTION_WILLIE_01, SPR_OPTION_KLAY_02, 0 };
 
 /* The original assembler never took an address from $gp; ours does, for what is
    defined in this file. These are second names for the same places. */
@@ -54,7 +54,7 @@ extern u8 passwordLengthCell, layoutCell;
 extern Point stereoStepsCell[];
 extern char secondEnding[];
 #endif
-extern u8 levelChosen asm("D_800A6045");
+extern u8 levelChosen;
 OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(monkeySprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
     SetYform(&Placed::FixedY);

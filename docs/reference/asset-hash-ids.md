@@ -51,7 +51,7 @@ a different thing from these per-asset hashes.
 
 There is **no string-hashing function in the binary**. The runtime only does *equality compares*:
 
-- Sprites: `SlotTable_Load` / the 20-slot layer cache scan `slot.spriteHash == id`
+- Sprites: `ResidentSeqs_Load` / the 20-slot layer cache scan `slot.spriteHash == id`
   (@ 0x8009AE58); on miss it parses the matching BLB container entry.
 - Sounds: id is matched against BLB audio container (`601`) entries.
 - Discriminator tokens: literal `if (eventArg == 0x10D86282)` branches.

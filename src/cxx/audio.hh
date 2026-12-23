@@ -5,7 +5,7 @@
 
 extern "C" {
 /* The options: 1 or 2 for stereo; volumes 0 to 4. */
-extern u8 stereo asm("D_800A607E"), effectVolume asm("D_800A607F"), musicVolume asm("D_800A6080");
+extern u8 stereo, effectVolume, musicVolume;
 void InitSPUDefaults();
 void UploadAudioToSPU(u32 *data, u16 *settings, s32 size);
 void PopSPUUploadBlock();

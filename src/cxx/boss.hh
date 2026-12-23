@@ -13,7 +13,7 @@ static inline void BossBeaten(GameState *gs, u8 level) {
 }
 /* The smoke that rises from the Mage's body. */
 struct DeathSmoke : Entity {
-    u8 done, p101[3];                       /* 100 */
+    u8 done;                                /* 100 */
     DeathSmoke(Point pos);
     void Tick();
     s32 OnEvent(u16 ev, s32 arg, Entity *from);
@@ -45,8 +45,8 @@ struct Shield : Entity {
 };
 /* The Monkey Mage's lightning staff. */
 struct Staff : Entity {
-    u8 count, gone, timer, p103; Entity *skull; /* 100 */
-    s16 homeX, homeY; u8 fading, harm, p10E[2]; /* 108 */
+    u8 count, gone, timer; Entity *skull;   /* 100 */
+    s16 homeX, homeY; u8 fading, harm;      /* 108 */
     Staff(s16 px, s16 py);
     void Tick();
     void TimerTick();
@@ -67,10 +67,10 @@ struct Staff : Entity {
     }
 };
 struct MonkeyMage : Enemy {
-    u8 loops, touchHarm, open, p113;        /* 110 */
+    u8 loops, touchHarm, open;              /* 110 */
     Entity *skulls[6], *held; Staff *staff; Shield *shield; /* 114, 12C */
-    u8 falls, step, steps, p13B; Point *path; /* 138 */
-    u8 level, p141[3]; s32 voice;           /* 140 */
+    u8 falls, step, steps; Point *path;     /* 138 */
+    u8 level; s32 voice;                    /* 140 */
     MonkeyMage(SpawnDef *s);
     ~MonkeyMage();
     void Tick();
@@ -100,8 +100,8 @@ struct BossBar : Entity {
 
 /* In all of them: level = where to go once it is beaten. */
 struct GlennYntis : Enemy {
-    u8 level, loops, repeats, p113;         /* 110 */
-    u16 wait; u8 piece, p117; s32 voice;    /* 114, 118 */
+    u8 level, loops, repeats;               /* 110 */
+    u16 wait; u8 piece; s32 voice;          /* 114, 118 */
     GlennYntis(SpawnDef *s);
     ~GlennYntis();
     void IdleTick();
@@ -125,7 +125,7 @@ struct GlennYntis : Enemy {
     void StopHitSound();
 };
 struct ShrineyGuard : Enemy {
-    u8 level, loops, wait, stun, rolls, open, p116[2]; /* 110 */
+    u8 level, loops, wait, stun, rolls, open; /* 110 */
     s32 speed; u8 steps;                    /* 118 */
     ShrineyGuard(SpawnDef *s);
     void Tick();
@@ -147,7 +147,7 @@ struct ShrineyGuard : Enemy {
     void Beaten();
 };
 struct JoeHeadJoe : Enemy {
-    u8 level, p111; u16 wait;               /* 110 */
+    u8 level; u16 wait;                     /* 110 */
     u8 ball, turn, hurt, walking; s32 voice; /* 114, 118 */
     JoeHeadJoe(SpawnDef *s);
     ~JoeHeadJoe();
@@ -174,8 +174,8 @@ struct JoeHeadJoe : Enemy {
 struct KloggMove { u8 left, right, place; };
 struct Klogg : Entity {
     SpawnDef *spawn; u16 timer; u8 level, move; /* 100 */
-    s32 velX; u8 stage, p10D[3];            /* 108 */
-    s32 voice; u8 piece, p115; u16 quiet;   /* 110 */
+    s32 velX; u8 stage;                     /* 108 */
+    s32 voice; u8 piece; u16 quiet;         /* 110 */
     Klogg(SpawnDef *s);
     ~Klogg();
     void Tick();

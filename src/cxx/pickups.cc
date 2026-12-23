@@ -7,23 +7,23 @@
 
 #define FRAMES (((u32 *)g_pGameState)[0x10C / 4])
 
-u8 presentTypes[] asm("D_8009B1F8") = {
+u8 presentTypes[] = {
     7, 7, 2, 74, 7, 7, 7, 22, 11, 9, 75, 61, 25, 72, 7, 23, 7, 7, 7, 7, 7, 7, 7, 69, 70, 81, 0, 0
 };
-u32 flagSprites[] asm("D_8009B214") = {
+u32 flagSprites[] = {
     SPR_OBJECT_FLAG_CHECK_AGAIN, SPR_OBJECT_FLAG_CHECKED, SPR_OBJECT_FLAG_CHECK_ONCE,
     SPR_OBJECT_FLAG_UNCHECKED, 0
 };
-u32 hamsterSprites[] asm("D_8009B228") = { SPR_PREFIX_HAMSTER, SPR_OBJECT_HAMSTER_BLINK, 0 };
-u32 presentSprites[] asm("D_8009B234") = { SPR_OBJECT_BALL_COLLECT_FIVE, SPR_OBJECT_BALL_COLLECT_BURST, 0 };
-Point flyToHud[] asm("D_8009B240") = {
+u32 hamsterSprites[] = { SPR_PREFIX_HAMSTER, SPR_OBJECT_HAMSTER_BLINK, 0 };
+u32 presentSprites[] = { SPR_OBJECT_BALL_COLLECT_FIVE, SPR_OBJECT_BALL_COLLECT_BURST, 0 };
+Point flyToHud[] = {
     {0, 0}, {2, -1}, {6, -1}, {10, 0}, {15, 2}, {21, 6}, {25, 13}, {27, 24}, {23, 36}, {15, 45},
     {3, 50}, {-10, 51}, {-24, 48}, {-37, 43}, {-48, 36}, {-61, 27}, {-70, 17}, {-80, 5}, {-89, -6},
     {-99, -22}, {-106, -36}, {-113, -53}, {-119, -69}, {-123, -85}, {-126, -101}, {-127, -108},
     {-127, -115}, {-128, -119}, {-128, -122}, {-128, -124}, {-128, -126}, {-128, -127},
     {-128, -128}
 };
-Point fiveClayPlaces[] asm("D_8009B2C4") = { {-6, -2}, {2, 6}, {7, -6}, {23, -3}, {25, 7} };
+Point fiveClayPlaces[] = { {-6, -2}, {2, 6}, {7, -6}, {23, -3}, {25, 7} };
 
 Pickup::Pickup(SpawnDef *d, u32 image, u8 flag, u8 fixed) : Entity(image, 0x3DE, d->x, d->y, flag) { Setup(d, fixed); }
 Pickup::Pickup(SpawnDef *d, u32 *images, u8 fixed) : Entity(images, 0x3DE, d->x, d->y) { Setup(d, fixed); }

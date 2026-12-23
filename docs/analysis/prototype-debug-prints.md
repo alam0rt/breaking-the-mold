@@ -94,20 +94,26 @@ paired each name with the next entry's picture; see `../blb/header.md`.
 
 ### Error messages, by retail function
 
-| Message | Retail function |
+| Message | Function in `src/cxx` |
 |---|---|
-| `MISSING SEQ $%x` | `ApplyPendingSpriteState` |
-| `hold count = 0`, `dBuffer too small!!` | `UpdateSpriteFrameData`, `UpdateEntityRender` |
-| `event not found` | `FindFrameIndexByValue` |
-| `No tile anim seq!!` | `InitPlayerEntity` |
-| `Overlay has no size!` | `AllocSpriteRenderContext`, `CreateMultiFrameRenderContext` |
-| `Too many resident seqs!` | `LoadSpriteFramesToVRAM` |
-| `Master has no size!!` | `CreatePlayerParticleEntity`, the Afterimage constructor |
+| `MISSING SEQ $%x` | `Entity::ApplyChanges` |
+| `hold count = 0` | `Entity::LoadFrame`, which divides by `holdCount` |
+| `event not found` | `Entity::FindEvent` |
+| `No tile anim seq!!` | `TileAnim::TileAnim` |
+| `Overlay has no size!` | two functions that make a sprite's drawing area |
+| `Too many resident seqs!` | `ResidentSeqs::Load` |
+| `Master has no size!!` | `Afterimage::Afterimage` |
 | `sndEfx Overflow` | `UploadAudioToSPU` |
-| `Invalid level (num == 0)`, `(num > SubLevels)` | `SetupAndStartLevel` |
+| `Invalid level (num == 0)`, `(num > SubLevels)` | the level loader; `LevelData::StageCount` gives the limit |
 
 These give some of the developers' own words: a sprite animation is a **seq**, a
-frame has a **hold count**, and frames kept in VRAM are **resident**.
+frame has a **hold count** and may have an **event**, and frames kept in VRAM are
+**resident**. The C++ uses them. Two are only noted:
+
+- **SubLevels** is what we call stages. "Stage" is used everywhere here and is
+  just as clear, so it stays.
+- **Overlay** is probably the sprite's drawing area (`SpriteContext`). This
+  message is the only place with the word, so nothing is renamed.
 
 ## Recovered call sites
 

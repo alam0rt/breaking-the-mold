@@ -13,7 +13,7 @@ struct Star;
 struct Pickup : Entity {
     SpawnDef *spawn; Point home; Point *points; s16 count, along; /* 100, 104, 108, 10C, 10E */
     Point to, from; u8 right, down; u16 step; /* 110, 114, 118, 11A */
-    u8 phase, taken, gone, p11F;            /* 11C .. 11E */
+    u8 phase, taken, gone;                  /* 11C .. 11E */
     Pickup(SpawnDef *d, u32 image, u8 flag, u8 still);
     Pickup(SpawnDef *d, u32 *images, u8 still);
     Pickup(s16 px, s16 py, u32 image, u8 flag);

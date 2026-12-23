@@ -63,7 +63,7 @@ ClockPlatform_ctor
 PathPlatform_ctor
 StepPlatform_ctor
 HamsterShield_ctor
-SlotTable_Free
+ResidentSeqs_Free
 FntOpen
 FntLoad
 dma_execute
@@ -185,7 +185,7 @@ RunnDeath_ctor
 FireWall_ctor
 World_LoadStart
 Spark_ctor
-HiddenActor_ctor
+TileAnim_ctor
 PathHazard_ctor
 FlyingBird_ctor
 SignTop_ctor

@@ -48,3 +48,17 @@ Matching-convention checks (`warning`) — encode `docs/matching-conventions.md`
 The "untagged-*" rules use a `not: { follows: { kind: comment, regex: 'hack|HACK|@|match' } }` clause, so a barrier/pad with a `// @hack: <why>` (or any `@`/`match`/`hack`) comment on the line directly above is treated as compliant and not flagged.
 
 > YAML gotcha when authoring rules: a `message:`/`note:` value containing `: ` (colon-space, e.g. `// @hack: <why>`) **must be quoted**, or ast-grep fails with "mapping values are not allowed in this context."
+
+## The C++ (`cxx/`)
+
+`make lint-names` checks `src/cxx`, and is part of `make lint`. `make lint-names-test` tests the rules.
+
+Errors, which fail the check:
+
+- `placeholder-name`: `p1C`, `unk4`, `field_0x10`, `pad_08`, `unused607C`, `iVar3`. Delete a field that is only alignment; call one that nothing uses `unused`.
+- `address-name`, `address-label`, `address-literal`: `D_800A59EA`, `asm("D_800A59EA")`, `0x801FC000`. A variable's address belongs in the last part of `symbol_addrs.txt`. A `#define` may name a number.
+- `raw-offset`: `((u8 *)game)[0x19C]`, `*(s32 *)((u8 *)a + 0x10)`.
+
+Hints, which list what is left: `register-pin`, `dummy-loop`, `cell-alias`, `unnamed-asset`.
+
+The parser does not look inside macros, so code in a `#define` is mostly unchecked.

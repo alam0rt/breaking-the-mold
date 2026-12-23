@@ -18,7 +18,7 @@ struct Contents {
     u8 *Get(u32 n) { return (u8 *)this + items[n].offset; }
 };
 struct Asset { u32 type, size, offset; };
-struct AssetList { u16 count, p02; Asset assets[1]; };
+struct AssetList { u16 count; Asset assets[1]; };
 
 LevelData::LevelData() { }
 LevelData::LevelData(Header *h, void *fn) {
@@ -271,11 +271,11 @@ char *LevelData::StepId() {
     }
     return 0;
 }
-u8 LevelData::IsExtra() {
+u8 LevelData::StageCount() {
     u8 kind = header->stepKind[step];
     if (kind == STEP_AGAIN) return 1;
     if (kind != STEP_LEVEL) return 0;
-    return header->levels[header->stepArg[step]].p0E;
+    return header->levels[header->stepArg[step]].stages;
 }
 u32 LevelData::StageSize() {
     u8 kind = header->stepKind[step];
@@ -417,7 +417,7 @@ u16 *LevelData::Tilemap(u16 n) { return (u16 *)tilemaps->Get(n); }
 LayerDef *LevelData::Layer(u16 n) { return &layers[n]; }
 u8 *LevelData::LayerColours(u16 n) { return (u8 *)&layers[n].tint; }
 u8 LevelData::HasTileKinds() { return tileKinds != 0; }
-Point LevelData::TileKindsAt() { return tileKinds->p00; }
+Point LevelData::TileKindsAt() { return tileKinds->at; }
 Point LevelData::TileKindsSize() { return tileKinds->size; }
 u8 *LevelData::TileKinds() { return tileKinds->kinds; }
 u16 LevelData::ObjectCount() { return tileHeader->objects; }

@@ -1,0 +1,13 @@
+id: address-name
+language: cpp
+severity: error
+message: "This name is an address. Name it after what it is."
+note: |
+  D_8009B860, FUN_80012345, func_80012345 and names that end in an address.
+  Addresses belong in symbol_addrs.txt.
+rule:
+  any:
+    - kind: field_identifier
+    - kind: identifier
+    - kind: type_identifier
+  regex: '(^|[_a-z])(0x)?80[01][0-9A-Fa-f]{5}(_|$)'

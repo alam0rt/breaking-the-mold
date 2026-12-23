@@ -20,7 +20,7 @@ struct ResultsScreen : Entity {
      * it is added to the total. */
     u16 secretPoints, secretsFound, secrets, levelsDone, levels; /* 136 .. 13E */
     u16 lifePoints, levelPoints, total, newTotal; /* 140 .. 146 */
-    u8 wait, done, step, p14B, ending, p14D[3]; /* 148 .. 14C */
+    u8 wait, done, step, unused, ending;      /* 148 .. 14C */
     s32 sound; u16 delay;                   /* 150, 154 */
     ResultsScreen(Pad *p, u8 last);
     void Tick();

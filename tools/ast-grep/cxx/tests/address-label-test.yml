@@ -1,0 +1,6 @@
+id: address-label
+valid:
+  - "extern \"C\" World *g_pWorld asm(\"g_pGameState\");"
+invalid:
+  - "u8 paused asm(\"D_800A59EA\") = 0;"
+  - "extern u8 a, sounds[4] asm(\"D_8009CC60\");"

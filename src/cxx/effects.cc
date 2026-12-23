@@ -11,7 +11,7 @@
 
 
 /* What a path entity looks like: looks 101 to 150. */
-u32 pathSprites[] asm("D_8009B2D8") = {
+u32 pathSprites[] = {
     SPR_POLY_SHORE_1, SPR_POLY_SHORE_1, SPR_POLY_SHORE_3, SPR_POLY_SHORE_2, SPR_POLY_SHORE_2,
     SPR_POLY_SHORE_X, SPR_POLY_SHORE_X, SPR_POLY_SHORE_X, SPR_POLY_SHORE_4, SPR_POLY_SHORE_X,
     SPR_POLY_SHORE_1, SPR_POLY_SHORE_X, SPR_POLY_SHORE_3, SPR_POLY_SHORE_X, SPR_POLY_SHORE_1,
@@ -23,11 +23,11 @@ u32 pathSprites[] asm("D_8009B2D8") = {
     SPR_POLY_SHORE_X, SPR_POLY_SHORE_X, SPR_POLY_SHORE_X, SPR_POLY_SHORE_X, SPR_POLY_SHORE_X,
     SPR_POLY_SHORE_X, SPR_POLY_SHORE_5, 0x83c8300u, SPR_POLY_SHORE_7, 0x8508000au
 };
-u32 signSpeeds[] asm("D_8009B3A0") = { 0x10000u, 0xffff0000u, 32768, 0x20000u, 0xffff4000u };
-u32 signSprites[] asm("D_8009B3B4") = {
+u32 signSpeeds[] = { 0x10000u, 0xffff0000u, 32768, 0x20000u, 0xffff4000u };
+u32 signSprites[] = {
     SPR_FLARE_DISC_1, SPR_FLARE_DISC_2, SPR_FLARE_DISC_3, SPR_FLARE_DISC_4, SPR_FLARE_DISC_5
 };
-u8 stripOffsets[] asm("D_8009B3C8") = { 0, 4, 10, 14, 16, 12, 6, 2, 0, 4, 10, 14, 16, 12, 6, 2 };
+u8 stripOffsets[] = { 0, 4, 10, 14, 16, 12, 6, 2, 0, 4, 10, 14, 16, 12, 6, 2 };
 
 Particle::Particle(u32 sprite, Point pos, u8 flip, s32 scale, s16 z, u8 flag) : Entity(sprite, z, pos.x, pos.y, flag) {
     allocSize = 1200;
@@ -1113,18 +1113,18 @@ void TileSet::Flush() { if (gone) g_pGameState->Send(EV_REMOVE, 0, (Entity *)thi
 
 static inline s32 Depth(SpriteContext *c) { return c->z; }
 Afterimage::Afterimage(Entity *of) : Placed(1200) {
-    owner = of;
+    master = of;
     SetTick((TickFn)&Afterimage::Tick);
     {
-        Rect b = owner->Box();
-        MakeContext(Depth(owner->ctx) - 1, b.r, b.b, 1);
+        Rect b = master->Box();
+        MakeContext(Depth(master->ctx) - 1, b.r, b.b, 1);
         box = b;
     }
     solid = 1;
-    x = owner->x;
-    y = owner->y;
-    SetBaseScale(owner->baseScaleX);
-    s32 s = PlainScaleX(owner);
+    x = master->x;
+    y = master->y;
+    SetBaseScale(master->baseScaleX);
+    s32 s = PlainScaleX(master);
     scaleX = s;
     scaleY = s;
     if (PlainScaleX(this) != 0x10000) {
@@ -1132,10 +1132,10 @@ Afterimage::Afterimage(Entity *of) : Placed(1200) {
         SetXform(&Placed::ScaleX);
         SetYform(&Placed::ScaleY);
     }
-    flipX = owner->flipX;
-    flipY = owner->flipY;
-    image = owner->spriteId;
-    frame = owner->frame;
+    flipX = master->flipX;
+    flipY = master->flipY;
+    image = master->spriteId;
+    frame = master->frame;
     life = 24;
     changed = 1;
 }

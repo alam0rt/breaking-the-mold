@@ -53,6 +53,12 @@ def by_rule(name):
     return m and len(m[3]) >= int(m[2]) and f'{m[3][:int(m[2])]}_{m[1]}' or None
 
 
+def variables():
+    """{variable of a C++ file: its address}, from the last part of symbol_addrs.txt"""
+    text = open(os.path.join(ROOT, 'symbol_addrs.txt')).read().split('// Variables of the C++ files.')[1]
+    return {name: int(address, 16) for name, address in re.findall(r'^(\w+) = 0x(\w+);', text, re.M)}
+
+
 def names(unit):
     """The names that hold in one source file: its own, then every other file's.
 

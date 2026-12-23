@@ -23,7 +23,7 @@ typedef s32 (EntityBase::*EventFn)(u16, s32, Entity *);
 
 struct EntityBase {
     TickFn tick; EventFn event;             /* 00, 08 */
-    s16 allocSize; u16 mask; u8 active, p15[3];
+    s16 allocSize; u16 mask; u8 active;
     EntityBase();
     EntityBase(s16 z);
     void SetTick(TickFn f) { tick = f; }
@@ -137,7 +137,7 @@ struct Placed : EntityBase {
 /* A Placed thing drawn from an animated sprite. */
 struct Entity : Placed {
     SpriteRef sprite; FrameRef frames; Unpacker *unpacker; TickFn *sequence; /* 78, 8C, 90 */ TickFn queued, state, onExit; /* 98, A0, A8 */
-    void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 animFrame, aheadStep; u8 backwards, loops, animating, newBackwards, newLoops, newAnimating, useBlend, sharedPixels, paletteChanged, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, halfRate, pFF;
+    void *pixels; s32 stepX, stepY; u32 newSprite; s32 newFrame, newLoop, newLast; u32 spriteId; /* BC */ u32 aheadSprite; s32 pixelBytes; u16 frameCount; s16 frame, loopFrame, lastFrame; /* D8 */ u16 animFlags; s16 seqPos, seqLen; volatile s16 stepDX, stepDY; s16 aheadFrame; u16 holdCount, aheadStep; u8 backwards, loops, animating, newBackwards, newLoops, newAnimating, useBlend, sharedPixels, paletteChanged, decoding, aheadFlipX, aheadFlipY, cleared, drawAlways, halfRate;
     Entity(s16 z);
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
@@ -166,7 +166,7 @@ struct Entity : Placed {
     void SetLoops(u8 on);
     void SetBackwards(u8 back);
     void NextFrame();
-    s16 FindCue(s32 event);
+    s16 FindEvent(s32 event);
     void StartSequence(TickFn *states, s16 count);
     void SetOnExit(TickFn fn);
     s32 HitBox(u16 mask, u16 ev, s32 arg);
@@ -259,7 +259,7 @@ struct SmallLayer : EntityBase {
 
 /* LayerSprite_ctor calls the ScreenSprite constructor, then
    replaces just the destructor and Flush slots (800103CC -> 80010A88). */
-struct StripFrame { void **shapes; u8 duration, p5; Rect box; u16 pE; };
+struct StripFrame { void **shapes; u8 hold; Rect box; u16 unused; };
 struct ScreenSprite : EntityBase {
     StripFrame *frames; ShapeList *ctx;    /* 1C, 20 */
     Rect box; s16 x, y; u8 frame, timer, fixed; /* 24, 2C, 30 */
@@ -269,10 +269,11 @@ struct ScreenSprite : EntityBase {
     void Tick();
     ShapeList *Context() { return ctx; }
 };
-/* An invisible stand-in at the centre of the screen, where a level has no player. */
-struct HiddenActor : Entity {
-    HiddenActor();
-    ~HiddenActor();
+/* The sheet of pictures for the animated tiles: a sprite that is never shown. The
+   tiles take their texture from it. */
+struct TileAnim : Entity {
+    TileAnim();
+    ~TileAnim();
 };
 
 #endif

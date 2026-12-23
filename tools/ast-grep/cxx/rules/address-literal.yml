@@ -1,0 +1,13 @@
+id: address-literal
+language: cpp
+severity: error
+message: "RAM address as a number. Use the variable or function that is there, or a named constant."
+rule:
+  any:
+    - kind: number_literal
+      regex: '^0[xX]80[0-7][0-9A-Fa-f]{5}[uUlL]*$'
+      not:
+        inside:                             # enum { NAME = 0x80... } names it
+          kind: enumerator
+    - kind: preproc_arg
+      regex: '\b(D_|FUN_|func_)80[01][0-9A-Fa-f]{5}\b'

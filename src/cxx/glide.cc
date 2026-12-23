@@ -9,8 +9,8 @@
 #include "pad.hh"
 
 
-u32 glideSprites[] asm("D_8009CA34") = { GLIDE_HEADINGS, SPR_SUB_DIE, 0 };
-u32 glideHeadings[] asm("D_8009CA7C") = { GLIDE_HEADINGS };
+u32 glideSprites[] = { GLIDE_HEADINGS, SPR_SUB_DIE, 0 };
+u32 glideHeadings[] = { GLIDE_HEADINGS };
 
 Glide::Glide(Pad *pad, s16 px, s16 py) : Entity(glideSprites, 0x3E8, px, py) {
     voice = -1;
@@ -255,14 +255,14 @@ void Glide::Steer() {
 void Glide::TurnSprite() {
     u8 now = ((angle + 0x80) >> 8) & 0xF;
     rotation = (s8)angle;
-    if (thrusting && animFrame == 4) animFrame = 2;
+    if (thrusting && holdCount == 4) holdCount = 2;
     if (now != heading) {
         heading = now;
-        u16 keep = animFrame;
+        u16 keep = holdCount;
         spriteId = glideHeadings[now];
         sprite.Load(spriteId);
         LoadFrame();
-        animFrame = keep;
+        holdCount = keep;
         changed = 1;
     }
 }

@@ -40,7 +40,7 @@ Graphics subsystem initialization and rendering primitives:
 - `Screen_TakeTexture`, `Screen_FreeTexture` - VRAM management
 - `Screen_SetMemory`, `AllocateFromHeap` - Memory heap
 - `BigGrid_Draw` - Tilemap rendering
-- `SlotTable_Load` - Sprite loading
+- `ResidentSeqs_Load` - Sprite loading
 
 ### entity/core (0x8001A0C8 - 0x8002A377)
 Core entity system that all game objects use:

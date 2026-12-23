@@ -1,7 +1,0 @@
-id: cxx-fence
-language: C
-severity: hint
-message: "do { } while (0) scheduling fence."
-rule:
-  kind: do_statement
-  has: { field: condition, regex: '^\(\s*0\s*\)$' }

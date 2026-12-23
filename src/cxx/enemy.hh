@@ -12,7 +12,7 @@
 struct Enemy : Entity {
     SpawnDef *spawn; u16 timer; u8 hit, gone; /* 100 .. 107 */
     Entity *attacker;                       /* 108: the homing shot that picked this one */
-    u8 harm, hasDebris, p10E[2];            /* 10C: harm goes with EV_HURT on touching the player; 2 = harmless */
+    u8 harm, hasDebris;                     /* 10C: harm goes with EV_HURT on touching the player; 2 = harmless */
     Enemy(SpawnDef *s, u32 image);
     Enemy(SpawnDef *s, u32 *images);
     Enemy(u32 image, s16 px, s16 py);
@@ -74,7 +74,7 @@ struct Enemy : Entity {
 
 /* An ordinary walking skull. A hot one hurts while it glows. */
 struct Walker : Enemy {
-    u8 steps, waitOneLoop, wait, p113; u32 *images; /* 110, 114 */
+    u8 steps, waitOneLoop, wait; u32 *images; /* 110, 114 */
     u8 canLook, hot, heat, phase, phaseLeft, sparkWait, blue; /* 118 */
     Walker(SpawnDef *s, u32 *pics, u8 hard, u8 b);
     void IdleTick();
@@ -103,7 +103,7 @@ struct Walker : Enemy {
 /* Follows a path, buzzing. It may turn round, or go round only once. */
 struct PathEnemy : Enemy {
     Point home; Point *points; s16 count, along; /* 110 */
-    u8 p11C, touchHarm, stuns; u32 *images; u16 stunned; /* 11C, 120, 124 */
+    u8 unused, touchHarm, stuns; u32 *images; u16 stunned; /* 11C, 120, 124 */
     s32 voice; u8 closed, turns;            /* 128 */
     PathEnemy(SpawnDef *s, u32 *images, u8 hurts, u8 stun, u8 turn);
     ~PathEnemy();
@@ -128,7 +128,7 @@ struct JumpMonkey : Enemy {
 };
 /* Jumps out of holes and falls back. */
 struct HoleMonkey : Enemy {
-    s32 vy; u8 p114[2]; u16 yPart; u8 fell, other; /* 110, 116, 118 */
+    s32 vy; s16 unused; u16 yPart; u8 fell, other; /* 110, 116, 118 */
     HoleMonkey(SpawnDef *s);
     void FallTick();
     void WaitTick();
@@ -166,13 +166,13 @@ struct HeadShooter : Enemy {
 };
 /* Lets out a bad dog every two seconds, three kinds in turn. */
 struct EnemySpawner : EntityBase {
-    Point at; u16 wait, p22; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */
+    Point at; u16 wait; SpawnDef *spawn; u8 kind; /* 1C, 20, 24, 28 */
     EnemySpawner(SpawnDef *s);
     void Tick();
 };
 /* Flies past along a path. */
 struct PathHazard : Entity {
-    Point home; Point *points; s16 count, along; u8 dropped, p10D[3]; s32 voice; /* 100, 104, 108, 10C, 110 */
+    Point home; Point *points; s16 count, along; u8 dropped; s32 voice; /* 100, 104, 108, 10C, 110 */
     PathHazard(SpawnDef *s);
     ~PathHazard();
     void Tick();

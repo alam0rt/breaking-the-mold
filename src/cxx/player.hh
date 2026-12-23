@@ -5,9 +5,9 @@
 #include "pad.hh"
 /* Klaymen, as the player moves him on foot. */
 struct Player : Entity {
-    Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, jumpBuf, bounceLock, jumpHold; s32 altSpeed, maxVel;
-    u8 invuln, p129[3]; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 p138, fidgetShort; u16 fidgetLong; u8 timer13C, p13D[3]; Entity *poleFront; u16 phartHeadTimer; Point headPos; /* 146 */ u8 p14A[2]; Entity *headBody; u8 headR, headG, headB, headMode, headSmall, p155; s16 runTicks; u8 deathLoops, mustDie, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces, p165; u16 wakeTimer;
-    struct Halo *halo; struct PlayerBird *bird; u8 drifting, p171[3]; s32 soundHandle; u8 dying, glowStep, trailStep, blastStep, loops, tintHold, p17E[2]; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff, p1A5; s16 leadX, leadY, headLeadX, headLeadY; u8 keepTint, afterimages, tiny, fireHeads, levelExit, gameMode;
+    Pad *pInput; TickFn input; s32 carryX, velY, velX, cushion; u8 landingTimer, lateJump, bounceLock, jumpHold; s32 altSpeed, maxVel;
+    u8 invuln; Entity *plat; s16 offX, offY; u8 shotQueued, isShooting; s16 shotY; u8 unused, fidgetShort; u16 fidgetLong; u8 jumpBuffer; Entity *poleFront; u16 phartHeadTimer; Point headPos; /* 146 */ Entity *headBody; u8 headR, headG, headB, headMode, headSmall; s16 runTicks; u8 deathLoops, mustDie, rgb[3], savedR, savedG, savedB; s16 push, driftY; u8 bounces; u16 wakeTimer;
+    struct Halo *halo; struct PlayerBird *bird; u8 drifting; s32 soundHandle; u8 dying, glowStep, trailStep, blastStep, loops, tintHold; u32 idleSprites[7]; u8 idleCount, lastIdle; Entity *attached; u8 attachedYOff; s16 leadX, leadY, headLeadX, headLeadY; u8 keepTint, afterimages, tiny, fireHeads, levelExit, gameMode;
     Player(Pad *p, s16 px, s16 py, u8 hidden);
     ~Player();
     void SetPad(Pad *pad) { pInput = pad; }
@@ -263,7 +263,7 @@ static inline void StopMoving(Player *const player) {
     player->altSpeed = 0;
     player->velX = 0;
     player->cushion = 0;
-    player->timer13C = 0;
+    player->jumpBuffer = 0;
     player->carryX = 0;
     player->velY = 0;
 }

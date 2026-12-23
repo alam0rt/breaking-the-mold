@@ -10,7 +10,7 @@
 extern "C" s32 GetTPage(u8 depth, s32 blend, s32 x, s32 y);
 /* Anything on the render list; vtable pointer at +0x0C, draw first. */
 struct Drawable {
-    s16 drawX, drawY, width, height, z; u8 visible, p0B;
+    s16 drawX, drawY, width, height, z; u8 visible;
     Drawable(s16 depthKey);
     HEAP_DELETE
     void Cover(s16 l, s16 t, s16 wide, s16 high) { drawX = l; drawY = t; width = wide; height = high; }
@@ -22,7 +22,7 @@ struct SpriteContext : Drawable {
     u16 tpage, clutUsed; u16 angle; s16 pivotX, pivotY; /* 24, 26 */
     u8 ownsVram, ownsAny;                   /* 2E, 2F */
     u8 texU, texV, depth, shaded;                  /* 32 */
-    u8 r, g, b, seeThrough, ghost, p39[3];           /* 34 */
+    u8 r, g, b, seeThrough, ghost;          /* 34 */
     SpriteContext(s16 depthKey);
     SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits);
     void Draw();
@@ -67,7 +67,7 @@ static inline void SetStyle(SpriteContext *const c, u8 seeThrough, u8 r, u8 g, u
 }
 /* A sprite of which every picture is in video memory at once. */
 struct FrameRef {
-    void *data;
+    struct ResidentSeq *seq;
     FrameRef();
     FrameRef(u32 id);
     void Set(u32 id);

@@ -14,50 +14,50 @@ struct AreaDef : SpawnDef { HEAP_DELETE AreaDef() { flags = 2; } };
 
 #define PIECE(sprite) g_pGameState->Add(new Debris(sprite, pos.x, pos.y, baseScaleX))
 
-u32 jumpMonkeySprites[] asm("D_8009B4DC") = {
+u32 jumpMonkeySprites[] = {
     SPR_SKULL_NORM_JUMP_01, SPR_SKULL_NORM_JUMP_IDLE_1, SPR_SKULL_NORM_JUMP_IDLE_LOOK_1, 0
 };
-u32 jumpMonkey2Sprites[] asm("D_8009B4EC") = {
+u32 jumpMonkey2Sprites[] = {
     SPR_SKULL_NORM_JUMP_IDLE_2, SPR_SKULL_NORM_JUMP_2_A, SPR_SKULL_NORM_JUMP_2_B,
     SPR_SKULL_NORM_JUMP_IDLE_2_B, SPR_SKULL_NORM_JUMP_2_A_2, SPR_SKULL_NORM_JUMP_2_B_2, 0
 };
-u32 snoBloSprites[] asm("D_8009B508") = {
+u32 snoBloSprites[] = {
     SPR_SKULL_NORM_SHOOT_HIGH_1, SPR_SKULL_NORM_SHOOT_HIGH_IDLE_1, SPR_SKULL_NORM_SHOOT_HIGH_LOWER,
     SPR_SKULL_NORM_SHOOT_LOW_1, SPR_SKULL_NORM_SHOOT_LOW_IDLE_1, SPR_SKULL_NORM_SHOOT_LOW_RAISE, 0
 };
-u32 headShooterSprites[] asm("D_8009B524") = {
+u32 headShooterSprites[] = {
     SPR_SKULL_NORM_SHOOT_HEAD_1, SPR_SKULL_NORM_SHOOT_HEAD_REGROW_1, 0, 0x1a828448u, 0x886cc58u, 0
 };
-u32 pokeMonkeySprites[] asm("D_8009B53C") = {
+u32 pokeMonkeySprites[] = {
     SPR_SKULL_NORM_POKE, SPR_SKULL_NORM_POKE_IDLE_1, SPR_SKULL_NORM_POKE_IDLE_2, 0
 };
-u32 eatMonkeySprites[] asm("D_8009B54C") = {
+u32 eatMonkeySprites[] = {
     SPR_SKULL_NORM_IDLE_03, SPR_SKULL_NORM_IDLE_EAT_03, SPR_SKULL_NORM_RUN_3, 0
 };
-TickFn walkSequenceA[] asm("D_8009B55C") = {
+TickFn walkSequenceA[] = {
     (TickFn)&Walker::IdleLong, (TickFn)&Walker::Run1, (TickFn)&Walker::Turn,
     (TickFn)&Walker::WalkA
 };
-TickFn walkSequenceB[] asm("D_8009B57C") = {
+TickFn walkSequenceB[] = {
     (TickFn)&Walker::IdleLong, (TickFn)&Walker::Run2, (TickFn)&Walker::Turn,
     (TickFn)&Walker::WalkB
 };
-TickFn walkSequenceC[] asm("D_8009B59C") = {
+TickFn walkSequenceC[] = {
     (TickFn)&Walker::IdleLong, (TickFn)&Walker::Run3, (TickFn)&Walker::Turn,
     (TickFn)&Walker::WalkC
 };
-TickFn shootSequenceA[] asm("D_8009B5BC") = {
+TickFn shootSequenceA[] = {
     (TickFn)&SnoBlo::WaitLow60, (TickFn)&SnoBlo::ShootLow, (TickFn)&SnoBlo::ShootA
 };
-TickFn shootSequenceB[] asm("D_8009B5D4") = {
+TickFn shootSequenceB[] = {
     (TickFn)&SnoBlo::WaitHigh60, (TickFn)&SnoBlo::ShootHigh, (TickFn)&SnoBlo::ShootB
 };
-TickFn shootSequenceC[] asm("D_8009B5EC") = {
+TickFn shootSequenceC[] = {
     (TickFn)&SnoBlo::WaitHigh30, (TickFn)&SnoBlo::ShootHigh, (TickFn)&SnoBlo::WaitHigh30,
     (TickFn)&SnoBlo::Lower, (TickFn)&SnoBlo::WaitLow30, (TickFn)&SnoBlo::ShootLow,
     (TickFn)&SnoBlo::WaitLow30, (TickFn)&SnoBlo::Raise, (TickFn)&SnoBlo::ShootC
 };
-Point thrownBallSteps[] asm("D_8009B634") = {
+Point thrownBallSteps[] = {
     {0, -1}, {0, 0}, {0, -1}, {0, -2}, {0, -4}, {0, -4}, {0, -4}, {0, -4}, {1, -2}, {0, -1},
     {1, 0}, {1, -1}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 2}, {0, 2}, {0, 1}, {0, 0}
 };

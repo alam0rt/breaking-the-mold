@@ -24,10 +24,10 @@ struct VoiceAttr {
 };
 
 extern "C" {
-extern Sound sounds[] asm("D_8009CC60");
-extern Bank banks[] asm("D_8009CFA8");
-extern u8 voiceSounds[24] asm("D_8009CC18"); /* which sound each voice plays */
-extern VoiceAttr voiceAttr asm("D_8009D1F8");
+extern Sound sounds[];
+extern Bank banks[];
+extern u8 voiceSounds[24]; /* which sound each voice plays */
+extern VoiceAttr voiceAttr;
 void SpuSetKey(s32 on, u32 voices);
 void SsUtReverbOff();
 void SpuSetCommonAttr(CommonAttr *a);

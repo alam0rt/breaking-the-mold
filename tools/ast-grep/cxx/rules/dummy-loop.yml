@@ -1,0 +1,7 @@
+id: dummy-loop
+language: cpp
+severity: hint
+message: "do { } while (0) outside a macro: only there to keep the compiler's order."
+rule:
+  kind: do_statement
+  has: { field: condition, regex: '^\(\s*0\s*\)$' }

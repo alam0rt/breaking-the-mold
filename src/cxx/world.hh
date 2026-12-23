@@ -50,8 +50,8 @@ struct World : EntityBase {
     LevelData level;                        /* 84 */
     u16 tileCount; TileInfo *tiles; u32 frame; /* 104 */
     struct AnimatedPalette **palettes; u8 paletteCount; /* 110 */
-    Point spawnPoint; u8 shake, p11B; s32 worldScale; Point lead; /* 116, 11A, 120 */
-    u8 tint[3], tint1[3], lookAhead, p12B;  /* 124 */
+    Point spawnPoint; u8 shake; s32 worldScale; Point lead; /* 116, 11A, 120 */
+    u8 tint[3], tint1[3], lookAhead;        /* 124 */
     u32 magic; u8 newBackground, back[3];   /* 12C */
 
     World();

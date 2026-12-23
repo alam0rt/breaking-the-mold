@@ -1,0 +1,17 @@
+id: raw-offset
+language: cpp
+severity: error
+message: "Field reached by its offset. Use the class that has the field, and its name."
+rule:
+  any:
+    - pattern: ((u8 *)$BASE)[$N]
+    - pattern: ((char *)$BASE)[$N]
+    - pattern: '*($T *)((u8 *)$BASE + $N)'
+    - pattern: '*($T *)((char *)$BASE + $N)'
+    - pattern: '*($T *)((s32)$BASE + $N)'
+constraints:
+  N:
+    kind: number_literal
+  BASE:
+    not:
+      regex: '^&'                           # the bytes of one variable

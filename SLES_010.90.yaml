@@ -179,7 +179,7 @@
   -
     - 38228
     - "c"
-    - "sprite_slots"
+    - "resident_seqs"
   -
     - 40776
     - "c"
@@ -319,7 +319,7 @@
   -
     - 570968
     - ".data"
-    - "sprite_slots"
+    - "resident_seqs"
   -
     - 571448
     - ".data"
@@ -429,7 +429,7 @@
   -
     - 614748
     - ".sdata"
-    - "sprite_slots"
+    - "resident_seqs"
   -
     - 614752
     - ".sdata"

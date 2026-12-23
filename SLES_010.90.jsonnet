@@ -146,7 +146,7 @@ local bss(start, kind, vram) = {
         hasm('39F0', 'free_memory'),           // start of free memory: src/free_memory.s
         c('39FC', 'screen'),          // 0x800131FC buffers, texture memory, palettes, heap     [T]
         c('5C3C', 'drawable'),        // 0x8001543C sprites, tile grids, lists of shapes        [T]
-        c('9554', 'sprite_slots'),    // 0x80018D54 sprites kept in video memory                [T]
+        c('9554', 'resident_seqs'),    // 0x80018D54 sprites kept in video memory                [T]
         c('9F48', 'entity'),          // 0x80019748 the classes entities are built on           [T]
         // [T] = original C++ source-file boundary (hard): the compiler's private
         // copies of inline functions end here. See tools/analysis/tu_boundaries.py.
@@ -191,7 +191,7 @@ local bss(start, kind, vram) = {
         // .data section: 0x80090FEC - 0x800A5953
         // =====================================================================
         dotdata('80FEC', 'screen'),       // 0x800907EC the Screen, 0xA654 bytes
-        dotdata('8B658', 'sprite_slots'), // 0x8009AE58
+        dotdata('8B658', 'resident_seqs'), // 0x8009AE58
         dotdata('8B838', 'world'),        // 0x8009B038 camera tables
         dotdata('8B94C', 'pad'), // 0x8009B14C
         dotdata('8B974', 'hud'), // 0x8009B174
@@ -230,7 +230,7 @@ local bss(start, kind, vram) = {
         // unnamed shared pieces (cannot be attributed to a single TU).
         // =====================================================================
         dotsdata('96154', 'screen'),       // 0x800A5954
-        dotsdata('9615C', 'sprite_slots'), // 0x800A595C
+        dotsdata('9615C', 'resident_seqs'), // 0x800A595C
         dotsdata('96160', 'world'),        // 0x800A5960
         dotsdata('96164', 'pad'),          // 0x800A5964
         // Each original file from the HUD on starts with its own copy of the

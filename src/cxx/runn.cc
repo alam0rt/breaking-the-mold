@@ -9,7 +9,7 @@
 #include "cues.hh"
 #include "effects.hh"
 
-u32 runnSprites[] asm("D_8009CADC") = {
+u32 runnSprites[] = {
     SPR_KLAYMEN_YNT_SUB_IDLE, SPR_KLAYMEN_YNT_SUB_SHOT_1, SPR_KLAYMEN_YNT_SUB_DIE, 0
 };
 

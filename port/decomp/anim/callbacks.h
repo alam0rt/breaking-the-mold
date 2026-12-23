@@ -3,7 +3,7 @@
 
 #include "Game/entity.h"
 
-s32 Entity_FindCue(SpriteEntity *entity, u32 value);
+s32 Entity_FindEvent(SpriteEntity *entity, u32 value);
 void Entity_SetOnExit(Entity *entity, u32 marker, EntityCallback callback);
 
 #endif

@@ -14,8 +14,8 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 GAME = range(0x800131F0, 0x80083000)
 # The host compiler makes its own start-up code for global objects.
-EXPECTED = {'CRT_InitStaticData1', 'StubEmpty', 'StubVibrateOff',
-            'FreeAllLayerRenderSlotsWrapper', 'ClearAllLayerRenderSlots_CrtInit',
+EXPECTED = {'ConstructStaticPads', 'DestroyStaticScreen', 'ConstructStaticScreen',
+            'DestroyStaticResidentSeqs', 'ConstructStaticResidentSeqs',
             # Inline, taking a member pointer, and nothing outside the C++ uses the copy.
             'Entity_QueueState', 'Placed_SetRender', 'Placed_SetXform', 'Placed_SetYform', 'Player_SetInput'}
 

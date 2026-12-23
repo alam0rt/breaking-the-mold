@@ -7,7 +7,7 @@ SEED = 0x28C0E011
 
 # Targets with their code-context
 TARGETS = {
-    0x21842018: 'PLAYER BASE (HiddenActor_ctor)',
+    0x21842018: 'PLAYER BASE (TileAnim_ctor)',
     0x2c182010: 'MEGA BOSS (Entity_SetSprite)',
     0x68c01218: 'MENU sprite (Entity_ctor_u32_s16_s16_s16_u8 at z=2000)',
     0x38a0c119: 'MENU sister at z=2000 (paired with 0x68c01218)',

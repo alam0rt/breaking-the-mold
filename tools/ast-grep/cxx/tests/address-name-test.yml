@@ -1,0 +1,8 @@
+id: address-name
+valid:
+  - "u8 paused = 0;"
+  - "u32 crc80 = 1;"
+invalid:
+  - "void f() { D_800A59EA = 0; }"
+  - "void f() { FUN_80012345(); }"
+  - "extern u32 D_801FC400;"

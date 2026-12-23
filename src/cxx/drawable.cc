@@ -490,7 +490,7 @@ void BigGrid::Fill(u8 b, s16 px, s16 py, s16 col, s16 row, s16 mapX, s16 mapY, s
                 DrMode *d = &modes[b][n];
                 if (n == high * 21 - 1) last[b] = (Sprt16 *)d;
                 else CatPrim(d, &modes[b][n + 1]);
-                ((u8 *)d)[3] = 0;
+                setlen(d, 0);
             }
             c++;
             if (c >= 21) c = 0;

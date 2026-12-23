@@ -49,7 +49,7 @@ struct FireBall : Entity {
 };
 /* Smokes, then blasts fire up a number of times, depending on its type. */
 struct FireVent : Entity {
-    u32 *images; u8 loops, odd, p106[2]; SpawnDef *spawn; Point off; /* 100, 104, 108, 10C */
+    u32 *images; u8 loops, odd; SpawnDef *spawn; Point off; /* 100, 104, 108, 10C */
     bool IsGone() { return spawn && IsOffScreen() && g_pGameState->IsOffScreen(spawn); }
     FireVent(SpawnDef *s, u32 *pics);
     void WaitTick();
@@ -65,7 +65,7 @@ struct FireVent : Entity {
 };
 /* Shoots out to one side; the first one sets off a second in front of it. */
 struct SideBlast : Entity {
-    u8 second, done, p102[2]; SpawnDef *spawn; /* 100, 104 */
+    u8 second, done; SpawnDef *spawn;       /* 100, 104 */
     bool IsGone() { return spawn && IsOffScreen() && g_pGameState->IsOffScreen(spawn); }
     SideBlast(SpawnDef *s, u8 isSecond);
     void WaitTick();
@@ -118,7 +118,7 @@ struct ElectroBeam : Entity {
 
 /* Lets something small drift past every second or so. */
 struct DriftSource : EntityBase {
-    Point at; u16 wait, p22; SpawnDef *spawn; s32 parallaxX, parallaxY; /* 1C, 20, 24, 28 */
+    Point at; u16 wait; SpawnDef *spawn; s32 parallaxX, parallaxY; /* 1C, 20, 24, 28 */
     DriftSource(SpawnDef *s);
     void Tick();
 };
@@ -137,7 +137,7 @@ struct TeleporterIn : Entity {
 };
 /* The way out: fades in, then lets the player drop out. */
 struct TeleporterOut : Entity {
-    u8 left, p101[3]; s32 size; Entity *glow; /* 100, 104, 108 */
+    u8 left; s32 size; Entity *glow;        /* 100, 104, 108 */
     TeleporterOut(s16 px, s16 py, s32 scale);
     void Tick();
     s32 OnBurstEvent(u16 ev, s32 arg, Entity *from);

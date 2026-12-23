@@ -131,7 +131,7 @@ LookupSpriteById(sprite_id) @ 0x8007bb10
 | 0x8001D554 | Entity_ApplyChanges | Apply pending sprite changes |
 | 0x8001D748 | Entity_LoadFrame | Update frame dimensions |
 | 0x8001EAAC | Entity_SetState | State machine transitions |
-| 0x8001FCFC | HiddenActor_ctor | Player setup |
+| 0x8001FCFC | TileAnim_ctor | Player setup |
 | 0x80020E1C | World_PlaceEntities | Main entity update loop |
 | 0x800223BC | World_FreeLists | Free all entities in +0x1C, +0x20, +0x24 lists |
 | 0x80024468 | World_ForgetDead | Remove entities with death flag (bit 2) |
@@ -222,8 +222,8 @@ The sprite ID in the function name **IS** the sprite ID passed to Entity_ctor_u3
 | 0x80021590 | World_AddLayer_Big | Add to list C |
 | 0x80021778 | World_AddLayer_Mid | Add to list B |
 | 0x80021960 | World_AddLayer_Small | Add to list A |
-| 0x80019238 | SlotTable_Free | Free single layer render entry |
-| 0x80019474 | SlotTable_FreeAll | Free all 20 layer render slots |
+| 0x80019238 | ResidentSeqs_Free | Free single layer render entry |
+| 0x80019474 | ResidentSeqs_FreeAll | Free all 20 layer render slots |
 
 ## Tile Rendering
 

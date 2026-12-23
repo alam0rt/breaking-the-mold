@@ -5,12 +5,15 @@
  */
 #include "pad.hh"
 
+/* 7.5 MB into memory. A PlayStation has only 2; the developers' machines had 8. */
+#define RECORDING_BUFFER 0x80780000
+
 Pad::Pad() {
     held = 0;
     pressed = 0;
     recording = 0;
     playing = 0;
-    SetRecording((void *)0x80780000);
+    SetRecording((void *)RECORDING_BUFFER);
 }
 
 void Pad::Update(u16 now) {
@@ -72,9 +75,9 @@ void Pad::Play(u8 on) {
     }
 }
 
-Pad firstPad asm("D_8009B14C"), secondPad asm("D_8009B160");
-Pad *pad1 asm("D_800A5964") = &firstPad, *pad2 asm("D_800A5968") = &secondPad;
+Pad firstPad, secondPad;
+Pad *pad1 = &firstPad, *pad2 = &secondPad;
 /* What each button does, until the player chooses another layout. */
-extern "C" u16 jumpButton asm("D_800A596C") = PADRdown;
-extern "C" u16 shootButton asm("D_800A596E") = PADRright;
-extern "C" u16 runButton asm("D_800A5970") = PADRleft;
+extern "C" u16 jumpButton = PADRdown;
+extern "C" u16 shootButton = PADRright;
+extern "C" u16 runButton = PADRleft;

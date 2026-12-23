@@ -1,7 +1,0 @@
-id: cxx-vtable-store
-language: C
-severity: hint
-message: "Explicit vtable store: a constructor or destructor."
-rule:
-  kind: assignment_expression
-  has: { field: left, regex: '(ollisionVtable|vtable)$' }

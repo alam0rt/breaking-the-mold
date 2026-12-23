@@ -20,19 +20,22 @@ struct FrameBuffer {
     Pool<PolyG4, 100> quadsShaded;          /* 422C */
 };
 /* Texture memory is cut into columns 8 wide; each has sixteen rows of 16. */
-struct VramSlot { u16 rows; u8 freeRows, next, width, p5; };
+struct VramSlot { u16 rows; u8 freeRows, next, width; };
 /* flags: 1 = 256 colours, 2 = in use, 4 = never given back. */
-struct PaletteBlock { u8 flags, p01; u16 used; Point at; };
+struct PaletteBlock { u8 flags, unused; u16 used; Point at; };
 /* A run of free 16-byte units of main memory. */
 struct FreeRun { u8 *at; u16 units, next; };
 
+/* The game has the memory up to here. The stack is above. */
+#define MEMORY_END 0x801FC000
+
 struct Screen {
     s16 w, h; FrameBuffer frames[2];        /* 0004, 5044 */
-    FrameBuffer *frame; u8 buffer, pA089;   /* A084: the one being filled */
+    FrameBuffer *frame; u8 buffer;          /* A084: the one being filled */
     u16 nextCell;                           /* A08A */
-    VramSlot slots[88]; u8 firstSlot, rows, columnsLeft, pA29F; /* A08C, A29C */
+    VramSlot slots[88]; u8 firstSlot, rows, columnsLeft; /* A08C, A29C */
     PaletteBlock palettes[12]; u16 rowsTotal, rowsTotalBig, rowsBig, rowsSmall; /* A2A0, A300 */
-    s32 swapped; u8 pA30C[0x14];            /* A308: when the buffers were swapped */
+    s32 swapped; s32 unused[5];             /* A308: when the buffers were swapped */
     FreeRun runs[100]; u8 *start; u32 bytes; /* A320, A640 */
     u16 firstRun, spareRun, unitsLeft, lowest; /* A648 */
     u8 *work;                               /* A650: for loading */

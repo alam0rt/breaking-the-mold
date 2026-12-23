@@ -1,0 +1,9 @@
+id: raw-offset
+valid:
+  - "void f() { g->bonusLevel = 1; }"
+  - "void f() { hi = ((u8 *)&n)[1]; }"
+  - "void f() { c = ((u8 *)p)[i]; }"
+invalid:
+  - "void f() { x = ((u8 *)g)[0x19C]; }"
+  - "void f() { *(s32 *)((u8 *)a + 0x10) = 1; }"
+  - "void f() { x = *(s16 *)((s32)a + 2); }"

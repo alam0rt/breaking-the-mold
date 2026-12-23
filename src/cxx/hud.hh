@@ -63,7 +63,7 @@ struct HudSpin : HudItem {
 };
 /* Darkens the screen behind the pause menu. */
 struct HudShade : EntityBase {
-    Shade *overlay; u8 on, p21[3];   /* 1C, 20 */
+    Shade *overlay; u8 on;                  /* 1C, 20 */
     HudShade();
     void Flush();
     ~HudShade();

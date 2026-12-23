@@ -1,0 +1,8 @@
+id: cell-alias
+language: cpp
+severity: hint
+message: "Second name for a variable, to load its full address (btm-16i)."
+rule:
+  kind: identifier
+  regex: 'Cell$'
+  inside: { kind: preproc_def }

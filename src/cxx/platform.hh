@@ -7,8 +7,8 @@
 
 struct Platform : Entity {
     SpawnDef *spawn; Point home; Point *points; s16 count, along; /* 100, 104, 108, 10C, 10E */
-    u8 hurts, pushes, p112[2]; s32 riseY;   /* 110, 114 */
-    u8 closed, rate, squash, p11B; ElectroBeam *beam; u16 path; u8 done, p123; /* 118, 11C, 120, 122: closed = its path is a ring */
+    u8 hurts, pushes; s32 riseY;            /* 110, 114 */
+    u8 closed, rate, squash; ElectroBeam *beam; u16 path; u8 done; /* 118, 11C, 120, 122: closed = its path is a ring */
     Platform(SpawnDef *s, u32 image, u8 push, u8 hurt);
     Platform(u32 image, s16 px, s16 py, u16 way, u8 push, u8 hurt);
     void Setup(u16 way, u8 push, u8 hurt);
@@ -26,7 +26,7 @@ struct Platform : Entity {
 /* Has a clock hand on it. Blows up half a second after it is stood on, and
  * comes back later. */
 struct ClockPlatform : Platform {
-    u8 wait, p125[3]; Entity *rider; Point at; Entity *hand; u16 timer, p136; s32 size; /* 124, 128 .. 138 */
+    u8 wait; Entity *rider; Point at; Entity *hand; u16 timer; s32 size; /* 124, 128 .. 138 */
     ClockPlatform(SpawnDef *s, u32 image, u8 push);
     ~ClockPlatform();
     void Tick();

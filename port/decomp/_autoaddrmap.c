@@ -127,7 +127,6 @@ extern char COR_05_OBJ_134[] __attribute__((weak));
 extern char COR_05_OBJ_1AC[] __attribute__((weak));
 extern char COR_05_OBJ_1D8[] __attribute__((weak));
 extern char COR_06_OBJ_A4[] __attribute__((weak));
-extern char CRT_InitStaticData1[] __attribute__((weak));
 extern char C_004_OBJ_DC[] __attribute__((weak));
 extern char C_007_OBJ_AC[] __attribute__((weak));
 extern char C_011_OBJ_270[] __attribute__((weak));
@@ -195,7 +194,6 @@ extern char CheckpointFlag_dtor[] __attribute__((weak));
 extern char ClayPickup_Tick[] __attribute__((weak));
 extern char ClayPickup_ctor[] __attribute__((weak));
 extern char ClayPickup_dtor[] __attribute__((weak));
-extern char ClearAllLayerRenderSlots_CrtInit[] __attribute__((weak));
 extern char ClearImage[] __attribute__((weak));
 extern char ClearImage2[] __attribute__((weak));
 extern char ClearOTag[] __attribute__((weak));
@@ -214,6 +212,9 @@ extern char ClockPlatform_dtor[] __attribute__((weak));
 extern char CloseEvent[] __attribute__((weak));
 extern char ConditionalFreeMemory[] __attribute__((weak));
 extern char ConstructStaticGameState[] __attribute__((weak));
+extern char ConstructStaticPads[] __attribute__((weak));
+extern char ConstructStaticResidentSeqs[] __attribute__((weak));
+extern char ConstructStaticScreen[] __attribute__((weak));
 extern char Cosine[] __attribute__((weak));
 extern char DMACallback[] __attribute__((weak));
 extern char D_80010344[] __attribute__((weak));
@@ -483,6 +484,8 @@ extern char Decoration_ctor[] __attribute__((weak));
 extern char Decoration_dtor[] __attribute__((weak));
 extern char DeliverEvent[] __attribute__((weak));
 extern char DestroyStaticGameState[] __attribute__((weak));
+extern char DestroyStaticResidentSeqs[] __attribute__((weak));
+extern char DestroyStaticScreen[] __attribute__((weak));
 extern char DisableEvent[] __attribute__((weak));
 extern char DisablePAD[] __attribute__((weak));
 extern char DisplayLoadingScreen[] __attribute__((weak));
@@ -646,7 +649,7 @@ extern char Entity_AllocPixels[] __attribute__((weak));
 extern char Entity_AllocShared[] __attribute__((weak));
 extern char Entity_ApplyChanges[] __attribute__((weak));
 extern char Entity_CurrentFrame[] __attribute__((weak));
-extern char Entity_FindCue[] __attribute__((weak));
+extern char Entity_FindEvent[] __attribute__((weak));
 extern char Entity_Flush[] __attribute__((weak));
 extern char Entity_GroundY[] __attribute__((weak));
 extern char Entity_HitAllAtPoint[] __attribute__((weak));
@@ -787,7 +790,6 @@ extern char FrameRef_ShowOn[] __attribute__((weak));
 extern char FrameRef_Size[] __attribute__((weak));
 extern char FrameRef_ctor_Default[] __attribute__((weak));
 extern char FrameRef_ctor_u32[] __attribute__((weak));
-extern char FreeAllLayerRenderSlotsWrapper[] __attribute__((weak));
 extern char FreeFromHeap[] __attribute__((weak));
 extern char GPU_cw[] __attribute__((weak));
 extern char GameState_AddPolygon[] __attribute__((weak));
@@ -1022,8 +1024,6 @@ extern char HeadShooter_Shoot[] __attribute__((weak));
 extern char HeadShooter_ShootFirst[] __attribute__((weak));
 extern char HeadShooter_ctor[] __attribute__((weak));
 extern char HeadShooter_dtor[] __attribute__((weak));
-extern char HiddenActor_ctor[] __attribute__((weak));
-extern char HiddenActor_dtor[] __attribute__((weak));
 extern char Highlight_OnEvent[] __attribute__((weak));
 extern char Highlight_Point[] __attribute__((weak));
 extern char Highlight_Rest[] __attribute__((weak));
@@ -1185,7 +1185,6 @@ extern char LevelData_Flags[] __attribute__((weak));
 extern char LevelData_HasTileKinds[] __attribute__((weak));
 extern char LevelData_Id[] __attribute__((weak));
 extern char LevelData_Init[] __attribute__((weak));
-extern char LevelData_IsExtra[] __attribute__((weak));
 extern char LevelData_Layer[] __attribute__((weak));
 extern char LevelData_LayerColours[] __attribute__((weak));
 extern char LevelData_LayerCount[] __attribute__((weak));
@@ -1235,6 +1234,7 @@ extern char LevelData_Sounds[] __attribute__((weak));
 extern char LevelData_SoundsSize[] __attribute__((weak));
 extern char LevelData_SpriteCount[] __attribute__((weak));
 extern char LevelData_Stage[] __attribute__((weak));
+extern char LevelData_StageCount[] __attribute__((weak));
 extern char LevelData_StageSize[] __attribute__((weak));
 extern char LevelData_Start[] __attribute__((weak));
 extern char LevelData_StepId[] __attribute__((weak));
@@ -1756,6 +1756,15 @@ extern char RemovePatchPad[] __attribute__((weak));
 extern char ResetCallback[] __attribute__((weak));
 extern char ResetEntryInt[] __attribute__((weak));
 extern char ResetGraph[] __attribute__((weak));
+extern char ResidentSeqs_FindSlot[] __attribute__((weak));
+extern char ResidentSeqs_Free[] __attribute__((weak));
+extern char ResidentSeqs_FreeAll[] __attribute__((weak));
+extern char ResidentSeqs_FreeId[] __attribute__((weak));
+extern char ResidentSeqs_FreeList[] __attribute__((weak));
+extern char ResidentSeqs_Load[] __attribute__((weak));
+extern char ResidentSeqs_LoadList[] __attribute__((weak));
+extern char ResidentSeqs_ctor[] __attribute__((weak));
+extern char ResidentSeqs_dtor[] __attribute__((weak));
 extern char RestartCallback[] __attribute__((weak));
 extern char ResultDigit_Tick[] __attribute__((weak));
 extern char ResultDigit_ctor[] __attribute__((weak));
@@ -2108,15 +2117,6 @@ extern char SliderButton_Right[] __attribute__((weak));
 extern char SliderButton_Select[] __attribute__((weak));
 extern char SliderButton_ctor[] __attribute__((weak));
 extern char SliderButton_dtor[] __attribute__((weak));
-extern char SlotTable_FindSlot[] __attribute__((weak));
-extern char SlotTable_Free[] __attribute__((weak));
-extern char SlotTable_FreeAll[] __attribute__((weak));
-extern char SlotTable_FreeId[] __attribute__((weak));
-extern char SlotTable_FreeList[] __attribute__((weak));
-extern char SlotTable_Load[] __attribute__((weak));
-extern char SlotTable_LoadList[] __attribute__((weak));
-extern char SlotTable_ctor[] __attribute__((weak));
-extern char SlotTable_dtor[] __attribute__((weak));
 extern char SmallBird_Follow[] __attribute__((weak));
 extern char SmallBird_Idle[] __attribute__((weak));
 extern char SmallBird_OnRunEvent[] __attribute__((weak));
@@ -2334,9 +2334,7 @@ extern char StopPAD[] __attribute__((weak));
 extern char StopPAD2[] __attribute__((weak));
 extern char StopSPUVoice[] __attribute__((weak));
 extern char StoreImage[] __attribute__((weak));
-extern char StubEmpty[] __attribute__((weak));
 extern char StubMovieStreamCallback[] __attribute__((weak));
-extern char StubVibrateOff[] __attribute__((weak));
 extern char SuperWillie_Tick[] __attribute__((weak));
 extern char SuperWillie_ctor[] __attribute__((weak));
 extern char SuperWillie_dtor[] __attribute__((weak));
@@ -2372,6 +2370,8 @@ extern char ThrownBall_Follow[] __attribute__((weak));
 extern char ThrownBall_ctor[] __attribute__((weak));
 extern char ThrownBall_dtor[] __attribute__((weak));
 extern char TickCDStreamBuffer[] __attribute__((weak));
+extern char TileAnim_ctor[] __attribute__((weak));
+extern char TileAnim_dtor[] __attribute__((weak));
 extern char TileSet_Flush[] __attribute__((weak));
 extern char TileSet_MakeContext[] __attribute__((weak));
 extern char TileSet_Tick[] __attribute__((weak));
@@ -2791,7 +2791,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { COR_05_OBJ_1AC, 0x2Cu, 0x8008D3E4u },
     { COR_05_OBJ_1D8, 0x18u, 0x8008D410u },
     { COR_06_OBJ_A4, 0x30u, 0x8008D4CCu },
-    { CRT_InitStaticData1, 0x78u, 0x80025C04u },
     { C_004_OBJ_DC, 0x14u, 0x8008680Cu },
     { C_007_OBJ_AC, 0x10u, 0x80086954u },
     { C_011_OBJ_270, 0x160u, 0x80086CF0u },
@@ -2859,7 +2858,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ClayPickup_Tick, 0x80u, 0x8002DE40u },
     { ClayPickup_ctor, 0x264u, 0x8002DBDCu },
     { ClayPickup_dtor, 0x64u, 0x80030B08u },
-    { ClearAllLayerRenderSlots_CrtInit, 0x48u, 0x80019700u },
     { ClearImage, 0x94u, 0x8008A42Cu },
     { ClearImage2, 0x9Cu, 0x8008A4C0u },
     { ClearOTag, 0xB8u, 0x8008A6E8u },
@@ -2878,6 +2876,9 @@ PortAddrMapEntry g_port_addrmap[] = {
     { CloseEvent, 0x10u, 0x8008F5E4u },
     { ConditionalFreeMemory, 0x28u, 0x80013490u },
     { ConstructStaticGameState, 0x28u, 0x80082EB8u },
+    { ConstructStaticPads, 0x78u, 0x80025C04u },
+    { ConstructStaticResidentSeqs, 0x48u, 0x80019700u },
+    { ConstructStaticScreen, 0x10u, 0x80015434u },
     { Cosine, 0x7Cu, 0x8004F114u },
     { DMACallback, 0x30u, 0x80087E78u },
     { D_80010344, 0x58u, 0x80010344u },
@@ -2889,144 +2890,144 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_80010AD8, 0x400u, 0x80010AD8u },
     { D_80010AE8, 0x400u, 0x80010AE8u },
     { D_80010B00, 0x400u, 0x80010B00u },
-    { D_800907EC, 0x400u, 0x800907ECu },
-    { D_8009AE40, 0x400u, 0x8009AE40u },
-    { D_8009AE58, 0x400u, 0x8009AE58u },
-    { D_8009B038, 0x400u, 0x8009B038u },
-    { D_8009B074, 0x400u, 0x8009B074u },
-    { D_8009B0BC, 0x400u, 0x8009B0BCu },
-    { D_8009B104, 0x400u, 0x8009B104u },
-    { D_8009B14C, 0x400u, 0x8009B14Cu },
-    { D_8009B160, 0x400u, 0x8009B160u },
-    { D_8009B174, 0x400u, 0x8009B174u },
-    { D_8009B180, 0x400u, 0x8009B180u },
-    { D_8009B18C, 0x400u, 0x8009B18Cu },
-    { D_8009B198, 0x400u, 0x8009B198u },
-    { D_8009B1D8, 0x400u, 0x8009B1D8u },
-    { D_8009B1F8, 0x400u, 0x8009B1F8u },
-    { D_8009B214, 0x400u, 0x8009B214u },
-    { D_8009B228, 0x400u, 0x8009B228u },
-    { D_8009B234, 0x400u, 0x8009B234u },
-    { D_8009B240, 0x400u, 0x8009B240u },
-    { D_8009B2C4, 0x400u, 0x8009B2C4u },
-    { D_8009B2D8, 0x400u, 0x8009B2D8u },
-    { D_8009B3A0, 0x400u, 0x8009B3A0u },
-    { D_8009B3B4, 0x400u, 0x8009B3B4u },
-    { D_8009B3C8, 0x400u, 0x8009B3C8u },
-    { D_8009B3D8, 0x400u, 0x8009B3D8u },
-    { D_8009B3EC, 0x400u, 0x8009B3ECu },
-    { D_8009B43C, 0x400u, 0x8009B43Cu },
-    { D_8009B4B4, 0x400u, 0x8009B4B4u },
-    { D_8009B4CC, 0x400u, 0x8009B4CCu },
-    { D_8009B4DC, 0x400u, 0x8009B4DCu },
-    { D_8009B4EC, 0x400u, 0x8009B4ECu },
-    { D_8009B508, 0x400u, 0x8009B508u },
-    { D_8009B524, 0x400u, 0x8009B524u },
-    { D_8009B53C, 0x400u, 0x8009B53Cu },
-    { D_8009B54C, 0x400u, 0x8009B54Cu },
-    { D_8009B55C, 0x400u, 0x8009B55Cu },
-    { D_8009B57C, 0x400u, 0x8009B57Cu },
-    { D_8009B59C, 0x400u, 0x8009B59Cu },
-    { D_8009B5BC, 0x400u, 0x8009B5BCu },
-    { D_8009B5D4, 0x400u, 0x8009B5D4u },
-    { D_8009B5EC, 0x400u, 0x8009B5ECu },
-    { D_8009B634, 0x400u, 0x8009B634u },
-    { D_8009B684, 0x400u, 0x8009B684u },
-    { D_8009B6A4, 0x400u, 0x8009B6A4u },
-    { D_8009B6B0, 0x400u, 0x8009B6B0u },
-    { D_8009B6BC, 0x400u, 0x8009B6BCu },
-    { D_8009B6CC, 0x400u, 0x8009B6CCu },
-    { D_8009B6D8, 0x400u, 0x8009B6D8u },
-    { D_8009B6E4, 0x400u, 0x8009B6E4u },
-    { D_8009B704, 0x400u, 0x8009B704u },
-    { D_8009B7A4, 0x400u, 0x8009B7A4u },
-    { D_8009B7DC, 0x400u, 0x8009B7DCu },
-    { D_8009B844, 0x400u, 0x8009B844u },
-    { D_8009B854, 0x400u, 0x8009B854u },
-    { D_8009B860, 0x400u, 0x8009B860u },
-    { D_8009B878, 0x400u, 0x8009B878u },
-    { D_8009B8C4, 0x400u, 0x8009B8C4u },
-    { D_8009B8D8, 0x400u, 0x8009B8D8u },
-    { D_8009B8EC, 0x400u, 0x8009B8ECu },
-    { D_8009B92C, 0x400u, 0x8009B92Cu },
-    { D_8009B974, 0x400u, 0x8009B974u },
-    { D_8009B9BC, 0x400u, 0x8009B9BCu },
-    { D_8009BA04, 0x400u, 0x8009BA04u },
-    { D_8009BA34, 0x400u, 0x8009BA34u },
-    { D_8009BA48, 0x400u, 0x8009BA48u },
-    { D_8009BA64, 0x400u, 0x8009BA64u },
-    { D_8009BA88, 0x400u, 0x8009BA88u },
-    { D_8009BAAC, 0x400u, 0x8009BAACu },
-    { D_8009BACC, 0x400u, 0x8009BACCu },
-    { D_8009BAE4, 0x400u, 0x8009BAE4u },
-    { D_8009BAF8, 0x400u, 0x8009BAF8u },
-    { D_8009BB04, 0x400u, 0x8009BB04u },
-    { D_8009BB28, 0x400u, 0x8009BB28u },
-    { D_8009BB84, 0x400u, 0x8009BB84u },
-    { D_8009BB90, 0x400u, 0x8009BB90u },
-    { D_8009BB9C, 0x400u, 0x8009BB9Cu },
-    { D_8009BBA8, 0x400u, 0x8009BBA8u },
-    { D_8009BBC8, 0x400u, 0x8009BBC8u },
-    { D_8009BBE0, 0x400u, 0x8009BBE0u },
-    { D_8009BBEC, 0x400u, 0x8009BBECu },
-    { D_8009BBFC, 0x400u, 0x8009BBFCu },
-    { D_8009BC08, 0x400u, 0x8009BC08u },
-    { D_8009BF28, 0x400u, 0x8009BF28u },
-    { D_8009C01C, 0x400u, 0x8009C01Cu },
-    { D_8009C09C, 0x400u, 0x8009C09Cu },
-    { D_8009C0DC, 0x400u, 0x8009C0DCu },
-    { D_8009C0E8, 0x400u, 0x8009C0E8u },
-    { D_8009C0F4, 0x400u, 0x8009C0F4u },
-    { D_8009C174, 0x400u, 0x8009C174u },
-    { D_8009C254, 0x400u, 0x8009C254u },
-    { D_8009C288, 0x400u, 0x8009C288u },
-    { D_8009C2C0, 0x400u, 0x8009C2C0u },
-    { D_8009C2E0, 0x400u, 0x8009C2E0u },
-    { D_8009C37C, 0x400u, 0x8009C37Cu },
-    { D_8009C3A8, 0x400u, 0x8009C3A8u },
-    { D_8009C3C4, 0x400u, 0x8009C3C4u },
-    { D_8009C9C4, 0x400u, 0x8009C9C4u },
-    { D_8009CA34, 0x400u, 0x8009CA34u },
-    { D_8009CA7C, 0x400u, 0x8009CA7Cu },
-    { D_8009CABC, 0x400u, 0x8009CABCu },
-    { D_8009CADC, 0x400u, 0x8009CADCu },
-    { D_8009CAEC, 0x400u, 0x8009CAECu },
-    { D_8009CB00, 0x400u, 0x8009CB00u },
-    { D_8009CB0C, 0x400u, 0x8009CB0Cu },
-    { D_8009CB24, 0x400u, 0x8009CB24u },
-    { D_8009CB38, 0x400u, 0x8009CB38u },
-    { D_8009CB4C, 0x400u, 0x8009CB4Cu },
-    { D_8009CB7C, 0x400u, 0x8009CB7Cu },
-    { D_8009CBAC, 0x400u, 0x8009CBACu },
-    { D_8009CBBC, 0x400u, 0x8009CBBCu },
-    { D_8009CBDC, 0x400u, 0x8009CBDCu },
-    { D_8009CBE8, 0x400u, 0x8009CBE8u },
-    { D_8009CBF8, 0x400u, 0x8009CBF8u },
-    { D_8009CC08, 0x400u, 0x8009CC08u },
-    { D_8009CC18, 0x400u, 0x8009CC18u },
-    { D_8009CC30, 0x400u, 0x8009CC30u },
-    { D_8009CC60, 0x400u, 0x8009CC60u },
-    { D_8009CFA8, 0x400u, 0x8009CFA8u },
-    { D_8009CFD8, 0x400u, 0x8009CFD8u },
-    { D_8009D110, 0x400u, 0x8009D110u },
-    { D_8009D188, 0x400u, 0x8009D188u },
-    { D_8009D1F8, 0x400u, 0x8009D1F8u },
-    { D_8009D238, 0x400u, 0x8009D238u },
-    { D_8009D5F8, 0x400u, 0x8009D5F8u },
-    { D_8009D9C0, 0x400u, 0x8009D9C0u },
-    { D_8009D9FC, 0x400u, 0x8009D9FCu },
-    { D_8009DA18, 0x400u, 0x8009DA18u },
-    { D_8009DA34, 0x400u, 0x8009DA34u },
-    { D_8009DA50, 0x400u, 0x8009DA50u },
-    { D_8009DA5C, 0x400u, 0x8009DA5Cu },
-    { D_8009DA68, 0x400u, 0x8009DA68u },
-    { D_8009DA78, 0x400u, 0x8009DA78u },
-    { D_8009DA84, 0x400u, 0x8009DA84u },
-    { D_8009DA90, 0x400u, 0x8009DA90u },
-    { D_8009DA9C, 0x400u, 0x8009DA9Cu },
-    { D_8009DAA8, 0x400u, 0x8009DAA8u },
-    { D_8009DAB4, 0x400u, 0x8009DAB4u },
-    { D_8009DAE0, 0x400u, 0x8009DAE0u },
+    { D_800907EC, 0x2000u, 0x800907ECu },
+    { D_8009AE40, 0x18u, 0x8009AE40u },
+    { D_8009AE58, 0x1E0u, 0x8009AE58u },
+    { D_8009B038, 0x3Cu, 0x8009B038u },
+    { D_8009B074, 0x48u, 0x8009B074u },
+    { D_8009B0BC, 0x48u, 0x8009B0BCu },
+    { D_8009B104, 0x48u, 0x8009B104u },
+    { D_8009B14C, 0x14u, 0x8009B14Cu },
+    { D_8009B160, 0x14u, 0x8009B160u },
+    { D_8009B174, 0x10u, 0x8009B174u },
+    { D_8009B180, 0x10u, 0x8009B180u },
+    { D_8009B18C, 0x10u, 0x8009B18Cu },
+    { D_8009B198, 0x40u, 0x8009B198u },
+    { D_8009B1D8, 0x20u, 0x8009B1D8u },
+    { D_8009B1F8, 0x1Cu, 0x8009B1F8u },
+    { D_8009B214, 0x14u, 0x8009B214u },
+    { D_8009B228, 0x10u, 0x8009B228u },
+    { D_8009B234, 0x10u, 0x8009B234u },
+    { D_8009B240, 0x84u, 0x8009B240u },
+    { D_8009B2C4, 0x14u, 0x8009B2C4u },
+    { D_8009B2D8, 0xC8u, 0x8009B2D8u },
+    { D_8009B3A0, 0x14u, 0x8009B3A0u },
+    { D_8009B3B4, 0x14u, 0x8009B3B4u },
+    { D_8009B3C8, 0x10u, 0x8009B3C8u },
+    { D_8009B3D8, 0x14u, 0x8009B3D8u },
+    { D_8009B3EC, 0x50u, 0x8009B3ECu },
+    { D_8009B43C, 0x78u, 0x8009B43Cu },
+    { D_8009B4B4, 0x18u, 0x8009B4B4u },
+    { D_8009B4CC, 0x10u, 0x8009B4CCu },
+    { D_8009B4DC, 0x10u, 0x8009B4DCu },
+    { D_8009B4EC, 0x1Cu, 0x8009B4ECu },
+    { D_8009B508, 0x1Cu, 0x8009B508u },
+    { D_8009B524, 0x18u, 0x8009B524u },
+    { D_8009B53C, 0x10u, 0x8009B53Cu },
+    { D_8009B54C, 0x10u, 0x8009B54Cu },
+    { D_8009B55C, 0x20u, 0x8009B55Cu },
+    { D_8009B57C, 0x20u, 0x8009B57Cu },
+    { D_8009B59C, 0x20u, 0x8009B59Cu },
+    { D_8009B5BC, 0x18u, 0x8009B5BCu },
+    { D_8009B5D4, 0x18u, 0x8009B5D4u },
+    { D_8009B5EC, 0x48u, 0x8009B5ECu },
+    { D_8009B634, 0x50u, 0x8009B634u },
+    { D_8009B684, 0x20u, 0x8009B684u },
+    { D_8009B6A4, 0x10u, 0x8009B6A4u },
+    { D_8009B6B0, 0x10u, 0x8009B6B0u },
+    { D_8009B6BC, 0x10u, 0x8009B6BCu },
+    { D_8009B6CC, 0x10u, 0x8009B6CCu },
+    { D_8009B6D8, 0x10u, 0x8009B6D8u },
+    { D_8009B6E4, 0x20u, 0x8009B6E4u },
+    { D_8009B704, 0xA0u, 0x8009B704u },
+    { D_8009B7A4, 0x38u, 0x8009B7A4u },
+    { D_8009B7DC, 0x68u, 0x8009B7DCu },
+    { D_8009B844, 0x10u, 0x8009B844u },
+    { D_8009B854, 0x10u, 0x8009B854u },
+    { D_8009B860, 0x18u, 0x8009B860u },
+    { D_8009B878, 0x4Cu, 0x8009B878u },
+    { D_8009B8C4, 0x14u, 0x8009B8C4u },
+    { D_8009B8D8, 0x14u, 0x8009B8D8u },
+    { D_8009B8EC, 0x40u, 0x8009B8ECu },
+    { D_8009B92C, 0x48u, 0x8009B92Cu },
+    { D_8009B974, 0x48u, 0x8009B974u },
+    { D_8009B9BC, 0x48u, 0x8009B9BCu },
+    { D_8009BA04, 0x30u, 0x8009BA04u },
+    { D_8009BA34, 0x14u, 0x8009BA34u },
+    { D_8009BA48, 0x1Cu, 0x8009BA48u },
+    { D_8009BA64, 0x24u, 0x8009BA64u },
+    { D_8009BA88, 0x24u, 0x8009BA88u },
+    { D_8009BAAC, 0x20u, 0x8009BAACu },
+    { D_8009BACC, 0x18u, 0x8009BACCu },
+    { D_8009BAE4, 0x14u, 0x8009BAE4u },
+    { D_8009BAF8, 0x10u, 0x8009BAF8u },
+    { D_8009BB04, 0x24u, 0x8009BB04u },
+    { D_8009BB28, 0x5Cu, 0x8009BB28u },
+    { D_8009BB84, 0x10u, 0x8009BB84u },
+    { D_8009BB90, 0x10u, 0x8009BB90u },
+    { D_8009BB9C, 0x10u, 0x8009BB9Cu },
+    { D_8009BBA8, 0x20u, 0x8009BBA8u },
+    { D_8009BBC8, 0x18u, 0x8009BBC8u },
+    { D_8009BBE0, 0x10u, 0x8009BBE0u },
+    { D_8009BBEC, 0x10u, 0x8009BBECu },
+    { D_8009BBFC, 0x10u, 0x8009BBFCu },
+    { D_8009BC08, 0x320u, 0x8009BC08u },
+    { D_8009BF28, 0xF4u, 0x8009BF28u },
+    { D_8009C01C, 0x80u, 0x8009C01Cu },
+    { D_8009C09C, 0x40u, 0x8009C09Cu },
+    { D_8009C0DC, 0x10u, 0x8009C0DCu },
+    { D_8009C0E8, 0x10u, 0x8009C0E8u },
+    { D_8009C0F4, 0x80u, 0x8009C0F4u },
+    { D_8009C174, 0xE0u, 0x8009C174u },
+    { D_8009C254, 0x1Cu, 0x8009C254u },
+    { D_8009C288, 0x20u, 0x8009C288u },
+    { D_8009C2C0, 0x20u, 0x8009C2C0u },
+    { D_8009C2E0, 0x9Cu, 0x8009C2E0u },
+    { D_8009C37C, 0x2Cu, 0x8009C37Cu },
+    { D_8009C3A8, 0x1Cu, 0x8009C3A8u },
+    { D_8009C3C4, 0x600u, 0x8009C3C4u },
+    { D_8009C9C4, 0x70u, 0x8009C9C4u },
+    { D_8009CA34, 0x48u, 0x8009CA34u },
+    { D_8009CA7C, 0x40u, 0x8009CA7Cu },
+    { D_8009CABC, 0x20u, 0x8009CABCu },
+    { D_8009CADC, 0x10u, 0x8009CADCu },
+    { D_8009CAEC, 0x14u, 0x8009CAECu },
+    { D_8009CB00, 0x10u, 0x8009CB00u },
+    { D_8009CB0C, 0x18u, 0x8009CB0Cu },
+    { D_8009CB24, 0x14u, 0x8009CB24u },
+    { D_8009CB38, 0x14u, 0x8009CB38u },
+    { D_8009CB4C, 0x30u, 0x8009CB4Cu },
+    { D_8009CB7C, 0x30u, 0x8009CB7Cu },
+    { D_8009CBAC, 0x10u, 0x8009CBACu },
+    { D_8009CBBC, 0x20u, 0x8009CBBCu },
+    { D_8009CBDC, 0x10u, 0x8009CBDCu },
+    { D_8009CBE8, 0x10u, 0x8009CBE8u },
+    { D_8009CBF8, 0x10u, 0x8009CBF8u },
+    { D_8009CC08, 0x10u, 0x8009CC08u },
+    { D_8009CC18, 0x18u, 0x8009CC18u },
+    { D_8009CC30, 0x30u, 0x8009CC30u },
+    { D_8009CC60, 0x348u, 0x8009CC60u },
+    { D_8009CFA8, 0x30u, 0x8009CFA8u },
+    { D_8009CFD8, 0x138u, 0x8009CFD8u },
+    { D_8009D110, 0x78u, 0x8009D110u },
+    { D_8009D188, 0x70u, 0x8009D188u },
+    { D_8009D1F8, 0x40u, 0x8009D1F8u },
+    { D_8009D238, 0x3C0u, 0x8009D238u },
+    { D_8009D5F8, 0x3C8u, 0x8009D5F8u },
+    { D_8009D9C0, 0x3Cu, 0x8009D9C0u },
+    { D_8009D9FC, 0x1Cu, 0x8009D9FCu },
+    { D_8009DA18, 0x1Cu, 0x8009DA18u },
+    { D_8009DA34, 0x1Cu, 0x8009DA34u },
+    { D_8009DA50, 0x10u, 0x8009DA50u },
+    { D_8009DA5C, 0x10u, 0x8009DA5Cu },
+    { D_8009DA68, 0x10u, 0x8009DA68u },
+    { D_8009DA78, 0x10u, 0x8009DA78u },
+    { D_8009DA84, 0x10u, 0x8009DA84u },
+    { D_8009DA90, 0x10u, 0x8009DA90u },
+    { D_8009DA9C, 0x10u, 0x8009DA9Cu },
+    { D_8009DAA8, 0x10u, 0x8009DAA8u },
+    { D_8009DAB4, 0x2Cu, 0x8009DAB4u },
+    { D_8009DAE0, 0x160u, 0x8009DAE0u },
     { D_8009DE08, 0x400u, 0x8009DE08u },
     { D_8009DF18, 0x400u, 0x8009DF18u },
     { D_8009DF1C, 0x400u, 0x8009DF1Cu },
@@ -3042,70 +3043,70 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009F440, 0x400u, 0x8009F440u },
     { D_8009F4A4, 0x400u, 0x8009F4A4u },
     { D_800A55F4, 0x400u, 0x800A55F4u },
-    { D_800A595C, 0x400u, 0x800A595Cu },
-    { D_800A5964, 0x400u, 0x800A5964u },
-    { D_800A5968, 0x400u, 0x800A5968u },
-    { D_800A596C, 0x400u, 0x800A596Cu },
-    { D_800A596E, 0x400u, 0x800A596Eu },
-    { D_800A5970, 0x400u, 0x800A5970u },
-    { D_800A597C, 0x400u, 0x800A597Cu },
-    { D_800A5980, 0x400u, 0x800A5980u },
-    { D_800A59E8, 0x400u, 0x800A59E8u },
-    { D_800A59E9, 0x400u, 0x800A59E9u },
-    { D_800A59EA, 0x400u, 0x800A59EAu },
-    { D_800A59EB, 0x400u, 0x800A59EBu },
-    { D_800A59EC, 0x400u, 0x800A59ECu },
-    { D_800A59F0, 0x400u, 0x800A59F0u },
-    { D_800A59F4, 0x400u, 0x800A59F4u },
-    { D_800A59F8, 0x400u, 0x800A59F8u },
-    { D_800A59FC, 0x400u, 0x800A59FCu },
-    { D_800A5A04, 0x400u, 0x800A5A04u },
-    { D_800A5A0C, 0x400u, 0x800A5A0Cu },
-    { D_800A5A10, 0x400u, 0x800A5A10u },
-    { D_800A5A14, 0x400u, 0x800A5A14u },
-    { D_800A5A18, 0x400u, 0x800A5A18u },
-    { D_800A5A1A, 0x400u, 0x800A5A1Au },
-    { D_800A5A1B, 0x400u, 0x800A5A1Bu },
-    { D_800A5A1C, 0x400u, 0x800A5A1Cu },
-    { D_800A5A20, 0x400u, 0x800A5A20u },
-    { D_800A5A24, 0x400u, 0x800A5A24u },
-    { D_800A5A2C, 0x400u, 0x800A5A2Cu },
-    { D_800A5A30, 0x400u, 0x800A5A30u },
-    { D_800A5A38, 0x400u, 0x800A5A38u },
-    { D_800A5A3C, 0x400u, 0x800A5A3Cu },
-    { D_800A5A44, 0x400u, 0x800A5A44u },
-    { D_800A6041, 0x400u, 0x800A6041u },
-    { D_800A6042, 0x400u, 0x800A6042u },
-    { D_800A6043, 0x400u, 0x800A6043u },
-    { D_800A6044, 0x400u, 0x800A6044u },
-    { D_800A6045, 0x400u, 0x800A6045u },
-    { D_800A6048, 0x400u, 0x800A6048u },
-    { D_800A6060, 0x400u, 0x800A6060u },
-    { D_800A6064, 0x400u, 0x800A6064u },
-    { D_800A6068, 0x400u, 0x800A6068u },
-    { D_800A606C, 0x400u, 0x800A606Cu },
-    { D_800A6070, 0x400u, 0x800A6070u },
-    { D_800A6074, 0x400u, 0x800A6074u },
-    { D_800A6078, 0x400u, 0x800A6078u },
-    { D_800A607C, 0x400u, 0x800A607Cu },
-    { D_800A607E, 0x400u, 0x800A607Eu },
-    { D_800A607F, 0x400u, 0x800A607Fu },
-    { D_800A6080, 0x400u, 0x800A6080u },
-    { D_800A6081, 0x400u, 0x800A6081u },
-    { D_800A6082, 0x400u, 0x800A6082u },
-    { D_800A6083, 0x400u, 0x800A6083u },
-    { D_800A6084, 0x400u, 0x800A6084u },
-    { D_800A6085, 0x400u, 0x800A6085u },
-    { D_800A6086, 0x400u, 0x800A6086u },
-    { D_800A6087, 0x400u, 0x800A6087u },
-    { D_800A6088, 0x400u, 0x800A6088u },
-    { D_800A60A4, 0x400u, 0x800A60A4u },
-    { D_800A60B0, 0x400u, 0x800A60B0u },
-    { D_800A60B4, 0x400u, 0x800A60B4u },
-    { D_800A60BC, 0x400u, 0x800A60BCu },
-    { D_800A60BE, 0x400u, 0x800A60BEu },
+    { D_800A595C, 0x10u, 0x800A595Cu },
+    { D_800A5964, 0x10u, 0x800A5964u },
+    { D_800A5968, 0x10u, 0x800A5968u },
+    { D_800A596C, 0x10u, 0x800A596Cu },
+    { D_800A596E, 0x10u, 0x800A596Eu },
+    { D_800A5970, 0x10u, 0x800A5970u },
+    { D_800A597C, 0x10u, 0x800A597Cu },
+    { D_800A5980, 0x68u, 0x800A5980u },
+    { D_800A59E8, 0x10u, 0x800A59E8u },
+    { D_800A59E9, 0x10u, 0x800A59E9u },
+    { D_800A59EA, 0x10u, 0x800A59EAu },
+    { D_800A59EB, 0x10u, 0x800A59EBu },
+    { D_800A59EC, 0x10u, 0x800A59ECu },
+    { D_800A59F0, 0x10u, 0x800A59F0u },
+    { D_800A59F4, 0x10u, 0x800A59F4u },
+    { D_800A59F8, 0x10u, 0x800A59F8u },
+    { D_800A59FC, 0x10u, 0x800A59FCu },
+    { D_800A5A04, 0x10u, 0x800A5A04u },
+    { D_800A5A0C, 0x10u, 0x800A5A0Cu },
+    { D_800A5A10, 0x10u, 0x800A5A10u },
+    { D_800A5A14, 0x10u, 0x800A5A14u },
+    { D_800A5A18, 0x10u, 0x800A5A18u },
+    { D_800A5A1A, 0x10u, 0x800A5A1Au },
+    { D_800A5A1B, 0x10u, 0x800A5A1Bu },
+    { D_800A5A1C, 0x10u, 0x800A5A1Cu },
+    { D_800A5A20, 0x10u, 0x800A5A20u },
+    { D_800A5A24, 0x10u, 0x800A5A24u },
+    { D_800A5A2C, 0x10u, 0x800A5A2Cu },
+    { D_800A5A30, 0x10u, 0x800A5A30u },
+    { D_800A5A38, 0x10u, 0x800A5A38u },
+    { D_800A5A3C, 0x10u, 0x800A5A3Cu },
+    { D_800A5A44, 0x484u, 0x800A5A44u },
+    { D_800A6041, 0x10u, 0x800A6041u },
+    { D_800A6042, 0x10u, 0x800A6042u },
+    { D_800A6043, 0x10u, 0x800A6043u },
+    { D_800A6044, 0x10u, 0x800A6044u },
+    { D_800A6045, 0x10u, 0x800A6045u },
+    { D_800A6048, 0x18u, 0x800A6048u },
+    { D_800A6060, 0x10u, 0x800A6060u },
+    { D_800A6064, 0x10u, 0x800A6064u },
+    { D_800A6068, 0x10u, 0x800A6068u },
+    { D_800A606C, 0x10u, 0x800A606Cu },
+    { D_800A6070, 0x10u, 0x800A6070u },
+    { D_800A6074, 0x10u, 0x800A6074u },
+    { D_800A6078, 0x10u, 0x800A6078u },
+    { D_800A607C, 0x10u, 0x800A607Cu },
+    { D_800A607E, 0x10u, 0x800A607Eu },
+    { D_800A607F, 0x10u, 0x800A607Fu },
+    { D_800A6080, 0x10u, 0x800A6080u },
+    { D_800A6081, 0x10u, 0x800A6081u },
+    { D_800A6082, 0x10u, 0x800A6082u },
+    { D_800A6083, 0x10u, 0x800A6083u },
+    { D_800A6084, 0x10u, 0x800A6084u },
+    { D_800A6085, 0x10u, 0x800A6085u },
+    { D_800A6086, 0x10u, 0x800A6086u },
+    { D_800A6087, 0x10u, 0x800A6087u },
+    { D_800A6088, 0x1Cu, 0x800A6088u },
+    { D_800A60A4, 0x10u, 0x800A60A4u },
+    { D_800A60B0, 0x10u, 0x800A60B0u },
+    { D_800A60B4, 0x10u, 0x800A60B4u },
+    { D_800A60BC, 0x10u, 0x800A60BCu },
+    { D_800A60BE, 0x10u, 0x800A60BEu },
     { D_800A85F8, 0x400u, 0x800A85F8u },
-    { D_800ACB78, 0x400u, 0x800ACB78u },
+    { D_800ACB78, 0x2000u, 0x800ACB78u },
     { D_800ACB98, 0x400u, 0x800ACB98u },
     { D_800ACBA8, 0x400u, 0x800ACBA8u },
     { D_800ACBAC, 0x400u, 0x800ACBACu },
@@ -3147,6 +3148,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Decoration_dtor, 0x64u, 0x80045AA4u },
     { DeliverEvent, 0x10u, 0x80083150u },
     { DestroyStaticGameState, 0x28u, 0x80082E90u },
+    { DestroyStaticResidentSeqs, 0x28u, 0x800196D8u },
+    { DestroyStaticScreen, 0x10u, 0x80015424u },
     { DisableEvent, 0x10u, 0x8008F5F4u },
     { DisablePAD, 0x14u, 0x80087A78u },
     { DisplayLoadingScreen, 0x2A4u, 0x800399A8u },
@@ -3310,7 +3313,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Entity_AllocShared, 0x5Cu, 0x8001D024u },
     { Entity_ApplyChanges, 0x1F4u, 0x8001D554u },
     { Entity_CurrentFrame, 0x10u, 0x800201D0u },
-    { Entity_FindCue, 0xE4u, 0x8001E6ACu },
+    { Entity_FindEvent, 0xE4u, 0x8001E6ACu },
     { Entity_Flush, 0xF4u, 0x8001E5B8u },
     { Entity_GroundY, 0x1E0u, 0x8003A7D4u },
     { Entity_HitAllAtPoint, 0x198u, 0x8001B72Cu },
@@ -3451,7 +3454,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FrameRef_Size, 0x24u, 0x80019618u },
     { FrameRef_ctor_Default, 0x10u, 0x8001954Cu },
     { FrameRef_ctor_u32, 0x58u, 0x80019558u },
-    { FreeAllLayerRenderSlotsWrapper, 0x28u, 0x800196D8u },
     { FreeFromHeap, 0x2B0u, 0x800145A4u },
     { GPU_cw, 0x10u, 0x8008CE6Cu },
     { GameState_AddPolygon, 0x5Cu, 0x80081EC0u },
@@ -3686,8 +3688,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { HeadShooter_ShootFirst, 0x90u, 0x8003EEA0u },
     { HeadShooter_ctor, 0x118u, 0x8003E950u },
     { HeadShooter_dtor, 0x64u, 0x800411CCu },
-    { HiddenActor_ctor, 0x1B8u, 0x8001FCF0u },
-    { HiddenActor_dtor, 0xCCu, 0x80020010u },
     { Highlight_OnEvent, 0x2Cu, 0x800752D8u },
     { Highlight_Point, 0x8Cu, 0x80075304u },
     { Highlight_Rest, 0x44u, 0x80075390u },
@@ -3849,7 +3849,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { LevelData_HasTileKinds, 0x10u, 0x8007B74Cu },
     { LevelData_Id, 0x4Cu, 0x8007AA90u },
     { LevelData_Init, 0x2Cu, 0x8007A1BCu },
-    { LevelData_IsExtra, 0x54u, 0x8007AFA4u },
     { LevelData_Layer, 0x24u, 0x8007B700u },
     { LevelData_LayerColours, 0x28u, 0x8007B724u },
     { LevelData_LayerCount, 0x14u, 0x8007B6C8u },
@@ -3899,6 +3898,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { LevelData_SoundsSize, 0x28u, 0x8007BA50u },
     { LevelData_SpriteCount, 0x38u, 0x8007B930u },
     { LevelData_Stage, 0x10u, 0x8007B3F0u },
+    { LevelData_StageCount, 0x54u, 0x8007AFA4u },
     { LevelData_StageSize, 0x7Cu, 0x8007AFF8u },
     { LevelData_Start, 0x24u, 0x8007B458u },
     { LevelData_StepId, 0x108u, 0x8007AE9Cu },
@@ -4420,6 +4420,15 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ResetCallback, 0x30u, 0x80087E18u },
     { ResetEntryInt, 0x10u, 0x80088568u },
     { ResetGraph, 0x11Cu, 0x80089DD8u },
+    { ResidentSeqs_FindSlot, 0x58u, 0x800194F4u },
+    { ResidentSeqs_Free, 0x12Cu, 0x80019238u },
+    { ResidentSeqs_FreeAll, 0x80u, 0x80019474u },
+    { ResidentSeqs_FreeId, 0x70u, 0x80019364u },
+    { ResidentSeqs_FreeList, 0xA0u, 0x800193D4u },
+    { ResidentSeqs_Load, 0x400u, 0x80018DDCu },
+    { ResidentSeqs_LoadList, 0x5Cu, 0x800191DCu },
+    { ResidentSeqs_ctor, 0x40u, 0x80018D54u },
+    { ResidentSeqs_dtor, 0x48u, 0x80018D94u },
     { RestartCallback, 0x30u, 0x80087F3Cu },
     { ResultDigit_Tick, 0xE4u, 0x8007811Cu },
     { ResultDigit_ctor, 0x134u, 0x80077FE8u },
@@ -4772,15 +4781,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SliderButton_Select, 0xACu, 0x80075A6Cu },
     { SliderButton_ctor, 0x128u, 0x80075944u },
     { SliderButton_dtor, 0x64u, 0x80079EBCu },
-    { SlotTable_FindSlot, 0x58u, 0x800194F4u },
-    { SlotTable_Free, 0x12Cu, 0x80019238u },
-    { SlotTable_FreeAll, 0x80u, 0x80019474u },
-    { SlotTable_FreeId, 0x70u, 0x80019364u },
-    { SlotTable_FreeList, 0xA0u, 0x800193D4u },
-    { SlotTable_Load, 0x400u, 0x80018DDCu },
-    { SlotTable_LoadList, 0x5Cu, 0x800191DCu },
-    { SlotTable_ctor, 0x40u, 0x80018D54u },
-    { SlotTable_dtor, 0x48u, 0x80018D94u },
     { SmallBird_Follow, 0xB4u, 0x8004649Cu },
     { SmallBird_Idle, 0x90u, 0x80046550u },
     { SmallBird_OnRunEvent, 0x7Cu, 0x80046420u },
@@ -4998,9 +4998,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { StopPAD2, 0x10u, 0x80087A24u },
     { StopSPUVoice, 0x34u, 0x8007C7B8u },
     { StoreImage, 0x64u, 0x8008A5C0u },
-    { StubEmpty, 0x10u, 0x80015424u },
     { StubMovieStreamCallback, 0x10u, 0x80039F9Cu },
-    { StubVibrateOff, 0x10u, 0x80015434u },
     { SuperWillie_Tick, 0x8Cu, 0x8002F7E4u },
     { SuperWillie_ctor, 0xA8u, 0x8002F73Cu },
     { SuperWillie_dtor, 0x64u, 0x80030720u },
@@ -5036,6 +5034,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ThrownBall_ctor, 0x94u, 0x8004076Cu },
     { ThrownBall_dtor, 0x64u, 0x80040FF4u },
     { TickCDStreamBuffer, 0x44u, 0x8007CCB8u },
+    { TileAnim_ctor, 0x1B8u, 0x8001FCF0u },
+    { TileAnim_dtor, 0xCCu, 0x80020010u },
     { TileSet_Flush, 0xACu, 0x800361F8u },
     { TileSet_MakeContext, 0x140u, 0x800360B8u },
     { TileSet_Tick, 0x9Cu, 0x8003601Cu },

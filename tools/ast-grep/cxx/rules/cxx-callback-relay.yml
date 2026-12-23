@@ -1,7 +1,0 @@
-id: cxx-callback-relay
-language: C
-severity: hint
-message: "Relay or keep-live barrier: a call through a pointer to member function, `(this->*fn)(x)`."
-rule:
-  kind: call_expression
-  has: { field: function, regex: '^(FSM_RELAY|FSM_KEEP_LIVE|KEEP_LIVE)' }

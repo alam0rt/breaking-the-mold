@@ -185,7 +185,7 @@ Extracted from game code init functions:
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0x21842018 | HiddenActor_ctor | Player (Klaymen) |
+| 0x21842018 | TileAnim_ctor | Player (Klaymen) |
 | 0xe4ac9451 | CreateBossPlayerEntity | HUD digits (×18) |
 | 0xec95689b | CreateBossPlayerEntity | HUD status |
 | 0xaa0da270 | CreateBossPlayerEntity | HUD secondary |

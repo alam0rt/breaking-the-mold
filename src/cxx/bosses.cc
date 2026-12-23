@@ -16,79 +16,79 @@
 
 #define ANY(t) t[(u8)(rand() % 3)]
 
-Point skullPlaces[] asm("D_8009B860") = {
+Point skullPlaces[] = {
     {-160, -32}, {-160, -32}, {-160, -32}, {144, -32}, {144, -32}, {144, -32}
 };
-Point mageFallBackPath[] asm("D_8009B878") = {
+Point mageFallBackPath[] = {
     {0, 52}, {18, 52}, {36, 52}, {54, 52}, {72, 52}, {90, 52}, {108, 52}, {126, 52}, {144, 52},
     {162, 52}, {180, 52}, {198, 52}, {216, 52}, {234, 52}, {252, 52}, {270, 52}, {288, 52},
     {306, 52}, {319, 52}
 };
-Point mageFallPath[] asm("D_8009B8C4") = { {319, 147}, {253, 147}, {176, 147}, {109, 147}, {32, 147} };
-s16 kloggPlaces[] asm("D_8009B8D8") = { 16, 48, 80, 112, 144, 176, 208, 240, 272, 302 };
-KloggMove kloggMoves1[] asm("D_8009B8EC") = {
+Point mageFallPath[] = { {319, 147}, {253, 147}, {176, 147}, {109, 147}, {32, 147} };
+s16 kloggPlaces[] = { 16, 48, 80, 112, 144, 176, 208, 240, 272, 302 };
+KloggMove kloggMoves1[] = {
     {1, 1, 5}, {0, 1, 6}, {1, 1, 5}, {1, 2, 3}, {1, 1, 5}, {0, 1, 8}, {1, 1, 5}, {1, 0, 1},
     {1, 1, 5}, {0, 1, 0}, {1, 1, 5}, {1, 0, 9}, {1, 1, 5}, {0, 1, 2}, {1, 1, 5}, {2, 0, 7},
     {1, 1, 5}, {0, 1, 4}, {1, 1, 5}, {1, 0, 5}, {3, 3, 0}
 };
-KloggMove kloggMoves2[] asm("D_8009B92C") = {
+KloggMove kloggMoves2[] = {
     {1, 1, 7}, {1, 1, 8}, {1, 1, 9}, {1, 0, 6}, {1, 2, 5}, {0, 1, 5}, {1, 0, 5}, {0, 1, 2},
     {1, 0, 9}, {0, 1, 8}, {1, 1, 7}, {2, 1, 6}, {1, 1, 5}, {0, 1, 4}, {1, 1, 3}, {1, 1, 4},
     {1, 1, 3}, {0, 1, 2}, {1, 0, 1}, {1, 1, 0}, {0, 1, 4}, {1, 1, 5}, {1, 1, 6}, {3, 3, 0}
 };
-KloggMove kloggMoves3[] asm("D_8009B974") = {
+KloggMove kloggMoves3[] = {
     {1, 1, 3}, {0, 1, 3}, {1, 1, 2}, {0, 1, 3}, {1, 1, 4}, {0, 2, 4}, {1, 1, 5}, {1, 0, 5},
     {1, 1, 4}, {0, 1, 4}, {1, 1, 5}, {1, 0, 5}, {1, 1, 4}, {0, 1, 4}, {1, 1, 5}, {0, 1, 5},
     {1, 1, 6}, {1, 1, 7}, {1, 0, 6}, {1, 1, 5}, {1, 0, 5}, {1, 1, 4}, {1, 0, 4}, {3, 3, 0}
 };
-KloggMove kloggMoves4[] asm("D_8009B9BC") = {
+KloggMove kloggMoves4[] = {
     {1, 1, 1}, {1, 0, 3}, {1, 1, 2}, {1, 0, 4}, {1, 1, 3}, {1, 0, 5}, {1, 1, 4}, {1, 0, 6},
     {1, 1, 5}, {1, 0, 7}, {1, 1, 6}, {1, 0, 8}, {1, 1, 7}, {0, 1, 5}, {1, 1, 6}, {0, 1, 4},
     {1, 1, 5}, {0, 2, 3}, {1, 1, 4}, {0, 1, 2}, {1, 1, 3}, {0, 1, 0}, {3, 3, 0}, {0, 0, 0}
 };
-KloggMove kloggMoves5[] asm("D_8009BA04") = {
+KloggMove kloggMoves5[] = {
     {0, 1, 0}, {1, 1, 1}, {1, 1, 2}, {1, 1, 9}, {1, 0, 8}, {1, 2, 7}, {1, 1, 7}, {1, 0, 9},
     {1, 1, 8}, {1, 1, 7}, {1, 1, 0}, {0, 1, 1}, {2, 1, 2}, {1, 1, 2}, {3, 3, 0}, {0, 0, 0}
 };
-KloggMove* kloggMoves[] asm("D_8009BA34") = { kloggMoves1, kloggMoves2, kloggMoves3, kloggMoves4, kloggMoves5 };
-u32 mageSprites[] asm("D_8009BA48") = {
+KloggMove* kloggMoves[] = { kloggMoves1, kloggMoves2, kloggMoves3, kloggMoves4, kloggMoves5 };
+u32 mageSprites[] = {
     SPR_WIZARD_IDLE_01, SPR_WIZARD_ATTACK_01, SPR_WIZARD_HIT_01, SPR_WIZARD_DIE_01,
     SPR_WIZARD_FALL_01, SPR_WIZARD_FALL_02, 0
 };
-u32 glennSprites[] asm("D_8009BA64") = {
+u32 glennSprites[] = {
     SPR_YNT_IDLE_1, SPR_YNT_HIT_1, SPR_GLENN_YNTIS_ANIM_B, SPR_GLENN_YNTIS_ANIM_A,
     SPR_GLENN_YNTIS_ANIM_C, SPR_BOSS_YNT_AGRO_1, SPR_YNT_HIT_2, SPR_YNT_DIE, 0
 };
-u32 shrineySprites[] asm("D_8009BA88") = {
+u32 shrineySprites[] = {
     SPR_SHRINEY_GUARD_WINDUP, SPR_SHRINEY_GUARD_LOOP_LINK, SPR_BOSS_MEGA_PROJECTILE,
     SPR_SHRINEY_GUARD_IDLE, SPR_SHRINEY_GUARD_READY, SPR_SHRINEY_GUARD_SLAM,
     SPR_SHRINEY_GUARD_LOOP_START, SPR_SHRINEY_GUARD_DEATH, 0
 };
-u32 joeSprites[] asm("D_8009BAAC") = {
+u32 joeSprites[] = {
     SPR_BOSS_JOEHEAD_IDLE_1, SPR_BOSS_JOEHEAD_ATTACK_1, SPR_BOSS_JOEHEAD_ATTACK_2,
     SPR_BOSS_JOEHEAD_DIE, SPR_BOSS_JOEHEAD_HIT, SPR_BOSS_JOEHEAD_TURN, SPR_BOSS_JOEHEAD_WALK, 0
 };
-u32 staffSprites[] asm("D_8009BACC") = {
+u32 staffSprites[] = {
     SPR_BOSS_WIZARD_IDLE_LIGHTNING_01, SPR_BOSS_WIZARD_ATTACK_LIGHTNING_01,
     SPR_BOSS_WIZARD_HIT_LIGHTNING_01, SPR_BOSS_WIZARD_ATTACK_RESUME_01, SPR_WIZARD_LIGHT, 0
 };
-u32 kloggSprites[] asm("D_8009BAE4") = { SPR_KLOGG_IDLE_1, SPR_KLOGG_HIT, SPR_KLOGG_SHOOT, SPR_KLOGG_DIE, 0 };
-u32 mageSounds[] asm("D_8009BAF8") = { FX_BOSS_WIZARD_TAUNT_1, FX_BOSS_WIZARD_TAUNT_2, FX_BOSS_WIZARD_TAUNT_3 };
-Point glennBlastPlaces[] asm("D_8009BB04") = {
+u32 kloggSprites[] = { SPR_KLOGG_IDLE_1, SPR_KLOGG_HIT, SPR_KLOGG_SHOOT, SPR_KLOGG_DIE, 0 };
+u32 mageSounds[] = { FX_BOSS_WIZARD_TAUNT_1, FX_BOSS_WIZARD_TAUNT_2, FX_BOSS_WIZARD_TAUNT_3 };
+Point glennBlastPlaces[] = {
     {0, -90}, {35, -105}, {10, -55}, {-10, -100}, {20, -70}, {-5, -40}, {5, -45}, {20, -30},
     {0, -80}
 };
-u8 kloggBalls[][18] asm("D_8009BB28") = {
+u8 kloggBalls[][18] = {
     { 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2 },
     { 1, 0, 1, 1, 2, 1, 0, 1, 1, 2, 0, 0, 1, 1, 2, 0, 1, 2 },
     { 0, 1, 1, 0, 0, 1, 0, 2, 0, 1, 1, 0, 0, 1, 0, 2, 0, 0 },
     { 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0, 2, 0, 0 },
     { 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 2 }
 };
-u32 kloggSoundsA[] asm("D_8009BB84") = { FX_BOSS_KLOGG_HIT_1, FX_BOSS_KLOGG_HIT_2, FX_BOSS_KLOGG_HIT_3 };
-u32 kloggSoundsB[] asm("D_8009BB90") = { FX_BOSS_KLOGG_FIRE_1, FX_BOSS_KLOGG_FIRE_2, FX_BOSS_KLOGG_FIRE_3 };
-u32 kloggHitSounds[] asm("D_8009BB9C") = { FX_BOSS_KLOGG_MISS_1, FX_BOSS_KLOGG_MISS_2, FX_BOSS_KLOGG_MISS_3 };
-Point kloggBlastPlaces[] asm("D_8009BBA8") = {
+u32 kloggSoundsA[] = { FX_BOSS_KLOGG_HIT_1, FX_BOSS_KLOGG_HIT_2, FX_BOSS_KLOGG_HIT_3 };
+u32 kloggSoundsB[] = { FX_BOSS_KLOGG_FIRE_1, FX_BOSS_KLOGG_FIRE_2, FX_BOSS_KLOGG_FIRE_3 };
+u32 kloggHitSounds[] = { FX_BOSS_KLOGG_MISS_1, FX_BOSS_KLOGG_MISS_2, FX_BOSS_KLOGG_MISS_3 };
+Point kloggBlastPlaces[] = {
     {-20, -50}, {40, -55}, {20, -45}, {-40, -40}, {-20, -50}, {-10, -55}, {10, 50}, {30, -50}
 };
 

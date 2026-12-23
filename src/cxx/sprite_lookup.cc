@@ -5,9 +5,9 @@
 #include "level_data.hh"
 
 extern "C" {
-u8 *commonSprites asm("D_800A6060") = 0;
-LevelData *levelSprites asm("D_800A6064") = 0;
-u32 unused6068 asm("D_800A6068") = 0, unused606C asm("D_800A606C") = 0, unused6070 asm("D_800A6070") = 0;
+u8 *commonSprites = 0;
+LevelData *levelSprites = 0;
+u32 spriteUnused = 0, spriteUnused2 = 0, spriteUnused3 = 0;
 }
 
 extern "C" void SetSpriteTables(u8 *common, LevelData *level) {

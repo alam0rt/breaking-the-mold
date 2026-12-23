@@ -21,6 +21,7 @@ with them, so the host build needs these changes (helpers in psx_abi.hh):
   C code often declares such a function as returning s32, and i386 leaves the
   rest of the register undefined where MIPS code extends the value.
 - Register pins are dropped.
+- Variables get the D_ name that the C half knows them by (label_data).
 
 Anything not understood is an error here or at link time, never a guess.
 """
@@ -282,6 +283,25 @@ def label(text):
 
 
 NARROW = re.compile(r'^(extern\s+)?(u8|s8|s16|u16)\s+(?:(\w+)::)?(\w+)\s*\(([^(){};]*)\)\s*(?=\{)', re.M)
+def label_data(text, known={}):
+    """Label each declaration of a variable listed in symbol_addrs.txt with its D_ name."""
+    known = known or cxx_symbols.variables()
+    code, edits, depth = blank(text), [], 0
+    code = re.sub(r'^[ \t]*#(?:[^\n]*\\\n)*[^\n]*', lambda m: re.sub(r'[^\n]', ' ', m[0]), code, flags=re.M)
+    open_c = {m.end() - 1 for m in re.finditer(r'\bextern\s*\{', code)}      # extern "C" {
+    levels = []
+    for m in re.finditer(r'[({]|[)}]|\b\w+\b', code):
+        if m[0] in '({':
+            levels.append(m.start() not in open_c)
+        elif m[0] in ')}':
+            levels.pop()
+        elif m[0] in known and not any(levels) and code[:m.start()].rstrip()[-1] not in '&=.>':
+            d = re.compile(r'(\s*\[[^\]]*\])*(?=\s*[=;,])').match(code, m.end())
+            if d:
+                edits.append((d.end(), d.end(), f' asm("D_{known[m[0]]:08X}")'))
+    return apply(text, edits)
+
+
 NARROW_METHOD = re.compile(r'\b(u8|s8|s16|u16)\s+(\w+)\s*\(([^(){};]*)\)\s*asm\s*\([^)]*\)\s*;')
 
 
@@ -315,7 +335,7 @@ def widen(text, methods):
 
 
 def translate(text, classes, vtables, space='', methods=None):
-    text = widen(label(text), methods if methods is not None else {})
+    text = widen(label(label_data(text)), methods if methods is not None else {})
     text = MEMBER_TYPEDEF.sub(
         lambda m: f'typedef PsxMember<{", ".join([m[2], m[1].strip()] + split_args(m[4]))}> {m[3]};', text)
     text = re.sub(r'(?<![\w>\s])(\s*)::(?=[A-Z]\w*\()', rf'\1{space}::', text)

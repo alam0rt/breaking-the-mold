@@ -37,6 +37,7 @@ make permuter FUNC=FuncName
 # Lint
 make lint            # luacheck on scripts/*.lua
 make check-lua       # luacheck + luac -p syntax check
+make lint-names      # ast-grep: no placeholder names or addresses in src/cxx
 
 # Emulator / runtime tracing
 make emu                              # PCSX-Redux + GDB on :3333 (enable Web Server in GUI)

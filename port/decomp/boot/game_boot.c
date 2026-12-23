@@ -70,7 +70,7 @@ PlayerState *g_pPlayerState;
 /* PC-port seeding for the layer-render-slot / sprite-frame-cache table.
  * On PSX, D_800A595C is an .sdata POINTER whose init value is &D_8009AE58 -- a
  * zero-filled 0x1E0-byte .data table of 20 x 0x18-byte slots. It is used both as
- * the sprite-frame cache (SlotTable_Load/SlotTable_LoadList index
+ * the sprite-frame cache (ResidentSeqs_Load/ResidentSeqs_LoadList index
  * it by *0x18) and the layer-render-slot table (FrameRef_ctor_u32).
  * The port's weak-zero backing leaves the pointer NULL, so seed it at the
  * (weak-backed) D_8009AE58 storage before the first level load. */

@@ -259,7 +259,7 @@ _._10EntityBase EntityBase_dtor_Enemies
 __dl__10EntityBasePvUi EntityBase_delete_Enemies
 
 [entity]
-_vt.11HiddenActor D_800103AC 32
+_vt.8TileAnim D_800103AC 32
 _vt.12ScreenSprite g_EntityVtable_ResourceType4 32
 _vt.10SmallLayer g_EntityVtable_ResourceType3 32
 _vt.8MidLayer g_EntityVtable_ResourceType2 32
@@ -285,8 +285,8 @@ __10SmallLayerP5ColorsP8TileInfoPUsG4RectsssUcUcUc SmallLayer_ctor
 _._10SmallLayer SmallLayer_dtor
 __12ScreenSpriteP10StripFramesssUc ScreenSprite_ctor
 _._12ScreenSprite ScreenSprite_dtor
-__11HiddenActor HiddenActor_ctor
-_._11HiddenActor HiddenActor_dtor
+__8TileAnim TileAnim_ctor
+_._8TileAnim TileAnim_dtor
 Context__12ScreenSprite ScreenSprite_Context
 SetFromBottom__10SmallLayerUc SmallLayer_SetFromBottom
 SetFromRight__10SmallLayerUc SmallLayer_SetFromRight
@@ -446,8 +446,8 @@ _._9LevelData LevelData_dtor
 
 [main]
 _vt.10EntityBase D_80012758 32
-_GLOBAL_.D.D_800A60B0 DestroyStaticGameState
-_GLOBAL_.I.D_800A60B0 ConstructStaticGameState
+_GLOBAL_.D._ramsize DestroyStaticGameState
+_GLOBAL_.I._ramsize ConstructStaticGameState
 Flush__10EntityBase EntityBase_Flush_Main
 Place__10EntityBase EntityBase_Place_Main
 _._10EntityBase EntityBase_dtor_Main
@@ -547,7 +547,7 @@ __dl__10EntityBasePvUi EntityBase_delete_Objects
 
 [pad]
 __3Pad Pad_ctor
-_GLOBAL_.I.__3Pad CRT_InitStaticData1
+_GLOBAL_.I.__3Pad ConstructStaticPads
 
 [pickups]
 _vt.8FiveClay D_80010650 32
@@ -677,8 +677,8 @@ _._10EntityBase EntityBase_dtor_Runn
 __dl__10EntityBasePvUi EntityBase_delete_Runn
 
 [screen]
-_GLOBAL_.D.D_800907EC StubEmpty
-_GLOBAL_.I.D_800907EC StubVibrateOff
+_GLOBAL_.D.theScreen DestroyStaticScreen
+_GLOBAL_.I.theScreen ConstructStaticScreen
 
 [shots]
 _vt.8SoftBall D_800113C8 32
@@ -760,13 +760,13 @@ __dl__10EntityBasePvUi EntityBase_delete_Soar
 __9SpriteRef SpriteRef_ctor_Default
 __9SpriteRefUi SpriteRef_ctor_u32
 
-[sprite_slots]
-__9SlotTable SlotTable_ctor
-_._9SlotTable SlotTable_dtor
+[resident_seqs]
+__12ResidentSeqs ResidentSeqs_ctor
+_._12ResidentSeqs ResidentSeqs_dtor
 __8FrameRef FrameRef_ctor_Default
 __8FrameRefUi FrameRef_ctor_u32
-_GLOBAL_.D.D_8009AE58 FreeAllLayerRenderSlotsWrapper
-_GLOBAL_.I.D_8009AE58 ClearAllLayerRenderSlots_CrtInit
+_GLOBAL_.D.theResidentSeqs DestroyStaticResidentSeqs
+_GLOBAL_.I.theResidentSeqs ConstructStaticResidentSeqs
 
 [world]
 _vt.5World g_EntityVtable_SimpleDestruct 32

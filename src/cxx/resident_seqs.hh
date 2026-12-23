@@ -1,26 +1,27 @@
 /*
  * Sprites whose every picture is in video memory at once, up to twenty of them.
+ * The prototype calls one a resident seq ("Too many resident seqs!").
  * A FrameRef (drawable.hh) finds one of them again.
  */
-#ifndef SPRITE_SLOTS_HH
-#define SPRITE_SLOTS_HH
+#ifndef RESIDENT_SEQS_HH
+#define RESIDENT_SEQS_HH
 #include "drawable.hh"
 
-struct SlotFrame {
+struct ResidentFrame {
     Frame *frame; VramRect vram;            /* 00, 04 */
-    u16 tpage; u8 u, v, owned, p11[3];      /* 0C .. 10 */
+    u16 tpage; u8 u, v, owned;              /* 0C .. 10 */
 };
-struct Slot {
-    u32 id; SlotFrame *frames; Point size;  /* 00 .. 08 */
+struct ResidentSeq {
+    u32 id; ResidentFrame *frames; Point size;  /* 00 .. 08 */
     Point clut; u16 count, clutId;          /* 0C, 10, 12 */
-    u8 blend, p15[3];
+    u8 blend;
 };
-struct SlotTable {
-    Slot slots[20];
-    SlotTable();
-    ~SlotTable();
+struct ResidentSeqs {
+    ResidentSeq slots[20];
+    ResidentSeqs();
+    ~ResidentSeqs();
     void FreeAll();
-    Slot *Find(u32 id) {
+    ResidentSeq *Find(u32 id) {
         for (s16 i = 0; i < 20; i++)
             if (slots[i].id == id) return &slots[i];
         return 0;
@@ -30,8 +31,8 @@ struct SlotTable {
     void LoadList(u32 *ids);
     void FreeId(u32 id);
     void FreeList(u32 *ids);
-    Slot *FindSlot(u32 id);
+    ResidentSeq *FindSlot(u32 id);
 };
-extern "C" SlotTable *spriteTable asm("D_800A595C");
+extern "C" ResidentSeqs *residentSeqs;
 
 #endif

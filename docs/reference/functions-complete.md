@@ -142,8 +142,8 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x8001f150 | MidLayer_ctor | Init medium layer | 100% |
 | 0x8001f534 | SmallLayer_ctor | Init small layer | 100% |
 | 0x80019650 | FrameRef_FrameAt | Sprite-frame lookup: index frame table by `frameIndex * 0x14`, return metadata ptr (0x24-byte record). Renamed from stale `GetLayerProperty` (no such symbol; `symbol_addrs.txt` owns this address as FrameRef_FrameAt). | 100% |
-| 0x800196d8 | **FreeAllLayerRenderSlotsWrapper** | Free layer slots wrapper | 100% |
-| 0x80019700 | **SlotTable_ctor** | Initialize 20 layer slots | 100% |
+| 0x800196d8 | **DestroyStaticResidentSeqs** | Free layer slots wrapper | 100% |
+| 0x80019700 | **ResidentSeqs_ctor** | Initialize 20 layer slots | 100% |
 
 **Source**: Batch 2
 

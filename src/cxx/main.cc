@@ -6,7 +6,7 @@
 #include "cd.hh"
 
 /* What the startup code sets up before main: 2 MB of memory and 16 KB of stack. */
-extern "C" { s32 _ramsize asm("D_800A60B0") = 0x200000, _stacksize asm("D_800A60B4") = 0x4000; }
+extern "C" { s32 _ramsize = 0x200000, _stacksize = 0x4000; }
 
 #ifdef TARGET_PC
 extern "C" GameState g_GameStateBase;
@@ -15,8 +15,8 @@ GameState g_GameStateBase;
 #endif
 /* The debug menu: where it is scrolled to, the chosen line, and what it lists. */
 u16 g_DebugMenuScrollTop = 0, g_DebugMenuCursor = 0;
-u16 levelItems asm("D_800A60BC") = 0;
-u16 movieItems asm("D_800A60BE") = 0;
+u16 levelItems = 0;
+u16 movieItems = 0;
 u8 g_TotalMenuItems = 10;
 /* Room for 30 levels and films after the ten numbers. */
 char *g_DebugMenuItemNames[40] = {

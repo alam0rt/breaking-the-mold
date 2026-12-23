@@ -679,7 +679,7 @@ check-lua:
 	@echo "✓ All Lua scripts have valid syntax"
 
 # Lint all code
-lint: lint-decomp check-asset-ids
+lint: lint-decomp check-asset-ids lint-names
 	@echo "Linting complete!"
 
 # Flag raw asset-id literals in src/ that should use an asset_ids.h constant.
@@ -708,7 +708,16 @@ lint-clarity:
 	@echo "Running ast-grep clarity checks..."
 	@$(AST_GREP) scan --config sgconfig.yml --report-style medium src include || true
 
-.PHONY: lint lint-decomp lint-clarity lint-fix
+# No placeholder names or addresses in the C++. Fails on an error; the hints are
+# what is left to do.
+AST_GREP_CXX := -c tools/ast-grep/cxx/sgconfig.yml
+lint-names:
+	@$(AST_GREP) scan $(AST_GREP_CXX) --report-style short src/cxx
+
+lint-names-test:
+	@$(AST_GREP) test $(AST_GREP_CXX) --skip-snapshot-tests
+
+.PHONY: lint lint-decomp lint-clarity lint-names lint-names-test lint-fix
 
 # =============================================================================
 # Launch PCSX-Redux in debug mode (requires nixGL for OpenGL on non-NixOS)

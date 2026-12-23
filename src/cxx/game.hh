@@ -21,7 +21,7 @@ struct PlayerState {
     u8 lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas; /* 11 */
     u8 powerups;                            /* 17: HAS_... */
     u8 small, icons1970, swirlyQs, swirlyQTotal, superWillies; /* 18 */
-    u8 bossHP, p1E[2];
+    u8 bossHP, unused[2];
     void StartValues() {
         level = 1;
         stage = 1;
@@ -66,13 +66,13 @@ struct PlayerState {
 };
 extern "C" {
 extern u16 g_GameFlags;                     /* debugging: what the debug menu turned on */
-extern GameState *g_pGameState; extern PlayerState *g_pPlayerState asm("D_800A597C");
+extern GameState *g_pGameState; extern PlayerState *g_pPlayerState;
 s16 CalculateVectorMagnitude(s16 x, s16 y);     /* shots.cc */
 void InterpolateTimedPathPosition(s16 *time, Point *out, Point *path, s16 count, s16 ticks);
-extern StripFrame whiteFlash[] asm("D_8009C288"), blastFlash[] asm("D_8009C9C4");
+extern StripFrame whiteFlash[], blastFlash[];
 }
 /* What the player does with which button; the options page has five layouts. */
-extern "C" { extern u16 jumpButton asm("D_800A596C"), shootButton asm("D_800A596E"), runButton asm("D_800A5970"); }
+extern "C" { extern u16 jumpButton, shootButton, runButton; }
 static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
 
 /* The game on top of it. */
@@ -86,10 +86,10 @@ struct GameState : World {
     u8 playerDead, deathShown, levelOver, quit, nextLevel; /* 144 */
     u8 freezeWorld, worldFrozen;            /* 149: for an Enema, Phart Head or Super Willie */
     u8 resumeSmall; Hud *hud;               /* 14B, 14C */
-    u8 paused, unpauseAtZero, demo, p153;   /* 150 */
+    u8 paused, unpauseAtZero, demo;         /* 150 */
     u32 pausedFrame; u8 pausedFrozen; TickNode *pausedTicking; u8 pauseTimer, resumed; /* 154 .. 160 */
     PathDef *paths; u16 pathCount; PolyGT4 **polygons; /* 164 .. 16C */
-    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen, p191[7]; /* 170, 17C, 18C */
+    u8 canPause, password[10], menuStage; u16 keys[8]; u8 keyPos, addPlayer, bossPlayer, frameStep, frozen; s32 unused; /* 170, 17C, 18C */
     u8 resumeMode, resumeTint[3], bonusLevel, bonusTarget; /* 198, 199, 19C */
     GameState();
     ~GameState();

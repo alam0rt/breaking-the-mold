@@ -1,0 +1,16 @@
+id: placeholder-name
+valid:
+  - "struct A { u8 left, unused, unused2[3]; };"
+  - "struct P { u8 r1, g1, b1, p1; u16 pad2; };"
+  - "void f(Pad *pad1) { pad1->held = 0; }"
+invalid:
+  - "struct A { u8 p1C; };"
+  - "struct A { u8 p24[8]; };"
+  - "struct A { u8 pF34[2]; };"
+  - "struct A { u8 pE; };"
+  - "struct A { u16 unk4; };"
+  - "struct A { s32 field_0x10; };"
+  - "struct A { u8 pad_08; };"
+  - "u8 unused607C = 0;"
+  - "void f() { s32 local_18 = 0; }"
+  - "void f() { s32 iVar3 = 0; }"

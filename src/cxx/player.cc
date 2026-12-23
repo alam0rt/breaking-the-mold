@@ -7,10 +7,11 @@
 #include "asset_names.hh"
 #include "cues.hh"
 #include "shot.hh"
+#include "platform.hh"
 #include "gpu.hh"
 
 /* Every sprite the player can turn into. */
-extern "C" u32 playerSprites[] asm("D_8009C174") = {
+extern "C" u32 playerSprites[] = {
     SPR_KLAY_ENTER_LEVEL, SPR_KLAY_IDLE_NORMAL, SPR_KLAY_CLIMB_POLE_DOWN, SPR_KLAY_CLIMB_POLE_IDLE,
     SPR_KLAY_CLIMB_POLE_UP, SPR_KLAY_HURT_NORMAL, SPR_KLAY_BUTT_BOUNCE, SPR_KLAY_FALL,
     SPR_KLAY_JUMP_NORMAL, SPR_KLAY_LAND_FROM_FALL, SPR_KLAY_LAND_NORMAL, SPR_KLAY_PU_BIRD_THING,
@@ -28,7 +29,7 @@ extern "C" u32 playerSprites[] asm("D_8009C174") = {
     SPR_KLAY_IDLE_FLOWER_HEAD, SPR_OBJECT_CURLY_BONUS_EXIT, SPR_KLAY_IDLE_EXPLODE_BODY, 0
 };
 /* What is drawn over the pole while the player climbs it. */
-u32 tackOnSprites[] asm("D_8009C254") = {
+u32 tackOnSprites[] = {
     SPR_KLAY_CLIMB_POLE_BLINK_TACK_ON, SPR_KLAY_CLIMB_POLE_DOWN_TACK_ON,
     SPR_KLAY_CLIMB_POLE_IDLE_TACK_ON, SPR_KLAY_CLIMB_POLE_LAND_TACK_ON,
     SPR_KLAY_CLIMB_POLE_UP_TACK_ON, SPR_KLAY_CLIMB_POLE_FALL_TACK_ON, 0
@@ -37,13 +38,13 @@ u32 tackOnSprites[] asm("D_8009C254") = {
 /* The whole screen in white, and in black. */
 static PolyF4 whiteScreen = { 0x05000000, 255, 255, 255, 0x28, 0, 0, 320, 0, 0, 256, 320, 256 };
 static void *whiteShapes[] = { &whiteScreen, 0 };
-StripFrame whiteFlash[] asm("D_8009C288") = { { whiteShapes, 2, 0, { 0, 0, 320, 256 } }, { 0 } };
+StripFrame whiteFlash[] = { { whiteShapes, 2, { 0, 0, 320, 256 } }, { 0 } };
 static PolyF4 blackScreen = { 0x05000000, 0, 0, 0, 0x28, 0, 0, 320, 0, 0, 256, 320, 256 };
 static void *blackShapes[] = { &blackScreen, 0 };
-StripFrame blackFlash[] asm("D_8009C2C0") = { { blackShapes, 2, 0, { 0, 0, 320, 256 } }, { 0 } };
+StripFrame blackFlash[] = { { blackShapes, 2, { 0, 0, 320, 256 } }, { 0 } };
 
 /* Where the universe enema glows, one place for each of its steps. */
-extern "C" Point glowPlaces[] asm("D_8009C2E0") = {
+extern "C" Point glowPlaces[] = {
     { 29, -28 }, { 36, -4 }, { 20, -4 }, { 44, -21 }, { 41, -2 }, { 26, -36 }, { 23, -27 },
     { 25, -18 }, { 29, -11 }, { 36, -9 }, { 44, -9 }, { 52, -11 }, { 58, -16 }, { 63, -22 },
     { 63, -31 }, { 60, -39 }, { 54, -44 }, { 48, -47 }, { 41, -47 }, { 33, -45 }, { 27, -41 },
@@ -53,16 +54,16 @@ extern "C" Point glowPlaces[] asm("D_8009C2E0") = {
 };
 /* The colours the trail goes through. */
 struct TrailTint { s16 r, g, b; };
-TrailTint trailTints[] asm("D_8009C37C") = {
+TrailTint trailTints[] = {
     { 375, 34, 168 }, { 2560, 91, 77 }, { 1536, 57, 74 }, { 3709, -57, 71 }, { 3868, -125, 63 },
     { 512, 284, 29 }, { 887, 91, 8 }
 };
-extern "C" u32 allIdleSprites[] asm("D_8009C3A8") = {
+extern "C" u32 allIdleSprites[] = {
     SPR_KLAY_IDLE_TOSS_HEAD, SPR_KLAY_IDLE_JUGGLE_NIPPLES, SPR_KLAY_IDLE_LOOK_BACK,
     SPR_KLAY_IDLE_SWITCH_HEAD_ARM, SPR_KLAY_IDLE_DROP_PANTS, SPR_KLAY_IDLE_FLOWER_HEAD,
     SPR_KLAY_IDLE_EXPLODE_BODY
 };
-extern "C" u32 yellowBirdSprites[] asm("D_8009C3C4") = {
+extern "C" u32 yellowBirdSprites[] = {
     SPR_OBJECT_FLIGHTY_BIRD_FLY, SPR_OBJECT_FLIGHTY_BIRD_TURN, SPR_OBJECT_FLIGHTY_BIRD_LET_GO, 0
 };
 
@@ -160,13 +161,13 @@ static void *blast6Shapes[] = {
     &blast6[0], &blast6[1], &blast6[2], &blast6[3], &blast6[4], &blast6[5], &blast6[6], &blast6[7],
     &blast6[8], &blast6[9], &blast6[10], &blast6[11], 0
 };
-StripFrame blastFlash[] asm("D_8009C9C4") = {
-    { blast1Shapes, 1, 0, { -142, -95, 320, 200 } },
-    { blast2Shapes, 1, 0, { -142, -95, 320, 200 } },
-    { blast3Shapes, 1, 0, { -142, -95, 320, 200 } },
-    { blast4Shapes, 1, 0, { -142, -95, 320, 200 } },
-    { blast5Shapes, 1, 0, { -142, -95, 320, 200 } },
-    { blast6Shapes, 1, 0, { -142, -95, 320, 200 } },
+StripFrame blastFlash[] = {
+    { blast1Shapes, 1, { -142, -95, 320, 200 } },
+    { blast2Shapes, 1, { -142, -95, 320, 200 } },
+    { blast3Shapes, 1, { -142, -95, 320, 200 } },
+    { blast4Shapes, 1, { -142, -95, 320, 200 } },
+    { blast5Shapes, 1, { -142, -95, 320, 200 } },
+    { blast6Shapes, 1, { -142, -95, 320, 200 } },
     { 0 }
 };
 
@@ -188,8 +189,6 @@ StripFrame blastFlash[] asm("D_8009C9C4") = {
     piece = new debris; \
     piece->ctx->SetColour(savedR, savedG, savedB); \
     g_pGameState->Add(piece)
-/* Something that can be stood on. */
-struct Lift : Entity { u8 p100[0x14]; s32 speed; };
 
 Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8, px, py) {
     allocSize = 0x3E8;
@@ -209,7 +208,7 @@ Player::Player(Pad *p, s16 px, s16 py, u8 hidden) : Entity(playerSprites, 0x3E8,
     if (scaleX == 0xC000 && ((ny & 3) == 1 || (ny & 3) == 2)) y = ny + 1;
     FindIdleSprites();
     gameMode = 0xFF; keepTint = 0; afterimages = 0; tiny = 0; fireHeads = 0; dying = 0; levelExit = 0;
-    invuln = 0; timer13C = 0; shotQueued = 0; isShooting = 0;
+    invuln = 0; jumpBuffer = 0; shotQueued = 0; isShooting = 0;
     leadX = 0; leadY = 0; carryX = 0; velY = 0; velX = 0; cushion = 0;
     push = 0; driftY = 0; plat = 0; shotY = 0; stepX = 0; stepY = 0;
     savedR = g_pGameState->tint[0]; savedG = g_pGameState->tint[1]; savedB = g_pGameState->tint[2];
@@ -628,7 +627,7 @@ void Player::CountTick() {
     Tick();
 }
 void Player::CooldownTick() {
-    if (timer13C) timer13C--;
+    if (jumpBuffer) jumpBuffer--;
     Tick();
 }
 void Player::SpinTick() {
@@ -1408,7 +1407,7 @@ void Player::AirInput() {
     if (!drifting && g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootJumping);
-    } else if (pInput->pressed & jumpButton) timer13C = 10;
+    } else if (pInput->pressed & jumpButton) jumpBuffer = 10;
     if (pInput->held & jumpButton) {
         if (bird && velY > 0 && !drifting) SetState((TickFn)&Player::ChuteOpen);
     } else if (drifting) SetState((TickFn)&Player::ChuteClose);
@@ -1444,7 +1443,7 @@ void Player::JumpInput() {
     if (g_pPlayerState->bullets && (pInput->pressed & shootButton)) {
         if (isShooting) shotQueued = 1;
         else SetState((TickFn)&Player::ShootJumping);
-    } else if (pInput->pressed & jumpButton) timer13C = 10;
+    } else if (pInput->pressed & jumpButton) jumpBuffer = 10;
     if (pInput->held & jumpButton) {
         if (bird && velY > 0 && !drifting) SetState((TickFn)&Player::ChuteOpen);
     } else if (drifting) SetState((TickFn)&Player::ChuteClose);
@@ -1465,13 +1464,13 @@ void Player::JumpInput() {
     } else if (landingTimer) {
         landingTimer--;
         if (pInput->held & jumpButton) cushion = -0x1200;
-    } else if (jumpBuf) {
-        jumpBuf--;
+    } else if (lateJump) {
+        lateJump--;
         if (pInput->pressed & jumpButton) {
-            if (bounces == 2) landingTimer = jumpBuf + 5;
-            else landingTimer = jumpBuf;
+            if (bounces == 2) landingTimer = lateJump + 5;
+            else landingTimer = lateJump;
             cushion = -0x1200;
-            jumpBuf = 0;
+            lateJump = 0;
         }
     }
 }
@@ -2074,13 +2073,13 @@ void Player::AirMove() {
     if (!landed) {
         s16 d = 0xC;
         if (flipX) d = -0xC;
-        Lift *on = (Lift *)HitAtPoint(8, EV_FIND_PLATFORM, 0);
+        Platform *on = (Platform *)HitAtPoint(8, EV_FIND_PLATFORM, 0);
         if (!on) {
             s32 px = TransformX(x + d);
-            on = (Lift *)g_pGameState->SendAt(px, WorldY(), 8, EV_FIND_PLATFORM, 0, this);
+            on = (Platform *)g_pGameState->SendAt(px, WorldY(), 8, EV_FIND_PLATFORM, 0, this);
         }
         if (on) {
-            s32 speed = on->speed;
+            s32 speed = on->riseY;
             if (scaleX == 0x8000) speed <<= 1;
             Rect b;
             on->GetScreenBox(&b);
@@ -2103,7 +2102,7 @@ void Player::AirMove() {
         }
     }
     if (landed) {
-        if (timer13C && (pInput->held & jumpButton)) {
+        if (jumpBuffer && (pInput->held & jumpButton)) {
             ShowDust(1);
             if (isShooting) SetState((TickFn)&Player::ContinueShootJumping);
             else SetState((TickFn)&Player::LandFromRide);
@@ -2316,7 +2315,7 @@ void Player::Fall() {
     altSpeed = 0;
     cushion = 0;
     velX = 0;
-    timer13C = 0;
+    jumpBuffer = 0;
     if (velY < -0x90000) velY = -0x90000;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEvent, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_FALL, 1);
@@ -2349,7 +2348,7 @@ void Player::ContinueShootStandingFromAir() {
 void Player::Jump() {
     g_pGameState->bouncing = 1;
     if (*(u16 *)pInput & runButton) maxVel = 0x38000; else maxVel = 0x28000;
-    landingTimer = 0; bounceLock = 0; jumpHold = 0; altSpeed = 0; velX = 0; cushion = 0; timer13C = 0;
+    landingTimer = 0; bounceLock = 0; jumpHold = 0; altSpeed = 0; velX = 0; cushion = 0; jumpBuffer = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnBounce, (TickFn)&Player::AirInput, (TickFn)(plat ? &Player::StandOnPlatform : &Player::WalkMove));
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     if (spriteId == SPR_KLAY_LAND_FROM_FALL || spriteId == SPR_KLAY_LAND_NORMAL) SetFrame(1);
@@ -2367,7 +2366,7 @@ void Player::LandFromRide() {
     altSpeed = 0;
     velY = -0x60000;
     LeavePlatformUnscaled(this);
-    timer13C = 0;
+    jumpBuffer = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrame(1);
@@ -2385,7 +2384,7 @@ void Player::ContinueShootJumping() {
     bounceLock = 0;
     jumpHold = 0;
     altSpeed = 0;
-    timer13C = 0;
+    jumpBuffer = 0;
     if (velY < -0x90000) velY = -0x90000;
     SetTick((TickFn)&Player::CooldownTick);
     SetEvent((EventFn)&Player::OnShootJumping);
@@ -2410,13 +2409,13 @@ void Player::ButtBounce() {
     if (bounces == 0) image = SPR_KLAY_BUTT_BOUNCE;
     else if (bounces == 1) image = SPR_KLAY_BUTT_BOUNCE_2;
     else image = SPR_KLAY_BUTT_BOUNCE_3;
-    if (timer13C) {
+    if (jumpBuffer) {
         if (bounces == 2) landingTimer = 10;
         else landingTimer = 5;
-        jumpBuf = 0;
+        lateJump = 0;
     } else {
         landingTimer = 0;
-        jumpBuf = 5;
+        lateJump = 5;
     }
     cushion = -0x1200;
     bounceLock = 0;
@@ -2424,7 +2423,7 @@ void Player::ButtBounce() {
     altSpeed = 0;
     velX = 0;
     velY = -0x60000;
-    timer13C = 0;
+    jumpBuffer = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::JumpInput, (TickFn)&Player::AirMove);
     SetSprite(image, 1);
     QueueState((TickFn)&Player::BounceJump);
@@ -2682,7 +2681,7 @@ void Player::HurtState() {
     maxVel = 0x28000;
     velX = 0;
     cushion = 0;
-    timer13C = 0;
+    jumpBuffer = 0;
     LeavePlatform(this);
     if (g_pPlayerState->powerups & HAS_HALO) {
         g_pPlayerState->powerups &= ~HAS_HALO;
@@ -2744,7 +2743,7 @@ void Player::JumpOffPole() {
     altSpeed = 0;
     cushion = -0x4C00;
     velY = -0x24000;
-    timer13C = 0;
+    jumpBuffer = 0;
     SetHandlers(this, (TickFn)&Player::CooldownTick, (EventFn)&Player::OnAirEventClip, (TickFn)&Player::AirInput, (TickFn)&Player::AirMove);
     SetSprite(SPR_KLAY_JUMP_NORMAL, 1);
     SetFrameByCue(CUE_TAKE_OFF);
@@ -2761,7 +2760,7 @@ void Player::PoleFall() {
     altSpeed = 0;
     cushion = 0;
     velX = 0;
-    timer13C = 0;
+    jumpBuffer = 0;
     if (velY < -0x90000) velY = -0x90000;
     Setup(P(CooldownTick), EV(OnPoleFall), P(AirInput), P(AirMove), SPR_KLAY_CLIMB_POLE_FALL);
     SetOnExit(P(LetGoOfPole));

@@ -1,0 +1,10 @@
+id: address-label
+language: cpp
+severity: error
+message: "asm label that holds an address. Give the name its address in symbol_addrs.txt."
+note: |
+  Write `u8 paused = 0;`, and `paused = 0x800A59EA;` in the last part of
+  symbol_addrs.txt. The PC port's labels come from there too.
+rule:
+  kind: string_literal
+  regex: '^"\w*80[01][0-9A-Fa-f]{5}\w*"$'

@@ -241,7 +241,7 @@ const GRAVITY = 6.0 * 60 * 60  # 21,600 px/sec²
 
 | Entity Type | Sprite Hash | Context | Source |
 |-------------|-------------|---------|--------|
-| **Player** | `0x21842018` | Main player sprite | HiddenActor_ctor |
+| **Player** | `0x21842018` | Main player sprite | TileAnim_ctor |
 | **Projectile** | `0x168254b5` | Bullet/projectile | Line 35316 |
 | **Jump Animation** | `0x092B8480` | Player jumping | Line 31586 |
 | **Falling Animation** | `0x0B2084D0` | Player falling | Line 31496 |

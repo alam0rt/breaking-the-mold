@@ -13,22 +13,22 @@ extern "C" {
 }
 #define NEXT_MODE (((u8 *)g_pGameState)[0x148])
 
-s16 bobSteps[] asm("D_8009B684") = { 0, -1, -1, -1, -1, -1, -1, -1, 0, 1, 1, 1, 1, 1, 1, 1 };
-u32 teleporterSprites[] asm("D_8009B6A4") = {
+s16 bobSteps[] = { 0, -1, -1, -1, -1, -1, -1, -1, 0, 1, 1, 1, 1, 1, 1, 1 };
+u32 teleporterSprites[] = {
     SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, SPR_OBJECT_LEVEL_EXIT_BALL_SPLOOSH, 0
 };
-u32 teleporterImages[] asm("D_8009B6B0") = { SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 0 };
-u32 bubbleSprites[] asm("D_8009B6BC") = {
+u32 teleporterImages[] = { SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 0 };
+u32 bubbleSprites[] = {
     SPR_OBJECT_BUBBLE_BOUNCE_IDLE, SPR_OBJECT_BUBBLE_BOUNCE_BURST,
     SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 0
 };
-u32 curlySignSprites[] asm("D_8009B6CC") = { SPR_OBJECT_CURLY_BONUS_EXIT, SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 0 };
-u32 sign1970Sprites[] asm("D_8009B6D8") = {
+u32 curlySignSprites[] = { SPR_OBJECT_CURLY_BONUS_EXIT, SPR_OBJECT_LEVEL_EXIT_CURLY_TACK_ON, 0 };
+u32 sign1970Sprites[] = {
     SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_1, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_2, 0
 };
-s32 shrinkSizes[] asm("D_8009B6E4") = { 256, 252, 240, 228, 224, 228, 240, 252 };
+s32 shrinkSizes[] = { 256, 252, 240, 228, 224, 228, 240, 252 };
 /* What a decoration looks like: groups 181 to 220. */
-u32 fluffSprites[] asm("D_8009B704") = {
+u32 fluffSprites[] = {
     SPR_FLUFF_181, SPR_FLUFF_182, SPR_FLUFF_183, SPR_FLUFF_184, 0x404a1c10u, SPR_FLUFF_186,
     SPR_FLUFF_187, SPR_FLUFF_188, SPR_FLUFF_189, SPR_FLUFF_190, SPR_FLUFF_191, SPR_FLUFF_192,
     SPR_FLUFF_193, 0x404a2c10u, 0x41ca2c10u, 0x42ca2c10u, 0x44ca2c10u, 0x48ca2c10u, 0x50ca2c10u,
@@ -705,7 +705,7 @@ TeleporterOut::TeleporterOut(s16 px, s16 py, s32 s) : Entity(teleporterImages, 0
         case 0x2E: pink = 1; break;
         }
     }
-    if (((u8 *)g_pGameState)[0x19C]) blue = 1;
+    if (g_pGameState->bonusLevel) blue = 1;
     glow = 0;
     if (pink) ctx->SetColour(0x74, 0x24, 0x38);
     else if (blue) ctx->SetColour(0x38, 0x38, 0x60);

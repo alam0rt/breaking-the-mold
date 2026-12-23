@@ -11,7 +11,7 @@ extern "C" void UpdateEntityAlongPath(s16 *distance, Point *pos, Point *points, 
 #define DISTANCE(a, b) ((a) <= (b) ? (b) - (a) : (a) - (b))
 #define PIECE(sprite) g_pGameState->Add(new Debris(sprite, x + at.x, y + at.y, baseScaleX))
 
-Point ringPoints[] asm("D_8009C0F4") = {
+Point ringPoints[] = {
     {1, -64}, {13, -63}, {25, -59}, {36, -53}, {46, -45}, {54, -36}, {60, -25}, {63, -13}, {64, 0},
     {63, 12}, {60, 24}, {54, 35}, {46, 45}, {36, 53}, {25, 59}, {13, 62}, {1, 63}, {-12, 62},
     {-24, 59}, {-35, 53}, {-44, 45}, {-52, 35}, {-58, 24}, {-62, 12}, {-63, 0}, {-62, -13},

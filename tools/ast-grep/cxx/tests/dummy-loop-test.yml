@@ -1,0 +1,5 @@
+id: dummy-loop
+valid:
+  - "void f() { do { n--; } while (n); }"
+invalid:
+  - "void f() { do { n = 1; } while (0); }"

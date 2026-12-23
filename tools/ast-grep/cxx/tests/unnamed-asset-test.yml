@@ -1,0 +1,5 @@
+id: unnamed-asset
+valid:
+  - "#define SPR_PAUSED 1\n"
+invalid:
+  - "#define SPR_UNNAMED_SHOT_END 1\n"

@@ -23,7 +23,7 @@ struct PlainShot : Entity {
 };
 /* A bird that flies at an enemy. */
 struct Phoenix : Entity {
-    u8 turning, wander, angle, p103; s16 speed, p106; Entity *target; /* 100, 104, 108 */
+    u8 turning, wander, angle; s16 speed; Entity *target; /* 100, 104, 108 */
     Phoenix(s16 px, s16 py, u8 left, s32 scale);
     ~Phoenix();
     void Move();
@@ -42,7 +42,7 @@ struct DartShot : Entity {
 };
 /* The green Jump Monkey's: turns after the player. */
 struct TimedShot : Entity {
-    u8 angle, p101; s16 speed; u8 straight, p105; u16 life; u8 gone; /* 100 .. 108: straight = frames before it steers */
+    u8 angle; s16 speed; u8 straight; u16 life; u8 gone; /* 100 .. 108: straight = frames before it steers */
     TimedShot(s16 px, s16 py, u8 a, s32 scale);
     void Move();
     void Tick();
@@ -57,7 +57,7 @@ struct Snowball : Entity {
 };
 /* A dog that hops after the player. */
 struct BadDog : Enemy {
-    u8 angle, p111; s16 speed; u8 nextWait, wait; /* 110 .. 115 */
+    u8 angle; s16 speed; u8 nextWait, wait; /* 110 .. 115 */
     BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale);
     void Tick();
     void Chase();
@@ -76,7 +76,7 @@ struct AimedShot : Entity {
 };
 /* Circles the player until its time runs out. */
 struct HamsterShield : Entity {
-    u8 linger, p101; s16 offX, offY; u16 life; u8 dead; /* 100 .. 108 */
+    u8 linger; s16 offX, offY; u16 life; u8 dead; /* 100 .. 108 */
     HamsterShield(u8 n);
     void Follow();
     void Tick();
@@ -91,7 +91,7 @@ struct FallShot : Entity {
 };
 /* Super Willie: flies a fixed path, growing, and frees those he passes. */
 struct WillieShot : Entity {
-    s16 homeX, homeY; u8 step, p105; u16 wait; /* 100 .. 106 */
+    s16 homeX, homeY; u8 step; u16 wait;    /* 100 .. 106 */
     WillieShot(s16 px, s16 py, u8 left);
     void Move();
     void Tick();
@@ -120,7 +120,7 @@ struct RoundBall : Entity {
 };
 
 struct SpikyBall : Entity {
-    u8 speed, p101[3]; s32 voice;           /* 100, 104 */
+    u8 speed; s32 voice;                    /* 100, 104 */
     SpikyBall(s16 px, s16 py, u8 left, u8 n);
     ~SpikyBall();
     void Move();
@@ -151,7 +151,7 @@ struct FallingDrop : Entity {
 };
 /* The Hover Robot's: bounces for a set time. */
 struct SoftBall : Entity {
-    s32 vy, vx; u8 left, p109; s16 life;    /* 100 .. 10A */
+    s32 vy, vx; u8 left; s16 life;          /* 100 .. 10A */
     SoftBall(s16 px, s16 py, u8 toLeft);
     void Move();
     void Tick();

@@ -12,28 +12,28 @@ extern "C" void FreeBuffer(void *p) asm("builtin_delete");
 World *g_pWorld = 0;
 
 /* How far the picture jumps while the screen shakes, by frames left. */
-s16 shakeOffsets[30] asm("D_8009B038") = {
+s16 shakeOffsets[30] = {
     0, -1, 0, 1, 1, -1, -2, 0, 2, 2,
     1, -1, -3, -2, 0, 2, 4, 2, 0, -2,
     -3, -6, -1, 1, 4, 8, 2, -1, -2, -5
 };
 /* How fast the camera moves, by eighths of the distance left: a pixel is 0x10000. */
-s32 slowSpeeds[18] asm("D_8009B074") = {
+s32 slowSpeeds[18] = {
     0x10000, 0x18000, 0x18000, 0x20000, 0x20000, 0x28000,
     0x28000, 0x30000, 0x30000, 0x38000, 0x40000, 0x48000,
     0x50000, 0x58000, 0x60000, 0x70000, 0x80000, 0x90000
 };
-s32 fallingSpeeds[18] asm("D_8009B0BC") = {
+s32 fallingSpeeds[18] = {
     0x10000, 0x20000, 0x30000, 0x50000, 0x80000, 0xA0000,
     0xA0000, 0xA0000, 0xA0000, 0xA0000, 0xA0000, 0xA0000,
     0xA0000, 0xA0000, 0xA0000, 0xA0000, 0xA0000, 0xA0000
 };
-s32 movingSpeeds[18] asm("D_8009B104") = {
+s32 movingSpeeds[18] = {
     0x10000, 0x18000, 0x20000, 0x24000, 0x30000, 0x30000,
     0x40000, 0x40000, 0x50000, 0x50000, 0x50000, 0x60000,
     0x60000, 0x70000, 0x70000, 0x80000, 0x90000, 0x90000
 };
-extern u32 magicCopy asm("D_801FC400");
+extern u32 magicCopy;
 extern "C" u8 BLB_ReadSectorsWrapper(u16 sector, u16 count, void *to);
 struct TexturePlace { u8 u, v; };
 
@@ -843,7 +843,7 @@ void World::MakeMovingTiles() {
         if (flags[i - 1] & 4) {
             u32 n = level.MovingTile(i) - 1;
             if (!maker) {
-                maker = new HiddenActor;
+                maker = new TileAnim;
                 Add(maker);
                 c = maker->ctx;
                 across = (u32)(c->width + 15) >> 4;

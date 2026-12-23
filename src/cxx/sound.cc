@@ -13,26 +13,26 @@ struct SoundEntry { u32 id, size, offset; };
 struct Song { u8 track, channel; };
 extern "C" {
 
-u32 musicTicks asm("D_800A6074") = 0;
-u32 soundCount asm("D_800A6078") = 0;
-u16 unused607C asm("D_800A607C") = 0;
-u8 stereo asm("D_800A607E") = 2;                /* 1 = mono, 2 = stereo */
-u8 effectVolume asm("D_800A607F") = 4;          /* 0 to 4 */
-u8 musicVolume asm("D_800A6080") = 4;
-u8 bankCount asm("D_800A6081") = 0;
-u8 variant asm("D_800A6082") = 0;               /* which level's own footsteps to play */
-u8 unused6083 asm("D_800A6083") = 0, unused6084 asm("D_800A6084") = 0;
-u8 musicOn asm("D_800A6085") = 0;
-u8 unused6086 asm("D_800A6086") = 0;
-u8 muted asm("D_800A6087") = 0;
-u8 nextVoice asm("D_800A6088") = 0;
+u32 musicTicks = 0;
+u32 soundCount = 0;
+u16 soundUnused = 0;
+u8 stereo = 2;                /* 1 = mono, 2 = stereo */
+u8 effectVolume = 4;          /* 0 to 4 */
+u8 musicVolume = 4;
+u8 bankCount = 0;
+u8 variant = 0;               /* which level's own footsteps to play */
+u8 soundUnused2 = 0, soundUnused3 = 0;
+u8 musicOn = 0;
+u8 soundUnused4 = 0;
+u8 muted = 0;
+u8 nextVoice = 0;
 
-u8 voiceSounds[24] asm("D_8009CC18") = { 0 };
-u16 savedPitches[24] asm("D_8009CC30") = { 0 }; /* while muted */
-Sound sounds[70] asm("D_8009CC60") = { 0 };
-Bank banks[4] asm("D_8009CFA8") = { 0 };
+u8 voiceSounds[24] = { 0 };
+u16 savedPitches[24] = { 0 }; /* while muted */
+Sound sounds[70] = { 0 };
+Bank banks[4] = { 0 };
 /* The music of each level's six stages; 9 is none. */
-Song songs[26 * 6] asm("D_8009CFD8") = {
+Song songs[26 * 6] = {
     { 2, 6 }, { 2, 6 }, { 2, 6 }, { 2, 6 }, { 2, 6 }, { 2, 6 },
     { 2, 5 }, { 2, 4 }, { 0, 0 }, { 9, 9 }, { 9, 9 }, { 9, 9 },
     { 3, 1 }, { 3, 1 }, { 3, 0 }, { 3, 0 }, { 0, 0 }, { 9, 9 },
@@ -61,7 +61,7 @@ Song songs[26 * 6] asm("D_8009CFD8") = {
     { 0, 7 }, { 0, 7 }, { 0, 7 }, { 0, 7 }, { 0, 7 }, { 9, 9 },
 };
 /* Klaymen's footsteps in levels that have their own: left, right, quiet, unnamed, landing. */
-u32 variants[6 * 5] asm("D_8009D110") = {
+u32 variants[6 * 5] = {
     0x40400270u, 0x0120e27au, 0x44d6c8cdu, 0x012484d2u, 0x5870c6e8u,
     0x486002dbu, 0x0478a37au, 0x25d2c8d8u, 0x83248e62u, 0x5050c643u,
     0x001822d8u, 0x0462e0bbu, 0x4cddccd8u, 0x04a68e56u, 0x1828e640u,
@@ -70,7 +70,7 @@ u32 variants[6 * 5] asm("D_8009D110") = {
     0x40550a52u, 0x4030e2d2u, 0x04d469c9u, 0x007406f2u, 0x5865cecau,
 };
 /* The sounds of objects in level files, which number them from 201. */
-u32 commonSounds[28] asm("D_8009D188") = {
+u32 commonSounds[28] = {
     0x80a0c240u, FX_AMBIENT_RAINSTORM, 0x90d85954u, 0x10f0e983u,
     0x92f8f1c0u, 0x9291d400u, 0x98855443u, 0xb0809c40u,
     FX_AMBIENT_SLOP, FX_AMBIENT_THERMAL, FX_AMBIENT_THERMAL_BLUE, 0xb0835461u,
@@ -79,7 +79,7 @@ u32 commonSounds[28] asm("D_8009D188") = {
     0x80808846u, 0x94884c02u, 0x90905cc4u, 0x958a5d50u,
     FX_AMBIENT_PLUMBING, 0xd0cc5442u, FX_AMBIENT_SHUTTLE_STONE, 0x9cc87050u,
 };
-VoiceAttr voiceAttr asm("D_8009D1F8") = { 0 };
+VoiceAttr voiceAttr = { 0 };
 }
 
 extern "C" void InitSPUDefaults() {

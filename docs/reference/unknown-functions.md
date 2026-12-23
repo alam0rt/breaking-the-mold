@@ -80,7 +80,7 @@ Based on Ghidra call graph analysis from `main`, many functions have been identi
 ### Stubs
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x80015434 | `StubVibrateOff` | Empty stub (PSX vibration) |
+| 0x80015434 | `ConstructStaticScreen` | Empty stub (PSX vibration) |
 
 ## Progress Summary
 

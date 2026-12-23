@@ -1361,7 +1361,7 @@ void World_PlaceEntities(GameState* state) {
 | `GameState_MakePlayer` | 0x8007df38 | Player creation dispatcher |
 | `Player_ctor` | 0x800596a4 | Default player creation |
 | `TeleporterOut_ctor` | 0x80044f7c | Camera entity creation |
-| `HiddenActor_ctor` | 0x8001fcf0 | Player setup |
+| `TileAnim_ctor` | 0x8001fcf0 | Player setup |
 | `MonkeyMage_ctor` | 0x80047fb8 | Boss setup |
 | `Player_FindIdleSprites` | 0x80059a70 | Check 7 player sprites |
 

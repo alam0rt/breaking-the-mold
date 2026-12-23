@@ -130,7 +130,7 @@ These have been investigated to root cause. Recognize them early and keep the
   trailing `nop`; the delay slot is the next function's first instruction. cc1
   always emits the `nop` for standalone leaf C (+4 bytes). *Tell:* build 4 bytes
   long, first diff in a downstream data table, function's own range MATCHes,
-  permuter score 0. Hit on `SlotTable_ctor @ 0x80018D54`. See
+  permuter score 0. Hit on `ResidentSeqs_ctor @ 0x80018D54`. See
   [jr-ra delay-slot bleed]. (Inverse trick — deliberately reusing another
   function's epilogue via source/link order — is `effects-epilogue-gluing`.)
 - **CLUT slot-install 140-floor** — `AnimatedPalette_StartCycle @ 0x80019F2C` and

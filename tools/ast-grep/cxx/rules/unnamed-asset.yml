@@ -1,0 +1,8 @@
+id: unnamed-asset
+language: cpp
+severity: hint
+message: "Sprite or sound whose original name is not known yet (btm-rek)."
+rule:
+  kind: identifier
+  regex: '^(SPR|FX|SFX)_UNNAMED_'
+  inside: { kind: preproc_def }

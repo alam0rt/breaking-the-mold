@@ -9,5 +9,5 @@
 
 /* Which bit of which item each bit of a password is. */
 struct BitPlace { u8 item, bit; };
-extern "C" BitPlace passwordBits[32] asm("D_8009B198");
+extern "C" BitPlace passwordBits[32];
 #endif

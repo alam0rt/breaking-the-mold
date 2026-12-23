@@ -30,7 +30,7 @@ Entity type → sprite ID mapping is **HARDCODED** in game code, not stored in B
 
 | Entity Type | BLB Type | Name | Sprite ID | Hex | Source |
 |-------------|----------|------|-----------|-----|--------|
-| Player | N/A | Main Player | 0x21842018 | 0x21842018 | HiddenActor_ctor |
+| Player | N/A | Main Player | 0x21842018 | 0x21842018 | TileAnim_ctor |
 | N/A | N/A | Jump Animation | 0x092B8480 | 0x092B8480 | Player state |
 | N/A | N/A | Fall Animation | 0x0B2084D0 | 0x0B2084D0 | Player state |
 | N/A | N/A | Pickup Animation | 0x1C3AA013 | 0x1C3AA013 | Player state |

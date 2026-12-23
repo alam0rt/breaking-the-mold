@@ -18,13 +18,13 @@ extern char endingMovieCell[];
 #include "asset_names.hh"
 #include "pad.hh"
 #include "cd.hh"
-#include "sprite_slots.hh"
+#include "resident_seqs.hh"
 
 char endingMovie[] = "END2";
 
 /* How high the ground is at each pixel across a tile, for the kinds of tile that
    can be stood on: level ones, then the slopes from steep to gentle. */
-u8 slopes[][16] asm("D_8009D238") = {
+u8 slopes[][16] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16 },
     { 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15 },
@@ -87,7 +87,7 @@ u8 slopes[][16] asm("D_8009D238") = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 /* What makes each type of object, by the number that the levels use. */
-MakeFn objectMakers[] asm("D_8009D5F8") = {
+MakeFn objectMakers[] = {
     (MakeFn)&GameState::MakeSkullmonkey, (MakeFn)&GameState::MakePlatformA, (MakeFn)&GameState::MakeGreenBullet, (MakeFn)&GameState::MakeSkullmonkey,  /* 0 */
     (MakeFn)&GameState::MakeSkullmonkey, (MakeFn)&GameState::MakePlatformB, (MakeFn)&GameState::MakePlatformC, (MakeFn)&GameState::MakeClayPickup,
     (MakeFn)&GameState::MakeCatchableBall, (MakeFn)&GameState::MakeCheckpointFlag, (MakeFn)&GameState::MakeFlyingMonkey, (MakeFn)&GameState::MakeExtraLife,
@@ -122,7 +122,7 @@ MakeFn objectMakers[] asm("D_8009D5F8") = {
 };
 /* The colours of the zones that tint whoever is inside them. */
 struct ZoneTint { u8 r, g, b; };
-ZoneTint zoneTints[] asm("D_8009D9C0") = {
+ZoneTint zoneTints[] = {
     { 0, 0, 0 }, { 32, 32, 32 }, { 48, 48, 48 }, { 64, 64, 64 }, { 112, 112, 112 },
     { 160, 160, 160 }, { 255, 255, 255 }, { 96, 32, 32 }, { 64, 32, 32 }, { 32, 96, 32 },
     { 32, 64, 32 }, { 32, 32, 96 }, { 32, 32, 64 }, { 8, 96, 96 }, { 16, 64, 64 }, { 96, 8, 96 },
@@ -130,51 +130,51 @@ ZoneTint zoneTints[] asm("D_8009D9C0") = {
 };
 
 /* The sprites each kind of enemy is shown with; 0 ends a list. */
-u32 skullmonkeySprites[] asm("D_8009D9FC") = {
+u32 skullmonkeySprites[] = {
     SPR_SKULL_NORM_RUN_2, SPR_SKULL_NORM_IDLE_02, SPR_SKULL_NORM_IDLE_TURN_02,
     SPR_SKULL_NORM_IDLE_BLINK_02, SPR_SKULL_NORM_IDLE_BOB_02, SPR_SKULL_NORM_IDLE_BOB_02, 0
 };
-u32 yntMonkeySprites[] asm("D_8009DA18") = {
+u32 yntMonkeySprites[] = {
     SPR_YNT_NORM_RUN_02, SPR_YNT_NORM_IDLE_01, SPR_YNT_NORM_IDLE_TURN_02, SPR_YNT_NORM_BLINK,
     SPR_YNT_NORM_LOOK, SPR_YNT_NORM_IDLE_02, 0
 };
-u32 fastMonkeySprites[] asm("D_8009DA34") = {
+u32 fastMonkeySprites[] = {
     SPR_SKULL_NORM_RUN_2_FAST, SPR_SKULL_NORM_IDLE_02, SPR_SKULL_NORM_IDLE_TURN_02,
     SPR_SKULL_NORM_IDLE_BLINK_02, SPR_SKULL_NORM_IDLE_BOB_02, SPR_SKULL_NORM_IDLE_BOB_02, 0
 };
-u32 flyingMonkeySprites[] asm("D_8009DA50") = {
+u32 flyingMonkeySprites[] = {
     SPR_SKULL_FLY, SPR_SKULL_FLY_TURN, 0
 };
-u32 strongFlyerSprites[] asm("D_8009DA5C") = {
+u32 strongFlyerSprites[] = {
     SPR_SKULL_STRONG_FLY_1, SPR_SKULL_STRONG_FLY_TURN, 0
 };
-u32 regrowingFlyerSprites[] asm("D_8009DA68") = {
+u32 regrowingFlyerSprites[] = {
     SPR_SKULL_NORM_FLY_2, SPR_SKULL_NORM_FLY_2_TURN, SPR_SKULL_NORM_FLY_REGEN_2, 0
 };
-u32 mineSprites[] asm("D_8009DA78") = {
+u32 mineSprites[] = {
     SPR_MINE, SPR_MINE, 0
 };
-u32 flyingYntSprites[] asm("D_8009DA84") = {
+u32 flyingYntSprites[] = {
     SPR_YNT_FLY, SPR_YNT_FLY, 0
 };
-u32 strongYntFlyerSprites[] asm("D_8009DA90") = {
+u32 strongYntFlyerSprites[] = {
     SPR_YNT_STRONG_FLY_1, SPR_YNT_STRONG_FLY_TURN, 0
 };
-u32 firePlatformSprites[] asm("D_8009DA9C") = {
+u32 firePlatformSprites[] = {
     SPR_OBJECT_SMOKE, SPR_OBJECT_FIRE_PLATFORM, 0
 };
-u32 fireWallSprites[] asm("D_8009DAA8") = {
+u32 fireWallSprites[] = {
     SPR_OBJECT_SMOKE, SPR_OBJECT_FIRE_WALL, 0
 };
 /* Kept in video memory during every level. */
-u32 everyLevelSprites[] asm("D_8009DAB4") = {
+u32 everyLevelSprites[] = {
     SPR_OBJECT_1970S_LEVEL, SPR_OBJECT_BALL_COLLECT_FIVE, SPR_OBJECT_BALL_COLLECT_ONE,
     SPR_OBJECT_BALL_SHOOT, SPR_OBJECT_CURLY_BONUS_EXIT, SPR_PREFIX_ONE_UP, SPR_PREFIX_STATUSNUMBERS,
     SPR_PROJECTILE_PHOENIX_FLY, SPR_PREFIX_WILLIE, SPR_FX_PICKUP_SPARKLE, 0
 };
 
 /* The buttons of each code, in the order they are pressed. */
-u16 cheatCodes[22][8] asm("D_8009DAE0") = {
+u16 cheatCodes[22][8] = {
     { PADLdown, PADRright, PADR2, PADR1, PADRleft, PADL2, PADRup, PADLleft },
     { PADL1, PADRup, PADLdown, PADR1, PADRright, PADLright, PADLup, PADselect },
     { PADR2, PADRright, PADRright, PADLdown, PADR1, PADRright, PADLright, PADLup },
@@ -289,7 +289,7 @@ void GameState::Respawn() {
     bouncing = 0;
     frame = 0;
     FreeLists();
-    spriteTable->FreeAll();
+    residentSeqs->FreeAll();
     ForgetDead();
     ForgetShownPaths();
     g_pPlayerState->LoseLife();
@@ -321,7 +321,7 @@ char introMovie[] = "INT1", creditsMovie[] = "CRD1";
 #else
 extern char introCell[], creditsCell[];     /* these two, by their full address */
 #endif
-s32 nextBackground asm("D_800A60A4") = 0;    /* which menu background comes next */
+s32 nextBackground = 0;    /* which menu background comes next */
 
 /* Load a stage. 99 goes on with the running order of the disc: films, loading
  * screens and then the next level. */
@@ -397,7 +397,7 @@ u8 GameState::LoadLevel(u8 stage) {
     if (kept == 0) kept = whole;
     s32 spare = whole - kept;
     u8 *start = buffer + kept;
-    g_pBlbHeapBase->SetMemory(start, 0x801FC000 - (s32)start);
+    g_pBlbHeapBase->SetMemory(start, MEMORY_END - (s32)start);
     g_pBlbHeapBase->InitRuns();
     void *hold = 0;
     if (spare) hold = AllocateFromHeap(g_pBlbHeapBase, 1, spare, 1);
@@ -499,7 +499,7 @@ u8 GameState::StartLevel(u8 stage) {
     worldFrozen = 0;
     frame = 0;
     FreeLists();
-    spriteTable->FreeAll();
+    residentSeqs->FreeAll();
     SCREEN->nextCell = 0;
     g_pPlayerState->LeaveLevel();
     if (stage >= 98) g_pPlayerState->NoSwirlyQs();
@@ -1359,8 +1359,8 @@ void GameState::RenumberObjects() {
 }
 
 void GameState::LoadSprites() {
-    spriteTable->LoadList(everyLevelSprites);
-    if (level.Flags() & LEVEL_GLIDE) spriteTable->Load(SPR_LEVEL_FLAG2_EXTRA);
+    residentSeqs->LoadList(everyLevelSprites);
+    if (level.Flags() & LEVEL_GLIDE) residentSeqs->Load(SPR_LEVEL_FLAG2_EXTRA);
 }
 /* How high the ground is within a sloping tile. */
 u8 GameState::SlopeHeight(u32 tile, u32 x) { return slopes[(tile & 0xFF) - 1][x & 15]; }

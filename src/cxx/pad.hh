@@ -22,7 +22,7 @@
 /* A recording: which buttons, for how many frames. */
 struct PadStep { u16 buttons, frames; };
 struct Pad {
-    u16 held, pressed; u8 recording, playing, p06[2];
+    u16 held, pressed; u8 recording, playing;
     u16 *count; PadStep *steps; u16 index, timer; /* 08, 0C, 10, 12 */
     Pad();
     void Update(u16 now);
@@ -34,6 +34,6 @@ struct Pad {
 extern "C" {
 void PadInit(s32 mode);
 u32 PadRead(s32 id);
-extern Pad *pad1 asm("D_800A5964"), *pad2 asm("D_800A5968");
+extern Pad *pad1, *pad2;
 }
 #endif

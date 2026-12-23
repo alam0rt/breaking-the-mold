@@ -2,7 +2,7 @@
 #define CXX_MENU_HH
 #include "game.hh"
 
-extern "C" Point passwordPlaces[] asm("D_8009CB4C");
+extern "C" Point passwordPlaces[];
 /* An option monkey on the title page; it fidgets every few seconds. */
 struct OptionMonkey : Entity {
     u16 timer;                              /* 100 */
@@ -22,7 +22,7 @@ struct Highlight : Entity {
 };
 /* A button, and what the pad does to it while it is selected. */
 struct MenuButton : Entity {
-    Highlight *highlight; u8 active, p105[3]; /* 100, 104 */
+    Highlight *highlight; u8 active;        /* 100, 104 */
     MenuButton(u32 image, s16 px, s16 py);
     MenuButton(u32 *images, s16 px, s16 py);
     void AttachCursor();

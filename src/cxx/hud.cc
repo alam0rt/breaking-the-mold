@@ -11,18 +11,18 @@
 #include "cues.hh"
 #include "hud_counters.hh"
 
-u32 pausedSprites[] asm("D_8009B174") = { SPR_PAUSED, SPR_QUIT_GAME, 0 };
-u32 continueSprites[] asm("D_8009B180") = { SPR_CONTINUE, SPR_YES, 0 };
-u32 quitSprites[] asm("D_8009B18C") = { SPR_QUIT, SPR_NO, 0 };
-BitPlace passwordBits[] asm("D_8009B198") = {
+u32 pausedSprites[] = { SPR_PAUSED, SPR_QUIT_GAME, 0 };
+u32 continueSprites[] = { SPR_CONTINUE, SPR_YES, 0 };
+u32 quitSprites[] = { SPR_QUIT, SPR_NO, 0 };
+BitPlace passwordBits[] = {
     {1, 0}, {1, 1}, {1, 2}, {1, 3}, {0, 0}, {7, 0}, {0, 1}, {7, 1}, {1, 4}, {6, 0}, {0, 2}, {7, 2},
     {2, 0}, {3, 0}, {4, 0}, {5, 0}, {1, 5}, {7, 3}, {0, 3}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {6, 1},
     {7, 4}, {1, 6}, {0, 4}, {7, 5}, {2, 2}, {3, 2}, {4, 2}, {5, 2}
 };
-PlayerState playerState asm("D_8009B1D8") = { 0 };
+PlayerState playerState = { 0 };
 PlayerState *g_pPlayerState = &playerState;
 /* The highest number a password may give of each item. */
-u8 mostOfEach[8] asm("D_800A5980") = { 31, 99, 7, 7, 7, 7, 3, 48 };
+u8 mostOfEach[8] = { 31, 99, 7, 7, 7, 7, 3, 48 };
 
 void PlayerState::MakePassword(u8 *letters, u8 *count) {
     u8 values[8];

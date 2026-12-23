@@ -9,24 +9,24 @@
 
 struct StreamHeader { u16 id, type, part, parts; u32 frame, bytes; u16 width, height; };
 /* The memory a movie works in; a film strip is loaded at its end. */
-struct FilmStrip { u8 count, p01[3]; struct { u32 p0, p4, offset; } frames[1]; };
-struct FilmFrame { u32 p0, p4, offset; };
+struct FilmFrame { u32 unused[2], offset; };
+struct FilmStrip { u8 count; FilmFrame frames[1]; };
 struct Work { u8 tables[0x67000]; FilmStrip strip; };
 
 extern "C" {
-u32 frameWidth asm("D_800A5A10") = 0;
-u32 frameHeight asm("D_800A5A14") = 0;
-u16 lastFrame asm("D_800A5A18") = 0;
-u8 finished asm("D_800A5A1A") = 0;
-u8 pictureDone asm("D_800A5A1B") = 0;
-s32 movieUnused asm("D_800A5A1C") = 0;       /* nothing uses it */
-s32 sliceBuffer asm("D_800A5A20") = 0;
-u32 *slices[2] asm("D_800A5A24") = {0, 0};
-s32 codeBuffer asm("D_800A5A2C") = 0;
-u32 *codes[2] asm("D_800A5A30") = {0, 0};
-s32 screen asm("D_800A5A38") = 0;
-SonyRect slice asm("D_800A5A3C") = {0, 0, 0, 0};
-u8 *work asm("D_800A5A44") = 0;
+u32 frameWidth = 0;
+u32 frameHeight = 0;
+u16 lastFrame = 0;
+u8 finished = 0;
+u8 pictureDone = 0;
+s32 movieUnused = 0;       /* nothing uses it */
+s32 sliceBuffer = 0;
+u32 *slices[2] = {0, 0};
+s32 codeBuffer = 0;
+u32 *codes[2] = {0, 0};
+s32 screen = 0;
+SonyRect slice = {0, 0, 0, 0};
+u8 *work = 0;
 /* The same as slice. Our assembler would take the address of a small variable
    from $gp, which the original one never does. */
 #ifdef TARGET_PC
@@ -34,8 +34,8 @@ u8 *work asm("D_800A5A44") = 0;
 #else
 extern SonyRect sliceCell;
 #endif
-SonyRect areas[2] asm("D_8009B4CC") = { { 0 } };
-extern s32 streamPending asm("D_800ACB78");
+SonyRect areas[2] = { { 0 } };
+extern s32 streamPending;
 
 void StubMovieStreamCallback();
 void SeekAndStartCDRead(CdLoc *loc);

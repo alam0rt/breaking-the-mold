@@ -4,7 +4,7 @@
 #include "sprite.hh"
 
 /* A sprite file has a list of its animations, then their frames. */
-struct Animation { u32 id; u16 frames, firstFrame, flags, p0A; };
+struct Animation { u32 id; u16 frames, firstFrame, flags; };
 struct SpriteFile { u16 count, frames; u32 pixels, palette; Animation list[1]; };
 extern "C" u8 DecodeRLESpriteCore(void *unused, Unpacker *u, u16 rows);
 extern "C" void *LookupSpriteById(u32 id);

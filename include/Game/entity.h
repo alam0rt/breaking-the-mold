@@ -330,7 +330,7 @@ typedef struct {
      * pendingFrame/pendingLoopFrame/pendingTargetFrame are 32-bit slots
      * whose low 16 bits hold the actual signed frame value (Entity_ApplyChanges
      * reads each one via both `lh` for the -1-marker compare and `lw` when
-     * forwarding it whole to Entity_FindCue / storing it truncated) -
+     * forwarding it whole to Entity_FindEvent / storing it truncated) -
      * NOT s16 + padding. */
     /* 0xBC */ u32      pendingSpriteId;    /* Sprite ID queued for change */
     /* 0xC0 */ u32      pendingFrame;       /* Pending start frame */

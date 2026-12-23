@@ -7,7 +7,7 @@
 #include "events.hh"
 #include "layers.hh"
 #include "screen.hh"
-#include "sprite_slots.hh"
+#include "resident_seqs.hh"
 #include "world.hh"
 
 struct Pal16 { u16 c[16]; };
@@ -432,7 +432,7 @@ void Entity::ResetAnimation() {
     backwards = 0;
     loops = 1;
     animating = 1;
-    animFrame = 0;
+    holdCount = 0;
     stepX = 0;
     stepY = 0;
     stepDX = 0;
@@ -578,7 +578,7 @@ void Entity::SetBackwards(u8 back) { newBackwards = back; animFlags |= NEW_DIR; 
 
 void Entity::StepAnimation() {
     u8 changed = 0;
-    if (animating && (animFrame == 0 || --animFrame == 0)) {
+    if (animating && (holdCount == 0 || --holdCount == 0)) {
         if (frame == lastFrame) {
             if (!(animFlags & 3)) Send(EV_ANIM_END, 0, this);
             if ((animFlags & 3) == 3) {
@@ -597,8 +597,8 @@ void Entity::StepAnimation() {
     }
     u8 ended = 0;
     if (frame == lastFrame) ended = loops == 0;
-    if (animating && !changed && !animFrame) NextFrame();
-    if (changed || (!animFrame && animating && !ended)) {
+    if (animating && !changed && !holdCount) NextFrame();
+    if (changed || (!holdCount && animating && !ended)) {
         LoadFrame();
         if ((animFlags & 3) == 1) {
             changed = (animFlags >> 3) & 1;
@@ -630,17 +630,17 @@ void Entity::ApplyChanges() {
         paletteChanged = 1;
     }
     if (animFlags & 8) {
-        if (animFlags & 0x200) frame = FindCue(newFrame);
+        if (animFlags & 0x200) frame = FindEvent(newFrame);
         else if ((s16)newFrame == -1) frame = frameCount - 1;
         else frame = newFrame;
     }
     if (animFlags & 0x10) {
-        if (animFlags & 0x400) loopFrame = FindCue(newLoop);
+        if (animFlags & 0x400) loopFrame = FindEvent(newLoop);
         else if ((s16)newLoop == -1) loopFrame = frameCount - 1;
         else loopFrame = newLoop;
     }
     if (animFlags & 0x20) {
-        if (animFlags & 0x800) lastFrame = FindCue(newLast);
+        if (animFlags & 0x800) lastFrame = FindEvent(newLast);
         else if ((s16)newLast == -1) lastFrame = frameCount - 1;
         else lastFrame = newLast;
     }
@@ -654,13 +654,13 @@ void Entity::LoadFrame() {
     Frame *f;
     if (!sharedPixels) f = sprite.frames + (u16)frame;
     else f = frames.FrameAt(frame);
-    animFrame = f->duration;
-    if (halfRate) animFrame *= 2;
+    holdCount = f->hold;
+    if (halfRate) holdCount *= 2;
     box = f->box;
     stepDX = f->dx;
-    s32 sx = ((*(s16 *)&stepDX) << 16) / animFrame;
+    s32 sx = ((*(s16 *)&stepDX) << 16) / holdCount;
     stepDY = f->dy;
-    s32 sy = ((*(s16 *)&stepDY) << 16) / animFrame;
+    s32 sy = ((*(s16 *)&stepDY) << 16) / holdCount;
     stepX = sx;
     stepY = sy;
     *(Rect *)&bx0 = f->hit;
@@ -710,7 +710,7 @@ void Entity::Place() {
         if (!changed) return;
         if (!drawAlways && IsOffScreen()) return;
         frames.ShowOn(ctx, frame);
-        if (useBlend) { u8 b = ((u8 *)frames.data)[0x14]; ctx->seeThrough = b; }
+        if (useBlend) { u8 b = frames.seq->blend; ctx->seeThrough = b; }
         changed = 0;
         paletteChanged = 0;
         return;
@@ -740,7 +740,7 @@ void Entity::Place() {
         aheadFrame = frame + 1;
         if (aheadFrame >= sprite.count) aheadFrame = 0;
         Frame *n = sprite.frames + (u16)aheadFrame;
-        if (animFrame) aheadStep = n->box.b / animFrame;
+        if (holdCount) aheadStep = n->box.b / holdCount;
         else aheadStep = n->box.b;
         if (aheadStep < 5) aheadStep = 5;
         cleared = 0;
@@ -777,7 +777,7 @@ void Entity::Flush() {
 }
 
 /* The frame that carries this event, or -1. */
-s16 Entity::FindCue(s32 event) {
+s16 Entity::FindEvent(s32 event) {
     if (!sharedPixels) {
         s16 i = 0;
         s32 n = COUNT(this);
@@ -994,7 +994,7 @@ ScreenSprite::ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen) : 
     SetTick((TickFn)&ScreenSprite::Tick);
     frames = f;
     frame = 0;
-    timer = frames->duration + 1;
+    timer = frames->hold + 1;
     box = frames[frame].box;
     ctx = new ShapeList(z);
     Context()->SetShapes(frames[frame].shapes);
@@ -1010,7 +1010,7 @@ void ScreenSprite::Tick() {
             if (event) (this->*event)(2, 0, (Entity *)this);
             frame = 0;
         }
-        timer = frames[frame].duration;
+        timer = frames[frame].hold;
         box = frames[frame].box;
     }
 }
@@ -1030,7 +1030,7 @@ void ScreenSprite::Place() {
     }
 }
 
-HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
+TileAnim::TileAnim() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
     SetTick((TickFn)&Entity::Update);
     if (ctx) ctx->visible = 0;
     SetXform(&Placed::FixedX);
@@ -1041,4 +1041,4 @@ HiddenActor::HiddenActor() : Entity(SPR_TILE_ANIM_001, 10000, 160, 120, 0) {
 u8 Entity::TileAt(s16 x, s16 y) {
     return g_pWorld->TileAt(TransformX(x), TransformY(y));
 }
-HiddenActor::~HiddenActor() { }
+TileAnim::~TileAnim() { }

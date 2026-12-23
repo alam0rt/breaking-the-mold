@@ -1,0 +1,9 @@
+id: address-literal
+valid:
+  - "s32 speed = 0x80000;"
+  - "u32 sound = 0x80808846u;"
+  - "#define MEMORY_END 0x801FC000"
+invalid:
+  - "void f() { Load(0x801FC000); }"
+  - "void f() { g((void *)0x80780000); }"
+  - "#define BASE D_800A595C"

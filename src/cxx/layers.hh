@@ -7,7 +7,7 @@
 #include "drawable.hh"
 #include "screen.hh"
 
-struct TileInfo { u16 tpage, clut; u8 u, v, semi, p07; };
+struct TileInfo { u16 tpage, clut; u8 u, v, semi; };
 
 /* Large layers: only the tiles on screen exist, and are refilled on scrolling. */
 struct BigGrid : Drawable {

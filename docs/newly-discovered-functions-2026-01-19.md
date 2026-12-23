@@ -20,7 +20,7 @@ Pattern: Called when entities are destroyed. Sets entity+0x18 to debugger symbol
 | 0x8001ee74 | BigLayer_dtor | Frees multi-alloc resources |
 | 0x8001f2f0 | MidLayer_dtor | Frees type 2 resources |
 | 0x8001f700 | SmallLayer_dtor | Frees type 3 resources |
-| 0x80020010 | HiddenActor_dtor | Frees entity with child reference at +0x34 |
+| 0x80020010 | TileAnim_dtor | Frees entity with child reference at +0x34 |
 | 0x800207e4 | EntityBase_dtor_Entity | Basic destructor (FreeEntitySimple) |
 | 0x80025930 | EntityBase_dtor_World | Basic destructor variant 2 |
 | 0x80028068 | HudShade_dtor | Removes from render list, frees child at +0x1c |

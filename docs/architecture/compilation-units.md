@@ -51,7 +51,7 @@ are only handwritten assembly (`src/*.s`) and Sony's libraries (`src/libs/`).
 |---|---|---|
 | `800131FC-8001543C` | `screen.cc` | the display: buffers, video memory, palettes, primitives |
 | `8001543C-80018D54` | `drawable.cc` | things that can be drawn |
-| `80018D54-80019748` | `sprite_slots.cc` | the table of sprites in video memory |
+| `80018D54-80019748` | `resident_seqs.cc` | the table of sprites in video memory |
 | `80019748-80020848` | `entity.cc` | entities: position, animation, states |
 | `80020848-80025994` | `world.cc` | entity lists, collision, camera |
 | `80025994-80025C7C` | `pad.cc` | the control pads |
@@ -196,7 +196,7 @@ gap (supporting).
 | `0x800131F0` [R] | `gfx.c` — video/double-buffer/OT + prim pool | `Screen_Init`, `Screen_Swap`, `Screen_NewSprite..36` |
 | `0x800138F0` [N] | `vram.c` — VRAM slots, heap, CLUT slots | `Screen_TakeTexture`, `AllocateFromHeap`, `Screen_TakePalette` |
 | `0x8001543C` [N] | `sprite.c` — sprite + tilemap rendering | `SpriteContext_Draw`, `BigGrid_Draw` |
-| `0x8001889C` [g] | `layer.c` — sprite obj + layer render-slot mgmt | `ShapeList_ctor`, `SlotTable_Free`, `SlotTable_Load` |
+| `0x8001889C` [g] | `layer.c` — sprite obj + layer render-slot mgmt | `ShapeList_ctor`, `ResidentSeqs_Free`, `ResidentSeqs_Load` |
 | `0x80019748` [N] | `clut_fx.c` — menu-entity base + CLUT cycle/lerp | `EntityBase_ctor`, `AnimatedPalette_Cycle` |
 
 ### Entity kernel  (jsonnet `ENGINE/entity_system`, `0x8001A0C8–0x8002A378`)
@@ -364,3 +364,11 @@ jumptable-alignment heuristic correctly infers a missed file split at `0x2004`. 
 the warning and set up a future `player.o(.rodata)` migration, split the `clayball`
 rodata subsegment so `g_PlayerCallbackTable` (and any preceding player vtables) form a
 `player` rodata segment. Byte-match-neutral; deferred (not applied this pass).
+
+## Where the addresses are
+
+The C++ has no addresses. A function's name and address are in `symbol_addrs.txt`,
+and so are those of the files' variables, in its last part. A variable's name there
+is its name in the C++. The PC port's C still uses `D_` names for them; the
+translator (`port/cxx/translate.py`, `label_data`) and `tools/gen_port_stubs.py`
+convert. `make lint-names` fails on a new address or placeholder name.

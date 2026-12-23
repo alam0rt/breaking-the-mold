@@ -126,7 +126,6 @@ extern char Halo_dtor[];
 extern char HamsterShield_dtor[];
 extern char Hamster_dtor[];
 extern char HeadShooter_dtor[];
-extern char HiddenActor_dtor[];
 extern char Highlight_dtor[];
 extern char HoleMonkey_dtor[];
 extern char HoverRobot_dtor[];
@@ -262,6 +261,7 @@ extern char TeleporterIn_dtor[];
 extern char TeleporterOut_dtor[];
 extern char TextBox_dtor[];
 extern char ThrownBall_dtor[];
+extern char TileAnim_dtor[];
 extern char TileSet_Flush[];
 extern char TileSet_dtor[];
 extern char TimedMine_dtor[];
@@ -326,7 +326,7 @@ void *D_800103AC[8] = {
     0,
     0,
     0,
-    (void *)HiddenActor_dtor,
+    (void *)TileAnim_dtor,
     0,
     (void *)Entity_Place,
     0,

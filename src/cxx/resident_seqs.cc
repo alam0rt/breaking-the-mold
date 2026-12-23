@@ -2,24 +2,24 @@
  * Sprites kept decoded in video memory, every picture at once.
  */
 #include "screen.hh"
-#include "sprite_slots.hh"
+#include "resident_seqs.hh"
 
-SlotTable slotTable asm("D_8009AE58");
-SlotTable *spriteTable = &slotTable;
+ResidentSeqs theResidentSeqs;
+ResidentSeqs *residentSeqs = &theResidentSeqs;
 
-SlotTable::SlotTable() {
+ResidentSeqs::ResidentSeqs() {
     for (s16 i = 0; i < 20; i++) slots[i].id = 0;
 }
 
-SlotTable::~SlotTable() { FreeAll(); }
+ResidentSeqs::~ResidentSeqs() { FreeAll(); }
 
 /* Decodes every frame of a sprite into video memory. */
-void SlotTable::Load(u32 id) {
+void ResidentSeqs::Load(u32 id) {
     s16 i;
     for (i = 0; i < 20; i++) if (slots[i].id == id) return;
     for (i = 0; i < 20; i++) if (!slots[i].id) break;
     if (i < 20) {
-        Slot *s = &slots[i];
+        ResidentSeq *s = &slots[i];
         s->id = id;
         SpriteRef r(id);
         s->count = r.count;
@@ -39,7 +39,7 @@ void SlotTable::Load(u32 id) {
             LoadClut(r.palette, s->clut.x, s->clut.y);
         }
         DrawSync(0);
-        SlotFrame *p = (SlotFrame *)AllocateFromHeap(g_pBlbHeapBase, sizeof(SlotFrame), s->count, 0);
+        ResidentFrame *p = (ResidentFrame *)AllocateFromHeap(g_pBlbHeapBase, sizeof(ResidentFrame), s->count, 0);
         s->frames = p;
         s32 even = ~1;
         for (s16 n = 0; n < s->count; p++, n++) {
@@ -80,20 +80,20 @@ void SlotTable::Load(u32 id) {
     }
 }
 
-void SlotTable::LoadList(u32 *ids) {
+void ResidentSeqs::LoadList(u32 *ids) {
     while (*ids) Load(*ids++);
 }
 
-void SlotTable::Free(u8 n) {
+void ResidentSeqs::Free(u8 n) {
     if (slots[n].clutId) g_pBlbHeapBase->FreePalette(&slots[n].clut);
-    SlotFrame *p = slots[n].frames;
+    ResidentFrame *p = slots[n].frames;
     for (s16 i = 0; i < slots[n].count; i++, p++)
         if (p->owned) g_pBlbHeapBase->FreeTexture(p->vram);
     FreeFromHeap(g_pBlbHeapBase, slots[n].frames, 0, 0);
     slots[n].id = 0;
 }
 
-void SlotTable::FreeId(u32 id) {
+void ResidentSeqs::FreeId(u32 id) {
     for (s16 i = 0; i < 20; i++) {
         if (slots[i].id == id) {
             Free(i);
@@ -101,32 +101,32 @@ void SlotTable::FreeId(u32 id) {
         }
     }
 }
-void SlotTable::FreeList(u32 *ids) {
+void ResidentSeqs::FreeList(u32 *ids) {
     while (*ids) {
         FreeId(*ids);
         ids++;
     }
 }
-void SlotTable::FreeAll() {
+void ResidentSeqs::FreeAll() {
     for (s16 i = 0; i < 20; i++) if (slots[i].id) Free(i);
 }
-Slot *SlotTable::FindSlot(u32 id) { return Find(id); }
+ResidentSeq *ResidentSeqs::FindSlot(u32 id) { return Find(id); }
 
-FrameRef::FrameRef() { data = 0; }
-FrameRef::FrameRef(u32 id) { data = spriteTable->Find(id); }
-void FrameRef::Set(u32 id) { data = spriteTable->Find(id); }
-u8 FrameRef::IsSet() { return data != 0; }
-Point FrameRef::Size() { return ((Slot *)data)->size; }
-u16 FrameRef::Count() { return ((Slot *)data)->count; }
-Frame *FrameRef::FrameAt(u16 n) { return ((Slot *)data)->frames[n].frame; }
+FrameRef::FrameRef() { seq = 0; }
+FrameRef::FrameRef(u32 id) { seq = residentSeqs->Find(id); }
+void FrameRef::Set(u32 id) { seq = residentSeqs->Find(id); }
+u8 FrameRef::IsSet() { return seq != 0; }
+Point FrameRef::Size() { return seq->size; }
+u16 FrameRef::Count() { return seq->count; }
+Frame *FrameRef::FrameAt(u16 n) { return seq->frames[n].frame; }
 /* Draw a sprite with a frame that is already in video memory. */
 void FrameRef::ShowOn(SpriteContext *s, u16 n) {
-    SlotFrame *frame = &((Slot *)data)->frames[n];
+    ResidentFrame *frame = &seq->frames[n];
     u16 page = frame->tpage;
     u8 u = frame->u, v = frame->v;
     s->ownsVram = 1;
     s->tpage = (page & 0xFF9F) | (s->tpage & 0x60);
     s->texU = u;
     s->texV = v;
-    s->clutUsed = ((Slot *)data)->clutId;
+    s->clutUsed = seq->clutId;
 }

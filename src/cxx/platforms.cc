@@ -6,22 +6,22 @@
 #include "object.hh"
 #include "effects.hh"
 
-TickFn shortWalk[] asm("D_8009B7A4") = {
+TickFn shortWalk[] = {
     (TickFn)&SmallBird::Run1, (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run2,
     (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run3, (TickFn)&SmallBird::Turn,
     (TickFn)&SmallBird::WalkB
 };
-TickFn longWalk[] asm("D_8009B7DC") = {
+TickFn longWalk[] = {
     (TickFn)&SmallBird::Run1, (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run2,
     (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run1, (TickFn)&SmallBird::Turn,
     (TickFn)&SmallBird::Run1, (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run2,
     (TickFn)&SmallBird::Turn, (TickFn)&SmallBird::Run1, (TickFn)&SmallBird::Turn,
     (TickFn)&SmallBird::WalkA
 };
-u32 smallBirdSprites[] asm("D_8009B844") = {
+u32 smallBirdSprites[] = {
     SPR_SMALL_BIRD_RUN_IDLE_01, SPR_SMALL_BIRD_RUN_01, SPR_SMALL_BIRD_RUN_TURN_01, 0
 };
-u32 flyingBirdSprites[] asm("D_8009B854") = { SPR_SMALL_BIRD_FLY_01, SPR_SMALL_BIRD_FLY_TURN_01, 0 };
+u32 flyingBirdSprites[] = { SPR_SMALL_BIRD_FLY_01, SPR_SMALL_BIRD_FLY_TURN_01, 0 };
 
 SmallBird::SmallBird(SpawnDef *s) : Enemy(s, smallBirdSprites) {
     if (spawn->type == 0x34) SetState((TickFn)&SmallBird::WalkA);

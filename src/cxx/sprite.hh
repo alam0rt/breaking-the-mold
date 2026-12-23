@@ -6,7 +6,7 @@
 #include "heap.hh"
 
 /* One picture of an animation. */
-struct Frame { s32 event; u16 duration; Rect box; s16 dx, dy; Rect hit; u8 p1A[2]; u32 flags; u32 pixels;
+struct Frame { s32 event; u16 hold; Rect box; s16 dx, dy; Rect hit; u32 flags; u32 pixels;
     s16 Stride() { return (u16)(box.r + 3) & 0xFFFC; } };
 /* Unpacking: runs of clear and solid pixels, then the solid ones. */
 struct Unpacker {

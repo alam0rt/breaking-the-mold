@@ -37,6 +37,8 @@ Ghidra project still use the old names.
 | 0x80015074 | FindFreeVRAMSlotEntry | Screen_FreeSlot |
 | 0x800150C4 | GetMaxVRAMSlotSize | Screen_WidestSlot |
 | 0x80015134 | FreeAndCoalesceVRAMSlot | Screen_FreeColumns |
+| 0x80015424 | StubEmpty | DestroyStaticScreen |
+| 0x80015434 | StubVibrateOff | ConstructStaticScreen |
 | 0x8001543C | InitBasicEntityWithVtable | Drawable_ctor |
 | 0x8001546C | PrepareSpriteVRAMSlotForContext | SpriteContext_ctor_s16_s16_s16_u8 |
 | 0x80015614 | InitSpriteContextDefaults | SpriteContext_ctor_s16 |
@@ -84,13 +86,22 @@ Ghidra project still use the old names.
 | 0x80018D00 | SetSpriteTPageFromVRAMCoords | SpriteContext_SetBlend |
 | 0x80018D4C | func_80018D4C | Drawable_Draw |
 | 0x80018D54 | ClearAllLayerRenderSlots | SlotTable_ctor |
+| 0x80018D54 | SlotTable_ctor | ResidentSeqs_ctor |
 | 0x80018D94 | DestroyLayerRendererObject | SlotTable_dtor |
+| 0x80018D94 | SlotTable_dtor | ResidentSeqs_dtor |
 | 0x80018DDC | LoadSpriteFramesToVRAM | SlotTable_Load |
+| 0x80018DDC | SlotTable_Load | ResidentSeqs_Load |
 | 0x800191DC | LoadSpriteHashArrayToVRAM | SlotTable_LoadList |
+| 0x800191DC | SlotTable_LoadList | ResidentSeqs_LoadList |
 | 0x80019238 | FreeLayerRenderSlot | SlotTable_Free |
+| 0x80019238 | SlotTable_Free | ResidentSeqs_Free |
 | 0x80019364 | FreeLayerSlotByEntityPointer | SlotTable_FreeId |
+| 0x80019364 | SlotTable_FreeId | ResidentSeqs_FreeId |
 | 0x800193D4 | FreeLayerSlotsByEntityList | SlotTable_FreeList |
+| 0x800193D4 | SlotTable_FreeList | ResidentSeqs_FreeList |
 | 0x80019474 | FreeAllLayerRenderSlots | SlotTable_FreeAll |
+| 0x80019474 | SlotTable_FreeAll | ResidentSeqs_FreeAll |
+| 0x800194F4 | SlotTable_FindSlot | ResidentSeqs_FindSlot |
 | 0x8001954C | ZeroEntityField | FrameRef_ctor_Default |
 | 0x80019558 | FindLayerSlotByEntityPointer | FrameRef_ctor_u32 |
 | 0x800195B0 | FindOrderingTableSlotById | FrameRef_Set |
@@ -99,6 +110,8 @@ Ghidra project still use the old names.
 | 0x8001963C | GetSpriteFrameCount | FrameRef_Count |
 | 0x80019650 | GetSpriteFrameDataByIndex | FrameRef_FrameAt |
 | 0x80019678 | SetupSpriteFromFrame | FrameRef_ShowOn |
+| 0x800196D8 | FreeAllLayerRenderSlotsWrapper | DestroyStaticResidentSeqs |
+| 0x80019700 | ClearAllLayerRenderSlots_CrtInit | ConstructStaticResidentSeqs |
 | 0x80019748 | InitMenuEntityWithVtable | EntityBase_ctor |
 | 0x80019790 | InitMenuSpriteRenderContext | AnimatedPalette_ctor |
 | 0x80019864 | MenuEntityDestroyCallback | AnimatedPalette_dtor |
@@ -167,6 +180,7 @@ Ghidra project still use the old names.
 | 0x8001D988 | UpdateEntityRender | Entity_Place |
 | 0x8001E5B8 | UploadEntityTextureIfDirty | Entity_Flush |
 | 0x8001E6AC | FindFrameIndexByValue | Entity_FindCue |
+| 0x8001E6AC | Entity_FindCue | Entity_FindEvent |
 | 0x8001E790 | StartAnimationSequence | Entity_StartSequence |
 | 0x8001E7B8 | StepAnimationSequence | Entity_StepSequence |
 | 0x8001E928 | EntityProcessCallbackQueue | Entity_ProcessQueue |
@@ -186,8 +200,10 @@ Ghidra project still use the old names.
 | 0x8001FB0C | EntityTick_AnimationFrameAdvance | ScreenSprite_Tick |
 | 0x8001FC40 | UpdateEntityScreenPosition | ScreenSprite_Place |
 | 0x8001FCF0 | InitPlayerEntity | HiddenActor_ctor |
+| 0x8001FCF0 | HiddenActor_ctor | TileAnim_ctor |
 | 0x8001FEA8 | EntityApplyMovementCallbacks | Entity_TileAt |
 | 0x80020010 | EntityDestructor_FreeWithChildRef | HiddenActor_dtor |
+| 0x80020010 | HiddenActor_dtor | TileAnim_dtor |
 | 0x800200DC | GetObjectField20 | AnimatedPalette_Shown |
 | 0x800200DC | AnimatedPalette_Shown | ScreenSprite_Context |
 | 0x800200E8 | SetLayerReverseScrollY | SmallLayer_SetFromBottom |
@@ -371,6 +387,7 @@ Ghidra project still use the old names.
 | 0x80025B7C | InitEntityDataPointers | Pad_SetRecording |
 | 0x80025B8C | EnableDemoRecordingMode | Pad_Record |
 | 0x80025BC0 | EnableDemoPlaybackMode | Pad_Play |
+| 0x80025C04 | CRT_InitStaticData1 | ConstructStaticPads |
 | 0x80025C7C | BuildPasswordFromPlayerState | PlayerState_MakePassword |
 | 0x80025E48 | DecodePassword | PlayerState_ReadPassword |
 | 0x800260D0 | initPlayerState | PlayerState_Reset |
@@ -1608,6 +1625,7 @@ Ghidra project still use the old names.
 | 0x8007AE58 | GetMovieSectorCount | LevelData_MovieSectors |
 | 0x8007AE9C | GetCurrentModeReservedData | LevelData_StepId |
 | 0x8007AFA4 | GetCurrentLevelExtraFlag | LevelData_IsExtra |
+| 0x8007AFA4 | LevelData_IsExtra | LevelData_StageCount |
 | 0x8007AFF8 | GetCurrentTertiaryDataSize | LevelData_StageSize |
 | 0x8007B074 | LoadAssetContainer | LevelData_LoadStage |
 | 0x8007B3F0 | GetCurrentStageIndex | LevelData_Stage |

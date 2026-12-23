@@ -13,16 +13,16 @@
 #include "boss.hh"
 
 #define Abs __builtin_abs
-u32 badDogSprites[] asm("D_8009BBC8") = {
+u32 badDogSprites[] = {
     SPR_BAD_DOG_SHOT, SPR_BAD_DOG_BITE, SPR_BAD_DOG_IDLE, SPR_BAD_DOG_SHOT_2, SPR_BAD_DOG_SHOT_3,
     0
 };
-u32 phoenixSprites[] asm("D_8009BBE0") = { SPR_PROJECTILE_PHOENIX_FLY, SPR_PROJECTILE_PHOENIX_TURN, 0 };
-u32 roundBallSprites[] asm("D_8009BBEC") = {
+u32 phoenixSprites[] = { SPR_PROJECTILE_PHOENIX_FLY, SPR_PROJECTILE_PHOENIX_TURN, 0 };
+u32 roundBallSprites[] = {
     SPR_BOSS_JOEHEAD_EYEBALLS, SPR_BOSS_JOEHEAD_EYE_ROLL, SPR_BOSS_JOEHEAD_EYEBALLS_FALL, 0
 };
-u32 timedShotSprites[] asm("D_8009BBFC") = { 0x987140d0u, SPR_UNNAMED_SHOT_END, 0 };
-Point shotArc[] asm("D_8009BC08") = {
+u32 timedShotSprites[] = { 0x987140d0u, SPR_UNNAMED_SHOT_END, 0 };
+Point shotArc[] = {
     {1, 0}, {1, -6}, {2, -11}, {1, -17}, {1, -22}, {-1, -24}, {-3, -26}, {-6, -27}, {-8, -28},
     {-10, -28}, {-12, -27}, {-14, -26}, {-17, -25}, {-18, -23}, {-19, -20}, {-20, -18}, {-21, -16},
     {-21, -13}, {-21, -10}, {-20, -7}, {-20, -4}, {-19, -2}, {-18, 1}, {-17, 3}, {-16, 6},
@@ -49,7 +49,7 @@ Point shotArc[] asm("D_8009BC08") = {
     {-70, 168}, {-36, 173}, {-1, 176}, {34, 175}, {67, 170}, {97, 159}, {125, 145}, {148, 128},
     {170, 108}, {192, 73}, {208, 38}, {216, 2}
 };
-Point pathShotPoints[] asm("D_8009BF28") = {
+Point pathShotPoints[] = {
     {1, 0}, {-2, -3}, {-5, -6}, {-8, -9}, {-11, -12}, {-15, -14}, {-18, -17}, {-22, -19},
     {-25, -22}, {-29, -24}, {-32, -26}, {-36, -28}, {-40, -30}, {-43, -32}, {-47, -34}, {-51, -35},
     {-55, -37}, {-59, -38}, {-63, -40}, {-67, -41}, {-71, -42}, {-75, -43}, {-79, -44}, {-83, -45},
@@ -60,21 +60,21 @@ Point pathShotPoints[] asm("D_8009BF28") = {
     {-200, -22}, {-204, -19}, {-207, -17}, {-210, -14}, {-214, -12}, {-217, -9}, {-220, -6},
     {-223, -3}, {-226, 0}
 };
-u8 atanTable[] asm("D_8009C01C") = {
+u8 atanTable[] = {
     0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9,
     9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 16, 16,
     16, 17, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21, 21, 22, 22, 22,
     22, 22, 23, 23, 23, 23, 24, 24, 24, 24, 24, 25, 25, 25, 25, 26, 26, 26, 26, 26, 27, 27, 27, 27,
     27, 27, 28, 28, 28, 28, 28, 29, 29, 29, 29, 29, 29, 30, 30, 30, 30, 30, 31, 31, 31, 31, 31, 31
 };
-u8 quarterSine[] asm("D_8009C09C") = {
+u8 quarterSine[] = {
     0, 6, 12, 18, 25, 31, 37, 43, 49, 56, 62, 68, 74, 80, 86, 92, 97, 103, 109, 115, 120, 126, 131,
     136, 142, 147, 152, 157, 162, 167, 171, 176, 181, 185, 189, 193, 197, 201, 205, 209, 212, 216,
     219, 222, 225, 228, 231, 234, 236, 238, 241, 243, 244, 246, 248, 249, 251, 252, 253, 254, 254,
     255, 255, 255
 };
-u32 fallShotSprites[] asm("D_8009C0DC") = { SPR_SKULL_DRIVEY_RUN_PROJECTILE, SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 0 };
-u32 specialBallSprites[] asm("D_8009C0E8") = { SPR_OBJECT_BUBBLE_BOUNCE_RISE, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 0 };
+u32 fallShotSprites[] = { SPR_SKULL_DRIVEY_RUN_PROJECTILE, SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 0 };
+u32 specialBallSprites[] = { SPR_OBJECT_BUBBLE_BOUNCE_RISE, SPR_OBJECT_BUBBLE_BOUNCE_BURST, 0 };
 
 static inline s16 Sin(u8 a) {
     s16 r;

@@ -6,6 +6,9 @@
  */
 #include "types.hh"
 
+/* The length of a packet, in words, is the last byte of its tag. */
+#define setlen(p, len) (((u8 *)(p))[3] = (u8)(len))
+
 struct SonyRect { s16 x, y, w, h; };
 struct DrawEnv { SonyRect clip; s16 ofs[2]; SonyRect tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; u32 dr[16]; };
 struct DispEnv { SonyRect disp, screen; u8 isinter, isrgb24, pad[2]; };

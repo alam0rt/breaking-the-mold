@@ -37,6 +37,8 @@ import os
 import re
 import sys
 
+import cxx_symbols
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASM_DIR = os.path.join(REPO, "asm", "nonmatchings")
 SRC_DIRS = [os.path.join(REPO, "src"), os.path.join(REPO, "src", "libs")]
@@ -97,6 +99,9 @@ def parse_symbol_addrs() -> dict[str, tuple[int, int]]:
         r"(?:.*?\bsize:\s*(0x[0-9A-Fa-f]+|\d+))?"
     )
     raw: list[tuple[str, int, int | None]] = []
+    # The port's C knows the C++ files' variables by their D_ names, and
+    # port/cxx/translate.py labels them so: plain names like `end` could clash.
+    variables = cxx_symbols.variables()
     with open(SYMBOL_ADDRS, encoding="utf-8") as f:
         for line in f:
             m = line_re.match(line)
@@ -106,6 +111,8 @@ def parse_symbol_addrs() -> dict[str, tuple[int, int]]:
             addr = int(m.group(2), 16)
             if addr < 0x80000000:
                 continue
+            if name in variables:
+                name = f"D_{addr:08X}"
             sz = m.group(3)
             explicit = int(sz, 0) if sz else None
             raw.append((name, addr, explicit))

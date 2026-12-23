@@ -1,0 +1,7 @@
+id: register-pin
+language: cpp
+severity: hint
+message: "Variable forced into a register. The original had other code that the compiler put there."
+rule:
+  kind: string_literal
+  regex: '^"\$\w+"$'

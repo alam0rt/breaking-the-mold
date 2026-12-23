@@ -11,27 +11,27 @@ extern "C" {
 
 /* Where each music file starts, in sectors; and how long each song is, in steps
    of eight sectors. */
-s32 musicStarts[5] asm("D_8009B3D8") = { 0 };
-u16 songLengths[] asm("D_8009B3EC") = {
+s32 musicStarts[5] = { 0 };
+u16 songLengths[] = {
     2473, 2456, 2456, 2433, 2417, 2417, 2404, 2402,
     2397, 2397, 2331, 2324, 2324, 2317, 2317, 2310,
     2301, 2301, 2291, 2284, 2271, 2271, 2271, 2271,
     2261, 2261, 2253, 2253, 2156, 2230, 2204, 2193,
     2192, 2192, 2149, 2149, 1932, 1933, 1909, 1913
 };
-CdFile musicFiles[5] asm("D_8009B43C") = { 0 };
-CdFile archiveFile asm("D_8009B4B4") = { 0 };
-u8 filesFound asm("D_800A59E8") = 0;
-u8 playing asm("D_800A59E9") = 0;
-u8 paused asm("D_800A59EA") = 0;
-u8 errors asm("D_800A59EB") = 0;
-u8 track asm("D_800A59EC") = 0;
-s32 archiveAt asm("D_800A59F0") = 0;
-s32 at asm("D_800A59F4") = 0;
-s32 end asm("D_800A59F8") = 0;
-u8 reply[8] asm("D_800A59FC") = {0};
-u8 mode[8] asm("D_800A5A04") = {0};
-u8 filter[4] asm("D_800A5A0C") = {0};
+CdFile musicFiles[5] = { 0 };
+CdFile archiveFile = { 0 };
+u8 filesFound = 0;
+u8 playing = 0;
+u8 paused = 0;
+u8 errors = 0;
+u8 track = 0;
+s32 archiveAt = 0;
+s32 at = 0;
+s32 end = 0;
+u8 reply[8] = {0};
+u8 mode[8] = {0};
+u8 filter[4] = {0};
 #ifdef TARGET_PC
 #define replyCell reply
 #define modeCell mode

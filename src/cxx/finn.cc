@@ -10,7 +10,7 @@
 #include "effects.hh"
 
 
-u32 finnSprites[] asm("D_8009CAEC") = {
+u32 finnSprites[] = {
     SPR_KLAY_CAR_DRIVE, SPR_KLAY_CAR_CATCH, SPR_KLAY_CAR_SHOOT, SPR_KLAY_CAR_EXPLODE, 0
 };
 

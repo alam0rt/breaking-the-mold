@@ -51,7 +51,7 @@ SECTIONS
         build/asm/data/libs/libspu.rodata.o(.rodata);
         build/src/free_memory.o(.rodata);
         build/src/screen.o(.rodata);
-        build/src/sprite_slots.o(.rodata);
+        build/src/resident_seqs.o(.rodata);
         build/src/pad.o(.rodata);
         build/src/movie.o(.rodata);
         build/src/sprite_lookup.o(.rodata);
@@ -68,7 +68,7 @@ SECTIONS
         build/src/free_memory.o(.text);
         build/src/screen.o(.text);
         build/src/drawable.o(.text);
-        build/src/sprite_slots.o(.text);
+        build/src/resident_seqs.o(.text);
         build/src/entity.o(.text);
         build/src/world.o(.text);
         build/src/pad.o(.text);
@@ -109,7 +109,7 @@ SECTIONS
         build/src/drawable.o(.data);
         build/src/entity.o(.data);
         build/src/screen.o(.data);
-        build/src/sprite_slots.o(.data);
+        build/src/resident_seqs.o(.data);
         build/src/world.o(.data);
         build/src/pad.o(.data);
         build/src/hud.o(.data);
@@ -151,7 +151,7 @@ SECTIONS
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
         build/src/screen.o(.sdata);
-        build/src/sprite_slots.o(.sdata);
+        build/src/resident_seqs.o(.sdata);
         build/src/world.o(.sdata);
         build/src/pad.o(.sdata);
         build/src/hud.o(.sdata);
@@ -216,7 +216,7 @@ SECTIONS
         build/src/libs/libspu.o(.sbss);
         build/src/free_memory.o(.sbss);
         build/src/screen.o(.sbss);
-        build/src/sprite_slots.o(.sbss);
+        build/src/resident_seqs.o(.sbss);
         build/src/pad.o(.sbss);
         build/src/movie.o(.sbss);
         build/src/sprite_lookup.o(.sbss);
@@ -258,7 +258,7 @@ SECTIONS
         build/src/libs/libspu.o(.bss);
         build/src/free_memory.o(.bss);
         build/src/screen.o(.bss);
-        build/src/sprite_slots.o(.bss);
+        build/src/resident_seqs.o(.bss);
         build/src/pad.o(.bss);
         build/src/movie.o(.bss);
         build/src/sprite_lookup.o(.bss);

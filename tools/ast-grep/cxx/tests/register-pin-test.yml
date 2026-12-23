@@ -1,0 +1,5 @@
+id: register-pin
+valid:
+  - "s32 at = 0;"
+invalid:
+  - "void f() { register s32 at asm(\"$4\") = 0; }"

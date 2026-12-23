@@ -38,8 +38,8 @@ struct FrameDrift : EntityBase {
    the game can tell what was drawn at that place. */
 extern "C" void StoreImage(VramRect *r, void *p);
 struct VRAMOverlay : Drawable {
-    u8 allocated, p11; u16 tpage; u8 u, v;  /* 10, 12, 14 */
-    VramRect vram; u8 p1E[2];               /* 16 */
+    u8 allocated; u16 tpage; u8 u, v;       /* 10, 12, 14 */
+    VramRect vram;                          /* 16 */
     DrArea fullArea[2], area[2]; DrOffset noOffset[2], offset[2]; /* 20, 38, 50, 68 */
     DrMode mode[2]; Sprt sprt[2]; TilePrim1 dot[2]; /* 80, 90, B8 */
     VRAMOverlay();
@@ -130,7 +130,7 @@ struct LayerSprite : ScreenSprite {
 };
 /* A piece that rushes out of the screen towards the player. */
 struct Shrapnel : Entity {
-    u16 left, p102; s32 vx, vy; Point at; s32 nearness; /* 100, 104, 108, 10C, 110 */
+    u16 left; s32 vx, vy; Point at; s32 nearness; /* 100, 104, 108, 10C, 110 */
     void Tick();
     void Slow(s32 *v) {
         if (*v < 0) {
@@ -154,13 +154,13 @@ struct Debris : Entity {
     void Move();
 };
 /* Followed by its (cols + 1) by (rows + 1) corners. */
-struct Mesh { u8 cols, p01, rows, p03; s16 w, h; };
+struct Mesh { u8 cols, unused, rows; s16 w, h; };
 /* A sprite bent out of shape, as a mesh of quads whose corners move. */
 struct WarpedGrid : SpriteContext {
-    Point *corners; u16 frames, p42;        /* 3C, 40 */
+    Point *corners; u16 frames;             /* 3C, 40 */
     DrArea areaBack[2], area[2]; DrOffset moveBack[2], move[2]; /* 44, 5C, 74, 8C */
     DrMode mode[2]; Sprt copy[2]; TilePrim clear[2]; /* A4, B4, DC */
-    PolyFT4 *quads[2]; u8 cols, rows, count, p107; /* FC, 104 */
+    PolyFT4 *quads[2]; u8 cols, rows, count; /* FC, 104 */
     WarpedGrid(s16 z, void *mesh, u16 n);
     void Draw();
     virtual ~WarpedGrid();
@@ -174,7 +174,7 @@ struct TileSet : Placed {
 };
 /* A still copy of someone's current frame. */
 struct Afterimage : Placed {
-    Entity *owner; u32 image; u8 life, solid, frame, p83; /* 78, 7C, 80 */
+    Entity *master; u32 image; u8 life, solid, frame; /* 78, 7C, 80 */
     void Tick();
     void Flush();
     Afterimage(Entity *of);
@@ -201,7 +201,7 @@ struct Ripple : Drawable {
     void SetGrowing(u8 on) { moving = on; }
 };
 struct SmokeRing : EntityBase {
-    s32 p1C; Ripple *ring; Point at; u8 left, done; /* 20, 24, 28 */
+    s32 unused; Ripple *ring; Point at; u8 left, done; /* 20, 24, 28 */
     void Tick();
     SmokeRing(s16 px, s16 py, s16 unused, s32 scale);
     ~SmokeRing();
@@ -218,7 +218,7 @@ struct Beam : Drawable {
 };
 
 struct EnemaTrail : EntityBase {
-    s16 spin; u8 done, p1F; Beam *beam; Point at; s16 angle, left; /* 1C, 20, 24, 28 */
+    s16 spin; u8 done; Beam *beam; Point at; s16 angle, left; /* 1C, 20, 24, 28 */
     void Tick();
     EnemaTrail(s16 px, s16 py, s16 turn, s16 speed, s16 time);
     ~EnemaTrail();
@@ -227,7 +227,7 @@ struct EnemaTrail : EntityBase {
 };
 /* The ring left by a Universe Enema: it wobbles, and may keep growing. */
 struct Ring : Particle {
-    u8 grows, p109[3]; s32 size;            /* 108, 10C */
+    u8 grows; s32 size;                     /* 108, 10C */
     void Tick();
     Ring(Point pos, s32 scale, u8 grow);
 };
@@ -249,12 +249,12 @@ struct EnemaShock : Particle {
 };
 struct PathDef {
     s32 look, path; Rect area; Point at; s32 parallaxX, parallaxY; u16 z; /* 00 .. 1C */
-    s32 backPath; u8 p24[8]; Point backAt; s32 backParallaxX, backParallaxY; u32 backZ; /* 20 .. 38 */
+    s32 backPath; Rect backArea; Point backAt; s32 backParallaxX, backParallaxY; u32 backZ; /* 20 .. 38 */
     s32 shown;                              /* 3C */
 };
 /* Fades the screen out. */
 struct ScreenFade : EntityBase {
-    Shade *shade; s16 p20, level;           /* 1C, 20, 22 */
+    Shade *shade; s16 unused, level;           /* 1C, 20, 22 */
     void Tick();
     ScreenFade();
     ~ScreenFade();
