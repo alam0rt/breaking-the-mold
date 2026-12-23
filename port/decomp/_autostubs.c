@@ -4,7 +4,7 @@
  * definition overrides. Regenerate with `python3 tools/gen_port_stubs.py`.
  * ========================================================================== */
 void port_stub(const char *fn);
-/* 1153 asm-only functions */
+/* 1152 asm-only functions */
 __attribute__((weak)) void Add1970Icons(void) { port_stub("Add1970Icons"); }
 __attribute__((weak)) void AddGreenBullets(void) { port_stub("AddGreenBullets"); }
 __attribute__((weak)) void AddPhartHeads(void) { port_stub("AddPhartHeads"); }
@@ -484,7 +484,6 @@ __attribute__((weak)) void InitBadDog(void) { port_stub("InitBadDog"); }
 __attribute__((weak)) void InitBlbOverlayEntity(void) { port_stub("InitBlbOverlayEntity"); }
 __attribute__((weak)) void InitBonusClayballEntity(void) { port_stub("InitBonusClayballEntity"); }
 __attribute__((weak)) void InitBonusItemEntity(void) { port_stub("InitBonusItemEntity"); }
-__attribute__((weak)) void InitBouncableClayEntity(void) { port_stub("InitBouncableClayEntity"); }
 __attribute__((weak)) void InitBounceableClayEntity(void) { port_stub("InitBounceableClayEntity"); }
 __attribute__((weak)) void InitCLUTColorLerpEffect(void) { port_stub("InitCLUTColorLerpEffect"); }
 __attribute__((weak)) void InitCameraTrackingEntity(void) { port_stub("InitCameraTrackingEntity"); }
