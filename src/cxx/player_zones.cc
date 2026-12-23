@@ -6,6 +6,7 @@
  * @switch PlayerProcessTileCollision jtbl_800118F4
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 void SetSpawnOffsetGroup1(GameState *gs, s32 n);
@@ -82,8 +83,8 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
         if (mode == p->gameMode) break;
         SetGameMode(mode);
         p->gameMode = mode;
-        if (p->soundHandle >= 0 && p->state == (TickFn)&PlayerZones::RunFast && p->spriteId == 0x092B8480) {
-            s32 voice = PlaySoundEffect(0x00248E52, 0xA0, 0);
+        if (p->soundHandle >= 0 && p->state == (TickFn)&PlayerZones::RunFast && p->spriteId == SPR_KLAY_RUN_FAST) {
+            s32 voice = PlaySoundEffect(FX_KLAY_RUN_FAST, 0xA0, 0);
             StopSPUVoice(p->soundHandle);
             p->soundHandle = voice;
         }
@@ -94,7 +95,7 @@ extern "C" void PlayerProcessTileCollision(PlayerZones *p) {
             u8 world = zone - 50;
             if (!g_pPlayerState->worlds[world]) {
                 g_pPlayerState->worlds[world] = 1;
-                PlayEntityPositionSound(p, 0x7003474C);
+                PlayEntityPositionSound(p, FX_PICKUP_SECRET_AREA);
             }
         } else if (!p->p1AE) {
             HandleGenericTriggerZone(g_pGameState, zone, &p->savedR, &p->savedG, &p->savedB);

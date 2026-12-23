@@ -2,6 +2,7 @@
  * The ending screens: pictures appear one by one, then wait for a button.
  */
 #include "game.hh"
+#include "asset_names.hh"
 extern "C" {
 extern char D_800A603C[];
 void PlaySoundEffect(u32 id, s32 pan, s32 mode);
@@ -21,7 +22,7 @@ struct Ending : Entity {
 void Ending::Reveal() {
     if ((g_pGameState->frame & 3) == 0) {
         if (shown < count) {
-            PlaySoundEffect(0x00880C1E, 160, 0);
+            PlaySoundEffect(FX_MENU_PASSWORD, 160, 0);
             pictures[shown]->ctx->visible = 1;
             shown++;
         } else {
@@ -75,5 +76,5 @@ void Ending::Finish() {
     p144 = p146;
     StopSPUVoice(voice);
     voice = -1;
-    PlaySoundEffect(0x40023E30, 160, 0);
+    PlaySoundEffect(FX_PICKUP_PRESENT_BALL, 160, 0);
 }

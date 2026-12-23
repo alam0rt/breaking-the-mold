@@ -5,6 +5,7 @@
  * @symbol _._15MultiPartEntity  EntityDestructor_WithVRAMSlotFree
  */
 #include "game.hh"
+#include "events.hh"
 
 #include "vram_overlay.hh"
 inline VRAMOverlay::~VRAMOverlay() VRAM_OVERLAY_DTOR_BODY
@@ -46,5 +47,5 @@ extern "C" u8 CheckVRAMSlotPixelColor(VRAMOverlay *o) {
 void MultiPartEntity::Flush() {
     Entity::Flush();
     hit = overlay->HitsKeyColour();
-    if (dead) g_pGameState->Send(3, 0, this);
+    if (dead) g_pGameState->Send(EV_GAME, 0, this);
 }

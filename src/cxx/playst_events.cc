@@ -32,6 +32,8 @@
  * @symbol __6DebrisUissiiii InitDebrisParticleEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void PlayerEnterShrinkZone(Player *p);
@@ -59,17 +61,17 @@ struct PlayerHits : Player {
     s32 OnZone(u16 ev, s32 arg, Entity *from) {
         s32 result = 0;
         switch (ev) {
-        case 0x100C: PlayerEnterShrinkZone(this); break;
-        case 0x100D: PlayerExitShrinkZone(this); break;
-        case 0x1010:
+        case EV_SHRINK: PlayerEnterShrinkZone(this); break;
+        case EV_UNSHRINK: PlayerExitShrinkZone(this); break;
+        case EV_DISAPPEAR:
             if (!p178 && !levelExit) EntitySetState(this, (TickFn)&PlayerHits::LeaveLevel);
             break;
-        case 0x100F:
+        case EV_APPEAR:
             x = from->x;
             y = from->Y() + 0x20;
             EntitySetState(this, (TickFn)&PlayerHits::EnterLevel);
             break;
-        case 0x1017:
+        case EV_CAN_LEAVE:
             result = !p178 && !levelExit;
             break;
         }
@@ -89,7 +91,7 @@ struct PlayerHits : Player {
         if (plat) {
             s16 speed = velY;
             if (scaleX == 0x8000) speed = speed >> 1;
-            plat->Send(0x1005, speed, this);
+            plat->Send(EV_RIDER_OFF, speed, this);
             plat = 0;
         }
     }
@@ -109,7 +111,7 @@ struct PlayerHits : Player {
 extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     switch (ev) {
-    case 0x1000: {
+    case EV_HURT: {
         Rect theirs, mine;
         u8 harmful = arg == 1;
         u8 always = arg == 2;
@@ -118,7 +120,7 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
         if (always || (!harmful && theirs.b - mine.b >= 2)) {
             if (p->velY > 0) g_pGameState->f11A = 0x14;
             if (!always || p->velY > 0) {
-                from->Send(0x1001, 0, p);
+                from->Send(EV_STOMPED, 0, p);
                 p->Bounce();
             }
         } else {
@@ -126,10 +128,10 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
         }
         break;
     }
-    case 0x1007:
+    case EV_PUSHED:
         CheckPlayerHitByEnemy(p, from, arg);
         break;
-    case 0x100A:
+    case EV_CHECKPOINT:
         if (p->velY > 0) {
             p->Bounce();
             if (p->phartHeadTimer) {
@@ -154,19 +156,19 @@ extern "C" s32 PlayerEntityCollisionHandler(PlayerHits *p, u16 ev, s32 arg, Enti
 /* The clip has ended; go on once it has played often enough. */
 extern "C" s32 PlayerEvent_ZoneTriggerHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == 2 && (!p->loops || --p->loops == 0)) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END && (!p->loops || --p->loops == 0)) EntityProcessCallbackQueue(p);
     return result;
 }
 
 extern "C" s32 PlayerEvent_ZoneTriggerHandlerV2(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
     return result;
 }
 
 extern "C" s32 PlayerEntityEventHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == 0x1000 && arg != 2 && !p->invuln) {
+    if (ev == EV_HURT && arg != 2 && !p->invuln) {
         g_pGameState->f62 = 0;
         if (p->p140) {
             RemoveEntityFromAllLists(g_pGameState, p->p140);
@@ -180,14 +182,14 @@ extern "C" s32 PlayerEntityEventHandlerAlt(PlayerHits *p, u16 ev, s32 arg, Entit
 extern "C" s32 PlayerEntityEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     switch (ev) {
-    case 0x1006:
+    case EV_CARRIER_GONE:
         p->velY += arg;
         EntitySetState(p, (TickFn)&Player::Fall);
         break;
-    case 0x1000:
+    case EV_HURT:
         if (arg != 2) result = p->Hurt(from);
         break;
-    case 0x1007:
+    case EV_PUSHED:
         CheckPlayerHitByEnemy(p, from, arg);
         break;
     }
@@ -197,13 +199,13 @@ extern "C" s32 PlayerEntityEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *
 extern "C" s32 PlayerCallback_PhoenixHandEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     switch (ev) {
-    case 0x1006:
+    case EV_CARRIER_GONE:
         p->LeavePlatform();
         p->velY += arg;
         p->SetRender((TickFn)&PlayerHits::AirMove);
         p->SetQueued((TickFn)&Player::Fall);
         break;
-    case 1:
+    case EV_ANIM_CUE:
         if (arg == 0x2809A510) {
             Point pos;
             pos.x = p->x + 0x2A;
@@ -223,7 +225,7 @@ extern "C" s32 PlayerCallback_PhoenixHandEventHandler(PlayerHits *p, u16 ev, s32
 extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     switch (ev) {
-    case 1:
+    case EV_ANIM_CUE:
         if (arg == 0x182D840C) {
             if (p->headBody) {
                 p->headBody->ctx->visible = 0;
@@ -242,7 +244,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             if (!p->flipX) p->x = p->x + 0x3E; else p->x = p->x - 0x3E;
             p->y -= 0x11;
             g_pPlayerState->phartHeads--;
-            SetEntitySpriteId(p, 0x1D1811B3, 1);
+            SetEntitySpriteId(p, SPR_KLAY_PU_FARTHEAD_SMOKE, 1);
             p->LeavePlatform();
             p->ctx->f38 = 1;
             p->SetTint(0x20, 0x60, 0x30);
@@ -251,7 +253,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
             AddEntityToSortedRenderList(g_pGameState, p->headBody);
         }
         break;
-    case 2:
+    case EV_ANIM_END:
         EntityProcessCallbackQueue(p);
         break;
     }
@@ -261,7 +263,7 @@ extern "C" s32 PlayerCallback_PhartHeadEventHandler(PlayerHits *p, u16 ev, s32 a
 extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
     switch (ev) {
-    case 1:
+    case EV_ANIM_CUE:
         if (arg == 0x10022814) {
             Point pos;
             pos.x = p->WorldX();
@@ -270,7 +272,7 @@ extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32
             g_pPlayerState->superWillies--;
         }
         break;
-    case 2:
+    case EV_ANIM_END:
         EntityProcessCallbackQueue(p);
         break;
     }
@@ -279,7 +281,7 @@ extern "C" s32 PlayerCallback_SuperWillieEventHandler(PlayerHits *p, u16 ev, s32
 
 extern "C" s32 PlayerCallback_SuperWillieRecoverEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = p->OnZone(ev, arg, from);
-    if (ev == 0x1009) EntityProcessCallbackQueue(p);
+    if (ev == EV_GONE) EntityProcessCallbackQueue(p);
     return result;
 }
 
@@ -313,7 +315,7 @@ struct Heap {
 /* The frames of the animation carry cues: each sets off part of the effect. */
 extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s32 arg, Entity *from) {
     s32 result = PlayerEvent_ZoneTriggerHandlerV2(p, ev, arg, from);
-    if (ev == 1) {
+    if (ev == EV_ANIM_CUE) {
         switch ((u32)arg) {
         case 0x920E2062:
             p->SetTint(0, 0, 0);
@@ -390,7 +392,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 if (p->flipX) pos.x = -0x10;
                 pos.x += p->x;
                 pos.y = p->y - 0x97;
-                Particle *puff = new Particle(0x2C00E64, pos, p->flipX, p->scaleX, 2000, 0);
+                Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_BOLT, pos, p->flipX, p->scaleX, 2000, 0);
                 puff->ctx->SetBlend(1);
                 puff->SetSize(0x20000);
                 if (arg == 0x94422814) puff->rotation = p->flipX ? 0xE00 : 0x200;
@@ -419,7 +421,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
             Point pos;
             pos.x = p->x;
             pos.y = p->y;
-            Particle *puff = new Particle(0x2A10C60, pos, p->flipX, p->scaleX, 2000, 0);
+            Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_BURST, pos, p->flipX, p->scaleX, 2000, 0);
             puff->ctx->SetBlend(1);
             AddEntityToSortedRenderList(g_pGameState, puff);
             break;
@@ -429,7 +431,7 @@ extern "C" s32 PlayerCallback_UniverseEnemaEventHandler(PlayerHits *p, u16 ev, s
                 Point pos;
                 pos.x = p->x;
                 pos.y = p->y;
-                Particle *puff = new Particle(0x8814C64, pos, p->flipX, p->scaleX, 2000, 0);
+                Particle *puff = new Particle(SPR_FX_UNIVERSE_ENEMA_WIPE, pos, p->flipX, p->scaleX, 2000, 0);
                 puff->ctx->SetBlend(1);
                 AddEntityToSortedRenderList(g_pGameState, puff);
             }
@@ -454,22 +456,22 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
     s32 result = 0;
     Debris *piece;
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         if (--p->p158 == 0) g_pGameState->f146 = 1;
         break;
-    case 1:
-        if (arg == 0x146CE002) {
+    case EV_ANIM_CUE:
+        if (arg == FX_KLAY_DIE_EXPLODE) {
             g_pGameState->f11A = 29;
             for (s16 i = 0; i < 2; i++) {
-                SHED(0xBE68D0C6, );
-                SHED(0xB868D0C6, );
-                SHED(0xB468D0C6, );
+                SHED(SPR_KLAY_EXPLODE_PIECE_01, );
+                SHED(SPR_KLAY_EXPLODE_PIECE_02, );
+                SHED(SPR_KLAY_EXPLODE_PIECE_03, );
             }
-            SHED(0x3D348056, COMMA 0x8000 COMMA -0xD0000 COMMA 0x400);
+            SHED(SPR_KLAY_EXPLODE_HEAD, COMMA 0x8000 COMMA -0xD0000 COMMA 0x400);
         } else if (arg == 0x080CA433) {
-            SHED(0xBE68D0C6, );
-            SHED(0xB868D0C6, );
-            SHED(0xB468D0C6, );
+            SHED(SPR_KLAY_EXPLODE_PIECE_01, );
+            SHED(SPR_KLAY_EXPLODE_PIECE_02, );
+            SHED(SPR_KLAY_EXPLODE_PIECE_03, );
             Point pos;
             pos.x = 0;
             pos.y = 0;
@@ -481,7 +483,7 @@ extern "C" s32 PlayerCallback_DeathDebrisSpawner(PlayerHits *p, u16 ev, s32 arg,
             AddEntityToBothLists(g_pGameState, flash);
         }
         break;
-    case 0x1017:
+    case EV_CAN_LEAVE:
         result = !p->p178 && !p->levelExit;
         break;
     }

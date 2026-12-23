@@ -2,6 +2,7 @@
  * A shot that flies along a recorded path, and ends the scene when it lands.
  */
 #include "game.hh"
+#include "events.hh"
 struct PathShot : Entity {
     s16 startX, startY, time;               /* 100, 102, 104 */
     void Tick() asm("BouncingProjectileTick");
@@ -18,7 +19,7 @@ void PathShot::Tick() {
     y = startY + at.y;
     time++;
     if (time >> 1 == 60) {
-        g_pGameState->Send(3, 0, this);
-        g_pGameState->subject->Send(0x1009, 0, this);
+        g_pGameState->Send(EV_GAME, 0, this);
+        g_pGameState->subject->Send(EV_GONE, 0, this);
     }
 }

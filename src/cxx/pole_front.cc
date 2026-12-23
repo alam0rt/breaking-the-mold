@@ -2,6 +2,7 @@
  * The part of the pole drawn in front of the player: it copies them.
  */
 #include "game.hh"
+#include "asset_names.hh"
 struct PoleFront : Entity {
     Player *player;                         /* 100 */
     void Tick() asm("ClimbPoleTackOnTickCallback");
@@ -15,12 +16,12 @@ void PoleFront::Tick() {
     y = player->y;
     u32 image = spriteId;
     switch (player->spriteId) {
-    case 0x0628A800: image = 0xA628E009; break;
-    case 0x112AE088: image = 0x8139A088; break;
-    case 0x8569A090: image = 0x9629A000; break;
-    case 0x0708A4A0: image = 0xD70880A4; break;
-    case 0x052AA082: image = 0x0538A2EA; break;
-    case 0x8524A880: image = 0x2524E089; break;
+    case SPR_KLAY_CLIMB_POLE_LAND: image = SPR_KLAY_CLIMB_POLE_LAND_TACK_ON; break;
+    case SPR_KLAY_CLIMB_POLE_BLINK: image = SPR_KLAY_CLIMB_POLE_BLINK_TACK_ON; break;
+    case SPR_KLAY_CLIMB_POLE_DOWN: image = SPR_KLAY_CLIMB_POLE_DOWN_TACK_ON; break;
+    case SPR_KLAY_CLIMB_POLE_IDLE: image = SPR_KLAY_CLIMB_POLE_IDLE_TACK_ON; break;
+    case SPR_KLAY_CLIMB_POLE_UP: image = SPR_KLAY_CLIMB_POLE_UP_TACK_ON; break;
+    case SPR_KLAY_CLIMB_POLE_FALL: image = SPR_KLAY_CLIMB_POLE_FALL_TACK_ON; break;
     }
     if (image != spriteId) SetEntitySpriteId(this, image, 1);
     s32 v = player->frame;

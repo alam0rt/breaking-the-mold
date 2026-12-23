@@ -4,6 +4,7 @@
  * @symbol __7Drifterissii InitShrapnel
  */
 #include "game.hh"
+#include "events.hh"
 extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 struct Drifter : Entity { u8 p100[0x14]; Drifter(s32 scale, s16 px, s16 py, s32 vx, s32 vy); };
 struct DrifterSource : EntityBase {
@@ -20,6 +21,6 @@ void DrifterSource::Tick() {
     if (spawn && IsEntityOffScreen_EntityLoop(g_pGameState, spawn)) {
         spawn->flags &= ~1;
         spawn = 0;
-        g_pGameState->Send(3, 1, (Entity *)this);
+        g_pGameState->Send(EV_GAME, 1, (Entity *)this);
     }
 }

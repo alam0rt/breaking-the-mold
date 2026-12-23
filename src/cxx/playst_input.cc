@@ -31,6 +31,7 @@
  * @const PlayerStateInit_ClimbPoleDown D_800A5EB8
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 struct PlayerInputStates : Player {
     void ContinueShootJumping() asm("PlayerStateInit_ContinueShootJumping");
@@ -140,7 +141,7 @@ void PlayerCallback_IdleInputHandler(Player *p) {
 }
 
 void PlayerCallback_JumpInputAndCounters(Player *p) {
-    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, FX_BUTTON_BUZZER);
     if (!p->drifting && g_pPlayerState->bullets && (p->pInput->pressed & g_ShootButtonMask)) {
         if (p->isShooting) p->shotQueued = 1;
         else EntitySetState(p, (TickFn)&PlayerInputStates::ShootJumping);
@@ -176,7 +177,7 @@ void PlayerCallback_JumpInputAndCounters(Player *p) {
 }
 
 void PlayerCallback_JumpTickHandler(Player *p) {
-    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, FX_BUTTON_BUZZER);
     if (g_pPlayerState->bullets && (p->pInput->pressed & g_ShootButtonMask)) {
         if (p->isShooting) p->shotQueued = 1;
         else EntitySetState(p, (TickFn)&PlayerInputStates::ShootJumping);
@@ -213,7 +214,7 @@ void PlayerCallback_JumpTickHandler(Player *p) {
 }
 
 void PlayerCallback_ClimbPoleInputHandler(Player *p) {
-    if (PressedShoulder(p)) PlayEntityPositionSound(p, 0x64221E61);
+    if (PressedShoulder(p)) PlayEntityPositionSound(p, FX_BUTTON_BUZZER);
     if (p->pInput->pressed & g_JumpPressMask) {
         if (HasHeadroom(p)) {
             if (p->pInput->held & 0x8000) SetEntityFacingDirection(p, 1);

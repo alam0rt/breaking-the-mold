@@ -6,6 +6,8 @@
  * @const GlennYntisState_Hit2 D_800A5BB8
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" s32 PlaySoundEffect(u32 id, s32 pan, s32 loop);
 struct Glenn : Entity {
     u8 p100[0x11], swings, repeats;         /* 111 */
@@ -20,18 +22,18 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
     Rect a, b;
-    if (ev == 0x1002) {
+    if (ev == EV_SHOT) {
         pos.x = from->X();
         pos.y = from->Y();
         if (y - pos.y < 40) pos.x = pos.x + 32;
-        Particle *burst = new Particle(0x8B603980, pos, flipX, baseScaleX, 0x3D4, 0);
+        Particle *burst = new Particle(SPR_OBJECT_RICOCHET_1, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, burst);
         result = (s32)this;
     }
     if (!result) result = OnHit(ev, arg, from);
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         if (swings) {
             if (--swings == 0) SetAnimationTargetFrameIndex(this, -1);
         } else if (repeats) {
@@ -39,7 +41,7 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
             PickAttack();
         } else EntityProcessCallbackQueue(this);
         break;
-    case 1:
+    case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0x18443181:
             g_pGameState->f11A = 20;
@@ -48,9 +50,9 @@ s32 Glenn::OnEvent(u16 ev, s32 arg, Entity *from) {
         case 0x00088383:
         case 0x8448C1C2: {
             u32 trail;
-            if (arg == 0x8448C1C2) trail = 0x48F843D4;
-            else if (arg == 0x0C088092) trail = 0x08B9135C;
-            else trail = 0x08BA0250;
+            if (arg == 0x8448C1C2) trail = SPR_BOSS_YNT_ARM_HIGH;
+            else if (arg == 0x0C088092) trail = SPR_BOSS_YNT_ARM_MID;
+            else trail = SPR_BOSS_YNT_ARM_LOW;
             pos.x = x;
             pos.y = y;
             AddEntityToSortedRenderList(g_pGameState, new Particle(trail, pos, flipX, baseScaleX, 0x3C9, 0));
@@ -66,19 +68,19 @@ s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     Point pos;
     Rect a, b;
-    if (ev == 0x1002) {
+    if (ev == EV_SHOT) {
         u32 image;
         pos.x = from->X();
         pos.y = from->Y();
         if (Y() - pos.y < 40) {
             pos.x = pos.x + 32;
-            image = 0x8B603980;
+            image = SPR_OBJECT_RICOCHET_1;
         } else {
-            PlaySoundEffect(0xE0C00650, 0xA0, 0);
+            PlaySoundEffect(FX_SKULL_SCREAM_01, 0xA0, 0);
             g_pPlayerState->bossHP--;
             if (g_pPlayerState->bossHP == 0) EntitySetState(this, (TickFn)&Glenn::Dying);
             else EntitySetState(this, (TickFn)&Glenn::Reeling);
-            image = 0x98004092;
+            image = SPR_FX_EXPLODE_NORMAL;
         }
         Particle *burst = new Particle(image, pos, flipX, baseScaleX, 0x3D4, 0);
         burst->ctx->SetBlend(1);
@@ -86,7 +88,7 @@ s32 Glenn::OnOpenEvent(u16 ev, s32 arg, Entity *from) {
         result = (s32)this;
     }
     if (!result) result = OnHit(ev, arg, from);
-    if (ev == 2) {
+    if (ev == EV_ANIM_END) {
         if (swings) {
             if (--swings == 0) SetAnimationTargetFrameIndex(this, -1);
         } else EntityProcessCallbackQueue(this);

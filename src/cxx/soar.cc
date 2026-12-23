@@ -30,6 +30,8 @@
  * @const PlatformState_EnablePlayerInput       D_800A5FEC
  */
 #include "vehicle.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void SetAnimationLoopFrame(Entity *e, u32 id);
@@ -98,11 +100,11 @@ struct Soar : Entity {
     u8 IsSolidTile(u8 tile) asm("SoarIsSolidTile");
 };
 u32 soarSprites[] asm("D_8009CABC") = {
-    SPR_KLAY_DRIVEY_RUN_NORMAL, 0x1E181D10, SPR_KLAY_DRIVEY_JUMP_NORMAL, SPR_KLAY_ENTER_LEVEL,
-    SPR_KLAY_DRIVEY_RUN_START, 0x5238CD10, 0x04835000, 0
+    SPR_KLAY_DRIVEY_RUN_NORMAL, SPR_KLAY_DRIVEY_DIE, SPR_KLAY_DRIVEY_JUMP_NORMAL, SPR_KLAY_ENTER_LEVEL,
+    SPR_KLAY_DRIVEY_RUN_START, SPR_KLAY_DRIVEY_STOP, SPR_OBJECT_DRIVEY_IDLE, 0
 };
 
-SoarLaunch::SoarLaunch(s16 px, s16 py) : Entity(0xCA1B20CB, 0x7D0, px, py, 0) {
+SoarLaunch::SoarLaunch(s16 px, s16 py) : Entity(SPR_PROJECTILE_NORMAL_BALL, 0x7D0, px, py, 0) {
     SetAnimationTargetFrameIndex(this, frame);
     EntitySetRenderFlags(this, 0);
     SetTick((TickFn)&SoarLaunch::Tick);
@@ -123,7 +125,7 @@ void SoarLaunch::MoveRight() {
     if (x >= g_pGameState->levelRight - 0xA0) SetRender(0);
 }
 
-SoarDeath::SoarDeath(s16 px, s16 py) : Entity(0x1B301085, 0x3E8, px, py, 0) {
+SoarDeath::SoarDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, py, 0) {
     baseScaleX = 0xA000;
     baseScaleY = 0xA000;
     allocSize = 0x442;
@@ -141,24 +143,24 @@ void SoarDeath::Slide() {
 
 s32 SoarDeath::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         g_pGameState->f146 = 1;
         break;
-    case 1:
-        if (arg == 0x146CE002) {
+    case EV_ANIM_CUE:
+        if (arg == FX_KLAY_DIE_EXPLODE) {
             s16 px = (x << 16) / baseScaleX, py = (y << 16) / baseScaleY;
             g_pGameState->f11A = 0x1D;
             for (s16 i = 0; i < 2; i++) {
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xBE68D0C6, px, py - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xB868D0C6, px, py - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0xB468D0C6, px, py - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_01, px, py - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_02, px, py - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_03, px, py - 0x1E, baseScaleX));
             }
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x3D348056, px, y - 0x32, baseScaleX, 0x60000, -0xD0000, 0x400));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_HEAD, px, y - 0x32, baseScaleX, 0x60000, -0xD0000, 0x400));
         } else if (arg == 0x80CA433) {
             s16 px = (x << 16) / baseScaleX, py = (y << 16) / baseScaleY;
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xBE68D0C6, px, py - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xB868D0C6, px, py - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0xB468D0C6, px, py - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_01, px, py - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_02, px, py - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_PIECE_03, px, py - 0x1E, baseScaleX));
             Point pos;
             pos.x = 0;
             pos.y = 0;
@@ -195,7 +197,7 @@ Soar::Soar(Pad *pad, s16 px, s16 py) : Entity(soarSprites, 0x3E8, px, py) {
     pos.x = x;
     pos.y = y + 0x80;
     CheckZones();
-    Particle *puff = new Particle(0x4835000, pos, 0, 0x10000, 0x3D4, 0);
+    Particle *puff = new Particle(SPR_OBJECT_DRIVEY_IDLE, pos, 0, 0x10000, 0x3D4, 0);
     puff->p100 = 0x6F;
     EntitySetRenderFlags(puff, 1);
     puff->ctx->SetColour(r, g, b);
@@ -237,12 +239,12 @@ void Soar::Tick() {
 
 s32 Soar::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case 0x100F:
+    case EV_APPEAR:
         x = from->WorldX();
         y = from->WorldY() + 0x20;
         EntitySetState(this, (TickFn)&Soar::Drop);
         break;
-    case 0x1000:
+    case EV_HURT:
         EntitySetState(this, (TickFn)&Soar::Die);
         break;
     }
@@ -251,12 +253,12 @@ s32 Soar::OnEvent(u16 ev, s32 arg, Entity *from) {
 
 s32 Soar::OnEventQueue(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return result;
 }
 
 s32 Soar::OnEventDying(u16 ev, s32 arg, Entity *from) {
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return 0;
 }
 
@@ -470,14 +472,14 @@ void Soar::CheckZones() {
 }
 
 void Soar::StartRun() {
-    voice = PlayEntityPositionSound(this, 0x40F8C274);
+    voice = PlayEntityPositionSound(this, FX_KLAY_DRIVEY_RUN);
     velY = 0;
     airborne = 0;
     if (active) SetRender((TickFn)&Soar::Run);
     else SetRender((TickFn)&Soar::RunAhead);
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
-    SetEntitySpriteId(this, 0x3C389550, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_RUN_NORMAL, 1);
     EntitySetCallback(this, (TickFn)&Soar::StopSound);
 }
 
@@ -496,7 +498,7 @@ void Soar::Jump() {
     SetRender((TickFn)&Soar::Fly);
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
-    SetEntitySpriteId(this, 0x1A202D81, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
     SetAnimationLoopFrame(this, 0x1084280);
     SetAnimationSpriteCallback(this, 0x2421405);
     SetAnimationFrameIndex(this, 0);
@@ -512,7 +514,7 @@ void Soar::Fall() {
     SetRender((TickFn)&Soar::Fly);
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
-    SetEntitySpriteId(this, 0x1A202D81, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
     SetAnimationLoopFrame(this, 0x1084280);
     SetAnimationSpriteCallback(this, 0x2421405);
     SetAnimationFrameIndex(this, 0);
@@ -542,7 +544,7 @@ void Soar::Drop() {
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
     active = 0;
-    SetEntitySpriteId(this, 0x8208902, 1);
+    SetEntitySpriteId(this, SPR_KLAY_ENTER_LEVEL, 1);
     SetQueued((TickFn)&Soar::Touchdown);
 }
 
@@ -557,14 +559,14 @@ void Soar::Touchdown() {
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
     active = 0;
-    SetEntitySpriteId(this, 0x3EB98520, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_RUN_START, 1);
     SetQueued((TickFn)&Soar::StartRun);
     EntitySetCallback(this, (TickFn)&Soar::EnableInput);
 }
 
 void Soar::EnableInput() {
     active = 1;
-    SendMessageToPlayer(g_pGameState, 4, 0x100F, 0, 0);
+    SendMessageToPlayer(g_pGameState, 4, EV_APPEAR, 0, 0);
 }
 
 void Soar::Land() {
@@ -573,8 +575,8 @@ void Soar::Land() {
     SetRender((TickFn)&Soar::Run);
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
-    SetEntitySpriteId(this, 0x1A202D81, 1);
-    SetAnimationFrameCallback(this, 0x60680076);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_JUMP_NORMAL, 1);
+    SetAnimationFrameCallback(this, FX_KLAY_DRIVEY_LAND);
     SetAnimationTargetFrameIndex(this, -1);
     SetQueued((TickFn)&Soar::StartRun);
 }
@@ -584,8 +586,8 @@ void Soar::Die() {
     SetRender((TickFn)&Soar::Tumble);
     SetEvent((EventFn)&Soar::OnEventDying);
     SetTick((TickFn)&Soar::Update);
-    SetEntitySpriteId(this, 0x1E181D10, 1);
-    PlayEntityPositionSound(this, 0x40784034);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_DIE, 1);
+    PlayEntityPositionSound(this, FX_KLAY_DRIVEY_DIE);
     AddEntityToSortedRenderList(g_pGameState, new SoarDeath(x, y - 0x1E));
 }
 
@@ -601,14 +603,14 @@ void Soar::Leave() {
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
     active = 0;
-    SetEntitySpriteId(this, 0x5238CD10, 1);
+    SetEntitySpriteId(this, SPR_KLAY_DRIVEY_STOP, 1);
     SetQueued((TickFn)&Soar::FadeOut);
 }
 
 void Soar::FadeOut() {
     AddToZOrderList(g_pGameState, new FadeOverlay);
     exitTimer = 0x20;
-    SetEntitySpriteId(this, 0x4835000, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_DRIVEY_IDLE, 1);
     SetEvent((EventFn)&Soar::OnEvent);
     SetTick((TickFn)&Soar::Tick);
     SetRender(0);

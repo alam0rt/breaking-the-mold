@@ -4,6 +4,7 @@
  * @const PhoenixHandState_Turn D_800A5C80
  */
 #include "game.hh"
+#include "events.hh"
 extern "C" {
 s32 csqrt(s32 v);
 s32 catan(s32 v);
@@ -82,7 +83,7 @@ void FindNearestTargetEntity(Phoenix *e) {
             }
         }
     }
-    if (e->target && !e->target->Send(0x1008, 0, e)) e->target = 0;
+    if (e->target && !e->target->Send(EV_CLAIM, 0, e)) e->target = 0;
 }
 void HomingProjectileTick(Homing *e) {
     s32 nx = (e->x << 16) + e->xf, ny = (e->y << 16) + e->yf;

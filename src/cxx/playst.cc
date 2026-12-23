@@ -21,6 +21,8 @@
  * @symbol __4HaloP6Entity   CreateHaloEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" void PlayerCallback_RidingPlatformPhysics(Player *e) {
     u8 t0, t1, t2, t3, t4;
@@ -285,7 +287,7 @@ void PlayerCallback_VerticalCollisionCheck(Player *p) {
 void UniverseEnemaKillAllEnemies(Player *p) {
     for (ListNode *n = g_pGameState->updateList;; n = n->next) {
         if (!n) break;
-        if (n->entity->mask & 4) n->entity->Send(0x1002, 0, p);
+        if (n->entity->mask & 4) n->entity->Send(EV_SHOT, 0, p);
     }
     g_pPlayerState->universeEnemas--;
     g_pGameState->f149 = 0;
@@ -305,16 +307,16 @@ void PlayerFireProjectile(Player *p) {
     pos.x = p->x + 0x14;
     if (p->flipX) pos.x = p->x - 0x14;
     pos.y = p->y + p->shotY;
-    if (p->fireHeads) AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, 0x3D348056));
-    else AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, 0xCA1B20CB));
+    if (p->fireHeads) AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_KLAY_EXPLODE_HEAD));
+    else AddEntityToSortedRenderList(g_pGameState, new Shot(pos.x, pos.y, p->flipX, p->scaleX, SPR_PROJECTILE_NORMAL_BALL));
     g_pPlayerState->bullets--;
 }
 
 void SpawnPlayerDeathEffect(Player *p, u8 sound) {
-    if (sound) PlayEntityPositionSound(p, 0x5860C640);
+    if (sound) PlayEntityPositionSound(p, FX_KLAY_LAND);
     if ((GetLevelFlags(g_pGameState->level) >> 14) & 1) {
         Point pos; pos.x = p->x; pos.y = p->y;
-        Particle *q = new Particle(0x422A0225, pos, p->flipX, p->scaleX, 0x3D4, 0);
+        Particle *q = new Particle(SPR_FX_CLOUD_PUFF, pos, p->flipX, p->scaleX, 0x3D4, 0);
         q->ctx->SetBlend(1);
         AddEntityToSortedRenderList(g_pGameState, q);
     }
@@ -332,7 +334,7 @@ void SpawnPlayerColoredParticle(Player *p, u32 sprite) {
 void PlayerStateInit_BounceJumpAnimation(Player *p) {
     g_pGameState->f60 = 1;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerEntityCollisionHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(p, 0x1C3AA013, 1); EntitySetRenderFlags(p, 1);
+    SetEntitySpriteId(p, SPR_KLAY_JUMP_NORMAL, 1); EntitySetRenderFlags(p, 1);
     SetAnimationLoopFrame(p, 0x1084280); SetAnimationSpriteCallback(p, 0x2421405);
     EntitySetCallback(p, (TickFn)&Player::ClearBounceFlag);
 }
@@ -340,7 +342,7 @@ void PlayerStateInit_BounceJumpAnimation(Player *p) {
 void PlayerStateInit_ShootJumping(Player *p) {
     g_pGameState->f60 = 1; p->shotY = -0x27; p->isShooting = 1; p->shotQueued = 0;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerCallback_ShootJumpingEventHandler, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)&Player::PlayerCallback_FallingPhysicsMain);
-    SetEntitySpriteId(p, 0xC8099196, 1);
+    SetEntitySpriteId(p, SPR_KLAY_SHOOT_JUMPING, 1);
     p->SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
     EntitySetCallback(p, (TickFn)&Player::PlayerState_ClearBounceAndShooting);
 }
@@ -350,8 +352,8 @@ void PlayerStateInit_Jump(Player *p) {
     if (*(u16 *)p->pInput & g_JumpButtonMask) p->maxVel = 0x38000; else p->maxVel = 0x28000;
     p->landingTimer = 0; p->bounceLock = 0; p->jumpHold = 0; p->altSpeed = 0; p->velX = 0; p->cushion = 0; p->timer13C = 0;
     p->SetHandlers((TickFn)&Player::PlayerState_CooldownTick, (EventFn)&Player::PlayerBounceCallback, (TickFn)&Player::PlayerCallback_JumpInputAndCounters, (TickFn)(p->plat ? &Player::PlayerCallback_IdleOnPlatform : &Player::PlayerCallback_WalkingCollisionHandler));
-    SetEntitySpriteId(p, 0x1C3AA013, 1);
-    if (p->spriteId == 0x1C395196 || p->spriteId == 0x3838801A) SetAnimationFrameIndex(p, 1);
+    SetEntitySpriteId(p, SPR_KLAY_JUMP_NORMAL, 1);
+    if (p->spriteId == SPR_KLAY_LAND_FROM_FALL || p->spriteId == SPR_KLAY_LAND_NORMAL) SetAnimationFrameIndex(p, 1);
     p->SetQueued((TickFn)&Player::PlayerStateInit_BounceActive);
     EntitySetCallback(p, (TickFn)&Player::ClearBounceFlag);
 }
@@ -399,7 +401,7 @@ inline void MuzzleFlash(Player *p) {
     pos.x = p->x + 0x14;
     if (p->flipX) pos.x = p->x - 0x14;
     pos.y = p->y + p->shotY;
-    AddEntityToSortedRenderList(g_pGameState, new Particle(0x49289C14, pos, p->flipX, p->scaleX, 0x3D4, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_FX_SHOOT_NORMAL, pos, p->flipX, p->scaleX, 0x3D4, 0));
 }
 
 extern "C" {
@@ -409,8 +411,8 @@ void PlayerSpawnMuzzleFlash(Player *p) {
 
 s32 PlayerCallback_ShootEventHandler(Player *p, u16 ev, s32 arg, Entity *from) {
     s32 r = PlayerEntityEventHandler(p, ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(p);
-    if (ev == 1) switch ((u32)arg) {
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(p);
+    if (ev == EV_ANIM_CUE) switch ((u32)arg) {
         case 0x2809A510:
             PlayerFireProjectile(p);
             break;
@@ -429,7 +431,7 @@ s32 PlayerCallback_ShootEventHandler(Player *p, u16 ev, s32 arg, Entity *from) {
 
 void PlayerStateInit_RunStop(Player *p) {
     p->SetHandlers((TickFn)&Player::PlayerTickCallback, (EventFn)&Player::PlayerCallback_EventHandlerWithQueue, (TickFn)&Player::PlayerCallback_IdleInputHandler, (TickFn)(p->plat ? &Player::PlayerCallback_WalkingOnPlatform : &Player::PlayerCallback_HandleMovementAndCollision));
-    SetEntitySpriteId(p, 0x282B8491, 1);
+    SetEntitySpriteId(p, SPR_KLAY_RUN_STOP, 1);
     p->SetQueued((TickFn)&Player::PlayerStateInit_Idle);
 }
 }

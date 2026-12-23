@@ -8,6 +8,7 @@
  * @symbol _vt.10FadingPart D_800109D0
  */
 #include "game.hh"
+#include "events.hh"
 struct Afterimage : Placed {
     Entity *owner; u32 image; u8 life, solid, frame, p83, colour[3], p87; /* 78, 7C, 80 .. 84 */
     Afterimage(Entity *of);
@@ -25,7 +26,7 @@ FadingPart::FadingPart(Entity *of) : Afterimage(of) {
     ctx->SetBlend(1);
 }
 void FadingPart::Tick() {
-    if (life && --life == 0) g_pGameState->Send(3, 0, (Entity *)this);
+    if (life && --life == 0) g_pGameState->Send(EV_GAME, 0, (Entity *)this);
     if (colour[0]) colour[0] -= 2;
     ctx->SetColour(colour[0], colour[0], colour[0]);
 }

@@ -5,24 +5,26 @@
  * @symbol __13HamsterShieldUc InitHamsterShieldEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 void JoeHeadJoeClearChildFlag(Entity *e) {
     e->ctx->visible = 0;
-    g_pGameState->Send(3, 0, e);
+    g_pGameState->Send(EV_GAME, 0, e);
 }
 void JoeHeadJoeState_HideAndNotifyGameState(Entity *e) {
     e->ctx->visible = 0;
-    g_pGameState->Send(3, 0, e);
+    g_pGameState->Send(EV_GAME, 0, e);
 }
 void EntityTickCollisionNotify(Entity *e) {
     EntityUpdateCallback(e);
-    if (CollisionCheckWrapper(e, 2, 0x1000, 1)) g_pGameState->Send(3, 0, e);
+    if (CollisionCheckWrapper(e, 2, EV_HURT, 1)) g_pGameState->Send(EV_GAME, 0, e);
 }
 void ProjectileEntityTick(Entity *e) {
     EntityUpdateCallback(e);
-    if (IsEntityOffScreen(e)) g_pGameState->Send(3, 0, e);
-    CollisionCheckWrapper(e, 2, 0x1000, 1);
+    if (IsEntityOffScreen(e)) g_pGameState->Send(EV_GAME, 0, e);
+    CollisionCheckWrapper(e, 2, EV_HURT, 1);
 }
 }
 
@@ -41,9 +43,9 @@ struct MovingShot : Entity { s32 vx, vy; };                 /* 100, 104: 16.16 *
 extern "C" {
 void ProjectileTickWithLifetime(HamsterShield *e) {
     EntityUpdateCallback(e);
-    if (CollisionCheckWrapper(e, 4, 0x1002, 0)) e->dead = 1;
+    if (CollisionCheckWrapper(e, 4, EV_SHOT, 0)) e->dead = 1;
     if (--e->life == 0) e->dead = 1;
-    if (e->dead && !e->linger) g_pGameState->Send(3, 0, e);
+    if (e->dead && !e->linger) g_pGameState->Send(EV_GAME, 0, e);
 }
 
 void ProjectileApplyVelocity(MovingShot *e) {
@@ -52,14 +54,14 @@ void ProjectileApplyVelocity(MovingShot *e) {
     ny += e->vy;
     e->x = nx >> 16;
     e->y = ny >> 16;
-    if (EntityApplyMovementCallbacks(e, e->x, e->y)) g_pGameState->Send(3, 0, e);
+    if (EntityApplyMovementCallbacks(e, e->x, e->y)) g_pGameState->Send(EV_GAME, 0, e);
     e->xf = nx;
     e->yf = ny;
 }
 
 s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
-    if (ev == 1) switch (arg) {
+    if (ev == EV_ANIM_CUE) switch (arg) {
         case 0x24315A00:
             ChangeRenderZOrder(g_pGameState, e->ctx, 0x3E7);
             break;
@@ -74,7 +76,7 @@ s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
 /* The three shields are made one after another, on cue. */
 s32 HamsterShield::OnEventA(u16 ev, s32 arg, Entity *from) {
     s32 result = ProjectileZOrderCallback(this, ev, arg, from);
-    if (ev == 1) switch (arg) {
+    if (ev == EV_ANIM_CUE) switch (arg) {
         case 0x10022C1C:
             AddEntityToSortedRenderList(g_pGameState, new HamsterShield(0));
             break;
@@ -86,7 +88,7 @@ s32 HamsterShield::OnEventA(u16 ev, s32 arg, Entity *from) {
     }
     return result;
 }
-HamsterShield::HamsterShield(u8 n) : Entity(0xA89D0AD0, 0x3E9, 0xA0, 0x78, 0) {
+HamsterShield::HamsterShield(u8 n) : Entity(SPR_PROJECTILE_HAMSTER, 0x3E9, 0xA0, 0x78, 0) {
     allocSize = 0x64;
     dead = 0;
     linger = n;

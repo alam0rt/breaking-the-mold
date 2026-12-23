@@ -10,6 +10,7 @@
  * @symbol __6EntityUisssUc InitEntitySprite
  */
 #include "game.hh"
+#include "asset_names.hh"
 extern "C" {
 extern u32 D_8009B3A0[], D_8009B3B4[];
 u8 AllocateVRAMSlot(void *heap, VramRect *r, u8 depth, s16 w, s16 h);
@@ -38,7 +39,7 @@ struct MultiPartEntity : Entity {
     MultiPartEntity(SpawnDef *s);
     ~MultiPartEntity();
 };
-MultiPartEntity::MultiPartEntity(SpawnDef *s) : Entity(0x28CE0610, 0x2BC, s->x, s->y - 1, 0) {
+MultiPartEntity::MultiPartEntity(SpawnDef *s) : Entity(SPR_FLARE_DISC_6, 0x2BC, s->x, s->y - 1, 0) {
     ctx->SetColour(0x40, 0x40, 0x40);
     allocSize = 0x834;
     spawn = s;

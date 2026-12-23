@@ -9,6 +9,7 @@
  * @symbol __13ResultsScreenPvUc    CreateResultsScreenEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 s32 PlaySoundEffect(u32 id, s32 pan, s32 flag);
@@ -58,7 +59,7 @@ void ResultDigit::Tick() {
     Update();
 }
 
-ResultsScreen::ResultsScreen(void *pad, u8 last) : Entity(0xEC95689B, 1000, 160, 120, 0) {
+ResultsScreen::ResultsScreen(void *pad, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTONS, 1000, 160, 120, 0) {
     delay = 300;
     sound = -1;
     final = last;
@@ -100,7 +101,7 @@ ResultsScreen::ResultsScreen(void *pad, u8 last) : Entity(0xEC95689B, 1000, 160,
         BuildPasswordFromPlayerState(g_pPlayerState, code, &letterCount);
         letter = 0;
         for (u8 i = 0; i < 12; i++) {
-            letters[i] = new Entity(0xEC95689B, 2000, D_8009CB7C[i].x, D_8009CB7C[i].y, 0);
+            letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 2000, D_8009CB7C[i].x, D_8009CB7C[i].y, 0);
             letters[i]->SetXform((CoordFn)&ResultDigit::WorldX);
             letters[i]->SetYform((CoordFn)&ResultDigit::WorldY);
             AddEntityToSortedRenderList(g_pGameState, letters[i]);

@@ -11,6 +11,8 @@
  * @const EntityStopSound D_800A5B88
  */
 #include "enemy.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 void SetAnimationLoopFrame(Entity *e, u32 cue);
 void SetAnimationSpriteCallback(Entity *e, u32 cue);
@@ -31,14 +33,14 @@ void DeathSmoke::Tick() {
         Point pos;
         pos.x = x - 5;
         pos.y = y - 0x2F;
-        Particle *puff = new Particle(0xA0149114, pos, 0, 0x10000, 0x3D4, 0);
+        Particle *puff = new Particle(SPR_BOSS_WIZARD_STAR_BURST, pos, 0, 0x10000, 0x3D4, 0);
         AddEntityToSortedRenderList(g_pGameState, puff);
         puff->ctx->SetBlend(1);
     }
     EntityUpdateCallback(this);
-    if (done) g_pGameState->Send(3, 0, this);
+    if (done) g_pGameState->Send(EV_GAME, 0, this);
 }
-DeathSmoke::DeathSmoke(Point pos) : Entity(0xA0CC1CD0, 0x3D6, pos.x, pos.y, 0) {
+DeathSmoke::DeathSmoke(Point pos) : Entity(SPR_BOSS_WIZARD_SCEPTRE_2, 0x3D6, pos.x, pos.y, 0) {
     allocSize = 0x447;
     SetTick((TickFn)&DeathSmoke::Tick);
     SetEvent((EventFn)&DeathSmoke::OnEvent);
@@ -66,7 +68,7 @@ struct Staff : Entity {
     void Wait() asm("MonkeyMageLightningState_AttackWait");
     s32 CountDown(u16 ev) {
         s32 result = 0;
-        if (ev == 2 && --count == 0) EntityProcessCallbackQueue(this);
+        if (ev == EV_ANIM_END && --count == 0) EntityProcessCallbackQueue(this);
         return result;
     }
     void GoHome() {
@@ -81,27 +83,27 @@ void Staff::Light() {
     if (skull) {
         x = skull->X() + 0x10;
         y = skull->Y() + 2;
-        skull->Send(0x1008, 0, this);
+        skull->Send(EV_CLAIM, 0, this);
     }
     timer = 0x1B;
     p10C = 0;
     ctx->visible = 1;
     SetTick((TickFn)&Staff::Lit);
     SetEvent((EventFn)&Staff::OnEvent);
-    SetEntitySpriteId(this, 0xCA282402, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_LIGHT, 1);
     SetAnimationTargetFrameIndex(this, 0);
     EntitySetRenderFlags(this, 0);
     SetQueued((TickFn)&Staff::Resume);
 }
 void Staff::Resume() {
     if (skull) {
-        skull->Send(0x1016, 0, this);
+        skull->Send(EV_TAKE, 0, this);
         skull = 0;
     }
     GoHome();
     SetTick((TickFn)&Staff::ReadyTick);
     SetEvent((EventFn)&Staff::OnComplete);
-    SetEntitySpriteId(this, 0x024D704E, 1);
+    SetEntitySpriteId(this, SPR_BOSS_WIZARD_ATTACK_RESUME_01, 1);
     count = 5;
     SetQueued((TickFn)&Staff::Idle);
 }
@@ -109,7 +111,7 @@ void Staff::Hit() {
     GoHome();
     SetTick((TickFn)&Staff::ReadyTick);
     SetEvent((EventFn)&Staff::OnComplete);
-    SetEntitySpriteId(this, 0x08DE7215, 1);
+    SetEntitySpriteId(this, SPR_BOSS_WIZARD_HIT_LIGHTNING_01, 1);
     count = 4;
     SetQueued((TickFn)&Staff::Idle);
 }
@@ -125,13 +127,13 @@ void Staff::Wait() {
 s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     switch (ev) {
-    case 0x1001:
+    case EV_STOMPED:
         EntitySetState(this, (TickFn)&Staff::Hit);
         break;
-    case 0x1016:
+    case EV_TAKE:
         expired = 1;
         break;
-    case 1:
+    case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0xB0C10420:
             p10D = 0;
@@ -146,13 +148,13 @@ s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
 }
 s32 Staff::OnComplete(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return result;
 }
 s32 Staff::OnCount(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
     result = OnEvent(ev, arg, from);
-    if (ev == 2 && --count == 0) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END && --count == 0) EntityProcessCallbackQueue(this);
     return result;
 }
 struct Mage : Foe {
@@ -194,7 +196,7 @@ struct Mage : Foe {
 void Mage::Tick() {
     UpdateEntitySoundPanning(this, voice);
     EntityUpdateCallback(this);
-    if (shielded != 2) CollisionCheckWrapper(this, 2, 0x1000, shielded);
+    if (shielded != 2) CollisionCheckWrapper(this, 2, EV_HURT, shielded);
     if (hit) {
         LetGo();
         Remove();
@@ -203,13 +205,13 @@ void Mage::Tick() {
 }
 void Mage::Idle() {
     if (rand() & 2) PlayEntityPositionSound(this, D_8009BAF8[rand() % 3]);
-    if (voice == -1) voice = PlayEntityPositionSound(this, 0xC0099011);
+    if (voice == -1) voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_IDLE);
     ShowShield();
     swings = 5;
     shielded = 1;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnIdle);
-    SetEntitySpriteId(this, 0x02ED1470, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_IDLE_01, 1);
     SetQueued((TickFn)&Mage::Attack);
     EntitySetCallback(this, (TickFn)&Mage::StopVoice);
 }
@@ -218,19 +220,19 @@ void Mage::Attack() {
     shielded = 1;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
-    SetEntitySpriteId(this, 0x022E3442, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_ATTACK_01, 1);
     SetQueued((TickFn)&Mage::Idle);
 }
 void Mage::Hit() {
     Point pos;
     pos.x = x;
     pos.y = y;
-    AddEntityToSortedRenderList(g_pGameState, new Particle(0xA0CC18D0, pos, 0, 0x10000, 0x3D4, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Particle(SPR_BOSS_WIZARD_SCEPTRE, pos, 0, 0x10000, 0x3D4, 0));
     open = 0;
     shielded = 2;
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
-    SetEntitySpriteId(this, 0x60DE1050, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_HIT_01, 1);
     SetQueued((TickFn)&Mage::Recover);
 }
 void Mage::Die() {
@@ -245,12 +247,12 @@ void Mage::Die() {
     SetTick((TickFn)&Mage::Tick);
     SetEvent((EventFn)&Mage::OnComplete);
     SetRender((TickFn)&DeathSmoke::MovePath);
-    SetEntitySpriteId(this, 0x424D1840, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_DIE_01, 1);
     falls = 0;
     SetQueued((TickFn)&Mage::Gone);
 }
 void Mage::FallFront() {
-    voice = PlayEntityPositionSound(this, 0x66017821);
+    voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_FRONT);
     ChangeRenderZOrder(g_pGameState, ctx, 2000);
     SetSize(0x20000);
     SetXform((CoordFn)&Mage::PlainX);
@@ -259,7 +261,7 @@ void Mage::FallFront() {
     falls++;
     SetTick((TickFn)&Mage::Tick);
     SetEvent(0);
-    SetEntitySpriteId(this, 0x82421850, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_FALL_02, 1);
     steps = 5;
     step = 0;
     path = D_8009B8C4;
@@ -267,7 +269,7 @@ void Mage::FallFront() {
     SetQueued((TickFn)&Mage::Gone);
 }
 void Mage::FallBack() {
-    voice = PlayEntityPositionSound(this, 0x424129A1);
+    voice = PlayEntityPositionSound(this, FX_BOSS_WIZARD_FALL_BACK);
     ChangeRenderZOrder(g_pGameState, ctx, 900);
     SetSize(0x10000);
     SetXform((CoordFn)&Mage::PlainX);
@@ -276,7 +278,7 @@ void Mage::FallBack() {
     falls++;
     SetTick((TickFn)&Mage::Tick);
     SetEvent(0);
-    SetEntitySpriteId(this, 0x81421850, 1);
+    SetEntitySpriteId(this, SPR_WIZARD_FALL_01, 1);
     steps = 19;
     step = 0;
     path = D_8009B878;

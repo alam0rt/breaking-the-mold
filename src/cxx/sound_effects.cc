@@ -1,6 +1,7 @@
 /*
  * Starting a sound effect.
  */
+#include "asset_names.hh"
 typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32;
 struct Sound { u32 id, address; s16 volume; u16 flags; };
 struct Volume { s16 left, right; };
@@ -27,11 +28,11 @@ s32 PlaySoundEffect(u32 id, s16 pan, u8 force) {
     if (variant) {
         u8 which = 0xFF;
         switch (id) {
-        case 0x70D006D8: which = 0; break;
-        case 0x246166FA: which = 1; break;
-        case 0x44D4C8D8: which = 2; break;
+        case FX_KLAY_FOOTSTEP_LEFT_NORMAL: which = 0; break;
+        case FX_KLAY_FOOTSTEP_RIGHT_NORMAL: which = 1; break;
+        case FX_KLAY_FOOTSTEP_QUIET: which = 2; break;
         case 0x248E52: which = 3; break;
-        case 0x5860C640: which = 4; break;
+        case FX_KLAY_LAND: which = 4; break;
         }
         if (which != 0xFF) id = variants[variant * 5 + which];
     }

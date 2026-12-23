@@ -2,6 +2,7 @@
  * A thing in five parts, which it tells what to do.
  */
 #include "game.hh"
+#include "events.hh"
 extern "C" u8 IsEntityOffScreen_EntityLoop(GameState *gs, void *info);
 struct FivePart : Entity {
     SpawnDef *spawn; Entity *parts[5]; Drawable *extra; u8 near, hidden; /* 100, 104, 118, 11C */
@@ -18,9 +19,9 @@ struct FivePart : Entity {
 void FivePart::Tick() {
     EntityUpdateCallback(this);
     if (near) {
-        for (u8 i = 0; i < 5; i++) parts[i]->Send(0x100F, 0, this);
+        for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_APPEAR, 0, this);
     } else {
-        for (u8 i = 0; i < 5; i++) parts[i]->Send(0x1010, 0, this);
+        for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_DISAPPEAR, 0, this);
     }
     if (IsGone()) {
         if (spawn) {
@@ -30,6 +31,6 @@ void FivePart::Tick() {
         ctx->visible = 0;
         extra->visible = 0;
         hidden = 1;
-        for (u8 i = 0; i < 5; i++) parts[i]->Send(0x1009, 0, this);
+        for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_GONE, 0, this);
     }
 }

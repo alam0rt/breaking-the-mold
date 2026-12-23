@@ -1,4 +1,5 @@
 #include "game.hh"
+#include "events.hh"
 
 extern "C" void RemoveEntityFromAllLists(GameState *gs, Entity *e);
 
@@ -17,7 +18,7 @@ void ClayballResetState(Clayball *e) {
         e->indicator = 0;
     }
     if (e->target) {
-        e->target->Send(0x1006, 0, e);
+        e->target->Send(EV_CARRIER_GONE, 0, e);
         e->target = 0;
     }
     e->SetEvent((EventFn)&Clayball::OnSpawnSignal);

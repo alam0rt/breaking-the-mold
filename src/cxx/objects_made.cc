@@ -32,6 +32,8 @@
  * @const TeleporterExitState D_800A5B28
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 struct CannonShot : Entity { u8 p100[8]; CannonShot(s32 a, u8 b); };
 extern "C" {
 extern u32 D_8009B854[], D_8009B844[], D_8009B6BC[], D_8009B430[];
@@ -86,7 +88,7 @@ FlyingBird::FlyingBird(SpawnDef *s) : Critter(s, D_8009B854) {
     }
     mask = 0;
     p70 = 0;
-    voice = PlayEntityPositionSound(this, 0xC8830661);
+    voice = PlayEntityPositionSound(this, FX_BIRD_FLY_01);
     EntitySetState(this, (TickFn)&FlyingBird::Fly);
 }
 void FlyingBird::Follow() {
@@ -120,7 +122,7 @@ void SmallBird::Turn() {
     SetRender(0);
     SetTick((TickFn)&SmallBird::Tick);
     SetEvent((EventFn)&SmallBird::OnIdle);
-    SetEntitySpriteId(this, 0xE4834384, 1);
+    SetEntitySpriteId(this, SPR_SMALL_BIRD_RUN_TURN_01, 1);
     SetQueued((TickFn)&SmallBird::Idle);
 }
 
@@ -166,7 +168,7 @@ BounceClay::BounceClay(SpawnDef *s) : Entity(D_8009B6BC, 0x3CA, s->x, s->y) {
 void BounceClay::Bounce() {
     SetTick((TickFn)&BounceClay::Tick);
     SetEvent((EventFn)&BounceClay::OnEvent);
-    SetEntitySpriteId(this, 0xE7443A6F, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_BUBBLE_BOUNCE_REGENERATE, 1);
     ctx->visible = 1;
     SetQueued((TickFn)&BounceClay::Idle);
 }
@@ -227,7 +229,7 @@ void SwitchVent::Blow() {
     ctx->visible = 1;
     SetTick((TickFn)&SwitchVent::Tick);
     SetEvent((EventFn)&SwitchVent::OnEvent);
-    SetEntitySpriteId(this, 0x9B2204A0, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_FIRE_WALL, 1);
     SetAnimationLoopFrame(this, 0x01084280);
     SetAnimationSpriteCallback(this, 0x02421405);
     SetAnimationFrameIndex(this, 0);
@@ -249,11 +251,11 @@ void Cannon::Show() {
 }
 s32 Cannon::OnEvent(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         if (busy) done = 1;
         EntityProcessCallbackQueue(this);
         break;
-    case 1:
+    case EV_ANIM_CUE:
         switch ((u32)arg) {
         case 0x070E0185:
         case 0x870E0184: {
@@ -281,7 +283,7 @@ struct TextBox : Entity {
     TextBox(SpawnDef *s);
     ~TextBox();
 };
-TextBox::TextBox(SpawnDef *s) : Entity(0x80729081, 0x3DE, s->x - 30, s->y + 2, 0) {
+TextBox::TextBox(SpawnDef *s) : Entity(SPR_OBJECT_TEXT_BOX_MESSAGES, 0x3DE, s->x - 30, s->y + 2, 0) {
     allocSize = 900;
     spawn = s;
     SetTick((TickFn)&TextBox::Tick);
@@ -289,7 +291,7 @@ TextBox::TextBox(SpawnDef *s) : Entity(0x80729081, 0x3DE, s->x - 30, s->y + 2, 0
     phase = g_pGameState->frame & 3;
     if ((u32)spawn->group < 15) SetAnimationFrameIndex(this, spawn->group);
     SetAnimationActive(this, 0);
-    back = new Entity(0x88329285, 0x3DD, spawn->x - 30, spawn->y + 2, 0);
+    back = new Entity(SPR_OBJECT_TEXT_BOX, 0x3DD, spawn->x - 30, spawn->y + 2, 0);
     AddEntityToSortedRenderList(g_pGameState, back);
     shown = 0;
     p10A = 0;
@@ -319,7 +321,7 @@ Sign::Sign(u32 sprite, s16 z) : Entity(sprite, z, 160, 120, 0) {
     ctx->SetBlend(1);
 }
 s32 Sign::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == 0x1009) gone = 1;
+    if (ev == EV_GONE) gone = 1;
     return 0;
 }
 struct Deco : Entity {
@@ -355,11 +357,11 @@ struct Gate : Entity {
 };
 void Gate::Open() {
     left = 108;
-    SetEntitySpriteId(this, 0x9B0AB1C6, 1);
+    SetEntitySpriteId(this, SPR_OBJECT_LEVEL_EXIT_BALL_IDLE, 1);
     SetTick((TickFn)&Gate::Tick);
     if (sign) {
-        if (spawn->type == 0x68) SetEntitySpriteId(sign, 0x80E85EA0, 1);
-        else if (spawn->type == 0x69) SetEntitySpriteId(sign, 0xA9387D8C, 1);
+        if (spawn->type == 0x68) SetEntitySpriteId(sign, SPR_OBJECT_CURLY_BONUS_EXIT, 1);
+        else if (spawn->type == 0x69) SetEntitySpriteId(sign, SPR_OBJECT_LEVEL_EXIT_1970_TACK_ON_1, 1);
     }
 }
 

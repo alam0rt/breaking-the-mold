@@ -5,6 +5,7 @@
  * @symbol __11FadeOverlay CreateFadeOverlayEntity
  */
 #include "game.hh"
+#include "asset_names.hh"
 #define NEXT_MODE (((u8 *)g_pGameState)[0x148])
 struct TeleportOut : Entity {
     SpawnDef *spawn; Entity *rider; s32 fullSize; u8 left, flashed, faded; /* 100, 104, 108, 10C */
@@ -24,7 +25,7 @@ void TeleportOut::Tick() {
                 Point pos;
                 pos.x = x;
                 pos.y = y;
-                Particle *flash = new Particle(0x80282799, pos, flipX, fullSize, 0x3D4, 0);
+                Particle *flash = new Particle(SPR_FX_EXIT_DISAPPEAR, pos, flipX, fullSize, 0x3D4, 0);
                 flash->ctx->SetBlend(1);
                 AddEntityToSortedRenderList(g_pGameState, flash);
                 flashed = 1;

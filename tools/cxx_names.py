@@ -69,6 +69,8 @@ def main():
         if count and 'asset_names.hh' not in new:
             new = new.replace('#include "Game/asset_ids.h"\n', '')
             new = re.sub(r'^(#include [^\n]*\n)(?!#include)', r'\1#include "asset_names.hh"\n', new, count=1, flags=re.M)
+            if 'asset_names.hh' not in new:  # no #include yet: put it below the file's comment
+                new = re.sub(r'\A(/\*.*?\*/\n)?', r'\1#include "asset_names.hh"\n', new, count=1, flags=re.S)
         if new != text:
             open(path, 'w').write(new)
         print(f'{path}: {count} named' + (f', no name for {" ".join(sorted(left))}' if left else ''))

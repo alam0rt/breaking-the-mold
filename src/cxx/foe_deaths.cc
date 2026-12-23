@@ -5,6 +5,8 @@
  * @const BadDogState_Bite D_800A5CA8
  */
 #include "enemy.hh"
+#include "asset_names.hh"
+#include "events.hh"
 struct Dog : Foe {
     u8 p10C[8], left, before;               /* 114 */
     void Chase() asm("HomingMissileTrackTarget");
@@ -19,21 +21,21 @@ void Dog::Hop() {
     left -= 4;
     if (left) {
         SetEvent((EventFn)&Dog::OnHit);
-        SetEntitySpriteId(this, 0x000CC8F8, 1);
+        SetEntitySpriteId(this, SPR_BAD_DOG_IDLE, 1);
     } else {
         LetGo();
         Remove();
-        Puff(0x98004092, 5);
+        Puff(SPR_FX_EXPLODE_NORMAL, 5);
     }
 }
 void Dog::ShotTick() {
     if (before && --before == 0) EntitySetState(this, (TickFn)&Dog::Done);
     EntityUpdateCallback(this);
-    CollisionCheckWrapper(this, 2, 0x1000, 0);
+    CollisionCheckWrapper(this, 2, EV_HURT, 0);
     if (hit) {
         LetGo();
         Remove();
-        Puff(0x98004092, 20);
+        Puff(SPR_FX_EXPLODE_NORMAL, 20);
     }
 }
 struct Helper : Foe {
@@ -42,12 +44,12 @@ struct Helper : Foe {
 };
 void Helper::Tick() {
     EntityUpdateCallback(this);
-    if (harm != 2) CollisionCheckWrapper(this, 2, 0x1000, harm);
+    if (harm != 2) CollisionCheckWrapper(this, 2, EV_HURT, harm);
     if (hit) {
         LetGo();
         FreeSpawn();
         Remove();
         gone = 1;
-        Puff(0x98004092, 20);
+        Puff(SPR_FX_EXPLODE_NORMAL, 20);
     }
 }

@@ -32,6 +32,8 @@
  * @const SetupMenuIdleAnimation D_800A6050
  */
 #include "menu.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" {
 extern u32 D_8009CBDC, D_8009CBE8, D_8009CBF8[], D_8009CC08[];
@@ -74,7 +76,7 @@ struct Highlight : Entity {
 struct MenuButton : Entity {
     Highlight *highlight;                   /* 100 */
     u8 active, p105[3];                     /* 104 */
-    MenuButton(s16 x, s16 y) : Entity(0x10094096, 0x3E8, x, y, 0) { AttachCursor(); }
+    MenuButton(s16 x, s16 y) : Entity(SPR_MENU_BUTTON_NAV, 0x3E8, x, y, 0) { AttachCursor(); }
     void AttachCursor() asm("AttachCursorToButton");
     virtual void Select() asm("MenuActivateButton");            /* 20 */
     virtual void Deselect() asm("MenuDeactivateButton");        /* 28 */
@@ -97,7 +99,7 @@ void MenuButton::Select() {
     Highlight *h = highlight;
     active = 1;
     h->SetEvent((EventFn)&Highlight::OnEvent);
-    SetEntitySpriteId(h, 0x63848E59, 1);
+    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_ACTIVE, 1);
     h->SetQueued((TickFn)&Highlight::Idle);
 }
 
@@ -105,7 +107,7 @@ void MenuButton::Deselect() {
     Highlight *h = highlight;
     active = 0;
     h->SetEvent(0);
-    SetEntitySpriteId(h, 0x39900619, 1);
+    SetEntitySpriteId(h, SPR_MENU_HIGHLIGHT_IDLE, 1);
 }
 
 struct PageButton : MenuButton {
@@ -172,7 +174,7 @@ struct SkullIconButton : MenuButton {
 
 SkullIconButton::SkullIconButton(s16 x, s16 y, u8 *sel) : MenuButton(x, y) {
     selection = sel;
-    icon = new Entity(0x81100030, 0x7D0, 0xE8, 0xAC, 0);
+    icon = new Entity(SPR_MENU_SKULL_ICON, 0x7D0, 0xE8, 0xAC, 0);
     icon->ctx->SetBlend(2);
     icon->allocSize = 0x4B0;
     AddEntityToSortedRenderList(g_pGameState, icon);
@@ -209,11 +211,11 @@ struct PasswordDisplay : MenuButton {
 PasswordDisplay::PasswordDisplay(s16 x, s16 y, u8 *b, u8 *n) : MenuButton(x, y) {
     buttons = b;
     count = n;
-    cursor = new Entity(0x3099991B, 0x7D0, D_8009CB4C[*count % 12].x, D_8009CB4C[*count % 12].y, 0);
+    cursor = new Entity(SPR_OPTION_PASSWORD_CURSOR, 0x7D0, D_8009CB4C[*count % 12].x, D_8009CB4C[*count % 12].y, 0);
     cursor->ctx->visible = 0;
     AddEntityToSortedRenderList(g_pGameState, cursor);
     for (u8 i = 0; i < 12; i++) {
-        letters[i] = new Entity(0xEC95689B, 0x7D0, D_8009CB4C[i].x, D_8009CB4C[i].y, 0);
+        letters[i] = new Entity(SPR_OPTION_PASSWORD_BUTTONS, 0x7D0, D_8009CB4C[i].x, D_8009CB4C[i].y, 0);
         AddEntityToSortedRenderList(g_pGameState, letters[i]);
         if (i < *count) SetAnimationFrameIndex(letters[i], buttons[i]);
         else letters[i]->ctx->visible = 0;
@@ -238,10 +240,10 @@ void PasswordDisplay::Confirm(u8 start) {
         u8 level = DecodePassword(g_pPlayerState, buttons, *count);
         if (level) {
             SeekToLevelInSequence(g_pGameState->level, level, 1, 1);
-            PlaySoundEffect(0x42906465, 0xA0, 0);
+            PlaySoundEffect(FX_PICKUP_CURLY, 0xA0, 0);
             D_800A6045 = 99;
         } else {
-            PlaySoundEffect(0x64221E61, 0xA0, 0);
+            PlaySoundEffect(FX_BUTTON_BUZZER, 0xA0, 0);
             for (u8 i = 0; i < 12; i++) {
                 letters[i]->ctx->visible = 0;
                 *count = 0;
@@ -287,14 +289,14 @@ MenuLogo::MenuLogo() : Entity(D_8009CBF8, 0x44C, 0x9F, 0xA8) {
 }
 
 s32 MenuLogo::OnEvent(u16 ev, s32 arg, Entity *from) {
-    if (ev == 2) {
+    if (ev == EV_ANIM_END) {
         if (++step < 3) SetEntitySpriteId(this, D_8009CBF8[step], 1);
-        else g_pGameState->Send(3, 0, this);
+        else g_pGameState->Send(EV_GAME, 0, this);
     }
     return 0;
 }
 
-OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(0xB8700CA1, 0x3E8, 0, 0, 1) {
+OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLLECT_ONE, 0x3E8, 0, 0, 1) {
     D_800A6045 = 0;
     idleFrames = 0;
     ctx->visible = 0;
@@ -336,11 +338,11 @@ inline void OptionsMenu::Add(MenuButton *b) {
 static inline bool Exists(SpriteRef &s) { return s.Size().x != 0 && s.Size().y != 0; }
 
 void OptionsMenu::Title() {
-    AddEntityToSortedRenderList(g_pGameState, new Entity(0x68C01218, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(0x3080840D, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(0x3080820D, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(0x30808E0D, 0x7D0, 0xA0, 0xA8, 0));
-    AddEntityToSortedRenderList(g_pGameState, new Entity(0x38A0C119, 0x7D0, 0xA0, 0xA8, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_CLOCK_01, 0x7D0, 0xA0, 0xA8, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_01, 0x7D0, 0xA0, 0xA8, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_02, 0x7D0, 0xA0, 0xA8, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_GEAR_03, 0x7D0, 0xA0, 0xA8, 0));
+    AddEntityToSortedRenderList(g_pGameState, new Entity(SPR_OPTION_SKULL_01, 0x7D0, 0xA0, 0xA8, 0));
     AddEntityToSortedRenderList(g_pGameState, new MenuCursor(0xA0, 0xA8));
     for (u8 i = 0; i < 4; i++) Add(new PageButton(D_8009CB0C[i].x, D_8009CB0C[i].y, D_8009CB0C[i].page, 0));
     /* The logo in the middle: the first of three that this disc has. */
@@ -352,7 +354,7 @@ void OptionsMenu::Title() {
         id++;
     }
     if (*id) {
-        if (*id == 0x40B18011) {
+        if (*id == SPR_OPTION_WILLIE_01) {
             AddEntityToSortedRenderList(g_pGameState, new MenuLogo);
         } else {
             Point pos;
@@ -379,9 +381,9 @@ void OptionsMenu::Options() {
     effects = D_800A607F;
     music = D_800A6080;
     mode = D_800A607E - 1;
-    Add(new LevelSelectButton(0xE289C059, 0x29, 0x41, D_800A6048, 2, &mode, this));
-    Add(new LevelSelectButton(0xE289C059, 0x2B, 0x5E, D_8009CB24, 5, &music, this));
-    Add(new LevelSelectButton(0xE289C059, 0x29, 0x7F, D_8009CB38, 5, &effects, this));
+    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, D_800A6048, 2, &mode, this));
+    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, D_8009CB24, 5, &music, this));
+    Add(new LevelSelectButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, D_8009CB38, 5, &effects, this));
     Add(new PageButton(0x29, 0xA2, 1, 1));
     current = 3;
 }
@@ -416,7 +418,7 @@ void OptionsMenu::Input() {
             current++;
             items[current]->Select();
         }
-        PlaySoundEffect(0x646C2CC0, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 0);
     } else if (pad->pressed & 0x1000) {
         if (current == 0) {
             items[0]->Deselect();
@@ -427,7 +429,7 @@ void OptionsMenu::Input() {
             current--;
             items[current]->Select();
         }
-        PlaySoundEffect(0x646C2CC0, 0xA0, 0);
+        PlaySoundEffect(FX_MENU_TOGGLE_UP_DOWN, 0xA0, 0);
     }
     if (pad->pressed & 0x8000) {
         items[current]->Left();

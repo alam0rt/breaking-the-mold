@@ -42,6 +42,8 @@
  * @const JoeHeadJoeState_CollisionTick D_800A5CD0
  */
 #include "game.hh"
+#include "asset_names.hh"
+#include "events.hh"
 extern "C" {
 extern u32 D_8009BBC8[], D_8009BBEC[], D_8009C0E8[], D_8009C0DC[];
 extern Point D_8009BC08[];
@@ -60,7 +62,7 @@ struct Heap {
 struct Projectile : Entity {
     Projectile(u32 *sprites, s16 z, s16 px, s16 py) : Entity(sprites, z, px, py) { }
     Projectile(u32 image, s16 z, s16 px, s16 py) : Entity(image, z, px, py, 0) { }
-    void Remove() { g_pGameState->Send(3, 0, this); }
+    void Remove() { g_pGameState->Send(EV_GAME, 0, this); }
     void MovePath() asm("ApplyAnimationPositionOffsets");
     ~Projectile();
 };
@@ -112,7 +114,7 @@ FirstShot::FirstShot(s16 px, s16 py, u8 left, s32 scale) : Projectile(0x518B11B2
 void FirstShot::Tick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) Remove();
-    if (CollisionCheckWrapper(this, 2, 0x1000, 1)) Remove();
+    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove();
 }
 struct SpinShot : Projectile {
     void Move() asm("ProjectileMoveHorizontal");
@@ -120,7 +122,7 @@ struct SpinShot : Projectile {
     SpinShot(s16 px, s16 py, u8 left, s32 scale);
     ~SpinShot();
 };
-SpinShot::SpinShot(s16 px, s16 py, u8 left, s32 scale) : Projectile(0x78D909E0, 0x3CB, px, py) {
+SpinShot::SpinShot(s16 px, s16 py, u8 left, s32 scale) : Projectile(SPR_PROJECTILE_SNOWBALL_01, 0x3CB, px, py) {
     SetRender((TickFn)&SpinShot::Move);
     SetTick((TickFn)&SpinShot::Tick);
     SetEntityFacingDirection(this, left);
@@ -136,7 +138,7 @@ struct AimedShot : Projectile {
     AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn);
     ~AimedShot();
 };
-AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Projectile(0xCA1B20CB, 0x3DE, px, py) {
+AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Projectile(SPR_PROJECTILE_NORMAL_BALL, 0x3DE, px, py) {
     allocSize = 100;
     vx = speedX;
     vy = speedY;
@@ -148,14 +150,14 @@ AimedShot::AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn) : Project
 void AimedShot::Tick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) Remove();
-    if (CollisionCheckWrapper(this, 4, 0x1002, 0)) Remove();
+    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove();
 }
 struct PlainShot : Projectile { void Tick() asm("ProjectileUpdateWithCleanup"); };
 void PlainShot::Tick() {
     EntityUpdateCallback(this);
     u8 tile = EntityApplyMovementCallbacks(this, x, y);
     if (IsEntityOffScreen(this) || tile == 0x65) Remove();
-    if (CollisionCheckWrapper(this, 4, 0x1002, 0)) Remove();
+    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove();
 }
 struct SoftBall : Projectile {
     s32 vy, vx; u8 left, p109; u16 life;    /* 100 .. 10A */
@@ -164,7 +166,7 @@ struct SoftBall : Projectile {
     SoftBall(s16 px, s16 py, u8 toLeft);
     ~SoftBall();
 };
-SoftBall::SoftBall(s16 px, s16 py, u8 toLeft) : Projectile(0x815900D0, 0x3C8, px, py) {
+SoftBall::SoftBall(s16 px, s16 py, u8 toLeft) : Projectile(SPR_PROJECTILE_ROBOT, 0x3C8, px, py) {
     SetupEntityScaleCallbacks(this);
     x = px;
     y = py;
@@ -184,8 +186,8 @@ struct SpikyBall : Projectile {
     SpikyBall(s16 px, s16 py, u8 left, u8 n);
     ~SpikyBall();
 };
-SpikyBall::SpikyBall(s16 px, s16 py, u8 left, u8 n) : Projectile(0x8A1940E1, 0x3CA, px, py) {
-    voice = PlayEntityPositionSound(this, 0xD0CC5442);
+SpikyBall::SpikyBall(s16 px, s16 py, u8 left, u8 n) : Projectile(SPR_PROJECTILE_FIRE_SHOT_1, 0x3CA, px, py) {
+    voice = PlayEntityPositionSound(this, FX_AMBIENT_TORCH);
     ctx->SetBlend(1);
     bounces = n;
     allocSize = 0x38E;
@@ -197,7 +199,7 @@ void SpikyBall::Tick() {
     UpdateEntitySoundPanning(this, voice);
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) Remove();
-    if (CollisionCheckWrapper(this, 2, 0x1000, 1)) Remove();
+    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove();
 }
 struct SlideShot : Projectile {
     s16 homeX, homeY, step;                 /* 100 .. 104 */
@@ -206,12 +208,12 @@ struct SlideShot : Projectile {
     SlideShot(s16 px, s16 py, u8 left);
     ~SlideShot();
 };
-SlideShot::SlideShot(s16 px, s16 py, u8 left) : Projectile(0x09993072, 0x3CA, px, py) {
+SlideShot::SlideShot(s16 px, s16 py, u8 left) : Projectile(SPR_BOSS_MEGA_PROJECTILE, 0x3CA, px, py) {
     allocSize = 0x38E;
     SetTick((TickFn)&SlideShot::Tick);
     SetRender((TickFn)&SlideShot::Move);
     SetEntityFacingDirection(this, !left);
-    SetEntitySpriteId(this, 0x09993072, 1);
+    SetEntitySpriteId(this, SPR_BOSS_MEGA_PROJECTILE, 1);
     homeX = x;
     homeY = y;
     step = 0;
@@ -227,7 +229,7 @@ struct WillieShot : Projectile {
     WillieShot(s16 px, s16 py, u8 left);
     ~WillieShot();
 };
-WillieShot::WillieShot(s16 px, s16 py, u8 left) : Projectile(0xB01C25F0, 9000, px, py) {
+WillieShot::WillieShot(s16 px, s16 py, u8 left) : Projectile(SPR_PROJECTILE_SUPER_WILLIE, 9000, px, py) {
     SetEntityFacingDirection(this, left);
     SetRender((TickFn)&WillieShot::Move);
     SetTick((TickFn)&WillieShot::Tick);
@@ -256,14 +258,14 @@ void WillieShot::Tick() {
     by0 = (box.t * baseScaleY) >> 16;
     bx1 = (box.r * baseScaleX) >> 16;
     by1 = (box.b * baseScaleY) >> 16;
-    Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, 0x1016, 0);
+    Entity *hit = (Entity *)CollisionCheckWrapper(this, 0x20, EV_TAKE, 0);
     if (hit && RemoveCheckpointEntityById(g_pGameState, hit)) AddToZOrderList(g_pGameState, hit);
     if (!(g_pGameState->frame & 3) && spriteId && HEAP->HasRoom()) AddEntityToSortedRenderList(g_pGameState, (Entity *)new DeathTrail(this));
 }
 void WillieShot::WaitTick() {
     EntityUpdateCallback(this);
     if (--wait == 0) {
-        g_pGameState->subject->Send(0x1009, 0, this);
+        g_pGameState->subject->Send(EV_GONE, 0, this);
         Remove();
     }
 }
@@ -289,8 +291,8 @@ RoundBall::RoundBall(s16 px, s16 py, u8 left) : Projectile(D_8009BBEC, 0x3CA, px
     voice = -1;
 }
 void RoundBall::Roll() {
-    voice = PlayEntityPositionSound(this, 0x70A09CE1);
-    SetEntitySpriteId(this, 0x0239CB33, 1);
+    voice = PlayEntityPositionSound(this, FX_BOSS_HEAD_EYE_ROLL);
+    SetEntitySpriteId(this, SPR_BOSS_JOEHEAD_EYE_ROLL, 1);
     SetEvent((EventFn)&RoundBall::OnNothing);
     SetTick((TickFn)&RoundBall::RollTick);
     SetQueued((TickFn)&RoundBall::Burst);
@@ -300,7 +302,7 @@ void RoundBall::RollTick() {
     UpdateEntitySoundPanning(this, voice);
     if (EntityApplyMovementCallbacks(this, x, y + 8) != 0x65) EntitySetState(this, (TickFn)&RoundBall::Burst);
     EntityUpdateCallback(this);
-    if (CollisionCheckWrapper(this, 2, 0x1000, 1)) EntitySetState(this, (TickFn)&RoundBall::Hide);
+    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) EntitySetState(this, (TickFn)&RoundBall::Hide);
 }
 struct SplitBall : Projectile {
     s32 vy; u8 damage;                      /* 100, 104 */
@@ -320,7 +322,7 @@ SplitBall::SplitBall(u32 image, s16 px, s16 py, u8 small) : Projectile(image, 0x
 void SplitBall::Tick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) Remove();
-    if (CollisionCheckWrapper(this, 2, 0x1000, damage)) Remove();
+    if (CollisionCheckWrapper(this, 2, EV_HURT, damage)) Remove();
 }
 struct SpecialBall : Projectile {
     void Start() asm("JoeHeadJoeState_CollisionTick");
@@ -364,14 +366,14 @@ void FallShot::Move() {
     if (IsSolid(tile)) {
         y = (y & 0xFFF0) - (GetSlopeHeightAtSubpixel(g_pGameState, tile, x) - 15);
         SetRender(0);
-        PlayEntityPositionSound(this, 0x34014841);
-        SetEntitySpriteId(this, 0x069580A0, 1);
+        PlayEntityPositionSound(this, FX_SKULL_BOMBER_STICK);
+        SetEntitySpriteId(this, SPR_SKULL_DRIVEY_RUN_PROJECTILE_2, 1);
     }
 }
 void FallShot::Tick() {
     EntityUpdateCallback(this);
     if (IsEntityOffScreen(this)) Remove();
-    if (CollisionCheckWrapper(this, 2, 0x1000, 1)) Remove();
+    if (CollisionCheckWrapper(this, 2, EV_HURT, 1)) Remove();
 }
 struct FallingDrop : Projectile {
     s32 vy;                                 /* 100 */
@@ -380,7 +382,7 @@ struct FallingDrop : Projectile {
     FallingDrop(s16 px, s16 py);
     ~FallingDrop();
 };
-FallingDrop::FallingDrop(s16 px, s16 py) : Projectile(0x0C34AA22, 0x3CC, px, py) {
+FallingDrop::FallingDrop(s16 px, s16 py) : Projectile(SPR_BOSS_KLOGG_DROP_GOOD, 0x3CC, px, py) {
     allocSize = 0x44C;
     vy = -0x80000;
     SetRender((TickFn)&FallingDrop::Move);
@@ -392,5 +394,5 @@ void FallingDrop::Tick() {
         SendMessageToPlayer(g_pGameState, 4, 0x1019, 0, this);
         Remove();
     }
-    if (CollisionCheckWrapper(this, 4, 0x1002, 0)) Remove();
+    if (CollisionCheckWrapper(this, 4, EV_SHOT, 0)) Remove();
 }

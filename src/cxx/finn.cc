@@ -16,6 +16,8 @@
  * @const FinnSetInitState     D_800A6034
  */
 #include "vehicle.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 extern "C" void SendMessageToPlayer(GameState *gs, s32 a, s32 ev, s32 arg, Entity *from);
 extern "C" void CalculateEntityScreenBounds(Entity *e);
@@ -44,11 +46,11 @@ struct Finn : Entity {
 
 };
 u32 finnSprites[] asm("D_8009CAEC") = {
-    SPR_KLAY_CAR_DRIVE, 0x1B280858, 0x5A088840, 0x0AA18900, 0
+    SPR_KLAY_CAR_DRIVE, SPR_KLAY_CAR_CATCH, SPR_KLAY_CAR_SHOOT, SPR_KLAY_CAR_EXPLODE, 0
 };
 
 Finn::Finn(Pad *pad, s16 px, s16 py) : Entity(finnSprites, 0x3E8, px, py) {
-    driver = new Entity(0x3DA80D13, 0x3E9, px, py, 0);
+    driver = new Entity(SPR_KLAY_CAR_DRIVE_TACK_ON, 0x3E9, px, py, 0);
     driver->ctx->visible = 0;
     AddEntityToSortedRenderList(g_pGameState, driver);
     allocSize = 0x3E8;
@@ -57,7 +59,7 @@ Finn::Finn(Pad *pad, s16 px, s16 py) : Entity(finnSprites, 0x3E8, px, py) {
     hurt = 0;
     SetTick((TickFn)&Finn::Tick);
     SetRender((TickFn)&Finn::Move);
-    voice = PlayEntityPositionSound(this, 0xCC6C8070);
+    voice = PlayEntityPositionSound(this, FX_KLAY_CAR_DRIVE);
     EntitySetState(this, (TickFn)&Finn::Drive);
 }
 
@@ -76,7 +78,7 @@ void Finn::Tick() {
 /* Arg 1 kills outright; anything else hurts only when it comes from above. */
 s32 Finn::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
-    if (ev == 0x1000) {
+    if (ev == EV_HURT) {
         if (arg == 1) {
             EntitySetState(this, (TickFn)&Finn::Die);
             result = 1;
@@ -95,13 +97,13 @@ s32 Finn::OnEvent(u16 ev, s32 arg, Entity *from) {
 
 s32 Finn::OnEventHurt(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEvent(ev, arg, from);
-    if (ev == 2) EntityProcessCallbackQueue(this);
+    if (ev == EV_ANIM_END) EntityProcessCallbackQueue(this);
     return result;
 }
 
 s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
     s32 result = OnEventHurt(ev, arg, from);
-    if (ev == 1 && arg == 0x2809A510 && hurt) {
+    if (ev == EV_ANIM_CUE && arg == 0x2809A510 && hurt) {
         AddEntityToSortedRenderList(g_pGameState, new FallingDrop(x, y - 0x30));
         hurt = 0;
     }
@@ -110,22 +112,22 @@ s32 Finn::OnEventJump(u16 ev, s32 arg, Entity *from) {
 
 s32 Finn::OnEventDying(u16 ev, s32 arg, Entity *from) {
     switch (ev) {
-    case 2:
+    case EV_ANIM_END:
         EntityProcessCallbackQueue(this);
         break;
-    case 1:
-        if (arg == 0x146CE002) {
+    case EV_ANIM_CUE:
+        if (arg == FX_KLAY_DIE_EXPLODE) {
             g_pGameState->f11A = 0x1D;
             for (s16 i = 0; i < 2; i++) {
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E811804, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E809804, x, y - 0x1E, baseScaleX));
-                AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E839804, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+                AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             }
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x3D348056, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_EXPLODE_HEAD, x, y - 0x32, baseScaleX, 0x8000, -0xD0000, 0x400));
         } else if (arg == 0x80CA433) {
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E811804, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E809804, x, y - 0x1E, baseScaleX));
-            AddEntityToSortedRenderList(g_pGameState, new Debris(0x2E839804, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_01, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_02, x, y - 0x1E, baseScaleX));
+            AddEntityToSortedRenderList(g_pGameState, new Debris(SPR_KLAY_CAR_EXPLODE_PIECE_03, x, y - 0x1E, baseScaleX));
             Point pos;
             pos.x = 0;
             pos.y = 0;
@@ -172,24 +174,24 @@ void Finn::Steer() {
 
 void Finn::Drive() {
     SetEvent((EventFn)&Finn::OnEvent);
-    SetEntitySpriteId(this, 0x1B280C33, 1);
+    SetEntitySpriteId(this, SPR_KLAY_CAR_DRIVE, 1);
     if (hurt) {
         driver->ctx->visible = 1;
-        SetEntitySpriteId(driver, 0x3DA80D13, 1);
+        SetEntitySpriteId(driver, SPR_KLAY_CAR_DRIVE_TACK_ON, 1);
     }
 }
 
 void Finn::Hurt() {
     hurt = 1;
     SetEvent((EventFn)&Finn::OnEventHurt);
-    SetEntitySpriteId(this, 0x1B280858, 1);
+    SetEntitySpriteId(this, SPR_KLAY_CAR_CATCH, 1);
     SetQueued((TickFn)&Finn::Drive);
 }
 
 void Finn::Jump() {
     driver->ctx->visible = 0;
     SetEvent((EventFn)&Finn::OnEventJump);
-    SetEntitySpriteId(this, 0x5A088840, 1);
+    SetEntitySpriteId(this, SPR_KLAY_CAR_SHOOT, 1);
     SetQueued((TickFn)&Finn::Drive);
 }
 
@@ -199,7 +201,7 @@ void Finn::Die() {
     SetRender(0);
     SetEvent((EventFn)&Finn::OnEventDying);
     SetTick((TickFn)&Finn::Update);
-    SetEntitySpriteId(this, 0x0AA18900, 1);
+    SetEntitySpriteId(this, SPR_KLAY_CAR_EXPLODE, 1);
     SetQueued((TickFn)&Finn::EndLevel);
 }
 

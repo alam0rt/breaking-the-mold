@@ -15,6 +15,8 @@
  * @switch InitializeAndLoadLevel jtbl_80012140
  */
 #include "menu.hh"
+#include "asset_names.hh"
+#include "events.hh"
 
 /* The parts of the main block used here. */
 struct Heap { s16 w, h; u8 p04[0x19], r0, g0, b0; u8 p20[0x503D], r1, g1, b1; u8 p5060[0xA08A - 0x5060]; u16 fA08A; u8 pA08C[0xA64C - 0xA08C]; u16 fA64C, fA64E;
@@ -346,7 +348,7 @@ extern "C" u8 SetupAndStartLevel(GameState *gs, u8 stage) {
         srand(1);
         InitEntityDataPointers(gs->pad, GetDemoDataPtr(gs->level));
         EnableDemoPlaybackMode(gs->pad, 1);
-        Entity *sign = new Entity(0x28C080DF, 30000, 160, 32, 0);
+        Entity *sign = new Entity(SPR_OPTION_DEMO_TEXT, 30000, 160, 32, 0);
         sign->SetXform((CoordFn)&ScreenPicture::WorldX);
         sign->SetYform((CoordFn)&ScreenPicture::WorldY);
         sign->ctx->SetBlend(1);
@@ -453,7 +455,7 @@ extern "C" void SpawnPlayerAndEntities(GameState *gs) {
     }
     gs->hud = (Entity *)new Hud(gs->pad);
     AddToZOrderList(gs, gs->hud);
-    if (GetCurrentLevelAssetIndex(gs->level)) gs->hud->Send(0x1013, 2, 0);
+    if (GetCurrentLevelAssetIndex(gs->level)) gs->hud->Send(EV_COUNTER, 2, 0);
 }
 
 static inline void BackToTitle(GameState *gs) {

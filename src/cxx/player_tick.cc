@@ -8,6 +8,7 @@
  * @const PlayerState_DeathStart D_800A5D98
  */
 #include "game.hh"
+#include "asset_names.hh"
 
 extern "C" {
 extern u16 g_GameFlags;
@@ -41,7 +42,7 @@ static inline s16 Clamp(s16 v) {
 }
 
 extern "C" void PlayerTickCallback(PlayerTick *p) {
-    if ((g_GameFlags & 1) && p->spriteId != 0x1E28E0D4) EntitySetState(p, (TickFn)&PlayerTick::DebugCamera);
+    if ((g_GameFlags & 1) && p->spriteId != SPR_KLAY_DIE_FALL) EntitySetState(p, (TickFn)&PlayerTick::DebugCamera);
     if (p->input) (p->*(p->input))();
     p->Update();
     if (p->p1B0) {
@@ -56,7 +57,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         PlayerProcessTileCollision(p);
         if (p->invuln) p->invuln--;
         if (p->phartHeadTimer && --p->phartHeadTimer == 0) {
-            PlayEntityPositionSound(p, 0x40E28045);
+            PlayEntityPositionSound(p, FX_KLAY_BOINK);
             p->ctx->f37 = 0;
             p->ctx->f38 = 0;
             p->pF8 = 1;
@@ -74,7 +75,7 @@ extern "C" void PlayerTickCallback(PlayerTick *p) {
         if (!p->Ring()) {
             if (g_pPlayerState->powerups & 1) {
                 p->Ring() = new PlayerHalo(p);
-                PlayEntityPositionSound(p, 0xE0880448);
+                PlayEntityPositionSound(p, FX_PICKUP_SHIELD);
                 p->Ring()->icon->p1E0 = 32;
                 AddToZOrderList(g_pGameState, p->Ring());
                 AddToXPositionList(g_pGameState, p->Ring()->icon);

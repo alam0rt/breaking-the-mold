@@ -8,6 +8,7 @@
  * @const ClayballIndicatorState_Wait D_800A5CE8
  */
 #include "game.hh"
+#include "asset_names.hh"
 struct WaySign : Entity {
     SpawnDef *spawn; u8 p104[0x20];         /* 100 */
     void Setup(u16 way, u8 a, u8 b) asm("GenericSpriteEntityInitCallback");
@@ -49,7 +50,7 @@ ClockPlatform::ClockPlatform(SpawnDef *s, u32 image, u8 a) : WaySign(s, image, a
         at.x = 0x12;
         at.y = 0x15;
     }
-    hand = new Entity(0x82886816, 0x3C5, x + at.x, y + at.y, 0);
+    hand = new Entity(SPR_SHUTTLE_CLOCK_HAND, 0x3C5, x + at.x, y + at.y, 0);
     hand->allocSize = 0x38E;
     SetAnimationTargetFrameIndex(hand, 0);
     SetAnimationFrameIndex(hand, 0);
