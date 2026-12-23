@@ -226,7 +226,7 @@ s32 HandleGenericTriggerZone(s32 unused, u8 zoneId, u8 *outR, u8 *outG,
  * is 0 and type-0x20 entities whose +0x70 == 1; then walks the entity spawn
  * list (+0x28) dropping types 0x39/0x3A, 0x3B, and 0x1C/0x1D so they don't
  * re-spawn after the player dies. */
-INCLUDE_ASM("asm/nonmatchings/lvlload", CleanupRespawnEntities);
+INCLUDE_ASM("build/cxx", CleanupRespawnEntities); /* src/cxx/level_lists.cc */
 
 /* .data island 0x8009D9C0..0x8009D9FC (60B, lvlload tables) migrated from asm; grouped u8[] + .set aliases. */
 /* group island: 0-byte pad at 0x8009D9C0, 3 aliased symbol(s); anchor D_8009D9C0 (60B). */

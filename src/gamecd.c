@@ -22,7 +22,7 @@ u8 CD_CURRENT_TRACK asm("D_800A59EC");
 s32 BLB_BASE_SECTOR asm("D_800A59F0");
 s32 CD_CURRENT_TRACK_START_SECTOR asm("D_800A59F4");
 
-INCLUDE_ASM("asm/nonmatchings/gamecd", LoadGameAssetLocations);
+INCLUDE_ASM("build/cxx", LoadGameAssetLocations); /* src/cxx/cd_music.cc */
 
 void func_80038B98(void) {
 }
@@ -55,7 +55,7 @@ s32 CdSetModeAndSeek(void) {
     return CdControl(0x1B, &CD_TRACK_LOCATION_TABLE[track * 24], NULL) == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gamecd", PlayCDAudioTrack);
+INCLUDE_ASM("build/cxx", PlayCDAudioTrack); /* src/cxx/cd_music.cc */
 
 s32 StopCDAudio(void) {
     if (CD_AUDIO_ENABLED == 0) return 0;
@@ -78,9 +78,9 @@ s32 ResumeCDAudio(void) {
     CD_AUDIO_PAUSED = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gamecd", ProcessCDStreamState);
+INCLUDE_ASM("build/cxx", ProcessCDStreamState); /* src/cxx/cd_music.cc */
 
-INCLUDE_ASM("asm/nonmatchings/gamecd", CdSeekWithRetry);
+INCLUDE_ASM("build/cxx", CdSeekWithRetry); /* src/cxx/cd_music.cc */
 
 extern s32 CdControlB(s32 cmd, u8 *param, u8 *result);
 

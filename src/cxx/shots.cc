@@ -58,6 +58,7 @@ void ProjectileApplyVelocity(MovingShot *e) {
 }
 
 s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
+    s32 result = 0;
     if (ev == 1) switch (arg) {
         case 0x24315A00:
             ChangeRenderZOrder(g_pGameState, e->ctx, 0x3E7);
@@ -66,10 +67,25 @@ s32 ProjectileZOrderCallback(Entity *e, u16 ev, s32 arg, Entity *from) {
             ChangeRenderZOrder(g_pGameState, e->ctx, 0x3E9);
             break;
     }
-    return 0;
+    return result;
 }
 }
 
+/* The three shields are made one after another, on cue. */
+s32 HamsterShield::OnEventA(u16 ev, s32 arg, Entity *from) {
+    s32 result = ProjectileZOrderCallback(this, ev, arg, from);
+    if (ev == 1) switch (arg) {
+        case 0x10022C1C:
+            AddEntityToSortedRenderList(g_pGameState, new HamsterShield(0));
+            break;
+        case 0x1002201C:
+            AddEntityToSortedRenderList(g_pGameState, new HamsterShield(0));
+            SetEvent((EventFn)&HamsterShield::OnEventB);
+            linger = 0;
+            break;
+    }
+    return result;
+}
 HamsterShield::HamsterShield(u8 n) : Entity(0xA89D0AD0, 0x3E9, 0xA0, 0x78, 0) {
     allocSize = 0x64;
     dead = 0;

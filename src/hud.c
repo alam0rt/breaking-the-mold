@@ -47,7 +47,7 @@ HUDEntityHeader *InitHUDEntity(HUDEntityHeader *e) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud", UpdateInputState);
+INCLUDE_ASM("build/cxx", UpdateInputState); /* src/cxx/controller.cc */
 
 /* Aim the InputState's replay pointers at a demo/replay data base: frame
  * count word at +0, RLE entry array at +4. (Also used by InitHUDEntity —
@@ -85,9 +85,9 @@ void EnableDemoPlaybackMode(InputState *in, u8 enable) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/hud", CRT_InitStaticData1);
+INCLUDE_ASM("build/cxx", CRT_InitStaticData1); /* src/cxx/static_lifetimes.cc */
 
-INCLUDE_ASM("asm/nonmatchings/hud", BuildPasswordFromPlayerState);
+INCLUDE_ASM("build/cxx", BuildPasswordFromPlayerState); /* src/cxx/password_build.cc */
 
 INCLUDE_ASM("build/cxx", DecodePassword); /* src/cxx/password_decode.cc */
 

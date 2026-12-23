@@ -10,6 +10,8 @@ local subsegment(start, kind, name=null) =
   if name == null then [Hex(start), kind] else [Hex(start), kind, name];
 
 local asm(start, name) = subsegment(start, 'asm', name);
+// Handwritten assembly, kept by us at src/<name>.s.
+local hasm(start, name) = subsegment(start, 'hasm', name);
 local c(start, name) = subsegment(start, 'c', name);
 local rodata(start, name) = subsegment(start, 'rodata', name);
 local sdata(start, name) = subsegment(start, 'sdata', name);
@@ -111,7 +113,7 @@ local bss(start, kind, vram) = {
         //       tools/find-tu-boundaries.py and docs/compiler-quirks.md).
         // =================================================================
 
-        asm('800', 'crt0'),                    // hand-written memset, RLE decode
+        hasm('800', 'crt0'),                   // memset, RLE decode: src/crt0.s
         c('B1C', 'crt0stub'),
         rodata('B24', 'gfx'),                  // entity vtables (16 archetype tables)
         rodata('E2C', 'hud'),
@@ -126,7 +128,8 @@ local bss(start, kind, vram) = {
 
         // --- .text ---
 
-        c('39F0', 'gfx'),                      // graphics init, OT clear, buffer swap
+        hasm('39F0', 'free_memory'),           // start of free memory: src/free_memory.s
+        c('39FC', 'gfx'),                      // graphics init, OT clear, buffer swap
         c('3EC8', 'prim'),                     // AllocPrim20..AllocPrim36 (7 funcs)
         c('40F0', 'vram'),                     // AllocateVRAMSlot onward
         c('5C34', 'vibrate'),
@@ -172,7 +175,7 @@ local bss(start, kind, vram) = {
         c('73690', 'gstctor'),
         c('736E0', 'emptycb'),
         c('736F0', 'blbmem'),
-        c('73754', 'libc'),
+        hasm('73754', 'bios_calls'),           // strcmp, memcpy, rand, srand: src/bios_calls.s
         c('73794', 'memmove'),
 
         // =====================================================================

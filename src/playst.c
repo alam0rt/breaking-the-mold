@@ -16,7 +16,7 @@ extern s32 PlayEntityPositionSound(Entity *e, u32 soundId);
 extern void SetEntityStateFlagWithValue(FinnSubentityStateFlags *e, u8 val);
 extern s32 PlayerEvent_ZoneTriggerHandler();
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerProcessBounceCollision);
+INCLUDE_ASM("build/cxx", PlayerProcessBounceCollision); /* src/cxx/player_states.cc */
 
 void PlayerClearClimbPoleTackOn(PlayerEntity *e) {
     g_pGameState->camera_follow_direction = 0;
@@ -505,7 +505,7 @@ s32 PlayerCallback_EventHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg2, u
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_AnimFrameParticleHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_AnimFrameParticleHandler); /* src/cxx/player_dust.cc */
 
 s32 PlayerCallback_CollisionHandlerWithQueue(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -611,7 +611,7 @@ s32 PlayerBounceCallback(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
  *                 and clear the queued flag, else clear isShooting. */
 INCLUDE_ASM("build/cxx", PlayerCallback_ShootEventHandler); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ShootJumpingEventHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_ShootJumpingEventHandler); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerCallback_DeathDebrisSpawner); /* src/cxx/playst_events.cc */
 
@@ -648,7 +648,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_UniverseEnemaEventHandler); /* src/cxx/p
 
 
 
-INCLUDE_ASM("asm/nonmatchings/playst", SpawnUniverseEnemaGlow);
+INCLUDE_ASM("build/cxx", SpawnUniverseEnemaGlow); /* src/cxx/player_states.cc */
 
 s32 PlayerCallback_EventHandlerAltWithQueue(PlayerEntity *e, u32 event, u32 arg2, u32 arg3) {
     s32 result;
@@ -883,7 +883,7 @@ INCLUDE_ASM("build/cxx", PlayerCallback_ClimbPoleInputHandler); /* src/cxx/plays
 
 
 /* PlayerCallback_ClimbPoleMoveInputHandler: unit spans 0x80060C9C..0x80060E24 — absorbs former split symbols PlayerCallback_SetStatePassthrough (Ghidra labels with no external references; merged 2026-07-02). */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_ClimbPoleMoveInputHandler);
+INCLUDE_ASM("build/cxx", PlayerCallback_ClimbPoleMoveInputHandler); /* src/cxx/player_states.cc */
 
 
 
@@ -1091,7 +1091,7 @@ void PlayerStateInit_Idle(PlayerEntity *e) {
     SetEntitySpriteId(e, SPR_KLAY_IDLE_NORMAL, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerCallback_SetIdleStateCallbacks);
+INCLUDE_ASM("build/cxx", PlayerCallback_SetIdleStateCallbacks); /* src/cxx/player_states.cc */
 
 /*
  * PlayerState_IdleLookAround (0x80066F60, 0x15C) — MATCHED 2026-07-04.
@@ -1393,7 +1393,7 @@ void PlayerStateInit_Run(PlayerEntity *e) {
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_RunStop); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_RunStopUnused);
+INCLUDE_ASM("build/cxx", PlayerStateInit_RunStopUnused); /* src/cxx/player_states.cc */
 
 /* PlayerStateInit_ContinueShootStandingFromRun @ 0x80067CF0 (0x138, frame 0x28) -- MATCHED. Sibling
  * of ContinueShootStandingFromAir; identical installer minus the velocityY store (this one only
@@ -1752,7 +1752,7 @@ void PlayerStateInit_ContinueShootStandingFromAir(PlayerEntity *e) {
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_Jump); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_LandingFromRide);
+INCLUDE_ASM("build/cxx", PlayerState_LandingFromRide); /* src/cxx/playst_hurt.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootJumping); /* src/cxx/playst_hurt.cc */
 
@@ -1769,7 +1769,7 @@ INCLUDE_ASM("build/cxx", PlayerStateInit_ButtBounce); /* src/cxx/playst_hurt.cc 
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_BounceJumpAnimation); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_BounceActive);
+INCLUDE_ASM("build/cxx", PlayerStateInit_BounceActive); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ShootJumping); /* src/cxx/playst.cc */
 
@@ -1868,7 +1868,7 @@ void PlayerState_ClearShooting(PlayerEntity *e) {
     e->isShooting = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_HurtStanding);
+INCLUDE_ASM("build/cxx", PlayerStateInit_HurtStanding); /* src/cxx/player_states.cc */
 
 extern void SetAnimationTargetFrameIndex(Entity *e, s32 frame);
 extern void EntitySetRenderFlags(Entity *e, u32 flags);
@@ -1880,9 +1880,9 @@ void PlayerState_LevelExitComplete(PlayerEntity *e) {
     e->pendingStateChange = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_DeathStart);
+INCLUDE_ASM("build/cxx", PlayerState_DeathStart); /* src/cxx/player_dying.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerState_Death);
+INCLUDE_ASM("build/cxx", PlayerState_Death); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerState_LevelExitTeleporter); /* src/cxx/playst.cc */
 u32 PlayerHiddenIdleMarker asm("D_800A5F14");
@@ -1895,7 +1895,7 @@ EntityCallback PlayerHiddenIdleFn asm("D_800A5F18");
  * sprite (spriteContext->enabled=0), then EntitySetCallback(HiddenIdle pair). */
 INCLUDE_ASM("build/cxx", PlayerState_HideAndClearBounce); /* src/cxx/playst.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_EnterLevel);
+INCLUDE_ASM("build/cxx", PlayerStateInit_EnterLevel); /* src/cxx/player_states.cc */
 extern void PlayerStateInit_DuckIdle(PlayerEntity *e);
 
 /*
@@ -1925,7 +1925,7 @@ void PlayerStateInit_DuckDown(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_DuckIdle, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootDucking);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootDucking); /* src/cxx/player_states.cc */
 /* PlayerStateInit_DuckIdle @ 0x8006A818 -- installs the falling-with-
  * input FSM (lightweight: no early calls, entity stays in a caller-saved reg;
  * plain s16 m1 in v0). Four CallbackSlots to tick(0x0)/event(0x8)/input(0x104)/
@@ -2002,7 +2002,7 @@ void PlayerStateInit_DuckGetUp(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ContinueShootStandingFromDuck);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ContinueShootStandingFromDuck); /* src/cxx/player_states.cc */
 
 extern void PlayerStateInit_Hurt(PlayerEntity *e);
 
@@ -2178,9 +2178,9 @@ void PlayerDestroyVoiceCallback(PlayerEntity *e) {
     StopSPUVoice(e->soundHandle);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleStop);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleStop); /* src/cxx/player_states.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ClimbPoleLand);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ClimbPoleLand); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_JumpOffPole); /* src/cxx/playst_hurt.cc */
 
@@ -2268,7 +2268,7 @@ void PlayerStateInit_PhoenixHand(PlayerEntity *e) {
     FSM_STAGE_COMMIT(g.tick, m1, PlayerStateInit_Idle, e->sprite.queuedStateMarker);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_PhartHead);
+INCLUDE_ASM("build/cxx", PlayerStateInit_PhartHead); /* src/cxx/player_states.cc */
 
 void PlayerState_PhartHeadComplete(PlayerEntity *e) {
     g_pGameState->checkpoint_restore_pending = 0;
@@ -2277,7 +2277,7 @@ void PlayerState_PhartHeadComplete(PlayerEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", UniverseEnemaActivate);
+INCLUDE_ASM("build/cxx", UniverseEnemaActivate); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", UniverseEnemaKillAllEnemies); /* src/cxx/playst.cc */
 
@@ -2302,7 +2302,7 @@ INCLUDE_ASM("build/cxx", UniverseEnemaKillAllEnemies); /* src/cxx/playst.cc */
  * saves to land right after a1 (early) instead of woven late — the two
  * requirements are mutually exclusive in C source. Deferred to the permuter.
  */
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_SuperWillie);
+INCLUDE_ASM("build/cxx", PlayerStateInit_SuperWillie); /* src/cxx/player_states.cc */
 
 /*
  * PlayerStateInit_SuperWillieLand (0x8006C514, 0x154) — MATCHED 2026-07-05.
@@ -2376,7 +2376,7 @@ void PlayerState_SuperWillieComplete(PlayerEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_WakeUp);
+INCLUDE_ASM("build/cxx", PlayerStateInit_WakeUp); /* src/cxx/player_states.cc */
 
 INCLUDE_ASM("build/cxx", PlayerStateInit_ReturnToPhartHeadBody); /* src/cxx/playst_hurt.cc */
 
@@ -2431,9 +2431,9 @@ void PlayerStateInit_ChuteFloat(PlayerEntity *e) {
     EntitySetCallback((Entity *)e, PlayerRestoreShrinkNextMarker, PlayerRestoreShrinkNextFn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteTurn);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteTurn); /* src/cxx/player_states.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", PlayerStateInit_ChuteClose);
+INCLUDE_ASM("build/cxx", PlayerStateInit_ChuteClose); /* src/cxx/player_states.cc */
 
 void PlayerCallback_RestoreNormalHitbox(PlayerEntity *e) {
     SetEntityStateFlagWithValue((FinnSubentityStateFlags *)e->glideEntity, 0);
@@ -2549,7 +2549,7 @@ Entity *InitClimbPoleTackOnEntity(Entity *e, void *owner) {
  *       EntityUpdateCallback((Entity *)e);
  *   }
  */
-INCLUDE_ASM("asm/nonmatchings/playst", ClimbPoleTackOnTickCallback);
+INCLUDE_ASM("build/cxx", ClimbPoleTackOnTickCallback); /* src/cxx/pole_front.cc */
 
 extern Entity *InitEntitySprite(Entity *entity, u32 spriteId, s32 z, s16 x, s16 y, s32 flags);
 extern u8 D_800117C4[];
@@ -2930,11 +2930,11 @@ void FinnDispatchGsEventOnFlag(Entity *e) {
     fn((void *)((u8 *)gs + adj), 3, arg, e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", CreateYellowBirdEntity);
+INCLUDE_ASM("build/cxx", CreateYellowBirdEntity); /* src/cxx/yellow_bird.cc */
 
 INCLUDE_ASM("build/cxx", EntityTick_FollowPlayerWithInterpolation); /* src/cxx/playst_follow.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubentityFollowWithDistanceCheck);
+INCLUDE_ASM("build/cxx", FinnSubentityFollowWithDistanceCheck); /* src/cxx/yellow_bird.cc */
 
 s32 FinnSubEvent_ProcessQueueOnReady(Entity *e, u32 ev) {
     if ((ev & 0xFFFF) == EVT_ANIM_END) {
@@ -2976,9 +2976,9 @@ void FinnSubState_SetIdleSpriteAndPause(FinnSubentityStateFlags *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_FaceRightAndAnimate);
+INCLUDE_ASM("build/cxx", FinnSubState_FaceRightAndAnimate); /* src/cxx/yellow_bird.cc */
 
-INCLUDE_ASM("asm/nonmatchings/playst", FinnSubState_AnimateAndQueueIdle);
+INCLUDE_ASM("build/cxx", FinnSubState_AnimateAndQueueIdle); /* src/cxx/yellow_bird.cc */
 
 void FinnSubentityDestroyCallback_Vtable0x80011784(SpriteEntity *entity, s32 flags) {
     entity->base.collisionVtable = FINN_SUBENTITY_VTABLE_1784;

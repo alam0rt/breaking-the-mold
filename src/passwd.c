@@ -11,33 +11,33 @@ extern void SetStereoMode(u8 mode);
 u8 MENU_BACKGROUND_COLOR_INDEX asm("D_800A6042");
 u8 MENU_SHARED_SELECTION_BYTE asm("D_800A6045");
 
-INCLUDE_ASM("build/cxx", InitPasswordDisplayEntity); /* src/cxx/password_display.cc */
+INCLUDE_ASM("build/cxx", InitPasswordDisplayEntity); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", PasswordDigitSelectActive);
+INCLUDE_ASM("build/cxx", PasswordDigitSelectActive); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", PasswordDigitSelectInactive);
+INCLUDE_ASM("build/cxx", PasswordDigitSelectInactive); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", PasswordSubmitEventHandler);
+INCLUDE_ASM("build/cxx", PasswordSubmitEventHandler); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", PasswordBackspaceHandler);
+INCLUDE_ASM("build/cxx", PasswordBackspaceHandler); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", PasswordDigitInputHandler);
+INCLUDE_ASM("build/cxx", PasswordDigitInputHandler); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuLogoEntity);
+INCLUDE_ASM("build/cxx", InitMenuLogoEntity); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", MenuLogoAnimEventHandler); /* src/cxx/passwd.cc */
+INCLUDE_ASM("build/cxx", MenuLogoAnimEventHandler); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("asm/nonmatchings/passwd", InitMenuEntity);
+INCLUDE_ASM("build/cxx", InitMenuEntity); /* src/cxx/options_menu.cc */
 
-INCLUDE_ASM("build/cxx", OptionsMenuDestroyCallback); /* src/cxx/passwd.cc */
+INCLUDE_ASM("build/cxx", OptionsMenuDestroyCallback); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuStage1); /* src/cxx/menu_pages.cc */
+INCLUDE_ASM("build/cxx", InitMenuStage1); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuStage2); /* src/cxx/menu_pages.cc */
+INCLUDE_ASM("build/cxx", InitMenuStage2); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuStage3); /* src/cxx/menu_pages.cc */
+INCLUDE_ASM("build/cxx", InitMenuStage3); /* src/cxx/menu.cc */
 
-INCLUDE_ASM("build/cxx", InitMenuStage4); /* src/cxx/menu_pages.cc */
+INCLUDE_ASM("build/cxx", InitMenuStage4); /* src/cxx/menu.cc */
 
 void ApplyAudioSettings(OptionsMenuEntity *e) {
     SetReverbLevel(e->reverbLevel);
@@ -63,7 +63,7 @@ void UpdateBackgroundColor(void) {
     MENU_BACKGROUND_B = MENU_BACKGROUND_COLOR_TABLE[idx + 2];
 }
 
-INCLUDE_ASM("asm/nonmatchings/passwd", MenuTickCallback);
+INCLUDE_ASM("build/cxx", MenuTickCallback); /* src/cxx/menu.cc */
 
 void DemoCountdownCallback(OptionsMenuEntity *e) {
     e->demoCountdown--;

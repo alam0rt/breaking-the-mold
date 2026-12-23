@@ -43,11 +43,11 @@
 /* Both receivers use the event slot at +8. Unlike GS_NOTIFY_DISPATCH,
  * an empty slot skips just this notification, not the rest of removal. */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitTextBoxEntity);
+INCLUDE_ASM("build/cxx", InitTextBoxEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", DestroyEntityWithChildRemoval); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TextBoxTickCallback);
+INCLUDE_ASM("build/cxx", TextBoxTickCallback); /* src/cxx/bobbing.cc */
 
 INCLUDE_ASM("build/cxx", InitFireBall); /* src/cxx/objects_ticks.cc */
 
@@ -79,9 +79,9 @@ INCLUDE_ASM("build/cxx", EntityEventTimerCountdownWithGameState); /* src/cxx/obj
 
 INCLUDE_ASM("build/cxx", EntityHideAndDisable); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", EntityShowAndActivate);
+INCLUDE_ASM("build/cxx", EntityShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitEntityWithTypeBasedTimer);
+INCLUDE_ASM("build/cxx", InitEntityWithTypeBasedTimer); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitPlatformEntityState); /* src/cxx/objects_ticks.cc */
 
@@ -94,13 +94,13 @@ INCLUDE_ASM("build/cxx", PlatformCollisionTickCallback); /* src/cxx/objects_tick
 /* Sibling of CheckAndDisableChildEntityOffscreen for the +0x104 slot. */
 INCLUDE_ASM("build/cxx", CheckAndDisableSpawnRefOffscreen); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", PlatformEventHandlerSpawnEffect);
+INCLUDE_ASM("build/cxx", PlatformEventHandlerSpawnEffect); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", PlatformHideAndDisable); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", PlatformShowAndActivate);
+INCLUDE_ASM("build/cxx", PlatformShowAndActivate); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitBouncableClayEntity);
+INCLUDE_ASM("build/cxx", InitBouncableClayEntity); /* src/cxx/objects_made.cc */
 
 /* Byte-identical duplicate of CheckAndDisableChildEntityOffscreen (the
  * original binary compiled the same code twice). */
@@ -130,7 +130,7 @@ INCLUDE_ASM("build/cxx", BounceClay_IdleState); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", BounceClay_DestroyingState); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", HazardActiveState);
+INCLUDE_ASM("build/cxx", HazardActiveState); /* src/cxx/objects_made.cc */
 
 /* Hidden state for a bounce-clay hazard: clears the event slot, installs the
  * hazard timer tick, sets the hidden sprite + blank anim, drops render flags,
@@ -155,39 +155,37 @@ INCLUDE_ASM("build/cxx", EntityIncrementWorldX); /* src/cxx/objects_ticks.cc */
  * InitSwitchActivatedState to fire when the timer elapses. */
 INCLUDE_ASM("build/cxx", EntityHideWithTimer); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitSwitchActivatedState);
+INCLUDE_ASM("build/cxx", InitSwitchActivatedState); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", InitSwitchMovingState); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitSwitchBlockEntity);
+INCLUDE_ASM("build/cxx", InitSwitchBlockEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", TrackerEntityTickCallback); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", EntityEventHandler_SetFlag0x110);
+INCLUDE_ASM("build/cxx", EntityEventHandler_SetFlag0x110); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("build/cxx", EntityNullEventHandler); /* src/cxx/objects_ticks.cc */
+INCLUDE_ASM("build/cxx", InitEnemySpawnerEntity); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitEnemySpawnerEntity);
-
-INCLUDE_ASM("asm/nonmatchings/objects", SpawnerEntityTickCallback);
+INCLUDE_ASM("build/cxx", SpawnerEntityTickCallback); /* src/cxx/drifters.cc */
 
 INCLUDE_ASM("build/cxx", InitTriggerZoneEntity); /* src/cxx/teleporter.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterTickCallback); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterActivateTickCallback);
+INCLUDE_ASM("build/cxx", TeleporterActivateTickCallback); /* src/cxx/teleport_out.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterEventPassthrough_Event2); /* src/cxx/objects_ticks.cc */
 
 INCLUDE_ASM("build/cxx", TeleporterActivate); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitTeleporterActivatingState);
+INCLUDE_ASM("build/cxx", InitTeleporterActivatingState); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", CreateCameraEntity); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterTransitionTickCallback);
+INCLUDE_ASM("build/cxx", TeleporterTransitionTickCallback); /* src/cxx/objects_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", TeleporterPortalEventHandler);
+INCLUDE_ASM("build/cxx", TeleporterPortalEventHandler); /* src/cxx/portal.cc */
 
 /* Teleporter "exit/settle" state: if a linked entity (+0x108) exists, hides its
  * sprite context (active byte +0xA = 0); restores the entity's render scale
@@ -196,13 +194,13 @@ INCLUDE_ASM("asm/nonmatchings/objects", TeleporterPortalEventHandler);
  * (0x1A2AB594) and clears the render flags. */
 INCLUDE_ASM("build/cxx", TeleporterExitState); /* src/cxx/objects.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitIndexedSpriteEntity);
+INCLUDE_ASM("build/cxx", InitIndexedSpriteEntity); /* src/cxx/objects_made.cc */
 
 /* CheckAndDisableChildEntityOffscreen + unconditional EntityUpdateCallback
  * tick afterwards (per-frame parent cleanup wrapper). */
 INCLUDE_ASM("build/cxx", EntityOffscreenParentCleanupTick); /* src/cxx/objects_ticks.cc */
 
-INCLUDE_ASM("asm/nonmatchings/objects", InitCameraTrackingEntity);
+INCLUDE_ASM("build/cxx", InitCameraTrackingEntity); /* src/cxx/objects_made.cc */
 
 INCLUDE_ASM("build/cxx", SoundEmitterDestroyCallback); /* src/cxx/objects_ticks.cc */
 

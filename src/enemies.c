@@ -144,7 +144,7 @@ void ProjectilePathFollowerTick(Entity *e);
 extern u32 SOUND_EMITTER_STUN_EXPIRED_STATE_MARKER asm("D_800A5A68");
 extern EntityCallback SOUND_EMITTER_STUN_EXPIRED_STATE_CALLBACK asm("D_800A5A6C");
 
-INCLUDE_ASM("asm/nonmatchings/enemies", LineSegmentIntersectsRect);
+INCLUDE_ASM("build/cxx", LineSegmentIntersectsRect); /* src/cxx/line_box.cc */
 
 Entity *InitCollectibleEntityFromSpawn(Entity *e, CollectibleSpawnData *spawn, u32 spriteId) {
     InitEntitySprite(e, spriteId, 0x3CA,
@@ -179,16 +179,16 @@ Entity *CreateCollectibleAtPosition(Entity *e, u8 *spriteDef, s16 x, s16 y) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitCollectibleEntity);
+INCLUDE_ASM("build/cxx", InitCollectibleEntity); /* src/cxx/enemies_made.cc */
 
 INCLUDE_ASM("build/cxx", CalcEntityYFromTileHeight); /* src/cxx/enemies.cc */
 extern u16 CalcEntityYFromTileHeight(Entity *e, u32 tile, s16 x, s16 y);
 
-INCLUDE_ASM("asm/nonmatchings/enemies", UpdateCollectibleTriggerZone);
+INCLUDE_ASM("build/cxx", UpdateCollectibleTriggerZone); /* src/cxx/zone_tint.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CheckCollectibleOffscreen);
+INCLUDE_ASM("build/cxx", CheckCollectibleOffscreen); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CollectibleTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleTickCallback); /* src/cxx/foe_tick.cc */
 
 /* Per-frame tick for a collectible with a countdown: decrements the +0x100
  * timer and, when it hits 0, fires the queued state-transition callback, then
@@ -270,7 +270,7 @@ s32 EntityEventHandlerIdle(Entity *e, u16 event, u32 unused, u32 attacker) {
 
 INCLUDE_ASM("build/cxx", SpawnCollectibleParticles); /* src/cxx/boss_make.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", CreateCollectibleWithFlags);
+INCLUDE_ASM("build/cxx", CreateCollectibleWithFlags); /* src/cxx/enemies_made.cc */
 
 /* Per-tick "twinkle" driver for sparkle collectibles: runs the base collectible
  * tick, then (while enabled) pulses the sprite brightness through a 4-phase
@@ -624,9 +624,9 @@ s32 EntitySimpleEventPassthrough(Entity *entity, u32 event) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityFollowPathWithWrapping);
+INCLUDE_ASM("build/cxx", EntityFollowPathWithWrapping); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EnemyStartMovingWithSound);
+INCLUDE_ASM("build/cxx", EnemyStartMovingWithSound); /* src/cxx/enemies_made.cc */
 
 /* Re-arms a sound-emitter enemy to its walking-and-emitting state:
  * installs EntityEventHandlerWalk on the +0x08 event slot and
@@ -1208,7 +1208,7 @@ void JumpMonkey2State_JumpB(Entity *e) {
  * coloring (final (s16)val sra lands $a1 vs target $v0). Permuter. */
 INCLUDE_ASM("build/cxx", CheckEntityBehindCamera); /* src/cxx/enemies.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitSnoBloEnemy);
+INCLUDE_ASM("build/cxx", InitSnoBloEnemy); /* src/cxx/snoblo.cc */
 
 INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnProjectile); /* src/cxx/thrower.cc */
 
@@ -1338,7 +1338,7 @@ void StartAnimSequence9Frames(SpriteEntity *e) {
     StartAnimationSequence(e, (s32)ENEMY_ANIM_SEQUENCE_9_FRAME_DATA, 9);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitHeadShooterMonkey);
+INCLUDE_ASM("build/cxx", InitHeadShooterMonkey); /* src/cxx/enemies_made.cc */
 
 INCLUDE_ASM("build/cxx", EntityEventHandlerSpawnWalkingEnemy); /* src/cxx/dog_keeper.cc */
 
@@ -1428,11 +1428,11 @@ void HeadShooterMonkeyState_ShootFirst(Entity *e) {
     { SpriteEntity *se = (SpriteEntity *)e; *(CallbackSlot *)&se->queuedStateMarker = slot.s; }
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitTimerBasedMenuEntity);
+INCLUDE_ASM("build/cxx", InitTimerBasedMenuEntity); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EnemySpawnerTickCallback);
+INCLUDE_ASM("build/cxx", EnemySpawnerTickCallback); /* src/cxx/kennel.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitPathFollowingHazard);
+INCLUDE_ASM("build/cxx", InitPathFollowingHazard); /* src/cxx/enemies_made.cc */
 
 void DestroySoundEntityWithVoice(HazardVoiceEntity *e, u32 flags) {
     e->sprite.base.collisionVtable = &PATH_HAZARD_ENTITY_VTABLE;
@@ -1472,7 +1472,7 @@ void SoundEmitterIdleTickCallback(Entity *e) {
 
 INCLUDE_ASM("build/cxx", EntityPathFollowerWithTriggerZone); /* src/cxx/drifting.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitPokeMonkey);
+INCLUDE_ASM("build/cxx", InitPokeMonkey); /* src/cxx/enemies_made.cc */
 
 void ConditionalCollectibleTick(ConditionalPhaseEntity *e) {
     if ((g_pGameState->frame_counter & 0x7F) == e->framePhase) {
@@ -1481,7 +1481,7 @@ void ConditionalCollectibleTick(ConditionalPhaseEntity *e) {
     CollectibleTickCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerCountdownToWalkWithSprite);
+INCLUDE_ASM("build/cxx", EntityEventHandlerCountdownToWalkWithSprite); /* src/cxx/enemies_made.cc */
 
 void PokeMonkeyState_Idle(Entity *e) {
     SpriteEntity *se = (SpriteEntity *)e;
@@ -1548,7 +1548,7 @@ void PokeMonkeyState_Poke(Entity *e) {
     SLOT_STORE(slot.s, se->queuedStateMarker, m1, nextFn);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitAnimatedTimedCollectible);
+INCLUDE_ASM("build/cxx", InitAnimatedTimedCollectible); /* src/cxx/enemies_made.cc */
 
 /* Collectible tick gated by a per-entity frame phase: once every 152 global
  * frames (when frame_counter % 152 matches this entity's phase), retargets the
@@ -1572,9 +1572,9 @@ void CollectibleFrameConditionalTick(ConditionalPhaseEntity *e) {
     CollectibleTickCallback((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitEatMonkey);
+INCLUDE_ASM("build/cxx", InitEatMonkey); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitEntityWithDeathSpawn);
+INCLUDE_ASM("build/cxx", InitEntityWithDeathSpawn); /* src/cxx/burster.cc */
 
 void EntityTimerCountdownDeathSpawn(DeathSpawnTimerEntity *e) {
     if (e->deathTimer != 0) {
@@ -1586,9 +1586,9 @@ void EntityTimerCountdownDeathSpawn(DeathSpawnTimerEntity *e) {
     InitEntityWithDeathSpawn((Entity *)e);
 }
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerAnimationSwitch);
+INCLUDE_ASM("build/cxx", EntityEventHandlerAnimationSwitch); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", EntityEventHandlerTimerCountdown);
+INCLUDE_ASM("build/cxx", EntityEventHandlerTimerCountdown); /* src/cxx/enemies_made.cc */
 
 void EatMonkeyState_PickIdle(Entity *e) {
     if (rand() & 1) {
@@ -1714,9 +1714,9 @@ Entity *InitProjectilePathEntity(Entity *e, s16 x, s16 y) {
 
 INCLUDE_ASM("build/cxx", ProjectilePathFollowerTick); /* src/cxx/enemies.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", SpawnProjectileEntityDef);
+INCLUDE_ASM("build/cxx", SpawnProjectileEntityDef); /* src/cxx/enemies_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/enemies", InitHoverRobot);
+INCLUDE_ASM("build/cxx", InitHoverRobot); /* src/cxx/enemies_made.cc */
 
 void DestroyEntityWithSoundAndChild(Entity *e, u32 flags) {
     EntityWithSoundAndChild *child = (EntityWithSoundAndChild *)e;

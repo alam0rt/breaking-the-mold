@@ -41,11 +41,11 @@ TimedPathEntity *InitPathDecorNoDataWithSprite(TimedPathEntity *e, s32 x, s32 y,
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitPathFollowingDecorEntity);
+INCLUDE_ASM("build/cxx", InitPathFollowingDecorEntity); /* src/cxx/pickup_path.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", UpdateDecorEntityTriggerColors);
+INCLUDE_ASM("build/cxx", UpdateDecorEntityTriggerColors); /* src/cxx/zone_tint.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", DecorEntityTickWithOffscreenCheck);
+INCLUDE_ASM("build/cxx", DecorEntityTickWithOffscreenCheck); /* src/cxx/pickups_made.cc */
 
 Entity *EntityCollisionHandler_SpecialTrigger(InteractiveDecorEntity *e, u16 event) {
     Entity *r = NULL;
@@ -90,11 +90,11 @@ void EntityTick_PathFollowUpdate(TimedPathEntity *e) {
     e->sprite.base.worldY = e->pathOriginY + (u16)out[1];
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", EntityTick_EasedMovementInterpolation);
+INCLUDE_ASM("build/cxx", EntityTick_EasedMovementInterpolation); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", InitDecorEntityWithScreenOffset); /* src/cxx/decor_fly.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", SpawnDecorParticleEffect);
+INCLUDE_ASM("build/cxx", SpawnDecorParticleEffect); /* src/cxx/pickups_made.cc */
 
 /* .data migration (Phase 4): misaligned island; array holds the 2-byte
    alignment pad at 0x8009B240, real table symbol aliased at +2. */
@@ -203,7 +203,7 @@ void CollectibleGreenBulletsTickCallback(InteractiveDecorEntity *e) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitDecorEntityWithHUDIcon);
+INCLUDE_ASM("build/cxx", InitDecorEntityWithHUDIcon); /* src/cxx/pickups_made.cc */
 
 extern u8 DECOR_HUD_ICON_INTERMEDIATE_VTABLE[] asm("D_80010830");
 extern void RemoveFromRenderList(GameState *gs, void *slot);
@@ -233,9 +233,9 @@ void EntityDestructor_FreeRenderListAt120(DecorChildSlotEntity *e, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleOrbTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleOrbTickCallback); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", EntityRenderWithScaledPosition);
+INCLUDE_ASM("build/cxx", EntityRenderWithScaledPosition); /* src/cxx/pickups_made.cc */
 
 /* func_8002D978 @ 0x8002D978 (0xAC) — if entity flag +0x124 is set, dispatch
  * g_pGameState's event FSM callback (marker +0x8/0xA, fn +0xC) with eventId 3,
@@ -307,7 +307,7 @@ INCLUDE_ASM("build/cxx", CollectibleYellowBirdTickCallback); /* src/cxx/pickups.
  * permuter plateaus (base 1305 -> best 1035, no 0); needs targeted PERM macros on
  * the tint block's coloring. Close C parked in
  * tools/decomp-permuter/nonmatchings/InitClayballWithRandomColor. */
-INCLUDE_ASM("asm/nonmatchings/pickups", InitClayballWithRandomColor);
+INCLUDE_ASM("build/cxx", InitClayballWithRandomColor); /* src/cxx/pickups_made.cc */
 
 /* Single-hit clay-ball pickup tick. Runs the standard offscreen-cull
  * decor tick first; if the ball has either already been triggered
@@ -341,7 +341,7 @@ void CollectibleClaySingleTickCallback(InteractiveDecorEntity *e) {
  */
 INCLUDE_ASM("build/cxx", InitCheckpointFlag); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CheckpointSwampTickCallback);
+INCLUDE_ASM("build/cxx", CheckpointSwampTickCallback); /* src/cxx/checkpoint.cc */
 
 void CheckpointFlagState_Unchecked(Entity *e) {
     PaddedSlotPair slot;
@@ -558,11 +558,11 @@ void CollectiblePhoenixHandTickCallback(PowerupCollectibleEntity *e) {
  *   cspr->[0x08]=0x3E0; AddEntityToSortedRenderList(g_pGameState, child). */
 INCLUDE_ASM("build/cxx", InitPhartHeadCollectible); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectiblePhartHeadTickCallback);
+INCLUDE_ASM("build/cxx", CollectiblePhartHeadTickCallback); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitUniverseEnemaCollectible);
+INCLUDE_ASM("build/cxx", InitUniverseEnemaCollectible); /* src/cxx/pickups_made.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleUniverseEnemaTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleUniverseEnemaTickCallback); /* src/cxx/pickups_made.cc */
 
 void CollectibleShrinkTickCallback(Entity *e);
 
@@ -593,7 +593,7 @@ TimedPathEntity *InitShrinkCollectible(TimedPathEntity *e, DecorSpawnData *data)
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleShrinkTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleShrinkTickCallback); /* src/cxx/pickups_made.cc */
 
 void CollectibleGrowTickCallback(Entity *e);
 
@@ -622,7 +622,7 @@ TimedPathEntity *InitGrowCollectible(TimedPathEntity *e, DecorSpawnData *data) {
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleGrowTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleGrowTickCallback); /* src/cxx/pickups_made.cc */
 
 void Collectible1970IconTickCallback(PowerupCollectibleEntity *e);
 
@@ -652,7 +652,7 @@ PowerupCollectibleEntity *Init1970IconEntity(PowerupCollectibleEntity *e, DecorS
     return e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", Collectible1970IconTickCallback);
+INCLUDE_ASM("build/cxx", Collectible1970IconTickCallback); /* src/cxx/pickups_made.cc */
 
 void CollectibleSwirlyQTickCallback(PowerupCollectibleEntity *e);
 
@@ -769,7 +769,7 @@ extern EntityCallback DECOR_RANDOM_TIMER_STATE_CALLBACK asm("D_800A59CC");
 
 INCLUDE_ASM("build/cxx", InitHamsterCollectible); /* src/cxx/pickups.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", CollectibleHamsterTickCallback);
+INCLUDE_ASM("build/cxx", CollectibleHamsterTickCallback); /* src/cxx/pickups_made.cc */
 
 /* Re-arms the random-tick countdown (+0x120 = randomTimer) to
  * (rand() & 0x7F) + 0x30 frames (0x30..0xAF), switches sprite to
@@ -817,7 +817,7 @@ void DecorStartWithRandomTimer(DecorRandomTimerEntity *e) {
     *(CallbackSlot *)&e->sprite.queuedStateMarker = slot.s;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitInteractiveDecorEntity);
+INCLUDE_ASM("build/cxx", InitInteractiveDecorEntity); /* src/cxx/pickups_made.cc */
 
 void DecorEntityTickWithCollision(InteractiveDecorEntity *e) {
     CollisionCheckWrapper((Entity *)e, 2, EVT_DAMAGE, 2);
@@ -875,7 +875,7 @@ INCLUDE_ASM("build/cxx", DecorEntityDestroyWithParticles); /* src/cxx/pickups.cc
 
 INCLUDE_ASM("build/cxx", SpawnEntityOrTriggerZone); /* src/cxx/item_box.cc */
 
-INCLUDE_ASM("asm/nonmatchings/pickups", InitEntityType0x3DE);
+INCLUDE_ASM("build/cxx", InitEntityType0x3DE); /* src/cxx/pickups_made.cc */
 
 INCLUDE_ASM("build/cxx", DecorEntitySpawnExplosionPieces); /* src/cxx/decor_break.cc */
 

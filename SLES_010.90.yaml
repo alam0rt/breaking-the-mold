@@ -61,7 +61,7 @@
   "subsegments":
   -
     - 2048
-    - "asm"
+    - "hasm"
     - "crt0"
   -
     - 2844
@@ -109,6 +109,10 @@
     - "libs/libspu"
   -
     - 14832
+    - "hasm"
+    - "free_memory"
+  -
+    - 14844
     - "c"
     - "gfx"
   -
@@ -285,8 +289,8 @@
     - "blbmem"
   -
     - 472916
-    - "c"
-    - "libc"
+    - "hasm"
+    - "bios_calls"
   -
     - 472980
     - "c"

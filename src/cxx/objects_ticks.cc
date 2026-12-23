@@ -278,7 +278,6 @@ void InitSwitchMovingState(FireWall *e) {
     e->SetTick((TickFn)&FireWall::HurtTick);
     e->SetRender((TickFn)&FireWall::Drift);
 }
-s32 EntityNullEventHandler(void) { return 0; }
 s32 TeleporterEventPassthrough_Event2(Entity *e, u16 ev) {
     if (ev == 2) EntityProcessCallbackQueue(e);
     return 0;

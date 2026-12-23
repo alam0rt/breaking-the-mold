@@ -297,7 +297,8 @@ def bridges(symbols, classes, space, source):
             for c in ('C1', 'C2'):
                 aliases.append(f'__asm__(".set {itanium(space, cls, c, args)}, {name}\\n");')
     for old, name in symbols.items():
-        if old.startswith('_vt.') or old.startswith('__builtin_') or old == '__main':
+        # _GLOBAL_.I. runs file-scope constructors; the host compiler makes its own.
+        if old.startswith(('_vt.', '__builtin_', '_GLOBAL_.')) or old == '__main':
             continue
         dtor = re.fullmatch(r'_\._(\d+)(\w+)', old)
         if dtor:
@@ -309,6 +310,9 @@ def bridges(symbols, classes, space, source):
                 aliases.append(f'__asm__(".text\\n{labels} pushl $0\\n pushl 8(%esp)\\n call {name}\\n addl $8, %esp\\n ret\\n");')
             else:
                 inside.append(f'extern "C" void {name}({cls} *self, int flags) {{ if (flags & 1) delete self; else self->~{cls}(); }}')
+            continue
+        if '__' not in old and re.fullmatch(r'\w+', old):     # a second name for a C symbol
+            aliases.append(f'__asm__(".set {old}, {name}\\n");')
             continue
         m = re.fullmatch(r'(\w*?)__(\d+)(\w+)', old)
         if not m:

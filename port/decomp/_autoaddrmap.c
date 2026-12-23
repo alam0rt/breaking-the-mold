@@ -396,14 +396,11 @@ extern char D_80011824[] __attribute__((weak));
 extern char D_80011CF4[] __attribute__((weak));
 extern char D_80011D14[] __attribute__((weak));
 extern char D_80011D34[] __attribute__((weak));
-extern char D_80011E54[] __attribute__((weak));
-extern char D_80011E74[] __attribute__((weak));
 extern char D_80011E94[] __attribute__((weak));
 extern char D_80011FDC[] __attribute__((weak));
 extern char D_80012034[] __attribute__((weak));
 extern char D_8001208C[] __attribute__((weak));
 extern char D_800120AC[] __attribute__((weak));
-extern char D_800120CC[] __attribute__((weak));
 extern char D_80012100[] __attribute__((weak));
 extern char D_80012120[] __attribute__((weak));
 extern char D_80012758[] __attribute__((weak));
@@ -456,6 +453,8 @@ extern char D_8009BA88[] __attribute__((weak));
 extern char D_8009BAAC[] __attribute__((weak));
 extern char D_8009BBFC[] __attribute__((weak));
 extern char D_8009BC08[] __attribute__((weak));
+extern char D_8009C01C[] __attribute__((weak));
+extern char D_8009C09C[] __attribute__((weak));
 extern char D_8009C174[] __attribute__((weak));
 extern char D_8009C254[] __attribute__((weak));
 extern char D_8009C3A8[] __attribute__((weak));
@@ -475,11 +474,14 @@ extern char D_8009CBF8[] __attribute__((weak));
 extern char D_8009CC08[] __attribute__((weak));
 extern char D_8009CC18[] __attribute__((weak));
 extern char D_8009CC30[] __attribute__((weak));
+extern char D_8009CC60[] __attribute__((weak));
 extern char D_8009CC68[] __attribute__((weak));
 extern char D_8009CE64[] __attribute__((weak));
+extern char D_8009CFA8[] __attribute__((weak));
 extern char D_8009CFB0[] __attribute__((weak));
 extern char D_8009CFD8[] __attribute__((weak));
 extern char D_8009CFD9[] __attribute__((weak));
+extern char D_8009D0FC[] __attribute__((weak));
 extern char D_8009D1F8[] __attribute__((weak));
 extern char D_8009D228[] __attribute__((weak));
 extern char D_8009D5F8[] __attribute__((weak));
@@ -553,6 +555,20 @@ extern char D_800A59EC[] __attribute__((weak));
 extern char D_800A59F0[] __attribute__((weak));
 extern char D_800A59F4[] __attribute__((weak));
 extern char D_800A59F8[] __attribute__((weak));
+extern char D_800A59FC[] __attribute__((weak));
+extern char D_800A5A04[] __attribute__((weak));
+extern char D_800A5A0C[] __attribute__((weak));
+extern char D_800A5A10[] __attribute__((weak));
+extern char D_800A5A14[] __attribute__((weak));
+extern char D_800A5A18[] __attribute__((weak));
+extern char D_800A5A1A[] __attribute__((weak));
+extern char D_800A5A1B[] __attribute__((weak));
+extern char D_800A5A20[] __attribute__((weak));
+extern char D_800A5A24[] __attribute__((weak));
+extern char D_800A5A2C[] __attribute__((weak));
+extern char D_800A5A30[] __attribute__((weak));
+extern char D_800A5A38[] __attribute__((weak));
+extern char D_800A5A3C[] __attribute__((weak));
 extern char D_800A5A44[] __attribute__((weak));
 extern char D_800A5A50[] __attribute__((weak));
 extern char D_800A5A54[] __attribute__((weak));
@@ -939,6 +955,7 @@ extern char D_800A608C[] __attribute__((weak));
 extern char D_800A60BC[] __attribute__((weak));
 extern char D_800A60BE[] __attribute__((weak));
 extern char D_800A85F8[] __attribute__((weak));
+extern char D_800ACB78[] __attribute__((weak));
 extern char D_800ACB98[] __attribute__((weak));
 extern char D_800ACBA8[] __attribute__((weak));
 extern char D_800ACBAC[] __attribute__((weak));
@@ -1218,7 +1235,6 @@ extern char EntityHideWithTimer[] __attribute__((weak));
 extern char EntityIncrementWorldX[] __attribute__((weak));
 extern char EntityInitSoundEmitterState[] __attribute__((weak));
 extern char EntityMoveHorizontalByFacing[] __attribute__((weak));
-extern char EntityNullEventHandler[] __attribute__((weak));
 extern char EntityOffScreenChildCleanup[] __attribute__((weak));
 extern char EntityOffscreenParentCleanupTick[] __attribute__((weak));
 extern char EntityPathFollowerWithTriggerZone[] __attribute__((weak));
@@ -2518,6 +2534,7 @@ extern char SetDrawMove[] __attribute__((weak));
 extern char SetDrawOffset[] __attribute__((weak));
 extern char SetDrawTPage[] __attribute__((weak));
 extern char SetDumpFnt[] __attribute__((weak));
+extern char SetEndingEntityStateValue_80079d80[] __attribute__((weak));
 extern char SetEntityAnimationState[] __attribute__((weak));
 extern char SetEntityFacingDirection[] __attribute__((weak));
 extern char SetEntityHidden[] __attribute__((weak));
@@ -2619,7 +2636,6 @@ extern char SetTile16[] __attribute__((weak));
 extern char SetTile8[] __attribute__((weak));
 extern char SetTransMatrix[] __attribute__((weak));
 extern char SetVideoMode[] __attribute__((weak));
-extern char SetVideoModePAL[] __attribute__((weak));
 extern char SetVoicePanning[] __attribute__((weak));
 extern char SetupAlternateEntitySpriteContext[] __attribute__((weak));
 extern char SetupAndStartLevel[] __attribute__((weak));
@@ -3358,14 +3374,11 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_80011CF4, 0x400u, 0x80011CF4u },
     { D_80011D14, 0x400u, 0x80011D14u },
     { D_80011D34, 0x400u, 0x80011D34u },
-    { D_80011E54, 0x400u, 0x80011E54u },
-    { D_80011E74, 0x400u, 0x80011E74u },
     { D_80011E94, 0x400u, 0x80011E94u },
     { D_80011FDC, 0x400u, 0x80011FDCu },
     { D_80012034, 0x400u, 0x80012034u },
     { D_8001208C, 0x400u, 0x8001208Cu },
     { D_800120AC, 0x400u, 0x800120ACu },
-    { D_800120CC, 0x400u, 0x800120CCu },
     { D_80012100, 0x400u, 0x80012100u },
     { D_80012120, 0x400u, 0x80012120u },
     { D_80012758, 0x400u, 0x80012758u },
@@ -3418,6 +3431,8 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009BAAC, 0x400u, 0x8009BAACu },
     { D_8009BBFC, 0x400u, 0x8009BBFCu },
     { D_8009BC08, 0x400u, 0x8009BC08u },
+    { D_8009C01C, 0x400u, 0x8009C01Cu },
+    { D_8009C09C, 0x400u, 0x8009C09Cu },
     { D_8009C174, 0x400u, 0x8009C174u },
     { D_8009C254, 0x400u, 0x8009C254u },
     { D_8009C3A8, 0x400u, 0x8009C3A8u },
@@ -3437,11 +3452,14 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_8009CC08, 0x400u, 0x8009CC08u },
     { D_8009CC18, 0x400u, 0x8009CC18u },
     { D_8009CC30, 0x400u, 0x8009CC30u },
+    { D_8009CC60, 0x400u, 0x8009CC60u },
     { D_8009CC68, 0x400u, 0x8009CC68u },
     { D_8009CE64, 0x400u, 0x8009CE64u },
+    { D_8009CFA8, 0x400u, 0x8009CFA8u },
     { D_8009CFB0, 0x400u, 0x8009CFB0u },
     { D_8009CFD8, 0x400u, 0x8009CFD8u },
     { D_8009CFD9, 0x400u, 0x8009CFD9u },
+    { D_8009D0FC, 0x400u, 0x8009D0FCu },
     { D_8009D1F8, 0x400u, 0x8009D1F8u },
     { D_8009D228, 0x400u, 0x8009D228u },
     { D_8009D5F8, 0x400u, 0x8009D5F8u },
@@ -3515,6 +3533,20 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A59F0, 0x400u, 0x800A59F0u },
     { D_800A59F4, 0x400u, 0x800A59F4u },
     { D_800A59F8, 0x400u, 0x800A59F8u },
+    { D_800A59FC, 0x400u, 0x800A59FCu },
+    { D_800A5A04, 0x400u, 0x800A5A04u },
+    { D_800A5A0C, 0x400u, 0x800A5A0Cu },
+    { D_800A5A10, 0x400u, 0x800A5A10u },
+    { D_800A5A14, 0x400u, 0x800A5A14u },
+    { D_800A5A18, 0x400u, 0x800A5A18u },
+    { D_800A5A1A, 0x400u, 0x800A5A1Au },
+    { D_800A5A1B, 0x400u, 0x800A5A1Bu },
+    { D_800A5A20, 0x400u, 0x800A5A20u },
+    { D_800A5A24, 0x400u, 0x800A5A24u },
+    { D_800A5A2C, 0x400u, 0x800A5A2Cu },
+    { D_800A5A30, 0x400u, 0x800A5A30u },
+    { D_800A5A38, 0x400u, 0x800A5A38u },
+    { D_800A5A3C, 0x400u, 0x800A5A3Cu },
     { D_800A5A44, 0x400u, 0x800A5A44u },
     { D_800A5A50, 0x400u, 0x800A5A50u },
     { D_800A5A54, 0x400u, 0x800A5A54u },
@@ -3901,6 +3933,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800A60BC, 0x400u, 0x800A60BCu },
     { D_800A60BE, 0x400u, 0x800A60BEu },
     { D_800A85F8, 0x400u, 0x800A85F8u },
+    { D_800ACB78, 0x400u, 0x800ACB78u },
     { D_800ACB98, 0x400u, 0x800ACB98u },
     { D_800ACBA8, 0x400u, 0x800ACBA8u },
     { D_800ACBAC, 0x400u, 0x800ACBACu },
@@ -4002,7 +4035,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EndingCreditsRevealTick, 0xD4u, 0x800798B0u },
     { EndingCreditsScrollTick, 0x88u, 0x80079A08u },
     { EndingCreditsScrollTick2, 0x88u, 0x80079A90u },
-    { EndingEntityDestroyCallback, 0x68u, 0x80079D84u },
+    { EndingEntityDestroyCallback, 0x64u, 0x80079D88u },
     { EndingEntityDestroyCallback_1E54, 0x64u, 0x80079CACu },
     { EndingEntityDestroyCallback_1E74, 0x64u, 0x80079D10u },
     { EndingEntityDestroyCallback_2034, 0x64u, 0x80079DF4u },
@@ -4163,7 +4196,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityEventHandlerWithCountdownToWalk, 0x110u, 0x8003D2ECu },
     { EntityEventHandlerWithDelayedWalk, 0x10Cu, 0x8003BE04u },
     { EntityEventHandlerWithRandomWalk, 0xD8u, 0x8003BD2Cu },
-    { EntityEventHandler_SetFlag0x110, 0x18u, 0x80043EF0u },
+    { EntityEventHandler_SetFlag0x110, 0x20u, 0x80043EF0u },
     { EntityEventHandler_TokenReleaseAndQueueTick, 0x50u, 0x8004FD68u },
     { EntityEventPassthrough_Event2, 0x2Cu, 0x80042FD0u },
     { EntityEventTimerCountdownWithGameState, 0x8Cu, 0x80041FF0u },
@@ -4180,7 +4213,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EntityIncrementWorldX, 0x14u, 0x8004359Cu },
     { EntityInitSoundEmitterState, 0x78u, 0x8003CEA8u },
     { EntityMoveHorizontalByFacing, 0x30u, 0x8004F8ACu },
-    { EntityNullEventHandler, 0x10u, 0x80043F08u },
     { EntityOffScreenChildCleanup, 0x120u, 0x80042D78u },
     { EntityOffscreenParentCleanupTick, 0x128u, 0x80045750u },
     { EntityPathFollowerWithTriggerZone, 0x304u, 0x8003F400u },
@@ -5480,6 +5512,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetDrawOffset, 0x44u, 0x8008B134u },
     { SetDrawTPage, 0x2Cu, 0x80089AE8u },
     { SetDumpFnt, 0x40u, 0x80088C30u },
+    { SetEndingEntityStateValue_80079d80, 0x10u, 0x80079D80u },
     { SetEntityAnimationState, 0x68u, 0x80047214u },
     { SetEntityFacingDirection, 0x30u, 0x8001AAB4u },
     { SetEntityHidden, 0x10u, 0x800201A8u },
@@ -5581,7 +5614,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetTile8, 0x14u, 0x80089A04u },
     { SetTransMatrix, 0x20u, 0x8008D5BCu },
     { SetVideoMode, 0x18u, 0x80088958u },
-    { SetVideoModePAL, 0x10u, 0x80013244u },
     { SetVoicePanning, 0x74u, 0x8007CA28u },
     { SetupAlternateEntitySpriteContext, 0x448u, 0x80033EF4u },
     { SetupAndStartLevel, 0x46Cu, 0x8007D8A0u },
@@ -5746,7 +5778,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { TransformYCoord, 0x9Cu, 0x800205CCu },
     { TransformYCoordWithScale, 0xE8u, 0x8005A130u },
     { TransformYCoordWithScaleSnapped, 0x108u, 0x80059E3Cu },
-    { TriggerBufferSwapIfReady, 0x40u, 0x80013200u },
+    { TriggerBufferSwapIfReady, 0x44u, 0x800131FCu },
     { TriggerEndingSequence, 0x108u, 0x800797A8u },
     { TriggerFadeTransition, 0xACu, 0x800280F8u },
     { TryActivatePowerup, 0x138u, 0x8005F694u },
@@ -5928,4 +5960,4 @@ PortAddrMapEntry g_port_addrmap[] = {
     { v_wait, 0x8Cu, 0x80087D6Cu },
     { version, 0xD4u, 0x8008CD64u },
 };
-unsigned int g_port_addrmap_len = 2960;
+unsigned int g_port_addrmap_len = 2976;

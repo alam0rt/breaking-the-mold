@@ -6,6 +6,8 @@
  * @symbol _._7Credits              EndingEntityDestroyCallback_1E54
  * @symbol _vt.5Extra               D_80011E74
  * @symbol _._5Extra                EndingEntityDestroyCallback_1E74
+ * @symbol _vt.6Finale             D_80011EB4
+ * @symbol _._6Finale              EndingEntityDestroyCallback
  * @symbol _vt.5Prop1               D_80012034
  * @symbol _._5Prop1                EndingEntityDestroyCallback_2034
  * @symbol _vt.5Prop2               D_80012034
@@ -95,6 +97,7 @@ void EndingCreditsFadeOutTick(Credits *e) {
 
 /* The destructors and leftovers, in ROM order. */
 struct Extra : Entity { ~Extra(); };
+struct Finale : Entity { ~Finale(); };
 struct Prop1 : Entity { ~Prop1(); };
 struct Prop2 : Entity { ~Prop2(); };
 struct Prop3 : Entity { ~Prop3(); };
@@ -106,6 +109,8 @@ struct WithState : Entity { u32 value; };
 Credits::~Credits() { }
 Extra::~Extra() { }
 extern "C" u32 GetEndingEntityStateValue_80079d74(WithState *e) { return e->value; }
+extern "C" void SetEndingEntityStateValue_80079d80(WithState *e, u32 value) { e->value = value; }
+Finale::~Finale() { }
 extern "C" void EndingNoopCallback_80079dec(void) { }
 Prop1::~Prop1() { }
 Prop2::~Prop2() { }

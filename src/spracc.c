@@ -49,7 +49,7 @@ PrimObject *InitSpriteObject(PrimObject *p, s16 id) {
 /* SubmitPrimitiveBufferToGPU @ 0x800188E0 - matches as C except an 8-instruction
  * register-coloring diff; shelved as asm via maspsx-keep INCLUDE_ASM (mid-file,
  * before the accessors below) until the match lands. */
-INCLUDE_ASM("asm/nonmatchings/spracc", SubmitPrimitiveBufferToGPU);
+INCLUDE_ASM("build/cxx", SubmitPrimitiveBufferToGPU); /* src/cxx/packet_list.cc */
 
 
 /* Setter for the u8 at +0x54 (tail of the render context) - likely a
