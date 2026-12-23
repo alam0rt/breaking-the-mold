@@ -20,6 +20,7 @@ typedef struct HostOptions {
     int integer_scale;      /* only whole multiples: even pixels, wider bars   */
     int vsync;
     int pause_unfocused;    /* freeze while another window has the focus       */
+    int films;              /* show the films and the pages before the menu    */
     int volume;             /* 0..100                                          */
 } HostOptions;
 

@@ -22,6 +22,8 @@
 #  include <SDL2/SDL.h>
 #endif
 
+#include "disc.h"
+
 /* PAL is 50 Hz -> 20 ms/frame. */
 #define PORT_FRAME_MS 20
 #define FAST_FORWARD  4
@@ -121,6 +123,7 @@ void port_game_main(void) {
         }
 #endif
 
+        music_pump();
         port_gpu_begin_frame();
         port_game_boot_frame();     /* one game frame (may abort until converted) */
         /* Fire the registered VSync ISR (Screen_Init installs

@@ -37,6 +37,7 @@
 
 #include "common.h"
 #include "globals.h"
+#include "disc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
 
@@ -133,8 +134,18 @@ int port_heap_init(void) {
             }
             fclose(f);
         } else {
-            port_log("heap: no PS-EXE at %s; arena stays zero-seeded "
-                     "(set PORT_PSX_EXE)", exe);
+            static DiscSector s;
+            int sector, count, i;
+            if (disc_open() && disc_find("SLES_010.90", &sector, &count) && disc_read(sector, &s) &&
+                memcmp(s.data, "PS-X EXE", 8) == 0 && (count - 1) * 2048 <= (int)(PSX_RAM_SIZE - 0x10000)) {
+                for (i = 1; i < count && disc_read(sector + i, &s); i++) {
+                    memcpy((char *)port_psx2host(0x80010000u) + (i - 1) * 2048, s.data, 2048);
+                }
+                port_log("heap: PS-EXE image seeded from the disc image");
+            } else {
+                port_log("heap: no PS-EXE at %s; arena stays zero-seeded "
+                         "(set PORT_PSX_EXE)", exe);
+            }
         }
     }
     return 0;

@@ -1555,6 +1555,43 @@ void port_gpu_redraw(void) {
 #endif
 }
 
+/* Fill the picture with one image, for the films and stills. */
+void port_gpu_show_picture(const unsigned char *rgba, int w, int h) {
+#if GPU_USE_GL
+    static GLuint tex;
+    if (!s_window) return;
+    g_viewMargin = 0;
+    port_gpu_begin_frame();
+    if (!tex) glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0, 1, 1, 0, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    if (s_have_shader) pglUseProgram(0);
+    glEnable(GL_TEXTURE_2D);
+    glDisable(GL_BLEND);
+    glColor4f(1, 1, 1, 1);
+    glBegin(GL_TRIANGLE_STRIP);
+    glTexCoord2f(0, 0); glVertex2f(0, 0);
+    glTexCoord2f(1, 0); glVertex2f(1, 0);
+    glTexCoord2f(0, 1); glVertex2f(0, 1);
+    glTexCoord2f(1, 1); glVertex2f(1, 1);
+    glEnd();
+    glEnable(GL_BLEND);
+    port_gpu_present();
+#else
+    (void)rgba; (void)w; (void)h;
+#endif
+}
+
 void port_gpu_request_screenshot(void) {
 #if GPU_USE_GL
     s_screenshot = 1;

@@ -24,6 +24,7 @@ HostOptions g_host_options = {
     0,      /* integer_scale */
     1,      /* vsync */
     1,      /* pause_unfocused */
+    1,      /* films */
     100,    /* volume */
 };
 
@@ -39,6 +40,7 @@ static const struct {
     { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
+    { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
     { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },
 };
 #define OPTION_COUNT ((int)(sizeof(k_options) / sizeof(k_options[0])))

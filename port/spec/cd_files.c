@@ -15,13 +15,14 @@
  * latched LBA IS the GAME.BLB sector index. The whole BLB asset parser
  * (blbacc.c / blbmem.c / lvlload.c) then runs unchanged on the bytes we feed it.
  *
- * CD-audio (Redbook music) commands are accepted and no-op'd for now.
+ * The music and the films are not in GAME.BLB: see disc.c, cd_music.c, films.c.
  * See docs/plans/pc-port.md CP-1.3.
  * ========================================================================== */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "disc.h"
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
@@ -45,12 +46,14 @@ enum {
     CdlStop    = 0x08,
     CdlPause   = 0x09,
     CdlInit    = 0x0A,
+    CdlSetfilter = 0x0D,
     CdlSetmode = 0x0E,
     CdlSeekL   = 0x15,
     CdlReadS   = 0x1B,
 };
 
 static FILE *s_blb;
+static int   s_blb_on_disc;    /* where it starts there, if there is no file */
 static long  s_blb_sectors;
 static int   s_latched_lba;    /* set by CdControl(CdlSetloc)               */
 static int   s_blb_base;       /* subtracted from latched LBA (default 0)   */
@@ -69,7 +72,7 @@ static const char *k_blb_candidates[] = {
 int port_cd_read_sectors(int lba, int nsectors, void *buf) {
     long off;
     size_t want, got;
-    if (!s_blb || nsectors <= 0 || !buf) {
+    if ((!s_blb && !s_blb_on_disc) || nsectors <= 0 || !buf) {
         return -1;
     }
     off = (long)(lba - s_blb_base) * CD_SECTOR_BYTES;
@@ -77,6 +80,15 @@ int port_cd_read_sectors(int lba, int nsectors, void *buf) {
         port_log("cd: read out of range (lba=%d n=%d base=%d, blb=%ld sectors)",
                  lba, nsectors, s_blb_base, s_blb_sectors);
         return -1;
+    }
+    if (!s_blb) {
+        static DiscSector s;
+        int i;
+        for (i = 0; i < nsectors; i++) {
+            if (!disc_read(s_blb_on_disc + lba - s_blb_base + i, &s)) return -1;
+            memcpy((unsigned char *)buf + i * CD_SECTOR_BYTES, s.data, CD_SECTOR_BYTES);
+        }
+        return 0;
     }
     if (fseek(s_blb, off, SEEK_SET) != 0) {
         return -1;
@@ -110,7 +122,13 @@ int port_cd_init(void) {
         }
     }
     if (!path) {
-        port_log("cd: GAME.BLB not found (set SKULLMONKEYS_BLB)");
+        int count;
+        if (disc_open() && disc_find("GAME.BLB", &s_blb_on_disc, &count)) {
+            s_blb_sectors = count;
+            port_log("cd: GAME.BLB is read from the disc image");
+            return 0;
+        }
+        port_log("cd: GAME.BLB not found (set SKULLMONKEYS_BLB or SKULLMONKEYS_DISC)");
         return -1;
     }
 
@@ -172,11 +190,15 @@ int CdPosToInt(CdlLOC *p) {
 /* ---- Cd command surface -------------------------------------------------- */
 
 int CdInit(void) {
-    return (s_blb != NULL) ? 0 : port_cd_init();
+    return (s_blb || s_blb_on_disc) ? 0 : port_cd_init();
 }
+
+static int s_last_command;
+int CdLastCom(void) { return s_last_command; }
 
 int CdControl(u_char com, u_char *param, u_char *result) {
     (void)result;
+    if (com != CdlSetloc) s_last_command = com;
     switch (com) {
     case CdlSetloc:
         if (param) {
@@ -188,15 +210,12 @@ int CdControl(u_char com, u_char *param, u_char *result) {
             s_mode = param[0];
         }
         break;
-    case CdlSeekL:
-    case CdlReadN:
-    case CdlReadS:
-    case CdlPlay:
     case CdlStop:
     case CdlPause:
     case CdlInit:
-        /* Seeks are latched via Setloc; audio commands are no-op'd for now. */
-        break;
+    case CdlSetfilter:
+    case CdlReadS:
+        return music_command(com, param);
     default:
         break;
     }
@@ -229,8 +248,9 @@ int CdReadSync(int mode, u_char *result) {
 }
 
 int CdSync(int mode, u_char *result) {
-    (void)mode; (void)result;
-    return 0;   /* 0 == command complete / drive ready */
+    (void)mode;
+    if (result) music_where(result + 5);    /* the reply to GetlocP: only ProcessCDStreamState asks */
+    return 2;                               /* the command is done */
 }
 
 int CdGetSector(void *madr, int size) {

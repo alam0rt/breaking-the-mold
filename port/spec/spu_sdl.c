@@ -29,6 +29,7 @@
 #include "host_options.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "disc.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -63,7 +64,7 @@ typedef struct {
 static PortVoice     s_voice[SPU_NUM_VOICES];
 static unsigned char s_spu_ram[SPU_RAM_SIZE];
 static unsigned int  s_xfer_addr;
-static short         s_cd_vol_l, s_cd_vol_r;
+static short         s_cd_vol_l = 0x7FFF, s_cd_vol_r = 0x7FFF;
 static int           s_master_vol = 0x3FFF;
 static int           s_host_vol = 100;      /* the player's volume, 0..100 */
 
@@ -175,7 +176,68 @@ static void spu_key_on(PortVoice *v) {
     v->keyed = 1;
 }
 
+/* ---- the sound of the disc: music and films ------------------------------- *
+ * A queue of stereo samples at XA_RATE. The game's thread fills it. */
+enum { STREAM_FRAMES = 1 << 17 };               /* 3.5 seconds */
+static short        s_stream[STREAM_FRAMES][2];
+static unsigned int s_stream_in, s_stream_out;  /* they only grow; the difference is what is queued */
+static unsigned int s_stream_frac;              /* 1/65536ths between two samples */
+static int          s_stream_hold;
+
+void port_spu_stream_push(const short *lr, int frames) {
+    int i;
+    SPU_LOCK();
+    for (i = 0; i < frames && s_stream_in - s_stream_out < STREAM_FRAMES; i++, s_stream_in++) {
+        s_stream[s_stream_in % STREAM_FRAMES][0] = lr[i * 2];
+        s_stream[s_stream_in % STREAM_FRAMES][1] = lr[i * 2 + 1];
+    }
+    SPU_UNLOCK();
+}
+int port_spu_stream_queued(void) {
+    int n;
+    SPU_LOCK();
+    n = (int)(s_stream_in - s_stream_out);
+    SPU_UNLOCK();
+    return n;
+}
+void port_spu_stream_clear(void) {
+    SPU_LOCK();
+    s_stream_out = s_stream_in;
+    s_stream_frac = 0;
+    SPU_UNLOCK();
+}
+void port_spu_stream_hold(int hold) { s_stream_hold = hold; }
+
+int port_spu_on(void) {
 #if defined(PORT_HAVE_SDL2)
+    return s_dev != 0;
+#else
+    return 0;
+#endif
+}
+
+#if defined(PORT_HAVE_SDL2)
+static short add_clip(int a, int b) {
+    int v = a + b;
+    return (short)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+}
+static void mix_stream(short *out, int frames) {
+    int i, side;
+    if (s_stream_hold) return;
+    for (i = 0; i < frames && s_stream_in - s_stream_out >= 2; i++) {
+        const short *a = s_stream[s_stream_out % STREAM_FRAMES], *b = s_stream[(s_stream_out + 1) % STREAM_FRAMES];
+        int vol[2] = { s_cd_vol_l, s_cd_vol_r };
+        for (side = 0; side < 2; side++) {
+            int v = a[side] + (int)((b[side] - a[side]) * (int)(s_stream_frac >> 2) / 16384);
+            v = ((v * vol[side]) >> 15) * s_master_vol >> 14;
+            out[i * 2 + side] = add_clip(out[i * 2 + side], v);
+        }
+        s_stream_frac += (unsigned)((65536ull * XA_RATE + SPU_RATE / 2) / SPU_RATE);
+        s_stream_out += s_stream_frac >> 16;
+        s_stream_frac &= 0xFFFF;
+    }
+}
+
 /* ---- mixer (SDL audio thread) ------------------------------------------- */
 static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
     short *out = (short *)stream;
@@ -225,6 +287,8 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
             v->frac &= 0xFFF;
         }
     }
+
+    mix_stream(out, frames);
 
     if (s_host_vol != 100) {
         for (i = 0; i < frames * 2; i++) {

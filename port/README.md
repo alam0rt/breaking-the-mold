@@ -15,7 +15,7 @@ See the full roadmap in [`../docs/plans/pc-port.md`](../docs/plans/pc-port.md).
 PSY-Q HAL symbols are strongly defined, none stubbed. `port_boot.c` drives a live
 50 Hz bring-up loop (SDL2 window + GL2.1, VRAM texture, ordering-table walk,
 input, VSync callback). The CD backend reads **GAME.BLB directly** as a flat
-sector device (not the ISO). Remaining fidelity work — pixel-exact GPU
+sector device; films and music come from an image of the disc. Remaining fidelity work — pixel-exact GPU
 CLUT/texture sampling and SPU-ADPCM audio mixing — co-develops with Phase 2,
 which converts the boot/frame/render spine to functional C and wires
 `port_game_main` to the real game boot.
@@ -25,12 +25,13 @@ Quick self-tests (headless-friendly):
 ```bash
 PORT_MAX_FRAMES=25 ./build-linux-debug/skullmonkeys      # run 25 frames then exit
 PORT_GPU_SELFTEST=1 PORT_MAX_FRAMES=3 ./build-linux-debug/skullmonkeys  # draw a synthetic OT
-SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # override disc
+SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # other level data
 ```
 
 ## Playing
 
-Start it from the repo root, or name the game data with `SKULLMONKEYS_BLB`.
+Start it from the repo root, or name an image of your disc with `SKULLMONKEYS_DISC`.
+An image is all it needs; `SKULLMONKEYS_BLB` names a loose GAME.BLB instead.
 
 | Key | |
 |---|---|
@@ -64,6 +65,21 @@ A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
 freezes for a lost focus, so that it gives the
 same result everywhere. None of the settings may change what the game computes,
 except `wide`.
+
+### Films and music
+
+These are only on the disc, not in GAME.BLB. The port looks for an image (`.bin`, `.img`
+or `.iso`) in the current folder, `disks/`, `disks/pal/` and beside GAME.BLB. Without one
+the films are skipped and there is no music; the loading pictures and credits still show.
+
+- **Use a raw image (2352 bytes a sector, `.bin`) if you can.** A plain `.iso` (2048)
+  has lost a ninth of the sound of every film and song: 6 of every 53 ms. The port
+  fills those holes with a guess from the sound around them (`spec/xa.c`).
+- Any button skips one film; Start skips the whole introduction. `films = 0` in the
+  settings leaves out the films and the notices before the menu.
+- At Game Over, Triangle goes on and Start ends the game, as the picture says.
+- Tests show no films unless `PORT_FILMS=1`, and have no music with `PORT_NO_AUDIO=1`.
+  `PORT_AUDIO_DUMP=path.wav` records what is played.
 
 ### Wide view
 
