@@ -30,6 +30,7 @@ Comment lines in the source tell it how compiler names map to project symbols:
 Functions left with a mangled name (out-of-line copies of inline methods) are
 skipped. Local labels are renamed so they cannot collide with the C file's.
 """
+import glob
 import os
 import re
 import struct
@@ -68,9 +69,17 @@ def use_rom_tables(body, func, tables):
     return body
 
 
+def check_notes(source, src):
+    """A mistyped line would otherwise be ignored and its function lost."""
+    for line in re.findall(r'^ \* (@\w+.*)$', src, re.M):
+        if not re.fullmatch(r'@(symbol|const|switch)\s+\S+\s+\w+\s*', line):
+            sys.exit(f'{source}: expected "@symbol|@const|@switch <name> <symbol>", got "{line}"')
+
+
 def main():
     source, asm_path, outdir = sys.argv[1:4]
     src = open(source).read()
+    check_notes(source, src)
     consts = dict(re.findall(r'@const\s+(\S+)\s+(\w+)', src))
     switches = re.findall(r'@switch\s+(\S+)\s+(\w+)', src)
     symbols = dict(re.findall(r'@symbol\s+(\S+)\s+(\w+)', src))
@@ -102,6 +111,7 @@ def main():
     bodies = re.findall(r'^(\s*\.ent\s+(\S+).*?^\s*\.end\s+\2\s*?$)', text, re.M | re.S)
     if not bodies:
         sys.exit(f'{asm_path}: no functions found')
+    made, origin = set(), f'# From {source}\n'
     for body, func in bodies:
         if not re.fullmatch(r'\w+', func) or '__' in func:
             continue
@@ -114,7 +124,15 @@ def main():
         # maspsx numbers its division labels by line, so two files can share one.
         body = re.sub(r'(\.L_(?:NOT_DIV_BY_ZERO|DIV_BY_POSITIVE_SIGN)_\d+)', rf'\1_{func}', body)
         with open(os.path.join(outdir, func + '.s'), 'w') as f:
-            f.write(f'.set reorder\n.set at\n.globl {func}\n{body}\n')
+            f.write(f'{origin}.set reorder\n.set at\n.globl {func}\n{body}\n')
+        made.add(func + '.s')
+    # Otherwise a function this file no longer has would still link from the last build.
+    for path in glob.glob(os.path.join(outdir, '*.s')):
+        if os.path.basename(path) not in made:
+            with open(path, errors='replace') as f:
+                stale = f.readline() == origin
+            if stale:
+                os.remove(path)
 
 
 if __name__ == '__main__':
