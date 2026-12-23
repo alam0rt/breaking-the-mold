@@ -59,6 +59,6 @@ Errors, which fail the check:
 - `address-name`, `address-label`, `address-literal`: `D_800A59EA`, `asm("D_800A59EA")`, `0x801FC000`. A variable's address belongs in the last part of `symbol_addrs.txt`. A `#define` may name a number.
 - `raw-offset`: `((u8 *)game)[0x19C]`, `*(s32 *)((u8 *)a + 0x10)`.
 
-Hints, which list what is left: `register-pin`, `dummy-loop`, `cell-alias`, `unnamed-asset`.
+Hints, which list what is left: `register-pin`, `dummy-loop`, `unnamed-asset`.
 
 The parser does not look inside macros, so code in a `#define` is mostly unchecked.

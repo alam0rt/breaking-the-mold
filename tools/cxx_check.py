@@ -48,11 +48,11 @@ def compile_unit(unit, source, tmp):
     run('cpp', '-x', 'c++', '-P', '-Isrc/cxx', '-Iinclude', source, '-o', f'{tmp}/a.ii')
     run('tools/gcc-2.7.2-psx/cc1plus', '-quiet', '-O3', '-G8', '-fno-builtin', '-mno-abicalls', '-mcpu=3000',
         f'{tmp}/a.ii', '-o', f'{tmp}/a.s')
-    for step, args in (('m.s', ('tools/maspsx/maspsx.py', '--aspsx-version=2.86', '-G8', '--expand-div', f'{tmp}/a.s')),
+    for step, args in (('m.s', ('tools/maspsx/maspsx.py', '--aspsx-version=2.79', '-G8', '--expand-div', f'{tmp}/a.s')),
                        ('w.s', ('tools/cxx_rename.py', unit, f'{tmp}/m.s'))):
         with open(f'{tmp}/{step}', 'w') as f:
             f.write(run(sys.executable, *args))
-    run(TOOLS + 'as', '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-G8', '-O1', '-Iinclude',
+    run(TOOLS + 'as', '-EL', '-march=r3000', '-mtune=r3000', '-no-pad-sections', '-G0', '-O1', '-Iinclude',
         '-o', f'{tmp}/w.o', f'{tmp}/w.s')
 
 

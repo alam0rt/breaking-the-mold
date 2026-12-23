@@ -2811,7 +2811,6 @@ musicOn = 0x800A6085;
 soundUnused4 = 0x800A6086;
 muted = 0x800A6087;
 nextVoice = 0x800A6088;
-nextBackground = 0x800A60A4;
 _ramsize = 0x800A60B0;
 _stacksize = 0x800A60B4;
 levelItems = 0x800A60BC;

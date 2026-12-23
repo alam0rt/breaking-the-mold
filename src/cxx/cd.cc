@@ -1,9 +1,6 @@
 /*
  * The disc: finding the game's files on it, reading GAME.BLB, and playing music.
  * There are five music files, each of them eight songs interleaved.
- *
- * replyCell, modeCell and filterCell are second names, for taking an address: the
- * original assembler reached small variables through $gp only to load or store.
  */
 #include "cd.hh"
 
@@ -32,13 +29,6 @@ s32 end = 0;
 u8 reply[8] = {0};
 u8 mode[8] = {0};
 u8 filter[4] = {0};
-#ifdef TARGET_PC
-#define replyCell reply
-#define modeCell mode
-#define filterCell filter
-#else
-extern u8 replyCell[], modeCell[], filterCell[];
-#endif
 
 s32 LoadGameAssetLocations() {
     u8 a = 0, b = 0, c = 0, d = 0, e = 0;
@@ -100,7 +90,7 @@ s32 PlayCDAudioTrack(u8 a, u8 channel) {
         else length = whole - 3;
         end = musicStarts[which] + length * 8;
         mode[0] = 0xC0;
-        CdControl(0xE, modeCell, 0);
+        CdControl(0xE, mode, 0);
         s32 tries = 8;
         while (1) {
             if (CdSetModeAndSeek()) goto found;
@@ -110,10 +100,10 @@ s32 PlayCDAudioTrack(u8 a, u8 channel) {
     return 0;
 found:
     mode[0] = 0xC8;
-    CdControl(0xE, modeCell, 0);
+    CdControl(0xE, mode, 0);
     filter[0] = 1;
     filter[1] = channel;
-    s32 done = CdControlB(0xD, filterCell, replyCell);
+    s32 done = CdControlB(0xD, filter, reply);
     playing = 1;
     return done;
 }

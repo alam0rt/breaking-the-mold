@@ -77,9 +77,7 @@ static inline u8 IsSolid(u8 tile) { return tile != 0 && tile < 0x3C; }
 
 /* The game on top of it. */
 /* The film shown before the last credits. */
-#ifndef ENDING_MOVIE
 #define ENDING_MOVIE "END2"
-#endif
 struct GameState : World {
     /* What the player left behind on turning into a Phart Head. */
     TickNode *savedTicking; u32 savedFrame; DefNode *savedDefs; Pad *pad; /* 134, 138, 13C, 140 */

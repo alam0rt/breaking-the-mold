@@ -97,11 +97,16 @@ boundaries. What gcc 2.7.2 does at the end of a file:
 
 ### Assembler version
 
-The original assembler never took the *address* of a small variable from `$gp`;
-ours (`--aspsx-version=2.86`) does. Version 2.79 with `as -G0` would agree with the
-ROM. The flags are unchanged for now, so three places in `cd.cc` and `movie.cc`
-use a second name for a variable (`modeCell` for `mode`, and so on, defined in
-`undefined_syms_auto.txt`).
+The game's own files were assembled with ASPSX 2.56 to 2.79, which came with PSY-Q
+4.0 to 4.4. All 30 files match with 2.56, 2.67, 2.77 and 2.79 (as `maspsx` imitates
+them, with `as -G0`). They do not with 2.34 or 2.86. We use 2.79
+(`CXX_ASPSX_VERSION`).
+
+The difference from 2.86 is that these versions never take the *address* of a small
+variable from `$gp`. With 2.86, seven files needed second names for 17 places. Without
+that, the debug menu's strings, the film names and `"%s"` turned out to be ordinary
+string literals, and the counter for the menu backgrounds a `static` inside
+`GameState::LoadLevel`: that is the order they have in the ROM.
 
 ### The game was built with `-O3`
 

@@ -1540,12 +1540,6 @@ void Player::PoleMoveInput() {
     }
 }
 
-char debugId[] = "%s";
-#ifdef TARGET_PC
-#define debugIdCell debugId
-#else
-extern char debugIdCell[];                  /* debugId, by its full address */
-#endif
 void Player::DebugInput() {
     s32 step = 4;
     if (pInput->held & runButton) step = 0x10;
@@ -1555,7 +1549,7 @@ void Player::DebugInput() {
     if (pInput->held & PADLup) y -= Unscale(step, PlainScaleY(this));
     else if (pInput->held & PADLdown) y += Unscale(step, PlainScaleY(this));
     g_pGameState->PlaceCamera(0, 0);
-    FntPrint(debugIdCell, g_pGameState->level.Id());
+    FntPrint("%s", g_pGameState->level.Id());
     FntPrint("%d:(%d,%d)\n", StageIndex(g_pGameState), WorldX() >> 4, WorldY() >> 4);
 }
 

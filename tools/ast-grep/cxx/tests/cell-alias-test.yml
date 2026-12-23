@@ -1,5 +1,0 @@
-id: cell-alias
-valid:
-  - "#define SCREEN g_pScreen"
-invalid:
-  - "#define modeCell mode\n"

@@ -13,7 +13,7 @@ extern "C" GameState g_GameStateBase;
 #else
 GameState g_GameStateBase;
 #endif
-/* The debug menu: where it is scrolled to, the chosen line, and what it lists. */
+/* The debug menu: where it is scrolled to, the "> " line, and what it lists. */
 u16 g_DebugMenuScrollTop = 0, g_DebugMenuCursor = 0;
 u16 levelItems = 0;
 u16 movieItems = 0;
@@ -23,16 +23,6 @@ char *g_DebugMenuItemNames[40] = {
     "sub 01", "sub 02", "sub 03", "sub 04", "sub 05", "sub 06", "sub 07", "sub 08", "sub 09", "sub 10"
 };
 Pad *g_pCurrentInputState;
-char chosen[] = "> ", notChosen[] = "  ", newLine[] = "\n";
-#ifdef TARGET_PC
-#define chosenCell chosen
-#define notChosenCell notChosen
-#define newLineCell newLine
-#define endingCell "END2"
-#else
-/* The three above and the ending's name, by their full addresses. */
-extern char chosenCell[], notChosenCell[], newLineCell[], endingCell[];
-#endif
 extern "C" {
 void ProcessDebugMenuInput();
 }
@@ -98,10 +88,10 @@ void ProcessDebugMenuInput() {
     u16 end = g_DebugMenuScrollTop + 20;
     if (end > g_TotalMenuItems) end = g_TotalMenuItems;
     for (u16 i = g_DebugMenuScrollTop; i < end; i++) {
-        if (i == g_DebugMenuCursor) FntPrint(chosenCell);
-        else FntPrint(notChosenCell);
+        if (i == g_DebugMenuCursor) FntPrint("> ");
+        else FntPrint("  ");
         FntPrint(g_DebugMenuItemNames[i]);
-        FntPrint(newLineCell);
+        FntPrint("\n");
     }
     if (!(g_pGameState->frame & 3)) {
         if (g_pCurrentInputState->held & PADLup) {
@@ -118,7 +108,7 @@ void ProcessDebugMenuInput() {
         u8 pick = cur;
         g_GameFlags &= ~0x80;
         if (cur >= levelItems + 10) {
-            if (strcmp(g_DebugMenuItemNames[cur], endingCell) == 0) return;
+            if (strcmp(g_DebugMenuItemNames[cur], ENDING_MOVIE) == 0) return;
             g_pGameState->level.SeekKind(1, (u8)(pick - 10) - (u8)levelItems);
             pick = 99;
         } else if (cur >= 10) {

@@ -29,11 +29,6 @@ SonyRect slice = {0, 0, 0, 0};
 u8 *work = 0;
 /* The same as slice. Our assembler would take the address of a small variable
    from $gp, which the original one never does. */
-#ifdef TARGET_PC
-#define sliceCell slice
-#else
-extern SonyRect sliceCell;
-#endif
 SonyRect areas[2] = { { 0 } };
 extern s32 streamPending;
 
@@ -344,7 +339,7 @@ void MovieFrameDecodeCallback() {
         streamPending = 0;
     }
     s32 old = sliceBuffer;
-    SonyRect r = sliceCell;
+    SonyRect r = slice;
     sliceBuffer = sliceBuffer == 0;
     slice.x += slice.w;
     if (slice.x < areas[screen].x + areas[screen].w) {

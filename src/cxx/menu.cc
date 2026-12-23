@@ -43,17 +43,6 @@ u32 highlightSprites[] = { SPR_MENU_HIGHLIGHT_IDLE, SPR_MENU_HIGHLIGHT_ACTIVE, S
 u32 menuLogoSprites[] = { SPR_OPTION_WILLIE_01, SPR_OPTION_WILLIE_02, SPR_OPTION_WILLIE_03, 0 };
 u32 menuSprites[] = { SPR_OPTION_KLAY_01, SPR_OPTION_WILLIE_01, SPR_OPTION_KLAY_02, 0 };
 
-/* The original assembler never took an address from $gp; ours does, for what is
-   defined in this file. These are second names for the same places. */
-#ifdef TARGET_PC
-#define passwordLengthCell passwordLength
-#define layoutCell layout
-#define stereoStepsCell stereoSteps
-#else
-extern u8 passwordLengthCell, layoutCell;
-extern Point stereoStepsCell[];
-extern char secondEnding[];
-#endif
 extern u8 levelChosen;
 OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(monkeySprites, 2000, px, py) {
     SetXform(&Placed::FixedX);
@@ -384,13 +373,13 @@ void OptionsMenu::Title() {
 }
 
 void OptionsMenu::Password() {
-    AddItem(this, new PasswordDisplay(0x24, 0x69, passwordButtons, &passwordLengthCell));
+    AddItem(this, new PasswordDisplay(0x24, 0x69, passwordButtons, &passwordLength));
     AddItem(this, new PageButton(0x20, 0x85, 1, 1));
     current = 1;
 }
 
 void OptionsMenu::Controls() {
-    AddItem(this, new LayoutButton(0x5F, 0x9B, &layoutCell));
+    AddItem(this, new LayoutButton(0x5F, 0x9B, &layout));
     AddItem(this, new PageButton(0x59, 0xB7, 1, 1));
     current = 1;
 }
@@ -399,7 +388,7 @@ void OptionsMenu::Sound() {
     effects = effectVolume;
     music = musicVolume;
     mode = stereo - 1;
-    AddItem(this, new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, stereoStepsCell, 2, &mode, this));
+    AddItem(this, new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x41, stereoSteps, 2, &mode, this));
     AddItem(this, new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x2B, 0x5E, musicSteps, 5, &music, this));
     AddItem(this, new SliderButton(SPR_OPTION_SOUND_NEEDLE, 0x29, 0x7F, effectSteps, 5, &effects, this));
     AddItem(this, new PageButton(0x29, 0xA2, 1, 1));
@@ -576,9 +565,6 @@ ResultsScreen::ResultsScreen(Pad *p, u8 last) : Entity(SPR_OPTION_PASSWORD_BUTTO
     if (!ending) g_pPlayerState->LevelDone();
 }
 
-#ifndef TARGET_PC
-static inline void SeekEnding(GameState *const game) { game->level.SeekMovie(secondEnding); }
-#endif
 void ResultsScreen::Tick() {
     u8 restart = 0;
     u8 secret = 0;
@@ -597,11 +583,7 @@ void ResultsScreen::Tick() {
             g_pGameState->SetNextLevel(99);
             if (ending) g_pPlayerState->Reset();
         } else if (secret) {
-#ifdef TARGET_PC
             g_pGameState->SeekEnding();
-#else
-            SeekEnding(g_pGameState);
-#endif
             g_pGameState->SetNextLevel(99);
         }
     }

@@ -459,6 +459,10 @@ $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)/
 # The game itself is C++ (CXX_UNITS, above), built with -O3 as the original was;
 # only Sony's libraries, in src/libs, are C. Each .cc is one original source file.
 # See docs/architecture/compilation-units.md.
+# The game was assembled with an ASPSX before 2.80: it reaches small variables
+# through $$gp to load and store them, but never takes an address that way.
+# maspsx writes the $$gp accesses, so GNU as must add none of its own: -G0.
+CXX_ASPSX_VERSION := 2.79
 CXXFLAGS := $(patsubst -O2,-O3,$(CFLAGS))
 
 $(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
@@ -466,13 +470,13 @@ $(BUILD_DIR)/cxx/%.maspsx.s: $(SRC_DIR)/cxx/%.cc $(wildcard $(SRC_DIR)/cxx/*.hh)
 	@echo "CXX $<"
 	@$(CPP) -x c++ -P $(CPPFLAGS) -MMD -MP -MF $(@:.maspsx.s=.d) -MT $@ $< -o $(@:.maspsx.s=.ii)
 	@$(GCC_DIR)/cc1plus -quiet $(CXXFLAGS) $(@:.maspsx.s=.ii) -o $(@:.maspsx.s=.cc1.s)
-	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(ASPSX_VERSION) -G8 --expand-div $(@:.maspsx.s=.cc1.s) > $@ </dev/null
+	@$(PYTHON) tools/maspsx/maspsx.py --aspsx-version=$(CXX_ASPSX_VERSION) -G8 --expand-div $(@:.maspsx.s=.cc1.s) > $@ </dev/null
 
 .PRECIOUS: $(BUILD_DIR)/cxx/%.maspsx.s
 $(CXX_OBJS): $(BUILD_DIR)/src/%.o: $(BUILD_DIR)/cxx/%.maspsx.s tools/cxx_rename.py tools/cxx_symbols.py tools/cxx_symbols.txt
 	@mkdir -p $(dir $@)
 	@$(PYTHON) tools/cxx_rename.py $* $< > $(BUILD_DIR)/cxx/$*.s
-	@$(AS) $(ASFLAGS) -O1 -o $@ $(BUILD_DIR)/cxx/$*.s
+	@$(AS) $(ASFLAGS) -G0 -O1 -o $@ $(BUILD_DIR)/cxx/$*.s
 
 # Assemble ASM files (from splat extraction or handwritten)
 # Output to build/asm/*.o to match splat linker script

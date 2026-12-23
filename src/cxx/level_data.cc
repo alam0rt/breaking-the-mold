@@ -4,12 +4,6 @@
  */
 #include "level_data.hh"
 
-char lastCredits[] = "CRD2";
-#ifdef TARGET_PC
-#define lastCreditsCell lastCredits
-#else
-extern char lastCreditsCell[];                /* lastCredits, by its full address */
-#endif
 
 /* Most assets hold several things, and start with a list of them. */
 struct Contents {
@@ -74,7 +68,7 @@ void LevelData::ClearStage() {
 /* Moves to the next step and says what it is. The last credits stay on. */
 u8 LevelData::Advance() {
     if (header->stepKind[step] == STEP_CREDITS) {
-        if (strcmp(header->credits[header->stepArg[step]].name, lastCreditsCell) == 0) return STEP_END;
+        if (strcmp(header->credits[header->stepArg[step]].name, "CRD2") == 0) return STEP_END;
     }
     step++;
     u8 kind;

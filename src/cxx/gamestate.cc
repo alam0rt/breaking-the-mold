@@ -2,11 +2,6 @@
  * The state of the game: starting and leaving levels, loading them, making
  * their objects, and the cheat codes.
  */
-#ifndef TARGET_PC
-/* endingMovie, by its full address; see undefined_syms_auto.txt */
-extern char endingMovieCell[];
-#define ENDING_MOVIE endingMovieCell
-#endif
 #include "menu.hh"
 #include "vehicle.hh"
 #include "results.hh"
@@ -19,8 +14,6 @@ extern char endingMovieCell[];
 #include "pad.hh"
 #include "cd.hh"
 #include "resident_seqs.hh"
-
-char endingMovie[] = "END2";
 
 /* How high the ground is at each pixel across a tile, for the kinds of tile that
    can be stood on: level ones, then the slopes from steep to gentle. */
@@ -314,14 +307,6 @@ static inline void UploadSounds(LevelData *level) {
     UploadAudioToSPU(level->Sounds(), level->SoundPalette(), level->SoundsSize());
 }
 /* The first film of the introduction and of the credits. */
-char introMovie[] = "INT1", creditsMovie[] = "CRD1";
-#ifdef TARGET_PC
-#define introCell introMovie
-#define creditsCell creditsMovie
-#else
-extern char introCell[], creditsCell[];     /* these two, by their full address */
-#endif
-s32 nextBackground = 0;    /* which menu background comes next */
 
 /* Load a stage. 99 goes on with the running order of the disc: films, loading
  * screens and then the next level. */
@@ -363,14 +348,14 @@ u8 GameState::LoadLevel(u8 stage) {
             case 1:
                 if (strcmp(level.Movie(), ENDING_MOVIE) == 0 && g_pPlayerState->swirlyQTotal < 48) break;
                 if (PlayMovieFromCD(level.MoviePath(), level.MovieReserved(), level.MovieSectors(), buffer)) break;
-                if (strcmp(level.StepId(), introCell) != 0) break;
+                if (strcmp(level.StepId(), "INT1") != 0) break;
                 level.Advance();
                 level.Advance();
                 level.Advance();
                 break;
             case 2:
                 if (PlayMovieFromBLBSectors(level.Sector(), level.Sectors(), buffer)) break;
-                if (strcmp(level.StepId(), creditsCell) != 0) break;
+                if (strcmp(level.StepId(), "CRD1") != 0) break;
                 level.Advance();
                 break;
             }
@@ -380,6 +365,7 @@ u8 GameState::LoadLevel(u8 stage) {
     }
     /* The menu's title page takes turns between three backgrounds. */
     if (level.Level() == 0 && stage == 1) {
+        static s32 nextBackground = 0;  /* which comes next */
         s32 turn = nextBackground;
         if (turn == 4) {
             stage = 5;
