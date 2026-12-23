@@ -5,8 +5,8 @@
  * Contains level metadata: dimensions, spawn position, tile counts, colors,
  * and various behavior flags.
  *
- * Loaded into LevelDataContext[1] by LoadAssetContainer (0x8007b074).
- * Accessed via GetTileHeaderPtr (0x8007b4b8) which returns ctx[1].
+ * Loaded into LevelDataContext[1] by LevelData_LoadStage (0x8007b074).
+ * Accessed via LevelData_BackColour (0x8007b4b8) which returns ctx[1].
  *
  * Source of truth: scripts/blb.hexpat (verified via Ghidra)
  */
@@ -19,19 +19,19 @@
  * TileHeader - Level metadata from Asset 100
  *
  * Key accessor functions:
- *   GetTileHeaderPtr      (0x8007b4b8) - Returns ctx[1]
- *   GetSecondaryColorPtr  (0x8007b4c4) - Returns TileHeader + 4
- *   GetTotalTileCount     (0x8007b53c) - Sum of tile counts at 0x10/0x12/0x14
- *   GetLevelFlags         (0x8007b600) - Returns field at +0x18
- *   GetTileHeaderField1A  (0x8007b614) - Returns field at +0x1A (special_level_id)
- *   GetTileHeaderField16  (0x8007b628) - Returns field at +0x16 (vehicle_waypoint_count)
- *   GetEntityCount        (0x8007b7a8) - Returns field at +0x1E
+ *   LevelData_BackColour      (0x8007b4b8) - Returns ctx[1]
+ *   LevelData_SecondColour  (0x8007b4c4) - Returns TileHeader + 4
+ *   LevelData_TileCount     (0x8007b53c) - Sum of tile counts at 0x10/0x12/0x14
+ *   LevelData_Flags         (0x8007b600) - Returns field at +0x18
+ *   LevelData_BonusTarget  (0x8007b614) - Returns field at +0x1A (special_level_id)
+ *   LevelData_PathCount  (0x8007b628) - Returns field at +0x16 (vehicle_waypoint_count)
+ *   LevelData_ObjectCount        (0x8007b7a8) - Returns field at +0x1E
  *   GetVRAMRectCount      (0x8007b7c8) - Returns field at +0x1C
  *   GetTileHeaderWorldIdx (0x8007b490) - Returns field at +0x20
  *
  * Color loading functions:
- *   LoadBGColorFromTileHeader        (0x80024678) - Reads 0x00-0x02 → GameState+0x131/132/133
- *   LoadSecondaryColorFromTileHeader (0x800246d0) - Reads 0x04-0x06 → GameState+0x127/128/129
+ *   World_LoadBackColour        (0x80024678) - Reads 0x00-0x02 → GameState+0x131/132/133
+ *   World_LoadSecondColour (0x800246d0) - Reads 0x04-0x06 → GameState+0x127/128/129
  *
  * Spawn position:
  *   FUN_8007b458 reads spawn_x/spawn_y, converts to pixels:

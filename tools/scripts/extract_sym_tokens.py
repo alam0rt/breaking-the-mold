@@ -15,7 +15,7 @@ for ident in ids:
     # Split on underscore
     for part in ident.split("_"):
         # Split CamelCase: lowercase-uppercase boundaries
-        # e.g. AddPhartHeads → Add, Phart, Heads
+        # e.g. PlayerState_AddPhartHeads → Add, Phart, Heads
         chunks = re.findall(r"[A-Z][a-z0-9]+|[A-Z]+(?=[A-Z]|$)|[a-z0-9]+", part)
         for c in chunks:
             cu = c.upper()

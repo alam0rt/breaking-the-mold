@@ -20,7 +20,7 @@ The enhanced game watcher provides comprehensive runtime debugging for the Skull
 
 ### ✅ BLB Structure Logging
 - **Level metadata**: Name, ID, stage count, sector offsets from BLB header
-- **Asset container tracking**: LoadAssetContainer calls with segment type
+- **Asset container tracking**: LevelData_LoadStage calls with segment type
 - **Audio uploads**: SPU sample uploads with size tracking
 - **Current level/stage**: Real-time BLB index monitoring
 
@@ -161,7 +161,7 @@ Each line is a JSON object representing one event:
 
 {"frame":1235,"type":"PlayerStateChange","data":{"callback":"Jump","callback_addr":"0x8005BD60","state_data":"0x00000000"}}
 
-{"frame":1240,"type":"LoadAssetContainer","data":{"level_id":"SCIE","stage_index":0,"asset_index":1,"segment_type":"secondary","load_mode":1}}
+{"frame":1240,"type":"LevelData_LoadStage","data":{"level_id":"SCIE","stage_index":0,"asset_index":1,"segment_type":"secondary","load_mode":1}}
 ```
 
 ### Event Types
@@ -177,7 +177,7 @@ Each line is a JSON object representing one event:
 | `EntityStateChange` | Non-player entity state | `entity`, `entity_type`, `callback` |
 | `LevelLoad` | Level initialization | `blb_metadata`, `timestamp` |
 | `SpawnEntities` | Entity spawn from Asset 501 | `level_id`, `stage_index` |
-| `LoadAssetContainer` | BLB asset load | `asset_index`, `segment_type` |
+| `LevelData_LoadStage` | BLB asset load | `asset_index`, `segment_type` |
 | `UploadAudioToSPU` | Audio sample upload | `size_bytes`, `size_kb` |
 | `TileAttrCheck` | Tile collision lookup | `x`, `y`, `tile_x`, `tile_y` |
 
@@ -303,9 +303,9 @@ All addresses verified against Ghidra decompilation (SLES-01090):
 | `g_pPlayerState` | 0x800A597C | Player save/progression data (pointer to PlayerState struct) |
 | `BLBHeader` | 0x800AE3E0 | Loaded BLB header (4KB) |
 | `EntityCallbackTable` | 0x8009D5F8 | 121 entity type callbacks |
-| `InitializeAndLoadLevel` | 0x8007D1D0 | Main level loader |
+| `GameState_LoadLevel` | 0x8007D1D0 | Main level loader |
 | `World_PlaceEntities` | 0x80020E1C | Main entity update |
-| `LoadAssetContainer` | 0x8007B074 | BLB asset loader |
+| `LevelData_LoadStage` | 0x8007B074 | BLB asset loader |
 | `UploadAudioToSPU` | 0x8007C088 | SPU sample upload |
 
 See `scripts/game_watcher.lua` `ADDR` table for complete list.
@@ -317,8 +317,8 @@ See `scripts/game_watcher.lua` `ADDR` table for complete list.
 Use traces to verify Ghidra addresses:
 
 ```bash
-# Extract all LoadAssetContainer calls
-grep LoadAssetContainer /tmp/skullmonkeys_trace.jsonl | jq .data
+# Extract all LevelData_LoadStage calls
+grep LevelData_LoadStage /tmp/skullmonkeys_trace.jsonl | jq .data
 
 # Count entity state changes per type
 grep EntityStateChange /tmp/skullmonkeys_trace.jsonl | jq .data.entity_type | sort | uniq -c

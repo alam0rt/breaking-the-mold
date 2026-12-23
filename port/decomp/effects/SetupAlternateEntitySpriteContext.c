@@ -1,18 +1,18 @@
 /* =============================================================================
- * SetupAlternateEntitySpriteContext.c  --  PC-port rope/path sprite context
+ * PathEntity_MakeStrip.c  --  PC-port rope/path sprite context
  * =============================================================================
  * Builds the segmented sprite context for the "alternate" entity on level 5
- * (transcribed from asm/nonmatchings/effects/SetupAlternateEntitySpriteContext.s
+ * (transcribed from asm/nonmatchings/effects/PathEntity_MakeStrip.s
  * @ 0x80033EF4). The entity's def record picks a sprite whose frame-data blob
  * starts with a kind word; that word selects one of two closely related
  * contexts:
  *
  *   rope   (kind 0x00180104 / 0x1498810C): 0x60-byte context, vtable
- *          D_80010B00 (RenderRopeSegments), three per-segment arrays
+ *          D_80010B00 (Ribbon_Draw), three per-segment arrays
  *          (0x34/0x34/0x02 bytes each), plus a small companion entity on the
  *          X-position list;
  *   path   (anything else): 0x5C-byte context, vtable D_80010B00's sibling
- *          D_80010AE8 (RenderPathEntitySegments), two per-segment arrays and
+ *          D_80010AE8 (Rope_Draw), two per-segment arrays and
  *          no companion.
  *
  * Both then allocate the shared per-pixel work buffer at +0xB0, sized
@@ -26,10 +26,10 @@
 #include <stdint.h>
 
 extern u8   *AllocateFromHeap(void *heap, u32 size, u32 count, u8 flag);
-extern u8   *PrepareSpriteVRAMSlotForContext(void *ctx, s16 zOrder, s16 width, s16 height, u8 mode);
-extern void  GetEntitySpawnData(u8 *base, u32 layerIndex, u8 **outPtr, u16 *outWidth);
-extern void  InitBasicEntityWithVtable(void *p, u16 val);
-extern void  AddToXPositionList(void *gs, void *entity);
+extern u8   *SpriteContext_ctor_s16_s16_s16_u8(void *ctx, s16 zOrder, s16 width, s16 height, u8 mode);
+extern void  World_SwitchMap(u8 *base, u32 layerIndex, u8 **outPtr, u16 *outWidth);
+extern void  Drawable_ctor(void *p, u16 val);
+extern void  World_AddDrawing(void *gs, void *entity);
 
 extern u8 VT_ROPE_SEGMENTS[]  asm("D_80010B00");
 extern u8 VT_PATH_SEGMENTS[]  asm("D_80010AE8");
@@ -37,7 +37,7 @@ extern u8 VT_DEPTH_FLUSH[]    asm("D_80010AD8");
 
 extern u32 pathSprites[] asm("D_8009B2D8");   /* looks 101 to 150; in effects.cc */
 
-void SetupAlternateEntitySpriteContext(Entity *e) {
+void PathEntity_MakeStrip(Entity *e) {
     u8 *tail = (u8 *)e;
     u8 *rec  = *(u8 **)(tail + 0x100);
     SpriteContext sc;
@@ -50,7 +50,7 @@ void SetupAlternateEntitySpriteContext(Entity *e) {
     u8 *c;
     s32 segs;
 
-    InitSpriteContextWrapper(&sc, pathSprites[*(s32 *)(rec + 0) - 101]);
+    SpriteRef_ctor_u32(&sc, pathSprites[*(s32 *)(rec + 0) - 101]);
     src      = (u8 *)(uintptr_t)sc.frameData;
     roundedW = ((s32)sc.width + 3) & 0xFFFC;
     height   = (s16)sc.height;
@@ -69,13 +69,13 @@ void SetupAlternateEntitySpriteContext(Entity *e) {
     if (kind == 0x00180104 || kind == 0x1498810C) {
         /* ---- rope variant ---- */
         c = AllocateFromHeap(g_pBlbHeapBase, 0x60, 1, 0);
-        PrepareSpriteVRAMSlotForContext(c, (s16)(recW + 1), (s16)roundedW, height, 1);
+        SpriteContext_ctor_s16_s16_s16_u8(c, (s16)(recW + 1), (s16)roundedW, height, 1);
         c[0x5B] = (u8)((u32)lim < (u32)recW);
         *(void **)(c + 0x0C) = VT_ROPE_SEGMENTS;
 
-        GetEntitySpawnData((u8 *)g_pGameState, f4 & 0xFFFF,
+        World_SwitchMap((u8 *)g_pGameState, f4 & 0xFFFF,
                            (u8 **)(c + 0x54), (u16 *)(c + 0x58));
-        GetEntitySpawnData((u8 *)g_pGameState, f20 & 0xFFFF,
+        World_SwitchMap((u8 *)g_pGameState, f20 & 0xFFFF,
                            (u8 **)(c + 0x4C), (u16 *)(c + 0x50));
 
         segs = *(s16 *)(c + 0x58) - 1;
@@ -93,22 +93,22 @@ void SetupAlternateEntitySpriteContext(Entity *e) {
         {
             u8 *companion = AllocateFromHeap(g_pBlbHeapBase, 0x10, 1, 0);
             rec = *(u8 **)(tail + 0x100);
-            InitBasicEntityWithVtable(companion, (u16)(*(u16 *)(rec + 0x1C) - 1));
+            Drawable_ctor(companion, (u16)(*(u16 *)(rec + 0x1C) - 1));
             *(void **)(companion + 0x0C) = VT_DEPTH_FLUSH;
             *(u8 **)(tail + 0x104) = companion;
-            AddToXPositionList(g_pGameState, companion);
+            World_AddDrawing(g_pGameState, companion);
             tail[0x108] = 1;
         }
     } else {
         /* ---- path variant ---- */
         c = AllocateFromHeap(g_pBlbHeapBase, 0x5C, 1, 0);
-        PrepareSpriteVRAMSlotForContext(c, (s16)(recW + 2), (s16)roundedW, height, 1);
+        SpriteContext_ctor_s16_s16_s16_u8(c, (s16)(recW + 2), (s16)roundedW, height, 1);
         c[0x57] = (u8)((u32)lim < (u32)recW);
         *(void **)(c + 0x0C) = VT_PATH_SEGMENTS;
 
-        GetEntitySpawnData((u8 *)g_pGameState, f4 & 0xFFFF,
+        World_SwitchMap((u8 *)g_pGameState, f4 & 0xFFFF,
                            (u8 **)(c + 0x50), (u16 *)(c + 0x54));
-        GetEntitySpawnData((u8 *)g_pGameState, f20 & 0xFFFF,
+        World_SwitchMap((u8 *)g_pGameState, f20 & 0xFFFF,
                            (u8 **)(c + 0x48), (u16 *)(c + 0x4C));
 
         segs = *(s16 *)(c + 0x54) - 1;

@@ -9,390 +9,390 @@
  * address-of never conflicts with the real prototype in functions.h.
  * ========================================================================== */
 
-extern char BLBEntityDestroyCallback_2758[];
-extern char BeamEffectDespawnEvent[];
-extern char BeamEffectRenderCallback[];
-extern char Destroy1970IconCollectible[];
-extern char DestroyBoxClay[];
-extern char DestroyCheckpointFlag[];
-extern char DestroyClayPickup[];
-extern char DestroyCompoundEntity[];
-extern char DestroyEntity[];
-extern char DestroyEntityAndFreeMemory[];
-extern char DestroyEntityAndFreeResources[];
-extern char DestroyEntityWithChildRemoval[];
-extern char DestroyEntityWithData[];
-extern char DestroyEntityWithFlags[];
-extern char DestroyEntityWithSoundAndChild[];
-extern char DestroyExtraLifeCollectible[];
-extern char DestroyGreenBulletsCollectible[];
-extern char DestroyGridDistortionEffect[];
-extern char DestroyGrowCollectible[];
-extern char DestroyHaloPickup[];
-extern char DestroyHamsterCollectible[];
-extern char DestroyInteractiveDecor[];
-extern char DestroyOscillatingScaleEntity[];
-extern char DestroyPathFollowEntity[];
-extern char DestroyPhartHeadCollectible[];
-extern char DestroyPhoenixHandCollectible[];
-extern char DestroyPickup[];
-extern char DestroyPickupEntityBase[];
-extern char DestroyRippleExpandEffect[];
-extern char DestroyShrapnel[];
-extern char DestroyShrinkCollectible[];
-extern char DestroySoundEmitterEntity[];
-extern char DestroySoundEntity[];
-extern char DestroySoundEntityWithVoice[];
-extern char DestroySpotlightBeamEffect[];
-extern char DestroySuperWillieCollectible[];
-extern char DestroySwirlyQCollectible[];
-extern char DestroyTimedFadeEntity[];
-extern char DestroyUniverseEnemaCollectible[];
-extern char DestroyYellowBirdCollectible[];
-extern char EndingEntityDestroyCallback[];
-extern char EndingEntityDestroyCallback_20CC[];
-extern char EndingNoopCallback_80079dec[];
-extern char EndingNoopCallback_80079f90[];
-extern char EndingNoopCallback_80079f98[];
-extern char EndingNoopCallback_80079fa0[];
-extern char EndingNoopCallback_80079fa8[];
-extern char EndingNoopCallback_8007a0dc[];
-extern char EndingNoopCallback_8007a0e4[];
-extern char EnemyDestroyCallback_0x80011228[];
+extern char Afterimage_Flush[];
+extern char Afterimage_dtor[];
+extern char AimedShot_dtor[];
+extern char AnimatedPalette_dtor[];
+extern char BadDog_dtor[];
+extern char Beam_Draw[];
+extern char BigGrid_Draw[];
+extern char BigLayer_dtor[];
+extern char BossBar_dtor[];
+extern char Bubble_dtor[];
+extern char CheckpointFlag_dtor[];
+extern char ClayPickup_dtor[];
+extern char ClockPlatform_dtor[];
+extern char DartShot_dtor[];
+extern char DeathSmoke_dtor[];
+extern char Debris_dtor[];
+extern char Decoration_dtor[];
+extern char Drawable_Draw[];
+extern char DriftSource_dtor[];
+extern char EatMonkey_dtor[];
+extern char ElectroBeam_dtor[];
+extern char EnemaFade_Flush[];
+extern char EnemaFade_dtor[];
+extern char EnemaShock_dtor[];
+extern char EnemaTrail_Flush[];
+extern char EnemaTrail_Place[];
+extern char EnemaTrail_dtor[];
+extern char EnemySpawner_dtor[];
+extern char Enemy_dtor_Bosses[];
+extern char Enemy_dtor_Enemies[];
+extern char Enemy_dtor_Platforms[];
+extern char Enemy_dtor_Shots[];
 extern char EntityBase_Flush_Bosses[];
 extern char EntityBase_Flush_Clayball[];
+extern char EntityBase_Flush_Effects[];
+extern char EntityBase_Flush_Enemies[];
+extern char EntityBase_Flush_Entity[];
+extern char EntityBase_Flush_Finn[];
+extern char EntityBase_Flush_Gamestate[];
+extern char EntityBase_Flush_Glide[];
 extern char EntityBase_Flush_Hud[];
 extern char EntityBase_Flush_Main[];
+extern char EntityBase_Flush_Menu[];
+extern char EntityBase_Flush_Objects[];
 extern char EntityBase_Flush_Pickups[];
+extern char EntityBase_Flush_Platforms[];
+extern char EntityBase_Flush_Player[];
+extern char EntityBase_Flush_Runn[];
+extern char EntityBase_Flush_Shots[];
+extern char EntityBase_Flush_Soar[];
+extern char EntityBase_Flush_World[];
 extern char EntityBase_Place_Bosses[];
 extern char EntityBase_Place_Clayball[];
+extern char EntityBase_Place_Effects[];
+extern char EntityBase_Place_Enemies[];
+extern char EntityBase_Place_Entity[];
+extern char EntityBase_Place_Finn[];
+extern char EntityBase_Place_Gamestate[];
+extern char EntityBase_Place_Glide[];
 extern char EntityBase_Place_Hud[];
 extern char EntityBase_Place_Main[];
+extern char EntityBase_Place_Menu[];
+extern char EntityBase_Place_Objects[];
 extern char EntityBase_Place_Pickups[];
-extern char EntityDespawnIfFlagSet[];
-extern char EntityDestroyCallback_Vt80010A48[];
-extern char EntityDestroyCallback_Vt80010B28[];
-extern char EntityDestroyCallback_Vt80010BA8[];
-extern char EntityDestroyCallback_Vt80010BA8_80038510[];
-extern char EntityDestroyCallback_Vt80010BA8_80038904[];
-extern char EntityDestroyCallback_Vt80010BC8[];
-extern char EntityDestroyCallback_Vt80010C64[];
-extern char EntityDestroyCallback_Vt80010DE4[];
-extern char EntityDestroyCallback_Vt80010DE4_800410bc[];
-extern char EntityDestroyCallback_Vt80010DE4_80041120[];
-extern char EntityDestroyCallback_Vt80010DE4_800411cc[];
-extern char EntityDestroyCallback_Vt80010DE4_80041230[];
-extern char EntityDestroyCallback_Vt80010DE4_80041294[];
-extern char EntityDestroyCallback_Vt80010DE4_800412f8[];
-extern char EntityDestroyCallback_Vt80010DE4_8004135c[];
-extern char EntityDestroyCallback_Vt80010DE4_800413c0[];
-extern char EntityDestroyCallback_Vt80010E04[];
-extern char EntityDestroyCallback_Vt80010E04_80041434[];
-extern char EntityDestroyCallback_Vt80011068[];
-extern char EntityDestroyCallback_Vt80011088[];
-extern char EntityDestroyCallback_Vt800110A8[];
-extern char EntityDestroyCallback_Vt800110E8[];
-extern char EntityDestroyCallback_Vt80011108[];
-extern char EntityDestroyCallback_Vt80011128[];
-extern char EntityDestroyCallback_Vt80011148[];
-extern char EntityDestroyCallback_Vt80011168[];
-extern char EntityDestroyCallback_Vt80011188[];
-extern char EntityDestroyCallback_Vt800111C8[];
-extern char EntityDestroyCallback_Vt800111C8_80045e80[];
-extern char EntityDestroyCallback_Vt80011228[];
-extern char EntityDestroyCallback_Vt80011248[];
-extern char EntityDestroyCallback_Vt800113C8[];
-extern char EntityDestroyCallback_Vt800113E8[];
-extern char EntityDestroyCallback_Vt80011408[];
-extern char EntityDestroyCallback_Vt80011428[];
-extern char EntityDestroyCallback_Vt80011488[];
-extern char EntityDestroyCallback_Vt800114A8[];
-extern char EntityDestroyCallback_Vt800114C8[];
-extern char EntityDestroyCallback_Vt800114E8[];
-extern char EntityDestroyCallback_Vt80011508[];
-extern char EntityDestroyCallback_Vt80011548[];
-extern char EntityDestroyCallback_Vt80011568[];
-extern char EntityDestroyCallback_Vt80011588[];
-extern char EntityDestroyCallback_Vt800115C8[];
-extern char EntityDestroyCallback_Vt800115E8[];
-extern char EntityDestroyCallback_Vt800115E8_800556b8[];
-extern char EntityDestroyCallback_Vt80011608[];
-extern char EntityDestroyCallback_Vt800116E8[];
-extern char EntityDestroyCallback_Vt800116E8_800594a0[];
-extern char EntityDestroyCallback_Vt800116E8_80059504[];
-extern char EntityDestroyCallback_Vt800116E8_80059568[];
-extern char EntityDestroyCallback_Vt800116E8_800595cc[];
-extern char EntityDestroyResourceType4[];
-extern char EntityDestroyWithFreeCallback1[];
-extern char EntityDestroyWithFreeCallback2[];
-extern char EntityDestroyWithFreeCallback3[];
-extern char EntityDestroyWithFreeCallback4[];
-extern char EntityDestroy_SmallClayballHelper[];
-extern char EntityDestructor_DestroyAllChildEntities[];
-extern char EntityDestructor_FreeMultiAlloc[];
-extern char EntityDestructor_FreeResourceAt24[];
-extern char EntityDestructor_FreeResourceType2[];
-extern char EntityDestructor_FreeResourceType3[];
-extern char EntityDestructor_FreeWithChildRef[];
-extern char EntityDestructor_RemoveFromRenderList[];
-extern char EntityDestructor_Simple[];
-extern char EntityDestructor_Simple13[];
-extern char EntityDestructor_Simple2[];
-extern char EntityDestructor_Type0[];
-extern char EntityDestructor_Type1[];
-extern char EntityDestructor_Type2[];
-extern char EntityDestructor_Type3[];
-extern char EntityDestructor_Type4[];
-extern char EntityDestructor_Type5[];
-extern char EntityDestructor_Type6_Simple[];
-extern char EntityDestructor_WithChildEntityCleanup[];
-extern char EntityDestructor_WithSPUStopAndFree[];
-extern char EntityDestructor_WithSPUVoiceStop[];
-extern char EntityDestructor_WithSPUVoiceStopAndClear[];
-extern char EntityDestructor_WithSPUVoiceStopAt10c[];
-extern char EntityDestructor_WithTextureAndMemory[];
-extern char EntityDestructor_WithVRAMSlotFree[];
-extern char EntityRenderCallbackUpdateScreenPos[];
-extern char EntityRenderWithScaledPosition[];
-extern char EntityTick_UploadTextureWithCallback[];
-extern char ExpiredEntityDespawnEvent[];
-extern char FadeExpireEntityDespawnEvent[];
-extern char FinnDestroyCallback_Simple[];
-extern char FinnDestroyCallback_Vtable0x80011e34[];
-extern char FinnDestroyWithSoundCleanup[];
-extern char FinnDispatchGsEventOnFlag[];
-extern char FinnEntityDestroyWithSoundCleanup[];
-extern char FinnNoopCallback_8006ED44[];
-extern char FinnNoopCallback_8006ED4C[];
-extern char FinnNoopCallback_80070504[];
-extern char FinnNoopCallback_8007050C[];
-extern char FinnRenderCallback_ProjectToScreen[];
-extern char FinnSubentityDestroyCallback_Simple[];
-extern char FlushDepthBucketsGlobal[];
-extern char FreeResourceType4[];
-extern char FreeTextureResource[];
-extern char FreeWithCallback[];
-extern char GameStateEmpty1[];
-extern char GameStateEmpty2[];
-extern char GenericEntityDestroyCallback[];
+extern char EntityBase_Place_Platforms[];
+extern char EntityBase_Place_Player[];
+extern char EntityBase_Place_Runn[];
+extern char EntityBase_Place_Shots[];
+extern char EntityBase_Place_Soar[];
+extern char EntityBase_Place_World[];
+extern char EntityBase_dtor_Bosses[];
+extern char EntityBase_dtor_Clayball[];
+extern char EntityBase_dtor_Effects[];
+extern char EntityBase_dtor_Enemies[];
+extern char EntityBase_dtor_Entity[];
+extern char EntityBase_dtor_Finn[];
+extern char EntityBase_dtor_Gamestate[];
+extern char EntityBase_dtor_Glide[];
+extern char EntityBase_dtor_Hud[];
+extern char EntityBase_dtor_Main[];
+extern char EntityBase_dtor_Menu[];
+extern char EntityBase_dtor_Objects[];
+extern char EntityBase_dtor_Pickups[];
+extern char EntityBase_dtor_Platforms[];
+extern char EntityBase_dtor_Player[];
+extern char EntityBase_dtor_Runn[];
+extern char EntityBase_dtor_Shots[];
+extern char EntityBase_dtor_Soar[];
+extern char EntityBase_dtor_World[];
+extern char Entity_Flush[];
+extern char Entity_Place[];
+extern char Entity_dtor[];
+extern char ExtraLife_dtor[];
+extern char FallShot_dtor[];
+extern char FallingDrop_dtor[];
+extern char Finn_dtor[];
+extern char FireBall_dtor[];
+extern char FireVent_dtor[];
+extern char FireWall_dtor[];
+extern char FiveClay_dtor[];
+extern char FlyingBird_dtor[];
+extern char FrameDrift_dtor[];
+extern char GameState_dtor[];
+extern char Ghost_dtor[];
+extern char GlennYntis_dtor[];
+extern char Glide_dtor[];
+extern char GreenBullet_dtor[];
+extern char Grow_dtor[];
 extern char HaloPickup_Flush[];
-extern char Highlight_Destroy[];
-extern char JoeHeadJoeBossDestructor[];
-extern char JoeHeadJoeDestroyCallback[];
-extern char KloggDestroyCallback[];
-extern char LayerSprite_RemoveWhenDone[];
+extern char HaloPickup_Place[];
+extern char HaloPickup_dtor[];
+extern char Halo_Flush[];
+extern char Halo_Place[];
+extern char Halo_dtor[];
+extern char HamsterShield_dtor[];
+extern char Hamster_dtor[];
+extern char HeadShooter_dtor[];
+extern char HiddenActor_dtor[];
+extern char Highlight_dtor[];
+extern char HoleMonkey_dtor[];
+extern char HoverRobot_dtor[];
+extern char HudDigit_dtor[];
+extern char HudGlow_dtor[];
+extern char HudItem_dtor[];
+extern char HudPiece_dtor[];
+extern char HudShade_Flush[];
+extern char HudShade_dtor[];
+extern char HudSpin_dtor[];
+extern char Hud_dtor[];
+extern char Icon1970_dtor[];
+extern char JoeHeadJoe_dtor[];
+extern char JumpMonkey_dtor[];
+extern char Klogg_dtor[];
+extern char LayerSprite_Flush[];
+extern char LayerSprite_dtor[];
 extern char LayoutButton_Confirm[];
-extern char LayoutButton_Destroy[];
-extern char LeftBody_Destroy[];
-extern char MainNoopCallback_8008283C[];
-extern char MainNoopCallback_80082844[];
-extern char MenuActivateButton[];
-extern char MenuActivateButtonWithReset[];
-extern char MenuActivateLevelSelectButton[];
-extern char MenuActivateSkullIconButton[];
-extern char MenuButton_Destroy[];
-extern char MenuDeactivateButton[];
-extern char MenuDeactivateLevelSelectButton[];
-extern char MenuDeactivateSkullIconButton[];
-extern char MenuEntityDestroyCallback[];
-extern char Menu_CycleOptionAndPlaySound[];
-extern char Menu_DecrementAndPlaySound[];
-extern char Menu_DecrementCounter[];
-extern char Menu_IncrementSelection[];
-extern char Menu_PlayConfirmSound[];
-extern char Menu_PlayConfirmSoundIfEnabled[];
-extern char Menu_PlaySelectSoundIfEnabled[];
-extern char MonkeyMageAuxDestroyCallback[];
-extern char MonkeyMageBossPartDestroyCallback[];
-extern char MonkeyMageDestroyCallback[];
-extern char MonkeyMageForceFieldDestroyCallback[];
-extern char MonkeyMageHUDDestroyCallback[];
-extern char MonkeyMagePartDestroyCallback[];
-extern char MonkeyMagePlatformDestroyCallback[];
-extern char MonkeyMageSimpleDestroyCallback[];
-extern char MultiPartEntityRenderTick[];
-extern char NopStub_800207d4[];
-extern char NopStub_800207dc[];
-extern char NopStub_80038968[];
-extern char NopStub_80038970[];
-extern char NopStub_80041424[];
-extern char NopStub_8004142c[];
-extern char NopStub_80045e70[];
-extern char NopStub_80045e78[];
-extern char NopStub_80046ce4[];
-extern char NopStub_80046cec[];
-extern char NopStub_8005571c[];
-extern char NopStub_80055724[];
-extern char NopStub_800732c4[];
-extern char NopStub_800732cc[];
-extern char NopStub_8007408c[];
-extern char NopStub_80074094[];
-extern char NopStub_80074f24[];
-extern char NopStub_80074f2c[];
-extern char OptionMonkey_Destroy[];
-extern char OptionsMenuDestroyCallback[];
+extern char LayoutButton_Deselect[];
+extern char LayoutButton_Left[];
+extern char LayoutButton_Right[];
+extern char LayoutButton_Select[];
+extern char LayoutButton_dtor[];
+extern char LeftBody_dtor[];
+extern char MenuButton_Cancel[];
+extern char MenuButton_Confirm[];
+extern char MenuButton_Deselect[];
+extern char MenuButton_Left[];
+extern char MenuButton_Press[];
+extern char MenuButton_Right[];
+extern char MenuButton_Select[];
+extern char MenuButton_dtor[];
+extern char MenuLogo_dtor[];
+extern char MidGrid_Draw[];
+extern char MidLayer_dtor[];
+extern char MonkeyMage_dtor[];
+extern char OptionMonkey_dtor[];
+extern char OptionsMenu_dtor[];
+extern char PageButton_Cancel[];
+extern char PageButton_Confirm[];
 extern char PageButton_Deselect[];
-extern char PageButton_Destroy[];
-extern char PasswordBackspaceHandler[];
-extern char PasswordDigitInputHandler[];
-extern char PasswordDigitSelectActive[];
-extern char PasswordDigitSelectInactive[];
-extern char PasswordDisplay_Destroy[];
-extern char PasswordSubmitEventHandler[];
+extern char PageButton_Select[];
+extern char PageButton_dtor[];
+extern char Particle_dtor[];
+extern char PasswordDisplay_Cancel[];
+extern char PasswordDisplay_Confirm[];
+extern char PasswordDisplay_Deselect[];
+extern char PasswordDisplay_Left[];
+extern char PasswordDisplay_Press[];
+extern char PasswordDisplay_Select[];
+extern char PasswordDisplay_dtor[];
+extern char PasswordSign_Flush[];
+extern char PasswordSign_Place[];
+extern char PasswordSign_dtor[];
+extern char PathEnemy_dtor[];
+extern char PathEntity_Flush[];
 extern char PathEntity_Place[];
+extern char PathEntity_dtor[];
+extern char PathHazard_dtor[];
+extern char PathPlatform_dtor[];
+extern char PauseArt_dtor[];
+extern char PhartHead_dtor[];
+extern char PhoenixHand_dtor[];
+extern char Phoenix_dtor[];
+extern char Pickup_dtor[];
 extern char Placed_Flush[];
 extern char Placed_Place[];
-extern char PlayerBird_Destroy[];
-extern char PoleFront_Destroy[];
-extern char RenderFullScreenTileOverlay[];
-extern char RenderGridDistortionEffect[];
-extern char RenderPathEntitySegments[];
-extern char RenderRippleExpandEffect[];
-extern char RenderRopeSegments[];
-extern char RenderRotatedTexturedQuad[];
-extern char RenderSpotlightBeamEffect[];
-extern char RenderSpriteOrScaledQuad[];
-extern char RenderTilemapLayerWithScroll[];
-extern char RenderTilemapPrimitivesWithBounds[];
-extern char RenderTilemapWithWrapAround[];
-extern char RenderVRAMSlotOverlay[];
-extern char Render_RotatingStarEffect[];
-extern char ResultDigit_Destroy[];
-extern char ResultsScreen_Destroy[];
-extern char RippleEffectRenderCallback[];
-extern char RunnDestroyCallback_Simple[];
-extern char RunnDestroyCallback_Vtable0x80011d54[];
-extern char RunnDestroyCallback_Vtable0x80011d74[];
-extern char ShrineyGuardDestroyWithSoundCleanup[];
+extern char Placed_dtor[];
+extern char PlainShot_dtor[];
+extern char Platform_dtor[];
+extern char PlayerBird_dtor[];
+extern char Player_dtor[];
+extern char PokeMonkey_dtor[];
+extern char PoleFront_dtor[];
+extern char PresentBall_dtor[];
+extern char ResultDigit_dtor[];
+extern char ResultsScreen_dtor[];
+extern char Ribbon_Draw[];
+extern char Ribbon_dtor[];
+extern char RingPlatform_dtor[];
+extern char Ring_dtor[];
+extern char Ripple_Draw[];
+extern char RopeBack_Draw[];
+extern char Rope_Draw[];
+extern char Rope_dtor[];
+extern char RoundBall_dtor[];
+extern char RunnDeath_dtor[];
+extern char Runn_dtor[];
+extern char ScreenFade_dtor[];
+extern char ScreenSprite_Place[];
+extern char ScreenSprite_dtor[];
+extern char Shade_Draw[];
+extern char ShapeList_Draw[];
+extern char Shield_dtor[];
+extern char Shrapnel_dtor[];
+extern char ShrineyGuard_dtor[];
+extern char Shrink_dtor[];
+extern char SideBlast_dtor[];
+extern char SignTop_dtor[];
+extern char SlideShot_dtor[];
 extern char SliderButton_Confirm[];
-extern char SliderButton_Destroy[];
-extern char SoundEmitterDestroyCallback[];
-extern char SoundEntityDestroyCallback[];
-extern char SpecialEntityDestroyCallback_2120[];
-extern char SubmitPrimitiveBufferToGPU[];
-extern char TriggerFadeTransition[];
-extern char UpdateAndUploadSpriteToVRAM[];
-extern char UpdateEntityRender[];
-extern char UpdateEntityScreenPosition[];
-extern char UploadEntityTextureIfDirty[];
+extern char SliderButton_Deselect[];
+extern char SliderButton_Left[];
+extern char SliderButton_Right[];
+extern char SliderButton_Select[];
+extern char SliderButton_dtor[];
+extern char SmallBird_dtor[];
+extern char SmallGrid_Draw[];
+extern char SmallLayer_dtor[];
+extern char SmokeRing_Flush[];
+extern char SmokeRing_Place[];
+extern char SmokeRing_dtor[];
+extern char SnoBlo_dtor[];
+extern char Snowball_dtor[];
+extern char SoarDeath_dtor[];
+extern char SoarLaunch_dtor[];
+extern char Soar_dtor[];
+extern char SoftBall_dtor[];
+extern char SoundSpot_dtor[];
+extern char Spark_dtor[];
+extern char SpecialBall_dtor[];
+extern char SpikyBall_dtor[];
+extern char SplitBall_dtor[];
+extern char SpriteContext_Draw[];
+extern char SpriteContext_dtor[];
+extern char Staff_dtor[];
+extern char Star_Draw[];
+extern char StepPlatform_dtor[];
+extern char SuperWillie_dtor[];
+extern char SwirlyQ_dtor[];
+extern char SwitchedPlatform_dtor[];
+extern char TeleporterIn_dtor[];
+extern char TeleporterOut_dtor[];
+extern char TextBox_dtor[];
+extern char ThrownBall_dtor[];
+extern char TileSet_Flush[];
+extern char TileSet_dtor[];
+extern char TimedMine_dtor[];
+extern char TimedShot_dtor[];
+extern char TimedSwitch_dtor[];
+extern char TurnedFrame_Draw[];
+extern char UniverseEnema_dtor[];
+extern char VRAMOverlay_Draw[];
+extern char Walker_dtor[];
+extern char WarpedGrid_Draw[];
+extern char WarpedGrid_dtor[];
+extern char WillieShot_dtor[];
 extern char World_Flush[];
-extern char func_80018D4C[];
+extern char World_dtor[];
+extern char YellowBird_dtor[];
 
 void *D_80010344[4] = {
     0,
     0,
     0,
-    (void *)SubmitPrimitiveBufferToGPU
+    (void *)ShapeList_Draw
 };
 
 void *D_80010354[4] = {
     0,
     0,
     0,
-    (void *)RenderTilemapWithWrapAround
+    (void *)SmallGrid_Draw
 };
 
 void *D_80010364[4] = {
     0,
     0,
     0,
-    (void *)RenderTilemapPrimitivesWithBounds
+    (void *)MidGrid_Draw
 };
 
 void *D_80010374[4] = {
     0,
     0,
     0,
-    (void *)RenderTilemapLayerWithScroll
+    (void *)BigGrid_Draw
 };
 
 void *D_80010384[6] = {
     0,
     0,
     0,
-    (void *)RenderSpriteOrScaledQuad,
+    (void *)SpriteContext_Draw,
     0,
-    (void *)FreeTextureResource
+    (void *)SpriteContext_dtor
 };
 
 void *D_8001039C[4] = {
     0,
     0,
     0,
-    (void *)func_80018D4C
+    (void *)Drawable_Draw
 };
 
 void *D_800103AC[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeWithChildRef,
+    (void *)HiddenActor_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *g_EntityVtable_ResourceType4[8] = {
     0,
     0,
     0,
-    (void *)FreeResourceType4,
+    (void *)ScreenSprite_dtor,
     0,
-    (void *)UpdateEntityScreenPosition,
+    (void *)ScreenSprite_Place,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_ResourceType3[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeResourceType3,
+    (void *)SmallLayer_dtor,
     0,
-    (void *)NopStub_800207dc,
+    (void *)EntityBase_Place_Entity,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_ResourceType2[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeResourceType2,
+    (void *)MidLayer_dtor,
     0,
-    (void *)NopStub_800207dc,
+    (void *)EntityBase_Place_Entity,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_ResourceType1[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeMultiAlloc,
+    (void *)BigLayer_dtor,
     0,
-    (void *)NopStub_800207dc,
+    (void *)EntityBase_Place_Entity,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_SpriteBase[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityAndFreeMemory,
+    (void *)Entity_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *g_EntityVtable_PartialDestroy[8] = {
     0,
     0,
     0,
-    (void *)FreeWithCallback,
+    (void *)Placed_dtor,
     0,
     (void *)Placed_Place,
     0,
@@ -403,31 +403,31 @@ void *D_8001048C[8] = {
     0,
     0,
     0,
-    (void *)MenuEntityDestroyCallback,
+    (void *)AnimatedPalette_dtor,
     0,
-    (void *)NopStub_800207dc,
+    (void *)EntityBase_Place_Entity,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_Destroyed[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Simple,
+    (void *)EntityBase_dtor_Entity,
     0,
-    (void *)NopStub_800207dc,
+    (void *)EntityBase_Place_Entity,
     0,
-    (void *)NopStub_800207d4
+    (void *)EntityBase_Flush_Entity
 };
 
 void *g_EntityVtable_SimpleDestruct[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntity,
+    (void *)World_dtor,
     0,
-    (void *)GameStateEmpty2,
+    (void *)EntityBase_Place_World,
     0,
     (void *)World_Flush
 };
@@ -436,18 +436,18 @@ void *g_EntityVtable_LevelDestroy[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Simple2,
+    (void *)EntityBase_dtor_World,
     0,
-    (void *)GameStateEmpty2,
+    (void *)EntityBase_Place_World,
     0,
-    (void *)GameStateEmpty1
+    (void *)EntityBase_Flush_World
 };
 
 void *D_8001050C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_DestroyAllChildEntities,
+    (void *)Hud_dtor,
     0,
     (void *)EntityBase_Place_Hud,
     0,
@@ -458,84 +458,84 @@ void *D_8001052C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_RemoveFromRenderList,
+    (void *)HudShade_dtor,
     0,
     (void *)EntityBase_Place_Hud,
     0,
-    (void *)TriggerFadeTransition
+    (void *)HudShade_Flush
 };
 
 void *D_8001054C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type0,
+    (void *)HudSpin_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_8001056C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type1,
+    (void *)HudGlow_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_8001058C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type2,
+    (void *)HudPiece_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800105AC[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type3,
+    (void *)HudDigit_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800105CC[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type4,
+    (void *)HudItem_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800105EC[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type5,
+    (void *)PauseArt_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_8001060C[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Type6_Simple,
+    (void *)EntityBase_dtor_Hud,
     0,
     (void *)EntityBase_Place_Hud,
     0,
@@ -546,174 +546,174 @@ void *D_80010650[8] = {
     0,
     0,
     0,
-    (void *)DestroyBoxClay,
+    (void *)FiveClay_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010670[8] = {
     0,
     0,
     0,
-    (void *)DestroyInteractiveDecor,
+    (void *)PresentBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010690[8] = {
     0,
     0,
     0,
-    (void *)DestroyHamsterCollectible,
+    (void *)Hamster_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800106B0[8] = {
     0,
     0,
     0,
-    (void *)DestroySuperWillieCollectible,
+    (void *)SuperWillie_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800106D0[8] = {
     0,
     0,
     0,
-    (void *)DestroySwirlyQCollectible,
+    (void *)SwirlyQ_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800106F0[8] = {
     0,
     0,
     0,
-    (void *)Destroy1970IconCollectible,
+    (void *)Icon1970_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010710[8] = {
     0,
     0,
     0,
-    (void *)DestroyGrowCollectible,
+    (void *)Grow_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010730[8] = {
     0,
     0,
     0,
-    (void *)DestroyShrinkCollectible,
+    (void *)Shrink_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010750[8] = {
     0,
     0,
     0,
-    (void *)DestroyUniverseEnemaCollectible,
+    (void *)UniverseEnema_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010770[8] = {
     0,
     0,
     0,
-    (void *)DestroyPhartHeadCollectible,
+    (void *)PhartHead_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010790[8] = {
     0,
     0,
     0,
-    (void *)DestroyPhoenixHandCollectible,
+    (void *)PhoenixHand_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800107B0[8] = {
     0,
     0,
     0,
-    (void *)DestroyExtraLifeCollectible,
+    (void *)ExtraLife_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800107D0[8] = {
     0,
     0,
     0,
-    (void *)DestroyCheckpointFlag,
+    (void *)CheckpointFlag_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800107F0[8] = {
     0,
     0,
     0,
-    (void *)DestroyClayPickup,
+    (void *)ClayPickup_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010810[8] = {
     0,
     0,
     0,
-    (void *)DestroyYellowBirdCollectible,
+    (void *)YellowBird_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010830[8] = {
     0,
     0,
     0,
-    (void *)DestroyHaloPickup,
+    (void *)HaloPickup_dtor,
     0,
-    (void *)EntityRenderWithScaledPosition,
+    (void *)HaloPickup_Place,
     0,
     (void *)HaloPickup_Flush
 };
@@ -722,29 +722,29 @@ void *D_80010850[8] = {
     0,
     0,
     0,
-    (void *)DestroyGreenBulletsCollectible,
+    (void *)GreenBullet_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010870[8] = {
     0,
     0,
     0,
-    (void *)DestroyPickup,
+    (void *)Pickup_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010890[8] = {
     0,
     0,
     0,
-    (void *)DestroyPickupEntityBase,
+    (void *)EntityBase_dtor_Pickups,
     0,
     (void *)EntityBase_Place_Pickups,
     0,
@@ -755,754 +755,754 @@ void *D_800108D0[8] = {
     0,
     0,
     0,
-    (void *)DestroyTimedFadeEntity,
+    (void *)ScreenFade_dtor,
     0,
-    (void *)NopStub_80038970,
+    (void *)EntityBase_Place_Effects,
     0,
-    (void *)NopStub_80038968
+    (void *)EntityBase_Flush_Effects
 };
 
 void *D_800108F0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010BA8,
+    (void *)EnemaShock_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010910[8] = {
     0,
     0,
     0,
-    (void *)DestroyOscillatingScaleEntity,
+    (void *)EnemaFade_dtor,
     0,
-    (void *)NopStub_80038970,
+    (void *)EntityBase_Place_Effects,
     0,
-    (void *)FadeExpireEntityDespawnEvent
+    (void *)EnemaFade_Flush
 };
 
 void *D_80010930[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010BA8_80038510,
+    (void *)Ring_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010950[8] = {
     0,
     0,
     0,
-    (void *)DestroySpotlightBeamEffect,
+    (void *)EnemaTrail_dtor,
     0,
-    (void *)BeamEffectRenderCallback,
+    (void *)EnemaTrail_Place,
     0,
-    (void *)BeamEffectDespawnEvent
+    (void *)EnemaTrail_Flush
 };
 
 void *D_80010970[4] = {
     0,
     0,
     0,
-    (void *)RenderSpotlightBeamEffect
+    (void *)Beam_Draw
 };
 
 void *D_80010980[8] = {
     0,
     0,
     0,
-    (void *)DestroyRippleExpandEffect,
+    (void *)SmokeRing_dtor,
     0,
-    (void *)RippleEffectRenderCallback,
+    (void *)SmokeRing_Place,
     0,
-    (void *)ExpiredEntityDespawnEvent
+    (void *)SmokeRing_Flush
 };
 
 void *D_800109A0[4] = {
     0,
     0,
     0,
-    (void *)RenderRippleExpandEffect
+    (void *)Ripple_Draw
 };
 
 void *D_800109B0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyWithFreeCallback1,
+    (void *)Spark_dtor,
     0,
     (void *)Placed_Place,
     0,
-    (void *)UpdateAndUploadSpriteToVRAM
+    (void *)Afterimage_Flush
 };
 
 void *D_800109D0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyWithFreeCallback2,
+    (void *)Ghost_dtor,
     0,
     (void *)Placed_Place,
     0,
-    (void *)UpdateAndUploadSpriteToVRAM
+    (void *)Afterimage_Flush
 };
 
 void *D_800109F0[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyWithFreeCallback3,
+    (void *)Afterimage_dtor,
     0,
     (void *)Placed_Place,
     0,
-    (void *)UpdateAndUploadSpriteToVRAM
+    (void *)Afterimage_Flush
 };
 
 void *D_80010A10[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyWithFreeCallback4,
+    (void *)TileSet_dtor,
     0,
     (void *)Placed_Place,
     0,
-    (void *)EntityDespawnIfFlagSet
+    (void *)TileSet_Flush
 };
 
 void *D_80010A30[6] = {
     0,
     0,
     0,
-    (void *)RenderGridDistortionEffect,
+    (void *)WarpedGrid_Draw,
     0,
-    (void *)DestroyGridDistortionEffect
+    (void *)WarpedGrid_dtor
 };
 
 void *D_80010A48[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010A48,
+    (void *)Debris_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010A68[8] = {
     0,
     0,
     0,
-    (void *)DestroyShrapnel,
+    (void *)Shrapnel_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010A88[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyResourceType4,
+    (void *)LayerSprite_dtor,
     0,
-    (void *)UpdateEntityScreenPosition,
+    (void *)ScreenSprite_Place,
     0,
-    (void *)LayerSprite_RemoveWhenDone
+    (void *)LayerSprite_Flush
 };
 
 void *D_80010AA8[4] = {
     0,
     0,
     0,
-    (void *)RenderFullScreenTileOverlay
+    (void *)Shade_Draw
 };
 
 void *D_80010AB8[8] = {
     0,
     0,
     0,
-    (void *)DestroyCompoundEntity,
+    (void *)PathEntity_dtor,
     0,
     (void *)PathEntity_Place,
     0,
-    (void *)EntityTick_UploadTextureWithCallback
+    (void *)PathEntity_Flush
 };
 
 void *D_80010AD8[4] = {
     0,
     0,
     0,
-    (void *)FlushDepthBucketsGlobal
+    (void *)RopeBack_Draw
 };
 
 void *D_80010AE8[6] = {
     0,
     0,
     0,
-    (void *)RenderRopeSegments,
+    (void *)Ribbon_Draw,
     0,
-    (void *)EntityDestructor_WithTextureAndMemory
+    (void *)Ribbon_dtor
 };
 
 void *D_80010B00[6] = {
     0,
     0,
     0,
-    (void *)RenderPathEntitySegments,
+    (void *)Rope_Draw,
     0,
-    (void *)DestroyPathFollowEntity
+    (void *)Rope_dtor
 };
 
 void *D_80010B18[4] = {
     0,
     0,
     0,
-    (void *)Render_RotatingStarEffect
+    (void *)Star_Draw
 };
 
 void *D_80010B28[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010B28,
+    (void *)SignTop_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010B48[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithVRAMSlotFree,
+    (void *)PasswordSign_dtor,
     0,
-    (void *)EntityRenderCallbackUpdateScreenPos,
+    (void *)PasswordSign_Place,
     0,
-    (void *)MultiPartEntityRenderTick
+    (void *)PasswordSign_Flush
 };
 
 void *D_80010B68[4] = {
     0,
     0,
     0,
-    (void *)RenderVRAMSlotOverlay
+    (void *)VRAMOverlay_Draw
 };
 
 void *D_80010B78[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityWithData,
+    (void *)FrameDrift_dtor,
     0,
-    (void *)NopStub_80038970,
+    (void *)EntityBase_Place_Effects,
     0,
-    (void *)NopStub_80038968
+    (void *)EntityBase_Flush_Effects
 };
 
 void *D_80010B98[4] = {
     0,
     0,
     0,
-    (void *)RenderRotatedTexturedQuad
+    (void *)TurnedFrame_Draw
 };
 
 void *D_80010BA8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010BA8_80038904,
+    (void *)Particle_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010BC8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010BC8,
+    (void *)EntityBase_dtor_Effects,
     0,
-    (void *)NopStub_80038970,
+    (void *)EntityBase_Place_Effects,
     0,
-    (void *)NopStub_80038968
+    (void *)EntityBase_Flush_Effects
 };
 
 void *D_80010C44[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityWithSoundAndChild,
+    (void *)HoverRobot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010C64[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010C64,
+    (void *)ThrownBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010C84[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4,
+    (void *)EatMonkey_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010CA4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_800410bc,
+    (void *)TimedMine_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010CC4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_80041120,
+    (void *)PokeMonkey_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010CE4[8] = {
     0,
     0,
     0,
-    (void *)DestroySoundEntityWithVoice,
+    (void *)PathHazard_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010D04[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010E04,
+    (void *)EnemySpawner_dtor,
     0,
-    (void *)NopStub_8004142c,
+    (void *)EntityBase_Place_Enemies,
     0,
-    (void *)NopStub_80041424
+    (void *)EntityBase_Flush_Enemies
 };
 
 void *D_80010D24[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_800411cc,
+    (void *)HeadShooter_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010D44[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_80041230,
+    (void *)SnoBlo_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010D64[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_80041294,
+    (void *)HoleMonkey_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010D84[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_800412f8,
+    (void *)JumpMonkey_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010DA4[8] = {
     0,
     0,
     0,
-    (void *)DestroySoundEmitterEntity,
+    (void *)PathEnemy_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010DC4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_8004135c,
+    (void *)Walker_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010DE4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010DE4_800413c0,
+    (void *)Enemy_dtor_Enemies,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80010E04[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80010E04_80041434,
+    (void *)EntityBase_dtor_Enemies,
     0,
-    (void *)NopStub_8004142c,
+    (void *)EntityBase_Place_Enemies,
     0,
-    (void *)NopStub_80041424
+    (void *)EntityBase_Flush_Enemies
 };
 
 void *D_80011048[8] = {
     0,
     0,
     0,
-    (void *)SoundEmitterDestroyCallback,
+    (void *)SoundSpot_dtor,
     0,
-    (void *)NopStub_80045e78,
+    (void *)EntityBase_Place_Objects,
     0,
-    (void *)NopStub_80045e70
+    (void *)EntityBase_Flush_Objects
 };
 
 void *D_80011068[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011068,
+    (void *)Decoration_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011088[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011088,
+    (void *)TeleporterOut_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800110A8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800110A8,
+    (void *)TeleporterIn_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800110C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800111C8,
+    (void *)DriftSource_dtor,
     0,
-    (void *)NopStub_80045e78,
+    (void *)EntityBase_Place_Objects,
     0,
-    (void *)NopStub_80045e70
+    (void *)EntityBase_Flush_Objects
 };
 
 void *D_800110E8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800110E8,
+    (void *)ElectroBeam_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011108[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011108,
+    (void *)FireWall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011128[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011128,
+    (void *)Bubble_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011148[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011148,
+    (void *)SideBlast_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011168[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011168,
+    (void *)FireVent_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011188[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011188,
+    (void *)FireBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800111A8[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityWithChildRemoval,
+    (void *)TextBox_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800111C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800111C8_80045e80,
+    (void *)EntityBase_dtor_Objects,
     0,
-    (void *)NopStub_80045e78,
+    (void *)EntityBase_Place_Objects,
     0,
-    (void *)NopStub_80045e70
+    (void *)EntityBase_Flush_Objects
 };
 
 void *D_800111E8[8] = {
     0,
     0,
     0,
-    (void *)SoundEntityDestroyCallback,
+    (void *)FlyingBird_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011208[8] = {
     0,
     0,
     0,
-    (void *)EnemyDestroyCallback_0x80011228,
+    (void *)SmallBird_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011228[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011228,
+    (void *)Enemy_dtor_Platforms,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011248[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011248,
+    (void *)EntityBase_dtor_Platforms,
     0,
-    (void *)NopStub_80046cec,
+    (void *)EntityBase_Place_Platforms,
     0,
-    (void *)NopStub_80046ce4
+    (void *)EntityBase_Flush_Platforms
 };
 
 void *D_80011268[8] = {
     0,
     0,
     0,
-    (void *)KloggDestroyCallback,
+    (void *)Klogg_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011288[8] = {
     0,
     0,
     0,
-    (void *)JoeHeadJoeBossDestructor,
+    (void *)JoeHeadJoe_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800112A8[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMagePartDestroyCallback,
+    (void *)ShrineyGuard_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800112C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithSPUVoiceStopAndClear,
+    (void *)GlennYntis_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800112E8[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMagePlatformDestroyCallback,
+    (void *)BossBar_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011308[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageDestroyCallback,
+    (void *)MonkeyMage_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011328[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageForceFieldDestroyCallback,
+    (void *)Staff_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011348[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageAuxDestroyCallback,
+    (void *)Shield_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011368[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageBossPartDestroyCallback,
+    (void *)DeathSmoke_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011388[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageHUDDestroyCallback,
+    (void *)Enemy_dtor_Bosses,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800113A8[8] = {
     0,
     0,
     0,
-    (void *)MonkeyMageSimpleDestroyCallback,
+    (void *)EntityBase_dtor_Bosses,
     0,
     (void *)EntityBase_Place_Bosses,
     0,
@@ -1513,293 +1513,293 @@ void *D_800113C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800113C8,
+    (void *)SoftBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800113E8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800113E8,
+    (void *)FallingDrop_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011408[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011408,
+    (void *)SplitBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011428[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011428,
+    (void *)SpecialBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011448[8] = {
     0,
     0,
     0,
-    (void *)JoeHeadJoeDestroyCallback,
+    (void *)SpikyBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011468[8] = {
     0,
     0,
     0,
-    (void *)DestroySoundEntity,
+    (void *)RoundBall_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011488[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011488,
+    (void *)SlideShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800114A8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800114A8,
+    (void *)WillieShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800114C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800114C8,
+    (void *)FallShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800114E8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800114E8,
+    (void *)HamsterShield_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011508[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011508,
+    (void *)AimedShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011528[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800115E8,
+    (void *)BadDog_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011548[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011548,
+    (void *)Snowball_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011568[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011568,
+    (void *)TimedShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011588[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011588,
+    (void *)DartShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800115A8[8] = {
     0,
     0,
     0,
-    (void *)GenericEntityDestroyCallback,
+    (void *)Phoenix_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800115C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800115C8,
+    (void *)PlainShot_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800115E8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800115E8_800556b8,
+    (void *)Enemy_dtor_Shots,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011608[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt80011608,
+    (void *)EntityBase_dtor_Shots,
     0,
-    (void *)NopStub_80055724,
+    (void *)EntityBase_Place_Shots,
     0,
-    (void *)NopStub_8005571c
+    (void *)EntityBase_Flush_Shots
 };
 
 void *D_80011628[8] = {
     0,
     0,
     0,
-    (void *)ShrineyGuardDestroyWithSoundCleanup,
+    (void *)TimedSwitch_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011648[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800116E8,
+    (void *)SwitchedPlatform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011668[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800116E8_800594a0,
+    (void *)RingPlatform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011688[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800116E8_80059504,
+    (void *)StepPlatform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800116A8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800116E8_80059568,
+    (void *)PathPlatform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800116C8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithChildEntityCleanup,
+    (void *)ClockPlatform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800116E8[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroyCallback_Vt800116E8_800595cc,
+    (void *)Platform_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011708[8] = {
     0,
     0,
     0,
-    (void *)EntityDestroy_SmallClayballHelper,
+    (void *)EntityBase_dtor_Clayball,
     0,
     (void *)EntityBase_Place_Clayball,
     0,
@@ -1810,398 +1810,398 @@ void *D_80011784[8] = {
     0,
     0,
     0,
-    (void *)PlayerBird_Destroy,
+    (void *)PlayerBird_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800117A4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_FreeResourceAt24,
+    (void *)Halo_dtor,
     0,
-    (void *)FinnRenderCallback_ProjectToScreen,
+    (void *)Halo_Place,
     0,
-    (void *)FinnDispatchGsEventOnFlag
+    (void *)Halo_Flush
 };
 
 void *D_800117C4[8] = {
     0,
     0,
     0,
-    (void *)LeftBody_Destroy,
+    (void *)LeftBody_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800117E4[8] = {
     0,
     0,
     0,
-    (void *)PoleFront_Destroy,
+    (void *)PoleFront_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *g_PlayerCallbackTable[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithSPUVoiceStop,
+    (void *)Player_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011824[8] = {
     0,
     0,
     0,
-    (void *)FinnSubentityDestroyCallback_Simple,
+    (void *)EntityBase_dtor_Player,
     0,
-    (void *)FinnNoopCallback_8006ED4C,
+    (void *)EntityBase_Place_Player,
     0,
-    (void *)FinnNoopCallback_8006ED44
+    (void *)EntityBase_Flush_Player
 };
 
 void *D_80011CF4[8] = {
     0,
     0,
     0,
-    (void *)FinnEntityDestroyWithSoundCleanup,
+    (void *)Glide_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011D14[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_Simple13,
+    (void *)EntityBase_dtor_Glide,
     0,
-    (void *)FinnNoopCallback_8007050C,
+    (void *)EntityBase_Place_Glide,
     0,
-    (void *)FinnNoopCallback_80070504
+    (void *)EntityBase_Flush_Glide
 };
 
 void *D_80011D34[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithSPUVoiceStopAt10c,
+    (void *)Soar_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011D54[8] = {
     0,
     0,
     0,
-    (void *)RunnDestroyCallback_Vtable0x80011d54,
+    (void *)SoarDeath_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011D74[8] = {
     0,
     0,
     0,
-    (void *)RunnDestroyCallback_Vtable0x80011d74,
+    (void *)SoarLaunch_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011D94[8] = {
     0,
     0,
     0,
-    (void *)RunnDestroyCallback_Simple,
+    (void *)EntityBase_dtor_Soar,
     0,
-    (void *)NopStub_800732cc,
+    (void *)EntityBase_Place_Soar,
     0,
-    (void *)NopStub_800732c4
+    (void *)EntityBase_Flush_Soar
 };
 
 void *D_80011DB4[8] = {
     0,
     0,
     0,
-    (void *)EntityDestructor_WithSPUStopAndFree,
+    (void *)Runn_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011DD4[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityWithFlags,
+    (void *)RunnDeath_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011DF4[8] = {
     0,
     0,
     0,
-    (void *)FinnDestroyCallback_Simple,
+    (void *)EntityBase_dtor_Runn,
     0,
-    (void *)NopStub_80074094,
+    (void *)EntityBase_Place_Runn,
     0,
-    (void *)NopStub_8007408c
+    (void *)EntityBase_Flush_Runn
 };
 
 void *D_80011E14[8] = {
     0,
     0,
     0,
-    (void *)FinnDestroyWithSoundCleanup,
+    (void *)Finn_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011E34[8] = {
     0,
     0,
     0,
-    (void *)FinnDestroyCallback_Vtable0x80011e34,
+    (void *)EntityBase_dtor_Finn,
     0,
-    (void *)NopStub_80074f2c,
+    (void *)EntityBase_Place_Finn,
     0,
-    (void *)NopStub_80074f24
+    (void *)EntityBase_Flush_Finn
 };
 
 void *D_80011E54[8] = {
     0,
     0,
     0,
-    (void *)ResultsScreen_Destroy,
+    (void *)ResultsScreen_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011E74[8] = {
     0,
     0,
     0,
-    (void *)ResultDigit_Destroy,
+    (void *)ResultDigit_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011E94[8] = {
     0,
     0,
     0,
-    (void *)OptionsMenuDestroyCallback,
+    (void *)OptionsMenu_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011EB4[8] = {
     0,
     0,
     0,
-    (void *)EndingEntityDestroyCallback,
+    (void *)MenuLogo_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_80011ED4[22] = {
     0,
     0,
     0,
-    (void *)PasswordDisplay_Destroy,
+    (void *)PasswordDisplay_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty,
+    (void *)Entity_Flush,
     0,
-    (void *)PasswordDigitSelectActive,
+    (void *)PasswordDisplay_Select,
     0,
-    (void *)PasswordDigitSelectInactive,
+    (void *)PasswordDisplay_Deselect,
     0,
-    (void *)PasswordSubmitEventHandler,
+    (void *)PasswordDisplay_Confirm,
     0,
-    (void *)EndingNoopCallback_80079dec,
+    (void *)PasswordDisplay_Cancel,
     0,
-    (void *)EndingNoopCallback_80079fa0,
+    (void *)MenuButton_Right,
     0,
-    (void *)PasswordBackspaceHandler,
+    (void *)PasswordDisplay_Left,
     0,
-    (void *)PasswordDigitInputHandler
+    (void *)PasswordDisplay_Press
 };
 
 void *D_80011F2C[22] = {
     0,
     0,
     0,
-    (void *)LayoutButton_Destroy,
+    (void *)LayoutButton_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty,
+    (void *)Entity_Flush,
     0,
-    (void *)MenuActivateSkullIconButton,
+    (void *)LayoutButton_Select,
     0,
-    (void *)MenuDeactivateSkullIconButton,
+    (void *)LayoutButton_Deselect,
     0,
     (void *)LayoutButton_Confirm,
     0,
-    (void *)Menu_PlayConfirmSound,
+    (void *)MenuButton_Cancel,
     0,
-    (void *)Menu_CycleOptionAndPlaySound,
+    (void *)LayoutButton_Right,
     0,
-    (void *)Menu_DecrementCounter,
+    (void *)LayoutButton_Left,
     0,
-    (void *)EndingNoopCallback_80079f90
+    (void *)MenuButton_Press
 };
 
 void *D_80011F84[22] = {
     0,
     0,
     0,
-    (void *)SliderButton_Destroy,
+    (void *)SliderButton_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty,
+    (void *)Entity_Flush,
     0,
-    (void *)MenuActivateLevelSelectButton,
+    (void *)SliderButton_Select,
     0,
-    (void *)MenuDeactivateLevelSelectButton,
+    (void *)SliderButton_Deselect,
     0,
     (void *)SliderButton_Confirm,
     0,
-    (void *)Menu_PlayConfirmSound,
+    (void *)MenuButton_Cancel,
     0,
-    (void *)Menu_IncrementSelection,
+    (void *)SliderButton_Right,
     0,
-    (void *)Menu_DecrementAndPlaySound,
+    (void *)SliderButton_Left,
     0,
-    (void *)EndingNoopCallback_80079f90
+    (void *)MenuButton_Press
 };
 
 void *D_80011FDC[22] = {
     0,
     0,
     0,
-    (void *)PageButton_Destroy,
+    (void *)PageButton_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty,
+    (void *)Entity_Flush,
     0,
-    (void *)MenuActivateButtonWithReset,
+    (void *)PageButton_Select,
     0,
     (void *)PageButton_Deselect,
     0,
-    (void *)Menu_PlaySelectSoundIfEnabled,
+    (void *)PageButton_Confirm,
     0,
-    (void *)Menu_PlayConfirmSoundIfEnabled,
+    (void *)PageButton_Cancel,
     0,
-    (void *)EndingNoopCallback_80079fa0,
+    (void *)MenuButton_Right,
     0,
-    (void *)EndingNoopCallback_80079f98,
+    (void *)MenuButton_Left,
     0,
-    (void *)EndingNoopCallback_80079f90
+    (void *)MenuButton_Press
 };
 
 void *D_80012034[22] = {
     0,
     0,
     0,
-    (void *)MenuButton_Destroy,
+    (void *)MenuButton_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty,
+    (void *)Entity_Flush,
     0,
-    (void *)MenuActivateButton,
+    (void *)MenuButton_Select,
     0,
-    (void *)MenuDeactivateButton,
+    (void *)MenuButton_Deselect,
     0,
-    (void *)EndingNoopCallback_80079fa8,
+    (void *)MenuButton_Confirm,
     0,
-    (void *)Menu_PlayConfirmSound,
+    (void *)MenuButton_Cancel,
     0,
-    (void *)EndingNoopCallback_80079fa0,
+    (void *)MenuButton_Right,
     0,
-    (void *)EndingNoopCallback_80079f98,
+    (void *)MenuButton_Left,
     0,
-    (void *)EndingNoopCallback_80079f90
+    (void *)MenuButton_Press
 };
 
 void *D_8001208C[8] = {
     0,
     0,
     0,
-    (void *)Highlight_Destroy,
+    (void *)Highlight_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800120AC[8] = {
     0,
     0,
     0,
-    (void *)OptionMonkey_Destroy,
+    (void *)OptionMonkey_dtor,
     0,
-    (void *)UpdateEntityRender,
+    (void *)Entity_Place,
     0,
-    (void *)UploadEntityTextureIfDirty
+    (void *)Entity_Flush
 };
 
 void *D_800120CC[8] = {
     0,
     0,
     0,
-    (void *)EndingEntityDestroyCallback_20CC,
+    (void *)EntityBase_dtor_Menu,
     0,
-    (void *)EndingNoopCallback_8007a0e4,
+    (void *)EntityBase_Place_Menu,
     0,
-    (void *)EndingNoopCallback_8007a0dc
+    (void *)EntityBase_Flush_Menu
 };
 
 void *D_80012100[8] = {
     0,
     0,
     0,
-    (void *)DestroyEntityAndFreeResources,
+    (void *)GameState_dtor,
     0,
-    (void *)MainNoopCallback_80082844,
+    (void *)EntityBase_Place_Gamestate,
     0,
     (void *)World_Flush
 };
@@ -2210,18 +2210,18 @@ void *D_80012120[8] = {
     0,
     0,
     0,
-    (void *)SpecialEntityDestroyCallback_2120,
+    (void *)EntityBase_dtor_Gamestate,
     0,
-    (void *)MainNoopCallback_80082844,
+    (void *)EntityBase_Place_Gamestate,
     0,
-    (void *)MainNoopCallback_8008283C
+    (void *)EntityBase_Flush_Gamestate
 };
 
 void *D_80012758[8] = {
     0,
     0,
     0,
-    (void *)BLBEntityDestroyCallback_2758,
+    (void *)EntityBase_dtor_Main,
     0,
     (void *)EntityBase_Place_Main,
     0,

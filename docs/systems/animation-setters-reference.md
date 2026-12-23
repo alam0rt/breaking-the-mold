@@ -30,13 +30,13 @@ void SetAnimationProperty(Entity* entity, value) {
 }
 ```
 
-The pending flags at +0xE0 tell `ApplyPendingSpriteState` which fields need updating.
+The pending flags at +0xE0 tell `Entity_ApplyChanges` which fields need updating.
 
 ---
 
 ## Function Reference
 
-### 1. AllocateSpriteContext - AllocateSpriteGPUPrimitive
+### 1. Entity_AllocShared - AllocateSpriteGPUPrimitive
 
 **Address**: 0x8001d024 (line 5791)
 
@@ -62,14 +62,14 @@ void AllocateSpriteGPUPrimitive(Entity* entity, s16 size) {
 
 ---
 
-### 2. FUN_8001d0b0 - SetAnimationSpriteFlags
+### 2. FUN_8001d0b0 - Entity_SwapSprite
 
 **Address**: 0x8001d0b0 (line 5820)
 
 **Purpose**: Set sprite-specific flags (render mode, effects)
 
 ```c
-void SetAnimationSpriteFlags(Entity* entity, u32 flags, u16 additional_flags) {
+void Entity_SwapSprite(Entity* entity, u32 flags, u16 additional_flags) {
     entity[0xE0] |= (additional_flags | 0x04);  // Set flag 0x04
     entity[0xBC] = flags;  // Store sprite flags
 }
@@ -86,14 +86,14 @@ void SetAnimationSpriteFlags(Entity* entity, u32 flags, u16 additional_flags) {
 
 ---
 
-### 3. SetAnimationFrameIndex - SetAnimationFrameIndex
+### 3. Entity_SetFrame - Entity_SetFrame
 
 **Address**: 0x8001d0c0 (line 5830)
 
 **Purpose**: Set current animation frame index
 
 ```c
-void SetAnimationFrameIndex(Entity* entity, u32 frame_index) {
+void Entity_SetFrame(Entity* entity, u32 frame_index) {
     u16 flags = entity[0xE0];
     entity[0xC0] = frame_index & 0xFFFF;  // Store frame index
     
@@ -118,14 +118,14 @@ void SetAnimationFrameIndex(Entity* entity, u32 frame_index) {
 
 ---
 
-### 4. FUN_8001d0f0 - SetAnimationFrameCallback
+### 4. FUN_8001d0f0 - Entity_SetFrameByCue
 
 **Address**: 0x8001d0f0 (line 5848)
 
 **Purpose**: Set frame-specific callback function
 
 ```c
-void SetAnimationFrameCallback(Entity* entity, void* callback) {
+void Entity_SetFrameByCue(Entity* entity, void* callback) {
     u16 flags = entity[0xE0];
     entity[0xC0] = callback;  // Store callback pointer
     entity[0xE0] = flags | 0x208;  // Set flags 0x200 | 0x08
@@ -148,14 +148,14 @@ void SetAnimationFrameCallback(Entity* entity, void* callback) {
 
 ---
 
-### 5. FUN_8001d170 - SetAnimationLoopFrame
+### 5. FUN_8001d170 - Entity_SetLoopByCue
 
 **Address**: 0x8001d170 (line 5864)
 
 **Purpose**: Set animation loop target frame
 
 ```c
-void SetAnimationLoopFrame(Entity* entity, u32 loop_frame) {
+void Entity_SetLoopByCue(Entity* entity, u32 loop_frame) {
     u16 flags = entity[0xE0];
     entity[0xC4] = loop_frame;  // Store loop target
     entity[0xE0] = flags | 0x410;  // Set flags 0x400 | 0x10
@@ -184,7 +184,7 @@ void SetAnimationLoopFrame(Entity* entity, u32 loop_frame) {
 
 ---
 
-### 6. FUN_8001d1c0 - SetAnimationTargetFrameIndex
+### 6. FUN_8001d1c0 - Entity_SetLastFrame
 
 **Address**: 0x8001d1c0 (line 5884)
 
@@ -246,14 +246,14 @@ void Entity_SetLastByCue(Entity* entity, void* callback) {
 
 ---
 
-### 8. SetAnimationActive - SetAnimationActive
+### 8. Entity_SetAnimating - Entity_SetAnimating
 
 **Address**: 0x8001d218 (line 5918)
 
 **Purpose**: Enable/disable animation ticking
 
 ```c
-void SetAnimationActive(Entity* entity, u8 active) {
+void Entity_SetAnimating(Entity* entity, u8 active) {
     u16 flags = entity[0xE0];
     entity[0xF5] = active;  // Store active flag
     entity[0xE0] = flags | 0x100;  // Set flag 0x100
@@ -278,18 +278,18 @@ void SetAnimationActive(Entity* entity, u8 active) {
 
 | Flag | Hex | Function | Field | Purpose |
 |------|-----|----------|-------|---------|
-| 0x04 | 4 | SetAnimationSpriteFlags | +0xBC | Sprite flags |
-| 0x08 | 8 | SetAnimationFrameIndex | +0xC0 | Current frame |
+| 0x04 | 4 | Entity_SwapSprite | +0xBC | Sprite flags |
+| 0x08 | 8 | Entity_SetFrame | +0xC0 | Current frame |
 | 0x20 | 32 | SetAnimationSpriteId | +0xC8 | Sprite ID |
 | 0x80 | 128 | Entity_SetLoops | +0xF4 | Render flags |
-| 0x100 | 256 | SetAnimationActive | +0xF5 | Active flag |
+| 0x100 | 256 | Entity_SetAnimating | +0xF5 | Active flag |
 | 0x200 | 512 | (with 0x08) | +0xC0 | Frame callback mode |
 | 0x400 | 1024 | (with 0x10) | +0xC4 | Loop frame |
 | 0x800 | 2048 | (with 0x20) | +0xC8 | Sprite callback mode |
 
 **Combined Flags**:
-- 0x208 (0x200 | 0x08): SetAnimationFrameCallback
-- 0x410 (0x400 | 0x10): SetAnimationLoopFrame  
+- 0x208 (0x200 | 0x08): Entity_SetFrameByCue
+- 0x410 (0x400 | 0x10): Entity_SetLoopByCue  
 - 0x820 (0x800 | 0x20): Entity_SetLastByCue
 
 **Immediate Apply Flag**: 0x01 (set when no buffering active)
@@ -299,9 +299,9 @@ void SetAnimationActive(Entity* entity, u8 active) {
 ## Storage Location Conflicts
 
 ### Offset +0xC0 (Three Uses)
-1. Frame index (via SetAnimationFrameIndex, flag 0x08)
-2. Frame callback (via SetAnimationFrameCallback, flag 0x208)
-3. Copied from +0xC4 (via SetAnimationLoopFrame if flag 0x04 set)
+1. Frame index (via Entity_SetFrame, flag 0x08)
+2. Frame callback (via Entity_SetFrameByCue, flag 0x208)
+3. Copied from +0xC4 (via Entity_SetLoopByCue if flag 0x04 set)
 
 **Resolution**: Flags 0x08 and 0x200 distinguish between frame index and callback
 
@@ -318,8 +318,8 @@ void SetAnimationActive(Entity* entity, u8 active) {
 ### Simple Frame Change
 ```c
 // Set frame 5
-SetAnimationFrameIndex(entity, 5);
-// Next ApplyPendingSpriteState will load frame 5
+Entity_SetFrame(entity, 5);
+// Next Entity_ApplyChanges will load frame 5
 ```
 
 ### Sprite Switch with Callback
@@ -332,14 +332,14 @@ Entity_SetLastByCue(entity, MyCustomSpriteLoader);
 ### Loop Animation Setup
 ```c
 // Play frames 0-7, then loop back to frame 3
-SetAnimationFrameIndex(entity, 0);  // Start at 0
-SetAnimationLoopFrame(entity, 3);   // Loop target
+Entity_SetFrame(entity, 0);  // Start at 0
+Entity_SetLoopByCue(entity, 3);   // Loop target
 // Animation will play: 0,1,2,3,4,5,6,7,3,4,5,6,7,3...
 ```
 
 ### Pause Animation
 ```c
-SetAnimationActive(entity, 0);  // Pause
+Entity_SetAnimating(entity, 0);  // Pause
 // Frame timer stops counting
 ```
 
@@ -351,10 +351,10 @@ These setters are part of the animation double-buffer system:
 
 ```mermaid
 graph TD
-    Setter[Setter Function<br/>SetAnimationFrameIndex]
+    Setter[Setter Function<br/>Entity_SetFrame]
     PendingField[Pending Field<br/>entity+0xC0]
     PendingFlags[Pending Flags<br/>entity+0xE0 OR flag]
-    ApplyFunction[ApplyPendingSpriteState<br/>@ 0x8001d554]
+    ApplyFunction[Entity_ApplyChanges<br/>@ 0x8001d554]
     CurrentField[Current Field<br/>Applied to animation]
     
     Setter --> PendingField
@@ -367,7 +367,7 @@ graph TD
 **Flow**:
 1. Setter stores value to pending field
 2. Setter ORs flag into entity+0xE0
-3. Next frame: ApplyPendingSpriteState reads flags
+3. Next frame: Entity_ApplyChanges reads flags
 4. If flag set: Copy pending → current, clear flag
 5. Animation system uses current values
 
@@ -380,13 +380,13 @@ graph TD
 | Offset | Size | Field | Set By | Purpose |
 |--------|------|-------|--------|---------|
 | 0x34 | ptr | gpu_primitive | AllocateSpriteGPUPrimitive | GPU drawing structure |
-| 0xBC | u32 | sprite_flags | SetAnimationSpriteFlags | Render mode flags |
+| 0xBC | u32 | sprite_flags | Entity_SwapSprite | Render mode flags |
 | 0xC0 | u32 | frame_or_callback | Multiple | Frame index OR callback |
-| 0xC4 | u32 | loop_frame | SetAnimationLoopFrame | Animation loop target |
+| 0xC4 | u32 | loop_frame | Entity_SetLoopByCue | Animation loop target |
 | 0xC8 | u32 | sprite_or_callback | Multiple | Sprite ID OR callback |
 | 0xE0 | u16 | pending_flags | All setters | Double-buffer flags |
 | 0xF4 | u8 | render_flags | Entity_SetLoops | Visibility, etc. |
-| 0xF5 | u8 | anim_active | SetAnimationActive | Pause/resume |
+| 0xF5 | u8 | anim_active | Entity_SetAnimating | Pause/resume |
 
 ---
 
@@ -394,14 +394,14 @@ graph TD
 
 | Address | Old Name | New Name | Flag |
 |---------|----------|----------|------|
-| 0x8001d024 | AllocateSpriteContext | AllocateSpriteGPUPrimitive | N/A |
-| 0x8001d0b0 | FUN_8001d0b0 | SetAnimationSpriteFlags | 0x04 |
-| 0x8001d0c0 | SetAnimationFrameIndex | SetAnimationFrameIndex | 0x08 |
-| 0x8001d0f0 | FUN_8001d0f0 | SetAnimationFrameCallback | 0x208 |
-| 0x8001d170 | FUN_8001d170 | SetAnimationLoopFrame | 0x410 |
+| 0x8001d024 | Entity_AllocShared | AllocateSpriteGPUPrimitive | N/A |
+| 0x8001d0b0 | FUN_8001d0b0 | Entity_SwapSprite | 0x04 |
+| 0x8001d0c0 | Entity_SetFrame | Entity_SetFrame | 0x08 |
+| 0x8001d0f0 | FUN_8001d0f0 | Entity_SetFrameByCue | 0x208 |
+| 0x8001d170 | FUN_8001d170 | Entity_SetLoopByCue | 0x410 |
 | 0x8001d1c0 | FUN_8001d1c0 | SetAnimationSpriteId | 0x20 |
 | 0x8001d1f0 | FUN_8001d1f0 | Entity_SetLastByCue | 0x820 |
-| 0x8001d218 | SetAnimationActive | SetAnimationActive | 0x100 |
+| 0x8001d218 | Entity_SetAnimating | Entity_SetAnimating | 0x100 |
 
 ---
 
@@ -420,5 +420,5 @@ graph TD
 **Integration**: Part of double-buffer animation system  
 **Status**: ✅ Fully documented
 
-These setters provide the API for game code to trigger animation changes that will be applied on the next frame by `ApplyPendingSpriteState`.
+These setters provide the API for game code to trigger animation changes that will be applied on the next frame by `Entity_ApplyChanges`.
 

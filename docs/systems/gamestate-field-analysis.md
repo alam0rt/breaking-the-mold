@@ -23,7 +23,7 @@ was traced through Ghidra decompilation to determine its purpose.
 | 0x00 | mode_base_offset | int | Base offset for current mode (always 0xFFFF0000) |
 | 0x04 | mode_callback_ptr | ptr | Current mode callback function |
 
-**Source:** `InitGameState`, `SetupAndStartLevel`
+**Source:** `GameState_Start`, `GameState_StartLevel`
 
 ### Event FSM / Reserved / Post-Render Context (0x08-0x1B)
 
@@ -41,9 +41,9 @@ entity tick/render lists at `+0x1C/+0x20`, not separate list heads here.
 | 0x14 | reserved14 | ptr | Reserved/no confirmed decompiler reader; not a layer-list head |
 | 0x18 | postRenderCallbackContext | ptr | Context whose callback at `ctx+0x1C` is invoked after rendering |
 
-**Source:** `CollectibleShrinkTickCallback` dispatches through `+0x08/+0x0C`.
+**Source:** `Shrink_Tick` dispatches through `+0x08/+0x0C`.
 `main @ 0x800828B0` calls through `postRenderCallbackContext+0x1C` after
-`RenderEntities` and `DrawSync(0)`.
+`World_Render` and `DrawSync(0)`.
 
 **UPDATED 2026-07-02 — the game-progression notify path is now matched C.**
 Five effects.c senders dispatch this slot with `EVT_GAME_NOTIFY` (3) and
@@ -51,10 +51,10 @@ Five effects.c senders dispatch this slot with `EVT_GAME_NOTIFY` (3) and
 
 | Sender (matched) | Guard flag | arg |
 |------------------|-----------|-----|
-| `EntityDespawnIfFlagSet` @ 0x800361F8 | entity+0x7C | 0 |
-| `ExpiredEntityDespawnEvent` @ 0x80037418 | `CountdownTimerEntity.expiredFlag` (+0x29) | 1 |
-| `BeamEffectDespawnEvent` @ 0x80037A34 | `BeamEffectEntity.expiredFlag` (+0x1E, set by `BeamEffectTickWithRotation`) | 1 |
-| `FadeExpireEntityDespawnEvent` @ 0x80037F60 | entity+0x24 (set by `FadeAndExpireEntityTick`) | 1 |
+| `TileSet_Flush` @ 0x800361F8 | entity+0x7C | 0 |
+| `SmokeRing_Flush` @ 0x80037418 | `CountdownTimerEntity.expiredFlag` (+0x29) | 1 |
+| `EnemaTrail_Flush` @ 0x80037A34 | `BeamEffectEntity.expiredFlag` (+0x1E, set by `EnemaTrail_Tick`) | 1 |
+| `EnemaFade_Flush` @ 0x80037F60 | entity+0x24 (set by `EnemaFade_Tick`) | 1 |
 | `func_80034B10` @ 0x80034B10 | entity+0x34 | entity+0x20 (variable) |
 
 Pattern: a visual effect (countdown, beam, fade, overlay) raises its
@@ -66,7 +66,7 @@ this single funnel. (These senders were unmatchable before the
 bogus `NotifyGameState*`/`NullStubFunction` "functions".)
 
 **Disproved:** The January layer-list-head names were based on stale Ghidra
-datatypes. `AddLayerToRenderList_Medium @ 0x80021778` and related layer setup
+datatypes. `World_AddLayer_Mid @ 0x80021778` and related layer setup
 insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 
 ### Entity Lists (0x1C-0x33)
@@ -79,7 +79,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x2C | player_entity_alt | ptr | Player entity alternate reference |
 | 0x30 | player_entity_ptr | ptr | Main player entity pointer |
 
-**Source:** `AddLayerToRenderList_*`, `FreeEntityLists`, `EntityTickLoopWithCamera`
+**Source:** `AddLayerToRenderList_*`, `World_FreeLists`, `World_TickAll`
 
 ### Deferred Removal (0x34-0x3B)
 | Offset | Name | Type | Purpose |
@@ -87,7 +87,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x34 | entity_pending_removal | ptr | Entity marked for deferred removal |
 | 0x38 | removal_mode | int | 0=all lists, 1=keep render |
 
-**Source:** `DeferredEntityRemoval`
+**Source:** `World_ProcessRemoval`
 
 ### Camera System (0x44-0x67)
 | Offset | Name | Type | Purpose |
@@ -113,7 +113,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x64 | player_hitbox_width | s16 | Player hitbox width (0x28 normal) |
 | 0x66 | player_hitbox_y_offset | s16 | Player Y offset (0xFFD0 = -48) |
 
-**Source:** `UpdateCameraPositionSmooth` @ 0x800233c0
+**Source:** `World_MoveCamera` @ 0x800233c0
 
 ### Tile Collision State (0x68-0x73)
 | Offset | Name | Type | Purpose |
@@ -124,7 +124,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x70 | tile_collision_width | s16 | Collision map width (tiles) |
 | 0x72 | tile_collision_height | s16 | Collision map height (tiles) |
 
-**Source:** `GameState_LoadTileKinds` @ 0x80024cf4, `GetTileAttributeAtPosition` @ 0x800241f4
+**Source:** `World_LoadTileKinds` @ 0x80024cf4, `World_TileAt` @ 0x800241f4
 
 ### Trigger Zones / Entity Callbacks (0x74-0x7F)
 | Offset | Name | Type | Purpose |
@@ -135,7 +135,7 @@ insert layer render contexts into the shared entity lists at `+0x1C/+0x20`.
 | 0x7C | entity_callback_table | ptr | Entity type callbacks (121 × 8 bytes) |
 | 0x80 | entity_type_count | int | 0x79 = 121 entity types |
 
-**Source:** `InitLayersAndTileState` @ 0x80024778 (writes), `CheckTriggerZoneCollision`
+**Source:** `World_MakeLayers` @ 0x80024778 (writes), `World_FindZone`
 @ 0x800245BC (reads +0x74 as zone array bounded by +0x78). See
 `include/Game/trigger_zone.h` for the zone record layout.
 
@@ -159,7 +159,7 @@ See `docs/reference/level-data-context.md` for details.
 | 0x11B | screen_shake_active | u8 | Screen shake active flag (set with screen_shake_index) |
 | 0x11C | camera_scroll_speed | int | 0x8000/0xC000/0x10000 based on level flags |
 
-**Source:** `EntityTickLoopWithCamera` (0x10C, 0x11A), `SpawnPlayerAndEntities`, `LoadTileDataToVRAM` (0x104, 0x108, 0x110, 0x114)
+**Source:** `World_TickAll` (0x10C, 0x11A), `GameState_MakePlayer`, `World_LoadTiles` (0x104, 0x108, 0x110, 0x114)
 
 ### Special Mode State (0x120-0x12F)
 | Offset | Name | Type | Purpose |
@@ -171,7 +171,7 @@ See `docs/reference/level-data-context.md` for details.
 | 0x126 | layer0_tint_b | u8 | Layer 0 B tint |
 | 0x12A | special_mode_flag | u8 | Glide/boss screen offset |
 
-**Source:** `InitLayersAndTileState` (layer tints), `SpawnPlayerAndEntities`
+**Source:** `World_MakeLayers` (layer tints), `GameState_MakePlayer`
 
 ### Checkpoint System (0x134-0x14F)
 | Offset | Name | Type | Purpose |
@@ -184,7 +184,7 @@ See `docs/reference/level-data-context.md` for details.
 | 0x14A | checkpoint_active | u8 | Checkpoint active flag |
 | 0x14C | hud_entity_ptr | ptr | HUD entity pointer |
 
-**Source:** `SaveCheckpointState` @ 0x8007eaac, `RestoreCheckpointEntities` @ 0x8007eaec
+**Source:** `GameState_Freeze` @ 0x8007eaac, `GameState_Unfreeze` @ 0x8007eaec
 
 ### Vehicle/Entity System (0x164-0x16F)
 | Offset | Name | Type | Purpose |
@@ -193,10 +193,10 @@ See `docs/reference/level-data-context.md` for details.
 | 0x168 | vehicle_entity_count | u16 | Entity array count |
 | 0x16C | entity_pool_ptr | ptr | 256-entry entity pool array |
 
-**Source:** `SetupAndStartLevel` (GetVehicleDataPtr), `ClearAlternateEntitySpawnFlags`
+**Source:** `GameState_StartLevel` (LevelData_Paths), `GameState_ForgetShownPaths`
 
-**Note:** 0x164 stores result of `GetVehicleDataPtr()` which returns `LevelDataContext+0x34`
-(ctx[13]). `ClearAlternateEntitySpawnFlags` iterates it as 0x40-byte entity entries.
+**Note:** 0x164 stores result of `LevelData_Paths()` which returns `LevelDataContext+0x34`
+(ctx[13]). `GameState_ForgetShownPaths` iterates it as 0x40-byte entity entries.
 
 ### Password System (0x170-0x17B)
 | Offset | Name | Type | Purpose |
@@ -205,7 +205,7 @@ See `docs/reference/level-data-context.md` for details.
 | 0x171-0x17A | password_level_list | u8[10] | Password-selectable levels |
 | 0x17B | password_level_count | u8 | Count (max 10) |
 
-**Source:** `InitGameState` - builds list from levels with flag=1 AND index≠0
+**Source:** `GameState_Start` - builds list from levels with flag=1 AND index≠0
 
 ### Cheat Code Input Buffer (0x17C-0x18C)
 
@@ -220,7 +220,7 @@ See `docs/reference/level-data-context.md` for details.
 | 0x18F | debug_pause_enable | u8 | Debug frame-step enable (cheat 0x0F) |
 | 0x190 | debug_pause_active | u8 | Debug frame-step active state |
 
-**Source:** `CheckCheatCodeInput` @ 0x800820b4  
+**Source:** `GameState_CheckCodes` @ 0x800820b4  
 **Verified in Ghidra**: Confirmed via decompilation 2026-01-19
 
 The buffer stores the last 8 button inputs. When the pause menu is open, each button press
@@ -257,24 +257,24 @@ the circular buffer contents against 22 predefined cheat code sequences in `g_Ch
 ## Key Discoveries
 
 ### Entity/Layer Shared Lists (0x1C, 0x20)
-Both `AddEntityToBothLists` and `AddLayerToRenderList_*` use the same lists:
+Both `World_AddSprite` and `AddLayerToRenderList_*` use the same lists:
 - 0x1C: Z-sorted tick list (sorted by priority at entity+0x10)
 - 0x20: Z-sorted render list (sorted by layer at entity+0x08)
 
 ### Mode Callback System (0x00-0x04)
 ```
 *param_1 = 0xFFFF0000;       // mode_base_offset
-param_1[1] = GameModeCallback; // mode_callback_ptr
+param_1[1] = GameState_Tick; // mode_callback_ptr
 ```
 Called via complex pointer indirection in main() game loop.
 
 ### Vehicle/Entity Array Dual Purpose (0x164)
-- `GetVehicleDataPtr()` returns `LevelDataContext+0x34` (ctx[13])
-- `ClearAlternateEntitySpawnFlags` iterates as 0x40-byte entity array
-- Count stored at 0x168 from `GetTileHeaderField16()`
+- `LevelData_Paths()` returns `LevelDataContext+0x34` (ctx[13])
+- `GameState_ForgetShownPaths` iterates as 0x40-byte entity array
+- Count stored at 0x168 from `LevelData_PathCount()`
 
 ### Checkpoint Frame Counter (0x10C, 0x138)
-- 0x10C: Active frame counter, incremented in EntityTickLoopWithCamera
+- 0x10C: Active frame counter, incremented in World_TickAll
 - 0x138: Saved frame counter backup for checkpoint restore
 
 ## Functions Analyzed
@@ -282,33 +282,33 @@ Called via complex pointer indirection in main() game loop.
 | Function | Address | Fields Used |
 |----------|---------|-------------|
 | main | 0x800828b0 | 0x00, 0x04, 0x18 (layer render context) |
-| InitGameState | 0x8007cd34 | 0x4F, 0x50, 0x51, 0x52, 0x54, 0x58, 0x59, 0x5A, 0x5B, 0x66, 0x67, 0x7C, 0x80, 0x171-0x17B, 0x199-0x19B |
-| SetupAndStartLevel | 0x8007d8a0 | 0x28 (via 0x4F), 0x43, 0x4F, 0x5B, 0x59, 0x5A, 0x145-0x14B, 0x161, 0x199-0x19B |
-| SpawnPlayerAndEntities | 0x8007df38 | 0x19C, 0x19D, 0x170, 0x11C, 0x16C, 0x64, 0x66, 0x120, 0x122, 0x12A, 0x2C, 0x30, 0x14C |
-| SaveCheckpointState | 0x8007eaac | 0x1C, 0x2C, 0x63, 0x10C, 0x134, 0x138, 0x14A |
-| RestoreCheckpointEntities | 0x8007eaec | 0x1C, 0x2C, 0x63, 0x10C, 0x134, 0x138, 0x14A |
-| EntityTickLoopWithCamera | 0x80020b34 | 0x1C, 0x10C, 0x11A |
-| UpdateCameraPositionSmooth | 0x800233c0 | 0x30, 0x44-0x67, 0x11A, 0x120, 0x122, 0x12A |
-| SetCameraPositionDirect | 0x80023dbc | 0x44-0x5E, 0x11A, 0x120, 0x122, 0x12A |
-| InitLayersAndTileState | 0x80024778 | 0x48, 0x4A, 0x58-0x5B, 0x74, 0x78, 0x108, 0x124-0x126 |
-| GameState_LoadTileKinds | 0x80024cf4 | 0x68-0x72 (tile collision) |
-| GetTileAttributeAtPosition | 0x800241f4 | 0x68, 0x6C, 0x6E, 0x70, 0x72 (tile collision lookup) |
+| GameState_Start | 0x8007cd34 | 0x4F, 0x50, 0x51, 0x52, 0x54, 0x58, 0x59, 0x5A, 0x5B, 0x66, 0x67, 0x7C, 0x80, 0x171-0x17B, 0x199-0x19B |
+| GameState_StartLevel | 0x8007d8a0 | 0x28 (via 0x4F), 0x43, 0x4F, 0x5B, 0x59, 0x5A, 0x145-0x14B, 0x161, 0x199-0x19B |
+| GameState_MakePlayer | 0x8007df38 | 0x19C, 0x19D, 0x170, 0x11C, 0x16C, 0x64, 0x66, 0x120, 0x122, 0x12A, 0x2C, 0x30, 0x14C |
+| GameState_Freeze | 0x8007eaac | 0x1C, 0x2C, 0x63, 0x10C, 0x134, 0x138, 0x14A |
+| GameState_Unfreeze | 0x8007eaec | 0x1C, 0x2C, 0x63, 0x10C, 0x134, 0x138, 0x14A |
+| World_TickAll | 0x80020b34 | 0x1C, 0x10C, 0x11A |
+| World_MoveCamera | 0x800233c0 | 0x30, 0x44-0x67, 0x11A, 0x120, 0x122, 0x12A |
+| World_PlaceCamera | 0x80023dbc | 0x44-0x5E, 0x11A, 0x120, 0x122, 0x12A |
+| World_MakeLayers | 0x80024778 | 0x48, 0x4A, 0x58-0x5B, 0x74, 0x78, 0x108, 0x124-0x126 |
+| World_LoadTileKinds | 0x80024cf4 | 0x68-0x72 (tile collision) |
+| World_TileAt | 0x800241f4 | 0x68, 0x6C, 0x6E, 0x70, 0x72 (tile collision lookup) |
 | AddLayerToRenderList_* | 0x80021590+ | 0x1C, 0x20 |
-| AddEntityToBothLists | 0x80021b48 | 0x1C, 0x20 |
-| AddEntityToSortedRenderList | 0x800213a8 | 0x1C, 0x20 |
-| ClearTickList | 0x80022218 | 0x1C |
-| ClearEntityDefList | 0x80022338 | 0x28 |
-| FreeEntityLists | 0x800223bc | 0x1C, 0x20, 0x24 |
-| DispatchEventToCollidingEntity | 0x800226f8 | 0x24, 0x2C |
-| SpawnOnScreenEntities | 0x80024288 | 0x28, 0x44, 0x46, 0x7C, 0x80, 0x10C |
-| ClearAlternateEntitySpawnFlags | 0x80081e84 | 0x164, 0x168 |
-| GameModeCallback | 0x8007e654 | 0x50-0x5C, 0x58, 0x67, 0x145-0x152, 0x100 (0x190), 0x19D |
-| RenderEntities | 0x80020e80 | 0x1C, 0x20, 0x130-0x133 |
-| InitPlayerEntity | 0x8001fcf0 | 0x124-0x126 (layer RGB) |
-| InitPlayerSpawnPosition | 0x80024720 | 0x116, 0x118 (spawn position) |
-| LoadTileDataToVRAM | 0x80025240 | 0x104, 0x108, 0x110, 0x114 (tile and palette render state) |
-| AddPreInitEntitiesToList | 0x800250c8 | 0x110, 0x114, 0x1C (adds palette anim entities to tick list) |
-| CheckCheatCodeInput | 0x800820b4 | 0x140, 0x17C-0x18C, 0x18F, 0x18D, 0x148, 0x84 |
+| World_AddSprite | 0x80021b48 | 0x1C, 0x20 |
+| World_Add | 0x800213a8 | 0x1C, 0x20 |
+| World_ClearTicking | 0x80022218 | 0x1C |
+| World_ClearDefs | 0x80022338 | 0x28 |
+| World_FreeLists | 0x800223bc | 0x1C, 0x20, 0x24 |
+| World_SendInBox | 0x800226f8 | 0x24, 0x2C |
+| World_MakeNearObjects | 0x80024288 | 0x28, 0x44, 0x46, 0x7C, 0x80, 0x10C |
+| GameState_ForgetShownPaths | 0x80081e84 | 0x164, 0x168 |
+| GameState_Tick | 0x8007e654 | 0x50-0x5C, 0x58, 0x67, 0x145-0x152, 0x100 (0x190), 0x19D |
+| World_Render | 0x80020e80 | 0x1C, 0x20, 0x130-0x133 |
+| HiddenActor_ctor | 0x8001fcf0 | 0x124-0x126 (layer RGB) |
+| World_LoadStart | 0x80024720 | 0x116, 0x118 (spawn position) |
+| World_LoadTiles | 0x80025240 | 0x104, 0x108, 0x110, 0x114 (tile and palette render state) |
+| World_AddPalettes | 0x800250c8 | 0x110, 0x114, 0x1C (adds palette anim entities to tick list) |
+| GameState_CheckCodes | 0x800820b4 | 0x140, 0x17C-0x18C, 0x18F, 0x18D, 0x148, 0x84 |
 
 ## Deep Analysis: GameState Usage Patterns (2026-01-20)
 
@@ -317,11 +317,11 @@ of all functions that reference `g_GameState`.
 
 ### 1. Mode Callback Dispatch System
 
-From `main()` and `InitGameState()`:
+From `main()` and `GameState_Start()`:
 
 ```c
 gameState->mode_base_offset = 0xFFFF0000;  // -0x10000
-gameState->mode_callback_ptr = GameModeCallback;
+gameState->mode_callback_ptr = GameState_Tick;
 ```
 
 **Dispatch pattern in main():**
@@ -338,7 +338,7 @@ This allows switching between a table-driven mode system and direct callbacks.
 | 0x20 | `render_list_head` | Active entities for rendering |
 | 0x134 | `checkpoint_entity_list` | Backup for checkpoint respawn |
 
-**Checkpoint algorithm (SaveCheckpointState → RestoreCheckpointEntities):**
+**Checkpoint algorithm (GameState_Freeze → GameState_Unfreeze):**
 1. On Ma-Bird activation: `tick_list → checkpoint_entity_list`, clear `tick_list`
 2. Entities spawned after checkpoint go to fresh `tick_list`
 3. On death: Swap lists back, destroy post-checkpoint entities
@@ -346,7 +346,7 @@ This allows switching between a table-driven mode system and direct callbacks.
 
 ### 3. Double-Buffered Background Color System
 
-**Discovered in `RenderEntities` @ 0x80020e80:**
+**Discovered in `World_Render` @ 0x80020e80:**
 
 | Offset | Field | Purpose |
 |--------|-------|---------|
@@ -366,7 +366,7 @@ This implements double-buffering for the PSX's alternating frame buffers.
 
 ### 4. Cheat Code System
 
-**From `CheckCheatCodeInput` @ 0x800820b4:**
+**From `GameState_CheckCodes` @ 0x800820b4:**
 
 - 8-entry circular buffer at offset 0x17C-0x18B (16 bytes total)
 - Index wraps: `cheat_input_index` (0x18C) cycles 0-7
@@ -383,27 +383,27 @@ This implements double-buffering for the PSX's alternating frame buffers.
 
 ### 5. Demo Mode System
 
-**From `SetupAndStartLevel` @ 0x8007d8a0:**
+**From `GameState_StartLevel` @ 0x8007d8a0:**
 
 When `demo_return_flag` (0x152) is set:
 1. Sets deterministic RNG: `srand(1)`
 2. Sets custom BG colors: R=0x40, G=0x20, B=0x80 (purple tint)
 3. Creates special UI sprite at z=30000
-4. Uses `GetWorldPositionX/Y` function pointers for sprite positioning
-5. Enables demo playback via `EnableDemoPlaybackMode`
+4. Uses `Placed_FixedX/Y` function pointers for sprite positioning
+5. Enables demo playback via `Pad_Play`
 
 ### 6. Special Level Handling
 
 **Level 98 (0x62) - Credits/Ending:**
 ```c
 if (param_2 == 0x62) {
-    AdvancePlaybackSequence(...);  // Called twice
+    LevelData_Advance(...);  // Called twice
     bVar5 = 99;  // Redirect to menu
 }
 ```
 
 **Level 99 (0x63) - Menu:**
-- Loaded by `InitGameState` at startup
+- Loaded by `GameState_Start` at startup
 - Target of level 98 redirect
 - Clears hamster count on entry
 
@@ -411,38 +411,38 @@ if (param_2 == 0x62) {
 
 **Updated 2026-01-20**: All flags fully documented via Ghidra decompilation.
 
-Level flags are stored at `TileHeader+0x18` (accessed via `GetLevelFlags` @ 0x8007b47c).
+Level flags are stored at `TileHeader+0x18` (accessed via `LevelData_Flags` @ 0x8007b47c).
 These 16-bit flags control player type, camera behavior, and cheat restrictions.
 
 #### Complete Flag Reference
 
 | Bit | Hex | Name | Purpose | Verified By |
 |-----|-----|------|---------|-------------|
-| 0 | 0x0001 | MENU_CURSOR | Creates menu cursor entity | `SpawnPlayerAndEntities` |
-| 1 | 0x0002 | BOSS_DEFEATED_INIT | Initial boss defeated state | `SpawnPlayerAndEntities` |
-| 2 | 0x0004 | **LEVEL_GLIDE** | Glide player mode (no gravity) | `SpawnPlayerAndEntities` |
-| 3 | 0x0008 | FAST_CAMERA_SCROLL | Camera speed = 0xC000 (faster) | `SpawnPlayerAndEntities` |
-| 4 | 0x0010 | **LEVEL_SOAR** | SOAR player mode (Bird-Man) | `SpawnPlayerAndEntities` |
-| 5 | 0x0020 | ENTITY_POOL_ENABLE | Enables 256-entry entity pool | `SpawnPlayerAndEntities` |
+| 0 | 0x0001 | MENU_CURSOR | Creates menu cursor entity | `GameState_MakePlayer` |
+| 1 | 0x0002 | BOSS_DEFEATED_INIT | Initial boss defeated state | `GameState_MakePlayer` |
+| 2 | 0x0004 | **LEVEL_GLIDE** | Glide player mode (no gravity) | `GameState_MakePlayer` |
+| 3 | 0x0008 | FAST_CAMERA_SCROLL | Camera speed = 0xC000 (faster) | `GameState_MakePlayer` |
+| 4 | 0x0010 | **LEVEL_SOAR** | SOAR player mode (Bird-Man) | `GameState_MakePlayer` |
+| 5 | 0x0020 | ENTITY_POOL_ENABLE | Enables 256-entry entity pool | `GameState_MakePlayer` |
 | 6 | 0x0040 | Unknown | - | - |
-| 7 | 0x0080 | SLOW_CAMERA_SCROLL | Camera speed = 0x8000 (slowest) | `SpawnPlayerAndEntities` |
-| 8 | 0x0100 | **LEVEL_RUNN** | RUNN player mode (auto-run) | `SpawnPlayerAndEntities` |
-| 9 | 0x0200 | **LEVEL_MENU** | Menu screen (no player entity) | `SpawnPlayerAndEntities` |
-| 10 | 0x0400 | **LEVEL_FINN** | FINN player mode (swamp boat) | `SpawnPlayerAndEntities` |
-| 11 | 0x0800 | AUTO_SCROLL | Auto-scroll level | `GetLevelAutoScrollFlag` |
-| 12 | 0x1000 | NO_CAMERA | Disables camera entity creation | `SpawnPlayerAndEntities` |
-| 13 | 0x2000 | **LEVEL_BOSS** | Boss fight mode | `SpawnPlayerAndEntities` |
-| 14 | 0x4000 | SHOW_HUD | Show HUD elements | `GetLevelShowHUDFlag` |
+| 7 | 0x0080 | SLOW_CAMERA_SCROLL | Camera speed = 0x8000 (slowest) | `GameState_MakePlayer` |
+| 8 | 0x0100 | **LEVEL_RUNN** | RUNN player mode (auto-run) | `GameState_MakePlayer` |
+| 9 | 0x0200 | **LEVEL_MENU** | Menu screen (no player entity) | `GameState_MakePlayer` |
+| 10 | 0x0400 | **LEVEL_FINN** | FINN player mode (swamp boat) | `GameState_MakePlayer` |
+| 11 | 0x0800 | AUTO_SCROLL | Auto-scroll level | `GameState_FullSizeObjects` |
+| 12 | 0x1000 | NO_CAMERA | Disables camera entity creation | `GameState_MakePlayer` |
+| 13 | 0x2000 | **LEVEL_BOSS** | Boss fight mode | `GameState_MakePlayer` |
+| 14 | 0x4000 | SHOW_HUD | Show HUD elements | `GameState_HasDust` |
 | 15 | 0x8000 | DEBUG_FLAG | Debug mode flag | `GameState_HasSplashes` |
 
-#### IsNormalPlatformLevel Check
+#### GameState_IsPlatformLevel Check
 
-The function `IsNormalPlatformLevel` @ 0x8008200c returns TRUE only if **ALL** special
+The function `GameState_IsPlatformLevel` @ 0x8008200c returns TRUE only if **ALL** special
 level flags are clear:
 
 ```c
-bool IsNormalPlatformLevel(GameState* gameState) {
-    u16 flags = GetLevelFlags(gameState + 0x84);
+bool GameState_IsPlatformLevel(GameState* gameState) {
+    u16 flags = LevelData_Flags(gameState + 0x84);
     return !(flags & (0x400 | 0x200 | 0x2000 | 0x100 | 0x10 | 0x04));
     // FINN | MENU | BOSS | RUNN | SOAR | GLIDE must all be 0
 }
@@ -450,24 +450,24 @@ bool IsNormalPlatformLevel(GameState* gameState) {
 
 This determines if the level uses standard platformer controls vs special vehicle/boss modes.
 
-#### Player Type Selection (SpawnPlayerAndEntities)
+#### Player Type Selection (GameState_MakePlayer)
 
-The flag check cascade in `SpawnPlayerAndEntities` @ 0x8007df38 determines which
+The flag check cascade in `GameState_MakePlayer` @ 0x8007df38 determines which
 player entity to create:
 
 | Priority | Flag | Player Entity | Allocation Size |
 |----------|------|---------------|-----------------|
-| 1 | 0x400 | `CreateFinnPlayerEntity` | 0x114 bytes |
-| 2 | 0x200 | `InitMenuEntity` | 0x140 bytes |
-| 3 | 0x2000 | `CreateResultsScreenEntity` | 0x158 bytes |
-| 4 | 0x100 | `CreateRunnPlayerEntity` | 0x110 bytes |
-| 5 | 0x10 | `CreateSoarPlayerEntity` | 0x128 bytes |
-| 6 | 0x04 | `CreateGlidePlayerEntity` | 0x11C bytes |
-| 7 | (none) | `CreatePlayerEntity` | 0x1B4 bytes |
+| 1 | 0x400 | `Finn_ctor` | 0x114 bytes |
+| 2 | 0x200 | `OptionsMenu_ctor` | 0x140 bytes |
+| 3 | 0x2000 | `ResultsScreen_ctor` | 0x158 bytes |
+| 4 | 0x100 | `Runn_ctor` | 0x110 bytes |
+| 5 | 0x10 | `Soar_ctor` | 0x128 bytes |
+| 6 | 0x04 | `Glide_ctor` | 0x11C bytes |
+| 7 | (none) | `Player_ctor` | 0x1B4 bytes |
 
 #### Cheat Restrictions
 
-Multiple cheats (0x10, 0x11, 0x14, 0x15) use `IsNormalPlatformLevel` to restrict effects:
+Multiple cheats (0x10, 0x11, 0x14, 0x15) use `GameState_IsPlatformLevel` to restrict effects:
 - `Player_RandomTint` (cheat 0x10) - Only on normal platformer levels
 - Entity byte 0x1AF/0x1B0/0x1B1 modifications (cheats 0x11/0x14/0x15) - Same restriction
 
@@ -475,7 +475,7 @@ This prevents RGB/visual cheats from breaking vehicle/boss levels.
 
 ### 8. Password Level List Population
 
-**From `InitGameState` @ 0x8007cd34:**
+**From `GameState_Start` @ 0x8007cd34:**
 
 ```c
 // Build password-selectable level list (max 10 entries)
@@ -494,7 +494,7 @@ Criteria for password levels:
 ### 9. Frame Counter vs Checkpoint Score
 
 The `frame_counter` field (0x10C) has dual purpose:
-- During gameplay: Incremented each frame by `EntityTickLoopWithCamera`
+- During gameplay: Incremented each frame by `World_TickAll`
 - At checkpoint: Saved to `checkpoint_saved_score` (0x138)
 - On restore: Restored from `checkpoint_saved_score`
 

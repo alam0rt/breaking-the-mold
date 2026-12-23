@@ -177,24 +177,24 @@ This is what we're trying to complete. Fill in as entities are visually verified
 
 | Internal Type | Init Function | Official Name | Category | Sprite ID | Verified |
 |---------------|---------------|---------------|----------|-----------|----------|
-| 2 | EntityType002_GreenBullets_Init | **Green Bullets** | Collectible | 0xb8700ca1 | ✅ |
-| 5 | EntityType005_MovingPlatformA_Init | **Moving Platform A** | Platform | 0x88783718 | ✅ |
-| 6 | EntityType006_MovingPlatformB_Init | **Moving Platform B** | Platform | 0x8818a018 | ✅ |
-| 7 | EntityType007_Clayball_Init | **Clay** (Orange Balls) | Collectible | Random | ✅ |
-| 8 | EntityType008_KloggCatchableBall_Init | **Klogg Catchable Ball** | Boss Item | 0x0c34aa22 | ✅ |
-| 10 | EntityType010_EggBeater_Init | **Egg-Beater** | Enemy | g_SpriteList | ✅ |
-| 11 | EntityType011_ExtraLife_Init | **Klaymen's Head** (1-Up) | Collectible | 0xa9240484 | ✅ |
-| 12 | EntityType012_MovingPlatformC_Init | **Moving Platform C** | Platform | 0x9299c307 | ✅ |
+| 2 | GameState_MakeGreenBullet | **Green Bullets** | Collectible | 0xb8700ca1 | ✅ |
+| 5 | GameState_MakePlatformB | **Moving Platform A** | Platform | 0x88783718 | ✅ |
+| 6 | GameState_MakePlatformC | **Moving Platform B** | Platform | 0x8818a018 | ✅ |
+| 7 | GameState_MakeClayPickup | **Clay** (Orange Balls) | Collectible | Random | ✅ |
+| 8 | GameState_MakeCatchableBall | **Klogg Catchable Ball** | Boss Item | 0x0c34aa22 | ✅ |
+| 10 | GameState_MakeFlyingMonkey | **Egg-Beater** | Enemy | g_SpriteList | ✅ |
+| 11 | GameState_MakeExtraLife | **Klaymen's Head** (1-Up) | Collectible | 0xa9240484 | ✅ |
+| 12 | GameState_MakePushingPlatformA | **Moving Platform C** | Platform | 0x9299c307 | ✅ |
 | 17-18 | EntityCallback_Type17/18 | ? | ? | ? | ❓ |
-| 19 | EntityType019_ClockPlatformA_Init | **Clock Platform A** | Platform | 0x93043811 | ✅ |
-| 20 | EntityType020_ClockPlatformB_Init | **Clock Platform B** | Platform | 0xd2801814 | ✅ |
-| 21 | EntityType021_ClockPlatformC_Init | **Clock Platform C** | Platform | 0x12800031 | ✅ |
+| 19 | GameState_MakeClockPlatformA | **Clock Platform A** | Platform | 0x93043811 | ✅ |
+| 20 | GameState_MakeClockPlatformB | **Clock Platform B** | Platform | 0xd2801814 | ✅ |
+| 21 | GameState_MakeClockPlatformC | **Clock Platform C** | Platform | 0x12800031 | ✅ |
 | 22 | EntityCallback_Type22 | ? | ? | ? | ❓ |
-| 23 | EntityType023_PhoenixHand_Init | **Phoenix Hand** (The Bird) | Collectible | 0x9158a0f6 | ✅ |
+| 23 | GameState_MakePhoenixHand | **Phoenix Hand** (The Bird) | Collectible | 0x9158a0f6 | ✅ |
 | 25 | EntityType025_PhartHead_Init | **Phart Head** (L2) | Collectible | 0x8c510186 | ✅ |
 | 26 | EntityType026_Flapper_Init | **Flapper** | Enemy | ? | ✅ |
 | 27 | EntityType027_FlapperVariant_Init | **Flapper** (variant) | Enemy | ? | ✅ |
-| 29 | Enemy_Init | ? | Enemy | ? | ❓ |
+| 29 | Enemy_ctor_SpawnDef_u32s | ? | Enemy | ? | ❓ |
 | 42-44 | Portal_Init | **Teleport Balls** | Interactive | 0xb01c25f0 | ⏳ |
 | 45 | MessageBox_Init | **Ma Bird** (Checkpoint) | Interactive | 0xa89d0ad0 | ⏳ |
 | 61 | Sparkle_Init | Collection effect | Effect | 0x6a351094 | ⏳ |
@@ -229,15 +229,15 @@ python3 tools/scripts/entity_sprite_report.py
 
 2. **Types 5, 6, 12 are Platforms**: Previously mislabeled as "flying enemies" - these are moving platforms with different visual styles.
 
-3. **Types 19-21 are Clock Platforms**: Temporary platforms with timer countdown. All use `InitClockPlatformWithTimer` helper with indicator sprite 0x82886816.
+3. **Types 19-21 are Clock Platforms**: Temporary platforms with timer countdown. All use `ClockPlatform_ctor` helper with indicator sprite 0x82886816.
 
-4. **Type 7 is Clayball**: Collectible orbs, not decoration. Uses `ClayPickup_Init`.
+4. **Type 7 is Clayball**: Collectible orbs, not decoration. Uses `ClayPickup_ctor`.
 
 5. **Type 8 is Klogg Catchable Ball**: Special KLOG boss fight projectile, NOT a general collectible. The spiky ball variant (cannot catch) is a different type.
 
 6. **Type 10 is Egg-Beater**: Flying enemy with propeller, requires weapons (no butt-bounce).
 
-7. **Type 11 is Extra Life (1-Up)**: Klaymen's Head collectible, calls `AddPlayerLives(+1)`. NOT Phart Head.
+7. **Type 11 is Extra Life (1-Up)**: Klaymen's Head collectible, calls `PlayerState_AddLives(+1)`. NOT Phart Head.
 
 8. **Level-Specific Enemies**: Some enemies only appear in specific level themes:
    - CSTL: Castle Trooper

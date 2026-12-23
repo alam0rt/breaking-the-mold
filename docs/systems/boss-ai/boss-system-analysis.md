@@ -7,7 +7,7 @@ tags: [systems, boss, ai, system, analysis]
 # Boss System - Multi-Agent Analysis
 
 **Date**: January 14, 2026  
-**Source**: SLES_010.90.c decompilation (InitMonkeyMageBoss @ line 15295)  
+**Source**: SLES_010.90.c decompilation (MonkeyMage_ctor @ line 15295)  
 **Analysis Method**: 4 parallel agents analyzing different aspects  
 **Status**: ✅ Boss system architecture documented
 
@@ -29,7 +29,7 @@ Based on level flags (0x2000 = BOSS flag):
 
 ### Boss Creation
 
-**Function**: `InitMonkeyMageBoss` @ 0x80047fb8 (line 15295-15395)
+**Function**: `MonkeyMage_ctor` @ 0x80047fb8 (line 15295-15395)
 
 **Player Creator**: `CreateBossPlayerEntity` @ 0x80078200 (called when level flag 0x2000 set)
 
@@ -37,10 +37,10 @@ Based on level flags (0x2000 = BOSS flag):
 
 ## Agent 2: Boss Entity Structure
 
-### InitMonkeyMageBoss Analysis (Lines 15295-15395)
+### MonkeyMage_ctor Analysis (Lines 15295-15395)
 
 ```c
-int InitMonkeyMageBoss(Entity* bossMain, EntityDef* definition) {
+int MonkeyMage_ctor(Entity* bossMain, EntityDef* definition) {
     // Step 1: Initialize main boss entity structure
     FUN_8003a5f8(bossMain, definition, &DAT_8009ba48);
     bossMain[0x18] = &DAT_80011308;  // Vtable/method table
@@ -52,7 +52,7 @@ int InitMonkeyMageBoss(Entity* bossMain, EntityDef* definition) {
     // Step 3: Create main boss sprite entity (SPRITE 1)
     void* mainSprite = AllocateFromHeap(blbHeaderBufferBase, 0x104, 1, 0);
     mainSprite = FUN_80049828(mainSprite, 0x181c3854, 0);  // Main boss sprite
-    AddEntityToSortedRenderList(g_pGameState, mainSprite);
+    World_Add(g_pGameState, mainSprite);
     
     // Step 4: Configure boss state
     bossMain[0x10] = 0x442;   // Some flags
@@ -92,13 +92,13 @@ int InitMonkeyMageBoss(Entity* bossMain, EntityDef* definition) {
         );
         
         bossMain[0x114 + i*4] = part;  // Store part pointer
-        AddEntityToSortedRenderList(g_pGameState);
-        AddToUpdateQueue(g_pGameState, part);
+        World_Add(g_pGameState);
+        World_AddSolid(g_pGameState, part);
     }
     
     // Step 7: Create auxiliary entity (SPRITE 8)
     void* aux = AllocateFromHeap(blbHeaderBufferBase, 0x110, 1, 0);
-    InitEntityWithSprite(aux, &DAT_8009bacc, 0x3D4, x, y);
+    Entity_ctor_u32s_s16_s16_s16(aux, &DAT_8009bacc, 0x3D4, x, y);
     aux[0x18] = &DAT_80011328;  // Aux vtable
     aux[0x10A] = y;  // Store Y
     aux[0x108] = x;  // Store X
@@ -106,17 +106,17 @@ int InitMonkeyMageBoss(Entity* bossMain, EntityDef* definition) {
     // ... more initialization ...
     
     bossMain[0x130] = aux;  // Store aux pointer
-    AddEntityToSortedRenderList(g_pGameState);
-    AddToUpdateQueue(g_pGameState, aux);
+    World_Add(g_pGameState);
+    World_AddSolid(g_pGameState, aux);
     
     // Step 8: Create final sprite (SPRITE 9)
     void* sprite = AllocateFromHeap(blbHeaderBufferBase, 0x104, 1, 0);
-    InitEntitySprite(sprite, 0x244655d, 0x3C0, x, y - 0x32);
+    Entity_ctor_u32_s16_s16_s16_u8(sprite, 0x244655d, 0x3C0, x, y - 0x32);
     
     // Initialize sprite state machine
     sprite[0x18] = &DAT_80011318;
     sprite[0x100] = 5;  // State value
-    EntitySetState(sprite, null_FFFF0000h_800a5b60, PTR_Callback_800479d0_800a5b64);
+    Entity_SetState(sprite, null_FFFF0000h_800a5b60, PTR_Callback_800479d0_800a5b64);
     
     return bossMain;
 }
@@ -262,7 +262,7 @@ if (g_pPlayerState[0x1D] == 5) {
 
 **Initial State** (line 15371):
 ```c
-EntitySetState(sprite, 0xFFFF0000, PTR_Callback_800479d0);
+Entity_SetState(sprite, 0xFFFF0000, PTR_Callback_800479d0);
 ```
 
 **Callback Address**: PTR_Callback_800479d0_800a5b64
@@ -304,13 +304,13 @@ graph TD
     Start[Boss Level Loads]
     CheckFlag[Check Level Flag 0x2000]
     CreateBoss[CreateBossPlayerEntity]
-    InitBoss[InitMonkeyMageBoss]
+    InitBoss[MonkeyMage_ctor]
     SetHP[Set g_pPlayerState 1d=5]
     CreateMain[Create Main Sprite]
     CreateParts[Create 6 Parts]
     CreateAux[Create Auxiliary]
     CreateFinal[Create Final Sprite]
-    StartBehavior[EntitySetState to intro]
+    StartBehavior[Entity_SetState to intro]
     
     Start --> CheckFlag
     CheckFlag --> CreateBoss
@@ -427,7 +427,7 @@ Part 5: (+32, +32)  // Lower right
 
 **Additional Sprite** (0x244655d):
 - Allocated: 260 bytes (0x104)
-- Init function: InitEntitySprite
+- Init function: Entity_ctor_u32_s16_s16_s16_u8
 - Z-order: 0x3C0 (960)
 - Position: boss_x, boss_y - 0x32 (50 pixels above)
 - Likely: Weak point indicator, special effect
@@ -440,7 +440,7 @@ Part 5: (+32, +32)  // Lower right
 
 **Initial State** (line 15371):
 ```c
-EntitySetState(sprite, 0xFFFF0000, PTR_Callback_800479d0_800a5b64);
+Entity_SetState(sprite, 0xFFFF0000, PTR_Callback_800479d0_800a5b64);
 ```
 
 **Callback Table**: PTR_Callback_800479d0_800a5b64
@@ -457,7 +457,7 @@ Boss likely uses state index (boss[0x112]) to switch between:
 5. **Phase Transition** - HP threshold reached
 6. **Defeat** - HP reaches 0
 
-**State Changes**: Via `EntitySetState()` called from boss tick callback
+**State Changes**: Via `Entity_SetState()` called from boss tick callback
 
 ---
 
@@ -511,7 +511,7 @@ Each of the 6 parts has its own:
 2. **Part collision** - May vary per part
 3. **Projectile collision** - Boss-spawned bullets
 
-**Damage Application**: Same as normal enemies (DispatchEventToCollidingEntity)
+**Damage Application**: Same as normal enemies (World_SendInBox)
 
 ### Player Damage to Boss
 
@@ -537,7 +537,7 @@ if (projectile_hits_boss_or_part()) {
 
 ### Player Entity Modifications
 
-From InitMonkeyMageBoss:
+From MonkeyMage_ctor:
 ```c
 // Store boss HP to entity (line 16022)
 boss[0x40] = g_pPlayerState[0x1D];  // Copy HP to boss entity

@@ -47,7 +47,7 @@ Layer 5: Callback Dispatch (3-Level Priority)
 | +0x16 | u16 | hitbox_w | Collision width |
 | +0x18 | u16 | hitbox_h | Collision height |
 | +0x1A | u16 | reserved_1A | Reserved/unused frame word |
-| +0x1C | u32 | flags | Bit 0: play positioned sound (PlayEntityPositionSound) |
+| +0x1C | u32 | flags | Bit 0: play positioned sound (Placed_Play) |
 | +0x20 | u32 | rle_offset | RLE pixel data offset |
 
 ### Location
@@ -76,9 +76,9 @@ Layer 5: Callback Dispatch (3-Level Priority)
 
 ### Key Functions
 
-**UpdateSpriteFrameData @ 0x8001D748**
+**Entity_LoadFrame @ 0x8001D748**
 ```c
-void UpdateSpriteFrameData(Entity* entity) {
+void Entity_LoadFrame(Entity* entity) {
     // Get frame metadata pointer
     SpriteFrameEntry* frame = entity->sprite_frames + (entity->current_frame * 0x24);
     
@@ -105,9 +105,9 @@ void UpdateSpriteFrameData(Entity* entity) {
 }
 ```
 
-**AdvanceAnimationFrame @ 0x8001D4BC**
+**Entity_NextFrame @ 0x8001D4BC**
 ```c
-void AdvanceAnimationFrame(Entity* entity) {
+void Entity_NextFrame(Entity* entity) {
     if (entity->current_frame == entity->target_frame) {
         // At target - check loop flag
         if (entity->loop_flag) {
@@ -132,13 +132,13 @@ void AdvanceAnimationFrame(Entity* entity) {
 
 ### Animation Flow
 
-1. `UpdateSpriteFrameData` reads frame metadata, sets `frame_timer` (e.g., 6 ticks)
+1. `Entity_LoadFrame` reads frame metadata, sets `frame_timer` (e.g., 6 ticks)
 2. Each game tick: `frame_timer--` (6 → 5 → 4 → 3 → 2 → 1 → 0)
-3. When `frame_timer == 0`: call `AdvanceAnimationFrame`
-4. `AdvanceAnimationFrame` increments `current_frame` (0 → 1)
+3. When `frame_timer == 0`: call `Entity_NextFrame`
+4. `Entity_NextFrame` increments `current_frame` (0 → 1)
 5. When `current_frame == target_frame`: call entity callback with **message 2** (animation complete)
 6. If `loop_flag == 1`: jump to `loop_frame` and continue
-7. Call `UpdateSpriteFrameData` again to load next frame's metadata
+7. Call `Entity_LoadFrame` again to load next frame's metadata
 
 ## Layer 3: State Buffering (Double-Buffered)
 
@@ -169,17 +169,17 @@ Allows multiple animation property changes to accumulate, then apply atomically 
 | 10 (0x400) | - | - | Use callback for loop frame |
 | 11 (0x800) | - | - | Use callback for target frame |
 
-### ApplyPendingSpriteState @ 0x8001D554
+### Entity_ApplyChanges @ 0x8001D554
 
 ```c
-void ApplyPendingSpriteState(Entity* entity) {
+void Entity_ApplyChanges(Entity* entity) {
     u16 flags = entity->anim_flags;
     
     // Bit 0x04: New sprite ID
     if (flags & 0x04) {
         entity->active_sprite_id = entity->pending_sprite_id;
-        InitSpriteContext(entity);  // Reset frame count
-        entity->total_frame_count = GetSpriteFrameCount(entity);
+        SpriteRef_Load(entity);  // Reset frame count
+        entity->total_frame_count = FrameRef_Count(entity);
     }
     
     // Bit 0x08: Set current frame
@@ -226,14 +226,14 @@ void ApplyPendingSpriteState(Entity* entity) {
 
 ```c
 // Game code accumulates changes
-SetEntitySpriteId(entity, sprite_id);       // +0xE0 |= 0x1FC (sprite + reset)
+Entity_SetSprite(entity, sprite_id);       // +0xE0 |= 0x1FC (sprite + reset)
 SetAnimationTargetFrame(entity, 5);         // +0xE0 |= 0x20
 SetAnimationLoopFlag(entity, 1);            // +0xE0 |= 0x80
 
-// On next tick, TickEntityAnimation calls:
+// On next tick, Entity_StepAnimation calls:
 if ((entity->anim_flags & 3) == 1) {
-    ApplyPendingSpriteState(entity);  // Apply all at once
-    UpdateSpriteFrameData(entity);     // Load new frame metadata
+    Entity_ApplyChanges(entity);  // Apply all at once
+    Entity_LoadFrame(entity);     // Load new frame metadata
 }
 ```
 
@@ -267,13 +267,13 @@ void Entity_StartSequence(Entity* entity, SequenceEntry* table, s16 length) {
     entity->sequence_step = 0;
     entity->sequence_length = length;
     entity->sequence_table = table;
-    StepAnimationSequence(entity);  // Execute first step immediately
+    Entity_StepSequence(entity);  // Execute first step immediately
 }
 ```
 
-**StepAnimationSequence @ 0x8001E7B8**
+**Entity_StepSequence @ 0x8001E7B8**
 ```c
-void StepAnimationSequence(Entity* entity) {
+void Entity_StepSequence(Entity* entity) {
     // Process deferred callback queue first
     ProcessDeferredCallbacks(entity);
     
@@ -301,10 +301,10 @@ void StepAnimationSequence(Entity* entity) {
 ```c
 // Death animation sequence
 SequenceEntry death_seq[] = {
-    {0x5A, SetEntitySpriteId},      // Step 0: Set sprite 0x5A (death start)
+    {0x5A, Entity_SetSprite},      // Step 0: Set sprite 0x5A (death start)
     {0x00, PlayDeathSound},         // Step 1: Play sound
     {0x0F, WaitFrames},             // Step 2: Wait 15 frames
-    {0x5B, SetEntitySpriteId},      // Step 3: Set sprite 0x5B (explosion)
+    {0x5B, Entity_SetSprite},      // Step 3: Set sprite 0x5B (explosion)
     {0x00, SpawnDeathParticles},    // Step 4: Spawn particles
     {0x1E, WaitFrames},             // Step 5: Wait 30 frames
     {0x00, RemoveEntity},           // Step 6: Delete entity
@@ -332,10 +332,10 @@ Entity_StartSequence(entity, death_seq, 7);
 | 2 | Animation complete | current_frame == target_frame |
 | 3 | Collision/destruction | Entity collected or destroyed |
 
-### EntityProcessCallbackQueue @ 0x8001E928
+### Entity_ProcessQueue @ 0x8001E928
 
 ```c
-void EntityProcessCallbackQueue(Entity* entity) {
+void Entity_ProcessQueue(Entity* entity) {
     // Priority 1: Check for priority override
     if (entity->priority_callback != NULL) {
         entity->priority_callback(entity, entity->priority_param);
@@ -344,7 +344,7 @@ void EntityProcessCallbackQueue(Entity* entity) {
     
     // Priority 2: Process sequence if active
     if (entity->sequence_table != NULL) {
-        StepAnimationSequence(entity);
+        Entity_StepSequence(entity);
         return;
     }
     
@@ -358,10 +358,10 @@ void EntityProcessCallbackQueue(Entity* entity) {
 }
 ```
 
-### State Transitions (EntitySetState)
+### State Transitions (Entity_SetState)
 
 ```c
-void EntitySetState(Entity* entity, void* new_callback, u32 param) {
+void Entity_SetState(Entity* entity, void* new_callback, u32 param) {
     // Clear all callbacks and sequences
     entity->priority_callback = NULL;
     entity->current_callback = NULL;
@@ -382,21 +382,21 @@ void EntitySetState(Entity* entity, void* new_callback, u32 param) {
 ### Every Game Tick (60Hz PAL, 50Hz NTSC)
 
 ```
-1. TickEntityAnimation (if +0xF2 == 1):
+1. Entity_StepAnimation (if +0xF2 == 1):
    a. Decrement frame_timer (-1 tick)
    b. If frame_timer == 0:
       - Check if current_frame == target_frame
       - If yes and anim_flags == 0: call entity callback with message 2
-      - Call AdvanceAnimationFrame
+      - Call Entity_NextFrame
    
 2. Check anim_flags:
    a. If (anim_flags & 3) == 1:
-      - ApplyPendingSpriteState (apply buffered changes)
-      - UpdateSpriteFrameData (load new frame metadata)
+      - Entity_ApplyChanges (apply buffered changes)
+      - Entity_LoadFrame (load new frame metadata)
    
-3. EntityProcessCallbackQueue:
+3. Entity_ProcessQueue:
    a. Check priority_callback (+0x98-0x9C) - if set, execute and return
-   b. Check sequence_table (+0x94) - if set, call StepAnimationSequence
+   b. Check sequence_table (+0x94) - if set, call Entity_StepSequence
    c. Execute current_callback (+0xA0-0xA4) if set
    d. Process deferred_callback (+0xA8-0xAC) queue
 ```
@@ -407,7 +407,7 @@ All setters follow the pattern: set pending field, OR flag into +0xE0, mark stat
 
 | Function | Address | Flag | Purpose |
 |----------|---------|------|---------|
-| SetEntitySpriteId | 0x8001D080 | 0x1FC | Set sprite + reset animation |
+| Entity_SetSprite | 0x8001D080 | 0x1FC | Set sprite + reset animation |
 | FUN_8001D0B0 | 0x8001D0B0 | 0x04 | Set +0xBC (basic sprite flag) |
 | FUN_8001D0C0 | 0x8001D0C0 | 0x08 | Set +0xC0 param (frame index) |
 | FUN_8001D0F0 | 0x8001D0F0 | 0x208 | Set +0xC0 callback (frame lookup) |
@@ -421,16 +421,16 @@ All setters follow the pattern: set pending field, OR flag into +0xE0, mark stat
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x8001CE80 | InitEntityAnimationState | Initialize animation fields |
-| 0x8001D080 | SetEntitySpriteId | Set sprite ID, reset animation |
-| 0x8001D290 | TickEntityAnimation | Main animation tick (timer countdown) |
-| 0x8001D4BC | AdvanceAnimationFrame | Advance current_frame toward target |
-| 0x8001D548 | ApplyPendingSpriteState | Apply buffered state changes |
-| 0x8001D748 | UpdateSpriteFrameData | Load frame metadata to entity |
+| 0x8001CE80 | Entity_ResetAnimation | Initialize animation fields |
+| 0x8001D080 | Entity_SetSprite | Set sprite ID, reset animation |
+| 0x8001D290 | Entity_StepAnimation | Main animation tick (timer countdown) |
+| 0x8001D4BC | Entity_NextFrame | Advance current_frame toward target |
+| 0x8001D548 | Entity_ApplyChanges | Apply buffered state changes |
+| 0x8001D748 | Entity_LoadFrame | Load frame metadata to entity |
 | 0x8001E790 | Entity_StartSequence | Start sequence playback |
-| 0x8001E7B8 | StepAnimationSequence | Execute one sequence step |
-| 0x8001E928 | EntityProcessCallbackQueue | Multi-priority callback dispatch |
-| 0x8001EAAC | EntitySetState | State machine transition |
+| 0x8001E7B8 | Entity_StepSequence | Execute one sequence step |
+| 0x8001E928 | Entity_ProcessQueue | Multi-priority callback dispatch |
+| 0x8001EAAC | Entity_SetState | State machine transition |
 
 ## Technical Notes
 
@@ -444,7 +444,7 @@ All setters follow the pattern: set pending field, OR flag into +0xE0, mark stat
 
 ### Performance Considerations
 
-- **Double buffering** (+0xE0 flags) prevents multiple UpdateSpriteFrameData calls per frame
+- **Double buffering** (+0xE0 flags) prevents multiple Entity_LoadFrame calls per frame
 - **Sequence table** avoids function call overhead for complex animations
 - **Priority system** allows urgent callbacks (collisions) to interrupt normal flow
 - **Frame metadata caching** eliminates repeated lookups
@@ -470,5 +470,5 @@ When slow_motion flag is set:
 - Frame metadata structure confirmed (36 bytes)
 - State buffering mechanism verified (+0xE0 flag bits)
 - Sequence format confirmed (8-byte entries: param + callback)
-- Callback priority system traced through EntityProcessCallbackQueue
-- Frame advancement logic verified in AdvanceAnimationFrame
+- Callback priority system traced through Entity_ProcessQueue
+- Frame advancement logic verified in Entity_NextFrame

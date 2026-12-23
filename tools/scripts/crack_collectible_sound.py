@@ -1,7 +1,7 @@
 """Try many naming patterns for 0x62000441 — collectible/pickup sound.
 
-Source context: CollectibleShrinkTickCallback dispatches event 0x100C 
-(collectible-touched), then PlayEntityPositionSound(entity, 0x62000441).
+Source context: Shrink_Tick dispatches event 0x100C 
+(collectible-touched), then Placed_Play(entity, 0x62000441).
 The "100C" hex is the event-id. Could also be Skullmonkeys-internal collectible
 code names like 'CHEKMARK' or 'SCROLL'.
 """

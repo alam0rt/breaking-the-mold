@@ -18,7 +18,7 @@ typedef struct FinnSubentityStateFlags {
     /* 0x100 */ u8 pad100[0x10D - 0x100];
     /* 0x10D */ u8 stateFlag;
     /* 0x10E */ u8 animPauseFlag; /* Live field, not padding: when 0, FinnSubState_* calls
-                                   * SetAnimationActive(e, 0) to pause animation (finn.c:153). */
+                                   * Entity_SetAnimating(e, 0) to pause animation (finn.c:153). */
     /* 0x10F */ u8 stateValue;
 } FinnSubentityStateFlags;
 
@@ -41,8 +41,8 @@ typedef struct FinnStateValueEntity {
     /* 0x100 */ u32 stateValue;
 } FinnStateValueEntity;
 
-/* Used by FinnSpawnCountdownTickCallback: u8 down-counter at +0x100; when
- * it hits 0 the render slot is overwritten with FinnExitMoveRightTickCallback. */
+/* Used by SoarLaunch_Tick: u8 down-counter at +0x100; when
+ * it hits 0 the render slot is overwritten with SoarLaunch_MoveRight. */
 typedef struct FinnSpawnCountdownEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 spawnCountdown;
@@ -54,7 +54,7 @@ typedef struct FinnVoiceEntity {
     /* 0x114 */ s32 voiceHandle;
 } FinnVoiceEntity;
 
-/* Used by FinnTick_LevelExitCountdown / FinnStateInit_SetTimerAndTick.
+/* Used by Glide_TickExit / Glide_Exit.
  * +0x118 is a u8 down-counter decremented each tick; when it hits 0 the
  * tick callback flips +0x11A from 0 to 1. */
 typedef struct FinnLevelExitEntity {

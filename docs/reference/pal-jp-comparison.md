@@ -30,11 +30,11 @@ Sample verified sprite IDs found in both binaries:
 
 ## Address Correspondence Table
 
-### InitEntitySprite and Related Functions
+### Entity_ctor_u32_s16_s16_s16_u8 and Related Functions
 
 | Function | PAL Address | JP Address | Delta |
 |----------|-------------|------------|-------|
-| InitEntitySprite | 0x8001c720 | 0x8001cb24 | +0x404 |
+| Entity_ctor_u32_s16_s16_s16_u8 | 0x8001c720 | 0x8001cb24 | +0x404 |
 | memset-like init | 0x8001a0c8 | 0x8001a4cc | +0x404 |
 | sprite struct init | 0x8001954c | 0x80019950 | +0x404 |
 | entity setup | 0x8001c980 | 0x8001cd84 | +0x404 |
@@ -54,7 +54,7 @@ Sample verified sprite IDs found in both binaries:
 
 The JP binary has code shifted by varying amounts depending on the section:
 
-- **Near InitEntitySprite (0x8001xxxx)**: +0x404 (consistent)
+- **Near Entity_ctor_u32_s16_s16_s16_u8 (0x8001xxxx)**: +0x404 (consistent)
 - **GPU/graphics code (0x8007xxxx)**: +0x4cc8
 - **Data section (0x800axxxx)**: +0xf64
 
@@ -62,15 +62,15 @@ The non-uniform offsets suggest the JP binary has additional code or data insert
 
 ## Dead Code Discovery
 
-An interesting finding: **JP contains dead code that exactly matches PAL's InitEntitySprite**.
+An interesting finding: **JP contains dead code that exactly matches PAL's Entity_ctor_u32_s16_s16_s16_u8**.
 
 | Address | Callers | Notes |
 |---------|---------|-------|
 | JP 0x8001c324 | 0 | Byte-identical to PAL 0x8001c720 (except JAL targets) |
-| JP 0x8001cb24 | 160 | Active InitEntitySprite (different instruction layout) |
+| JP 0x8001cb24 | 160 | Active Entity_ctor_u32_s16_s16_s16_u8 (different instruction layout) |
 
 The dead code at JP 0x8001c324:
-- Has 18/20 instruction match with PAL InitEntitySprite
+- Has 18/20 instruction match with PAL Entity_ctor_u32_s16_s16_s16_u8
 - Only differences are JAL targets (which point to relocated functions)
 - Has **zero callers** - completely unused
 
@@ -81,11 +81,11 @@ This suggests:
 
 ## Function Call Patterns
 
-### PAL InitEntitySprite Callers
+### PAL Entity_ctor_u32_s16_s16_s16_u8 Callers
 - 152 direct JAL calls to 0x8001c720
 - Used by entity initialization functions throughout the codebase
 
-### JP InitEntitySprite Callers  
+### JP Entity_ctor_u32_s16_s16_s16_u8 Callers  
 - 160 direct JAL calls to 0x8001cb24
 - Slightly more callers than PAL (8 additional call sites)
 
@@ -122,7 +122,7 @@ For analysis, two Ghidra instances were used:
 2. **Code layout differs** - JP has ~+0x400 offset for early code, larger offsets for later sections
 3. **Dead code exists** - JP contains unused code matching PAL exactly
 4. **JP is larger** - 36KB additional code/data, possibly debug info or region-specific features
-5. **Same decompiled logic** - InitEntitySprite produces identical C code in both versions
+5. **Same decompiled logic** - Entity_ctor_u32_s16_s16_s16_u8 produces identical C code in both versions
 
 ## Future Work
 

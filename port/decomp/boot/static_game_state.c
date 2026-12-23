@@ -2,15 +2,15 @@
 #include "Game/game_state.h"
 
 extern GameState g_GameStateBase;
-extern void DestroyEntityAndFreeResources(GameState *entity, s32 flags);
-extern void InitEntityWithTableAndSprite(GameState *entity);
+extern void GameState_dtor(GameState *entity, s32 flags);
+extern void GameState_ctor(GameState *entity);
 
 /* The PC port calls these wrappers explicitly rather than running the PSX
  * init/fini tables. Dtor flag 2 leaves the static object itself allocated. */
 void DestroyStaticGameState(void) {
-    DestroyEntityAndFreeResources(&g_GameStateBase, 2);
+    GameState_dtor(&g_GameStateBase, 2);
 }
 
 void ConstructStaticGameState(void) {
-    InitEntityWithTableAndSprite(&g_GameStateBase);
+    GameState_ctor(&g_GameStateBase);
 }

@@ -15,7 +15,7 @@ Check order: FINN → MENU → BOSS → RUNN → SOAR → GLID → **Default (No
 
 ## Creation
 
-**Function**: `CreatePlayerEntity` @ 0x800596a4
+**Function**: `Player_ctor` @ 0x800596a4
 
 ### Parameters
 - `param_1`: Entity buffer (pre-allocated, 0x1B4 bytes)
@@ -26,15 +26,15 @@ Check order: FINN → MENU → BOSS → RUNN → SOAR → GLID → **Default (No
 
 ### Initialization Flow
 ```c
-Entity* CreatePlayerEntity(void* buffer, void* inputController, 
+Entity* Player_ctor(void* buffer, void* inputController, 
                            short spawn_x, short spawn_y, char facingLeft) {
     // Initialize with player sprite table at 0x8009c174
-    InitEntityWithSprite(buffer, &DAT_8009c174, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(buffer, &DAT_8009c174, 1000, spawn_x, spawn_y);
     
     // Set up callbacks
     entity[0x18] = &DAT_80011804;          // VTable
     entity[0x100] = inputController;        // Input
-    entity[0x04] = PlayerTickCallback;      // Main tick (0x8005b414)
+    entity[0x04] = Player_Tick;      // Main tick (0x8005b414)
     entity[0x20] = LAB_80061180;           // Secondary callback
     entity[0x28] = FUN_8001a26c;           // Movement X callback
     entity[0x30] = FUN_8001a29c;           // Movement Y callback
@@ -53,19 +53,19 @@ Entity* CreatePlayerEntity(void* buffer, void* inputController,
     if (g_pGameState[0x161] == 0) {
         // Fresh start
         if (facingLeft) {
-            EntitySetState(entity, DAT_800a5d28, PTR_LAB_800a5d2c);  // Facing left
+            Entity_SetState(entity, DAT_800a5d28, PTR_LAB_800a5d2c);  // Facing left
         } else {
-            EntitySetState(entity, DAT_800a5d30, PTR_LAB_800a5d34);  // Facing right
+            Entity_SetState(entity, DAT_800a5d30, PTR_LAB_800a5d34);  // Facing right
         }
     } else {
         // Respawning
         SetGameMode(g_pGameState[0x198]);
-        EntitySetState(entity, DAT_800a5d20, PTR_LAB_800a5d24);  // Respawn state
+        Entity_SetState(entity, DAT_800a5d20, PTR_LAB_800a5d24);  // Respawn state
     }
     
     // Create halo powerup entity if has halo
     if (g_pPlayerState[0x17] & 1) {
-        entity[0x168] = CreateHaloEntity();
+        entity[0x168] = Halo_ctor();
     }
     
     return entity;
@@ -130,15 +130,15 @@ Entity* CreatePlayerEntity(void* buffer, void* inputController,
 
 ## Main Tick Callback
 
-**Function**: `PlayerTickCallback` @ 0x8005b414
+**Function**: `Player_Tick` @ 0x8005b414
 
 Called every frame by World_PlaceEntities:
 
 ```c
-void PlayerTickCallback(Entity* player) {
+void Player_Tick(Entity* player) {
     // Debug mode check
     if ((g_GameFlags & 1) && player->currentSpriteId != 0x1e28e0d4) {
-        EntitySetState(player, DAT_800a5d90, PTR_LAB_800a5d94);
+        Entity_SetState(player, DAT_800a5d90, PTR_LAB_800a5d94);
     }
     
     // Execute state callback (indexed via +0x104/0x106/0x108)
@@ -147,7 +147,7 @@ void PlayerTickCallback(Entity* player) {
     }
     
     // Update animation
-    EntityUpdateCallback(player);
+    Entity_Update(player);
     
     // Shrink mode overrides bbox
     if (player->shrinkFlag != 0) {
@@ -156,7 +156,7 @@ void PlayerTickCallback(Entity* player) {
     
     // Process tile collision (if not paused)
     if (g_pGameState[0x14a] == 0) {
-        PlayerProcessTileCollision(player);
+        Player_CheckTiles(player);
         
         // Invincibility countdown
         if (player->invincibilityTimer > 0) player->invincibilityTimer--;
@@ -174,10 +174,10 @@ void PlayerTickCallback(Entity* player) {
         // Halo powerup management
         if (g_pPlayerState[0x17] & 1) {
             if (player->haloEntity == NULL) {
-                player->haloEntity = CreateHaloEntity();
+                player->haloEntity = Halo_ctor();
             }
         } else if (player->haloEntity != NULL) {
-            DestroyEntity(player->haloEntity);
+            World_dtor(player->haloEntity);
             player->haloEntity = NULL;
         }
         
@@ -219,7 +219,7 @@ void PlayerTickCallback(Entity* player) {
 
 ## Tile Collision Processing
 
-**Function**: `PlayerProcessTileCollision` @ 0x8005a914
+**Function**: `Player_CheckTiles` @ 0x8005a914
 
 Checks trigger zones at GameState+0x74 and handles tile attribute effects:
 
@@ -256,7 +256,7 @@ Checks trigger zones at GameState+0x74 and handles tile attribute effects:
 
 ## Wall Collision
 
-**Function**: `CheckWallCollision` @ 0x80059bc8
+**Function**: `Player_CanMove` @ 0x80059bc8
 
 Checks 4 points vertically for solid tiles:
 - Y-0x0F (15 pixels above feet)
@@ -312,14 +312,14 @@ State table at 0x800a5d20:
 
 ### Verified Player States (from gameplay trace)
 
-**Land** @ 0x8006888C (`PlayerStateInit_Land`)
+**Land** @ 0x8006888C (`Player_Land`)
 - Entered when: No input or velocity stops
 - Sprite: 0x1c395196 (if +0xCC == 0x388110), else 0x3838801a
 - Movement callback: PlayerCallback_8006120c (or 80061934 if shrunk)
-- Next state: PlayerStateInit_Idle
+- Next state: Player_Idle
 - Observed: Frame 504, 572 (after pickup)
 
-**Run Start** @ 0x8006736C (`PlayerStateInit_RunStart`)
+**Run Start** @ 0x8006736C (`Player_RunStart`)
 - Entered when: Right input detected from idle
 - Sprite: 0x292e8480 (same as running - direction handled by facing flag)
 - Secondary callback: PlayerCallback_8005cc84
@@ -328,23 +328,23 @@ State table at 0x800a5d20:
 - Clears +0x156 field
 - Observed: Frame 601, 618, 641 (repeated short walk bursts)
 
-**Turn** @ 0x800674CC (`PlayerStateInit_Turn`)
+**Turn** @ 0x800674CC (`Player_Turn`)
 - Entered when: Left input detected from idle
 - Sprite: 0x18298210 (mirrored version)
 - Secondary callback: PlayerCallback_8005f540
 - Movement callback: PlayerCallback_800638d0 (or 80062ad4 if shrunk)
-- Next state: PlayerStateInit_Idle
+- Next state: Player_Idle
 - Clears +0x156 field
 
-**Run Start From Turn** @ 0x8006762C (`PlayerStateInit_RunStartFromTurn`)
+**Run Start From Turn** @ 0x8006762C (`Player_RunOutOfTurn`)
 - Entered when: Sustained horizontal input from walking
 - Sprite: 0x292e8480 (running animation)
 - Movement callback: PlayerCallback_800638d0 (same as walk)
 - Next state: Callback_800678d4 (DIFFERENT from walk - leads to falling)
 - Clears +0x156 field
-- Calls SetAnimationFrameIndex(entity, 1)
+- Calls Entity_SetFrame(entity, 1)
 
-**Run Fast** @ 0x80067E28 (`PlayerStateInit_RunFast`)
+**Run Fast** @ 0x80067E28 (`Player_RunFast`)
 - Sprite: 0x092b8480 (`SQ_KLAY_RUN_FAST`)
 - Secondary callback: FUN_8005c1c4
 - Movement callback: PlayerCallback_800638d0 (or 80062ad4 if shrunk)
@@ -353,7 +353,7 @@ State table at 0x800a5d20:
 - Calls FUN_8001ec18 with state table parameters
 - Observed: Frame 731 (first jump), 1064 (second jump)
 
-**Run** @ 0x800678D4 (`PlayerStateInit_Run`)
+**Run** @ 0x800678D4 (`Player_Run`)
 - Sprite: 0x0b2084d0 (`SQ_KLAY_RUN_NORMAL`)
 - Tick callback: PlayerCallback_8005bb80 (DIFFERENT from normal tick!)
 - Secondary callback: FUN_8005c1c4 (same as jump)
@@ -362,10 +362,10 @@ State table at 0x800a5d20:
 - Clears +0x110 field
 - Observed: Frame 653 (transition), 1059 (pre-jump)
 
-**Death** @ 0x8006A0B8 (`PlayerState_Death`)
+**Death** @ 0x8006A0B8 (`Player_Die`)
 - Entered when: Hit by enemy with no health remaining
 - Sprite: 0x1b301085 (death/explosion animation)
-- Tick callback: PlayerTickCallback (normal)
+- Tick callback: Player_Tick (normal)
 - Secondary callback: PlayerCallback_8005d404
 - Movement callback: PlayerCallback_80061180 (position update only)
 - Clears +0x104/+0x108 callbacks (no movement processing)
@@ -375,25 +375,25 @@ State table at 0x800a5d20:
 - Sets +0x168 = 1 (render flag)
 - Observed: Frame 814 (death after monkey collision)
 
-**Respawn** @ 0x80066CE0 (`PlayerStateInit_Idle`)
+**Respawn** @ 0x80066CE0 (`Player_Idle`)
 - Entered when: Transitioning between movement states
 - Multiple sprites: 0x48204012 (turn animation), 0x00388110 (other)
 - Used as "next state" target by many other states
 - Observed: Frame 604, 621 (between walk bursts)
 
-**Fall** @ 0x8006864C (`PlayerStateInit_Fall`)
+**Fall** @ 0x8006864C (`Player_Fall`)
 - Entered when: Respawning or returning from death
 - Sprite: 0x00388110 (`SQ_KLAY_FALL`)
 - Observed: Frame 984 (after respawn)
 
-**Jump** @ 0x80068B48 (`PlayerStateInit_Jump`)
+**Jump** @ 0x80068B48 (`Player_Jump`)
 - Sprite: 0x1c3aa013 (`SQ_KLAY_JUMP_NORMAL`)
 - Tick callback: PlayerCallback_8005bbac (SPECIAL - not normal tick!)
 - Movement callback: PlayerCallback_80064b40 (or 80064008 if shrunk)
 - Next state: EntityInitCallback_80069600
 - Sets g_pGameState[0x60] = 1 (bounce_active_flag)
 - Sets velocity: 0x30000 (if bit match), else 0x20000, OR'd with 0x8000
-- **WARNING**: This state may cause segfaults on rapid pickups due to SetEntitySpriteId spam
+- **WARNING**: This state may cause segfaults on rapid pickups due to Entity_SetSprite spam
 - Observed: Frame 521 (Klayman head?), 1183 (clayball), 1243 (crash)
 - **Frequency**: 37 transitions in PHRO Stage 1 trace (frequent item collection)
 
@@ -403,10 +403,10 @@ State table at 0x800a5d20:
   1. Player collides with Ma-Bird checkpoint entity at position (6739, 667)
   2. Transitions to this state (frame 3810)
   3. Calls `StopCDStreaming()` to pause audio
-  4. Clears all entity callbacks except `EntityUpdateCallback`
+  4. Clears all entity callbacks except `Entity_Update`
   5. Freezes player in cutscene state (0x8001CB88) for ~160 frames
   6. Triggers `LevelLoad` event (frame 3969) - reloads same level
-  7. Calls `SaveCheckpointState` @ 0x8007EAAC to save entity list
+  7. Calls `GameState_Freeze` @ 0x8007EAAC to save entity list
   8. Teleports player to checkpoint exit point (632, 927)
   9. Returns to normal gameplay in IdleLook state (frame 4216)
 - **NOT a death/respawn** - this is the checkpoint save + exit teleport sequence
@@ -414,7 +414,7 @@ State table at 0x800a5d20:
   - +0x1B2: Set to 1 (checkpoint active flag)
   - +0x5A: Checkpoint entity reference (gets +0x2C set to 1)
   - +0x4A, +0x43, +0x44: Cleared
-- Related: `RestoreCheckpointEntities` @ 0x8007EAEC (called on death to respawn)
+- Related: `GameState_Unfreeze` @ 0x8007EAEC (called on death to respawn)
 - Observed: Frame 3810 (single checkpoint activation in PHRO Stage 1)
 
 ### State Transition Flow (from trace)
@@ -456,14 +456,14 @@ Read from tile header (Asset 100) at offset 0x14-0x17:
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800596a4 | CreatePlayerEntity | Entity creation |
-| 0x8005b414 | PlayerTickCallback | Main per-frame update |
-| 0x8005a914 | PlayerProcessTileCollision | Tile attribute handling |
-| 0x800245bc | CheckTriggerZoneCollision | Trigger zone lookup |
-| 0x80059bc8 | CheckWallCollision | Wall collision check |
-| 0x800241f4 | GetTileAttributeAtPosition | Tile attribute lookup |
-| 0x8001eaac | EntitySetState | State transition |
-| 0x8001cb88 | EntityUpdateCallback | Animation update |
+| 0x800596a4 | Player_ctor | Entity creation |
+| 0x8005b414 | Player_Tick | Main per-frame update |
+| 0x8005a914 | Player_CheckTiles | Tile attribute handling |
+| 0x800245bc | World_FindZone | Trigger zone lookup |
+| 0x80059bc8 | Player_CanMove | Wall collision check |
+| 0x800241f4 | World_TileAt | Tile attribute lookup |
+| 0x8001eaac | Entity_SetState | State transition |
+| 0x8001cb88 | Entity_Update | Animation update |
 
 ## Example: SCIE Stage 0
 

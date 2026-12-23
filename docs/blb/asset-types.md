@@ -71,7 +71,7 @@ Offset  Size  Type   Description
 **Field 0x20 (World Index)**: ✅ **CONFIRMED VESTIGIAL** - Accumulated to g_pPlayerState[4] but never read. Originally tracked world/area number but replaced by other systems. Safe to ignore or set to 0.
 ```
 
-**Accessor**: `GetTotalTileCount` @ 0x8007b53c
+**Accessor**: `LevelData_TileCount` @ 0x8007b53c
 
 ### Asset 300 - Tile Pixel Data
 
@@ -145,7 +145,7 @@ Each palette: 256 × u16 PSX 15-bit RGB
 0x02+   var    Additional header data
 ```
 
-**Accessor**: `GetLayerCount` @ 0x8007b6c8
+**Accessor**: `LevelData_LayerCount` @ 0x8007b6c8
 
 ### Asset 201 - Layer Entries (92 bytes each)
 
@@ -196,7 +196,7 @@ See [Entities](../systems/entities.md) for full structure.
 
 > ⚠️ **CORRECTNESS-CRITICAL: entity_type is LAYER-DEPENDENT.**
 > The `entity_type` field at +0x12 is the **BLB type**, which is remapped to an
-> **internal type** at runtime by `RemapEntityTypesForLevel @ 0x8008150c` using the
+> **internal type** at runtime by `GameState_RenumberObjects @ 0x8008150c` using the
 > layer (low byte of +0x14). The same BLB type on different layers spawns different entities:
 >
 > | BLB Type | Layer 1 → internal | Layer 2 → internal |
@@ -234,7 +234,7 @@ ToolX animation sequence data.
 
 ### Asset 504 - Trigger Zone Data (FINN/RUNN levels only)
 
-Extended trigger zones for special level modes. Used by `CheckTriggerZoneCollision` to detect when player enters specific areas and trigger events (checkpoints, spawns, pickups, etc.).
+Extended trigger zones for special level modes. Used by `World_FindZone` to detect when player enters specific areas and trigger events (checkpoints, spawns, pickups, etc.).
 
 **Storage**: Pointer at GameState+0x74, count at GameState+0x78 (from Asset 100 field 0x16).
 
@@ -256,7 +256,7 @@ The JSON extraction shows additional fields beyond the 16-byte core:
 - Flags (often 0x8000)
 - Extended parameters for spawn offsets, state transitions
 
-**Trigger types** (from `FinnCheckTriggerZones`):
+**Trigger types** (from `Glide_CheckZones`):
 | Type | Purpose |
 |------|---------|
 | 0x00 | State transition |
@@ -323,7 +323,7 @@ Appears in 9 of 26 levels: MENU, SCIE, TMPL, BOIL, FOOD, BRG1, GLID, CAVE, WEED.
 0x10+   4×N    Replay entries (buttons u16, duration u16)
 ```
 
-**Status**: ✅ **RESOLVED** - This is the demo/attract mode input replay data, NOT audio. The "SPU-like" bytes (0x80, 0xC0) are PSX button bitmasks. Accessed via `GetDemoDataPtr` @ 0x8007BAC8 which returns `ctx[0x54] + 0x10`.
+**Status**: ✅ **RESOLVED** - This is the demo/attract mode input replay data, NOT audio. The "SPU-like" bytes (0x80, 0xC0) are PSX button bitmasks. Accessed via `LevelData_Demo` @ 0x8007BAC8 which returns `ctx[0x54] + 0x10`.
 
 **See**: [Demo/Attract Mode System](../systems/demo-attract-mode.md) for complete documentation.
 

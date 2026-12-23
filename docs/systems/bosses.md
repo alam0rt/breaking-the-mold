@@ -30,7 +30,7 @@ All bosses share common patterns:
 ### HP System
 - HP stored in `g_pPlayerState[0x1D]` (byte at offset 0x1D)
 - Bosses initialize HP during `Init*Boss()` function
-- Damage handled by `ShrineyGuardBossEventHandler` (0x8004b5fc)
+- Damage handled by `ShrineyGuard_OnEvent` (0x8004b5fc)
 - Death triggered when HP reaches 0
 
 ### Events
@@ -58,14 +58,14 @@ Each boss and sub-entity has a vtable pointer at entity+0x18:
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `ShrineyGuardBossEventHandler` | 0x8004b5fc | Common damage event handling |
-| `BossRandomAttackChoice` | 0x8004ba74 | Random attack pattern selection |
-| `BossHPBarTickCallback` | 0x8004992c | HP bar HUD update |
-| `BossCollision_SpawnDebrisAndLayers` | 0x800734fc | Death explosion effects |
-| `CreateResultsScreenEntity` | 0x80078200 | Results/ending screen builder (formerly "boss player setup" - body disproved: password display, tally HUD, credits ticks) |
+| `ShrineyGuard_OnEvent` | 0x8004b5fc | Common damage event handling |
+| `ShrineyGuard_Choose` | 0x8004ba74 | Random attack pattern selection |
+| `BossBar_Tick` | 0x8004992c | HP bar HUD update |
+| `RunnDeath_OnEvent` | 0x800734fc | Death explosion effects |
+| `ResultsScreen_ctor` | 0x80078200 | Results/ending screen builder (formerly "boss player setup" - body disproved: password display, tally HUD, credits ticks) |
 | `ElectroBeam_OnEvent` | 0x80043ef0 | Set entity flag on event 0x1009 |
-| `EntityMoveHorizontalByFacing` | 0x8004f8ac | Simple ±10 pixel horizontal move |
-| `GenericEntityDestroyCallback` | 0x8004faf4 | Generic entity destroy (vtable 0x800115a8) |
+| `PlainShot_Move` | 0x8004f8ac | Simple ±10 pixel horizontal move |
+| `Phoenix_dtor` | 0x8004faf4 | Generic entity destroy (vtable 0x800115a8) |
 
 ---
 
@@ -73,7 +73,7 @@ Each boss and sub-entity has a vtable pointer at entity+0x18:
 
 **Entity Type**: 71  
 **HP**: 5  
-**Init Function**: `InitMonkeyMageBoss` @ 0x80047fb8  
+**Init Function**: `MonkeyMage_ctor` @ 0x80047fb8  
 **VTable**: 0x80011308
 
 ### Description
@@ -88,17 +88,17 @@ Complex platform-based boss. Creates 6 rotating platforms that the player must r
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitMonkeyMageBoss` | 0x80047fb8 | Initialize boss and sub-entities |
+| `MonkeyMage_ctor` | 0x80047fb8 | Initialize boss and sub-entities |
 | `EntityType071_MonkeyMageBoss_Init` | 0x80080fec | Entity type dispatch entry |
 | `Klogg_Beaten` | 0x8004ec7c | Death state handler |
-| `MonkeyMageDestroyCallback` | 0x8004ec9c | Cleanup main entity |
-| `MonkeyMagePartDestroyCallback` | 0x8004edcc | Cleanup boss part |
-| `MonkeyMagePlatformDestroyCallback` | 0x8004ee30 | Cleanup platforms |
-| `MonkeyMageForceFieldDestroyCallback` | 0x8004ee94 | Cleanup force field |
-| `MonkeyMageAuxDestroyCallback` | 0x8004eef8 | Cleanup auxiliary part |
-| `MonkeyMageBossPartDestroyCallback` | 0x8004ef5c | Cleanup boss part (alt) |
-| `MonkeyMageHUDDestroyCallback` | 0x8004efc0 | Cleanup HUD elements |
-| `MonkeyMageSimpleDestroyCallback` | 0x8004f034 | Simple cleanup |
+| `MonkeyMage_dtor` | 0x8004ec9c | Cleanup main entity |
+| `ShrineyGuard_dtor` | 0x8004edcc | Cleanup boss part |
+| `BossBar_dtor` | 0x8004ee30 | Cleanup platforms |
+| `Staff_dtor` | 0x8004ee94 | Cleanup force field |
+| `Shield_dtor` | 0x8004eef8 | Cleanup auxiliary part |
+| `DeathSmoke_dtor` | 0x8004ef5c | Cleanup boss part (alt) |
+| `Enemy_dtor_Bosses` | 0x8004efc0 | Cleanup HUD elements |
+| `EntityBase_dtor_Bosses` | 0x8004f034 | Simple cleanup |
 
 ---
 
@@ -106,7 +106,7 @@ Complex platform-based boss. Creates 6 rotating platforms that the player must r
 
 **Entity Type**: 100  
 **HP**: 5  
-**Init Function**: `InitGlennYntisBoss` @ 0x80049a54  
+**Init Function**: `GlennYntis_ctor` @ 0x80049a54  
 **VTable**: 0x800112c8
 
 ### Description
@@ -116,14 +116,14 @@ Ground-based boss with multiple attack patterns. Phase difficulty increases as H
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitGlennYntisBoss` | 0x80049a54 | Initialize boss entity |
+| `GlennYntis_ctor` | 0x80049a54 | Initialize boss entity |
 | `EntityType100_GlennYntis_Init` | 0x8008105c | Entity type dispatch entry |
-| `GlennYntisEventHandler` | 0x80049d54 | Main event processor |
-| `GlennYntisDamageEventHandler` | 0x80049ed4 | Damage processing (0x1002) |
-| `GlennYntisAttackEventHandler` | 0x8004a0f8 | Attack state events |
-| `GlennYntisDeathEventHandler` | 0x8004a3d8 | Death sequence |
-| `GlennYntisSetPhaseFromHP` | 0x8004aaf8 | Calculate attack phase from HP |
-| `GlennYntisVictoryCallback` | 0x8004aed0 | Victory state |
+| `GlennYntis_OnIdleEvent` | 0x80049d54 | Main event processor |
+| `GlennYntis_OnOpenEvent` | 0x80049ed4 | Damage processing (0x1002) |
+| `GlennYntis_OnAttackEvent` | 0x8004a0f8 | Attack state events |
+| `GlennYntis_OnDyingEvent` | 0x8004a3d8 | Death sequence |
+| `GlennYntis_Attacks` | 0x8004aaf8 | Calculate attack phase from HP |
+| `GlennYntis_Beaten` | 0x8004aed0 | Victory state |
 
 ---
 
@@ -131,7 +131,7 @@ Ground-based boss with multiple attack patterns. Phase difficulty increases as H
 
 **Entity Type**: 101  
 **HP**: 3  
-**Init Function**: `InitShrineyGuardBoss` @ 0x8004af64  
+**Init Function**: `ShrineyGuard_ctor` @ 0x8004af64  
 **VTable**: 0x800112a8
 
 ### Description
@@ -141,22 +141,22 @@ Guardian boss with attack counters. Has idle, stun, attack, and death states. Us
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitShrineyGuardBoss` | 0x8004af64 | Initialize boss entity |
+| `ShrineyGuard_ctor` | 0x8004af64 | Initialize boss entity |
 | `EntityType101_ShrineyGuard_Init` | 0x800810cc | Entity type dispatch entry |
-| `ShrineyGuardIdleTickCallback` | 0x8004b558 | Idle state tick |
-| `ShrineyGuardStunTickCallback` | 0x8004b5b4 | Stun state tick |
-| `ShrineyGuardActiveEventHandler` | 0x8004b874 | Active state events |
-| `ShrineyGuardAttackEventHandler` | 0x8004b904 | Attack state events |
-| `ShrineyGuardMoveCallback` | 0x8004b9a0 | Accelerating horizontal movement |
-| `ShrineyGuardAttackCounterState` | 0x8004bac8 | Attack counter management |
-| `ShrineyGuardSetAttackState` | 0x8004bb38 | Enter attack state |
-| `ShrineyGuardSetLoopingAttackState` | 0x8004bbac | Enter looping attack |
-| `ShrineyGuardIdleState` | 0x8004bc90 | Idle state setup |
-| `ShrineyGuardAttackAnimState` | 0x8004bd44 | Attack animation state |
-| `ShrineyGuardReadyAttackState` | 0x8004bdfc | Ready for attack state |
-| `ShrineyGuardStartLoopingAttackState` | 0x8004bee0 | Start looping attack |
-| `ShrineyGuardDeathState` | 0x8004bfc4 | Death state |
-| `ShrineyGuardDeathCallback` | 0x8004c0c0 | Death cleanup |
+| `ShrineyGuard_IdleTick` | 0x8004b558 | Idle state tick |
+| `ShrineyGuard_StunTick` | 0x8004b5b4 | Stun state tick |
+| `ShrineyGuard_OnLoopEvent` | 0x8004b874 | Active state events |
+| `ShrineyGuard_OnRollEvent` | 0x8004b904 | Attack state events |
+| `ShrineyGuard_Move` | 0x8004b9a0 | Accelerating horizontal movement |
+| `ShrineyGuard_NextRoll` | 0x8004bac8 | Attack counter management |
+| `ShrineyGuard_WindUp` | 0x8004bb38 | Enter attack state |
+| `ShrineyGuard_WindUpTwice` | 0x8004bbac | Enter looping attack |
+| `ShrineyGuard_Spit` | 0x8004bc90 | Idle state setup |
+| `ShrineyGuard_Roll` | 0x8004bd44 | Attack animation state |
+| `ShrineyGuard_Stop` | 0x8004bdfc | Ready for attack state |
+| `ShrineyGuard_Hurt` | 0x8004bee0 | Start looping attack |
+| `ShrineyGuard_Dying` | 0x8004bfc4 | Death state |
+| `ShrineyGuard_Beaten` | 0x8004c0c0 | Death cleanup |
 
 ---
 
@@ -164,7 +164,7 @@ Guardian boss with attack counters. Has idle, stun, attack, and death states. Us
 
 **Entity Type**: 102  
 **HP**: 5  
-**Init Function**: `InitJoeHeadJoeBoss` @ 0x8004c0e0  
+**Init Function**: `JoeHeadJoe_ctor` @ 0x8004c0e0  
 **VTable**: 0x80011288
 
 ### Description
@@ -184,29 +184,29 @@ Pattern selection varies by phase (5-HP):
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitJoeHeadJoeBoss` | 0x8004c0e0 | Initialize boss entity |
+| `JoeHeadJoe_ctor` | 0x8004c0e0 | Initialize boss entity |
 | `EntityType102_JoeHeadJoe_Init` | 0x8008113c | Entity type dispatch entry |
-| `JoeHeadJoeUpdateWithCollisionCheck` | 0x8004c4dc | Movement with collision |
-| `JoeHeadJoe_CheckAttackAndUpdate` | 0x8004c9e4 | Attack timing check |
-| `JoeHeadJoeAttackEventHandler` | 0x8004ca44 | Attack state events |
-| `JoeHeadJoeBounceEventHandler` | 0x8004cd90 | Ball bounce events |
-| `JoeHeadJoeDeathEventHandler` | 0x8004cdec | Death sequence events |
-| `JoeHeadJoeSelectAttackPattern` | 0x8004ce74 | Pattern selection from table |
-| `JoeHeadJoeCheckPlayerInAttackRange` | 0x8004cf50 | Range check for attacks |
-| `JoeHeadJoeSetIdleState` | 0x8004d138 | Enter idle state |
-| `JoeHeadJoeClearVoice` | 0x8004d264 | Stop voice channel |
-| `JoeHeadJoeState_Turn` | 0x8004d270 | Face player and attack |
-| `JoeHeadJoeState_Hit` | 0x8004d32c | Enter active combat |
-| `JoeHeadJoeMoveAndCheckAttack` | 0x8004d3e8 | Movement with attack check |
-| `JoeHeadJoeClearVoiceAlt` | 0x8004d61c | Stop voice (alternate) |
-| `JoeHeadJoeState_Attack1` | 0x8004d628 | Return to idle |
-| `JoeHeadJoeState_Attack2` | 0x8004d6dc | Return to idle (alternate) |
-| `JoeHeadJoeDeathAnimState` | 0x8004d790 | Death animation |
-| `InitJoeHeadJoeBallRegular` | 0x80053afc | Create regular ball |
-| `JoeHeadJoeBallRegularInitState` | 0x80053d70 | Regular ball state init |
-| `JoeHeadJoeBallStopSound` | 0x80053edc | Ball sound cleanup |
-| `InitJoeHeadJoeBallSpiky` | 0x80054060 | Create spiky ball |
-| `InitJoeHeadJoeBallSpecial` | 0x800543c0 | Create special ball |
+| `JoeHeadJoe_Tick` | 0x8004c4dc | Movement with collision |
+| `JoeHeadJoe_IdleTick` | 0x8004c9e4 | Attack timing check |
+| `JoeHeadJoe_OnEvent` | 0x8004ca44 | Attack state events |
+| `JoeHeadJoe_OnEndEvent` | 0x8004cd90 | Ball bounce events |
+| `JoeHeadJoe_OnDyingEvent` | 0x8004cdec | Death sequence events |
+| `JoeHeadJoe_PickAttack` | 0x8004ce74 | Pattern selection from table |
+| `JoeHeadJoe_TurnToPlayer` | 0x8004cf50 | Range check for attacks |
+| `JoeHeadJoe_Idle` | 0x8004d138 | Enter idle state |
+| `JoeHeadJoe_IdleVoiceOver` | 0x8004d264 | Stop voice channel |
+| `JoeHeadJoe_Turn` | 0x8004d270 | Face player and attack |
+| `JoeHeadJoe_Hit` | 0x8004d32c | Enter active combat |
+| `JoeHeadJoe_Walk` | 0x8004d3e8 | Movement with attack check |
+| `JoeHeadJoe_WalkVoiceOver` | 0x8004d61c | Stop voice (alternate) |
+| `JoeHeadJoe_RollBall` | 0x8004d628 | Return to idle |
+| `JoeHeadJoe_ThrowBall` | 0x8004d6dc | Return to idle (alternate) |
+| `JoeHeadJoe_Dying` | 0x8004d790 | Death animation |
+| `RoundBall_ctor` | 0x80053afc | Create regular ball |
+| `RoundBall_Start` | 0x80053d70 | Regular ball state init |
+| `RoundBall_StopSound` | 0x80053edc | Ball sound cleanup |
+| `SpikyBall_ctor` | 0x80054060 | Create spiky ball |
+| `SpecialBall_ctor` | 0x800543c0 | Create special ball |
 
 ---
 
@@ -214,7 +214,7 @@ Pattern selection varies by phase (5-HP):
 
 **Entity Type**: 103  
 **HP**: 5  
-**Init Function**: `InitKloggBoss` @ 0x8004d88c  
+**Init Function**: `Klogg_ctor` @ 0x8004d88c  
 **VTable**: 0x80011268
 
 ### Description
@@ -224,19 +224,19 @@ Final boss with butt-bounce damage mechanic. Uses position-based attack patterns
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitKloggBoss` | 0x8004d88c | Initialize boss entity |
+| `Klogg_ctor` | 0x8004d88c | Initialize boss entity |
 | `EntityType103_Klogg_Init` | 0x800811ac | Entity type dispatch entry |
-| `Staff_Init` | 0x80047288 | Monkey Mage lightning overlay setup (not Klogg) |
-| `MonkeyMageIdleEventHandler` | 0x80048ab0 | Monkey Mage idle event handler; counts 5 idle loops before attacking (not Klogg) |
-| `MonkeyMageState_Attack` | 0x80048e2c | Monkey Mage attack state (not Klogg) |
+| `Staff_ctor` | 0x80047288 | Monkey Mage lightning overlay setup (not Klogg) |
+| `MonkeyMage_OnIdleEvent` | 0x80048ab0 | Monkey Mage idle event handler; counts 5 idle loops before attacking (not Klogg) |
+| `MonkeyMage_Attack` | 0x80048e2c | Monkey Mage attack state (not Klogg) |
 | `JoeHeadJoe_Beaten` | 0x8004d860 | Death state handler |
-| `KloggDestroyCallback` | 0x8004da64 | Entity cleanup |
-| `KloggUpdateWithSound` | 0x8004dd30 | Update with sound panning |
-| `KloggUpdateWithTimer` | 0x8004dd7c | Update with timer countdown |
-| `KloggDeathEventHandler` | 0x8004e148 | Death sequence events |
-| `KloggMoveToTargetPosition` | 0x8004e570 | Move to pattern target |
-| `KloggSpawnProjectilesCallback` | 0x8004e680 | Spawn attack projectiles |
-| `KloggSetMoveState` | 0x8004e920 | Enter movement state |
+| `Klogg_dtor` | 0x8004da64 | Entity cleanup |
+| `Klogg_Tick` | 0x8004dd30 | Update with sound panning |
+| `Klogg_IdleTick` | 0x8004dd7c | Update with timer countdown |
+| `Klogg_OnDyingEvent` | 0x8004e148 | Death sequence events |
+| `Klogg_MoveToTarget` | 0x8004e570 | Move to pattern target |
+| `Klogg_Throw` | 0x8004e680 | Spawn attack projectiles |
+| `Klogg_Move` | 0x8004e920 | Enter movement state |
 
 ---
 

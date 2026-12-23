@@ -18,7 +18,7 @@ The game uses a **priority-based rendering system** where:
 - **Layers and entities share a common priority space** (16-bit signed integer)
 - **Lower priority values render behind higher values**
 - **Layer priority comes from LayerEntry offset 0x0C** (render_param low 16 bits)
-- **Entity priority is hardcoded per entity type** in InitEntitySprite calls
+- **Entity priority is hardcoded per entity type** in Entity_ctor_u32_s16_s16_s16_u8 calls
 
 Typical priority ranges observed:
 | Priority Range | Content |
@@ -76,26 +76,26 @@ Most entities use simple values (1, 2, 3). Some entities (types 9, 81 in CSTL) u
 
 ## Initialization Flow
 
-### Layer Initialization (InitLayersAndTileState @ 0x80024778)
+### Layer Initialization (World_MakeLayers @ 0x80024778)
 
-1. Iterates all layers from 0 to `GetLayerCount()`
+1. Iterates all layers from 0 to `LevelData_LayerCount()`
 2. For each layer:
    - Checks skip conditions: `layer_type == 3` OR `skip_render != 0` → skip
    - Creates layer render context based on dimensions:
-     - ≤64x64: Calls `InitLayerRenderContext_Small` → adds to render list
-     - ≤128x128: Calls `InitLayerRenderContext_Medium` → adds to render list
-     - Otherwise: Calls `InitLayerRenderContext_Standard` → adds to render list
+     - ≤64x64: Calls `SmallLayer_ctor` → adds to render list
+     - ≤128x128: Calls `MidLayer_ctor` → adds to render list
+     - Otherwise: Calls `BigLayer_ctor` → adds to render list
    - **Priority is `(short)(render_param & 0xFFFF)`** from LayerEntry+0x0C
 
-### Entity Initialization (InitEntitySprite @ 0x8001c720)
+### Entity Initialization (Entity_ctor_u32_s16_s16_s16_u8 @ 0x8001c720)
 
-Each entity type has a dedicated init function that calls `InitEntitySprite` with **hardcoded parameters**:
+Each entity type has a dedicated init function that calls `Entity_ctor_u32_s16_s16_s16_u8` with **hardcoded parameters**:
 
 ```c
-// InitEntitySprite(entity, sprite_id, z_order, x, y, flags)
-InitEntitySprite(param_1, 0x8c510186, 10000, 0x18, sVar1 + 0x20, 0);  // UI element
-InitEntitySprite(param_1, 0x168254b5, 959, x, y, 1);                   // Particle
-InitEntitySprite(param_1, 0xa89d0ad0, 1001, 0xa0, 0x78, 0);            // Game entity
+// Entity_ctor_u32_s16_s16_s16_u8(entity, sprite_id, z_order, x, y, flags)
+Entity_ctor_u32_s16_s16_s16_u8(param_1, 0x8c510186, 10000, 0x18, sVar1 + 0x20, 0);  // UI element
+Entity_ctor_u32_s16_s16_s16_u8(param_1, 0x168254b5, 959, x, y, 1);                   // Particle
+Entity_ctor_u32_s16_s16_s16_u8(param_1, 0xa89d0ad0, 1001, 0xa0, 0x78, 0);            // Game entity
 ```
 
 Known z_order values:
@@ -114,7 +114,7 @@ The game maintains two linked lists in GameState:
 - **GameState+0x1C**: Update/tick list
 - **GameState+0x20**: Render list
 
-Both lists are sorted by priority during insertion (see `AddLayerToRenderList_Standard/Medium/Small`):
+Both lists are sorted by priority during insertion (see `World_AddLayer_Big/Medium/Small`):
 
 ```c
 // Sorted insertion - lower priority values come first in list
@@ -128,7 +128,7 @@ if (*(short *)(new_item + 0x10) <= *(short *)(existing_item + 0x10)) {
 ```
 1. World_PlaceEntities(g_pGameState)         // Update entities via +0x1C list
 2. WaitForVBlankIfNeeded()                // Conditional VSync (skipped if g_SkipVSync)
-3. RenderEntities(g_pGameState)         // Draw entities via +0x20 list
+3. World_Render(g_pGameState)         // Draw entities via +0x20 list
 4. DrawSync(0)                            // Wait for GPU
 5. [Layer Render Callback]                // Draw tile layers (via GameState+0x0C)
 6. DrawSync(0)                            // Wait again
@@ -146,7 +146,7 @@ The layer render callback is invoked via an indirect call chain:
           ((int)g_pGameState + (int)*(short *)(*(int *)(g_pGameState + 0xc) + 0x18));
 ```
 
-This callback is set up during `InitLayersAndTileState` and iterates the layer render lists to draw all tile layers.
+This callback is set up during `World_MakeLayers` and iterates the layer render lists to draw all tile layers.
 
 ### PSX Ordering Table (OT)
 
@@ -196,7 +196,7 @@ This is incorrect. Should use the actual priority values from render_param.
 1. **Read render_param from LayerEntry+0x0C**
 2. **Extract priority as `(short)(render_param & 0xFFFF)`**
 3. **Use priority value directly as z_index** (or map to appropriate range)
-4. **For entities, use the z_order from InitEntitySprite calls**
+4. **For entities, use the z_order from Entity_ctor_u32_s16_s16_s16_u8 calls**
 
 ```gdscript
 # Correct approach
@@ -215,26 +215,26 @@ player_container.z_index = 10000   # Player is always high priority
 ## Verification
 
 These findings were verified through:
-1. **Ghidra decompilation** of InitLayersAndTileState (0x80024778)
+1. **Ghidra decompilation** of World_MakeLayers (0x80024778)
 2. **Ghidra decompilation** of layer render list functions (0x80021590, etc.)
-3. **Ghidra decompilation** of InitEntitySprite (0x8001c720) and callers
+3. **Ghidra decompilation** of Entity_ctor_u32_s16_s16_s16_u8 (0x8001c720) and callers
 4. **Raw binary analysis** of SCIE stage0 LayerEntry data at 0x7631C8
 5. **Main loop analysis** (0x800828b0) for render order
 
 ## References
 
-- `InitLayersAndTileState` @ 0x80024778
-- `InitLayerRenderContext_Standard` @ 0x8001ecc0
-- `AddLayerToRenderList_Standard` @ 0x80021590
-- `AddLayerToRenderList_Medium` @ 0x80021778
-- `AddLayerToRenderList_Small` @ 0x80021960
-- `InitEntitySprite` @ 0x8001c720
-- `RenderEntities` @ 0x80020e80
+- `World_MakeLayers` @ 0x80024778
+- `BigLayer_ctor` @ 0x8001ecc0
+- `World_AddLayer_Big` @ 0x80021590
+- `World_AddLayer_Mid` @ 0x80021778
+- `World_AddLayer_Small` @ 0x80021960
+- `Entity_ctor_u32_s16_s16_s16_u8` @ 0x8001c720
+- `World_Render` @ 0x80020e80
 - `World_PlaceEntities` @ 0x80020e1c (simple version from main)
-- `EntityTickLoopWithCamera` @ 0x80020b34 (extended version from GameModeCallback)
-- `UpdateCameraPositionSmooth` @ 0x800233c0 (smooth scrolling camera)
-- `SetCameraPositionDirect` @ 0x80023dbc (instant camera set)
+- `World_TickAll` @ 0x80020b34 (extended version from GameState_Tick)
+- `World_MoveCamera` @ 0x800233c0 (smooth scrolling camera)
+- `World_PlaceCamera` @ 0x80023dbc (instant camera set)
 - `main` @ 0x800828b0
-- `InitEntitySprite` @ 0x8001c720
-- `RenderEntities` @ 0x80020e80
+- `Entity_ctor_u32_s16_s16_s16_u8` @ 0x8001c720
+- `World_Render` @ 0x80020e80
 - `main` @ 0x800828b0

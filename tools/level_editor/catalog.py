@@ -2,7 +2,7 @@
 Entity naming and sprite previews for the level editor.
 
 Asset 501 stores a "BLB type" per entity. At load the game maps
-(layer, BLB type) to an internal type (RemapEntityTypesForLevel) and the
+(layer, BLB type) to an internal type (GameState_RenumberObjects) and the
 internal type picks the init function. None of that is in GAME.BLB, so this
 module borrows the tables the entity viewer already derived from the
 executable (tools/entity_viewer/*.json). They are the project's best guesses,
@@ -69,7 +69,7 @@ def _symbols_by_addr() -> dict:
 
 
 def _pretty(fn_name: str) -> str:
-    """EntityType025_PhartHeadCollectible_Init -> Phart Head Collectible."""
+    """GameState_MakePhartHead -> Phart Head Collectible."""
     m = re.match(r"EntityType[\d_]*?_?([A-Za-z]\w*?)_Init$", fn_name)
     if not m:
         return ""

@@ -151,7 +151,7 @@ const ENEMY_SPRITES = {
 
 1. **Extract Sprite IDs** (2 hours):
    - Search C code for each callback function
-   - Find InitEntitySprite calls
+   - Find Entity_ctor_u32_s16_s16_s16_u8 calls
    - Document sprite IDs
 
 2. **Analyze Callbacks** (4-5 hours):

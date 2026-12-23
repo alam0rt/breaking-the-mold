@@ -18,147 +18,142 @@ static inline void Resize(Entity *e, s32 s) {
 
 struct PlainShot : Entity {
     PlainShot(s16 px, s16 py, u8 left, s32 scale, u32 image);
-    void Move() asm("EntityMoveHorizontalByFacing");
-    void Tick() asm("ProjectileUpdateWithCleanup");
+    void Move();
+    void Tick();
 };
 /* A bird that flies at an enemy. */
 struct Phoenix : Entity {
     u8 turning, wander, angle, p103; s16 speed, p106; Entity *target; /* 100, 104, 108 */
     Phoenix(s16 px, s16 py, u8 left, s32 scale);
     ~Phoenix();
-    void Move() asm("HomingProjectile_TrackTarget");
-    void Tick() asm("Phoenix_Tick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityEvent_ClearTargetOnDestroy");
-    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from) asm("Phoenix_OnTurnEvent");
-    void Fly() asm("PhoenixHandState_Fly");
-    void Turn() asm("PhoenixHandState_Turn");
-    void FindTarget() asm("FindNearestTargetEntity");
+    void Move();
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnTurnEvent(u16 ev, s32 arg, Entity *from);
+    void Fly();
+    void Turn();
+    void FindTarget();
 };
 /* The Sno-Blo's shot, and a frozen one's snowball. */
 struct DartShot : Entity {
     DartShot(s16 px, s16 py, u8 left, s32 scale);
-    void Move() asm("MoveEntityForward5px");
-    void Tick() asm("EnemyTickWithCollisionAndOffscreen");
+    void Move();
+    void Tick();
 };
 /* The green Jump Monkey's: turns after the player. */
 struct TimedShot : Entity {
     u8 angle, p101; s16 speed; u8 straight, p105; u16 life; u8 gone; /* 100 .. 108: straight = frames before it steers */
     TimedShot(s16 px, s16 py, u8 a, s32 scale);
-    void Move() asm("HomingProjectileTick");
-    void Tick() asm("EntityTick_CollisionWithTimerTransition");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_ProcessQueueOnly");
-    void GoOut() asm("ProjectileEnterActiveState");
-    void Vanish() asm("ProjectileDeactivate");
+    void Move();
+    void Tick();
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void GoOut();
+    void Vanish();
 };
 struct Snowball : Entity {
     Snowball(s16 px, s16 py, u8 left, s32 scale);
-    void Move() asm("ProjectileMoveHorizontal");
-    void Tick() asm("ProjectileEntityTick");
+    void Move();
+    void Tick();
 };
 /* A dog that hops after the player. */
 struct BadDog : Enemy {
     u8 angle, p111; s16 speed; u8 nextWait, wait; /* 110 .. 115 */
     BadDog(s16 px, s16 py, u8 left, u8 kind, s32 scale);
-    void Tick() asm("EntityTick_WithParticleSpawn");
-    void Chase() asm("HomingMissileTrackTarget");
-    void ShotA() asm("BadDogState_Shot3");
-    void ShotB() asm("BadDogState_Shot1");
-    void ShotC() asm("BadDogState_Shot2");
-    void Idle() asm("BadDogState_Idle");
-    void Bite() asm("BadDogState_Bite");
+    void Tick();
+    void Chase();
+    void ShotA();
+    void ShotB();
+    void ShotC();
+    void Idle();
+    void Bite();
 };
 
 struct AimedShot : Entity {
     s32 vx, vy;                             /* 100, 104: 16.16 */
     AimedShot(s16 px, s16 py, s32 speedX, s32 speedY, s32 turn);
-    void Move() asm("ProjectileApplyVelocity");
-    void Tick() asm("EntityTickWithAutoDestroy");
+    void Move();
+    void Tick();
 };
 /* Circles the player until its time runs out. */
 struct HamsterShield : Entity {
     u8 linger, p101; s16 offX, offY; u16 life; u8 dead; /* 100 .. 108 */
     HamsterShield(u8 n);
-    void Follow() asm("HudFollowPlayerPosition");
-    void Tick() asm("ProjectileTickWithLifetime");
-    s32 OnMakeEvent(u16 ev, s32 arg, Entity *from) asm("ProjectileKeyframeEventHandler");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ProjectileZOrderCallback");
+    void Follow();
+    void Tick();
+    s32 OnMakeEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 struct FallShot : Entity {
     s32 vy; s16 vx;                         /* 100, 104 */
     FallShot(s16 px, s16 py, s16 speed);
-    void Move() asm("JoeHeadJoeBallFallCallback");
-    void Tick() asm("ProjectileTickWithCollision");
+    void Move();
+    void Tick();
 };
 /* Super Willie: flies a fixed path, growing, and frees those he passes. */
 struct WillieShot : Entity {
     s16 homeX, homeY; u8 step, p105; u16 wait; /* 100 .. 106 */
     WillieShot(s16 px, s16 py, u8 left);
-    void Move() asm("WillieShot_Move");
-    void Tick() asm("WillieShot_Tick");
-    void WaitTick() asm("WillieShot_WaitTick");
+    void Move();
+    void Tick();
+    void WaitTick();
 };
 /* The Shriney Guard's. */
 struct SlideShot : Entity {
     s16 homeX, homeY, step;                 /* 100 .. 104 */
     SlideShot(s16 px, s16 py, u8 left);
-    void Move() asm("SlideShot_Move");
-    void Tick() asm("EntityTickCollisionNotify");
+    void Move();
+    void Tick();
 };
 /* Joe-Head-Joe's three: eyeballs, fire, and a bubble to bounce on. */
 struct RoundBall : Entity {
     s32 voice;                              /* 100: while it rolls */
     RoundBall(s16 px, s16 py, u8 left);
     ~RoundBall();
-    void MovePath() asm("ApplyAnimationPositionOffsets");
-    void Tick() asm("EntityCollisionStateChange");
-    void RollTick() asm("FallingSoundEntityTick");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeEventHandler");
-    s32 OnNothing(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
-    void Start() asm("JoeHeadJoeBallRegularInitState");
-    void Roll() asm("JoeHeadJoeBallStartRolling");
-    void Burst() asm("JoeHeadJoeState_EnterCollisionState");
-    void Hide() asm("JoeHeadJoeState_HideAndNotifyGameState");
-    void StopSound() asm("JoeHeadJoeBallStopSound");
+    void Tick();
+    void RollTick();
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void Start();
+    void Roll();
+    void Burst();
+    void Hide();
+    void StopSound();
 };
 
 struct SpikyBall : Entity {
     u8 speed, p101[3]; s32 voice;           /* 100, 104 */
     SpikyBall(s16 px, s16 py, u8 left, u8 n);
     ~SpikyBall();
-    void Move() asm("JoeHeadJoeUpdatePosition");
-    void Tick() asm("JoeHeadJoeTickWithSoundPanning");
+    void Move();
+    void Tick();
 };
 struct SpecialBall : Entity {
     SpecialBall(s16 px, s16 py, u8 left);
-    void MovePath() asm("ApplyAnimationPositionOffsets");
-    void Tick() asm("JoeHeadJoeTickWithCollision");
-    void PlainTick() asm("EntityUpdateCallback");
-    s32 OnHitEvent(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeEventWithStateTransition");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeEventHandler2");
-    void Start() asm("JoeHeadJoeState_CollisionTick");
-    void Burst() asm("JoeHeadJoeState_IdleAfterCollision");
-    void Gone() asm("JoeHeadJoeClearChildFlag");
+    void Tick();
+    s32 OnHitEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void Start();
+    void Burst();
+    void Gone();
 };
 /* Klogg's: a good one helps the player. */
 struct SplitBall : Entity {
     s32 vy; u8 damage;                      /* 100, 104 */
     SplitBall(u32 image, s16 px, s16 py, u8 small);
-    void Move() asm("JoeHeadJoeApplyGravity");
-    void Tick() asm("JoeHeadJoeTickWithOffscreenCheck");
-    void Fall() asm("JoeHeadJoeApplyGravitySlow");
+    void Move();
+    void Tick();
 };
 /* The player's drop in the fight with Klogg. */
 struct FallingDrop : Entity {
     s32 vy;                                 /* 100 */
     FallingDrop(s16 px, s16 py);
-    void Move() asm("JoeHeadJoeApplyGravitySlow");
-    void Tick() asm("JoeHeadJoeTickWithPlayerMessage");
+    void Move();
+    void Tick();
 };
 /* The Hover Robot's: bounces for a set time. */
 struct SoftBall : Entity {
     s32 vy, vx; u8 left, p109; s16 life;    /* 100 .. 10A */
     SoftBall(s16 px, s16 py, u8 toLeft);
-    void Move() asm("JoeHeadJoeApplyPhysicsWithBounce");
-    void Tick() asm("SoftBall_Tick");
+    void Move();
+    void Tick();
 };
 #endif

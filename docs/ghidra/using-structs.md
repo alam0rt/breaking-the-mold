@@ -64,7 +64,7 @@ If parsing fails, create structs manually:
 
 **Before:**
 ```c
-void initPlayerState(u8 *state) {
+void PlayerState_Reset(u8 *state) {
     state[0x00] = 1;
     state[0x01] = 1;
     state[0x11] = 5;
@@ -78,7 +78,7 @@ void initPlayerState(u8 *state) {
 
 **After (Ghidra will show):**
 ```c
-void initPlayerState(PlayerState *state) {
+void PlayerState_Reset(PlayerState *state) {
     state->lives = 1;
     state->continues = 1;
     state->health = 5;
@@ -181,14 +181,14 @@ void World_PlaceEntities(GameState *gs) {
 
 **Original:**
 ```c
-u16 GetMovieSectorCount(void *header, s32 index) {
+u16 LevelData_MovieSectors(void *header, s32 index) {
     return *(u16 *)((u8 *)header + 0xB60 + (index * 0x1C) + 2);
 }
 ```
 
 **After typing `header` as `BLBHeader *`:**
 ```c
-u16 GetMovieSectorCount(BLBHeader *header, s32 index) {
+u16 LevelData_MovieSectors(BLBHeader *header, s32 index) {
     return header->movies[index].sectorCount;
 }
 ```
@@ -224,7 +224,7 @@ As you discover new fields:
 
 - **Binary matching**: Using structs in function signatures can change code generation
 - **Solution**: Keep pointer arithmetic in C files for matching, but use structs in Ghidra for analysis
-- **Example**: `initPlayerState` uses `u8 *ptr` internally but signature says `PlayerState *`
+- **Example**: `PlayerState_Reset` uses `u8 *ptr` internally but signature says `PlayerState *`
 
 This gives us the best of both worlds:
 - Clear type information for documentation

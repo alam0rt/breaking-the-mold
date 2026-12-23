@@ -15,6 +15,6 @@ tags: [systems, tile, collision]
 > - **Overview / navigation:** [collision.md](collision.md)
 > - **Cheatsheet:** [../tile-collision-quick-ref.md](../tile-collision-quick-ref.md)
 
-Reason for deprecation: duplicated `PlayerProcessTileCollision` switch-statement
+Reason for deprecation: duplicated `Player_CheckTiles` switch-statement
 analysis already present in `collision-complete.md`, but omitted the slope-height
 table, color-tint zones (0x15–0x28), and semi-solid override mechanic.

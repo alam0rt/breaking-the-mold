@@ -28,7 +28,7 @@ typedef struct InteractiveDecorEntity {
 
 /* Animated decor whose tick fires on a random timer (e.g. blinking eyes,
  * flickering background effects). +0x120 is the down-counter byte armed
- * by DecorSetRandomTimer / DecorStartWithRandomTimer. */
+ * by Hamster_Wait / Hamster_Blink. */
 typedef struct DecorRandomTimerEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[0x120 - 0x100];
@@ -47,7 +47,7 @@ typedef struct PowerupCollectibleEntity {
 } PowerupCollectibleEntity;
 
 /* Decor entity that owns a detached render-list slot at +0x120 (the
- * HUD-icon child allocated by InitDecorEntityWithHUDIcon). */
+ * HUD-icon child allocated by HaloPickup_ctor). */
 typedef struct DecorChildSlotEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[0x120 - 0x100];

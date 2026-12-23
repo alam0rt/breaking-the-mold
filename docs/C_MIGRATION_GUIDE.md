@@ -48,8 +48,8 @@ Start with a simple, well-understood function. Good candidates:
 
 **Example candidates from our analysis:**
 - `LevelData_MovieCount` - Simple getter
-- `GetTileHeaderPtr` - Simple pointer return
-- `UpdateEntityRender` - Medium complexity, well-documented
+- `LevelData_BackColour` - Simple pointer return
+- `Entity_Place` - Medium complexity, well-documented
 
 Use the decompile.py helper:
 ```bash
@@ -133,7 +133,7 @@ Splat generates a C file like this:
 #include "common.h"
 
 INCLUDE_ASM("asm/nonmatchings/game", func_800131F0);
-INCLUDE_ASM("asm/nonmatchings/game", Screen_Init);
+INCLUDE_ASM("asm/nonmatchings/game", Screen_Unused);
 // ... more functions
 ```
 
@@ -238,10 +238,10 @@ Based on analysis, these are good starting points:
 
 | Function | Address | Size | Reason |
 |----------|---------|------|--------|
-| `GetTileHeaderPtr` | 0x8007b4b8 | 28 | Simple getter, single return |
+| `LevelData_BackColour` | 0x8007b4b8 | 28 | Simple getter, single return |
 | `LevelData_MovieCount` | 0x8007b4d4 | 20 | Very simple |
-| `GetPaletteDataPtr` | 0x8007b4f8 | 48 | Small, clear purpose |
-| `GetTotalTileCount` | 0x8007b53c | 76 | Medium, well-documented |
+| `LevelData_Palette` | 0x8007b4f8 | 48 | Small, clear purpose |
+| `LevelData_TileCount` | 0x8007b53c | 76 | Medium, well-documented |
 
 ---
 

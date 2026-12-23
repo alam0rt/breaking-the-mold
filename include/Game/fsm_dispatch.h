@@ -9,7 +9,7 @@
 #include "Game/game_state.h"
 
 /* Helpers for byte-matching the FSM-slot callback dispatch family in anim.c
- * (InvokeEntityRenderCallback, Transform{X,Y}Coord, GetEntity{X,Y}Position).
+ * (Placed_Render, Transform{X,Y}Coord, GetEntity{X,Y}Position).
  *
  * Under gcc 2.7.2 the dispatch decompiles cleanly but the register coloring
  * floors a few instructions off the target: which register holds the
@@ -77,7 +77,7 @@
 #define FSM_COMMIT_SLOT(tmp, staged, dst)                                      \
     (tmp) = (staged); *(CallbackSlot *)&(dst) = (tmp)
 
-/* "Eager KEEP_LIVE" slot variant (the PlayerStateInit_PushWall sub-family): the
+/* "Eager KEEP_LIVE" slot variant (the Player_PushWall sub-family): the
  * fn temp is loaded on its own line and the liveness use sits INLINE between the
  * markerHi store and the fn store, with NO inter-slot do-while fence. Distinct
  * token order from FSM_STAGE_SLOT, so it is its own macro. */
@@ -102,7 +102,7 @@
     (staged) = (scratch)
 
 /* Direct stage-and-commit of a single slot reusing an aggregate scratch slot
- * (the trailing queued/deferred-state install after SetEntitySpriteId). */
+ * (the trailing queued/deferred-state install after Entity_SetSprite). */
 #define FSM_STAGE_COMMIT(scratch, m1, FN, dst)                                 \
     (scratch).markerLo = 0; (scratch).markerHi = (m1);                         \
     (scratch).fn = (void (*)())(FN);                                           \

@@ -25,8 +25,8 @@ typedef struct BossVoice144Entity {
     /* 0x144 */ s32 voiceHandle;
 } BossVoice144Entity;
 
-/* Glenn-Yntis sound-hazard entity. The state-setters GlennYntisState_Idle /
- * GlennYntisState_Hit1 write BOTH the behaviour timer (+0x114) and the SPU voice
+/* Glenn-Yntis sound-hazard entity. The state-setters GlennYntis_Idle /
+ * GlennYntis_ShotHigh write BOTH the behaviour timer (+0x114) and the SPU voice
  * handle (+0x118) on the same entity, so both fields live in one struct here.
  * (Formerly split across the incomplete BossHazardTimerEntity/BossVoiceEntity
  * single-field slices, which each modelled only half the entity.)
@@ -55,11 +55,11 @@ typedef struct ShrineyGuardEntity {
 
 /* Monkey Mage (wizard boss). The animation events VULNERABLE / INVULNERABLE on
  * SQ_BOSS_WIZARD_ATTACK_01 (frames 1 and 19) flip isInvulnerable/canBeHurt in
- * MonkeyMageEventHandler; canBeHurt gates the boss_hp decrement. */
+ * MonkeyMage_OnEvent; canBeHurt gates the boss_hp decrement. */
 typedef struct MonkeyMageEntity {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[0x110 - 0x100];
-    /* 0x110 */ u8 idleLoopsRemaining;      /* set to 5 by MonkeyMageState_Idle */
+    /* 0x110 */ u8 idleLoopsRemaining;      /* set to 5 by MonkeyMage_Idle */
     /* 0x111 */ u8 isInvulnerable;
     /* 0x112 */ u8 canBeHurt;
     /* 0x113 */ u8 pad113[0x130 - 0x113];
@@ -68,7 +68,7 @@ typedef struct MonkeyMageEntity {
 } MonkeyMageEntity;
 
 /* The Monkey Mage's lightning overlay (sprites SQ_BOSS_WIZARD_*_LIGHTNING_01 and
- * SQ_WIZARD_LIGHT). Created by InitMonkeyMageBoss and driven by events the boss
+ * SQ_WIZARD_LIGHT). Created by MonkeyMage_ctor and driven by events the boss
  * sends it. Formerly mislabelled "Glider". */
 typedef struct MonkeyMageLightningEntity {
     /* 0x000 */ SpriteEntity sprite;

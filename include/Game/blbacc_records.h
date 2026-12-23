@@ -22,14 +22,14 @@ typedef struct LevelShapeHeader {
     /* 0x0A */ u16 levelHeight;
     /* 0x0C */ u16 spawnX;
     /* 0x0E */ u16 spawnY;
-    /* 0x10 */ u16 tile_count_a;            /* Used in GetTotalTileCount + func_8007B55C + func_8007B574 */
+    /* 0x10 */ u16 tile_count_a;            /* Used in LevelData_TileCount + func_8007B55C + func_8007B574 */
     /* 0x12 */ u16 tile_count_b;
     /* 0x14 */ u16 tile_count_c;            /* func_8007B574 returns this */
-    /* 0x16 */ u16 field16;                 /* GetTileHeaderField16 */
-    /* 0x18 */ u16 flags;                   /* GetLevelFlags */
-    /* 0x1A */ u16 field1A;                 /* GetTileHeaderField1A */
-    /* 0x1C */ u16 field1C;                 /* GetAsset100Field1C */
-    /* 0x1E */ u16 entity_count;            /* GetEntityCount */
+    /* 0x16 */ u16 field16;                 /* LevelData_PathCount */
+    /* 0x18 */ u16 flags;                   /* LevelData_Flags */
+    /* 0x1A */ u16 field1A;                 /* LevelData_BonusTarget */
+    /* 0x1C */ u16 field1C;                 /* LevelData_ZoneCount */
+    /* 0x1E */ u16 entity_count;            /* LevelData_ObjectCount */
     /* 0x20 */ u16 world_index;             /* LevelData_Secrets */
 } LevelShapeHeader;
 

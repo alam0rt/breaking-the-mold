@@ -297,10 +297,10 @@ s32 Walker::OnLookEvent(u16 ev, s32 arg, Entity *from) {
 void Walker::Follow() {
     if (frame == 0) {
         if (waitOneLoop) {
-            MovePath();
+            MoveByFrame();
             waitOneLoop = 0;
         }
-    } else MovePath();
+    } else MoveByFrame();
     u8 tile = TileAt(x, y - 7);
     if (tile && tile < 0x3C) y = GroundY(tile, x, y - 7);
     else {
@@ -348,7 +348,7 @@ void Walker::Look() {
 }
 void Walker::Turn() {
     SetFlipX(2);
-    SetRender((TickFn)&Walker::MovePath);
+    SetRender((TickFn)&Walker::MoveByFrame);
     SetTick((TickFn)&Walker::SparkleTick);
     SetEvent((EventFn)&Walker::OnTurnEvent);
     SetSprite(images[2], 1);
@@ -495,7 +495,7 @@ JumpMonkey::JumpMonkey(SpawnDef *s) : Enemy(s, jumpMonkeySprites) {
         ctx->SetColour(64, 200, 100);
     }
     hasDebris = 1;
-    SetRender((TickFn)&JumpMonkey::MovePath);
+    SetRender((TickFn)&JumpMonkey::MoveByFrame);
     phase = spawn->group & 0x7F;
     if ((g_pGameState->frame & 0x7F) - phase < 2) SetState((TickFn)&JumpMonkey::Jump);
     else SetState((TickFn)&JumpMonkey::Idle);
@@ -602,7 +602,7 @@ s32 HoleMonkey::OnJumpEvent(u16 ev, s32 arg, Entity *from) {
 }
 void HoleMonkey::Fall() {
     s16 before = y;
-    MovePath();
+    MoveByFrame();
     if (frame >= 20) {
         y = before;
         s32 at = (y << 16) + yPart + vy;
@@ -966,12 +966,12 @@ TimedMine::TimedMine(SpawnDef *s) : Enemy(s, SPR_UNNAMED_TIMED_MINE) {
     }
     StandOnFloor();
 }
-void PokeMonkey::StartTick() {
+void TimedMine::WaitTick() {
     if (g_pGameState->frame % 152 == phase) {
         SetLastFrame(-1);
         SetLoopFrame(0);
         SetFrame(0);
-        SetTick((TickFn)&PokeMonkey::Tick);
+        SetTick((TickFn)&TimedMine::Tick);
     }
     Tick();
 }
@@ -1002,7 +1002,7 @@ s32 EatMonkey::OnRunEvent(u16 ev, s32 arg, Entity *from) {
         } else ProcessQueue();
         break;
     case EV_ANIM_CUE:
-        if (arg == CUE_LOOP_START) SetRender((TickFn)&Enemy::MovePath);
+        if (arg == CUE_LOOP_START) SetRender((TickFn)&Enemy::MoveByFrame);
         break;
     }
     return result;
@@ -1085,12 +1085,12 @@ void Enemy::ThrowPart() {
 HoverRobot::HoverRobot(SpawnDef *s) : Enemy(s, SPR_SKULL_ROBOT_HOVER) {
     SetFlipX(1);
     SetEvent((EventFn)&HoverRobot::OnShootEvent);
-    SetRender((TickFn)&Enemy::MovePath);
+    SetRender((TickFn)&Enemy::MoveByFrame);
     SetTick((TickFn)&HoverRobot::Tick);
     harm = 1;
     part = new Entity(SPR_FX_ROBOT_HOVER, 0x3CB, spawn->x, spawn->y, 0);
     part->ctx->SetBlend(1);
-    part->SetRender((TickFn)&Enemy::MovePath);
+    part->SetRender((TickFn)&Enemy::MoveByFrame);
     part->SetFlipX(1);
     part->UseWorldScale();
     g_pGameState->Add(part);

@@ -56,15 +56,15 @@ The player entity is 0x1B4 bytes. Key offsets beyond the standard entity fields:
 | 0x1B0 | u8 | shrink_mode | In shrink mode (small bounding box) |
 | 0x1B3 | u8 | game_mode | Current game mode (from tile collision) |
 
-## Player Creation (`CreatePlayerEntity` @ 0x800596a4)
+## Player Creation (`Player_ctor` @ 0x800596a4)
 
 ```c
-void CreatePlayerEntity(Entity* entity, void* input, short x, short y, char facingLeft) {
+void Player_ctor(Entity* entity, void* input, short x, short y, char facingLeft) {
     // Initialize with sprite table (DAT_8009c174) and z_order 1000
-    InitEntityWithSprite(entity, &DAT_8009c174, 1000, x, y);
+    Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009c174, 1000, x, y);
     
     // Set main tick callback
-    entity[1] = PlayerTickCallback;  // Player tick handler
+    entity[1] = Player_Tick;  // Player tick handler
     
     // Set secondary callback slot
     entity[8] = LAB_80061180;  // Additional update logic
@@ -75,7 +75,7 @@ void CreatePlayerEntity(Entity* entity, void* input, short x, short y, char faci
     entity[0x17] = scale;  // Target scale
     
     // Check which alternate sprites are available (7 IDs at DAT_8009c3a8)
-    InitPlayerSpriteAvailability(entity);
+    Player_FindIdleSprites(entity);
     
     // Copy RGB from GameState spawn color
     entity[0x15D] = g_pGameState[0x124];  // R
@@ -85,19 +85,19 @@ void CreatePlayerEntity(Entity* entity, void* input, short x, short y, char faci
     // Select initial state based on respawn flag
     if (g_pGameState[0x161] != 0) {
         // Respawning - use respawn state
-        EntitySetState(entity, DAT_800a5d20, PTR_LAB_800a5d24);  // Idle facing right
+        Entity_SetState(entity, DAT_800a5d20, PTR_LAB_800a5d24);  // Idle facing right
     } else {
         // Normal spawn
         if (facingLeft) {
-            EntitySetState(entity, DAT_800a5d28, PTR_LAB_800a5d2c);  // Idle facing left
+            Entity_SetState(entity, DAT_800a5d28, PTR_LAB_800a5d2c);  // Idle facing left
         } else {
-            EntitySetState(entity, DAT_800a5d30, PTR_LAB_800a5d34);  // Walk facing right
+            Entity_SetState(entity, DAT_800a5d30, PTR_LAB_800a5d34);  // Walk facing right
         }
     }
     
     // Create halo powerup if active
     if (g_pPlayerState[0x17] & 1) {
-        entity[0x5A] = CreateHaloEntity(AllocateFromHeap(..., 0x30), entity);
+        entity[0x5A] = Halo_ctor(AllocateFromHeap(..., 0x30), entity);
     }
 }
 ```
@@ -117,7 +117,7 @@ States are stored at address tables starting at 0x800a5d20. Each entry is 8 byte
 | 0x10 | 0xFFFF0000 | 0x8006864c | Walk/run (facing right) |
 | 0x18 | 0xFFFF0000 | 0x8006ae0c | Walk/run (facing left) |
 
-State transitions occur via `EntitySetState(entity, param, callback)` which:
+State transitions occur via `Entity_SetState(entity, param, callback)` which:
 1. Clears pending state flags (entity+0xA0 through 0xA4)
 2. Calls exit callback if there's a pending transition
 3. Sets new state parameters and callback
@@ -133,10 +133,10 @@ The game uses **sprite flipping** rather than separate left/right sprites.
 2. **Flip Flag**: `entity[0xF0]` controls horizontal flip during render
 3. **State Selection**: Different state callbacks for left vs right movement
 
-### Flip in GetFrameMetadata (@ 0x8007bebc)
+### Flip in SpriteRef_StartUnpacking (@ 0x8007bebc)
 
 ```c
-void GetFrameMetadata(SpriteContext* ctx, RenderParams* params, 
+void SpriteRef_StartUnpacking(SpriteContext* ctx, RenderParams* params, 
                       uint frame, uint dst_addr, uint stride, 
                       byte flip_x, char flip_y) {
     // ... setup code ...
@@ -182,7 +182,7 @@ The RLE decoder (@ 0x80010068) then processes in reverse:
 | 7 | 0x80 | Loop mode pending |
 | 8 | 0x100 | Anim enabled pending |
 
-### Animation Tick (`TickEntityAnimation` @ 0x8001d290)
+### Animation Tick (`Entity_StepAnimation` @ 0x8001d290)
 
 Each frame:
 1. Decrement frame_timer (entity+0xEC)
@@ -190,12 +190,12 @@ Each frame:
    - Check if at end_frame (0xDE)
    - If looping (0xF1 set), jump to loop_frame (0xDC)
    - Otherwise advance current_frame (0xDA)
-3. Call `UpdateSpriteFrameData` to update render params
+3. Call `Entity_LoadFrame` to update render params
 
-### Frame Advancement (`AdvanceAnimationFrame`)
+### Frame Advancement (`Entity_NextFrame`)
 
 ```c
-void AdvanceAnimationFrame(Entity* entity) {
+void Entity_NextFrame(Entity* entity) {
     short current = entity[0xDA];
     
     if (current == entity[0xDE]) {  // At end frame
@@ -231,7 +231,7 @@ The state callback at 0x80066ce0 (idle facing right):
 
 ## RGB Modulation & Damage Effects
 
-### Per-Frame RGB Processing (`PlayerTickCallback`)
+### Per-Frame RGB Processing (`Player_Tick`)
 
 ```c
 // Damage flash effect
@@ -277,7 +277,7 @@ if (entity[0x17D] != 0) {
 | 0xC000 | 75% | Medium scale |
 | 0x10000 | 100% | Normal size |
 
-### Scale Transition (`PlayerTickCallback`)
+### Scale Transition (`Player_Tick`)
 
 ```c
 // Interpolate toward target scale
@@ -296,19 +296,19 @@ When `g_pPlayerState[0x18] != 0`:
 - Bounding box reduced to (-5, -10, 10, 10)
 - Can access smaller passages
 
-## Halo Powerup (`CreateHaloEntity` @ 0x8006de98)
+## Halo Powerup (`Halo_ctor` @ 0x8006de98)
 
 Created when `g_pPlayerState[0x17] & 1`:
 
 ```c
-Entity* CreateHaloEntity(void* memory, Entity* player) {
+Entity* Halo_ctor(void* memory, Entity* player) {
     // 0x30 byte entity
-    InitEntityStruct(entity, 0x30);
+    Placed_ctor(entity, 0x30);
     entity[7] = player;  // Parent reference
     
-    // Create particle child (0x1E8 bytes) via Star_Init
+    // Create particle child (0x1E8 bytes) via Star_ctor
     Entity* particle = AllocateFromHeap(..., 0x1E8);
-    Star_Init(particle);
+    Star_ctor(particle);
     
     // Position above player head
     // z_order = 0x3E9 (1001)
@@ -318,14 +318,14 @@ Entity* CreateHaloEntity(void* memory, Entity* player) {
 
 The halo entity follows the player and creates a glowing particle effect above their head.
 
-## Yellow Bird Powerup (`CreateYellowBirdEntity` @ 0x8006e1d8)
+## Yellow Bird Powerup (`PlayerBird_ctor` @ 0x8006e1d8)
 
 Created when `g_pPlayerState[0x17] & 2`:
 
 ```c
-Entity* CreateYellowBirdEntity(void* memory, Entity* player) {
+Entity* PlayerBird_ctor(void* memory, Entity* player) {
     // 0x110 byte entity with sprite DAT_8009c3c4
-    InitEntityWithSprite(entity, &DAT_8009c3c4, 999, ...);
+    Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009c3c4, 999, ...);
     
     entity[0x44] = player;  // Parent reference
     
@@ -343,12 +343,12 @@ Entity* CreateYellowBirdEntity(void* memory, Entity* player) {
 
 The trail entity follows behind the player, offset based on facing direction.
 
-## Alternate Sprites (`InitPlayerSpriteAvailability` @ 0x80059a70)
+## Alternate Sprites (`Player_FindIdleSprites` @ 0x80059a70)
 
 The player can use alternate sprites if they exist in the level's sprite container:
 
 ```c
-void InitPlayerSpriteAvailability(Entity* entity) {
+void Player_FindIdleSprites(Entity* entity) {
     uint* sprite_table = &DAT_8009c3a8;  // 7 sprite IDs
     uint* available = entity + 0x180;
     int count = 0;
@@ -376,9 +376,9 @@ Triggered when `entity[0x1AF] != 0` and `(frameCount & 7) == 0`:
 ```c
 if (entity[0x1AF] && (g_pGameState[0x10C] & 7) == 0) {
     Entity* particle = AllocateFromHeap(..., size);
-    CreatePlayerParticleEntity(particle);  // Initialize particle
+    Afterimage_ctor(particle);  // Initialize particle
     World_AddTicking(g_pGameState, particle);
-    AddToXPositionList(g_pGameState, particle);
+    World_AddDrawing(g_pGameState, particle);
 }
 ```
 
@@ -388,18 +388,18 @@ Spawns particle every 8 frames when flag is set.
 
 | Address | Function | Purpose |
 |---------|----------|---------|
-| 0x800596a4 | CreatePlayerEntity | Create and initialize player |
-| 0x8005b414 | PlayerTickCallback | Per-frame player update |
-| 0x80059a70 | InitPlayerSpriteAvailability | Check alternate sprites |
-| 0x8006de98 | CreateHaloEntity | Create halo powerup entity |
-| 0x8006e1d8 | CreateYellowBirdEntity | Create yellow bird powerup entity |
-| 0x8001cb88 | EntityUpdateCallback | Generic entity update |
-| 0x8001d290 | TickEntityAnimation | Animation frame advancement |
-| 0x8001d4bc | AdvanceAnimationFrame | Next frame calculation |
-| 0x8001d748 | UpdateSpriteFrameData | Copy frame metadata to entity |
-| 0x8007bebc | GetFrameMetadata | Get frame render parameters |
+| 0x800596a4 | Player_ctor | Create and initialize player |
+| 0x8005b414 | Player_Tick | Per-frame player update |
+| 0x80059a70 | Player_FindIdleSprites | Check alternate sprites |
+| 0x8006de98 | Halo_ctor | Create halo powerup entity |
+| 0x8006e1d8 | PlayerBird_ctor | Create yellow bird powerup entity |
+| 0x8001cb88 | Entity_Update | Generic entity update |
+| 0x8001d290 | Entity_StepAnimation | Animation frame advancement |
+| 0x8001d4bc | Entity_NextFrame | Next frame calculation |
+| 0x8001d748 | Entity_LoadFrame | Copy frame metadata to entity |
+| 0x8007bebc | SpriteRef_StartUnpacking | Get frame render parameters |
 | 0x80010068 | DecodeRLESpriteCore | Decode sprite with flip support |
-| 0x800362a4 | CreatePlayerParticleEntity | Create player trailing particle |
+| 0x800362a4 | Afterimage_ctor | Create player trailing particle |
 
 ## State Callback Addresses
 
@@ -416,4 +416,4 @@ These are labeled `LAB_*` in Ghidra as they aren't recognized as function starts
 
 - [Sprites](../sprites.md) - Sprite format and RLE decoding
 - [Entities](../entities.md) - General entity system
-- [Game Loop](../game-loop.md) - CreatePlayerEntity dispatch
+- [Game Loop](../game-loop.md) - Player_ctor dispatch

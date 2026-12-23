@@ -14,11 +14,11 @@ The game uses a state machine to load levels with three phases: header, level, a
 
 ### Phase 1: Header Loading (Boot)
 
-**Function**: `GameState_LoadHeader` @ 0x800208b0 (VERIFIED)
+**Function**: `World_LoadHeader` @ 0x800208b0 (VERIFIED)
 
 ```c
 // From Ghidra decompilation
-void GameState_LoadHeader(int state) {
+void World_LoadHeader(int state) {
     // Initialize state structure
     g_pGameState = state;
     
@@ -31,7 +31,7 @@ void GameState_LoadHeader(int state) {
     CdBLB_ReadSectors(0, 2, headerBuffer);
     
     // Initialize LevelDataContext at GameState+0x84
-    InitLevelDataContext(state + 0x84, headerBuffer, &LAB_80020848);
+    LevelData_Init(state + 0x84, headerBuffer, &LAB_80020848);
     
     // Set sprite table globals
     SetSpriteTables(0, state + 0x84);
@@ -42,7 +42,7 @@ The header is read **once** and stays resident for the game session.
 
 ### Phase 2: Level Loading (On Selection)
 
-**Function**: `InitializeAndLoadLevel` @ 0x8007d1d0 (VERIFIED)
+**Function**: `GameState_LoadLevel` @ 0x8007d1d0 (VERIFIED)
 
 Loading sequence:
 1. Reset state buffers
@@ -50,22 +50,22 @@ Loading sequence:
 3. Display loading screen (`DisplayLoadingScreen`)
 4. Parse level data (`LevelData_LoadLevel`)
 5. Upload audio to SPU (`UploadAudioToSPU`)
-6. Load secondary container (`LoadAssetContainer`)
+6. Load secondary container (`LevelData_LoadStage`)
 7. Calculate buffer sizes
-8. Load tiles to VRAM (`LoadTileDataToVRAM`)
+8. Load tiles to VRAM (`World_LoadTiles`)
 9. Load tertiary container
-10. Initialize player spawn (`InitPlayerSpawnPosition`)
-11. Initialize layers (`InitLayersAndTileState`)
+10. Initialize player spawn (`World_LoadStart`)
+11. Initialize layers (`World_MakeLayers`)
 
 ### Phase 3: Asset Container Loading
 
-**Function**: `LoadAssetContainer` @ 0x8007b074 (VERIFIED)
+**Function**: `LevelData_LoadStage` @ 0x8007b074 (VERIFIED)
 
 Parses segment TOC (12-byte entries: {count, type, size, offset}) and populates LevelDataContext:
 
 ```c
 // From Ghidra decompilation (simplified)
-void LoadAssetContainer(int *pLevelDataCtx, int subBlockIndex, char containerType) {
+void LevelData_LoadStage(int *pLevelDataCtx, int subBlockIndex, char containerType) {
     // containerType: '\x01' = secondary, '\x00' = tertiary
     
     // Get current level from playback sequence
@@ -173,7 +173,7 @@ sectorCount = *(u16 *)(addr + 0x02);  // Actually at 0xECE
 ## Sector Read Callback Chain
 
 ```
-LoadAssetContainer / LevelData_LoadLevel
+LevelData_LoadStage / LevelData_LoadLevel
         └─► sector_read_callback(sectorOffset, sectorCount, buffer)
             │ (function pointer at ctx+0x64)
             └─► BLB_ReadSectorsWrapper @ 0x80020848 (thin wrapper)
@@ -198,37 +198,37 @@ MENU (headerOffset=0x0A)
 ```
 BLB File
   │
-  ├─► GameState_LoadHeader (0x800208B0)
-  │     └─► Read header → InitLevelDataContext
+  ├─► World_LoadHeader (0x800208B0)
+  │     └─► Read header → LevelData_Init
   │
-  └─► InitializeAndLoadLevel (0x8007D1D0)
+  └─► GameState_LoadLevel (0x8007D1D0)
         │
         ├─► LevelData_LoadLevel (0x8007A62C)
         │     └─► Primary segment → ctx+0x68 to +0x7C
         │
-        ├─► LoadAssetContainer [Secondary]
+        ├─► LevelData_LoadStage [Secondary]
         │     └─► Assets 100-401 → ctx[1]-ctx[9]
         │
-        ├─► LoadAssetContainer [Tertiary]
+        ├─► LevelData_LoadStage [Tertiary]
         │     └─► Assets 500-700 → ctx[11]-ctx[22]
         │
         ├─► UploadAudioToSPU (0x8007C088)
         │
-        ├─► LoadTileDataToVRAM (0x80025240)
+        ├─► World_LoadTiles (0x80025240)
         │
-        └─► InitLayersAndTileState (0x80024778)
+        └─► World_MakeLayers (0x80024778)
 ```
 
 ## Key Functions (VERIFIED)
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `GameState_LoadHeader` | 0x800208b0 | Load header at boot |
-| `InitializeAndLoadLevel` | 0x8007d1d0 | Full level load |
+| `World_LoadHeader` | 0x800208b0 | Load header at boot |
+| `GameState_LoadLevel` | 0x8007d1d0 | Full level load |
 | `LevelData_LoadLevel` | 0x8007a62c | Parse primary segment |
-| `LoadAssetContainer` | 0x8007b074 | Parse secondary/tertiary |
+| `LevelData_LoadStage` | 0x8007b074 | Parse secondary/tertiary |
 | `CdBLB_ReadSectors` | 0x80038ba0 | Low-level CD read |
-| `InitLevelDataContext` | 0x8007a1bc | Init context struct |
+| `LevelData_Init` | 0x8007a1bc | Init context struct |
 | `SetSpriteTables` | (called) | Set sprite globals |
 
 ## Related Documentation

@@ -5,53 +5,26 @@
  * ========================================================================== */
 typedef struct { char *host; unsigned int size; unsigned int psx; } PortAddrMapEntry;
 
-extern char Add1970Icons[] __attribute__((weak));
-extern char AddEntityToBothLists[] __attribute__((weak));
-extern char AddEntityToSortedRenderList[] __attribute__((weak));
-extern char AddGreenBullets[] __attribute__((weak));
-extern char AddLayerToRenderList_Medium[] __attribute__((weak));
-extern char AddLayerToRenderList_Small[] __attribute__((weak));
-extern char AddLayerToRenderList_Standard[] __attribute__((weak));
-extern char AddPhartHeads[] __attribute__((weak));
-extern char AddPhoenixHands[] __attribute__((weak));
-extern char AddPlayerLives[] __attribute__((weak));
-extern char AddPlayerOrbs[] __attribute__((weak));
-extern char AddPreInitEntitiesToList[] __attribute__((weak));
 extern char AddPrim[] __attribute__((weak));
 extern char AddPrims[] __attribute__((weak));
-extern char AddSuperWillies[] __attribute__((weak));
-extern char AddSwirlyQs[] __attribute__((weak));
-extern char AddToDepthBucket[] __attribute__((weak));
-extern char AddToEntityDefList[] __attribute__((weak));
-extern char AddToEntityList[] __attribute__((weak));
-extern char AddToUpdateQueue[] __attribute__((weak));
-extern char AddToXPositionList[] __attribute__((weak));
-extern char AddUniverseEnemas[] __attribute__((weak));
-extern char AdvanceAnimationFrame[] __attribute__((weak));
-extern char AdvanceLevelSequence[] __attribute__((weak));
-extern char AdvancePlaybackSequence[] __attribute__((weak));
-extern char AllocPrim20[] __attribute__((weak));
-extern char AllocPrim20_Pool3[] __attribute__((weak));
-extern char AllocPrim24[] __attribute__((weak));
-extern char AllocPrim28[] __attribute__((weak));
-extern char AllocPrim36[] __attribute__((weak));
-extern char AllocPrim40[] __attribute__((weak));
-extern char AllocPrim8[] __attribute__((weak));
-extern char AllocSpriteRenderContext[] __attribute__((weak));
-extern char AllocateCLUTSlot[] __attribute__((weak));
-extern char AllocateEntityPixelBuffer[] __attribute__((weak));
+extern char Afterimage_Flush[] __attribute__((weak));
+extern char Afterimage_Tick[] __attribute__((weak));
+extern char Afterimage_ctor[] __attribute__((weak));
+extern char Afterimage_dtor[] __attribute__((weak));
+extern char AimedShot_Move[] __attribute__((weak));
+extern char AimedShot_Tick[] __attribute__((weak));
+extern char AimedShot_ctor[] __attribute__((weak));
+extern char AimedShot_dtor[] __attribute__((weak));
 extern char AllocateFromHeap[] __attribute__((weak));
-extern char AllocateSpriteContext[] __attribute__((weak));
-extern char AllocateVRAMSlot[] __attribute__((weak));
-extern char AllocateVRAMSlotAligned[] __attribute__((weak));
-extern char AnimatedPalette_Shown[] __attribute__((weak));
-extern char ApplyAnimationPositionOffsets[] __attribute__((weak));
-extern char ApplyAudioSettings[] __attribute__((weak));
-extern char ApplyEntityPositionUpdate[] __attribute__((weak));
-extern char ApplyPendingSpriteState[] __attribute__((weak));
-extern char ArmFinnPointerTargetTimer[] __attribute__((weak));
-extern char ArmLargeEffectValue1E0[] __attribute__((weak));
-extern char AttachCursorToButton[] __attribute__((weak));
+extern char AnimatedPalette_ClutId[] __attribute__((weak));
+extern char AnimatedPalette_Cycle[] __attribute__((weak));
+extern char AnimatedPalette_SetColours[] __attribute__((weak));
+extern char AnimatedPalette_StartCycle[] __attribute__((weak));
+extern char AnimatedPalette_StartTint[] __attribute__((weak));
+extern char AnimatedPalette_Tint[] __attribute__((weak));
+extern char AnimatedPalette_Upload[] __attribute__((weak));
+extern char AnimatedPalette_ctor[] __attribute__((weak));
+extern char AnimatedPalette_dtor[] __attribute__((weak));
 extern char AverageZ3[] __attribute__((weak));
 extern char AverageZ4[] __attribute__((weak));
 extern char BIOS_96_remove[] __attribute__((weak));
@@ -74,38 +47,53 @@ extern char BIOS_OBJ_DAC[] __attribute__((weak));
 extern char BIOS_OBJ_DDC[] __attribute__((weak));
 extern char BIOS_OBJ_EC8[] __attribute__((weak));
 extern char BIOS_puts[] __attribute__((weak));
-extern char BLBEntityDestroyCallback_2758[] __attribute__((weak));
 extern char BLB_ReadSectorsWrapper[] __attribute__((weak));
 extern char BUILD_OBJ_B0[] __attribute__((weak));
-extern char BackgroundSparkleContactEventHandler[] __attribute__((weak));
-extern char BackgroundSparkleFadeTickCallback[] __attribute__((weak));
-extern char BadDogState_Bite[] __attribute__((weak));
-extern char BadDogState_Idle[] __attribute__((weak));
-extern char BadDogState_Shot1[] __attribute__((weak));
-extern char BadDogState_Shot2[] __attribute__((weak));
-extern char BadDogState_Shot3[] __attribute__((weak));
-extern char BadDog_Init[] __attribute__((weak));
-extern char BeamEffectDespawnEvent[] __attribute__((weak));
-extern char BeamEffectRenderCallback[] __attribute__((weak));
-extern char BeamEffectTickWithRotation[] __attribute__((weak));
+extern char BadDog_Bite[] __attribute__((weak));
+extern char BadDog_Chase[] __attribute__((weak));
+extern char BadDog_Idle[] __attribute__((weak));
+extern char BadDog_ShotA[] __attribute__((weak));
+extern char BadDog_ShotB[] __attribute__((weak));
+extern char BadDog_ShotC[] __attribute__((weak));
+extern char BadDog_Tick[] __attribute__((weak));
+extern char BadDog_ctor[] __attribute__((weak));
+extern char BadDog_dtor[] __attribute__((weak));
+extern char Beam_Draw[] __attribute__((weak));
+extern char Beam_SetAngle[] __attribute__((weak));
+extern char Beam_ctor[] __attribute__((weak));
+extern char BigGrid_Draw[] __attribute__((weak));
+extern char BigGrid_Fill[] __attribute__((weak));
+extern char BigGrid_Queue[] __attribute__((weak));
+extern char BigGrid_ScrollX[] __attribute__((weak));
+extern char BigGrid_ScrollY[] __attribute__((weak));
+extern char BigGrid_ctor[] __attribute__((weak));
+extern char BigGrid_dtor[] __attribute__((weak));
 extern char BigLayer_Grid[] __attribute__((weak));
+extern char BigLayer_Scroll[] __attribute__((weak));
 extern char BigLayer_SetFromBottom[] __attribute__((weak));
 extern char BigLayer_SetFromRight[] __attribute__((weak));
 extern char BigLayer_SetScrollX[] __attribute__((weak));
 extern char BigLayer_SetScrollY[] __attribute__((weak));
 extern char BigLayer_SetSpeedX[] __attribute__((weak));
 extern char BigLayer_SetSpeedY[] __attribute__((weak));
-extern char BossCollision_SpawnDebrisAndLayers[] __attribute__((weak));
-extern char BossHPBarTickCallback[] __attribute__((weak));
-extern char BossRandomAttackChoice[] __attribute__((weak));
-extern char BounceClay_DestroyingState[] __attribute__((weak));
-extern char BounceClay_HiddenState[] __attribute__((weak));
-extern char BounceClay_IdleState[] __attribute__((weak));
-extern char BroadcastBoxCollision[] __attribute__((weak));
-extern char BroadcastPointCollision[] __attribute__((weak));
+extern char BigLayer_ctor[] __attribute__((weak));
+extern char BigLayer_dtor[] __attribute__((weak));
+extern char BossBar_Tick[] __attribute__((weak));
+extern char BossBar_ctor[] __attribute__((weak));
+extern char BossBar_dtor[] __attribute__((weak));
+extern char Bubble_Burst[] __attribute__((weak));
 extern char Bubble_DropFarAway[] __attribute__((weak));
-extern char Bubble_Init[] __attribute__((weak));
-extern char BuildPasswordFromPlayerState[] __attribute__((weak));
+extern char Bubble_Follow[] __attribute__((weak));
+extern char Bubble_Grow[] __attribute__((weak));
+extern char Bubble_HiddenTick[] __attribute__((weak));
+extern char Bubble_Hide[] __attribute__((weak));
+extern char Bubble_Idle[] __attribute__((weak));
+extern char Bubble_OnBurstEvent[] __attribute__((weak));
+extern char Bubble_OnEvent[] __attribute__((weak));
+extern char Bubble_OnGrowEvent[] __attribute__((weak));
+extern char Bubble_Tick[] __attribute__((weak));
+extern char Bubble_ctor[] __attribute__((weak));
+extern char Bubble_dtor[] __attribute__((weak));
 extern char CDREAD2_OBJ_50[] __attribute__((weak));
 extern char CDREADE_OBJ_168[] __attribute__((weak));
 extern char CDREADE_OBJ_24C[] __attribute__((weak));
@@ -129,8 +117,6 @@ extern char CD_searchdir[] __attribute__((weak));
 extern char CD_set_test_parmnum[] __attribute__((weak));
 extern char CD_sync[] __attribute__((weak));
 extern char CD_vol[] __attribute__((weak));
-extern char CLUTColorLerpTickCallback[] __attribute__((weak));
-extern char CLUTPaletteCycleTickCallback[] __attribute__((weak));
 extern char COR_01_OBJ_AC[] __attribute__((weak));
 extern char COR_02_OBJ_78[] __attribute__((weak));
 extern char COR_02_OBJ_B4[] __attribute__((weak));
@@ -152,14 +138,7 @@ extern char C_011_OBJ_900[] __attribute__((weak));
 extern char C_011_OBJ_960[] __attribute__((weak));
 extern char C_011_OBJ_A30[] __attribute__((weak));
 extern char C_011_OBJ_A90[] __attribute__((weak));
-extern char CalcEntityYFromTileCollision[] __attribute__((weak));
-extern char CalcEntityYFromTileHeight[] __attribute__((weak));
-extern char CalculateEntityRenderBounds[] __attribute__((weak));
-extern char CalculateEntityScreenBounds[] __attribute__((weak));
-extern char CalculateParallaxXOffset[] __attribute__((weak));
 extern char CalculatePathDistance[] __attribute__((weak));
-extern char CalculateStereoVolume[] __attribute__((weak));
-extern char CalculateVRAMCoordinates[] __attribute__((weak));
 extern char CalculateVectorMagnitude[] __attribute__((weak));
 extern char Callback_8009c270[] __attribute__((weak));
 extern char Callback_8009c2a8[] __attribute__((weak));
@@ -205,108 +184,37 @@ extern char CdSyncCallback[] __attribute__((weak));
 extern char Cd_Unused[] __attribute__((weak));
 extern char ChangeClearPAD[] __attribute__((weak));
 extern char ChangeClearRCnt[] __attribute__((weak));
-extern char ChangeRenderZOrder[] __attribute__((weak));
-extern char CheckBoxCollision[] __attribute__((weak));
-extern char CheckBoxOverlap[] __attribute__((weak));
 extern char CheckCallback[] __attribute__((weak));
-extern char CheckCheatCodeInput[] __attribute__((weak));
-extern char CheckChildEntityOffscreenDespawn[] __attribute__((weak));
-extern char CheckCollisionAbove40[] __attribute__((weak));
-extern char CheckCollisionAbove41[] __attribute__((weak));
-extern char CheckCollisionBelow1[] __attribute__((weak));
-extern char CheckEntityBehindCamera[] __attribute__((weak));
-extern char CheckEntityBoxCollision[] __attribute__((weak));
-extern char CheckEntityNearTileY[] __attribute__((weak));
-extern char CheckEntityPointCollisionWithOffsets[] __attribute__((weak));
-extern char CheckPlayerHitByEnemy[] __attribute__((weak));
-extern char CheckPointCollisionAndNotify[] __attribute__((weak));
-extern char CheckPointInBox[] __attribute__((weak));
-extern char CheckTileCollisionOverride[] __attribute__((weak));
-extern char CheckTriggerZoneCollision[] __attribute__((weak));
-extern char CheckVRAMSlotPixelColor[] __attribute__((weak));
-extern char CheckWallCollision[] __attribute__((weak));
-extern char CheckpointFlagState_CheckAgain[] __attribute__((weak));
-extern char CheckpointFlagState_CheckFirst[] __attribute__((weak));
-extern char CheckpointFlagState_Checked[] __attribute__((weak));
-extern char CheckpointFlagState_Unchecked[] __attribute__((weak));
+extern char CheckpointFlag_CheckAgain[] __attribute__((weak));
+extern char CheckpointFlag_CheckFirst[] __attribute__((weak));
+extern char CheckpointFlag_Checked[] __attribute__((weak));
 extern char CheckpointFlag_Tick[] __attribute__((weak));
-extern char CircularPlatformEventHandler[] __attribute__((weak));
-extern char CircularPlatformUpdatePath[] __attribute__((weak));
-extern char CircularPlatformUpdateWithMirror[] __attribute__((weak));
-extern char ClayPickup_Init[] __attribute__((weak));
-extern char ClayballResetState[] __attribute__((weak));
-extern char ClayballSpawnOnSignalHandler[] __attribute__((weak));
-extern char ClayballState_DestroyWithDebris[] __attribute__((weak));
-extern char ClayballState_HideIndicatorAndWait[] __attribute__((weak));
-extern char ClayballSwitchEventHandler[] __attribute__((weak));
-extern char CleanupDeadEntities[] __attribute__((weak));
-extern char ClearAllLayerRenderSlots[] __attribute__((weak));
+extern char CheckpointFlag_Unchecked[] __attribute__((weak));
+extern char CheckpointFlag_ctor[] __attribute__((weak));
+extern char CheckpointFlag_dtor[] __attribute__((weak));
+extern char ClayPickup_Tick[] __attribute__((weak));
+extern char ClayPickup_ctor[] __attribute__((weak));
+extern char ClayPickup_dtor[] __attribute__((weak));
 extern char ClearAllLayerRenderSlots_CrtInit[] __attribute__((weak));
-extern char ClearAlternateEntitySpawnFlags[] __attribute__((weak));
-extern char ClearContextOffsets68to7C[] __attribute__((weak));
-extern char ClearEntitiesAndFadeToBlack[] __attribute__((weak));
-extern char ClearEntityDefList[] __attribute__((weak));
-extern char ClearEntityPoolArray[] __attribute__((weak));
-extern char ClearEntityStateFlag[] __attribute__((weak));
-extern char ClearHeapBlocks[] __attribute__((weak));
 extern char ClearImage[] __attribute__((weak));
 extern char ClearImage2[] __attribute__((weak));
-extern char ClearLevelDataContext[] __attribute__((weak));
 extern char ClearOTag[] __attribute__((weak));
 extern char ClearOTagR[] __attribute__((weak));
-extern char ClearOrderingTables[] __attribute__((weak));
-extern char ClearSpriteContext[] __attribute__((weak));
-extern char ClearSpriteContextWrapper[] __attribute__((weak));
-extern char ClearSwirlyQCount[] __attribute__((weak));
-extern char ClearTickList[] __attribute__((weak));
 extern char ClockPlatform_Grow[] __attribute__((weak));
 extern char ClockPlatform_GrowTick[] __attribute__((weak));
 extern char ClockPlatform_HiddenTick[] __attribute__((weak));
 extern char ClockPlatform_Idle[] __attribute__((weak));
 extern char ClockPlatform_OnEvent[] __attribute__((weak));
+extern char ClockPlatform_PlaceHand[] __attribute__((weak));
+extern char ClockPlatform_Shatter[] __attribute__((weak));
+extern char ClockPlatform_Start[] __attribute__((weak));
 extern char ClockPlatform_Tick[] __attribute__((weak));
+extern char ClockPlatform_ctor[] __attribute__((weak));
+extern char ClockPlatform_dtor[] __attribute__((weak));
 extern char CloseEvent[] __attribute__((weak));
-extern char Collectible1970IconTickCallback[] __attribute__((weak));
-extern char CollectibleClaySingleTickCallback[] __attribute__((weak));
-extern char CollectibleExtraLifeTickCallback[] __attribute__((weak));
-extern char CollectibleGreenBulletsTickCallback[] __attribute__((weak));
-extern char CollectibleGrowTickCallback[] __attribute__((weak));
-extern char CollectibleHamsterTickCallback[] __attribute__((weak));
-extern char CollectiblePhartHeadTickCallback[] __attribute__((weak));
-extern char CollectiblePhoenixHandTickCallback[] __attribute__((weak));
-extern char CollectibleScaledTickCallback[] __attribute__((weak));
-extern char CollectibleShrinkTickCallback[] __attribute__((weak));
-extern char CollectibleSuperWillieTickCallback[] __attribute__((weak));
-extern char CollectibleSwirlyQTickCallback[] __attribute__((weak));
-extern char CollectibleTickWithSoundPanning[] __attribute__((weak));
-extern char CollectibleUniverseEnemaTickCallback[] __attribute__((weak));
-extern char CollectibleYellowBirdTickCallback[] __attribute__((weak));
-extern char CollisionCheckWrapper[] __attribute__((weak));
-extern char ConditionalCollectibleTick[] __attribute__((weak));
-extern char ConditionalDelete[] __attribute__((weak));
 extern char ConditionalFreeMemory[] __attribute__((weak));
 extern char ConstructStaticGameState[] __attribute__((weak));
-extern char CopyEntityRenderBounds[] __attribute__((weak));
-extern char CopyTextureData[] __attribute__((weak));
-extern char CopyTilePixelData[] __attribute__((weak));
-extern char CopyTilemapLayerIndex[] __attribute__((weak));
 extern char Cosine[] __attribute__((weak));
-extern char CountdownTimerTickCallback[] __attribute__((weak));
-extern char CreateCameraEntity[] __attribute__((weak));
-extern char CreateCollectibleAtPosition[] __attribute__((weak));
-extern char CreateEntityRenderContext[] __attribute__((weak));
-extern char CreateFadeOverlayEntity[] __attribute__((weak));
-extern char CreateFinnPlayerEntity[] __attribute__((weak));
-extern char CreateGlidePlayerEntity[] __attribute__((weak));
-extern char CreateHaloEntity[] __attribute__((weak));
-extern char CreateMenuEntities[] __attribute__((weak));
-extern char CreateMultiFrameRenderContext[] __attribute__((weak));
-extern char CreatePlayerEntity[] __attribute__((weak));
-extern char CreatePlayerParticleEntity[] __attribute__((weak));
-extern char CreateResultsScreenEntity[] __attribute__((weak));
-extern char CreateRunnPlayerEntity[] __attribute__((weak));
-extern char CreateSoarPlayerEntity[] __attribute__((weak));
-extern char CreateYellowBirdEntity[] __attribute__((weak));
 extern char DMACallback[] __attribute__((weak));
 extern char D_80010344[] __attribute__((weak));
 extern char D_80010364[] __attribute__((weak));
@@ -542,11 +450,18 @@ extern char D_800AE3D0[] __attribute__((weak));
 extern char D_800AE3D8[] __attribute__((weak));
 extern char D_800AE3DC[] __attribute__((weak));
 extern char D_801FC400[] __attribute__((weak));
-extern char DeathSmoke_Init[] __attribute__((weak));
+extern char DartShot_Move[] __attribute__((weak));
+extern char DartShot_Tick[] __attribute__((weak));
+extern char DartShot_ctor[] __attribute__((weak));
+extern char DartShot_dtor[] __attribute__((weak));
 extern char DeathSmoke_OnEvent[] __attribute__((weak));
 extern char DeathSmoke_Tick[] __attribute__((weak));
-extern char DebrisParticlePhysicsTick[] __attribute__((weak));
-extern char DebrisParticleTickCallback[] __attribute__((weak));
+extern char DeathSmoke_ctor[] __attribute__((weak));
+extern char DeathSmoke_dtor[] __attribute__((weak));
+extern char Debris_Move[] __attribute__((weak));
+extern char Debris_Tick[] __attribute__((weak));
+extern char Debris_ctor[] __attribute__((weak));
+extern char Debris_dtor[] __attribute__((weak));
 extern char DecDCTBufSize[] __attribute__((weak));
 extern char DecDCTGetEnv[] __attribute__((weak));
 extern char DecDCTPutEnv[] __attribute__((weak));
@@ -561,68 +476,16 @@ extern char DecDCTvlc2[] __attribute__((weak));
 extern char DecDCTvlcBuild[] __attribute__((weak));
 extern char DecDCTvlcSize2[] __attribute__((weak));
 extern char DecodeNextMovieFrame[] __attribute__((weak));
-extern char DecodePassword[] __attribute__((weak));
-extern char DecodeRLESpriteChecked[] __attribute__((weak));
 extern char DecodeRLESpriteCore[] __attribute__((weak));
 extern char DecodeStaticFrame[] __attribute__((weak));
-extern char DecorEntityCollisionHandler[] __attribute__((weak));
-extern char DecorEntityCollisionHandlerExt[] __attribute__((weak));
-extern char DecorEntityDestroyWithParticles[] __attribute__((weak));
-extern char DecorEntityTickWithCollision[] __attribute__((weak));
-extern char DecorEntityTickWithOffscreenCheck[] __attribute__((weak));
-extern char DecorHandleCallback[] __attribute__((weak));
-extern char DecorPlaySoundAndAnimate[] __attribute__((weak));
-extern char DecorSetRandomTimer[] __attribute__((weak));
-extern char DecorStartWithRandomTimer[] __attribute__((weak));
-extern char DecrementPlayerLives[] __attribute__((weak));
-extern char DeferredEntityRemoval[] __attribute__((weak));
+extern char Decoration_Tick[] __attribute__((weak));
+extern char Decoration_ctor[] __attribute__((weak));
+extern char Decoration_dtor[] __attribute__((weak));
 extern char DeliverEvent[] __attribute__((weak));
-extern char DemoCountdownCallback[] __attribute__((weak));
-extern char Destroy1970IconCollectible[] __attribute__((weak));
-extern char DestroyBoxClay[] __attribute__((weak));
-extern char DestroyCheckpointFlag[] __attribute__((weak));
-extern char DestroyClayPickup[] __attribute__((weak));
-extern char DestroyCompoundEntity[] __attribute__((weak));
-extern char DestroyEntity[] __attribute__((weak));
-extern char DestroyEntityAndFreeMemory[] __attribute__((weak));
-extern char DestroyEntityAndFreeResources[] __attribute__((weak));
-extern char DestroyEntityWithChildRemoval[] __attribute__((weak));
-extern char DestroyEntityWithData[] __attribute__((weak));
-extern char DestroyEntityWithFlags[] __attribute__((weak));
-extern char DestroyEntityWithSoundAndChild[] __attribute__((weak));
-extern char DestroyExtraLifeCollectible[] __attribute__((weak));
-extern char DestroyGreenBulletsCollectible[] __attribute__((weak));
-extern char DestroyGridDistortionEffect[] __attribute__((weak));
-extern char DestroyGrowCollectible[] __attribute__((weak));
-extern char DestroyHaloPickup[] __attribute__((weak));
-extern char DestroyHamsterCollectible[] __attribute__((weak));
-extern char DestroyInteractiveDecor[] __attribute__((weak));
-extern char DestroyLayerRendererObject[] __attribute__((weak));
-extern char DestroyOscillatingScaleEntity[] __attribute__((weak));
-extern char DestroyPathFollowEntity[] __attribute__((weak));
-extern char DestroyPhartHeadCollectible[] __attribute__((weak));
-extern char DestroyPhoenixHandCollectible[] __attribute__((weak));
-extern char DestroyPickup[] __attribute__((weak));
-extern char DestroyPickupEntityBase[] __attribute__((weak));
-extern char DestroyRippleExpandEffect[] __attribute__((weak));
-extern char DestroyShrapnel[] __attribute__((weak));
-extern char DestroyShrinkCollectible[] __attribute__((weak));
-extern char DestroySoundEmitterEntity[] __attribute__((weak));
-extern char DestroySoundEntity[] __attribute__((weak));
-extern char DestroySoundEntityWithVoice[] __attribute__((weak));
-extern char DestroySpotlightBeamEffect[] __attribute__((weak));
 extern char DestroyStaticGameState[] __attribute__((weak));
-extern char DestroySuperWillieCollectible[] __attribute__((weak));
-extern char DestroySwirlyQCollectible[] __attribute__((weak));
-extern char DestroyTimedFadeEntity[] __attribute__((weak));
-extern char DestroyUniverseEnemaCollectible[] __attribute__((weak));
-extern char DestroyVRAMSlotEntity[] __attribute__((weak));
-extern char DestroyYellowBirdCollectible[] __attribute__((weak));
 extern char DisableEvent[] __attribute__((weak));
 extern char DisablePAD[] __attribute__((weak));
-extern char DispatchEventToCollidingEntity[] __attribute__((weak));
 extern char DisplayLoadingScreen[] __attribute__((weak));
-extern char DisplayTransitionSprite[] __attribute__((weak));
 extern char DpqColor3[] __attribute__((weak));
 extern char DpqColorLight[] __attribute__((weak));
 extern char DrawOTag[] __attribute__((weak));
@@ -630,7 +493,11 @@ extern char DrawOTagEnv[] __attribute__((weak));
 extern char DrawPrim[] __attribute__((weak));
 extern char DrawSync[] __attribute__((weak));
 extern char DrawSyncCallback[] __attribute__((weak));
-extern char DriftSource_Init[] __attribute__((weak));
+extern char Drawable_Draw[] __attribute__((weak));
+extern char Drawable_ctor[] __attribute__((weak));
+extern char DriftSource_Tick[] __attribute__((weak));
+extern char DriftSource_ctor[] __attribute__((weak));
+extern char DriftSource_dtor[] __attribute__((weak));
 extern char DsDataCallback[] __attribute__((weak));
 extern char DsReadyCallback[] __attribute__((weak));
 extern char DsSyncCallback[] __attribute__((weak));
@@ -642,308 +509,191 @@ extern char EVENT_OBJ_84[] __attribute__((weak));
 extern char EXT_OBJ_234[] __attribute__((weak));
 extern char EXT_OBJ_A8[] __attribute__((weak));
 extern char EXT_OBJ_AC[] __attribute__((weak));
-extern char EatMonkeyState_Idle[] __attribute__((weak));
-extern char EatMonkeyState_IdleEat[] __attribute__((weak));
-extern char EatMonkeyState_PickIdle[] __attribute__((weak));
-extern char EatMonkeyState_Run[] __attribute__((weak));
+extern char EatMonkey_Eat[] __attribute__((weak));
 extern char EatMonkey_EatTick[] __attribute__((weak));
+extern char EatMonkey_Idle[] __attribute__((weak));
 extern char EatMonkey_OnEatEvent[] __attribute__((weak));
 extern char EatMonkey_OnRunEvent[] __attribute__((weak));
+extern char EatMonkey_Pick[] __attribute__((weak));
+extern char EatMonkey_Run[] __attribute__((weak));
 extern char EatMonkey_Turn[] __attribute__((weak));
 extern char EatMonkey_WaitTick[] __attribute__((weak));
-extern char ElectroBeam_Init[] __attribute__((weak));
+extern char EatMonkey_ctor[] __attribute__((weak));
+extern char EatMonkey_dtor[] __attribute__((weak));
 extern char ElectroBeam_OnEvent[] __attribute__((weak));
-extern char EnableDemoPlaybackMode[] __attribute__((weak));
-extern char EnableDemoRecordingMode[] __attribute__((weak));
+extern char ElectroBeam_Tick[] __attribute__((weak));
+extern char ElectroBeam_ctor[] __attribute__((weak));
+extern char ElectroBeam_dtor[] __attribute__((weak));
 extern char EnableEvent[] __attribute__((weak));
 extern char EnablePAD[] __attribute__((weak));
-extern char EndingEntityDestroyCallback[] __attribute__((weak));
-extern char EndingEntityDestroyCallback_20CC[] __attribute__((weak));
-extern char EndingNoopCallback_80079dec[] __attribute__((weak));
-extern char EndingNoopCallback_80079f90[] __attribute__((weak));
-extern char EndingNoopCallback_80079f98[] __attribute__((weak));
-extern char EndingNoopCallback_80079fa0[] __attribute__((weak));
-extern char EndingNoopCallback_80079fa8[] __attribute__((weak));
-extern char EndingNoopCallback_8007a0dc[] __attribute__((weak));
-extern char EndingNoopCallback_8007a0e4[] __attribute__((weak));
-extern char EndingTickCallback[] __attribute__((weak));
-extern char EnemaFade_Init[] __attribute__((weak));
-extern char EnemaTrail_Init[] __attribute__((weak));
-extern char EnemyDestroyCallback_0x80011228[] __attribute__((weak));
-extern char EnemyPathFollowWithFacingFlip[] __attribute__((weak));
-extern char EnemySpawnerTickCallback[] __attribute__((weak));
-extern char EnemySpawner_Init[] __attribute__((weak));
-extern char EnemyTickWithCollisionAndOffscreen[] __attribute__((weak));
-extern char EnemyUpdateWithCollisionAndDeath[] __attribute__((weak));
+extern char EnemaFade_Flush[] __attribute__((weak));
+extern char EnemaFade_OnEvent[] __attribute__((weak));
+extern char EnemaFade_Tick[] __attribute__((weak));
+extern char EnemaFade_ctor[] __attribute__((weak));
+extern char EnemaFade_dtor[] __attribute__((weak));
+extern char EnemaShock_OnEvent[] __attribute__((weak));
+extern char EnemaShock_Tick[] __attribute__((weak));
+extern char EnemaShock_ctor[] __attribute__((weak));
+extern char EnemaShock_dtor[] __attribute__((weak));
+extern char EnemaTrail_Flush[] __attribute__((weak));
+extern char EnemaTrail_Place[] __attribute__((weak));
+extern char EnemaTrail_Tick[] __attribute__((weak));
+extern char EnemaTrail_ctor[] __attribute__((weak));
+extern char EnemaTrail_dtor[] __attribute__((weak));
+extern char EnemySpawner_Tick[] __attribute__((weak));
+extern char EnemySpawner_ctor[] __attribute__((weak));
+extern char EnemySpawner_dtor[] __attribute__((weak));
 extern char Enemy_DropFarAway[] __attribute__((weak));
 extern char Enemy_Explode[] __attribute__((weak));
 extern char Enemy_FinnTick[] __attribute__((weak));
-extern char Enemy_Init[] __attribute__((weak));
+extern char Enemy_LeftBehind[] __attribute__((weak));
 extern char Enemy_OnEndEvent[] __attribute__((weak));
 extern char Enemy_OnEvent[] __attribute__((weak));
 extern char Enemy_Setup[] __attribute__((weak));
 extern char Enemy_TakeZoneColour[] __attribute__((weak));
 extern char Enemy_ThrowPart[] __attribute__((weak));
 extern char Enemy_Tick[] __attribute__((weak));
+extern char Enemy_TimerTick[] __attribute__((weak));
+extern char Enemy_ctor_SpawnDef_u32[] __attribute__((weak));
+extern char Enemy_ctor_SpawnDef_u32s[] __attribute__((weak));
+extern char Enemy_ctor_u32_s16_s16[] __attribute__((weak));
+extern char Enemy_ctor_u32s_s16_s16[] __attribute__((weak));
+extern char Enemy_dtor_Bosses[] __attribute__((weak));
+extern char Enemy_dtor_Enemies[] __attribute__((weak));
+extern char Enemy_dtor_Platforms[] __attribute__((weak));
+extern char Enemy_dtor_Shots[] __attribute__((weak));
 extern char EnterCriticalSection[] __attribute__((weak));
 extern char EntityBase_Flush_Bosses[] __attribute__((weak));
 extern char EntityBase_Flush_Clayball[] __attribute__((weak));
+extern char EntityBase_Flush_Effects[] __attribute__((weak));
+extern char EntityBase_Flush_Enemies[] __attribute__((weak));
+extern char EntityBase_Flush_Entity[] __attribute__((weak));
+extern char EntityBase_Flush_Finn[] __attribute__((weak));
+extern char EntityBase_Flush_Gamestate[] __attribute__((weak));
+extern char EntityBase_Flush_Glide[] __attribute__((weak));
 extern char EntityBase_Flush_Hud[] __attribute__((weak));
 extern char EntityBase_Flush_Main[] __attribute__((weak));
+extern char EntityBase_Flush_Menu[] __attribute__((weak));
+extern char EntityBase_Flush_Objects[] __attribute__((weak));
 extern char EntityBase_Flush_Pickups[] __attribute__((weak));
+extern char EntityBase_Flush_Platforms[] __attribute__((weak));
+extern char EntityBase_Flush_Player[] __attribute__((weak));
+extern char EntityBase_Flush_Runn[] __attribute__((weak));
+extern char EntityBase_Flush_Shots[] __attribute__((weak));
+extern char EntityBase_Flush_Soar[] __attribute__((weak));
+extern char EntityBase_Flush_World[] __attribute__((weak));
 extern char EntityBase_Place_Bosses[] __attribute__((weak));
 extern char EntityBase_Place_Clayball[] __attribute__((weak));
+extern char EntityBase_Place_Effects[] __attribute__((weak));
+extern char EntityBase_Place_Enemies[] __attribute__((weak));
+extern char EntityBase_Place_Entity[] __attribute__((weak));
+extern char EntityBase_Place_Finn[] __attribute__((weak));
+extern char EntityBase_Place_Gamestate[] __attribute__((weak));
+extern char EntityBase_Place_Glide[] __attribute__((weak));
 extern char EntityBase_Place_Hud[] __attribute__((weak));
 extern char EntityBase_Place_Main[] __attribute__((weak));
+extern char EntityBase_Place_Menu[] __attribute__((weak));
+extern char EntityBase_Place_Objects[] __attribute__((weak));
 extern char EntityBase_Place_Pickups[] __attribute__((weak));
-extern char EntityBroadcastBoxCollision[] __attribute__((weak));
-extern char EntityBroadcastPointCollision[] __attribute__((weak));
-extern char EntityCheckTriggerZone[] __attribute__((weak));
-extern char EntityCollisionHandler_SpecialTrigger[] __attribute__((weak));
-extern char EntityCollisionStateChange[] __attribute__((weak));
-extern char EntityCollision_EnemyHitWithCallback[] __attribute__((weak));
-extern char EntityCollision_FlagAndDispatch[] __attribute__((weak));
-extern char EntityCollision_HUDItemActivate[] __attribute__((weak));
-extern char EntityCollision_ProcessQueueOnly[] __attribute__((weak));
-extern char EntityCollision_SpawnSwitchBlock[] __attribute__((weak));
-extern char EntityConditionalActivateTick[] __attribute__((weak));
-extern char EntityDespawnIfFlagSet[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010A48[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010B28[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010BA8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010BA8_80038510[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010BA8_80038904[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010BC8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010C64[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_800410bc[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_80041120[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_800411cc[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_80041230[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_80041294[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_800412f8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_8004135c[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010DE4_800413c0[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010E04[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80010E04_80041434[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011068[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011088[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800110A8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800110E8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011108[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011128[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011148[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011168[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011188[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800111C8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800111C8_80045e80[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011228[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011248[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800113C8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800113E8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011408[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011428[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011488[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800114A8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800114C8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800114E8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011508[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011548[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011568[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011588[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800115C8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800115E8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800115E8_800556b8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt80011608[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800116E8[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800116E8_800594a0[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800116E8_80059504[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800116E8_80059568[] __attribute__((weak));
-extern char EntityDestroyCallback_Vt800116E8_800595cc[] __attribute__((weak));
-extern char EntityDestroyResourceType4[] __attribute__((weak));
-extern char EntityDestroyWithFreeCallback1[] __attribute__((weak));
-extern char EntityDestroyWithFreeCallback2[] __attribute__((weak));
-extern char EntityDestroyWithFreeCallback3[] __attribute__((weak));
-extern char EntityDestroyWithFreeCallback4[] __attribute__((weak));
-extern char EntityDestroy_SmallClayballHelper[] __attribute__((weak));
-extern char EntityDestructCallback[] __attribute__((weak));
-extern char EntityDestructor_DestroyAllChildEntities[] __attribute__((weak));
-extern char EntityDestructor_FreeMultiAlloc[] __attribute__((weak));
-extern char EntityDestructor_FreeResourceAt24[] __attribute__((weak));
-extern char EntityDestructor_FreeResourceType2[] __attribute__((weak));
-extern char EntityDestructor_FreeResourceType3[] __attribute__((weak));
-extern char EntityDestructor_FreeWithChildRef[] __attribute__((weak));
-extern char EntityDestructor_RemoveFromRenderList[] __attribute__((weak));
-extern char EntityDestructor_Simple[] __attribute__((weak));
-extern char EntityDestructor_Simple13[] __attribute__((weak));
-extern char EntityDestructor_Simple2[] __attribute__((weak));
-extern char EntityDestructor_Type0[] __attribute__((weak));
-extern char EntityDestructor_Type1[] __attribute__((weak));
-extern char EntityDestructor_Type2[] __attribute__((weak));
-extern char EntityDestructor_Type3[] __attribute__((weak));
-extern char EntityDestructor_Type4[] __attribute__((weak));
-extern char EntityDestructor_Type5[] __attribute__((weak));
-extern char EntityDestructor_Type6_Simple[] __attribute__((weak));
-extern char EntityDestructor_WithChildEntityCleanup[] __attribute__((weak));
-extern char EntityDestructor_WithSPUStopAndFree[] __attribute__((weak));
-extern char EntityDestructor_WithSPUVoiceStop[] __attribute__((weak));
-extern char EntityDestructor_WithSPUVoiceStopAndClear[] __attribute__((weak));
-extern char EntityDestructor_WithSPUVoiceStopAt10c[] __attribute__((weak));
-extern char EntityDestructor_WithTextureAndMemory[] __attribute__((weak));
-extern char EntityDestructor_WithVRAMSlotFree[] __attribute__((weak));
-extern char EntityEnterAnimatedIdleState[] __attribute__((weak));
-extern char EntityEventPassthrough_Event2[] __attribute__((weak));
-extern char EntityEventTimerCountdownWithGameState[] __attribute__((weak));
-extern char EntityEvent_ClearTargetOnDestroy[] __attribute__((weak));
-extern char EntityFadeInTickCallback[] __attribute__((weak));
-extern char EntityFadeOutTickCallback[] __attribute__((weak));
-extern char EntityFallingGravityWithCollision[] __attribute__((weak));
-extern char EntityFollowPathTick[] __attribute__((weak));
-extern char EntityFollowPathWithWrapping[] __attribute__((weak));
-extern char EntityGroundSnapMovementCallback[] __attribute__((weak));
-extern char EntityGroundSnapWithAnimation[] __attribute__((weak));
-extern char EntityHideAndDisable[] __attribute__((weak));
-extern char EntityHideWithTimer[] __attribute__((weak));
-extern char EntityIncrementWorldX[] __attribute__((weak));
-extern char EntityMoveHorizontalByFacing[] __attribute__((weak));
-extern char EntityOffscreenParentCleanupTick[] __attribute__((weak));
-extern char EntityPathFollowerWithTriggerZone[] __attribute__((weak));
-extern char EntityPathMovementUpdate[] __attribute__((weak));
-extern char EntityProcessCallbackQueue[] __attribute__((weak));
-extern char EntityRenderCallbackUpdateScreenPos[] __attribute__((weak));
-extern char EntityRenderWithScaledPosition[] __attribute__((weak));
-extern char EntitySetState[] __attribute__((weak));
-extern char EntitySimpleEventPassthrough[] __attribute__((weak));
-extern char EntitySimpleEventPassthrough_V2[] __attribute__((weak));
-extern char EntityStopSound[] __attribute__((weak));
-extern char EntityTickCollisionNotify[] __attribute__((weak));
-extern char EntityTickLoopWithCamera[] __attribute__((weak));
-extern char EntityTickWithAutoDestroy[] __attribute__((weak));
-extern char EntityTickWithReadyCheck[] __attribute__((weak));
-extern char EntityTickWithShortTimer[] __attribute__((weak));
-extern char EntityTickWithSpawnBoundsCheck[] __attribute__((weak));
-extern char EntityTickWithTimer[] __attribute__((weak));
-extern char EntityTick_AnimationFrameAdvance[] __attribute__((weak));
-extern char EntityTick_CollisionWithCleanup[] __attribute__((weak));
-extern char EntityTick_CollisionWithTimerTransition[] __attribute__((weak));
-extern char EntityTick_DigitDisplayUpdate[] __attribute__((weak));
-extern char EntityTick_EasedMovementInterpolation[] __attribute__((weak));
-extern char EntityTick_FollowPlayerWithInterpolation[] __attribute__((weak));
-extern char EntityTick_FrictionAndParallaxScale[] __attribute__((weak));
-extern char EntityTick_HUDItemUpdate[] __attribute__((weak));
-extern char EntityTick_InterpolateTimedPath[] __attribute__((weak));
-extern char EntityTick_ParallaxScrollPosition[] __attribute__((weak));
-extern char EntityTick_PathFollowUpdate[] __attribute__((weak));
-extern char EntityTick_PlatformRideIdle[] __attribute__((weak));
-extern char EntityTick_ScaleFadeIn[] __attribute__((weak));
-extern char EntityTick_ScaleFadeOut[] __attribute__((weak));
-extern char EntityTick_ScaledSpriteWithSound[] __attribute__((weak));
-extern char EntityTick_UploadTextureWithCallback[] __attribute__((weak));
-extern char EntityTick_WithParticleSpawn[] __attribute__((weak));
-extern char EntityTimedStateSwitchTick[] __attribute__((weak));
-extern char EntityTimerDespawnCallback[] __attribute__((weak));
-extern char EntityTimerTickAndNotify[] __attribute__((weak));
-extern char EntityType000_003_004_PickupVariant_Init[] __attribute__((weak));
-extern char EntityType001_BossEntity_Init[] __attribute__((weak));
-extern char EntityType002_GreenBullets_Init[] __attribute__((weak));
-extern char EntityType005_MovingPlatformA_Init[] __attribute__((weak));
-extern char EntityType006_MovingPlatformB_Init[] __attribute__((weak));
-extern char EntityType007_Clayball_Init[] __attribute__((weak));
-extern char EntityType008_KloggCatchableBall_Init[] __attribute__((weak));
-extern char EntityType009_CheckpointFlag_Init[] __attribute__((weak));
-extern char EntityType010_EggBeater_Init[] __attribute__((weak));
-extern char EntityType011_ExtraLife_Init[] __attribute__((weak));
-extern char EntityType012_MovingPlatformC_Init[] __attribute__((weak));
-extern char EntityType017_EnemyCluster_Init[] __attribute__((weak));
-extern char EntityType018_EnemyCluster_Init[] __attribute__((weak));
-extern char EntityType019_ClockPlatformA_Init[] __attribute__((weak));
-extern char EntityType020_ClockPlatformB_Init[] __attribute__((weak));
-extern char EntityType021_ClockPlatformC_Init[] __attribute__((weak));
-extern char EntityType022_EnemyCluster_Init[] __attribute__((weak));
-extern char EntityType023_PhoenixHand_Init[] __attribute__((weak));
-extern char EntityType024_118_JumpMonkey_Init[] __attribute__((weak));
-extern char EntityType025_PhartHeadCollectible_Init[] __attribute__((weak));
-extern char EntityType026_FlyingEnemy_Init[] __attribute__((weak));
-extern char EntityType027_FlyingEnemyVariant_Init[] __attribute__((weak));
-extern char EntityType028_ShrinkCollectible_Init[] __attribute__((weak));
-extern char EntityType029_GrowCollectible_Init[] __attribute__((weak));
-extern char EntityType030_FireBall_Init[] __attribute__((weak));
-extern char EntityType031_032_033_ScaledMovingPlatform_Init[] __attribute__((weak));
-extern char EntityType034_035_036_TriggerPlatform_Init[] __attribute__((weak));
-extern char EntityType037_038_DirectionalScaled_Init[] __attribute__((weak));
-extern char EntityType039_052_FloatingEnemy_Init[] __attribute__((weak));
-extern char EntityType040_FlyingBird_Init[] __attribute__((weak));
-extern char EntityType041_JumpMonkey2_Init[] __attribute__((weak));
-extern char EntityType042_thru_060_SnoBlo_Init[] __attribute__((weak));
-extern char EntityType045_BounceClay_Init[] __attribute__((weak));
-extern char EntityType046_FireWall_Init[] __attribute__((weak));
-extern char EntityType047_048_HeadShooterMonkey_Init[] __attribute__((weak));
-extern char EntityType049_ClayballOnPathA_Init[] __attribute__((weak));
-extern char EntityType050_ClayballOnPathB_Init[] __attribute__((weak));
-extern char EntityType051_ClayballOnPathC_Init[] __attribute__((weak));
-extern char EntityType057_WaypointClayballA_Init[] __attribute__((weak));
-extern char EntityType058_WaypointClayballB_Init[] __attribute__((weak));
-extern char EntityType059_WaypointClayballC_Init[] __attribute__((weak));
-extern char EntityType061_UniverseEnema_Init[] __attribute__((weak));
-extern char EntityType062_ClayballVariantA_Init[] __attribute__((weak));
-extern char EntityType063_ClayballVariantB_Init[] __attribute__((weak));
-extern char EntityType064_Particle_Init[] __attribute__((weak));
-extern char EntityType065_Password_Init[] __attribute__((weak));
-extern char EntityType066_ClayballVariantC_Init[] __attribute__((weak));
-extern char EntityType067_ClayballVariantD_Init[] __attribute__((weak));
-extern char EntityType068_ClayballVariantE_Init[] __attribute__((weak));
-extern char EntityType069_1970Icon_Init[] __attribute__((weak));
-extern char EntityType070_SwirlyQ_Init[] __attribute__((weak));
-extern char EntityType071_Boss_MonkeyMage_Init[] __attribute__((weak));
-extern char EntityType072_SuperWillie_Init[] __attribute__((weak));
-extern char EntityType075_YellowBird_Init[] __attribute__((weak));
-extern char EntityType076_PathEnemy_Init[] __attribute__((weak));
-extern char EntityType079_EnemySpawner_Init[] __attribute__((weak));
-extern char EntityType080_TimerMenu_Init[] __attribute__((weak));
-extern char EntityType081_Hamster_Init[] __attribute__((weak));
-extern char EntityType082_PathHazard_Init[] __attribute__((weak));
-extern char EntityType083_InteractiveDecor_Init[] __attribute__((weak));
-extern char EntityType084_PathEnemyAlt_Init[] __attribute__((weak));
-extern char EntityType085_104_105_TriggerZone_Init[] __attribute__((weak));
-extern char EntityType086_087_088_InvisibleHazard_Init[] __attribute__((weak));
-extern char EntityType089_097_098_110_111_GridHelper_Init[] __attribute__((weak));
-extern char EntityType090_SwitchClayballA_Init[] __attribute__((weak));
-extern char EntityType091_SwitchClayballB_Init[] __attribute__((weak));
-extern char EntityType092_SwitchClayballC_Init[] __attribute__((weak));
-extern char EntityType093_BonusClayball_Init[] __attribute__((weak));
-extern char EntityType094_IndexedSprite_Init[] __attribute__((weak));
-extern char EntityType095_SoundEmitterPanning_Init[] __attribute__((weak));
-extern char EntityType096_PathPlatformEnemy_Init[] __attribute__((weak));
-extern char EntityType099_PokeMonkey_Init[] __attribute__((weak));
-extern char EntityType100_Boss_GlennYntis_Init[] __attribute__((weak));
-extern char EntityType101_Boss_ShrineyGuard_Init[] __attribute__((weak));
-extern char EntityType102_Boss_JoeHeadJoe_Init[] __attribute__((weak));
-extern char EntityType103_Boss_Klogg_Init[] __attribute__((weak));
-extern char EntityType106_107_108_EatMonkey_Init[] __attribute__((weak));
-extern char EntityType109_TimedCollectible_Init[] __attribute__((weak));
-extern char EntityType112_113_114_AnimatedDecor_Init[] __attribute__((weak));
-extern char EntityType115_116_117_ParallaxDecor_Init[] __attribute__((weak));
-extern char EntityType119_TextBox_Init[] __attribute__((weak));
-extern char EntityType120_HoverRobot_Init[] __attribute__((weak));
-extern char EntityUpdateCallback[] __attribute__((weak));
-extern char EntityUpdateWithCollisionOffscreen[] __attribute__((weak));
-extern char EntityUpdateWithCollisionSpawnCheck[] __attribute__((weak));
-extern char EntityUpdateWithCollisionWrapper[] __attribute__((weak));
-extern char EntityUpdateWithSpawnDataCheck[] __attribute__((weak));
-extern char Entity_SetFlipY[] __attribute__((weak));
+extern char EntityBase_Place_Platforms[] __attribute__((weak));
+extern char EntityBase_Place_Player[] __attribute__((weak));
+extern char EntityBase_Place_Runn[] __attribute__((weak));
+extern char EntityBase_Place_Shots[] __attribute__((weak));
+extern char EntityBase_Place_Soar[] __attribute__((weak));
+extern char EntityBase_Place_World[] __attribute__((weak));
+extern char EntityBase_ctor[] __attribute__((weak));
+extern char EntityBase_delete_Bosses[] __attribute__((weak));
+extern char EntityBase_delete_Clayball[] __attribute__((weak));
+extern char EntityBase_delete_Effects[] __attribute__((weak));
+extern char EntityBase_delete_Enemies[] __attribute__((weak));
+extern char EntityBase_delete_Entity[] __attribute__((weak));
+extern char EntityBase_delete_Finn[] __attribute__((weak));
+extern char EntityBase_delete_Gamestate[] __attribute__((weak));
+extern char EntityBase_delete_Glide[] __attribute__((weak));
+extern char EntityBase_delete_Hud[] __attribute__((weak));
+extern char EntityBase_delete_Main[] __attribute__((weak));
+extern char EntityBase_delete_Menu[] __attribute__((weak));
+extern char EntityBase_delete_Objects[] __attribute__((weak));
+extern char EntityBase_delete_Pickups[] __attribute__((weak));
+extern char EntityBase_delete_Platforms[] __attribute__((weak));
+extern char EntityBase_delete_Player[] __attribute__((weak));
+extern char EntityBase_delete_Runn[] __attribute__((weak));
+extern char EntityBase_delete_Shots[] __attribute__((weak));
+extern char EntityBase_delete_Soar[] __attribute__((weak));
+extern char EntityBase_delete_World[] __attribute__((weak));
+extern char EntityBase_dtor_Bosses[] __attribute__((weak));
+extern char EntityBase_dtor_Clayball[] __attribute__((weak));
+extern char EntityBase_dtor_Effects[] __attribute__((weak));
+extern char EntityBase_dtor_Enemies[] __attribute__((weak));
+extern char EntityBase_dtor_Entity[] __attribute__((weak));
+extern char EntityBase_dtor_Finn[] __attribute__((weak));
+extern char EntityBase_dtor_Gamestate[] __attribute__((weak));
+extern char EntityBase_dtor_Glide[] __attribute__((weak));
+extern char EntityBase_dtor_Hud[] __attribute__((weak));
+extern char EntityBase_dtor_Main[] __attribute__((weak));
+extern char EntityBase_dtor_Menu[] __attribute__((weak));
+extern char EntityBase_dtor_Objects[] __attribute__((weak));
+extern char EntityBase_dtor_Pickups[] __attribute__((weak));
+extern char EntityBase_dtor_Platforms[] __attribute__((weak));
+extern char EntityBase_dtor_Player[] __attribute__((weak));
+extern char EntityBase_dtor_Runn[] __attribute__((weak));
+extern char EntityBase_dtor_Shots[] __attribute__((weak));
+extern char EntityBase_dtor_Soar[] __attribute__((weak));
+extern char EntityBase_dtor_World[] __attribute__((weak));
+extern char Entity_AllocForAll[] __attribute__((weak));
+extern char Entity_AllocOwn[] __attribute__((weak));
+extern char Entity_AllocPixels[] __attribute__((weak));
+extern char Entity_AllocShared[] __attribute__((weak));
+extern char Entity_ApplyChanges[] __attribute__((weak));
+extern char Entity_CurrentFrame[] __attribute__((weak));
+extern char Entity_FindCue[] __attribute__((weak));
+extern char Entity_Flush[] __attribute__((weak));
+extern char Entity_GroundY[] __attribute__((weak));
+extern char Entity_HitAllAtPoint[] __attribute__((weak));
+extern char Entity_HitAllInBox[] __attribute__((weak));
+extern char Entity_HitAtPoint[] __attribute__((weak));
+extern char Entity_HitBox[] __attribute__((weak));
+extern char Entity_LoadFrame[] __attribute__((weak));
+extern char Entity_MakeContextAndPixels[] __attribute__((weak));
+extern char Entity_MoveByFrame[] __attribute__((weak));
+extern char Entity_MoveByStep[] __attribute__((weak));
+extern char Entity_NextFrame[] __attribute__((weak));
+extern char Entity_Pixels[] __attribute__((weak));
+extern char Entity_Place[] __attribute__((weak));
+extern char Entity_ProcessQueue[] __attribute__((weak));
+extern char Entity_QueueState[] __attribute__((weak));
+extern char Entity_ResetAnimation[] __attribute__((weak));
+extern char Entity_SetAnimating[] __attribute__((weak));
+extern char Entity_SetBackwards[] __attribute__((weak));
+extern char Entity_SetFrame[] __attribute__((weak));
+extern char Entity_SetFrameByCue[] __attribute__((weak));
 extern char Entity_SetLastByCue[] __attribute__((weak));
+extern char Entity_SetLastFrame[] __attribute__((weak));
+extern char Entity_SetLoopByCue[] __attribute__((weak));
+extern char Entity_SetLoopFrame[] __attribute__((weak));
 extern char Entity_SetLoops[] __attribute__((weak));
 extern char Entity_SetOnExit[] __attribute__((weak));
+extern char Entity_SetSprite[] __attribute__((weak));
+extern char Entity_SetState[] __attribute__((weak));
 extern char Entity_SetUseBlend[] __attribute__((weak));
+extern char Entity_SpriteId[] __attribute__((weak));
 extern char Entity_StartSequence[] __attribute__((weak));
+extern char Entity_StepAnimation[] __attribute__((weak));
+extern char Entity_StepSequence[] __attribute__((weak));
+extern char Entity_SwapSprite[] __attribute__((weak));
 extern char Entity_TileAt[] __attribute__((weak));
+extern char Entity_Touches[] __attribute__((weak));
+extern char Entity_Update[] __attribute__((weak));
+extern char Entity_UseWorldScale[] __attribute__((weak));
+extern char Entity_ctor_s16[] __attribute__((weak));
+extern char Entity_ctor_u32_s16_s16_s16_u8[] __attribute__((weak));
+extern char Entity_ctor_u32s_s16_s16_s16[] __attribute__((weak));
+extern char Entity_dtor[] __attribute__((weak));
 extern char ExitCriticalSection[] __attribute__((weak));
-extern char ExpiredEntityDespawnEvent[] __attribute__((weak));
+extern char ExtraLife_Tick[] __attribute__((weak));
+extern char ExtraLife_ctor[] __attribute__((weak));
+extern char ExtraLife_dtor[] __attribute__((weak));
 extern char FGO_06_OBJ_64[] __attribute__((weak));
-extern char FINNCallback_DispatchToEntityHandler[] __attribute__((weak));
-extern char FINNEventHandler_DeathExplosion[] __attribute__((weak));
-extern char FINN_ApplyHorizontalVelocity[] __attribute__((weak));
-extern char FINN_CollisionHandler[] __attribute__((weak));
 extern char FONT_OBJ_36C[] __attribute__((weak));
 extern char FONT_OBJ_534[] __attribute__((weak));
 extern char FONT_OBJ_558[] __attribute__((weak));
@@ -958,327 +708,379 @@ extern char FONT_OBJ_980[] __attribute__((weak));
 extern char FONT_OBJ_9A0[] __attribute__((weak));
 extern char FONT_OBJ_9A4[] __attribute__((weak));
 extern char FONT_OBJ_A6C[] __attribute__((weak));
-extern char FadeAndExpireEntityTick[] __attribute__((weak));
-extern char FadeExpireEntityDespawnEvent[] __attribute__((weak));
-extern char FallShot_Init[] __attribute__((weak));
-extern char FallingDrop_Init[] __attribute__((weak));
-extern char FallingSoundEntityTick[] __attribute__((weak));
-extern char FindFrameIndexByValue[] __attribute__((weak));
-extern char FindFreeVRAMSlotEntry[] __attribute__((weak));
-extern char FindLayerSlotByEntityPointer[] __attribute__((weak));
-extern char FindNearestTargetEntity[] __attribute__((weak));
-extern char FindOrderingTableSlotById[] __attribute__((weak));
-extern char FindSaveSlotForCurrentLevel[] __attribute__((weak));
-extern char FindSpriteInTOC[] __attribute__((weak));
-extern char FindVRAMSlotBySize[] __attribute__((weak));
-extern char FinnAdvanceXByVelocity[] __attribute__((weak));
-extern char FinnAnimationEndCallback[] __attribute__((weak));
-extern char FinnCheckTriggerZones[] __attribute__((weak));
-extern char FinnCollisionEventHandler[] __attribute__((weak));
-extern char FinnCollisionEventHandler_Alt[] __attribute__((weak));
-extern char FinnDamageEventHandler[] __attribute__((weak));
-extern char FinnDeathExplosion[] __attribute__((weak));
-extern char FinnDestroyCallback_Simple[] __attribute__((weak));
-extern char FinnDestroyCallback_Vtable0x80011e34[] __attribute__((weak));
-extern char FinnDestroyWithSoundCleanup[] __attribute__((weak));
-extern char FinnDispatchGsEventOnFlag[] __attribute__((weak));
-extern char FinnEntityDestroyWithSoundCleanup[] __attribute__((weak));
-extern char FinnEvent_DamageToDeathExplosion[] __attribute__((weak));
-extern char FinnEvent_QueueOnAnimReady[] __attribute__((weak));
-extern char FinnExitMoveRightTickCallback[] __attribute__((weak));
-extern char FinnGetInput[] __attribute__((weak));
-extern char FinnHandleInput[] __attribute__((weak));
-extern char FinnMainTickCallback[] __attribute__((weak));
-extern char FinnMainTickHandler[] __attribute__((weak));
-extern char FinnModeCollectibleTickCallback[] __attribute__((weak));
-extern char FinnNoopCallback_8006ED44[] __attribute__((weak));
-extern char FinnNoopCallback_8006ED4C[] __attribute__((weak));
-extern char FinnNoopCallback_80070504[] __attribute__((weak));
-extern char FinnNoopCallback_8007050C[] __attribute__((weak));
-extern char FinnRenderCallback_ProjectToScreen[] __attribute__((weak));
-extern char FinnSetActiveState[] __attribute__((weak));
-extern char FinnSetInitState[] __attribute__((weak));
-extern char FinnSetInput[] __attribute__((weak));
-extern char FinnSetTurnState[] __attribute__((weak));
-extern char FinnSpawnCountdownTickCallback[] __attribute__((weak));
-extern char FinnStateIdle[] __attribute__((weak));
-extern char FinnStateInit_SetSpriteByAngle[] __attribute__((weak));
-extern char FinnStateInit_SetTimerAndTick[] __attribute__((weak));
-extern char FinnState_Spawn[] __attribute__((weak));
-extern char FinnSubentityDestroyCallback_Simple[] __attribute__((weak));
-extern char FinnSubtileTest_DiffGe15[] __attribute__((weak));
-extern char FinnSubtileTest_DiffLt16[] __attribute__((weak));
-extern char FinnSubtileTest_SumGe15[] __attribute__((weak));
-extern char FinnSubtileTest_SumLt16[] __attribute__((weak));
-extern char FinnTick_LevelExitCountdown[] __attribute__((weak));
-extern char FinnUpdateRotationSprite[] __attribute__((weak));
-extern char FinnVehicleMovementUpdate[] __attribute__((weak));
+extern char FallShot_Move[] __attribute__((weak));
+extern char FallShot_Tick[] __attribute__((weak));
+extern char FallShot_ctor[] __attribute__((weak));
+extern char FallShot_dtor[] __attribute__((weak));
+extern char FallingDrop_Move[] __attribute__((weak));
+extern char FallingDrop_Tick[] __attribute__((weak));
+extern char FallingDrop_ctor[] __attribute__((weak));
+extern char FallingDrop_dtor[] __attribute__((weak));
+extern char Finn_Die[] __attribute__((weak));
+extern char Finn_Drive[] __attribute__((weak));
+extern char Finn_EndLevel[] __attribute__((weak));
+extern char Finn_GetInput[] __attribute__((weak));
+extern char Finn_Hurt[] __attribute__((weak));
+extern char Finn_Jump[] __attribute__((weak));
+extern char Finn_Move[] __attribute__((weak));
+extern char Finn_OnEvent[] __attribute__((weak));
+extern char Finn_OnEventDying[] __attribute__((weak));
+extern char Finn_OnEventHurt[] __attribute__((weak));
+extern char Finn_OnEventJump[] __attribute__((weak));
+extern char Finn_SetInput[] __attribute__((weak));
+extern char Finn_Steer[] __attribute__((weak));
+extern char Finn_Tick[] __attribute__((weak));
+extern char Finn_ctor[] __attribute__((weak));
+extern char Finn_dtor[] __attribute__((weak));
+extern char FireBall_BurnTick[] __attribute__((weak));
 extern char FireBall_DropFarAway[] __attribute__((weak));
+extern char FireBall_WaitTick[] __attribute__((weak));
+extern char FireBall_ctor[] __attribute__((weak));
+extern char FireBall_dtor[] __attribute__((weak));
 extern char FireVent_Burn[] __attribute__((weak));
+extern char FireVent_BurnTick[] __attribute__((weak));
 extern char FireVent_DropFarAway[] __attribute__((weak));
 extern char FireVent_GoOut[] __attribute__((weak));
+extern char FireVent_Hide[] __attribute__((weak));
+extern char FireVent_OnBurnEvent[] __attribute__((weak));
+extern char FireVent_OnEndEvent[] __attribute__((weak));
 extern char FireVent_Smoke[] __attribute__((weak));
-extern char FiveClay_Init[] __attribute__((weak));
+extern char FireVent_SmokeTick[] __attribute__((weak));
+extern char FireVent_WaitTick[] __attribute__((weak));
+extern char FireVent_ctor[] __attribute__((weak));
+extern char FireVent_dtor[] __attribute__((weak));
+extern char FireWall_Burn[] __attribute__((weak));
+extern char FireWall_BurnTick[] __attribute__((weak));
+extern char FireWall_Drift[] __attribute__((weak));
+extern char FireWall_Hide[] __attribute__((weak));
+extern char FireWall_Move[] __attribute__((weak));
+extern char FireWall_MoveTick[] __attribute__((weak));
+extern char FireWall_OnBurnEvent[] __attribute__((weak));
+extern char FireWall_WaitTick[] __attribute__((weak));
+extern char FireWall_ctor[] __attribute__((weak));
+extern char FireWall_dtor[] __attribute__((weak));
 extern char FiveClay_OnEvent[] __attribute__((weak));
+extern char FiveClay_ctor[] __attribute__((weak));
+extern char FiveClay_dtor[] __attribute__((weak));
 extern char FlushCache[] __attribute__((weak));
 extern char FlushDebugFontAndEndFrame[] __attribute__((weak));
-extern char FlushDepthBuckets[] __attribute__((weak));
-extern char FlushDepthBucketsGlobal[] __attribute__((weak));
-extern char FlyingBirdState_Fly[] __attribute__((weak));
-extern char FlyingBirdState_Turn[] __attribute__((weak));
+extern char FlyingBird_Fly[] __attribute__((weak));
+extern char FlyingBird_Follow[] __attribute__((weak));
+extern char FlyingBird_Tick[] __attribute__((weak));
+extern char FlyingBird_Turn[] __attribute__((weak));
+extern char FlyingBird_ctor[] __attribute__((weak));
+extern char FlyingBird_dtor[] __attribute__((weak));
 extern char FntFlush[] __attribute__((weak));
 extern char FntLoad[] __attribute__((weak));
 extern char FntOpen[] __attribute__((weak));
 extern char FntPrint[] __attribute__((weak));
 extern char ForgetAllSounds[] __attribute__((weak));
-extern char FrameDrift_Init[] __attribute__((weak));
-extern char FreeAllLayerRenderSlots[] __attribute__((weak));
+extern char FrameDrift_Effect[] __attribute__((weak));
+extern char FrameDrift_Tick[] __attribute__((weak));
+extern char FrameDrift_ctor[] __attribute__((weak));
+extern char FrameDrift_dtor[] __attribute__((weak));
+extern char FrameRef_Count[] __attribute__((weak));
+extern char FrameRef_FrameAt[] __attribute__((weak));
+extern char FrameRef_IsSet[] __attribute__((weak));
+extern char FrameRef_Set[] __attribute__((weak));
+extern char FrameRef_ShowOn[] __attribute__((weak));
+extern char FrameRef_Size[] __attribute__((weak));
+extern char FrameRef_ctor_Default[] __attribute__((weak));
+extern char FrameRef_ctor_u32[] __attribute__((weak));
 extern char FreeAllLayerRenderSlotsWrapper[] __attribute__((weak));
-extern char FreeAndCoalesceVRAMSlot[] __attribute__((weak));
-extern char FreeBLBMemory[] __attribute__((weak));
-extern char FreeCLUTSlot[] __attribute__((weak));
-extern char FreeEntityAllocOnly[] __attribute__((weak));
-extern char FreeEntityListA[] __attribute__((weak));
-extern char FreeEntityListB[] __attribute__((weak));
-extern char FreeEntityLists[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80020818[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80025964[] __attribute__((weak));
-extern char FreeEntityNoTeardown_8002c7d8[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80030cdc[] __attribute__((weak));
-extern char FreeEntityNoTeardown_800389ac[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80041468[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80045eb4[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80046d28[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80055760[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80059674[] __attribute__((weak));
-extern char FreeEntityNoTeardown_8006ed88[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80070548[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80073308[] __attribute__((weak));
-extern char FreeEntityNoTeardown_800740d0[] __attribute__((weak));
-extern char FreeEntityNoTeardown_80074f68[] __attribute__((weak));
-extern char FreeEntityNoTeardown_8007a120[] __attribute__((weak));
 extern char FreeFromHeap[] __attribute__((weak));
-extern char FreeLayerRenderSlot[] __attribute__((weak));
-extern char FreeLayerSlotByEntityPointer[] __attribute__((weak));
-extern char FreeLayerSlotsByEntityList[] __attribute__((weak));
-extern char FreeMultiAllocResource[] __attribute__((weak));
-extern char FreeResourceType2[] __attribute__((weak));
-extern char FreeResourceType3[] __attribute__((weak));
-extern char FreeResourceType4[] __attribute__((weak));
-extern char FreeSpecialEntity2120Memory[] __attribute__((weak));
-extern char FreeTextureResource[] __attribute__((weak));
-extern char FreeVRAMSlot[] __attribute__((weak));
-extern char FreeWithCallback[] __attribute__((weak));
 extern char GPU_cw[] __attribute__((weak));
-extern char GameModeCallback[] __attribute__((weak));
-extern char GameStateEmpty1[] __attribute__((weak));
-extern char GameStateEmpty2[] __attribute__((weak));
+extern char GameState_AddPolygon[] __attribute__((weak));
+extern char GameState_CheckCodes[] __attribute__((weak));
+extern char GameState_Clear[] __attribute__((weak));
+extern char GameState_ClearPolygons[] __attribute__((weak));
+extern char GameState_DrawPolygons[] __attribute__((weak));
+extern char GameState_ForgetShownPaths[] __attribute__((weak));
+extern char GameState_Freeze[] __attribute__((weak));
+extern char GameState_FreezeWorld[] __attribute__((weak));
+extern char GameState_FullSizeObjects[] __attribute__((weak));
+extern char GameState_GetHud[] __attribute__((weak));
+extern char GameState_GetResumeTint[] __attribute__((weak));
+extern char GameState_HasDust[] __attribute__((weak));
 extern char GameState_HasSplashes[] __attribute__((weak));
-extern char GameState_LoadHeader[] __attribute__((weak));
-extern char GameState_LoadObjects[] __attribute__((weak));
-extern char GameState_LoadTileKinds[] __attribute__((weak));
+extern char GameState_IsBonus[] __attribute__((weak));
+extern char GameState_IsPlatformLevel[] __attribute__((weak));
+extern char GameState_KeepTicking[] __attribute__((weak));
+extern char GameState_LoadLevel[] __attribute__((weak));
+extern char GameState_LoadSprites[] __attribute__((weak));
+extern char GameState_MakeBubble[] __attribute__((weak));
+extern char GameState_MakeCatchableBall[] __attribute__((weak));
+extern char GameState_MakeCheckpointFlag[] __attribute__((weak));
+extern char GameState_MakeClayPickup[] __attribute__((weak));
+extern char GameState_MakeClockPlatformA[] __attribute__((weak));
+extern char GameState_MakeClockPlatformB[] __attribute__((weak));
+extern char GameState_MakeClockPlatformC[] __attribute__((weak));
+extern char GameState_MakeDecoration[] __attribute__((weak));
+extern char GameState_MakeDriftSource[] __attribute__((weak));
+extern char GameState_MakeEatMonkey[] __attribute__((weak));
+extern char GameState_MakeEnemySpawner[] __attribute__((weak));
+extern char GameState_MakeExtraLife[] __attribute__((weak));
+extern char GameState_MakeFastMonkey[] __attribute__((weak));
+extern char GameState_MakeFireBall[] __attribute__((weak));
+extern char GameState_MakeFireVentA[] __attribute__((weak));
+extern char GameState_MakeFireVentB[] __attribute__((weak));
+extern char GameState_MakeFireWall[] __attribute__((weak));
+extern char GameState_MakeFlyingBird[] __attribute__((weak));
+extern char GameState_MakeFlyingMonkey[] __attribute__((weak));
+extern char GameState_MakeFlyingYnt[] __attribute__((weak));
+extern char GameState_MakeGlennYntis[] __attribute__((weak));
+extern char GameState_MakeGreenBullet[] __attribute__((weak));
+extern char GameState_MakeGrow[] __attribute__((weak));
+extern char GameState_MakeHaloPickup[] __attribute__((weak));
+extern char GameState_MakeHamster[] __attribute__((weak));
+extern char GameState_MakeHarmfulPlatformA[] __attribute__((weak));
+extern char GameState_MakeHarmfulPlatformB[] __attribute__((weak));
+extern char GameState_MakeHarmfulPlatformC[] __attribute__((weak));
+extern char GameState_MakeHeadShooter[] __attribute__((weak));
+extern char GameState_MakeHoleMonkey[] __attribute__((weak));
+extern char GameState_MakeHotMonkey[] __attribute__((weak));
+extern char GameState_MakeHoverRobot[] __attribute__((weak));
+extern char GameState_MakeIcon1970[] __attribute__((weak));
+extern char GameState_MakeJoeHeadJoe[] __attribute__((weak));
+extern char GameState_MakeJumpMonkey[] __attribute__((weak));
+extern char GameState_MakeKlogg[] __attribute__((weak));
+extern char GameState_MakeMine[] __attribute__((weak));
+extern char GameState_MakeMonkeyMage[] __attribute__((weak));
+extern char GameState_MakePasswordSign[] __attribute__((weak));
+extern char GameState_MakePathEntities[] __attribute__((weak));
+extern char GameState_MakePathHazard[] __attribute__((weak));
+extern char GameState_MakePathPlatformA[] __attribute__((weak));
+extern char GameState_MakePathPlatformB[] __attribute__((weak));
+extern char GameState_MakePathPlatformC[] __attribute__((weak));
+extern char GameState_MakePhartHead[] __attribute__((weak));
+extern char GameState_MakePhoenixHand[] __attribute__((weak));
+extern char GameState_MakePlatformA[] __attribute__((weak));
+extern char GameState_MakePlatformB[] __attribute__((weak));
+extern char GameState_MakePlatformC[] __attribute__((weak));
+extern char GameState_MakePlatformD[] __attribute__((weak));
+extern char GameState_MakePlatformE[] __attribute__((weak));
+extern char GameState_MakePlatformF[] __attribute__((weak));
+extern char GameState_MakePlayer[] __attribute__((weak));
+extern char GameState_MakePokeMonkey[] __attribute__((weak));
+extern char GameState_MakePresentBall[] __attribute__((weak));
+extern char GameState_MakePushingPlatformA[] __attribute__((weak));
+extern char GameState_MakePushingPlatformB[] __attribute__((weak));
+extern char GameState_MakePushingPlatformC[] __attribute__((weak));
+extern char GameState_MakeRegrowingFlyer[] __attribute__((weak));
+extern char GameState_MakeShrineyGuard[] __attribute__((weak));
+extern char GameState_MakeShrink[] __attribute__((weak));
+extern char GameState_MakeSideBlast[] __attribute__((weak));
+extern char GameState_MakeSkullmonkey[] __attribute__((weak));
+extern char GameState_MakeSmallBird[] __attribute__((weak));
+extern char GameState_MakeSnoBlo[] __attribute__((weak));
+extern char GameState_MakeSoundSpot[] __attribute__((weak));
+extern char GameState_MakeStepPlatformA[] __attribute__((weak));
+extern char GameState_MakeStepPlatformB[] __attribute__((weak));
+extern char GameState_MakeStepPlatformC[] __attribute__((weak));
+extern char GameState_MakeStrongFlyer[] __attribute__((weak));
+extern char GameState_MakeStrongYntFlyer[] __attribute__((weak));
+extern char GameState_MakeSuperWillie[] __attribute__((weak));
+extern char GameState_MakeSwirlyQ[] __attribute__((weak));
+extern char GameState_MakeSwitchedPlatformA[] __attribute__((weak));
+extern char GameState_MakeSwitchedPlatformB[] __attribute__((weak));
+extern char GameState_MakeSwitchedPlatformC[] __attribute__((weak));
+extern char GameState_MakeTeleporterIn[] __attribute__((weak));
+extern char GameState_MakeTextBox[] __attribute__((weak));
+extern char GameState_MakeTileSet[] __attribute__((weak));
+extern char GameState_MakeTimedMine[] __attribute__((weak));
+extern char GameState_MakeTimedSwitch[] __attribute__((weak));
+extern char GameState_MakeUniverseEnema[] __attribute__((weak));
+extern char GameState_MakeYellowBird[] __attribute__((weak));
+extern char GameState_MakeYntMonkey[] __attribute__((weak));
+extern char GameState_Pause[] __attribute__((weak));
+extern char GameState_QuitLevel[] __attribute__((weak));
 extern char GameState_RemoveHeadThings[] __attribute__((weak));
-extern char GameState_SendToAll[] __attribute__((weak));
-extern char GameState_SendToSubject[] __attribute__((weak));
+extern char GameState_RenumberObjects[] __attribute__((weak));
+extern char GameState_Respawn[] __attribute__((weak));
+extern char GameState_ResumeMode[] __attribute__((weak));
+extern char GameState_ResumeSmall[] __attribute__((weak));
+extern char GameState_Resumed[] __attribute__((weak));
+extern char GameState_SeekEnding[] __attribute__((weak));
+extern char GameState_SetBonus[] __attribute__((weak));
+extern char GameState_SetCanPause[] __attribute__((weak));
+extern char GameState_SetDemo[] __attribute__((weak));
+extern char GameState_SetFreezeWorld[] __attribute__((weak));
+extern char GameState_SetLevelOver[] __attribute__((weak));
+extern char GameState_SetNextLevel[] __attribute__((weak));
+extern char GameState_SetPad[] __attribute__((weak));
+extern char GameState_SetPaths[] __attribute__((weak));
+extern char GameState_SetPlayerDead[] __attribute__((weak));
+extern char GameState_SetResumeMode[] __attribute__((weak));
+extern char GameState_SetResumeSmall[] __attribute__((weak));
+extern char GameState_SetResumeTint[] __attribute__((weak));
+extern char GameState_SetResumed[] __attribute__((weak));
+extern char GameState_ShowLoadingPicture[] __attribute__((weak));
+extern char GameState_SlopeHeight[] __attribute__((weak));
+extern char GameState_Start[] __attribute__((weak));
+extern char GameState_StartLevel[] __attribute__((weak));
+extern char GameState_StartOver[] __attribute__((weak));
 extern char GameState_StartUnpause[] __attribute__((weak));
-extern char GenericEntityDestroyCallback[] __attribute__((weak));
-extern char GenericSpriteEntityInitCallback[] __attribute__((weak));
-extern char GenericSpriteEntityTickCallback[] __attribute__((weak));
-extern char GetAnimTilemapLayerCount[] __attribute__((weak));
-extern char GetAnimatedTileData[] __attribute__((weak));
-extern char GetAsset100Field1C[] __attribute__((weak));
-extern char GetAsset101Entry[] __attribute__((weak));
-extern char GetAsset601Ptr[] __attribute__((weak));
-extern char GetAsset601Size[] __attribute__((weak));
-extern char GetAsset602Ptr[] __attribute__((weak));
-extern char GetAssetHeaderPtr[] __attribute__((weak));
-extern char GetBaseTileCount[] __attribute__((weak));
-extern char GetCameraSpeedFalling[] __attribute__((weak));
-extern char GetCameraSpeedMoving[] __attribute__((weak));
-extern char GetCameraSpeedSlow[] __attribute__((weak));
+extern char GameState_Tick[] __attribute__((weak));
+extern char GameState_Unfreeze[] __attribute__((weak));
+extern char GameState_Unpause[] __attribute__((weak));
+extern char GameState_WorldFrozen[] __attribute__((weak));
+extern char GameState_ZoneTint[] __attribute__((weak));
+extern char GameState_ctor[] __attribute__((weak));
+extern char GameState_dtor[] __attribute__((weak));
 extern char GetClut[] __attribute__((weak));
-extern char GetCurrentLevelAssetIndex[] __attribute__((weak));
-extern char GetCurrentLevelDisplayName[] __attribute__((weak));
-extern char GetCurrentLevelExtraFlag[] __attribute__((weak));
-extern char GetCurrentModeReservedData[] __attribute__((weak));
-extern char GetCurrentMovieFilename[] __attribute__((weak));
-extern char GetCurrentMovieReserved[] __attribute__((weak));
-extern char GetCurrentSectorCount[] __attribute__((weak));
-extern char GetCurrentSectorOffset[] __attribute__((weak));
-extern char GetCurrentSequenceLevelName[] __attribute__((weak));
-extern char GetCurrentStageIndex[] __attribute__((weak));
-extern char GetCurrentTertiaryDataSize[] __attribute__((weak));
-extern char GetDemoDataPtr[] __attribute__((weak));
 extern char GetDispEnv[] __attribute__((weak));
 extern char GetDrawEnv[] __attribute__((weak));
-extern char GetEndingEntityStateValue_80079d74[] __attribute__((weak));
-extern char GetEndingEntityStateValue_80079f84[] __attribute__((weak));
-extern char GetEntityCount[] __attribute__((weak));
-extern char GetEntityCurrentFrame[] __attribute__((weak));
-extern char GetEntityCurrentSpriteId[] __attribute__((weak));
-extern char GetEntityDataPtr[] __attribute__((weak));
-extern char GetEntityFacing[] __attribute__((weak));
-extern char GetEntityFlipY[] __attribute__((weak));
-extern char GetEntityMoveMarkerYOffset[] __attribute__((weak));
-extern char GetEntityPixelBuffer[] __attribute__((weak));
-extern char GetEntityRenderMarker_800388F8[] __attribute__((weak));
-extern char GetEntityScreenBounds[] __attribute__((weak));
-extern char GetEntitySpawnData[] __attribute__((weak));
-extern char GetEntitySpriteContext[] __attribute__((weak));
-extern char GetEntityWorldXRaw[] __attribute__((weak));
-extern char GetEntityWorldYRaw[] __attribute__((weak));
-extern char GetEntityXPosition[] __attribute__((weak));
-extern char GetEntityYPosition[] __attribute__((weak));
-extern char GetFinnPointerTarget[] __attribute__((weak));
-extern char GetFinnStateValue[] __attribute__((weak));
-extern char GetFinnStateValue_800704F0[] __attribute__((weak));
-extern char GetFrameMetadata[] __attribute__((weak));
 extern char GetFrameReadyFlag[] __attribute__((weak));
-extern char GetGameStateBgColor[] __attribute__((weak));
-extern char GetGameStateBossDefeated[] __attribute__((weak));
-extern char GetGameStateCameraLimitX[] __attribute__((weak));
-extern char GetGameStateCameraLimitY[] __attribute__((weak));
-extern char GetGameStateCameraX[] __attribute__((weak));
-extern char GetGameStateCameraY[] __attribute__((weak));
-extern char GetGameStateCheckpointActive[] __attribute__((weak));
-extern char GetGameStateCheckpointPowerupState[] __attribute__((weak));
-extern char GetGameStateCheckpointRestorePending[] __attribute__((weak));
-extern char GetGameStateCollisionList[] __attribute__((weak));
-extern char GetGameStateFrameCounter[] __attribute__((weak));
-extern char GetGameStateHudEntityPtr[] __attribute__((weak));
-extern char GetGameStateLayer0TintB[] __attribute__((weak));
-extern char GetGameStateLayer0TintG[] __attribute__((weak));
-extern char GetGameStateLayer0TintR[] __attribute__((weak));
-extern char GetGameStateLayer1TintB[] __attribute__((weak));
-extern char GetGameStateLayer1TintG[] __attribute__((weak));
-extern char GetGameStateLayer1TintR[] __attribute__((weak));
-extern char GetGameStateLevelContext[] __attribute__((weak));
-extern char GetGameStateReserved198[] __attribute__((weak));
-extern char GetGameStateSpawnFreezeFlag[] __attribute__((weak));
-extern char GetGameStateSpawnPoint[] __attribute__((weak));
-extern char GetGameStateSubject[] __attribute__((weak));
-extern char GetGameStateWorldScale[] __attribute__((weak));
 extern char GetGraphDebug[] __attribute__((weak));
 extern char GetGraphType[] __attribute__((weak));
 extern char GetIntrMask[] __attribute__((weak));
-extern char GetLayerCount[] __attribute__((weak));
-extern char GetLayerEntry[] __attribute__((weak));
-extern char GetLayerEntryField2C[] __attribute__((weak));
-extern char GetLevelAssetIndex[] __attribute__((weak));
-extern char GetLevelAssetIndexFromGameState[] __attribute__((weak));
-extern char GetLevelAutoScrollFlag[] __attribute__((weak));
-extern char GetLevelCount[] __attribute__((weak));
-extern char GetLevelDataContextField3C[] __attribute__((weak));
-extern char GetLevelDimensions[] __attribute__((weak));
-extern char GetLevelFlagByIndex[] __attribute__((weak));
-extern char GetLevelFlags[] __attribute__((weak));
-extern char GetLevelIdByIndex[] __attribute__((weak));
-extern char GetLevelNameFromGameState[] __attribute__((weak));
-extern char GetLevelShowHUDFlag[] __attribute__((weak));
-extern char GetLoadingScreenMaxDisplayTime[] __attribute__((weak));
-extern char GetLoadingScreenMinDisplayTime[] __attribute__((weak));
-extern char GetMaxVRAMSlotSize[] __attribute__((weak));
-extern char GetMovieDataForLevel[] __attribute__((weak));
-extern char GetMovieFrameField00[] __attribute__((weak));
-extern char GetMovieSectorCount[] __attribute__((weak));
-extern char GetMovieShortNameByIndex[] __attribute__((weak));
 extern char GetNextStreamSector[] __attribute__((weak));
 extern char GetODE[] __attribute__((weak));
-extern char GetPaletteAnimData[] __attribute__((weak));
-extern char GetPaletteDataPtr[] __attribute__((weak));
-extern char GetPaletteGroupCount[] __attribute__((weak));
-extern char GetPaletteIndices[] __attribute__((weak));
-extern char GetPlayerCurrentRGB[] __attribute__((weak));
-extern char GetPrimaryBufferSize[] __attribute__((weak));
-extern char GetRenderSpriteClut[] __attribute__((weak));
-extern char GetRenderSpriteColor[] __attribute__((weak));
-extern char GetRenderSpriteRotation[] __attribute__((weak));
-extern char GetRenderSpriteScaleX[] __attribute__((weak));
-extern char GetRenderSpriteScaleY[] __attribute__((weak));
-extern char GetRenderSpriteSemiTrans[] __attribute__((weak));
-extern char GetRenderSpriteSemiTrans2[] __attribute__((weak));
-extern char GetRenderSpriteTPage[] __attribute__((weak));
-extern char GetRenderSpriteTexPageBytes[] __attribute__((weak));
-extern char GetSecondaryColorPtr[] __attribute__((weak));
-extern char GetSlopeHeightAtSubpixel[] __attribute__((weak));
-extern char GetSpawnPosition[] __attribute__((weak));
-extern char GetSpriteFrameCount[] __attribute__((weak));
-extern char GetSpriteFrameDataByIndex[] __attribute__((weak));
-extern char GetStageIndexFromGameState[] __attribute__((weak));
 extern char GetTPage[] __attribute__((weak));
-extern char GetTileAttributeAtPosition[] __attribute__((weak));
-extern char GetTileAttributeData[] __attribute__((weak));
-extern char GetTileAttributeDimensions[] __attribute__((weak));
-extern char GetTileAttributeUnknown[] __attribute__((weak));
-extern char GetTileCountC[] __attribute__((weak));
-extern char GetTileHeaderField16[] __attribute__((weak));
-extern char GetTileHeaderField1A[] __attribute__((weak));
-extern char GetTileHeaderPtr[] __attribute__((weak));
-extern char GetTileSizeFlags[] __attribute__((weak));
-extern char GetTilemapDataPtr[] __attribute__((weak));
-extern char GetTilemapLayerDataPtr[] __attribute__((weak));
-extern char GetTilemapLayerWidth[] __attribute__((weak));
-extern char GetTotalSpriteCount[] __attribute__((weak));
-extern char GetTotalTileCount[] __attribute__((weak));
-extern char GetVehicleDataPtr[] __attribute__((weak));
 extern char GetVideoMode[] __attribute__((weak));
-extern char GetWorldPositionX[] __attribute__((weak));
-extern char GetWorldPositionY[] __attribute__((weak));
-extern char GlennYntisAnimStateB[] __attribute__((weak));
-extern char GlennYntisAnimStateC[] __attribute__((weak));
-extern char GlennYntisAttackEventHandler[] __attribute__((weak));
-extern char GlennYntisDamageEventHandler[] __attribute__((weak));
-extern char GlennYntisDeathEventHandler[] __attribute__((weak));
-extern char GlennYntisDefeatedState[] __attribute__((weak));
-extern char GlennYntisEventHandler[] __attribute__((weak));
-extern char GlennYntisIdleAnimState[] __attribute__((weak));
-extern char GlennYntisSelectRandomAnimState[] __attribute__((weak));
-extern char GlennYntisSetPhaseFromHP[] __attribute__((weak));
-extern char GlennYntisState_Aggro[] __attribute__((weak));
-extern char GlennYntisState_Hit1[] __attribute__((weak));
-extern char GlennYntisState_Hit2[] __attribute__((weak));
-extern char GlennYntisState_Idle[] __attribute__((weak));
-extern char GlennYntisVictoryCallback[] __attribute__((weak));
+extern char Ghost_Tick[] __attribute__((weak));
+extern char Ghost_ctor[] __attribute__((weak));
+extern char Ghost_dtor[] __attribute__((weak));
+extern char GlennYntis_AfterIdle[] __attribute__((weak));
+extern char GlennYntis_AttackA[] __attribute__((weak));
+extern char GlennYntis_AttackB[] __attribute__((weak));
+extern char GlennYntis_AttackC[] __attribute__((weak));
+extern char GlennYntis_Attacks[] __attribute__((weak));
+extern char GlennYntis_Beaten[] __attribute__((weak));
+extern char GlennYntis_Dying[] __attribute__((weak));
+extern char GlennYntis_Hurt[] __attribute__((weak));
+extern char GlennYntis_Idle[] __attribute__((weak));
+extern char GlennYntis_IdleTick[] __attribute__((weak));
+extern char GlennYntis_OnAttackEvent[] __attribute__((weak));
+extern char GlennYntis_OnDyingEvent[] __attribute__((weak));
+extern char GlennYntis_OnIdleEvent[] __attribute__((weak));
+extern char GlennYntis_OnOpenEvent[] __attribute__((weak));
+extern char GlennYntis_PickAttack[] __attribute__((weak));
+extern char GlennYntis_ShotHigh[] __attribute__((weak));
+extern char GlennYntis_ShotLow[] __attribute__((weak));
+extern char GlennYntis_StopHitSound[] __attribute__((weak));
+extern char GlennYntis_StopIdleSound[] __attribute__((weak));
+extern char GlennYntis_ctor[] __attribute__((weak));
+extern char GlennYntis_dtor[] __attribute__((weak));
+extern char Glide_AboveFalling[] __attribute__((weak));
+extern char Glide_AboveRising[] __attribute__((weak));
+extern char Glide_BelowFalling[] __attribute__((weak));
+extern char Glide_BelowRising[] __attribute__((weak));
+extern char Glide_CheckZones[] __attribute__((weak));
+extern char Glide_Die[] __attribute__((weak));
+extern char Glide_EndLevel[] __attribute__((weak));
+extern char Glide_Exit[] __attribute__((weak));
+extern char Glide_Fly[] __attribute__((weak));
+extern char Glide_GetInput[] __attribute__((weak));
+extern char Glide_IsBouncy[] __attribute__((weak));
+extern char Glide_Move[] __attribute__((weak));
+extern char Glide_OnEvent[] __attribute__((weak));
+extern char Glide_OnEventDying[] __attribute__((weak));
+extern char Glide_OnEventQueue[] __attribute__((weak));
+extern char Glide_SetInput[] __attribute__((weak));
+extern char Glide_Steer[] __attribute__((weak));
+extern char Glide_Throw[] __attribute__((weak));
+extern char Glide_Tick[] __attribute__((weak));
+extern char Glide_TickExit[] __attribute__((weak));
+extern char Glide_TurnSprite[] __attribute__((weak));
+extern char Glide_ctor[] __attribute__((weak));
+extern char Glide_dtor[] __attribute__((weak));
 extern char GpuDmaTransferCallback[] __attribute__((weak));
-extern char HUDDigitDisplayTickCallback[] __attribute__((weak));
-extern char HUD_UpdateVisibilityWrapper[] __attribute__((weak));
+extern char GreenBullet_Tick[] __attribute__((weak));
+extern char GreenBullet_ctor[] __attribute__((weak));
+extern char GreenBullet_dtor[] __attribute__((weak));
+extern char Grow_Tick[] __attribute__((weak));
+extern char Grow_ctor[] __attribute__((weak));
+extern char Grow_dtor[] __attribute__((weak));
 extern char HaloPickup_Flush[] __attribute__((weak));
+extern char HaloPickup_Place[] __attribute__((weak));
 extern char HaloPickup_Tick[] __attribute__((weak));
+extern char HaloPickup_ctor[] __attribute__((weak));
+extern char HaloPickup_dtor[] __attribute__((weak));
+extern char Halo_Flush[] __attribute__((weak));
 extern char Halo_Follow[] __attribute__((weak));
-extern char HandleCollisionEvent0x1018[] __attribute__((weak));
-extern char HandleEventAndChangeZOrder[] __attribute__((weak));
-extern char HandleGenericTriggerZone[] __attribute__((weak));
-extern char HasTileAttributes[] __attribute__((weak));
-extern char HazardActiveState[] __attribute__((weak));
-extern char HazardEventHandler_0x1001[] __attribute__((weak));
-extern char HazardEventHandler_0x1001_V2[] __attribute__((weak));
-extern char HazardSelectRandomBehavior[] __attribute__((weak));
-extern char HazardStopSound[] __attribute__((weak));
-extern char HazardStopSoundAlt[] __attribute__((weak));
-extern char HazardTimerTickCallback[] __attribute__((weak));
-extern char Hazard_TickWithBehaviorTransition[] __attribute__((weak));
-extern char HeadShooterMonkeyState_Regrow[] __attribute__((weak));
-extern char HeadShooterMonkeyState_Shoot[] __attribute__((weak));
-extern char HeadShooterMonkeyState_ShootFirst[] __attribute__((weak));
+extern char Halo_GetStar[] __attribute__((weak));
+extern char Halo_Place[] __attribute__((weak));
+extern char Halo_StartFall[] __attribute__((weak));
+extern char Halo_StartStar[] __attribute__((weak));
+extern char Halo_ctor[] __attribute__((weak));
+extern char Halo_dtor[] __attribute__((weak));
+extern char HamsterShield_Follow[] __attribute__((weak));
+extern char HamsterShield_OnEvent[] __attribute__((weak));
+extern char HamsterShield_OnMakeEvent[] __attribute__((weak));
+extern char HamsterShield_Tick[] __attribute__((weak));
+extern char HamsterShield_ctor[] __attribute__((weak));
+extern char HamsterShield_dtor[] __attribute__((weak));
+extern char Hamster_Blink[] __attribute__((weak));
+extern char Hamster_Tick[] __attribute__((weak));
+extern char Hamster_Wait[] __attribute__((weak));
+extern char Hamster_ctor[] __attribute__((weak));
+extern char Hamster_dtor[] __attribute__((weak));
 extern char HeadShooter_OnThrowEvent[] __attribute__((weak));
-extern char HidePauseMenuHUD[] __attribute__((weak));
-extern char Highlight_Destroy[] __attribute__((weak));
+extern char HeadShooter_Regrow[] __attribute__((weak));
+extern char HeadShooter_Shoot[] __attribute__((weak));
+extern char HeadShooter_ShootFirst[] __attribute__((weak));
+extern char HeadShooter_ctor[] __attribute__((weak));
+extern char HeadShooter_dtor[] __attribute__((weak));
+extern char HiddenActor_ctor[] __attribute__((weak));
+extern char HiddenActor_dtor[] __attribute__((weak));
+extern char Highlight_OnEvent[] __attribute__((weak));
+extern char Highlight_Point[] __attribute__((weak));
+extern char Highlight_Rest[] __attribute__((weak));
+extern char Highlight_RestAfter[] __attribute__((weak));
+extern char Highlight_ctor[] __attribute__((weak));
+extern char Highlight_dtor[] __attribute__((weak));
+extern char HoleMonkey_Fall[] __attribute__((weak));
 extern char HoleMonkey_FallTick[] __attribute__((weak));
 extern char HoleMonkey_Idle[] __attribute__((weak));
 extern char HoleMonkey_Jump[] __attribute__((weak));
 extern char HoleMonkey_Land[] __attribute__((weak));
 extern char HoleMonkey_OnJumpEvent[] __attribute__((weak));
 extern char HoleMonkey_WaitTick[] __attribute__((weak));
-extern char HomingMissileTrackTarget[] __attribute__((weak));
-extern char HomingProjectileTick[] __attribute__((weak));
-extern char HomingProjectile_TrackTarget[] __attribute__((weak));
+extern char HoleMonkey_ctor[] __attribute__((weak));
+extern char HoleMonkey_dtor[] __attribute__((weak));
 extern char HookEntryInt[] __attribute__((weak));
 extern char HoverRobot_OnShootEvent[] __attribute__((weak));
-extern char HudFollowPlayerPosition[] __attribute__((weak));
+extern char HoverRobot_Tick[] __attribute__((weak));
+extern char HoverRobot_ctor[] __attribute__((weak));
+extern char HoverRobot_dtor[] __attribute__((weak));
+extern char HudDigit_Show[] __attribute__((weak));
+extern char HudDigit_Tick[] __attribute__((weak));
+extern char HudDigit_ctor[] __attribute__((weak));
+extern char HudDigit_dtor[] __attribute__((weak));
+extern char HudGlow_Tick[] __attribute__((weak));
+extern char HudGlow_ctor[] __attribute__((weak));
+extern char HudGlow_dtor[] __attribute__((weak));
 extern char HudItem_Hold[] __attribute__((weak));
+extern char HudItem_Move[] __attribute__((weak));
 extern char HudItem_Release[] __attribute__((weak));
+extern char HudItem_SlideIn[] __attribute__((weak));
+extern char HudItem_SlideOut[] __attribute__((weak));
+extern char HudItem_Stop[] __attribute__((weak));
+extern char HudItem_Tick[] __attribute__((weak));
 extern char HudItem_Wake[] __attribute__((weak));
+extern char HudItem_ctor[] __attribute__((weak));
+extern char HudItem_dtor[] __attribute__((weak));
+extern char HudPiece_Show[] __attribute__((weak));
+extern char HudPiece_Tick[] __attribute__((weak));
+extern char HudPiece_ctor[] __attribute__((weak));
+extern char HudPiece_dtor[] __attribute__((weak));
+extern char HudShade_Flush[] __attribute__((weak));
 extern char HudShade_Raise[] __attribute__((weak));
+extern char HudShade_ctor[] __attribute__((weak));
+extern char HudShade_dtor[] __attribute__((weak));
+extern char HudSpin_Tick[] __attribute__((weak));
+extern char HudSpin_ctor[] __attribute__((weak));
+extern char HudSpin_dtor[] __attribute__((weak));
+extern char Hud_Choose[] __attribute__((weak));
+extern char Hud_MoveChoice[] __attribute__((weak));
+extern char Hud_OnEvent[] __attribute__((weak));
+extern char Hud_PauseOff[] __attribute__((weak));
+extern char Hud_PauseOn[] __attribute__((weak));
+extern char Hud_Refresh[] __attribute__((weak));
+extern char Hud_Tick[] __attribute__((weak));
+extern char Hud_ctor[] __attribute__((weak));
+extern char Hud_dtor[] __attribute__((weak));
 extern char INTR_DMA_OBJ_274[] __attribute__((weak));
 extern char INTR_OBJ_428[] __attribute__((weak));
 extern char INTR_OBJ_514[] __attribute__((weak));
@@ -1291,242 +1093,63 @@ extern char ISO9660_OBJ_7F4[] __attribute__((weak));
 extern char ISO9660_OBJ_810[] __attribute__((weak));
 extern char ISO9660_OBJ_8F4[] __attribute__((weak));
 extern char ISO9660_OBJ_F8[] __attribute__((weak));
-extern char Init1970IconEntity[] __attribute__((weak));
-extern char InitAnimatedTileEntities[] __attribute__((weak));
-extern char InitAnimatedTimedCollectible[] __attribute__((weak));
-extern char InitBackgroundSparkleEntity[] __attribute__((weak));
-extern char InitBackgroundSparkleRevealState[] __attribute__((weak));
-extern char InitBasicEntityWithVtable[] __attribute__((weak));
-extern char InitBlbOverlayEntity[] __attribute__((weak));
-extern char InitBonusItemEntity[] __attribute__((weak));
-extern char InitCLUTColorLerpEffect[] __attribute__((weak));
-extern char InitCheckpointFlag[] __attribute__((weak));
-extern char InitCircularPlatformEntity[] __attribute__((weak));
-extern char InitClayballProjectile[] __attribute__((weak));
-extern char InitClayballWithSwitchBlock[] __attribute__((weak));
-extern char InitClimbPoleTackOnEntity[] __attribute__((weak));
-extern char InitClockPlatformWithTimer[] __attribute__((weak));
-extern char InitCollectibleEntityDirect[] __attribute__((weak));
-extern char InitCollectibleEntityFromSpawn[] __attribute__((weak));
-extern char InitColoredOverlayEntity[] __attribute__((weak));
-extern char InitCountdownTimerEntity[] __attribute__((weak));
-extern char InitDebrisParticleEntity[] __attribute__((weak));
-extern char InitDecorEntityWithHUDIcon[] __attribute__((weak));
-extern char InitDecorEntityWithScreenOffset[] __attribute__((weak));
-extern char InitDigitDisplayEntity[] __attribute__((weak));
-extern char InitDirectionalScaledEntity[] __attribute__((weak));
-extern char InitEatMonkey[] __attribute__((weak));
-extern char InitEndingSequence[] __attribute__((weak));
-extern char InitEntityAnimationState[] __attribute__((weak));
-extern char InitEntityDataPointers[] __attribute__((weak));
-extern char InitEntitySprite[] __attribute__((weak));
-extern char InitEntitySpriteAndPixelBuffer[] __attribute__((weak));
-extern char InitEntityStruct[] __attribute__((weak));
-extern char InitEntityWithCallbackVtable[] __attribute__((weak));
-extern char InitEntityWithSprite[] __attribute__((weak));
-extern char InitEntityWithTable[] __attribute__((weak));
-extern char InitEntityWithTableAndSprite[] __attribute__((weak));
-extern char InitEntity_8c510186[] __attribute__((weak));
-extern char InitEntity_FinnScaledSprite[] __attribute__((weak));
-extern char InitEntity_FinnSpawnCountdown[] __attribute__((weak));
-extern char InitEntity_ScaledAnimated1[] __attribute__((weak));
-extern char InitEntity_ScaledSprite1[] __attribute__((weak));
-extern char InitEntity_ScaledSprite2[] __attribute__((weak));
-extern char InitExtraLifeCollectible[] __attribute__((weak));
-extern char InitFadeOverlayEntity[] __attribute__((weak));
-extern char InitFireBall[] __attribute__((weak));
-extern char InitFireWall[] __attribute__((weak));
-extern char InitFlyingBird[] __attribute__((weak));
-extern char InitFullEntityWithAnimation[] __attribute__((weak));
-extern char InitGameState[] __attribute__((weak));
-extern char InitGenericSpriteEntity[] __attribute__((weak));
+extern char Icon1970_Tick[] __attribute__((weak));
+extern char Icon1970_ctor[] __attribute__((weak));
+extern char Icon1970_dtor[] __attribute__((weak));
 extern char InitGeom[] __attribute__((weak));
-extern char InitGlennYntisBoss[] __attribute__((weak));
-extern char InitGraphicsSystem[] __attribute__((weak));
-extern char InitGreenBulletsCollectible[] __attribute__((weak));
-extern char InitGridDistortionEffect[] __attribute__((weak));
-extern char InitGridLineEntity[] __attribute__((weak));
-extern char InitGridSpriteContext[] __attribute__((weak));
-extern char InitGrowCollectible[] __attribute__((weak));
-extern char InitHUDDigitDisplay[] __attribute__((weak));
-extern char InitHUDItemEntity[] __attribute__((weak));
-extern char InitHamsterCollectible[] __attribute__((weak));
-extern char InitHamsterShieldEntity[] __attribute__((weak));
-extern char InitHeadShooterMonkey[] __attribute__((weak));
 extern char InitHeap[] __attribute__((weak));
-extern char InitHeapConfig[] __attribute__((weak));
-extern char InitHeapFreeList[] __attribute__((weak));
-extern char InitHomingProjectileEntity[] __attribute__((weak));
-extern char InitHoverRobot[] __attribute__((weak));
-extern char InitIndexedSpriteEntity[] __attribute__((weak));
-extern char InitInteractiveDecorEntity[] __attribute__((weak));
-extern char InitJoeHeadJoeBallRegular[] __attribute__((weak));
-extern char InitJoeHeadJoeBallSpecial[] __attribute__((weak));
-extern char InitJoeHeadJoeBallSpiky[] __attribute__((weak));
-extern char InitJoeHeadJoeBoss[] __attribute__((weak));
-extern char InitJumpMonkey[] __attribute__((weak));
-extern char InitJumpMonkey2[] __attribute__((weak));
-extern char InitKloggBoss[] __attribute__((weak));
-extern char InitLayerRenderContext_Medium[] __attribute__((weak));
-extern char InitLayerRenderContext_Small[] __attribute__((weak));
-extern char InitLayerRenderContext_Standard[] __attribute__((weak));
-extern char InitLayerScrollContext[] __attribute__((weak));
-extern char InitLayersAndTileState[] __attribute__((weak));
-extern char InitLevelDataContext[] __attribute__((weak));
-extern char InitLevelTitleEntity[] __attribute__((weak));
-extern char InitMenuButtonEntity[] __attribute__((weak));
-extern char InitMenuButtonWithSpriteId[] __attribute__((weak));
-extern char InitMenuButtonWithSpritePtr[] __attribute__((weak));
-extern char InitMenuCursorEntity[] __attribute__((weak));
-extern char InitMenuEntity[] __attribute__((weak));
-extern char InitMenuEntityWithVtable[] __attribute__((weak));
-extern char InitMenuItemEntity[] __attribute__((weak));
-extern char InitMenuLevelSelectButton[] __attribute__((weak));
-extern char InitMenuLogoEntity[] __attribute__((weak));
-extern char InitMenuPasswordButton[] __attribute__((weak));
-extern char InitMenuSkullIconButton[] __attribute__((weak));
-extern char InitMenuSpriteRenderContext[] __attribute__((weak));
-extern char InitMenuStage1[] __attribute__((weak));
-extern char InitMenuStage2[] __attribute__((weak));
-extern char InitMenuStage3[] __attribute__((weak));
-extern char InitMenuStage4[] __attribute__((weak));
-extern char InitMonkeyMageBoss[] __attribute__((weak));
 extern char InitMovieDecoder[] __attribute__((weak));
 extern char InitMovieStreamingBuffers[] __attribute__((weak));
 extern char InitPAD[] __attribute__((weak));
 extern char InitPAD2[] __attribute__((weak));
-extern char InitParticleEntity[] __attribute__((weak));
-extern char InitPasswordDisplayEntity[] __attribute__((weak));
-extern char InitPasswordEntity[] __attribute__((weak));
-extern char InitPathDecorEntity[] __attribute__((weak));
-extern char InitPathDecorEntityWithSprite[] __attribute__((weak));
-extern char InitPathDecorNoData[] __attribute__((weak));
-extern char InitPathDecorNoDataWithSprite[] __attribute__((weak));
-extern char InitPathFollowEntity[] __attribute__((weak));
-extern char InitPathFollowEntityAlt[] __attribute__((weak));
-extern char InitPathFollowingDecorEntity[] __attribute__((weak));
-extern char InitPathFollowingEnemy[] __attribute__((weak));
-extern char InitPathFollowingHazard[] __attribute__((weak));
-extern char InitPhartHeadBodyEntity[] __attribute__((weak));
-extern char InitPhartHeadCollectible[] __attribute__((weak));
-extern char InitPhoenixHandCollectible[] __attribute__((weak));
-extern char InitPhoenixHandProjectile[] __attribute__((weak));
-extern char InitPlayerDeathParticle[] __attribute__((weak));
-extern char InitPlayerEntity[] __attribute__((weak));
-extern char InitPlayerSparkParticle[] __attribute__((weak));
-extern char InitPlayerSpawnPosition[] __attribute__((weak));
-extern char InitPlayerSpriteAvailability[] __attribute__((weak));
-extern char InitPokeMonkey[] __attribute__((weak));
-extern char InitProjectilePathEntity[] __attribute__((weak));
-extern char InitProjectileWithTimer[] __attribute__((weak));
-extern char InitRippleExpandEffect[] __attribute__((weak));
-extern char InitRunnLevelEntity[] __attribute__((weak));
 extern char InitSPUDefaults[] __attribute__((weak));
-extern char InitScalableTimerEntity[] __attribute__((weak));
-extern char InitScaledEntityWithSprite[] __attribute__((weak));
-extern char InitScaledPlatformEntity[] __attribute__((weak));
-extern char InitScaledSpriteEntity[] __attribute__((weak));
-extern char InitScrollingLayerEntity[] __attribute__((weak));
-extern char InitShrapnel[] __attribute__((weak));
-extern char InitShrineyGuardBoss[] __attribute__((weak));
-extern char InitShrinkCollectible[] __attribute__((weak));
-extern char InitSnoBloEnemy[] __attribute__((weak));
-extern char InitSpriteContext[] __attribute__((weak));
-extern char InitSpriteContextDefaults[] __attribute__((weak));
-extern char InitSpriteContextWrapper[] __attribute__((weak));
-extern char InitSpriteObject[] __attribute__((weak));
-extern char InitSuperWillieCollectible[] __attribute__((weak));
-extern char InitSuperWillieProjectile[] __attribute__((weak));
-extern char InitSwirlyQCollectible[] __attribute__((weak));
-extern char InitSwitchActivatedState[] __attribute__((weak));
-extern char InitSwitchMovingState[] __attribute__((weak));
-extern char InitTeleporterActivatingState[] __attribute__((weak));
-extern char InitTextBoxEntity[] __attribute__((weak));
-extern char InitTileLayerPrimitives[] __attribute__((weak));
-extern char InitTilemapLayer16x16[] __attribute__((weak));
-extern char InitTilemapLayerRendering[] __attribute__((weak));
-extern char InitTimerDisplayEntity[] __attribute__((weak));
-extern char InitTriggerZoneEntity[] __attribute__((weak));
-extern char InitUniverseEnemaCollectible[] __attribute__((weak));
-extern char InitUniverseEnemaShockEntity[] __attribute__((weak));
-extern char InitVRAMSlotArray[] __attribute__((weak));
-extern char InitVRAMSlotEntity[] __attribute__((weak));
-extern char InitVRAMSlotTable[] __attribute__((weak));
-extern char InitYellowBirdCollectible[] __attribute__((weak));
-extern char InitializeAndLoadLevel[] __attribute__((weak));
-extern char InitializePlayerState[] __attribute__((weak));
 extern char InterpolateTimedPathPosition[] __attribute__((weak));
 extern char InterruptCallback[] __attribute__((weak));
 extern char Intpl[] __attribute__((weak));
-extern char InvokeEntityRenderCallback[] __attribute__((weak));
 extern char IsEndPrim[] __attribute__((weak));
-extern char IsEntityOffScreen[] __attribute__((weak));
-extern char IsEntityOffScreenLeft[] __attribute__((weak));
-extern char IsEntityOffScreenRight[] __attribute__((weak));
-extern char IsEntityOffScreenY[] __attribute__((weak));
-extern char IsEntityOffScreen_EntityLoop[] __attribute__((weak));
-extern char IsEntityOutsideSpawnBounds[] __attribute__((weak));
-extern char IsNonzeroAndBelow60[] __attribute__((weak));
-extern char IsNormalPlatformLevel[] __attribute__((weak));
-extern char IsTileTypeSolidOrHazard[] __attribute__((weak));
 extern char IsVSync[] __attribute__((weak));
-extern char JoeHeadJoeApplyGravity[] __attribute__((weak));
-extern char JoeHeadJoeApplyGravitySlow[] __attribute__((weak));
-extern char JoeHeadJoeApplyPhysicsWithBounce[] __attribute__((weak));
-extern char JoeHeadJoeAttackEventHandler[] __attribute__((weak));
-extern char JoeHeadJoeBallFallCallback[] __attribute__((weak));
-extern char JoeHeadJoeBallRegularInitState[] __attribute__((weak));
-extern char JoeHeadJoeBallStartRolling[] __attribute__((weak));
-extern char JoeHeadJoeBallStopSound[] __attribute__((weak));
-extern char JoeHeadJoeBossDestructor[] __attribute__((weak));
-extern char JoeHeadJoeBounceEventHandler[] __attribute__((weak));
-extern char JoeHeadJoeCheckPlayerInAttackRange[] __attribute__((weak));
-extern char JoeHeadJoeClearChildFlag[] __attribute__((weak));
-extern char JoeHeadJoeClearVoice[] __attribute__((weak));
-extern char JoeHeadJoeClearVoiceAlt[] __attribute__((weak));
-extern char JoeHeadJoeDeathAnimState[] __attribute__((weak));
-extern char JoeHeadJoeDeathEventHandler[] __attribute__((weak));
-extern char JoeHeadJoeDestroyCallback[] __attribute__((weak));
-extern char JoeHeadJoeEventHandler[] __attribute__((weak));
-extern char JoeHeadJoeEventHandler2[] __attribute__((weak));
-extern char JoeHeadJoeEventWithStateTransition[] __attribute__((weak));
-extern char JoeHeadJoeMoveAndCheckAttack[] __attribute__((weak));
-extern char JoeHeadJoeSelectAttackPattern[] __attribute__((weak));
-extern char JoeHeadJoeSetIdleState[] __attribute__((weak));
-extern char JoeHeadJoeState_Attack1[] __attribute__((weak));
-extern char JoeHeadJoeState_Attack2[] __attribute__((weak));
-extern char JoeHeadJoeState_CollisionTick[] __attribute__((weak));
-extern char JoeHeadJoeState_EnterCollisionState[] __attribute__((weak));
-extern char JoeHeadJoeState_HideAndNotifyGameState[] __attribute__((weak));
-extern char JoeHeadJoeState_Hit[] __attribute__((weak));
-extern char JoeHeadJoeState_IdleAfterCollision[] __attribute__((weak));
-extern char JoeHeadJoeState_Turn[] __attribute__((weak));
-extern char JoeHeadJoeTickWithCollision[] __attribute__((weak));
-extern char JoeHeadJoeTickWithOffscreenCheck[] __attribute__((weak));
-extern char JoeHeadJoeTickWithPlayerMessage[] __attribute__((weak));
-extern char JoeHeadJoeTickWithSoundPanning[] __attribute__((weak));
-extern char JoeHeadJoeUpdatePosition[] __attribute__((weak));
-extern char JoeHeadJoeUpdateWithCollisionCheck[] __attribute__((weak));
 extern char JoeHeadJoe_Beaten[] __attribute__((weak));
-extern char JoeHeadJoe_CheckAttackAndUpdate[] __attribute__((weak));
-extern char JumpMonkeyIdleTick[] __attribute__((weak));
-extern char JumpMonkeyState_Idle[] __attribute__((weak));
-extern char JumpMonkeyState_IdleLook[] __attribute__((weak));
-extern char JumpMonkeyState_Jump[] __attribute__((weak));
-extern char JumpMonkeyTick[] __attribute__((weak));
+extern char JoeHeadJoe_Dying[] __attribute__((weak));
+extern char JoeHeadJoe_Hit[] __attribute__((weak));
+extern char JoeHeadJoe_Idle[] __attribute__((weak));
+extern char JoeHeadJoe_IdleTick[] __attribute__((weak));
+extern char JoeHeadJoe_IdleVoiceOver[] __attribute__((weak));
+extern char JoeHeadJoe_OnDyingEvent[] __attribute__((weak));
+extern char JoeHeadJoe_OnEndEvent[] __attribute__((weak));
+extern char JoeHeadJoe_OnEvent[] __attribute__((weak));
+extern char JoeHeadJoe_PickAttack[] __attribute__((weak));
+extern char JoeHeadJoe_RollBall[] __attribute__((weak));
+extern char JoeHeadJoe_ThrowBall[] __attribute__((weak));
+extern char JoeHeadJoe_Tick[] __attribute__((weak));
+extern char JoeHeadJoe_Turn[] __attribute__((weak));
+extern char JoeHeadJoe_TurnToPlayer[] __attribute__((weak));
+extern char JoeHeadJoe_Walk[] __attribute__((weak));
+extern char JoeHeadJoe_WalkVoiceOver[] __attribute__((weak));
+extern char JoeHeadJoe_ctor[] __attribute__((weak));
+extern char JoeHeadJoe_dtor[] __attribute__((weak));
+extern char JumpMonkey_Idle[] __attribute__((weak));
+extern char JumpMonkey_Jump[] __attribute__((weak));
+extern char JumpMonkey_JumpTick[] __attribute__((weak));
+extern char JumpMonkey_Look[] __attribute__((weak));
 extern char JumpMonkey_OnLookEvent[] __attribute__((weak));
-extern char KloggDeathEventHandler[] __attribute__((weak));
-extern char KloggDefeatState[] __attribute__((weak));
-extern char KloggDestroyCallback[] __attribute__((weak));
-extern char KloggEventHandler[] __attribute__((weak));
-extern char KloggMoveToTargetPosition[] __attribute__((weak));
-extern char KloggSetMoveState[] __attribute__((weak));
-extern char KloggSpawnProjectilesCallback[] __attribute__((weak));
-extern char KloggState_Hit[] __attribute__((weak));
-extern char KloggState_Idle[] __attribute__((weak));
-extern char KloggUpdateWithSound[] __attribute__((weak));
-extern char KloggUpdateWithTimer[] __attribute__((weak));
+extern char JumpMonkey_WaitTick[] __attribute__((weak));
+extern char JumpMonkey_ctor[] __attribute__((weak));
+extern char JumpMonkey_dtor[] __attribute__((weak));
 extern char Klogg_Beaten[] __attribute__((weak));
+extern char Klogg_Burst[] __attribute__((weak));
+extern char Klogg_Dying[] __attribute__((weak));
+extern char Klogg_Hit[] __attribute__((weak));
+extern char Klogg_Idle[] __attribute__((weak));
+extern char Klogg_IdleTick[] __attribute__((weak));
+extern char Klogg_Move[] __attribute__((weak));
+extern char Klogg_MoveToTarget[] __attribute__((weak));
+extern char Klogg_OnDyingEvent[] __attribute__((weak));
+extern char Klogg_OnEndEvent[] __attribute__((weak));
+extern char Klogg_OnEvent[] __attribute__((weak));
+extern char Klogg_Throw[] __attribute__((weak));
+extern char Klogg_Tick[] __attribute__((weak));
+extern char Klogg_ctor[] __attribute__((weak));
+extern char Klogg_dtor[] __attribute__((weak));
 extern char LIBPRESS_OBJ_19C[] __attribute__((weak));
 extern char LIBPRESS_OBJ_1C8[] __attribute__((weak));
 extern char LIBPRESS_OBJ_234[] __attribute__((weak));
@@ -1535,31 +1158,111 @@ extern char LIBPRESS_OBJ_3A4[] __attribute__((weak));
 extern char LIBPRESS_OBJ_3B4[] __attribute__((weak));
 extern char LIBPRESS_OBJ_570[] __attribute__((weak));
 extern char LIBPRESS_OBJ_608[] __attribute__((weak));
-extern char LayerSprite_RemoveWhenDone[] __attribute__((weak));
+extern char LayerSprite_Flush[] __attribute__((weak));
+extern char LayerSprite_OnEvent[] __attribute__((weak));
+extern char LayerSprite_ctor[] __attribute__((weak));
+extern char LayerSprite_dtor[] __attribute__((weak));
 extern char LayoutButton_Confirm[] __attribute__((weak));
-extern char LayoutButton_Destroy[] __attribute__((weak));
-extern char LeftBody_Destroy[] __attribute__((weak));
+extern char LayoutButton_Deselect[] __attribute__((weak));
+extern char LayoutButton_Left[] __attribute__((weak));
+extern char LayoutButton_Right[] __attribute__((weak));
+extern char LayoutButton_Select[] __attribute__((weak));
+extern char LayoutButton_ctor[] __attribute__((weak));
+extern char LayoutButton_dtor[] __attribute__((weak));
+extern char LeftBody_ctor[] __attribute__((weak));
+extern char LeftBody_dtor[] __attribute__((weak));
+extern char LevelData_Advance[] __attribute__((weak));
+extern char LevelData_BackColour[] __attribute__((weak));
+extern char LevelData_BonusTarget[] __attribute__((weak));
+extern char LevelData_Clear[] __attribute__((weak));
+extern char LevelData_ClearLevel[] __attribute__((weak));
+extern char LevelData_ClearStage[] __attribute__((weak));
+extern char LevelData_CopyTile[] __attribute__((weak));
+extern char LevelData_Demo[] __attribute__((weak));
+extern char LevelData_DemoSize[] __attribute__((weak));
+extern char LevelData_FindSprite[] __attribute__((weak));
+extern char LevelData_Flags[] __attribute__((weak));
+extern char LevelData_HasTileKinds[] __attribute__((weak));
+extern char LevelData_Id[] __attribute__((weak));
+extern char LevelData_Init[] __attribute__((weak));
+extern char LevelData_IsExtra[] __attribute__((weak));
+extern char LevelData_Layer[] __attribute__((weak));
+extern char LevelData_LayerColours[] __attribute__((weak));
+extern char LevelData_LayerCount[] __attribute__((weak));
+extern char LevelData_Level[] __attribute__((weak));
+extern char LevelData_LevelCount[] __attribute__((weak));
+extern char LevelData_LevelHasPassword[] __attribute__((weak));
+extern char LevelData_LevelId[] __attribute__((weak));
+extern char LevelData_LevelName[] __attribute__((weak));
+extern char LevelData_LevelNumber[] __attribute__((weak));
+extern char LevelData_LevelSize[] __attribute__((weak));
+extern char LevelData_LoadByIndex[] __attribute__((weak));
+extern char LevelData_LoadByNumber[] __attribute__((weak));
 extern char LevelData_LoadLevel[] __attribute__((weak));
+extern char LevelData_LoadStage[] __attribute__((weak));
+extern char LevelData_MapSize[] __attribute__((weak));
+extern char LevelData_MaxSeconds[] __attribute__((weak));
+extern char LevelData_MinSeconds[] __attribute__((weak));
+extern char LevelData_Movie[] __attribute__((weak));
 extern char LevelData_MovieCount[] __attribute__((weak));
 extern char LevelData_MovieId[] __attribute__((weak));
+extern char LevelData_MoviePath[] __attribute__((weak));
+extern char LevelData_MovieReserved[] __attribute__((weak));
+extern char LevelData_MovieSectors[] __attribute__((weak));
+extern char LevelData_MovieShort[] __attribute__((weak));
+extern char LevelData_MovieShortName[] __attribute__((weak));
+extern char LevelData_MovingTile[] __attribute__((weak));
+extern char LevelData_MovingTileCount[] __attribute__((weak));
+extern char LevelData_Name[] __attribute__((weak));
+extern char LevelData_NextKind[] __attribute__((weak));
+extern char LevelData_ObjectCount[] __attribute__((weak));
+extern char LevelData_Objects[] __attribute__((weak));
+extern char LevelData_Palette[] __attribute__((weak));
+extern char LevelData_PaletteAnims[] __attribute__((weak));
+extern char LevelData_PaletteCount[] __attribute__((weak));
+extern char LevelData_PathCount[] __attribute__((weak));
+extern char LevelData_Paths[] __attribute__((weak));
+extern char LevelData_SecondColour[] __attribute__((weak));
 extern char LevelData_Secrets[] __attribute__((weak));
+extern char LevelData_Sector[] __attribute__((weak));
+extern char LevelData_Sectors[] __attribute__((weak));
+extern char LevelData_SeekKind[] __attribute__((weak));
+extern char LevelData_SeekLast[] __attribute__((weak));
+extern char LevelData_SeekLevel[] __attribute__((weak));
 extern char LevelData_SeekMovie[] __attribute__((weak));
+extern char LevelData_SoundPalette[] __attribute__((weak));
+extern char LevelData_Sounds[] __attribute__((weak));
+extern char LevelData_SoundsSize[] __attribute__((weak));
+extern char LevelData_SpriteCount[] __attribute__((weak));
+extern char LevelData_Stage[] __attribute__((weak));
+extern char LevelData_StageSize[] __attribute__((weak));
+extern char LevelData_Start[] __attribute__((weak));
+extern char LevelData_StepId[] __attribute__((weak));
+extern char LevelData_StillTileCount[] __attribute__((weak));
+extern char LevelData_SwitchMapAt[] __attribute__((weak));
+extern char LevelData_SwitchMapCount[] __attribute__((weak));
+extern char LevelData_SwitchMapTiles[] __attribute__((weak));
+extern char LevelData_SwitchMapWidth[] __attribute__((weak));
+extern char LevelData_TexturePages[] __attribute__((weak));
+extern char LevelData_TileCount[] __attribute__((weak));
+extern char LevelData_TileFlags[] __attribute__((weak));
+extern char LevelData_TileKinds[] __attribute__((weak));
+extern char LevelData_TileKindsAt[] __attribute__((weak));
+extern char LevelData_TileKindsSize[] __attribute__((weak));
+extern char LevelData_TilePalettes[] __attribute__((weak));
+extern char LevelData_Tilemap[] __attribute__((weak));
+extern char LevelData_ZoneCount[] __attribute__((weak));
+extern char LevelData_Zones[] __attribute__((weak));
+extern char LevelData_ctor_Default[] __attribute__((weak));
+extern char LevelData_ctor_Header_void[] __attribute__((weak));
+extern char LevelData_dtor[] __attribute__((weak));
 extern char LightColor[] __attribute__((weak));
 extern char LineSegmentIntersectsRect[] __attribute__((weak));
-extern char LoadAssetContainer[] __attribute__((weak));
-extern char LoadBGColorFromTileHeader[] __attribute__((weak));
 extern char LoadClut[] __attribute__((weak));
 extern char LoadClut2[] __attribute__((weak));
 extern char LoadGameAssetLocations[] __attribute__((weak));
 extern char LoadImage[] __attribute__((weak));
-extern char LoadLevelByWorldId[] __attribute__((weak));
-extern char LoadLevelByWorldIndex[] __attribute__((weak));
-extern char LoadLevelSpriteAssets[] __attribute__((weak));
-extern char LoadSecondaryColorFromTileHeader[] __attribute__((weak));
-extern char LoadSpriteFramesToVRAM[] __attribute__((weak));
-extern char LoadSpriteHashArrayToVRAM[] __attribute__((weak));
 extern char LoadTPage[] __attribute__((weak));
-extern char LoadTileDataToVRAM[] __attribute__((weak));
 extern char LookupSpriteById[] __attribute__((weak));
 extern char Lzc[] __attribute__((weak));
 extern char MDECResetWithCallback[] __attribute__((weak));
@@ -1569,106 +1272,80 @@ extern char MDEC_out[] __attribute__((weak));
 extern char MDEC_out_sync[] __attribute__((weak));
 extern char MDEC_reset[] __attribute__((weak));
 extern char MDEC_status[] __attribute__((weak));
-extern char MainNoopCallback_8008283C[] __attribute__((weak));
-extern char MainNoopCallback_80082844[] __attribute__((weak));
 extern char MargePrim[] __attribute__((weak));
-extern char MarkLevelCompleteAndClearCollectibles[] __attribute__((weak));
-extern char MenuActivateButton[] __attribute__((weak));
-extern char MenuActivateButtonWithReset[] __attribute__((weak));
-extern char MenuActivateLevelSelectButton[] __attribute__((weak));
-extern char MenuActivateSkullIconButton[] __attribute__((weak));
-extern char MenuButtonCallback[] __attribute__((weak));
-extern char MenuButton_Destroy[] __attribute__((weak));
-extern char MenuDeactivateButton[] __attribute__((weak));
-extern char MenuDeactivateLevelSelectButton[] __attribute__((weak));
-extern char MenuDeactivateSkullIconButton[] __attribute__((weak));
-extern char MenuEntityCallback[] __attribute__((weak));
-extern char MenuEntityDestroyCallback[] __attribute__((weak));
-extern char MenuInputHandler[] __attribute__((weak));
-extern char MenuLogoAnimEventHandler[] __attribute__((weak));
-extern char MenuSetEntityIdle[] __attribute__((weak));
-extern char MenuSetEntityIdle2[] __attribute__((weak));
-extern char MenuTickCallback[] __attribute__((weak));
-extern char Menu_CycleOptionAndPlaySound[] __attribute__((weak));
-extern char Menu_DecrementAndPlaySound[] __attribute__((weak));
-extern char Menu_DecrementCounter[] __attribute__((weak));
-extern char Menu_IncrementSelection[] __attribute__((weak));
-extern char Menu_PlayConfirmSound[] __attribute__((weak));
-extern char Menu_PlayConfirmSoundIfEnabled[] __attribute__((weak));
-extern char Menu_PlaySelectSoundIfEnabled[] __attribute__((weak));
+extern char MenuButton_AttachCursor[] __attribute__((weak));
+extern char MenuButton_Cancel[] __attribute__((weak));
+extern char MenuButton_Confirm[] __attribute__((weak));
+extern char MenuButton_Cursor[] __attribute__((weak));
+extern char MenuButton_Deselect[] __attribute__((weak));
+extern char MenuButton_Left[] __attribute__((weak));
+extern char MenuButton_Press[] __attribute__((weak));
+extern char MenuButton_Right[] __attribute__((weak));
+extern char MenuButton_Select[] __attribute__((weak));
+extern char MenuButton_ctor_u32_s16_s16[] __attribute__((weak));
+extern char MenuButton_ctor_u32s_s16_s16[] __attribute__((weak));
+extern char MenuButton_dtor[] __attribute__((weak));
+extern char MenuLogo_OnEvent[] __attribute__((weak));
+extern char MenuLogo_ctor[] __attribute__((weak));
+extern char MenuLogo_dtor[] __attribute__((weak));
+extern char MidGrid_Draw[] __attribute__((weak));
+extern char MidGrid_ctor[] __attribute__((weak));
+extern char MidGrid_dtor[] __attribute__((weak));
 extern char MidLayer_Grid[] __attribute__((weak));
+extern char MidLayer_Scroll[] __attribute__((weak));
 extern char MidLayer_SetFromBottom[] __attribute__((weak));
 extern char MidLayer_SetFromRight[] __attribute__((weak));
 extern char MidLayer_SetScrollX[] __attribute__((weak));
 extern char MidLayer_SetScrollY[] __attribute__((weak));
 extern char MidLayer_SetSpeedX[] __attribute__((weak));
 extern char MidLayer_SetSpeedY[] __attribute__((weak));
-extern char MonkeyMageAuxDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageBossPartDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageEventHandler[] __attribute__((weak));
-extern char MonkeyMageEventHandlerWithComplete[] __attribute__((weak));
-extern char MonkeyMageForceFieldDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageHUDDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageIdleEventHandler[] __attribute__((weak));
-extern char MonkeyMageLightningEventHandler[] __attribute__((weak));
-extern char MonkeyMageLightningEventHandlerWithComplete[] __attribute__((weak));
-extern char MonkeyMageLightningEventHandlerWithCounter[] __attribute__((weak));
-extern char MonkeyMageLightningLightTickCallback[] __attribute__((weak));
-extern char MonkeyMageLightningState_Attack[] __attribute__((weak));
-extern char MonkeyMageLightningState_AttackResume[] __attribute__((weak));
-extern char MonkeyMageLightningState_AttackWait[] __attribute__((weak));
-extern char MonkeyMageLightningState_Hit[] __attribute__((weak));
-extern char MonkeyMageLightningState_Idle[] __attribute__((weak));
-extern char MonkeyMageLightningState_Light[] __attribute__((weak));
-extern char MonkeyMagePartDestroyCallback[] __attribute__((weak));
-extern char MonkeyMagePlatformDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageSimpleDestroyCallback[] __attribute__((weak));
-extern char MonkeyMageState_Attack[] __attribute__((weak));
-extern char MonkeyMageState_DeathEnd[] __attribute__((weak));
-extern char MonkeyMageState_DeathWait[] __attribute__((weak));
-extern char MonkeyMageState_Die[] __attribute__((weak));
-extern char MonkeyMageState_FallBack[] __attribute__((weak));
-extern char MonkeyMageState_FallFront[] __attribute__((weak));
-extern char MonkeyMageState_Hit[] __attribute__((weak));
-extern char MonkeyMageState_HitRecover[] __attribute__((weak));
-extern char MonkeyMageState_Idle[] __attribute__((weak));
-extern char MonkeyMageTickCallback[] __attribute__((weak));
+extern char MidLayer_ctor[] __attribute__((weak));
+extern char MidLayer_dtor[] __attribute__((weak));
+extern char MonkeyMage_Attack[] __attribute__((weak));
+extern char MonkeyMage_Beaten[] __attribute__((weak));
+extern char MonkeyMage_Dying[] __attribute__((weak));
+extern char MonkeyMage_FallBack[] __attribute__((weak));
+extern char MonkeyMage_FallFront[] __attribute__((weak));
+extern char MonkeyMage_Follow[] __attribute__((weak));
+extern char MonkeyMage_Gone[] __attribute__((weak));
+extern char MonkeyMage_Hit[] __attribute__((weak));
+extern char MonkeyMage_Idle[] __attribute__((weak));
+extern char MonkeyMage_OnEndEvent[] __attribute__((weak));
+extern char MonkeyMage_OnEvent[] __attribute__((weak));
+extern char MonkeyMage_OnIdleEvent[] __attribute__((weak));
+extern char MonkeyMage_Recover[] __attribute__((weak));
+extern char MonkeyMage_StopVoice[] __attribute__((weak));
 extern char MonkeyMage_TakeSkull[] __attribute__((weak));
-extern char MoveEntityForward5px[] __attribute__((weak));
+extern char MonkeyMage_Tick[] __attribute__((weak));
+extern char MonkeyMage_TimerTick[] __attribute__((weak));
+extern char MonkeyMage_ctor[] __attribute__((weak));
+extern char MonkeyMage_dtor[] __attribute__((weak));
 extern char MoveImage[] __attribute__((weak));
 extern char MovieFrameDecodeCallback[] __attribute__((weak));
-extern char MultiPartEntityMessageHandler[] __attribute__((weak));
-extern char MultiPartEntityRenderTick[] __attribute__((weak));
-extern char MultiPartEntityTick[] __attribute__((weak));
 extern char NextPrim[] __attribute__((weak));
-extern char NopStub_800207d4[] __attribute__((weak));
-extern char NopStub_800207dc[] __attribute__((weak));
-extern char NopStub_80038968[] __attribute__((weak));
-extern char NopStub_80038970[] __attribute__((weak));
-extern char NopStub_80041424[] __attribute__((weak));
-extern char NopStub_8004142c[] __attribute__((weak));
-extern char NopStub_80045e70[] __attribute__((weak));
-extern char NopStub_80045e78[] __attribute__((weak));
-extern char NopStub_80046ce4[] __attribute__((weak));
-extern char NopStub_80046cec[] __attribute__((weak));
-extern char NopStub_8005571c[] __attribute__((weak));
-extern char NopStub_80055724[] __attribute__((weak));
-extern char NopStub_800732c4[] __attribute__((weak));
-extern char NopStub_800732cc[] __attribute__((weak));
-extern char NopStub_8007408c[] __attribute__((weak));
-extern char NopStub_80074094[] __attribute__((weak));
-extern char NopStub_80074f24[] __attribute__((weak));
-extern char NopStub_80074f2c[] __attribute__((weak));
 extern char OpenEvent[] __attribute__((weak));
-extern char OptionMonkey_Destroy[] __attribute__((weak));
-extern char OptionsMenuDestroyCallback[] __attribute__((weak));
+extern char OptionMonkey_Idle[] __attribute__((weak));
+extern char OptionMonkey_OnEvent[] __attribute__((weak));
+extern char OptionMonkey_Screech[] __attribute__((weak));
+extern char OptionMonkey_Tick[] __attribute__((weak));
+extern char OptionMonkey_ctor[] __attribute__((weak));
+extern char OptionMonkey_dtor[] __attribute__((weak));
+extern char OptionsMenu_ApplyAudio[] __attribute__((weak));
 extern char OptionsMenu_ApplyControls[] __attribute__((weak));
+extern char OptionsMenu_Controls[] __attribute__((weak));
+extern char OptionsMenu_Countdown[] __attribute__((weak));
+extern char OptionsMenu_GetInput[] __attribute__((weak));
+extern char OptionsMenu_Input[] __attribute__((weak));
+extern char OptionsMenu_Password[] __attribute__((weak));
 extern char OptionsMenu_SaveControls[] __attribute__((weak));
-extern char OscillateScaleAndRotationTick[] __attribute__((weak));
+extern char OptionsMenu_SetInput[] __attribute__((weak));
+extern char OptionsMenu_Sound[] __attribute__((weak));
+extern char OptionsMenu_Tick[] __attribute__((weak));
+extern char OptionsMenu_Title[] __attribute__((weak));
+extern char OptionsMenu_ctor[] __attribute__((weak));
+extern char OptionsMenu_dtor[] __attribute__((weak));
 extern char OuterProduct0[] __attribute__((weak));
 extern char OuterProduct12[] __attribute__((weak));
-extern char OverlayEntityCallback[] __attribute__((weak));
 extern char PAD_dr[] __attribute__((weak));
 extern char PAD_init[] __attribute__((weak));
 extern char PAD_init2[] __attribute__((weak));
@@ -1679,345 +1356,477 @@ extern char Pad1[] __attribute__((weak));
 extern char PadInit[] __attribute__((weak));
 extern char PadRead[] __attribute__((weak));
 extern char PadStop[] __attribute__((weak));
-extern char Pad_Init[] __attribute__((weak));
+extern char Pad_Play[] __attribute__((weak));
+extern char Pad_Record[] __attribute__((weak));
+extern char Pad_SetRecording[] __attribute__((weak));
+extern char Pad_Update[] __attribute__((weak));
+extern char Pad_ctor[] __attribute__((weak));
+extern char PageButton_Cancel[] __attribute__((weak));
+extern char PageButton_Confirm[] __attribute__((weak));
 extern char PageButton_Deselect[] __attribute__((weak));
-extern char PageButton_Destroy[] __attribute__((weak));
-extern char ParticleMovementAndFadeTick[] __attribute__((weak));
-extern char PassThroughFunction[] __attribute__((weak));
-extern char PasswordBackspaceHandler[] __attribute__((weak));
-extern char PasswordDigitInputHandler[] __attribute__((weak));
-extern char PasswordDigitSelectActive[] __attribute__((weak));
-extern char PasswordDigitSelectInactive[] __attribute__((weak));
-extern char PasswordDisplay_Destroy[] __attribute__((weak));
-extern char PasswordSubmitEventHandler[] __attribute__((weak));
+extern char PageButton_Select[] __attribute__((weak));
+extern char PageButton_ctor[] __attribute__((weak));
+extern char PageButton_dtor[] __attribute__((weak));
+extern char Particle_OnEvent[] __attribute__((weak));
+extern char Particle_Tick[] __attribute__((weak));
+extern char Particle_ctor[] __attribute__((weak));
+extern char Particle_dtor[] __attribute__((weak));
+extern char PasswordDisplay_Cancel[] __attribute__((weak));
+extern char PasswordDisplay_Confirm[] __attribute__((weak));
+extern char PasswordDisplay_Deselect[] __attribute__((weak));
+extern char PasswordDisplay_Left[] __attribute__((weak));
+extern char PasswordDisplay_Press[] __attribute__((weak));
+extern char PasswordDisplay_Select[] __attribute__((weak));
+extern char PasswordDisplay_ctor[] __attribute__((weak));
+extern char PasswordDisplay_dtor[] __attribute__((weak));
+extern char PasswordSign_Flush[] __attribute__((weak));
+extern char PasswordSign_Place[] __attribute__((weak));
+extern char PasswordSign_Tick[] __attribute__((weak));
+extern char PasswordSign_ctor[] __attribute__((weak));
+extern char PasswordSign_dtor[] __attribute__((weak));
 extern char PathEnemy_Fly[] __attribute__((weak));
+extern char PathEnemy_Follow[] __attribute__((weak));
+extern char PathEnemy_OnRecoverEvent[] __attribute__((weak));
 extern char PathEnemy_Recover[] __attribute__((weak));
 extern char PathEnemy_StunnedTick[] __attribute__((weak));
 extern char PathEnemy_Tick[] __attribute__((weak));
 extern char PathEnemy_Turn[] __attribute__((weak));
-extern char PathEntity_Init[] __attribute__((weak));
+extern char PathEnemy_ctor[] __attribute__((weak));
+extern char PathEnemy_dtor[] __attribute__((weak));
+extern char PathEntity_Flush[] __attribute__((weak));
+extern char PathEntity_MakeStrip[] __attribute__((weak));
+extern char PathEntity_Outside[] __attribute__((weak));
 extern char PathEntity_Place[] __attribute__((weak));
-extern char PathFollowerApplyFallVelocity[] __attribute__((weak));
-extern char PathFollowerEventHandler[] __attribute__((weak));
-extern char PathFollowerTickWithCollision[] __attribute__((weak));
-extern char PathFollowerTickWithOffscreenCheck[] __attribute__((weak));
-extern char PathFollowerUpdatePosition[] __attribute__((weak));
-extern char PathFollowerUpdateWithSpeedDown[] __attribute__((weak));
-extern char PathFollowerUpdateWithSpeedUp[] __attribute__((weak));
-extern char PathPlatform_Init[] __attribute__((weak));
+extern char PathEntity_Tick[] __attribute__((weak));
+extern char PathEntity_ctor[] __attribute__((weak));
+extern char PathEntity_dtor[] __attribute__((weak));
+extern char PathHazard_Follow[] __attribute__((weak));
+extern char PathHazard_Tick[] __attribute__((weak));
+extern char PathHazard_ctor[] __attribute__((weak));
+extern char PathHazard_dtor[] __attribute__((weak));
+extern char PathPlatform_Move[] __attribute__((weak));
+extern char PathPlatform_OnEvent[] __attribute__((weak));
+extern char PathPlatform_SlowDown[] __attribute__((weak));
+extern char PathPlatform_SpeedUp[] __attribute__((weak));
+extern char PathPlatform_ctor[] __attribute__((weak));
+extern char PathPlatform_dtor[] __attribute__((weak));
+extern char PauseArt_Appear[] __attribute__((weak));
+extern char PauseArt_Grow[] __attribute__((weak));
+extern char PauseArt_Shrink[] __attribute__((weak));
+extern char PauseArt_Vanish[] __attribute__((weak));
+extern char PauseArt_ctor[] __attribute__((weak));
+extern char PauseArt_dtor[] __attribute__((weak));
 extern char PauseCDAudio[] __attribute__((weak));
-extern char PauseGameAndShowMenu[] __attribute__((weak));
-extern char PeekNextPlaybackMode[] __attribute__((weak));
-extern char PhoenixHandState_Fly[] __attribute__((weak));
-extern char PhoenixHandState_Turn[] __attribute__((weak));
+extern char PhartHead_Tick[] __attribute__((weak));
+extern char PhartHead_ctor[] __attribute__((weak));
+extern char PhartHead_dtor[] __attribute__((weak));
+extern char PhoenixHand_Tick[] __attribute__((weak));
+extern char PhoenixHand_ctor[] __attribute__((weak));
+extern char PhoenixHand_dtor[] __attribute__((weak));
+extern char Phoenix_FindTarget[] __attribute__((weak));
+extern char Phoenix_Fly[] __attribute__((weak));
+extern char Phoenix_Move[] __attribute__((weak));
+extern char Phoenix_OnEvent[] __attribute__((weak));
 extern char Phoenix_OnTurnEvent[] __attribute__((weak));
 extern char Phoenix_Tick[] __attribute__((weak));
+extern char Phoenix_Turn[] __attribute__((weak));
+extern char Phoenix_ctor[] __attribute__((weak));
+extern char Phoenix_dtor[] __attribute__((weak));
+extern char Pickup_Fly[] __attribute__((weak));
+extern char Pickup_FlyTo[] __attribute__((weak));
+extern char Pickup_FollowPath[] __attribute__((weak));
+extern char Pickup_OnEndEvent[] __attribute__((weak));
+extern char Pickup_OnEvent[] __attribute__((weak));
+extern char Pickup_Setup[] __attribute__((weak));
+extern char Pickup_Sparkle[] __attribute__((weak));
+extern char Pickup_TakeZoneColour[] __attribute__((weak));
+extern char Pickup_Tick[] __attribute__((weak));
+extern char Pickup_ctor_SpawnDef_u32_u8_u8[] __attribute__((weak));
+extern char Pickup_ctor_SpawnDef_u32s_u8[] __attribute__((weak));
+extern char Pickup_ctor_s16_s16_u32_u8[] __attribute__((weak));
+extern char Pickup_ctor_s16_s16_u32s[] __attribute__((weak));
+extern char Pickup_dtor[] __attribute__((weak));
+extern char Placed_BaseScaleX[] __attribute__((weak));
+extern char Placed_BaseScaleY[] __attribute__((weak));
+extern char Placed_Box[] __attribute__((weak));
+extern char Placed_Contains[] __attribute__((weak));
+extern char Placed_Context[] __attribute__((weak));
+extern char Placed_FixedX[] __attribute__((weak));
+extern char Placed_FixedY[] __attribute__((weak));
+extern char Placed_FlipX[] __attribute__((weak));
+extern char Placed_FlipY[] __attribute__((weak));
 extern char Placed_Flush[] __attribute__((weak));
-extern char Placed_GetBaseScaleX[] __attribute__((weak));
-extern char Placed_GetBaseScaleY[] __attribute__((weak));
+extern char Placed_GetDrawnBox[] __attribute__((weak));
 extern char Placed_GetScaleX[] __attribute__((weak));
 extern char Placed_GetScaleY[] __attribute__((weak));
+extern char Placed_GetScreenBox[] __attribute__((weak));
 extern char Placed_GoesWithHead[] __attribute__((weak));
+extern char Placed_Ignore[] __attribute__((weak));
+extern char Placed_IsOffLeft[] __attribute__((weak));
+extern char Placed_IsOffRight[] __attribute__((weak));
+extern char Placed_IsOffScreen[] __attribute__((weak));
+extern char Placed_IsOffY[] __attribute__((weak));
+extern char Placed_MakeContext[] __attribute__((weak));
+extern char Placed_MoveTo[] __attribute__((weak));
+extern char Placed_Overlaps[] __attribute__((weak));
+extern char Placed_PanVoice[] __attribute__((weak));
+extern char Placed_ParallaxX[] __attribute__((weak));
+extern char Placed_ParallaxY[] __attribute__((weak));
 extern char Placed_Place[] __attribute__((weak));
+extern char Placed_Play[] __attribute__((weak));
+extern char Placed_Render[] __attribute__((weak));
 extern char Placed_Rotation[] __attribute__((weak));
+extern char Placed_ScaleX[] __attribute__((weak));
+extern char Placed_ScaleY[] __attribute__((weak));
 extern char Placed_SetBaseScale[] __attribute__((weak));
 extern char Placed_SetBaseScaleX[] __attribute__((weak));
 extern char Placed_SetBaseScaleY[] __attribute__((weak));
+extern char Placed_SetFlipX[] __attribute__((weak));
+extern char Placed_SetFlipY[] __attribute__((weak));
+extern char Placed_SetRender[] __attribute__((weak));
 extern char Placed_SetRotation[] __attribute__((weak));
 extern char Placed_SetScaleOnly[] __attribute__((weak));
 extern char Placed_SetScaleX[] __attribute__((weak));
 extern char Placed_SetScaleY[] __attribute__((weak));
+extern char Placed_SetX[] __attribute__((weak));
+extern char Placed_SetXform[] __attribute__((weak));
+extern char Placed_SetY[] __attribute__((weak));
+extern char Placed_SetYform[] __attribute__((weak));
+extern char Placed_TransformX[] __attribute__((weak));
+extern char Placed_TransformY[] __attribute__((weak));
 extern char Placed_UnscaleRect[] __attribute__((weak));
 extern char Placed_UnscaleX[] __attribute__((weak));
 extern char Placed_UnscaleY[] __attribute__((weak));
-extern char PlatformCollisionTickCallback[] __attribute__((weak));
-extern char PlatformEntityCheckTriggerZones[] __attribute__((weak));
-extern char PlatformEntityOnCollision[] __attribute__((weak));
-extern char PlatformEntityProcessInput[] __attribute__((weak));
-extern char PlatformEntityTickMoving[] __attribute__((weak));
-extern char PlatformEvent_CollisionAndQueue[] __attribute__((weak));
-extern char PlatformEvent_QueueOnAnimReady[] __attribute__((weak));
-extern char PlatformHideAndDisable[] __attribute__((weak));
-extern char PlatformInterpolatePosition[] __attribute__((weak));
-extern char PlatformOscillateWithBobbingTick[] __attribute__((weak));
-extern char PlatformOscillateWithRotationTick[] __attribute__((weak));
-extern char PlatformRideComplete[] __attribute__((weak));
-extern char PlatformRideStartDown[] __attribute__((weak));
-extern char PlatformRideStartUp[] __attribute__((weak));
-extern char PlatformShowAndActivate[] __attribute__((weak));
-extern char PlatformSpeedRampTick[] __attribute__((weak));
-extern char PlatformStateInit_BounceWithGravity[] __attribute__((weak));
-extern char PlatformStateInit_FadeAndTimer[] __attribute__((weak));
-extern char PlatformStateInit_IdleNoGravity[] __attribute__((weak));
-extern char PlatformStateInit_LandFromFlight[] __attribute__((weak));
-extern char PlatformStateInit_ResumeWithSound[] __attribute__((weak));
-extern char PlatformState_EnablePlayerInput[] __attribute__((weak));
-extern char PlatformState_SetBounceAndHideSprite[] __attribute__((weak));
-extern char PlatformState_StopSound[] __attribute__((weak));
-extern char PlatformTick_MainWithSoundAndTimers[] __attribute__((weak));
-extern char PlatformTimerTickCallback[] __attribute__((weak));
+extern char Placed_UpdateScreenBox[] __attribute__((weak));
+extern char Placed_WorldX[] __attribute__((weak));
+extern char Placed_WorldY[] __attribute__((weak));
+extern char Placed_X[] __attribute__((weak));
+extern char Placed_Y[] __attribute__((weak));
+extern char Placed_ctor[] __attribute__((weak));
+extern char Placed_dtor[] __attribute__((weak));
+extern char PlainShot_Move[] __attribute__((weak));
+extern char PlainShot_Tick[] __attribute__((weak));
+extern char PlainShot_ctor[] __attribute__((weak));
+extern char PlainShot_dtor[] __attribute__((weak));
+extern char Platform_MoveTimed[] __attribute__((weak));
+extern char Platform_OnEvent[] __attribute__((weak));
+extern char Platform_Setup[] __attribute__((weak));
+extern char Platform_TakeZoneColour[] __attribute__((weak));
+extern char Platform_Tick[] __attribute__((weak));
+extern char Platform_ctor_SpawnDef_u32_u8_u8[] __attribute__((weak));
+extern char Platform_ctor_u32_s16_s16_u16_u8_u8[] __attribute__((weak));
+extern char Platform_dtor[] __attribute__((weak));
 extern char PlayCDAudioTrack[] __attribute__((weak));
-extern char PlayEntityPositionSound[] __attribute__((weak));
 extern char PlayGameSoundById[] __attribute__((weak));
 extern char PlayMovieFromBLBSectors[] __attribute__((weak));
 extern char PlayMovieFromCD[] __attribute__((weak));
 extern char PlaySoundEffect[] __attribute__((weak));
-extern char PlayerBird_Destroy[] __attribute__((weak));
+extern char PlayerBird_Chase[] __attribute__((weak));
+extern char PlayerBird_Come[] __attribute__((weak));
 extern char PlayerBird_Flap[] __attribute__((weak));
+extern char PlayerBird_Leave[] __attribute__((weak));
 extern char PlayerBird_Near[] __attribute__((weak));
 extern char PlayerBird_OnEvent[] __attribute__((weak));
 extern char PlayerBird_Rest[] __attribute__((weak));
 extern char PlayerBird_Turn[] __attribute__((weak));
-extern char PlayerBounceCallback[] __attribute__((weak));
-extern char PlayerCallback_ChuteCloseEventHandler[] __attribute__((weak));
-extern char PlayerCallback_ClimbPoleFallEventHandler[] __attribute__((weak));
-extern char PlayerCallback_ClimbPoleInputHandler[] __attribute__((weak));
-extern char PlayerCallback_ClimbPoleMoveInputHandler[] __attribute__((weak));
-extern char PlayerCallback_ClimbPolePhysics[] __attribute__((weak));
-extern char PlayerCallback_CollisionHandlerWithQueue[] __attribute__((weak));
-extern char PlayerCallback_DeathDebrisSpawner[] __attribute__((weak));
-extern char PlayerCallback_DebugCameraInput[] __attribute__((weak));
-extern char PlayerCallback_DuckInputHandler[] __attribute__((weak));
-extern char PlayerCallback_ElevatorPhysics[] __attribute__((weak));
-extern char PlayerCallback_EventHandlerAltWithQueue[] __attribute__((weak));
-extern char PlayerCallback_EventHandlerWithQueue[] __attribute__((weak));
-extern char PlayerCallback_HandleMovementAndCollision[] __attribute__((weak));
-extern char PlayerCallback_HorizontalWallCollision[] __attribute__((weak));
-extern char PlayerCallback_IdleInputHandler[] __attribute__((weak));
-extern char PlayerCallback_JumpInputAndCounters[] __attribute__((weak));
-extern char PlayerCallback_PhartHeadEventHandler[] __attribute__((weak));
-extern char PlayerCallback_PhoenixHandEventHandler[] __attribute__((weak));
-extern char PlayerCallback_PlatformFollowUpdate[] __attribute__((weak));
-extern char PlayerCallback_PushWallInputHandler[] __attribute__((weak));
-extern char PlayerCallback_RestoreNormalHitbox[] __attribute__((weak));
-extern char PlayerCallback_RidingPlatformPhysics[] __attribute__((weak));
-extern char PlayerCallback_RunFastInputHandler[] __attribute__((weak));
-extern char PlayerCallback_RunInputHandler[] __attribute__((weak));
-extern char PlayerCallback_RunStartEventHandler[] __attribute__((weak));
-extern char PlayerCallback_RunStartInputHandler[] __attribute__((weak));
-extern char PlayerCallback_SetIdleStateCallbacks[] __attribute__((weak));
-extern char PlayerCallback_ShootEventHandler[] __attribute__((weak));
-extern char PlayerCallback_ShootJumpingEventHandler[] __attribute__((weak));
-extern char PlayerCallback_SuperWillieEventHandler[] __attribute__((weak));
-extern char PlayerCallback_SuperWillieRecoverEventHandler[] __attribute__((weak));
-extern char PlayerCallback_UniverseEnemaEventHandler[] __attribute__((weak));
-extern char PlayerCallback_VerticalCollisionCheck[] __attribute__((weak));
-extern char PlayerCallback_WalkingCollisionHandler[] __attribute__((weak));
-extern char PlayerCallback_WalkingOnPlatform[] __attribute__((weak));
-extern char PlayerClearClimbPoleTackOn[] __attribute__((weak));
-extern char PlayerDestroyVoiceCallback[] __attribute__((weak));
-extern char PlayerEnterShrinkZone[] __attribute__((weak));
-extern char PlayerEntityCollisionHandler[] __attribute__((weak));
-extern char PlayerEntityEventHandler[] __attribute__((weak));
-extern char PlayerEntityEventHandlerAlt[] __attribute__((weak));
-extern char PlayerEvent_ZoneTriggerHandler[] __attribute__((weak));
-extern char PlayerExitShrinkZone[] __attribute__((weak));
-extern char PlayerFireProjectile[] __attribute__((weak));
-extern char PlayerProcessEnemyHit[] __attribute__((weak));
-extern char PlayerProcessTileCollision[] __attribute__((weak));
-extern char PlayerSetupCallbacksAndSprite[] __attribute__((weak));
-extern char PlayerSpawnMuzzleFlash[] __attribute__((weak));
-extern char PlayerStateInit_BounceActive[] __attribute__((weak));
-extern char PlayerStateInit_BounceJumpAnimation[] __attribute__((weak));
-extern char PlayerStateInit_ButtBounce[] __attribute__((weak));
-extern char PlayerStateInit_ChuteClose[] __attribute__((weak));
-extern char PlayerStateInit_ChuteFloat[] __attribute__((weak));
-extern char PlayerStateInit_ChuteOpen[] __attribute__((weak));
-extern char PlayerStateInit_ChuteTurn[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleDown[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleFall[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleIdle[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleLand[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleStop[] __attribute__((weak));
-extern char PlayerStateInit_ClimbPoleUp[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootDucking[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootJumping[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootRunning[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootStandingFromAir[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootStandingFromDuck[] __attribute__((weak));
-extern char PlayerStateInit_ContinueShootStandingFromRun[] __attribute__((weak));
-extern char PlayerStateInit_CrouchSlide[] __attribute__((weak));
-extern char PlayerStateInit_DebugCamera[] __attribute__((weak));
-extern char PlayerStateInit_DuckDown[] __attribute__((weak));
-extern char PlayerStateInit_DuckGetUp[] __attribute__((weak));
-extern char PlayerStateInit_DuckIdle[] __attribute__((weak));
-extern char PlayerStateInit_DuckTurn[] __attribute__((weak));
-extern char PlayerStateInit_Elevator[] __attribute__((weak));
-extern char PlayerStateInit_EnterLevel[] __attribute__((weak));
-extern char PlayerStateInit_Fall[] __attribute__((weak));
-extern char PlayerStateInit_HitKnockbackLeft[] __attribute__((weak));
-extern char PlayerStateInit_HitKnockbackRight[] __attribute__((weak));
-extern char PlayerStateInit_Hurt[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackDown[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackDownLeft[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackDownRight[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackUp[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackUpLeft[] __attribute__((weak));
-extern char PlayerStateInit_HurtKnockbackUpRight[] __attribute__((weak));
-extern char PlayerStateInit_HurtStanding[] __attribute__((weak));
-extern char PlayerStateInit_Idle[] __attribute__((weak));
-extern char PlayerStateInit_Jump[] __attribute__((weak));
-extern char PlayerStateInit_JumpOffPole[] __attribute__((weak));
-extern char PlayerStateInit_Land[] __attribute__((weak));
-extern char PlayerStateInit_PhartHead[] __attribute__((weak));
-extern char PlayerStateInit_PhoenixHand[] __attribute__((weak));
-extern char PlayerStateInit_PushWall[] __attribute__((weak));
-extern char PlayerStateInit_PushWallRelease[] __attribute__((weak));
-extern char PlayerStateInit_Run[] __attribute__((weak));
-extern char PlayerStateInit_RunFast[] __attribute__((weak));
-extern char PlayerStateInit_RunStart[] __attribute__((weak));
-extern char PlayerStateInit_RunStartFromTurn[] __attribute__((weak));
-extern char PlayerStateInit_RunStop[] __attribute__((weak));
-extern char PlayerStateInit_RunStopUnused[] __attribute__((weak));
-extern char PlayerStateInit_ShootDucking[] __attribute__((weak));
-extern char PlayerStateInit_ShootJumping[] __attribute__((weak));
-extern char PlayerStateInit_ShootRunning[] __attribute__((weak));
-extern char PlayerStateInit_ShootStanding[] __attribute__((weak));
-extern char PlayerStateInit_SuperWillie[] __attribute__((weak));
-extern char PlayerStateInit_SuperWillieLand[] __attribute__((weak));
-extern char PlayerStateInit_SuperWillieRecover[] __attribute__((weak));
-extern char PlayerStateInit_TripGetUp[] __attribute__((weak));
-extern char PlayerStateInit_TripStunned[] __attribute__((weak));
-extern char PlayerStateInit_Turn[] __attribute__((weak));
-extern char PlayerStateInit_WakeUp[] __attribute__((weak));
-extern char PlayerState_ClearBounceAndShooting[] __attribute__((weak));
-extern char PlayerState_ClearBounceFlag[] __attribute__((weak));
-extern char PlayerState_ClearShooting[] __attribute__((weak));
-extern char PlayerState_CooldownTick[] __attribute__((weak));
-extern char PlayerState_Death[] __attribute__((weak));
-extern char PlayerState_DeathStart[] __attribute__((weak));
-extern char PlayerState_DebugCameraTick[] __attribute__((weak));
-extern char PlayerState_FallWithRotation[] __attribute__((weak));
-extern char PlayerState_FrameCountTick[] __attribute__((weak));
-extern char PlayerState_HideAndClearBounce[] __attribute__((weak));
-extern char PlayerState_IdleLookAround[] __attribute__((weak));
-extern char PlayerState_IdleRandom[] __attribute__((weak));
-extern char PlayerState_LandingFromRide[] __attribute__((weak));
-extern char PlayerState_LevelExitComplete[] __attribute__((weak));
-extern char PlayerState_LevelExitTeleporter[] __attribute__((weak));
-extern char PlayerState_PhartHeadComplete[] __attribute__((weak));
-extern char PlayerState_PlayRandomIdleAnimation[] __attribute__((weak));
-extern char PlayerState_QueuedCallbackTimer[] __attribute__((weak));
-extern char PlayerState_RemoveAttachedEntity[] __attribute__((weak));
-extern char PlayerState_StopSoundAndClear[] __attribute__((weak));
-extern char PlayerState_SuperWillieComplete[] __attribute__((weak));
-extern char PlayerState_TransitionToLevelExit[] __attribute__((weak));
-extern char PlayerState_UpdateAttachedEntity[] __attribute__((weak));
-extern char PlayerTickCallback[] __attribute__((weak));
+extern char PlayerBird_ctor[] __attribute__((weak));
+extern char PlayerBird_dtor[] __attribute__((weak));
+extern char PlayerState_Add1970Icons[] __attribute__((weak));
+extern char PlayerState_AddBullets[] __attribute__((weak));
+extern char PlayerState_AddLives[] __attribute__((weak));
+extern char PlayerState_AddOrbs[] __attribute__((weak));
+extern char PlayerState_AddPhartHeads[] __attribute__((weak));
+extern char PlayerState_AddPhoenixHands[] __attribute__((weak));
+extern char PlayerState_AddSuperWillies[] __attribute__((weak));
+extern char PlayerState_AddSwirlyQs[] __attribute__((weak));
+extern char PlayerState_AddUniverseEnemas[] __attribute__((weak));
+extern char PlayerState_Init[] __attribute__((weak));
+extern char PlayerState_LeaveLevel[] __attribute__((weak));
+extern char PlayerState_LevelDone[] __attribute__((weak));
+extern char PlayerState_LimitToLevel[] __attribute__((weak));
+extern char PlayerState_LoseLife[] __attribute__((weak));
+extern char PlayerState_MakePassword[] __attribute__((weak));
+extern char PlayerState_NoSwirlyQs[] __attribute__((weak));
+extern char PlayerState_ReadPassword[] __attribute__((weak));
+extern char PlayerState_Reset[] __attribute__((weak));
+extern char Player_AfterimagesCheat[] __attribute__((weak));
+extern char Player_AirInput[] __attribute__((weak));
 extern char Player_AirMove[] __attribute__((weak));
+extern char Player_AttachedTick[] __attribute__((weak));
 extern char Player_BackToBody[] __attribute__((weak));
+extern char Player_BlownDown[] __attribute__((weak));
+extern char Player_BlownDownLeft[] __attribute__((weak));
+extern char Player_BlownDownRight[] __attribute__((weak));
+extern char Player_BlownUpLeft[] __attribute__((weak));
+extern char Player_BlownUpRight[] __attribute__((weak));
+extern char Player_Bounce[] __attribute__((weak));
+extern char Player_BounceJump[] __attribute__((weak));
+extern char Player_ButtBounce[] __attribute__((weak));
+extern char Player_CanMove[] __attribute__((weak));
+extern char Player_CheckTiles[] __attribute__((weak));
+extern char Player_ChuteClose[] __attribute__((weak));
+extern char Player_ChuteFloat[] __attribute__((weak));
+extern char Player_ChuteOpen[] __attribute__((weak));
+extern char Player_ChuteTurn[] __attribute__((weak));
+extern char Player_ClearBounceFlag[] __attribute__((weak));
+extern char Player_ContinueShootDucking[] __attribute__((weak));
+extern char Player_ContinueShootJumping[] __attribute__((weak));
+extern char Player_ContinueShootRunning[] __attribute__((weak));
+extern char Player_ContinueShootStandingFromAir[] __attribute__((weak));
+extern char Player_ContinueShootStandingFromDuck[] __attribute__((weak));
+extern char Player_ContinueShootStandingFromRun[] __attribute__((weak));
+extern char Player_CooldownTick[] __attribute__((weak));
+extern char Player_CountTick[] __attribute__((weak));
+extern char Player_CrouchSlide[] __attribute__((weak));
+extern char Player_DebugCamera[] __attribute__((weak));
+extern char Player_DebugInput[] __attribute__((weak));
+extern char Player_DebugTick[] __attribute__((weak));
+extern char Player_Die[] __attribute__((weak));
+extern char Player_DropPoleFront[] __attribute__((weak));
+extern char Player_DuckDown[] __attribute__((weak));
+extern char Player_DuckGetUp[] __attribute__((weak));
+extern char Player_DuckIdle[] __attribute__((weak));
+extern char Player_DuckInput[] __attribute__((weak));
+extern char Player_DuckTurn[] __attribute__((weak));
+extern char Player_Elevator[] __attribute__((weak));
+extern char Player_ElevatorMove[] __attribute__((weak));
+extern char Player_EnterLevel[] __attribute__((weak));
+extern char Player_ExitDone[] __attribute__((weak));
+extern char Player_Fall[] __attribute__((weak));
+extern char Player_FindIdleSprites[] __attribute__((weak));
+extern char Player_FireHeadsCheat[] __attribute__((weak));
+extern char Player_FollowPlatform[] __attribute__((weak));
+extern char Player_GetPad[] __attribute__((weak));
+extern char Player_GetTint[] __attribute__((weak));
+extern char Player_GetUp[] __attribute__((weak));
+extern char Player_GrabPole[] __attribute__((weak));
+extern char Player_GroundMove[] __attribute__((weak));
 extern char Player_GroundY[] __attribute__((weak));
+extern char Player_HandleInput[] __attribute__((weak));
+extern char Player_Headroom40[] __attribute__((weak));
+extern char Player_Headroom41[] __attribute__((weak));
+extern char Player_HideAndBounce[] __attribute__((weak));
 extern char Player_HideGlow[] __attribute__((weak));
 extern char Player_HitTile[] __attribute__((weak));
+extern char Player_HurtBy[] __attribute__((weak));
+extern char Player_HurtStanding[] __attribute__((weak));
+extern char Player_HurtState[] __attribute__((weak));
+extern char Player_Idle[] __attribute__((weak));
+extern char Player_IdleHandlers[] __attribute__((weak));
+extern char Player_IdleInput[] __attribute__((weak));
+extern char Player_IdleLookAround[] __attribute__((weak));
+extern char Player_IdleTick[] __attribute__((weak));
+extern char Player_IsLethal[] __attribute__((weak));
+extern char Player_IsSolidTile[] __attribute__((weak));
+extern char Player_Jump[] __attribute__((weak));
 extern char Player_JumpInput[] __attribute__((weak));
+extern char Player_JumpOffPole[] __attribute__((weak));
+extern char Player_KillAllEnemies[] __attribute__((weak));
+extern char Player_KnockedLeft[] __attribute__((weak));
+extern char Player_KnockedRight[] __attribute__((weak));
+extern char Player_KnockedUp[] __attribute__((weak));
+extern char Player_Land[] __attribute__((weak));
+extern char Player_LandFromRide[] __attribute__((weak));
+extern char Player_LeaveLevel[] __attribute__((weak));
 extern char Player_LetGoOfPlatform[] __attribute__((weak));
+extern char Player_LetGoOfPole[] __attribute__((weak));
 extern char Player_NearGround[] __attribute__((weak));
 extern char Player_NoPowerup[] __attribute__((weak));
+extern char Player_NormalHitbox[] __attribute__((weak));
+extern char Player_OnAirEvent[] __attribute__((weak));
+extern char Player_OnAirEventClip[] __attribute__((weak));
+extern char Player_OnBounce[] __attribute__((weak));
+extern char Player_OnChuteClose[] __attribute__((weak));
 extern char Player_OnClipEnd[] __attribute__((weak));
+extern char Player_OnDead[] __attribute__((weak));
+extern char Player_OnEnema[] __attribute__((weak));
+extern char Player_OnEvent[] __attribute__((weak));
+extern char Player_OnEventClip[] __attribute__((weak));
 extern char Player_OnFrame[] __attribute__((weak));
+extern char Player_OnHead[] __attribute__((weak));
+extern char Player_OnPhoenix[] __attribute__((weak));
+extern char Player_OnPoleEvent[] __attribute__((weak));
+extern char Player_OnPoleEventClip[] __attribute__((weak));
+extern char Player_OnPoleFall[] __attribute__((weak));
+extern char Player_OnPoleTile[] __attribute__((weak));
+extern char Player_OnRunStart[] __attribute__((weak));
+extern char Player_OnShoot[] __attribute__((weak));
+extern char Player_OnShootJumping[] __attribute__((weak));
 extern char Player_OnStunned[] __attribute__((weak));
+extern char Player_OnWillie[] __attribute__((weak));
+extern char Player_OnWillieRecover[] __attribute__((weak));
+extern char Player_OnZoneTrigger[] __attribute__((weak));
+extern char Player_PhartHead[] __attribute__((weak));
+extern char Player_PhartHeadDone[] __attribute__((weak));
+extern char Player_PhoenixHand[] __attribute__((weak));
+extern char Player_PoleDown[] __attribute__((weak));
+extern char Player_PoleFall[] __attribute__((weak));
+extern char Player_PoleIdle[] __attribute__((weak));
+extern char Player_PoleInput[] __attribute__((weak));
+extern char Player_PoleMove[] __attribute__((weak));
+extern char Player_PoleMoveInput[] __attribute__((weak));
+extern char Player_PoleStop[] __attribute__((weak));
+extern char Player_PoleUp[] __attribute__((weak));
+extern char Player_PushInput[] __attribute__((weak));
+extern char Player_PushWall[] __attribute__((weak));
+extern char Player_PushWallRelease[] __attribute__((weak));
+extern char Player_PushedBy[] __attribute__((weak));
+extern char Player_RandomIdle[] __attribute__((weak));
 extern char Player_RandomTint[] __attribute__((weak));
+extern char Player_RidePlatform[] __attribute__((weak));
+extern char Player_Run[] __attribute__((weak));
+extern char Player_RunFast[] __attribute__((weak));
+extern char Player_RunFastInput[] __attribute__((weak));
+extern char Player_RunInput[] __attribute__((weak));
+extern char Player_RunOutOfTurn[] __attribute__((weak));
+extern char Player_RunStart[] __attribute__((weak));
+extern char Player_RunStartInput[] __attribute__((weak));
+extern char Player_RunStop[] __attribute__((weak));
+extern char Player_RunStopUnused[] __attribute__((weak));
+extern char Player_SetInput[] __attribute__((weak));
+extern char Player_SetPad[] __attribute__((weak));
+extern char Player_SetTint[] __attribute__((weak));
+extern char Player_Setup[] __attribute__((weak));
+extern char Player_Shoot[] __attribute__((weak));
+extern char Player_ShootDucking[] __attribute__((weak));
+extern char Player_ShootJumping[] __attribute__((weak));
+extern char Player_ShootRunning[] __attribute__((weak));
+extern char Player_ShootStanding[] __attribute__((weak));
 extern char Player_ShowAttached[] __attribute__((weak));
 extern char Player_ShowDust[] __attribute__((weak));
+extern char Player_ShowGlow[] __attribute__((weak));
+extern char Player_ShowMuzzleFlash[] __attribute__((weak));
+extern char Player_Shrink[] __attribute__((weak));
+extern char Player_SnapDownX[] __attribute__((weak));
+extern char Player_SnapDownY[] __attribute__((weak));
+extern char Player_SnapUpX[] __attribute__((weak));
+extern char Player_SnapY[] __attribute__((weak));
+extern char Player_SpinTick[] __attribute__((weak));
 extern char Player_StandOnPlatform[] __attribute__((weak));
-extern char PokeMonkeyState_Idle[] __attribute__((weak));
-extern char PokeMonkeyState_IdleAlt[] __attribute__((weak));
-extern char PokeMonkeyState_Poke[] __attribute__((weak));
+extern char Player_StartDying[] __attribute__((weak));
+extern char Player_StickToGround[] __attribute__((weak));
+extern char Player_StopBouncingAndShooting[] __attribute__((weak));
+extern char Player_StopPoleSound[] __attribute__((weak));
+extern char Player_StopRunSound[] __attribute__((weak));
+extern char Player_StopShooting[] __attribute__((weak));
+extern char Player_Stunned[] __attribute__((weak));
+extern char Player_SuperWillie[] __attribute__((weak));
+extern char Player_SuperWillieDone[] __attribute__((weak));
+extern char Player_SuperWillieLand[] __attribute__((weak));
+extern char Player_SuperWillieRecover[] __attribute__((weak));
+extern char Player_Tick[] __attribute__((weak));
+extern char Player_TinyCheat[] __attribute__((weak));
+extern char Player_ToExit[] __attribute__((weak));
+extern char Player_Turn[] __attribute__((weak));
+extern char Player_UniverseEnema[] __attribute__((weak));
+extern char Player_Unshrink[] __attribute__((weak));
+extern char Player_UsePowerup[] __attribute__((weak));
+extern char Player_WaitTick[] __attribute__((weak));
+extern char Player_WakeUp[] __attribute__((weak));
+extern char Player_WalkMove[] __attribute__((weak));
+extern char Player_WalkOnPlatform[] __attribute__((weak));
+extern char Player_WallMove[] __attribute__((weak));
+extern char Player_ctor[] __attribute__((weak));
+extern char Player_dtor[] __attribute__((weak));
+extern char PokeMonkey_Idle[] __attribute__((weak));
+extern char PokeMonkey_Look[] __attribute__((weak));
 extern char PokeMonkey_OnLookEvent[] __attribute__((weak));
-extern char PokeMonkey_WaitToPoke[] __attribute__((weak));
-extern char PoleFront_Destroy[] __attribute__((weak));
+extern char PokeMonkey_Poke[] __attribute__((weak));
+extern char PokeMonkey_WaitTick[] __attribute__((weak));
+extern char PokeMonkey_ctor[] __attribute__((weak));
+extern char PokeMonkey_dtor[] __attribute__((weak));
 extern char PoleFront_Tick[] __attribute__((weak));
+extern char PoleFront_ctor[] __attribute__((weak));
+extern char PoleFront_dtor[] __attribute__((weak));
 extern char PopSPUUploadBlock[] __attribute__((weak));
-extern char PrepareSpriteVRAMSlotForContext[] __attribute__((weak));
+extern char PresentBall_Burst[] __attribute__((weak));
+extern char PresentBall_OnEndEvent[] __attribute__((weak));
+extern char PresentBall_OnEvent[] __attribute__((weak));
+extern char PresentBall_Open[] __attribute__((weak));
+extern char PresentBall_Tick[] __attribute__((weak));
+extern char PresentBall_Vanish[] __attribute__((weak));
+extern char PresentBall_ctor[] __attribute__((weak));
+extern char PresentBall_dtor[] __attribute__((weak));
 extern char ProcessCDStreamState[] __attribute__((weak));
 extern char ProcessDebugMenuInput[] __attribute__((weak));
-extern char ProcessPendingVRAMSlotFrees[] __attribute__((weak));
-extern char ProjectileApplyVelocity[] __attribute__((weak));
-extern char ProjectileDeactivate[] __attribute__((weak));
-extern char ProjectileEnterActiveState[] __attribute__((weak));
-extern char ProjectileEntityTick[] __attribute__((weak));
-extern char ProjectileKeyframeEventHandler[] __attribute__((weak));
-extern char ProjectileMoveHorizontal[] __attribute__((weak));
-extern char ProjectileTickWithCollision[] __attribute__((weak));
-extern char ProjectileTickWithLifetime[] __attribute__((weak));
-extern char ProjectileUpdateWithCleanup[] __attribute__((weak));
-extern char ProjectileZOrderCallback[] __attribute__((weak));
 extern char PutDispEnv[] __attribute__((weak));
 extern char PutDrawEnv[] __attribute__((weak));
-extern char QueueEntityStateCallback[] __attribute__((weak));
-extern char RandomizedEntityBehaviorTick[] __attribute__((weak));
 extern char ReadInitPadFlag[] __attribute__((weak));
-extern char RemapEntityTypesForLevel[] __attribute__((weak));
-extern char RemoveCheckpointEntityById[] __attribute__((weak));
-extern char RemoveEntityFromAllLists[] __attribute__((weak));
-extern char RemoveEntityFromUpdateQueue[] __attribute__((weak));
-extern char RemoveFromRenderList[] __attribute__((weak));
-extern char RemoveFromTickList[] __attribute__((weak));
-extern char RemoveFromUpdateQueue[] __attribute__((weak));
 extern char RemovePatchPad[] __attribute__((weak));
-extern char RenderEntities[] __attribute__((weak));
-extern char RenderFullScreenTileOverlay[] __attribute__((weak));
-extern char RenderGridDistortionEffect[] __attribute__((weak));
-extern char RenderPathEntitySegments[] __attribute__((weak));
-extern char RenderRippleExpandEffect[] __attribute__((weak));
-extern char RenderRopeSegments[] __attribute__((weak));
-extern char RenderRotatedTexturedQuad[] __attribute__((weak));
-extern char RenderSpotlightBeamEffect[] __attribute__((weak));
-extern char RenderSprite[] __attribute__((weak));
-extern char RenderSpriteOrScaledQuad[] __attribute__((weak));
-extern char RenderTilemapHorizontalScroll[] __attribute__((weak));
-extern char RenderTilemapLayerWithScroll[] __attribute__((weak));
-extern char RenderTilemapPrimitivesWithBounds[] __attribute__((weak));
-extern char RenderTilemapSprites16x16[] __attribute__((weak));
-extern char RenderTilemapVerticalScroll[] __attribute__((weak));
-extern char RenderTilemapWithWrapAround[] __attribute__((weak));
-extern char RenderVRAMSlotOverlay[] __attribute__((weak));
-extern char Render_RotatingStarEffect[] __attribute__((weak));
 extern char ResetCallback[] __attribute__((weak));
 extern char ResetEntryInt[] __attribute__((weak));
-extern char ResetGameStateInputAndContext[] __attribute__((weak));
 extern char ResetGraph[] __attribute__((weak));
-extern char ResetPlayerCollectibles[] __attribute__((weak));
-extern char ResetPlayerUnlocksByLevel[] __attribute__((weak));
-extern char RespawnAfterDeath[] __attribute__((weak));
 extern char RestartCallback[] __attribute__((weak));
-extern char RestoreCheckpointEntities[] __attribute__((weak));
-extern char ResultDigit_Destroy[] __attribute__((weak));
+extern char ResultDigit_Tick[] __attribute__((weak));
+extern char ResultDigit_ctor[] __attribute__((weak));
+extern char ResultDigit_dtor[] __attribute__((weak));
 extern char ResultsScreen_AddLevels[] __attribute__((weak));
 extern char ResultsScreen_AddLives[] __attribute__((weak));
 extern char ResultsScreen_AddSecrets[] __attribute__((weak));
-extern char ResultsScreen_Destroy[] __attribute__((weak));
 extern char ResultsScreen_Pause[] __attribute__((weak));
 extern char ResultsScreen_Reveal[] __attribute__((weak));
+extern char ResultsScreen_Skip[] __attribute__((weak));
 extern char ResultsScreen_SlideOut[] __attribute__((weak));
+extern char ResultsScreen_Tick[] __attribute__((weak));
+extern char ResultsScreen_ctor[] __attribute__((weak));
+extern char ResultsScreen_dtor[] __attribute__((weak));
 extern char ResumeAllVoicePitches[] __attribute__((weak));
 extern char ResumeCDAudio[] __attribute__((weak));
 extern char ReturnFromException[] __attribute__((weak));
+extern char Ribbon_Draw[] __attribute__((weak));
+extern char Ribbon_SetBackX[] __attribute__((weak));
+extern char Ribbon_SetBackY[] __attribute__((weak));
+extern char Ribbon_SetLit[] __attribute__((weak));
+extern char Ribbon_ctor[] __attribute__((weak));
+extern char Ribbon_dtor[] __attribute__((weak));
+extern char RingPlatform_Move[] __attribute__((weak));
+extern char RingPlatform_OnEvent[] __attribute__((weak));
 extern char RingPlatform_Tick[] __attribute__((weak));
-extern char RippleEffectRenderCallback[] __attribute__((weak));
+extern char RingPlatform_ctor[] __attribute__((weak));
+extern char RingPlatform_dtor[] __attribute__((weak));
+extern char Ring_Tick[] __attribute__((weak));
+extern char Ring_ctor[] __attribute__((weak));
+extern char Ring_dtor[] __attribute__((weak));
+extern char Ripple_Draw[] __attribute__((weak));
+extern char Ripple_SetGrowing[] __attribute__((weak));
+extern char Ripple_ctor[] __attribute__((weak));
+extern char RopeBack_Draw[] __attribute__((weak));
+extern char RopeBack_ctor[] __attribute__((weak));
+extern char Rope_Draw[] __attribute__((weak));
+extern char Rope_SetBackX[] __attribute__((weak));
+extern char Rope_SetBackY[] __attribute__((weak));
+extern char Rope_SetLit[] __attribute__((weak));
+extern char Rope_ctor[] __attribute__((weak));
+extern char Rope_dtor[] __attribute__((weak));
 extern char RotMatrixZ[] __attribute__((weak));
 extern char RotTrans[] __attribute__((weak));
-extern char RunnAnimationEndCallback[] __attribute__((weak));
-extern char RunnDestroyCallback_Simple[] __attribute__((weak));
-extern char RunnDestroyCallback_Vtable0x80011d54[] __attribute__((weak));
-extern char RunnDestroyCallback_Vtable0x80011d74[] __attribute__((weak));
-extern char RunnEntityDamageEffect[] __attribute__((weak));
-extern char RunnEventHandler_QueueProcess[] __attribute__((weak));
-extern char RunnEventHandler_TouchTrigger[] __attribute__((weak));
-extern char RunnEventHandler_TriggerWithCallback[] __attribute__((weak));
-extern char RunnEvent_CutsceneDebrisAndLevel[] __attribute__((weak));
-extern char RunnGetInput[] __attribute__((weak));
-extern char RunnPhysicsAndTileCollisionTick[] __attribute__((weak));
-extern char RunnRender_AnimOffsetWithSlide[] __attribute__((weak));
-extern char RunnRender_ApplyGravityAndVelocity[] __attribute__((weak));
-extern char RunnSetActiveState[] __attribute__((weak));
-extern char RunnSetIdleState[] __attribute__((weak));
-extern char RunnSetInitState[] __attribute__((weak));
-extern char RunnSetInput[] __attribute__((weak));
-extern char RunnState_DeathAdvanceLevel[] __attribute__((weak));
-extern char RunnState_SetAdvanceLevelAndHide[] __attribute__((weak));
-extern char RunnSteeringTick[] __attribute__((weak));
-extern char RunnVerticalMovementUpdate[] __attribute__((weak));
+extern char RoundBall_Burst[] __attribute__((weak));
+extern char RoundBall_Hide[] __attribute__((weak));
+extern char RoundBall_OnEndEvent[] __attribute__((weak));
+extern char RoundBall_Roll[] __attribute__((weak));
+extern char RoundBall_RollTick[] __attribute__((weak));
+extern char RoundBall_Start[] __attribute__((weak));
+extern char RoundBall_StopSound[] __attribute__((weak));
+extern char RoundBall_Tick[] __attribute__((weak));
+extern char RoundBall_ctor[] __attribute__((weak));
+extern char RoundBall_dtor[] __attribute__((weak));
+extern char RunnDeath_OnEvent[] __attribute__((weak));
+extern char RunnDeath_ctor[] __attribute__((weak));
+extern char RunnDeath_dtor[] __attribute__((weak));
+extern char Runn_Die[] __attribute__((weak));
+extern char Runn_GetInput[] __attribute__((weak));
+extern char Runn_Hide[] __attribute__((weak));
+extern char Runn_Idle[] __attribute__((weak));
+extern char Runn_Move[] __attribute__((weak));
+extern char Runn_OnEventDying[] __attribute__((weak));
+extern char Runn_OnEventIdle[] __attribute__((weak));
+extern char Runn_OnEventShoot[] __attribute__((weak));
+extern char Runn_SetInput[] __attribute__((weak));
+extern char Runn_Shoot[] __attribute__((weak));
+extern char Runn_Steer[] __attribute__((weak));
+extern char Runn_Tick[] __attribute__((weak));
+extern char Runn_ctor[] __attribute__((weak));
+extern char Runn_dtor[] __attribute__((weak));
 extern char SENDPAD_OBJ_B4[] __attribute__((weak));
 extern char SPU_OBJ_3AC[] __attribute__((weak));
 extern char SPU_OBJ_440[] __attribute__((weak));
@@ -2141,27 +1950,47 @@ extern char S_SK_OBJ_1F4[] __attribute__((weak));
 extern char S_STM_OBJ_1C[] __attribute__((weak));
 extern char S_STSA_OBJ_48[] __attribute__((weak));
 extern char SaveAndMuteAllVoicePitches[] __attribute__((weak));
-extern char SaveCheckpointState[] __attribute__((weak));
 extern char ScaleByCosine[] __attribute__((weak));
 extern char ScaleBySine[] __attribute__((weak));
-extern char ScaleXByEntityScale[] __attribute__((weak));
-extern char ScaleYByEntityScale[] __attribute__((weak));
+extern char ScreenFade_Tick[] __attribute__((weak));
+extern char ScreenFade_ctor[] __attribute__((weak));
+extern char ScreenFade_dtor[] __attribute__((weak));
+extern char ScreenSprite_Context[] __attribute__((weak));
+extern char ScreenSprite_Place[] __attribute__((weak));
+extern char ScreenSprite_Tick[] __attribute__((weak));
+extern char ScreenSprite_ctor[] __attribute__((weak));
+extern char ScreenSprite_dtor[] __attribute__((weak));
+extern char Screen_ClearLists[] __attribute__((weak));
+extern char Screen_FillFree[] __attribute__((weak));
 extern char Screen_FillMemory[] __attribute__((weak));
+extern char Screen_FreeColumns[] __attribute__((weak));
+extern char Screen_FreePalette[] __attribute__((weak));
+extern char Screen_FreeSlot[] __attribute__((weak));
+extern char Screen_FreeTexture[] __attribute__((weak));
 extern char Screen_Init[] __attribute__((weak));
+extern char Screen_InitRuns[] __attribute__((weak));
+extern char Screen_InitSlots[] __attribute__((weak));
+extern char Screen_NewMode[] __attribute__((weak));
+extern char Screen_NewQuad[] __attribute__((weak));
+extern char Screen_NewShadedQuad[] __attribute__((weak));
+extern char Screen_NewShadedTriangle[] __attribute__((weak));
+extern char Screen_NewSprite[] __attribute__((weak));
+extern char Screen_NewTexturedQuad[] __attribute__((weak));
+extern char Screen_NewTriangle[] __attribute__((weak));
+extern char Screen_RecyclePalettes[] __attribute__((weak));
+extern char Screen_SetMemory[] __attribute__((weak));
+extern char Screen_SetTexturePages[] __attribute__((weak));
+extern char Screen_Swap[] __attribute__((weak));
+extern char Screen_TakeAligned[] __attribute__((weak));
+extern char Screen_TakeColumns[] __attribute__((weak));
+extern char Screen_TakePalette[] __attribute__((weak));
+extern char Screen_TakeTexture[] __attribute__((weak));
+extern char Screen_TakeTile[] __attribute__((weak));
+extern char Screen_Unused[] __attribute__((weak));
+extern char Screen_WidestSlot[] __attribute__((weak));
 extern char SeekAndStartCDRead[] __attribute__((weak));
-extern char SeekToLevelInSequence[] __attribute__((weak));
 extern char SendPAD[] __attribute__((weak));
-extern char SetAnimationActive[] __attribute__((weak));
-extern char SetAnimationDirection[] __attribute__((weak));
-extern char SetAnimationFrameCallback[] __attribute__((weak));
-extern char SetAnimationFrameIndex[] __attribute__((weak));
-extern char SetAnimationLoopFrame[] __attribute__((weak));
-extern char SetAnimationLoopFrameIndex[] __attribute__((weak));
-extern char SetAnimationSpriteFlags[] __attribute__((weak));
-extern char SetAnimationTargetFrameIndex[] __attribute__((weak));
 extern char SetAudioVolume[] __attribute__((weak));
-extern char SetCameraPositionDirect[] __attribute__((weak));
-extern char SetColoredOverlayRGB[] __attribute__((weak));
 extern char SetDefDispEnv[] __attribute__((weak));
 extern char SetDefDrawEnv[] __attribute__((weak));
 extern char SetDispMask[] __attribute__((weak));
@@ -2174,65 +2003,12 @@ extern char SetDrawMove[] __attribute__((weak));
 extern char SetDrawOffset[] __attribute__((weak));
 extern char SetDrawTPage[] __attribute__((weak));
 extern char SetDumpFnt[] __attribute__((weak));
-extern char SetEffectByte58Value58[] __attribute__((weak));
-extern char SetEffectByte58Value5D[] __attribute__((weak));
-extern char SetEffectWord90[] __attribute__((weak));
-extern char SetEndingEntityStateValue_80079d80[] __attribute__((weak));
-extern char SetEntityAnimationState[] __attribute__((weak));
-extern char SetEntityFacingDirection[] __attribute__((weak));
-extern char SetEntityHitboxHeight[] __attribute__((weak));
-extern char SetEntityHitboxHeight_80038870[] __attribute__((weak));
-extern char SetEntityHitboxWidth[] __attribute__((weak));
-extern char SetEntityHitboxWidth_80038878[] __attribute__((weak));
-extern char SetEntityMoveCallbackX[] __attribute__((weak));
-extern char SetEntityMoveCallbackY[] __attribute__((weak));
-extern char SetEntityRenderCallbackSlot[] __attribute__((weak));
-extern char SetEntityScaleFadeIn[] __attribute__((weak));
-extern char SetEntityScaleFadeOut[] __attribute__((weak));
-extern char SetEntitySpawnData[] __attribute__((weak));
-extern char SetEntitySpriteId[] __attribute__((weak));
-extern char SetEntityStateFlagWithValue[] __attribute__((weak));
-extern char SetEntityWorldPosition[] __attribute__((weak));
-extern char SetEntityWorldX[] __attribute__((weak));
-extern char SetEntityWorldY[] __attribute__((weak));
-extern char SetFinnPairValue[] __attribute__((weak));
-extern char SetFinnPointerSmallFlag[] __attribute__((weak));
-extern char SetFinnStateValue[] __attribute__((weak));
-extern char SetFinnStateValue_800704FC[] __attribute__((weak));
 extern char SetGameMode[] __attribute__((weak));
-extern char SetGameStateAdvanceLevelFlag[] __attribute__((weak));
-extern char SetGameStateAlternateEntityList[] __attribute__((weak));
-extern char SetGameStateBgColor[] __attribute__((weak));
-extern char SetGameStateBossDefeatRecord[] __attribute__((weak));
-extern char SetGameStateBounceActive[] __attribute__((weak));
-extern char SetGameStateCameraFollowDirection[] __attribute__((weak));
-extern char SetGameStateCameraLimitX[] __attribute__((weak));
-extern char SetGameStateCameraLimitY[] __attribute__((weak));
-extern char SetGameStateCameraModeFlags[] __attribute__((weak));
-extern char SetGameStateCameraX[] __attribute__((weak));
-extern char SetGameStateCameraY[] __attribute__((weak));
-extern char SetGameStateCheckpointPowerupState[] __attribute__((weak));
-extern char SetGameStateCheckpointRestorePending[] __attribute__((weak));
-extern char SetGameStateDemoReturnFlag[] __attribute__((weak));
-extern char SetGameStateDirectLevelLoad[] __attribute__((weak));
-extern char SetGameStateFrameCounter[] __attribute__((weak));
-extern char SetGameStateGlideBossFlag[] __attribute__((weak));
-extern char SetGameStateInput[] __attribute__((weak));
-extern char SetGameStateLevelActive[] __attribute__((weak));
-extern char SetGameStateLevelClearPending[] __attribute__((weak));
-extern char SetGameStatePlayer[] __attribute__((weak));
-extern char SetGameStateReserved198[] __attribute__((weak));
-extern char SetGameStateSpawnFreezeFlag[] __attribute__((weak));
-extern char SetGameStateSpawnPoint[] __attribute__((weak));
-extern char SetGameStateSubject[] __attribute__((weak));
-extern char SetGameStateTileCollision[] __attribute__((weak));
-extern char SetGameStateWorldScale[] __attribute__((weak));
 extern char SetGraphDebug[] __attribute__((weak));
 extern char SetGraphQueue[] __attribute__((weak));
 extern char SetGraphReverse[] __attribute__((weak));
 extern char SetInitPadFlag[] __attribute__((weak));
 extern char SetIntrMask[] __attribute__((weak));
-extern char SetLargeEffectValue1E7[] __attribute__((weak));
 extern char SetLineF2[] __attribute__((weak));
 extern char SetLineF3[] __attribute__((weak));
 extern char SetLineF4[] __attribute__((weak));
@@ -2240,12 +2016,7 @@ extern char SetLineG2[] __attribute__((weak));
 extern char SetLineG3[] __attribute__((weak));
 extern char SetLineG4[] __attribute__((weak));
 extern char SetMovieDisplayEnvironment[] __attribute__((weak));
-extern char SetNextLevelFlagWithFade[] __attribute__((weak));
 extern char SetPatchPad[] __attribute__((weak));
-extern char SetPlayerCurrentRGB[] __attribute__((weak));
-extern char SetPlayerFireHeadsCheatFlag[] __attribute__((weak));
-extern char SetPlayerParticleFlag[] __attribute__((weak));
-extern char SetPlayerShrinkFlag[] __attribute__((weak));
 extern char SetPolyF3[] __attribute__((weak));
 extern char SetPolyF4[] __attribute__((weak));
 extern char SetPolyFT3[] __attribute__((weak));
@@ -2255,33 +2026,16 @@ extern char SetPolyG4[] __attribute__((weak));
 extern char SetPolyGT3[] __attribute__((weak));
 extern char SetPolyGT4[] __attribute__((weak));
 extern char SetPriority[] __attribute__((weak));
-extern char SetRenderSpriteClut[] __attribute__((weak));
-extern char SetRenderSpriteColor[] __attribute__((weak));
-extern char SetRenderSpriteColorModulate[] __attribute__((weak));
-extern char SetRenderSpriteFlag54[] __attribute__((weak));
-extern char SetRenderSpriteRotation[] __attribute__((weak));
-extern char SetRenderSpriteRotationPivot[] __attribute__((weak));
-extern char SetRenderSpriteScaleUniform[] __attribute__((weak));
-extern char SetRenderSpriteScaleX[] __attribute__((weak));
-extern char SetRenderSpriteScaleY[] __attribute__((weak));
-extern char SetRenderSpriteSemiTrans[] __attribute__((weak));
-extern char SetRenderSpriteSemiTrans2[] __attribute__((weak));
-extern char SetRenderSpriteTPageAndTexBytes[] __attribute__((weak));
-extern char SetRenderSpriteVRAMOrigin[] __attribute__((weak));
 extern char SetReverbLevel[] __attribute__((weak));
-extern char SetRippleExpandPhase[] __attribute__((weak));
 extern char SetRotMatrix[] __attribute__((weak));
 extern char SetSemiTrans[] __attribute__((weak));
-extern char SetSequenceIndexByMode[] __attribute__((weak));
 extern char SetShadeTex[] __attribute__((weak));
-extern char SetSpriteTPageFromVRAMCoords[] __attribute__((weak));
 extern char SetSpriteTables[] __attribute__((weak));
 extern char SetSprt[] __attribute__((weak));
 extern char SetSprt16[] __attribute__((weak));
 extern char SetSprt8[] __attribute__((weak));
 extern char SetStereoMode[] __attribute__((weak));
 extern char SetTexWindow[] __attribute__((weak));
-extern char SetTexturePageParams[] __attribute__((weak));
 extern char SetTile[] __attribute__((weak));
 extern char SetTile1[] __attribute__((weak));
 extern char SetTile16[] __attribute__((weak));
@@ -2289,59 +2043,111 @@ extern char SetTile8[] __attribute__((weak));
 extern char SetTransMatrix[] __attribute__((weak));
 extern char SetVideoMode[] __attribute__((weak));
 extern char SetVoicePanning[] __attribute__((weak));
-extern char SetupAlternateEntitySpriteContext[] __attribute__((weak));
-extern char SetupAndStartLevel[] __attribute__((weak));
-extern char SetupEntityScaleCallbacks[] __attribute__((weak));
-extern char SetupMenuButtonAnimation[] __attribute__((weak));
-extern char SetupMenuIdleAnimation[] __attribute__((weak));
 extern char SetupMovieDisplay[] __attribute__((weak));
-extern char SetupSpriteFromFrame[] __attribute__((weak));
-extern char SetupTilemapPrimitives[] __attribute__((weak));
-extern char ShowPauseMenuHUD[] __attribute__((weak));
-extern char ShrineyGuardActiveEventHandler[] __attribute__((weak));
-extern char ShrineyGuardAttackAnimState[] __attribute__((weak));
-extern char ShrineyGuardAttackCounterState[] __attribute__((weak));
-extern char ShrineyGuardAttackEventHandler[] __attribute__((weak));
-extern char ShrineyGuardBossEventHandler[] __attribute__((weak));
-extern char ShrineyGuardDeathCallback[] __attribute__((weak));
-extern char ShrineyGuardDeathState[] __attribute__((weak));
-extern char ShrineyGuardDestroyWithSoundCleanup[] __attribute__((weak));
-extern char ShrineyGuardIdleState[] __attribute__((weak));
-extern char ShrineyGuardIdleTickCallback[] __attribute__((weak));
-extern char ShrineyGuardMoveCallback[] __attribute__((weak));
-extern char ShrineyGuardReadyAttackState[] __attribute__((weak));
-extern char ShrineyGuardSetAttackState[] __attribute__((weak));
-extern char ShrineyGuardSetLoopingAttackState[] __attribute__((weak));
-extern char ShrineyGuardStartLoopingAttackState[] __attribute__((weak));
-extern char ShrineyGuardStunTickCallback[] __attribute__((weak));
+extern char Shade_Draw[] __attribute__((weak));
+extern char Shade_SetColour[] __attribute__((weak));
+extern char Shade_ctor[] __attribute__((weak));
+extern char ShapeList_Draw[] __attribute__((weak));
+extern char ShapeList_SetBlend[] __attribute__((weak));
+extern char ShapeList_SetShapes[] __attribute__((weak));
+extern char ShapeList_ctor[] __attribute__((weak));
+extern char Shield_Glow[] __attribute__((weak));
+extern char Shield_Hide[] __attribute__((weak));
+extern char Shield_OnEvent[] __attribute__((weak));
+extern char Shield_Show[] __attribute__((weak));
+extern char Shield_Tick[] __attribute__((weak));
+extern char Shield_ctor[] __attribute__((weak));
+extern char Shield_dtor[] __attribute__((weak));
+extern char Shrapnel_Tick[] __attribute__((weak));
+extern char Shrapnel_ctor[] __attribute__((weak));
+extern char Shrapnel_dtor[] __attribute__((weak));
+extern char ShrineyGuard_Beaten[] __attribute__((weak));
+extern char ShrineyGuard_Choose[] __attribute__((weak));
+extern char ShrineyGuard_Dying[] __attribute__((weak));
+extern char ShrineyGuard_Hurt[] __attribute__((weak));
+extern char ShrineyGuard_IdleTick[] __attribute__((weak));
+extern char ShrineyGuard_Move[] __attribute__((weak));
+extern char ShrineyGuard_NextRoll[] __attribute__((weak));
+extern char ShrineyGuard_OnEvent[] __attribute__((weak));
+extern char ShrineyGuard_OnLoopEvent[] __attribute__((weak));
+extern char ShrineyGuard_OnRollEvent[] __attribute__((weak));
+extern char ShrineyGuard_Roll[] __attribute__((weak));
+extern char ShrineyGuard_Spit[] __attribute__((weak));
+extern char ShrineyGuard_Stop[] __attribute__((weak));
+extern char ShrineyGuard_StunTick[] __attribute__((weak));
+extern char ShrineyGuard_Tick[] __attribute__((weak));
+extern char ShrineyGuard_WindUp[] __attribute__((weak));
+extern char ShrineyGuard_WindUpTwice[] __attribute__((weak));
+extern char ShrineyGuard_ctor[] __attribute__((weak));
+extern char ShrineyGuard_dtor[] __attribute__((weak));
+extern char Shrink_Tick[] __attribute__((weak));
+extern char Shrink_ctor[] __attribute__((weak));
+extern char Shrink_dtor[] __attribute__((weak));
 extern char ShutdownSPUAndResetSoundState[] __attribute__((weak));
+extern char SideBlast_Burn[] __attribute__((weak));
+extern char SideBlast_BurnTick[] __attribute__((weak));
 extern char SideBlast_DropFarAway[] __attribute__((weak));
+extern char SideBlast_Hide[] __attribute__((weak));
 extern char SideBlast_OnEvent[] __attribute__((weak));
-extern char SignTop_Init[] __attribute__((weak));
+extern char SideBlast_WaitTick[] __attribute__((weak));
+extern char SideBlast_ctor[] __attribute__((weak));
+extern char SideBlast_dtor[] __attribute__((weak));
+extern char SignTop_OnEvent[] __attribute__((weak));
+extern char SignTop_Tick[] __attribute__((weak));
+extern char SignTop_ctor[] __attribute__((weak));
+extern char SignTop_dtor[] __attribute__((weak));
 extern char Sine[] __attribute__((weak));
-extern char SlideShot_Init[] __attribute__((weak));
 extern char SlideShot_Move[] __attribute__((weak));
+extern char SlideShot_Tick[] __attribute__((weak));
+extern char SlideShot_ctor[] __attribute__((weak));
+extern char SlideShot_dtor[] __attribute__((weak));
 extern char SliderButton_Confirm[] __attribute__((weak));
-extern char SliderButton_Destroy[] __attribute__((weak));
+extern char SliderButton_Deselect[] __attribute__((weak));
+extern char SliderButton_Left[] __attribute__((weak));
+extern char SliderButton_Right[] __attribute__((weak));
+extern char SliderButton_Select[] __attribute__((weak));
+extern char SliderButton_ctor[] __attribute__((weak));
+extern char SliderButton_dtor[] __attribute__((weak));
 extern char SlotTable_FindSlot[] __attribute__((weak));
-extern char SmallBirdState_Idle[] __attribute__((weak));
-extern char SmallBirdState_Run[] __attribute__((weak));
-extern char SmallBirdState_RunDelay1[] __attribute__((weak));
-extern char SmallBirdState_RunDelay2[] __attribute__((weak));
-extern char SmallBirdState_RunDelay3[] __attribute__((weak));
-extern char SmallBirdState_Turn[] __attribute__((weak));
-extern char SmallBird_Init[] __attribute__((weak));
+extern char SlotTable_Free[] __attribute__((weak));
+extern char SlotTable_FreeAll[] __attribute__((weak));
+extern char SlotTable_FreeId[] __attribute__((weak));
+extern char SlotTable_FreeList[] __attribute__((weak));
+extern char SlotTable_Load[] __attribute__((weak));
+extern char SlotTable_LoadList[] __attribute__((weak));
+extern char SlotTable_ctor[] __attribute__((weak));
+extern char SlotTable_dtor[] __attribute__((weak));
+extern char SmallBird_Follow[] __attribute__((weak));
+extern char SmallBird_Idle[] __attribute__((weak));
 extern char SmallBird_OnRunEvent[] __attribute__((weak));
+extern char SmallBird_Run[] __attribute__((weak));
+extern char SmallBird_Run1[] __attribute__((weak));
+extern char SmallBird_Run2[] __attribute__((weak));
+extern char SmallBird_Run3[] __attribute__((weak));
+extern char SmallBird_Tick[] __attribute__((weak));
+extern char SmallBird_Turn[] __attribute__((weak));
 extern char SmallBird_WalkA[] __attribute__((weak));
 extern char SmallBird_WalkB[] __attribute__((weak));
+extern char SmallBird_ctor[] __attribute__((weak));
+extern char SmallBird_dtor[] __attribute__((weak));
+extern char SmallGrid_Draw[] __attribute__((weak));
+extern char SmallGrid_ctor[] __attribute__((weak));
+extern char SmallGrid_dtor[] __attribute__((weak));
 extern char SmallLayer_Grid[] __attribute__((weak));
+extern char SmallLayer_Scroll[] __attribute__((weak));
 extern char SmallLayer_SetFromBottom[] __attribute__((weak));
 extern char SmallLayer_SetFromRight[] __attribute__((weak));
 extern char SmallLayer_SetScrollX[] __attribute__((weak));
 extern char SmallLayer_SetScrollY[] __attribute__((weak));
 extern char SmallLayer_SetSpeedX[] __attribute__((weak));
 extern char SmallLayer_SetSpeedY[] __attribute__((weak));
-extern char SmokeRing_Init[] __attribute__((weak));
+extern char SmallLayer_ctor[] __attribute__((weak));
+extern char SmallLayer_dtor[] __attribute__((weak));
+extern char SmokeRing_Flush[] __attribute__((weak));
+extern char SmokeRing_Place[] __attribute__((weak));
+extern char SmokeRing_Tick[] __attribute__((weak));
+extern char SmokeRing_ctor[] __attribute__((weak));
+extern char SmokeRing_dtor[] __attribute__((weak));
 extern char SnoBlo_Lower[] __attribute__((weak));
 extern char SnoBlo_OnShootEvent[] __attribute__((weak));
 extern char SnoBlo_Raise[] __attribute__((weak));
@@ -2354,32 +2160,113 @@ extern char SnoBlo_WaitHigh30[] __attribute__((weak));
 extern char SnoBlo_WaitHigh60[] __attribute__((weak));
 extern char SnoBlo_WaitLow30[] __attribute__((weak));
 extern char SnoBlo_WaitLow60[] __attribute__((weak));
-extern char SoarGetInput[] __attribute__((weak));
-extern char SoarIsSolidTile[] __attribute__((weak));
-extern char SoarSetInput[] __attribute__((weak));
-extern char SoarStateInit_BeginFlightMode[] __attribute__((weak));
-extern char SoarState_BeginFlight[] __attribute__((weak));
+extern char SnoBlo_ctor[] __attribute__((weak));
+extern char SnoBlo_dtor[] __attribute__((weak));
+extern char Snowball_Move[] __attribute__((weak));
+extern char Snowball_Tick[] __attribute__((weak));
+extern char Snowball_ctor[] __attribute__((weak));
+extern char Snowball_dtor[] __attribute__((weak));
+extern char SoarDeath_OnEvent[] __attribute__((weak));
+extern char SoarDeath_Slide[] __attribute__((weak));
+extern char SoarDeath_ctor[] __attribute__((weak));
+extern char SoarDeath_dtor[] __attribute__((weak));
+extern char SoarLaunch_MoveRight[] __attribute__((weak));
+extern char SoarLaunch_Tick[] __attribute__((weak));
+extern char SoarLaunch_ctor[] __attribute__((weak));
+extern char SoarLaunch_dtor[] __attribute__((weak));
+extern char Soar_AdvanceX[] __attribute__((weak));
+extern char Soar_CheckZones[] __attribute__((weak));
+extern char Soar_Die[] __attribute__((weak));
+extern char Soar_Drop[] __attribute__((weak));
+extern char Soar_EnableInput[] __attribute__((weak));
+extern char Soar_EndLevel[] __attribute__((weak));
+extern char Soar_FadeOut[] __attribute__((weak));
+extern char Soar_Fall[] __attribute__((weak));
+extern char Soar_Fly[] __attribute__((weak));
+extern char Soar_GetInput[] __attribute__((weak));
+extern char Soar_GroundY[] __attribute__((weak));
+extern char Soar_IsSolidTile[] __attribute__((weak));
+extern char Soar_Jump[] __attribute__((weak));
+extern char Soar_Land[] __attribute__((weak));
+extern char Soar_Leave[] __attribute__((weak));
+extern char Soar_NearGround[] __attribute__((weak));
+extern char Soar_OnEvent[] __attribute__((weak));
+extern char Soar_OnEventDying[] __attribute__((weak));
+extern char Soar_OnEventQueue[] __attribute__((weak));
+extern char Soar_Run[] __attribute__((weak));
+extern char Soar_RunAhead[] __attribute__((weak));
+extern char Soar_SetInput[] __attribute__((weak));
+extern char Soar_StartRun[] __attribute__((weak));
+extern char Soar_Steer[] __attribute__((weak));
+extern char Soar_StopSound[] __attribute__((weak));
+extern char Soar_Tick[] __attribute__((weak));
+extern char Soar_Touchdown[] __attribute__((weak));
+extern char Soar_Tumble[] __attribute__((weak));
+extern char Soar_Wait[] __attribute__((weak));
+extern char Soar_ctor[] __attribute__((weak));
+extern char Soar_dtor[] __attribute__((weak));
+extern char SoftBall_Move[] __attribute__((weak));
 extern char SoftBall_Tick[] __attribute__((weak));
-extern char SoundEmitterDestroyCallback[] __attribute__((weak));
-extern char SoundEmitterIdleTickCallback[] __attribute__((weak));
-extern char SoundEmitterWithPanningTick[] __attribute__((weak));
-extern char SoundEntityDestroyCallback[] __attribute__((weak));
-extern char SoundSpot_Init[] __attribute__((weak));
+extern char SoftBall_ctor[] __attribute__((weak));
+extern char SoftBall_dtor[] __attribute__((weak));
+extern char SoundSpot_Tick[] __attribute__((weak));
+extern char SoundSpot_ctor[] __attribute__((weak));
+extern char SoundSpot_dtor[] __attribute__((weak));
 extern char Sound_Unused1[] __attribute__((weak));
 extern char Sound_Unused2[] __attribute__((weak));
-extern char SpawnAngledProjectile[] __attribute__((weak));
-extern char SpawnDecorParticleEffect[] __attribute__((weak));
-extern char SpawnEntitiesAlternateSystem[] __attribute__((weak));
-extern char SpawnEntityOrTriggerZone[] __attribute__((weak));
-extern char SpawnOnScreenEntities[] __attribute__((weak));
-extern char SpawnParticleAndMenuEntity[] __attribute__((weak));
-extern char SpawnPlayerAndEntities[] __attribute__((weak));
-extern char SpawnUniverseEnemaGlow[] __attribute__((weak));
-extern char SpawnerEntityTickCallback[] __attribute__((weak));
-extern char SpecialEntityDestroyCallback_2120[] __attribute__((weak));
-extern char SplitBall_Init[] __attribute__((weak));
-extern char SpriteSlotRefGetSize[] __attribute__((weak));
-extern char SpriteSlotRefIsSet[] __attribute__((weak));
+extern char Spark_Tick[] __attribute__((weak));
+extern char Spark_ctor[] __attribute__((weak));
+extern char Spark_dtor[] __attribute__((weak));
+extern char SpecialBall_Burst[] __attribute__((weak));
+extern char SpecialBall_Gone[] __attribute__((weak));
+extern char SpecialBall_OnEndEvent[] __attribute__((weak));
+extern char SpecialBall_OnHitEvent[] __attribute__((weak));
+extern char SpecialBall_Start[] __attribute__((weak));
+extern char SpecialBall_Tick[] __attribute__((weak));
+extern char SpecialBall_ctor[] __attribute__((weak));
+extern char SpecialBall_dtor[] __attribute__((weak));
+extern char SpikyBall_Move[] __attribute__((weak));
+extern char SpikyBall_Tick[] __attribute__((weak));
+extern char SpikyBall_ctor[] __attribute__((weak));
+extern char SpikyBall_dtor[] __attribute__((weak));
+extern char SplitBall_Move[] __attribute__((weak));
+extern char SplitBall_Tick[] __attribute__((weak));
+extern char SplitBall_ctor[] __attribute__((weak));
+extern char SplitBall_dtor[] __attribute__((weak));
+extern char SpriteContext_Angle[] __attribute__((weak));
+extern char SpriteContext_Clut[] __attribute__((weak));
+extern char SpriteContext_Draw[] __attribute__((weak));
+extern char SpriteContext_GetColour[] __attribute__((weak));
+extern char SpriteContext_GetTexturePlace[] __attribute__((weak));
+extern char SpriteContext_Ghost[] __attribute__((weak));
+extern char SpriteContext_ScaleX[] __attribute__((weak));
+extern char SpriteContext_ScaleY[] __attribute__((weak));
+extern char SpriteContext_SeeThrough[] __attribute__((weak));
+extern char SpriteContext_SetAngle[] __attribute__((weak));
+extern char SpriteContext_SetBlend[] __attribute__((weak));
+extern char SpriteContext_SetClut[] __attribute__((weak));
+extern char SpriteContext_SetColour[] __attribute__((weak));
+extern char SpriteContext_SetGhost[] __attribute__((weak));
+extern char SpriteContext_SetPivot[] __attribute__((weak));
+extern char SpriteContext_SetScale[] __attribute__((weak));
+extern char SpriteContext_SetScaleX[] __attribute__((weak));
+extern char SpriteContext_SetScaleY[] __attribute__((weak));
+extern char SpriteContext_SetSeeThrough[] __attribute__((weak));
+extern char SpriteContext_SetShaded[] __attribute__((weak));
+extern char SpriteContext_SetTexture[] __attribute__((weak));
+extern char SpriteContext_TexturePage[] __attribute__((weak));
+extern char SpriteContext_UploadPalette[] __attribute__((weak));
+extern char SpriteContext_UploadPixels[] __attribute__((weak));
+extern char SpriteContext_ctor_s16[] __attribute__((weak));
+extern char SpriteContext_ctor_s16_s16_s16_u8[] __attribute__((weak));
+extern char SpriteContext_dtor[] __attribute__((weak));
+extern char SpriteRef_Clear[] __attribute__((weak));
+extern char SpriteRef_Draw[] __attribute__((weak));
+extern char SpriteRef_Load[] __attribute__((weak));
+extern char SpriteRef_StartUnpacking[] __attribute__((weak));
+extern char SpriteRef_Unpack[] __attribute__((weak));
+extern char SpriteRef_ctor_Default[] __attribute__((weak));
+extern char SpriteRef_ctor_u32[] __attribute__((weak));
 extern char SpuDataCallback[] __attribute__((weak));
 extern char SpuGetKeyStatus[] __attribute__((weak));
 extern char SpuGetVoicePitch[] __attribute__((weak));
@@ -2411,18 +2298,34 @@ extern char StSetMask[] __attribute__((weak));
 extern char StSetRing[] __attribute__((weak));
 extern char StSetStream[] __attribute__((weak));
 extern char StUnSetRing[] __attribute__((weak));
-extern char Staff_Init[] __attribute__((weak));
-extern char Star_Init[] __attribute__((weak));
-extern char StartBackgroundSparkleFade[] __attribute__((weak));
+extern char Staff_Attack[] __attribute__((weak));
+extern char Staff_AttackWait[] __attribute__((weak));
+extern char Staff_Hit[] __attribute__((weak));
+extern char Staff_Idle[] __attribute__((weak));
+extern char Staff_Light[] __attribute__((weak));
+extern char Staff_LightTick[] __attribute__((weak));
+extern char Staff_OnCountEvent[] __attribute__((weak));
+extern char Staff_OnEndEvent[] __attribute__((weak));
+extern char Staff_OnEvent[] __attribute__((weak));
+extern char Staff_Resume[] __attribute__((weak));
+extern char Staff_Tick[] __attribute__((weak));
+extern char Staff_TimerTick[] __attribute__((weak));
+extern char Staff_ctor[] __attribute__((weak));
+extern char Staff_dtor[] __attribute__((weak));
+extern char Star_Draw[] __attribute__((weak));
+extern char Star_SetMoving[] __attribute__((weak));
+extern char Star_Start[] __attribute__((weak));
+extern char Star_ctor[] __attribute__((weak));
 extern char StartCDAudioForLevel[] __attribute__((weak));
-extern char StartLevelWithResetOrAdvance[] __attribute__((weak));
 extern char StartPAD[] __attribute__((weak));
 extern char StartPAD2[] __attribute__((weak));
-extern char StartScreenShakeFrom20[] __attribute__((weak));
-extern char StartScreenShakeFrom29[] __attribute__((weak));
-extern char StepAnimationSequence[] __attribute__((weak));
-extern char StepPlatform_Init[] __attribute__((weak));
+extern char StepPlatform_Drop[] __attribute__((weak));
+extern char StepPlatform_DropTick[] __attribute__((weak));
+extern char StepPlatform_Move[] __attribute__((weak));
+extern char StepPlatform_MoveTick[] __attribute__((weak));
 extern char StepPlatform_OnEvent[] __attribute__((weak));
+extern char StepPlatform_ctor[] __attribute__((weak));
+extern char StepPlatform_dtor[] __attribute__((weak));
 extern char StopAllSPUVoices[] __attribute__((weak));
 extern char StopCDAudio[] __attribute__((weak));
 extern char StopCDStreaming[] __attribute__((weak));
@@ -2433,72 +2336,73 @@ extern char StopSPUVoice[] __attribute__((weak));
 extern char StoreImage[] __attribute__((weak));
 extern char StubEmpty[] __attribute__((weak));
 extern char StubMovieStreamCallback[] __attribute__((weak));
-extern char StubReturnZero[] __attribute__((weak));
 extern char StubVibrateOff[] __attribute__((weak));
-extern char SubmitPrimitiveBufferToGPU[] __attribute__((weak));
-extern char SwapBuffersAndClearOT[] __attribute__((weak));
-extern char SwitchEventHandler_SetGameFlag[] __attribute__((weak));
+extern char SuperWillie_Tick[] __attribute__((weak));
+extern char SuperWillie_ctor[] __attribute__((weak));
+extern char SuperWillie_dtor[] __attribute__((weak));
+extern char SwirlyQ_Tick[] __attribute__((weak));
+extern char SwirlyQ_ctor[] __attribute__((weak));
+extern char SwirlyQ_dtor[] __attribute__((weak));
+extern char SwitchedPlatform_Hide[] __attribute__((weak));
+extern char SwitchedPlatform_OnEvent[] __attribute__((weak));
+extern char SwitchedPlatform_OnHiddenEvent[] __attribute__((weak));
 extern char SwitchedPlatform_Show[] __attribute__((weak));
+extern char SwitchedPlatform_ctor[] __attribute__((weak));
+extern char SwitchedPlatform_dtor[] __attribute__((weak));
 extern char SysDeqIntRP[] __attribute__((weak));
 extern char SysEnqIntRP[] __attribute__((weak));
-extern char TeleporterActivate[] __attribute__((weak));
-extern char TeleporterActivateTickCallback[] __attribute__((weak));
-extern char TeleporterEventPassthrough_Event2[] __attribute__((weak));
-extern char TeleporterExitState[] __attribute__((weak));
-extern char TeleporterPortalEventHandler[] __attribute__((weak));
-extern char TeleporterTickCallback[] __attribute__((weak));
-extern char TeleporterTransitionTickCallback[] __attribute__((weak));
+extern char TeleporterIn_Leave[] __attribute__((weak));
+extern char TeleporterIn_LeaveTick[] __attribute__((weak));
+extern char TeleporterIn_OnEndEvent[] __attribute__((weak));
+extern char TeleporterIn_Swallow[] __attribute__((weak));
+extern char TeleporterIn_Tick[] __attribute__((weak));
+extern char TeleporterIn_ctor[] __attribute__((weak));
+extern char TeleporterIn_dtor[] __attribute__((weak));
+extern char TeleporterOut_Burst[] __attribute__((weak));
+extern char TeleporterOut_OnBurstEvent[] __attribute__((weak));
+extern char TeleporterOut_Tick[] __attribute__((weak));
+extern char TeleporterOut_ctor[] __attribute__((weak));
+extern char TeleporterOut_dtor[] __attribute__((weak));
 extern char TermPrim[] __attribute__((weak));
 extern char TestEvent[] __attribute__((weak));
-extern char TestPointAgainstEntities[] __attribute__((weak));
 extern char TextBox_Tick[] __attribute__((weak));
+extern char TextBox_ctor[] __attribute__((weak));
+extern char TextBox_dtor[] __attribute__((weak));
 extern char ThrownBall_Follow[] __attribute__((weak));
+extern char ThrownBall_ctor[] __attribute__((weak));
+extern char ThrownBall_dtor[] __attribute__((weak));
 extern char TickCDStreamBuffer[] __attribute__((weak));
-extern char TickEntityAnimation[] __attribute__((weak));
-extern char TimedCollectibleTickCallback[] __attribute__((weak));
-extern char TimedEntityTickCallback[] __attribute__((weak));
-extern char TimedEntityTickCallbackWithCollision[] __attribute__((weak));
-extern char TimedSwitch_Init[] __attribute__((weak));
+extern char TileSet_Flush[] __attribute__((weak));
+extern char TileSet_MakeContext[] __attribute__((weak));
+extern char TileSet_Tick[] __attribute__((weak));
+extern char TileSet_ctor[] __attribute__((weak));
+extern char TileSet_dtor[] __attribute__((weak));
+extern char TimedMine_WaitTick[] __attribute__((weak));
+extern char TimedMine_ctor[] __attribute__((weak));
+extern char TimedMine_dtor[] __attribute__((weak));
+extern char TimedShot_GoOut[] __attribute__((weak));
+extern char TimedShot_Move[] __attribute__((weak));
+extern char TimedShot_OnEndEvent[] __attribute__((weak));
+extern char TimedShot_Tick[] __attribute__((weak));
+extern char TimedShot_Vanish[] __attribute__((weak));
+extern char TimedShot_ctor[] __attribute__((weak));
+extern char TimedShot_dtor[] __attribute__((weak));
 extern char TimedSwitch_OnEvent[] __attribute__((weak));
 extern char TimedSwitch_Tick[] __attribute__((weak));
-extern char TimerEntityTick[] __attribute__((weak));
-extern char ToggleMenuOptionState[] __attribute__((weak));
-extern char ToggleMenuSelectionHighlight[] __attribute__((weak));
-extern char TrackerEntityTickCallback[] __attribute__((weak));
-extern char TransformXCoord[] __attribute__((weak));
-extern char TransformXCoordWithScale[] __attribute__((weak));
-extern char TransformXCoordWithScaleSnapped[] __attribute__((weak));
-extern char TransformYCoord[] __attribute__((weak));
-extern char TransformYCoordWithScale[] __attribute__((weak));
-extern char TransformYCoordWithScaleSnapped[] __attribute__((weak));
+extern char TimedSwitch_ctor[] __attribute__((weak));
+extern char TimedSwitch_dtor[] __attribute__((weak));
 extern char TriggerBufferSwapIfReady[] __attribute__((weak));
-extern char TriggerEndingSequence[] __attribute__((weak));
-extern char TriggerFadeTransition[] __attribute__((weak));
-extern char TryActivatePowerup[] __attribute__((weak));
-extern char UniverseEnemaActivate[] __attribute__((weak));
-extern char UniverseEnemaKillAllEnemies[] __attribute__((weak));
-extern char UnpauseGameAndRestoreEntities[] __attribute__((weak));
-extern char UpdateAndUploadSpriteToVRAM[] __attribute__((weak));
-extern char UpdateCameraPositionSmooth[] __attribute__((weak));
-extern char UpdateChildEntityOffset[] __attribute__((weak));
-extern char UpdateDecorEntityTriggerColors[] __attribute__((weak));
-extern char UpdateDigitDisplay[] __attribute__((weak));
+extern char TurnedFrame_Draw[] __attribute__((weak));
+extern char TurnedFrame_ctor[] __attribute__((weak));
+extern char UniverseEnema_Tick[] __attribute__((weak));
+extern char UniverseEnema_ctor[] __attribute__((weak));
+extern char UniverseEnema_dtor[] __attribute__((weak));
 extern char UpdateEntityAlongPath[] __attribute__((weak));
-extern char UpdateEntityRender[] __attribute__((weak));
-extern char UpdateEntityScreenPosition[] __attribute__((weak));
-extern char UpdateEntitySoundPanning[] __attribute__((weak));
-extern char UpdateHUDEntityVisibility[] __attribute__((weak));
-extern char UpdateHUDItemVisibility[] __attribute__((weak));
-extern char UpdateInputState[] __attribute__((weak));
-extern char UpdateParallaxScrollWithWrap_Medium[] __attribute__((weak));
-extern char UpdateParallaxScrollWithWrap_Small[] __attribute__((weak));
-extern char UpdateParallaxScrollWithWrap_Standard[] __attribute__((weak));
-extern char UpdateSpriteFrameData[] __attribute__((weak));
 extern char UploadAudioToSPU[] __attribute__((weak));
-extern char UploadCLUTToVRAM[] __attribute__((weak));
-extern char UploadEntityTextureIfDirty[] __attribute__((weak));
-extern char UploadTextureOrClut[] __attribute__((weak));
-extern char UploadTextureToVRAM[] __attribute__((weak));
+extern char VRAMOverlay_Draw[] __attribute__((weak));
+extern char VRAMOverlay_IsKeyColour[] __attribute__((weak));
+extern char VRAMOverlay_ctor[] __attribute__((weak));
+extern char VRAMOverlay_dtor[] __attribute__((weak));
 extern char VSYNC_OBJ_130[] __attribute__((weak));
 extern char VSYNC_OBJ_1D4[] __attribute__((weak));
 extern char VSYNC_OBJ_84[] __attribute__((weak));
@@ -2507,44 +2411,143 @@ extern char VSyncCallback[] __attribute__((weak));
 extern char VSyncCallbacks[] __attribute__((weak));
 extern char VectorToAngle[] __attribute__((weak));
 extern char VectorToAngle2[] __attribute__((weak));
+extern char Volume_Set[] __attribute__((weak));
 extern char WaitForDecodeBufferSync[] __attribute__((weak));
 extern char WaitForVBlankIfNeeded[] __attribute__((weak));
-extern char WalkerIdleTick[] __attribute__((weak));
-extern char WalkerState_Idle[] __attribute__((weak));
-extern char WalkerState_IdleAlt[] __attribute__((weak));
-extern char WalkerState_IdleBlink[] __attribute__((weak));
-extern char WalkerState_IdleBob[] __attribute__((weak));
-extern char WalkerState_Run[] __attribute__((weak));
-extern char WalkerState_RunDelay1[] __attribute__((weak));
-extern char WalkerState_RunDelay2[] __attribute__((weak));
-extern char WalkerState_RunDelay3[] __attribute__((weak));
-extern char WalkerState_Turn[] __attribute__((weak));
+extern char Walker_Blink[] __attribute__((weak));
+extern char Walker_Bob[] __attribute__((weak));
+extern char Walker_Follow[] __attribute__((weak));
+extern char Walker_Idle[] __attribute__((weak));
 extern char Walker_IdleLong[] __attribute__((weak));
 extern char Walker_IdleShort[] __attribute__((weak));
-extern char Walker_Init[] __attribute__((weak));
+extern char Walker_IdleTick[] __attribute__((weak));
+extern char Walker_Look[] __attribute__((weak));
 extern char Walker_OnBlinkEvent[] __attribute__((weak));
 extern char Walker_OnLookEvent[] __attribute__((weak));
 extern char Walker_OnRunEvent[] __attribute__((weak));
 extern char Walker_OnTurnEvent[] __attribute__((weak));
+extern char Walker_Run[] __attribute__((weak));
+extern char Walker_Run1[] __attribute__((weak));
+extern char Walker_Run2[] __attribute__((weak));
+extern char Walker_Run3[] __attribute__((weak));
 extern char Walker_SparkleTick[] __attribute__((weak));
 extern char Walker_SparkleTimerTick[] __attribute__((weak));
+extern char Walker_Turn[] __attribute__((weak));
 extern char Walker_WalkA[] __attribute__((weak));
 extern char Walker_WalkB[] __attribute__((weak));
 extern char Walker_WalkC[] __attribute__((weak));
+extern char Walker_ctor[] __attribute__((weak));
+extern char Walker_dtor[] __attribute__((weak));
+extern char WarpedGrid_Draw[] __attribute__((weak));
+extern char WarpedGrid_ctor[] __attribute__((weak));
+extern char WarpedGrid_dtor[] __attribute__((weak));
 extern char WillieShot_Move[] __attribute__((weak));
 extern char WillieShot_Tick[] __attribute__((weak));
 extern char WillieShot_WaitTick[] __attribute__((weak));
-extern char WorldToScreenYWithParallax[] __attribute__((weak));
+extern char WillieShot_ctor[] __attribute__((weak));
+extern char WillieShot_dtor[] __attribute__((weak));
+extern char World_Add[] __attribute__((weak));
+extern char World_AddDef[] __attribute__((weak));
+extern char World_AddDefCopy[] __attribute__((weak));
+extern char World_AddDrawing[] __attribute__((weak));
+extern char World_AddLayer_Big[] __attribute__((weak));
+extern char World_AddLayer_Mid[] __attribute__((weak));
+extern char World_AddLayer_Small[] __attribute__((weak));
+extern char World_AddPalettes[] __attribute__((weak));
+extern char World_AddSolid[] __attribute__((weak));
+extern char World_AddSprite[] __attribute__((weak));
 extern char World_AddTicking[] __attribute__((weak));
+extern char World_AnyAt[] __attribute__((weak));
+extern char World_AnyInBox[] __attribute__((weak));
+extern char World_CameraX[] __attribute__((weak));
+extern char World_CameraY[] __attribute__((weak));
+extern char World_ChangeDepth[] __attribute__((weak));
+extern char World_ClearDefs[] __attribute__((weak));
+extern char World_ClearDrawing[] __attribute__((weak));
+extern char World_ClearSolids[] __attribute__((weak));
+extern char World_ClearTicking[] __attribute__((weak));
+extern char World_Data[] __attribute__((weak));
+extern char World_Event[] __attribute__((weak));
+extern char World_FallSpeed[] __attribute__((weak));
+extern char World_FindZone[] __attribute__((weak));
 extern char World_Flush[] __attribute__((weak));
+extern char World_ForgetDead[] __attribute__((weak));
+extern char World_Frame[] __attribute__((weak));
+extern char World_FreeLists[] __attribute__((weak));
 extern char World_FreePalettes[] __attribute__((weak));
+extern char World_FreeTiles[] __attribute__((weak));
+extern char World_IsOffScreen[] __attribute__((weak));
+extern char World_Level[] __attribute__((weak));
+extern char World_LevelBottom[] __attribute__((weak));
+extern char World_LevelId[] __attribute__((weak));
+extern char World_LevelRight[] __attribute__((weak));
+extern char World_LoadBackColour[] __attribute__((weak));
+extern char World_LoadHeader[] __attribute__((weak));
+extern char World_LoadObjects[] __attribute__((weak));
+extern char World_LoadSecondColour[] __attribute__((weak));
+extern char World_LoadStart[] __attribute__((weak));
+extern char World_LoadTileKinds[] __attribute__((weak));
+extern char World_LoadTiles[] __attribute__((weak));
+extern char World_MakeLayers[] __attribute__((weak));
+extern char World_MakeMovingTiles[] __attribute__((weak));
+extern char World_MakeNearObjects[] __attribute__((weak));
+extern char World_MoveCamera[] __attribute__((weak));
+extern char World_MoveSpeed[] __attribute__((weak));
+extern char World_PlaceCamera[] __attribute__((weak));
 extern char World_PlaceEntities[] __attribute__((weak));
+extern char World_ProcessRemoval[] __attribute__((weak));
+extern char World_Remove[] __attribute__((weak));
+extern char World_RemoveDrawing[] __attribute__((weak));
+extern char World_RemoveSolid[] __attribute__((weak));
+extern char World_RemoveTicking[] __attribute__((weak));
+extern char World_Render[] __attribute__((weak));
+extern char World_Scale[] __attribute__((weak));
+extern char World_SendAt[] __attribute__((weak));
+extern char World_SendInBox[] __attribute__((weak));
+extern char World_SendToAll[] __attribute__((weak));
+extern char World_SendToAllAt[] __attribute__((weak));
+extern char World_SendToAllInBox[] __attribute__((weak));
+extern char World_SendToSubject[] __attribute__((weak));
+extern char World_SetBouncing[] __attribute__((weak));
+extern char World_SetCamLow[] __attribute__((weak));
+extern char World_SetCameraX[] __attribute__((weak));
+extern char World_SetCameraY[] __attribute__((weak));
+extern char World_SetFrame[] __attribute__((weak));
 extern char World_SetLeadX[] __attribute__((weak));
 extern char World_SetLeadY[] __attribute__((weak));
+extern char World_SetLevelBottom[] __attribute__((weak));
+extern char World_SetLevelRight[] __attribute__((weak));
 extern char World_SetLook[] __attribute__((weak));
+extern char World_SetLookAhead[] __attribute__((weak));
+extern char World_SetLookBehind[] __attribute__((weak));
 extern char World_SetMakers[] __attribute__((weak));
-extern char ZOrderChangeAndTimerTick[] __attribute__((weak));
-extern char ZeroEntityField[] __attribute__((weak));
+extern char World_SetPlayer[] __attribute__((weak));
+extern char World_SetScale[] __attribute__((weak));
+extern char World_SetSpawnPoint[] __attribute__((weak));
+extern char World_SetSubject[] __attribute__((weak));
+extern char World_SetTileKinds[] __attribute__((weak));
+extern char World_Shake[] __attribute__((weak));
+extern char World_ShakeHard[] __attribute__((weak));
+extern char World_SlowSpeed[] __attribute__((weak));
+extern char World_Solids[] __attribute__((weak));
+extern char World_SpawnPoint[] __attribute__((weak));
+extern char World_Stage[] __attribute__((weak));
+extern char World_Subject[] __attribute__((weak));
+extern char World_SwitchMap[] __attribute__((weak));
+extern char World_SwitchMapAt[] __attribute__((weak));
+extern char World_TickAll[] __attribute__((weak));
+extern char World_TileAt[] __attribute__((weak));
+extern char World_Tint1B[] __attribute__((weak));
+extern char World_Tint1G[] __attribute__((weak));
+extern char World_Tint1R[] __attribute__((weak));
+extern char World_TintB[] __attribute__((weak));
+extern char World_TintG[] __attribute__((weak));
+extern char World_TintR[] __attribute__((weak));
+extern char World_ctor[] __attribute__((weak));
+extern char World_dtor[] __attribute__((weak));
+extern char YellowBird_Tick[] __attribute__((weak));
+extern char YellowBird_ctor[] __attribute__((weak));
+extern char YellowBird_dtor[] __attribute__((weak));
 extern char addque[] __attribute__((weak));
 extern char addque2[] __attribute__((weak));
 extern char builtin_delete[] __attribute__((weak));
@@ -2575,7 +2578,6 @@ extern char do_global_dtors[] __attribute__((weak));
 extern char drs[] __attribute__((weak));
 extern char dws[] __attribute__((weak));
 extern char exeque[] __attribute__((weak));
-extern char func_80018D4C[] __attribute__((weak));
 extern char g_DebugMenuArrowStr[] __attribute__((weak));
 extern char g_DebugMenuCursor[] __attribute__((weak));
 extern char g_DebugMenuIndentStr[] __attribute__((weak));
@@ -2604,7 +2606,6 @@ extern char g_TotalMenuItems[] __attribute__((weak));
 extern char g_pBlbHeapBase[] __attribute__((weak));
 extern char g_pCurrentInputState[] __attribute__((weak));
 extern char g_pGameState[] __attribute__((weak));
-extern char getLevelName[] __attribute__((weak));
 extern char get_alarm[] __attribute__((weak));
 extern char get_ce[] __attribute__((weak));
 extern char get_cs[] __attribute__((weak));
@@ -2614,7 +2615,6 @@ extern char get_ofs[] __attribute__((weak));
 extern char get_tw[] __attribute__((weak));
 extern char getctl[] __attribute__((weak));
 extern char getintr[] __attribute__((weak));
-extern char initPlayerState[] __attribute__((weak));
 extern char init_ring_status[] __attribute__((weak));
 extern char main_8008E6E0[] __attribute__((weak));
 extern char mem2mem[] __attribute__((weak));
@@ -2669,53 +2669,26 @@ extern char v_wait[] __attribute__((weak));
 extern char version[] __attribute__((weak));
 
 PortAddrMapEntry g_port_addrmap[] = {
-    { Add1970Icons, 0xD0u, 0x80026884u },
-    { AddEntityToBothLists, 0x1E8u, 0x80021B48u },
-    { AddEntityToSortedRenderList, 0x1E8u, 0x800213A8u },
-    { AddGreenBullets, 0xD0u, 0x800262CCu },
-    { AddLayerToRenderList_Medium, 0x1E8u, 0x80021778u },
-    { AddLayerToRenderList_Small, 0x1E8u, 0x80021960u },
-    { AddLayerToRenderList_Standard, 0x1E8u, 0x80021590u },
-    { AddPhartHeads, 0xD0u, 0x800266E4u },
-    { AddPhoenixHands, 0xD0u, 0x80026614u },
-    { AddPlayerLives, 0xD0u, 0x8002639Cu },
-    { AddPlayerOrbs, 0x1A8u, 0x8002646Cu },
-    { AddPreInitEntitiesToList, 0x178u, 0x800250C8u },
     { AddPrim, 0x3Cu, 0x80089810u },
     { AddPrims, 0x3Cu, 0x8008984Cu },
-    { AddSuperWillies, 0xD0u, 0x80026A48u },
-    { AddSwirlyQs, 0xF4u, 0x80026954u },
-    { AddToDepthBucket, 0x5Cu, 0x80081EC0u },
-    { AddToEntityDefList, 0x58u, 0x80021350u },
-    { AddToEntityList, 0xACu, 0x800212A4u },
-    { AddToUpdateQueue, 0x114u, 0x80021190u },
-    { AddToXPositionList, 0x114u, 0x8002107Cu },
-    { AddUniverseEnemas, 0xD0u, 0x800267B4u },
-    { AdvanceAnimationFrame, 0x98u, 0x8001D4BCu },
-    { AdvanceLevelSequence, 0x1Cu, 0x8007A578u },
-    { AdvancePlaybackSequence, 0xA8u, 0x8007A294u },
-    { AllocPrim20, 0x50u, 0x800136C8u },
-    { AllocPrim20_Pool3, 0x50u, 0x800137B0u },
-    { AllocPrim24, 0x50u, 0x80013800u },
-    { AllocPrim28, 0x50u, 0x80013850u },
-    { AllocPrim36, 0x50u, 0x800138A0u },
-    { AllocPrim40, 0x50u, 0x80013760u },
-    { AllocPrim8, 0x48u, 0x80013718u },
-    { AllocSpriteRenderContext, 0xF8u, 0x8001CDACu },
-    { AllocateCLUTSlot, 0x240u, 0x80013D10u },
-    { AllocateEntityPixelBuffer, 0x5Cu, 0x8001CB2Cu },
+    { Afterimage_Flush, 0x16Cu, 0x8003652Cu },
+    { Afterimage_Tick, 0xBCu, 0x80036470u },
+    { Afterimage_ctor, 0x1CCu, 0x800362A4u },
+    { Afterimage_dtor, 0x64u, 0x8003864Cu },
+    { AimedShot_Move, 0x124u, 0x80052554u },
+    { AimedShot_Tick, 0x180u, 0x800523D4u },
+    { AimedShot_ctor, 0x15Cu, 0x80052278u },
+    { AimedShot_dtor, 0x64u, 0x80055460u },
     { AllocateFromHeap, 0x1B4u, 0x800143F0u },
-    { AllocateSpriteContext, 0x5Cu, 0x8001D024u },
-    { AllocateVRAMSlot, 0x1C0u, 0x800138F0u },
-    { AllocateVRAMSlotAligned, 0x37Cu, 0x80014CF8u },
-    { AnimatedPalette_Shown, 0x10u, 0x800200DCu },
-    { ApplyAnimationPositionOffsets, 0x74u, 0x8001CC6Cu },
-    { ApplyAudioSettings, 0x50u, 0x8007787Cu },
-    { ApplyEntityPositionUpdate, 0x8Cu, 0x80061180u },
-    { ApplyPendingSpriteState, 0x1F4u, 0x8001D554u },
-    { ArmFinnPointerTargetTimer, 0x10u, 0x8006EB20u },
-    { ArmLargeEffectValue1E0, 0x10u, 0x80038888u },
-    { AttachCursorToButton, 0x140u, 0x800754CCu },
+    { AnimatedPalette_ClutId, 0x10u, 0x800207C8u },
+    { AnimatedPalette_Cycle, 0xF8u, 0x8001991Cu },
+    { AnimatedPalette_SetColours, 0x1B8u, 0x80019D74u },
+    { AnimatedPalette_StartCycle, 0x5Cu, 0x80019F2Cu },
+    { AnimatedPalette_StartTint, 0x140u, 0x80019F88u },
+    { AnimatedPalette_Tint, 0x2E4u, 0x80019A14u },
+    { AnimatedPalette_Upload, 0x7Cu, 0x80019CF8u },
+    { AnimatedPalette_ctor, 0xD4u, 0x80019790u },
+    { AnimatedPalette_dtor, 0xB8u, 0x80019864u },
     { AverageZ3, 0x20u, 0x8008D6DCu },
     { AverageZ4, 0x24u, 0x8008D6FCu },
     { BIOS_96_remove, 0x10u, 0x80088540u },
@@ -2738,38 +2711,53 @@ PortAddrMapEntry g_port_addrmap[] = {
     { BIOS_OBJ_DDC, 0xECu, 0x800846C8u },
     { BIOS_OBJ_EC8, 0x28u, 0x800847B4u },
     { BIOS_puts, 0x10u, 0x800850CCu },
-    { BLBEntityDestroyCallback_2758, 0x34u, 0x80082EF0u },
     { BLB_ReadSectorsWrapper, 0x24u, 0x80020848u },
     { BUILD_OBJ_B0, 0x38u, 0x8008E600u },
-    { BackgroundSparkleContactEventHandler, 0x68u, 0x80047168u },
-    { BackgroundSparkleFadeTickCallback, 0x74u, 0x800470F4u },
-    { BadDogState_Bite, 0xB0u, 0x800521C8u },
-    { BadDogState_Idle, 0x274u, 0x80051F54u },
-    { BadDogState_Shot1, 0xB0u, 0x80051DF4u },
-    { BadDogState_Shot2, 0xB0u, 0x80051EA4u },
-    { BadDogState_Shot3, 0xB0u, 0x80051D44u },
-    { BadDog_Init, 0x19Cu, 0x800514A0u },
-    { BeamEffectDespawnEvent, 0xACu, 0x80037A34u },
-    { BeamEffectRenderCallback, 0x40u, 0x800379F4u },
-    { BeamEffectTickWithRotation, 0x44u, 0x800379B0u },
+    { BadDog_Bite, 0xB0u, 0x800521C8u },
+    { BadDog_Chase, 0x4ACu, 0x80051898u },
+    { BadDog_Idle, 0x274u, 0x80051F54u },
+    { BadDog_ShotA, 0xB0u, 0x80051D44u },
+    { BadDog_ShotB, 0xB0u, 0x80051DF4u },
+    { BadDog_ShotC, 0xB0u, 0x80051EA4u },
+    { BadDog_Tick, 0x25Cu, 0x8005163Cu },
+    { BadDog_ctor, 0x19Cu, 0x800514A0u },
+    { BadDog_dtor, 0x64u, 0x800554C4u },
+    { Beam_Draw, 0x310u, 0x80037500u },
+    { Beam_SetAngle, 0x10u, 0x80038574u },
+    { Beam_ctor, 0x3Cu, 0x800374C4u },
+    { BigGrid_Draw, 0x78u, 0x8001652Cu },
+    { BigGrid_Fill, 0x404u, 0x8001713Cu },
+    { BigGrid_Queue, 0x154u, 0x80016FE8u },
+    { BigGrid_ScrollX, 0x524u, 0x800165A4u },
+    { BigGrid_ScrollY, 0x520u, 0x80016AC8u },
+    { BigGrid_ctor, 0x454u, 0x8001601Cu },
+    { BigGrid_dtor, 0xBCu, 0x80016470u },
     { BigLayer_Grid, 0x10u, 0x80020190u },
+    { BigLayer_Scroll, 0x264u, 0x8001EEECu },
     { BigLayer_SetFromBottom, 0x10u, 0x80020160u },
     { BigLayer_SetFromRight, 0x10u, 0x80020168u },
     { BigLayer_SetScrollX, 0x10u, 0x80020188u },
     { BigLayer_SetScrollY, 0x10u, 0x80020180u },
     { BigLayer_SetSpeedX, 0x10u, 0x80020178u },
     { BigLayer_SetSpeedY, 0x10u, 0x80020170u },
-    { BossCollision_SpawnDebrisAndLayers, 0x438u, 0x800734FCu },
-    { BossHPBarTickCallback, 0x128u, 0x8004992Cu },
-    { BossRandomAttackChoice, 0x54u, 0x8004BA74u },
-    { BounceClay_DestroyingState, 0xB8u, 0x800430E4u },
-    { BounceClay_HiddenState, 0xA0u, 0x80043258u },
-    { BounceClay_IdleState, 0x74u, 0x80043070u },
-    { BroadcastBoxCollision, 0x238u, 0x80022B5Cu },
-    { BroadcastPointCollision, 0x220u, 0x8002293Cu },
+    { BigLayer_ctor, 0x1B4u, 0x8001ECC0u },
+    { BigLayer_dtor, 0x78u, 0x8001EE74u },
+    { BossBar_Tick, 0x128u, 0x8004992Cu },
+    { BossBar_ctor, 0x104u, 0x80049828u },
+    { BossBar_dtor, 0x64u, 0x8004EE30u },
+    { Bubble_Burst, 0xB8u, 0x800430E4u },
     { Bubble_DropFarAway, 0x120u, 0x80042D78u },
-    { Bubble_Init, 0x198u, 0x80042BE0u },
-    { BuildPasswordFromPlayerState, 0x1CCu, 0x80025C7Cu },
+    { Bubble_Follow, 0x74u, 0x80042FFCu },
+    { Bubble_Grow, 0xBCu, 0x8004319Cu },
+    { Bubble_HiddenTick, 0x60u, 0x80042EDCu },
+    { Bubble_Hide, 0xA0u, 0x80043258u },
+    { Bubble_Idle, 0x74u, 0x80043070u },
+    { Bubble_OnBurstEvent, 0x2Cu, 0x80042FD0u },
+    { Bubble_OnEvent, 0x34u, 0x80042F3Cu },
+    { Bubble_OnGrowEvent, 0x60u, 0x80042F70u },
+    { Bubble_Tick, 0x44u, 0x80042E98u },
+    { Bubble_ctor, 0x198u, 0x80042BE0u },
+    { Bubble_dtor, 0x64u, 0x80045CE0u },
     { CDREAD2_OBJ_50, 0x44u, 0x8008634Cu },
     { CDREADE_OBJ_168, 0x20u, 0x80086518u },
     { CDREADE_OBJ_24C, 0x10u, 0x800865FCu },
@@ -2793,8 +2781,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { CD_set_test_parmnum, 0x10u, 0x80084FD0u },
     { CD_sync, 0x12Cu, 0x80083E74u },
     { CD_vol, 0x88u, 0x800847DCu },
-    { CLUTColorLerpTickCallback, 0x2E4u, 0x80019A14u },
-    { CLUTPaletteCycleTickCallback, 0xF8u, 0x8001991Cu },
     { COR_01_OBJ_AC, 0x74u, 0x8008CFECu },
     { COR_02_OBJ_78, 0x18u, 0x8008CEF4u },
     { COR_02_OBJ_B4, 0x10u, 0x8008CF30u },
@@ -2816,14 +2802,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { C_011_OBJ_960, 0x10u, 0x800873E0u },
     { C_011_OBJ_A30, 0x3Cu, 0x800874B0u },
     { C_011_OBJ_A90, 0xD0u, 0x80087510u },
-    { CalcEntityYFromTileCollision, 0x1E0u, 0x80071048u },
-    { CalcEntityYFromTileHeight, 0x1E0u, 0x8003A7D4u },
-    { CalculateEntityRenderBounds, 0xE0u, 0x8001A9D4u },
-    { CalculateEntityScreenBounds, 0x538u, 0x8001A49Cu },
-    { CalculateParallaxXOffset, 0x54u, 0x8001A304u },
     { CalculatePathDistance, 0x128u, 0x80055790u },
-    { CalculateStereoVolume, 0x210u, 0x8007C818u },
-    { CalculateVRAMCoordinates, 0x12Cu, 0x80014278u },
     { CalculateVectorMagnitude, 0x48u, 0x8004F4D8u },
     { Callback_8009c270, 0x10u, 0x8009C270u },
     { Callback_8009c2a8, 0x10u, 0x8009C2A8u },
@@ -2869,108 +2848,37 @@ PortAddrMapEntry g_port_addrmap[] = {
     { Cd_Unused, 0x10u, 0x80038B98u },
     { ChangeClearPAD, 0x10u, 0x800876D4u },
     { ChangeClearRCnt, 0x10u, 0x80087E08u },
-    { ChangeRenderZOrder, 0x198u, 0x80021EDCu },
-    { CheckBoxCollision, 0x100u, 0x80023194u },
-    { CheckBoxOverlap, 0x8Cu, 0x8001B3F0u },
     { CheckCallback, 0x10u, 0x80087F6Cu },
-    { CheckCheatCodeInput, 0x60Cu, 0x800820B4u },
-    { CheckChildEntityOffscreenDespawn, 0x9Cu, 0x8003601Cu },
-    { CheckCollisionAbove40, 0x5Cu, 0x80059D28u },
-    { CheckCollisionAbove41, 0x5Cu, 0x80059D84u },
-    { CheckCollisionBelow1, 0x5Cu, 0x80059DE0u },
-    { CheckEntityBehindCamera, 0x124u, 0x8003DFD8u },
-    { CheckEntityBoxCollision, 0x68u, 0x8001B8C4u },
-    { CheckEntityNearTileY, 0x1CCu, 0x80071228u },
-    { CheckEntityPointCollisionWithOffsets, 0x198u, 0x8001B594u },
-    { CheckPlayerHitByEnemy, 0x148u, 0x8005AFCCu },
-    { CheckPointCollisionAndNotify, 0x228u, 0x800224D0u },
-    { CheckPointInBox, 0x90u, 0x8001B360u },
-    { CheckTileCollisionOverride, 0x6Cu, 0x8005A5C4u },
-    { CheckTriggerZoneCollision, 0xBCu, 0x800245BCu },
-    { CheckVRAMSlotPixelColor, 0x70u, 0x80031DA0u },
-    { CheckWallCollision, 0x160u, 0x80059BC8u },
-    { CheckpointFlagState_CheckAgain, 0xB0u, 0x8002E70Cu },
-    { CheckpointFlagState_CheckFirst, 0xB0u, 0x8002E65Cu },
-    { CheckpointFlagState_Checked, 0x50u, 0x8002E60Cu },
-    { CheckpointFlagState_Unchecked, 0x6Cu, 0x8002E5A0u },
+    { CheckpointFlag_CheckAgain, 0xB0u, 0x8002E70Cu },
+    { CheckpointFlag_CheckFirst, 0xB0u, 0x8002E65Cu },
+    { CheckpointFlag_Checked, 0x50u, 0x8002E60Cu },
     { CheckpointFlag_Tick, 0x214u, 0x8002E38Cu },
-    { CircularPlatformEventHandler, 0x298u, 0x800586B4u },
-    { CircularPlatformUpdatePath, 0x1A8u, 0x80058168u },
-    { CircularPlatformUpdateWithMirror, 0xB4u, 0x8005894Cu },
-    { ClayPickup_Init, 0x264u, 0x8002DBDCu },
-    { ClayballResetState, 0x130u, 0x80058B94u },
-    { ClayballSpawnOnSignalHandler, 0x44u, 0x80058B50u },
-    { ClayballState_DestroyWithDebris, 0x400u, 0x800570A4u },
-    { ClayballState_HideIndicatorAndWait, 0x84u, 0x80057020u },
-    { ClayballSwitchEventHandler, 0xA4u, 0x80058AACu },
-    { CleanupDeadEntities, 0xD4u, 0x80024468u },
-    { ClearAllLayerRenderSlots, 0x40u, 0x80018D54u },
+    { CheckpointFlag_Unchecked, 0x6Cu, 0x8002E5A0u },
+    { CheckpointFlag_ctor, 0x4CCu, 0x8002DEC0u },
+    { CheckpointFlag_dtor, 0x64u, 0x80030AA4u },
+    { ClayPickup_Tick, 0x80u, 0x8002DE40u },
+    { ClayPickup_ctor, 0x264u, 0x8002DBDCu },
+    { ClayPickup_dtor, 0x64u, 0x80030B08u },
     { ClearAllLayerRenderSlots_CrtInit, 0x48u, 0x80019700u },
-    { ClearAlternateEntitySpawnFlags, 0x3Cu, 0x80081E84u },
-    { ClearContextOffsets68to7C, 0x1Cu, 0x8007A218u },
-    { ClearEntitiesAndFadeToBlack, 0x64u, 0x8007EE08u },
-    { ClearEntityDefList, 0x84u, 0x80022338u },
-    { ClearEntityPoolArray, 0x3Cu, 0x80081FD0u },
-    { ClearEntityStateFlag, 0x10u, 0x8006E8DCu },
-    { ClearHeapBlocks, 0x80u, 0x80014968u },
     { ClearImage, 0x94u, 0x8008A42Cu },
     { ClearImage2, 0x9Cu, 0x8008A4C0u },
-    { ClearLevelDataContext, 0x60u, 0x8007A234u },
     { ClearOTag, 0xB8u, 0x8008A6E8u },
     { ClearOTagR, 0x98u, 0x8008A7A0u },
-    { ClearOrderingTables, 0x48u, 0x800134B8u },
-    { ClearSpriteContext, 0x24u, 0x8007BC18u },
-    { ClearSpriteContextWrapper, 0x2Cu, 0x8007BBC0u },
-    { ClearSwirlyQCount, 0x10u, 0x8002615Cu },
-    { ClearTickList, 0x60u, 0x80022218u },
     { ClockPlatform_Grow, 0xBCu, 0x80057500u },
     { ClockPlatform_GrowTick, 0x10Cu, 0x80056CF0u },
     { ClockPlatform_HiddenTick, 0x5Cu, 0x80056DFCu },
     { ClockPlatform_Idle, 0x5Cu, 0x800574A4u },
     { ClockPlatform_OnEvent, 0x1C8u, 0x80056E58u },
+    { ClockPlatform_PlaceHand, 0xB4u, 0x800575BCu },
+    { ClockPlatform_Shatter, 0x400u, 0x800570A4u },
+    { ClockPlatform_Start, 0x84u, 0x80057020u },
     { ClockPlatform_Tick, 0x64u, 0x80056C8Cu },
+    { ClockPlatform_ctor, 0x260u, 0x80056958u },
+    { ClockPlatform_dtor, 0xD4u, 0x80056BB8u },
     { CloseEvent, 0x10u, 0x8008F5E4u },
-    { Collectible1970IconTickCallback, 0x128u, 0x8002F4B4u },
-    { CollectibleClaySingleTickCallback, 0x80u, 0x8002DE40u },
-    { CollectibleExtraLifeTickCallback, 0x8Cu, 0x8002E870u },
-    { CollectibleGreenBulletsTickCallback, 0x80u, 0x8002D548u },
-    { CollectibleGrowTickCallback, 0x18Cu, 0x8002F274u },
-    { CollectibleHamsterTickCallback, 0x160u, 0x8002F934u },
-    { CollectiblePhartHeadTickCallback, 0x188u, 0x8002EC3Cu },
-    { CollectiblePhoenixHandTickCallback, 0x8Cu, 0x8002E9B0u },
-    { CollectibleScaledTickCallback, 0x474u, 0x80045FACu },
-    { CollectibleShrinkTickCallback, 0x18Cu, 0x8002F03Cu },
-    { CollectibleSuperWillieTickCallback, 0x8Cu, 0x8002F7E4u },
-    { CollectibleSwirlyQTickCallback, 0xACu, 0x8002F690u },
-    { CollectibleTickWithSoundPanning, 0x38u, 0x80040D3Cu },
-    { CollectibleUniverseEnemaTickCallback, 0xF0u, 0x8002EEA0u },
-    { CollectibleYellowBirdTickCallback, 0x114u, 0x8002DAC8u },
-    { CollisionCheckWrapper, 0x8Cu, 0x8001B47Cu },
-    { ConditionalCollectibleTick, 0x50u, 0x8003F838u },
-    { ConditionalDelete, 0x28u, 0x8007A194u },
     { ConditionalFreeMemory, 0x28u, 0x80013490u },
     { ConstructStaticGameState, 0x28u, 0x80082EB8u },
-    { CopyEntityRenderBounds, 0x2Cu, 0x80020424u },
-    { CopyTextureData, 0x1B8u, 0x80019D74u },
-    { CopyTilePixelData, 0xD0u, 0x8007B588u },
-    { CopyTilemapLayerIndex, 0x7Cu, 0x8007B894u },
     { Cosine, 0x7Cu, 0x8004F114u },
-    { CountdownTimerTickCallback, 0x30u, 0x800373A8u },
-    { CreateCameraEntity, 0x398u, 0x80044F7Cu },
-    { CreateCollectibleAtPosition, 0x5Cu, 0x8003A6C8u },
-    { CreateEntityRenderContext, 0x9Cu, 0x8001A3ACu },
-    { CreateFadeOverlayEntity, 0xD8u, 0x80038300u },
-    { CreateFinnPlayerEntity, 0x158u, 0x80074100u },
-    { CreateGlidePlayerEntity, 0x110u, 0x8006EDB8u },
-    { CreateHaloEntity, 0xF0u, 0x8006DE98u },
-    { CreateMenuEntities, 0x2000u, 0x800281A4u },
-    { CreateMultiFrameRenderContext, 0x180u, 0x8001CEA4u },
-    { CreatePlayerEntity, 0x3CCu, 0x800596A4u },
-    { CreatePlayerParticleEntity, 0x1CCu, 0x800362A4u },
-    { CreateResultsScreenEntity, 0x143Cu, 0x80078200u },
-    { CreateRunnPlayerEntity, 0xDCu, 0x80073934u },
-    { CreateSoarPlayerEntity, 0x270u, 0x80070D68u },
-    { CreateYellowBirdEntity, 0x1B0u, 0x8006E1D8u },
     { DMACallback, 0x30u, 0x80087E78u },
     { D_80010344, 0x58u, 0x80010344u },
     { D_80010364, 0x400u, 0x80010364u },
@@ -3206,11 +3114,18 @@ PortAddrMapEntry g_port_addrmap[] = {
     { D_800AE3D8, 0x400u, 0x800AE3D8u },
     { D_800AE3DC, 0x400u, 0x800AE3DCu },
     { D_801FC400, 0x400u, 0x801FC400u },
-    { DeathSmoke_Init, 0xE8u, 0x80046D58u },
+    { DartShot_Move, 0x30u, 0x80050940u },
+    { DartShot_Tick, 0x180u, 0x800507C0u },
+    { DartShot_ctor, 0x138u, 0x80050688u },
+    { DartShot_dtor, 0x64u, 0x800555F0u },
     { DeathSmoke_OnEvent, 0x20u, 0x80046FE4u },
     { DeathSmoke_Tick, 0x1A4u, 0x80046E40u },
-    { DebrisParticlePhysicsTick, 0x160u, 0x800351BCu },
-    { DebrisParticleTickCallback, 0xD0u, 0x800350ECu },
+    { DeathSmoke_ctor, 0xE8u, 0x80046D58u },
+    { DeathSmoke_dtor, 0x64u, 0x8004EF5Cu },
+    { Debris_Move, 0x160u, 0x800351BCu },
+    { Debris_Tick, 0xD0u, 0x800350ECu },
+    { Debris_ctor, 0x224u, 0x80034EC8u },
+    { Debris_dtor, 0x64u, 0x80038714u },
     { DecDCTBufSize, 0x10u, 0x8008DBBCu },
     { DecDCTGetEnv, 0x8Cu, 0x8008DA94u },
     { DecDCTPutEnv, 0x9Cu, 0x8008DB20u },
@@ -3225,68 +3140,16 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DecDCTvlcBuild, 0xB0u, 0x8008E550u },
     { DecDCTvlcSize2, 0x30u, 0x8008E1C0u },
     { DecodeNextMovieFrame, 0x80u, 0x80039FA4u },
-    { DecodePassword, 0x288u, 0x80025E48u },
-    { DecodeRLESpriteChecked, 0x3Cu, 0x8007BF7Cu },
     { DecodeRLESpriteCore, 0x2B4u, 0x80010068u },
     { DecodeStaticFrame, 0x90u, 0x8003A13Cu },
-    { DecorEntityCollisionHandler, 0x8Cu, 0x8002FCD8u },
-    { DecorEntityCollisionHandlerExt, 0xBCu, 0x8002FD64u },
-    { DecorEntityDestroyWithParticles, 0xACu, 0x8002FEDCu },
-    { DecorEntityTickWithCollision, 0x5Cu, 0x8002FC7Cu },
-    { DecorEntityTickWithOffscreenCheck, 0x15Cu, 0x8002CD6Cu },
-    { DecorHandleCallback, 0x30u, 0x80030FE0u },
-    { DecorPlaySoundAndAnimate, 0xBCu, 0x8002FE20u },
-    { DecorSetRandomTimer, 0x70u, 0x8002FA94u },
-    { DecorStartWithRandomTimer, 0x80u, 0x8002FB04u },
-    { DecrementPlayerLives, 0x20u, 0x800262ACu },
-    { DeferredEntityRemoval, 0xB4u, 0x80020C74u },
+    { Decoration_Tick, 0x128u, 0x80045750u },
+    { Decoration_ctor, 0xD8u, 0x80045678u },
+    { Decoration_dtor, 0x64u, 0x80045AA4u },
     { DeliverEvent, 0x10u, 0x80083150u },
-    { DemoCountdownCallback, 0x50u, 0x80077AA0u },
-    { Destroy1970IconCollectible, 0x64u, 0x800307E8u },
-    { DestroyBoxClay, 0x64u, 0x800305F4u },
-    { DestroyCheckpointFlag, 0x64u, 0x80030AA4u },
-    { DestroyClayPickup, 0x64u, 0x80030B08u },
-    { DestroyCompoundEntity, 0x98u, 0x80033E5Cu },
-    { DestroyEntity, 0xA8u, 0x80020974u },
-    { DestroyEntityAndFreeMemory, 0xCCu, 0x8001CA60u },
-    { DestroyEntityAndFreeResources, 0x84u, 0x8007E5D0u },
-    { DestroyEntityWithChildRemoval, 0x7Cu, 0x80041624u },
-    { DestroyEntityWithData, 0x80u, 0x80031508u },
-    { DestroyEntityWithFlags, 0x64u, 0x80074028u },
-    { DestroyEntityWithSoundAndChild, 0x90u, 0x80040CACu },
-    { DestroyExtraLifeCollectible, 0x64u, 0x80030A40u },
-    { DestroyGreenBulletsCollectible, 0x64u, 0x80030BD0u },
-    { DestroyGridDistortionEffect, 0x98u, 0x80035418u },
-    { DestroyGrowCollectible, 0x64u, 0x8003084Cu },
-    { DestroyHaloPickup, 0x9Cu, 0x8002D6CCu },
-    { DestroyHamsterCollectible, 0x64u, 0x800306BCu },
-    { DestroyInteractiveDecor, 0x64u, 0x80030658u },
-    { DestroyLayerRendererObject, 0x48u, 0x80018D94u },
-    { DestroyOscillatingScaleEntity, 0x90u, 0x80037E48u },
-    { DestroyPathFollowEntity, 0xB0u, 0x80032F3Cu },
-    { DestroyPhartHeadCollectible, 0x64u, 0x80030978u },
-    { DestroyPhoenixHandCollectible, 0x64u, 0x800309DCu },
-    { DestroyPickup, 0x64u, 0x80030C34u },
-    { DestroyPickupEntityBase, 0x34u, 0x80030CA8u },
-    { DestroyRippleExpandEffect, 0x90u, 0x80037318u },
-    { DestroyShrapnel, 0x64u, 0x80038778u },
-    { DestroyShrinkCollectible, 0x64u, 0x800308B0u },
-    { DestroySoundEmitterEntity, 0x7Cu, 0x8003C8D4u },
-    { DestroySoundEntity, 0x78u, 0x80053BD8u },
-    { DestroySoundEntityWithVoice, 0x70u, 0x8003F2E0u },
-    { DestroySpotlightBeamEffect, 0x90u, 0x80037920u },
     { DestroyStaticGameState, 0x28u, 0x80082E90u },
-    { DestroySuperWillieCollectible, 0x64u, 0x80030720u },
-    { DestroySwirlyQCollectible, 0x64u, 0x80030784u },
-    { DestroyTimedFadeEntity, 0x90u, 0x800383D8u },
-    { DestroyUniverseEnemaCollectible, 0x64u, 0x80030914u },
-    { DestroyVRAMSlotEntity, 0x90u, 0x80031984u },
-    { DestroyYellowBirdCollectible, 0x64u, 0x80030B6Cu },
     { DisableEvent, 0x10u, 0x8008F5F4u },
     { DisablePAD, 0x14u, 0x80087A78u },
-    { DispatchEventToCollidingEntity, 0x244u, 0x800226F8u },
     { DisplayLoadingScreen, 0x2A4u, 0x800399A8u },
-    { DisplayTransitionSprite, 0x22Cu, 0x8007DD0Cu },
     { DpqColor3, 0x3Cu, 0x8008D62Cu },
     { DpqColorLight, 0x28u, 0x8008D604u },
     { DrawOTag, 0x74u, 0x8008A898u },
@@ -3294,7 +3157,11 @@ PortAddrMapEntry g_port_addrmap[] = {
     { DrawPrim, 0x60u, 0x8008A838u },
     { DrawSync, 0x6Cu, 0x8008A298u },
     { DrawSyncCallback, 0x5Cu, 0x8008A1A0u },
-    { DriftSource_Init, 0xA8u, 0x80043F10u },
+    { Drawable_Draw, 0x10u, 0x80018D4Cu },
+    { Drawable_ctor, 0x30u, 0x8001543Cu },
+    { DriftSource_Tick, 0x1F4u, 0x80043FB8u },
+    { DriftSource_ctor, 0xA8u, 0x80043F10u },
+    { DriftSource_dtor, 0x48u, 0x80045BD0u },
     { DsDataCallback, 0x24u, 0x80087608u },
     { DsReadyCallback, 0x14u, 0x800875F4u },
     { DsSyncCallback, 0x14u, 0x800875E0u },
@@ -3306,308 +3173,191 @@ PortAddrMapEntry g_port_addrmap[] = {
     { EXT_OBJ_234, 0x40u, 0x80088BB4u },
     { EXT_OBJ_A8, 0x10u, 0x80088A28u },
     { EXT_OBJ_AC, 0x40u, 0x80088A2Cu },
-    { EatMonkeyState_Idle, 0xF4u, 0x80040424u },
-    { EatMonkeyState_IdleEat, 0x128u, 0x80040644u },
-    { EatMonkeyState_PickIdle, 0x4Cu, 0x800403D8u },
-    { EatMonkeyState_Run, 0x10Cu, 0x80040518u },
+    { EatMonkey_Eat, 0x128u, 0x80040644u },
     { EatMonkey_EatTick, 0x1C8u, 0x8003FFA8u },
+    { EatMonkey_Idle, 0xF4u, 0x80040424u },
     { EatMonkey_OnEatEvent, 0xD8u, 0x80040300u },
     { EatMonkey_OnRunEvent, 0x13Cu, 0x800401C4u },
+    { EatMonkey_Pick, 0x4Cu, 0x800403D8u },
+    { EatMonkey_Run, 0x10Cu, 0x80040518u },
     { EatMonkey_Turn, 0x20u, 0x80040624u },
     { EatMonkey_WaitTick, 0x54u, 0x80040170u },
-    { ElectroBeam_Init, 0x138u, 0x800437ACu },
+    { EatMonkey_ctor, 0x118u, 0x8003FE90u },
+    { EatMonkey_dtor, 0x64u, 0x80041058u },
     { ElectroBeam_OnEvent, 0x20u, 0x80043EF0u },
-    { EnableDemoPlaybackMode, 0x44u, 0x80025BC0u },
-    { EnableDemoRecordingMode, 0x34u, 0x80025B8Cu },
+    { ElectroBeam_Tick, 0x60Cu, 0x800438E4u },
+    { ElectroBeam_ctor, 0x138u, 0x800437ACu },
+    { ElectroBeam_dtor, 0x64u, 0x80045C18u },
     { EnableEvent, 0x10u, 0x8008E9A0u },
     { EnablePAD, 0x14u, 0x80087A64u },
-    { EndingEntityDestroyCallback, 0x64u, 0x80079D88u },
-    { EndingEntityDestroyCallback_20CC, 0x34u, 0x8007A0ECu },
-    { EndingNoopCallback_80079dec, 0x10u, 0x80079DECu },
-    { EndingNoopCallback_80079f90, 0x10u, 0x80079F90u },
-    { EndingNoopCallback_80079f98, 0x10u, 0x80079F98u },
-    { EndingNoopCallback_80079fa0, 0x10u, 0x80079FA0u },
-    { EndingNoopCallback_80079fa8, 0x10u, 0x80079FA8u },
-    { EndingNoopCallback_8007a0dc, 0x10u, 0x8007A0DCu },
-    { EndingNoopCallback_8007a0e4, 0x10u, 0x8007A0E4u },
-    { EndingTickCallback, 0x16Cu, 0x8007963Cu },
-    { EnemaFade_Init, 0x114u, 0x80037D34u },
-    { EnemaTrail_Init, 0x110u, 0x80037810u },
-    { EnemyDestroyCallback_0x80011228, 0x64u, 0x80046C1Cu },
-    { EnemyPathFollowWithFacingFlip, 0xD4u, 0x80046A64u },
-    { EnemySpawnerTickCallback, 0x1C4u, 0x8003EFC4u },
-    { EnemySpawner_Init, 0x94u, 0x8003EF30u },
-    { EnemyTickWithCollisionAndOffscreen, 0x180u, 0x800507C0u },
-    { EnemyUpdateWithCollisionAndDeath, 0x26Cu, 0x8004B2ECu },
+    { EnemaFade_Flush, 0xACu, 0x80037F60u },
+    { EnemaFade_OnEvent, 0x20u, 0x8003800Cu },
+    { EnemaFade_Tick, 0x88u, 0x80037ED8u },
+    { EnemaFade_ctor, 0x114u, 0x80037D34u },
+    { EnemaFade_dtor, 0x90u, 0x80037E48u },
+    { EnemaShock_OnEvent, 0x90u, 0x80038270u },
+    { EnemaShock_Tick, 0x60u, 0x80038210u },
+    { EnemaShock_ctor, 0x1E4u, 0x8003802Cu },
+    { EnemaShock_dtor, 0x64u, 0x800384ACu },
+    { EnemaTrail_Flush, 0xACu, 0x80037A34u },
+    { EnemaTrail_Place, 0x40u, 0x800379F4u },
+    { EnemaTrail_Tick, 0x44u, 0x800379B0u },
+    { EnemaTrail_ctor, 0x110u, 0x80037810u },
+    { EnemaTrail_dtor, 0x90u, 0x80037920u },
+    { EnemySpawner_Tick, 0x1C4u, 0x8003EFC4u },
+    { EnemySpawner_ctor, 0x94u, 0x8003EF30u },
+    { EnemySpawner_dtor, 0x48u, 0x80041184u },
     { Enemy_DropFarAway, 0x158u, 0x8003AB70u },
     { Enemy_Explode, 0x364u, 0x8003B2D0u },
     { Enemy_FinnTick, 0x29Cu, 0x8003AEF4u },
-    { Enemy_Init, 0x70u, 0x8003A5F8u },
+    { Enemy_LeftBehind, 0x124u, 0x8003DFD8u },
     { Enemy_OnEndEvent, 0xB8u, 0x8003B218u },
     { Enemy_OnEvent, 0x88u, 0x8003B190u },
     { Enemy_Setup, 0xB0u, 0x8003A724u },
     { Enemy_TakeZoneColour, 0x1BCu, 0x8003A9B4u },
     { Enemy_ThrowPart, 0x1A4u, 0x80040918u },
     { Enemy_Tick, 0x1D8u, 0x8003ACC8u },
+    { Enemy_TimerTick, 0x54u, 0x8003AEA0u },
+    { Enemy_ctor_SpawnDef_u32, 0x74u, 0x8003A584u },
+    { Enemy_ctor_SpawnDef_u32s, 0x70u, 0x8003A5F8u },
+    { Enemy_ctor_u32_s16_s16, 0x60u, 0x8003A668u },
+    { Enemy_ctor_u32s_s16_s16, 0x5Cu, 0x8003A6C8u },
+    { Enemy_dtor_Bosses, 0x64u, 0x8004EFC0u },
+    { Enemy_dtor_Enemies, 0x64u, 0x800413C0u },
+    { Enemy_dtor_Platforms, 0x64u, 0x80046C80u },
+    { Enemy_dtor_Shots, 0x64u, 0x800556B8u },
     { EnterCriticalSection, 0x10u, 0x80086710u },
     { EntityBase_Flush_Bosses, 0x10u, 0x8004F024u },
     { EntityBase_Flush_Clayball, 0x10u, 0x80059630u },
+    { EntityBase_Flush_Effects, 0x10u, 0x80038968u },
+    { EntityBase_Flush_Enemies, 0x10u, 0x80041424u },
+    { EntityBase_Flush_Entity, 0x10u, 0x800207D4u },
+    { EntityBase_Flush_Finn, 0x10u, 0x80074F24u },
+    { EntityBase_Flush_Gamestate, 0x10u, 0x8008283Cu },
+    { EntityBase_Flush_Glide, 0x10u, 0x80070504u },
     { EntityBase_Flush_Hud, 0x10u, 0x8002C794u },
     { EntityBase_Flush_Main, 0x10u, 0x80082EE0u },
+    { EntityBase_Flush_Menu, 0x10u, 0x8007A0DCu },
+    { EntityBase_Flush_Objects, 0x10u, 0x80045E70u },
     { EntityBase_Flush_Pickups, 0x10u, 0x80030C98u },
+    { EntityBase_Flush_Platforms, 0x10u, 0x80046CE4u },
+    { EntityBase_Flush_Player, 0x10u, 0x8006ED44u },
+    { EntityBase_Flush_Runn, 0x10u, 0x8007408Cu },
+    { EntityBase_Flush_Shots, 0x10u, 0x8005571Cu },
+    { EntityBase_Flush_Soar, 0x10u, 0x800732C4u },
+    { EntityBase_Flush_World, 0x10u, 0x80025920u },
     { EntityBase_Place_Bosses, 0x10u, 0x8004F02Cu },
     { EntityBase_Place_Clayball, 0x10u, 0x80059638u },
+    { EntityBase_Place_Effects, 0x10u, 0x80038970u },
+    { EntityBase_Place_Enemies, 0x10u, 0x8004142Cu },
+    { EntityBase_Place_Entity, 0x10u, 0x800207DCu },
+    { EntityBase_Place_Finn, 0x10u, 0x80074F2Cu },
+    { EntityBase_Place_Gamestate, 0x10u, 0x80082844u },
+    { EntityBase_Place_Glide, 0x10u, 0x8007050Cu },
     { EntityBase_Place_Hud, 0x10u, 0x8002C79Cu },
     { EntityBase_Place_Main, 0x10u, 0x80082EE8u },
+    { EntityBase_Place_Menu, 0x10u, 0x8007A0E4u },
+    { EntityBase_Place_Objects, 0x10u, 0x80045E78u },
     { EntityBase_Place_Pickups, 0x10u, 0x80030CA0u },
-    { EntityBroadcastBoxCollision, 0x8Cu, 0x8001B508u },
-    { EntityBroadcastPointCollision, 0x198u, 0x8001B72Cu },
-    { EntityCheckTriggerZone, 0xA0u, 0x80056478u },
-    { EntityCollisionHandler_SpecialTrigger, 0x28u, 0x8002CEC8u },
-    { EntityCollisionStateChange, 0x54u, 0x80053C50u },
-    { EntityCollision_EnemyHitWithCallback, 0x5Cu, 0x8004E0ECu },
-    { EntityCollision_FlagAndDispatch, 0x58u, 0x8002CEF0u },
-    { EntityCollision_HUDItemActivate, 0x66Cu, 0x8002ABC0u },
-    { EntityCollision_ProcessQueueOnly, 0x2Cu, 0x80050CB8u },
-    { EntityCollision_SpawnSwitchBlock, 0x170u, 0x80056718u },
-    { EntityConditionalActivateTick, 0x64u, 0x80041DCCu },
-    { EntityDespawnIfFlagSet, 0xACu, 0x800361F8u },
-    { EntityDestroyCallback_Vt80010A48, 0x64u, 0x80038714u },
-    { EntityDestroyCallback_Vt80010B28, 0x64u, 0x80038894u },
-    { EntityDestroyCallback_Vt80010BA8, 0x64u, 0x800384ACu },
-    { EntityDestroyCallback_Vt80010BA8_80038510, 0x64u, 0x80038510u },
-    { EntityDestroyCallback_Vt80010BA8_80038904, 0x64u, 0x80038904u },
-    { EntityDestroyCallback_Vt80010BC8, 0x34u, 0x80038978u },
-    { EntityDestroyCallback_Vt80010C64, 0x64u, 0x80040FF4u },
-    { EntityDestroyCallback_Vt80010DE4, 0x64u, 0x80041058u },
-    { EntityDestroyCallback_Vt80010DE4_800410bc, 0x64u, 0x800410BCu },
-    { EntityDestroyCallback_Vt80010DE4_80041120, 0x64u, 0x80041120u },
-    { EntityDestroyCallback_Vt80010DE4_800411cc, 0x64u, 0x800411CCu },
-    { EntityDestroyCallback_Vt80010DE4_80041230, 0x64u, 0x80041230u },
-    { EntityDestroyCallback_Vt80010DE4_80041294, 0x64u, 0x80041294u },
-    { EntityDestroyCallback_Vt80010DE4_800412f8, 0x64u, 0x800412F8u },
-    { EntityDestroyCallback_Vt80010DE4_8004135c, 0x64u, 0x8004135Cu },
-    { EntityDestroyCallback_Vt80010DE4_800413c0, 0x64u, 0x800413C0u },
-    { EntityDestroyCallback_Vt80010E04, 0x48u, 0x80041184u },
-    { EntityDestroyCallback_Vt80010E04_80041434, 0x34u, 0x80041434u },
-    { EntityDestroyCallback_Vt80011068, 0x64u, 0x80045AA4u },
-    { EntityDestroyCallback_Vt80011088, 0x64u, 0x80045B08u },
-    { EntityDestroyCallback_Vt800110A8, 0x64u, 0x80045B6Cu },
-    { EntityDestroyCallback_Vt800110E8, 0x64u, 0x80045C18u },
-    { EntityDestroyCallback_Vt80011108, 0x64u, 0x80045C7Cu },
-    { EntityDestroyCallback_Vt80011128, 0x64u, 0x80045CE0u },
-    { EntityDestroyCallback_Vt80011148, 0x64u, 0x80045D44u },
-    { EntityDestroyCallback_Vt80011168, 0x64u, 0x80045DA8u },
-    { EntityDestroyCallback_Vt80011188, 0x64u, 0x80045E0Cu },
-    { EntityDestroyCallback_Vt800111C8, 0x48u, 0x80045BD0u },
-    { EntityDestroyCallback_Vt800111C8_80045e80, 0x34u, 0x80045E80u },
-    { EntityDestroyCallback_Vt80011228, 0x64u, 0x80046C80u },
-    { EntityDestroyCallback_Vt80011248, 0x34u, 0x80046CF4u },
-    { EntityDestroyCallback_Vt800113C8, 0x64u, 0x80055140u },
-    { EntityDestroyCallback_Vt800113E8, 0x64u, 0x800551A4u },
-    { EntityDestroyCallback_Vt80011408, 0x64u, 0x80055208u },
-    { EntityDestroyCallback_Vt80011428, 0x64u, 0x8005526Cu },
-    { EntityDestroyCallback_Vt80011488, 0x64u, 0x800552D0u },
-    { EntityDestroyCallback_Vt800114A8, 0x64u, 0x80055334u },
-    { EntityDestroyCallback_Vt800114C8, 0x64u, 0x80055398u },
-    { EntityDestroyCallback_Vt800114E8, 0x64u, 0x800553FCu },
-    { EntityDestroyCallback_Vt80011508, 0x64u, 0x80055460u },
-    { EntityDestroyCallback_Vt80011548, 0x64u, 0x80055528u },
-    { EntityDestroyCallback_Vt80011568, 0x64u, 0x8005558Cu },
-    { EntityDestroyCallback_Vt80011588, 0x64u, 0x800555F0u },
-    { EntityDestroyCallback_Vt800115C8, 0x64u, 0x80055654u },
-    { EntityDestroyCallback_Vt800115E8, 0x64u, 0x800554C4u },
-    { EntityDestroyCallback_Vt800115E8_800556b8, 0x64u, 0x800556B8u },
-    { EntityDestroyCallback_Vt80011608, 0x34u, 0x8005572Cu },
-    { EntityDestroyCallback_Vt800116E8, 0x64u, 0x8005943Cu },
-    { EntityDestroyCallback_Vt800116E8_800594a0, 0x64u, 0x800594A0u },
-    { EntityDestroyCallback_Vt800116E8_80059504, 0x64u, 0x80059504u },
-    { EntityDestroyCallback_Vt800116E8_80059568, 0x64u, 0x80059568u },
-    { EntityDestroyCallback_Vt800116E8_800595cc, 0x64u, 0x800595CCu },
-    { EntityDestroyResourceType4, 0x64u, 0x800387DCu },
-    { EntityDestroyWithFreeCallback1, 0x64u, 0x80038584u },
-    { EntityDestroyWithFreeCallback2, 0x64u, 0x800385E8u },
-    { EntityDestroyWithFreeCallback3, 0x64u, 0x8003864Cu },
-    { EntityDestroyWithFreeCallback4, 0x64u, 0x800386B0u },
-    { EntityDestroy_SmallClayballHelper, 0x34u, 0x80059640u },
-    { EntityDestructCallback, 0x20u, 0x80020F48u },
-    { EntityDestructor_DestroyAllChildEntities, 0x538u, 0x8002BFF0u },
-    { EntityDestructor_FreeMultiAlloc, 0x78u, 0x8001EE74u },
-    { EntityDestructor_FreeResourceAt24, 0x80u, 0x8006DF88u },
-    { EntityDestructor_FreeResourceType2, 0x78u, 0x8001F2F0u },
-    { EntityDestructor_FreeResourceType3, 0x78u, 0x8001F700u },
-    { EntityDestructor_FreeWithChildRef, 0xCCu, 0x80020010u },
-    { EntityDestructor_RemoveFromRenderList, 0x90u, 0x80028068u },
-    { EntityDestructor_Simple, 0x34u, 0x800207E4u },
-    { EntityDestructor_Simple13, 0x34u, 0x80070514u },
-    { EntityDestructor_Simple2, 0x34u, 0x80025930u },
-    { EntityDestructor_Type0, 0x64u, 0x8002C53Cu },
-    { EntityDestructor_Type1, 0x64u, 0x8002C5A0u },
-    { EntityDestructor_Type2, 0x64u, 0x8002C604u },
-    { EntityDestructor_Type3, 0x64u, 0x8002C668u },
-    { EntityDestructor_Type4, 0x64u, 0x8002C6CCu },
-    { EntityDestructor_Type5, 0x64u, 0x8002C730u },
-    { EntityDestructor_Type6_Simple, 0x34u, 0x8002C7A4u },
-    { EntityDestructor_WithChildEntityCleanup, 0xD4u, 0x80056BB8u },
-    { EntityDestructor_WithSPUStopAndFree, 0x78u, 0x80073A10u },
-    { EntityDestructor_WithSPUVoiceStop, 0x70u, 0x80059B58u },
-    { EntityDestructor_WithSPUVoiceStopAndClear, 0x84u, 0x80049C78u },
-    { EntityDestructor_WithSPUVoiceStopAt10c, 0x70u, 0x80070FD8u },
-    { EntityDestructor_WithTextureAndMemory, 0x98u, 0x800336E0u },
-    { EntityDestructor_WithVRAMSlotFree, 0xE8u, 0x8003203Cu },
-    { EntityEnterAnimatedIdleState, 0xDCu, 0x8007301Cu },
-    { EntityEventPassthrough_Event2, 0x2Cu, 0x80042FD0u },
-    { EntityEventTimerCountdownWithGameState, 0x8Cu, 0x80041FF0u },
-    { EntityEvent_ClearTargetOnDestroy, 0x2Cu, 0x8004FD3Cu },
-    { EntityFadeInTickCallback, 0x44u, 0x80038468u },
-    { EntityFadeOutTickCallback, 0xF4u, 0x80036734u },
-    { EntityFallingGravityWithCollision, 0x248u, 0x8003DAD8u },
-    { EntityFollowPathTick, 0x78u, 0x80048B48u },
-    { EntityFollowPathWithWrapping, 0x12Cu, 0x8003CC60u },
-    { EntityGroundSnapMovementCallback, 0xB4u, 0x8004649Cu },
-    { EntityGroundSnapWithAnimation, 0xE8u, 0x8003BF10u },
-    { EntityHideAndDisable, 0x78u, 0x8004207Cu },
-    { EntityHideWithTimer, 0xA4u, 0x800435B0u },
-    { EntityIncrementWorldX, 0x14u, 0x8004359Cu },
-    { EntityMoveHorizontalByFacing, 0x30u, 0x8004F8ACu },
-    { EntityOffscreenParentCleanupTick, 0x128u, 0x80045750u },
-    { EntityPathFollowerWithTriggerZone, 0x304u, 0x8003F400u },
-    { EntityPathMovementUpdate, 0x74u, 0x80042FFCu },
-    { EntityProcessCallbackQueue, 0x184u, 0x8001E928u },
-    { EntityRenderCallbackUpdateScreenPos, 0x58u, 0x800323FCu },
-    { EntityRenderWithScaledPosition, 0xCCu, 0x8002D8ACu },
-    { EntitySetState, 0x16Cu, 0x8001EAACu },
-    { EntitySimpleEventPassthrough, 0x2Cu, 0x8003CC34u },
-    { EntitySimpleEventPassthrough_V2, 0x2Cu, 0x80041FC4u },
-    { EntityStopSound, 0x38u, 0x80048D60u },
-    { EntityTickCollisionNotify, 0xD8u, 0x80053848u },
-    { EntityTickLoopWithCamera, 0x140u, 0x80020B34u },
-    { EntityTickWithAutoDestroy, 0x180u, 0x800523D4u },
-    { EntityTickWithReadyCheck, 0xCCu, 0x80047384u },
-    { EntityTickWithShortTimer, 0x54u, 0x80048538u },
-    { EntityTickWithSpawnBoundsCheck, 0x5Cu, 0x8003433Cu },
-    { EntityTickWithTimer, 0xF8u, 0x80047450u },
-    { EntityTick_AnimationFrameAdvance, 0x134u, 0x8001FB0Cu },
-    { EntityTick_CollisionWithCleanup, 0x44u, 0x80042E98u },
-    { EntityTick_CollisionWithTimerTransition, 0x1D4u, 0x80050AE4u },
-    { EntityTick_DigitDisplayUpdate, 0x1CCu, 0x80027418u },
-    { EntityTick_EasedMovementInterpolation, 0x144u, 0x8002CFBCu },
-    { EntityTick_FollowPlayerWithInterpolation, 0x3F4u, 0x8006E388u },
-    { EntityTick_FrictionAndParallaxScale, 0x220u, 0x80034CA8u },
-    { EntityTick_HUDItemUpdate, 0x168u, 0x80027860u },
-    { EntityTick_InterpolateTimedPath, 0xD0u, 0x80056888u },
-    { EntityTick_ParallaxScrollPosition, 0x15Cu, 0x800326A4u },
-    { EntityTick_PathFollowUpdate, 0x74u, 0x8002CF48u },
-    { EntityTick_PlatformRideIdle, 0xD8u, 0x80026F34u },
-    { EntityTick_ScaleFadeIn, 0x8Cu, 0x80026CD8u },
-    { EntityTick_ScaleFadeOut, 0x88u, 0x80026C50u },
-    { EntityTick_ScaledSpriteWithSound, 0x40u, 0x80073A88u },
-    { EntityTick_UploadTextureWithCallback, 0xCCu, 0x800347C8u },
-    { EntityTick_WithParticleSpawn, 0x25Cu, 0x8005163Cu },
-    { EntityTimedStateSwitchTick, 0xC0u, 0x800419B4u },
-    { EntityTimerDespawnCallback, 0xBCu, 0x80036470u },
-    { EntityTimerTickAndNotify, 0x18Cu, 0x80030E54u },
-    { EntityType000_003_004_PickupVariant_Init, 0x80u, 0x8007EFD0u },
-    { EntityType001_BossEntity_Init, 0x80u, 0x8007F730u },
-    { EntityType002_GreenBullets_Init, 0x70u, 0x80080328u },
-    { EntityType005_MovingPlatformA_Init, 0x80u, 0x8007F7B0u },
-    { EntityType006_MovingPlatformB_Init, 0x80u, 0x8007F830u },
-    { EntityType007_Clayball_Init, 0x70u, 0x80080408u },
-    { EntityType008_KloggCatchableBall_Init, 0x10u, 0x80081504u },
-    { EntityType009_CheckpointFlag_Init, 0x70u, 0x800804E8u },
-    { EntityType010_EggBeater_Init, 0x88u, 0x8007F244u },
-    { EntityType011_ExtraLife_Init, 0x70u, 0x80080478u },
-    { EntityType012_MovingPlatformC_Init, 0x80u, 0x8007F8B0u },
-    { EntityType017_EnemyCluster_Init, 0x80u, 0x8007F930u },
-    { EntityType018_EnemyCluster_Init, 0x80u, 0x8007F9B0u },
-    { EntityType019_ClockPlatformA_Init, 0x7Cu, 0x8007FA30u },
-    { EntityType020_ClockPlatformB_Init, 0x7Cu, 0x8007FAACu },
-    { EntityType021_ClockPlatformC_Init, 0x7Cu, 0x8007FB28u },
-    { EntityType022_EnemyCluster_Init, 0x70u, 0x80080398u },
-    { EntityType023_PhoenixHand_Init, 0x70u, 0x80080558u },
-    { EntityType024_118_JumpMonkey_Init, 0x70u, 0x8007F460u },
-    { EntityType025_PhartHeadCollectible_Init, 0x70u, 0x800805C8u },
-    { EntityType026_FlyingEnemy_Init, 0x88u, 0x8007F2CCu },
-    { EntityType027_FlyingEnemyVariant_Init, 0x88u, 0x8007F354u },
-    { EntityType028_ShrinkCollectible_Init, 0x70u, 0x80080638u },
-    { EntityType029_GrowCollectible_Init, 0x70u, 0x800806A8u },
-    { EntityType030_FireBall_Init, 0x60u, 0x80080A98u },
-    { EntityType031_032_033_ScaledMovingPlatform_Init, 0x68u, 0x80080AF8u },
-    { EntityType034_035_036_TriggerPlatform_Init, 0x68u, 0x80080B60u },
-    { EntityType037_038_DirectionalScaled_Init, 0x64u, 0x80080BC8u },
-    { EntityType039_052_FloatingEnemy_Init, 0x70u, 0x80080C8Cu },
-    { EntityType040_FlyingBird_Init, 0x70u, 0x80080CFCu },
-    { EntityType041_JumpMonkey2_Init, 0x70u, 0x80080D6Cu },
-    { EntityType042_thru_060_SnoBlo_Init, 0x70u, 0x80080DDCu },
-    { EntityType045_BounceClay_Init, 0x70u, 0x80080F1Cu },
-    { EntityType046_FireWall_Init, 0x60u, 0x80080C2Cu },
-    { EntityType047_048_HeadShooterMonkey_Init, 0x70u, 0x80080E4Cu },
-    { EntityType049_ClayballOnPathA_Init, 0x7Cu, 0x8007FBA4u },
-    { EntityType050_ClayballOnPathB_Init, 0x7Cu, 0x8007FC20u },
-    { EntityType051_ClayballOnPathC_Init, 0x7Cu, 0x8007FC9Cu },
-    { EntityType057_WaypointClayballA_Init, 0x7Cu, 0x8007FD18u },
-    { EntityType058_WaypointClayballB_Init, 0x7Cu, 0x8007FD94u },
-    { EntityType059_WaypointClayballC_Init, 0x7Cu, 0x8007FE10u },
-    { EntityType061_UniverseEnema_Init, 0x70u, 0x80080718u },
-    { EntityType062_ClayballVariantA_Init, 0x70u, 0x8007FE8Cu },
-    { EntityType063_ClayballVariantB_Init, 0x70u, 0x8007FEFCu },
-    { EntityType064_Particle_Init, 0x70u, 0x8007FF6Cu },
-    { EntityType065_Password_Init, 0x60u, 0x80080F8Cu },
-    { EntityType066_ClayballVariantC_Init, 0x74u, 0x8007FFDCu },
-    { EntityType067_ClayballVariantD_Init, 0x74u, 0x80080050u },
-    { EntityType068_ClayballVariantE_Init, 0x74u, 0x800800C4u },
-    { EntityType069_1970Icon_Init, 0x70u, 0x80080788u },
-    { EntityType070_SwirlyQ_Init, 0x70u, 0x800807F8u },
-    { EntityType071_Boss_MonkeyMage_Init, 0x70u, 0x80080FECu },
-    { EntityType072_SuperWillie_Init, 0x70u, 0x80080868u },
-    { EntityType075_YellowBird_Init, 0x70u, 0x800808D8u },
-    { EntityType076_PathEnemy_Init, 0x84u, 0x8007F3DCu },
-    { EntityType079_EnemySpawner_Init, 0x60u, 0x8008121Cu },
-    { EntityType080_TimerMenu_Init, 0x60u, 0x80080EBCu },
-    { EntityType081_Hamster_Init, 0x70u, 0x80080948u },
-    { EntityType082_PathHazard_Init, 0x70u, 0x8008127Cu },
-    { EntityType083_InteractiveDecor_Init, 0x70u, 0x800809B8u },
-    { EntityType084_PathEnemyAlt_Init, 0x88u, 0x8007F5B0u },
-    { EntityType085_104_105_TriggerZone_Init, 0x60u, 0x800812ECu },
-    { EntityType086_087_088_InvisibleHazard_Init, 0x80u, 0x8007F050u },
-    { EntityType089_097_098_110_111_GridHelper_Init, 0xDCu, 0x8008134Cu },
-    { EntityType090_SwitchClayballA_Init, 0x7Cu, 0x80080138u },
-    { EntityType091_SwitchClayballB_Init, 0x7Cu, 0x800801B4u },
-    { EntityType092_SwitchClayballC_Init, 0x7Cu, 0x80080230u },
-    { EntityType093_BonusClayball_Init, 0x7Cu, 0x800802ACu },
-    { EntityType094_IndexedSprite_Init, 0x7Cu, 0x80081428u },
-    { EntityType095_SoundEmitterPanning_Init, 0x60u, 0x800814A4u },
-    { EntityType096_PathPlatformEnemy_Init, 0x88u, 0x8007F638u },
-    { EntityType099_PokeMonkey_Init, 0x70u, 0x8007F4D0u },
-    { EntityType100_Boss_GlennYntis_Init, 0x70u, 0x8008105Cu },
-    { EntityType101_Boss_ShrineyGuard_Init, 0x70u, 0x800810CCu },
-    { EntityType102_Boss_JoeHeadJoe_Init, 0x70u, 0x8008113Cu },
-    { EntityType103_Boss_Klogg_Init, 0x70u, 0x800811ACu },
-    { EntityType106_107_108_EatMonkey_Init, 0x70u, 0x8007F0D0u },
-    { EntityType109_TimedCollectible_Init, 0x70u, 0x8007F540u },
-    { EntityType112_113_114_AnimatedDecor_Init, 0x80u, 0x8007F140u },
-    { EntityType115_116_117_ParallaxDecor_Init, 0x84u, 0x8007F1C0u },
-    { EntityType119_TextBox_Init, 0x70u, 0x80080A28u },
-    { EntityType120_HoverRobot_Init, 0x70u, 0x8007F6C0u },
-    { EntityUpdateCallback, 0xE4u, 0x8001CB88u },
-    { EntityUpdateWithCollisionOffscreen, 0x44u, 0x80041A74u },
-    { EntityUpdateWithCollisionSpawnCheck, 0x44u, 0x80041E60u },
-    { EntityUpdateWithCollisionWrapper, 0x3Cu, 0x8004350Cu },
-    { EntityUpdateWithSpawnDataCheck, 0x30u, 0x80041E30u },
-    { Entity_SetFlipY, 0x30u, 0x8001AAE4u },
+    { EntityBase_Place_Platforms, 0x10u, 0x80046CECu },
+    { EntityBase_Place_Player, 0x10u, 0x8006ED4Cu },
+    { EntityBase_Place_Runn, 0x10u, 0x80074094u },
+    { EntityBase_Place_Shots, 0x10u, 0x80055724u },
+    { EntityBase_Place_Soar, 0x10u, 0x800732CCu },
+    { EntityBase_Place_World, 0x10u, 0x80025928u },
+    { EntityBase_ctor, 0x48u, 0x80019748u },
+    { EntityBase_delete_Bosses, 0x30u, 0x8004F068u },
+    { EntityBase_delete_Clayball, 0x30u, 0x80059674u },
+    { EntityBase_delete_Effects, 0x30u, 0x800389ACu },
+    { EntityBase_delete_Enemies, 0x30u, 0x80041468u },
+    { EntityBase_delete_Entity, 0x30u, 0x80020818u },
+    { EntityBase_delete_Finn, 0x30u, 0x80074F68u },
+    { EntityBase_delete_Gamestate, 0x30u, 0x80082880u },
+    { EntityBase_delete_Glide, 0x30u, 0x80070548u },
+    { EntityBase_delete_Hud, 0x30u, 0x8002C7D8u },
+    { EntityBase_delete_Main, 0x30u, 0x80082F24u },
+    { EntityBase_delete_Menu, 0x30u, 0x8007A120u },
+    { EntityBase_delete_Objects, 0x30u, 0x80045EB4u },
+    { EntityBase_delete_Pickups, 0x30u, 0x80030CDCu },
+    { EntityBase_delete_Platforms, 0x30u, 0x80046D28u },
+    { EntityBase_delete_Player, 0x30u, 0x8006ED88u },
+    { EntityBase_delete_Runn, 0x30u, 0x800740D0u },
+    { EntityBase_delete_Shots, 0x30u, 0x80055760u },
+    { EntityBase_delete_Soar, 0x30u, 0x80073308u },
+    { EntityBase_delete_World, 0x30u, 0x80025964u },
+    { EntityBase_dtor_Bosses, 0x34u, 0x8004F034u },
+    { EntityBase_dtor_Clayball, 0x34u, 0x80059640u },
+    { EntityBase_dtor_Effects, 0x34u, 0x80038978u },
+    { EntityBase_dtor_Enemies, 0x34u, 0x80041434u },
+    { EntityBase_dtor_Entity, 0x34u, 0x800207E4u },
+    { EntityBase_dtor_Finn, 0x34u, 0x80074F34u },
+    { EntityBase_dtor_Gamestate, 0x34u, 0x8008284Cu },
+    { EntityBase_dtor_Glide, 0x34u, 0x80070514u },
+    { EntityBase_dtor_Hud, 0x34u, 0x8002C7A4u },
+    { EntityBase_dtor_Main, 0x34u, 0x80082EF0u },
+    { EntityBase_dtor_Menu, 0x34u, 0x8007A0ECu },
+    { EntityBase_dtor_Objects, 0x34u, 0x80045E80u },
+    { EntityBase_dtor_Pickups, 0x34u, 0x80030CA8u },
+    { EntityBase_dtor_Platforms, 0x34u, 0x80046CF4u },
+    { EntityBase_dtor_Player, 0x34u, 0x8006ED54u },
+    { EntityBase_dtor_Runn, 0x34u, 0x8007409Cu },
+    { EntityBase_dtor_Shots, 0x34u, 0x8005572Cu },
+    { EntityBase_dtor_Soar, 0x34u, 0x800732D4u },
+    { EntityBase_dtor_World, 0x34u, 0x80025930u },
+    { Entity_AllocForAll, 0x180u, 0x8001CEA4u },
+    { Entity_AllocOwn, 0xF8u, 0x8001CDACu },
+    { Entity_AllocPixels, 0x5Cu, 0x8001CB2Cu },
+    { Entity_AllocShared, 0x5Cu, 0x8001D024u },
+    { Entity_ApplyChanges, 0x1F4u, 0x8001D554u },
+    { Entity_CurrentFrame, 0x10u, 0x800201D0u },
+    { Entity_FindCue, 0xE4u, 0x8001E6ACu },
+    { Entity_Flush, 0xF4u, 0x8001E5B8u },
+    { Entity_GroundY, 0x1E0u, 0x8003A7D4u },
+    { Entity_HitAllAtPoint, 0x198u, 0x8001B72Cu },
+    { Entity_HitAllInBox, 0x8Cu, 0x8001B508u },
+    { Entity_HitAtPoint, 0x198u, 0x8001B594u },
+    { Entity_HitBox, 0x8Cu, 0x8001B47Cu },
+    { Entity_LoadFrame, 0x240u, 0x8001D748u },
+    { Entity_MakeContextAndPixels, 0xCCu, 0x8001CCE0u },
+    { Entity_MoveByFrame, 0x74u, 0x8001CC6Cu },
+    { Entity_MoveByStep, 0x8Cu, 0x80061180u },
+    { Entity_NextFrame, 0x98u, 0x8001D4BCu },
+    { Entity_Pixels, 0x10u, 0x8002019Cu },
+    { Entity_Place, 0xC30u, 0x8001D988u },
+    { Entity_ProcessQueue, 0x184u, 0x8001E928u },
+    { Entity_QueueState, 0x20u, 0x800201B0u },
+    { Entity_ResetAnimation, 0xE0u, 0x8001C980u },
+    { Entity_SetAnimating, 0x28u, 0x8001D218u },
+    { Entity_SetBackwards, 0x28u, 0x8001D268u },
+    { Entity_SetFrame, 0x30u, 0x8001D0C0u },
+    { Entity_SetFrameByCue, 0x28u, 0x8001D0F0u },
     { Entity_SetLastByCue, 0x28u, 0x8001D1F0u },
+    { Entity_SetLastFrame, 0x30u, 0x8001D1C0u },
+    { Entity_SetLoopByCue, 0x50u, 0x8001D170u },
+    { Entity_SetLoopFrame, 0x58u, 0x8001D118u },
     { Entity_SetLoops, 0x28u, 0x8001D240u },
     { Entity_SetOnExit, 0xA8u, 0x8001EC18u },
+    { Entity_SetSprite, 0x30u, 0x8001D080u },
+    { Entity_SetState, 0x16Cu, 0x8001EAACu },
     { Entity_SetUseBlend, 0x10u, 0x800201A8u },
+    { Entity_SpriteId, 0x10u, 0x800201DCu },
     { Entity_StartSequence, 0x28u, 0x8001E790u },
+    { Entity_StepAnimation, 0x22Cu, 0x8001D290u },
+    { Entity_StepSequence, 0x170u, 0x8001E7B8u },
+    { Entity_SwapSprite, 0x10u, 0x8001D0B0u },
     { Entity_TileAt, 0x168u, 0x8001FEA8u },
+    { Entity_Touches, 0x68u, 0x8001B8C4u },
+    { Entity_Update, 0xE4u, 0x8001CB88u },
+    { Entity_UseWorldScale, 0x140u, 0x8001C364u },
+    { Entity_ctor_s16, 0x58u, 0x8001C6C8u },
+    { Entity_ctor_u32_s16_s16_s16_u8, 0x148u, 0x8001C720u },
+    { Entity_ctor_u32s_s16_s16_s16, 0x118u, 0x8001C868u },
+    { Entity_dtor, 0xCCu, 0x8001CA60u },
     { ExitCriticalSection, 0x10u, 0x80086720u },
-    { ExpiredEntityDespawnEvent, 0xACu, 0x80037418u },
+    { ExtraLife_Tick, 0x8Cu, 0x8002E870u },
+    { ExtraLife_ctor, 0xB4u, 0x8002E7BCu },
+    { ExtraLife_dtor, 0x64u, 0x80030A40u },
     { FGO_06_OBJ_64, 0x134u, 0x8008D880u },
-    { FINNCallback_DispatchToEntityHandler, 0x84u, 0x8006EC60u },
-    { FINNEventHandler_DeathExplosion, 0x60u, 0x8006F1C4u },
-    { FINN_ApplyHorizontalVelocity, 0x114u, 0x80074A40u },
-    { FINN_CollisionHandler, 0xACu, 0x80074328u },
     { FONT_OBJ_36C, 0x30u, 0x80088F9Cu },
     { FONT_OBJ_534, 0x24u, 0x80089164u },
     { FONT_OBJ_558, 0x64u, 0x80089188u },
@@ -3622,327 +3372,379 @@ PortAddrMapEntry g_port_addrmap[] = {
     { FONT_OBJ_9A0, 0x10u, 0x800895D0u },
     { FONT_OBJ_9A4, 0xC8u, 0x800895D4u },
     { FONT_OBJ_A6C, 0x28u, 0x8008969Cu },
-    { FadeAndExpireEntityTick, 0x88u, 0x80037ED8u },
-    { FadeExpireEntityDespawnEvent, 0xACu, 0x80037F60u },
-    { FallShot_Init, 0xC0u, 0x80052F18u },
-    { FallingDrop_Init, 0xB8u, 0x800549F0u },
-    { FallingSoundEntityTick, 0xA0u, 0x80053CA4u },
-    { FindFrameIndexByValue, 0xE4u, 0x8001E6ACu },
-    { FindFreeVRAMSlotEntry, 0x50u, 0x80015074u },
-    { FindLayerSlotByEntityPointer, 0x58u, 0x80019558u },
-    { FindNearestTargetEntity, 0x2D4u, 0x800502CCu },
-    { FindOrderingTableSlotById, 0x5Cu, 0x800195B0u },
-    { FindSaveSlotForCurrentLevel, 0x28u, 0x80082708u },
-    { FindSpriteInTOC, 0xE8u, 0x8007B968u },
-    { FindVRAMSlotBySize, 0x25Cu, 0x80014A9Cu },
-    { FinnAdvanceXByVelocity, 0x28u, 0x80071778u },
-    { FinnAnimationEndCallback, 0x58u, 0x80074EB8u },
-    { FinnCheckTriggerZones, 0x2ECu, 0x80070128u },
-    { FinnCollisionEventHandler, 0xD0u, 0x800743D4u },
-    { FinnCollisionEventHandler_Alt, 0x14Cu, 0x800744A4u },
-    { FinnDamageEventHandler, 0x450u, 0x800745F0u },
-    { FinnDeathExplosion, 0x1D0u, 0x8006FE94u },
-    { FinnDestroyCallback_Simple, 0x34u, 0x8007409Cu },
-    { FinnDestroyCallback_Vtable0x80011e34, 0x34u, 0x80074F34u },
-    { FinnDestroyWithSoundCleanup, 0x70u, 0x80074258u },
-    { FinnDispatchGsEventOnFlag, 0xA8u, 0x8006E130u },
-    { FinnEntityDestroyWithSoundCleanup, 0x80u, 0x8006EEC8u },
-    { FinnEvent_DamageToDeathExplosion, 0x34u, 0x8006F190u },
-    { FinnEvent_QueueOnAnimReady, 0x2Cu, 0x8006F224u },
-    { FinnExitMoveRightTickCallback, 0x5Cu, 0x80070690u },
-    { FinnGetInput, 0x10u, 0x80074F10u },
-    { FinnHandleInput, 0x178u, 0x8006FBD0u },
-    { FinnMainTickCallback, 0x60u, 0x800742C8u },
-    { FinnMainTickHandler, 0xE0u, 0x8006EFC8u },
-    { FinnModeCollectibleTickCallback, 0x38u, 0x80046A2Cu },
-    { FinnNoopCallback_8006ED44, 0x10u, 0x8006ED44u },
-    { FinnNoopCallback_8006ED4C, 0x10u, 0x8006ED4Cu },
-    { FinnNoopCallback_80070504, 0x10u, 0x80070504u },
-    { FinnNoopCallback_8007050C, 0x10u, 0x8007050Cu },
-    { FinnRenderCallback_ProjectToScreen, 0xACu, 0x8006E084u },
-    { FinnSetActiveState, 0x108u, 0x80074DB0u },
-    { FinnSetInitState, 0x98u, 0x80074D18u },
-    { FinnSetInput, 0x10u, 0x80074F1Cu },
-    { FinnSetTurnState, 0x94u, 0x80074C84u },
-    { FinnSpawnCountdownTickCallback, 0x74u, 0x8007061Cu },
-    { FinnStateIdle, 0xA0u, 0x80074B54u },
-    { FinnStateInit_SetSpriteByAngle, 0xA0u, 0x8006FDF4u },
-    { FinnStateInit_SetTimerAndTick, 0x44u, 0x80070094u },
-    { FinnState_Spawn, 0x90u, 0x80074BF4u },
-    { FinnSubentityDestroyCallback_Simple, 0x34u, 0x8006ED54u },
-    { FinnSubtileTest_DiffGe15, 0x24u, 0x8006EFA4u },
-    { FinnSubtileTest_DiffLt16, 0x20u, 0x8006EF84u },
-    { FinnSubtileTest_SumGe15, 0x20u, 0x8006EF64u },
-    { FinnSubtileTest_SumLt16, 0x1Cu, 0x8006EF48u },
-    { FinnTick_LevelExitCountdown, 0xE8u, 0x8006F0A8u },
-    { FinnUpdateRotationSprite, 0xACu, 0x8006FD48u },
-    { FinnVehicleMovementUpdate, 0x980u, 0x8006F250u },
+    { FallShot_Move, 0x110u, 0x80053158u },
+    { FallShot_Tick, 0x180u, 0x80052FD8u },
+    { FallShot_ctor, 0xC0u, 0x80052F18u },
+    { FallShot_dtor, 0x64u, 0x80055398u },
+    { FallingDrop_Move, 0x30u, 0x80054C40u },
+    { FallingDrop_Tick, 0x198u, 0x80054AA8u },
+    { FallingDrop_ctor, 0xB8u, 0x800549F0u },
+    { FallingDrop_dtor, 0x64u, 0x800551A4u },
+    { Finn_Die, 0x108u, 0x80074DB0u },
+    { Finn_Drive, 0x90u, 0x80074BF4u },
+    { Finn_EndLevel, 0x58u, 0x80074EB8u },
+    { Finn_GetInput, 0x10u, 0x80074F10u },
+    { Finn_Hurt, 0x94u, 0x80074C84u },
+    { Finn_Jump, 0x98u, 0x80074D18u },
+    { Finn_Move, 0x114u, 0x80074A40u },
+    { Finn_OnEvent, 0xACu, 0x80074328u },
+    { Finn_OnEventDying, 0x450u, 0x800745F0u },
+    { Finn_OnEventHurt, 0xD0u, 0x800743D4u },
+    { Finn_OnEventJump, 0x14Cu, 0x800744A4u },
+    { Finn_SetInput, 0x10u, 0x80074F1Cu },
+    { Finn_Steer, 0xA0u, 0x80074B54u },
+    { Finn_Tick, 0x60u, 0x800742C8u },
+    { Finn_ctor, 0x158u, 0x80074100u },
+    { Finn_dtor, 0x70u, 0x80074258u },
+    { FireBall_BurnTick, 0x44u, 0x80041A74u },
     { FireBall_DropFarAway, 0x120u, 0x80041AB8u },
+    { FireBall_WaitTick, 0xC0u, 0x800419B4u },
+    { FireBall_ctor, 0x110u, 0x800418A4u },
+    { FireBall_dtor, 0x64u, 0x80045E0Cu },
     { FireVent_Burn, 0x1CCu, 0x800421D0u },
+    { FireVent_BurnTick, 0x44u, 0x80041E60u },
     { FireVent_DropFarAway, 0x120u, 0x80041EA4u },
     { FireVent_GoOut, 0xC0u, 0x8004239Cu },
+    { FireVent_Hide, 0x78u, 0x8004207Cu },
+    { FireVent_OnBurnEvent, 0x8Cu, 0x80041FF0u },
+    { FireVent_OnEndEvent, 0x2Cu, 0x80041FC4u },
     { FireVent_Smoke, 0xDCu, 0x800420F4u },
-    { FiveClay_Init, 0xDCu, 0x800301D8u },
+    { FireVent_SmokeTick, 0x30u, 0x80041E30u },
+    { FireVent_WaitTick, 0x64u, 0x80041DCCu },
+    { FireVent_ctor, 0x1F4u, 0x80041BD8u },
+    { FireVent_dtor, 0x64u, 0x80045DA8u },
+    { FireWall_Burn, 0xFCu, 0x80043654u },
+    { FireWall_BurnTick, 0x54u, 0x800434B8u },
+    { FireWall_Drift, 0x14u, 0x8004359Cu },
+    { FireWall_Hide, 0xA4u, 0x800435B0u },
+    { FireWall_Move, 0x5Cu, 0x80043750u },
+    { FireWall_MoveTick, 0x3Cu, 0x8004350Cu },
+    { FireWall_OnBurnEvent, 0x54u, 0x80043548u },
+    { FireWall_WaitTick, 0x54u, 0x80043464u },
+    { FireWall_ctor, 0x16Cu, 0x800432F8u },
+    { FireWall_dtor, 0x64u, 0x80045C7Cu },
     { FiveClay_OnEvent, 0x340u, 0x800302B4u },
+    { FiveClay_ctor, 0xDCu, 0x800301D8u },
+    { FiveClay_dtor, 0x64u, 0x800305F4u },
     { FlushCache, 0x10u, 0x80087AF4u },
     { FlushDebugFontAndEndFrame, 0x2Cu, 0x80013500u },
-    { FlushDepthBuckets, 0xB4u, 0x80081F1Cu },
-    { FlushDepthBucketsGlobal, 0x28u, 0x80033D14u },
-    { FlyingBirdState_Fly, 0x50u, 0x80046B38u },
-    { FlyingBirdState_Turn, 0x94u, 0x80046B88u },
+    { FlyingBird_Fly, 0x50u, 0x80046B38u },
+    { FlyingBird_Follow, 0xD4u, 0x80046A64u },
+    { FlyingBird_Tick, 0x38u, 0x80046A2Cu },
+    { FlyingBird_Turn, 0x94u, 0x80046B88u },
+    { FlyingBird_ctor, 0x1A8u, 0x80046808u },
+    { FlyingBird_dtor, 0x7Cu, 0x800469B0u },
     { FntFlush, 0x198u, 0x80088FCCu },
     { FntLoad, 0xA4u, 0x80088C70u },
     { FntOpen, 0x288u, 0x80088D14u },
     { FntPrint, 0x16Cu, 0x800892E4u },
     { ForgetAllSounds, 0x10u, 0x8007C324u },
-    { FrameDrift_Init, 0x13Cu, 0x800313CCu },
-    { FreeAllLayerRenderSlots, 0x80u, 0x80019474u },
+    { FrameDrift_Effect, 0x10u, 0x800388F8u },
+    { FrameDrift_Tick, 0x358u, 0x80031588u },
+    { FrameDrift_ctor, 0x13Cu, 0x800313CCu },
+    { FrameDrift_dtor, 0x80u, 0x80031508u },
+    { FrameRef_Count, 0x14u, 0x8001963Cu },
+    { FrameRef_FrameAt, 0x28u, 0x80019650u },
+    { FrameRef_IsSet, 0x10u, 0x8001960Cu },
+    { FrameRef_Set, 0x5Cu, 0x800195B0u },
+    { FrameRef_ShowOn, 0x60u, 0x80019678u },
+    { FrameRef_Size, 0x24u, 0x80019618u },
+    { FrameRef_ctor_Default, 0x10u, 0x8001954Cu },
+    { FrameRef_ctor_u32, 0x58u, 0x80019558u },
     { FreeAllLayerRenderSlotsWrapper, 0x28u, 0x800196D8u },
-    { FreeAndCoalesceVRAMSlot, 0x2F0u, 0x80015134u },
-    { FreeBLBMemory, 0x30u, 0x80082F24u },
-    { FreeCLUTSlot, 0x1E4u, 0x80013F50u },
-    { FreeEntityAllocOnly, 0x30u, 0x8004F068u },
-    { FreeEntityListA, 0x60u, 0x80022278u },
-    { FreeEntityListB, 0x60u, 0x800222D8u },
-    { FreeEntityLists, 0x114u, 0x800223BCu },
-    { FreeEntityNoTeardown_80020818, 0x30u, 0x80020818u },
-    { FreeEntityNoTeardown_80025964, 0x30u, 0x80025964u },
-    { FreeEntityNoTeardown_8002c7d8, 0x30u, 0x8002C7D8u },
-    { FreeEntityNoTeardown_80030cdc, 0x30u, 0x80030CDCu },
-    { FreeEntityNoTeardown_800389ac, 0x30u, 0x800389ACu },
-    { FreeEntityNoTeardown_80041468, 0x30u, 0x80041468u },
-    { FreeEntityNoTeardown_80045eb4, 0x30u, 0x80045EB4u },
-    { FreeEntityNoTeardown_80046d28, 0x30u, 0x80046D28u },
-    { FreeEntityNoTeardown_80055760, 0x30u, 0x80055760u },
-    { FreeEntityNoTeardown_80059674, 0x30u, 0x80059674u },
-    { FreeEntityNoTeardown_8006ed88, 0x30u, 0x8006ED88u },
-    { FreeEntityNoTeardown_80070548, 0x30u, 0x80070548u },
-    { FreeEntityNoTeardown_80073308, 0x30u, 0x80073308u },
-    { FreeEntityNoTeardown_800740d0, 0x30u, 0x800740D0u },
-    { FreeEntityNoTeardown_80074f68, 0x30u, 0x80074F68u },
-    { FreeEntityNoTeardown_8007a120, 0x30u, 0x8007A120u },
     { FreeFromHeap, 0x2B0u, 0x800145A4u },
-    { FreeLayerRenderSlot, 0x12Cu, 0x80019238u },
-    { FreeLayerSlotByEntityPointer, 0x70u, 0x80019364u },
-    { FreeLayerSlotsByEntityList, 0xA0u, 0x800193D4u },
-    { FreeMultiAllocResource, 0xBCu, 0x80016470u },
-    { FreeResourceType2, 0xBCu, 0x80017A3Cu },
-    { FreeResourceType3, 0xECu, 0x80018110u },
-    { FreeResourceType4, 0x84u, 0x8001FA88u },
-    { FreeSpecialEntity2120Memory, 0x30u, 0x80082880u },
-    { FreeTextureResource, 0xC0u, 0x800156A4u },
-    { FreeVRAMSlot, 0x6Cu, 0x80013AB0u },
-    { FreeWithCallback, 0x8Cu, 0x8001A1E0u },
     { GPU_cw, 0x10u, 0x8008CE6Cu },
-    { GameModeCallback, 0x458u, 0x8007E654u },
-    { GameStateEmpty1, 0x10u, 0x80025920u },
-    { GameStateEmpty2, 0x10u, 0x80025928u },
+    { GameState_AddPolygon, 0x5Cu, 0x80081EC0u },
+    { GameState_CheckCodes, 0x60Cu, 0x800820B4u },
+    { GameState_Clear, 0x64u, 0x8007EE08u },
+    { GameState_ClearPolygons, 0x3Cu, 0x80081FD0u },
+    { GameState_DrawPolygons, 0xB4u, 0x80081F1Cu },
+    { GameState_ForgetShownPaths, 0x3Cu, 0x80081E84u },
+    { GameState_Freeze, 0x40u, 0x8007EAACu },
+    { GameState_FreezeWorld, 0x10u, 0x800827F4u },
+    { GameState_FullSizeObjects, 0x24u, 0x80082818u },
+    { GameState_GetHud, 0x10u, 0x800827CCu },
+    { GameState_GetResumeTint, 0x24u, 0x800826C0u },
+    { GameState_HasDust, 0x24u, 0x8008276Cu },
     { GameState_HasSplashes, 0x24u, 0x80082748u },
-    { GameState_LoadHeader, 0xC4u, 0x800208B0u },
-    { GameState_LoadObjects, 0x170u, 0x80024DC4u },
-    { GameState_LoadTileKinds, 0xD0u, 0x80024CF4u },
+    { GameState_IsBonus, 0x10u, 0x8008273Cu },
+    { GameState_IsPlatformLevel, 0xA8u, 0x8008200Cu },
+    { GameState_KeepTicking, 0x90u, 0x8007EB78u },
+    { GameState_LoadLevel, 0x6D0u, 0x8007D1D0u },
+    { GameState_LoadSprites, 0x60u, 0x80081BACu },
+    { GameState_MakeBubble, 0x70u, 0x80080F1Cu },
+    { GameState_MakeCatchableBall, 0x10u, 0x80081504u },
+    { GameState_MakeCheckpointFlag, 0x70u, 0x800804E8u },
+    { GameState_MakeClayPickup, 0x70u, 0x80080408u },
+    { GameState_MakeClockPlatformA, 0x7Cu, 0x8007FA30u },
+    { GameState_MakeClockPlatformB, 0x7Cu, 0x8007FAACu },
+    { GameState_MakeClockPlatformC, 0x7Cu, 0x8007FB28u },
+    { GameState_MakeDecoration, 0x7Cu, 0x80081428u },
+    { GameState_MakeDriftSource, 0x60u, 0x8008121Cu },
+    { GameState_MakeEatMonkey, 0x70u, 0x8007F0D0u },
+    { GameState_MakeEnemySpawner, 0x60u, 0x80080EBCu },
+    { GameState_MakeExtraLife, 0x70u, 0x80080478u },
+    { GameState_MakeFastMonkey, 0x84u, 0x8007F1C0u },
+    { GameState_MakeFireBall, 0x60u, 0x80080A98u },
+    { GameState_MakeFireVentA, 0x68u, 0x80080AF8u },
+    { GameState_MakeFireVentB, 0x68u, 0x80080B60u },
+    { GameState_MakeFireWall, 0x60u, 0x80080C2Cu },
+    { GameState_MakeFlyingBird, 0x70u, 0x80080CFCu },
+    { GameState_MakeFlyingMonkey, 0x88u, 0x8007F244u },
+    { GameState_MakeFlyingYnt, 0x88u, 0x8007F5B0u },
+    { GameState_MakeGlennYntis, 0x70u, 0x8008105Cu },
+    { GameState_MakeGreenBullet, 0x70u, 0x80080328u },
+    { GameState_MakeGrow, 0x70u, 0x800806A8u },
+    { GameState_MakeHaloPickup, 0x70u, 0x80080398u },
+    { GameState_MakeHamster, 0x70u, 0x80080948u },
+    { GameState_MakeHarmfulPlatformA, 0x74u, 0x8007FFDCu },
+    { GameState_MakeHarmfulPlatformB, 0x74u, 0x80080050u },
+    { GameState_MakeHarmfulPlatformC, 0x74u, 0x800800C4u },
+    { GameState_MakeHeadShooter, 0x70u, 0x80080E4Cu },
+    { GameState_MakeHoleMonkey, 0x70u, 0x80080D6Cu },
+    { GameState_MakeHotMonkey, 0x80u, 0x8007F140u },
+    { GameState_MakeHoverRobot, 0x70u, 0x8007F6C0u },
+    { GameState_MakeIcon1970, 0x70u, 0x80080788u },
+    { GameState_MakeJoeHeadJoe, 0x70u, 0x8008113Cu },
+    { GameState_MakeJumpMonkey, 0x70u, 0x8007F460u },
+    { GameState_MakeKlogg, 0x70u, 0x800811ACu },
+    { GameState_MakeMine, 0x84u, 0x8007F3DCu },
+    { GameState_MakeMonkeyMage, 0x70u, 0x80080FECu },
+    { GameState_MakePasswordSign, 0x60u, 0x80080F8Cu },
+    { GameState_MakePathEntities, 0x178u, 0x80081D0Cu },
+    { GameState_MakePathHazard, 0x70u, 0x8008127Cu },
+    { GameState_MakePathPlatformA, 0x7Cu, 0x8007FBA4u },
+    { GameState_MakePathPlatformB, 0x7Cu, 0x8007FC20u },
+    { GameState_MakePathPlatformC, 0x7Cu, 0x8007FC9Cu },
+    { GameState_MakePhartHead, 0x70u, 0x800805C8u },
+    { GameState_MakePhoenixHand, 0x70u, 0x80080558u },
+    { GameState_MakePlatformA, 0x80u, 0x8007F730u },
+    { GameState_MakePlatformB, 0x80u, 0x8007F7B0u },
+    { GameState_MakePlatformC, 0x80u, 0x8007F830u },
+    { GameState_MakePlatformD, 0x70u, 0x8007FE8Cu },
+    { GameState_MakePlatformE, 0x70u, 0x8007FEFCu },
+    { GameState_MakePlatformF, 0x70u, 0x8007FF6Cu },
+    { GameState_MakePlayer, 0x698u, 0x8007DF38u },
+    { GameState_MakePokeMonkey, 0x70u, 0x8007F4D0u },
+    { GameState_MakePresentBall, 0x70u, 0x800809B8u },
+    { GameState_MakePushingPlatformA, 0x80u, 0x8007F8B0u },
+    { GameState_MakePushingPlatformB, 0x80u, 0x8007F930u },
+    { GameState_MakePushingPlatformC, 0x80u, 0x8007F9B0u },
+    { GameState_MakeRegrowingFlyer, 0x88u, 0x8007F354u },
+    { GameState_MakeShrineyGuard, 0x70u, 0x800810CCu },
+    { GameState_MakeShrink, 0x70u, 0x80080638u },
+    { GameState_MakeSideBlast, 0x64u, 0x80080BC8u },
+    { GameState_MakeSkullmonkey, 0x80u, 0x8007EFD0u },
+    { GameState_MakeSmallBird, 0x70u, 0x80080C8Cu },
+    { GameState_MakeSnoBlo, 0x70u, 0x80080DDCu },
+    { GameState_MakeSoundSpot, 0x60u, 0x800814A4u },
+    { GameState_MakeStepPlatformA, 0x7Cu, 0x8007FD18u },
+    { GameState_MakeStepPlatformB, 0x7Cu, 0x8007FD94u },
+    { GameState_MakeStepPlatformC, 0x7Cu, 0x8007FE10u },
+    { GameState_MakeStrongFlyer, 0x88u, 0x8007F2CCu },
+    { GameState_MakeStrongYntFlyer, 0x88u, 0x8007F638u },
+    { GameState_MakeSuperWillie, 0x70u, 0x80080868u },
+    { GameState_MakeSwirlyQ, 0x70u, 0x800807F8u },
+    { GameState_MakeSwitchedPlatformA, 0x7Cu, 0x80080138u },
+    { GameState_MakeSwitchedPlatformB, 0x7Cu, 0x800801B4u },
+    { GameState_MakeSwitchedPlatformC, 0x7Cu, 0x80080230u },
+    { GameState_MakeTeleporterIn, 0x60u, 0x800812ECu },
+    { GameState_MakeTextBox, 0x70u, 0x80080A28u },
+    { GameState_MakeTileSet, 0xDCu, 0x8008134Cu },
+    { GameState_MakeTimedMine, 0x70u, 0x8007F540u },
+    { GameState_MakeTimedSwitch, 0x7Cu, 0x800802ACu },
+    { GameState_MakeUniverseEnema, 0x70u, 0x80080718u },
+    { GameState_MakeYellowBird, 0x70u, 0x800808D8u },
+    { GameState_MakeYntMonkey, 0x80u, 0x8007F050u },
+    { GameState_Pause, 0x12Cu, 0x8007EC08u },
+    { GameState_QuitLevel, 0x18u, 0x8007ED84u },
     { GameState_RemoveHeadThings, 0xF8u, 0x8007EED8u },
-    { GameState_SendToAll, 0x190u, 0x80022F24u },
-    { GameState_SendToSubject, 0x190u, 0x80022D94u },
+    { GameState_RenumberObjects, 0x6A0u, 0x8008150Cu },
+    { GameState_Respawn, 0x198u, 0x8007CFC0u },
+    { GameState_ResumeMode, 0x10u, 0x800826F4u },
+    { GameState_ResumeSmall, 0x10u, 0x800827D8u },
+    { GameState_Resumed, 0x10u, 0x800827ACu },
+    { GameState_SeekEnding, 0x28u, 0x80082708u },
+    { GameState_SetBonus, 0x10u, 0x80082730u },
+    { GameState_SetCanPause, 0x10u, 0x800827A4u },
+    { GameState_SetDemo, 0x10u, 0x8008279Cu },
+    { GameState_SetFreezeWorld, 0x10u, 0x80082800u },
+    { GameState_SetLevelOver, 0x10u, 0x80082810u },
+    { GameState_SetNextLevel, 0x10u, 0x80082808u },
+    { GameState_SetPad, 0xD8u, 0x80081C34u },
+    { GameState_SetPaths, 0x10u, 0x800827C0u },
+    { GameState_SetPlayerDead, 0x10u, 0x800827ECu },
+    { GameState_SetResumeMode, 0x10u, 0x80082700u },
+    { GameState_SetResumeSmall, 0x10u, 0x800827E4u },
+    { GameState_SetResumeTint, 0x10u, 0x800826E4u },
+    { GameState_SetResumed, 0x10u, 0x800827B8u },
+    { GameState_ShowLoadingPicture, 0x22Cu, 0x8007DD0Cu },
+    { GameState_SlopeHeight, 0x28u, 0x80081C0Cu },
+    { GameState_Start, 0x28Cu, 0x8007CD34u },
+    { GameState_StartLevel, 0x46Cu, 0x8007D8A0u },
+    { GameState_StartOver, 0x78u, 0x8007D158u },
     { GameState_StartUnpause, 0x50u, 0x8007ED34u },
-    { GenericEntityDestroyCallback, 0x64u, 0x8004FAF4u },
-    { GenericSpriteEntityInitCallback, 0x2A4u, 0x800561D4u },
-    { GenericSpriteEntityTickCallback, 0x200u, 0x80056518u },
-    { GetAnimTilemapLayerCount, 0x24u, 0x8007B7E8u },
-    { GetAnimatedTileData, 0x58u, 0x8007B658u },
-    { GetAsset100Field1C, 0x14u, 0x8007B7C8u },
-    { GetAsset101Entry, 0x38u, 0x8007B3FCu },
-    { GetAsset601Ptr, 0x28u, 0x8007BA78u },
-    { GetAsset601Size, 0x28u, 0x8007BA50u },
-    { GetAsset602Ptr, 0x28u, 0x8007BAA0u },
-    { GetAssetHeaderPtr, 0x1Cu, 0x8007BAE4u },
-    { GetBaseTileCount, 0x18u, 0x8007B55Cu },
-    { GetCameraSpeedFalling, 0x64u, 0x800232F8u },
-    { GetCameraSpeedMoving, 0x64u, 0x8002335Cu },
-    { GetCameraSpeedSlow, 0x64u, 0x80023294u },
+    { GameState_Tick, 0x458u, 0x8007E654u },
+    { GameState_Unfreeze, 0x8Cu, 0x8007EAECu },
+    { GameState_Unpause, 0x6Cu, 0x8007ED9Cu },
+    { GameState_WorldFrozen, 0x10u, 0x80082790u },
+    { GameState_ZoneTint, 0x6Cu, 0x8007EE6Cu },
+    { GameState_ctor, 0x38u, 0x8007CCFCu },
+    { GameState_dtor, 0x84u, 0x8007E5D0u },
     { GetClut, 0x18u, 0x80089720u },
-    { GetCurrentLevelAssetIndex, 0x44u, 0x8007AA4Cu },
-    { GetCurrentLevelDisplayName, 0x4Cu, 0x8007AA90u },
-    { GetCurrentLevelExtraFlag, 0x54u, 0x8007AFA4u },
-    { GetCurrentModeReservedData, 0x108u, 0x8007AE9Cu },
-    { GetCurrentMovieFilename, 0x4Cu, 0x8007ADC8u },
-    { GetCurrentMovieReserved, 0x4Cu, 0x8007AD30u },
-    { GetCurrentSectorCount, 0x88u, 0x8007AC54u },
-    { GetCurrentSectorOffset, 0x88u, 0x8007ABCCu },
-    { GetCurrentSequenceLevelName, 0x68u, 0x8007AADCu },
-    { GetCurrentStageIndex, 0x10u, 0x8007B3F0u },
-    { GetCurrentTertiaryDataSize, 0x7Cu, 0x8007AFF8u },
-    { GetDemoDataPtr, 0x1Cu, 0x8007BAC8u },
     { GetDispEnv, 0x38u, 0x8008B00Cu },
     { GetDrawEnv, 0x38u, 0x8008AB2Cu },
-    { GetEndingEntityStateValue_80079d74, 0x10u, 0x80079D74u },
-    { GetEndingEntityStateValue_80079f84, 0x10u, 0x80079F84u },
-    { GetEntityCount, 0x14u, 0x8007B7A8u },
-    { GetEntityCurrentFrame, 0x10u, 0x800201D0u },
-    { GetEntityCurrentSpriteId, 0x10u, 0x800201DCu },
-    { GetEntityDataPtr, 0x10u, 0x8007B7BCu },
-    { GetEntityFacing, 0x10u, 0x8002027Cu },
-    { GetEntityFlipY, 0x10u, 0x80020270u },
-    { GetEntityMoveMarkerYOffset, 0x10u, 0x800207C8u },
-    { GetEntityPixelBuffer, 0x10u, 0x8002019Cu },
-    { GetEntityRenderMarker_800388F8, 0x10u, 0x800388F8u },
-    { GetEntityScreenBounds, 0x54u, 0x8001A448u },
-    { GetEntitySpawnData, 0x68u, 0x800255C8u },
-    { GetEntitySpriteContext, 0x10u, 0x800205A0u },
-    { GetEntityWorldXRaw, 0x10u, 0x80020594u },
-    { GetEntityWorldYRaw, 0x10u, 0x80020588u },
-    { GetEntityXPosition, 0x9Cu, 0x800204ECu },
-    { GetEntityYPosition, 0x9Cu, 0x80020450u },
-    { GetFinnPointerTarget, 0x10u, 0x8006EB30u },
-    { GetFinnStateValue, 0x10u, 0x8006ED30u },
-    { GetFinnStateValue_800704F0, 0x10u, 0x800704F0u },
-    { GetFrameMetadata, 0xC0u, 0x8007BEBCu },
     { GetFrameReadyFlag, 0x10u, 0x800131F0u },
-    { GetGameStateBgColor, 0x24u, 0x800826C0u },
-    { GetGameStateBossDefeated, 0x10u, 0x8008273Cu },
-    { GetGameStateCameraLimitX, 0x10u, 0x800258D0u },
-    { GetGameStateCameraLimitY, 0x10u, 0x800258C4u },
-    { GetGameStateCameraX, 0x10u, 0x800258F8u },
-    { GetGameStateCameraY, 0x10u, 0x800258ECu },
-    { GetGameStateCheckpointActive, 0x10u, 0x80082790u },
-    { GetGameStateCheckpointPowerupState, 0x10u, 0x800827D8u },
-    { GetGameStateCheckpointRestorePending, 0x10u, 0x800827F4u },
-    { GetGameStateCollisionList, 0x10u, 0x80025914u },
-    { GetGameStateFrameCounter, 0x10u, 0x80025838u },
-    { GetGameStateHudEntityPtr, 0x10u, 0x800827CCu },
-    { GetGameStateLayer0TintB, 0x10u, 0x80025798u },
-    { GetGameStateLayer0TintG, 0x10u, 0x800257A4u },
-    { GetGameStateLayer0TintR, 0x10u, 0x800257B0u },
-    { GetGameStateLayer1TintB, 0x10u, 0x80025774u },
-    { GetGameStateLayer1TintG, 0x10u, 0x80025780u },
-    { GetGameStateLayer1TintR, 0x10u, 0x8002578Cu },
-    { GetGameStateLevelContext, 0x10u, 0x8002576Cu },
-    { GetGameStateReserved198, 0x10u, 0x800826F4u },
-    { GetGameStateSpawnFreezeFlag, 0x10u, 0x800827ACu },
-    { GetGameStateSpawnPoint, 0x20u, 0x800257F0u },
-    { GetGameStateSubject, 0x10u, 0x800258A8u },
-    { GetGameStateWorldScale, 0x10u, 0x800257C4u },
     { GetGraphDebug, 0x10u, 0x8008A190u },
     { GetGraphType, 0x10u, 0x8008A180u },
     { GetIntrMask, 0x18u, 0x80087F7Cu },
-    { GetLayerCount, 0x14u, 0x8007B6C8u },
-    { GetLayerEntry, 0x24u, 0x8007B700u },
-    { GetLayerEntryField2C, 0x28u, 0x8007B724u },
-    { GetLevelAssetIndex, 0x24u, 0x8007A9C4u },
-    { GetLevelAssetIndexFromGameState, 0x20u, 0x8002570Cu },
-    { GetLevelAutoScrollFlag, 0x24u, 0x80082818u },
-    { GetLevelCount, 0x14u, 0x8007A9B0u },
-    { GetLevelDataContextField3C, 0x10u, 0x8007B7DCu },
-    { GetLevelDimensions, 0x24u, 0x8007B434u },
-    { GetLevelFlagByIndex, 0x24u, 0x8007AA28u },
-    { GetLevelFlags, 0x14u, 0x8007B47Cu },
-    { GetLevelIdByIndex, 0x20u, 0x8007A9E8u },
-    { GetLevelNameFromGameState, 0x20u, 0x8002572Cu },
-    { GetLevelShowHUDFlag, 0x24u, 0x8008276Cu },
-    { GetLoadingScreenMaxDisplayTime, 0x44u, 0x8007AB88u },
-    { GetLoadingScreenMinDisplayTime, 0x44u, 0x8007AB44u },
-    { GetMaxVRAMSlotSize, 0x70u, 0x800150C4u },
-    { GetMovieDataForLevel, 0x4Cu, 0x8007AD7Cu },
-    { GetMovieFrameField00, 0x44u, 0x8007AE14u },
-    { GetMovieSectorCount, 0x44u, 0x8007AE58u },
-    { GetMovieShortNameByIndex, 0x20u, 0x8007AD10u },
     { GetNextStreamSector, 0x118u, 0x8003A024u },
     { GetODE, 0x30u, 0x8008B044u },
-    { GetPaletteAnimData, 0x10u, 0x8007B530u },
-    { GetPaletteDataPtr, 0x38u, 0x8007B4F8u },
-    { GetPaletteGroupCount, 0x28u, 0x8007B4D0u },
-    { GetPaletteIndices, 0x10u, 0x8007B6B0u },
-    { GetPlayerCurrentRGB, 0x24u, 0x8006ECE4u },
-    { GetPrimaryBufferSize, 0x60u, 0x8007A5CCu },
-    { GetRenderSpriteClut, 0x10u, 0x80018BE8u },
-    { GetRenderSpriteColor, 0x24u, 0x80018C9Cu },
-    { GetRenderSpriteRotation, 0x10u, 0x80018C4Cu },
-    { GetRenderSpriteScaleX, 0x10u, 0x80018C6Cu },
-    { GetRenderSpriteScaleY, 0x10u, 0x80018C60u },
-    { GetRenderSpriteSemiTrans, 0x10u, 0x80018C18u },
-    { GetRenderSpriteSemiTrans2, 0x10u, 0x80018C24u },
-    { GetRenderSpriteTPage, 0x10u, 0x80018C0Cu },
-    { GetRenderSpriteTexPageBytes, 0x18u, 0x80018BF4u },
-    { GetSecondaryColorPtr, 0x10u, 0x8007B4C4u },
-    { GetSlopeHeightAtSubpixel, 0x28u, 0x80081C0Cu },
-    { GetSpawnPosition, 0x24u, 0x8007B458u },
-    { GetSpriteFrameCount, 0x14u, 0x8001963Cu },
-    { GetSpriteFrameDataByIndex, 0x28u, 0x80019650u },
-    { GetStageIndexFromGameState, 0x20u, 0x8002574Cu },
     { GetTPage, 0x3Cu, 0x800896E4u },
-    { GetTileAttributeAtPosition, 0x94u, 0x800241F4u },
-    { GetTileAttributeData, 0x10u, 0x8007B79Cu },
-    { GetTileAttributeDimensions, 0x24u, 0x8007B778u },
-    { GetTileAttributeUnknown, 0x20u, 0x8007B758u },
-    { GetTileCountC, 0x14u, 0x8007B574u },
-    { GetTileHeaderField16, 0x14u, 0x8007B910u },
-    { GetTileHeaderField1A, 0x14u, 0x8007B4A4u },
-    { GetTileHeaderPtr, 0x10u, 0x8007B4B8u },
-    { GetTileSizeFlags, 0x10u, 0x8007B6BCu },
-    { GetTilemapDataPtr, 0x24u, 0x8007B6DCu },
-    { GetTilemapLayerDataPtr, 0x44u, 0x8007B850u },
-    { GetTilemapLayerWidth, 0x44u, 0x8007B80Cu },
-    { GetTotalSpriteCount, 0x38u, 0x8007B930u },
-    { GetTotalTileCount, 0x20u, 0x8007B53Cu },
-    { GetVehicleDataPtr, 0x10u, 0x8007B924u },
     { GetVideoMode, 0x10u, 0x80088970u },
-    { GetWorldPositionX, 0x1Cu, 0x8001A2CCu },
-    { GetWorldPositionY, 0x1Cu, 0x8001A2E8u },
-    { GlennYntisAnimStateB, 0x88u, 0x8004ACD4u },
-    { GlennYntisAnimStateC, 0x88u, 0x8004AD5Cu },
-    { GlennYntisAttackEventHandler, 0x2E0u, 0x8004A0F8u },
-    { GlennYntisDamageEventHandler, 0x224u, 0x80049ED4u },
-    { GlennYntisDeathEventHandler, 0x390u, 0x8004A3D8u },
-    { GlennYntisDefeatedState, 0xECu, 0x8004ADE4u },
-    { GlennYntisEventHandler, 0x180u, 0x80049D54u },
-    { GlennYntisIdleAnimState, 0x88u, 0x8004AC4Cu },
-    { GlennYntisSelectRandomAnimState, 0x98u, 0x8004ABB4u },
-    { GlennYntisSetPhaseFromHP, 0x68u, 0x8004AAF8u },
-    { GlennYntisState_Aggro, 0xE4u, 0x8004A84Cu },
-    { GlennYntisState_Hit1, 0xD8u, 0x8004A930u },
-    { GlennYntisState_Hit2, 0xB8u, 0x8004AA40u },
-    { GlennYntisState_Idle, 0xACu, 0x8004A768u },
-    { GlennYntisVictoryCallback, 0x94u, 0x8004AED0u },
+    { Ghost_Tick, 0xF4u, 0x80036734u },
+    { Ghost_ctor, 0x9Cu, 0x80036698u },
+    { Ghost_dtor, 0x64u, 0x800385E8u },
+    { GlennYntis_AfterIdle, 0x54u, 0x8004AB60u },
+    { GlennYntis_AttackA, 0x88u, 0x8004AC4Cu },
+    { GlennYntis_AttackB, 0x88u, 0x8004ACD4u },
+    { GlennYntis_AttackC, 0x88u, 0x8004AD5Cu },
+    { GlennYntis_Attacks, 0x68u, 0x8004AAF8u },
+    { GlennYntis_Beaten, 0x94u, 0x8004AED0u },
+    { GlennYntis_Dying, 0xECu, 0x8004ADE4u },
+    { GlennYntis_Hurt, 0xB8u, 0x8004AA40u },
+    { GlennYntis_Idle, 0xACu, 0x8004A768u },
+    { GlennYntis_IdleTick, 0x58u, 0x80049CFCu },
+    { GlennYntis_OnAttackEvent, 0x2E0u, 0x8004A0F8u },
+    { GlennYntis_OnDyingEvent, 0x390u, 0x8004A3D8u },
+    { GlennYntis_OnIdleEvent, 0x180u, 0x80049D54u },
+    { GlennYntis_OnOpenEvent, 0x224u, 0x80049ED4u },
+    { GlennYntis_PickAttack, 0x98u, 0x8004ABB4u },
+    { GlennYntis_ShotHigh, 0xD8u, 0x8004A930u },
+    { GlennYntis_ShotLow, 0xE4u, 0x8004A84Cu },
+    { GlennYntis_StopHitSound, 0x38u, 0x8004AA08u },
+    { GlennYntis_StopIdleSound, 0x38u, 0x8004A814u },
+    { GlennYntis_ctor, 0x224u, 0x80049A54u },
+    { GlennYntis_dtor, 0x84u, 0x80049C78u },
+    { Glide_AboveFalling, 0x24u, 0x8006EFA4u },
+    { Glide_AboveRising, 0x1Cu, 0x8006EF48u },
+    { Glide_BelowFalling, 0x20u, 0x8006EF84u },
+    { Glide_BelowRising, 0x20u, 0x8006EF64u },
+    { Glide_CheckZones, 0x2ECu, 0x80070128u },
+    { Glide_Die, 0x1D0u, 0x8006FE94u },
+    { Glide_EndLevel, 0x30u, 0x80070064u },
+    { Glide_Exit, 0x44u, 0x80070094u },
+    { Glide_Fly, 0xA0u, 0x8006FDF4u },
+    { Glide_GetInput, 0x10u, 0x800704F0u },
+    { Glide_IsBouncy, 0x50u, 0x800700D8u },
+    { Glide_Move, 0x980u, 0x8006F250u },
+    { Glide_OnEvent, 0x34u, 0x8006F190u },
+    { Glide_OnEventDying, 0x2Cu, 0x8006F224u },
+    { Glide_OnEventQueue, 0x60u, 0x8006F1C4u },
+    { Glide_SetInput, 0x10u, 0x800704FCu },
+    { Glide_Steer, 0x178u, 0x8006FBD0u },
+    { Glide_Throw, 0xDCu, 0x80070414u },
+    { Glide_Tick, 0xE0u, 0x8006EFC8u },
+    { Glide_TickExit, 0xE8u, 0x8006F0A8u },
+    { Glide_TurnSprite, 0xACu, 0x8006FD48u },
+    { Glide_ctor, 0x110u, 0x8006EDB8u },
+    { Glide_dtor, 0x80u, 0x8006EEC8u },
     { GpuDmaTransferCallback, 0x10u, 0x800127ECu },
-    { HUDDigitDisplayTickCallback, 0xE4u, 0x8007811Cu },
-    { HUD_UpdateVisibilityWrapper, 0x20u, 0x8002A378u },
+    { GreenBullet_Tick, 0x80u, 0x8002D548u },
+    { GreenBullet_ctor, 0xD4u, 0x8002D474u },
+    { GreenBullet_dtor, 0x64u, 0x80030BD0u },
+    { Grow_Tick, 0x18Cu, 0x8002F274u },
+    { Grow_ctor, 0xACu, 0x8002F1C8u },
+    { Grow_dtor, 0x64u, 0x8003084Cu },
     { HaloPickup_Flush, 0xACu, 0x8002D978u },
+    { HaloPickup_Place, 0xCCu, 0x8002D8ACu },
     { HaloPickup_Tick, 0x144u, 0x8002D768u },
+    { HaloPickup_ctor, 0x104u, 0x8002D5C8u },
+    { HaloPickup_dtor, 0x9Cu, 0x8002D6CCu },
+    { Halo_Flush, 0xA8u, 0x8006E130u },
     { Halo_Follow, 0x7Cu, 0x8006E008u },
-    { HandleCollisionEvent0x1018, 0x20u, 0x8003800Cu },
-    { HandleEventAndChangeZOrder, 0x90u, 0x80038270u },
-    { HandleGenericTriggerZone, 0x6Cu, 0x8007EE6Cu },
-    { HasTileAttributes, 0x10u, 0x8007B74Cu },
-    { HazardActiveState, 0xBCu, 0x8004319Cu },
-    { HazardEventHandler_0x1001, 0x34u, 0x80042F3Cu },
-    { HazardEventHandler_0x1001_V2, 0x60u, 0x80042F70u },
-    { HazardSelectRandomBehavior, 0x54u, 0x8004AB60u },
-    { HazardStopSound, 0x38u, 0x8004A814u },
-    { HazardStopSoundAlt, 0x38u, 0x8004AA08u },
-    { HazardTimerTickCallback, 0x60u, 0x80042EDCu },
-    { Hazard_TickWithBehaviorTransition, 0x58u, 0x80049CFCu },
-    { HeadShooterMonkeyState_Regrow, 0xACu, 0x8003ED48u },
-    { HeadShooterMonkeyState_Shoot, 0xACu, 0x8003EDF4u },
-    { HeadShooterMonkeyState_ShootFirst, 0x90u, 0x8003EEA0u },
+    { Halo_GetStar, 0x10u, 0x8006EB30u },
+    { Halo_Place, 0xACu, 0x8006E084u },
+    { Halo_StartFall, 0x10u, 0x8006EB14u },
+    { Halo_StartStar, 0x10u, 0x8006EB20u },
+    { Halo_ctor, 0xF0u, 0x8006DE98u },
+    { Halo_dtor, 0x80u, 0x8006DF88u },
+    { HamsterShield_Follow, 0x2D8u, 0x80052C40u },
+    { HamsterShield_OnEvent, 0x74u, 0x80052A68u },
+    { HamsterShield_OnMakeEvent, 0x164u, 0x80052ADCu },
+    { HamsterShield_Tick, 0x11Cu, 0x8005294Cu },
+    { HamsterShield_ctor, 0x2D4u, 0x80052678u },
+    { HamsterShield_dtor, 0x64u, 0x800553FCu },
+    { Hamster_Blink, 0x80u, 0x8002FB04u },
+    { Hamster_Tick, 0x160u, 0x8002F934u },
+    { Hamster_Wait, 0x70u, 0x8002FA94u },
+    { Hamster_ctor, 0xC4u, 0x8002F870u },
+    { Hamster_dtor, 0x64u, 0x800306BCu },
     { HeadShooter_OnThrowEvent, 0x2E0u, 0x8003EA68u },
-    { HidePauseMenuHUD, 0x254u, 0x8002BB94u },
-    { Highlight_Destroy, 0x64u, 0x8007A014u },
+    { HeadShooter_Regrow, 0xACu, 0x8003ED48u },
+    { HeadShooter_Shoot, 0xACu, 0x8003EDF4u },
+    { HeadShooter_ShootFirst, 0x90u, 0x8003EEA0u },
+    { HeadShooter_ctor, 0x118u, 0x8003E950u },
+    { HeadShooter_dtor, 0x64u, 0x800411CCu },
+    { HiddenActor_ctor, 0x1B8u, 0x8001FCF0u },
+    { HiddenActor_dtor, 0xCCu, 0x80020010u },
+    { Highlight_OnEvent, 0x2Cu, 0x800752D8u },
+    { Highlight_Point, 0x8Cu, 0x80075304u },
+    { Highlight_Rest, 0x44u, 0x80075390u },
+    { Highlight_RestAfter, 0x44u, 0x800753D4u },
+    { Highlight_ctor, 0xA4u, 0x80075234u },
+    { Highlight_dtor, 0x64u, 0x8007A014u },
+    { HoleMonkey_Fall, 0x248u, 0x8003DAD8u },
     { HoleMonkey_FallTick, 0x1F8u, 0x8003D724u },
     { HoleMonkey_Idle, 0xE8u, 0x8003DD20u },
     { HoleMonkey_Jump, 0xF4u, 0x8003DE08u },
     { HoleMonkey_Land, 0xDCu, 0x8003DEFCu },
     { HoleMonkey_OnJumpEvent, 0x168u, 0x8003D970u },
     { HoleMonkey_WaitTick, 0x54u, 0x8003D91Cu },
-    { HomingMissileTrackTarget, 0x4ACu, 0x80051898u },
-    { HomingProjectileTick, 0x4A0u, 0x80050CE4u },
-    { HomingProjectile_TrackTarget, 0x514u, 0x8004FDB8u },
+    { HoleMonkey_ctor, 0xECu, 0x8003D638u },
+    { HoleMonkey_dtor, 0x64u, 0x80041294u },
     { HookEntryInt, 0x10u, 0x80088578u },
     { HoverRobot_OnShootEvent, 0x280u, 0x80040D74u },
-    { HudFollowPlayerPosition, 0x2D8u, 0x80052C40u },
+    { HoverRobot_Tick, 0x38u, 0x80040D3Cu },
+    { HoverRobot_ctor, 0x1F0u, 0x80040ABCu },
+    { HoverRobot_dtor, 0x90u, 0x80040CACu },
+    { HudDigit_Show, 0xD8u, 0x800275E4u },
+    { HudDigit_Tick, 0x1CCu, 0x80027418u },
+    { HudDigit_ctor, 0x1CCu, 0x8002724Cu },
+    { HudDigit_dtor, 0x64u, 0x8002C668u },
+    { HudGlow_Tick, 0x13Cu, 0x80027BB8u },
+    { HudGlow_ctor, 0x1B8u, 0x80027A00u },
+    { HudGlow_dtor, 0x64u, 0x8002C5A0u },
     { HudItem_Hold, 0x10u, 0x80027234u },
+    { HudItem_Move, 0x9Cu, 0x8002700Cu },
     { HudItem_Release, 0x10u, 0x80027240u },
+    { HudItem_SlideIn, 0x94u, 0x800270A8u },
+    { HudItem_SlideOut, 0x90u, 0x8002713Cu },
+    { HudItem_Stop, 0x44u, 0x800271CCu },
+    { HudItem_Tick, 0xD8u, 0x80026F34u },
     { HudItem_Wake, 0x24u, 0x80027210u },
+    { HudItem_ctor, 0x13Cu, 0x80026DF8u },
+    { HudItem_dtor, 0x64u, 0x8002C6CCu },
+    { HudPiece_Show, 0x38u, 0x800279C8u },
+    { HudPiece_Tick, 0x168u, 0x80027860u },
+    { HudPiece_ctor, 0x1A4u, 0x800276BCu },
+    { HudPiece_dtor, 0x64u, 0x8002C604u },
+    { HudShade_Flush, 0xACu, 0x800280F8u },
     { HudShade_Raise, 0x14u, 0x8002C528u },
+    { HudShade_ctor, 0x90u, 0x80027FD8u },
+    { HudShade_dtor, 0x90u, 0x80028068u },
+    { HudSpin_Tick, 0x13Cu, 0x80027E9Cu },
+    { HudSpin_ctor, 0x1A8u, 0x80027CF4u },
+    { HudSpin_dtor, 0x64u, 0x8002C53Cu },
+    { Hud_Choose, 0x164u, 0x8002BE8Cu },
+    { Hud_MoveChoice, 0xA4u, 0x8002BDE8u },
+    { Hud_OnEvent, 0x66Cu, 0x8002ABC0u },
+    { Hud_PauseOff, 0x254u, 0x8002BB94u },
+    { Hud_PauseOn, 0x968u, 0x8002B22Cu },
+    { Hud_Refresh, 0x828u, 0x8002A398u },
+    { Hud_Tick, 0x20u, 0x8002A378u },
+    { Hud_ctor, 0x2000u, 0x800281A4u },
+    { Hud_dtor, 0x538u, 0x8002BFF0u },
     { INTR_DMA_OBJ_274, 0x10u, 0x80088924u },
     { INTR_OBJ_428, 0x34u, 0x80088240u },
     { INTR_OBJ_514, 0x9Cu, 0x8008832Cu },
@@ -3955,242 +3757,63 @@ PortAddrMapEntry g_port_addrmap[] = {
     { ISO9660_OBJ_810, 0xE4u, 0x800858F4u },
     { ISO9660_OBJ_8F4, 0x2Cu, 0x800859D8u },
     { ISO9660_OBJ_F8, 0x1A4u, 0x800851DCu },
-    { Init1970IconEntity, 0xB4u, 0x8002F400u },
-    { InitAnimatedTileEntities, 0x194u, 0x80024F34u },
-    { InitAnimatedTimedCollectible, 0x1C0u, 0x8003FC14u },
-    { InitBackgroundSparkleEntity, 0xF0u, 0x80047004u },
-    { InitBackgroundSparkleRevealState, 0x44u, 0x800471D0u },
-    { InitBasicEntityWithVtable, 0x30u, 0x8001543Cu },
-    { InitBlbOverlayEntity, 0x9Cu, 0x80031010u },
-    { InitBonusItemEntity, 0x104u, 0x80049828u },
-    { InitCLUTColorLerpEffect, 0x140u, 0x80019F88u },
-    { InitCheckpointFlag, 0x4CCu, 0x8002DEC0u },
-    { InitCircularPlatformEntity, 0x198u, 0x80058310u },
-    { InitClayballProjectile, 0x90u, 0x80056144u },
-    { InitClayballWithSwitchBlock, 0xACu, 0x80058A00u },
-    { InitClimbPoleTackOnEntity, 0xD4u, 0x8006DAE8u },
-    { InitClockPlatformWithTimer, 0x260u, 0x80056958u },
-    { InitCollectibleEntityDirect, 0x60u, 0x8003A668u },
-    { InitCollectibleEntityFromSpawn, 0x74u, 0x8003A584u },
-    { InitColoredOverlayEntity, 0x7Cu, 0x80034894u },
-    { InitCountdownTimerEntity, 0x13Cu, 0x80026DF8u },
-    { InitDebrisParticleEntity, 0x224u, 0x80034EC8u },
-    { InitDecorEntityWithHUDIcon, 0x104u, 0x8002D5C8u },
-    { InitDecorEntityWithScreenOffset, 0x2A4u, 0x8002D100u },
-    { InitDigitDisplayEntity, 0x1CCu, 0x8002724Cu },
-    { InitDirectionalScaledEntity, 0x250u, 0x8004245Cu },
-    { InitEatMonkey, 0x118u, 0x8003FE90u },
-    { InitEndingSequence, 0x3Cu, 0x8007A158u },
-    { InitEntityAnimationState, 0xE0u, 0x8001C980u },
-    { InitEntityDataPointers, 0x10u, 0x80025B7Cu },
-    { InitEntitySprite, 0x148u, 0x8001C720u },
-    { InitEntitySpriteAndPixelBuffer, 0xCCu, 0x8001CCE0u },
-    { InitEntityStruct, 0x118u, 0x8001A0C8u },
-    { InitEntityWithCallbackVtable, 0x40u, 0x80033CD4u },
-    { InitEntityWithSprite, 0x118u, 0x8001C868u },
-    { InitEntityWithTable, 0x44u, 0x8002086Cu },
-    { InitEntityWithTableAndSprite, 0x38u, 0x8007CCFCu },
-    { InitEntity_8c510186, 0x1B8u, 0x80027A00u },
-    { InitEntity_FinnScaledSprite, 0x118u, 0x800706ECu },
-    { InitEntity_FinnSpawnCountdown, 0xA4u, 0x80070578u },
-    { InitEntity_ScaledAnimated1, 0x164u, 0x80051228u },
-    { InitEntity_ScaledSprite1, 0x138u, 0x80050688u },
-    { InitEntity_ScaledSprite2, 0x12Cu, 0x80054C70u },
-    { InitExtraLifeCollectible, 0xB4u, 0x8002E7BCu },
-    { InitFadeOverlayEntity, 0x90u, 0x80027FD8u },
-    { InitFireBall, 0x110u, 0x800418A4u },
-    { InitFireWall, 0x16Cu, 0x800432F8u },
-    { InitFlyingBird, 0x1A8u, 0x80046808u },
-    { InitFullEntityWithAnimation, 0x58u, 0x8001C6C8u },
-    { InitGameState, 0x28Cu, 0x8007CD34u },
-    { InitGenericSpriteEntity, 0x9Cu, 0x800560A8u },
+    { Icon1970_Tick, 0x128u, 0x8002F4B4u },
+    { Icon1970_ctor, 0xB4u, 0x8002F400u },
+    { Icon1970_dtor, 0x64u, 0x800307E8u },
     { InitGeom, 0x80u, 0x8008D504u },
-    { InitGlennYntisBoss, 0x224u, 0x80049A54u },
-    { InitGraphicsSystem, 0x228u, 0x80013268u },
-    { InitGreenBulletsCollectible, 0xD4u, 0x8002D474u },
-    { InitGridDistortionEffect, 0xFCu, 0x8003531Cu },
-    { InitGridLineEntity, 0x160u, 0x80035EBCu },
-    { InitGridSpriteContext, 0x140u, 0x800360B8u },
-    { InitGrowCollectible, 0xACu, 0x8002F1C8u },
-    { InitHUDDigitDisplay, 0x134u, 0x80077FE8u },
-    { InitHUDItemEntity, 0x1A4u, 0x800276BCu },
-    { InitHamsterCollectible, 0xC4u, 0x8002F870u },
-    { InitHamsterShieldEntity, 0x2D4u, 0x80052678u },
-    { InitHeadShooterMonkey, 0x118u, 0x8003E950u },
     { InitHeap, 0x10u, 0x8008E7B8u },
-    { InitHeapConfig, 0x4Cu, 0x800143A4u },
-    { InitHeapFreeList, 0xD4u, 0x80014854u },
-    { InitHomingProjectileEntity, 0x15Cu, 0x80052278u },
-    { InitHoverRobot, 0x1F0u, 0x80040ABCu },
-    { InitIndexedSpriteEntity, 0xD8u, 0x80045678u },
-    { InitInteractiveDecorEntity, 0xF8u, 0x8002FB84u },
-    { InitJoeHeadJoeBallRegular, 0xDCu, 0x80053AFCu },
-    { InitJoeHeadJoeBallSpecial, 0xC8u, 0x800543C0u },
-    { InitJoeHeadJoeBallSpiky, 0x120u, 0x80054060u },
-    { InitJoeHeadJoeBoss, 0x384u, 0x8004C0E0u },
-    { InitJumpMonkey, 0x194u, 0x8003CFD8u },
-    { InitJumpMonkey2, 0xECu, 0x8003D638u },
-    { InitKloggBoss, 0x1D8u, 0x8004D88Cu },
-    { InitLayerRenderContext_Medium, 0x1A0u, 0x8001F150u },
-    { InitLayerRenderContext_Small, 0x1CCu, 0x8001F534u },
-    { InitLayerRenderContext_Standard, 0x1B4u, 0x8001ECC0u },
-    { InitLayerScrollContext, 0x144u, 0x8001F944u },
-    { InitLayersAndTileState, 0x57Cu, 0x80024778u },
-    { InitLevelDataContext, 0x2Cu, 0x8007A1BCu },
-    { InitLevelTitleEntity, 0xD8u, 0x80026B78u },
-    { InitMenuButtonEntity, 0xA4u, 0x80075234u },
-    { InitMenuButtonWithSpriteId, 0x5Cu, 0x80075418u },
-    { InitMenuButtonWithSpritePtr, 0x58u, 0x80075474u },
-    { InitMenuCursorEntity, 0xB4u, 0x80074F98u },
-    { InitMenuEntity, 0x1B0u, 0x80076928u },
-    { InitMenuEntityWithVtable, 0x48u, 0x80019748u },
-    { InitMenuItemEntity, 0x3Cu, 0x800374C4u },
-    { InitMenuLevelSelectButton, 0x128u, 0x80075944u },
-    { InitMenuLogoEntity, 0x7Cu, 0x800767C0u },
-    { InitMenuPasswordButton, 0x90u, 0x8007571Cu },
-    { InitMenuSkullIconButton, 0x12Cu, 0x80075CE8u },
-    { InitMenuSpriteRenderContext, 0xD4u, 0x80019790u },
-    { InitMenuStage1, 0x4C8u, 0x80076BA0u },
-    { InitMenuStage2, 0x15Cu, 0x80077068u },
-    { InitMenuStage3, 0x238u, 0x800771C4u },
-    { InitMenuStage4, 0x480u, 0x800773FCu },
-    { InitMonkeyMageBoss, 0x3E4u, 0x80047FB8u },
     { InitMovieDecoder, 0x80u, 0x80039DDCu },
     { InitMovieStreamingBuffers, 0xFCu, 0x80039CE0u },
     { InitPAD, 0x9Cu, 0x800877A0u },
     { InitPAD2, 0x10u, 0x80087A04u },
-    { InitParticleEntity, 0x148u, 0x80030D0Cu },
-    { InitPasswordDisplayEntity, 0x228u, 0x80075FF4u },
-    { InitPasswordEntity, 0x22Cu, 0x80031E10u },
-    { InitPathDecorEntity, 0x80u, 0x8002C808u },
-    { InitPathDecorEntityWithSprite, 0x78u, 0x8002C888u },
-    { InitPathDecorNoData, 0x6Cu, 0x8002C900u },
-    { InitPathDecorNoDataWithSprite, 0x64u, 0x8002C96Cu },
-    { InitPathFollowEntity, 0x164u, 0x80032DD8u },
-    { InitPathFollowEntityAlt, 0x13Cu, 0x800335A4u },
-    { InitPathFollowingDecorEntity, 0x1E0u, 0x8002C9D0u },
-    { InitPathFollowingEnemy, 0x31Cu, 0x8003C5B8u },
-    { InitPathFollowingHazard, 0x158u, 0x8003F188u },
-    { InitPhartHeadBodyEntity, 0x100u, 0x8006DD98u },
-    { InitPhartHeadCollectible, 0x200u, 0x8002EA3Cu },
-    { InitPhoenixHandCollectible, 0xB4u, 0x8002E8FCu },
-    { InitPhoenixHandProjectile, 0x218u, 0x8004F8DCu },
-    { InitPlayerDeathParticle, 0x9Cu, 0x80036698u },
-    { InitPlayerEntity, 0x1B8u, 0x8001FCF0u },
-    { InitPlayerSparkParticle, 0x308u, 0x80036828u },
-    { InitPlayerSpawnPosition, 0x58u, 0x80024720u },
-    { InitPlayerSpriteAvailability, 0xE8u, 0x80059A70u },
-    { InitPokeMonkey, 0x134u, 0x8003F704u },
-    { InitProjectilePathEntity, 0x94u, 0x8004076Cu },
-    { InitProjectileWithTimer, 0x174u, 0x80050970u },
-    { InitRippleExpandEffect, 0x6Cu, 0x80036C90u },
-    { InitRunnLevelEntity, 0xB0u, 0x80075184u },
     { InitSPUDefaults, 0xD0u, 0x8007BFB8u },
-    { InitScalableTimerEntity, 0x1B4u, 0x80037AE0u },
-    { InitScaledEntityWithSprite, 0x1E4u, 0x8004F520u },
-    { InitScaledPlatformEntity, 0x1F4u, 0x80041BD8u },
-    { InitScaledSpriteEntity, 0x1C4u, 0x80073338u },
-    { InitScrollingLayerEntity, 0x90u, 0x80034A54u },
-    { InitShrapnel, 0xF0u, 0x80034BB8u },
-    { InitShrineyGuardBoss, 0x388u, 0x8004AF64u },
-    { InitShrinkCollectible, 0xACu, 0x8002EF90u },
-    { InitSnoBloEnemy, 0x1B4u, 0x8003E0FCu },
-    { InitSpriteContext, 0x1ACu, 0x8007BC3Cu },
-    { InitSpriteContextDefaults, 0x90u, 0x80015614u },
-    { InitSpriteContextWrapper, 0x2Cu, 0x8007BBECu },
-    { InitSpriteObject, 0x44u, 0x8001889Cu },
-    { InitSuperWillieCollectible, 0xA8u, 0x8002F73Cu },
-    { InitSuperWillieProjectile, 0xE4u, 0x80053268u },
-    { InitSwirlyQCollectible, 0xB4u, 0x8002F5DCu },
-    { InitSwitchActivatedState, 0xFCu, 0x80043654u },
-    { InitSwitchMovingState, 0x5Cu, 0x80043750u },
-    { InitTeleporterActivatingState, 0xACu, 0x80044ED0u },
-    { InitTextBoxEntity, 0x18Cu, 0x80041498u },
-    { InitTileLayerPrimitives, 0x404u, 0x80017D0Cu },
-    { InitTilemapLayer16x16, 0x4FCu, 0x80017540u },
-    { InitTilemapLayerRendering, 0x454u, 0x8001601Cu },
-    { InitTimerDisplayEntity, 0x1A8u, 0x80027CF4u },
-    { InitTriggerZoneEntity, 0x390u, 0x800441ACu },
-    { InitUniverseEnemaCollectible, 0xDCu, 0x8002EDC4u },
-    { InitUniverseEnemaShockEntity, 0x1E4u, 0x8003802Cu },
-    { InitVRAMSlotArray, 0xB4u, 0x800149E8u },
-    { InitVRAMSlotEntity, 0xA4u, 0x800318E0u },
-    { InitVRAMSlotTable, 0x1F4u, 0x80013B1Cu },
-    { InitYellowBirdCollectible, 0xA4u, 0x8002DA24u },
-    { InitializeAndLoadLevel, 0x6D0u, 0x8007D1D0u },
-    { InitializePlayerState, 0x8Cu, 0x800261D4u },
     { InterpolateTimedPathPosition, 0x438u, 0x80055C70u },
     { InterruptCallback, 0x30u, 0x80087E48u },
     { Intpl, 0x24u, 0x8008D668u },
-    { InvokeEntityRenderCallback, 0x84u, 0x80020744u },
     { IsEndPrim, 0x1Cu, 0x800897F4u },
-    { IsEntityOffScreen, 0x484u, 0x8001B92Cu },
-    { IsEntityOffScreenLeft, 0x1DCu, 0x8001BDB0u },
-    { IsEntityOffScreenRight, 0x1ECu, 0x8001BF8Cu },
-    { IsEntityOffScreenY, 0x1ECu, 0x8001C178u },
-    { IsEntityOffScreen_EntityLoop, 0x80u, 0x8002453Cu },
-    { IsEntityOutsideSpawnBounds, 0xD4u, 0x800346F4u },
-    { IsNonzeroAndBelow60, 0x18u, 0x8006EC28u },
-    { IsNormalPlatformLevel, 0xA8u, 0x8008200Cu },
-    { IsTileTypeSolidOrHazard, 0x50u, 0x800700D8u },
     { IsVSync, 0x40u, 0x800879C4u },
-    { JoeHeadJoeApplyGravity, 0x4Cu, 0x800549A4u },
-    { JoeHeadJoeApplyGravitySlow, 0x30u, 0x80054C40u },
-    { JoeHeadJoeApplyPhysicsWithBounce, 0x1B0u, 0x80054F90u },
-    { JoeHeadJoeAttackEventHandler, 0x34Cu, 0x8004CA44u },
-    { JoeHeadJoeBallFallCallback, 0x110u, 0x80053158u },
-    { JoeHeadJoeBallRegularInitState, 0xA4u, 0x80053D70u },
-    { JoeHeadJoeBallStartRolling, 0xC8u, 0x80053E14u },
-    { JoeHeadJoeBallStopSound, 0x38u, 0x80053EDCu },
-    { JoeHeadJoeBossDestructor, 0x78u, 0x8004C464u },
-    { JoeHeadJoeBounceEventHandler, 0x5Cu, 0x8004CD90u },
-    { JoeHeadJoeCheckPlayerInAttackRange, 0x1E8u, 0x8004CF50u },
-    { JoeHeadJoeClearChildFlag, 0xA8u, 0x800546B0u },
-    { JoeHeadJoeClearVoice, 0x10u, 0x8004D264u },
-    { JoeHeadJoeClearVoiceAlt, 0x10u, 0x8004D61Cu },
-    { JoeHeadJoeDeathAnimState, 0xD0u, 0x8004D790u },
-    { JoeHeadJoeDeathEventHandler, 0x88u, 0x8004CDECu },
-    { JoeHeadJoeDestroyCallback, 0x78u, 0x80054180u },
-    { JoeHeadJoeEventHandler, 0x2Cu, 0x80053D44u },
-    { JoeHeadJoeEventHandler2, 0x2Cu, 0x800544C4u },
-    { JoeHeadJoeEventWithStateTransition, 0x60u, 0x800544F0u },
-    { JoeHeadJoeMoveAndCheckAttack, 0x234u, 0x8004D3E8u },
-    { JoeHeadJoeSelectAttackPattern, 0xDCu, 0x8004CE74u },
-    { JoeHeadJoeSetIdleState, 0x12Cu, 0x8004D138u },
-    { JoeHeadJoeState_Attack1, 0xB4u, 0x8004D628u },
-    { JoeHeadJoeState_Attack2, 0xB4u, 0x8004D6DCu },
-    { JoeHeadJoeState_CollisionTick, 0xB0u, 0x80054550u },
-    { JoeHeadJoeState_EnterCollisionState, 0xA4u, 0x80053F14u },
-    { JoeHeadJoeState_HideAndNotifyGameState, 0xA8u, 0x80053FB8u },
-    { JoeHeadJoeState_Hit, 0xBCu, 0x8004D32Cu },
-    { JoeHeadJoeState_IdleAfterCollision, 0xB0u, 0x80054600u },
-    { JoeHeadJoeState_Turn, 0xBCu, 0x8004D270u },
-    { JoeHeadJoeTickWithCollision, 0x3Cu, 0x80054488u },
-    { JoeHeadJoeTickWithOffscreenCheck, 0x180u, 0x80054824u },
-    { JoeHeadJoeTickWithPlayerMessage, 0x198u, 0x80054AA8u },
-    { JoeHeadJoeTickWithSoundPanning, 0x190u, 0x800541F8u },
-    { JoeHeadJoeUpdatePosition, 0x38u, 0x80054388u },
-    { JoeHeadJoeUpdateWithCollisionCheck, 0x508u, 0x8004C4DCu },
     { JoeHeadJoe_Beaten, 0x2Cu, 0x8004D860u },
-    { JoeHeadJoe_CheckAttackAndUpdate, 0x60u, 0x8004C9E4u },
-    { JumpMonkeyIdleTick, 0x50u, 0x8003D29Cu },
-    { JumpMonkeyState_Idle, 0xB0u, 0x8003D3FCu },
-    { JumpMonkeyState_IdleLook, 0xB8u, 0x8003D4ACu },
-    { JumpMonkeyState_Jump, 0xD4u, 0x8003D564u },
-    { JumpMonkeyTick, 0x130u, 0x8003D16Cu },
+    { JoeHeadJoe_Dying, 0xD0u, 0x8004D790u },
+    { JoeHeadJoe_Hit, 0xBCu, 0x8004D32Cu },
+    { JoeHeadJoe_Idle, 0x12Cu, 0x8004D138u },
+    { JoeHeadJoe_IdleTick, 0x60u, 0x8004C9E4u },
+    { JoeHeadJoe_IdleVoiceOver, 0x10u, 0x8004D264u },
+    { JoeHeadJoe_OnDyingEvent, 0x88u, 0x8004CDECu },
+    { JoeHeadJoe_OnEndEvent, 0x5Cu, 0x8004CD90u },
+    { JoeHeadJoe_OnEvent, 0x34Cu, 0x8004CA44u },
+    { JoeHeadJoe_PickAttack, 0xDCu, 0x8004CE74u },
+    { JoeHeadJoe_RollBall, 0xB4u, 0x8004D628u },
+    { JoeHeadJoe_ThrowBall, 0xB4u, 0x8004D6DCu },
+    { JoeHeadJoe_Tick, 0x508u, 0x8004C4DCu },
+    { JoeHeadJoe_Turn, 0xBCu, 0x8004D270u },
+    { JoeHeadJoe_TurnToPlayer, 0x1E8u, 0x8004CF50u },
+    { JoeHeadJoe_Walk, 0x234u, 0x8004D3E8u },
+    { JoeHeadJoe_WalkVoiceOver, 0x10u, 0x8004D61Cu },
+    { JoeHeadJoe_ctor, 0x384u, 0x8004C0E0u },
+    { JoeHeadJoe_dtor, 0x78u, 0x8004C464u },
+    { JumpMonkey_Idle, 0xB0u, 0x8003D3FCu },
+    { JumpMonkey_Jump, 0xD4u, 0x8003D564u },
+    { JumpMonkey_JumpTick, 0x130u, 0x8003D16Cu },
+    { JumpMonkey_Look, 0xB8u, 0x8003D4ACu },
     { JumpMonkey_OnLookEvent, 0x110u, 0x8003D2ECu },
-    { KloggDeathEventHandler, 0x428u, 0x8004E148u },
-    { KloggDefeatState, 0xE8u, 0x8004EB94u },
-    { KloggDestroyCallback, 0x78u, 0x8004DA64u },
-    { KloggEventHandler, 0x2FCu, 0x8004DDF0u },
-    { KloggMoveToTargetPosition, 0x110u, 0x8004E570u },
-    { KloggSetMoveState, 0xD4u, 0x8004E920u },
-    { KloggSpawnProjectilesCallback, 0x2A0u, 0x8004E680u },
-    { KloggState_Hit, 0xCCu, 0x8004EAC8u },
-    { KloggState_Idle, 0xD4u, 0x8004E9F4u },
-    { KloggUpdateWithSound, 0x4Cu, 0x8004DD30u },
-    { KloggUpdateWithTimer, 0x74u, 0x8004DD7Cu },
+    { JumpMonkey_WaitTick, 0x50u, 0x8003D29Cu },
+    { JumpMonkey_ctor, 0x194u, 0x8003CFD8u },
+    { JumpMonkey_dtor, 0x64u, 0x800412F8u },
     { Klogg_Beaten, 0x20u, 0x8004EC7Cu },
+    { Klogg_Burst, 0x254u, 0x8004DADCu },
+    { Klogg_Dying, 0xE8u, 0x8004EB94u },
+    { Klogg_Hit, 0xCCu, 0x8004EAC8u },
+    { Klogg_Idle, 0xD4u, 0x8004E9F4u },
+    { Klogg_IdleTick, 0x74u, 0x8004DD7Cu },
+    { Klogg_Move, 0xD4u, 0x8004E920u },
+    { Klogg_MoveToTarget, 0x110u, 0x8004E570u },
+    { Klogg_OnDyingEvent, 0x428u, 0x8004E148u },
+    { Klogg_OnEndEvent, 0x5Cu, 0x8004E0ECu },
+    { Klogg_OnEvent, 0x2FCu, 0x8004DDF0u },
+    { Klogg_Throw, 0x2A0u, 0x8004E680u },
+    { Klogg_Tick, 0x4Cu, 0x8004DD30u },
+    { Klogg_ctor, 0x1D8u, 0x8004D88Cu },
+    { Klogg_dtor, 0x78u, 0x8004DA64u },
     { LIBPRESS_OBJ_19C, 0x2Cu, 0x8008DBF8u },
     { LIBPRESS_OBJ_1C8, 0x20u, 0x8008DC24u },
     { LIBPRESS_OBJ_234, 0x10u, 0x8008DC90u },
@@ -4199,31 +3822,111 @@ PortAddrMapEntry g_port_addrmap[] = {
     { LIBPRESS_OBJ_3B4, 0x10u, 0x8008DE10u },
     { LIBPRESS_OBJ_570, 0x10u, 0x8008DFCCu },
     { LIBPRESS_OBJ_608, 0x10u, 0x8008E064u },
-    { LayerSprite_RemoveWhenDone, 0xA8u, 0x80034B10u },
+    { LayerSprite_Flush, 0xA8u, 0x80034B10u },
+    { LayerSprite_OnEvent, 0x2Cu, 0x80034AE4u },
+    { LayerSprite_ctor, 0x90u, 0x80034A54u },
+    { LayerSprite_dtor, 0x64u, 0x800387DCu },
     { LayoutButton_Confirm, 0x10u, 0x80075F24u },
-    { LayoutButton_Destroy, 0x64u, 0x80079E58u },
-    { LeftBody_Destroy, 0x64u, 0x8006EB3Cu },
+    { LayoutButton_Deselect, 0x64u, 0x80075EC0u },
+    { LayoutButton_Left, 0x60u, 0x80075F94u },
+    { LayoutButton_Right, 0x68u, 0x80075F2Cu },
+    { LayoutButton_Select, 0xACu, 0x80075E14u },
+    { LayoutButton_ctor, 0x12Cu, 0x80075CE8u },
+    { LayoutButton_dtor, 0x64u, 0x80079E58u },
+    { LeftBody_ctor, 0x100u, 0x8006DD98u },
+    { LeftBody_dtor, 0x64u, 0x8006EB3Cu },
+    { LevelData_Advance, 0xA8u, 0x8007A294u },
+    { LevelData_BackColour, 0x10u, 0x8007B4B8u },
+    { LevelData_BonusTarget, 0x14u, 0x8007B4A4u },
+    { LevelData_Clear, 0x30u, 0x8007A1E8u },
+    { LevelData_ClearLevel, 0x1Cu, 0x8007A218u },
+    { LevelData_ClearStage, 0x60u, 0x8007A234u },
+    { LevelData_CopyTile, 0xD0u, 0x8007B588u },
+    { LevelData_Demo, 0x1Cu, 0x8007BAC8u },
+    { LevelData_DemoSize, 0x1Cu, 0x8007BAE4u },
+    { LevelData_FindSprite, 0xE8u, 0x8007B968u },
+    { LevelData_Flags, 0x14u, 0x8007B47Cu },
+    { LevelData_HasTileKinds, 0x10u, 0x8007B74Cu },
+    { LevelData_Id, 0x4Cu, 0x8007AA90u },
+    { LevelData_Init, 0x2Cu, 0x8007A1BCu },
+    { LevelData_IsExtra, 0x54u, 0x8007AFA4u },
+    { LevelData_Layer, 0x24u, 0x8007B700u },
+    { LevelData_LayerColours, 0x28u, 0x8007B724u },
+    { LevelData_LayerCount, 0x14u, 0x8007B6C8u },
+    { LevelData_Level, 0x44u, 0x8007AA4Cu },
+    { LevelData_LevelCount, 0x14u, 0x8007A9B0u },
+    { LevelData_LevelHasPassword, 0x24u, 0x8007AA28u },
+    { LevelData_LevelId, 0x20u, 0x8007A9E8u },
+    { LevelData_LevelName, 0x20u, 0x8007AA08u },
+    { LevelData_LevelNumber, 0x24u, 0x8007A9C4u },
+    { LevelData_LevelSize, 0x60u, 0x8007A5CCu },
+    { LevelData_LoadByIndex, 0x8Cu, 0x8007A880u },
+    { LevelData_LoadByNumber, 0xA4u, 0x8007A90Cu },
     { LevelData_LoadLevel, 0x254u, 0x8007A62Cu },
+    { LevelData_LoadStage, 0x37Cu, 0x8007B074u },
+    { LevelData_MapSize, 0x24u, 0x8007B434u },
+    { LevelData_MaxSeconds, 0x44u, 0x8007AB88u },
+    { LevelData_MinSeconds, 0x44u, 0x8007AB44u },
+    { LevelData_Movie, 0x4Cu, 0x8007AD30u },
     { LevelData_MovieCount, 0x14u, 0x8007ACDCu },
     { LevelData_MovieId, 0x20u, 0x8007ACF0u },
+    { LevelData_MoviePath, 0x4Cu, 0x8007ADC8u },
+    { LevelData_MovieReserved, 0x44u, 0x8007AE14u },
+    { LevelData_MovieSectors, 0x44u, 0x8007AE58u },
+    { LevelData_MovieShort, 0x4Cu, 0x8007AD7Cu },
+    { LevelData_MovieShortName, 0x20u, 0x8007AD10u },
+    { LevelData_MovingTile, 0x58u, 0x8007B658u },
+    { LevelData_MovingTileCount, 0x14u, 0x8007B574u },
+    { LevelData_Name, 0x68u, 0x8007AADCu },
+    { LevelData_NextKind, 0x38u, 0x8007A594u },
+    { LevelData_ObjectCount, 0x14u, 0x8007B7A8u },
+    { LevelData_Objects, 0x10u, 0x8007B7BCu },
+    { LevelData_Palette, 0x38u, 0x8007B4F8u },
+    { LevelData_PaletteAnims, 0x10u, 0x8007B530u },
+    { LevelData_PaletteCount, 0x28u, 0x8007B4D0u },
+    { LevelData_PathCount, 0x14u, 0x8007B910u },
+    { LevelData_Paths, 0x10u, 0x8007B924u },
+    { LevelData_SecondColour, 0x10u, 0x8007B4C4u },
     { LevelData_Secrets, 0x14u, 0x8007B490u },
+    { LevelData_Sector, 0x88u, 0x8007ABCCu },
+    { LevelData_Sectors, 0x88u, 0x8007AC54u },
+    { LevelData_SeekKind, 0x70u, 0x8007A33Cu },
+    { LevelData_SeekLast, 0x1Cu, 0x8007A578u },
+    { LevelData_SeekLevel, 0x114u, 0x8007A3ACu },
     { LevelData_SeekMovie, 0xB8u, 0x8007A4C0u },
+    { LevelData_SoundPalette, 0x28u, 0x8007BAA0u },
+    { LevelData_Sounds, 0x28u, 0x8007BA78u },
+    { LevelData_SoundsSize, 0x28u, 0x8007BA50u },
+    { LevelData_SpriteCount, 0x38u, 0x8007B930u },
+    { LevelData_Stage, 0x10u, 0x8007B3F0u },
+    { LevelData_StageSize, 0x7Cu, 0x8007AFF8u },
+    { LevelData_Start, 0x24u, 0x8007B458u },
+    { LevelData_StepId, 0x108u, 0x8007AE9Cu },
+    { LevelData_StillTileCount, 0x18u, 0x8007B55Cu },
+    { LevelData_SwitchMapAt, 0x7Cu, 0x8007B894u },
+    { LevelData_SwitchMapCount, 0x24u, 0x8007B7E8u },
+    { LevelData_SwitchMapTiles, 0x44u, 0x8007B850u },
+    { LevelData_SwitchMapWidth, 0x44u, 0x8007B80Cu },
+    { LevelData_TexturePages, 0x38u, 0x8007B3FCu },
+    { LevelData_TileCount, 0x20u, 0x8007B53Cu },
+    { LevelData_TileFlags, 0x10u, 0x8007B6BCu },
+    { LevelData_TileKinds, 0x10u, 0x8007B79Cu },
+    { LevelData_TileKindsAt, 0x20u, 0x8007B758u },
+    { LevelData_TileKindsSize, 0x24u, 0x8007B778u },
+    { LevelData_TilePalettes, 0x10u, 0x8007B6B0u },
+    { LevelData_Tilemap, 0x24u, 0x8007B6DCu },
+    { LevelData_ZoneCount, 0x14u, 0x8007B7C8u },
+    { LevelData_Zones, 0x10u, 0x8007B7DCu },
+    { LevelData_ctor_Default, 0x10u, 0x8007A150u },
+    { LevelData_ctor_Header_void, 0x3Cu, 0x8007A158u },
+    { LevelData_dtor, 0x28u, 0x8007A194u },
     { LightColor, 0x28u, 0x8008D5DCu },
     { LineSegmentIntersectsRect, 0x1F0u, 0x8003A394u },
-    { LoadAssetContainer, 0x37Cu, 0x8007B074u },
-    { LoadBGColorFromTileHeader, 0x58u, 0x80024678u },
     { LoadClut, 0x68u, 0x80088A6Cu },
     { LoadClut2, 0x68u, 0x80088AD4u },
     { LoadGameAssetLocations, 0x1BCu, 0x800389DCu },
     { LoadImage, 0x64u, 0x8008A55Cu },
-    { LoadLevelByWorldId, 0xA4u, 0x8007A90Cu },
-    { LoadLevelByWorldIndex, 0x8Cu, 0x8007A880u },
-    { LoadLevelSpriteAssets, 0x60u, 0x80081BACu },
-    { LoadSecondaryColorFromTileHeader, 0x50u, 0x800246D0u },
-    { LoadSpriteFramesToVRAM, 0x400u, 0x80018DDCu },
-    { LoadSpriteHashArrayToVRAM, 0x5Cu, 0x800191DCu },
     { LoadTPage, 0xA8u, 0x80088980u },
-    { LoadTileDataToVRAM, 0x388u, 0x80025240u },
     { LookupSpriteById, 0xB0u, 0x8007BB10u },
     { Lzc, 0x18u, 0x8008D7D0u },
     { MDECResetWithCallback, 0x2Cu, 0x8008DA30u },
@@ -4233,106 +3936,80 @@ PortAddrMapEntry g_port_addrmap[] = {
     { MDEC_out_sync, 0x88u, 0x8008DFDCu },
     { MDEC_reset, 0xDCu, 0x8008DD24u },
     { MDEC_status, 0x18u, 0x8008E074u },
-    { MainNoopCallback_8008283C, 0x10u, 0x8008283Cu },
-    { MainNoopCallback_80082844, 0x10u, 0x80082844u },
     { MargePrim, 0x30u, 0x80089BE0u },
-    { MarkLevelCompleteAndClearCollectibles, 0x4Cu, 0x80026260u },
-    { MenuActivateButton, 0x94u, 0x8007560Cu },
-    { MenuActivateButtonWithReset, 0xACu, 0x800757ACu },
-    { MenuActivateLevelSelectButton, 0xACu, 0x80075A6Cu },
-    { MenuActivateSkullIconButton, 0xACu, 0x80075E14u },
-    { MenuButtonCallback, 0x2Cu, 0x800752D8u },
-    { MenuButton_Destroy, 0x64u, 0x80079FB0u },
-    { MenuDeactivateButton, 0x4Cu, 0x800756A0u },
-    { MenuDeactivateLevelSelectButton, 0x64u, 0x80075B18u },
-    { MenuDeactivateSkullIconButton, 0x64u, 0x80075EC0u },
-    { MenuEntityCallback, 0x2Cu, 0x800750A0u },
-    { MenuEntityDestroyCallback, 0xB8u, 0x80019864u },
-    { MenuInputHandler, 0x4F8u, 0x80077AF0u },
-    { MenuLogoAnimEventHandler, 0xECu, 0x8007683Cu },
-    { MenuSetEntityIdle, 0x44u, 0x80075390u },
-    { MenuSetEntityIdle2, 0x44u, 0x800753D4u },
-    { MenuTickCallback, 0x160u, 0x80077940u },
-    { Menu_CycleOptionAndPlaySound, 0x68u, 0x80075F2Cu },
-    { Menu_DecrementAndPlaySound, 0xB0u, 0x80075C38u },
-    { Menu_DecrementCounter, 0x60u, 0x80075F94u },
-    { Menu_IncrementSelection, 0xB4u, 0x80075B84u },
-    { Menu_PlayConfirmSound, 0x30u, 0x800756ECu },
-    { Menu_PlayConfirmSoundIfEnabled, 0x3Cu, 0x80075908u },
-    { Menu_PlaySelectSoundIfEnabled, 0x4Cu, 0x800758BCu },
+    { MenuButton_AttachCursor, 0x140u, 0x800754CCu },
+    { MenuButton_Cancel, 0x30u, 0x800756ECu },
+    { MenuButton_Confirm, 0x10u, 0x80079FA8u },
+    { MenuButton_Cursor, 0x10u, 0x80079F84u },
+    { MenuButton_Deselect, 0x4Cu, 0x800756A0u },
+    { MenuButton_Left, 0x10u, 0x80079F98u },
+    { MenuButton_Press, 0x10u, 0x80079F90u },
+    { MenuButton_Right, 0x10u, 0x80079FA0u },
+    { MenuButton_Select, 0x94u, 0x8007560Cu },
+    { MenuButton_ctor_u32_s16_s16, 0x5Cu, 0x80075418u },
+    { MenuButton_ctor_u32s_s16_s16, 0x58u, 0x80075474u },
+    { MenuButton_dtor, 0x64u, 0x80079FB0u },
+    { MenuLogo_OnEvent, 0xECu, 0x8007683Cu },
+    { MenuLogo_ctor, 0x7Cu, 0x800767C0u },
+    { MenuLogo_dtor, 0x64u, 0x80079D88u },
+    { MidGrid_Draw, 0x214u, 0x80017AF8u },
+    { MidGrid_ctor, 0x4FCu, 0x80017540u },
+    { MidGrid_dtor, 0xBCu, 0x80017A3Cu },
     { MidLayer_Grid, 0x10u, 0x80020154u },
+    { MidLayer_Scroll, 0x1CCu, 0x8001F368u },
     { MidLayer_SetFromBottom, 0x10u, 0x80020124u },
     { MidLayer_SetFromRight, 0x10u, 0x8002012Cu },
     { MidLayer_SetScrollX, 0x10u, 0x8002014Cu },
     { MidLayer_SetScrollY, 0x10u, 0x80020144u },
     { MidLayer_SetSpeedX, 0x10u, 0x8002013Cu },
     { MidLayer_SetSpeedY, 0x10u, 0x80020134u },
-    { MonkeyMageAuxDestroyCallback, 0x64u, 0x8004EEF8u },
-    { MonkeyMageBossPartDestroyCallback, 0x64u, 0x8004EF5Cu },
-    { MonkeyMageDestroyCallback, 0x130u, 0x8004EC9Cu },
-    { MonkeyMageEventHandler, 0x4C8u, 0x8004858Cu },
-    { MonkeyMageEventHandlerWithComplete, 0x5Cu, 0x80048A54u },
-    { MonkeyMageForceFieldDestroyCallback, 0x64u, 0x8004EE94u },
-    { MonkeyMageHUDDestroyCallback, 0x64u, 0x8004EFC0u },
-    { MonkeyMageIdleEventHandler, 0x98u, 0x80048AB0u },
-    { MonkeyMageLightningEventHandler, 0xA4u, 0x80047768u },
-    { MonkeyMageLightningEventHandlerWithComplete, 0xD0u, 0x8004780Cu },
-    { MonkeyMageLightningEventHandlerWithCounter, 0xF4u, 0x800478DCu },
-    { MonkeyMageLightningLightTickCallback, 0x220u, 0x80047548u },
-    { MonkeyMageLightningState_Attack, 0xB0u, 0x80047A80u },
-    { MonkeyMageLightningState_AttackResume, 0x160u, 0x80047D84u },
-    { MonkeyMageLightningState_AttackWait, 0xC4u, 0x80047B30u },
-    { MonkeyMageLightningState_Hit, 0xD4u, 0x80047EE4u },
-    { MonkeyMageLightningState_Idle, 0xB0u, 0x800479D0u },
-    { MonkeyMageLightningState_Light, 0x190u, 0x80047BF4u },
-    { MonkeyMagePartDestroyCallback, 0x64u, 0x8004EDCCu },
-    { MonkeyMagePlatformDestroyCallback, 0x64u, 0x8004EE30u },
-    { MonkeyMageSimpleDestroyCallback, 0x34u, 0x8004F034u },
-    { MonkeyMageState_Attack, 0x114u, 0x80048E2Cu },
-    { MonkeyMageState_DeathEnd, 0x94u, 0x800496C8u },
-    { MonkeyMageState_DeathWait, 0x160u, 0x80049278u },
-    { MonkeyMageState_Die, 0x20Cu, 0x8004906Cu },
-    { MonkeyMageState_FallBack, 0x178u, 0x800493D8u },
-    { MonkeyMageState_FallFront, 0x178u, 0x80049550u },
-    { MonkeyMageState_Hit, 0x12Cu, 0x80048F40u },
-    { MonkeyMageState_HitRecover, 0x94u, 0x80048D98u },
-    { MonkeyMageState_Idle, 0x1A0u, 0x80048BC0u },
-    { MonkeyMageTickCallback, 0x19Cu, 0x8004839Cu },
+    { MidLayer_ctor, 0x1A0u, 0x8001F150u },
+    { MidLayer_dtor, 0x78u, 0x8001F2F0u },
+    { MonkeyMage_Attack, 0x114u, 0x80048E2Cu },
+    { MonkeyMage_Beaten, 0x94u, 0x800496C8u },
+    { MonkeyMage_Dying, 0x20Cu, 0x8004906Cu },
+    { MonkeyMage_FallBack, 0x178u, 0x800493D8u },
+    { MonkeyMage_FallFront, 0x178u, 0x80049550u },
+    { MonkeyMage_Follow, 0x78u, 0x80048B48u },
+    { MonkeyMage_Gone, 0x160u, 0x80049278u },
+    { MonkeyMage_Hit, 0x12Cu, 0x80048F40u },
+    { MonkeyMage_Idle, 0x1A0u, 0x80048BC0u },
+    { MonkeyMage_OnEndEvent, 0x5Cu, 0x80048A54u },
+    { MonkeyMage_OnEvent, 0x4C8u, 0x8004858Cu },
+    { MonkeyMage_OnIdleEvent, 0x98u, 0x80048AB0u },
+    { MonkeyMage_Recover, 0x94u, 0x80048D98u },
+    { MonkeyMage_StopVoice, 0x38u, 0x80048D60u },
     { MonkeyMage_TakeSkull, 0xCCu, 0x8004975Cu },
-    { MoveEntityForward5px, 0x30u, 0x80050940u },
+    { MonkeyMage_Tick, 0x19Cu, 0x8004839Cu },
+    { MonkeyMage_TimerTick, 0x54u, 0x80048538u },
+    { MonkeyMage_ctor, 0x3E4u, 0x80047FB8u },
+    { MonkeyMage_dtor, 0x130u, 0x8004EC9Cu },
     { MoveImage, 0xA8u, 0x8008A624u },
     { MovieFrameDecodeCallback, 0x140u, 0x80039E5Cu },
-    { MultiPartEntityMessageHandler, 0x6Cu, 0x80032800u },
-    { MultiPartEntityRenderTick, 0x128u, 0x80032454u },
-    { MultiPartEntityTick, 0x2D8u, 0x80032124u },
     { NextPrim, 0x1Cu, 0x800897D8u },
-    { NopStub_800207d4, 0x10u, 0x800207D4u },
-    { NopStub_800207dc, 0x10u, 0x800207DCu },
-    { NopStub_80038968, 0x10u, 0x80038968u },
-    { NopStub_80038970, 0x10u, 0x80038970u },
-    { NopStub_80041424, 0x10u, 0x80041424u },
-    { NopStub_8004142c, 0x10u, 0x8004142Cu },
-    { NopStub_80045e70, 0x10u, 0x80045E70u },
-    { NopStub_80045e78, 0x10u, 0x80045E78u },
-    { NopStub_80046ce4, 0x10u, 0x80046CE4u },
-    { NopStub_80046cec, 0x10u, 0x80046CECu },
-    { NopStub_8005571c, 0x10u, 0x8005571Cu },
-    { NopStub_80055724, 0x10u, 0x80055724u },
-    { NopStub_800732c4, 0x10u, 0x800732C4u },
-    { NopStub_800732cc, 0x10u, 0x800732CCu },
-    { NopStub_8007408c, 0x10u, 0x8007408Cu },
-    { NopStub_80074094, 0x10u, 0x80074094u },
-    { NopStub_80074f24, 0x10u, 0x80074F24u },
-    { NopStub_80074f2c, 0x10u, 0x80074F2Cu },
     { OpenEvent, 0x10u, 0x8008E990u },
-    { OptionMonkey_Destroy, 0x64u, 0x8007A078u },
-    { OptionsMenuDestroyCallback, 0xC8u, 0x80076AD8u },
+    { OptionMonkey_Idle, 0xB8u, 0x800750CCu },
+    { OptionMonkey_OnEvent, 0x2Cu, 0x800750A0u },
+    { OptionMonkey_Screech, 0xB0u, 0x80075184u },
+    { OptionMonkey_Tick, 0x54u, 0x8007504Cu },
+    { OptionMonkey_ctor, 0xB4u, 0x80074F98u },
+    { OptionMonkey_dtor, 0x64u, 0x8007A078u },
+    { OptionsMenu_ApplyAudio, 0x50u, 0x8007787Cu },
     { OptionsMenu_ApplyControls, 0x54u, 0x800778ECu },
+    { OptionsMenu_Controls, 0x238u, 0x800771C4u },
+    { OptionsMenu_Countdown, 0x50u, 0x80077AA0u },
+    { OptionsMenu_GetInput, 0x10u, 0x80079D74u },
+    { OptionsMenu_Input, 0x4F8u, 0x80077AF0u },
+    { OptionsMenu_Password, 0x15Cu, 0x80077068u },
     { OptionsMenu_SaveControls, 0x20u, 0x800778CCu },
-    { OscillateScaleAndRotationTick, 0xA0u, 0x80037C94u },
+    { OptionsMenu_SetInput, 0x10u, 0x80079D80u },
+    { OptionsMenu_Sound, 0x480u, 0x800773FCu },
+    { OptionsMenu_Tick, 0x160u, 0x80077940u },
+    { OptionsMenu_Title, 0x4C8u, 0x80076BA0u },
+    { OptionsMenu_ctor, 0x1B0u, 0x80076928u },
+    { OptionsMenu_dtor, 0xC8u, 0x80076AD8u },
     { OuterProduct0, 0x58u, 0x8008D778u },
     { OuterProduct12, 0x58u, 0x8008D720u },
-    { OverlayEntityCallback, 0x2Cu, 0x80034AE4u },
     { PAD_dr, 0x10u, 0x800876C4u },
     { PAD_init, 0x9Cu, 0x80087704u },
     { PAD_init2, 0x10u, 0x80087A34u },
@@ -4343,345 +4020,477 @@ PortAddrMapEntry g_port_addrmap[] = {
     { PadInit, 0x50u, 0x8008762Cu },
     { PadRead, 0x28u, 0x8008767Cu },
     { PadStop, 0x20u, 0x800876A4u },
-    { Pad_Init, 0x40u, 0x80025994u },
+    { Pad_Play, 0x44u, 0x80025BC0u },
+    { Pad_Record, 0x34u, 0x80025B8Cu },
+    { Pad_SetRecording, 0x10u, 0x80025B7Cu },
+    { Pad_Update, 0x1A8u, 0x800259D4u },
+    { Pad_ctor, 0x40u, 0x80025994u },
+    { PageButton_Cancel, 0x3Cu, 0x80075908u },
+    { PageButton_Confirm, 0x4Cu, 0x800758BCu },
     { PageButton_Deselect, 0x64u, 0x80075858u },
-    { PageButton_Destroy, 0x64u, 0x80079F20u },
-    { ParticleMovementAndFadeTick, 0x160u, 0x80036B30u },
-    { PassThroughFunction, 0x10u, 0x8007A150u },
-    { PasswordBackspaceHandler, 0x120u, 0x8007650Cu },
-    { PasswordDigitInputHandler, 0x194u, 0x8007662Cu },
-    { PasswordDigitSelectActive, 0xE4u, 0x8007621Cu },
-    { PasswordDigitSelectInactive, 0x78u, 0x80076300u },
-    { PasswordDisplay_Destroy, 0x64u, 0x80079DF4u },
-    { PasswordSubmitEventHandler, 0x194u, 0x80076378u },
+    { PageButton_Select, 0xACu, 0x800757ACu },
+    { PageButton_ctor, 0x90u, 0x8007571Cu },
+    { PageButton_dtor, 0x64u, 0x80079F20u },
+    { Particle_OnEvent, 0x30u, 0x80030FE0u },
+    { Particle_Tick, 0x18Cu, 0x80030E54u },
+    { Particle_ctor, 0x148u, 0x80030D0Cu },
+    { Particle_dtor, 0x64u, 0x80038904u },
+    { PasswordDisplay_Cancel, 0x10u, 0x80079DECu },
+    { PasswordDisplay_Confirm, 0x194u, 0x80076378u },
+    { PasswordDisplay_Deselect, 0x78u, 0x80076300u },
+    { PasswordDisplay_Left, 0x120u, 0x8007650Cu },
+    { PasswordDisplay_Press, 0x194u, 0x8007662Cu },
+    { PasswordDisplay_Select, 0xE4u, 0x8007621Cu },
+    { PasswordDisplay_ctor, 0x228u, 0x80075FF4u },
+    { PasswordDisplay_dtor, 0x64u, 0x80079DF4u },
+    { PasswordSign_Flush, 0x128u, 0x80032454u },
+    { PasswordSign_Place, 0x58u, 0x800323FCu },
+    { PasswordSign_Tick, 0x2D8u, 0x80032124u },
+    { PasswordSign_ctor, 0x22Cu, 0x80031E10u },
+    { PasswordSign_dtor, 0xE8u, 0x8003203Cu },
     { PathEnemy_Fly, 0x78u, 0x8003CEA8u },
+    { PathEnemy_Follow, 0x12Cu, 0x8003CC60u },
+    { PathEnemy_OnRecoverEvent, 0x2Cu, 0x8003CC34u },
     { PathEnemy_Recover, 0x11Cu, 0x8003CD8Cu },
     { PathEnemy_StunnedTick, 0x64u, 0x8003CBD0u },
     { PathEnemy_Tick, 0x280u, 0x8003C950u },
     { PathEnemy_Turn, 0xB8u, 0x8003CF20u },
-    { PathEntity_Init, 0x120u, 0x80033D3Cu },
+    { PathEnemy_ctor, 0x31Cu, 0x8003C5B8u },
+    { PathEnemy_dtor, 0x7Cu, 0x8003C8D4u },
+    { PathEntity_Flush, 0xCCu, 0x800347C8u },
+    { PathEntity_MakeStrip, 0x448u, 0x80033EF4u },
+    { PathEntity_Outside, 0xD4u, 0x800346F4u },
     { PathEntity_Place, 0x35Cu, 0x80034398u },
-    { PathFollowerApplyFallVelocity, 0x20u, 0x80057E70u },
-    { PathFollowerEventHandler, 0x1D8u, 0x800577A8u },
-    { PathFollowerTickWithCollision, 0x48u, 0x80057CBCu },
-    { PathFollowerTickWithOffscreenCheck, 0x16Cu, 0x80057D04u },
-    { PathFollowerUpdatePosition, 0x94u, 0x80057980u },
-    { PathFollowerUpdateWithSpeedDown, 0xBCu, 0x80057A14u },
-    { PathFollowerUpdateWithSpeedUp, 0xBCu, 0x80057AD0u },
-    { PathPlatform_Init, 0x138u, 0x80057670u },
+    { PathEntity_Tick, 0x5Cu, 0x8003433Cu },
+    { PathEntity_ctor, 0x120u, 0x80033D3Cu },
+    { PathEntity_dtor, 0x98u, 0x80033E5Cu },
+    { PathHazard_Follow, 0x304u, 0x8003F400u },
+    { PathHazard_Tick, 0xB0u, 0x8003F350u },
+    { PathHazard_ctor, 0x158u, 0x8003F188u },
+    { PathHazard_dtor, 0x70u, 0x8003F2E0u },
+    { PathPlatform_Move, 0x94u, 0x80057980u },
+    { PathPlatform_OnEvent, 0x1D8u, 0x800577A8u },
+    { PathPlatform_SlowDown, 0xBCu, 0x80057A14u },
+    { PathPlatform_SpeedUp, 0xBCu, 0x80057AD0u },
+    { PathPlatform_ctor, 0x138u, 0x80057670u },
+    { PathPlatform_dtor, 0x64u, 0x80059568u },
+    { PauseArt_Appear, 0x48u, 0x80026D64u },
+    { PauseArt_Grow, 0x88u, 0x80026C50u },
+    { PauseArt_Shrink, 0x8Cu, 0x80026CD8u },
+    { PauseArt_Vanish, 0x4Cu, 0x80026DACu },
+    { PauseArt_ctor, 0xD8u, 0x80026B78u },
+    { PauseArt_dtor, 0x64u, 0x8002C730u },
     { PauseCDAudio, 0x50u, 0x80038E50u },
-    { PauseGameAndShowMenu, 0x12Cu, 0x8007EC08u },
-    { PeekNextPlaybackMode, 0x38u, 0x8007A594u },
-    { PhoenixHandState_Fly, 0x5Cu, 0x800505A0u },
-    { PhoenixHandState_Turn, 0x8Cu, 0x800505FCu },
+    { PhartHead_Tick, 0x188u, 0x8002EC3Cu },
+    { PhartHead_ctor, 0x200u, 0x8002EA3Cu },
+    { PhartHead_dtor, 0x64u, 0x80030978u },
+    { PhoenixHand_Tick, 0x8Cu, 0x8002E9B0u },
+    { PhoenixHand_ctor, 0xB4u, 0x8002E8FCu },
+    { PhoenixHand_dtor, 0x64u, 0x800309DCu },
+    { Phoenix_FindTarget, 0x2D4u, 0x800502CCu },
+    { Phoenix_Fly, 0x5Cu, 0x800505A0u },
+    { Phoenix_Move, 0x514u, 0x8004FDB8u },
+    { Phoenix_OnEvent, 0x2Cu, 0x8004FD3Cu },
     { Phoenix_OnTurnEvent, 0x50u, 0x8004FD68u },
     { Phoenix_Tick, 0x1E4u, 0x8004FB58u },
+    { Phoenix_Turn, 0x8Cu, 0x800505FCu },
+    { Phoenix_ctor, 0x218u, 0x8004F8DCu },
+    { Phoenix_dtor, 0x64u, 0x8004FAF4u },
+    { Pickup_Fly, 0x144u, 0x8002CFBCu },
+    { Pickup_FlyTo, 0x2A4u, 0x8002D100u },
+    { Pickup_FollowPath, 0x74u, 0x8002CF48u },
+    { Pickup_OnEndEvent, 0x58u, 0x8002CEF0u },
+    { Pickup_OnEvent, 0x28u, 0x8002CEC8u },
+    { Pickup_Setup, 0x1E0u, 0x8002C9D0u },
+    { Pickup_Sparkle, 0xD0u, 0x8002D3A4u },
+    { Pickup_TakeZoneColour, 0x1BCu, 0x8002CBB0u },
+    { Pickup_Tick, 0x15Cu, 0x8002CD6Cu },
+    { Pickup_ctor_SpawnDef_u32_u8_u8, 0x80u, 0x8002C808u },
+    { Pickup_ctor_SpawnDef_u32s_u8, 0x78u, 0x8002C888u },
+    { Pickup_ctor_s16_s16_u32_u8, 0x6Cu, 0x8002C900u },
+    { Pickup_ctor_s16_s16_u32s, 0x64u, 0x8002C96Cu },
+    { Pickup_dtor, 0x64u, 0x80030C34u },
+    { Placed_BaseScaleX, 0x10u, 0x80020248u },
+    { Placed_BaseScaleY, 0x10u, 0x8002023Cu },
+    { Placed_Box, 0x2Cu, 0x80020424u },
+    { Placed_Contains, 0x90u, 0x8001B360u },
+    { Placed_Context, 0x10u, 0x800205A0u },
+    { Placed_FixedX, 0x1Cu, 0x8001A2CCu },
+    { Placed_FixedY, 0x1Cu, 0x8001A2E8u },
+    { Placed_FlipX, 0x10u, 0x8002027Cu },
+    { Placed_FlipY, 0x10u, 0x80020270u },
     { Placed_Flush, 0x1Cu, 0x8001B344u },
-    { Placed_GetBaseScaleX, 0x10u, 0x80020248u },
-    { Placed_GetBaseScaleY, 0x10u, 0x8002023Cu },
+    { Placed_GetDrawnBox, 0xE0u, 0x8001A9D4u },
     { Placed_GetScaleX, 0x10u, 0x80020214u },
     { Placed_GetScaleY, 0x10u, 0x80020208u },
+    { Placed_GetScreenBox, 0x54u, 0x8001A448u },
     { Placed_GoesWithHead, 0x10u, 0x800201E8u },
+    { Placed_Ignore, 0x10u, 0x80020288u },
+    { Placed_IsOffLeft, 0x1DCu, 0x8001BDB0u },
+    { Placed_IsOffRight, 0x1ECu, 0x8001BF8Cu },
+    { Placed_IsOffScreen, 0x484u, 0x8001B92Cu },
+    { Placed_IsOffY, 0x1ECu, 0x8001C178u },
+    { Placed_MakeContext, 0x9Cu, 0x8001A3ACu },
+    { Placed_MoveTo, 0x10u, 0x80020290u },
+    { Placed_Overlaps, 0x8Cu, 0x8001B3F0u },
+    { Placed_PanVoice, 0x114u, 0x8001C5B4u },
+    { Placed_ParallaxX, 0x54u, 0x8001A304u },
+    { Placed_ParallaxY, 0x54u, 0x8001A358u },
     { Placed_Place, 0x830u, 0x8001AB14u },
+    { Placed_Play, 0x110u, 0x8001C4A4u },
+    { Placed_Render, 0x84u, 0x80020744u },
     { Placed_Rotation, 0x10u, 0x800201F4u },
+    { Placed_ScaleX, 0x30u, 0x8001A26Cu },
+    { Placed_ScaleY, 0x30u, 0x8001A29Cu },
     { Placed_SetBaseScale, 0x10u, 0x80020264u },
     { Placed_SetBaseScaleX, 0x10u, 0x8002025Cu },
     { Placed_SetBaseScaleY, 0x10u, 0x80020254u },
+    { Placed_SetFlipX, 0x30u, 0x8001AAB4u },
+    { Placed_SetFlipY, 0x30u, 0x8001AAE4u },
+    { Placed_SetRender, 0x20u, 0x80020724u },
     { Placed_SetRotation, 0x10u, 0x80020200u },
     { Placed_SetScaleOnly, 0x10u, 0x80020230u },
     { Placed_SetScaleX, 0x10u, 0x80020228u },
     { Placed_SetScaleY, 0x10u, 0x80020220u },
+    { Placed_SetX, 0x10u, 0x800202A4u },
+    { Placed_SetXform, 0x20u, 0x80020668u },
+    { Placed_SetY, 0x10u, 0x8002029Cu },
+    { Placed_SetYform, 0x20u, 0x800205ACu },
+    { Placed_TransformX, 0x9Cu, 0x80020688u },
+    { Placed_TransformY, 0x9Cu, 0x800205CCu },
     { Placed_UnscaleRect, 0x100u, 0x800202ACu },
     { Placed_UnscaleX, 0x3Cu, 0x800203E8u },
     { Placed_UnscaleY, 0x3Cu, 0x800203ACu },
-    { PlatformCollisionTickCallback, 0x44u, 0x800427BCu },
-    { PlatformEntityCheckTriggerZones, 0x3DCu, 0x800722ECu },
-    { PlatformEntityOnCollision, 0x190u, 0x80071560u },
-    { PlatformEntityProcessInput, 0x228u, 0x800720C4u },
-    { PlatformEntityTickMoving, 0x290u, 0x800717A0u },
-    { PlatformEvent_CollisionAndQueue, 0x5Cu, 0x800716F0u },
-    { PlatformEvent_QueueOnAnimReady, 0x2Cu, 0x8007174Cu },
-    { PlatformHideAndDisable, 0x78u, 0x80042AACu },
-    { PlatformInterpolatePosition, 0x9Cu, 0x8002700Cu },
-    { PlatformOscillateWithBobbingTick, 0x13Cu, 0x80027BB8u },
-    { PlatformOscillateWithRotationTick, 0x13Cu, 0x80027E9Cu },
-    { PlatformRideComplete, 0x44u, 0x800271CCu },
-    { PlatformRideStartDown, 0x90u, 0x8002713Cu },
-    { PlatformRideStartUp, 0x94u, 0x800270A8u },
-    { PlatformShowAndActivate, 0xBCu, 0x80042B24u },
-    { PlatformSpeedRampTick, 0xA4u, 0x80071A30u },
-    { PlatformStateInit_BounceWithGravity, 0xFCu, 0x800727ECu },
-    { PlatformStateInit_FadeAndTimer, 0xD8u, 0x800730F8u },
-    { PlatformStateInit_IdleNoGravity, 0xF0u, 0x800728E8u },
-    { PlatformStateInit_LandFromFlight, 0xF8u, 0x80072CE8u },
-    { PlatformStateInit_ResumeWithSound, 0xECu, 0x800726C8u },
-    { PlatformState_EnablePlayerInput, 0x3Cu, 0x80072CACu },
-    { PlatformState_SetBounceAndHideSprite, 0xC0u, 0x800729D8u },
-    { PlatformState_StopSound, 0x38u, 0x800727B4u },
-    { PlatformTick_MainWithSoundAndTimers, 0x16Cu, 0x800713F4u },
-    { PlatformTimerTickCallback, 0x110u, 0x800426ACu },
+    { Placed_UpdateScreenBox, 0x538u, 0x8001A49Cu },
+    { Placed_WorldX, 0x9Cu, 0x800204ECu },
+    { Placed_WorldY, 0x9Cu, 0x80020450u },
+    { Placed_X, 0x10u, 0x80020594u },
+    { Placed_Y, 0x10u, 0x80020588u },
+    { Placed_ctor, 0x118u, 0x8001A0C8u },
+    { Placed_dtor, 0x8Cu, 0x8001A1E0u },
+    { PlainShot_Move, 0x30u, 0x8004F8ACu },
+    { PlainShot_Tick, 0x1A8u, 0x8004F704u },
+    { PlainShot_ctor, 0x1E4u, 0x8004F520u },
+    { PlainShot_dtor, 0x64u, 0x80055654u },
+    { Platform_MoveTimed, 0xD0u, 0x80056888u },
+    { Platform_OnEvent, 0x170u, 0x80056718u },
+    { Platform_Setup, 0x2A4u, 0x800561D4u },
+    { Platform_TakeZoneColour, 0xA0u, 0x80056478u },
+    { Platform_Tick, 0x200u, 0x80056518u },
+    { Platform_ctor_SpawnDef_u32_u8_u8, 0x9Cu, 0x800560A8u },
+    { Platform_ctor_u32_s16_s16_u16_u8_u8, 0x90u, 0x80056144u },
+    { Platform_dtor, 0x64u, 0x800595CCu },
     { PlayCDAudioTrack, 0x160u, 0x80038CACu },
-    { PlayEntityPositionSound, 0x110u, 0x8001C4A4u },
     { PlayGameSoundById, 0x54u, 0x8007C764u },
     { PlayMovieFromBLBSectors, 0x41Cu, 0x8003958Cu },
     { PlayMovieFromCD, 0x43Cu, 0x80039150u },
     { PlaySoundEffect, 0x3DCu, 0x8007C388u },
-    { PlayerBird_Destroy, 0x64u, 0x8006EAB0u },
+    { PlayerBird_Chase, 0x3F4u, 0x8006E388u },
+    { PlayerBird_Come, 0x10u, 0x8006E8E4u },
     { PlayerBird_Flap, 0xA4u, 0x8006EA0Cu },
+    { PlayerBird_Leave, 0x10u, 0x8006E8DCu },
     { PlayerBird_Near, 0x134u, 0x8006E77Cu },
     { PlayerBird_OnEvent, 0x2Cu, 0x8006E8B0u },
     { PlayerBird_Rest, 0x6Cu, 0x8006E8F4u },
     { PlayerBird_Turn, 0xACu, 0x8006E960u },
-    { PlayerBounceCallback, 0x1A4u, 0x8005CF24u },
-    { PlayerCallback_ChuteCloseEventHandler, 0x90u, 0x8005F604u },
-    { PlayerCallback_ClimbPoleFallEventHandler, 0x110u, 0x8005F430u },
-    { PlayerCallback_ClimbPoleInputHandler, 0x240u, 0x80060A5Cu },
-    { PlayerCallback_ClimbPoleMoveInputHandler, 0x188u, 0x80060C9Cu },
-    { PlayerCallback_ClimbPolePhysics, 0x2B0u, 0x80066990u },
-    { PlayerCallback_CollisionHandlerWithQueue, 0x5Cu, 0x8005CEC8u },
-    { PlayerCallback_DeathDebrisSpawner, 0x6A0u, 0x8005D404u },
-    { PlayerCallback_DebugCameraInput, 0x35Cu, 0x80060E24u },
-    { PlayerCallback_DuckInputHandler, 0x1CCu, 0x80060890u },
-    { PlayerCallback_ElevatorPhysics, 0xA0u, 0x80066C40u },
-    { PlayerCallback_EventHandlerAltWithQueue, 0x5Cu, 0x8005F3D4u },
-    { PlayerCallback_EventHandlerWithQueue, 0x5Cu, 0x8005CC84u },
-    { PlayerCallback_HandleMovementAndCollision, 0x738u, 0x800638D0u },
-    { PlayerCallback_HorizontalWallCollision, 0x670u, 0x8006120Cu },
-    { PlayerCallback_IdleInputHandler, 0x2E4u, 0x8005F834u },
-    { PlayerCallback_JumpInputAndCounters, 0x2F8u, 0x800602E0u },
-    { PlayerCallback_PhartHeadEventHandler, 0x390u, 0x8005DDE0u },
-    { PlayerCallback_PhoenixHandEventHandler, 0x33Cu, 0x8005DAA4u },
-    { PlayerCallback_PlatformFollowUpdate, 0x520u, 0x800625B4u },
-    { PlayerCallback_PushWallInputHandler, 0x200u, 0x800600E0u },
-    { PlayerCallback_RestoreNormalHitbox, 0x5Cu, 0x8006D6C8u },
-    { PlayerCallback_RidingPlatformPhysics, 0xC80u, 0x80061934u },
-    { PlayerCallback_RunFastInputHandler, 0x1C0u, 0x8005FF20u },
-    { PlayerCallback_RunInputHandler, 0x1E4u, 0x8005FD3Cu },
-    { PlayerCallback_RunStartEventHandler, 0xC4u, 0x8005F540u },
-    { PlayerCallback_RunStartInputHandler, 0x224u, 0x8005FB18u },
-    { PlayerCallback_SetIdleStateCallbacks, 0x128u, 0x80066E38u },
-    { PlayerCallback_ShootEventHandler, 0x194u, 0x8005D0C8u },
-    { PlayerCallback_ShootJumpingEventHandler, 0x1A8u, 0x8005D25Cu },
-    { PlayerCallback_SuperWillieEventHandler, 0x2E0u, 0x8005E170u },
-    { PlayerCallback_SuperWillieRecoverEventHandler, 0x124u, 0x8005E450u },
-    { PlayerCallback_UniverseEnemaEventHandler, 0xD28u, 0x8005E574u },
-    { PlayerCallback_VerticalCollisionCheck, 0xB8u, 0x8006187Cu },
-    { PlayerCallback_WalkingCollisionHandler, 0x584u, 0x80064B40u },
-    { PlayerCallback_WalkingOnPlatform, 0xDFCu, 0x80062AD4u },
-    { PlayerClearClimbPoleTackOn, 0x54u, 0x8005A7F4u },
-    { PlayerDestroyVoiceCallback, 0x24u, 0x8006B634u },
-    { PlayerEnterShrinkZone, 0x1CCu, 0x8006CCB4u },
-    { PlayerEntityCollisionHandler, 0x660u, 0x8005C400u },
-    { PlayerEntityEventHandler, 0x23Cu, 0x8005C1C4u },
-    { PlayerEntityEventHandlerAlt, 0x224u, 0x8005CA60u },
-    { PlayerEvent_ZoneTriggerHandler, 0xF0u, 0x8005BE6Cu },
-    { PlayerExitShrinkZone, 0x1C8u, 0x8006CE80u },
-    { PlayerFireProjectile, 0x100u, 0x8005AD54u },
-    { PlayerProcessEnemyHit, 0xB4u, 0x8005AF18u },
-    { PlayerProcessTileCollision, 0x440u, 0x8005A914u },
-    { PlayerSetupCallbacksAndSprite, 0xB0u, 0x8005B114u },
-    { PlayerSpawnMuzzleFlash, 0xC4u, 0x8005AE54u },
-    { PlayerStateInit_BounceActive, 0x154u, 0x80069600u },
-    { PlayerStateInit_BounceJumpAnimation, 0x154u, 0x800694ACu },
-    { PlayerStateInit_ButtBounce, 0x2ACu, 0x80069200u },
-    { PlayerStateInit_ChuteClose, 0x180u, 0x8006D548u },
-    { PlayerStateInit_ChuteFloat, 0x158u, 0x8006D270u },
-    { PlayerStateInit_ChuteOpen, 0x228u, 0x8006D048u },
-    { PlayerStateInit_ChuteTurn, 0x180u, 0x8006D3C8u },
-    { PlayerStateInit_ClimbPoleDown, 0x140u, 0x8006B4F4u },
-    { PlayerStateInit_ClimbPoleFall, 0x17Cu, 0x8006BC04u },
-    { PlayerStateInit_ClimbPoleIdle, 0xF4u, 0x8006B304u },
-    { PlayerStateInit_ClimbPoleLand, 0x17Cu, 0x8006B7F8u },
-    { PlayerStateInit_ClimbPoleStop, 0x1A0u, 0x8006B658u },
-    { PlayerStateInit_ClimbPoleUp, 0xFCu, 0x8006B3F8u },
-    { PlayerStateInit_ContinueShootDucking, 0x134u, 0x8006A6E4u },
-    { PlayerStateInit_ContinueShootJumping, 0x258u, 0x80068F80u },
-    { PlayerStateInit_ContinueShootRunning, 0x13Cu, 0x80067798u },
-    { PlayerStateInit_ContinueShootStandingFromAir, 0x13Cu, 0x80068A0Cu },
-    { PlayerStateInit_ContinueShootStandingFromDuck, 0x13Cu, 0x8006ABF8u },
-    { PlayerStateInit_ContinueShootStandingFromRun, 0x138u, 0x80067CF0u },
-    { PlayerStateInit_CrouchSlide, 0x130u, 0x800682A4u },
-    { PlayerStateInit_DebugCamera, 0x1D8u, 0x8006D910u },
-    { PlayerStateInit_DuckDown, 0x160u, 0x8006A584u },
-    { PlayerStateInit_DuckGetUp, 0x15Cu, 0x8006AA9Cu },
-    { PlayerStateInit_DuckIdle, 0x128u, 0x8006A818u },
-    { PlayerStateInit_DuckTurn, 0x15Cu, 0x8006A940u },
-    { PlayerStateInit_Elevator, 0x1ECu, 0x8006D724u },
-    { PlayerStateInit_EnterLevel, 0x18Cu, 0x8006A3F8u },
-    { PlayerStateInit_Fall, 0x240u, 0x8006864Cu },
-    { PlayerStateInit_HitKnockbackLeft, 0x4Cu, 0x8006AEDCu },
-    { PlayerStateInit_HitKnockbackRight, 0x50u, 0x8006ADBCu },
-    { PlayerStateInit_Hurt, 0x36Cu, 0x8006AF70u },
-    { PlayerStateInit_HurtKnockbackDown, 0x3Cu, 0x8006AE58u },
-    { PlayerStateInit_HurtKnockbackDownLeft, 0x48u, 0x8006AE94u },
-    { PlayerStateInit_HurtKnockbackDownRight, 0x4Cu, 0x8006AE0Cu },
-    { PlayerStateInit_HurtKnockbackUp, 0x3Cu, 0x8006AD34u },
-    { PlayerStateInit_HurtKnockbackUpLeft, 0x48u, 0x8006AF28u },
-    { PlayerStateInit_HurtKnockbackUpRight, 0x4Cu, 0x8006AD70u },
-    { PlayerStateInit_HurtStanding, 0x160u, 0x80069D44u },
-    { PlayerStateInit_Idle, 0x158u, 0x80066CE0u },
-    { PlayerStateInit_Jump, 0x1F0u, 0x80068B48u },
-    { PlayerStateInit_JumpOffPole, 0x290u, 0x8006B974u },
-    { PlayerStateInit_Land, 0x180u, 0x8006888Cu },
-    { PlayerStateInit_PhartHead, 0x180u, 0x8006BF2Cu },
-    { PlayerStateInit_PhoenixHand, 0x158u, 0x8006BDD4u },
-    { PlayerStateInit_PushWall, 0x168u, 0x80067FC8u },
-    { PlayerStateInit_PushWallRelease, 0x174u, 0x80068130u },
-    { PlayerStateInit_Run, 0x160u, 0x800678D4u },
-    { PlayerStateInit_RunFast, 0x168u, 0x80067E28u },
-    { PlayerStateInit_RunStart, 0x160u, 0x8006736Cu },
-    { PlayerStateInit_RunStartFromTurn, 0x16Cu, 0x8006762Cu },
-    { PlayerStateInit_RunStop, 0x15Cu, 0x80067A34u },
-    { PlayerStateInit_RunStopUnused, 0x160u, 0x80067B90u },
-    { PlayerStateInit_ShootDucking, 0x180u, 0x80069BBCu },
-    { PlayerStateInit_ShootJumping, 0x164u, 0x80069754u },
-    { PlayerStateInit_ShootRunning, 0x180u, 0x80069A3Cu },
-    { PlayerStateInit_ShootStanding, 0x184u, 0x800698B8u },
-    { PlayerStateInit_SuperWillie, 0x168u, 0x8006C3ACu },
-    { PlayerStateInit_SuperWillieLand, 0x154u, 0x8006C514u },
-    { PlayerStateInit_SuperWillieRecover, 0x164u, 0x8006C668u },
-    { PlayerStateInit_TripGetUp, 0x138u, 0x80068514u },
-    { PlayerStateInit_TripStunned, 0x140u, 0x800683D4u },
-    { PlayerStateInit_Turn, 0x160u, 0x800674CCu },
-    { PlayerStateInit_WakeUp, 0x164u, 0x8006C7F8u },
-    { PlayerState_ClearBounceAndShooting, 0x18u, 0x800691E8u },
-    { PlayerState_ClearBounceFlag, 0x10u, 0x800691D8u },
-    { PlayerState_ClearShooting, 0x10u, 0x80069D3Cu },
-    { PlayerState_CooldownTick, 0x34u, 0x8005BBACu },
-    { PlayerState_Death, 0x15Cu, 0x8006A0B8u },
-    { PlayerState_DeathStart, 0x1C4u, 0x80069EF4u },
-    { PlayerState_DebugCameraTick, 0x124u, 0x8005BC3Cu },
-    { PlayerState_FallWithRotation, 0x5Cu, 0x8005BBE0u },
-    { PlayerState_FrameCountTick, 0x2Cu, 0x8005BB80u },
-    { PlayerState_HideAndClearBounce, 0xE8u, 0x8006A310u },
-    { PlayerState_IdleLookAround, 0x15Cu, 0x80066F60u },
-    { PlayerState_IdleRandom, 0xB0u, 0x8005BAD0u },
-    { PlayerState_LandingFromRide, 0x248u, 0x80068D38u },
-    { PlayerState_LevelExitComplete, 0x50u, 0x80069EA4u },
-    { PlayerState_LevelExitTeleporter, 0xFCu, 0x8006A214u },
-    { PlayerState_PhartHeadComplete, 0x2Cu, 0x8006C0ACu },
-    { PlayerState_PlayRandomIdleAnimation, 0x238u, 0x800670BCu },
-    { PlayerState_QueuedCallbackTimer, 0x54u, 0x8005BD60u },
-    { PlayerState_RemoveAttachedEntity, 0x54u, 0x8006BD80u },
-    { PlayerState_StopSoundAndClear, 0x38u, 0x80067F90u },
-    { PlayerState_SuperWillieComplete, 0x2Cu, 0x8006C7CCu },
-    { PlayerState_TransitionToLevelExit, 0x28u, 0x8006B2DCu },
-    { PlayerState_UpdateAttachedEntity, 0xB8u, 0x8005BDB4u },
-    { PlayerTickCallback, 0x6BCu, 0x8005B414u },
+    { PlayerBird_ctor, 0x1B0u, 0x8006E1D8u },
+    { PlayerBird_dtor, 0x64u, 0x8006EAB0u },
+    { PlayerState_Add1970Icons, 0xD0u, 0x80026884u },
+    { PlayerState_AddBullets, 0xD0u, 0x800262CCu },
+    { PlayerState_AddLives, 0xD0u, 0x8002639Cu },
+    { PlayerState_AddOrbs, 0x1A8u, 0x8002646Cu },
+    { PlayerState_AddPhartHeads, 0xD0u, 0x800266E4u },
+    { PlayerState_AddPhoenixHands, 0xD0u, 0x80026614u },
+    { PlayerState_AddSuperWillies, 0xD0u, 0x80026A48u },
+    { PlayerState_AddSwirlyQs, 0xF4u, 0x80026954u },
+    { PlayerState_AddUniverseEnemas, 0xD0u, 0x800267B4u },
+    { PlayerState_Init, 0x8Cu, 0x800261D4u },
+    { PlayerState_LeaveLevel, 0x70u, 0x80026164u },
+    { PlayerState_LevelDone, 0x4Cu, 0x80026260u },
+    { PlayerState_LimitToLevel, 0x60u, 0x80026B18u },
+    { PlayerState_LoseLife, 0x20u, 0x800262ACu },
+    { PlayerState_MakePassword, 0x1CCu, 0x80025C7Cu },
+    { PlayerState_NoSwirlyQs, 0x10u, 0x8002615Cu },
+    { PlayerState_ReadPassword, 0x288u, 0x80025E48u },
+    { PlayerState_Reset, 0x8Cu, 0x800260D0u },
+    { Player_AfterimagesCheat, 0x10u, 0x8006EC1Cu },
+    { Player_AirInput, 0x2F8u, 0x800602E0u },
     { Player_AirMove, 0x18CCu, 0x800650C4u },
+    { Player_AttachedTick, 0xB8u, 0x8005BDB4u },
     { Player_BackToBody, 0x358u, 0x8006C95Cu },
+    { Player_BlownDown, 0x3Cu, 0x8006AE58u },
+    { Player_BlownDownLeft, 0x48u, 0x8006AE94u },
+    { Player_BlownDownRight, 0x4Cu, 0x8006AE0Cu },
+    { Player_BlownUpLeft, 0x48u, 0x8006AF28u },
+    { Player_BlownUpRight, 0x4Cu, 0x8006AD70u },
+    { Player_Bounce, 0x154u, 0x80069600u },
+    { Player_BounceJump, 0x154u, 0x800694ACu },
+    { Player_ButtBounce, 0x2ACu, 0x80069200u },
+    { Player_CanMove, 0x160u, 0x80059BC8u },
+    { Player_CheckTiles, 0x440u, 0x8005A914u },
+    { Player_ChuteClose, 0x180u, 0x8006D548u },
+    { Player_ChuteFloat, 0x158u, 0x8006D270u },
+    { Player_ChuteOpen, 0x228u, 0x8006D048u },
+    { Player_ChuteTurn, 0x180u, 0x8006D3C8u },
+    { Player_ClearBounceFlag, 0x10u, 0x800691D8u },
+    { Player_ContinueShootDucking, 0x134u, 0x8006A6E4u },
+    { Player_ContinueShootJumping, 0x258u, 0x80068F80u },
+    { Player_ContinueShootRunning, 0x13Cu, 0x80067798u },
+    { Player_ContinueShootStandingFromAir, 0x13Cu, 0x80068A0Cu },
+    { Player_ContinueShootStandingFromDuck, 0x13Cu, 0x8006ABF8u },
+    { Player_ContinueShootStandingFromRun, 0x138u, 0x80067CF0u },
+    { Player_CooldownTick, 0x34u, 0x8005BBACu },
+    { Player_CountTick, 0x2Cu, 0x8005BB80u },
+    { Player_CrouchSlide, 0x130u, 0x800682A4u },
+    { Player_DebugCamera, 0x1D8u, 0x8006D910u },
+    { Player_DebugInput, 0x35Cu, 0x80060E24u },
+    { Player_DebugTick, 0x124u, 0x8005BC3Cu },
+    { Player_Die, 0x15Cu, 0x8006A0B8u },
+    { Player_DropPoleFront, 0x54u, 0x8005A7F4u },
+    { Player_DuckDown, 0x160u, 0x8006A584u },
+    { Player_DuckGetUp, 0x15Cu, 0x8006AA9Cu },
+    { Player_DuckIdle, 0x128u, 0x8006A818u },
+    { Player_DuckInput, 0x1CCu, 0x80060890u },
+    { Player_DuckTurn, 0x15Cu, 0x8006A940u },
+    { Player_Elevator, 0x1ECu, 0x8006D724u },
+    { Player_ElevatorMove, 0xA0u, 0x80066C40u },
+    { Player_EnterLevel, 0x18Cu, 0x8006A3F8u },
+    { Player_ExitDone, 0x50u, 0x80069EA4u },
+    { Player_Fall, 0x240u, 0x8006864Cu },
+    { Player_FindIdleSprites, 0xE8u, 0x80059A70u },
+    { Player_FireHeadsCheat, 0x10u, 0x8006EC04u },
+    { Player_FollowPlatform, 0x520u, 0x800625B4u },
+    { Player_GetPad, 0x10u, 0x8006ED30u },
+    { Player_GetTint, 0x24u, 0x8006ECE4u },
+    { Player_GetUp, 0x138u, 0x80068514u },
+    { Player_GrabPole, 0x17Cu, 0x8006B7F8u },
+    { Player_GroundMove, 0x738u, 0x800638D0u },
     { Player_GroundY, 0x1E0u, 0x8005A218u },
+    { Player_HandleInput, 0x84u, 0x8006EC60u },
+    { Player_Headroom40, 0x5Cu, 0x80059D28u },
+    { Player_Headroom41, 0x5Cu, 0x80059D84u },
+    { Player_HideAndBounce, 0xE8u, 0x8006A310u },
     { Player_HideGlow, 0x78u, 0x800672F4u },
     { Player_HitTile, 0x1C4u, 0x8005A630u },
+    { Player_HurtBy, 0xB4u, 0x8005AF18u },
+    { Player_HurtStanding, 0x160u, 0x80069D44u },
+    { Player_HurtState, 0x36Cu, 0x8006AF70u },
+    { Player_Idle, 0x158u, 0x80066CE0u },
+    { Player_IdleHandlers, 0x128u, 0x80066E38u },
+    { Player_IdleInput, 0x2E4u, 0x8005F834u },
+    { Player_IdleLookAround, 0x15Cu, 0x80066F60u },
+    { Player_IdleTick, 0xB0u, 0x8005BAD0u },
+    { Player_IsLethal, 0x6Cu, 0x8005A5C4u },
+    { Player_IsSolidTile, 0x18u, 0x8006EC28u },
+    { Player_Jump, 0x1F0u, 0x80068B48u },
     { Player_JumpInput, 0x2B8u, 0x800605D8u },
+    { Player_JumpOffPole, 0x290u, 0x8006B974u },
+    { Player_KillAllEnemies, 0x134u, 0x8006C278u },
+    { Player_KnockedLeft, 0x4Cu, 0x8006AEDCu },
+    { Player_KnockedRight, 0x50u, 0x8006ADBCu },
+    { Player_KnockedUp, 0x3Cu, 0x8006AD34u },
+    { Player_Land, 0x180u, 0x8006888Cu },
+    { Player_LandFromRide, 0x248u, 0x80068D38u },
+    { Player_LeaveLevel, 0xFCu, 0x8006A214u },
     { Player_LetGoOfPlatform, 0xCCu, 0x8005A848u },
+    { Player_LetGoOfPole, 0x54u, 0x8006BD80u },
     { Player_NearGround, 0x1CCu, 0x8005A3F8u },
     { Player_NoPowerup, 0x68u, 0x8005F7CCu },
+    { Player_NormalHitbox, 0x5Cu, 0x8006D6C8u },
+    { Player_OnAirEvent, 0x660u, 0x8005C400u },
+    { Player_OnAirEventClip, 0x5Cu, 0x8005CEC8u },
+    { Player_OnBounce, 0x1A4u, 0x8005CF24u },
+    { Player_OnChuteClose, 0x90u, 0x8005F604u },
     { Player_OnClipEnd, 0x124u, 0x8005C0A0u },
+    { Player_OnDead, 0x6A0u, 0x8005D404u },
+    { Player_OnEnema, 0xD28u, 0x8005E574u },
+    { Player_OnEvent, 0x23Cu, 0x8005C1C4u },
+    { Player_OnEventClip, 0x5Cu, 0x8005CC84u },
     { Player_OnFrame, 0x1E8u, 0x8005CCE0u },
+    { Player_OnHead, 0x390u, 0x8005DDE0u },
+    { Player_OnPhoenix, 0x33Cu, 0x8005DAA4u },
+    { Player_OnPoleEvent, 0x224u, 0x8005CA60u },
+    { Player_OnPoleEventClip, 0x5Cu, 0x8005F3D4u },
+    { Player_OnPoleFall, 0x110u, 0x8005F430u },
+    { Player_OnPoleTile, 0x5Cu, 0x80059DE0u },
+    { Player_OnRunStart, 0xC4u, 0x8005F540u },
+    { Player_OnShoot, 0x194u, 0x8005D0C8u },
+    { Player_OnShootJumping, 0x1A8u, 0x8005D25Cu },
     { Player_OnStunned, 0x144u, 0x8005BF5Cu },
+    { Player_OnWillie, 0x2E0u, 0x8005E170u },
+    { Player_OnWillieRecover, 0x124u, 0x8005E450u },
+    { Player_OnZoneTrigger, 0xF0u, 0x8005BE6Cu },
+    { Player_PhartHead, 0x180u, 0x8006BF2Cu },
+    { Player_PhartHeadDone, 0x2Cu, 0x8006C0ACu },
+    { Player_PhoenixHand, 0x158u, 0x8006BDD4u },
+    { Player_PoleDown, 0x140u, 0x8006B4F4u },
+    { Player_PoleFall, 0x17Cu, 0x8006BC04u },
+    { Player_PoleIdle, 0xF4u, 0x8006B304u },
+    { Player_PoleInput, 0x240u, 0x80060A5Cu },
+    { Player_PoleMove, 0x2B0u, 0x80066990u },
+    { Player_PoleMoveInput, 0x188u, 0x80060C9Cu },
+    { Player_PoleStop, 0x1A0u, 0x8006B658u },
+    { Player_PoleUp, 0xFCu, 0x8006B3F8u },
+    { Player_PushInput, 0x200u, 0x800600E0u },
+    { Player_PushWall, 0x168u, 0x80067FC8u },
+    { Player_PushWallRelease, 0x174u, 0x80068130u },
+    { Player_PushedBy, 0x148u, 0x8005AFCCu },
+    { Player_RandomIdle, 0x238u, 0x800670BCu },
     { Player_RandomTint, 0x44u, 0x8005B3D0u },
+    { Player_RidePlatform, 0xC80u, 0x80061934u },
+    { Player_Run, 0x160u, 0x800678D4u },
+    { Player_RunFast, 0x168u, 0x80067E28u },
+    { Player_RunFastInput, 0x1C0u, 0x8005FF20u },
+    { Player_RunInput, 0x1E4u, 0x8005FD3Cu },
+    { Player_RunOutOfTurn, 0x16Cu, 0x8006762Cu },
+    { Player_RunStart, 0x160u, 0x8006736Cu },
+    { Player_RunStartInput, 0x224u, 0x8005FB18u },
+    { Player_RunStop, 0x15Cu, 0x80067A34u },
+    { Player_RunStopUnused, 0x160u, 0x80067B90u },
+    { Player_SetInput, 0x20u, 0x8006EC40u },
+    { Player_SetPad, 0x10u, 0x8006ED3Cu },
+    { Player_SetTint, 0x28u, 0x8006ED08u },
+    { Player_Setup, 0xB0u, 0x8005B114u },
+    { Player_Shoot, 0x100u, 0x8005AD54u },
+    { Player_ShootDucking, 0x180u, 0x80069BBCu },
+    { Player_ShootJumping, 0x164u, 0x80069754u },
+    { Player_ShootRunning, 0x180u, 0x80069A3Cu },
+    { Player_ShootStanding, 0x184u, 0x800698B8u },
     { Player_ShowAttached, 0x110u, 0x8005B1C4u },
     { Player_ShowDust, 0xFCu, 0x8005B2D4u },
+    { Player_ShowGlow, 0x138u, 0x8005F29Cu },
+    { Player_ShowMuzzleFlash, 0xC4u, 0x8005AE54u },
+    { Player_Shrink, 0x1CCu, 0x8006CCB4u },
+    { Player_SnapDownX, 0xE4u, 0x80059F44u },
+    { Player_SnapDownY, 0xE8u, 0x8005A130u },
+    { Player_SnapUpX, 0x108u, 0x8005A028u },
+    { Player_SnapY, 0x108u, 0x80059E3Cu },
+    { Player_SpinTick, 0x5Cu, 0x8005BBE0u },
     { Player_StandOnPlatform, 0xB38u, 0x80064008u },
-    { PokeMonkeyState_Idle, 0xB0u, 0x8003F9ACu },
-    { PokeMonkeyState_IdleAlt, 0xE4u, 0x8003FA5Cu },
-    { PokeMonkeyState_Poke, 0xD4u, 0x8003FB40u },
+    { Player_StartDying, 0x1C4u, 0x80069EF4u },
+    { Player_StickToGround, 0xB8u, 0x8006187Cu },
+    { Player_StopBouncingAndShooting, 0x18u, 0x800691E8u },
+    { Player_StopPoleSound, 0x24u, 0x8006B634u },
+    { Player_StopRunSound, 0x38u, 0x80067F90u },
+    { Player_StopShooting, 0x10u, 0x80069D3Cu },
+    { Player_Stunned, 0x140u, 0x800683D4u },
+    { Player_SuperWillie, 0x168u, 0x8006C3ACu },
+    { Player_SuperWillieDone, 0x2Cu, 0x8006C7CCu },
+    { Player_SuperWillieLand, 0x154u, 0x8006C514u },
+    { Player_SuperWillieRecover, 0x164u, 0x8006C668u },
+    { Player_Tick, 0x6BCu, 0x8005B414u },
+    { Player_TinyCheat, 0x10u, 0x8006EC10u },
+    { Player_ToExit, 0x28u, 0x8006B2DCu },
+    { Player_Turn, 0x160u, 0x800674CCu },
+    { Player_UniverseEnema, 0x1A0u, 0x8006C0D8u },
+    { Player_Unshrink, 0x1C8u, 0x8006CE80u },
+    { Player_UsePowerup, 0x138u, 0x8005F694u },
+    { Player_WaitTick, 0x54u, 0x8005BD60u },
+    { Player_WakeUp, 0x164u, 0x8006C7F8u },
+    { Player_WalkMove, 0x584u, 0x80064B40u },
+    { Player_WalkOnPlatform, 0xDFCu, 0x80062AD4u },
+    { Player_WallMove, 0x670u, 0x8006120Cu },
+    { Player_ctor, 0x3CCu, 0x800596A4u },
+    { Player_dtor, 0x70u, 0x80059B58u },
+    { PokeMonkey_Idle, 0xB0u, 0x8003F9ACu },
+    { PokeMonkey_Look, 0xE4u, 0x8003FA5Cu },
     { PokeMonkey_OnLookEvent, 0x124u, 0x8003F888u },
-    { PokeMonkey_WaitToPoke, 0xBCu, 0x8003FDD4u },
-    { PoleFront_Destroy, 0x64u, 0x8006EBA0u },
+    { PokeMonkey_Poke, 0xD4u, 0x8003FB40u },
+    { PokeMonkey_WaitTick, 0x50u, 0x8003F838u },
+    { PokeMonkey_ctor, 0x134u, 0x8003F704u },
+    { PokeMonkey_dtor, 0x64u, 0x80041120u },
     { PoleFront_Tick, 0x1DCu, 0x8006DBBCu },
+    { PoleFront_ctor, 0xD4u, 0x8006DAE8u },
+    { PoleFront_dtor, 0x64u, 0x8006EBA0u },
     { PopSPUUploadBlock, 0x44u, 0x8007C2E0u },
-    { PrepareSpriteVRAMSlotForContext, 0x1A8u, 0x8001546Cu },
+    { PresentBall_Burst, 0xBCu, 0x8002FE20u },
+    { PresentBall_OnEndEvent, 0xBCu, 0x8002FD64u },
+    { PresentBall_OnEvent, 0x8Cu, 0x8002FCD8u },
+    { PresentBall_Open, 0x250u, 0x8002FF88u },
+    { PresentBall_Tick, 0x5Cu, 0x8002FC7Cu },
+    { PresentBall_Vanish, 0xACu, 0x8002FEDCu },
+    { PresentBall_ctor, 0xF8u, 0x8002FB84u },
+    { PresentBall_dtor, 0x64u, 0x80030658u },
     { ProcessCDStreamState, 0x1A4u, 0x80038EF0u },
     { ProcessDebugMenuInput, 0x280u, 0x80082C10u },
-    { ProcessPendingVRAMSlotFrees, 0x144u, 0x80014134u },
-    { ProjectileApplyVelocity, 0x124u, 0x80052554u },
-    { ProjectileDeactivate, 0x1Cu, 0x8005120Cu },
-    { ProjectileEnterActiveState, 0x88u, 0x80051184u },
-    { ProjectileEntityTick, 0xE4u, 0x8005138Cu },
-    { ProjectileKeyframeEventHandler, 0x164u, 0x80052ADCu },
-    { ProjectileMoveHorizontal, 0x30u, 0x80051470u },
-    { ProjectileTickWithCollision, 0x180u, 0x80052FD8u },
-    { ProjectileTickWithLifetime, 0x11Cu, 0x8005294Cu },
-    { ProjectileUpdateWithCleanup, 0x1A8u, 0x8004F704u },
-    { ProjectileZOrderCallback, 0x74u, 0x80052A68u },
     { PutDispEnv, 0xA8u, 0x8008AB64u },
     { PutDrawEnv, 0x104u, 0x8008A90Cu },
-    { QueueEntityStateCallback, 0x20u, 0x800201B0u },
-    { RandomizedEntityBehaviorTick, 0x358u, 0x80031588u },
     { ReadInitPadFlag, 0x10u, 0x800876F4u },
-    { RemapEntityTypesForLevel, 0x6A0u, 0x8008150Cu },
-    { RemoveCheckpointEntityById, 0x90u, 0x8007EB78u },
-    { RemoveEntityFromAllLists, 0x1A4u, 0x80022074u },
-    { RemoveEntityFromUpdateQueue, 0x8Cu, 0x80021E50u },
-    { RemoveFromRenderList, 0x90u, 0x80021DC0u },
-    { RemoveFromTickList, 0x90u, 0x80021D30u },
-    { RemoveFromUpdateQueue, 0x58u, 0x80020A1Cu },
     { RemovePatchPad, 0x38u, 0x80087924u },
-    { RenderEntities, 0xC8u, 0x80020E80u },
-    { RenderFullScreenTileOverlay, 0x144u, 0x80034910u },
-    { RenderGridDistortionEffect, 0xA0Cu, 0x800354B0u },
-    { RenderPathEntitySegments, 0x5B8u, 0x80032FECu },
-    { RenderRippleExpandEffect, 0x4D8u, 0x80036CFCu },
-    { RenderRopeSegments, 0x55Cu, 0x80033778u },
-    { RenderRotatedTexturedQuad, 0x320u, 0x800310ACu },
-    { RenderSpotlightBeamEffect, 0x310u, 0x80037500u },
-    { RenderSprite, 0xD4u, 0x8007BDE8u },
-    { RenderSpriteOrScaledQuad, 0x6A8u, 0x80015764u },
-    { RenderTilemapHorizontalScroll, 0x524u, 0x800165A4u },
-    { RenderTilemapLayerWithScroll, 0x78u, 0x8001652Cu },
-    { RenderTilemapPrimitivesWithBounds, 0x214u, 0x80017AF8u },
-    { RenderTilemapSprites16x16, 0x404u, 0x8001713Cu },
-    { RenderTilemapVerticalScroll, 0x520u, 0x80016AC8u },
-    { RenderTilemapWithWrapAround, 0x6A0u, 0x800181FCu },
-    { RenderVRAMSlotOverlay, 0x38Cu, 0x80031A14u },
-    { Render_RotatingStarEffect, 0x4B8u, 0x80032920u },
     { ResetCallback, 0x30u, 0x80087E18u },
     { ResetEntryInt, 0x10u, 0x80088568u },
-    { ResetGameStateInputAndContext, 0x30u, 0x8007A1E8u },
     { ResetGraph, 0x11Cu, 0x80089DD8u },
-    { ResetPlayerCollectibles, 0x70u, 0x80026164u },
-    { ResetPlayerUnlocksByLevel, 0x60u, 0x80026B18u },
-    { RespawnAfterDeath, 0x198u, 0x8007CFC0u },
     { RestartCallback, 0x30u, 0x80087F3Cu },
-    { RestoreCheckpointEntities, 0x8Cu, 0x8007EAECu },
-    { ResultDigit_Destroy, 0x64u, 0x80079D10u },
+    { ResultDigit_Tick, 0xE4u, 0x8007811Cu },
+    { ResultDigit_ctor, 0x134u, 0x80077FE8u },
+    { ResultDigit_dtor, 0x64u, 0x80079D10u },
     { ResultsScreen_AddLevels, 0x88u, 0x80079A90u },
     { ResultsScreen_AddLives, 0x10Cu, 0x80079B18u },
     { ResultsScreen_AddSecrets, 0x88u, 0x80079A08u },
-    { ResultsScreen_Destroy, 0x64u, 0x80079CACu },
     { ResultsScreen_Pause, 0x84u, 0x80079984u },
     { ResultsScreen_Reveal, 0xD4u, 0x800798B0u },
+    { ResultsScreen_Skip, 0x108u, 0x800797A8u },
     { ResultsScreen_SlideOut, 0x88u, 0x80079C24u },
+    { ResultsScreen_Tick, 0x16Cu, 0x8007963Cu },
+    { ResultsScreen_ctor, 0x143Cu, 0x80078200u },
+    { ResultsScreen_dtor, 0x64u, 0x80079CACu },
     { ResumeAllVoicePitches, 0x68u, 0x8007CBC0u },
     { ResumeCDAudio, 0x50u, 0x80038EA0u },
     { ReturnFromException, 0x10u, 0x80088558u },
+    { Ribbon_Draw, 0x55Cu, 0x80033778u },
+    { Ribbon_SetBackX, 0x10u, 0x80038860u },
+    { Ribbon_SetBackY, 0x10u, 0x80038858u },
+    { Ribbon_SetLit, 0x10u, 0x80038850u },
+    { Ribbon_ctor, 0x13Cu, 0x800335A4u },
+    { Ribbon_dtor, 0x98u, 0x800336E0u },
+    { RingPlatform_Move, 0xB4u, 0x8005894Cu },
+    { RingPlatform_OnEvent, 0x298u, 0x800586B4u },
     { RingPlatform_Tick, 0x20Cu, 0x800584A8u },
-    { RippleEffectRenderCallback, 0x40u, 0x800373D8u },
+    { RingPlatform_ctor, 0x198u, 0x80058310u },
+    { RingPlatform_dtor, 0x64u, 0x800594A0u },
+    { Ring_Tick, 0xA0u, 0x80037C94u },
+    { Ring_ctor, 0x1B4u, 0x80037AE0u },
+    { Ring_dtor, 0x64u, 0x80038510u },
+    { Ripple_Draw, 0x4D8u, 0x80036CFCu },
+    { Ripple_SetGrowing, 0x10u, 0x8003857Cu },
+    { Ripple_ctor, 0x6Cu, 0x80036C90u },
+    { RopeBack_Draw, 0x28u, 0x80033D14u },
+    { RopeBack_ctor, 0x40u, 0x80033CD4u },
+    { Rope_Draw, 0x5B8u, 0x80032FECu },
+    { Rope_SetBackX, 0x10u, 0x80038878u },
+    { Rope_SetBackY, 0x10u, 0x80038870u },
+    { Rope_SetLit, 0x10u, 0x80038868u },
+    { Rope_ctor, 0x164u, 0x80032DD8u },
+    { Rope_dtor, 0xB0u, 0x80032F3Cu },
     { RotMatrixZ, 0x64u, 0x8008D81Cu },
     { RotTrans, 0x28u, 0x8008D7ECu },
-    { RunnAnimationEndCallback, 0x28u, 0x80073FECu },
-    { RunnDestroyCallback_Simple, 0x34u, 0x800732D4u },
-    { RunnDestroyCallback_Vtable0x80011d54, 0x64u, 0x800731FCu },
-    { RunnDestroyCallback_Vtable0x80011d74, 0x64u, 0x80073260u },
-    { RunnEntityDamageEffect, 0x1E4u, 0x80072DE0u },
-    { RunnEventHandler_QueueProcess, 0x2Cu, 0x80073B5Cu },
-    { RunnEventHandler_TouchTrigger, 0x34u, 0x80073AC8u },
-    { RunnEventHandler_TriggerWithCallback, 0x60u, 0x80073AFCu },
-    { RunnEvent_CutsceneDebrisAndLevel, 0x518u, 0x80070850u },
-    { RunnGetInput, 0x10u, 0x80074014u },
-    { RunnPhysicsAndTileCollisionTick, 0x580u, 0x80071AD4u },
-    { RunnRender_AnimOffsetWithSlide, 0x4Cu, 0x80070804u },
-    { RunnRender_ApplyGravityAndVelocity, 0x70u, 0x80072054u },
-    { RunnSetActiveState, 0x110u, 0x80073EDCu },
-    { RunnSetIdleState, 0x54u, 0x80073D8Cu },
-    { RunnSetInitState, 0xFCu, 0x80073DE0u },
-    { RunnSetInput, 0x10u, 0x80074020u },
-    { RunnState_DeathAdvanceLevel, 0x58u, 0x80072FC4u },
-    { RunnState_SetAdvanceLevelAndHide, 0x30u, 0x80070064u },
-    { RunnSteeringTick, 0xA4u, 0x80073CE8u },
-    { RunnVerticalMovementUpdate, 0x160u, 0x80073B88u },
+    { RoundBall_Burst, 0xA4u, 0x80053F14u },
+    { RoundBall_Hide, 0xA8u, 0x80053FB8u },
+    { RoundBall_OnEndEvent, 0x2Cu, 0x80053D44u },
+    { RoundBall_Roll, 0xC8u, 0x80053E14u },
+    { RoundBall_RollTick, 0xA0u, 0x80053CA4u },
+    { RoundBall_Start, 0xA4u, 0x80053D70u },
+    { RoundBall_StopSound, 0x38u, 0x80053EDCu },
+    { RoundBall_Tick, 0x54u, 0x80053C50u },
+    { RoundBall_ctor, 0xDCu, 0x80053AFCu },
+    { RoundBall_dtor, 0x78u, 0x80053BD8u },
+    { RunnDeath_OnEvent, 0x438u, 0x800734FCu },
+    { RunnDeath_ctor, 0x1C4u, 0x80073338u },
+    { RunnDeath_dtor, 0x64u, 0x80074028u },
+    { Runn_Die, 0x110u, 0x80073EDCu },
+    { Runn_GetInput, 0x10u, 0x80074014u },
+    { Runn_Hide, 0x28u, 0x80073FECu },
+    { Runn_Idle, 0x54u, 0x80073D8Cu },
+    { Runn_Move, 0x160u, 0x80073B88u },
+    { Runn_OnEventDying, 0x2Cu, 0x80073B5Cu },
+    { Runn_OnEventIdle, 0x34u, 0x80073AC8u },
+    { Runn_OnEventShoot, 0x60u, 0x80073AFCu },
+    { Runn_SetInput, 0x10u, 0x80074020u },
+    { Runn_Shoot, 0xFCu, 0x80073DE0u },
+    { Runn_Steer, 0xA4u, 0x80073CE8u },
+    { Runn_Tick, 0x40u, 0x80073A88u },
+    { Runn_ctor, 0xDCu, 0x80073934u },
+    { Runn_dtor, 0x78u, 0x80073A10u },
     { SENDPAD_OBJ_B4, 0x10u, 0x80087BB8u },
     { SPU_OBJ_3AC, 0x94u, 0x8008ED5Cu },
     { SPU_OBJ_440, 0x20u, 0x8008EDF0u },
@@ -4805,27 +4614,47 @@ PortAddrMapEntry g_port_addrmap[] = {
     { S_STM_OBJ_1C, 0x18u, 0x8008F990u },
     { S_STSA_OBJ_48, 0x10u, 0x8008F964u },
     { SaveAndMuteAllVoicePitches, 0x7Cu, 0x8007CB44u },
-    { SaveCheckpointState, 0x40u, 0x8007EAACu },
     { ScaleByCosine, 0x90u, 0x8004F2A4u },
     { ScaleBySine, 0x90u, 0x8004F334u },
-    { ScaleXByEntityScale, 0x30u, 0x8001A26Cu },
-    { ScaleYByEntityScale, 0x30u, 0x8001A29Cu },
+    { ScreenFade_Tick, 0x44u, 0x80038468u },
+    { ScreenFade_ctor, 0xD8u, 0x80038300u },
+    { ScreenFade_dtor, 0x90u, 0x800383D8u },
+    { ScreenSprite_Context, 0x10u, 0x800200DCu },
+    { ScreenSprite_Place, 0xB0u, 0x8001FC40u },
+    { ScreenSprite_Tick, 0x134u, 0x8001FB0Cu },
+    { ScreenSprite_ctor, 0x144u, 0x8001F944u },
+    { ScreenSprite_dtor, 0x84u, 0x8001FA88u },
+    { Screen_ClearLists, 0x48u, 0x800134B8u },
+    { Screen_FillFree, 0x80u, 0x80014968u },
     { Screen_FillMemory, 0x40u, 0x80014928u },
-    { Screen_Init, 0x10u, 0x80013240u },
+    { Screen_FreeColumns, 0x2F0u, 0x80015134u },
+    { Screen_FreePalette, 0x1E4u, 0x80013F50u },
+    { Screen_FreeSlot, 0x50u, 0x80015074u },
+    { Screen_FreeTexture, 0x6Cu, 0x80013AB0u },
+    { Screen_Init, 0x228u, 0x80013268u },
+    { Screen_InitRuns, 0xD4u, 0x80014854u },
+    { Screen_InitSlots, 0xB4u, 0x800149E8u },
+    { Screen_NewMode, 0x48u, 0x80013718u },
+    { Screen_NewQuad, 0x50u, 0x80013800u },
+    { Screen_NewShadedQuad, 0x50u, 0x800138A0u },
+    { Screen_NewShadedTriangle, 0x50u, 0x80013850u },
+    { Screen_NewSprite, 0x50u, 0x800136C8u },
+    { Screen_NewTexturedQuad, 0x50u, 0x80013760u },
+    { Screen_NewTriangle, 0x50u, 0x800137B0u },
+    { Screen_RecyclePalettes, 0x144u, 0x80014134u },
+    { Screen_SetMemory, 0x4Cu, 0x800143A4u },
+    { Screen_SetTexturePages, 0x1F4u, 0x80013B1Cu },
+    { Screen_Swap, 0x174u, 0x80013554u },
+    { Screen_TakeAligned, 0x37Cu, 0x80014CF8u },
+    { Screen_TakeColumns, 0x25Cu, 0x80014A9Cu },
+    { Screen_TakePalette, 0x240u, 0x80013D10u },
+    { Screen_TakeTexture, 0x1C0u, 0x800138F0u },
+    { Screen_TakeTile, 0x12Cu, 0x80014278u },
+    { Screen_Unused, 0x10u, 0x80013240u },
+    { Screen_WidestSlot, 0x70u, 0x800150C4u },
     { SeekAndStartCDRead, 0x74u, 0x8003A264u },
-    { SeekToLevelInSequence, 0x114u, 0x8007A3ACu },
     { SendPAD, 0x28u, 0x80087B04u },
-    { SetAnimationActive, 0x28u, 0x8001D218u },
-    { SetAnimationDirection, 0x28u, 0x8001D268u },
-    { SetAnimationFrameCallback, 0x28u, 0x8001D0F0u },
-    { SetAnimationFrameIndex, 0x30u, 0x8001D0C0u },
-    { SetAnimationLoopFrame, 0x50u, 0x8001D170u },
-    { SetAnimationLoopFrameIndex, 0x58u, 0x8001D118u },
-    { SetAnimationSpriteFlags, 0x10u, 0x8001D0B0u },
-    { SetAnimationTargetFrameIndex, 0x30u, 0x8001D1C0u },
     { SetAudioVolume, 0x50u, 0x8007CC68u },
-    { SetCameraPositionDirect, 0x438u, 0x80023DBCu },
-    { SetColoredOverlayRGB, 0x10u, 0x80038840u },
     { SetDefDispEnv, 0x3Cu, 0x80088BF4u },
     { SetDefDrawEnv, 0x78u, 0x80088B3Cu },
     { SetDispMask, 0x9Cu, 0x8008A1FCu },
@@ -4838,65 +4667,12 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetDrawOffset, 0x44u, 0x8008B134u },
     { SetDrawTPage, 0x2Cu, 0x80089AE8u },
     { SetDumpFnt, 0x40u, 0x80088C30u },
-    { SetEffectByte58Value58, 0x10u, 0x80038850u },
-    { SetEffectByte58Value5D, 0x10u, 0x80038868u },
-    { SetEffectWord90, 0x10u, 0x80038574u },
-    { SetEndingEntityStateValue_80079d80, 0x10u, 0x80079D80u },
-    { SetEntityAnimationState, 0x68u, 0x80047214u },
-    { SetEntityFacingDirection, 0x30u, 0x8001AAB4u },
-    { SetEntityHitboxHeight, 0x10u, 0x80038858u },
-    { SetEntityHitboxHeight_80038870, 0x10u, 0x80038870u },
-    { SetEntityHitboxWidth, 0x10u, 0x80038860u },
-    { SetEntityHitboxWidth_80038878, 0x10u, 0x80038878u },
-    { SetEntityMoveCallbackX, 0x20u, 0x80020668u },
-    { SetEntityMoveCallbackY, 0x20u, 0x800205ACu },
-    { SetEntityRenderCallbackSlot, 0x20u, 0x80020724u },
-    { SetEntityScaleFadeIn, 0x4Cu, 0x80026DACu },
-    { SetEntityScaleFadeOut, 0x48u, 0x80026D64u },
-    { SetEntitySpawnData, 0x34u, 0x80025630u },
-    { SetEntitySpriteId, 0x30u, 0x8001D080u },
-    { SetEntityStateFlagWithValue, 0x10u, 0x8006E8E4u },
-    { SetEntityWorldPosition, 0x10u, 0x80020290u },
-    { SetEntityWorldX, 0x10u, 0x800202A4u },
-    { SetEntityWorldY, 0x10u, 0x8002029Cu },
-    { SetFinnPairValue, 0x20u, 0x8006EC40u },
-    { SetFinnPointerSmallFlag, 0x10u, 0x8006EB14u },
-    { SetFinnStateValue, 0x10u, 0x8006ED3Cu },
-    { SetFinnStateValue_800704FC, 0x10u, 0x800704FCu },
     { SetGameMode, 0x1Cu, 0x8007C36Cu },
-    { SetGameStateAdvanceLevelFlag, 0x10u, 0x80082810u },
-    { SetGameStateAlternateEntityList, 0x10u, 0x800827C0u },
-    { SetGameStateBgColor, 0x10u, 0x800826E4u },
-    { SetGameStateBossDefeatRecord, 0x10u, 0x80082730u },
-    { SetGameStateBounceActive, 0x10u, 0x800258A0u },
-    { SetGameStateCameraFollowDirection, 0x10u, 0x80025890u },
-    { SetGameStateCameraLimitX, 0x10u, 0x800258E4u },
-    { SetGameStateCameraLimitY, 0x10u, 0x800258DCu },
-    { SetGameStateCameraModeFlags, 0x10u, 0x80025898u },
-    { SetGameStateCameraX, 0x10u, 0x8002590Cu },
-    { SetGameStateCameraY, 0x10u, 0x80025904u },
-    { SetGameStateCheckpointPowerupState, 0x10u, 0x800827E4u },
-    { SetGameStateCheckpointRestorePending, 0x10u, 0x80082800u },
-    { SetGameStateDemoReturnFlag, 0x10u, 0x8008279Cu },
-    { SetGameStateDirectLevelLoad, 0x10u, 0x80082808u },
-    { SetGameStateFrameCounter, 0x10u, 0x80025830u },
-    { SetGameStateGlideBossFlag, 0x10u, 0x800257BCu },
-    { SetGameStateInput, 0xD8u, 0x80081C34u },
-    { SetGameStateLevelActive, 0x10u, 0x800827A4u },
-    { SetGameStateLevelClearPending, 0x10u, 0x800827ECu },
-    { SetGameStatePlayer, 0x10u, 0x800258BCu },
-    { SetGameStateReserved198, 0x10u, 0x80082700u },
-    { SetGameStateSpawnFreezeFlag, 0x10u, 0x800827B8u },
-    { SetGameStateSpawnPoint, 0x20u, 0x80025810u },
-    { SetGameStateSubject, 0x10u, 0x800258B4u },
-    { SetGameStateTileCollision, 0x34u, 0x80025850u },
-    { SetGameStateWorldScale, 0x10u, 0x800257D0u },
     { SetGraphDebug, 0x64u, 0x8008A070u },
     { SetGraphQueue, 0xACu, 0x8008A0D4u },
     { SetGraphReverse, 0x8Cu, 0x80089F5Cu },
     { SetInitPadFlag, 0x10u, 0x800876E4u },
     { SetIntrMask, 0x1Cu, 0x80087F94u },
-    { SetLargeEffectValue1E7, 0x10u, 0x80038880u },
     { SetLineF2, 0x14u, 0x80089A40u },
     { SetLineF3, 0x20u, 0x80089A68u },
     { SetLineF4, 0x20u, 0x80089AA8u },
@@ -4904,12 +4680,7 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetLineG3, 0x20u, 0x80089A88u },
     { SetLineG4, 0x20u, 0x80089AC8u },
     { SetMovieDisplayEnvironment, 0xBCu, 0x8003A2D8u },
-    { SetNextLevelFlagWithFade, 0x18u, 0x8007ED84u },
     { SetPatchPad, 0x80u, 0x800878A4u },
-    { SetPlayerCurrentRGB, 0x28u, 0x8006ED08u },
-    { SetPlayerFireHeadsCheatFlag, 0x10u, 0x8006EC04u },
-    { SetPlayerParticleFlag, 0x10u, 0x8006EC1Cu },
-    { SetPlayerShrinkFlag, 0x10u, 0x8006EC10u },
     { SetPolyF3, 0x14u, 0x80089914u },
     { SetPolyF4, 0x14u, 0x80089964u },
     { SetPolyFT3, 0x14u, 0x80089928u },
@@ -4919,33 +4690,16 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetPolyGT3, 0x14u, 0x80089950u },
     { SetPolyGT4, 0x14u, 0x800899A0u },
     { SetPriority, 0x2Cu, 0x8008B178u },
-    { SetRenderSpriteClut, 0x10u, 0x80018CD0u },
-    { SetRenderSpriteColor, 0x10u, 0x80018CC0u },
-    { SetRenderSpriteColorModulate, 0x10u, 0x80018C94u },
-    { SetRenderSpriteFlag54, 0x10u, 0x80018BD8u },
-    { SetRenderSpriteRotation, 0x10u, 0x80018C58u },
-    { SetRenderSpriteRotationPivot, 0x10u, 0x80018C40u },
-    { SetRenderSpriteScaleUniform, 0x10u, 0x80018C88u },
-    { SetRenderSpriteScaleX, 0x10u, 0x80018C80u },
-    { SetRenderSpriteScaleY, 0x10u, 0x80018C78u },
-    { SetRenderSpriteSemiTrans, 0x10u, 0x80018C30u },
-    { SetRenderSpriteSemiTrans2, 0x10u, 0x80018C38u },
-    { SetRenderSpriteTPageAndTexBytes, 0x28u, 0x80018CD8u },
-    { SetRenderSpriteVRAMOrigin, 0x10u, 0x80018BE0u },
     { SetReverbLevel, 0x1Cu, 0x8007CC4Cu },
-    { SetRippleExpandPhase, 0x10u, 0x8003857Cu },
     { SetRotMatrix, 0x30u, 0x8008D58Cu },
     { SetSemiTrans, 0x20u, 0x800898C4u },
-    { SetSequenceIndexByMode, 0x70u, 0x8007A33Cu },
     { SetShadeTex, 0x20u, 0x800898ECu },
-    { SetSpriteTPageFromVRAMCoords, 0x4Cu, 0x80018D00u },
     { SetSpriteTables, 0x10u, 0x8007BB00u },
     { SetSprt, 0x14u, 0x800899DCu },
     { SetSprt16, 0x14u, 0x800899C8u },
     { SetSprt8, 0x14u, 0x800899B4u },
     { SetStereoMode, 0x24u, 0x8007CC28u },
     { SetTexWindow, 0x3Cu, 0x8008B074u },
-    { SetTexturePageParams, 0x5Cu, 0x80019F2Cu },
     { SetTile, 0x14u, 0x80089A2Cu },
     { SetTile1, 0x14u, 0x800899F0u },
     { SetTile16, 0x14u, 0x80089A18u },
@@ -4953,59 +4707,111 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SetTransMatrix, 0x20u, 0x8008D5BCu },
     { SetVideoMode, 0x18u, 0x80088958u },
     { SetVoicePanning, 0x74u, 0x8007CA28u },
-    { SetupAlternateEntitySpriteContext, 0x448u, 0x80033EF4u },
-    { SetupAndStartLevel, 0x46Cu, 0x8007D8A0u },
-    { SetupEntityScaleCallbacks, 0x140u, 0x8001C364u },
-    { SetupMenuButtonAnimation, 0x8Cu, 0x80075304u },
-    { SetupMenuIdleAnimation, 0xB8u, 0x800750CCu },
     { SetupMovieDisplay, 0x94u, 0x80039C4Cu },
-    { SetupSpriteFromFrame, 0x60u, 0x80019678u },
-    { SetupTilemapPrimitives, 0x154u, 0x80016FE8u },
-    { ShowPauseMenuHUD, 0x968u, 0x8002B22Cu },
-    { ShrineyGuardActiveEventHandler, 0x90u, 0x8004B874u },
-    { ShrineyGuardAttackAnimState, 0xB8u, 0x8004BD44u },
-    { ShrineyGuardAttackCounterState, 0x70u, 0x8004BAC8u },
-    { ShrineyGuardAttackEventHandler, 0x9Cu, 0x8004B904u },
-    { ShrineyGuardBossEventHandler, 0x278u, 0x8004B5FCu },
-    { ShrineyGuardDeathCallback, 0x20u, 0x8004C0C0u },
-    { ShrineyGuardDeathState, 0xFCu, 0x8004BFC4u },
-    { ShrineyGuardDestroyWithSoundCleanup, 0x98u, 0x800593A4u },
-    { ShrineyGuardIdleState, 0xB4u, 0x8004BC90u },
-    { ShrineyGuardIdleTickCallback, 0x5Cu, 0x8004B558u },
-    { ShrineyGuardMoveCallback, 0xD4u, 0x8004B9A0u },
-    { ShrineyGuardReadyAttackState, 0xE4u, 0x8004BDFCu },
-    { ShrineyGuardSetAttackState, 0x74u, 0x8004BB38u },
-    { ShrineyGuardSetLoopingAttackState, 0xE4u, 0x8004BBACu },
-    { ShrineyGuardStartLoopingAttackState, 0xE4u, 0x8004BEE0u },
-    { ShrineyGuardStunTickCallback, 0x48u, 0x8004B5B4u },
+    { Shade_Draw, 0x144u, 0x80034910u },
+    { Shade_SetColour, 0x10u, 0x80038840u },
+    { Shade_ctor, 0x7Cu, 0x80034894u },
+    { ShapeList_Draw, 0x2F8u, 0x800188E0u },
+    { ShapeList_SetBlend, 0x10u, 0x80018BD8u },
+    { ShapeList_SetShapes, 0x10u, 0x80018BE0u },
+    { ShapeList_ctor, 0x44u, 0x8001889Cu },
+    { Shield_Glow, 0x10u, 0x8004727Cu },
+    { Shield_Hide, 0x44u, 0x800471D0u },
+    { Shield_OnEvent, 0x68u, 0x80047168u },
+    { Shield_Show, 0x68u, 0x80047214u },
+    { Shield_Tick, 0x74u, 0x800470F4u },
+    { Shield_ctor, 0xF0u, 0x80047004u },
+    { Shield_dtor, 0x64u, 0x8004EEF8u },
+    { Shrapnel_Tick, 0x220u, 0x80034CA8u },
+    { Shrapnel_ctor, 0xF0u, 0x80034BB8u },
+    { Shrapnel_dtor, 0x64u, 0x80038778u },
+    { ShrineyGuard_Beaten, 0x20u, 0x8004C0C0u },
+    { ShrineyGuard_Choose, 0x54u, 0x8004BA74u },
+    { ShrineyGuard_Dying, 0xFCu, 0x8004BFC4u },
+    { ShrineyGuard_Hurt, 0xE4u, 0x8004BEE0u },
+    { ShrineyGuard_IdleTick, 0x5Cu, 0x8004B558u },
+    { ShrineyGuard_Move, 0xD4u, 0x8004B9A0u },
+    { ShrineyGuard_NextRoll, 0x70u, 0x8004BAC8u },
+    { ShrineyGuard_OnEvent, 0x278u, 0x8004B5FCu },
+    { ShrineyGuard_OnLoopEvent, 0x90u, 0x8004B874u },
+    { ShrineyGuard_OnRollEvent, 0x9Cu, 0x8004B904u },
+    { ShrineyGuard_Roll, 0xB8u, 0x8004BD44u },
+    { ShrineyGuard_Spit, 0xB4u, 0x8004BC90u },
+    { ShrineyGuard_Stop, 0xE4u, 0x8004BDFCu },
+    { ShrineyGuard_StunTick, 0x48u, 0x8004B5B4u },
+    { ShrineyGuard_Tick, 0x26Cu, 0x8004B2ECu },
+    { ShrineyGuard_WindUp, 0x74u, 0x8004BB38u },
+    { ShrineyGuard_WindUpTwice, 0xE4u, 0x8004BBACu },
+    { ShrineyGuard_ctor, 0x388u, 0x8004AF64u },
+    { ShrineyGuard_dtor, 0x64u, 0x8004EDCCu },
+    { Shrink_Tick, 0x18Cu, 0x8002F03Cu },
+    { Shrink_ctor, 0xACu, 0x8002EF90u },
+    { Shrink_dtor, 0x64u, 0x800308B0u },
     { ShutdownSPUAndResetSoundState, 0x28u, 0x8007C334u },
+    { SideBlast_Burn, 0xBCu, 0x80042B24u },
+    { SideBlast_BurnTick, 0x44u, 0x800427BCu },
     { SideBlast_DropFarAway, 0x120u, 0x80042800u },
+    { SideBlast_Hide, 0x78u, 0x80042AACu },
     { SideBlast_OnEvent, 0x18Cu, 0x80042920u },
-    { SignTop_Init, 0x128u, 0x8003257Cu },
+    { SideBlast_WaitTick, 0x110u, 0x800426ACu },
+    { SideBlast_ctor, 0x250u, 0x8004245Cu },
+    { SideBlast_dtor, 0x64u, 0x80045D44u },
+    { SignTop_OnEvent, 0x6Cu, 0x80032800u },
+    { SignTop_Tick, 0x15Cu, 0x800326A4u },
+    { SignTop_ctor, 0x128u, 0x8003257Cu },
+    { SignTop_dtor, 0x64u, 0x80038894u },
     { Sine, 0x7Cu, 0x8004F098u },
-    { SlideShot_Init, 0xF4u, 0x80053754u },
     { SlideShot_Move, 0x1DCu, 0x80053920u },
+    { SlideShot_Tick, 0xD8u, 0x80053848u },
+    { SlideShot_ctor, 0xF4u, 0x80053754u },
+    { SlideShot_dtor, 0x64u, 0x800552D0u },
     { SliderButton_Confirm, 0x10u, 0x80075B7Cu },
-    { SliderButton_Destroy, 0x64u, 0x80079EBCu },
+    { SliderButton_Deselect, 0x64u, 0x80075B18u },
+    { SliderButton_Left, 0xB0u, 0x80075C38u },
+    { SliderButton_Right, 0xB4u, 0x80075B84u },
+    { SliderButton_Select, 0xACu, 0x80075A6Cu },
+    { SliderButton_ctor, 0x128u, 0x80075944u },
+    { SliderButton_dtor, 0x64u, 0x80079EBCu },
     { SlotTable_FindSlot, 0x58u, 0x800194F4u },
-    { SmallBirdState_Idle, 0x90u, 0x80046550u },
-    { SmallBirdState_Run, 0x98u, 0x80046720u },
-    { SmallBirdState_RunDelay1, 0x24u, 0x800466B4u },
-    { SmallBirdState_RunDelay2, 0x24u, 0x800466D8u },
-    { SmallBirdState_RunDelay3, 0x24u, 0x800466FCu },
-    { SmallBirdState_Turn, 0xD4u, 0x800465E0u },
-    { SmallBird_Init, 0xC8u, 0x80045EE4u },
+    { SlotTable_Free, 0x12Cu, 0x80019238u },
+    { SlotTable_FreeAll, 0x80u, 0x80019474u },
+    { SlotTable_FreeId, 0x70u, 0x80019364u },
+    { SlotTable_FreeList, 0xA0u, 0x800193D4u },
+    { SlotTable_Load, 0x400u, 0x80018DDCu },
+    { SlotTable_LoadList, 0x5Cu, 0x800191DCu },
+    { SlotTable_ctor, 0x40u, 0x80018D54u },
+    { SlotTable_dtor, 0x48u, 0x80018D94u },
+    { SmallBird_Follow, 0xB4u, 0x8004649Cu },
+    { SmallBird_Idle, 0x90u, 0x80046550u },
     { SmallBird_OnRunEvent, 0x7Cu, 0x80046420u },
+    { SmallBird_Run, 0x98u, 0x80046720u },
+    { SmallBird_Run1, 0x24u, 0x800466B4u },
+    { SmallBird_Run2, 0x24u, 0x800466D8u },
+    { SmallBird_Run3, 0x24u, 0x800466FCu },
+    { SmallBird_Tick, 0x474u, 0x80045FACu },
+    { SmallBird_Turn, 0xD4u, 0x800465E0u },
     { SmallBird_WalkA, 0x28u, 0x800467E0u },
     { SmallBird_WalkB, 0x28u, 0x800467B8u },
+    { SmallBird_ctor, 0xC8u, 0x80045EE4u },
+    { SmallBird_dtor, 0x64u, 0x80046C1Cu },
+    { SmallGrid_Draw, 0x6A0u, 0x800181FCu },
+    { SmallGrid_ctor, 0x404u, 0x80017D0Cu },
+    { SmallGrid_dtor, 0xECu, 0x80018110u },
     { SmallLayer_Grid, 0x10u, 0x80020118u },
+    { SmallLayer_Scroll, 0x1CCu, 0x8001F778u },
     { SmallLayer_SetFromBottom, 0x10u, 0x800200E8u },
     { SmallLayer_SetFromRight, 0x10u, 0x800200F0u },
     { SmallLayer_SetScrollX, 0x10u, 0x80020110u },
     { SmallLayer_SetScrollY, 0x10u, 0x80020108u },
     { SmallLayer_SetSpeedX, 0x10u, 0x80020100u },
     { SmallLayer_SetSpeedY, 0x10u, 0x800200F8u },
-    { SmokeRing_Init, 0x144u, 0x800371D4u },
+    { SmallLayer_ctor, 0x1CCu, 0x8001F534u },
+    { SmallLayer_dtor, 0x78u, 0x8001F700u },
+    { SmokeRing_Flush, 0xACu, 0x80037418u },
+    { SmokeRing_Place, 0x40u, 0x800373D8u },
+    { SmokeRing_Tick, 0x30u, 0x800373A8u },
+    { SmokeRing_ctor, 0x144u, 0x800371D4u },
+    { SmokeRing_dtor, 0x90u, 0x80037318u },
     { SnoBlo_Lower, 0x74u, 0x8003E864u },
     { SnoBlo_OnShootEvent, 0x258u, 0x8003E2B0u },
     { SnoBlo_Raise, 0x74u, 0x8003E7F0u },
@@ -5018,32 +4824,113 @@ PortAddrMapEntry g_port_addrmap[] = {
     { SnoBlo_WaitHigh60, 0x7Cu, 0x8003E600u },
     { SnoBlo_WaitLow30, 0x7Cu, 0x8003E584u },
     { SnoBlo_WaitLow60, 0x7Cu, 0x8003E67Cu },
-    { SoarGetInput, 0x10u, 0x800731D0u },
-    { SoarIsSolidTile, 0x18u, 0x800731E4u },
-    { SoarSetInput, 0x10u, 0x800731DCu },
-    { SoarStateInit_BeginFlightMode, 0x108u, 0x80072A98u },
-    { SoarState_BeginFlight, 0x10Cu, 0x80072BA0u },
+    { SnoBlo_ctor, 0x1B4u, 0x8003E0FCu },
+    { SnoBlo_dtor, 0x64u, 0x80041230u },
+    { Snowball_Move, 0x30u, 0x80051470u },
+    { Snowball_Tick, 0xE4u, 0x8005138Cu },
+    { Snowball_ctor, 0x164u, 0x80051228u },
+    { Snowball_dtor, 0x64u, 0x80055528u },
+    { SoarDeath_OnEvent, 0x518u, 0x80070850u },
+    { SoarDeath_Slide, 0x4Cu, 0x80070804u },
+    { SoarDeath_ctor, 0x118u, 0x800706ECu },
+    { SoarDeath_dtor, 0x64u, 0x800731FCu },
+    { SoarLaunch_MoveRight, 0x5Cu, 0x80070690u },
+    { SoarLaunch_Tick, 0x74u, 0x8007061Cu },
+    { SoarLaunch_ctor, 0xA4u, 0x80070578u },
+    { SoarLaunch_dtor, 0x64u, 0x80073260u },
+    { Soar_AdvanceX, 0x28u, 0x80071778u },
+    { Soar_CheckZones, 0x3DCu, 0x800722ECu },
+    { Soar_Die, 0x1E4u, 0x80072DE0u },
+    { Soar_Drop, 0x108u, 0x80072A98u },
+    { Soar_EnableInput, 0x3Cu, 0x80072CACu },
+    { Soar_EndLevel, 0x58u, 0x80072FC4u },
+    { Soar_FadeOut, 0xD8u, 0x800730F8u },
+    { Soar_Fall, 0xF0u, 0x800728E8u },
+    { Soar_Fly, 0x580u, 0x80071AD4u },
+    { Soar_GetInput, 0x10u, 0x800731D0u },
+    { Soar_GroundY, 0x1E0u, 0x80071048u },
+    { Soar_IsSolidTile, 0x18u, 0x800731E4u },
+    { Soar_Jump, 0xFCu, 0x800727ECu },
+    { Soar_Land, 0xF8u, 0x80072CE8u },
+    { Soar_Leave, 0xDCu, 0x8007301Cu },
+    { Soar_NearGround, 0x1CCu, 0x80071228u },
+    { Soar_OnEvent, 0x190u, 0x80071560u },
+    { Soar_OnEventDying, 0x2Cu, 0x8007174Cu },
+    { Soar_OnEventQueue, 0x5Cu, 0x800716F0u },
+    { Soar_Run, 0x290u, 0x800717A0u },
+    { Soar_RunAhead, 0xA4u, 0x80071A30u },
+    { Soar_SetInput, 0x10u, 0x800731DCu },
+    { Soar_StartRun, 0xECu, 0x800726C8u },
+    { Soar_Steer, 0x228u, 0x800720C4u },
+    { Soar_StopSound, 0x38u, 0x800727B4u },
+    { Soar_Tick, 0x16Cu, 0x800713F4u },
+    { Soar_Touchdown, 0x10Cu, 0x80072BA0u },
+    { Soar_Tumble, 0x70u, 0x80072054u },
+    { Soar_Wait, 0xC0u, 0x800729D8u },
+    { Soar_ctor, 0x270u, 0x80070D68u },
+    { Soar_dtor, 0x70u, 0x80070FD8u },
+    { SoftBall_Move, 0x1B0u, 0x80054F90u },
     { SoftBall_Tick, 0x1F4u, 0x80054D9Cu },
-    { SoundEmitterDestroyCallback, 0x70u, 0x8004591Cu },
-    { SoundEmitterIdleTickCallback, 0xB0u, 0x8003F350u },
-    { SoundEmitterWithPanningTick, 0x118u, 0x8004598Cu },
-    { SoundEntityDestroyCallback, 0x7Cu, 0x800469B0u },
-    { SoundSpot_Init, 0xA4u, 0x80045878u },
+    { SoftBall_ctor, 0x12Cu, 0x80054C70u },
+    { SoftBall_dtor, 0x64u, 0x80055140u },
+    { SoundSpot_Tick, 0x118u, 0x8004598Cu },
+    { SoundSpot_ctor, 0xA4u, 0x80045878u },
+    { SoundSpot_dtor, 0x70u, 0x8004591Cu },
     { Sound_Unused1, 0x10u, 0x8007C35Cu },
     { Sound_Unused2, 0x10u, 0x8007C364u },
-    { SpawnAngledProjectile, 0xDCu, 0x80070414u },
-    { SpawnDecorParticleEffect, 0xD0u, 0x8002D3A4u },
-    { SpawnEntitiesAlternateSystem, 0x178u, 0x80081D0Cu },
-    { SpawnEntityOrTriggerZone, 0x250u, 0x8002FF88u },
-    { SpawnOnScreenEntities, 0x1E0u, 0x80024288u },
-    { SpawnParticleAndMenuEntity, 0x254u, 0x8004DADCu },
-    { SpawnPlayerAndEntities, 0x698u, 0x8007DF38u },
-    { SpawnUniverseEnemaGlow, 0x138u, 0x8005F29Cu },
-    { SpawnerEntityTickCallback, 0x1F4u, 0x80043FB8u },
-    { SpecialEntityDestroyCallback_2120, 0x34u, 0x8008284Cu },
-    { SplitBall_Init, 0xCCu, 0x80054758u },
-    { SpriteSlotRefGetSize, 0x24u, 0x80019618u },
-    { SpriteSlotRefIsSet, 0x10u, 0x8001960Cu },
+    { Spark_Tick, 0x160u, 0x80036B30u },
+    { Spark_ctor, 0x308u, 0x80036828u },
+    { Spark_dtor, 0x64u, 0x80038584u },
+    { SpecialBall_Burst, 0xB0u, 0x80054600u },
+    { SpecialBall_Gone, 0xA8u, 0x800546B0u },
+    { SpecialBall_OnEndEvent, 0x2Cu, 0x800544C4u },
+    { SpecialBall_OnHitEvent, 0x60u, 0x800544F0u },
+    { SpecialBall_Start, 0xB0u, 0x80054550u },
+    { SpecialBall_Tick, 0x3Cu, 0x80054488u },
+    { SpecialBall_ctor, 0xC8u, 0x800543C0u },
+    { SpecialBall_dtor, 0x64u, 0x8005526Cu },
+    { SpikyBall_Move, 0x38u, 0x80054388u },
+    { SpikyBall_Tick, 0x190u, 0x800541F8u },
+    { SpikyBall_ctor, 0x120u, 0x80054060u },
+    { SpikyBall_dtor, 0x78u, 0x80054180u },
+    { SplitBall_Move, 0x4Cu, 0x800549A4u },
+    { SplitBall_Tick, 0x180u, 0x80054824u },
+    { SplitBall_ctor, 0xCCu, 0x80054758u },
+    { SplitBall_dtor, 0x64u, 0x80055208u },
+    { SpriteContext_Angle, 0x10u, 0x80018C4Cu },
+    { SpriteContext_Clut, 0x10u, 0x80018BE8u },
+    { SpriteContext_Draw, 0x6A8u, 0x80015764u },
+    { SpriteContext_GetColour, 0x24u, 0x80018C9Cu },
+    { SpriteContext_GetTexturePlace, 0x18u, 0x80018BF4u },
+    { SpriteContext_Ghost, 0x10u, 0x80018C24u },
+    { SpriteContext_ScaleX, 0x10u, 0x80018C6Cu },
+    { SpriteContext_ScaleY, 0x10u, 0x80018C60u },
+    { SpriteContext_SeeThrough, 0x10u, 0x80018C18u },
+    { SpriteContext_SetAngle, 0x10u, 0x80018C58u },
+    { SpriteContext_SetBlend, 0x4Cu, 0x80018D00u },
+    { SpriteContext_SetClut, 0x10u, 0x80018CD0u },
+    { SpriteContext_SetColour, 0x10u, 0x80018CC0u },
+    { SpriteContext_SetGhost, 0x10u, 0x80018C38u },
+    { SpriteContext_SetPivot, 0x10u, 0x80018C40u },
+    { SpriteContext_SetScale, 0x10u, 0x80018C88u },
+    { SpriteContext_SetScaleX, 0x10u, 0x80018C80u },
+    { SpriteContext_SetScaleY, 0x10u, 0x80018C78u },
+    { SpriteContext_SetSeeThrough, 0x10u, 0x80018C30u },
+    { SpriteContext_SetShaded, 0x10u, 0x80018C94u },
+    { SpriteContext_SetTexture, 0x28u, 0x80018CD8u },
+    { SpriteContext_TexturePage, 0x10u, 0x80018C0Cu },
+    { SpriteContext_UploadPalette, 0x168u, 0x80015EB4u },
+    { SpriteContext_UploadPixels, 0xA8u, 0x80015E0Cu },
+    { SpriteContext_ctor_s16, 0x90u, 0x80015614u },
+    { SpriteContext_ctor_s16_s16_s16_u8, 0x1A8u, 0x8001546Cu },
+    { SpriteContext_dtor, 0xC0u, 0x800156A4u },
+    { SpriteRef_Clear, 0x24u, 0x8007BC18u },
+    { SpriteRef_Draw, 0xD4u, 0x8007BDE8u },
+    { SpriteRef_Load, 0x1ACu, 0x8007BC3Cu },
+    { SpriteRef_StartUnpacking, 0xC0u, 0x8007BEBCu },
+    { SpriteRef_Unpack, 0x3Cu, 0x8007BF7Cu },
+    { SpriteRef_ctor_Default, 0x2Cu, 0x8007BBC0u },
+    { SpriteRef_ctor_u32, 0x2Cu, 0x8007BBECu },
     { SpuDataCallback, 0x24u, 0x8008F544u },
     { SpuGetKeyStatus, 0x2Cu, 0x8008F828u },
     { SpuGetVoicePitch, 0x1Cu, 0x80090798u },
@@ -5075,18 +4962,34 @@ PortAddrMapEntry g_port_addrmap[] = {
     { StSetRing, 0x30u, 0x80083000u },
     { StSetStream, 0x88u, 0x80086820u },
     { StUnSetRing, 0x84u, 0x8008668Cu },
-    { Staff_Init, 0xFCu, 0x80047288u },
-    { Star_Init, 0xB4u, 0x8003286Cu },
-    { StartBackgroundSparkleFade, 0x10u, 0x8004727Cu },
+    { Staff_Attack, 0xB0u, 0x80047A80u },
+    { Staff_AttackWait, 0xC4u, 0x80047B30u },
+    { Staff_Hit, 0xD4u, 0x80047EE4u },
+    { Staff_Idle, 0xB0u, 0x800479D0u },
+    { Staff_Light, 0x190u, 0x80047BF4u },
+    { Staff_LightTick, 0x220u, 0x80047548u },
+    { Staff_OnCountEvent, 0xF4u, 0x800478DCu },
+    { Staff_OnEndEvent, 0xD0u, 0x8004780Cu },
+    { Staff_OnEvent, 0xA4u, 0x80047768u },
+    { Staff_Resume, 0x160u, 0x80047D84u },
+    { Staff_Tick, 0xCCu, 0x80047384u },
+    { Staff_TimerTick, 0xF8u, 0x80047450u },
+    { Staff_ctor, 0xFCu, 0x80047288u },
+    { Staff_dtor, 0x64u, 0x8004EE94u },
+    { Star_Draw, 0x4B8u, 0x80032920u },
+    { Star_SetMoving, 0x10u, 0x80038880u },
+    { Star_Start, 0x10u, 0x80038888u },
+    { Star_ctor, 0xB4u, 0x8003286Cu },
     { StartCDAudioForLevel, 0x84u, 0x8007CA9Cu },
-    { StartLevelWithResetOrAdvance, 0x78u, 0x8007D158u },
     { StartPAD, 0x30u, 0x8008783Cu },
     { StartPAD2, 0x10u, 0x80087A14u },
-    { StartScreenShakeFrom20, 0x10u, 0x800257D8u },
-    { StartScreenShakeFrom29, 0x10u, 0x800257E4u },
-    { StepAnimationSequence, 0x170u, 0x8001E7B8u },
-    { StepPlatform_Init, 0x130u, 0x80057B8Cu },
+    { StepPlatform_Drop, 0x20u, 0x80057E70u },
+    { StepPlatform_DropTick, 0x16Cu, 0x80057D04u },
+    { StepPlatform_Move, 0x1A8u, 0x80058168u },
+    { StepPlatform_MoveTick, 0x48u, 0x80057CBCu },
     { StepPlatform_OnEvent, 0x2D8u, 0x80057E90u },
+    { StepPlatform_ctor, 0x130u, 0x80057B8Cu },
+    { StepPlatform_dtor, 0x64u, 0x80059504u },
     { StopAllSPUVoices, 0x2Cu, 0x8007C7ECu },
     { StopCDAudio, 0x44u, 0x80038E0Cu },
     { StopCDStreaming, 0x24u, 0x8007CB20u },
@@ -5097,72 +5000,73 @@ PortAddrMapEntry g_port_addrmap[] = {
     { StoreImage, 0x64u, 0x8008A5C0u },
     { StubEmpty, 0x10u, 0x80015424u },
     { StubMovieStreamCallback, 0x10u, 0x80039F9Cu },
-    { StubReturnZero, 0x10u, 0x80020288u },
     { StubVibrateOff, 0x10u, 0x80015434u },
-    { SubmitPrimitiveBufferToGPU, 0x2F8u, 0x800188E0u },
-    { SwapBuffersAndClearOT, 0x174u, 0x80013554u },
-    { SwitchEventHandler_SetGameFlag, 0x54u, 0x80043548u },
+    { SuperWillie_Tick, 0x8Cu, 0x8002F7E4u },
+    { SuperWillie_ctor, 0xA8u, 0x8002F73Cu },
+    { SuperWillie_dtor, 0x64u, 0x80030720u },
+    { SwirlyQ_Tick, 0xACu, 0x8002F690u },
+    { SwirlyQ_ctor, 0xB4u, 0x8002F5DCu },
+    { SwirlyQ_dtor, 0x64u, 0x80030784u },
+    { SwitchedPlatform_Hide, 0x130u, 0x80058B94u },
+    { SwitchedPlatform_OnEvent, 0xA4u, 0x80058AACu },
+    { SwitchedPlatform_OnHiddenEvent, 0x44u, 0x80058B50u },
     { SwitchedPlatform_Show, 0x2A8u, 0x80058CC4u },
+    { SwitchedPlatform_ctor, 0xACu, 0x80058A00u },
+    { SwitchedPlatform_dtor, 0x64u, 0x8005943Cu },
     { SysDeqIntRP, 0x10u, 0x80087A54u },
     { SysEnqIntRP, 0x10u, 0x80087A44u },
-    { TeleporterActivate, 0x288u, 0x80044C48u },
-    { TeleporterActivateTickCallback, 0x1F0u, 0x80044A2Cu },
-    { TeleporterEventPassthrough_Event2, 0x2Cu, 0x80044C1Cu },
-    { TeleporterExitState, 0xBCu, 0x800455BCu },
-    { TeleporterPortalEventHandler, 0x1ACu, 0x80045410u },
-    { TeleporterTickCallback, 0x4F0u, 0x8004453Cu },
-    { TeleporterTransitionTickCallback, 0xFCu, 0x80045314u },
+    { TeleporterIn_Leave, 0xACu, 0x80044ED0u },
+    { TeleporterIn_LeaveTick, 0x1F0u, 0x80044A2Cu },
+    { TeleporterIn_OnEndEvent, 0x2Cu, 0x80044C1Cu },
+    { TeleporterIn_Swallow, 0x288u, 0x80044C48u },
+    { TeleporterIn_Tick, 0x4F0u, 0x8004453Cu },
+    { TeleporterIn_ctor, 0x390u, 0x800441ACu },
+    { TeleporterIn_dtor, 0x64u, 0x80045B6Cu },
+    { TeleporterOut_Burst, 0xBCu, 0x800455BCu },
+    { TeleporterOut_OnBurstEvent, 0x1ACu, 0x80045410u },
+    { TeleporterOut_Tick, 0xFCu, 0x80045314u },
+    { TeleporterOut_ctor, 0x398u, 0x80044F7Cu },
+    { TeleporterOut_dtor, 0x64u, 0x80045B08u },
     { TermPrim, 0x18u, 0x800898ACu },
     { TestEvent, 0x10u, 0x8008FA50u },
-    { TestPointAgainstEntities, 0xE0u, 0x800230B4u },
     { TextBox_Tick, 0x204u, 0x800416A0u },
+    { TextBox_ctor, 0x18Cu, 0x80041498u },
+    { TextBox_dtor, 0x7Cu, 0x80041624u },
     { ThrownBall_Follow, 0x118u, 0x80040800u },
+    { ThrownBall_ctor, 0x94u, 0x8004076Cu },
+    { ThrownBall_dtor, 0x64u, 0x80040FF4u },
     { TickCDStreamBuffer, 0x44u, 0x8007CCB8u },
-    { TickEntityAnimation, 0x22Cu, 0x8001D290u },
-    { TimedCollectibleTickCallback, 0x54u, 0x8003AEA0u },
-    { TimedEntityTickCallback, 0x54u, 0x80043464u },
-    { TimedEntityTickCallbackWithCollision, 0x54u, 0x800434B8u },
-    { TimedSwitch_Init, 0x108u, 0x80058F6Cu },
+    { TileSet_Flush, 0xACu, 0x800361F8u },
+    { TileSet_MakeContext, 0x140u, 0x800360B8u },
+    { TileSet_Tick, 0x9Cu, 0x8003601Cu },
+    { TileSet_ctor, 0x160u, 0x80035EBCu },
+    { TileSet_dtor, 0x64u, 0x800386B0u },
+    { TimedMine_WaitTick, 0xBCu, 0x8003FDD4u },
+    { TimedMine_ctor, 0x1C0u, 0x8003FC14u },
+    { TimedMine_dtor, 0x64u, 0x800410BCu },
+    { TimedShot_GoOut, 0x88u, 0x80051184u },
+    { TimedShot_Move, 0x4A0u, 0x80050CE4u },
+    { TimedShot_OnEndEvent, 0x2Cu, 0x80050CB8u },
+    { TimedShot_Tick, 0x1D4u, 0x80050AE4u },
+    { TimedShot_Vanish, 0x1Cu, 0x8005120Cu },
+    { TimedShot_ctor, 0x174u, 0x80050970u },
+    { TimedShot_dtor, 0x64u, 0x8005558Cu },
     { TimedSwitch_OnEvent, 0x1CCu, 0x800591D8u },
     { TimedSwitch_Tick, 0x164u, 0x80059074u },
-    { TimerEntityTick, 0x54u, 0x8007504Cu },
-    { ToggleMenuOptionState, 0x164u, 0x8002BE8Cu },
-    { ToggleMenuSelectionHighlight, 0xA4u, 0x8002BDE8u },
-    { TrackerEntityTickCallback, 0x60Cu, 0x800438E4u },
-    { TransformXCoord, 0x9Cu, 0x80020688u },
-    { TransformXCoordWithScale, 0xE4u, 0x80059F44u },
-    { TransformXCoordWithScaleSnapped, 0x108u, 0x8005A028u },
-    { TransformYCoord, 0x9Cu, 0x800205CCu },
-    { TransformYCoordWithScale, 0xE8u, 0x8005A130u },
-    { TransformYCoordWithScaleSnapped, 0x108u, 0x80059E3Cu },
+    { TimedSwitch_ctor, 0x108u, 0x80058F6Cu },
+    { TimedSwitch_dtor, 0x98u, 0x800593A4u },
     { TriggerBufferSwapIfReady, 0x44u, 0x800131FCu },
-    { TriggerEndingSequence, 0x108u, 0x800797A8u },
-    { TriggerFadeTransition, 0xACu, 0x800280F8u },
-    { TryActivatePowerup, 0x138u, 0x8005F694u },
-    { UniverseEnemaActivate, 0x1A0u, 0x8006C0D8u },
-    { UniverseEnemaKillAllEnemies, 0x134u, 0x8006C278u },
-    { UnpauseGameAndRestoreEntities, 0x6Cu, 0x8007ED9Cu },
-    { UpdateAndUploadSpriteToVRAM, 0x16Cu, 0x8003652Cu },
-    { UpdateCameraPositionSmooth, 0x9FCu, 0x800233C0u },
-    { UpdateChildEntityOffset, 0xB4u, 0x800575BCu },
-    { UpdateDecorEntityTriggerColors, 0x1BCu, 0x8002CBB0u },
-    { UpdateDigitDisplay, 0xD8u, 0x800275E4u },
+    { TurnedFrame_Draw, 0x320u, 0x800310ACu },
+    { TurnedFrame_ctor, 0x9Cu, 0x80031010u },
+    { UniverseEnema_Tick, 0xF0u, 0x8002EEA0u },
+    { UniverseEnema_ctor, 0xDCu, 0x8002EDC4u },
+    { UniverseEnema_dtor, 0x64u, 0x80030914u },
     { UpdateEntityAlongPath, 0x3B8u, 0x800558B8u },
-    { UpdateEntityRender, 0xC30u, 0x8001D988u },
-    { UpdateEntityScreenPosition, 0xB0u, 0x8001FC40u },
-    { UpdateEntitySoundPanning, 0x114u, 0x8001C5B4u },
-    { UpdateHUDEntityVisibility, 0x828u, 0x8002A398u },
-    { UpdateHUDItemVisibility, 0x38u, 0x800279C8u },
-    { UpdateInputState, 0x1A8u, 0x800259D4u },
-    { UpdateParallaxScrollWithWrap_Medium, 0x1CCu, 0x8001F368u },
-    { UpdateParallaxScrollWithWrap_Small, 0x1CCu, 0x8001F778u },
-    { UpdateParallaxScrollWithWrap_Standard, 0x264u, 0x8001EEECu },
-    { UpdateSpriteFrameData, 0x240u, 0x8001D748u },
     { UploadAudioToSPU, 0x258u, 0x8007C088u },
-    { UploadCLUTToVRAM, 0x168u, 0x80015EB4u },
-    { UploadEntityTextureIfDirty, 0xF4u, 0x8001E5B8u },
-    { UploadTextureOrClut, 0x7Cu, 0x80019CF8u },
-    { UploadTextureToVRAM, 0xA8u, 0x80015E0Cu },
+    { VRAMOverlay_Draw, 0x38Cu, 0x80031A14u },
+    { VRAMOverlay_IsKeyColour, 0x70u, 0x80031DA0u },
+    { VRAMOverlay_ctor, 0xA4u, 0x800318E0u },
+    { VRAMOverlay_dtor, 0x90u, 0x80031984u },
     { VSYNC_OBJ_130, 0x18u, 0x80087D54u },
     { VSYNC_OBJ_1D4, 0x10u, 0x80087DF8u },
     { VSYNC_OBJ_84, 0xACu, 0x80087CA8u },
@@ -5171,44 +5075,143 @@ PortAddrMapEntry g_port_addrmap[] = {
     { VSyncCallbacks, 0x30u, 0x80087EDCu },
     { VectorToAngle, 0x114u, 0x8004F190u },
     { VectorToAngle2, 0x114u, 0x8004F3C4u },
+    { Volume_Set, 0x210u, 0x8007C818u },
     { WaitForDecodeBufferSync, 0x98u, 0x8003A1CCu },
     { WaitForVBlankIfNeeded, 0x28u, 0x8001352Cu },
-    { WalkerIdleTick, 0xD4u, 0x8003BAB0u },
-    { WalkerState_Idle, 0x94u, 0x8003C080u },
-    { WalkerState_IdleAlt, 0xD4u, 0x8003C268u },
-    { WalkerState_IdleBlink, 0x94u, 0x8003C114u },
-    { WalkerState_IdleBob, 0xC0u, 0x8003C1A8u },
-    { WalkerState_Run, 0xDCu, 0x8003C464u },
-    { WalkerState_RunDelay1, 0x24u, 0x8003C440u },
-    { WalkerState_RunDelay2, 0x24u, 0x8003C41Cu },
-    { WalkerState_RunDelay3, 0x24u, 0x8003C3F8u },
-    { WalkerState_Turn, 0xBCu, 0x8003C33Cu },
+    { Walker_Blink, 0x94u, 0x8003C114u },
+    { Walker_Bob, 0xC0u, 0x8003C1A8u },
+    { Walker_Follow, 0xE8u, 0x8003BF10u },
+    { Walker_Idle, 0x94u, 0x8003C080u },
     { Walker_IdleLong, 0x44u, 0x8003BFF8u },
     { Walker_IdleShort, 0x44u, 0x8003C03Cu },
-    { Walker_Init, 0x1F4u, 0x8003B634u },
+    { Walker_IdleTick, 0xD4u, 0x8003BAB0u },
+    { Walker_Look, 0xD4u, 0x8003C268u },
     { Walker_OnBlinkEvent, 0xD8u, 0x8003BD2Cu },
     { Walker_OnLookEvent, 0x10Cu, 0x8003BE04u },
     { Walker_OnRunEvent, 0xF0u, 0x8003BB84u },
     { Walker_OnTurnEvent, 0xB8u, 0x8003BC74u },
+    { Walker_Run, 0xDCu, 0x8003C464u },
+    { Walker_Run1, 0x24u, 0x8003C440u },
+    { Walker_Run2, 0x24u, 0x8003C41Cu },
+    { Walker_Run3, 0x24u, 0x8003C3F8u },
     { Walker_SparkleTick, 0x234u, 0x8003B828u },
     { Walker_SparkleTimerTick, 0x54u, 0x8003BA5Cu },
+    { Walker_Turn, 0xBCu, 0x8003C33Cu },
     { Walker_WalkA, 0x28u, 0x8003C540u },
     { Walker_WalkB, 0x28u, 0x8003C568u },
     { Walker_WalkC, 0x28u, 0x8003C590u },
+    { Walker_ctor, 0x1F4u, 0x8003B634u },
+    { Walker_dtor, 0x64u, 0x8004135Cu },
+    { WarpedGrid_Draw, 0xA0Cu, 0x800354B0u },
+    { WarpedGrid_ctor, 0xFCu, 0x8003531Cu },
+    { WarpedGrid_dtor, 0x98u, 0x80035418u },
     { WillieShot_Move, 0xF0u, 0x80053664u },
     { WillieShot_Tick, 0x1A0u, 0x8005334Cu },
     { WillieShot_WaitTick, 0x178u, 0x800534ECu },
-    { WorldToScreenYWithParallax, 0x54u, 0x8001A358u },
+    { WillieShot_ctor, 0xE4u, 0x80053268u },
+    { WillieShot_dtor, 0x64u, 0x80055334u },
+    { World_Add, 0x1E8u, 0x800213A8u },
+    { World_AddDef, 0x58u, 0x80021350u },
+    { World_AddDefCopy, 0xACu, 0x800212A4u },
+    { World_AddDrawing, 0x114u, 0x8002107Cu },
+    { World_AddLayer_Big, 0x1E8u, 0x80021590u },
+    { World_AddLayer_Mid, 0x1E8u, 0x80021778u },
+    { World_AddLayer_Small, 0x1E8u, 0x80021960u },
+    { World_AddPalettes, 0x178u, 0x800250C8u },
+    { World_AddSolid, 0x114u, 0x80021190u },
+    { World_AddSprite, 0x1E8u, 0x80021B48u },
     { World_AddTicking, 0x114u, 0x80020F68u },
+    { World_AnyAt, 0xE0u, 0x800230B4u },
+    { World_AnyInBox, 0x100u, 0x80023194u },
+    { World_CameraX, 0x10u, 0x800258F8u },
+    { World_CameraY, 0x10u, 0x800258ECu },
+    { World_ChangeDepth, 0x198u, 0x80021EDCu },
+    { World_ClearDefs, 0x84u, 0x80022338u },
+    { World_ClearDrawing, 0x60u, 0x80022278u },
+    { World_ClearSolids, 0x60u, 0x800222D8u },
+    { World_ClearTicking, 0x60u, 0x80022218u },
+    { World_Data, 0x10u, 0x8002576Cu },
+    { World_Event, 0x20u, 0x80020F48u },
+    { World_FallSpeed, 0x64u, 0x800232F8u },
+    { World_FindZone, 0xBCu, 0x800245BCu },
     { World_Flush, 0xF4u, 0x80020D28u },
+    { World_ForgetDead, 0xD4u, 0x80024468u },
+    { World_Frame, 0x10u, 0x80025838u },
+    { World_FreeLists, 0x114u, 0x800223BCu },
     { World_FreePalettes, 0xC0u, 0x80020A74u },
+    { World_FreeTiles, 0x58u, 0x80020A1Cu },
+    { World_IsOffScreen, 0x80u, 0x8002453Cu },
+    { World_Level, 0x20u, 0x8002570Cu },
+    { World_LevelBottom, 0x10u, 0x800258C4u },
+    { World_LevelId, 0x20u, 0x8002572Cu },
+    { World_LevelRight, 0x10u, 0x800258D0u },
+    { World_LoadBackColour, 0x58u, 0x80024678u },
+    { World_LoadHeader, 0xC4u, 0x800208B0u },
+    { World_LoadObjects, 0x170u, 0x80024DC4u },
+    { World_LoadSecondColour, 0x50u, 0x800246D0u },
+    { World_LoadStart, 0x58u, 0x80024720u },
+    { World_LoadTileKinds, 0xD0u, 0x80024CF4u },
+    { World_LoadTiles, 0x388u, 0x80025240u },
+    { World_MakeLayers, 0x57Cu, 0x80024778u },
+    { World_MakeMovingTiles, 0x194u, 0x80024F34u },
+    { World_MakeNearObjects, 0x1E0u, 0x80024288u },
+    { World_MoveCamera, 0x9FCu, 0x800233C0u },
+    { World_MoveSpeed, 0x64u, 0x8002335Cu },
+    { World_PlaceCamera, 0x438u, 0x80023DBCu },
     { World_PlaceEntities, 0x64u, 0x80020E1Cu },
+    { World_ProcessRemoval, 0xB4u, 0x80020C74u },
+    { World_Remove, 0x1A4u, 0x80022074u },
+    { World_RemoveDrawing, 0x90u, 0x80021DC0u },
+    { World_RemoveSolid, 0x8Cu, 0x80021E50u },
+    { World_RemoveTicking, 0x90u, 0x80021D30u },
+    { World_Render, 0xC8u, 0x80020E80u },
+    { World_Scale, 0x10u, 0x800257C4u },
+    { World_SendAt, 0x228u, 0x800224D0u },
+    { World_SendInBox, 0x244u, 0x800226F8u },
+    { World_SendToAll, 0x190u, 0x80022F24u },
+    { World_SendToAllAt, 0x220u, 0x8002293Cu },
+    { World_SendToAllInBox, 0x238u, 0x80022B5Cu },
+    { World_SendToSubject, 0x190u, 0x80022D94u },
+    { World_SetBouncing, 0x10u, 0x800258A0u },
+    { World_SetCamLow, 0x10u, 0x80025898u },
+    { World_SetCameraX, 0x10u, 0x8002590Cu },
+    { World_SetCameraY, 0x10u, 0x80025904u },
+    { World_SetFrame, 0x10u, 0x80025830u },
     { World_SetLeadX, 0x54u, 0x80025664u },
     { World_SetLeadY, 0x54u, 0x800256B8u },
+    { World_SetLevelBottom, 0x10u, 0x800258DCu },
+    { World_SetLevelRight, 0x10u, 0x800258E4u },
     { World_SetLook, 0x10u, 0x80025884u },
+    { World_SetLookAhead, 0x10u, 0x800257BCu },
+    { World_SetLookBehind, 0x10u, 0x80025890u },
     { World_SetMakers, 0x10u, 0x80025844u },
-    { ZOrderChangeAndTimerTick, 0x60u, 0x80038210u },
-    { ZeroEntityField, 0x10u, 0x8001954Cu },
+    { World_SetPlayer, 0x10u, 0x800258BCu },
+    { World_SetScale, 0x10u, 0x800257D0u },
+    { World_SetSpawnPoint, 0x20u, 0x80025810u },
+    { World_SetSubject, 0x10u, 0x800258B4u },
+    { World_SetTileKinds, 0x34u, 0x80025850u },
+    { World_Shake, 0x10u, 0x800257D8u },
+    { World_ShakeHard, 0x10u, 0x800257E4u },
+    { World_SlowSpeed, 0x64u, 0x80023294u },
+    { World_Solids, 0x10u, 0x80025914u },
+    { World_SpawnPoint, 0x20u, 0x800257F0u },
+    { World_Stage, 0x20u, 0x8002574Cu },
+    { World_Subject, 0x10u, 0x800258A8u },
+    { World_SwitchMap, 0x68u, 0x800255C8u },
+    { World_SwitchMapAt, 0x34u, 0x80025630u },
+    { World_TickAll, 0x140u, 0x80020B34u },
+    { World_TileAt, 0x94u, 0x800241F4u },
+    { World_Tint1B, 0x10u, 0x80025774u },
+    { World_Tint1G, 0x10u, 0x80025780u },
+    { World_Tint1R, 0x10u, 0x8002578Cu },
+    { World_TintB, 0x10u, 0x80025798u },
+    { World_TintG, 0x10u, 0x800257A4u },
+    { World_TintR, 0x10u, 0x800257B0u },
+    { World_ctor, 0x44u, 0x8002086Cu },
+    { World_dtor, 0xA8u, 0x80020974u },
+    { YellowBird_Tick, 0x114u, 0x8002DAC8u },
+    { YellowBird_ctor, 0xA4u, 0x8002DA24u },
+    { YellowBird_dtor, 0x64u, 0x80030B6Cu },
     { addque, 0x24u, 0x8008C330u },
     { addque2, 0x4Cu, 0x8008C354u },
     { builtin_delete, 0x24u, 0x8008E7C8u },
@@ -5239,7 +5242,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { drs, 0x60u, 0x8008BFA4u },
     { dws, 0x64u, 0x8008BD68u },
     { exeque, 0x2ECu, 0x8008C634u },
-    { func_80018D4C, 0x10u, 0x80018D4Cu },
     { g_DebugMenuArrowStr, 0x10u, 0x800A6114u },
     { g_DebugMenuCursor, 0x10u, 0x800A60BAu },
     { g_DebugMenuIndentStr, 0x10u, 0x800A6118u },
@@ -5268,7 +5270,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { g_pBlbHeapBase, 0x10u, 0x800A5954u },
     { g_pCurrentInputState, 0x10u, 0x800A6120u },
     { g_pGameState, 0x10u, 0x800A5960u },
-    { getLevelName, 0x20u, 0x8007AA08u },
     { get_alarm, 0x15Cu, 0x8008CBF8u },
     { get_ce, 0x40u, 0x8008B7C8u },
     { get_cs, 0x40u, 0x8008B6FCu },
@@ -5278,7 +5279,6 @@ PortAddrMapEntry g_port_addrmap[] = {
     { get_tw, 0x78u, 0x8008B8D8u },
     { getctl, 0x14u, 0x8008C250u },
     { getintr, 0x64u, 0x800838ECu },
-    { initPlayerState, 0x8Cu, 0x800260D0u },
     { init_ring_status, 0x3Cu, 0x80086960u },
     { main_8008E6E0, 0x70u, 0x8008E6E0u },
     { mem2mem, 0x34u, 0x800873F0u },

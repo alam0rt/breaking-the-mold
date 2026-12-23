@@ -111,7 +111,7 @@ dd if=SLES_010.90 bs=1 skip=$((0x9b0bc - 0x80010000)) count=576 of=camera_diag_a
 | Field | Value | Description |
 |-------|-------|-------------|
 | **Sprite Hash** | `0x168254b5` | Projectile graphics sprite ID |
-| **Init Function** | `InitShrapnel` | Projectile initialization |
+| **Init Function** | `Shrapnel_ctor` | Projectile initialization |
 
 ### Ammo System
 
@@ -241,7 +241,7 @@ const GRAVITY = 6.0 * 60 * 60  # 21,600 px/sec²
 
 | Entity Type | Sprite Hash | Context | Source |
 |-------------|-------------|---------|--------|
-| **Player** | `0x21842018` | Main player sprite | InitPlayerEntity |
+| **Player** | `0x21842018` | Main player sprite | HiddenActor_ctor |
 | **Projectile** | `0x168254b5` | Bullet/projectile | Line 35316 |
 | **Jump Animation** | `0x092B8480` | Player jumping | Line 31586 |
 | **Falling Animation** | `0x0B2084D0` | Player falling | Line 31496 |
@@ -260,7 +260,7 @@ const GRAVITY = 6.0 * 60 * 60  # 21,600 px/sec²
 
 | Index | Hex | Field | Description | Source |
 |-------|-----|-------|-------------|--------|
-| `[0x02]` | - | `results_total_tally` | Cumulative value shown on results screens | `CreateResultsScreenEntity` |
+| `[0x02]` | - | `results_total_tally` | Cumulative value shown on results screens | `ResultsScreen_ctor` |
 | `[0x04]` | - | `world_index_tally` | Cumulative world/progression counter shown on results screens | TileHeader world index |
 | `[0x06-0x0F]` | - | `collectible_flags` | Zone collection flags (10 zones) | Line 17810 |
 | `[0x11]` | - | `powerup_flag_1` | Unknown boolean | Lines 10524, 10556 |
@@ -284,9 +284,9 @@ const GRAVITY = 6.0 * 60 * 60  # 21,600 px/sec²
 | `0x00` | - | Empty/passable | Floor check logic |
 | `0x01-0x3B` | - | Solid range (floor collision) | Line 17759-17803 |
 | `0x02` | - | Standard solid block | Common value |
-| `0x3C+` | - | Trigger zones | CheckTriggerZoneCollision |
+| `0x3C+` | - | Trigger zones | World_FindZone |
 
-### Trigger Types (from CheckTriggerZoneCollision)
+### Trigger Types (from World_FindZone)
 
 | Value | Hex | Type | Action | Source |
 |-------|-----|------|--------|--------|
@@ -316,7 +316,7 @@ const GRAVITY = 6.0 * 60 * 60  # 21,600 px/sec²
 | `+0x104` | 4 | s32 | `input_state_marker` | CORRECTED: FSM marker for input-state slot (NOT velocity_x — that's the RUNN layout; verified via callback-install-map: 54 PlayerState_* handler installs at +0x108) |
 | `+0x108` | 4 | ptr | `input_state_callback` | CORRECTED: input-handler callback (Idle/Walk/JumpInputHandler etc.) |
 | `+0x110` | 4 | s32 | `velocity_y` | CORRECTED (was "gravity_accel"): Y velocity 16.16 — jump ascent clamps it at -0x48000 (-4.5 px/f) |
-| `+0x114` | 4 | s32 | `velocity_x` | X velocity 16.16 — set ±max_velocity on left/right input (PlayerCallback_JumpInputAndCounters @ 0x800602E0) |
+| `+0x114` | 4 | s32 | `velocity_x` | X velocity 16.16 — set ±max_velocity on left/right input (Player_AirInput @ 0x800602E0) |
 | `+0x118` | 4 | s32 | `cushion_vel` | Landing deceleration (set -0x1200) |
 | `+0x11C` | 1 | u8 | `landing_timer` | Landing state countdown |
 | `+0x124` | 4 | u32 | `max_velocity` | Velocity clamp value |

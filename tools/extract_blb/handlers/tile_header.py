@@ -6,25 +6,25 @@ background colors, and tile counts.
 
 TileHeader structure (36 bytes, verified via Ghidra):
   Offset  Size  Field                   Ghidra Function
-  0x00    u8    bg_r                    LoadBGColorFromTileHeader (0x80024678)
-  0x01    u8    bg_g                    LoadBGColorFromTileHeader
-  0x02    u8    bg_b                    LoadBGColorFromTileHeader
+  0x00    u8    bg_r                    World_LoadBackColour (0x80024678)
+  0x01    u8    bg_g                    World_LoadBackColour
+  0x02    u8    bg_b                    World_LoadBackColour
   0x03    u8    padding
-  0x04    u8    secondary_r             LoadSecondaryColorFromTileHeader (0x800246d0)
-  0x05    u8    secondary_g             LoadSecondaryColorFromTileHeader
-  0x06    u8    secondary_b             LoadSecondaryColorFromTileHeader
+  0x04    u8    secondary_r             World_LoadSecondColour (0x800246d0)
+  0x05    u8    secondary_g             World_LoadSecondColour
+  0x06    u8    secondary_b             World_LoadSecondColour
   0x07    u8    padding
-  0x08    u16   level_width             GetLevelDimensions (0x8007b434)
-  0x0A    u16   level_height            GetLevelDimensions
-  0x0C    u16   spawn_x                 GetSpawnPosition (0x8007b458)
-  0x0E    u16   spawn_y                 GetSpawnPosition
-  0x10    u16   count_16x16             GetTotalTileCount (0x8007b53c)
-  0x12    u16   count_8x8_a             GetTotalTileCount
-  0x14    u16   count_8x8_b             GetTotalTileCount
+  0x08    u16   level_width             LevelData_MapSize (0x8007b434)
+  0x0A    u16   level_height            LevelData_MapSize
+  0x0C    u16   spawn_x                 LevelData_Start (0x8007b458)
+  0x0E    u16   spawn_y                 LevelData_Start
+  0x10    u16   count_16x16             LevelData_TileCount (0x8007b53c)
+  0x12    u16   count_8x8_a             LevelData_TileCount
+  0x14    u16   count_8x8_b             LevelData_TileCount
   0x16    u16   vehicle_waypoint_count  (Matches Asset 504 count, FINN/RUNN only)
   0x18    u16   level_flags             (Bitfield, see below)
   0x1A    u16   special_level_id        (99 = FINN/SEVN special modes)
-  0x1C    u16   vram_rect_count         GetAsset100Field1C (0x8007b7c8)
+  0x1C    u16   vram_rect_count         LevelData_ZoneCount (0x8007b7c8)
   0x1E    u16   entity_count            FUN_8007b7a8
   0x20    u16   field_20                (Unknown, values 1-6)
   0x22    u16   padding

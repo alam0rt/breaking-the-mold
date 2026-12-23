@@ -18,7 +18,7 @@ Assets 300/301/302/400, tile graphics. All tiles are 16x16 pixels. The
 first `count 8bpp` tiles are 256 bytes each, one palette index per pixel.
 The rest are 128 bytes each: 16 rows of 8 bytes, two 4-bit pixels per byte,
 low nibble on the left, using the first 16 colours of their palette
-(LoadTileDataToVRAM uploads them as a 4-bit texture page; docs/ calls these
+(World_LoadTiles uploads them as a 4-bit texture page; docs/ calls these
 "8x8 tiles", which the upload code does not bear out). 301 holds one
 palette index per tile, 302 one flag byte per tile (bit0 = draw
 semi-transparent). 400 is a sub-TOC'd list of 256-colour 15-bit palettes; a

@@ -38,7 +38,7 @@ extern "C" void TriggerBufferSwapIfReady() {
     }
 }
 /* Returns its argument. Nothing calls it. */
-extern "C" void *Screen_Init(void *p) { return p; }
+extern "C" void *Screen_Unused(void *p) { return p; }
 
 extern "C" void SsUtReverbOn(void) { SetVideoMode(1); }
 void Screen::Init() {

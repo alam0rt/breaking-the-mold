@@ -368,7 +368,7 @@ HEADER_TABLES = [
 #
 # Segment keys are the ImHex pattern's member names (blb.hexpat). The current
 # template emits descriptive keys that already match what each segment is
-# (verified against the level metadata struct + LoadAssetContainer @0x8007b074):
+# (verified against the level metadata struct + LevelData_LoadStage @0x8007b074):
 #
 #   shared          -> world-shared assets, loaded once (600 geometry, 601/602 audio)
 #   stageN_tileset  -> stage N's tile/palette GRAPHICS bank (300 pixels, 400 CLUTs, ...)

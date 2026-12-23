@@ -6,8 +6,8 @@ every hash validated against the set that exists in the BLB. Run from repo root.
 ORIGINAL DOCSTRING:
 Extract entity_type -> sprite-hash mapping from the decompiled C source.
 
-Chain: EntityTypeNNN_*_Init  ->  inner Init*()  ->  SetEntitySpriteId(0xHASH)
-       or InitEntityWithSprite(e, <array>, ...) where <array> is a g_*Sprites /
+Chain: EntityTypeNNN_*_Init  ->  inner Init*()  ->  Entity_SetSprite(0xHASH)
+       or Entity_ctor_u32s_s16_s16_s16(e, <array>, ...) where <array> is a g_*Sprites /
        D_8009xxxx symbol whose .word contents live in the ROM data section.
 
 Every candidate hash is validated against the set of sprite ids that actually
@@ -38,7 +38,7 @@ for f in glob.glob(str(REPO / 'extracted/*/*/map/600_*.bin')) + glob.glob(str(RE
 print(f"universal BLB sprite hashes: {len(H)}")
 
 # SPR_* named sprite-id constants (include/Game/asset_ids.h). Many entity inits
-# pass the sprite by name (e.g. InitGenericSpriteEntity(e, sp, SPR_PLATFORM_BALL_C))
+# pass the sprite by name (e.g. Platform_ctor_SpawnDef_u32_u8_u8(e, sp, SPR_PLATFORM_BALL_C))
 # rather than a raw 0x.. literal, so the C-scan must resolve these.
 SPR_DEFS = {}
 _ah = REPO / 'include/Game/asset_ids.h'
@@ -62,7 +62,7 @@ for path in glob.glob(str(REPO / 'src/*.c')):
 ALIAS_TOK = re.compile(r'\b(' + '|'.join(re.escape(k) for k in ALIAS) + r')\b') if ALIAS else None
 
 # 2) associate every sprite-set call with its enclosing top-level C function
-SPRITE_CALL = re.compile(r'\b(SetEntitySpriteId|InitEntitySprite|SetAnimationTargetFrameIndex|InitEntityWithSprite)\s*\(([^;]*)\)')
+SPRITE_CALL = re.compile(r'\b(Entity_SetSprite|Entity_ctor_u32_s16_s16_s16_u8|Entity_SetLastFrame|Entity_ctor_u32s_s16_s16_s16)\s*\(([^;]*)\)')
 FUNC_DEF = re.compile(r'^[A-Za-z_][\w \*]*\b(\w+)\s*\([^;]*\)\s*\{?\s*$')
 HASH = re.compile(r'0x[0-9A-Fa-f]{6,8}')
 ARRSYM = re.compile(r'\b(D_8009[0-9A-Fa-f]{4}|g_[A-Za-z0-9_]*[Ss]prite[A-Za-z0-9_]*|[A-Za-z_]\w*Sprites)\b')
@@ -107,13 +107,13 @@ for path in glob.glob(str(REPO / 'src/*.c')):
 # sprite-init. Every hash is still validated against the BLB set H below.
 HASH_HI = re.compile(r'\(0x([0-9A-Fa-f]{6,8}) >> 16\)')
 ARR_HI = re.compile(r'%hi\((D_8009[0-9A-Fa-f]{4})\)')
-SPRITE_JAL = re.compile(r'\bjal\s+(InitEntitySprite|InitEntityWithSprite|'
-                        r'SetEntitySpriteId|SetAnimationTargetFrameIndex|CreateMultiFrameRenderContext)\b')
+SPRITE_JAL = re.compile(r'\bjal\s+(Entity_ctor_u32_s16_s16_s16_u8|Entity_ctor_u32s_s16_s16_s16|'
+                        r'Entity_SetSprite|Entity_SetLastFrame|Entity_AllocForAll)\b')
 for path in glob.glob(str(REPO / 'asm/nonmatchings/**/*.s'), recursive=True):
     txt = pathlib.Path(path).read_text()
     # Scan any file that either calls a sprite-init directly (SPRITE_JAL) OR
     # loads a sprite-array pointer (%hi(D_8009xxxx)). The array may be handed to
-    # a non-obvious wrapper (e.g. Enemy_Init), so gating solely
+    # a non-obvious wrapper (e.g. Enemy_ctor_SpawnDef_u32s), so gating solely
     # on SPRITE_JAL misses those; every hash is still H-validated below.
     if not (SPRITE_JAL.search(txt) or ARR_HI.search(txt) or HASH_HI.search(txt)):
         continue
@@ -170,7 +170,7 @@ type_src    = {}                             # internal type -> provenance note
 # to the real function symbol. We root the sprite-hash search at that real
 # function, so sprites land on the correct internal type even when the function
 # name embeds a different (guessed) number or serves several internal types
-# (e.g. EntityType039_052_FloatingEnemy_Init @0x80080c8c -> internal 39 AND 52).
+# (e.g. GameState_MakeSmallBird @0x80080c8c -> internal 39 AND 52).
 # This replaces the old parse-the-number-out-of-the-name heuristic, which
 # mislabelled every remapped / multi-type init.
 addr2name = {}

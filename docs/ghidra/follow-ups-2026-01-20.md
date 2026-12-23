@@ -7,13 +7,13 @@ tags: [ghidra, follow, ups, 2026]
 # Documentation Push Session Follow-ups (2026-01-20)
 
 This session documented 21 high-priority functions (entity-list helpers, platform-ride
-helpers, entity event handlers, 12 player physics callbacks, GetWorldPositionX/Y).
+helpers, entity event handlers, 12 player physics callbacks, Placed_FixedX/Y).
 The following items were identified during the work and need follow-up.
 
 ## Mis-named globals: `g_DefaultBGColorR/G/B`
 
 During physics-callback documentation, the decomp of
-`PlayerCallback_DuckInputHandler` (0x80060890) and `PlayerCallback_RunStartInputHandler`
+`Player_DuckInput` (0x80060890) and `Player_RunStartInput`
 (0x8005FB18) showed:
 
 ```c
@@ -52,9 +52,9 @@ the header documents that the Glide creator reuses the Soar layout with a
 
 ## Deferred: GlidePlayerEntity struct definition
 
-`CreateGlidePlayerEntity` @ 0x8006EDB8 is currently typed in Ghidra with its
+`Glide_ctor` @ 0x8006EDB8 is currently typed in Ghidra with its
 first param as `SoarPlayerEntity *`. They share most fields (Glide reuses
-`FinnMainTickHandler` as its tick callback). Known Glide-specific fields from
+`Glide_Tick` as its tick callback). Known Glide-specific fields from
 the init function:
 
 | Offset | Type | Init value | Notes                                    |

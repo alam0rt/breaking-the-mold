@@ -18,7 +18,7 @@ token). They appear in three roles, but are **one flat namespace**:
 
 | Role | Passed to | Example |
 |---|---|---|
-| Sprite id | `SetEntitySpriteId`, `InitEntitySprite(entity, id, …)` | `0x21842018` Klaymen |
+| Sprite id | `Entity_SetSprite`, `Entity_ctor_u32_s16_s16_s16_u8(entity, id, …)` | `0x21842018` Klaymen |
 | Sound id | `PlaySoundEffect(id, pan, force)` | `0x7003474c` item pickup |
 | Event payload | dispatched as the event `arg`: "use THIS asset" | `0x8B603980` spawn burst particle on 0x1002 hit |
 | Discriminator token | compared for equality to select a code path | `0x10D86282` / `0xB0C10420` glider on/off (event 1) |
@@ -51,7 +51,7 @@ a different thing from these per-asset hashes.
 
 There is **no string-hashing function in the binary**. The runtime only does *equality compares*:
 
-- Sprites: `LoadSpriteFramesToVRAM` / the 20-slot layer cache scan `slot.spriteHash == id`
+- Sprites: `SlotTable_Load` / the 20-slot layer cache scan `slot.spriteHash == id`
   (@ 0x8009AE58); on miss it parses the matching BLB container entry.
 - Sounds: id is matched against BLB audio container (`601`) entries.
 - Discriminator tokens: literal `if (eventArg == 0x10D86282)` branches.
@@ -89,7 +89,7 @@ lookup). Findings:
   sample's raw bytes match **0/227** ids.
 - **No hash function exists in the game binary.** Every `spriteHash` reference is a consumer;
   asset lookup is binary search over the pre-baked sorted ids. The password system
-  (`DecodePassword` @0x80025e48) uses bit-permutation tables + a 3-bit checksum, not a string hash.
+  (`PlayerState_ReadPassword` @0x80025e48) uses bit-permutation tables + a 3-bit checksum, not a string hash.
 - **Dictionary attack negative.** 8 algorithms (crc32, crc32^-1, djb2, djb2a, sdbm, fnv1, fnv1a,
   elf) × ~1600 candidate strings (level codes, official enemy names, SFX vocabulary, with
   case + `.vag/.spr/.tim/...` extension transforms) against the full 639-id pool → **0 hits**.
@@ -843,7 +843,7 @@ code-facing store = `include/Game/asset_ids.h` (linted by `make`'s `check_asset_
 Full write-up: [`name-usage-trace.md`](../analysis/asset-identification/name-usage-trace.md).
 Every cracked name was traced to its call sites (72/177 have direct code refs). Highlights:
 `FX_KLAY_DIE_EXPLODE` fires in the death/debris handlers, `SPR_KLOGG_SHOOT` in
-`KloggSpawnProjectilesCallback`, `FX_BUTTON_PAUSE`/`_UNPAUSE` in the matching pause functions,
+`Klogg_Throw`, `FX_BUTTON_PAUSE`/`_UNPAUSE` in the matching pause functions,
 each `FX_PICKUP_*` in its `Collectible*TickCallback`. Where names and function names clash, the
 BOSS-namespace ids (hash-exact + single-level) indict the **function** names — a batch of
 Ghidra renames is proposed in the write-up (Monkey Mage FSM mislabeled as Klogg/Collectible,
@@ -852,7 +852,7 @@ likely collisions (`FX_PLAYER_SWIM_PRE` — sprite-container id used as clayball
 `FX_OBJECT_ELEVATOR` — player-swim/HUD usage). Suffix-gap prediction over the 658-id universe
 (per-guess FP ≈ 1.5e-7) added the `FX_BOSS_YNT_*` audio family (5), the cross-corroborated
 SHRINK pickup sprite+sound pair, `<PICKUP_PREFIX>UNIVERSE_ENEMA_2`, and candidate
-`FX_YNT_FLY_01`. Bonus in-src corroboration: `GlennYntisState_Idle` (really Glenn Yntis)
+`FX_YNT_FLY_01`. Bonus in-src corroboration: `GlennYntis_Idle` (really Glenn Yntis)
 pairs sprite `YNT_IDLE_1` with sound `FX_BOSS_YNT_IDLE_01` in one function. All touched objects
 (`bosses.o`, `pickups.o`) verified byte-identical. **Tally: 177/658 named**
 (167 verified + 8 candidate + 2 ScummVM).
@@ -862,7 +862,7 @@ pairs sprite `YNT_IDLE_1` with sound `FX_BOSS_YNT_IDLE_01` in one function. All 
 Full write-up: [`name-usage-trace.md`](../analysis/asset-identification/name-usage-trace.md).
 Every cracked name was traced to its call sites (72/177 have direct code refs). Highlights:
 `FX_KLAY_DIE_EXPLODE` fires in the death/debris handlers, `SPR_KLOGG_SHOOT` in
-`KloggSpawnProjectilesCallback`, `FX_BUTTON_PAUSE`/`_UNPAUSE` in the matching pause functions,
+`Klogg_Throw`, `FX_BUTTON_PAUSE`/`_UNPAUSE` in the matching pause functions,
 each `FX_PICKUP_*` in its `Collectible*TickCallback`. Where names and function names clash, the
 BOSS-namespace ids (hash-exact + single-level) indict the **function** names — a batch of
 Ghidra renames is proposed in the write-up (Monkey Mage FSM mislabeled as Klogg/Collectible,
@@ -978,7 +978,7 @@ Other methods that worked:
   `SQ_SKULL_NORM_JUMP_2_B_X`. They were the only hits when every known name was tried with every letter.
   Graded candidate: what `X` means is unknown, and there is no image, level or code use to check.
 
-`SQ_OBJECT_BUBBLE_BOUNCE_RISE` (0xa116220c, HEAD) is the same clay ball; `JoeHeadJoeState_CollisionTick` plays it
+`SQ_OBJECT_BUBBLE_BOUNCE_RISE` (0xa116220c, HEAD) is the same clay ball; `SpecialBall_Start` plays it
 and then hands over to the state that plays `_BURST`.
 
 `FX_AMBIENT_LAVA_LAMP` (0x80808846) ships only in SEVN, the 1970s level. It came from trying every known prefix
@@ -1068,7 +1068,7 @@ after each known stem also found two more sprite names:
 
 | ID | Name | Independent evidence |
 |---|---|---|
-| `0xe7443a6f` | `SQ_OBJECT_BUBBLE_BOUNCE_REGENERATE` | Four frames grow from a speck to a ball. `BounceClay_DestroyingState` plays `BURST` then queues `BounceClay_HiddenState`, which selects this sprite at frame zero. |
+| `0xe7443a6f` | `SQ_OBJECT_BUBBLE_BOUNCE_REGENERATE` | Four frames grow from a speck to a ball. `Bubble_Burst` plays `BURST` then queues `Bubble_Hide`, which selects this sprite at frame zero. |
 | `0x5a2082f2` | `SQ_KLAY_RUN_TRIP_STUNNED` | Klaymen lies upside down. In `src/playst.c` both this sprite and the code-only `RUN_TRIP` queue the state that plays `RUN_TRIP_GET_UP`. |
 | `0x80729081` | `SQ_OBJECT_TEXT_BOX_MESSAGES` | The 15 frames include pickup instructions for clay balls, bullets, Swirly Qs and more. `SQ_OBJECT_TEXT_BOX` has its own ID. |
 
@@ -1086,7 +1086,7 @@ support the readings but don't identify a sound uniquely:
 ## Round 29: 58 additional matches and the indexed sprite table
 
 **The apparent `_01` to `_13` series is part of a three-digit counter.**
-`InitIndexedSpriteEntity` loads a word at `0x8009b430 + 4 * entityDef[0x0c]`
+`Decoration_ctor` loads a word at `0x8009b430 + 4 * entityDef[0x0c]`
 using a 32-bit index (`0x80045694`–`0x800456c4`). Index 181 points to
 file offset `0x8bf04`. All **40** consecutive words there match `SQ_FLUFF_181`
 through `SQ_FLUFF_220`, including the transition from 199 to 200. The catalogue
@@ -1118,10 +1118,10 @@ The `SQ_` convention favors this reading over `STAGE_SKIN`, but both have state
   `AGRO` spelling in `SQ_BOSS_YNT_AGRO_1`, now verified. The stomp has two
   low-frequency impacts; the squeal has much higher zero-crossing activity.
 - `SQ_BOSS_KLOGG_DROP_BAD` is spiked; `_GOOD` is smooth. Both IDs occur in
-  `KloggSpawnProjectilesCallback`. `SQ_BOSS_WIZARD_INVULNERABLE_BUBBLE` is the
-  expanding ring initialized by `InitMonkeyMageBoss`.
+  `Klogg_Throw`. `SQ_BOSS_WIZARD_INVULNERABLE_BUBBLE` is the
+  expanding ring initialized by `MonkeyMage_ctor`.
 - `SQ_OPTION_ICON_NOT_SELECTED` precedes `_SELECTED` and `_DANCE` at `0x8d3e8`.
-  `InitMenuStage4` positions `SQ_OPTION_SOUND_NEEDLE` from setting-indexed
+  `OptionsMenu_Sound` positions `SQ_OPTION_SOUND_NEEDLE` from setting-indexed
   coordinates. At `0x8d324` the first five positions have y=107 and x=196–260.
 - `FX_SKULL_BOMBER_STICK` plays when a projectile stops at ground height
   and changes to `SQ_SKULL_DRIVEY_RUN_PROJECTILE_2` (`0x80053238`).
@@ -1255,7 +1255,7 @@ own names (503 words) gave only noise, so these need a word not seen elsewhere.
 ### Round 33 (2026-12-22): elevator sound restored, enemy functions renamed
 
 `FX_OBJECT_ELEVATOR` (0x06e0a824) is verified again; the 2026-07-02 demotion rested on a
-misnamed function. Its only user is now `PlayerStateInit_Elevator`, entered when the player
+misnamed function. Its only user is now `Player_Elevator`, entered when the player
 touches collision tile 0x53, which lifts him until the tile ends. Tile 0x53 occurs in 10 of
 the 11 stages that ship the sound (EVIL stage 4 has the sound only) and in no other stage.
 
@@ -1265,7 +1265,7 @@ the `Collectible*State` functions were the poking skullmonkey (`PokeMonkeyState_
 ### Round 34 (2026-12-23): a name from a prototype debug string
 
 `0x21842018` = `SQ_TILE_ANIM_001`, verified. The prototype prints `No tile anim seq!!` when this sprite cannot be
-loaded, and "seq" is the developers' word for a sprite (`SQ_`). Its only user is `InitAnimatedTileEntities`, which cuts
+loaded, and "seq" is the developers' word for a sprite (`SQ_`). Its only user is `World_MakeMovingTiles`, which cuts
 it into 16x16 tiles; the sheet is 64x112, exactly 4x7 tiles. The search that found it tried 25,984 names, so about
 0.000006 chance hits were expected. The hash ignores underscores, so `SQ_TILEANIM_001` fits equally well.
 

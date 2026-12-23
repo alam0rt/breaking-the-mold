@@ -51,7 +51,7 @@ g_pPlayerState[0x12] = orb_count;  // 0-99 (100 → 1up, reset to 0)
 
 ```c
 // When player touches clayball
-if (DispatchEventToCollidingEntity(player, clayball)) {
+if (World_SendInBox(player, clayball)) {
     // Play collection sound
     PlaySoundEffect(0x7003474c, pan, 0);  // Collection sound
     
@@ -109,7 +109,7 @@ if (DispatchEventToCollidingEntity(player, clayball)) {
 +0x12  u16  entity_type = 2 (Clayball)
 ```
 
-**Spawning**: SpawnOnScreenEntities detects when clayball enters camera view and spawns entity
+**Spawning**: World_MakeNearObjects detects when clayball enters camera view and spawns entity
 
 ---
 

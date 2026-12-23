@@ -11,11 +11,11 @@ struct Platform : Entity {
     u8 closed, rate, squash, p11B; ElectroBeam *beam; u16 path; u8 done, p123; /* 118, 11C, 120, 122: closed = its path is a ring */
     Platform(SpawnDef *s, u32 image, u8 push, u8 hurt);
     Platform(u32 image, s16 px, s16 py, u16 way, u8 push, u8 hurt);
-    void Setup(u16 way, u8 push, u8 hurt) asm("GenericSpriteEntityInitCallback");
-    void Tick() asm("GenericSpriteEntityTickCallback");
-    void TakeZoneColour() asm("EntityCheckTriggerZone");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_SpawnSwitchBlock");
-    void MoveTimed() asm("EntityTick_InterpolateTimedPath");
+    void Setup(u16 way, u8 push, u8 hurt);
+    void Tick();
+    void TakeZoneColour();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    void MoveTimed();
     void Tint(u8 r, u8 g, u8 b) { ctx->SetColour(r, g, b); }
     void Follow(Point &to) {
         x = home.x + to.x;
@@ -29,59 +29,59 @@ struct ClockPlatform : Platform {
     u8 wait, p125[3]; Entity *rider; Point at; Entity *hand; u16 timer, p136; s32 size; /* 124, 128 .. 138 */
     ClockPlatform(SpawnDef *s, u32 image, u8 push);
     ~ClockPlatform();
-    void Tick() asm("ClockPlatform_Tick");
-    void HiddenTick() asm("ClockPlatform_HiddenTick");
-    void GrowTick() asm("ClockPlatform_GrowTick");
-    void PlaceHand() asm("UpdateChildEntityOffset");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClockPlatform_OnEvent");
-    void Idle() asm("ClockPlatform_Idle");
-    void Start() asm("ClayballState_HideIndicatorAndWait");
-    void Shatter() asm("ClayballState_DestroyWithDebris");
-    void Grow() asm("ClockPlatform_Grow");
+    void Tick();
+    void HiddenTick();
+    void GrowTick();
+    void PlaceHand();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    void Idle();
+    void Start();
+    void Shatter();
+    void Grow();
 };
 /* Goes round its path, faster while someone rides it. */
 struct PathPlatform : Platform {
     union { s32 speed; struct { u16 low; s16 whole; } s; }; /* 124 */
     PathPlatform(SpawnDef *s, u32 image, u8 push);
     s32 Step() { return s.whole; }
-    void Move() asm("PathFollowerUpdatePosition");
-    void SlowDown() asm("PathFollowerUpdateWithSpeedDown");
-    void SpeedUp() asm("PathFollowerUpdateWithSpeedUp");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PathFollowerEventHandler");
+    void Move();
+    void SlowDown();
+    void SpeedUp();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 /* Sets off along its path when stepped on or switched on, and drops at the end. */
 struct StepPlatform : Platform {
     Entity *rider; s16 fall;                /* 124, 128 */
     StepPlatform(SpawnDef *s, u32 image, u8 push);
-    void MoveTick() asm("PathFollowerTickWithCollision");
-    void DropTick() asm("PathFollowerTickWithOffscreenCheck");
-    void Move() asm("CircularPlatformUpdatePath");
-    void Drop() asm("PathFollowerApplyFallVelocity");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("StepPlatform_OnEvent");
+    void MoveTick();
+    void DropTick();
+    void Move();
+    void Drop();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 /* The Monkey Mage's skulls: six that circle in two rings of three. */
 struct RingPlatform : Platform {
     Entity *centre, *rider; u8 index;       /* 124, 128, 12C */
     RingPlatform(u32 image, s16 px, s16 py, Entity *c, u8 i);
-    void Tick() asm("RingPlatform_Tick");
-    void Move() asm("CircularPlatformUpdateWithMirror");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("CircularPlatformEventHandler");
+    void Tick();
+    void Move();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 /* Appears when its switch is pressed. */
 struct SwitchedPlatform : Platform {
     Entity *rider, *source;                 /* 124: source = the switch */
     SwitchedPlatform(SpawnDef *s, u32 image, u8 push);
-    void Hide() asm("ClayballResetState");
-    void Show() asm("SwitchedPlatform_Show");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSwitchEventHandler");
-    s32 OnHiddenEvent(u16 ev, s32 arg, Entity *from) asm("ClayballSpawnOnSignalHandler");
+    void Hide();
+    void Show();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnHiddenEvent(u16 ev, s32 arg, Entity *from);
 };
 /* The switch: works for five seconds after it is stood on. */
 struct TimedSwitch : Platform {
     u16 left; u8 pressed, hurry; s32 tickVoice, hum; /* 124, 126, 127, 128, 12C */
     TimedSwitch(SpawnDef *s, u32 image, u8 push);
     ~TimedSwitch();
-    void Tick() asm("TimedSwitch_Tick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("TimedSwitch_OnEvent");
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 #endif

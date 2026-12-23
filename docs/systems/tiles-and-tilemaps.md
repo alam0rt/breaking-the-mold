@@ -29,7 +29,7 @@ Offset  Size  Type   Description
 
 **Total tiles** = `count_16x16 + count_8x8 + count_extra`
 
-Accessor: `GetTotalTileCount` @ 0x8007b53c
+Accessor: `LevelData_TileCount` @ 0x8007b53c
 
 ### Asset 300 - Tile Pixel Data
 
@@ -51,14 +51,14 @@ def get_tile_offset(tile_index, count_16x16):
         return count_16x16 * 256 + adjusted * 128
 ```
 
-**VRAM Upload** (verified via `CopyTilePixelData` @ 0x8007b588):
+**VRAM Upload** (verified via `LevelData_CopyTile` @ 0x8007b588):
 - Tile indices are **1-based** (0 = transparent, no data)
 - 8×8 tiles: copied as 8 bytes/row for 16 rows into VRAM buffer
 - The code reads 128 bytes with 8-byte stride, treating storage as interleaved
 
 **Rendering Note**: 8×8 tiles are scaled 2× to 16×16 during GPU rendering.
 
-Verified in `RenderTilemapSprites16x16` @ 0x8001713c:
+Verified in `BigGrid_Fill` @ 0x8001713c:
 - Always uses `SetSprt16()` for 16×16 sprite primitives
 - Position advances by 16 pixels per tile
 
@@ -100,7 +100,7 @@ Format: PSX 15-bit RGB (u16 per color)
 
 Contains sub-TOC with offsets to each layer's tilemap.
 
-Accessor: `GetLayerCount` @ 0x8007b6c8
+Accessor: `LevelData_LayerCount` @ 0x8007b6c8
 
 ### Asset 201 - Layer Entries (92 bytes each)
 
@@ -121,7 +121,7 @@ Offset  Size  Type    Field           Description
 0x2C    48    u8[48]  color_tints     16 RGB entries
 ```
 
-Accessor: `GetLayerEntry` @ 0x8007b700 - returns `ctx[4] + index * 0x5C`
+Accessor: `LevelData_Layer` @ 0x8007b700 - returns `ctx[4] + index * 0x5C`
 
 ### Tilemap Entry Format (u16)
 
@@ -136,7 +136,7 @@ Bits 12-15: Color tint selector (4 bits)
   - Entry 0 = white (no tinting)
 ```
 
-Verified via `InitTilemapLayer16x16` @ 0x80017540:
+Verified via `MidGrid_ctor` @ 0x80017540:
 ```c
 color_table_base = layer + 0x2C;
 tint_index = (tilemap_entry >> 12) & 0xF;
@@ -147,9 +147,9 @@ rgb = color_table_base + tint_index * 3;
 
 ## Rendering System
 
-### Layer Initialization (InitLayersAndTileState @ 0x80024778)
+### Layer Initialization (World_MakeLayers @ 0x80024778)
 
-1. Iterate all layers from 0 to `GetLayerCount()`
+1. Iterate all layers from 0 to `LevelData_LayerCount()`
 2. For each layer:
    - Skip if `layer_type == 3` OR `skip_render != 0`
    - Create render context based on dimensions:
@@ -160,7 +160,7 @@ rgb = color_table_base + tint_index * 3;
 
 ### Tile Rendering
 
-`RenderTilemapSprites16x16` @ 0x8001713c:
+`BigGrid_Fill` @ 0x8001713c:
 
 ```c
 for (y = 0; y < height; y++) {
@@ -186,7 +186,7 @@ for (y = 0; y < height; y++) {
 }
 ```
 
-### VRAM Upload (LoadTileDataToVRAM @ 0x80025240)
+### VRAM Upload (World_LoadTiles @ 0x80025240)
 
 ```c
 for (i = 0; i < total_tiles; i++) {
@@ -231,20 +231,20 @@ See [Rendering Order](rendering-order.md) for complete priority documentation.
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `GetTotalTileCount` | 0x8007b53c | Sum tile counts |
-| `CopyTilePixelData` | 0x8007b588 | Get tile pixels |
-| `GetPaletteIndices` | 0x8007b6b0 | Get palette per tile |
-| `GetPaletteGroupCount` | 0x8007b4d0 | Palette count |
-| `GetPaletteDataPtr` | 0x8007b4f8 | Get palette data |
-| `GetPaletteAnimData` | 0x8007b530 | Palette animation |
-| `GetTileSizeFlags` | 0x8007b6bc | Get tile flags |
-| `GetLayerCount` | 0x8007b6c8 | Layer count |
-| `GetLayerEntry` | 0x8007b700 | Get 92-byte entry |
-| `GetTilemapDataPtr` | 0x8007b6dc | Tilemap sub-TOC |
-| `LoadTileDataToVRAM` | 0x80025240 | Upload tiles |
-| `InitLayersAndTileState` | 0x80024778 | Init layers |
-| `InitTilemapLayer16x16` | 0x80017540 | Init layer with sprites |
-| `RenderTilemapSprites16x16` | 0x8001713c | Render tiles |
+| `LevelData_TileCount` | 0x8007b53c | Sum tile counts |
+| `LevelData_CopyTile` | 0x8007b588 | Get tile pixels |
+| `LevelData_TilePalettes` | 0x8007b6b0 | Get palette per tile |
+| `LevelData_PaletteCount` | 0x8007b4d0 | Palette count |
+| `LevelData_Palette` | 0x8007b4f8 | Get palette data |
+| `LevelData_PaletteAnims` | 0x8007b530 | Palette animation |
+| `LevelData_TileFlags` | 0x8007b6bc | Get tile flags |
+| `LevelData_LayerCount` | 0x8007b6c8 | Layer count |
+| `LevelData_Layer` | 0x8007b700 | Get 92-byte entry |
+| `LevelData_Tilemap` | 0x8007b6dc | Tilemap sub-TOC |
+| `World_LoadTiles` | 0x80025240 | Upload tiles |
+| `World_MakeLayers` | 0x80024778 | Init layers |
+| `MidGrid_ctor` | 0x80017540 | Init layer with sprites |
+| `BigGrid_Fill` | 0x8001713c | Render tiles |
 
 ---
 

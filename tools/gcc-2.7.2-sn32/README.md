@@ -28,7 +28,7 @@ PSY-Q 4.0 is the only complete PSY-Q SDK we have on disk that ships a real
 SN-Systems cc1 not in the decompals/old-gcc archive. It was tested
 specifically as a candidate for breaking the **140-floor** on the
 CLUT-effect tick-slot install in `func_80019F88` /
-`InitCLUTColorLerpEffect`.
+`AnimatedPalette_StartTint`.
 
 **Result:** byte-for-byte identical output to `tools/gcc-2.7.2-psx/cc1`
 (decompals rebuild). See [docs/compiler-quirks.md Quirk 5](../../docs/compiler-quirks.md)

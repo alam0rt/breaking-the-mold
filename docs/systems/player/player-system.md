@@ -47,14 +47,14 @@ The persistent player state struct lives at `0x8009B1D8`; `g_pPlayerState @ 0x80
 
 ## Player Entity Structure
 
-The player entity is 0x1B4 (436) bytes. Created by `CreatePlayerEntity` @ 0x800596a4.
+The player entity is 0x1B4 (436) bytes. Created by `Player_ctor` @ 0x800596a4.
 
 ### Key Entity Offsets
 
 | Offset | Type | Field | Description |
 |--------|------|-------|-------------|
 | 0x00-0x04 | ptr[2] | state_callback | Primary state machine |
-| 0x04 | ptr | tickCallback | `PlayerTickCallback` (0x8005b414) |
+| 0x04 | ptr | tickCallback | `Player_Tick` (0x8005b414) |
 | 0x34 | ptr | spriteData | Pointer to GPU primitive |
 | 0x40 | ptr | inputController | Controller input state |
 | 0x50-0x58 | s32[3] | scale | X/Y scale (16.16 fixed point) |
@@ -81,12 +81,12 @@ The player uses 4 main state callbacks that dispatch behavior:
 
 | Index | Address | Name | Purpose |
 |-------|---------|------|---------|
-| 0 | 0x80066ce0 | `PlayerStateInit_Idle` | Normal gameplay (walking, jumping) |
-| 1 | 0x8006a310 | `PlayerState_HideAndClearBounce` | Facing left idle |
-| 2 | 0x8006864c | `PlayerStateInit_Fall` | Falling (`SQ_KLAY_FALL_*`) |
-| 3 | 0x8006ae0c | `PlayerStateInit_HurtKnockbackDownRight` | Unknown state |
+| 0 | 0x80066ce0 | `Player_Idle` | Normal gameplay (walking, jumping) |
+| 1 | 0x8006a310 | `Player_HideAndBounce` | Facing left idle |
+| 2 | 0x8006864c | `Player_Fall` | Falling (`SQ_KLAY_FALL_*`) |
+| 3 | 0x8006ae0c | `Player_BlownDownRight` | Unknown state |
 
-### PlayerStateInit_Idle (Normal Gameplay)
+### Player_Idle (Normal Gameplay)
 
 Sets up movement handlers:
 - `PlayerCallback_8005bad0` - Primary update
@@ -94,13 +94,13 @@ Sets up movement handlers:
 - `PlayerCallback_8005f834` - Input handler
 - `PlayerCallback_8006120c` or `PlayerCallback_80061934` - Horizontal movement
 
-### PlayerStateInit_Fall
+### Player_Fall
 
 Falling, not damage (an earlier revision had this wrong):
 - Sets sprite 0x388110 (`SQ_KLAY_FALL`)
 - Sets up `PlayerCallback_800650c4`, the airborne physics
 
-The damage state is `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`).
+The damage state is `Player_HurtState` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`).
 
 ## Death & Respawn
 
@@ -123,7 +123,7 @@ void Callback_80069ef4(Entity* player) {
     PlaySoundEffect(0x4810c2c4, 0xa0, 0);
     
     // Set death animation sprite
-    SetEntitySpriteId(player, 0x1e28e0d4, 1);
+    Entity_SetSprite(player, 0x1e28e0d4, 1);
     
     // Set scale to 3x (death explosion effect)
     player[0x14] = 0x30000;
@@ -144,18 +144,18 @@ void Callback_80069ef4(Entity* player) {
 
 ### Respawn Process
 
-`RespawnAfterDeath` @ 0x8007cfc0:
+`GameState_Respawn` @ 0x8007cfc0:
 
 1. Stop all audio (`StopAllSPUVoices`)
-2. Clear rendering (`ClearOrderingTables`, `DrawSync`)
+2. Clear rendering (`Screen_ClearLists`, `DrawSync`)
 3. Fade to black
 4. Restore checkpoint entities if checkpoint was reached
-5. Decrement lives (`DecrementPlayerLives`)
+5. Decrement lives (`PlayerState_LoseLife`)
 6. Reload level state
 7. Respawn player at checkpoint or level start
 
 ```c
-void DecrementPlayerLives(PlayerState* state) {
+void PlayerState_LoseLife(PlayerState* state) {
     state[0x17] = 0;  // Clear powerup flags
     state[0x1D] = 0;  // Clear unknown flag
     if (state[0x11] > 0) {
@@ -170,20 +170,20 @@ void DecrementPlayerLives(PlayerState* state) {
 
 **Activation**: `g_pPlayerState[0x17] |= 1`
 
-Created by `FUN_8006de98` (CreateHaloEntity):
+Created by `FUN_8006de98` (Halo_ctor):
 - Allocates 0x30 bytes
 - Follows player position
 - Plays halo sound effect (0xe0880448)
 - Stored at player+0x168
 
-**Behavior in PlayerTickCallback**:
+**Behavior in Player_Tick**:
 ```c
 if (g_pPlayerState[0x17] & 1) {
     if (player->halo_entity == NULL) {
-        player->halo_entity = CreateHaloEntity();
+        player->halo_entity = Halo_ctor();
     }
 } else if (player->halo_entity != NULL) {
-    DestroyEntity(player->halo_entity);
+    World_dtor(player->halo_entity);
     player->halo_entity = NULL;
 }
 ```
@@ -221,7 +221,7 @@ if (player->shrink_flag) {
 
 ## Collision System
 
-### Entity Collision (`DispatchEventToCollidingEntity` @ 0x800226f8)
+### Entity Collision (`World_SendInBox` @ 0x800226f8)
 
 Collision uses **type masks** for filtering:
 
@@ -233,15 +233,15 @@ Collision uses **type masks** for filtering:
 ### Collision Callbacks
 
 When collision detected:
-1. Check bounding box overlap (`CheckBoxOverlap` @ 0x8001b3f0)
+1. Check bounding box overlap (`Placed_Overlaps` @ 0x8001b3f0)
 2. Invoke target entity's state callback
 3. Pass message type (e.g., 0x1000 = COLLECTED)
 
 ### Clayball Collection
 
 When player touches clayball (type 2):
-1. Clayball tick calls `CollisionCheckWrapper` @ 0x8001b47c(clayball, 2, 0x1000, 1)
-2. `DispatchEventToCollidingEntity` special case: check player at GameState+0x2c
+1. Clayball tick calls `Entity_HitBox` @ 0x8001b47c(clayball, 2, 0x1000, 1)
+2. `World_SendInBox` special case: check player at GameState+0x2c
 3. On hit: Clear collision flag, notify GameState (message 3)
 4. Clayball disappears, score increments
 
@@ -251,7 +251,7 @@ When player touches clayball (type 2):
 
 When enemy contacts player (if no invincibility):
 1. Check `player->invincibility_timer == 0`
-2. Set damage state via `EntitySetState`
+2. Set damage state via `Entity_SetState`
 3. Apply knockback
 4. Start invincibility countdown
 5. Flash RGB (damage flash effect)
@@ -288,28 +288,28 @@ Player entity varies by level type:
 
 | Type | Creator Function | Entity Size |
 |------|------------------|-------------|
-| Normal | `CreatePlayerEntity` (0x800596a4) | 0x1B4 |
-| Glide | `CreateGlidePlayerEntity` (0x8006edb8) | - |
-| Soar | `CreateSoarPlayerEntity` (0x80070d68) | 0x128 |
-| Runn | `CreateRunnPlayerEntity` (0x80073934) | - |
-| Finn | `CreateFinnPlayerEntity` (0x80074100) | - |
+| Normal | `Player_ctor` (0x800596a4) | 0x1B4 |
+| Glide | `Glide_ctor` (0x8006edb8) | - |
+| Soar | `Soar_ctor` (0x80070d68) | 0x128 |
+| Runn | `Runn_ctor` (0x80073934) | - |
+| Finn | `Finn_ctor` (0x80074100) | - |
 | Boss | `CreateBossPlayerEntity` (0x80078200) | - |
 
 ## Key Functions Summary
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800596a4 | CreatePlayerEntity | Create normal player |
-| 0x8005b414 | PlayerTickCallback | Main per-frame update |
-| 0x8005a914 | PlayerProcessTileCollision | Tile attribute handling |
-| 0x800226f8 | DispatchEventToCollidingEntity | Entity collision detection |
+| 0x800596a4 | Player_ctor | Create normal player |
+| 0x8005b414 | Player_Tick | Main per-frame update |
+| 0x8005a914 | Player_CheckTiles | Tile attribute handling |
+| 0x800226f8 | World_SendInBox | Entity collision detection |
 | 0x80069ef4 | (death state) | Enter death state |
 | 0x8006d910 | (debug death?) | Debug/cheat death handler |
-| 0x8007cfc0 | RespawnAfterDeath | Respawn after death |
-| 0x800262ac | DecrementPlayerLives | Decrement lives counter |
-| 0x800260d0 | initPlayerState | Initialize player state (new game) |
-| 0x80026164 | ResetPlayerCollectibles | Reset collectible tracking |
+| 0x8007cfc0 | GameState_Respawn | Respawn after death |
+| 0x800262ac | PlayerState_LoseLife | Decrement lives counter |
+| 0x800260d0 | PlayerState_Reset | Initialize player state (new game) |
+| 0x80026164 | PlayerState_LeaveLevel | Reset collectible tracking |
 | 0x8006de98 | (create halo) | Create halo powerup entity |
 | 0x8006e1d8 | (create trail) | Create trail powerup entity |
-| 0x80066ce0 | PlayerStateInit_Idle | Normal gameplay state |
-| 0x8006864c | PlayerStateInit_Fall | Falling state |
+| 0x80066ce0 | Player_Idle | Normal gameplay state |
+| 0x8006864c | Player_Fall | Falling state |

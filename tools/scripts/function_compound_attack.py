@@ -6,7 +6,7 @@ For each named function, attack ITS specific IDs using:
   B token: from English dictionary (broad)
 
 Use 2-token MITM. This dramatically narrows the search space because
-we KNOW the function's role (e.g., ShrineyGuardAttackAnimState) so the
+we KNOW the function's role (e.g., ShrineyGuard_Roll) so the
 asset names should relate to that role.
 """
 from __future__ import annotations

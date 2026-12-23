@@ -57,7 +57,7 @@ EntityBase                      800104AC   0x1C bytes: tick +0, event +8, vptr +
   at 80020E1C and 80020D28 walk the same list at World+0x1C; the latter
   advances the iterator before servicing a pending removal. The transition
   sprite calls both slots back-to-back at 8007DE40 and 8007DE5C.
-- 114 tables share `UpdateEntityRender` and `UploadEntityTextureIfDirty`,
+- 114 tables share `Entity_Place` and `Entity_Flush`,
   including all five ten-method menu tables. Non-sprites can use `Flush`
   to send events: 800280F8 reads HudShade+0x20, not a PlayerState flag.
 - 800104EC is the **private EntityBase** of the world file, not another
@@ -75,9 +75,9 @@ EntityBase                      800104AC   0x1C bytes: tick +0, event +8, vptr +
   Klogg derives straight from the sprite entity.
 - `Enemy` has overloaded constructors: 8003A584 and 8003A668 (one sprite id, never
   called), 8003A5F8 (sprite list and spawn record) and 8003A6C8 (sprite list and
-  position). Our names for them, `InitCollectibleEntityFromSpawn`,
-  `InitCollectibleEntityDirect`, `Enemy_Init` and
-  `CreateCollectibleAtPosition`, are misleading.
+  position). Our names for them, `Enemy_ctor_SpawnDef_u32`,
+  `Enemy_ctor_u32_s16_s16`, `Enemy_ctor_SpawnDef_u32s` and
+  `Enemy_ctor_u32s_s16_s16`, are misleading.
 - `ConstructStaticGameState` and `DestroyStaticGameState` are compiler-generated: they
   construct and destroy the global `GameState` object.
 
@@ -119,8 +119,8 @@ and private copies all come from the compiler. `make check` runs
   drops something and clears it.
 - `Entity::scaleX` and `scaleY` are `volatile`. `RunnDeath` stores each one and reads it
   straight back, and all 34 other uses matched so far agree.
-  Two functions (`PlayerCallback_DebugCameraInput` and
-  `EntityTick_FollowPlayerWithInterpolation`) only match with plain accesses: there the
+  Two functions (`Player_DebugInput` and
+  `PlayerBird_Chase`) only match with plain accesses: there the
   original moved the access into, or past, a delay slot. `PlainScaleX/Y` in `game.hh`
   marks those places. Why they differ is not known.
 

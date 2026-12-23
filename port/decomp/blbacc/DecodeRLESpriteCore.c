@@ -6,7 +6,7 @@
  * framebuffer, supporting both normal (left-to-right) and horizontally-flipped
  * (right-to-left) scanline emission. May suspend mid-decode and resume.
  *
- * rle_state[] (6 ints, produced by GetFrameMetadata):
+ * rle_state[] (6 ints, produced by SpriteRef_StartUnpacking):
  *   [0] rows_remaining     [1] row_stride_bytes   [2] row_base_ptr
  *   [3] rle_token_ptr      [4] pixel_data_ptr      [5] flip_flag
  *

@@ -12,7 +12,7 @@ typedef struct {
 } SpuUploadBlock;
 
 /* Sound-definition table entry (12 bytes/entry). First field is the base
- * mixer volume passed to CalculateStereoVolume; the other 10 bytes hold
+ * mixer volume passed to Volume_Set; the other 10 bytes hold
  * envelope / pitch / category data not touched here. */
 typedef struct {
     /* 0x00 */ s16 volume;

@@ -4,7 +4,7 @@
  * On PSX the early-init routine (`main_8008E6E0`, the gcc `__main` slot) points
  * the global `g_pBlbHeapBase` (0x800A5954) at the game's working-RAM region at
  * 0x800907EC. Everything downstream -- the GPU context + double-buffered
- * draw/disp envs + ordering table (InitGraphicsSystem), the heap block
+ * draw/disp envs + ordering table (Screen_Init), the heap block
  * descriptors, the level/sprite buffers -- lives at fixed offsets from it
  * inside the flat 2 MB PSX RAM map.
  *

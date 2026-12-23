@@ -49,7 +49,7 @@ Offset   Size   Description
 
 ### Primary Buffer Size (0x04) - VERIFIED
 
-Peak memory needed while loading the level, returned by `GetPrimaryBufferSize()`
+Peak memory needed while loading the level, returned by `LevelData_LevelSize()`
 @ 0x8007a5cc. It can be computed exactly in all six distinct releases:
 
 ```
@@ -74,7 +74,7 @@ Used to calculate: `ctx[0x1b] = primary_buffer + entry1_offset`
 
 Levels with flag=1: SCIE, TMPL, BOIL, FOOD, BRG1, GLID, CAVE, WEED (8 levels)
 
-Read by `GetLevelFlagByIndex` @ 0x8007aa28.
+Read by `LevelData_LevelHasPassword` @ 0x8007aa28.
 
 ### Stage Count (0x0E) - VERIFIED
 
@@ -154,8 +154,8 @@ Primary TOC (3 entries):
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `GetPrimaryBufferSize` | 0x8007a5cc | Returns buffer size field |
-| `GetLevelFlagByIndex` | 0x8007aa28 | Returns password-selectable flag |
+| `LevelData_LevelSize` | 0x8007a5cc | Returns buffer size field |
+| `LevelData_LevelHasPassword` | 0x8007aa28 | Returns password-selectable flag |
 | `LevelData_LoadLevel` | 0x8007a62c | Parses level metadata |
 
 ## Related Documentation

@@ -281,7 +281,7 @@ Complete reference for all 121 entity types in Skullmonkeys, organized by callba
    - May need address-to-line conversion
 
 2. **Extract Observable Facts**:
-   - Functions called (AllocateFromHeap, InitEntitySprite, etc.)
+   - Functions called (AllocateFromHeap, Entity_ctor_u32_s16_s16_s16_u8, etc.)
    - Entity fields accessed (+0x68, +0xB4, etc.)
    - Sprite IDs used (0xXXXXXXXX constants)
    - Constants used (speeds, timers, etc.)

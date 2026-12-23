@@ -1,7 +1,7 @@
 /* =============================================================================
- * UpdateInputState.c  --  PC-port controller-state / demo replay updater
+ * Pad_Update.c  --  PC-port controller-state / demo replay updater
  * =============================================================================
- * Faithful transcription of export/SLES_010.90.c UpdateInputState (0x80025A44,
+ * Faithful transcription of export/SLES_010.90.c Pad_Update (0x80025A44,
  * INCLUDE_ASM in src/hud.c). Called once per pad per frame from the frame loop.
  * Three modes, driven by the InputState flags:
  *   - playback_active: feed buttons from the RLE replay buffer (demo attract).
@@ -20,7 +20,7 @@
 #include "common.h"
 #include "globals.h"
 
-void UpdateInputState(InputState *inputState, unsigned int rawButtons) {
+void Pad_Update(InputState *inputState, unsigned int rawButtons) {
     u16 raw = (u16)rawButtons;
     u16 *replay = (u16 *)inputState->pReplayBuffer;
     u16 *frameCount = (u16 *)inputState->pFrameCount;

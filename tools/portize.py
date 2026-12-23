@@ -6,13 +6,13 @@ A few matched functions pin a value to a specific hardware register to reproduce
 the original instruction scheduler, e.g.
 
     register s16 m1 asm("$17");
-    register void (*fn)() asm("$3") = (void (*)())EntityUpdateCallback;
+    register void (*fn)() asm("$3") = (void (*)())Entity_Update;
 
 Those `asm("$N")` clauses are MIPS-only and stop the shared C from parsing on
 x86. This tool rewrites just the clause to PSX_REG("$N"):
 
     register s16 m1 PSX_REG("$17");
-    register void (*fn)() PSX_REG("$3") = (void (*)())EntityUpdateCallback;
+    register void (*fn)() PSX_REG("$3") = (void (*)())Entity_Update;
 
 PSX_REG is defined in include/common.h (gated on TARGET_PC): it expands to
 `asm("$N")` on MIPS (byte-identical to the original tokens, so `make check`

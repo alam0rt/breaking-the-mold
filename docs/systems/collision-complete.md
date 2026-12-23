@@ -7,7 +7,7 @@ tags: [systems, collision]
 # Complete Tile Collision Attribute Reference
 
 **Status**: ✅ Fully documented from Ghidra analysis (2026-01-15)  
-**Source**: PlayerProcessTileCollision @ 0x8005a914, GetTileAttributeAtPosition @ 0x800241f4, GetSlopeHeightAtSubpixel @ 0x80081c0c
+**Source**: Player_CheckTiles @ 0x8005a914, World_TileAt @ 0x800241f4, GameState_SlopeHeight @ 0x80081c0c
 
 This document provides the complete mapping of all tile collision attributes extracted from the decompiled code.
 
@@ -45,7 +45,7 @@ Each tile has a **1-byte collision attribute** stored in Asset 500. The attribut
 **Note**: Attributes 0x15-0x26 are **dual-purpose** - they provide both slope heights AND color tinting!
 
 ### Range 4: Triggers (0x3C+)
-**Trigger zones** - player can pass through, but code in `PlayerProcessTileCollision` handles special effects.
+**Trigger zones** - player can pass through, but code in `Player_CheckTiles` handles special effects.
 
 ### Range 5: Semi-Solid Platforms (0xB5-0xB7, 0xC9, 0xCB, 0xDD-0xDF)
 **One-way platforms** - solid from above, passable from below when `player[0x128]` flag is set.
@@ -91,7 +91,7 @@ Each solid tile attribute has 16 height values (one per subpixel position).
 
 **Dual-Purpose**: These attributes provide BOTH slope collision AND color tinting!
 
-**Function**: `HandleGenericTriggerZone` @ 0x8007ee6c
+**Function**: `GameState_ZoneTint` @ 0x8007ee6c
 
 | Value Range | Hex Range | Name | Effect |
 |-------------|-----------|------|--------|
@@ -110,7 +110,7 @@ Each solid tile attribute has 16 height values (one per subpixel position).
 
 ## Complete Trigger Attribute Map
 
-Extracted from `PlayerProcessTileCollision` @ 0x8005a914 switch statement:
+Extracted from `Player_CheckTiles` @ 0x8005a914 switch statement:
 
 ### Checkpoints & World Selection (0x02-0x07)
 
@@ -131,7 +131,7 @@ case 2: case 3: case 4: case 5: case 6: case 7:
         player[0x1b3] = local_30 - 2;  // Store checkpoint ID
         
         // If jumping onto checkpoint, play sound
-        if (player_state == PlayerStateInit_RunFast && sprite == 0x92b8480) {
+        if (player_state == Player_RunFast && sprite == 0x92b8480) {
             PlaySoundEffect(0x248e52, 0xa0, 0);  // Jump sound
         }
     }
@@ -147,8 +147,8 @@ case 2: case 3: case 4: case 5: case 6: case 7:
 ```c
 case 0x2a:
     // Only triggers if player is in air (falling or jumping)
-    if (player_state == PlayerStateInit_Run || player_state == PlayerStateInit_RunFast) {
-        EntitySetState(player, death_callback_params);
+    if (player_state == Player_Run || player_state == Player_RunFast) {
+        Entity_SetState(player, death_callback_params);
     }
 ```
 
@@ -226,7 +226,7 @@ default:
     if (item_id < 10) {  // Items 0-9
         if (g_pPlayerState[item_id + 6] == 0) {  // Not yet collected
             g_pPlayerState[item_id + 6] = 1;  // Mark collected
-            PlayEntityPositionSound(player, 0x7003474c);  // Play pickup sound
+            Placed_Play(player, 0x7003474c);  // Play pickup sound
         }
     }
 ```
@@ -289,7 +289,7 @@ case 0:
     g_pGameState[0x148] = local_2c[0];  // Store additional data
 ```
 
-**Note**: This is separate from empty tiles. Triggered by `CheckTriggerZoneCollision` returning attribute 0 with additional data.
+**Note**: This is separate from empty tiles. Triggered by `World_FindZone` returning attribute 0 with additional data.
 
 ### Default Case (All Other Values)
 
@@ -297,7 +297,7 @@ For any attribute >= 0x3C not explicitly handled:
 ```c
 default:
     if (player[0x1ae] == 0) {  // Check some player flag
-        HandleGenericTriggerZone(g_pGameState, local_30 & 0xff, 
+        GameState_ZoneTint(g_pGameState, local_30 & 0xff, 
                      player + 0x15d, player + 0x15e, player + 0x15f);
     }
 ```
@@ -306,7 +306,7 @@ Calls generic handler which checks for color zones (0x15-0x28) - see "Color Tint
 
 ### Semi-Solid Override Attributes
 
-**Function**: `CheckTileCollisionOverride` @ 0x8005a5c4
+**Function**: `Player_IsLethal` @ 0x8005a5c4
 
 These attributes are overridden to empty (0x65) when `player[0x128]` flag is set:
 
@@ -319,7 +319,7 @@ These attributes are overridden to empty (0x65) when `player[0x128]` flag is set
 
 **Code**:
 ```c
-bool CheckTileCollisionOverride(Entity* player, char* attr) {
+bool Player_IsLethal(Entity* player, char* attr) {
     char a = *attr;
     
     // Check for semi-solid attributes
@@ -373,14 +373,14 @@ Based on typical PSX games, slopes use sequential values within the solid range:
 
 ---
 
-## GetTileAttributeAtPosition Implementation
+## World_TileAt Implementation
 
 **Function**: @ 0x800241f4  
 **Purpose**: Convert pixel coordinates to tile index and return collision attribute.
 
 ```c
-u8 GetTileAttributeAtPosition(GameState* ctx, s16 pixel_x, s16 pixel_y) {
-    // ctx offsets (from GameState_LoadTileKinds):
+u8 World_TileAt(GameState* ctx, s16 pixel_x, s16 pixel_y) {
+    // ctx offsets (from World_LoadTileKinds):
     //   +0x68 = tile data pointer
     //   +0x6c = offset_x (u16)
     //   +0x6e = offset_y (u16)
@@ -410,15 +410,15 @@ u8 GetTileAttributeAtPosition(GameState* ctx, s16 pixel_x, s16 pixel_y) {
 
 ---
 
-## CheckTriggerZoneCollision Implementation
+## World_FindZone Implementation
 
-**Function**: Called by PlayerProcessTileCollision  
+**Function**: Called by Player_CheckTiles  
 **Purpose**: Get tile attribute and determine if it's a trigger zone.
 
 ```c
-char CheckTriggerZoneCollision(GameState* ctx, s16 x, s16 y, 
+char World_FindZone(GameState* ctx, s16 x, s16 y, 
                                 u32* out_attr, u8* out_data) {
-    u8 attr = GetTileAttributeAtPosition(ctx, x, y);
+    u8 attr = World_TileAt(ctx, x, y);
     
     // Solid tiles (0x01-0x3B) don't trigger
     if (attr != 0 && attr <= 0x3B) {
@@ -437,7 +437,7 @@ char CheckTriggerZoneCollision(GameState* ctx, s16 x, s16 y,
 
 ## Entity Collision Masks
 
-From `DispatchEventToCollidingEntity` @ 0x800226f8:
+From `World_SendInBox` @ 0x800226f8:
 
 **Collision Mask** stored at `entity[0x12]` (u16):
 - Checked via bitwise AND with param_4
@@ -551,9 +551,9 @@ const TILE_SPAWN_ZONE: int = 0x65
 | Category | Status | Source |
 |----------|--------|--------|
 | Solid range (0x01-0x3B) | ✅ Verified | PlayerCallback @ 0x800638d0 |
-| Checkpoints (0x02-0x07) | ✅ Verified | PlayerProcessTileCollision switch |
-| Death zone (0x2A) | ✅ Verified | PlayerProcessTileCollision case 0x2a |
-| Wind zones (0x3D-0x41) | ✅ Verified | PlayerProcessTileCollision cases |
+| Checkpoints (0x02-0x07) | ✅ Verified | Player_CheckTiles switch |
+| Death zone (0x2A) | ✅ Verified | Player_CheckTiles case 0x2a |
+| Wind zones (0x3D-0x41) | ✅ Verified | Player_CheckTiles cases |
 | Item pickups (0x32-0x3B) | ✅ Verified | Default case with range check |
 | Spawn zones (0x51-0x7A) | ✅ Verified | Multiple cases in switch |
 | Slope values | ⚠️ Estimated | Need physics testing |
@@ -564,15 +564,15 @@ const TILE_SPAWN_ZONE: int = 0x65
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800241f4 | GetTileAttributeAtPosition | Pixel → tile attr lookup |
-| 0x8005a914 | PlayerProcessTileCollision | Handle all trigger events |
-| 0x800226f8 | DispatchEventToCollidingEntity | Entity-to-entity collision |
-| 0x8001b3f0 | CheckBoxOverlap | Bounding box overlap test |
-| 0x800245bc | CheckTriggerZoneCollision | Filter solid vs triggers |
-| 0x80024cf4 | GameState_LoadTileKinds | Load Asset 500 data |
+| 0x800241f4 | World_TileAt | Pixel → tile attr lookup |
+| 0x8005a914 | Player_CheckTiles | Handle all trigger events |
+| 0x800226f8 | World_SendInBox | Entity-to-entity collision |
+| 0x8001b3f0 | Placed_Overlaps | Bounding box overlap test |
+| 0x800245bc | World_FindZone | Filter solid vs triggers |
+| 0x80024cf4 | World_LoadTileKinds | Load Asset 500 data |
 | 0x80025664 | World_SetLeadX | Spawn zone group 1 control |
 | 0x800256b8 | World_SetLeadY | Spawn zone group 2 control |
-| 0x8007ee6c | HandleGenericTriggerZone | Generic trigger handler |
+| 0x8007ee6c | GameState_ZoneTint | Generic trigger handler |
 
 ---
 

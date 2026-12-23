@@ -20,7 +20,7 @@ Animation Flags (VERIFIED via Ghidra FUN_8001d748):
 - Bit 0 (0x0001): has_frame_callback - triggers FUN_8001c4a4 for SFX/particles
 - Note: Loop behavior is controlled by game code, not these flags
 
-Frame Metadata Fields (layout VERIFIED via UpdateSpriteFrameData @ 0x8001D748):
+Frame Metadata Fields (layout VERIFIED via Entity_LoadFrame @ 0x8001D748):
 - frame_delay (0x04): per-frame timing in ticks (-> entity +0xEC frameRateDivisor)
   - typically 1-2 ticks; small values, NOT 100ms
 - frame_delta_x/y (0x0E/0x10): signed per-frame *motion deltas*, folded into the
@@ -90,7 +90,7 @@ def parse_frame_metadata(data: bytes, offset: int) -> dict:
     """
     Parse a 36-byte SpriteFrameEntry.
 
-    Layout VERIFIED against UpdateSpriteFrameData @ 0x8001D748 (which copies each
+    Layout VERIFIED against Entity_LoadFrame @ 0x8001D748 (which copies each
     field into the live entity) and include/Game/sprite.h:
 
     Offset Size Type  Field          Copied to entity / role

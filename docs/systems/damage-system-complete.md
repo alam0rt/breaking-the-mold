@@ -49,11 +49,11 @@ void PlayerTakeDamage(Entity* player) {
     // Check if halo is active
     if ((g_pPlayerState[0x17] & 1) == 0) {
         // NO HALO - Go to death state
-        EntitySetState(player, null_FFFF0000h_800a5d80, PTR_PlayerState_Death_800a5d84);
+        Entity_SetState(player, null_FFFF0000h_800a5d80, PTR_PlayerState_Death_800a5d84);
         
         // If bounced entity involved
         if (player[0x144] != 0) {
-            EntitySetState(player, null_FFFF0000h_800a5d78, PTR_Callback_8006c95c_800a5d7c);
+            Entity_SetState(player, null_FFFF0000h_800a5d78, PTR_Callback_8006c95c_800a5d7c);
         }
     } else {
         // HAS HALO - Remove halo, survive hit
@@ -69,7 +69,7 @@ void PlayerTakeDamage(Entity* player) {
         // Player continues gameplay
         
         // Continue to bounce state (survived)
-        EntitySetState(player, bounce_state, bounce_callback);
+        Entity_SetState(player, bounce_state, bounce_callback);
     }
 }
 ```
@@ -87,12 +87,12 @@ void PlayerTakeDamage(Entity* player) {
 
 ## Halo Visual Entity
 
-### CreateHaloEntity @ 0x8006DE98 (Line 34218)
+### Halo_ctor @ 0x8006DE98 (Line 34218)
 
 **When Created**: When g_pPlayerState[0x17] & 0x01 is set
 
 ```c
-void CreateHaloEntity(Entity* halo, Entity* player) {
+void Halo_ctor(Entity* halo, Entity* player) {
     // Allocate halo entity (0x30 bytes = 48 bytes)
     // Entity follows player position
     // Visual: Ring sprite around Klaymen
@@ -118,12 +118,12 @@ if ((g_pPlayerState[0x17] & 1) == 0) {  // Halo bit cleared
 
 ## Death State Sequence
 
-### PlayerState_Death @ 0x8006A0B8 (Line 32560)
+### Player_Die @ 0x8006A0B8 (Line 32560)
 
 **Triggered**: When damage taken without halo protection
 
 ```c
-void PlayerState_Death(Entity* player) {
+void Player_Die(Entity* player) {
     // 1. Set global death flag
     g_pGameState[0x170] = 0;
     
@@ -135,16 +135,16 @@ void PlayerState_Death(Entity* player) {
     
     // 4. Set tick callbacks (remove collision, keep update)
     player[0] = 0xffff0000;
-    player[1] = PlayerTickCallback;  // Keep ticking
+    player[1] = Player_Tick;  // Keep ticking
     player[2] = 0xffff0000;
     player[3] = PlayerCallback_8005d404;  // Death secondary
     player[0x41] = 0;
     player[0x42] = 0;
     player[7] = 0xffff0000;
-    player[8] = ApplyEntityPositionUpdate;  // Position only, no collision
+    player[8] = Entity_MoveByStep;  // Position only, no collision
     
     // 5. Set death animation sprite
-    SetEntitySpriteId(player, 0x1b301085, 1);  // Death/explosion sprite
+    Entity_SetSprite(player, 0x1b301085, 1);  // Death/explosion sprite
     
     // 6. Clear state fields
     player[0x4a] = 0;
@@ -160,12 +160,12 @@ void PlayerState_Death(Entity* player) {
 
 ## Lives and Game Over
 
-### DecrementPlayerLives @ 0x800262ac (Line 10149)
+### PlayerState_LoseLife @ 0x800262ac (Line 10149)
 
-**Called**: During RespawnAfterDeath
+**Called**: During GameState_Respawn
 
 ```c
-void DecrementPlayerLives(PlayerState* state) {
+void PlayerState_LoseLife(PlayerState* state) {
     // 1. Clear all powerups on death
     state[0x17] = 0;  // Clear halo and trail
     state[0x1d] = 0;  // Clear boss HP
@@ -189,22 +189,22 @@ void DecrementPlayerLives(PlayerState* state) {
 **Check**: After DecerementPlayerLives, check `g_pPlayerState[0x11]`
 
 ```c
-// In GameModeCallback (from game-loop.md line 92-97)
+// In GameState_Tick (from game-loop.md line 92-97)
 if (state[0x146] && !state[0x19c]) {
     if (g_pPlayerState[0x11] == 0) {  // Lives = 0
         // GAME OVER
-        AdvanceLevelSequence(state + 0x84);  // Advance to game over screen
-        SetupAndStartLevel(state, 99);  // Load menu (level 99)
+        LevelData_SeekLast(state + 0x84);  // Advance to game over screen
+        GameState_StartLevel(state, 99);  // Load menu (level 99)
     } else {
         // Still have lives - respawn
-        RespawnAfterDeath(state);
+        GameState_Respawn(state);
     }
 }
 ```
 
 **Game Over Flow**:
 1. Lives reaches 0
-2. AdvanceLevelSequence advances to game over screen
+2. LevelData_SeekLast advances to game over screen
 3. Load level 99 (menu system)
 4. Player returns to main menu
 
@@ -239,7 +239,7 @@ if (PlayerBounceOnEnemy(player, enemy)) {
     
     // Check death
     if (enemy->hp <= 0) {
-        EntitySetState(enemy, EnemyDeathCallback);
+        Entity_SetState(enemy, EnemyDeathCallback);
     }
     
     // Bounce player upward
@@ -287,17 +287,17 @@ if (ProjectileHitsEnemy(projectile, enemy)) {
 
 | Address | Function Name | Purpose |
 |---------|---------------|----------|
-| 0x8006c0d8 | UniverseEnemaActivate | Activation callback |
-| 0x8006c278 | UniverseEnemaKillAllEnemies | Kill phase callback |
-| 0x80022f24 | GameState_SendToAll | Broadcast message |
+| 0x8006c0d8 | Player_UniverseEnema | Activation callback |
+| 0x8006c278 | Player_KillAllEnemies | Kill phase callback |
+| 0x80022f24 | World_SendToAll | Broadcast message |
 
 ### Activation Flow (Verified)
 
 ```c
-// Phase 1: UniverseEnemaActivate @ 0x8006c0d8
-void UniverseEnemaActivate(Entity* player) {
+// Phase 1: Player_UniverseEnema @ 0x8006c0d8
+void Player_UniverseEnema(Entity* player) {
     // Broadcast message 0x1018 to all entities
-    GameState_SendToAll(g_pGameState, 0x40, 0x1018, 0, player);
+    World_SendToAll(g_pGameState, 0x40, 0x1018, 0, player);
     
     // Set screen effect flag
     *(g_pGameState + 0x149) = 1;
@@ -311,14 +311,14 @@ void UniverseEnemaActivate(Entity* player) {
         : PlayerCallback_8006187c;  // Normal
     
     // Play activation sprite
-    SetEntitySpriteId(player, 0x6c22083a, 1);
+    Entity_SetSprite(player, 0x6c22083a, 1);
     
     // Transition to kill phase
-    Entity_SetOnExit(player, NULL, UniverseEnemaKillAllEnemies);
+    Entity_SetOnExit(player, NULL, Player_KillAllEnemies);
 }
 
-// Phase 2: UniverseEnemaKillAllEnemies @ 0x8006c278
-void UniverseEnemaKillAllEnemies(Entity* player) {
+// Phase 2: Player_KillAllEnemies @ 0x8006c278
+void Player_KillAllEnemies(Entity* player) {
     // Iterate collision list (g_pGameState + 0x24)
     for (ListNode* node = g_pGameState->collision_list; node; node = node->next) {
         Entity* entity = node->entity;
@@ -418,11 +418,11 @@ void UniverseEnemaKillAllEnemies(Entity* player) {
     - Brief invincibility frames
     - Continue playing
 3b. If NO HALO (bit = 0):
-    - Enter PlayerState_Death
+    - Enter Player_Die
     - Play death animation (sprite 0x1b301085)
     - After animation (~60-120 frames):
-      - RespawnAfterDeath called
-      - DecrementPlayerLives (lives--)
+      - GameState_Respawn called
+      - PlayerState_LoseLife (lives--)
       - Check lives == 0 → Game Over
       - Else → Respawn at checkpoint
 ```
@@ -442,11 +442,11 @@ void UniverseEnemaKillAllEnemies(Entity* player) {
 
 ```
 1. R1 pressed → check g_pPlayerState[0x16] > 0
-2. UniverseEnemaActivate (0x8006c0d8):
+2. Player_UniverseEnema (0x8006c0d8):
    - Broadcast message 0x1018
    - Set screen effect flag (GameState+0x149)
    - Play activation sprite
-3. UniverseEnemaKillAllEnemies (0x8006c278):
+3. Player_KillAllEnemies (0x8006c278):
    - Iterate collision list (GameState+0x24)
    - Send MSG_PROJECTILE_HIT (0x1002) to killable entities
    - Enemies die via their normal death handlers

@@ -64,7 +64,7 @@ typedef struct EnemyFallingEntity {
 } EnemyFallingEntity;
 
 /* Entity with embedded child-entity ref + SPU voice id, used by
- * DestroyEntityWithSoundAndChild. */
+ * HoverRobot_dtor. */
 typedef struct EntityWithSoundAndChild {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[0x10];
@@ -74,7 +74,7 @@ typedef struct EntityWithSoundAndChild {
 } EntityWithSoundAndChild;
 
 /* Entity with embedded child-entity ref at +0x104, used by
- * DestroyEntityWithChildRemoval (checkpoint variants). */
+ * TextBox_dtor (checkpoint variants). */
 typedef struct EntityWithChild104 {
     /* 0x000 */ SpriteEntity sprite;
     /* 0x100 */ u8 pad100[4];
@@ -190,7 +190,7 @@ typedef struct BackgroundSparkleChildContext {
 } BackgroundSparkleChildContext;
 
 /* Subset of the per-entity sprite-render context (the `spriteContext` field
- * on Entity); only the fields touched by InitFireBall's TPage
+ * on Entity); only the fields touched by FireBall_ctor's TPage
  * setup are mapped here. */
 typedef struct SpriteRenderContext {
     /* 0x00 */ u8  pad00[0x0A];

@@ -69,11 +69,11 @@ g_pPlayerState[4] = g_pPlayerState[4] + LevelData_Secrets(ctx);
 **Analysis of all 98 stages with Asset 500**:
 - **Most stages**: offset_x = 0, offset_y = 0
 - **Some stages**: Non-zero values (ranges 0-21)
-- **Usage**: Read by GameState_LoadTileKinds, stored at ctx+0x6c/0x6e
+- **Usage**: Read by World_LoadTileKinds, stored at ctx+0x6c/0x6e
 
 ### Code Usage
 
-**Stored** (GetTileAttributeAtPosition):
+**Stored** (World_TileAt):
 ```c
 // Subtract offsets when converting pixel to tile
 int tile_x = (pixel_x >> 4) - ctx[0x6c];  // offset_x
@@ -108,9 +108,9 @@ int tile_y = (pixel_y >> 4) - ctx[0x6e];  // offset_y
 This asset was incorrectly identified as "unused SPU audio data". It is actually the **demo input replay buffer** used by the attract mode system.
 
 **Evidence**:
-- `GetDemoDataPtr` @ 0x8007BAC8 returns `ctx[0x54] + 0x10` (Asset 700 + header)
-- `SetupAndStartLevel` @ 0x8007D8A0 passes this to `EnableDemoPlaybackMode`
-- Data format matches `UpdateInputState` playback structure exactly
+- `LevelData_Demo` @ 0x8007BAC8 returns `ctx[0x54] + 0x10` (Asset 700 + header)
+- `GameState_StartLevel` @ 0x8007D8A0 passes this to `Pad_Play`
+- Data format matches `Pad_Update` playback structure exactly
 
 ### Levels with Demo Data (Asset 700)
 
@@ -154,15 +154,15 @@ The button values (0x80, 0xC0, 0x2080, 0x20C0, etc.) were misinterpreted as SPU 
 
 ### Runtime Consumer
 
-**Found**: `GetDemoDataPtr` @ 0x8007BAC8
+**Found**: `LevelData_Demo` @ 0x8007BAC8
 ```c
-int GetDemoDataPtr(int ctx) {
+int LevelData_Demo(int ctx) {
     if (ctx[0x54] == 0) return 0;
     return ctx[0x54] + 0x10;  // Skip 16-byte header
 }
 ```
 
-Called from `SetupAndStartLevel` when `gameState->field_0x152 != 0` (demo mode flag).
+Called from `GameState_StartLevel` when `gameState->field_0x152 != 0` (demo mode flag).
 
 ### See Also
 
@@ -216,9 +216,9 @@ Called from `SetupAndStartLevel` when `gameState->field_0x152 != 0` (demo mode f
 
 ### Code Analysis
 
-**From LoadAssetContainer comments** (line 38933):
+**From LevelData_LoadStage comments** (line 38933):
 - Mode system controls which data structures are accessed
-- GetCurrentModeReservedData @ 0x8007ae9c handles mode dispatch
+- LevelData_StepId @ 0x8007ae9c handles mode dispatch
 
 ### Mode 0
 
@@ -264,7 +264,7 @@ Called from `SetupAndStartLevel` when `gameState->field_0x152 != 0` (demo mode f
 ### ✅ Asset 700 - RESOLVED (Not Mystery)
 
 **RESOLVED 2026-01-19**: Asset 700 is **demo/attract mode input replay data**!
-- Accessed via `GetDemoDataPtr` @ 0x8007BAC8 (returns ctx[0x54] + 0x10)
+- Accessed via `LevelData_Demo` @ 0x8007BAC8 (returns ctx[0x54] + 0x10)
 - 9 levels have demo recordings: MENU, SCIE, TMPL, BOIL, FOOD, BRG1, GLID, CAVE, WEED
 - RLE format: 4-byte entries (buttons u16, duration u16)
 
@@ -295,7 +295,7 @@ Called from `SetupAndStartLevel` when `gameState->field_0x152 != 0` (demo mode f
 ### 3. ✅ Asset 700 Documentation - COMPLETED
 
 **Previous**: "⚠️ POSSIBLY UNUSED"  
-**Resolved**: "✅ DEMO REPLAY DATA - Accessed via GetDemoDataPtr for attract mode playback. RLE-encoded input replay (buttons u16, duration u16). See docs/systems/demo-attract-mode.md"
+**Resolved**: "✅ DEMO REPLAY DATA - Accessed via LevelData_Demo for attract mode playback. RLE-encoded input replay (buttons u16, duration u16). See docs/systems/demo-attract-mode.md"
 
 ### 4. Document Header Modes
 

@@ -66,7 +66,7 @@ Each level consists of three data segments:
 
 > **Note on naming:** "primary/secondary/tertiary" are *positional* labels (1st/2nd/3rd
 > block in the level entry); the engine itself only distinguishes them by load path and a
-> `containerType` byte (`0x01`=secondary, `0x00`=tertiary in `LoadAssetContainer @0x8007b074`).
+> `containerType` byte (`0x01`=secondary, `0x00`=tertiary in `LevelData_LoadStage @0x8007b074`).
 > The level-metadata struct stores secondary **and** tertiary as parallel per-stage `u16[6]`
 > arrays, so they pair 1:1 per stage: secondary[N] is stage N's tile/palette
 > **graphics bank** (the artwork), tertiary[N] is stage N's **map** (tilemap + collision +

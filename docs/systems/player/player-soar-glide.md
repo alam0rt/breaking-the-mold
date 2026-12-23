@@ -27,14 +27,14 @@ SOAR and GLIDE are special player movement modes for specific level types.
 
 ### Creation
 
-**Function**: CreateGlidePlayerEntity @ 0x8006edb8  
+**Function**: Glide_ctor @ 0x8006edb8  
 **Entity Size**: 0x11c bytes (284 bytes)
 
 ```c
-Entity* CreateGlidePlayerEntity(Entity* buffer, void* inputController,
+Entity* Glide_ctor(Entity* buffer, void* inputController,
                                  short spawn_x, short spawn_y) {
     // Initialize with sprite table
-    InitEntityWithSprite(buffer, &DAT_8009ca34, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(buffer, &DAT_8009ca34, 1000, spawn_x, spawn_y);
     
     // Set vtable
     buffer[6] = &DAT_80011cf4;
@@ -44,7 +44,7 @@ Entity* CreateGlidePlayerEntity(Entity* buffer, void* inputController,
     buffer[4] = 1000;  // Z-order
     buffer[0x40] = inputController;
     buffer[0] = 0xffff0000;
-    buffer[1] = FinnMainTickHandler;  // Reuses FINN tick handler!
+    buffer[1] = Glide_Tick;  // Reuses FINN tick handler!
     buffer[2] = 0xffff0000;
     buffer[3] = EntityInitCallback_8006f190;
     
@@ -61,7 +61,7 @@ Entity* CreateGlidePlayerEntity(Entity* buffer, void* inputController,
     buffer[0x112] = 0x14;  // Timer = 20
     
     // Set state
-    EntitySetState(buffer, null_FFFF0000h_800a5f84, PTR_Callback_8006fdf4_800a5f88);
+    Entity_SetState(buffer, null_FFFF0000h_800a5f84, PTR_Callback_8006fdf4_800a5f88);
     
     buffer[0x113] = 0;
     buffer[0x119] = 0;
@@ -71,7 +71,7 @@ Entity* CreateGlidePlayerEntity(Entity* buffer, void* inputController,
 ```
 
 **Sprite Table**: DAT_8009ca34  
-**Tick Handler**: FinnMainTickHandler (same as FINN!)  
+**Tick Handler**: Glide_Tick (same as FINN!)  
 **Vtable**: DAT_80011cf4
 
 ### Glide Mechanics
@@ -95,14 +95,14 @@ Entity* CreateGlidePlayerEntity(Entity* buffer, void* inputController,
 
 ### Creation
 
-**Function**: CreateSoarPlayerEntity @ 0x80070d68  
+**Function**: Soar_ctor @ 0x80070d68  
 **Entity Size**: 0x128 bytes (296 bytes)
 
 ```c
-Entity* CreateSoarPlayerEntity(Entity* buffer, void* inputController,
+Entity* Soar_ctor(Entity* buffer, void* inputController,
                                 short spawn_x, short spawn_y) {
     // Initialize with sprite table
-    InitEntityWithSprite(buffer, &DAT_8009cabc, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(buffer, &DAT_8009cabc, 1000, spawn_x, spawn_y);
     
     // Set vtable
     buffer[6] = &DAT_80011d34;
@@ -137,21 +137,21 @@ The SOAR player reuses platform/RUNN tick and input helpers, so offsets `+0x118.
 
 | Offset | Field | Evidence-backed role |
 |--------|-------|----------------------|
-| `+0x118` | `gravityHoldTimer` | Set to `5` by `PlatformStateInit_BounceWithGravity @ 0x800727EC`; decremented by `PlatformEntityProcessInput @ 0x800720C4` while applying/capping vertical gravity response. |
-| `+0x119` | `forcedGravityTimer` | Auxiliary gravity countdown decremented by `PlatformEntityProcessInput` when non-zero. No non-zero producer found in the checked SOAR/platform range, so the name is conservative. |
-| `+0x11A` | `jumpTransitionLock` | If clear, jump/confirm input enters `PlatformStateInit_BounceWithGravity`; if set, the same input refreshes `jumpHoldTimer` instead. |
-| `+0x11B` | `jumpHoldTimer` | Set to `10` while jump is held under the lock; decremented by `PlatformTick_MainWithSoundAndTimers @ 0x800713F4`; checked on landing, at the end of `RunnPhysicsAndTileCollisionTick @ 0x80071AD4`. |
+| `+0x118` | `gravityHoldTimer` | Set to `5` by `Soar_Jump @ 0x800727EC`; decremented by `Soar_Steer @ 0x800720C4` while applying/capping vertical gravity response. |
+| `+0x119` | `forcedGravityTimer` | Auxiliary gravity countdown decremented by `Soar_Steer` when non-zero. No non-zero producer found in the checked SOAR/platform range, so the name is conservative. |
+| `+0x11A` | `jumpTransitionLock` | If clear, jump/confirm input enters `Soar_Jump`; if set, the same input refreshes `jumpHoldTimer` instead. |
+| `+0x11B` | `jumpHoldTimer` | Set to `10` while jump is held under the lock; decremented by `Soar_Tick @ 0x800713F4`; checked on landing, at the end of `Soar_Fly @ 0x80071AD4`. |
 | `+0x11C` | `pendingLevelLoadId` | Trigger-zone code stores the direct-level-load id here; copied to `GameState.direct_level_load` when `levelLoadTimer` reaches zero. |
-| `+0x11D` | `inputEnabled` | Set by `PlatformState_EnablePlayerInput @ 0x80072CAC`; the main platform tick only calls `PlatformEntityProcessInput` while this is non-zero. |
-| `+0x11E` | `stateReturnTimer` | Countdown to `EntityEnterAnimatedIdleState`; trigger-zone reset paths set it to `0x5A` frames. |
-| `+0x120` | `levelLoadTimer` | Fade/direct-level-load countdown; set to `0x20` by `PlatformStateInit_FadeAndTimer @ 0x800730F8`. |
+| `+0x11D` | `inputEnabled` | Set by `Soar_EnableInput @ 0x80072CAC`; the main platform tick only calls `Soar_Steer` while this is non-zero. |
+| `+0x11E` | `stateReturnTimer` | Countdown to `Soar_Leave`; trigger-zone reset paths set it to `0x5A` frames. |
+| `+0x120` | `levelLoadTimer` | Fade/direct-level-load countdown; set to `0x20` by `Soar_FadeOut @ 0x800730F8`. |
 | `+0x122..+0x124` | `rgb[3]` | Runtime tint bytes; initialized to `0x40,0x40,0x40` and updated by generic trigger-zone color handling. |
 
 Important state transitions:
 
-- `SoarStateInit_BeginFlightMode @ 0x80072A98` clears the timer/gate fields, sets `jumpTransitionLock = 1`, disables input, and queues `SoarState_BeginFlight`.
-- `SoarState_BeginFlight @ 0x80072BA0` restores scale, sets `nFlightSpeed = 0x50000`, clears `jumpTransitionLock` and `inputEnabled`, then installs `PlatformState_EnablePlayerInput` as the finalizer hook.
-- `PlatformState_EnablePlayerInput` sets `inputEnabled = 1` and sends player event `0x100F`, after which the shared platform tick starts honoring controller input.
+- `Soar_Drop @ 0x80072A98` clears the timer/gate fields, sets `jumpTransitionLock = 1`, disables input, and queues `Soar_Touchdown`.
+- `Soar_Touchdown @ 0x80072BA0` restores scale, sets `nFlightSpeed = 0x50000`, clears `jumpTransitionLock` and `inputEnabled`, then installs `Soar_EnableInput` as the finalizer hook.
+- `Soar_EnableInput` sets `inputEnabled = 1` and sends player event `0x100F`, after which the shared platform tick starts honoring controller input.
 
 ---
 
@@ -159,34 +159,34 @@ Important state transitions:
 
 ### Flag Priority Order
 
-**From SpawnPlayerAndEntities** (line 41222):
+**From GameState_MakePlayer** (line 41222):
 
 ```c
-void SpawnPlayerAndEntities(GameState* state) {
-    uint flags = GetLevelFlags(state + 0x84);
+void GameState_MakePlayer(GameState* state) {
+    uint flags = LevelData_Flags(state + 0x84);
     
     if (flags & 0x400) {
         // FINN mode (swimming)
-        CreateFinnPlayerEntity(...);
+        Finn_ctor(...);
     } else if (flags & 0x200) {
         // Menu mode
-        InitMenuEntity(...);
+        OptionsMenu_ctor(...);
     } else if (flags & 0x2000) {
         // Boss mode
         CreateBossPlayerEntity(...);
     } else if (flags & 0x100) {
         // RUNN mode (auto-scroller)
-        CreateRunnPlayerEntity(...);
+        Runn_ctor(...);
     } else if (flags & 0x10) {
         // SOAR mode (flying)
-        CreateSoarPlayerEntity(...);
+        Soar_ctor(...);
         // Also creates camera with offset -0x80 Y
     } else if (flags & 0x04) {
         // GLIDE mode
-        CreateGlidePlayerEntity(...);
+        Glide_ctor(...);
     } else {
         // Normal platformer
-        CreatePlayerEntity(...);
+        Player_ctor(...);
     }
 }
 ```
@@ -222,7 +222,7 @@ void SpawnPlayerAndEntities(GameState* state) {
 
 ```c
 // Create camera with special offset
-camera = CreateCameraEntity(buffer, spawn_x, spawn_y - 0x80, 0xa000);
+camera = TeleporterOut_ctor(buffer, spawn_x, spawn_y - 0x80, 0xa000);
 ```
 
 **Y Offset**: -0x80 (-128 pixels) - Camera positioned higher  

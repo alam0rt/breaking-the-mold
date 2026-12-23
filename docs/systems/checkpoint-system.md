@@ -53,21 +53,21 @@ This list tracks all entities spawned since the last checkpoint, allowing select
 
 ## Key Functions
 
-### SaveCheckpointState @ 0x8007EAAC
+### GameState_Freeze @ 0x8007EAAC
 
 **Address**: `0x8007EAAC` (line 41609 in decompiled source)  
-**Called by**: `GameModeCallback` when `GameState[0x149] && !GameState[0x14A]`
+**Called by**: `GameState_Tick` when `GameState[0x149] && !GameState[0x14A]`
 
 Saves the current game state when a checkpoint is activated (Ma-Bird collision + teleport sequence).
 
 **Function Signature**:
 ```c
-void SaveCheckpointState(GameState* param_1);
+void GameState_Freeze(GameState* param_1);
 ```
 
 **Implementation** (verified from decompiled code):
 ```c
-void SaveCheckpointState(int gameState) {
+void GameState_Freeze(int gameState) {
     // Step 1: Backup current entity list pointer
     *(uint32_t*)(gameState + 0x134) = *(uint32_t*)(gameState + 0x1C);
     
@@ -104,21 +104,21 @@ This prevents respawning enemies/items that were already collected.
 
 ---
 
-### RestoreCheckpointEntities @ 0x8007EAEC
+### GameState_Unfreeze @ 0x8007EAEC
 
 **Address**: `0x8007EAEC` (line 41623 in decompiled source)  
-**Called by**: `RespawnAfterDeath` when player dies with active checkpoint
+**Called by**: `GameState_Respawn` when player dies with active checkpoint
 
 Restores saved state when player dies and respawns at checkpoint.
 
 **Function Signature**:
 ```c
-void RestoreCheckpointEntities(GameState* param_1);
+void GameState_Unfreeze(GameState* param_1);
 ```
 
 **Implementation** (verified from decompiled code):
 ```c
-void RestoreCheckpointEntities(int gameState) {
+void GameState_Unfreeze(int gameState) {
     undefined4 saved_list;
     int* current_node;
     int next_node;
@@ -131,7 +131,7 @@ void RestoreCheckpointEntities(int gameState) {
     *(uint32_t*)(gameState + 0x10C) = *(uint32_t*)(gameState + 0x138);
     
     // Step 3: Remove player from tick list temporarily
-    RemoveFromTickList(gameState, *(uint32_t*)(gameState + 0x2C));
+    World_RemoveTicking(gameState, *(uint32_t*)(gameState + 0x2C));
     
     // Step 4: Get current post-checkpoint entity list
     current_node = *(int**)(gameState + 0x1C);
@@ -205,11 +205,11 @@ void ClearSaveSlotFlags(int param_1) {
 ## Player State: Level Exit Teleporter
 
 > **⚠️ IMPORTANT CLARIFICATION (2026-01-16)**: The function at `0x8006A214` is 
-> `PlayerState_LevelExitTeleporter`, NOT `PlayerState_CheckpointActivated`. 
+> `Player_LeaveLevel`, NOT `PlayerState_CheckpointActivated`. 
 > This handles **level exit teleporters** (teleportation), which is DIFFERENT from
 > **Ma-Bird checkpoints** (save respawn point, no teleport).
 
-### PlayerState_LevelExitTeleporter @ 0x8006A214
+### Player_LeaveLevel @ 0x8006A214
 
 **Purpose**: Player state entered when activating a level exit teleporter (NOT Ma-Bird checkpoint).
 
@@ -220,22 +220,22 @@ void ClearSaveSlotFlags(int param_1) {
 | Teleports player? | ❌ No | ✅ Yes |
 | Saves state? | ✅ Yes (entity list + score) | ❌ No |
 | Creates respawn point? | ✅ Yes | ❌ No |
-| Function | (unknown - needs research) | `PlayerState_LevelExitTeleporter` |
+| Function | (unknown - needs research) | `Player_LeaveLevel` |
 
 **Sequence** (verified from trace - this is for teleporter, not checkpoint):
 
 | Frame | Event | Details |
 |-------|-------|---------|
-| 3810 | State transition | Enter `PlayerState_LevelExitTeleporter` |
+| 3810 | State transition | Enter `Player_LeaveLevel` |
 | 3810-3969 | Frozen cutscene | Player locked at (6739, 667) in state 0x8001CB88 |
 | 3969 | Level reload | `LevelLoad` event triggered (same level/stage) |
 | 4048 | Teleport | Player position transitions (garbage frame 0xEEEE) |
 | 4124 | Exit spawn | Player at teleporter exit (632, 927) |
-| 4216 | Resume gameplay | Return to IdleLook state via `PlayerStateInit_EnterLevel` |
+| 4216 | Resume gameplay | Return to IdleLook state via `Player_EnterLevel` |
 
 **Function Pseudocode** (from Ghidra):
 ```c
-void PlayerState_LevelExitTeleporter(Entity* player) {
+void Player_LeaveLevel(Entity* player) {
     player[0x1B2] = 1;  // Set teleporter active flag
     
     StopCDStreaming();  // Pause audio streaming
@@ -251,9 +251,9 @@ void PlayerState_LevelExitTeleporter(Entity* player) {
     player[0x43] = 0;
     player[0x44] = 0;  // Clear gravity/vertical velocity
     
-    // Set only EntityUpdateCallback (clear all other callbacks)
+    // Set only Entity_Update (clear all other callbacks)
     player[0x00] = 0xFFFF0000;
-    player[0x01] = EntityUpdateCallback;
+    player[0x01] = Entity_Update;
     player[0x02] = 0;  // Clear callback 2
     player[0x03] = 0;  // Clear callback 3
     player[0x41] = 0;
@@ -262,7 +262,7 @@ void PlayerState_LevelExitTeleporter(Entity* player) {
     player[0x08] = 0;  // Clear movement callback
     
     // Setup sprite/animation for cutscene
-    SetAnimationTargetFrameIndex(player, player[0xDA]);  // Lock current frame
+    Entity_SetLastFrame(player, player[0xDA]);  // Lock current frame
     Entity_SetLoops(player, 0);
     
     player[0x0D][10] = 0;  // Clear linked entity flag
@@ -293,7 +293,7 @@ void PlayerState_LevelExitTeleporter(Entity* player) {
 The teleport from checkpoint activation to exit is **NOT** a death/respawn sequence.
 
 **Evidence from runtime trace**:
-- No death state (`PlayerState_Death` @ 0x8006A0B8) triggered
+- No death state (`Player_Die` @ 0x8006A0B8) triggered
 - Position change occurs within same gameplay session
 - Level reloads but maintains same level/stage ID
 - No lives decremented
@@ -301,7 +301,7 @@ The teleport from checkpoint activation to exit is **NOT** a death/respawn seque
 **How Teleport Works**:
 1. **Freeze Player**: All movement callbacks cleared, animation locked
 2. **Trigger Level Reload**: `LevelLoad` event (frame 3969) - same level, same stage
-3. **Save State**: `SaveCheckpointState()` called during reload
+3. **Save State**: `GameState_Freeze()` called during reload
 4. **Modify Position**: Player entity position directly modified (garbage frame transition)
 5. **Resume Physics**: Player exits at predetermined coordinates with normal physics
 
@@ -330,7 +330,7 @@ Both checkpoint and pause systems use similar entity list backup mechanisms, but
 **Pause System Implementation** (for comparison):
 
 ```c
-void PauseGameAndShowMenu(int gameState) {
+void GameState_Pause(int gameState) {
     SaveAndMuteAllVoicePitches();
     PlaySoundEffect(0x65281e40, 0xa0, 1);
     
@@ -359,19 +359,19 @@ void PauseGameAndShowMenu(int gameState) {
 
 ### Death & Respawn
 
-On player death (`PlayerState_Death` @ 0x8006A0B8):
+On player death (`Player_Die` @ 0x8006A0B8):
 
 1. **Check Lives**: If `g_pPlayerState[0x11] == 0`, game over
 2. **Decrement Lives**: `g_pPlayerState[0x11]--`
-3. **Call Restore**: `RespawnAfterDeath()` → `RestoreCheckpointEntities()`
+3. **Call Restore**: `GameState_Respawn()` → `GameState_Unfreeze()`
 4. **Reset Position**: Player spawns at last checkpoint exit point
 5. **Restore State**: Entity list and score reverted to checkpoint
 
-**RespawnAfterDeath** (called from `GameModeCallback`):
+**GameState_Respawn** (called from `GameState_Tick`):
 ```c
-void RespawnAfterDeath(GameState* state) {
+void GameState_Respawn(GameState* state) {
     if (state[0x14A]) {  // If checkpoint active
-        RestoreCheckpointEntities(state);
+        GameState_Unfreeze(state);
     }
     
     // Reset player position to checkpoint exit
@@ -385,22 +385,22 @@ void RespawnAfterDeath(GameState* state) {
 The checkpoint system is integrated into the main game loop:
 
 ```c
-void GameModeCallback(GameState* state) {
+void GameState_Tick(GameState* state) {
     // ... pause/menu handling ...
     
     // Checkpoint save trigger (frame after Ma-Bird collision)
     if (state[0x149] && !state[0x14A]) {
-        SaveCheckpointState(state);
+        GameState_Freeze(state);
     }
     
     // Checkpoint restore trigger (on respawn)
     if (state[0x14A]) {
-        RestoreCheckpointEntities(state);
+        GameState_Unfreeze(state);
     }
     
     // Entity spawning disabled during checkpoint
     if (!state[0x150] && !state[0x14A]) {
-        SpawnOnScreenEntities(state);
+        World_MakeNearObjects(state);
     }
     
     // ... entity processing ...
@@ -543,16 +543,16 @@ For a C-based reimplementation (matching original architecture):
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `SaveCheckpointState` | 0x8007EAAC | Save entity list and score to checkpoint buffers |
-| `RestoreCheckpointEntities` | 0x8007EAEC | Restore checkpoint state on respawn |
-| `RespawnAfterDeath` | 0x8007CFC0 | Full respawn sequence (calls RestoreCheckpointEntities) |
-| `PlayerState_Death` | 0x8006A0B8 | Player death state (triggers respawn sequence) |
-| `PlayerStateInit_EnterLevel` | 0x8006A3F8 | Player state after teleporter/checkpoint exit |
-| `PlayerState_LevelExitTeleporter` | 0x8006A214 | Level exit teleporter (NOT Ma-Bird checkpoint!) |
-| `InitTextBoxEntity` | 0x80041498 | Info-box sign (`SQ_OBJECT_TEXT_BOX_MESSAGES`); not a checkpoint |
+| `GameState_Freeze` | 0x8007EAAC | Save entity list and score to checkpoint buffers |
+| `GameState_Unfreeze` | 0x8007EAEC | Restore checkpoint state on respawn |
+| `GameState_Respawn` | 0x8007CFC0 | Full respawn sequence (calls GameState_Unfreeze) |
+| `Player_Die` | 0x8006A0B8 | Player death state (triggers respawn sequence) |
+| `Player_EnterLevel` | 0x8006A3F8 | Player state after teleporter/checkpoint exit |
+| `Player_LeaveLevel` | 0x8006A214 | Level exit teleporter (NOT Ma-Bird checkpoint!) |
+| `TextBox_ctor` | 0x80041498 | Info-box sign (`SQ_OBJECT_TEXT_BOX_MESSAGES`); not a checkpoint |
 | `ClearSaveSlotFlags` | 0x80081E84 | Clear password/save slot flags (separate system) |
 | `World_AddTicking` | 0x80020F68 | Add entity to render z-order list |
-| `RemoveFromTickList` | 0x80021190 | Remove entity from tick list |
+| `World_RemoveTicking` | 0x80021190 | Remove entity from tick list |
 | `FreeFromHeap` | 0x800145A4 | Free memory from BLB buffer heap |
 | `AllocateFromHeap` | 0x800143F0 | Allocate memory from BLB buffer heap |
 

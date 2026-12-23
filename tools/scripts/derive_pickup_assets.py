@@ -10,7 +10,7 @@ Known collectible sprite IDs from InitX..Collectible factory chain:
   0x88A28194 = 1970Icon sprite
   0x80E85EA0 = HamsterShield sprite
   0x902C0002 = SuperWillie sprite
-  0xBB781481 = wake-decor sprite (DecorPlaySoundAndAnimate)
+  0xBB781481 = wake-decor sprite (PresentBall_Burst)
   0xBE68D0C6 / 0xB868D0C6 = death/explode debris (0x146ce002 trigger)
   0xB01C25F0 = death-grow animation entity
 

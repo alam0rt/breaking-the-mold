@@ -84,7 +84,7 @@ typedef struct {
  * SpriteContext (20 bytes)
  *
  * Runtime sprite asset lookup context. Embedded at Entity+0x78 and used as
- * a stack-local by InitSpriteContext/LoadSpriteFramesToVRAM.
+ * a stack-local by SpriteRef_Load/SlotTable_Load.
  *
  * frame_metadata points into the SpriteFrameEntry array.
  * rle_data points to the RLE-compressed pixel buffer.

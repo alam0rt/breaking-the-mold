@@ -6,7 +6,7 @@
 
 /* Common per-entity spawn definition header used by clayball/circular-platform
  * constructors: opaque header followed by world position (+0x8/+0xA) and a
- * u16 init parameter (+0xC) consumed by GenericSpriteEntityInitCallback. */
+ * u16 init parameter (+0xC) consumed by Platform_Setup. */
 typedef struct ClayballSpawnDef {
     /* 0x00 */ u8  pad00[8];
     /* 0x08 */ s16 worldX;

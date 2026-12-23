@@ -7,7 +7,7 @@ WHY: the byte-match build assembles `asm/data/*.s` with the MIPS assembler and
 the linker resolves each `.word Symbol` entry to the symbol's address. The PC
 port can't assemble MIPS, so those data segments are otherwise weak-zeroed by
 gen_port_stubs.py -- which nulls every vtable's function-pointer slots, breaking
-the render/entity dispatch (`RenderEntities` calls `(*(vtable+0xC))(...)`).
+the render/entity dispatch (`World_Render` calls `(*(vtable+0xC))(...)`).
 
 This tool reproduces those segments *faithfully*: same label, same word layout,
 same symbol references. A `.word Symbol` becomes `(void *)Symbol`; a `.word 0`

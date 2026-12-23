@@ -17,7 +17,7 @@ Layout (verified):
               u16 buttons     PSX controller bitmask (held this span)
               u16 duration    number of consecutive frames to hold it
 
-Consumed at runtime by UpdateInputState @0x800259d4: in playback mode it walks
+Consumed at runtime by Pad_Update @0x800259d4: in playback mode it walks
 the entries, holding `buttons` for `duration` frames each, until the stream ends
 or a real button press interrupts the demo.
 

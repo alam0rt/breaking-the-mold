@@ -258,7 +258,7 @@ function renderEntityDetail(e){
   // entity-type callback table (g_EntityTypeCallbackTable @ 0x8009d5f8)
   d.appendChild(sec(`Callback table — internal type ${e.internal_type!=null?e.internal_type:e.entity_type}`));
   if(remapped){
-    const rn=el('div','row'); rn.innerHTML=`<span class="muted" style="font-size:11px">RemapEntityTypesForLevel @0x8008150C maps BLB type <b>${e.entity_type}</b> on layer ${e.layer} to internal type <b>${e.internal_type}</b>; callbacks below are indexed by the internal type.</span>`;
+    const rn=el('div','row'); rn.innerHTML=`<span class="muted" style="font-size:11px">GameState_RenumberObjects @0x8008150C maps BLB type <b>${e.entity_type}</b> on layer ${e.layer} to internal type <b>${e.internal_type}</b>; callbacks below are indexed by the internal type.</span>`;
     d.appendChild(rn);
   }
   if(e.cb){

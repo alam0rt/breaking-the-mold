@@ -31,7 +31,7 @@ Init Helper Function (reads entity_def+0x12 for sub-dispatch)
 Many init functions share the same callback but use `entity_def+0x12` (the BLB entity type) to select different behaviors:
 
 ```c
-// Pattern seen in Walker_Init, InitSuperWillieCollectible, etc.
+// Pattern seen in Walker_ctor, SuperWillie_ctor, etc.
 switch(*(short *)(entity_def + 0x12)) {
     case 0x00: case 0x56: case 0x70: case 0x73:  // Animation sequence A
         state = AnimSequence4A;
@@ -49,55 +49,55 @@ switch(*(short *)(entity_def + 0x12)) {
 
 | Address | Types | Helper Function | Purpose |
 |---------|-------|-----------------|---------|
-| 0x8007EFD0 | 0, 3, 4 | `Walker_Init` | Default pickups (ammo variants) |
-| 0x8007F050 | 86, 87, 88 | `Walker_Init` | Invisible hazards |
-| 0x8007F0D0 | 106, 107, 108 | `InitEatMonkey` | Falling platforms |
-| 0x8007F140 | 112, 113, 114 | `Walker_Init` | Animated decor (flag=1) |
-| 0x8007F1C0 | 115, 116, 117 | `Walker_Init` | Parallax decor (flag=0,1) |
-| 0x8007F460 | 24, 118 | `InitJumpMonkey` | Special ammo pickups |
-| 0x80080AF8 | 31, 32, 33 | `InitScaledPlatformEntity` | Moving platforms (scaled) |
-| 0x80080B60 | 34, 35, 36 | `InitScaledPlatformEntity` | Trigger platforms (0x22-0x24) |
-| 0x80080BC8 | 37, 38 | `InitDirectionalScaledEntity` | Directional scaled objects |
-| 0x80080C8C | 39, 52 | `SmallBird_Init` | Type 39: Floating platform, Type 52: Klaydog (harmless "enemy") |
-| 0x80080DDC | 42-44, 53-55, 60 | `InitSuperWillieCollectible` | Super Willie heads (7 variants!) |
-| 0x80080E4C | 47, 48 | `InitHeadShooterMonkey` | Sound-emitting platforms |
-| 0x800812EC | 85, 104, 105 | `InitTriggerZoneEntity` | Collision triggers |
-| 0x8008134C | 89, 97, 98, 110, 111 | `InitGridLineEntity` | Grid/level event helpers |
+| 0x8007EFD0 | 0, 3, 4 | `Walker_ctor` | Default pickups (ammo variants) |
+| 0x8007F050 | 86, 87, 88 | `Walker_ctor` | Invisible hazards |
+| 0x8007F0D0 | 106, 107, 108 | `EatMonkey_ctor` | Falling platforms |
+| 0x8007F140 | 112, 113, 114 | `Walker_ctor` | Animated decor (flag=1) |
+| 0x8007F1C0 | 115, 116, 117 | `Walker_ctor` | Parallax decor (flag=0,1) |
+| 0x8007F460 | 24, 118 | `JumpMonkey_ctor` | Special ammo pickups |
+| 0x80080AF8 | 31, 32, 33 | `FireVent_ctor` | Moving platforms (scaled) |
+| 0x80080B60 | 34, 35, 36 | `FireVent_ctor` | Trigger platforms (0x22-0x24) |
+| 0x80080BC8 | 37, 38 | `SideBlast_ctor` | Directional scaled objects |
+| 0x80080C8C | 39, 52 | `SmallBird_ctor` | Type 39: Floating platform, Type 52: Klaydog (harmless "enemy") |
+| 0x80080DDC | 42-44, 53-55, 60 | `SuperWillie_ctor` | Super Willie heads (7 variants!) |
+| 0x80080E4C | 47, 48 | `HeadShooter_ctor` | Sound-emitting platforms |
+| 0x800812EC | 85, 104, 105 | `TeleporterIn_ctor` | Collision triggers |
+| 0x8008134C | 89, 97, 98, 110, 111 | `TileSet_ctor` | Grid/level event helpers |
 
 ## Init Helper Function Categories
 
-### Category A: Sprite-Based Init (`Walker_Init`)
+### Category A: Sprite-Based Init (`Walker_ctor`)
 - Takes sprite list pointer as parameter
-- Calls `InitEntityWithSprite()` → `Enemy_Setup()`
+- Calls `Entity_ctor_u32s_s16_s16_s16()` → `Enemy_Setup()`
 - Uses switch on entity type for animation selection
 - Entity size: 0x120 bytes
 
 ```c
 EntityType000_004_Pickup_Init(param_1, param_2) {
     entity = AllocateFromHeap(0x120);
-    Walker_Init(entity, param_2, g_SpriteList_Type004_Type114, flag1, flag2);
-    AddEntityToSortedRenderList(param_1, entity);
-    AddToUpdateQueue(param_1, entity);
+    Walker_ctor(entity, param_2, g_SpriteList_Type004_Type114, flag1, flag2);
+    World_Add(param_1, entity);
+    World_AddSolid(param_1, entity);
 }
 ```
 
-### Category B: Scaled Platform Init (`InitScaledPlatformEntity`)
+### Category B: Scaled Platform Init (`FireVent_ctor`)
 - Uses game state scaling factor at `GameState+0x11C`
 - Checks entity types 0x22, 0x23, 0x24 for special scaling behavior
-- Sets up scale callbacks: `ScaleXByEntityScale`, `WorldToScreenYWithParallax`
+- Sets up scale callbacks: `Placed_ScaleX`, `Placed_ParallaxY`
 - Entity size: 0x110 bytes
 
-### Category C: Collectible Variants (`InitSuperWillieCollectible`)
+### Category C: Collectible Variants (`SuperWillie_ctor`)
 - Complex switch statement on 7+ entity type values
 - Each type maps to different animation sequence
 - Entity size: 0x120 bytes
 
-### Category D: Grid/Helper Init (`InitGridLineEntity`)
+### Category D: Grid/Helper Init (`TileSet_ctor`)
 - Minimal visual representation (invisible helpers)
 - Entity size: 0x80 bytes (smallest)
 - Used for triggers, waypoints, level events
 
-### Category E: Trigger Zone Init (`InitTriggerZoneEntity`)
+### Category E: Trigger Zone Init (`TeleporterIn_ctor`)
 - Checks collision types 0x2C, 0x2E
 - Creates child entities based on entity type (0x68 → sprite A, 0x69 → sprite B)
 - Entity size: 0x110 bytes
@@ -176,15 +176,15 @@ The `entity_type` at offset +0x12 is preserved from BLB and read by init helpers
 
 ```
 1. AllocateFromHeap(size, 1, '\0')
-2. InitEntityWithSprite(entity, sprite_list_ptr) or InitEntityStruct(entity)
+2. Entity_ctor_u32s_s16_s16_s16(entity, sprite_list_ptr) or Placed_ctor(entity)
 3. entity[6] = vtable_address (sets entity vtable)
 4. Enemy_Setup(entity, entity_def, z_order) [for collectibles]
 5. Read entity_def+0x12 for type-specific setup
-6. EntitySetState(entity, state_id, state_callback)
+6. Entity_SetState(entity, state_id, state_callback)
 7. Entity_TileAt(entity, x, y+2)
-8. CalcEntityYFromTileHeight(entity, ...) [for ground collision]
-9. AddEntityToSortedRenderList(game_state, entity)
-10. AddToUpdateQueue(game_state, entity) [for entities that tick]
+8. Entity_GroundY(entity, ...) [for ground collision]
+9. World_Add(game_state, entity)
+10. World_AddSolid(game_state, entity) [for entities that tick]
 ```
 
 ## Sprite List Tables
@@ -208,14 +208,14 @@ Key sprite list addresses used by init functions:
 
 | Init Helper | Address | Purpose |
 |-------------|---------|---------|
-| Walker_Init | 0x8003B634 | Main collectible init with animation selection |
-| InitEatMonkey | 0x8003FE90 | Variant collectible (falling platforms) |
-| InitJumpMonkey | 0x8003CFD8 | Special ammo (types 24, 118) |
-| InitScaledPlatformEntity | 0x80041BD8 | Scaled/trigger platforms |
-| SmallBird_Init | 0x80045EE4 | Floating platforms (types 39, 52) |
-| InitSuperWillieCollectible | 0x8003E0FC | Super Willie heads |
-| InitGrowCollectible | 0x8002F1C8 | Yellow chevron (type 29) |
-| InitTriggerZoneEntity | 0x800441AC | Trigger zones (85, 104, 105) |
-| InitGridLineEntity | 0x80035EBC | Grid helpers (89, 97, 98, 110, 111) |
-| InitDirectionalScaledEntity | ??? | Types 37, 38 |
-| InitHeadShooterMonkey | ??? | Types 47, 48 |
+| Walker_ctor | 0x8003B634 | Main collectible init with animation selection |
+| EatMonkey_ctor | 0x8003FE90 | Variant collectible (falling platforms) |
+| JumpMonkey_ctor | 0x8003CFD8 | Special ammo (types 24, 118) |
+| FireVent_ctor | 0x80041BD8 | Scaled/trigger platforms |
+| SmallBird_ctor | 0x80045EE4 | Floating platforms (types 39, 52) |
+| SuperWillie_ctor | 0x8003E0FC | Super Willie heads |
+| Grow_ctor | 0x8002F1C8 | Yellow chevron (type 29) |
+| TeleporterIn_ctor | 0x800441AC | Trigger zones (85, 104, 105) |
+| TileSet_ctor | 0x80035EBC | Grid helpers (89, 97, 98, 110, 111) |
+| SideBlast_ctor | ??? | Types 37, 38 |
+| HeadShooter_ctor | ??? | Types 47, 48 |

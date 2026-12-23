@@ -6,7 +6,7 @@
 /* =============================================================================
  * BLB Header (0x1000 bytes / 2 CD sectors)
  *
- * Loaded into blbHeaderBufferBase @ 0x800AE3E0 by GameState_LoadHeader @ 0x800208B0
+ * Loaded into blbHeaderBufferBase @ 0x800AE3E0 by World_LoadHeader @ 0x800208B0
  * and pointed to by LevelDataContext.blb_header (kept as u32 for legacy
  * arithmetic in src/blbacc.c -- cast through BlbHeader* at use sites).
  *
@@ -21,7 +21,7 @@
 typedef struct {
     /* 0x00 */ u16  primary_sector_offset;   /* CD sector where primary data starts */
     /* 0x02 */ u16  primary_sector_count;    /* Primary data sector count */
-    /* 0x04 */ u32  primary_buffer_size;     /* Total primary buffer size (returned by GetPrimaryBufferSize) */
+    /* 0x04 */ u32  primary_buffer_size;     /* Total primary buffer size (returned by LevelData_LevelSize) */
     /* 0x08 */ u32  entry1_offset;           /* Offset of Asset 601 within primary TOC */
     /* 0x0C */ u8   level_index;             /* Level asset index (0-25); matched against the world_id arg */
     /* 0x0D */ u8   password_selectable;     /* 1 = level chooseable via password screen */

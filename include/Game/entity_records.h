@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* NOTE: this SpriteRenderContext is entity.c's local overlay view (only the
- * fields FreeWithCallback touches). It differs from the same-named views in
+ * fields Placed_dtor touches). It differs from the same-named views in
  * anim.c / enemy_entities.h. Each per-file header is included by exactly one
  * translation unit so the duplicate names do not collide. */
 

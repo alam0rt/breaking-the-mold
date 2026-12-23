@@ -67,21 +67,21 @@ if (entity[0x16] == 0x8000) {
 **Storage**: `player[0x128]` (u8)  
 **Unit**: Frames @ 60fps
 
-**Duration**: `PlayerStateInit_Hurt` sets it to 0x78 (120) frames.
+**Duration**: `Player_HurtState` sets it to 0x78 (120) frames.
 
 ### What a hit does
 
-There are no hit points. `PlayerProcessEnemyHit`, `CheckPlayerHitByEnemy`, `PlayerEntityCollisionHandler` (event 0x1000) and
+There are no hit points. `Player_HurtBy`, `Player_PushedBy`, `Player_OnAirEvent` (event 0x1000) and
 `Player_HitTile` (bounce and spike tiles) share this logic. The timer check is in the enemy paths.
 
 ```c
 if (player->invincibilityTimer != 0) return;             // +0x128: ignore the hit
 if (g_pPlayerState->powerup_flags & 1)                   // Halo
-    EntitySetState(player, <knockback state by side>);   // ends in PlayerStateInit_Hurt
+    Entity_SetState(player, <knockback state by side>);   // ends in Player_HurtState
 else if (player->phartHeadTimer != 0)                    // +0x144: Phart Head run
-    EntitySetState(player, Player_BackToBody);
+    Entity_SetState(player, Player_BackToBody);
 else
-    EntitySetState(player, PlayerState_Death);
+    Entity_SetState(player, Player_Die);
 ```
 
 The Halo does not make Klaymen invincible: it absorbs one hit and is lost.
@@ -90,19 +90,19 @@ The Halo does not make Klaymen invincible: it absorbs one hit and is lost.
 
 ## Damage State
 
-**Function**: `PlayerStateInit_Hurt` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`, 0x393c80c2)
+**Function**: `Player_HurtState` @ 0x8006af70 (`SQ_KLAY_HURT_NORMAL`, 0x393c80c2)
 
 It is called by eight small knockback states (0x8006AD34-0x8006AF28), which first set the
 launch velocity and, for sideways ones, the facing. The two used for enemy hits, 0x8006ADBC and 0x8006AEDC, launch Klaymen up at
 `velocityY_fixed = -0x24000` and sideways, away from the enemy, at `altSpeed = +/-0x28000` (16.16: 2.25 and
 2.5 pixels per frame).
 
-`PlayerStateInit_Hurt` then:
+`Player_HurtState` then:
 
 1. Sets the invincibility timer (+0x128) to 0x78.
 2. Leaves any platform he is riding (sends it event 0x1005).
 3. If the Halo bit is set, clears it and installs the normal airborne handlers, so the player keeps control.
-4. If it is not set, sets +0x178, installs no input handler, and queues `PlayerState_LevelExitComplete`, which
+4. If it is not set, sets +0x178, installs no input handler, and queues `Player_ExitDone`, which
    sets `level_clear_pending`. The hit paths above only choose a knockback state when the Halo is on, so when this
    branch is reached is not established.
 
@@ -117,7 +117,7 @@ It never touches the life counter.
 **Function**: `Callback_80069ef4` (death state entry)
 
 **Triggers**:
-1. Any hit without a Halo, outside a Phart Head run (`PlayerState_Death` @ 0x8006a0b8, `SQ_KLAY_DIE_EXPLODE`)
+1. Any hit without a Halo, outside a Phart Head run (`Player_Die` @ 0x8006a0b8, `SQ_KLAY_DIE_EXPLODE`)
 2. Death zone (trigger 0x2A) while airborne
 3. Fall off bottom of screen
 4. Instant death hazards
@@ -135,7 +135,7 @@ void Callback_80069ef4(Entity* player) {
     PlaySoundEffect(0x4810c2c4, 0xa0, 0);
     
     // Death animation sprite
-    SetEntitySpriteId(player, 0x1e28e0d4, 1);
+    Entity_SetSprite(player, 0x1e28e0d4, 1);
     
     // Scale explosion effect (3x size)
     player[0x14] = 0x30000;  // X scale
@@ -160,12 +160,12 @@ void Callback_80069ef4(Entity* player) {
 
 ### Decrement Lives
 
-The only caller found is `RespawnAfterDeath`: the life is taken on respawn, not when the hit lands.
+The only caller found is `GameState_Respawn`: the life is taken on respawn, not when the hit lands.
 
 From player-system.md (lines 146-154):
 
 ```c
-void DecrementPlayerLives(PlayerState* state) {
+void PlayerState_LoseLife(PlayerState* state) {
     state[0x17] = 0;  // Clear powerup flags
     state[0x1D] = 0;  // Clear temp flag
     
@@ -183,11 +183,11 @@ void DecrementPlayerLives(PlayerState* state) {
 
 ### Respawn Flow
 
-**Function**: `RespawnAfterDeath` @ 0x8007cfc0
+**Function**: `GameState_Respawn` @ 0x8007cfc0
 
 **Steps**:
 1. Stop all audio (StopAllSPUVoices)
-2. Clear GPU (ClearOrderingTables, DrawSync)
+2. Clear GPU (Screen_ClearLists, DrawSync)
 3. Fade to black
 4. Restore checkpoint state (if checkpoint saved)
 5. Reload level
@@ -209,7 +209,7 @@ knockback states write `altSpeed` and `velocityY_fixed` instead.
 
 **Flag**: `g_pPlayerState[0x17] |= 0x01`
 
-**Created by**: `CreateHaloEntity` @ 0x8006de98
+**Created by**: `Halo_ctor` @ 0x8006de98
 
 **Entity Allocation**: 0x30 bytes (48 bytes)
 
@@ -222,14 +222,14 @@ From player-system.md (lines 169-177):
 if (g_pPlayerState[0x17] & 0x01) {
     if (player->halo_entity == NULL) {
         // Create halo visual effect
-        player->halo_entity = CreateHaloEntity();
+        player->halo_entity = Halo_ctor();
         
         // Play activation sound
         PlaySoundEffect(0xe0880448, 0xa0, 0);
     }
 } else if (player->halo_entity != NULL) {
     // Deactivate halo
-    DestroyEntity(player->halo_entity);
+    World_dtor(player->halo_entity);
     player->halo_entity = NULL;
 }
 ```
@@ -416,7 +416,7 @@ From collision analysis:
 ```c
 case 0x2A:  // Death zone
     if (player_jumping_or_falling()) {
-        EntitySetState(player, DEATH_STATE);  // Ignores invincibility
+        Entity_SetState(player, DEATH_STATE);  // Ignores invincibility
     }
 ```
 
@@ -431,10 +431,10 @@ case 0x2A:  // Death zone
 ```mermaid
 graph TD
     Normal[Normal play]
-    Hurt[PlayerStateInit_Hurt]
+    Hurt[Player_HurtState]
     Body[Player_BackToBody]
-    Death[PlayerState_Death]
-    Respawn[RespawnAfterDeath]
+    Death[Player_Die]
+    Respawn[GameState_Respawn]
 
     Normal -->|Hit, Halo on| Hurt
     Hurt -->|Lands| Normal
@@ -462,7 +462,7 @@ graph TD
 
 ### Respawn Process
 
-**Function**: `RespawnAfterDeath` @ 0x8007cfc0
+**Function**: `GameState_Respawn` @ 0x8007cfc0
 
 **Flow**:
 1. Stop all audio
@@ -472,7 +472,7 @@ graph TD
 5. If no checkpoint: Full level reload
 6. Decrement lives
 7. Respawn player at save point
-8. Reset powerups (cleared by DecrementPlayerLives)
+8. Reset powerups (cleared by PlayerState_LoseLife)
 9. Start brief invincibility
 
 ---
@@ -481,12 +481,12 @@ graph TD
 
 ### Enemy HP Storage
 
-**CONFIRMED via Ghidra decompilation of `KloggEventHandler` @ 0x8004ddf0:**
+**CONFIRMED via Ghidra decompilation of `Klogg_OnEvent` @ 0x8004ddf0:**
 
 - **Boss/Enemy HP is stored at `g_pPlayerState[0x1D]`** (NOT in the entity itself!)
 - Each projectile hit sends message 0x1002 to enemy
 - HP decrements by 1 per hit
-- When HP reaches 0, transitions to defeat state via `EntitySetState`
+- When HP reaches 0, transitions to defeat state via `Entity_SetState`
 
 ### Entity Hit Counter
 
@@ -522,8 +522,8 @@ From `ProjectileCollisionCallback` @ 0x80052adc:
 
 2. When projectile hits enemy:
    - Sends message `0x1002` to enemy entity
-   - Enemy's `KloggEventHandler` processes damage
-   - Projectile transitions to `ProjectileZOrderCallback` state
+   - Enemy's `Klogg_OnEvent` processes damage
+   - Projectile transitions to `HamsterShield_OnEvent` state
    - Hit particle spawned via `InitEntity_a89d0ad0`
 
 ---
@@ -568,7 +568,7 @@ if (entity[0x16] == 0x8000) {
 
 ### High Priority
 
-1. ~~**Exact invincibility duration**~~ - ✅ RESOLVED: 0x78 frames, set by `PlayerStateInit_Hurt`
+1. ~~**Exact invincibility duration**~~ - ✅ RESOLVED: 0x78 frames, set by `Player_HurtState`
 2. **Enemy HP values** - How much health do enemies have?
 3. ~~**Projectile damage values**~~ - ✅ RESOLVED: All projectiles deal 1 damage (decrement by 1)
 4. **Damage modifier usage** - When/how is entity+0x16 set to 0x8000?
@@ -582,7 +582,7 @@ if (entity[0x16] == 0x8000) {
 
 ### Low Priority
 
-9. ~~**Enemy damage response**~~ - ✅ RESOLVED: KloggEventHandler @ 0x8004ddf0
+9. ~~**Enemy damage response**~~ - ✅ RESOLVED: Klogg_OnEvent @ 0x8004ddf0
 10. ~~**Enemy death animations**~~ - ✅ RESOLVED: HoleMonkey_Land @ 0x8003defc
 
 ---
@@ -593,9 +593,9 @@ if (entity[0x16] == 0x8000) {
 |--------|--------|----------|
 | Lives system | ✅ 100% | g_pPlayerState[0x11] |
 | Invincibility timer | ✅ 100% | player[0x128], 0x78 frames |
-| Damage state | ✅ static analysis | PlayerStateInit_Hurt |
+| Damage state | ✅ static analysis | Player_HurtState |
 | Death trigger | ✅ 100% | Callback_80069ef4 |
-| Respawn flow | ✅ 100% | RespawnAfterDeath |
+| Respawn flow | ✅ 100% | GameState_Respawn |
 | Knockback values | ✅ static analysis | ±0x28000 horizontal, -0x24000 vertical |
 | Halo protection | ✅ 100% | Bit 0x01 check |
 | Damage calculation | ✅ 80% | entity[0x44], modifier[0x16] |

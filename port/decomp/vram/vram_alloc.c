@@ -9,8 +9,8 @@
  * 1024x512 texture and LoadImage uploads sprite pixels to the (x,y) this
  * allocator returns. Reproducing the ORIGINAL packing makes the PC VRAM texture
  * match the PSX VRAM byte-for-byte, so texture-page / CLUT ids resolve exactly
- * as on hardware. This replaces the earlier simplified AllocateCLUTSlot +
- * minimal InitVRAMSlotTable bring-up stubs.
+ * as on hardware. This replaces the earlier simplified Screen_TakePalette +
+ * minimal Screen_SetTexturePages bring-up stubs.
  *
  * Slot-table layout in the BLB heap (base = g_pBlbHeapBase / render context):
  *   VRAM slab free-list: 0x58 six-byte records, record i at base + i*6:
@@ -24,28 +24,28 @@
  *     +0 flags (bit1 allocated, bit0 4/8-bit), +2 u16 mask, +4 s16 x, +6 s16 y.
  *   base+0xA304/+0xA306 s16 = 4-bit / 8-bit CLUT-in-use counters.
  *
- * FindFreeVRAMSlotEntry / GetMaxVRAMSlotSize / FreeVRAMSlot are matched C in
+ * Screen_FreeSlot / Screen_WidestSlot / Screen_FreeTexture are matched C in
  * src/vram.c (compiled into the port) and are NOT redefined here.
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
 #include <stdint.h>
 
-extern s32 FindFreeVRAMSlotEntry(s32 base);     /* matched C, src/vram.c */
-extern u8  GetMaxVRAMSlotSize(s32 base);         /* matched C, src/vram.c */
+extern s32 Screen_FreeSlot(s32 base);     /* matched C, src/vram.c */
+extern u8  Screen_WidestSlot(s32 base);         /* matched C, src/vram.c */
 
-/* ---- PC-native VRAM bump-allocator cursors (see AllocateVRAMSlot/CLUTSlot) ---
+/* ---- PC-native VRAM bump-allocator cursors (see Screen_TakeTexture/CLUTSlot) ---
  * Textures pack the top half of VRAM (y < 256, page bank 0); CLUTs the bottom
  * (y >= 256), 16-aligned in x so GetClut is lossless. Reset per level in
- * InitVRAMSlotArray. */
+ * Screen_InitSlots. */
 #define PORT_VRAM_W 1024
 #define PORT_VRAM_H 512
 #define PORT_CLUT_Y0 256
 /* Sprite textures live BELOW the CLUT rows, in the bottom half of VRAM
  * (y 288..511). The top half is taken: x<320 is the PSX double framebuffer
  * (unused for texturing but kept clear for fidelity) and x>=320 is the tile
- * atlas (CalculateVRAMCoordinates). y 256..287 is reserved for CLUT rows
- * (AllocateCLUTSlot bumps from 256). GetTPage/tpage_decode handle y>=256 via
+ * atlas (Screen_TakeTile). y 256..287 is reserved for CLUT rows
+ * (Screen_TakePalette bumps from 256). GetTPage/tpage_decode handle y>=256 via
  * the tpage y-bit, and the sprite V byte is y-256, so addressing stays exact. */
 #define PORT_SPR_Y0 288
 static s16 s_port_tex_x, s_port_tex_y = PORT_SPR_Y0, s_port_tex_shelf = PORT_SPR_Y0;
@@ -57,7 +57,7 @@ static s16 s_port_shelf_x[PORT_VRAM_SHELVES + 1], s_port_shelf_y[PORT_VRAM_SHELV
 static s16 s_port_region_y = PORT_SPR_Y0;
 /* Spillover region: the PSX framebuffer area (x 0..319, y 0..255). The port
  * renders through GL and never draws the PSX framebuffers into the VRAM
- * mirror, and the tile atlas starts at x 320 (CalculateVRAMCoordinates uses
+ * mirror, and the tile atlas starts at x 320 (Screen_TakeTile uses
  * heap[0]=0x140 as its X base), so this rectangle is genuinely unused. Using
  * it as overflow adds ~82k pixels and takes the last levels that still
  * exhausted the primary region (4 and 17) down to zero wraps. */
@@ -73,10 +73,10 @@ static u8  s_port_t2_open;
  * "DEMO text baked into a moving platform" / "message box mixed with the
  * player" corruption.
  *
- * The engine's own packer avoids this via the slab free-list that FreeVRAMSlot
+ * The engine's own packer avoids this via the slab free-list that Screen_FreeTexture
  * (matched C, src/vram.c) maintains, but that table describes the PSX layout,
  * not these PC-native cursors. So track the rects handed out here and let the
- * port's FreeTextureResource release them by origin. Reuse is exact-size,
+ * port's SpriteContext_dtor release them by origin. Reuse is exact-size,
  * which is the common case by far: the same animation frames are loaded and
  * dropped over and over, and an exact match preserves the 64-aligned x that
  * keeps the sprite's page-local U at 0. */
@@ -85,8 +85,8 @@ typedef struct { s16 x, y, w, h; u8 inUse; } PortVramRect;
 static PortVramRect s_port_rects[PORT_VRAM_MAX_SLOTS];
 static int s_port_rect_count;
 
-/* Release the rect whose origin is (x,y). Called from FreeTextureResource
- * alongside the engine's FreeVRAMSlot. */
+/* Release the rect whose origin is (x,y). Called from SpriteContext_dtor
+ * alongside the engine's Screen_FreeTexture. */
 void port_vram_slot_release(s16 x, s16 y) {
     int i;
     for (i = 0; i < s_port_rect_count; i++) {
@@ -121,20 +121,20 @@ static void port_vram_reset(void) {
  * definition (D_8009AE40) lives in src/vram.c. */
 extern u8 D_8009AE40[] asm("D_8009AE40");
 
-/* InitVRAMSlotArray (reset the slab free-list to one big free slab) is matched
+/* Screen_InitSlots (reset the slab free-list to one big free slab) is matched
  * C in src/vram.c and compiled into the port; the PC-native bump-cursor reset
  * that used to ride along in the port body now happens in its only caller,
- * InitVRAMSlotTable, below. */
-extern void InitVRAMSlotArray(s32 base);         /* matched C, src/vram.c */
+ * Screen_SetTexturePages, below. */
+extern void Screen_InitSlots(s32 base);         /* matched C, src/vram.c */
 
 /* =============================================================================
- * InitVRAMSlotTable -- build the CLUT slot descriptors + reset the slab array.
- * (asm/nonmatchings/vram/InitVRAMSlotTable.s, 0x80013B1C)
+ * Screen_SetTexturePages -- build the CLUT slot descriptors + reset the slab array.
+ * (asm/nonmatchings/vram/Screen_SetTexturePages.s, 0x80013B1C)
  * bankACount/bankBCount pick how many CLUT rows come from each bank; each bank
  * row emits 3 CLUT column descriptors copied from the g_VRAMSlotXYTable
  * template, with a descending Y (0xF0.. for bank A, 0x1F0.. for bank B).
  * ========================================================================== */
-void InitVRAMSlotTable(void *base, s32 bankACount, s32 bankBCount) {
+void Screen_SetTexturePages(void *base, s32 bankACount, s32 bankBCount) {
     u8 *b = (u8 *)base;
     s32 a = bankACount & 0xFF;
     s32 bb = bankBCount & 0xFF;
@@ -184,17 +184,17 @@ void InitVRAMSlotTable(void *base, s32 bankACount, s32 bankBCount) {
         }
     }
     *(u8 *)(b + 0xA29D) = (u8)(0x10 - bb);   /* colBits (rows per slab) */
-    InitVRAMSlotArray((s32)(intptr_t)b);
+    Screen_InitSlots((s32)(intptr_t)b);
     port_vram_reset();                       /* reset the PC-native bump cursors */
 }
 
 /* =============================================================================
- * FindVRAMSlotBySize -- pack a texture of (slotType) width-blocks needing
+ * Screen_TakeColumns -- pack a texture of (slotType) width-blocks needing
  * (slotsNeeded) contiguous rows into an EXISTING same-width slab.
  * (export/SLES_010.90.c 5861; verbatim, ptr-arith cleaned)
  * Returns 1 + slot coords in pResult[0]=x-slab-offset, pResult[1]=row, else 0.
  * ========================================================================== */
-s32 FindVRAMSlotBySize(void *renderCtx, u16 *pResult, s8 slotType, u32 slotsNeeded) {
+s32 Screen_TakeColumns(void *renderCtx, u16 *pResult, s8 slotType, u32 slotsNeeded) {
     u8 *rc = (u8 *)renderCtx;
     u8  bVar1, bVar3, bVar9, bVar2;
     u32 uVar4, uVar5, uVar6, uVar8, uVar10, uVar11;
@@ -278,11 +278,11 @@ s32 FindVRAMSlotBySize(void *renderCtx, u16 *pResult, s8 slotType, u32 slotsNeed
 }
 
 /* =============================================================================
- * AllocateVRAMSlotAligned -- carve a NEW slab of reqSize width-blocks (splitting
+ * Screen_TakeAligned -- carve a NEW slab of reqSize width-blocks (splitting
  * a larger free slab, honouring the alignSel padding), mark bitWidth rows used.
  * (export/SLES_010.90.c 5960; verbatim, ptr-arith cleaned)
  * ========================================================================== */
-u32 AllocateVRAMSlotAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth, s8 alignSel) {
+u32 Screen_TakeAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth, s8 alignSel) {
     u8 *h = (u8 *)heap;
     s8  cVar1, cVar3;
     u32 uVar2, uVar10;
@@ -316,7 +316,7 @@ u32 AllocateVRAMSlotAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth,
             if (reqSize <= bVar5) {
                 uVar2 = uVar10;
                 if (cVar1 != 0) {
-                    uVar2 = (u32)FindFreeVRAMSlotEntry((s32)(uintptr_t)h);
+                    uVar2 = (u32)Screen_FreeSlot((s32)(uintptr_t)h);
                     ne = h + (uVar2 & 0xFF) * 6;
                     *(u8 *)(ne + 0xA08E) = *(u8 *)(h + 0xA29D);
                     e = h + uVar10 * 6;
@@ -331,7 +331,7 @@ u32 AllocateVRAMSlotAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth,
                 }
                 e = h + uVar10 * 6;
                 if (*(u8 *)(e + 0xA090) != reqSize) {
-                    uVar10 = (u32)FindFreeVRAMSlotEntry((s32)(uintptr_t)h);
+                    uVar10 = (u32)Screen_FreeSlot((s32)(uintptr_t)h);
                     ne = h + (uVar10 & 0xFF) * 6;
                     *(u8 *)(ne + 0xA08E) = *(u8 *)(h + 0xA29D);
                     *(u8 *)(ne + 0xA08F) = *(u8 *)(e + 0xA08F);
@@ -370,11 +370,11 @@ u32 AllocateVRAMSlotAligned(void *heap, u16 *outOffset, u8 reqSize, u8 bitWidth,
 }
 
 /* =============================================================================
- * AllocateVRAMSlot -- top-level: convert pixel dims to blocks, try exact-fit
- * (FindVRAMSlotBySize) then carve (AllocateVRAMSlotAligned) then grow-retry,
+ * Screen_TakeTexture -- top-level: convert pixel dims to blocks, try exact-fit
+ * (Screen_TakeColumns) then carve (Screen_TakeAligned) then grow-retry,
  * and emit final VRAM (x,y) into pSlotOut. (asm 0x800138F0)
  * ========================================================================== */
-u8 AllocateVRAMSlot(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
+u8 Screen_TakeTexture(void *base, u16 *pSlotOut, u8 mode, s16 width, s16 height) {
     /* PC-native override of the faithful bin-packer (whose slot-table init is
      * not yet fully reproduced): a shelf allocator over the sprite region
      * (y 288..511), one open shelf per 16-row height bucket, with exact-size
@@ -540,19 +540,19 @@ static u8 AllocateVRAMSlot_faithful(void *base, u16 *pSlotOut, u8 mode, s16 widt
     widthBlocks = ((hwWidth << 1) + 0xF) >> 4;
     heightBlocks = ((s32)height + 0xF) >> 4;
 
-    ok = (u8)FindVRAMSlotBySize(b, slot, (s8)(widthBlocks & 0xFF), (u32)(heightBlocks & 0xFF));
+    ok = (u8)Screen_TakeColumns(b, slot, (s8)(widthBlocks & 0xFF), (u32)(heightBlocks & 0xFF));
     if ((ok & 0xFF) == 0) {
-        ok = (u8)AllocateVRAMSlotAligned(b, slot, (u8)(widthBlocks & 0xFF),
+        ok = (u8)Screen_TakeAligned(b, slot, (u8)(widthBlocks & 0xFF),
                                          (u8)(heightBlocks & 0xFF), (s8)mode);
         if ((ok & 0xFF) == 0) {
-            u8  maxSize = (u8)GetMaxVRAMSlotSize((s32)(uintptr_t)b);
+            u8  maxSize = (u8)Screen_WidestSlot((s32)(uintptr_t)b);
             s32 w = widthBlocks + 1;
             if ((u8)maxSize < (u8)(w & 0xFF)) {
                 ok = 0;
             } else {
                 s32 cap = maxSize;
                 do {
-                    ok = (u8)FindVRAMSlotBySize(b, slot, (s8)(w & 0xFF),
+                    ok = (u8)Screen_TakeColumns(b, slot, (s8)(w & 0xFF),
                                                 (u32)(heightBlocks & 0xFF));
                     w = w + 1;
                 } while ((u8)cap >= (u8)(w & 0xFF) && (ok & 0xFF) == 0);
@@ -570,13 +570,13 @@ static u8 AllocateVRAMSlot_faithful(void *base, u16 *pSlotOut, u8 mode, s16 widt
 }
 
 /* =============================================================================
- * AllocateCLUTSlot -- reserve a CLUT line, reusing a same-type CLUT region's
- * free row or carving a new one (AllocateVRAMSlot, 16 or 256 px wide x 16 tall).
+ * Screen_TakePalette -- reserve a CLUT line, reusing a same-type CLUT region's
+ * free row or carving a new one (Screen_TakeTexture, 16 or 256 px wide x 16 tall).
  * (export/SLES_010.90.c 5079; verbatim -- the unaligned word idioms model the
  * PSX swl/swr stores and compute identical results on the PC target.)
  * param_2 = out address (receives the packed CLUT x/y); param_3 = 0/1 bit-depth.
  * ========================================================================== */
-s32 AllocateCLUTSlot(void *param_1, u32 param_2, u8 param_3) {
+s32 Screen_TakePalette(void *param_1, u32 param_2, u8 param_3) {
     /* PC-native override: bump-allocate a CLUT row in the bottom half of VRAM
      * (y >= 256), 16-aligned in x so GetClut packs (x,y) losslessly. 4-bit
      * palettes take 16 entries, 8-bit take 256; both are 16-aligned widths. The
@@ -612,7 +612,7 @@ static s32 AllocateCLUTSlot_faithful(void *param_1, u32 param_2, u8 param_3) {
     s16 sVar3, sVar6, sVar7;
     s16 *psVar8;
     u8  *pbVar9;
-    /* AllocateVRAMSlot writes an 8-byte {x@0, y@2, w@4, h@6} record through its
+    /* Screen_TakeTexture writes an 8-byte {x@0, y@2, w@4, h@6} record through its
      * out pointer. The export used two adjacent stack slots (local_30=x,
      * local_2e=y); on PC separate C locals are not guaranteed adjacent, so a
      * real 8-byte buffer is required or the y (CLUT row) reads back garbage. */
@@ -665,7 +665,7 @@ static s32 AllocateCLUTSlot_faithful(void *param_1, u32 param_2, u8 param_3) {
             if (param_3 == 1) {
                 sVar7 = 0x100;
             }
-            uVar5 = AllocateVRAMSlot(param_1, (u16 *)slotRect, 2, sVar7, 0x10);
+            uVar5 = Screen_TakeTexture(param_1, (u16 *)slotRect, 2, sVar7, 0x10);
             if ((uVar5 & 0xFF) != 0) {
                 *pbVar9 = (u8)(param_3 | 2);
                 psVar8[-1] = 1;

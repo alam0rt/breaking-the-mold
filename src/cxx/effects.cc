@@ -6,18 +6,6 @@
 #include "effects.hh"
 #include "cues.hh"
 
-struct FivePart : Entity {
-    SpawnDef *spawn; Entity *parts[5]; Drawable *extra; u8 near, hidden; /* 100, 104, 118, 11C */
-    void Tick() asm("MultiPartEntityTick");
-    s32 IsGone() {
-        s32 gone = 0;
-        if (IsOffScreen()) {
-            if (!spawn) gone = 1;
-            else if (g_pGameState->IsOffScreen(spawn)) gone = 1;
-        }
-        return gone;
-    }
-};
 #define NEW_ARRAY(T, n) ((T *)AllocateFromHeap(g_pBlbHeapBase, sizeof(T), n, 0))
 #define FREE_ARRAY(p) FreeFromHeap(g_pBlbHeapBase, p, 0, 0)
 
@@ -347,21 +335,29 @@ PasswordSign::~PasswordSign() {
     g_pGameState->RemoveDrawing(overlay);
     delete overlay;
 }
-void FivePart::Tick() {
+static inline s32 IsGone(PasswordSign *e) {
+    s32 gone = 0;
+    if (e->IsOffScreen()) {
+        if (!e->spawn) gone = 1;
+        else if (g_pGameState->IsOffScreen(e->spawn)) gone = 1;
+    }
+    return gone;
+}
+void PasswordSign::Tick() {
     Update();
-    if (near) {
+    if (hit) {
         for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_APPEAR, 0, this);
     } else {
         for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_DISAPPEAR, 0, this);
     }
-    if (IsGone()) {
+    if (IsGone(this)) {
         if (spawn) {
             spawn->flags &= ~1;
             spawn = 0;
         }
         ctx->visible = 0;
-        extra->visible = 0;
-        hidden = 1;
+        overlay->visible = 0;
+        dead = 1;
         for (u8 i = 0; i < 5; i++) parts[i]->Send(EV_GONE, 0, this);
     }
 }

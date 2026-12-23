@@ -24,13 +24,13 @@ RUNN levels are auto-scrolling runner sequences where the player automatically m
 
 ## Creation
 
-**Function**: CreateRunnPlayerEntity @ 0x80073934
+**Function**: Runn_ctor @ 0x80073934
 
 ```c
-Entity* CreateRunnPlayerEntity(Entity* buffer, void* inputController,
+Entity* Runn_ctor(Entity* buffer, void* inputController,
                                 short spawn_x, short spawn_y) {
     // Initialize with sprite table
-    InitEntityWithSprite(buffer, &DAT_8009cadc, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(buffer, &DAT_8009cadc, 1000, spawn_x, spawn_y);
     
     // Set vtable
     buffer[6] = &DAT_80011db4;
@@ -49,7 +49,7 @@ Entity* CreateRunnPlayerEntity(Entity* buffer, void* inputController,
     buffer[8] = &LAB_80073b88;  // Secondary callback
     
     // Set initial state
-    EntitySetState(buffer, null_FFFF0000h_800a5ffc, PTR_LAB_800a6000);
+    Entity_SetState(buffer, null_FFFF0000h_800a5ffc, PTR_LAB_800a6000);
     
     return buffer;
 }
@@ -100,7 +100,7 @@ void RunnPlayerTick(Entity* player) {
     
     // Check for jump/special (D-Pad buttons)
     if (input->buttons_pressed & 0xf0) {  // Any D-Pad button
-        EntitySetState(player, null_FFFF0000h_800a600c, PTR_LAB_800a6010);
+        Entity_SetState(player, null_FFFF0000h_800a600c, PTR_LAB_800a6010);
     }
 }
 ```
@@ -133,7 +133,7 @@ void RunnPlayerTick(Entity* player) {
 
 ## State Machine
 
-**Initial State**: EntitySetState with null_FFFF0000h_800a5ffc, PTR_LAB_800a6000
+**Initial State**: Entity_SetState with null_FFFF0000h_800a5ffc, PTR_LAB_800a6000
 
 **State Transitions**:
 - **Idle/Running**: Main state (auto-scroll)
@@ -146,7 +146,7 @@ void RunnPlayerTick(Entity* player) {
 
 ---
 
-## Vertical Movement Physics (from RunnVerticalMovementUpdate @ 0x80073b88)
+## Vertical Movement Physics (from Runn_Move @ 0x80073b88)
 
 **Discovered via Ghidra Decompilation (2026-01-20)**
 

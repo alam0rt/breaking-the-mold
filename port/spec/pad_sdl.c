@@ -7,7 +7,7 @@
  * signal for the host frame loop. See docs/plans/pc-port.md CP-1.5.
  *
  * Button-bit layout: the game consumes the word PadRead returns DIRECTLY
- * (main loop: UpdateInputState(pad, PadRead(1)); no remap), and its layout is
+ * (main loop: Pad_Update(pad, PadRead(1)); no remap), and its layout is
  * BYTE-SWAPPED relative to the textbook PSX pad word -- ~PAD_DATA_WORD on the
  * PS1 puts the direction byte HIGH and the action byte LOW. Evidence: air
  * steering tests held & 0x2000/0x8000 (right/left), the default action masks

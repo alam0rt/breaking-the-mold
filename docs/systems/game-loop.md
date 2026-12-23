@@ -10,7 +10,7 @@ The main game loop, player entity dispatch system, and pause/cheat systems.
 
 ## Asset Data Hierarchy (Primary/Secondary/Tertiary)
 
-**Verified via Ghidra 2026-01-XX - LoadAssetContainer @ 0x8007b074**
+**Verified via Ghidra 2026-01-XX - LevelData_LoadStage @ 0x8007b074**
 
 Each level has THREE data segments loaded from the BLB file:
 
@@ -22,12 +22,12 @@ Each level has THREE data segments loaded from the BLB file:
 | **Secondary** | Per-Stage | Yes | Stage-specific tiles, palettes | 0x1E-0x37 (sec_sector_off[6], sec_sector_cnt[6]) |
 | **Tertiary** | Per-Stage | Yes | Tilemaps, layers, entities, sprites | 0x3A-0x55 (tert_sector_off[6], tert_sector_cnt[6]) |
 
-### LoadAssetContainer() containerType Parameter
+### LevelData_LoadStage() containerType Parameter
 
 The `containerType` parameter controls which offset table is used:
 
 ```c
-// In LoadAssetContainer @ 0x8007b074:
+// In LevelData_LoadStage @ 0x8007b074:
 if (containerType == 0) {
     // TERTIARY - Stage-specific assets
     sectorOffset = LevelEntry[0x38 + stage * 2];  // tert_sector_off
@@ -39,34 +39,34 @@ if (containerType == 0) {
 }
 ```
 
-### InitializeAndLoadLevel() Loading Sequence
+### GameState_LoadLevel() Loading Sequence
 
 ```c
 // @ 0x8007d1d0 - simplified
-void InitializeAndLoadLevel(GameState* state, u8 stage_index) {
+void GameState_LoadLevel(GameState* state, u8 stage_index) {
     LevelDataContext* ctx = &state->level_data_context;
     
     // 1. Load SECONDARY data (containerType=1) - Stage tiles
-    LoadAssetContainer(ctx, stage_index, 1);  // Uses sec_sector_off/cnt
-    UploadAudioToSPU(GetAsset601Ptr(ctx), ...);
+    LevelData_LoadStage(ctx, stage_index, 1);  // Uses sec_sector_off/cnt
+    UploadAudioToSPU(LevelData_Sounds(ctx), ...);
     
     // 2. Calculate memory layout
-    u32 primary_size = GetPrimaryBufferSize(ctx);    // LevelEntry+0x04
-    u32 tertiary_size = GetCurrentTertiaryDataSize(ctx);  // tert_data_off[stage] << 5
+    u32 primary_size = LevelData_LevelSize(ctx);    // LevelEntry+0x04
+    u32 tertiary_size = LevelData_StageSize(ctx);  // tert_data_off[stage] << 5
     
     // 3. Initialize heap for remaining space
-    InitHeapConfig(..., primary_size - tertiary_size);
+    Screen_SetMemory(..., primary_size - tertiary_size);
     
     // 4. Load tiles to VRAM
-    LoadTileDataToVRAM(state);
+    World_LoadTiles(state);
     
     // 5. Load TERTIARY data (containerType=0) - Stage tilemaps/entities
-    LoadAssetContainer(ctx, stage_index, 0);  // Uses tert_sector_off/cnt
+    LevelData_LoadStage(ctx, stage_index, 0);  // Uses tert_sector_off/cnt
     
     // 6. Initialize level state
-    InitPlayerSpawnPosition(state);
-    GameState_LoadObjects(state);
-    InitLayersAndTileState(state);
+    World_LoadStart(state);
+    World_LoadObjects(state);
+    World_MakeLayers(state);
 }
 ```
 
@@ -110,7 +110,7 @@ The "world-specific" sharing happens through **stage 0** - multiple levels in th
 
 ## Newly Discovered Systems
 
-This document was updated after tracing GameModeCallback and discovering:
+This document was updated after tracing GameState_Tick and discovering:
 - **Pause System**: Complete pause/unpause flow with audio muting and entity backup
 - **Cheat Code System**: Button sequence detection and 22 cheat codes
 - **Pause Menu HUD**: Complex HUD with player stats (lives, orbs, powerups)
@@ -126,7 +126,7 @@ int main(void) {
     SsUtReverbOn();                     // Enable audio reverb
     ResetCallback();                    // PSX interrupt setup
     LoadGameAssetLocations();           // Find GAME.BLB on CD
-    InitGraphicsSystem(blbHeaderBufferBase);  // Double-buffer GPU (320x256)
+    Screen_Init(blbHeaderBufferBase);  // Double-buffer GPU (320x256)
     g_pGameState = &g_GameStateBase;
     PadInit(0);                         // Controller init
     InitGeom();                         // GTE init
@@ -137,11 +137,11 @@ int main(void) {
     SetDumpFnt(FntOpen(0x10, 0x20, 0x120, 200, 0, 0x200));
     
     InitPlayerControllerState(g_pPlayerState);
-    InitGameState(&g_GameStateBase, g_pPlayer1Input);
+    GameState_Start(&g_GameStateBase, g_pPlayer1Input);
     
     // Populate level/movie name tables
-    for (i = 0; i < GetLevelCount(); i++) {
-        g_LevelNameTable[i] = getLevelName(i);
+    for (i = 0; i < LevelData_LevelCount(); i++) {
+        g_LevelNameTable[i] = LevelData_LevelName(i);
         g_TotalMenuItems++;
         g_LevelCount++;
     }
@@ -160,8 +160,8 @@ int main(void) {
     while (true) {
         TickCDStreamBuffer();           // Stream CD data every 4 frames
         u_long padData = PadRead(1);    // Read controller ports
-        UpdateInputState(g_pPlayer1Input, padData & 0xFFFF);       // P1
-        UpdateInputState(g_pPlayer2Input, padData >> 16);          // P2
+        Pad_Update(g_pPlayer1Input, padData & 0xFFFF);       // P1
+        Pad_Update(g_pPlayer2Input, padData >> 16);          // P2
         
         // Mode callback dispatch (level-specific logic)
         // Uses callback table at GameState[1]/GameState[2]
@@ -172,7 +172,7 @@ int main(void) {
         
         World_PlaceEntities(g_pGameState); // Update all entities
         WaitForVBlankIfNeeded(blbHeaderBufferBase);  // Conditional VSync
-        RenderEntities(g_pGameState); // Draw entities
+        World_Render(g_pGameState); // Draw entities
         DrawSync(0);                    // Wait for GPU
         
         // Layer render callback (render tile layers)
@@ -200,7 +200,7 @@ level-specific logic each frame.
 | Offset | Type | Purpose |
 |--------|------|---------|
 | +0x00 | int | `mode_base_offset` - Always 0xFFFF0000 (-0x10000) |
-| +0x04 | ptr | `mode_callback_ptr` - Current mode callback (e.g., `GameModeCallback`) |
+| +0x04 | ptr | `mode_callback_ptr` - Current mode callback (e.g., `GameState_Tick`) |
 
 **Updated 2026-01-20**: Previously thought to be a table-index system, this is actually
 a direct callback pointer with a fixed base offset for all standard gameplay.
@@ -213,7 +213,7 @@ int mode = gameState->mode;  // Combined mode word
 if (mode != 0) {
     if (mode <= 0) {
         // Standard case: Direct callback via mode_callback_ptr
-        callback = gameState->mode_callback_ptr;  // e.g., GameModeCallback
+        callback = gameState->mode_callback_ptr;  // e.g., GameState_Tick
         offset = gameState->mode_base_offset;     // 0xFFFF0000
     } else {
         // Alternate case: Table-based lookup (mode > 0)
@@ -227,20 +227,20 @@ if (mode != 0) {
 
 The standard gameplay path uses `mode <= 0` with:
 - `mode_base_offset = 0xFFFF0000` (-0x10000)
-- `mode_callback_ptr = GameModeCallback` (0x8007e654)
+- `mode_callback_ptr = GameState_Tick` (0x8007e654)
 
 ### Mode Callback Initialization
 
-In `InitGameState` @ 0x8007cd34:
+In `GameState_Start` @ 0x8007cd34:
 ```c
 gameState->mode_base_offset = 0xFFFF0000;  // -0x10000 (always this value)
-gameState->mode_callback_ptr = GameModeCallback;  // 0x8007e654
+gameState->mode_callback_ptr = GameState_Tick;  // 0x8007e654
 ```
 
-The same initialization is repeated in `SetupAndStartLevel` @ 0x8007d8a0 after loading
+The same initialization is repeated in `GameState_StartLevel` @ 0x8007d8a0 after loading
 level data, ensuring consistent dispatch.
 
-### GameModeCallback (0x8007e654)
+### GameState_Tick (0x8007e654)
 
 The primary mode handler manages:
 - Level loading transitions
@@ -264,41 +264,41 @@ happen through functions called by the main loop.
 
 | Offset | Type | Size | Field Name | Description | Modified By |
 |--------|------|------|------------|-------------|-------------|
-| 0x00 | s16 | 2 | mode_base_offset | Base offset for callback parameter | InitGameState, mode callbacks |
+| 0x00 | s16 | 2 | mode_base_offset | Base offset for callback parameter | GameState_Start, mode callbacks |
 | 0x02 | s16 | 2 | mode_callback_index | Callback table index (-1 = direct ptr) | Mode transition functions |
 | 0x04 | ptr | 4 | mode_callback_ptr | Callback pointer or table base | Mode transition functions |
 | 0x08 | ptr | 4 | (unknown) | | |
-| 0x0C | ptr | 4 | level_data_context_ptr | Pointer to LevelDataContext (+0x84) | InitializeAndLoadLevel |
+| 0x0C | ptr | 4 | level_data_context_ptr | Pointer to LevelDataContext (+0x84) | GameState_LoadLevel |
 | 0x1C | ptr | 4 | entity_tick_list_head | Head of tick-sorted entity list | Entity add/remove functions |
 | 0x20 | ptr | 4 | entity_render_list_head | Head of render-sorted list | Entity add/remove functions |
 | 0x24 | ptr | 4 | entity_collision_list_head | Entity collision/update queue | Collision system |
-| 0x28 | ptr | 4 | entity_pool | Raw entity definitions (Asset 501) | GameState_LoadObjects |
-| 0x2C | ptr | 4 | player_alt | Alternate player reference | SpawnPlayerAndEntities |
-| 0x30 | ptr | 4 | player_entity_ptr | Main player entity pointer | SpawnPlayerAndEntities |
-| 0x38 | s16 | 2 | camera_x | Camera X position (pixels) | UpdateCameraPositionSmooth |
+| 0x28 | ptr | 4 | entity_pool | Raw entity definitions (Asset 501) | World_LoadObjects |
+| 0x2C | ptr | 4 | player_alt | Alternate player reference | GameState_MakePlayer |
+| 0x30 | ptr | 4 | player_entity_ptr | Main player entity pointer | GameState_MakePlayer |
+| 0x38 | s16 | 2 | camera_x | Camera X position (pixels) | World_MoveCamera |
 | 0x3A | s16 | 2 | (camera_x_high) | | |
-| 0x3C | s16 | 2 | camera_y | Camera Y position (pixels) | UpdateCameraPositionSmooth |
+| 0x3C | s16 | 2 | camera_y | Camera Y position (pixels) | World_MoveCamera |
 | 0x3E | s16 | 2 | (camera_y_high) | | |
-| 0x50 | s32 | 4 | camera_velocity_y | Camera Y velocity (16.16). **CORRECTED** — this is not input_state_ptr; per `include/Game/game_state.h` the input-state pointer is at **0x140** (`InitGameState` writes `*(gs+0x140) = inputState`), see [gamestate-field-analysis.md](gamestate-field-analysis.md). |
-| 0x7C | ptr | 4 | callback_table_ptr | Entity type callback table (0x8009D5F8) | InitGameState |
+| 0x50 | s32 | 4 | camera_velocity_y | Camera Y velocity (16.16). **CORRECTED** — this is not input_state_ptr; per `include/Game/game_state.h` the input-state pointer is at **0x140** (`GameState_Start` writes `*(gs+0x140) = inputState`), see [gamestate-field-analysis.md](gamestate-field-analysis.md). |
+| 0x7C | ptr | 4 | callback_table_ptr | Entity type callback table (0x8009D5F8) | GameState_Start |
 | 0x84 | struct | varies | level_data_context | LevelDataContext (0x8009DCC4) | Level loading functions |
-| 0x11C | u32 | 4 | player_scale | Player scale factor (0x8000-0x10000) | SpawnPlayerAndEntities |
+| 0x11C | u32 | 4 | player_scale | Player scale factor (0x8000-0x10000) | GameState_MakePlayer |
 | 0x124 | u8 | 1 | player_tint_r | Player RGB tint (red) | Various |
 | 0x125 | u8 | 1 | player_tint_g | Player RGB tint (green) | Various |
 | 0x126 | u8 | 1 | player_tint_b | Player RGB tint (blue) | Various |
-| 0x130 | u8 | 1 | bg_color_change_flag | Background color change request | Various, cleared by RenderEntities |
+| 0x130 | u8 | 1 | bg_color_change_flag | Background color change request | Various, cleared by World_Render |
 | 0x131 | u8 | 1 | bg_color_r | Background color (red) | Various |
 | 0x132 | u8 | 1 | bg_color_g | Background color (green) | Various |
 | 0x133 | u8 | 1 | bg_color_b | Background color (blue) | Various |
-| 0x134 | struct | varies | checkpoint_entity_list | Saved entity list for respawn | SaveCheckpointState |
+| 0x134 | struct | varies | checkpoint_entity_list | Saved entity list for respawn | GameState_Freeze |
 | 0x161 | u8 | 1 | respawn_flag | Respawn requested flag | Respawn system |
-| 0x171 | u8[10] | 10 | password_level_list | Password-selectable levels | InitGameState |
-| 0x17B | u8 | 1 | password_level_count | Count of password levels (max 10) | InitGameState |
-| 0x17C | u16[8] | 16 | checkpoint_save_data | Checkpoint/save data | InitGameState, checkpoint system |
+| 0x171 | u8[10] | 10 | password_level_list | Password-selectable levels | GameState_Start |
+| 0x17B | u8 | 1 | password_level_count | Count of password levels (max 10) | GameState_Start |
+| 0x17C | u16[8] | 16 | checkpoint_save_data | Checkpoint/save data | GameState_Start, checkpoint system |
 
 ### Input State Structure (g_pPlayer1Input)
 
-Input is captured by `PadRead(1)` in the main loop and processed by `UpdateInputState`.
+Input is captured by `PadRead(1)` in the main loop and processed by `Pad_Update`.
 
 **Structure Layout (verified @ 0x800259d4):**
 
@@ -335,14 +335,14 @@ Input is captured by `PadRead(1)` in the main loop and processed by `UpdateInput
 
 **Input Processing Flow:**
 1. `PadRead(1)` returns 32-bit value (P1 in low 16 bits, P2 in high 16 bits)
-2. `UpdateInputState(g_pPlayer1Input, padData & 0xFFFF)` processes P1
-3. `UpdateInputState(g_pPlayer2Input, padData >> 16)` processes P2
+2. `Pad_Update(g_pPlayer1Input, padData & 0xFFFF)` processes P1
+3. `Pad_Update(g_pPlayer2Input, padData >> 16)` processes P2
 4. Function updates `buttons_held` and calculates `buttons_pressed` (edge detect)
 5. If playback mode active, reads from recording buffer instead
 
 ### Camera State
 
-Camera position is stored in GameState and updated by `UpdateCameraPositionSmooth` @ 0x800233c0.
+Camera position is stored in GameState and updated by `World_MoveCamera` @ 0x800233c0.
 
 **Memory Locations:**
 - GameState+0x38: `camera_x` (s16) - X position in pixels
@@ -350,7 +350,7 @@ Camera position is stored in GameState and updated by `UpdateCameraPositionSmoot
 
 **Camera Update Logic:**
 ```c
-void UpdateCameraPositionSmooth(GameState* state) {
+void World_MoveCamera(GameState* state) {
     Entity* player = state->player_entity_ptr;  // +0x30
     
     // Calculate camera target based on player position
@@ -413,7 +413,7 @@ void World_PlaceEntities(GameState* state) {
 
 **Functions that WRITE to GameState during main loop:**
 
-1. **UpdateInputState** (0x800259d4)
+1. **Pad_Update** (0x800259d4)
    - Writes to: g_pPlayer1Input, g_pPlayer2Input (external to GameState)
    - Updates: buttons_held, buttons_pressed, playback state
 
@@ -425,11 +425,11 @@ void World_PlaceEntities(GameState* state) {
    - Writes to: Entity structures (position, velocity, state, animation)
    - Does NOT directly write to GameState base structure
 
-4. **RenderEntities** (0x80020e80)
+4. **World_Render** (0x80020e80)
    - Writes to: GameState+0x130 (clears bg_color_change_flag)
    - Copies RGB values from GameState+0x131/132/133 to frame buffers
 
-5. **UpdateCameraPositionSmooth** (0x800233c0)
+5. **World_MoveCamera** (0x800233c0)
    - Writes to: GameState+0x38 (camera_x), GameState+0x3C (camera_y)
 
 ### Deterministic Replay Requirements
@@ -452,7 +452,7 @@ To replay a level deterministically, capture the following per frame:
 **Capture Points:**
 - **Before World_PlaceEntities**: Input state is finalized
 - **After World_PlaceEntities**: All entity updates complete
-- **After RenderEntities**: Background color flag cleared
+- **After World_Render**: Background color flag cleared
 
 **Implementation Notes:**
 - PSX uses little-endian byte order
@@ -464,29 +464,29 @@ To replay a level deterministically, capture the following per frame:
 
 | Address | Name | Purpose | Reads From | Writes To |
 |---------|------|---------|------------|-----------|
-| 0x800259d4 | UpdateInputState | Process controller input | PadRead result | g_pPlayer1Input |
+| 0x800259d4 | Pad_Update | Process controller input | PadRead result | g_pPlayer1Input |
 | 0x80020e1c | World_PlaceEntities | Update all entities | GS+0x1C (tick list) | Entity structures |
-| 0x80020e80 | RenderEntities | Render frame | GS+0x20 (render list) | GS+0x130 (bg flag) |
-| 0x800233c0 | UpdateCameraPositionSmooth | Update camera scroll | Player entity, level bounds | GS+0x38, GS+0x3C |
+| 0x80020e80 | World_Render | Render frame | GS+0x20 (render list) | GS+0x130 (bg flag) |
+| 0x800233c0 | World_MoveCamera | Update camera scroll | Player entity, level bounds | GS+0x38, GS+0x3C |
 | 0x8007e654 | InitialModeHandler | Level loading/respawn logic | Various | GS mode fields |
 
-## InitGameState (`InitGameState` @ 0x8007cd34)
+## GameState_Start (`GameState_Start` @ 0x8007cd34)
 
 Called once at startup to initialize the game:
 
 ```c
-void InitGameState(GameState* state, void* inputState) {
-    GameState_LoadHeader(g_pGameState);
-    InitializeAndLoadLevel(state, 99);  // 99 = MENU level
+void GameState_Start(GameState* state, void* inputState) {
+    World_LoadHeader(g_pGameState);
+    GameState_LoadLevel(state, 99);  // 99 = MENU level
     
     // Set player state from level data
-    char levelIdx = GetCurrentLevelAssetIndex(state + 0x84);
+    char levelIdx = LevelData_Level(state + 0x84);
     if (levelIdx == 0) {
         g_pPlayerState[0] = 1;
         g_pPlayerState[1] = 1;
     } else {
         g_pPlayerState[0] = levelIdx;
-        g_pPlayerState[1] = GetCurrentStageIndex(state + 0x21);
+        g_pPlayerState[1] = LevelData_Stage(state + 0x21);
     }
     
     // Clear checkpoint/save data (8 entries at +0x17C)
@@ -505,20 +505,20 @@ void InitGameState(GameState* state, void* inputState) {
     state[0] = 0xFFFF0000;
     state[1] = &LAB_8007e654;  // Initial mode handler
     
-    RemapEntityTypesForLevel(state);
-    state[0x59] = GetVehicleDataPtr(state + 0x21);
-    *(u16*)(state + 0x5a) = GetTileHeaderField16(state + 0x21);
+    GameState_RenumberObjects(state);
+    state[0x59] = LevelData_Paths(state + 0x21);
+    *(u16*)(state + 0x5a) = LevelData_PathCount(state + 0x21);
     ClearSaveSlotFlags(state);
     
     // Start audio
-    StartCDAudioForLevel(GetCurrentLevelAssetIndex(), GetCurrentStageIndex());
+    StartCDAudioForLevel(LevelData_Level(), LevelData_Stage());
     
     // Build password-selectable level list at state+0x171 (max 10)
     state[0x17b] = 0;  // count
-    for (i = 0; i < GetLevelCount(); i++) {
-        if (state[0x17b] < 10 && GetLevelFlagByIndex(i) != 0 
-            && GetLevelAssetIndex(i) != 0) {
-            state[0x171 + state[0x17b]] = GetLevelAssetIndex(i);
+    for (i = 0; i < LevelData_LevelCount(); i++) {
+        if (state[0x17b] < 10 && LevelData_LevelHasPassword(i) != 0 
+            && LevelData_LevelNumber(i) != 0) {
+            state[0x171 + state[0x17b]] = LevelData_LevelNumber(i);
             state[0x17b]++;
         }
     }
@@ -528,25 +528,25 @@ void InitGameState(GameState* state, void* inputState) {
     // Renamed to LevelData_Secrets (2026-01-13)
     g_pPlayerState[4] = LevelData_Secrets(state + 0x21);
     
-    SpawnPlayerAndEntities(state);
+    GameState_MakePlayer(state);
 }
 ```
 
 ## Player Entity Creation
 
-### Dispatch Function (`SpawnPlayerAndEntities` @ 0x8007df38)
+### Dispatch Function (`GameState_MakePlayer` @ 0x8007df38)
 
 Creates the player entity based on level type flags from the tile header:
 
 ```c
-void SpawnPlayerAndEntities(GameState* state, LevelDataContext* ctx, 
+void GameState_MakePlayer(GameState* state, LevelDataContext* ctx, 
                             void* param3, void* param4) {
-    u16 levelFlags = GetLevelFlags(ctx);
+    u16 levelFlags = LevelData_Flags(ctx);
     
     // Priority-based dispatch (checked in order)
     if (levelFlags & 0x0400) {
         // FINN (swimming) level
-        CreateFinnPlayerEntity(state, ctx, param3, param4);
+        Finn_ctor(state, ctx, param3, param4);
     }
     else if (levelFlags & 0x0200) {
         // Menu/password screen
@@ -554,44 +554,44 @@ void SpawnPlayerAndEntities(GameState* state, LevelDataContext* ctx,
     }
     else if (levelFlags & 0x2000) {
         // Results / ending screen (NOT a boss-player). Allocates 0x158 bytes and
-        // calls CreateResultsScreenEntity(e, input, gs[0x18E]/boss_player_type).
-        CreateResultsScreenEntity(state, ctx, param3, param4);
+        // calls ResultsScreen_ctor(e, input, gs[0x18E]/boss_player_type).
+        ResultsScreen_ctor(state, ctx, param3, param4);
     }
     else if (levelFlags & 0x0100) {
         // RUNN (auto-run) level
-        CreateRunnPlayerEntity(state, ctx, param3, param4);
+        Runn_ctor(state, ctx, param3, param4);
     }
     else if (levelFlags & 0x0010) {
         // SOAR (flying) level
-        CreateSoarPlayerEntity(state, ctx, param3, param4);
+        Soar_ctor(state, ctx, param3, param4);
     }
     else if (levelFlags & 0x0004) {
         // GLID (gliding) level
-        CreateGlidePlayerEntity(state, ctx, param3, param4);
+        Glide_ctor(state, ctx, param3, param4);
     }
     else {
         // Default platforming player
-        CreatePlayerEntity(state, ctx, param3, param4);
+        Player_ctor(state, ctx, param3, param4);
     }
     
     // Also creates camera entity
-    CreateCameraEntity(state, ctx, ...);
+    TeleporterOut_ctor(state, ctx, ...);
 }
 ```
 
 ### Level Type Flags
 
-Stored in the tile header (Asset 100), accessed via `GetLevelFlags` @ 0x8007b47c.
+Stored in the tile header (Asset 100), accessed via `LevelData_Flags` @ 0x8007b47c.
 
 | Flag | Hex | Level Type | Player Creator |
 |------|-----|------------|----------------|
-| GLID | 0x0004 | Gliding levels | `CreateGlidePlayerEntity` @ 0x8006edb8 |
-| SOAR | 0x0010 | Flying levels | `CreateSoarPlayerEntity` @ 0x80070d68 |
-| RUNN | 0x0100 | Auto-run levels | `CreateRunnPlayerEntity` @ 0x80073934 |
+| GLID | 0x0004 | Gliding levels | `Glide_ctor` @ 0x8006edb8 |
+| SOAR | 0x0010 | Flying levels | `Soar_ctor` @ 0x80070d68 |
+| RUNN | 0x0100 | Auto-run levels | `Runn_ctor` @ 0x80073934 |
 | MENU | 0x0200 | Menu/password | (menu handler) |
-| FINN | 0x0400 | Swimming levels | `CreateFinnPlayerEntity` @ 0x80074100 |
-| BOSS | 0x2000 | Results/ending screen (not a boss-player entity) | `CreateResultsScreenEntity` @ 0x80078200 (symbol_addrs.txt; `CreateBossPlayerEntity` is a phantom name) |
-| (none) | 0x0000 | Normal platforming | `CreatePlayerEntity` @ 0x800596a4 |
+| FINN | 0x0400 | Swimming levels | `Finn_ctor` @ 0x80074100 |
+| BOSS | 0x2000 | Results/ending screen (not a boss-player entity) | `ResultsScreen_ctor` @ 0x80078200 (symbol_addrs.txt; `CreateBossPlayerEntity` is a phantom name) |
+| (none) | 0x0000 | Normal platforming | `Player_ctor` @ 0x800596a4 |
 
 ### Flag Priority Order
 
@@ -604,17 +604,17 @@ When multiple flags are set, they're checked in this order:
 6. GLID (0x0004)
 7. Default platforming
 
-### CreatePlayerEntity @ 0x800596a4 (Detailed)
+### Player_ctor @ 0x800596a4 (Detailed)
 
 Creates the standard platforming player entity (Klaymen):
 
 ```c
-int CreatePlayerEntity(void* buffer, void* inputController, 
+int Player_ctor(void* buffer, void* inputController, 
                        short spawn_x, short spawn_y, int facingLeft) {
     Entity* entity = (Entity*)buffer;
     
     // Initialize sprite from lookup table at DAT_8009c174
-    InitEntityWithSprite(entity, &DAT_8009c174, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009c174, 1000, spawn_x, spawn_y);
     
     // Store controller input pointer
     entity[0x40] = inputController;  // g_pPlayer1Input
@@ -630,18 +630,18 @@ int CreatePlayerEntity(void* buffer, void* inputController,
     entity[0x15f] = *(byte*)(g_pGameState + 0x126);  // B
     
     // Set main update callback (player tick)
-    entity[1] = PlayerTickCallback;  // @ 0x8005b414
+    entity[1] = Player_Tick;  // @ 0x8005b414
     
     // Set state machine from data tables based on facingLeft param
     int initialState = facingLeft ? DAT_800a5cc4 : DAT_800a5cc0;
-    EntitySetState(entity, initialState);
+    Entity_SetState(entity, initialState);
     
     // Create halo powerup effect if PlayerState[0x17] & 1
     if (g_pPlayerState[0x17] & 1) {
         void* haloBuffer = AllocateFromHeap(blbHeaderBufferBase, 0x68, 1, 0);
         int haloEntity = InitHaloEntity(haloBuffer);  // @ 0x800589e8
         entity[0x168] = haloEntity;  // Store halo reference
-        AddToXPositionList(g_pGameState, haloEntity);
+        World_AddDrawing(g_pGameState, haloEntity);
     }
     
     return (int)entity;
@@ -659,17 +659,17 @@ int CreatePlayerEntity(void* buffer, void* inputController,
 | 0x16c | Trail powerup entity ptr |
 | 0x1af | Particle spawn trigger |
 
-### InitMenuEntity @ 0x80076928 (Detailed)
+### OptionsMenu_ctor @ 0x80076928 (Detailed)
 
 Creates the menu "player" entity for menu-type levels:
 
 ```c
-Entity* InitMenuEntity(void* buffer, void* inputController, 
+Entity* OptionsMenu_ctor(void* buffer, void* inputController, 
                        void* levelList, byte levelCount) {
     Entity* entity = (Entity*)buffer;
     
     // Initialize with menu sprite at position (0,0)
-    InitEntitySprite(entity, 0xb8700ca1, 1000, 0, 0, 1);
+    Entity_ctor_u32_s16_s16_s16_u8(entity, 0xb8700ca1, 1000, 0, 0, 1);
     
     // Set method table pointer
     entity[6] = &DAT_80011e94;  // Menu entity method table
@@ -688,21 +688,21 @@ Entity* InitMenuEntity(void* buffer, void* inputController,
     
     // Set state machine and tick callback
     entity[0] = 0xFFFF0000;
-    entity[1] = &MenuTickCallback;  // @ 0x80077940
+    entity[1] = &OptionsMenu_Tick;  // @ 0x80077940
     
     // Set background color from color table
     OptionsMenu_ApplyControls(entity);  // @ 0x800778ec, reads DAT_800a6042 * 3 for RGB
     
     // Dispatch to stage-specific init based on current stage
-    byte stage = GetCurrentStageIndex(g_pGameState + 0x84);
+    byte stage = LevelData_Stage(g_pGameState + 0x84);
     if (stage > 4) stage = 1;  // Clamp to valid range
     
     switch (stage) {
-        case 2:  InitMenuStage2(entity); break;  // Password entry
-        case 3:  InitMenuStage3(entity); break;  // Options/settings
-        case 4:  InitMenuStage4(entity); break;  // Load game
+        case 2:  OptionsMenu_Password(entity); break;  // Password entry
+        case 3:  OptionsMenu_Controls(entity); break;  // Options/settings
+        case 4:  OptionsMenu_Sound(entity); break;  // Load game
         case 1:
-        default: InitMenuStage1(entity); break;  // Main menu
+        default: OptionsMenu_Title(entity); break;  // Main menu
     }
     
     // Trigger initial menu item callback if items exist
@@ -730,7 +730,7 @@ Entity* InitMenuEntity(void* buffer, void* inputController,
 | 0x4b | u8 | Child entity count |
 | 0x4d | ptr | Password level list (GameState+0x171) |
 | 0x4e | u8 | Password level count (max 10) |
-| 0x78 | struct | Sprite context (InitSpriteContext) |
+| 0x78 | struct | Sprite context (SpriteRef_Load) |
 | 0x100 | ptr | First input state reference |
 | 0x104-0x11C | ptr[7] | Child menu item entity pointers |
 | 0x12d | u8 | Current selected menu item index |
@@ -742,27 +742,27 @@ Entity* InitMenuEntity(void* buffer, void* inputController,
 
 | Stage | Init Function | Purpose | Key Features |
 |-------|--------------|---------|--------------|
-| 1 | InitMenuStage1 | Main Menu | Title, 4 menu buttons, Klaymen animation |
-| 2 | InitMenuStage2 | Password Entry | 12-digit password input, cursor |
-| 3 | InitMenuStage3 | Options | Color picker, back button |
-| 4 | InitMenuStage4 | Load Game | 3 save slots, back button |
+| 1 | OptionsMenu_Title | Main Menu | Title, 4 menu buttons, Klaymen animation |
+| 2 | OptionsMenu_Password | Password Entry | 12-digit password input, cursor |
+| 3 | OptionsMenu_Controls | Options | Color picker, back button |
+| 4 | OptionsMenu_Sound | Load Game | 3 save slots, back button |
 
-### Stage 1 - Main Menu (InitMenuStage1 @ 0x80076ba0)
+### Stage 1 - Main Menu (OptionsMenu_Title @ 0x80076ba0)
 
 Creates the title screen with animated elements:
 
 ```c
-void InitMenuStage1(Entity* menuEntity) {
+void OptionsMenu_Title(Entity* menuEntity) {
     // Background decorations (5 sprites)
-    InitEntitySprite(alloc, 0x68c01218, 2000, 0xa0, 0xa8, 0);  // BG1
-    InitEntitySprite(alloc, 0x3080840d, 2000, 0xa0, 0xa8, 0);  // BG2
-    InitEntitySprite(alloc, 0x3080820d, 2000, 0xa0, 0xa8, 0);  // BG3
-    InitEntitySprite(alloc, 0x30808e0d, 2000, 0xa0, 0xa8, 0);  // BG4
-    InitEntitySprite(alloc, 0x38a0c119, 2000, 0xa0, 0xa8, 0);  // BG5
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x68c01218, 2000, 0xa0, 0xa8, 0);  // BG1
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x3080840d, 2000, 0xa0, 0xa8, 0);  // BG2
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x3080820d, 2000, 0xa0, 0xa8, 0);  // BG3
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x30808e0d, 2000, 0xa0, 0xa8, 0);  // BG4
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x38a0c119, 2000, 0xa0, 0xa8, 0);  // BG5
     
     // Klaymen animation entity (from DAT_8009cbdc sprite table)
-    InitEntityWithSprite(alloc, &DAT_8009cbdc, 2000, 0xa0, 0xa8);
-    EntitySetState(entity, DAT_800a6050);
+    Entity_ctor_u32s_s16_s16_s16(alloc, &DAT_8009cbdc, 2000, 0xa0, 0xa8);
+    Entity_SetState(entity, DAT_800a6050);
     
     // 4 menu buttons at positions from DAT_8009cb0c table
     // Sprite ID: 0x10094096 (menu button)
@@ -771,8 +771,8 @@ void InitMenuStage1(Entity* menuEntity) {
         short y = DAT_8009cb0e[i * 3];
         byte type = DAT_8009cb10[i * 6];
         
-        InitEntitySprite(alloc, 0x10094096, 1000, x, y, 0);
-        AttachCursorToButton(entity);  // Attach cursor sprite
+        Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, x, y, 0);
+        MenuButton_AttachCursor(entity);  // Attach cursor sprite
         menuEntity[0x104 + menuEntity[0x4b]++] = entity;
     }
     
@@ -792,40 +792,40 @@ void InitMenuStage1(Entity* menuEntity) {
 | 0x10094096 | Menu button (reused for all buttons) |
 | 0x40b18011 | Bonus head animation (optional) |
 
-### Stage 2 - Password Entry (InitMenuStage2 @ 0x80077068)
+### Stage 2 - Password Entry (OptionsMenu_Password @ 0x80077068)
 
 ```c
-void InitMenuStage2(Entity* menuEntity) {
+void OptionsMenu_Password(Entity* menuEntity) {
     // Password display entity (0x144 bytes)
-    InitPasswordDisplayEntity(alloc, 0x24, 0x69, &DAT_8009cb00, &DAT_800a6041);
+    PasswordDisplay_ctor(alloc, 0x24, 0x69, &DAT_8009cb00, &DAT_800a6041);
     // Creates 12 character slots using sprite 0xec95689b
     // Position highlight using sprite 0x3099991b
     
     // Back button
-    InitEntitySprite(alloc, 0x10094096, 1000, 0x20, 0x85, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, 0x20, 0x85, 0);
     menuEntity[0x12d] = 1;  // Default to back button
 }
 ```
 
-### Stage 3 - Options (InitMenuStage3 @ 0x800771c4)
+### Stage 3 - Options (OptionsMenu_Controls @ 0x800771c4)
 
 ```c
-void InitMenuStage3(Entity* menuEntity) {
+void OptionsMenu_Controls(Entity* menuEntity) {
     // Color picker entity (0x110 bytes)
-    InitEntitySprite(alloc, 0x10094096, 1000, 0x5f, 0x9b, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, 0x5f, 0x9b, 0);
     // Uses sprite 0x81100030 for color preview
     // Links to DAT_800a6042 for color index
     
     // Back button
-    InitEntitySprite(alloc, 0x10094096, 1000, 0x59, 0xb7, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, 0x59, 0xb7, 0);
     menuEntity[0x12d] = 1;
 }
 ```
 
-### Stage 4 - Load Game (InitMenuStage4 @ 0x800773fc)
+### Stage 4 - Load Game (OptionsMenu_Sound @ 0x800773fc)
 
 ```c
-void InitMenuStage4(Entity* menuEntity) {
+void OptionsMenu_Sound(Entity* menuEntity) {
     // Restore save indices from globals
     menuEntity[0x12e] = DAT_800a607f;  // Slot 1 selection
     menuEntity[0x12f] = DAT_800a6080;  // Slot 2 selection
@@ -833,13 +833,13 @@ void InitMenuStage4(Entity* menuEntity) {
     
     // 3 save slot selectors
     for (i = 0; i < 3; i++) {
-        InitEntitySprite(alloc, 0x10094096, 1000, x[i], y[i], 0);
+        Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, x[i], y[i], 0);
         // Uses sprite 0xe289c059 for slot preview
         // Each references menuEntity+0x12e/f/130 for state
     }
     
     // Back button
-    InitEntitySprite(alloc, 0x10094096, 1000, 0x29, 0xa2, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(alloc, 0x10094096, 1000, 0x29, 0xa2, 0);
     menuEntity[0x12d] = 3;  // Default to back
 }
 ```
@@ -849,8 +849,8 @@ void InitMenuStage4(Entity* menuEntity) {
 The menu tick callback handles input and updates:
 
 ```c
-void MenuTickCallback(Entity* menuEntity) {
-    byte stageIdx = GetCurrentStageIndex(g_pGameState + 0x84);
+void OptionsMenu_Tick(Entity* menuEntity) {
+    byte stageIdx = LevelData_Stage(g_pGameState + 0x84);
     if (stageIdx > 4) stageIdx = 1;
     
     // Get current input state
@@ -859,17 +859,17 @@ void MenuTickCallback(Entity* menuEntity) {
     // Check if any child items exist
     if (menuEntity[0x4b] == 0) return;
     
-    // Update current menu item (calls MenuInputHandler)
-    MenuInputHandler(menuEntity);
+    // Update current menu item (calls OptionsMenu_Input)
+    OptionsMenu_Input(menuEntity);
 }
 ```
 
-### Menu Input Handler (MenuInputHandler @ 0x80077af0)
+### Menu Input Handler (OptionsMenu_Input @ 0x80077af0)
 
 Processes controller input for menu navigation:
 
 ```c
-void MenuInputHandler(Entity* menuEntity) {
+void OptionsMenu_Input(Entity* menuEntity) {
     if (menuEntity[0x4b] == 0) return;  // No items
     
     InputState* input = menuEntity[0x100];
@@ -933,19 +933,19 @@ void SetMenuBackgroundColor(void) {
 
 The color table at DAT_8009cbac contains multiple RGB presets that can be cycled in the options menu.
 
-### Menu Cursor Entity (AttachCursorToButton @ 0x800754cc)
+### Menu Cursor Entity (MenuButton_AttachCursor @ 0x800754cc)
 
 Creates and attaches a cursor sprite to a menu button:
 
 ```c
-void AttachCursorToButton(Entity* button) {
+void MenuButton_AttachCursor(Entity* button) {
     Entity* cursor = AllocateFromHeap(0x100);
     
     // Position cursor relative to button (+0x6a, +0x0e)
     short x = button[0x68] + 0x6a;
     short y = button[0x6a] + 0x0e;
     
-    InitEntityWithSprite(cursor, &DAT_8009cbe8, 2000, x, y);
+    Entity_ctor_u32s_s16_s16_s16(cursor, &DAT_8009cbe8, 2000, x, y);
     cursor[0x18] = &DAT_8001208c;  // Cursor method table
     
     button[0x100] = cursor;  // Store cursor reference
@@ -957,21 +957,21 @@ void AttachCursorToButton(Entity* button) {
 
 | Player Type | Entity Size | Creator Function |
 |-------------|-------------|------------------|
-| Normal | 0x1B4 (436 bytes) | CreatePlayerEntity |
-| Menu | 0x140 (320 bytes) | InitMenuEntity |
-| Finn | 0x114 (276 bytes) | CreateFinnPlayerEntity |
-| Runn | 0x110 (272 bytes) | CreateRunnPlayerEntity |
-| Glide | 0x11C (284 bytes) | CreateGlidePlayerEntity |
-| Soar | 0x128 (296 bytes) | CreateSoarPlayerEntity |
-| Results/ending (flag 0x2000) | 0x158 (344 bytes) | CreateResultsScreenEntity |
-| Camera | 0x10C (268 bytes) | CreateCameraEntity |
+| Normal | 0x1B4 (436 bytes) | Player_ctor |
+| Menu | 0x140 (320 bytes) | OptionsMenu_ctor |
+| Finn | 0x114 (276 bytes) | Finn_ctor |
+| Runn | 0x110 (272 bytes) | Runn_ctor |
+| Glide | 0x11C (284 bytes) | Glide_ctor |
+| Soar | 0x128 (296 bytes) | Soar_ctor |
+| Results/ending (flag 0x2000) | 0x158 (344 bytes) | ResultsScreen_ctor |
+| Camera | 0x10C (268 bytes) | TeleporterOut_ctor |
 
 ### Player Tick Callback @ 0x8005b414
 
 Main per-frame player update function. Called via World_PlaceEntities:
 
 ```c
-void PlayerTickCallback(Entity* player) {
+void Player_Tick(Entity* player) {
     // Check debug/pause state
     if (g_GameFlags & 1) {
         // Debug mode - skip normal processing
@@ -979,7 +979,7 @@ void PlayerTickCallback(Entity* player) {
     }
     
     // Call base entity animation update
-    EntityUpdateCallback(player);
+    Entity_Update(player);
     
     // RGB modulation (damage flash, invincibility)
     if (player[0x1ab] != 0) {
@@ -1018,7 +1018,7 @@ void PlayerTickCallback(Entity* player) {
 
 ### Scale Factors (GameState+0x11c)
 
-Scale is determined by level flags in SpawnPlayerAndEntities:
+Scale is determined by level flags in GameState_MakePlayer:
 
 | Flag | Scale Value | Effect |
 |------|-------------|--------|
@@ -1049,12 +1049,12 @@ void World_PlaceEntities(GameState* state) {
 }
 ```
 
-## RenderEntities (`RenderEntities` @ 0x80020e80)
+## World_Render (`World_Render` @ 0x80020e80)
 
 Called every frame to render all entities in z-order:
 
 ```c
-void RenderEntities(GameState* state) {
+void World_Render(GameState* state) {
     // Handle background color update request
     if (*(char *)(state + 0x130) != 0) {
         // Copy RGB from state+0x131/132/133 to BLB header buffer
@@ -1110,12 +1110,12 @@ void* AllocateFromHeap(void* baseAddr, u32 elementSize, u32 count, int flags) {
 
 ## Render List Management
 
-### Sorted Insertion (`AddEntityToSortedRenderList` @ 0x800213a8)
+### Sorted Insertion (`World_Add` @ 0x800213a8)
 
 Inserts entities into the render/update list sorted by z_order:
 
 ```c
-void AddEntityToSortedRenderList(GameState* state, Entity* entity) {
+void World_Add(GameState* state, Entity* entity) {
     Entity** listHead = &state->entityListHead;
     Entity* current = *listHead;
     
@@ -1131,12 +1131,12 @@ void AddEntityToSortedRenderList(GameState* state, Entity* entity) {
 
 ## Supporting Functions
 
-### RemapEntityTypesForLevel @ 0x8008150c
+### GameState_RenumberObjects @ 0x8008150c
 
 Large switch table that translates entity type IDs for special level handling.
 Used during level initialization to remap entity behaviors.
 
-### GetVehicleDataPtr @ 0x8007b924
+### LevelData_Paths @ 0x8007b924
 
 Returns pointer to vehicle control data (Asset 504).
 Only used in FINN and RUNN levels that have vehicle mechanics.
@@ -1146,7 +1146,7 @@ Only used in FINN and RUNN levels that have vehicle mechanics.
 Initializes CD audio playback based on level configuration.
 Handles background music and ambient audio setup.
 
-### SetSequenceIndexByMode @ 0x8007a33c
+### LevelData_SeekKind @ 0x8007a33c
 
 Initializes the game's sequence/playback index based on current mode.
 Used during level transitions.
@@ -1156,38 +1156,38 @@ Used during level transitions.
 | Address | Name | Purpose |
 |---------|------|---------|
 | 0x800828b0 | `main` | Game entry point and main loop |
-| 0x8007cd34 | `InitGameState` | One-time game initialization |
-| 0x8007df38 | `SpawnPlayerAndEntities` | Player creation dispatcher |
-| 0x8007b47c | `GetLevelFlags` | Read level type flags |
+| 0x8007cd34 | `GameState_Start` | One-time game initialization |
+| 0x8007df38 | `GameState_MakePlayer` | Player creation dispatcher |
+| 0x8007b47c | `LevelData_Flags` | Read level type flags |
 | 0x80020e1c | `World_PlaceEntities` | Per-frame entity updates |
 | 0x800143f0 | `AllocateFromHeap` | Memory allocation |
 | 0x800145a4 | `FreeFromHeap` | Memory deallocation |
-| 0x800213a8 | `AddEntityToSortedRenderList` | Render list management |
+| 0x800213a8 | `World_Add` | Render list management |
 | 0x80020f68 | `World_AddTicking` | Z-sorted list insertion |
-| 0x8002107c | `AddToXPositionList` | X-sorted list insertion |
-| 0x800596a4 | `CreatePlayerEntity` | Default player creation |
-| 0x80044f7c | `CreateCameraEntity` | Camera entity creation |
+| 0x8002107c | `World_AddDrawing` | X-sorted list insertion |
+| 0x800596a4 | `Player_ctor` | Default player creation |
+| 0x80044f7c | `TeleporterOut_ctor` | Camera entity creation |
 | 0x8007c36c | `SetGameMode` | Set game mode (0-6) |
 
 ### Mode-Specific Player Creators
 
 | Address | Name | Level Type |
 |---------|------|------------|
-| 0x8006edb8 | `CreateGlidePlayerEntity` | GLID levels |
-| 0x80070d68 | `CreateSoarPlayerEntity` | SOAR levels |
-| 0x80073934 | `CreateRunnPlayerEntity` | RUNN levels |
-| 0x80074100 | `CreateFinnPlayerEntity` | FINN levels |
-| 0x80078200 | `CreateResultsScreenEntity` | Results/ending screen (flag 0x2000); formerly mislabeled `CreateBossPlayerEntity` |
+| 0x8006edb8 | `Glide_ctor` | GLID levels |
+| 0x80070d68 | `Soar_ctor` | SOAR levels |
+| 0x80073934 | `Runn_ctor` | RUNN levels |
+| 0x80074100 | `Finn_ctor` | FINN levels |
+| 0x80078200 | `ResultsScreen_ctor` | Results/ending screen (flag 0x2000); formerly mislabeled `CreateBossPlayerEntity` |
 
 ### Animation System
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x8001cb88 | `EntityUpdateCallback` | Default entity tick handler |
-| 0x8001d290 | `TickEntityAnimation` | Animation frame countdown |
-| 0x8001d554 | `ApplyPendingSpriteState` | Apply pending changes (flags +0xE0) |
-| 0x8001d748 | `UpdateSpriteFrameData` | Update frame dimensions/bbox |
-| 0x8001eaac | `EntitySetState` | State machine transitions |
+| 0x8001cb88 | `Entity_Update` | Default entity tick handler |
+| 0x8001d290 | `Entity_StepAnimation` | Animation frame countdown |
+| 0x8001d554 | `Entity_ApplyChanges` | Apply pending changes (flags +0xE0) |
+| 0x8001d748 | `Entity_LoadFrame` | Update frame dimensions/bbox |
+| 0x8001eaac | `Entity_SetState` | State machine transitions |
 
 ## Related Documentation
 
@@ -1204,7 +1204,7 @@ The game includes a complete pause system with audio muting, entity backup, and 
 
 **Entering Pause (START button pressed):**
 
-1. `PauseGameAndShowMenu @ 0x8007EC08` called from GameModeCallback
+1. `GameState_Pause @ 0x8007EC08` called from GameState_Tick
 2. Calls `SaveAndMuteAllVoicePitches @ 0x8007CB44`:
    - Saves 24 SPU voice pitches to buffer @ 0x8009CC30
    - Sets all voice pitches to 0 (mutes audio)
@@ -1221,7 +1221,7 @@ The game includes a complete pause system with audio muting, entity backup, and 
    - state+0x160 = 22 (22 frame countdown)
    - state+0x63 = 1 (halt gameplay logic)
 6. Clears active tick list (state+0x1C = 0)
-7. Shows pause menu HUD via `ShowPauseMenuHUD @ 0x8002B22C`:
+7. Shows pause menu HUD via `Hud_PauseOn @ 0x8002B22C`:
    - Adds 3 fade overlays to render list
    - Spawns shadow entity for menu
    - Displays HUD elements (lives, orbs, powerups):
@@ -1239,9 +1239,9 @@ The game includes a complete pause system with audio muting, entity backup, and 
 3. Sets fade-out flag (state+0x151 = 1)
 4. Calls fade function @ 0x8002BB94 (hides HUD)
 5. Sets countdown to 22 frames (state+0x160 = 0x16)
-6. GameModeCallback decrements countdown each frame
+6. GameState_Tick decrements countdown each frame
 7. When countdown hits 1 and fade flag set:
-   - Calls `UnpauseGameAndRestoreEntities @ 0x8007ED9C`
+   - Calls `GameState_Unpause @ 0x8007ED9C`
    - Calls `ResumeAllVoicePitches @ 0x8007CBC0`:
      * Restores 24 voice pitches from buffer @ 0x8009CC30
      * Calls audio resume @ 0x80038EA0
@@ -1300,7 +1300,7 @@ The game includes a button sequence detection system with 22 cheat codes.
 
 ### Pattern Matching
 
-Called by `CheckCheatCodeInput @ 0x800820B4` from GameModeCallback during pause handling.
+Called by `GameState_CheckCodes @ 0x800820B4` from GameState_Tick during pause handling.
 
 **Algorithm:**
 1. Read button state from input+0x02
@@ -1338,7 +1338,7 @@ All cheats activated via 8-button sequences during pause menu.
 | 0x0B | Max 1970s Items | Sets "1970" icons to 3 | g_pPlayerState[0x19] = 3 |
 | 0x0C | Level Skip | Warp to next stage/level | Advances level sequence |
 | 0x0D | (Menu Warp?) | Warp to stage 99 (debug menu) | Sets stage index to 99 |
-| 0x0E | (Debug fly camera, unpublished) | Toggles the free camera (`PlayerStateInit_DebugCamera`) | g_GameFlags ^= 1 |
+| 0x0E | (Debug fly camera, unpublished) | Toggles the free camera (`Player_DebugCamera`) | g_GameFlags ^= 1 |
 | 0x0F | (Pause Menu Toggle) | Toggle pause menu visibility | Hides/shows HUD |
 | 0x10 | Tinted Klaymen | Random RGB color effect (rainbow) | Sets entity RGB @ +0x15D-15F |
 | 0x11 | Hazy Klaymen | Special visual effect | Level-restricted ability |
@@ -1358,7 +1358,7 @@ When valid pattern detected:
 1. Plays activation sound (ID 0x90810000, volume 0xA0)
 2. Executes cheat effect (modifies g_GameFlags or g_pPlayerState)
 3. Returns 1 (processed) or 0 (no effect)
-4. Return value determines if GameModeCallback should continue or pause
+4. Return value determines if GameState_Tick should continue or pause
 
 ### Global Flags Affected
 
@@ -1376,14 +1376,14 @@ When valid pattern detected:
 In addition to the Asset 501 spawning system, there's a parallel entity spawning mechanism for animated tiles, particles, and decorative elements.
 
 **Implementation:**
-- SpawnEntitiesAlternateSystem @ 0x80081d0c (main loop)
+- GameState_MakePathEntities @ 0x80081d0c (main loop)
 - Source data: 128-byte stride array @ GameState+0x164
 - Entity count: GameState+0x168
 - Allocated size: 0x10C bytes per entity
 
 **Spawning Algorithm:**
 ```c
-void SpawnEntitiesAlternateSystem(GameState* state) {
+void GameState_MakePathEntities(GameState* state) {
     for (int i = 0; i < state->alt_entity_count; i += 2) {  // Process in pairs
         u8* source = state->alt_entity_data + (i * 128);
         
@@ -1395,7 +1395,7 @@ void SpawnEntitiesAlternateSystem(GameState* state) {
         
         // Allocate and initialize
         Entity* entity = AllocateFromHeap(blbHeaderBufferBase, 0x10C, 1, 0);
-        PathEntity_Init(entity, source);
+        PathEntity_ctor(entity, source);
         
         // Add to render list
         AddToRenderList(state, entity);
@@ -1419,25 +1419,25 @@ void SpawnEntitiesAlternateSystem(GameState* state) {
 
 ### Entity Initialization Functions
 
-**PathEntity_Init @ 0x80033d3c:**
+**PathEntity_ctor @ 0x80033d3c:**
 Complete initialization for alternate entity system.
-1. Calls InitFullEntityWithAnimation(entity, 0x44C)
+1. Calls Entity_ctor_s16(entity, 0x44C)
 2. Sets vtable @ entity+0x18 = 0x80010AB8
 3. Stores source pointer @ entity+0x100
 4. Sets flags: +0x00=0xFFFF0000, +0x04=&LAB_8003433c
-5. Allocates sprite render context (via SetupAlternateEntitySpriteContext)
+5. Allocates sprite render context (via PathEntity_MakeStrip)
 6. Looks up sprite ID from table @ 0x8009B144 indexed by source[0]
 7. Copies GameState RGB @ +0x124-126 to sprite context
 8. Copies dimensions and custom fields from source
 
-**SetupAlternateEntitySpriteContext @ 0x80033ef4:**
+**PathEntity_MakeStrip @ 0x80033ef4:**
 Allocates and initializes sprite rendering context. Two types based on sprite metadata:
 
 **Type A (vtable 0x80010B00, size 0x60):**
 - Used when sprite metadata == 0x180104 or 0x1498810C
 - Allocates 3 frame buffer arrays (0x34 × frames, 0x34 × frames, 2 × frames)
 - Creates secondary object @ entity+0x104 (0x10 bytes, vtable 0x80010AD8)
-- Calls AddToXPositionList(GameState)
+- Calls World_AddDrawing(GameState)
 - Sets entity+0x108 = 1
 
 **Type B (vtable 0x80010AE8, size 0x5C):**
@@ -1450,34 +1450,34 @@ Allocates and initializes sprite rendering context. Two types based on sprite me
 - Pixel buffer @ entity+0xB0: width × height bytes (8bpp indexed)
 - Buffer size @ entity+0xD4: width × height
 
-**InitFullEntityWithAnimation @ 0x8001c6c8:**
+**Entity_ctor_s16 @ 0x8001c6c8:**
 Complete entity setup with sprite and animation support.
-- Calls InitEntityStruct(entity, size)
+- Calls Placed_ctor(entity, size)
 - Sets vtable @ entity+0x18 = 0x8001044C
-- Clears sprite context @ entity+0x78 (via ClearSpriteContextWrapper)
-- Zeros field @ entity+0x8C (via ZeroEntityField)
+- Clears sprite context @ entity+0x78 (via SpriteRef_ctor_Default)
+- Zeros field @ entity+0x8C (via FrameRef_ctor_Default)
 - Initializes animation state
 
-**InitBasicEntityWithVtable @ 0x8001543c:**
+**Drawable_ctor @ 0x8001543c:**
 Minimal entity for UI/simple objects (0x10 bytes).
 - Sets vtable @ entity+0x0C = 0x8001039C
 - Stores size parameter @ entity+0x08
 - Zeros position fields
 - Sets enable flag @ entity+0x0A = 1
 
-**InitMenuEntityWithVtable @ 0x80019748:**
+**EntityBase_ctor @ 0x80019748:**
 Menu/UI entity initialization (0x16 bytes).
 - Sets vtable @ entity+0x0C = 0x800104AC
 - Zeros 6 u16 fields (positions, velocities, state)
 - Stores parameter @ entity+0x10
 - Sets enable flag @ entity+0x14 = 1
 
-**InitColoredOverlayEntity @ 0x80034894:**
+**Shade_ctor @ 0x80034894:**
 Colored overlay for menu shadows/fades.
-- Calls InitBasicEntityWithVtable
+- Calls Drawable_ctor
 - Sets vtable @ entity+0x0C = 0x80010AA8
 - Stores RGBA @ entity+0x40-43
-- Used by ShowPauseMenuHUD with (0x20, 0x20, 0x20, 2, 9000) for dark gray shadow
+- Used by Hud_PauseOn with (0x20, 0x20, 0x20, 2, 9000) for dark gray shadow
 
 ### Vtable Hierarchy
 
@@ -1545,12 +1545,12 @@ void ResumeAllVoicePitches(GameState* state) {
 
 ## Level Progression System
 
-**AdvanceLevelSequence @ 0x8007a578:**
-Called from GameModeCallback when level is complete (state+0x146 set, g_pPlayerState[0x11] == 0).
+**LevelData_SeekLast @ 0x8007a578:**
+Called from GameState_Tick when level is complete (state+0x146 set, g_pPlayerState[0x11] == 0).
 
 **Algorithm:**
 ```c
-void AdvanceLevelSequence(LevelDataContext* ctx) {
+void LevelData_SeekLast(LevelDataContext* ctx) {
     u8 current_index = ctx->blb_header[0xF30];  // Read from BLB header
     ctx->next_level_index = current_index - 2;   // Decrement by 2
 }
@@ -1565,7 +1565,7 @@ void AdvanceLevelSequence(LevelDataContext* ctx) {
 - Decrement by 2 suggests level pairs or reverse indexing
 - BLB header+0xF30 is the master level progression counter
 - Next level loads based on context+0x60 value
-- Called from GameModeCallback when player completes level
+- Called from GameState_Tick when player completes level
 
 ---
 
@@ -1593,7 +1593,7 @@ void Player_RandomTint(Entity* entity) {
 - +0x1AE: Effect enabled flag (1 = rainbow mode active)
 
 **Notes:**
-- Called from CheckCheatCodeInput case 0x10
+- Called from GameState_CheckCodes case 0x10
 - Creates rainbow/tinted visual effect on player sprite
 - Rendering code checks +0x1AE to enable color modulation
 - RGB values randomly regenerated each frame for animation effect

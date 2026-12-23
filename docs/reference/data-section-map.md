@@ -66,7 +66,7 @@ Used by animation/physics system.
 **Address**: 0x8009B198 / 0x8009B199  
 **Size**: 80 bytes (32 entries × 2 bytes + padding)  
 **Name**: g_PasswordEncodingTable  
-**Referenced by**: `BuildPasswordFromPlayerState` @ 0x80025C7C, `DecodePassword` @ 0x80025E48
+**Referenced by**: `PlayerState_MakePassword` @ 0x80025C7C, `PlayerState_ReadPassword` @ 0x80025E48
 
 Bit-field encoding lookup table for the password system. Used to map PlayerState fields
 (level, lives, collectibles) into a 12-button password sequence.
@@ -111,39 +111,39 @@ Bit-field encoding lookup table for the password system. Used to map PlayerState
 
 | Address | Entries | Name | Init Function |
 |---------|---------|------|---------------|
-| 0x8009B4DC | 4 | g_SpecialPickupSprites | InitJumpMonkey @ 0x8003cfd8 |
-| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | InitJumpMonkey2 @ 0x8003d638 |
+| 0x8009B4DC | 4 | g_SpecialPickupSprites | JumpMonkey_ctor @ 0x8003cfd8 |
+| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | HoleMonkey_ctor @ 0x8003d638 |
 | 0x8009B508 | 7 | g_TempestPulsingMonkeySprites | InitTempestPulsingMonkey @ 0x8003e0fc |
-| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | InitHeadShooterMonkey @ 0x8003e950 |
+| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | HeadShooter_ctor @ 0x8003e950 |
 | 0x8009B530 | 3 | g_CutEntitySprites_UNUSED | **CUT CONTENT** - sprite IDs not in BLB |
-| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | InitPokeMonkey @ 0x8003f704 |
-| 0x8009B54C | 4 | g_CollectibleVariantSprites | InitEatMonkey @ 0x8003fe90 |
+| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | PokeMonkey_ctor @ 0x8003f704 |
+| 0x8009B54C | 4 | g_CollectibleVariantSprites | EatMonkey_ctor @ 0x8003fe90 |
 
 ### Boss Sprite Tables (0x8009BA48 - 0x8009BAE4)
 
 | Address | Entries | Name | Init Function |
 |---------|---------|------|---------------|
-| 0x8009BA48 | 7 | g_MonkeyMageBossSprites | InitMonkeyMageBoss @ 0x80047fb8 |
-| 0x8009BA64 | 9 | g_GlennYntisBossSprites | InitGlennYntisBoss @ 0x80049a54 |
-| 0x8009BA88 | 9 | g_ShrineyGuardBossSprites | InitShrineyGuardBoss @ 0x8004af64 |
-| 0x8009BAAC | 8 | g_JoeHeadJoeBossSprites | InitJoeHeadJoeBoss @ 0x8004c0e0 |
-| 0x8009BACC | 6 | g_MonkeyMageLightningSprites | InitMonkeyMageBoss @ 0x80047fb8 |
+| 0x8009BA48 | 7 | g_MonkeyMageBossSprites | MonkeyMage_ctor @ 0x80047fb8 |
+| 0x8009BA64 | 9 | g_GlennYntisBossSprites | GlennYntis_ctor @ 0x80049a54 |
+| 0x8009BA88 | 9 | g_ShrineyGuardBossSprites | ShrineyGuard_ctor @ 0x8004af64 |
+| 0x8009BAAC | 8 | g_JoeHeadJoeBossSprites | JoeHeadJoe_ctor @ 0x8004c0e0 |
+| 0x8009BACC | 6 | g_MonkeyMageLightningSprites | MonkeyMage_ctor @ 0x80047fb8 |
 | 0x8009BAF8 | 12 | g_BossSoundTable | Boss sound effect lookup |
 
 ### Enemy Sprite Tables (0x8009BBE0 - 0x8009BC08)
 
 | Address | Entries | Name | Init Function |
 |---------|---------|------|---------------|
-| 0x8009BBE0 | 3 | g_EnemyAISprites | InitPhoenixHandProjectile @ 0x8004f8dc |
-| 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | InitJoeHeadJoeBallRegular @ 0x80053afc |
-| 0x8009BBFC | 3 | g_ProjectileSprites | InitProjectileWithTimer @ 0x80050970 |
+| 0x8009BBE0 | 3 | g_EnemyAISprites | Phoenix_ctor @ 0x8004f8dc |
+| 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | RoundBall_ctor @ 0x80053afc |
+| 0x8009BBFC | 3 | g_ProjectileSprites | TimedShot_ctor @ 0x80050970 |
 
 ### Animation Motion Curves (0x8009BC08 - 0x8009C0E8)
 
 **Address**: 0x8009BC08  
 **Size**: ~0x4E0 bytes (1248 bytes)  
 **Name**: g_AnimationMotionCurves  
-**Referenced by**: Animation callback at LAB_80053664 (via InitSuperWillieProjectile)
+**Referenced by**: Animation callback at LAB_80053664 (via WillieShot_ctor)
 
 Large table of signed 16-bit coordinate pairs (x, y deltas) forming sine/cosine motion curves.
 Used for smooth entity movement, bobbing, and oscillating animations.
@@ -211,7 +211,7 @@ u8 g_MenuBackgroundColorTable[15] = {
 |---------|------|------|---------|
 | 0x8009D9C0 | 60 | g_TriggerZoneColorTable | RGB triplets for 20 trigger zone types |
 
-Format: 20 entries × 3 bytes (RGB), used by HandleGenericTriggerZone.
+Format: 20 entries × 3 bytes (RGB), used by GameState_ZoneTint.
 
 ```c
 // Example colors from dump:
@@ -257,7 +257,7 @@ struct EntityTypeEntry {
 ```
 
 Referenced by:
-- `RemapEntityTypesForLevel` - Translates BLB types to internal types
+- `GameState_RenumberObjects` - Translates BLB types to internal types
 - `GameState+0x7C` stores pointer to this table at runtime
 
 ### GameState (0x8009DC40 - 0x8009DDE0)

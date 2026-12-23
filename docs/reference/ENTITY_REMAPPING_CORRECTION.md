@@ -18,7 +18,7 @@ Previous documentation incorrectly mapped BLB entity types to behaviors. The key
 
 ## The Layer-Dependent Remapping System
 
-Entity types in Asset 501 get **remapped differently based on layer** via `RemapEntityTypesForLevel` @ 0x8008150c.
+Entity types in Asset 501 get **remapped differently based on layer** via `GameState_RenumberObjects` @ 0x8008150c.
 
 ### BLB 25 (0x19) Remapping
 
@@ -44,20 +44,20 @@ Our earlier visual identification in SCIE stage 0 was misleading:
 
 ## What Are the Actual Enemies?
 
-Looking at `RemapEntityTypesForLevel` Layer 2 mappings:
+Looking at `GameState_RenumberObjects` Layer 2 mappings:
 
 | BLB Type | Internal | Init Function | Actual Behavior |
 |----------|----------|---------------|-----------------|
-| 13 (0x0D) | 25 | EntityType025_PhartHeadCollectible_Init | **Phart Head Collectible** (NOT enemy!) |
+| 13 (0x0D) | 25 | GameState_MakePhartHead | **Phart Head Collectible** (NOT enemy!) |
 | 14 (0x0E) | 72 | EntityCallback_Type72 | Unknown |
 | 21 (0x15) | 28 | EntityType028_PlatformA_Init | Platform |
 | 22 (0x16) | 29 | EntityType029_Enemy_Init | **Ground Patrol Enemy** |
 
 **CRITICAL CORRECTION (Jan 20, 2026 update):**
 Internal Type 25 is **NOT an enemy** - it's the Phart Head Collectible!
-- Init: `EntityType025_PhartHeadCollectible_Init` @ 0x800805c8
-- Calls: `InitPhartHeadCollectible` → creates bobbing collectible
-- On touch: Calls `AddPhartHeads(+1)`, plays sound 0xc0034658
+- Init: `GameState_MakePhartHead` @ 0x800805c8
+- Calls: `PhartHead_ctor` → creates bobbing collectible
+- On touch: Calls `PlayerState_AddPhartHeads(+1)`, plays sound 0xc0034658
 - Sprite: 0x8c510186 (collectible), has child sprite 0xa9240484
 
 **Actual Ground Enemies** are Internal Types 26, 27, 29:
@@ -77,13 +77,13 @@ Internal Type 25 is **NOT an enemy** - it's the Phart Head Collectible!
 Internal type 25 (from BLB 13 on Layer 2) uses callback at 0x800805c8:
 
 ```
-EntityType025_PhartHeadCollectible_Init @ 0x800805c8
+GameState_MakePhartHead @ 0x800805c8
   ↓ calls
-InitPhartHeadCollectible @ 0x8002ea3c
+PhartHead_ctor @ 0x8002ea3c
   - Parent sprite: 0x8c510186
   - Child sprite: 0xa9240484 (offset -8, -16)
-  - Tick callback: CollectiblePhartHeadTickCallback @ 0x8002ec3c
-  - On collection: AddPhartHeads(+1)
+  - Tick callback: PhartHead_Tick @ 0x8002ec3c
+  - On collection: PlayerState_AddPhartHeads(+1)
 ```
 
 This is **NOT an enemy** - it's a collectible item!

@@ -31,7 +31,7 @@ The HUD (Heads-Up Display) shows player stats during gameplay and pause menu. Th
 
 ### Timer Display Entity
 
-**Function**: InitTimerDisplayEntity @ 0x80026e3c (line 10351)  
+**Function**: HudSpin_ctor @ 0x80026e3c (line 10351)  
 **Sprite ID**: 0x6a351094  
 **Position**: (0x120, screen_top + 0x20) = (288, Y+32) pixels  
 **Z-Order**: 10000 (very high, above gameplay)  
@@ -42,17 +42,17 @@ The HUD (Heads-Up Display) shows player stats during gameplay and pause menu. Th
 **Entity Configuration**:
 - Vtable: DAT_800105cc
 - Callbacks: LAB_80020288, LAB_80026f34
-- State: EntitySetState with null_FFFF0000h_800a5988
+- State: Entity_SetState with null_FFFF0000h_800a5988
 - Animation callbacks: EntityCallback_8001a2cc, EntityCallback_8001a2e8
 - Field +0x106: 200 (timer-related)
 
 **Code** (lines 10358-10385):
 ```c
-void InitTimerDisplayEntity(Entity* entity) {
+void HudSpin_ctor(Entity* entity) {
     short screen_y = blbHeaderBufferBase[2];  // Screen top
     
     // Initialize sprite
-    InitEntitySprite(entity, 0x6a351094, 10000, 0x120, screen_y + 0x20, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(entity, 0x6a351094, 10000, 0x120, screen_y + 0x20, 0);
     
     // Set vtable and callbacks
     entity[6] = &DAT_800105cc;
@@ -74,7 +74,7 @@ void InitTimerDisplayEntity(Entity* entity) {
     entity[0x44] = 1;
     
     // Set state
-    EntitySetState(entity, null_FFFF0000h_800a5988, PTR_Callback_800271cc_800a598c);
+    Entity_SetState(entity, null_FFFF0000h_800a5988, PTR_Callback_800271cc_800a598c);
     
     // Update vtable
     entity[6] = &DAT_8001054c;
@@ -90,7 +90,7 @@ void InitTimerDisplayEntity(Entity* entity) {
 
 ## Pause Menu HUD
 
-**Function**: ShowPauseMenuHUD @ 0x8002B22C (referenced in game-loop.md line 1107)
+**Function**: Hud_PauseOn @ 0x8002B22C (referenced in game-loop.md line 1107)
 
 ### HUD Display Elements (Lines 11200-11300)
 
@@ -242,7 +242,7 @@ entity2[0x116] = g_pPlayerState[0x14];
 
 ### Pause Menu HUD (Lines 11209-11270)
 
-**Active Flags** (in HUD manager entity) — CORRECTED: there are **ten** per-widget-group flags at `+0xa2..+0xab` (not five, and `+0xa4` is the *lives* counter, not "overall HUD active"). Full map from `UpdateHUDEntityVisibility` / the reveal event `0x1013` (`EntityCollision_HUDItemActivate`):
+**Active Flags** (in HUD manager entity) — CORRECTED: there are **ten** per-widget-group flags at `+0xa2..+0xab` (not five, and `+0xa4` is the *lives* counter, not "overall HUD active"). Full map from `Hud_Refresh` / the reveal event `0x1013` (`Hud_OnEvent`):
 
 | Flag | Widget group | PlayerState field |
 |------|--------------|-------------------|
@@ -271,12 +271,12 @@ void UpdatePauseMenuHUD(HUDManager* hud) {
             entity3[0x116] = g_pPlayerState[0x13];
         } else {  // Hidden
             // Remove entities
-            RemoveFromRenderList(entity1);
-            RemoveFromRenderList(entity2);
-            RemoveFromRenderList(entity3);
-            RemoveFromTickList(entity1);
-            RemoveFromTickList(entity2);
-            RemoveFromTickList(entity3);
+            World_RemoveDrawing(entity1);
+            World_RemoveDrawing(entity2);
+            World_RemoveDrawing(entity3);
+            World_RemoveTicking(entity1);
+            World_RemoveTicking(entity2);
+            World_RemoveTicking(entity3);
             hud[0xa5] = 0;  // Mark inactive
         }
     }
@@ -469,8 +469,8 @@ All HUD values read from global player state:
 - **Non-0**: Entity hidden, remove from lists
 
 **When Hidden**:
-1. RemoveFromRenderList (stop drawing)
-2. RemoveFromTickList (stop updating)
+1. World_RemoveDrawing (stop drawing)
+2. World_RemoveTicking (stop updating)
 3. Clear active flag in HUD manager
 
 **When Shown**:

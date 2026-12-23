@@ -2,14 +2,14 @@
  * tilemap_scroll.c  --  PC-port wrap-scrolling tilemap layer (screen grid)
  * =============================================================================
  * Functional-C reconstructions of the wrap-scrolling tilemap layer pair:
- *   InitTilemapLayerRendering (asm/nonmatchings/sprite/InitTilemapLayerRendering.s
+ *   BigGrid_ctor (asm/nonmatchings/sprite/BigGrid_ctor.s
  *                              0x8001601C, 0x454; export/SLES_010.90.c 7100)
- *   RenderTilemapSprites16x16 (asm/nonmatchings/sprite/RenderTilemapSprites16x16.s
+ *   BigGrid_Fill (asm/nonmatchings/sprite/BigGrid_Fill.s
  *                              0x8001713C, 0x404; export 7777)
  *
  * This layer keeps a fixed screen-sized grid of 0x15 (21) x screenH_tiles
  * SPRT_16+DR_TPAGE primitive pairs per buffer, pre-chained
- * dr[0]->spr[0]->dr[1]->spr[1]->... ; RenderTilemapSprites16x16 re-stamps a
+ * dr[0]->spr[0]->dr[1]->spr[1]->... ; BigGrid_Fill re-stamps a
  * rectangular window of that grid from the tilemap, RE-LINKING each cell:
  * empty/out-of-bounds -> CatPrim(dr[i], dr[i+1]) (bypass the sprite),
  * occupied -> CatPrim(dr[i], spr[i]) (restore it). The scroll tick callbacks
@@ -46,7 +46,7 @@ extern void *CatPrim(void *p0, void *p1);
 extern u8 D_8001039C[] asm("D_8001039C");   /* PrimObject base vtable          */
 extern u8 D_80010374[] asm("D_80010374");   /* wrap-scroll tilemap render vtable */
 
-void RenderTilemapSprites16x16(void *layer, u32 buf, s16 screen_x, s16 screen_y,
+void BigGrid_Fill(void *layer, u32 buf, s16 screen_x, s16 screen_y,
         u16 start_col, s16 start_row, s16 tile_x, s16 tile_y, s16 cols, s16 rows);
 
 /* Screen height in 16px tile rows (+1 partial row), from the GPU context's
@@ -55,7 +55,7 @@ static s32 screen_tile_rows(void) {
     return (((s32)*(u16 *)((u8 *)g_pBlbHeapBase + 2) << 16) >> 20) + 1;
 }
 
-void *InitTilemapLayerRendering(void *storage, void *colorTable, s16 tileSizeFlag,
+void *BigGrid_ctor(void *storage, void *colorTable, s16 tileSizeFlag,
         s32 tileTable, u16 *tilemap, u32 pos0, u32 pos1,
         u16 wrapX, u16 wrapY, u8 attrFlag) {
     u8 *c = (u8 *)storage;
@@ -136,18 +136,18 @@ void *InitTilemapLayerRendering(void *storage, void *colorTable, s16 tileSizeFla
     }
 
     /* pre-render the initial screen content (+ wrap seams) into both buffers */
-    RenderTilemapSprites16x16(c, 0, 0, 0, 0, 0, 0, 0, 0x15, (s16)hTiles);
-    RenderTilemapSprites16x16(c, 1, 0, 0, 0, 0, 0, 0, 0x15, (s16)hTiles);
+    BigGrid_Fill(c, 0, 0, 0, 0, 0, 0, 0, 0x15, (s16)hTiles);
+    BigGrid_Fill(c, 1, 0, 0, 0, 0, 0, 0, 0x15, (s16)hTiles);
     if (wrapX != 0 && (s16)wrapX < 0x15) {
-        RenderTilemapSprites16x16(c, 0, (s16)(wrapX << 4), 0, wrapX, 0, 0, 0,
+        BigGrid_Fill(c, 0, (s16)(wrapX << 4), 0, wrapX, 0, 0, 0,
                                   (s16)(0x15 - wrapX), (s16)hTiles);
-        RenderTilemapSprites16x16(c, 1, (s16)(wrapX << 4), 0, wrapX, 0, 0, 0,
+        BigGrid_Fill(c, 1, (s16)(wrapX << 4), 0, wrapX, 0, 0, 0,
                                   (s16)(0x15 - wrapX), (s16)hTiles);
     }
     if (wrapY != 0 && (s16)wrapY < (s16)hTiles) {
-        RenderTilemapSprites16x16(c, 0, 0, (s16)(wrapY << 4), 0, (s16)wrapY, 0, 0,
+        BigGrid_Fill(c, 0, 0, (s16)(wrapY << 4), 0, (s16)wrapY, 0, 0,
                                   0x15, (s16)(hTiles - wrapY));
-        RenderTilemapSprites16x16(c, 1, 0, (s16)(wrapY << 4), 0, (s16)wrapY, 0, 0,
+        BigGrid_Fill(c, 1, 0, (s16)(wrapY << 4), 0, (s16)wrapY, 0, 0,
                                   0x15, (s16)(hTiles - wrapY));
     }
 
@@ -156,12 +156,12 @@ void *InitTilemapLayerRendering(void *storage, void *colorTable, s16 tileSizeFla
     *(u16 *)(c + 0x54) = 0;
     *(u16 *)(c + 0x56) = 0;
     /* The export types this void, but the call site consumes $v0 as the layer
-     * pointer (param_1[7] = InitTilemapLayerRendering(...)); on MIPS the
+     * pointer (param_1[7] = BigGrid_ctor(...)); on MIPS the
      * register happened to still hold `storage`. Return it explicitly. */
     return storage;
 }
 
-void RenderTilemapSprites16x16(void *layer, u32 buf, s16 screen_x, s16 screen_y,
+void BigGrid_Fill(void *layer, u32 buf, s16 screen_x, s16 screen_y,
         u16 start_col, s16 start_row, s16 tile_x, s16 tile_y, s16 cols, s16 rows) {
     u8 *c = (u8 *)layer;
     u8 *cb = c + (buf & 0xFF) * 4;         /* buffer-indexed pool/tail base */
@@ -241,9 +241,9 @@ void RenderTilemapSprites16x16(void *layer, u32 buf, s16 screen_x, s16 screen_y,
 }
 
 /* =============================================================================
- * Per-frame scroll-layer functions (SetupTilemapPrimitives + delta renderers)
+ * Per-frame scroll-layer functions (BigGrid_Queue + delta renderers)
  * =============================================================================
- * SetupTilemapPrimitives (0x800178FC, export 7705): submit the layer's prim
+ * BigGrid_Queue (0x800178FC, export 7705): submit the layer's prim
  * chain to the OT between two DR_OFFSET packets (scroll offset on, then reset).
  * PC deviations: the PSX framebuffer-half Y bias (buf*0x100) and the 11-bit
  * +0x8000 offset encoding do not apply to the GL backend -- raw signed shorts
@@ -290,7 +290,7 @@ static void port_rts16_window(u8 *c, u32 buf) {
                 txl = (s16)(tx % wrapX);
                 if (txl < 0) txl += wrapX;
             }
-            RenderTilemapSprites16x16(c, buf,
+            BigGrid_Fill(c, buf,
                 (s16)(tx << 4), (s16)(ty << 4),
                 (u16)((col0 + cc) % 0x15), (s16)((row0 + r) % hTiles),
                 txl, tyl, 1, 1);
@@ -298,7 +298,7 @@ static void port_rts16_window(u8 *c, u32 buf) {
     }
 }
 
-void SetupTilemapPrimitives(void *layer) {
+void BigGrid_Queue(void *layer) {
     u8  *c = (u8 *)layer;
     u32  buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
     u32 *ot = port_gpu_ot();
@@ -317,7 +317,7 @@ void SetupTilemapPrimitives(void *layer) {
     AddPrim(ot, offScroll);
 }
 
-void RenderTilemapHorizontalScroll(void *layer) {
+void BigGrid_ScrollX(void *layer) {
     u8 *c = (u8 *)layer;
     u32 buf;
     s16 cur;
@@ -332,7 +332,7 @@ void RenderTilemapHorizontalScroll(void *layer) {
     }
 }
 
-void RenderTilemapVerticalScroll(void *layer) {
+void BigGrid_ScrollY(void *layer) {
     u8 *c = (u8 *)layer;
     u32 buf;
     s16 cur;

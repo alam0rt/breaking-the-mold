@@ -12,10 +12,10 @@
 /* The words of the pause menu: PAUSED, CONTINUE, QUIT. */
 struct PauseArt : Entity {
     u8 left, hidden;                        /* 100 */
-    void Grow() asm("EntityTick_ScaleFadeOut");
-    void Shrink() asm("EntityTick_ScaleFadeIn");
-    void Appear() asm("SetEntityScaleFadeOut");
-    void Vanish() asm("SetEntityScaleFadeIn");
+    void Grow();
+    void Shrink();
+    void Appear();
+    void Vanish();
     PauseArt(u32 *sprites, s16 py);
 };
 /* Slides between a shown and a hidden height. */
@@ -23,22 +23,21 @@ struct HudItem : Entity {
     s16 toY, fromY, deltaY, shownY, hiddenY; /* 100 .. 108 */
     u8 duration, step; u16 timer;           /* 10A, 10B, 10C */
     u8 shown, arrived, gone, held;          /* 10E .. 111 */
-    s32 Ignore(u16 ev, s32 arg, Entity *from) asm("StubReturnZero");
-    void Tick() asm("EntityTick_PlatformRideIdle");
-    void SlideIn() asm("PlatformRideStartUp");
-    void SlideOut() asm("PlatformRideStartDown");
-    void Stop() asm("PlatformRideComplete");
+    void Tick();
+    void SlideIn();
+    void SlideOut();
+    void Stop();
     HudItem(s16 px, s16 inY, s16 outY, u32 id, u8 share);
-    void Move() asm("PlatformInterpolatePosition");
-    void Wake() asm("HudItem_Wake");
-    void Hold() asm("HudItem_Hold");
-    void Release() asm("HudItem_Release");
+    void Move();
+    void Wake();
+    void Hold();
+    void Release();
 };
 /* One decimal place of a counter that counts towards its new value. */
 struct HudDigit : HudItem {
     u16 value, target, place; u8 countdown; s8 shift; u16 baseX; /* 114 .. 11C */
-    void Tick() asm("EntityTick_DigitDisplayUpdate");
-    void Show() asm("UpdateDigitDisplay");
+    void Tick();
+    void Show();
     void CountTo(u16 n) { target = n; }
     void SetNow(u16 n) { value = n; }
     HudDigit(s16 px, s16 inY, s16 outY, u16 n, u16 unit, s8 s);
@@ -46,29 +45,29 @@ struct HudDigit : HudItem {
 /* One of up to three pieces of a set. */
 struct HudPiece : HudItem {
     u8 have, target, index, countdown;      /* 114 .. 117 */
-    void Tick() asm("EntityTick_HUDItemUpdate");
-    void Show() asm("UpdateHUDItemVisibility");
+    void Tick();
+    void Show();
     void CountTo(u16 n) { target = n; }
     void SetNow(u16 n) { have = n; }
     HudPiece(s16 px, s16 inY, u32 id, u8 n, u8 i);
 };
 /* The green glow of the Phart Head. */
 struct HudGlow : HudItem {
-    void Tick() asm("PlatformOscillateWithBobbingTick");
+    void Tick();
     HudGlow();
 };
 /* The Universe Enema, which turns and wobbles. */
 struct HudSpin : HudItem {
-    void Tick() asm("PlatformOscillateWithRotationTick");
+    void Tick();
     HudSpin();
 };
 /* Darkens the screen behind the pause menu. */
 struct HudShade : EntityBase {
     Shade *overlay; u8 on, p21[3];   /* 1C, 20 */
     HudShade();
-    void Flush() asm("TriggerFadeTransition");
+    void Flush();
     ~HudShade();
-    void Raise() asm("HudShade_Raise");
+    void Raise();
 };
 struct Hud : EntityBase {
     Pad *pad;                               /* 1C */
@@ -85,12 +84,12 @@ struct Hud : EntityBase {
     u8 choice, asking, up[HUD_GROUPS];      /* A0, A1, A2: which groups are up */
     Hud(Pad *p);
     ~Hud();
-    void Tick() asm("HUD_UpdateVisibilityWrapper");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_HUDItemActivate");
-    void PauseOn() asm("ShowPauseMenuHUD");
-    void PauseOff() asm("HidePauseMenuHUD");
-    void Refresh() asm("UpdateHUDEntityVisibility");
-    void MoveChoice() asm("ToggleMenuSelectionHighlight");
-    s32 Choose() asm("ToggleMenuOptionState");
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    void PauseOn();
+    void PauseOff();
+    void Refresh();
+    void MoveChoice();
+    s32 Choose();
 };
 #endif

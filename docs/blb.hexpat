@@ -88,7 +88,7 @@
 //   tertiary[N]  = stage N's MAP: tilemap + collision + entities ("map")
 // secondary[N] and tertiary[N] are parallel per-stage u16[6] arrays in LevelEntry,
 // so they pair 1:1 (see "Stage/Secondary Pairing" below). The engine only tells
-// secondary from tertiary by a containerType byte in LoadAssetContainer @0x8007b074.
+// secondary from tertiary by a containerType byte in LevelData_LoadStage @0x8007b074.
 // tools/extract_blb mirrors this as <WORLD>/shared, <WORLD>/stageN/tileset,
 // <WORLD>/stageN/map.
 //
@@ -408,18 +408,18 @@ struct TOCEntry {
 // =============================================================================
 // Tile Header - Asset 100 (0x064) - 36 bytes
 // =============================================================================
-// Verified via Ghidra decompilation of CopyTilePixelData (0x8007b588)
-// and GetTotalTileCount (0x8007b53c).
+// Verified via Ghidra decompilation of LevelData_CopyTile (0x8007b588)
+// and LevelData_TileCount (0x8007b53c).
 //
 // Color fields verified via Ghidra (2026-01-10):
-// - LoadBGColorFromTileHeader (0x80024678) reads bytes 0-2 → GameState+0x131/132/133
-// - LoadSecondaryColorFromTileHeader (0x800246d0) reads bytes 4-6 → GameState+0x127/128/129
-// - GetTileHeaderPtr (0x8007b4b8) returns ctx[1] (TileHeader pointer)
-// - GetSecondaryColorPtr (0x8007b4c4) returns TileHeader + 4
+// - World_LoadBackColour (0x80024678) reads bytes 0-2 → GameState+0x131/132/133
+// - World_LoadSecondColour (0x800246d0) reads bytes 4-6 → GameState+0x127/128/129
+// - LevelData_BackColour (0x8007b4b8) returns ctx[1] (TileHeader pointer)
+// - LevelData_SecondColour (0x8007b4c4) returns TileHeader + 4
 
 struct TileHeader {
     // Background color (0x00-0x03) - VERIFIED via Ghidra
-    // Read by LoadBGColorFromTileHeader, stored at GameState+0x131/132/133
+    // Read by World_LoadBackColour, stored at GameState+0x131/132/133
     // Most levels have (0,0,0) black; some have actual colors for distance fog
     u8 bg_r [[name("BG R"), color("FF0000"), comment("Background red 0-255")]];
     u8 bg_g [[name("BG G"), color("00FF00"), comment("Background green")]];
@@ -427,7 +427,7 @@ struct TileHeader {
     u8 pad_03 [[hidden]];
     
     // Secondary/fog color (0x04-0x07) - VERIFIED via Ghidra
-    // Read by LoadSecondaryColorFromTileHeader, stored at GameState+0x127/128/129
+    // Read by World_LoadSecondColour, stored at GameState+0x127/128/129
     // Most levels use gray (64,64,64); BOIL/SCIE/CAVE/CLOU have colored fog
     u8 secondary_r [[name("Fog R"), color("FF4040"), comment("Fog/secondary red")]];
     u8 secondary_g [[name("Fog G"), color("40FF40"), comment("Fog/secondary green")]];
@@ -444,7 +444,7 @@ struct TileHeader {
     u16 spawn_x [[name("Spawn X"), comment("Player spawn X position in tiles"), color("FFCC00")]];
     u16 spawn_y [[name("Spawn Y"), comment("Player spawn Y position in tiles"), color("FFCC00")]];
     
-    // Tile counts (0x10-0x15) - used by GetTotalTileCount
+    // Tile counts (0x10-0x15) - used by LevelData_TileCount
     // Total = count_16x16 + count_8x8_a + count_8x8_b
     u16 count_16x16 [[name("16x16 Tiles"), comment("Number of 16x16 pixel tiles"), color("80FF80")]];
     u16 count_8x8_a [[name("8x8 Tiles A"), comment("Primary 8x8 tile count"), color("80CCFF")]];
@@ -478,21 +478,21 @@ struct TileHeader {
     u16 special_level_id [[name("Special Level ID"), comment("99 = special mode (FINN/SEVN)"), color("40FF40")]];
     
     // Field 0x1C: VRAM Rectangle Count (VERIFIED 2026-01-11)
-    // - Read by GetAsset100Field1C (0x8007b7c8), stored at GameState+0x78
-    // - Also stored at GameState+0x78 by InitLayersAndTileState (0x80024778)
+    // - Read by LevelData_ZoneCount (0x8007b7c8), stored at GameState+0x78
+    // - Also stored at GameState+0x78 by World_MakeLayers (0x80024778)
     // - Matches Asset 502 (vram_rects) entry count exactly for all levels
     // - Boss levels=0 (no VRAM rects), scrolling levels have values 1-300+
     u16 vram_rect_count [[name("VRAM Rect Count"), comment("Number of VRAM rectangles (Asset 502 entries)"), color("FFAA00")]];
     
     // Field 0x1E: Entity Count (VERIFIED 2026-01-11)
     // - Matches Asset 501 (entities) byte size / 24 exactly for all levels
-    // - Read by GetEntityCount (0x8007b7a8), used by GameState_LoadObjects (0x80024dc4)
+    // - Read by LevelData_ObjectCount (0x8007b7a8), used by World_LoadObjects (0x80024dc4)
     u16 entity_count [[name("Entity Count"), comment("Number of entities in Asset 501"), color("FF8080")]];
     
     // Field 0x20: World/Area Index (VERIFIED 2026-01-13)
     // - Values 0-6 observed, accumulated across level transitions
     // - Read by GetTileHeaderField08 (MISNAMED, actually reads +0x20) @ 0x8007b490
-    // - InitGameState stores initial value in g_pPlayerState[4]
+    // - GameState_Start stores initial value in g_pPlayerState[4]
     // - Level transition (FUN_8007d8a0) ADDS field_20 to g_pPlayerState[4]
     // - Likely selects audio theme or visual style per world
     u16 world_index [[name("World Index"), comment("World/area index (0-6), accumulated across levels"), color("80CCFF")]];
@@ -504,7 +504,7 @@ struct TileHeader {
 // =============================================================================
 // VRAM Slot Configuration - Asset 101 (0x65) - 12 bytes
 // =============================================================================
-// VERIFIED 2026-01-20 via Ghidra (GetAsset101Entry @ 0x8007b3fc, InitVRAMSlotTable @ 0x80013b1c)
+// VERIFIED 2026-01-20 via Ghidra (LevelData_TexturePages @ 0x8007b3fc, Screen_SetTexturePages @ 0x80013b1c)
 // and extracted data analysis (56 occurrences across 14 levels).
 //
 // Controls texture page slot allocation for the level's sprites/tiles.
@@ -512,9 +512,9 @@ struct TileHeader {
 // When absent, engine defaults to bank_a=0, bank_b=2 (6 texture slots).
 //
 // Runtime behavior:
-//   GetAsset101Entry(ctx, 0) returns bank_a_count
-//   GetAsset101Entry(ctx, 1) returns bank_b_count
-//   InitVRAMSlotTable allocates (bank_a_count + bank_b_count) * 3 texture slots.
+//   LevelData_TexturePages(ctx, 0) returns bank_a_count
+//   LevelData_TexturePages(ctx, 1) returns bank_b_count
+//   Screen_SetTexturePages allocates (bank_a_count + bank_b_count) * 3 texture slots.
 //   Bank A slots start at VRAM y=0xF0, Bank B at y=0x1F0.
 //
 // Observed values (from extracted data):
@@ -600,9 +600,9 @@ fn format_entity(auto e) {
 //
 // Lookup chain:
 //   FUN_8001cdac(context, priority, sprite_id)
-//     └─► InitSpriteContext(context+0x78, sprite_id) @ 0x8007bc3c
+//     └─► SpriteRef_Load(context+0x78, sprite_id) @ 0x8007bc3c
 //           └─► LookupSpriteById(sprite_id) @ 0x8007bb10
-//                 ├─► FindSpriteInTOC(DAT_800a6064, sprite_id) @ 0x8007b968
+//                 ├─► LevelData_FindSprite(DAT_800a6064, sprite_id) @ 0x8007b968
 //                 │   (Searches tertiary container's sprite TOC at context+0x70)
 //                 └─► Fallback: Search DAT_800a6060 (secondary sprite table)
 //
@@ -780,8 +780,8 @@ fn format_anim_entry(auto e) {
 };
 
 // Frame metadata (36 bytes = 0x24)
-// VERIFIED via Ghidra MCP trace 2026-06-12: UpdateSpriteFrameData (0x8001D748),
-// DecodeRLESprite (0x80010068), GetFrameMetadata (0x8007BEBC).
+// VERIFIED via Ghidra MCP trace 2026-06-12: Entity_LoadFrame (0x8001D748),
+// DecodeRLESprite (0x80010068), SpriteRef_StartUnpacking (0x8007BEBC).
 struct SpriteFrameMetadata {
     u32 callback_id [[name("Callback"), comment("0=none, triggers frame callback/SFX/particles")]];
     u16 frame_delay [[name("Delay"), comment("Per-frame timing; copied to entity+0xEC and doubled by entity+0xFE")]];
@@ -791,7 +791,7 @@ struct SpriteFrameMetadata {
     u16 render_height [[name("H")]];
     s16 frame_delta_x [[name("Delta X"), comment("Raw signed X motion delta; copied to entity+0xE6")]];
     s16 frame_delta_y [[name("Delta Y"), comment("Raw signed Y motion delta; copied to entity+0xE8")]];
-    s16 hitbox_x [[name("Hit X"), comment("Hitbox offset (verified in UpdateSpriteFrameData)")]];
+    s16 hitbox_x [[name("Hit X"), comment("Hitbox offset (verified in Entity_LoadFrame)")]];
     s16 hitbox_y [[name("Hit Y")]];
     u16 hitbox_width [[name("Hit W")]];
     u16 hitbox_height [[name("Hit H")]];
@@ -979,7 +979,7 @@ bitfield TilemapEntry {
 // =============================================================================
 
 // Per-tile rendering flags
-// Verified via Ghidra decompilation of LoadTileDataToVRAM (0x80025240)
+// Verified via Ghidra decompilation of World_LoadTiles (0x80025240)
 bitfield TileFlags {
     semi_transparent : 1 [[name("Alpha"), comment("Bit 0: Enable GPU alpha blending")]];
     size_8x8 : 1 [[name("8x8"), comment("Bit 1: Tile is 8x8 (not 16x16)")]];
@@ -1049,15 +1049,15 @@ struct TileAttributeMap<auto asset_size> {
 // The game uses PSX SPU with ADPCM-encoded samples. (Asset 700 is NOT audio --
 // it is demo input replay; see the Asset 700 section below.)
 //
-// Loading flow (from InitializeAndLoadLevel @ 0x8007d1d0):
+// Loading flow (from GameState_LoadLevel @ 0x8007d1d0):
 //   1. Load secondary segment containing Assets 601 + 602
 //   2. Call UploadAudioToSPU(asset601_ptr, asset602_ptr, asset601_size)
 //   3. Samples are transferred to SPU RAM starting at 0x1010
 //
 // Key functions:
 //   UploadAudioToSPU @ 0x8007c088 - Uploads samples to SPU RAM
-//   GetAsset601Ptr   @ 0x8007ba78 - Returns audio sample bank pointer
-//   GetAsset602Ptr   @ 0x8007baa0 - Returns volume/pan table pointer
+//   LevelData_Sounds   @ 0x8007ba78 - Returns audio sample bank pointer
+//   LevelData_SoundPalette   @ 0x8007baa0 - Returns volume/pan table pointer
 
 // =============================================================================
 // Secondary Asset 601 - Audio Sample Bank (CODE-VERIFIED)
@@ -1100,8 +1100,8 @@ struct AudioVolumeEntry {
 // Stored at LevelDataContext offset 0x54 (pointer) and 0x58 (size).
 //
 // RESOLVED 2026-01-19 (docs/systems/demo-attract-mode.md): this is the recorded
-// controller input replayed during attract mode, read by UpdateInputState
-// @0x800259d4 via GetDemoDataPtr @0x8007BAC8 (returns ctx[0x54] + 0x10). The
+// controller input replayed during attract mode, read by Pad_Update
+// @0x800259d4 via LevelData_Demo @0x8007BAC8 (returns ctx[0x54] + 0x10). The
 // replay stream is run-length-encoded: each 4-byte entry is a PSX button bitmask
 // plus a frame duration. The "SPU-like" 0x80/0xC0 bytes that previously made this
 // look like audio are just button bitmasks (Left=0x80, ...).
@@ -1346,7 +1346,7 @@ struct LevelEntry {
     // Primary data pointers (0x00-0x0B)
     type::Hex<u16> sector_offset [[name("Sector"), comment("Primary data sector offset")]];
     u16 sector_count [[name("Count"), comment("Primary data sector count")]];
-    type::Hex<u32> primary_buffer_size [[name("BufSize"), comment("Total primary buffer size for level (returned by GetPrimaryBufferSize @ 8007a5cc)")]];
+    type::Hex<u32> primary_buffer_size [[name("BufSize"), comment("Total primary buffer size for level (returned by LevelData_LevelSize @ 8007a5cc)")]];
     type::Hex<u32> entry1_offset [[name("Entry1 Off"), comment("Offset to Entry[1] (asset 601/collision) in primary TOC")]];
     
     // Level identification (0x0C-0x0D)
@@ -1354,7 +1354,7 @@ struct LevelEntry {
     u8 level_flag [[name("Selectable"), comment("1=password-selectable level, 0=not selectable (bosses, special modes, later worlds)")]];
     
     // Stage count and tertiary data offsets (0x0E-0x1D)
-    // tert_data_off[i] << 5 gives the tertiary data size for stage i (used by GetCurrentTertiaryDataSize)
+    // tert_data_off[i] << 5 gives the tertiary data size for stage i (used by LevelData_StageSize)
     u16 stage_count [[name("Stages"), comment("Number of stages in this level (1-6)")]];
     u16 tert_data_off[6] [[name("Tert Data Off"), comment("Per-stage tertiary data offsets (value << 5 = size)")]];
     u16 pad_1c [[hidden]];
@@ -1411,7 +1411,7 @@ struct CreditsEntry {
 // Accessed via: mode = header[0xF36 + stateOffset]
 //
 // Values:
-//   0 = Invalid/Reset - AdvancePlaybackSequence calls SeekToLevelInSequence
+//   0 = Invalid/Reset - LevelData_Advance calls LevelData_SeekLevel
 //   1 = Movie - Play movie from movie table at 0xB60
 //   2 = Credits - Display credits from credits table at 0xF10
 //   3 = Level - Load and play level from level table at 0x000

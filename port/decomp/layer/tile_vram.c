@@ -3,8 +3,8 @@
  * =============================================================================
  * Faithful ports (from m2c drafts, cross-checked vs the .s) of the layer.c/
  * gfx.c functions that decode a level's tile graphics and upload them into VRAM:
- *   InitMenuSpriteRenderContext, UploadTextureOrClut, SetTexturePageParams,
- *   CopyTextureData, LoadTileDataToVRAM.
+ *   AnimatedPalette_ctor, AnimatedPalette_Upload, AnimatedPalette_StartCycle,
+ *   AnimatedPalette_SetColours, World_LoadTiles.
  * This is the "make pixels appear" subsystem (CP-2.4). It allocates the per-tile
  * render-state array (GameState+0x108) and per-palette sprite-render-contexts
  * (GameState+0x110), uploads each palette's CLUT and each tile's pixels to the
@@ -17,8 +17,8 @@
  *   +0x28 u16 VRAM CLUT X   +0x2A u16 VRAM CLUT Y      +0x2C u16 CLUT id
  *   +0x34 u8  type (0=texture,1=clut)  +0x35..+0x39 palette-anim params
  *
- * VRAM placement uses vram_coords.c (CalculateVRAMCoordinates + simplified
- * AllocateCLUTSlot). See docs/plans/pc-port.md CP-2.2/CP-2.4.
+ * VRAM placement uses vram_coords.c (Screen_TakeTile + simplified
+ * Screen_TakePalette). See docs/plans/pc-port.md CP-2.2/CP-2.4.
  * ========================================================================== */
 #include "common.h"
 #include "globals.h"
@@ -34,25 +34,25 @@ extern int  LoadClut(u_int *clut, int x, int y);
 extern void DrawSync(int mode);
 extern u8  *AllocateFromHeap(u8 *base, s32 align, s32 size, s32 flags);
 extern void FreeFromHeap(u8 *base, u8 *ptr, s32 size, s32 flags);
-extern s16  CalculateVRAMCoordinates(void *base, void *out, s32 size);
-extern s32  AllocateCLUTSlot(void *base, void *out, s32 mode);
+extern s16  Screen_TakeTile(void *base, void *out, s32 size);
+extern s32  Screen_TakePalette(void *base, void *out, s32 mode);
 
 /* LevelDataContext accessors (matched C in blbacc.c / level.c). */
-extern s16  GetTotalTileCount(void *ldc);
-extern u8   GetPaletteGroupCount(void *ldc);
-extern void *GetPaletteAnimData(void *ldc);
-extern void *GetPaletteDataPtr(void *ldc, s32 idx);
-extern void *GetPaletteIndices(void *ldc, s32 arg);
-extern void *GetTileSizeFlags(void *ldc);
+extern s16  LevelData_TileCount(void *ldc);
+extern u8   LevelData_PaletteCount(void *ldc);
+extern void *LevelData_PaletteAnims(void *ldc);
+extern void *LevelData_Palette(void *ldc, s32 idx);
+extern void *LevelData_TilePalettes(void *ldc, s32 arg);
+extern void *LevelData_TileFlags(void *ldc);
 
 /* Sprite-render-context vtable + callback (asm aliases / weak stub). */
 extern u8 g_EntityVtable_Destroyed[] asm("g_EntityVtable_Destroyed");
 extern u8 D_8001048C[] asm("D_8001048C");
-extern void CLUTPaletteCycleTickCallback(void);
+extern void AnimatedPalette_Cycle(void);
 
-/* --- InitMenuSpriteRenderContext @ 0x8001979C --------------------------------
+/* --- AnimatedPalette_ctor @ 0x8001979C --------------------------------
  * Initialise a 0x3C-byte sprite render context and allocate its CLUT slot. */
-void *InitMenuSpriteRenderContext(void *arg0, s8 type) {
+void *AnimatedPalette_ctor(void *arg0, s8 type) {
     u8 *c = (u8 *)arg0;
     *(void **)(c + 0x18) = g_EntityVtable_Destroyed;
     *(s16 *)(c + 0x00) = 0;  *(s16 *)(c + 0x02) = 0;  *(s32 *)(c + 0x04) = 0;
@@ -61,7 +61,7 @@ void *InitMenuSpriteRenderContext(void *arg0, s8 type) {
     *(s16 *)(c + 0x08) = 0;  *(s16 *)(c + 0x0A) = 0;
     *(s32 *)(c + 0x0C) = 0;  *(s16 *)(c + 0x10) = 0;  *(s16 *)(c + 0x12) = 0;
     *(void **)(c + 0x18) = D_8001048C;
-    AllocateCLUTSlot(g_pBlbHeapBase, c + 0x28, type & 0xFF);
+    Screen_TakePalette(g_pBlbHeapBase, c + 0x28, type & 0xFF);
     *(u16 *)(c + 0x2C) = GetClut(*(u16 *)(c + 0x28), *(u16 *)(c + 0x2A));
     *(s32 *)(c + 0x1C) = 0;
     c[0x35] = 0; c[0x36] = 0xFF; c[0x37] = 0; c[0x38] = 1; c[0x39] = 0;
@@ -71,12 +71,12 @@ void *InitMenuSpriteRenderContext(void *arg0, s8 type) {
     return arg0;
 }
 
-extern s32 CopyTilePixelData(LevelDataContext *ctx, u32 index, u8 *dst, u16 stride);
+extern s32 LevelData_CopyTile(LevelDataContext *ctx, u32 index, u8 *dst, u16 stride);
 
-/* --- CopyTextureData @ layer -----------------------------------------------
+/* --- AnimatedPalette_SetColours @ layer -----------------------------------------------
  * Back up a context's CLUT into a heap buffer (for palette animation): 0x10
  * bytes for a 4-bit CLUT (type 0), 0x100 for an 8-bit CLUT (type 1). */
-void CopyTextureData(void *arg0, void *data) {
+void AnimatedPalette_SetColours(void *arg0, void *data) {
     u8 *c = (u8 *)arg0;
     u8 type = c[0x34];
     if (type == 0) {
@@ -92,7 +92,7 @@ void CopyTextureData(void *arg0, void *data) {
     }
 }
 
-/* --- LoadTileDataToVRAM @ layer (0x242 lines) -------------------------------
+/* --- World_LoadTiles @ layer (0x242 lines) -------------------------------
  * Decode the level's tiles + palettes and upload them into VRAM. Builds:
  *   gs+0x104 u16   tile count (+1)
  *   gs+0x108 ptr   tile-render-state array (stride 8): {tpage@0, clut@2,
@@ -100,11 +100,11 @@ void CopyTextureData(void *arg0, void *data) {
  *   gs+0x114 u8    palette group count
  *   gs+0x110 ptr   palette sprite-render-context array (stride 4)
  */
-void LoadTileDataToVRAM(void *arg0) {
+void World_LoadTiles(void *arg0) {
     u8 *gs = (u8 *)arg0;
     u8 *ldc = gs + 0x84;
     u8 *heap = (u8 *)g_pBlbHeapBase;
-    u16 tileCount = (u16)(GetTotalTileCount(ldc) + 1);
+    u16 tileCount = (u16)(LevelData_TileCount(ldc) + 1);
     u8  palCount;
     u8 *animData;
     u8 *palIndices;
@@ -114,29 +114,29 @@ void LoadTileDataToVRAM(void *arg0) {
 
     *(u16 *)(gs + 0x104) = tileCount;
     *(u8 **)(gs + 0x108) = AllocateFromHeap(heap, 8, tileCount & 0xFFFF, 0);
-    palCount = GetPaletteGroupCount(ldc);
+    palCount = LevelData_PaletteCount(ldc);
     *(u8 *)(gs + 0x114) = palCount;
     *(u8 **)(gs + 0x110) = AllocateFromHeap(heap, 4, palCount & 0xFF, 0);
-    animData = (u8 *)GetPaletteAnimData(ldc);
+    animData = (u8 *)LevelData_PaletteAnims(ldc);
 
     /* ---- palette groups: one sprite render context (+ CLUT upload) each ---- */
     for (i = 0; i < *(u8 *)(gs + 0x114); i++) {
         u8 **palArray = *(u8 ***)(gs + 0x110);
-        palArray[i] = InitMenuSpriteRenderContext(AllocateFromHeap(heap, 0x3C, 1, 0), 1);
-        UploadTextureOrClut(palArray[i], GetPaletteDataPtr(ldc, i & 0xFF));
+        palArray[i] = AnimatedPalette_ctor(AllocateFromHeap(heap, 0x3C, 1, 0), 1);
+        AnimatedPalette_Upload(palArray[i], LevelData_Palette(ldc, i & 0xFF));
         if (animData != NULL) {
             u8 *ad = animData + i * 4;
             if (ad[0x0] & 1) {
-                CopyTextureData(palArray[i], GetPaletteDataPtr(ldc, i & 0xFF));
-                SetTexturePageParams(palArray[i], (s8)ad[0x3], (s8)ad[0x1],
+                AnimatedPalette_SetColours(palArray[i], LevelData_Palette(ldc, i & 0xFF));
+                AnimatedPalette_StartCycle(palArray[i], (s8)ad[0x3], (s8)ad[0x1],
                                      (s8)ad[0x2], (u8)(ad[0x0] & 2));
             }
         }
     }
 
     /* ---- tiles: decode pixels + upload to VRAM, record render state -------- */
-    palIndices = (u8 *)GetPaletteIndices(ldc, 0x3C);
-    sizeFlags = (u8 *)GetTileSizeFlags(ldc);
+    palIndices = (u8 *)LevelData_TilePalettes(ldc, 0x3C);
+    sizeFlags = (u8 *)LevelData_TileFlags(ldc);
     staging = AllocateFromHeap(heap, 1, 0x100, 0);
 
     for (i = 1; i < *(u16 *)(gs + 0x104); i++) {
@@ -149,8 +149,8 @@ void LoadTileDataToVRAM(void *arg0) {
             RECT rect;
             u8 *rs;
 
-            CopyTilePixelData((LevelDataContext *)ldc, i, staging, rowBytes);
-            CalculateVRAMCoordinates(heap, &rect, is4bit);   /* fills rect.x/.y */
+            LevelData_CopyTile((LevelDataContext *)ldc, i, staging, rowBytes);
+            Screen_TakeTile(heap, &rect, is4bit);   /* fills rect.x/.y */
             rect.w = (short)(is4bit ? 8 : 4);
             rect.h = 0x10;
             LoadImage(&rect, (u_int *)staging);

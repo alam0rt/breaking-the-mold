@@ -1,7 +1,7 @@
 // Create the enums that the original Skullmonkeys source very likely had, and
 // apply them to the obvious fields. Reveals intent in the decompiler.
 //   EntityType       (from the 121-entry callback table @ 0x8009D5F8)
-//   AnimChangeFlags  (animChangeFlags bitfield; SetEntitySpriteId ORs 0x1FC)
+//   AnimChangeFlags  (animChangeFlags bitfield; Entity_SetSprite ORs 0x1FC)
 //   PadButton        (PSX libetc PadRead() masks; matches InputState usage)
 // Run via plain-install analyzeHeadless (see ApplyAuditFixes.java header).
 //@category Skullmonkeys

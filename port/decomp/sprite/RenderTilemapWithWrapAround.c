@@ -1,9 +1,9 @@
 /* =============================================================================
- * RenderTilemapWithWrapAround.c  --  PC-port bounded/wrap tile-layer render
+ * SmallGrid_Draw.c  --  PC-port bounded/wrap tile-layer render
  * =============================================================================
- * PC bring-up version of RenderTilemapWithWrapAround (0x80017AF8-family,
+ * PC bring-up version of SmallGrid_Draw (0x80017AF8-family,
  * export/SLES_010.90.c; the per-frame render callback of layers built by
- * InitTileLayerPrimitives, vtable D_80010354 slot 3). The original culls the
+ * SmallGrid_ctor, vtable D_80010354 slot 3). The original culls the
  * layer against the visible window and submits only the visible row (or
  * column) chains, duplicating them with shifted DR_OFFSETs for wrap copies.
  *
@@ -23,7 +23,7 @@ extern void SetDrawOffset(void *p, u16 *ofs);
 extern void AddPrim(void *ot, void *prim);
 extern void AddPrims(void *ot, void *head, void *tail);
 
-void RenderTilemapWithWrapAround(void *layer) {
+void SmallGrid_Draw(void *layer) {
     u8  *c = (u8 *)layer;
     u32  buf = *(u8 *)((u8 *)g_pBlbHeapBase + 0xA088);
     u32 *ot = *(u32 **)(*(u8 **)((u8 *)g_pBlbHeapBase + 0xA084) + 0x70);

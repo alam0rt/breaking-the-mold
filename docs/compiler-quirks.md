@@ -81,7 +81,7 @@ functions in source order*. Therefore:
   `.c` file. **Decompile each module backwards from its last function.**
 - To decompile from the middle/front, the module must be split into
   multiple files via additional `c` segments in `SLES_010.90.yaml`.
-- This is why the two empty stubs (`func_80015434`, `func_80018D4C`)
+- This is why the two empty stubs (`func_80015434`, `Drawable_Draw`)
   could not stay as C: their 8-byte bodies relocated to the end of
   RENDER's text (0x8001A0B8) and shifted everything after them.
 
@@ -112,7 +112,7 @@ by the splat option `include_asm_macro_style: 'maspsx_hack'` in
 `SLES_010.90.jsonnet`; that is the only knob to touch.
 
 Verified end-to-end: `src/render/sprite_accessors.c` was built with the layout
-`InitSpriteObject` (C) → `SubmitPrimitiveBufferToGPU`
+`ShapeList_ctor` (C) → `ShapeList_Draw`
 (`INCLUDE_ASM("asm/nonmatchings/render/sprite_accessors", ...)`) → 22 accessor
 functions (C), i.e. an asm include sandwiched mid-file between compiled
 functions, and `make check` still reproduces SHA1
@@ -186,8 +186,8 @@ branch and not match.
 > an AST-level basic-block boundary that `sched1` respects. See
 > **Quirk 6k** for the full pattern, when it does/doesn't apply, and the
 > migration verdict (~25 functions across enemies.c/effects.c/pickups.c/
-> menu.c/bosses.c). The two CLUT functions (`SetTexturePageParams`,
-> `InitCLUTColorLerpEffect`) are still at the 140 floor — `do {} while (0);`
+> menu.c/bosses.c). The two CLUT functions (`AnimatedPalette_StartCycle`,
+> `AnimatedPalette_StartTint`) are still at the 140 floor — `do {} while (0);`
 > does not help there.
 
 Remaining 5-instruction diff in both CLUT functions: the original emits
@@ -221,8 +221,8 @@ functions in `asm/Game/RENDER_9554.s`:
 
 | Function | Address | Notes |
 |----------|---------|-------|
-| `SetTexturePageParams`     | `0x80019F2C` (size `0x5C`)  | uses `CLUTPaletteCycleTickCallback` |
-| `InitCLUTColorLerpEffect`  | `0x80019F88` (size `0x140`) | uses `CLUTColorLerpTickCallback` |
+| `AnimatedPalette_StartCycle`     | `0x80019F2C` (size `0x5C`)  | uses `AnimatedPalette_Cycle` |
+| `AnimatedPalette_StartTint`  | `0x80019F88` (size `0x140`) | uses `AnimatedPalette_Tint` |
 
 The fact that two consecutive functions in the same translation unit show
 the *same* "keep `$v0=-1` alive through 8+ instructions, use `$v1` for the
@@ -615,7 +615,7 @@ for this kind of opt-in knob.
 
 ## Quirk 6: source shapes found while matching render/sprite_accessors.c (2026-06-13)
 
-From `InitSpriteObject` / `SubmitPrimitiveBufferToGPU` (RENDER_5C3C tail):
+From `ShapeList_ctor` / `ShapeList_Draw` (RENDER_5C3C tail):
 
 - **Constructor returns the object pointer.** `addu $v0, $a0, $zero` at function
   entry with all stores via `$v0` and `$v0` still live at `jr $ra` means the
@@ -649,7 +649,7 @@ From `InitSpriteObject` / `SubmitPrimitiveBufferToGPU` (RENDER_5C3C tail):
   the arms keep distinct result registers and match the original's
   `j`-over-else shape.
 
-## Quirk: goto-label blocks cse constant folding; branch-side assignments fill delay slots (2026-07-02, FindFreeVRAMSlotEntry)
+## Quirk: goto-label blocks cse constant folding; branch-side assignments fill delay slots (2026-07-02, Screen_FreeSlot)
 
 Three levers that cracked a "permuter job" goto-loop without permuting:
 
@@ -674,7 +674,7 @@ Three levers that cracked a "permuter job" goto-loop without permuting:
 - **Named `entry` temp for `base + idx*stride` gives base-first
   `addu v0,a0,v0`.** Inlining the sum into the dereference yields the swapped
   `addu v0,v0,a0` (mult-first canonical order). Same idiom as
-  GetMaxVRAMSlotSize / FindVRAMSlotBySize — likely the original author's
+  Screen_WidestSlot / Screen_TakeColumns — likely the original author's
   style throughout vram.c.
 
 ## Quirk: pin minimally — extra register pins derail call-setup scheduling (2026-07-02, GameState-notify quartet)
@@ -717,7 +717,7 @@ These apply to GCC 2.6.x–2.7.x on MIPS (graph-coloring register allocator).
 
 > **⚠️ Corrected: this is WRONG.** Isolated tests with the actual
 > `bin/cc1-psx-26` compiler show `>` and `>=` produce **byte-identical**
-> code. The CheckPointInBox/CheckBoxOverlap matches that originally motivated
+> code. The Placed_Contains/Placed_Overlaps matches that originally motivated
 > this entry were actually due to Quirks 6h (goto) and 6e (load ordering).
 > See "Quirk 6a CORRECTED" in the GCC source-level validation section
 > below. The table that follows is misleading — keep this section as
@@ -736,7 +736,7 @@ general-purpose register. If the target uses `$at` in a comparison but
 your code emits `$v1`, try flipping between `>` and `>=` (adjusting the
 constant by 1).
 
-**Applies to:** CheckPointInBox, CheckBoxOverlap — both showed `$at` vs
+**Applies to:** Placed_Contains, Placed_Overlaps — both showed `$at` vs
 `$v1` mismatches on boundary checks.
 
 ### 6b: Variable declaration order = allocation priority
@@ -776,7 +776,7 @@ A single cast (`(u32)x >> 4` vs `x >> 4`) can flip between `srl` and
 `sra`. This is the most common cause of "almost matching" functions with
 one instruction different.
 
-**Applies to:** AddToDepthBucket — `srl` vs `sra` was the sole difference.
+**Applies to:** GameState_AddPolygon — `srl` vs `sra` was the sole difference.
 
 ### 6e: Expression tree shape controls load ordering
 
@@ -791,7 +791,7 @@ if (b->x > a->x)    // loads b->x first, then a->x
 If the target loads in a different order than your code, try algebraically
 rewriting the comparison (flip operands + operator).
 
-**Applies to:** CheckBoxOverlap — load ordering within comparison pairs
+**Applies to:** Placed_Overlaps — load ordering within comparison pairs
 was the remaining difference.
 
 ### 6f: Named temporaries vs inline expressions
@@ -821,7 +821,7 @@ around a `div` and your code doesn't, ensure you're dividing by a variable
 not a constant. Conversely, dividing by a constant produces no checks
 (the compiler strength-reduces to multiply+shift).
 
-**Applies to:** SetupEntityScaleCallbacks — missing `break` instructions
+**Applies to:** Entity_UseWorldScale — missing `break` instructions
 indicated the division was by a variable, not a constant as initially assumed.
 
 ### 6h: `goto` forces $v1 for comparison temps (single-exit pattern)
@@ -837,8 +837,8 @@ into `$v1` instead.
 
 ```c
 // WRONG: produces slt $v0 for all comparisons
-s32 CheckPointInBox(Entity *e, s16 px, s16 py) {
-    CalculateEntityScreenBounds(e);
+s32 Placed_Contains(Entity *e, s16 px, s16 py) {
+    Placed_UpdateScreenBox(e);
     if (px < e->screenX1) return 0;
     if (e->screenX2 < px) return 0;
     if (py < e->screenY1) return 0;
@@ -847,8 +847,8 @@ s32 CheckPointInBox(Entity *e, s16 px, s16 py) {
 }
 
 // CORRECT: produces slt $v1 for first 3 comparisons, $v0 only for the last
-s32 CheckPointInBox(Entity *e, s16 px, s16 py) {
-    CalculateEntityScreenBounds(e);
+s32 Placed_Contains(Entity *e, s16 px, s16 py) {
+    Placed_UpdateScreenBox(e);
     if (px < e->screenX1) goto out;
     if (e->screenX2 < px) goto out;
     if (py < e->screenY1) goto out;
@@ -864,7 +864,7 @@ can fill branch delay slots with useful work (e.g. sign-extending the next
 variable) rather than redundant `move $v0, $zero` instructions. This
 commonly saves 1-2 instructions in the output.
 
-**Applies to:** CheckPointInBox — the `goto` pattern produced a byte-perfect
+**Applies to:** Placed_Contains — the `goto` pattern produced a byte-perfect
 match where multiple `return 0` statements did not.
 
 ### 6i: Register barrier on a *pointer* local forces a pre-store `move`
@@ -895,7 +895,7 @@ This generalises the `fn`-barrier trick (Quirk 5) from function pointers to
 use. Reach for it only when the *single* remaining diff is a spurious/missing
 `move $vN, $sN` ahead of a store — it is load-bearing noise, not logic.
 
-**Applies to:** `InitScrollingLayerEntity` (effects.c) — last diff after the
+**Applies to:** `LayerSprite_ctor` (effects.c) — last diff after the
 slot install was exactly this trailing `move`/`sb` pair.
 
 ### 6j: A packed register arg (two `s16`s in one reg) is a by-value struct
@@ -912,8 +912,8 @@ lh   $t0, 0x38($sp)     # low half   -> .a
 
 ```c
 typedef struct { s16 a; s16 b; } ScrollLayerDims;   /* occupies one reg */
-void InitScrollingLayerEntity(Entity *e, s32 ctx, ScrollLayerDims dims, ...) {
-    InitLayerScrollContext(e, ctx, a3, dims.a, dims.b, flags);  /* spill + lh halves */
+void LayerSprite_ctor(Entity *e, s32 ctx, ScrollLayerDims dims, ...) {
+    ScreenSprite_ctor(e, ctx, a3, dims.a, dims.b, flags);  /* spill + lh halves */
 }
 ```
 
@@ -921,8 +921,8 @@ Modelling it as `s32` + `(s16)x`/`(s16)(x>>16)` produces shift/extract code
 instead of the spill-then-`lh` the target uses. The struct member order maps
 directly to the home-slot offsets (`.a` = low half / lower address).
 
-**Applies to:** `InitScrollingLayerEntity` — `a2` carried two `s16`s consumed
-as separate args to `InitLayerScrollContext`.
+**Applies to:** `LayerSprite_ctor` — `a2` carried two `s16`s consumed
+as separate args to `ScreenSprite_ctor`.
 
 ### 6k: `do {} while (0);` is a basic-block boundary the scheduler obeys
 
@@ -967,7 +967,7 @@ and `-1` colors to `$v0` without further nudging.
 
 ### 6l: Named phi-temp vs per-branch store to the real destination
 
-**Discovered 2026-07-01 matching `CalculateEntityRenderBounds` (entity.c).**
+**Discovered 2026-07-01 matching `Placed_GetDrawnBox` (entity.c).**
 
 When an `if`/`else` computes a value that's used exactly once right after the
 branch (a classic "phi" shape), GCC's cross-jump tail-merging can fold the
@@ -997,19 +997,19 @@ forms. If a diff shows only register-swapped loads immediately before a
 shared post-if store, try dropping the named temp and writing the real
 destination directly in each branch (or vice versa).
 
-**Applies to:** CalculateEntityRenderBounds — `x2`/`y2` named temps produced
+**Applies to:** Placed_GetDrawnBox — `x2`/`y2` named temps produced
 a `$v0`/`$v1` swap on the second load pair in each arm; writing `out[2]`/
 `out[3]` directly in each branch matched byte-for-byte. Likely applies to the
 sibling functions with the same facing/flipY-mirrored-bounds shape
-(`IsEntityOffscreenLeft`/`Right`, `CalculateEntityScreenBounds`).
+(`IsEntityOffscreenLeft`/`Right`, `Placed_UpdateScreenBox`).
 
 #### Pattern: single-slot tail installer
 
 A function whose body is just *one* slot store followed by a tail call
-(`SetEntitySpriteId` etc.) needs **two** boundaries:
+(`Entity_SetSprite` etc.) needs **two** boundaries:
 
 ```c
-void FlyingBirdState_Fly(Entity *e) {
+void FlyingBird_Fly(Entity *e) {
     PadSlot slot;
     s16 m1;
     void (*fn)();
@@ -1019,7 +1019,7 @@ void FlyingBirdState_Fly(Entity *e) {
     m1 = -1;
     slot.s.markerLo = 0; slot.s.markerHi = m1; slot.s.fn = fn;
     *(CallbackSlot *)&e->eventMarker = slot.s;
-    SetEntitySpriteId(e, 0xE4CB8330, 1);
+    Entity_SetSprite(e, 0xE4CB8330, 1);
 }
 ```
 
@@ -1050,24 +1050,24 @@ form (Quirk 5 / 6e):
    merge, cc1 will hoist the `la` outside the branches unless a register
    barrier in each arm holds it in place. `do {} while (0);` between the
    branches and the slot store does not help.
-   *Examples:* `JumpMonkeyState_Jump`, `PokeMonkeyState_Poke`,
-   `EatMonkeyState_Idle/Animated`.
+   *Examples:* `JumpMonkey_Jump`, `PokeMonkey_Poke`,
+   `EatMonkey_Idle/Animated`.
 2. **Pointer-coalesce barriers (6i).** A trailing `move $vN, $sN; sb $zero, ...`
    needs the named-pointer + register-barrier idiom — the BB boundary does
    not block coalescing of the underlying SSA value.
-   *Example:* `InitScrollingLayerEntity` keeps the `o` pointer barrier
+   *Example:* `LayerSprite_ctor` keeps the `o` pointer barrier
    even after the slot armor migrated to `do {} while (0);`.
 3. **Triple register-asm with sprite IDs.** Functions that pin
    `tickFn`/`eventFn`/`spriteId` to specific physical registers via the
    `register T x asm("$N");` + multi-output barrier idiom are encoding a
    call-arg shape, not a scheduling problem.
-   *Example:* `EatMonkeyState_Run`.
+   *Example:* `EatMonkey_Run`.
 
 #### Empirical: only the EMPTY form works (do not wrap the body)
 
 Replacing the empty `do {} while (0);` with a body-wrapping
 `do { ...slot stores... } while (0);` form **regresses** to the original
-bug. Tested 2026-06-23 on `CheckpointFlagState_Checked` (pickups.c) by rewriting:
+bug. Tested 2026-06-23 on `CheckpointFlag_Checked` (pickups.c) by rewriting:
 
 ```c
 do {} while (0);
@@ -1119,9 +1119,9 @@ macro idiom) regresses ~50% of the slot installers. Specifically:
 | Pattern | Result |
 |---------|--------|
 | Multi-slot with pre-store `do {} while (0);` (HoleMonkey_Idle, etc.) | ✓ MATCH |
-| Single-slot tail installer (FlyingBirdState_Fly-style) | ✗ extra `nop` before `addiu sp` |
-| Rand-conditional fn (EatMonkeyState_IdleEat) | ✗ shifts whole prologue |
-| Single-slot inline-store (InitFireBall) | ✗ |
+| Single-slot tail installer (FlyingBird_Fly-style) | ✗ extra `nop` before `addiu sp` |
+| Rand-conditional fn (EatMonkey_Eat) | ✗ shifts whole prologue |
+| Single-slot inline-store (FireBall_ctor) | ✗ |
 
 The extra BB boundary *inside* every SLOT_STORE expansion gives cc1 too many
 basic blocks to schedule against the single-slot/rand patterns — `sched1`
@@ -1166,10 +1166,10 @@ The `do {} while (0);` form replaces ~90% of slot-installer
 pairs with a single semantically-meaningful line.
 
 **Applies to:** entire slot-installer family — see `src/enemies.c`,
-`src/pickups.c`, `src/menu.c`, `src/bosses.c::HazardSelectRandomBehavior`,
-`src/effects.c::{InitScrollingLayerEntity,InitPlayerDeathParticle}`.
+`src/pickups.c`, `src/menu.c`, `src/bosses.c::GlennYntis_AfterIdle`,
+`src/effects.c::{LayerSprite_ctor,Ghost_ctor}`.
 
-### Case study: matching InitScrollingLayerEntity from idiomatic C (2026-06-20)
+### Case study: matching LayerSprite_ctor from idiomatic C (2026-06-20)
 
 A worked example of the "idiomatic first, then armor the artifacts" loop, useful
 as a template for the rest of the entity-FSM tier (playst/bosses/effects/pickups/finn):
@@ -1290,7 +1290,7 @@ It just continues without parsing the size, so the symbol never enters
 `%gp_rel` substitution in `process_lines` (~line 925) sees an unknown
 symbol and emits `lui+sw` instead of `sw $r, %gp_rel(X)($gp)`.
 
-This *initially* looks like why `GameState_LoadHeader` fails to match: the
+This *initially* looks like why `World_LoadHeader` fails to match: the
 target uses `sw $s0, %gp_rel(g_pGameState)($gp)` for one store, GCC
 emits `.extern g_pGameState, 4` + raw `sw $s0, g_pGameState`, and
 maspsx never classifies it as small data.
@@ -1312,7 +1312,7 @@ against a symbol the linker doesn't believe is small-data fails the
 check.
 
 In the ORIGINAL binary:
-- `g_pGameState` uses GP-rel for **exactly ONE** store in `GameState_LoadHeader`
+- `g_pGameState` uses GP-rel for **exactly ONE** store in `World_LoadHeader`
   and `lui+lw` everywhere else
 - `g_pBlbHeapBase` uses `lui+lw` **everywhere** (no GP-rel)
 
@@ -1367,7 +1367,7 @@ cmp0, cmp1))` allocates the result to the SAME pseudo register. After
 register allocation, the destination register is identical.
 
 **Conclusion:** Quirk 6a as originally documented (table showing `$at`
-vs `$v1`) is **WRONG**. The match for CheckPointInBox/CheckBoxOverlap was
+vs `$v1`) is **WRONG**. The match for Placed_Contains/Placed_Overlaps was
 actually due to Quirks 6h (goto) and 6e (load ordering), not the `>`/`>=`
 choice. Keep the trick as a thing to TRY, but the description of the
 mechanism is incorrect.
@@ -1395,7 +1395,7 @@ operand order in the C source to match.
 
 ### Quirk 6h confirmed and explained at insn level
 
-Test case (matching CheckPointInBox shape):
+Test case (matching Placed_Contains shape):
 
 ```c
 int returns_only(Box *b, int px, int py) {

@@ -66,9 +66,9 @@ typedef struct RippleExpandEntity {
     /* 0x00C */ void *eventVtable;
     /* 0x010 */ u8 pad10[0x10];
     /* 0x020 */ void *renderPrim;  /* child render-primitive slot; freed by
-                                      DestroyRippleExpandEffect (via base
+                                      SmokeRing_dtor (via base
                                       renderCallback), driven each frame by
-                                      RippleEffectRenderCallback */
+                                      SmokeRing_Place */
     /* 0x024 */ u16 localX;        /* effect-local world X, projected to screen */
     /* 0x026 */ u16 localY;        /* effect-local world Y, projected to screen */
     /* 0x028 */ u8 pad28[0x378];
@@ -164,7 +164,7 @@ typedef struct LargeEffectStateEntity {
 } LargeEffectStateEntity;
 
 /* VRAM slot entity layout — first 0x10 bytes are the basic-entity header
- * (initialized by InitBasicEntityWithVtable). +0x10 holds the AllocateVRAMSlot
+ * (initialized by Drawable_ctor). +0x10 holds the Screen_TakeTexture
  * return code (1=ok, 0=failed). +0x16/+0x18 are the raw VRAM pixel
  * coordinates of the allocated slot. */
 typedef struct VRAMSlotEntity {

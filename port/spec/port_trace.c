@@ -68,7 +68,7 @@ static unsigned          g_xlat_len = 0;
 
 /* Manual registrations for host objects that STAND IN for a PSX symbol but
  * aren't visible to the generated map (statics in port/spec HAL code, e.g.
- * GameState_LoadHeader's port_blb_read_sectors replacing BLB_ReadSectorsWrapper).
+ * World_LoadHeader's port_blb_read_sectors replacing BLB_ReadSectorsWrapper).
  * Must be called before the first traced frame (boot-time is fine). */
 #define XLAT_EXTRA_MAX 32
 static PortAddrMapEntry g_xlat_extra[XLAT_EXTRA_MAX];

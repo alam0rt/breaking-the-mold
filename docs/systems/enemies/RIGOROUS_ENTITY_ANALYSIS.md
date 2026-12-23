@@ -50,22 +50,22 @@ For each entity type:
 
 | Type | Address | Function Name | Init Function | Purpose |
 |------|---------|---------------|---------------|---------|
-| 5 | 0x8007f7b0 | EntityType005_FlyingEnemy_Init | InitGenericSpriteEntity | Flying enemy variant |
-| 6 | 0x8007f830 | EntityType006_FlyingEnemyAlt_Init | InitGenericSpriteEntity | Flying enemy (alternate sprite) |
+| 5 | 0x8007f7b0 | EntityType005_FlyingEnemy_Init | Platform_ctor_SpawnDef_u32_u8_u8 | Flying enemy variant |
+| 6 | 0x8007f830 | EntityType006_FlyingEnemyAlt_Init | Platform_ctor_SpawnDef_u32_u8_u8 | Flying enemy (alternate sprite) |
 | 7 | 0x80080408 | EntityType007_ItemCollectible_Init | InitRandomColorDecorEntity | Colored decoration/collectible |
-| 9 | 0x800804e8 | EntityType009_CheckpointFlag_Init | InitCheckpointFlag | Platform decoration |
+| 9 | 0x800804e8 | GameState_MakeCheckpointFlag | CheckpointFlag_ctor | Platform decoration |
 | 11 | 0x80080478 | EntityType011_Collectible_Init | InitTransparentDecorEntity | Transparent decoration |
-| 12 | 0x8007f8b0 | EntityType012_Collectible_Init | InitGenericSpriteEntity | Clayball collectible variant |
+| 12 | 0x8007f8b0 | EntityType012_Collectible_Init | Platform_ctor_SpawnDef_u32_u8_u8 | Clayball collectible variant |
 
-**Pattern**: Types 5/6/12 use `InitGenericSpriteEntity` (renamed from InitClayballEntity) with different sprite hash params. Types 7/9/11 use decoration initializers.
+**Pattern**: Types 5/6/12 use `Platform_ctor_SpawnDef_u32_u8_u8` (renamed from InitClayballEntity) with different sprite hash params. Types 7/9/11 use decoration initializers.
 
-**Note**: `InitGenericSpriteEntity` @ 0x800560a8 is a base init function used by 12+ entity types. The sprite hash parameter determines the actual visual/behavior.
+**Note**: `Platform_ctor_SpawnDef_u32_u8_u8` @ 0x800560a8 is a base init function used by 12+ entity types. The sprite hash parameter determines the actual visual/behavior.
 
 ---
 
 ### Types 17-23 - ✅ RESOLVED (2026-01-20 via Ghidra)
 
-All use `InitGenericSpriteEntity` with different sprite/behavior parameters:
+All use `Platform_ctor_SpawnDef_u32_u8_u8` with different sprite/behavior parameters:
 
 | Type | Address | Init Params | Purpose |
 |------|---------|-------------|---------|
@@ -101,7 +101,7 @@ All use `InitGenericSpriteEntity` with different sprite/behavior parameters:
 Search for each callback address and extract sprite IDs used:
 
 ```bash
-# For each callback, find InitEntitySprite or SetEntitySpriteId calls
+# For each callback, find Entity_ctor_u32_s16_s16_s16_u8 or Entity_SetSprite calls
 grep -A 50 "address_pattern" | grep "0x[0-9a-f]{8}"
 ```
 
@@ -111,9 +111,9 @@ grep -A 50 "address_pattern" | grep "0x[0-9a-f]{8}"
 
 For each callback, document which functions it calls:
 - AllocateFromHeap (creates entity)
-- InitEntitySprite (sets visuals)
-- AddEntityToSortedRenderList (renders)
-- AddToUpdateQueue (updates)
+- Entity_ctor_u32_s16_s16_s16_u8 (sets visuals)
+- World_Add (renders)
+- World_AddSolid (updates)
 - SetAnimation, PlaySound, etc.
 
 **This shows behavior type** without guessing purpose

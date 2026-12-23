@@ -8,7 +8,7 @@ tags: [reference, sprite, ids]
 
 **Status**: ✅ Extracted from C Code  
 **Last Updated**: January 15, 2026  
-**Source**: SLES_010.90.c (all InitEntitySprite calls)
+**Source**: SLES_010.90.c (all Entity_ctor_u32_s16_s16_s16_u8 calls)
 
 ---
 
@@ -16,7 +16,7 @@ tags: [reference, sprite, ids]
 
 Sprite IDs are 32-bit hash values hardcoded in game code. Each entity type initializes with specific sprite IDs.
 
-**Function**: `InitEntitySprite(entity, sprite_id, z_order, x, y, flags)`
+**Function**: `Entity_ctor_u32_s16_s16_s16_u8(entity, sprite_id, z_order, x, y, flags)`
 
 **Total Documented**: 30+ unique sprite IDs from C code
 
@@ -63,7 +63,7 @@ Sprite IDs are 32-bit hash values hardcoded in game code. Each entity type initi
 
 ## Boss Sprite IDs
 
-From boss initialization (InitMonkeyMageBoss):
+From boss initialization (MonkeyMage_ctor):
 
 | Sprite ID | Hex | Usage | Count |
 |-----------|-----|-------|-------|
@@ -119,7 +119,7 @@ From boss initialization (InitMonkeyMageBoss):
 
 ## Sprite ID Extraction Status
 
-**From InitEntitySprite Calls**: 30+ unique IDs  
+**From Entity_ctor_u32_s16_s16_s16_u8 Calls**: 30+ unique IDs  
 **From Boss System**: 3 IDs (boss-specific)  
 **From Entity Callbacks**: Need systematic extraction
 
@@ -137,7 +137,7 @@ For complete sprite ID coverage, extract from all 121 entity type callbacks:
 
 **Method**:
 1. Read entity callback function (from entity-types.md table)
-2. Search for InitEntitySprite calls
+2. Search for Entity_ctor_u32_s16_s16_s16_u8 calls
 3. Extract sprite ID (first hex parameter)
 4. Document entity type → sprite ID mapping
 

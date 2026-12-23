@@ -8,11 +8,11 @@
 local GameState_offsets = {
     _size = 0x48,  -- Total struct size
     mode_base_offset = 0x00, -- int, Always 0xFFFF0000, sets entity callback mode
-    mode_callback_ptr = 0x04, -- ptr, GameModeCallback function pointer
+    mode_callback_ptr = 0x04, -- ptr, GameState_Tick function pointer
     layer_list_static = 0x08, -- ptr, Static layer list head (AddLayerToRenderList_Static)
     layer_list_scrolling = 0x0C, -- ptr, Scrolling layer list head (AddLayerToRenderList_Scrolling)
     layer_list_parallax = 0x10, -- ptr, Parallax layer list head (AddLayerToRenderList_Parallax)
-    layer_list_standard = 0x14, -- ptr, Standard layer list head (AddLayerToRenderList_Standard)
+    layer_list_standard = 0x14, -- ptr, Standard layer list head (World_AddLayer_Big)
     layer_render_context_ptr = 0x18, -- ptr, Layer render context pointer
     tick_list_head = 0x1C, -- ptr, Z-sorted entity tick list (iterated by World_PlaceEntities)
     render_list_head = 0x20, -- ptr, Z-sorted entity render list
@@ -23,7 +23,7 @@ local GameState_offsets = {
     pending_removal_entity = 0x34, -- ptr, Entity marked for deferred removal
     removal_mode = 0x38, -- int, Removal mode: 0=all lists, 1=keep render
     previous_spawn_list = 0x3C, -- ptr, Previous spawn list (copied from 0x13C during setup)
-    field_40 = 0x40, -- int, Unknown - cleared to 0 in InitGameState
+    field_40 = 0x40, -- int, Unknown - cleared to 0 in GameState_Start
     camera_x = 0x44, -- short, Camera X position (pixels)
     camera_y = 0x46, -- short, Camera Y position (pixels)
 }

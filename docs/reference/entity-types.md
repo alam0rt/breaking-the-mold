@@ -19,7 +19,7 @@ Entity types are 16-bit IDs stored in Asset 501 (entity placement data). The gam
 - **Variant**: Entity-specific parameter that modifies behavior (see below)
 
 > ⚠️ **CORRECTNESS-CRITICAL: The BLB → internal remapping is LAYER-DEPENDENT.**
-> `RemapEntityTypesForLevel @ 0x8008150c` uses the entity's layer (low byte of +0x14)
+> `GameState_RenumberObjects @ 0x8008150c` uses the entity's layer (low byte of +0x14)
 > to select which remapping table applies. The same BLB type on different layers
 > produces different internal types (e.g. BLB 25 → 0 on Layer 1, 79 on Layer 2).
 > Never index the callback table from BLB type directly.
@@ -69,7 +69,7 @@ The **variant** field at offset +0x0C is a multi-purpose parameter that changes 
 
 1. **Entity Init**: The init function reads `entityDef + 0x0C` (variant)
 2. **Callback Setup**: Variant may select different state machines or callbacks
-3. **Path Following**: Non-zero variant often triggers `GetEntitySpawnData()` for path data
+3. **Path Following**: Non-zero variant often triggers `World_SwitchMap()` for path data
 4. **Sprite Selection**: Variant can index into sprite tables for different visuals
 
 ### Code Example: Message Box Variant
@@ -82,8 +82,8 @@ void InitPathFollowingEntity(Entity* entity, EntityDef* def) {
     
     if (variant != 0) {
         // Set up path movement callback
-        entity->callback[7] = EntityPathMovementUpdate;
-        GetEntitySpawnData(g_GameState, variant, &entity->pathData, &entity->pathLength);
+        entity->callback[7] = Bubble_Follow;
+        World_SwitchMap(g_GameState, variant, &entity->pathData, &entity->pathLength);
         // Calculate position along path...
     }
 }
@@ -112,7 +112,7 @@ Many entities use variant as an **index into path tables**:
 - Path table at `0x8009bc08` (200 entries)
 - Path table at `0x8009bf28` (61 entries)
 
-When variant is non-zero, `GetEntitySpawnData()` looks up path waypoints.
+When variant is non-zero, `World_SwitchMap()` looks up path waypoints.
 
 ---
 
@@ -137,35 +137,35 @@ Extracted from ROM at 0x8009d5f8:
 |------|-------|----------|---------------|----------|
 | 0 | 0xFFFF0000 | 0x8007efd0 | EntityCallback_Type00 | ? |
 | 1 | 0xFFFF0000 | 0x8007f730 | EntityCallback_Type01 | ? |
-| 2 | 0xFFFF0000 | 0x80080328 | EntityType002_GreenBullets_Init | Collectible ✅ |
+| 2 | 0xFFFF0000 | 0x80080328 | GameState_MakeGreenBullet | Collectible ✅ |
 | 3 | 0xFFFF0000 | 0x8007efd0 | EntityCallback_Type03 | ? |
 | 4 | 0xFFFF0000 | 0x8007efd0 | EntityCallback_Type04 | ? |
-| 5 | 0xFFFF0000 | 0x8007f7b0 | EntityType005_MovingPlatformA_Init | Platform ✅ |
-| 6 | 0xFFFF0000 | 0x8007f830 | EntityType006_MovingPlatformB_Init | Platform ✅ |
-| 7 | 0xFFFF0000 | 0x80080408 | EntityType007_Clayball_Init | Collectible ✅ |
-| 8 | 0xFFFF0000 | 0x80081504 | EntityType008_KloggCatchableBall_Init | Boss Projectile ✅ |
-| 9 | 0xFFFF0000 | 0x800804e8 | EntityType009_CheckpointFlag_Init | Checkpoint |
-| 10 | 0xFFFF0000 | 0x8007f244 | EntityType010_EggBeater_Init | Enemy ✅ |
-| 11 | 0xFFFF0000 | 0x80080478 | EntityType011_ExtraLife_Init | Collectible ✅ |
-| 12 | 0xFFFF0000 | 0x8007f8b0 | EntityType012_MovingPlatformC_Init | Platform ✅ |
+| 5 | 0xFFFF0000 | 0x8007f7b0 | GameState_MakePlatformB | Platform ✅ |
+| 6 | 0xFFFF0000 | 0x8007f830 | GameState_MakePlatformC | Platform ✅ |
+| 7 | 0xFFFF0000 | 0x80080408 | GameState_MakeClayPickup | Collectible ✅ |
+| 8 | 0xFFFF0000 | 0x80081504 | GameState_MakeCatchableBall | Boss Projectile ✅ |
+| 9 | 0xFFFF0000 | 0x800804e8 | GameState_MakeCheckpointFlag | Checkpoint |
+| 10 | 0xFFFF0000 | 0x8007f244 | GameState_MakeFlyingMonkey | Enemy ✅ |
+| 11 | 0xFFFF0000 | 0x80080478 | GameState_MakeExtraLife | Collectible ✅ |
+| 12 | 0xFFFF0000 | 0x8007f8b0 | GameState_MakePushingPlatformA | Platform ✅ |
 | 13 | 0x00000000 | 0x00000000 | (unused) | - |
 | 14 | 0x00000000 | 0x00000000 | (unused) | - |
 | 15 | 0x00000000 | 0x00000000 | (unused) | - |
 | 16 | 0x00000000 | 0x00000000 | (unused) | - |
 | 17 | 0xFFFF0000 | 0x8007f930 | EntityCallback_Type17 | ? |
 | 18 | 0xFFFF0000 | 0x8007f9b0 | EntityCallback_Type18 | ? |
-| 19 | 0xFFFF0000 | 0x8007fa30 | EntityType019_ClockPlatformA_Init | Platform ✅ |
-| 20 | 0xFFFF0000 | 0x8007faac | EntityType020_ClockPlatformB_Init | Platform ✅ |
-| 21 | 0xFFFF0000 | 0x8007fb28 | EntityType021_ClockPlatformC_Init | Platform ✅ |
+| 19 | 0xFFFF0000 | 0x8007fa30 | GameState_MakeClockPlatformA | Platform ✅ |
+| 20 | 0xFFFF0000 | 0x8007faac | GameState_MakeClockPlatformB | Platform ✅ |
+| 21 | 0xFFFF0000 | 0x8007fb28 | GameState_MakeClockPlatformC | Platform ✅ |
 | 22 | 0xFFFF0000 | 0x80080398 | EntityCallback_Type22 | ? |
-| 23 | 0xFFFF0000 | 0x80080558 | EntityType023_PhoenixHand_Init | Collectible ✅ |
-| 24 | 0xFFFF0000 | 0x8007f460 | EntityType024_118_JumpMonkey_Init | Enemy |
+| 23 | 0xFFFF0000 | 0x80080558 | GameState_MakePhoenixHand | Collectible ✅ |
+| 24 | 0xFFFF0000 | 0x8007f460 | GameState_MakeJumpMonkey | Enemy |
 | 25 | 0xFFFF0000 | 0x800805c8 | EntityType025_PhartHead_Init | Collectible ✅ |
 | 26 | 0xFFFF0000 | 0x8007f2cc | EntityCallback_Type26 |
 | 27 | 0xFFFF0000 | 0x8007f354 | EntityCallback_Type27 (EnemyB) |
-| 28 | 0xFFFF0000 | 0x80080638 | EntityType028_ShrinkCollectible_Init |
-| 29 | 0xFFFF0000 | 0x800806a8 | EntityType029_GrowCollectible_Init |
-| 30 | 0xFFFF0000 | 0x80080a98 | EntityType030_FireBall_Init |
+| 28 | 0xFFFF0000 | 0x80080638 | GameState_MakeShrink |
+| 29 | 0xFFFF0000 | 0x800806a8 | GameState_MakeGrow |
+| 30 | 0xFFFF0000 | 0x80080a98 | GameState_MakeFireBall |
 | 31 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type31 |
 | 32 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type32 |
 | 33 | 0xFFFF0000 | 0x80080af8 | EntityCallback_Type33 |
@@ -175,15 +175,15 @@ Extracted from ROM at 0x8009d5f8:
 | 37 | 0xFFFF0000 | 0x80080bc8 | EntityCallback_Type37 |
 | 38 | 0xFFFF0000 | 0x80080bc8 | EntityCallback_Type38 |
 | 39 | 0xFFFF0000 | 0x80080c8c | EntityCallback_Type39 |
-| 40 | 0xFFFF0000 | 0x80080cfc | EntityType040_FlyingBird_Init |
-| 41 | 0xFFFF0000 | 0x80080d6c | EntityType041_JumpMonkey2_Init |
+| 40 | 0xFFFF0000 | 0x80080cfc | GameState_MakeFlyingBird |
+| 41 | 0xFFFF0000 | 0x80080d6c | GameState_MakeHoleMonkey |
 | 42 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type42 (Portal) |
 | 43 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type43 |
 | 44 | 0xFFFF0000 | 0x80080ddc | EntityCallback_Type44 |
 | 45 | 0xFFFF0000 | 0x80080f1c | EntityCallback_Type45 (Message) |
-| 46 | 0xFFFF0000 | 0x80080c2c | EntityType046_FireWall_Init |
-| 47 | 0xFFFF0000 | 0x80080e4c | EntityType047_048_HeadShooterMonkey_Init |
-| 48 | 0xFFFF0000 | 0x80080e4c | EntityType047_048_HeadShooterMonkey_Init |
+| 46 | 0xFFFF0000 | 0x80080c2c | GameState_MakeFireWall |
+| 47 | 0xFFFF0000 | 0x80080e4c | GameState_MakeHeadShooter |
+| 48 | 0xFFFF0000 | 0x80080e4c | GameState_MakeHeadShooter |
 | 49 | 0xFFFF0000 | 0x8007fba4 | EntityCallback_Type49 |
 | 50 | 0xFFFF0000 | 0x8007fc20 | EntityCallback_Type50 (Boss) |
 | 51 | 0xFFFF0000 | 0x8007fc9c | EntityCallback_Type51 (BossPart) |
@@ -234,16 +234,16 @@ Extracted from ROM at 0x8009d5f8:
 | 96 | 0xFFFF0000 | 0x8007f638 | EntityCallback_Type96 |
 | 97 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type97 |
 | 98 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type98 |
-| 99 | 0xFFFF0000 | 0x8007f4d0 | EntityType099_PokeMonkey_Init |
+| 99 | 0xFFFF0000 | 0x8007f4d0 | GameState_MakePokeMonkey |
 | 100 | 0xFFFF0000 | 0x8008105c | EntityCallback_Type100 |
 | 101 | 0xFFFF0000 | 0x800810cc | EntityCallback_Type101 |
 | 102 | 0xFFFF0000 | 0x8008113c | EntityCallback_Type102 |
 | 103 | 0xFFFF0000 | 0x800811ac | EntityCallback_Type103 |
 | 104 | 0xFFFF0000 | 0x800812ec | EntityCallback_Type104 |
 | 105 | 0xFFFF0000 | 0x800812ec | EntityCallback_Type105 |
-| 106 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
-| 107 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
-| 108 | 0xFFFF0000 | 0x8007f0d0 | EntityType106_107_108_EatMonkey_Init |
+| 106 | 0xFFFF0000 | 0x8007f0d0 | GameState_MakeEatMonkey |
+| 107 | 0xFFFF0000 | 0x8007f0d0 | GameState_MakeEatMonkey |
+| 108 | 0xFFFF0000 | 0x8007f0d0 | GameState_MakeEatMonkey |
 | 109 | 0xFFFF0000 | 0x8007f540 | EntityCallback_Type109 |
 | 110 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type110 |
 | 111 | 0xFFFF0000 | 0x8008134c | EntityCallback_Type111 |
@@ -253,9 +253,9 @@ Extracted from ROM at 0x8009d5f8:
 | 115 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type115 |
 | 116 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type116 |
 | 117 | 0xFFFF0000 | 0x8007f1c0 | EntityCallback_Type117 |
-| 118 | 0xFFFF0000 | 0x8007f460 | EntityType024_118_JumpMonkey_Init |
+| 118 | 0xFFFF0000 | 0x8007f460 | GameState_MakeJumpMonkey |
 | 119 | 0xFFFF0000 | 0x80080a28 | EntityCallback_Type119 |
-| 120 | 0xFFFF0000 | 0x8007f6c0 | EntityType120_HoverRobot_Init |
+| 120 | 0xFFFF0000 | 0x8007f6c0 | GameState_MakeHoverRobot |
 
 ### Shared Callbacks
 
@@ -277,7 +277,7 @@ Several entity types share the same callback function:
 
 ## Known Entity Types
 
-Entity types observed in extracted BLB data. BLB types are remapped by `RemapEntityTypesForLevel` (0x8008150c) before indexing the callback table.
+Entity types observed in extracted BLB data. BLB types are remapped by `GameState_RenumberObjects` (0x8008150c) before indexing the callback table.
 
 ### Collectibles
 
@@ -356,7 +356,7 @@ Types observed in extracted data but not yet identified:
 
 ## Type Remapping
 
-`RemapEntityTypesForLevel` (0x8008150c) converts BLB entity types to internal types (0-120) before dispatching to the callback table.
+`GameState_RenumberObjects` (0x8008150c) converts BLB entity types to internal types (0-120) before dispatching to the callback table.
 
 The remapping logic depends on level flags and entity variant fields. Further analysis is needed to document the full mapping.
 
@@ -364,9 +364,9 @@ The remapping logic depends on level flags and entity variant fields. Further an
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x8008150c | RemapEntityTypesForLevel | Convert BLB types → internal types |
-| 0x80024dc4 | GameState_LoadObjects | Load 24-byte entity defs |
-| 0x8007df38 | SpawnPlayerAndEntities | Create player/entities from defs |
+| 0x8008150c | GameState_RenumberObjects | Convert BLB types → internal types |
+| 0x80024dc4 | World_LoadObjects | Load 24-byte entity defs |
+| 0x8007df38 | GameState_MakePlayer | Create player/entities from defs |
 | 0x80020e1c | World_PlaceEntities | Per-frame entity updates |
 
 ## Sprite ID Lookup
@@ -401,17 +401,17 @@ The clayball (type 2) collision system demonstrates how entity-to-player collisi
 │                   CLAYBALL TICK (ClayballTickCallback)                  │
 │                                                                         │
 │  1. Check entity+0x110 flag:                                            │
-│     - If set: Call CollisionCheckWrapper(clayball, 2, 0x1000, 1)       │
-│     - If entity+0x111 set: Call CollisionCheckWrapper(clayball, 2, 0x1007, val) │
+│     - If set: Call Entity_HitBox(clayball, 2, 0x1000, 1)       │
+│     - If entity+0x111 set: Call Entity_HitBox(clayball, 2, 0x1007, val) │
 │                                                                         │
-│  2. CollisionCheckWrapper wraps DispatchEventToCollidingEntity:                  │
+│  2. Entity_HitBox wraps World_SendInBox:                  │
 │     - Passes clayball bounding box (entity+0x48/0x4c)                   │
 │     - Type mask = 2 (identifies as clayball)                            │
 │     - Message = 0x1000 or 0x1007                                        │
 │                                                                         │
-│  3. DispatchEventToCollidingEntity (0x800226f8) special case:                     │
+│  3. World_SendInBox (0x800226f8) special case:                     │
 │     - If type_mask == 2: Check player at GameState+0x2c directly       │
-│     - Uses CheckBoxOverlap @ 0x8001b3f0 for bounding box test         │
+│     - Uses Placed_Overlaps @ 0x8001b3f0 for bounding box test         │
 │     - If overlap: Invoke player's state callback                        │
 │                                                                         │
 │  4. After collision check returns:                                      │
@@ -427,12 +427,12 @@ The clayball (type 2) collision system demonstrates how entity-to-player collisi
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800560a8 | InitGenericSpriteEntity | Base init for 12+ entity types (was InitClayballEntity) |
-| 0x80056518 | GenericSpriteEntityTickCallback | Generic sprite entity tick (was ClayballTickCallback) |
-| 0x800561d4 | GenericSpriteEntityInitCallback | Generic sprite entity init (was ClayballInitCallback) |
-| 0x8001b47c | CollisionCheckWrapper | Collision check wrapper |
-| 0x800226f8 | DispatchEventToCollidingEntity | Main collision detection |
-| 0x8001b3f0 | CheckBoxOverlap | Bounding box overlap test |
+| 0x800560a8 | Platform_ctor_SpawnDef_u32_u8_u8 | Base init for 12+ entity types (was InitClayballEntity) |
+| 0x80056518 | Platform_Tick | Generic sprite entity tick (was ClayballTickCallback) |
+| 0x800561d4 | Platform_Setup | Generic sprite entity init (was ClayballInitCallback) |
+| 0x8001b47c | Entity_HitBox | Collision check wrapper |
+| 0x800226f8 | World_SendInBox | Main collision detection |
+| 0x8001b3f0 | Placed_Overlaps | Bounding box overlap test |
 
 ### Collision Messages
 

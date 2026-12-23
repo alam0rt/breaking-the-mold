@@ -2,7 +2,7 @@
  * Handwritten assembly from the original.
  *
  * GetFrameReadyFlag is misnamed: it returns the address of D_800AE3E0, the
- * start of free memory, which InitGraphicsSystem rounds up to 16. The original
+ * start of free memory, which Screen_Init rounds up to 16. The original
  * has no instruction for the delay slot of its jr: the slot is the first
  * instruction of the next function, a load into $v0. A load is not visible
  * until one instruction later, so the caller still reads the address.

@@ -37,9 +37,9 @@ TARGETS = {
     0x40b28011: 'MENU stage4 sprite',
     0x40b48011: 'MENU stage4 sprite',
     # Other text-bearing
-    0x3080820d: 'InitMenuStage1 sprite (token:2)',
-    0x3080840d: 'InitMenuStage1 sprite',
-    0x30808e0d: 'InitMenuStage1 sprite',
+    0x3080820d: 'OptionsMenu_Title sprite (token:2)',
+    0x3080840d: 'OptionsMenu_Title sprite',
+    0x30808e0d: 'OptionsMenu_Title sprite',
 }
 
 # === Candidate name dictionary - tutorial / hint / collectible info text ===

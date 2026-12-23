@@ -60,7 +60,7 @@ From level metadata (offset 0x0D):
 
 ### Password Entry System (Menu Stage 2)
 
-**Function**: `FUN_80077068` @ 0x80077068 (InitMenuStage2)
+**Function**: `FUN_80077068` @ 0x80077068 (OptionsMenu_Password)
 
 **Password Storage**:
 - `DAT_8009cb00`: 12-byte buffer for entered password
@@ -75,12 +75,12 @@ void InitPasswordEntry(Entity* entity, short x, short y) {
     
     // Create cursor sprite (moves between digit positions)
     cursor_pos = *password_length % 12;  // Wrap at 12
-    InitEntitySprite(cursor, 0x3099991b, 2000, 
+    Entity_ctor_u32_s16_s16_s16_u8(cursor, 0x3099991b, 2000, 
                      x_positions[cursor_pos], y_positions[cursor_pos], 0);
     
     // Create 12 digit display sprites
     for (i = 0; i < 12; i++) {
-        InitEntitySprite(digit_sprite, 0xec95689b, 2000,
+        Entity_ctor_u32_s16_s16_s16_u8(digit_sprite, 0xec95689b, 2000,
                          x_positions[i], y_positions[i], 0);
         
         if (i < *password_length) {
@@ -93,7 +93,7 @@ void InitPasswordEntry(Entity* entity, short x, short y) {
     }
     
     // Back button
-    InitEntitySprite(back_button, 0x10094096, 1000, 0x20, 0x85, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(back_button, 0x10094096, 1000, 0x20, 0x85, 0);
 }
 ```
 
@@ -106,11 +106,11 @@ void InitPasswordEntry(Entity* entity, short x, short y) {
 - `0x3099991b`: Cursor sprite (highlights current position)
 - `0x10094096`: Back button
 
-**Built by InitGameState** @ 0x8007cd34:
+**Built by GameState_Start** @ 0x8007cd34:
 ```c
 for (level_idx = 0; level_idx < 26; level_idx++) {
-    if (GetLevelFlagByIndex(ctx, level_idx) != 0 && 
-        GetLevelAssetIndex(ctx, level_idx) != 0) {
+    if (LevelData_LevelHasPassword(ctx, level_idx) != 0 && 
+        LevelData_LevelNumber(ctx, level_idx) != 0) {
         password_level_list[count++] = level_asset_index;
     }
 }
@@ -268,12 +268,12 @@ From `g_pPlayerState` (0x8009DC20):
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitMenuStage2` (FUN_80077068) | 0x80077068 | Password entry screen init |
+| `OptionsMenu_Password` (FUN_80077068) | 0x80077068 | Password entry screen init |
 | `InitPasswordEntry` (FUN_80075ff4) | 0x80075ff4 | Create 12 digit sprites + cursor |
-| `InitGameState` | 0x8007cd34 | Builds password level list |
-| `GetLevelFlagByIndex` | 0x8007aa28 | Checks if level is password-selectable |
-| `CheckCheatCodeInput` | 0x800820b4 | Cheat validation (similar pattern) |
-| `SetupAndStartLevel` | 0x8007d8a0 | Starts level after validation |
+| `GameState_Start` | 0x8007cd34 | Builds password level list |
+| `LevelData_LevelHasPassword` | 0x8007aa28 | Checks if level is password-selectable |
+| `GameState_CheckCodes` | 0x800820b4 | Cheat validation (similar pattern) |
+| `GameState_StartLevel` | 0x8007d8a0 | Starts level after validation |
 
 ## Data Locations
 

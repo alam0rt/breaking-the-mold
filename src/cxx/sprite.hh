@@ -19,13 +19,13 @@ struct SpriteRef {
     Point size; u16 count; u8 blend, found; /* 0C .. 13 */
     SpriteRef();
     SpriteRef(u32 id);
-    s32 Load(u32 id) asm("InitSpriteContext");
-    void Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("RenderSprite");
+    s32 Load(u32 id);
+    void Draw(u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
     Point Size() { return size; }
     u8 Blend() { return blend; }
-    void Clear() asm("ClearSpriteContext");
-    void StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY) asm("GetFrameMetadata");
-    u8 Unpack(Unpacker *u, u16 rows) asm("DecodeRLESpriteChecked");
+    void Clear();
+    void StartUnpacking(Unpacker *u, u16 frame, u8 *to, s32 stride, u8 flipX, u8 flipY);
+    u8 Unpack(Unpacker *u, u16 rows);
 };
 
 #endif

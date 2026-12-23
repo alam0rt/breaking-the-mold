@@ -13,8 +13,8 @@
  * BLB entity vtable as touched by the tick loop / removal code. Padding runs
  * cover offsets not yet traced. Used exclusively by src/blb.c.
  *
- * NOTE: the "BLB entity" passed to DestroyEntity / RemoveFromUpdateQueue /
- * World_PlaceEntities / World_FreePalettes / RenderEntities is actually the
+ * NOTE: the "BLB entity" passed to World_dtor / World_FreeTiles /
+ * World_PlaceEntities / World_FreePalettes / World_Render is actually the
  * central GameState scene object (see Game/game_state.h) -- every field those
  * functions touch (postRenderCallbackContext @0x18, previous_spawn_list @0x3C,
  * tick_list_head @0x1C, tile_render_state_count/ptr @0x104/0x108,

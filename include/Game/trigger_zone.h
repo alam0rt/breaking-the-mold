@@ -9,14 +9,14 @@
  * Spatial AABB triggers defined in level data (BLB asset, via
  * LevelDataContext+0x3C). The zone array pointer is stored at
  * GameState+0x74 (trigger_zone_data_ptr) and the count at GameState+0x78
- * (trigger_zone_count) by InitLayersAndTileState @ 0x80024778.
+ * (trigger_zone_count) by World_MakeLayers @ 0x80024778.
  *
- * Core test: CheckTriggerZoneCollision @ 0x800245BC iterates the array and
+ * Core test: World_FindZone @ 0x800245BC iterates the array and
  * returns the first zone whose rectangle contains the query point
  * (left <= x < right, top <= y < bottom), copying attr_data/extra_data to
- * the caller. 10 call sites: EntityCheckTriggerZone @ 0x80056478,
- * FinnCheckTriggerZones @ 0x80070128, HandleGenericTriggerZone @ 0x8007EE6C,
- * PlatformEntityCheckTriggerZones @ 0x800722EC, Enemy_TakeZoneColour
+ * the caller. 10 call sites: Platform_TakeZoneColour @ 0x80056478,
+ * Glide_CheckZones @ 0x80070128, GameState_ZoneTint @ 0x8007EE6C,
+ * Soar_CheckZones @ 0x800722EC, Enemy_TakeZoneColour
  * @ 0x8003A9B4, etc. Used for doors, switches, warps, and hazards.
  * ============================================================================= */
 typedef struct {

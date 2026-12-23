@@ -58,20 +58,20 @@ EntityCallbackSlot (8 bytes):
 | Phase | Function | Address | Purpose |
 |-------|----------|---------|---------|
 | **Allocate** | `AllocateFromHeap` | 0x800143f0 | Get memory from BLB buffer |
-| **Init Base** | `InitEntityStruct` | 0x8001a0c8 | Zero 128-byte base structure |
-| **Init Full** | `InitFullEntityWithAnimation` | 0x8001c6c8 | Base + sprite context + animation |
-| **Init Sprite** | `InitEntitySprite` | 0x8001c720 | Load sprite data, set z-order |
-| **Register** | `AddEntityToSortedRenderList` | 0x800213a8 | Add to render list |
-| **Register** | `AddToUpdateQueue` | - | Add to collision/update queue |
-| **Destroy** | `DestroyEntity` | 0x80020974 | Full cleanup + optional free |
-| **Destroy Base** | `DestroyEntityAndFreeMemory` | 0x8001ca60 | Free child entities + memory |
+| **Init Base** | `Placed_ctor` | 0x8001a0c8 | Zero 128-byte base structure |
+| **Init Full** | `Entity_ctor_s16` | 0x8001c6c8 | Base + sprite context + animation |
+| **Init Sprite** | `Entity_ctor_u32_s16_s16_s16_u8` | 0x8001c720 | Load sprite data, set z-order |
+| **Register** | `World_Add` | 0x800213a8 | Add to render list |
+| **Register** | `World_AddSolid` | - | Add to collision/update queue |
+| **Destroy** | `World_dtor` | 0x80020974 | Full cleanup + optional free |
+| **Destroy Base** | `Entity_dtor` | 0x8001ca60 | Free child entities + memory |
 
 ### Vtable Progression Pattern
 
 Entities use **vtable progression** during destruction (an inlined C++ destructor chain):
 
 ```c
-void DestroyEntityAndFreeMemory(Entity* entity, uint flags) {
+void Entity_dtor(Entity* entity, uint flags) {
     // Vtable progresses through hierarchy during cleanup
     entity->vtable = 0x8001044c;  // Stage 1
     FreeChildResources(entity);
@@ -97,7 +97,7 @@ void DestroyEntityAndFreeMemory(Entity* entity, uint flags) {
 | 0x80011288 | Boss (JoeHeadJoe) | Final boss |
 | 0x800112a8 | Boss (ShrineyGuard) | Shriney boss |
 | 0x80011308 | Boss (MonkeyMage) | Wizz boss |
-| 0x80011328 | Monkey Mage lightning overlay | `InitMonkeyMageBoss` |
+| 0x80011328 | Monkey Mage lightning overlay | `MonkeyMage_ctor` |
 
 ---
 
@@ -106,7 +106,7 @@ void DestroyEntityAndFreeMemory(Entity* entity, uint flags) {
 ### 1. Base Entity (Simple Objects)
 
 **Size**: 16 bytes (BasicEntity) or 128 bytes (Entity)  
-**Init Function**: `InitBasicEntityWithVtable` @ 0x8001543c
+**Init Function**: `Drawable_ctor` @ 0x8001543c
 
 ```c
 void InitBasicEntity(Entity* entity, u16 size) {
@@ -132,14 +132,14 @@ void InitBasicEntity(Entity* entity, u16 size) {
 ### 2. Standard Entity (Animated Objects)
 
 **Size**: 128 bytes base + type-specific extensions  
-**Init Chain**: `InitEntityStruct` → `InitFullEntityWithAnimation` → `InitEntitySprite`
+**Init Chain**: `Placed_ctor` → `Entity_ctor_s16` → `Entity_ctor_u32_s16_s16_s16_u8`
 
 ```c
 void InitStandardEntity(Entity* entity, u32 spriteId, s16 z, s16 x, s16 y) {
-    InitEntityStruct(entity, ALLOC_SIZE);
+    Placed_ctor(entity, ALLOC_SIZE);
     entity->vtable = 0x8001044c;
-    ClearSpriteContextWrapper(entity + 0x78);  // Sprite context
-    InitEntityAnimationState(entity);           // Animation state
+    SpriteRef_ctor_Default(entity + 0x78);  // Sprite context
+    Entity_ResetAnimation(entity);           // Animation state
     SetEntitySprite(entity, spriteId, z, x, y);
 }
 ```
@@ -161,7 +161,7 @@ void InitStandardEntity(Entity* entity, u32 spriteId, s16 z, s16 x, s16 y) {
 ### 3. Collectible Entity (Pickups)
 
 **Size**: ~0x130 bytes  
-**Init Chain**: `InitEntityWithSprite` → `Enemy_Setup`
+**Init Chain**: `Entity_ctor_u32s_s16_s16_s16` → `Enemy_Setup`
 
 ```c
 void Enemy_Setup(Entity* entity, EntityDef* def, s16 z) {
@@ -170,7 +170,7 @@ void Enemy_Setup(Entity* entity, EntityDef* def, s16 z) {
     entity->tickCallback = Enemy_Tick;
     entity->eventCallback = Enemy_OnEvent;
     entity->collisionMask = 4;  // Player collision
-    SetupEntityScaleCallbacks(entity);
+    Entity_UseWorldScale(entity);
     Enemy_TakeZoneColour(entity, def, z);
 }
 ```
@@ -199,15 +199,15 @@ Event: Enemy_OnEvent @ (handles walk messages)
 ```c
 Entity* InitGroundPatrolEnemy(Entity* entity, EntityDef* def) {
     // 1. Init main entity with sprite
-    InitEntitySprite(entity, 0x8c510186, 0x3de, def->x, def->y, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(entity, 0x8c510186, 0x3de, def->x, def->y, 0);
     entity->vtable = 0x80010770;
     
     // 2. Setup path/decor system
-    InitPathFollowingDecorEntity(entity, def, 0);
+    Pickup_Setup(entity, def, 0);
     
     // 3. Set tick callback
     entity->tickMarker = 0xFFFF0000;
-    entity->tickCallback = CollectiblePhartHeadTickCallback;  // Misnamed
+    entity->tickCallback = PhartHead_Tick;  // Misnamed
     
     // 4. Configure semi-transparency for sprite
     poly = entity->spriteContext;
@@ -215,14 +215,14 @@ Entity* InitGroundPatrolEnemy(Entity* entity, EntityDef* def) {
     
     // 5. CREATE CHILD ENTITY (shadow/effect)
     Entity* child = AllocateFromHeap(0x120);
-    InitEntitySprite(child, 0xa9240484, 0x3de, def->x, def->y, 0);
-    InitPathFollowingDecorEntity(child, def, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(child, 0xa9240484, 0x3de, def->x, def->y, 0);
+    Pickup_Setup(child, def, 0);
     entity->childEntity = child;  // Store at +0x120
     child->worldX = entity->worldX - 8;
     child->worldY = entity->worldY - 16;
-    child->tickCallback = EntityUpdateCallback;
+    child->tickCallback = Entity_Update;
     
-    AddEntityToSortedRenderList(g_pGameState, child);
+    World_Add(g_pGameState, child);
     return entity;
 }
 ```
@@ -235,8 +235,8 @@ Entity* InitGroundPatrolEnemy(Entity* entity, EntityDef* def) {
 
 **Callback Pattern**:
 ```
-Tick:   CollectiblePhartHeadTickCallback @ 0x8002ec3c (patrol behavior)
-Child:  EntityUpdateCallback @ 0x8001cb88 (basic animation)
+Tick:   PhartHead_Tick @ 0x8002ec3c (patrol behavior)
+Child:  Entity_Update @ 0x8001cb88 (basic animation)
 Vtable: 0x80010870 (path-following) → 0x80010770 (ground enemy)
 ```
 
@@ -245,13 +245,13 @@ Vtable: 0x80010870 (path-following) → 0x80010770 (ground enemy)
 ### 5. Path-Following Enemy
 
 **Size**: ~0x130 bytes  
-**Init Function**: `InitPathFollowingEnemy` @ 0x8003c5b8
+**Init Function**: `PathEnemy_ctor` @ 0x8003c5b8
 
 ```c
-Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
+Entity* PathEnemy_ctor(Entity* entity, EntityDef* def, u32* spriteTable,
                                 u8 param4, u8 param5, u8 param6) {
     // 1. Init with sprite from table
-    InitEntityWithSprite(entity, spriteTable, 0x3ca, def->x, def->y - 1);
+    Entity_ctor_u32s_s16_s16_s16(entity, spriteTable, 0x3ca, def->x, def->y - 1);
     entity->vtable = 0x80010da4;
     
     // 2. Setup collectible base (shared logic)
@@ -260,11 +260,11 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
     // 3. Sound by variant type
     short variant = *(entity->entityDef + 0x12);
     switch(variant) {
-        case 10:  PlayEntityPositionSound(entity, 0x7c108242); break;
-        case 0x1a: PlayEntityPositionSound(entity, 0x7c108244); break;
-        case 0x1b: PlayEntityPositionSound(entity, 0x68009240); break;
-        case 0x54: PlayEntityPositionSound(entity, 0x42c11270); break;
-        case 0x60: PlayEntityPositionSound(entity, 0xc2820c70); break;
+        case 10:  Placed_Play(entity, 0x7c108242); break;
+        case 0x1a: Placed_Play(entity, 0x7c108244); break;
+        case 0x1b: Placed_Play(entity, 0x68009240); break;
+        case 0x54: Placed_Play(entity, 0x42c11270); break;
+        case 0x60: Placed_Play(entity, 0xc2820c70); break;
     }
     
     // 4. PATH DATA SETUP
@@ -273,8 +273,8 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
     
     u16 pathId = *(entity->entityDef + 0xc);  // Variant field
     if (pathId != 0) {
-        entity->eventCallback = EntityFollowPathWithWrapping;
-        GetEntitySpawnData(g_pGameState, pathId, &entity->pathData, &entity->pathCount);
+        entity->eventCallback = PathEnemy_Follow;
+        World_SwitchMap(g_pGameState, pathId, &entity->pathData, &entity->pathCount);
         // Initialize position along path...
     }
     return entity;
@@ -282,7 +282,7 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
 ```
 
 **Unique Components**:
-- ✅ Path data system (GetEntitySpawnData lookup)
+- ✅ Path data system (World_SwitchMap lookup)
 - ✅ Position sound (variant-dependent)
 - ✅ Sprite table reference (multiple sprites)
 - ✅ Path wrapping at endpoints
@@ -290,7 +290,7 @@ Entity* InitPathFollowingEnemy(Entity* entity, EntityDef* def, u32* spriteTable,
 **Callback Pattern**:
 ```
 Tick:  PathEnemy_Tick @ 0x8003c950 (with panning)
-Event: EntityFollowPathWithWrapping @ 0x80055c70
+Event: PathEnemy_Follow @ 0x80055c70
 ```
 
 ---
@@ -308,7 +308,7 @@ Bosses are the most complex entities, featuring:
 ```c
 void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
     // 1. Base initialization via collectible (handles position)
-    Enemy_Init(boss, def, spriteTable);
+    Enemy_ctor_SpawnDef_u32s(boss, def, spriteTable);
     
     // 2. Set boss-specific vtable
     boss->vtable = BOSS_VTABLE;  // e.g., 0x80011308
@@ -318,16 +318,16 @@ void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
     
     // 4. Create HP bar HUD entity
     Entity* hpBar = AllocateFromHeap(0x104);
-    InitEntitySprite(hpBar, HP_BAR_SPRITE, 10000, 0xa2, 0xf4, 0);
-    hpBar->tickCallback = BossHPBarTickCallback;
+    Entity_ctor_u32_s16_s16_s16_u8(hpBar, HP_BAR_SPRITE, 10000, 0xa2, 0xf4, 0);
+    hpBar->tickCallback = BossBar_Tick;
     hpBar->hpValue = g_pPlayerState[0x1d];
-    AddEntityToSortedRenderList(g_pGameState, hpBar);
+    World_Add(g_pGameState, hpBar);
     
     // 5. Set event handler for damage
-    boss->eventCallback = ShrineyGuardBossEventHandler;
+    boss->eventCallback = ShrineyGuard_OnEvent;
     
     // 6. Set initial state
-    EntitySetState(boss, INITIAL_STATE_MARKER, InitialStateCallback);
+    Entity_SetState(boss, INITIAL_STATE_MARKER, InitialStateCallback);
 }
 ```
 
@@ -335,25 +335,25 @@ void InitBoss_Common(Entity* boss, EntityDef* def, u32* spriteTable) {
 
 | Boss | Level | HP | Init Function | Vtable | Notes |
 |------|-------|----|--------------|---------| ------|
-| **Klogg** | Multiple | 5 | `InitKloggBoss` @ 0x8004d88c | - | Vtable 0x80011328 and table 0x8009BACC belong to the Monkey Mage lightning overlay |
-| **MonkeyMage** | WIZZ (21) | 5 | `InitMonkeyMageBoss` @ 0x80047fb8 | 0x80011308 | 6 rotating platforms + force field |
-| **GlennYntis** | - | - | `InitGlennYntisBoss` @ 0x80049a54 | - | - |
-| **ShrineyGuard** | SHRI (9) | 3 | `InitShrineyGuardBoss` @ 0x8004af64 | 0x800112a8 | Lower HP, ground-based |
-| **JoeHeadJoe** | HEAD (15) | 5 | `InitJoeHeadJoeBoss` @ 0x8004c0e0 | 0x80011288 | Brick-breaker mechanics |
+| **Klogg** | Multiple | 5 | `Klogg_ctor` @ 0x8004d88c | - | Vtable 0x80011328 and table 0x8009BACC belong to the Monkey Mage lightning overlay |
+| **MonkeyMage** | WIZZ (21) | 5 | `MonkeyMage_ctor` @ 0x80047fb8 | 0x80011308 | 6 rotating platforms + force field |
+| **GlennYntis** | - | - | `GlennYntis_ctor` @ 0x80049a54 | - | - |
+| **ShrineyGuard** | SHRI (9) | 3 | `ShrineyGuard_ctor` @ 0x8004af64 | 0x800112a8 | Lower HP, ground-based |
+| **JoeHeadJoe** | HEAD (15) | 5 | `JoeHeadJoe_ctor` @ 0x8004c0e0 | 0x80011288 | Brick-breaker mechanics |
 
 #### Boss Event Handler
 
 ```c
-int ShrineyGuardBossEventHandler(Entity* boss, u16 event, int param3, int param4) {
+int ShrineyGuard_OnEvent(Entity* boss, u16 event, int param3, int param4) {
     switch(event) {
         case 0x1001:  // Ball hit (upper)
         case 0x1002:  // Ball hit (lower)
             if (boss->vulnerableFlag) {
                 g_pPlayerState[0x1d]--;  // Decrement HP
                 if (g_pPlayerState[0x1d] == 0) {
-                    EntitySetState(boss, DEATH_STATE);
+                    Entity_SetState(boss, DEATH_STATE);
                 } else {
-                    EntitySetState(boss, ATTACK_LOOP_STATE);
+                    Entity_SetState(boss, ATTACK_LOOP_STATE);
                 }
             }
             break;
@@ -375,7 +375,7 @@ int ShrineyGuardBossEventHandler(Entity* boss, u16 event, int param3, int param4
 MonkeyMage Boss Entity (0x200+ bytes)
 ├── Main boss body (sprite from g_MonkeyMageBossSprites)
 ├── HP Bar entity (sprite 0x181c3854)
-├── 6x Rotating Platform entities (InitCircularPlatformEntity)
+├── 6x Rotating Platform entities (RingPlatform_ctor)
 │   └── Positions from table at 0x8009b860
 ├── Force Field entity (vtable 0x80011328)
 │   └── Color = vulnerability state (red=invuln, blue=vuln)
@@ -394,7 +394,7 @@ Entity destructors follow a consistent pattern with vtable progression:
 ```c
 void EntityDestructor_TypeN(Entity* entity, uint flags) {
     entity->vtable = 0x800105cc;  // Mark destruction in progress
-    DestroyEntityAndFreeMemory(entity, 0);
+    Entity_dtor(entity, 0);
     if (flags & 1) {
         FreeFromHeap(blbHeaderBufferBase, entity, 0, 0);
     }
@@ -404,17 +404,17 @@ void EntityDestructor_TypeN(Entity* entity, uint flags) {
 #### Destructor with Child Cleanup
 
 ```c
-void EntityDestructor_DestroyAllChildEntities(Entity* entity, uint flags) {
+void Hud_dtor(Entity* entity, uint flags) {
     entity->vtable = 0x800104cc;
-    RemoveEntityFromUpdateQueue(entity);
+    World_RemoveSolid(entity);
     World_FreePalettes(entity);
-    ClearEntityDefList(entity);
-    FreeEntityLists(entity);
+    World_ClearDefs(entity);
+    World_FreeLists(entity);
     
     if (entity->spriteContext != NULL) {
         __builtin_delete(entity->spriteContext);
     }
-    ConditionalDelete(entity + 0x84, 2);
+    LevelData_dtor(entity + 0x84, 2);
     
     entity->vtable = 0x800104ec;
     if (flags & 1) {
@@ -426,11 +426,11 @@ void EntityDestructor_DestroyAllChildEntities(Entity* entity, uint flags) {
 #### Destructor with SPU Cleanup (Sound Entities)
 
 ```c
-void SoundEmitterDestroyCallback(Entity* entity, uint flags) {
+void SoundSpot_dtor(Entity* entity, uint flags) {
     if (entity->spuVoiceIndex >= 0) {
         SpuSetKey(0, 1 << entity->spuVoiceIndex);  // Stop voice
     }
-    EntityDestructor_Simple(entity, flags);
+    EntityBase_dtor_Entity(entity, flags);
 }
 ```
 
@@ -487,32 +487,32 @@ Enemies use a state machine pattern driven by the tick callback and event handle
 | Patrol | `HoleMonkey_Idle` | 0x8003dd20 | Walk in direction, check edges |
 | Falling | `HoleMonkey_Jump` | 0x8003de08 | Apply gravity, check ground |
 | Death | `HoleMonkey_Land` | 0x8003defc | Spawn particles, destroy |
-| Idle Timer | `KloggState_Idle` | 0x8004e9f4 | Wait for timer, then activate |
-| Sprite | `KloggState_Hit` | 0x8004eac8 | Animation-only state |
-| Defeat | `KloggDefeatState` | 0x8004eb94 | Post-death cleanup |
+| Idle Timer | `Klogg_Idle` | 0x8004e9f4 | Wait for timer, then activate |
+| Sprite | `Klogg_Hit` | 0x8004eac8 | Animation-only state |
+| Defeat | `Klogg_Dying` | 0x8004eb94 | Post-death cleanup |
 
 ### Enemy Tick Patterns
 
 ```c
-// MonkeyMageTickCallback @ 0x8004839c
-void MonkeyMageTickCallback(Entity* enemy) {
-    TickEntityAnimation(enemy);
+// MonkeyMage_Tick @ 0x8004839c
+void MonkeyMage_Tick(Entity* enemy) {
+    Entity_StepAnimation(enemy);
     
     // Check player collision
-    if (CheckEntityBoxCollision(enemy, PLAYER_MASK)) {
+    if (Entity_Touches(enemy, PLAYER_MASK)) {
         // Player hit enemy - send damage event
         SendEventToEntity(enemy, 0x1001, 0, g_PlayerEntity);
     }
     
     // Check offscreen
-    if (IsEntityOffScreen(enemy)) {
-        DestroyEntity(enemy);
+    if (Placed_IsOffScreen(enemy)) {
+        World_dtor(enemy);
     }
 }
 
-// EnemyUpdateWithCollisionAndDeath @ 0x8004b2ec
-void EnemyUpdateWithCollisionAndDeath(Entity* enemy) {
-    MonkeyMageTickCallback(enemy);
+// ShrineyGuard_Tick @ 0x8004b2ec
+void ShrineyGuard_Tick(Entity* enemy) {
+    MonkeyMage_Tick(enemy);
     
     if (enemy->hp <= 0) {
         HoleMonkey_FallTick(enemy);
@@ -523,8 +523,8 @@ void EnemyUpdateWithCollisionAndDeath(Entity* enemy) {
 ### Path-Following Enemy Movement
 
 ```c
-// EntityFollowPathWithWrapping @ 0x80055c70
-void EntityFollowPathWithWrapping(Entity* enemy) {
+// PathEnemy_Follow @ 0x80055c70
+void PathEnemy_Follow(Entity* enemy) {
     short* pathData = enemy->pathData;
     short pathLen = enemy->pathCount;
     short pathIndex = enemy->pathIndex;
@@ -600,9 +600,9 @@ Bosses use complex state machines with attack patterns, invulnerability windows,
 | Marker | Callback | State |
 |--------|----------|-------|
 | 0xFFFF0000 | 0x800479d0 | Intro/Idle |
-| 0xFFFF0000 | BossRandomAttackChoice | Attack Selection |
-| 0xFFFF0000 | ShrineyGuardStartLoopingAttackState | Loop Attack |
-| 0xFFFF0000 | ShrineyGuardDeathState | Death |
+| 0xFFFF0000 | ShrineyGuard_Choose | Attack Selection |
+| 0xFFFF0000 | ShrineyGuard_Hurt | Loop Attack |
+| 0xFFFF0000 | ShrineyGuard_Dying | Death |
 
 **JoeHeadJoe Boss** (Brick-Breaker Style):
 - Attack pattern table at 0x8009bb28
@@ -615,10 +615,10 @@ Boss HP is stored in `g_pPlayerState[0x1D]` (NOT the boss entity):
 
 ```c
 // HP initialization varies by boss
-InitKloggBoss:        g_pPlayerState[0x1d] = 5;  // 5 hits
-InitShrineyGuardBoss: g_pPlayerState[0x1d] = 3;  // 3 hits
-InitMonkeyMageBoss:   g_pPlayerState[0x1d] = 5;  // 5 hits
-InitJoeHeadJoeBoss:   g_pPlayerState[0x1d] = 5;  // 5 hits
+Klogg_ctor:        g_pPlayerState[0x1d] = 5;  // 5 hits
+ShrineyGuard_ctor: g_pPlayerState[0x1d] = 3;  // 3 hits
+MonkeyMage_ctor:   g_pPlayerState[0x1d] = 5;  // 5 hits
+JoeHeadJoe_ctor:   g_pPlayerState[0x1d] = 5;  // 5 hits
 ```
 
 ### Boss Vulnerability System
@@ -626,7 +626,7 @@ InitJoeHeadJoeBoss:   g_pPlayerState[0x1d] = 5;  // 5 hits
 Bosses track vulnerability at entity offset +0x115:
 
 ```c
-// In ShrineyGuardBossEventHandler
+// In ShrineyGuard_OnEvent
 case 0x1001:  // Hit event
 case 0x1002:
     if (boss->vulnerableFlag) {  // +0x115 != 0
@@ -663,7 +663,7 @@ Vulnerability windows are controlled by:
 **Verified in Ghidra 2026-01-19** - Three-tier entity system:
 
 ### BasicEntity (16 bytes)
-**Init**: `InitBasicEntityWithVtable` @ 0x8001543c  
+**Init**: `Drawable_ctor` @ 0x8001543c  
 **Usage**: Simple UI helpers, overlays
 
 | Offset | Type | Name | Description |
@@ -678,7 +678,7 @@ Vulnerability windows are controlled by:
 | 0x0C | ptr | vtable | Callback vtable (0x8001039c) |
 
 ### MenuEntityBase (28 bytes)
-**Init**: `InitMenuEntityWithVtable` @ 0x80019748  
+**Init**: `EntityBase_ctor` @ 0x80019748  
 **Usage**: Menu/UI elements, HUD components
 
 | Offset | Type | Name | Description |
@@ -694,7 +694,7 @@ Vulnerability windows are controlled by:
 | 0x18 | ptr | vtable | Callback vtable (0x800104ac) |
 
 ### Entity (128 bytes)
-**Init**: `InitEntityStruct` @ 0x8001a0c8  
+**Init**: `Placed_ctor` @ 0x8001a0c8  
 **Usage**: Gameplay entities, enemies, items, player
 
 | Offset | Type | Name | Description |
@@ -726,7 +726,7 @@ Vulnerability windows are controlled by:
 | 0x76 | u8 | textureDirty | Needs VRAM upload |
 | 0x77 | u8 | boundsValid | Screen bounds calculated |
 | 0x78 | ptr | pFrameTable | Frame-metadata table base (0x24 bytes/frame). **Not a move callback** (corrected) — the world-coord transform FSM pairs are at `+0x24/+0x28` (X) and `+0x2C/+0x30` (Y); see `include/Game/entity.h` and [fsm-callback-patterns.md](fsm-callback-patterns.md). |
-| 0x7C | ptr | pPaletteData | Palette/CLUT data uploaded by `UploadEntityTextureIfDirty`. |
+| 0x7C | ptr | pPaletteData | Palette/CLUT data uploaded by `Entity_Flush`. |
 
 ### Extended Entities
 
@@ -744,16 +744,16 @@ Entities are managed through a frame-based game loop executed in `main` @ 0x8008
 a
 ### Mode System Architecture
 
-**Important**: There is **only ONE mode callback** (`GameModeCallback @ 0x8007e654`), not multiple mode-specific callbacks. The "mode" concept refers to three different systems:
+**Important**: There is **only ONE mode callback** (`GameState_Tick @ 0x8007e654`), not multiple mode-specific callbacks. The "mode" concept refers to three different systems:
 
-1. **BLB Content Mode** (header+0xF36): Determines which data structures load via `GetCurrentModeReservedData @ 0x8007ae9c`
+1. **BLB Content Mode** (header+0xF36): Determines which data structures load via `LevelData_StepId @ 0x8007ae9c`
    - Mode 1: Movie entries (28 bytes @ header+0xB64)
    - Mode 2: Credits entries (12 bytes @ header+0xF1C)
    - Mode 3: Level entries (112 bytes @ header+0x56)
    - Mode 4/5: Demo entries (16 bytes @ header+0xCD3)
    - Mode 0, 6: No reserved data
 
-2. **Level Loading Mode** (param_2): Controls level execution behavior passed to `SetupAndStartLevel`
+2. **Level Loading Mode** (param_2): Controls level execution behavior passed to `GameState_StartLevel`
    - param_2=1: Normal gameplay (live controller input)
    - param_2=5: Demo Mode 1 (input replay from buffer)
    - param_2=6: Demo Mode 2 (alternate demo replay)
@@ -772,17 +772,17 @@ a
 ```
 1. TickCDStreamBuffer()          - Stream CD data (every 4 frames)
 2. PadRead(1)                    - Read controller input
-3. UpdateInputState()            - Process P1/P2 input
+3. Pad_Update()            - Process P1/P2 input
 4. Mode Callback                 - Level-specific logic
-   └─> GameModeCallback @ 0x8007e654
+   └─> GameState_Tick @ 0x8007e654
        ├─ Pause/menu handling
        ├─ Level loading/respawn
        ├─ Checkpoint save/restore
        ├─ FUN_80081d0c()              - Spawn entities (alternate system)
-       ├─ SpawnOnScreenEntities()     - Spawn from Asset 501
+       ├─ World_MakeNearObjects()     - Spawn from Asset 501
        └─ World_PlaceEntities()            - Update entity callbacks
 5. WaitForVBlankIfNeeded()       - VSync if needed
-6. RenderEntities()              - Draw all entities
+6. World_Render()              - Draw all entities
 7. DrawSync(0)                   - Wait for GPU
 8. Layer Render Callback         - Draw tile layers
 9. DrawSync(0)                   - Wait for GPU
@@ -796,7 +796,7 @@ a
 The mode callback coordinates level state, spawning, and entity processing:
 
 ```c
-void GameModeCallback(GameState* state) {
+void GameState_Tick(GameState* state) {
     // Pause counter handling
     if (state[0x160] != 0) {
         state[0x160]--;
@@ -809,7 +809,7 @@ void GameModeCallback(GameState* state) {
     
     // Level transition logic
     if (state[0x146] || state[0x147] || state[0x148]) {
-        SetupAndStartLevel(...);
+        GameState_StartLevel(...);
     }
     
     // Respawn handling
@@ -817,30 +817,30 @@ void GameModeCallback(GameState* state) {
         if (g_pPlayerState[0x11] == 0) {
             // Level complete - advance
             FUN_8007a578(state + 0x84);
-            SetupAndStartLevel(state, 99);
+            GameState_StartLevel(state, 99);
         } else {
-            RespawnAfterDeath(state);
+            GameState_Respawn(state);
         }
     }
     
     // Checkpoint system
     if (state[0x149] && !state[0x14a]) {
-        SaveCheckpointState(state);      // Save entities to +0x134
+        GameState_Freeze(state);      // Save entities to +0x134
     }
     if (state[0x14a]) {
-        RestoreCheckpointEntities(state); // Restore from +0x134
+        GameState_Unfreeze(state); // Restore from +0x134
     }
     
     // Entity spawning (only if not paused/loading)
     if (!state[0x150] && !state[0x14a]) {
         FUN_80081d0c(state);             // Spawn from alternate system
-        SpawnOnScreenEntities(state);    // Spawn from Asset 501
+        World_MakeNearObjects(state);    // Spawn from Asset 501
     }
     
     // Entity processing (only if not paused)
     if (!state[0x190]) {
         World_PlaceEntities(state);           // Update all entities
-        UpdateCameraPositionSmooth(state);     // Camera scroll
+        World_MoveCamera(state);     // Camera scroll
     }
 }
 ```
@@ -880,17 +880,17 @@ void World_PlaceEntities(GameState* state) {
 Handles deferred entity destruction:
 
 ```c
-void DeferredEntityRemoval(GameState* state) {
+void World_ProcessRemoval(GameState* state) {
     if (state[0x34] != 0) {  // Entity marked for removal
         if (state[0x38] == 0) {
-            RemoveEntityFromAllLists(state[0x34]);
+            World_Remove(state[0x34]);
             state[0x34] = 0;
         } else {
-            RemoveEntityFromUpdateQueue(state);
+            World_RemoveSolid(state);
             if (state[0x38] != 1) {
-                RemoveFromRenderList(state);
+                World_RemoveDrawing(state);
             }
-            RemoveFromTickList(state, state[0x34]);
+            World_RemoveTicking(state, state[0x34]);
             
             // Call entity destructor
             Entity* entity = state[0x34];
@@ -912,7 +912,7 @@ void DeferredEntityRemoval(GameState* state) {
 Complex camera scroll logic called during entity processing:
 
 ```c
-void UpdateCameraPositionSmooth(GameState* state) {
+void World_MoveCamera(GameState* state) {
     Entity* player = state[0x30];
     if (player == NULL || state[99] != 0) return;
     
@@ -935,7 +935,7 @@ void UpdateCameraPositionSmooth(GameState* state) {
 Renders all entities and handles background color updates:
 
 ```c
-void RenderEntities(GameState* state) {
+void World_Render(GameState* state) {
     // Update background color if requested
     if (state[0x130] != 0) {
         u8 r = state[0x131];
@@ -973,7 +973,7 @@ void RenderEntities(GameState* state) {
 - Updated when state[0x130] flag set (collision events, triggers)
 
 **Render List:**
-- Z-sorted during insertion (AddEntityToSortedRenderList @ 0x800213a8)
+- Z-sorted during insertion (World_Add @ 0x800213a8)
 - Each entity has method table (vtable) at entity+0xC
 - Render callback at vtable+0xC with adjusted pointer (entity+offset)
 
@@ -985,13 +985,13 @@ Full main loop with all discovered functions:
 |-------|----------|---------|---------|
 | 1 | TickCDStreamBuffer | 0x8007ccb8 | CD streaming (every 4 frames) |
 | 2 | PadRead | PSY-Q | Read controller ports |
-| 3 | UpdateInputState | 0x800259d4 | Process P1/P2 input |
-| 4 | GameModeCallback | 0x8007e654 | Level coordinator |
-| 4a | └─ SpawnEntitiesAlternateSystem | 0x80081d0c | Spawn from 128-byte array |
-| 4b | └─ SpawnOnScreenEntities | 0x80024288 | Spawn from Asset 501 |
+| 3 | Pad_Update | 0x800259d4 | Process P1/P2 input |
+| 4 | GameState_Tick | 0x8007e654 | Level coordinator |
+| 4a | └─ GameState_MakePathEntities | 0x80081d0c | Spawn from 128-byte array |
+| 4b | └─ World_MakeNearObjects | 0x80024288 | Spawn from Asset 501 |
 | 4c | └─ World_PlaceEntities | 0x80020b34 | Update entity callbacks |
 | 5 | WaitForVBlankIfNeeded | 0x8001352c | Conditional VSync |
-| 6 | RenderEntities | 0x80020e80 | Entity rendering |
+| 6 | World_Render | 0x80020e80 | Entity rendering |
 | 7 | DrawSync | PSY-Q | Wait for GPU |
 | 8 | [Layer Render Callback] | via GameState+0xC | Tile layer rendering |
 | 9 | DrawSync | PSY-Q | Wait for GPU again |
@@ -1034,7 +1034,7 @@ Offset  Size  Type   Description
 
 Stored in Asset 100 (Tile Header) at offset 0x1E.
 
-Accessor: `GetEntityCount` @ 0x8007b7a8
+Accessor: `LevelData_ObjectCount` @ 0x8007b7a8
 
 ### Layer Field (offset 0x14)
 
@@ -1084,13 +1084,13 @@ Fields beyond the 128-byte base are entity-type-specific:
 |--------|------|-------|-------------|
 | 0x80+ | ... | PlayerState | 30-byte PlayerState embedded |
 | 0xA0+ | ... | animation | Animation state machine |
-| 0xB4 | 4 | frameMotionX | CORRECTED: per-frame X **motion** vector (16.16), computed `(frameDeltaX << 16) / frameRateDivisor` by `UpdateSpriteFrameData`. NOT a scale field (scale lives at 0x50-0x64). |
+| 0xB4 | 4 | frameMotionX | CORRECTED: per-frame X **motion** vector (16.16), computed `(frameDeltaX << 16) / frameRateDivisor` by `Entity_LoadFrame`. NOT a scale field (scale lives at 0x50-0x64). |
 | 0xB8 | 4 | frameMotionY | CORRECTED: per-frame Y **motion** vector (16.16), `(frameDeltaY << 16) / frameRateDivisor`. Matches `include/Game/entity.h`. |
 | 0xDA | 2 | current_frame | Current animation frame index |
 | 0xDE | 2 | target_frame | Target animation frame |
 | 0xE0 | 2 | pending_flags | Pending state change flags |
-| 0xEC | 2 | frame_rate_divisor | CORRECTED: frame duration divisor (countdown is at 0xEE) - see UpdateEntityRender @ 0x8001D988 |
-| 0xF0-0xF2 | 3 | anim_state | CORRECTED x2: current anim direction/loop/active bytes (ApplyPendingSpriteState @ 0x8001D554) - NOT rgb; 0xF3-0xF5 are the pending equivalents |
+| 0xEC | 2 | frame_rate_divisor | CORRECTED: frame duration divisor (countdown is at 0xEE) - see Entity_Place @ 0x8001D988 |
+| 0xF0-0xF2 | 3 | anim_state | CORRECTED x2: current anim direction/loop/active bytes (Entity_ApplyChanges @ 0x8001D554) - NOT rgb; 0xF3-0xF5 are the pending equivalents |
 | 0xF6 | 1 | visibility | Rendering flag |
 | 0x1AF | 1 | cheat_effect_1 | Cheat code effect flag (from cheat 0x11) |
 | 0x1B0 | 1 | cheat_effect_2 | Cheat code effect flag (from cheat 0x14) |
@@ -1105,8 +1105,8 @@ Fields beyond the 128-byte base are entity-type-specific:
    └── Size varies: 0x80 (base), 0x3E8 (player), 0x7530 (HUD)
 
 2. INITIALIZATION
-   InitEntityWithSprite(entity, sprite_id, z_order, x, y, flags) @ 0x8001c868
-   ├── InitEntityStruct(entity, size) @ 0x8001a0c8 - Zero/init 128-byte base
+   Entity_ctor_u32s_s16_s16_s16(entity, sprite_id, z_order, x, y, flags) @ 0x8001c868
+   ├── Placed_ctor(entity, size) @ 0x8001a0c8 - Zero/init 128-byte base
    ├── FUN_8007bbc0() - GPU/render state setup
    ├── FUN_8001954c() - Animation state init
    ├── FUN_8001c980() - Entity core setup
@@ -1114,31 +1114,31 @@ Fields beyond the 128-byte base are entity-type-specific:
    └── FUN_8001d080() - Finalize setup
 
 3. CALLBACK ASSIGNMENT
-   entity->tickCallback = EntityUpdateCallback;  // Default @ 0x8001cb88
+   entity->tickCallback = Entity_Update;  // Default @ 0x8001cb88
    entity->eventCallback = event_handler;
    entity->renderCallback = render_func;
 
 4. REGISTRATION
-   AddEntityToSortedRenderList(GameState, entity) @ 0x800213a8 - Z-order list
+   World_Add(GameState, entity) @ 0x800213a8 - Z-order list
    World_AddTicking(GameState, entity) @ 0x80020f68 - Z-sorted at +0x1C
-   AddToXPositionList(GameState, entity) @ 0x8002107c - X-sorted at +0x20
+   World_AddDrawing(GameState, entity) @ 0x8002107c - X-sorted at +0x20
 
 5. TICK LOOP
    World_PlaceEntities (0x80020e1c)
    └── For each entity in tick_list_head:
        └── entity->tickCallback(entity)
-           ├── TickEntityAnimation() @ 0x8001d290
-           ├── ApplyPendingSpriteState() @ 0x8001d554
-           └── UpdateSpriteFrameData() @ 0x8001d748
+           ├── Entity_StepAnimation() @ 0x8001d290
+           ├── Entity_ApplyChanges() @ 0x8001d554
+           └── Entity_LoadFrame() @ 0x8001d748
 
 6. DESTRUCTION
    MarkEntityForDeferredRemoval @ 0x80020D74
    └── Sets GameState+0x34 = entity, +0x38 = mode
-   DeferredEntityRemoval @ 0x80020C74
+   World_ProcessRemoval @ 0x80020C74
    └── Removes from all lists, calls destructor via vtable
 
 6. STATE TRANSITIONS
-   EntitySetState(entity, param1, param2) @ 0x8001eaac
+   Entity_SetState(entity, param1, param2) @ 0x8001eaac
    └── Dispatches to state-specific callbacks
 
 7. DESTRUCTION
@@ -1147,13 +1147,13 @@ Fields beyond the 128-byte base are entity-type-specific:
 
 ## Entity Init Functions
 
-91 functions call `InitEntitySprite` with hardcoded parameters:
+91 functions call `Entity_ctor_u32_s16_s16_s16_u8` with hardcoded parameters:
 
 ```c
 // Example signatures:
-InitEntitySprite(entity, 0x21842018, 10000, x, y, 0);  // Player
-InitEntitySprite(entity, 0x168254b5, 959, x, y, 1);    // Particles
-InitEntitySprite(entity, 0xa89d0ad0, 1001, x, y, 0);   // Entity
+Entity_ctor_u32_s16_s16_s16_u8(entity, 0x21842018, 10000, x, y, 0);  // Player
+Entity_ctor_u32_s16_s16_s16_u8(entity, 0x168254b5, 959, x, y, 1);    // Particles
+Entity_ctor_u32_s16_s16_s16_u8(entity, 0xa89d0ad0, 1001, x, y, 0);   // Entity
 ```
 
 ### Known z_order Values
@@ -1165,15 +1165,15 @@ InitEntitySprite(entity, 0xa89d0ad0, 1001, x, y, 0);   // Entity
 | Particles | 959 | Effects behind gameplay |
 | General | ~1000 | Gameplay layer |
 
-## Entity Loader (GameState_LoadObjects @ 0x80024dc4)
+## Entity Loader (World_LoadObjects @ 0x80024dc4)
 
 Loads 24-byte entity definitions from Asset 501 into a linked list at `GameState+0x28`.
 
 **This does NOT spawn entities** - it only loads the placement data. Actual entity spawning
-happens later via `SpawnOnScreenEntities` when entities come into view.
+happens later via `World_MakeNearObjects` when entities come into view.
 
 ```c
-entity_count = GetEntityCount(ctx);  // From Asset 100 +0x1E
+entity_count = LevelData_ObjectCount(ctx);  // From Asset 100 +0x1E
 entity_data = ctx[14];  // Asset 501 pointer
 
 // Copy each 24-byte entity def into a linked list node
@@ -1189,7 +1189,7 @@ for (i = 0; i < entity_count; i++) {
 }
 ```
 
-## Entity Spawn Dispatcher (SpawnOnScreenEntities @ 0x80024288)
+## Entity Spawn Dispatcher (World_MakeNearObjects @ 0x80024288)
 
 **THIS IS THE SINGLE HOOK POINT FOR ALL ENTITY SPAWNING!**
 
@@ -1199,7 +1199,7 @@ list at `GameState+0x28` and spawns any entities that come on screen.
 ### Algorithm
 
 ```c
-void SpawnOnScreenEntities(GameState* state) {
+void World_MakeNearObjects(GameState* state) {
     // Iterate entity definition list
     for (ListNode* node = state->entityDefList; node != NULL; node = node->next) {
         EntityDef* def = node->data;
@@ -1264,14 +1264,14 @@ void EntityTypeXXX_Callback(GameState* state, EntityDef* def) {
     Entity* entity = AllocateFromHeap(blbHeaderBufferBase, SIZE, 1, 0);
     
     // Initialize entity with sprite ID (hardcoded per type)
-    InitEntitySprite(entity, SPRITE_ID, z_order, def->x_center, def->y_center, flags);
+    Entity_ctor_u32_s16_s16_s16_u8(entity, SPRITE_ID, z_order, def->x_center, def->y_center, flags);
     
     // Set entity-specific callbacks
-    entity->callback_main = EntityUpdateCallback;
+    entity->callback_main = Entity_Update;
     
     // Add to game lists
-    AddEntityToSortedRenderList(state, entity);
-    AddToUpdateQueue(state, entity);
+    World_Add(state, entity);
+    World_AddSolid(state, entity);
 }
 ```
 
@@ -1314,29 +1314,29 @@ void World_PlaceEntities(GameState* state) {
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitEntityStruct` | 0x8001a0c8 | Zero and init 128-byte (0x80) base structure |
-| `InitEntityWithSprite` | 0x8001c868 | Full entity+sprite initialization |
-| `InitEntitySprite` | 0x8001c720 | Core entity sprite init |
+| `Placed_ctor` | 0x8001a0c8 | Zero and init 128-byte (0x80) base structure |
+| `Entity_ctor_u32s_s16_s16_s16` | 0x8001c868 | Full entity+sprite initialization |
+| `Entity_ctor_u32_s16_s16_s16_u8` | 0x8001c720 | Core entity sprite init |
 | `World_PlaceEntities` | 0x80020e1c | Main update loop |
-| `EntityUpdateCallback` | 0x8001cb88 | Default entity tick callback |
-| `EntitySetState` | 0x8001eaac | State machine transitions |
+| `Entity_Update` | 0x8001cb88 | Default entity tick callback |
+| `Entity_SetState` | 0x8001eaac | State machine transitions |
 
 ### Animation System
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `TickEntityAnimation` | 0x8001d290 | Animation frame tick handler |
-| `ApplyPendingSpriteState` | 0x8001d554 | Apply pending sprite changes |
-| `UpdateSpriteFrameData` | 0x8001d748 | Update frame dimensions/offsets |
+| `Entity_StepAnimation` | 0x8001d290 | Animation frame tick handler |
+| `Entity_ApplyChanges` | 0x8001d554 | Apply pending sprite changes |
+| `Entity_LoadFrame` | 0x8001d748 | Update frame dimensions/offsets |
 
 ### Entity Lists
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `AddEntityToSortedRenderList` | 0x800213a8 | Sorted render list insertion |
+| `World_Add` | 0x800213a8 | Sorted render list insertion |
 | `World_AddTicking` | 0x80020f68 | Z-order sorted list (+0x1C) |
-| `AddToXPositionList` | 0x8002107c | X-position sorted list (+0x20) |
-| `AddPreInitEntitiesToList` | 0x800250c8 | Pre-init entities from palette data |
+| `World_AddDrawing` | 0x8002107c | X-position sorted list (+0x20) |
+| `World_AddPalettes` | 0x800250c8 | Pre-init entities from palette data |
 
 ### Memory Management
 
@@ -1349,21 +1349,21 @@ void World_PlaceEntities(GameState* state) {
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `GameState_LoadObjects` | 0x80024dc4 | Load entity defs to linked list |
-| `SpawnOnScreenEntities` | 0x80024288 | **SPAWN DISPATCHER** - calls callbacks from table |
-| `GetEntityCount` | 0x8007b7a8 | Entity count accessor |
-| `GetEntityDataPtr` | 0x8007b7bc | Asset 501 data pointer |
+| `World_LoadObjects` | 0x80024dc4 | Load entity defs to linked list |
+| `World_MakeNearObjects` | 0x80024288 | **SPAWN DISPATCHER** - calls callbacks from table |
+| `LevelData_ObjectCount` | 0x8007b7a8 | Entity count accessor |
+| `LevelData_Objects` | 0x8007b7bc | Asset 501 data pointer |
 
 ### Player/Boss Creation
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `SpawnPlayerAndEntities` | 0x8007df38 | Player creation dispatcher |
-| `CreatePlayerEntity` | 0x800596a4 | Default player creation |
-| `CreateCameraEntity` | 0x80044f7c | Camera entity creation |
-| `InitPlayerEntity` | 0x8001fcf0 | Player setup |
-| `InitMonkeyMageBoss` | 0x80047fb8 | Boss setup |
-| `InitPlayerSpriteAvailability` | 0x80059a70 | Check 7 player sprites |
+| `GameState_MakePlayer` | 0x8007df38 | Player creation dispatcher |
+| `Player_ctor` | 0x800596a4 | Default player creation |
+| `TeleporterOut_ctor` | 0x80044f7c | Camera entity creation |
+| `HiddenActor_ctor` | 0x8001fcf0 | Player setup |
+| `MonkeyMage_ctor` | 0x80047fb8 | Boss setup |
+| `Player_FindIdleSprites` | 0x80059a70 | Check 7 player sprites |
 
 ## VRAM Slot Entity System
 
@@ -1373,10 +1373,10 @@ Entities that allocate dedicated VRAM texture slots for dynamic rendering (e.g.,
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `InitVRAMSlotEntity` | 0x800318e0 | Allocate 8x16 VRAM slot, setup vtable 0x80010b68 |
-| `DestroyVRAMSlotEntity` | 0x80031984 | Free VRAM slot if allocated |
-| `RenderVRAMSlotOverlay` | 0x80031a14 | Complex SPRT/TILE_1/DR_OFFSET/DR_AREA rendering |
-| `CheckVRAMSlotPixelColor` | 0x80031da0 | StoreImage + check pixel == 0x3c0f (magenta marker) |
+| `VRAMOverlay_ctor` | 0x800318e0 | Allocate 8x16 VRAM slot, setup vtable 0x80010b68 |
+| `VRAMOverlay_dtor` | 0x80031984 | Free VRAM slot if allocated |
+| `VRAMOverlay_Draw` | 0x80031a14 | Complex SPRT/TILE_1/DR_OFFSET/DR_AREA rendering |
+| `VRAMOverlay_IsKeyColour` | 0x80031da0 | StoreImage + check pixel == 0x3c0f (magenta marker) |
 
 **Pattern**: These entities use StoreImage to read back GPU pixels and check for specific color values.
 
@@ -1388,9 +1388,9 @@ Composite entities with an array of 5 sub-entities at offset +0x104. Used for se
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `MultiPartEntityTick` | 0x80032124 | Iterate 5 sub-entities, send 0x1010/0x100f/0x1009 messages |
-| `MultiPartEntityRenderTick` | 0x80032454 | UploadEntityTextureIfDirty, VRAM color check |
-| `MultiPartEntityMessageHandler` | 0x80032800 | Handle 0x100f/0x1009/0x1010 flag operations |
+| `PasswordSign_Tick` | 0x80032124 | Iterate 5 sub-entities, send 0x1010/0x100f/0x1009 messages |
+| `PasswordSign_Flush` | 0x80032454 | Entity_Flush, VRAM color check |
+| `SignTop_OnEvent` | 0x80032800 | Handle 0x100f/0x1009/0x1010 flag operations |
 
 **Message Codes**:
 - `0x1010` - Set flag
@@ -1407,10 +1407,10 @@ Entities that move along predefined path data. Used for platforms, enemies, and 
 
 | Function | Address | Purpose |
 |----------|---------|--------|
-| `InitPathFollowEntity` | 0x80032dd8 | GetEntitySpawnData x2, alloc 3 buffers (0x34, 0x34, 2) |
-| `DestroyPathFollowEntity` | 0x80032f3c | Free path buffers |
-| `RenderPathEntitySegments` | 0x80032fec | POLY_GT4 with depth bucket, distance coloring |
-| `InitPathFollowEntityAlt` | 0x800335d8 | Alternate path init |
+| `Rope_ctor` | 0x80032dd8 | World_SwitchMap x2, alloc 3 buffers (0x34, 0x34, 2) |
+| `Rope_dtor` | 0x80032f3c | Free path buffers |
+| `Rope_Draw` | 0x80032fec | POLY_GT4 with depth bucket, distance coloring |
+| `Ribbon_ctor` | 0x800335d8 | Alternate path init |
 | `CalculatePathDistance` | 0x80055790 | Distance calculation along path |
 | `UpdateEntityAlongPath` | 0x800558b8 | Apply velocity along path |
 | `UpdateEntityPathWithWrapping` | 0x80055c70 | Path with wraparound at endpoints |
@@ -1427,9 +1427,9 @@ Entities that move along predefined path data. Used for platforms, enemies, and 
 | Function | Address | Entity Type |
 |----------|---------|-------------|
 | `EntityType027_PathEnemy_Init` | 0x8007f354 | Type 27 - Path enemy |
-| `EntityType076_PathEnemy_Init` | 0x8007f3dc | Type 76 - Alt path enemy |
+| `GameState_MakeMine` | 0x8007f3dc | Type 76 - Alt path enemy |
 | `EntityType070_PathDecor_Init` | 0x800807f8 | Type 70 - Path decoration |
-| `EntityType082_PathHazard_Init` | 0x8008127c | Type 82 - Path hazard |
+| `GameState_MakePathHazard` | 0x8008127c | Type 82 - Path hazard |
 
 ## Entity Data Locations
 
@@ -1444,7 +1444,7 @@ Entities that move along predefined path data. Used for platforms, enemies, and 
 | Offset | Field | Description |
 |--------|-------|-------------|
 | +0x1C | tickListHead | Entity tick list (z-sorted, iterated by World_PlaceEntities) |
-| +0x20 | renderListHead | Entity render list (z-sorted, iterated by RenderEntities) |
+| +0x20 | renderListHead | Entity render list (z-sorted, iterated by World_Render) |
 | +0x24 | updateQueueHead | Collision/update queue list |
 | +0x28 | entityDefListHead | Entity definition pool (raw defs from Asset 501) |
 | +0x2C | playerEntityAlt | Player entity (alternate reference) |
@@ -1453,7 +1453,7 @@ Entities that move along predefined path data. Used for platforms, enemies, and 
 ## Entity Type Callback Table
 
 The game uses a static callback table at `0x8009d5f8` to dispatch entity initialization/behavior
-by type. This table is populated during `RemapEntityTypesForLevel` and stored at `GameState+0x7c`.
+by type. This table is populated during `GameState_RenumberObjects` and stored at `GameState+0x7c`.
 
 **Table Structure**: 121 entries (types 0-0x78), 8 bytes each:
 ```c
@@ -1474,7 +1474,7 @@ struct EntityTypeEntry {
 | ... | ... | ... | ... |
 
 **Loading flow**:
-1. `RemapEntityTypesForLevel` @ 0x8008150c converts BLB entity types → internal types (0-0x78)
+1. `GameState_RenumberObjects` @ 0x8008150c converts BLB entity types → internal types (0-0x78)
 2. Internal type indexes into the callback table
 3. Callback initializes entity behavior
 
@@ -1486,16 +1486,16 @@ Collision detection is handled via the entity update queue at `GameState+0x24`.
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `DispatchEventToCollidingEntity` | 0x800226f8 | Main collision check |
-| `CollisionCheckWrapper` | 0x8001b47c | Collision check wrapper |
-| `CheckBoxOverlap` | 0x8001b3f0 | Bounding box overlap test |
+| `World_SendInBox` | 0x800226f8 | Main collision check |
+| `Entity_HitBox` | 0x8001b47c | Collision check wrapper |
+| `Placed_Overlaps` | 0x8001b3f0 | Bounding box overlap test |
 
 ### Collision Flow
 
 ```
-1. Entity tick calls CollisionCheckWrapper(entity, type_mask, message, data)
-2. CollisionCheckWrapper wraps DispatchEventToCollidingEntity with entity's bbox
-3. DispatchEventToCollidingEntity:
+1. Entity tick calls Entity_HitBox(entity, type_mask, message, data)
+2. Entity_HitBox wraps World_SendInBox with entity's bbox
+3. World_SendInBox:
    - type_mask == 2: Fast path - check player at GameState+0x2c directly
    - Other: Iterate GameState+0x24 queue for matching entities
 4. If collision: Invoke target entity's state callback with message
@@ -1530,11 +1530,11 @@ All tick callbacks follow `void callback(Entity* entity, void* param2, short par
 
 | Pattern | Example Function | Description |
 |---------|-----------------|-------------|
-| **Basic Tick** | `EntityUpdateCallback` @ 0x8001cb88 | Animation update only |
-| **Tick + Collision** | `EntityUpdateWithCollisionWrapper` @ 0x8004350c | Tick + collision check |
-| **Tick + Timer** | `TimedEntityTickCallback` @ 0x80043464 | Decrement +0x104, trigger on 0 |
-| **Tick + Path** | `EntityPathMovementUpdate` @ 0x80042ffc | Path interpolation |
-| **Tick + Parent Cleanup** | `EntityOffscreenParentCleanupTick` @ 0x80045750 | Clean up if parent offscreen |
+| **Basic Tick** | `Entity_Update` @ 0x8001cb88 | Animation update only |
+| **Tick + Collision** | `FireWall_MoveTick` @ 0x8004350c | Tick + collision check |
+| **Tick + Timer** | `FireWall_WaitTick` @ 0x80043464 | Decrement +0x104, trigger on 0 |
+| **Tick + Path** | `Bubble_Follow` @ 0x80042ffc | Path interpolation |
+| **Tick + Parent Cleanup** | `Decoration_Tick` @ 0x80045750 | Clean up if parent offscreen |
 
 **Timer Locations**: Entity timers at +0x104, +0x110, +0x112, +0x80 (8-bit decrements)
 
@@ -1553,8 +1553,8 @@ Event handlers use `int callback(Entity* entity, short event, short param, int s
 | 3 | COLLECTED | Item collected |
 
 **Event Handler Variants**:
-- `EntityEventPassthrough_Event2` @ 0x80042fd0 - Only passes event 2
-- `HazardEventHandler_0x1001` @ 0x80042f3c - Transitions on hit
+- `Bubble_OnBurstEvent` @ 0x80042fd0 - Only passes event 2
+- `Bubble_OnEvent` @ 0x80042f3c - Transitions on hit
 - `SmallBird_OnRunEvent` @ 0x80046420 - Walk + timer decrement
 
 ### Init/State Callback Patterns
@@ -1567,7 +1567,7 @@ void InitSomethingState(Entity* entity) {
     entity[1] = TickCallback;         // Tick function
     entity[2] = 0xFFFF0000;           // Event marker  
     entity[3] = EventHandler;         // Event function
-    SetEntitySpriteId(entity, SPRITE_ID, 1);
+    Entity_SetSprite(entity, SPRITE_ID, 1);
     entity[0x26] = 0xFFFF0000;        // Animation end marker
     entity[0x27] = NextStateCallback; // Animation complete callback
 }
@@ -1580,7 +1580,7 @@ All destroy callbacks follow this pattern:
 ```c
 void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
     entity[0x18] = 0xXXXXXXXX;       // VTable address (type identifier)
-    DestroyEntityAndFreeMemory(entity, 0);
+    Entity_dtor(entity, 0);
     if (flags & 1) {
         FreeFromHeap(blbHeaderBufferBase, entity, 0, 0);
     }
@@ -1599,39 +1599,39 @@ void EntityDestroyCallback_0xXXXXXXXX(Entity* entity, uint flags) {
 
 **Platform/Hazard System** (0x8004239c - 0x80043750):
 - `FireVent_GoOut` - Timer-based activation
-- `PlatformTimerTickCallback` - Wait for timer or event
-- `HazardTimerTickCallback` - Countdown to active state
+- `SideBlast_WaitTick` - Wait for timer or event
+- `Bubble_HiddenTick` - Countdown to active state
 
 **Teleporter System** (0x8004453c - 0x80045314):
-- `TeleporterTickCallback` - Scale based on player distance
-- `TeleporterActivateTickCallback` - Entry animation with fade
-- `TeleporterTransitionTickCallback` - Wobble effect during transport
+- `TeleporterIn_Tick` - Scale based on player distance
+- `TeleporterIn_LeaveTick` - Entry animation with fade
+- `TeleporterOut_Tick` - Wobble effect during transport
 
 **Collectible System** (0x80045fac - 0x800465e0):
-- `CollectibleScaledTickCallback` - Visibility based on game mode
-- `SmallBirdState_Turn` - Sparkle reveal animation
+- `SmallBird_Tick` - Visibility based on game mode
+- `SmallBird_Turn` - Sparkle reveal animation
 
 **Sound Emitter System** (0x8004591c - 0x8004598c):
-- `SoundEmitterDestroyCallback` - Stop SPU voice on destroy
-- `SoundEmitterWithPanningTick` - Update panning based on position
+- `SoundSpot_dtor` - Stop SPU voice on destroy
+- `SoundSpot_Tick` - Update panning based on position
 
 **Boss System** (0x80047288+):
-- `Staff_Init` - Monkey Mage lightning overlay setup (sprite table 0x8009BACC, all `SQ_BOSS_WIZARD_*_LIGHTNING_01`)
-- `MonkeyMageIdleEventHandler` - Monkey Mage idle events; counts idle loops before the next attack
-- `MonkeyMageState_Attack` - Monkey Mage attack (`SQ_BOSS_WIZARD_ATTACK_01`)
+- `Staff_ctor` - Monkey Mage lightning overlay setup (sprite table 0x8009BACC, all `SQ_BOSS_WIZARD_*_LIGHTNING_01`)
+- `MonkeyMage_OnIdleEvent` - Monkey Mage idle events; counts idle loops before the next attack
+- `MonkeyMage_Attack` - Monkey Mage attack (`SQ_BOSS_WIZARD_ATTACK_01`)
 
 **Menu System** (0x8007621c - 0x80076ad8):
-- `MenuEntityDestroyCallback` @ 0x80019864 - Frees CLUT slot + heap memory
-- `OptionsMenuDestroyCallback` @ 0x80076ad8 - Stage-specific cleanup (background/audio)
-- `MenuLogoAnimEventHandler` @ 0x8007683c - Cycles through g_MenuLogoSprites on event
-- `HUDDigitDisplayTickCallback` @ 0x8007811c - Displays digit (value % 10), hide if zero
+- `AnimatedPalette_dtor` @ 0x80019864 - Frees CLUT slot + heap memory
+- `OptionsMenu_dtor` @ 0x80076ad8 - Stage-specific cleanup (background/audio)
+- `MenuLogo_OnEvent` @ 0x8007683c - Cycles through g_MenuLogoSprites on event
+- `ResultDigit_Tick` @ 0x8007811c - Displays digit (value % 10), hide if zero
 
 **Password Entry System** (0x80076300 - 0x8007662c):
-- `PasswordDigitSelectActive` @ 0x8007621c - Shows cursor on current slot
-- `PasswordDigitSelectInactive` @ 0x80076300 - Hides cursor, shows digit
-- `PasswordDigitInputHandler` @ 0x8007662c - Stores digit at +0x140 buffer, advances
-- `PasswordBackspaceHandler` @ 0x8007650c - Decrements slot index
-- `PasswordSubmitEventHandler` @ 0x80076378 - DecodePassword → SeekToLevelInSequence on success
+- `PasswordDisplay_Select` @ 0x8007621c - Shows cursor on current slot
+- `PasswordDisplay_Deselect` @ 0x80076300 - Hides cursor, shows digit
+- `PasswordDisplay_Press` @ 0x8007662c - Stores digit at +0x140 buffer, advances
+- `PasswordDisplay_Left` @ 0x8007650c - Decrements slot index
+- `PasswordDisplay_Confirm` @ 0x80076378 - PlayerState_ReadPassword → LevelData_SeekLevel on success
 
 **Ending/Credits Sequence** (0x800798b0 - 0x80079c24):
 State machine flow: Reveal → Delay → Scroll → Scroll2 → Complete → FadeOut
@@ -1648,12 +1648,12 @@ These are NOT entity callbacks but core rendering infrastructure:
 
 | Address | Name | Description |
 |---------|------|-------------|
-| 0x8001652c | `RenderTilemapLayerWithScroll` | Renders tilemap layer with H/V scroll |
-| 0x80017af8 | `RenderTilemapPrimitivesWithBounds` | Bounds-check + DR_OFFSET + AddPrim |
-| 0x800181fc | `RenderTilemapWithWrapAround` | Handles level wrap-around at edges |
-| 0x800188e0 | `SubmitPrimitiveBufferToGPU` | Iterates prim buffer, submits by type |
+| 0x8001652c | `BigGrid_Draw` | Renders tilemap layer with H/V scroll |
+| 0x80017af8 | `MidGrid_Draw` | Bounds-check + DR_OFFSET + AddPrim |
+| 0x800181fc | `SmallGrid_Draw` | Handles level wrap-around at edges |
+| 0x800188e0 | `ShapeList_Draw` | Iterates prim buffer, submits by type |
 | 0x8001a33c | `WorldToScreenX` | Simple: worldX + GameState+0x44 |
-| 0x8001a358 | `WorldToScreenYWithParallax` | Fixed-point 16.16 parallax scale |
+| 0x8001a358 | `Placed_ParallaxY` | Fixed-point 16.16 parallax scale |
 | 0x8001ab14 | `Placed_Place` | Complex parallax calc with callbacks |
 | 0x8001bec0 | `IsPositionOffscreenLeft` | Returns true if screenX < -16 |
 
@@ -1663,14 +1663,14 @@ Menu/visual effects use animated color lookup tables:
 
 | Address | Name | Description |
 |---------|------|-------------|
-| 0x8001991c | `CLUTPaletteCycleTickCallback` | Rotates palette entries via memmove |
-| 0x80019a14 | `CLUTColorLerpTickCallback` | Interpolates RGB 5:5:5 per channel |
+| 0x8001991c | `AnimatedPalette_Cycle` | Rotates palette entries via memmove |
+| 0x80019a14 | `AnimatedPalette_Tint` | Interpolates RGB 5:5:5 per channel |
 
 **CLUT Animation Entity Fields**:
 - +0x1c, +0x20: Source/destination color buffers
 - +0x30: Frame index (0-based)
 - +0x39: Timer decrement (8-bit)
-- +0x48+: Target VRAM rect for UploadTextureOrClut
+- +0x48+: Target VRAM rect for AnimatedPalette_Upload
 
 ## Related Documentation
 

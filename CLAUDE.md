@@ -85,7 +85,7 @@ Switching compilers (e.g. 2.5.7-psx) may improve some functions but break others
 
 PCSX-Redux exposes a Web Server (must be enabled manually: Configuration → Emulation → Enable Web Server) and a Lua API. `scripts/pcsx_mcp_server.py` bridges the web API as MCP tools (`read_ram`, `read_u8/16/32`, `read_string`, `write_ram`, `read_vram`, `pause`/`resume`/`reset`, `read_disc_file`, `patch_disc_file`, `upload_symbols`).
 
-`scripts/game_watcher.lua` hooks key engine functions (e.g. `PlayerTickCallback @0x80059E10`, `EntitySetState @0x8001EAAC`, `SetEntitySpriteId @0x8001D080`, `DispatchEventToCollidingEntity @0x800226F8` (formerly `CheckEntityCollision`), `LoadLevelFromBLB @0x8007E474`) and streams JSONL traces to `game_watcher/logs/trace_*.jsonl`. Configure sampling/throttling/boot-override at the top of the script. Use traces to verify decomp output, derive physics constants, and document state machines (see `docs/systems/player/`).
+`scripts/game_watcher.lua` hooks key engine functions (e.g. `Player_Tick @0x80059E10`, `Entity_SetState @0x8001EAAC`, `Entity_SetSprite @0x8001D080`, `World_SendInBox @0x800226F8` (formerly `CheckEntityCollision`), `LoadLevelFromBLB @0x8007E474`) and streams JSONL traces to `game_watcher/logs/trace_*.jsonl`. Configure sampling/throttling/boot-override at the top of the script. Use traces to verify decomp output, derive physics constants, and document state machines (see `docs/systems/player/`).
 
 ## Decompilation Conventions
 

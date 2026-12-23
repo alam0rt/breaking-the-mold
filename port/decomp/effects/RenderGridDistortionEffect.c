@@ -1,8 +1,8 @@
 /* =============================================================================
- * RenderGridDistortionEffect.c  --  PC-port framebuffer-ripple grid effect
+ * WarpedGrid_Draw.c  --  PC-port framebuffer-ripple grid effect
  * =============================================================================
- * Functional-C body for RenderGridDistortionEffect
- * (asm/nonmatchings/effects/RenderGridDistortionEffect.s, 0xA0C).
+ * Functional-C body for WarpedGrid_Draw
+ * (asm/nonmatchings/effects/WarpedGrid_Draw.s, 0xA0C).
  * Per-frame render callback of the "heat ripple / wobble" effect (L4/L8/L17):
  *
  *  1. Emits a cols x rows grid of POLY_FT4s whose vertices are the entity
@@ -36,7 +36,7 @@ extern void *SetDrawTPage(void *p, int dfe, int dtd, int tpage);
 extern long GetTPage(int tp, int abr, int x, int y);
 extern void AddPrim(void *ot, void *prim);
 
-void RenderGridDistortionEffect(void *arg0) {
+void WarpedGrid_Draw(void *arg0) {
     u8 *e = (u8 *)arg0;
     u8 *base = (u8 *)g_pBlbHeapBase;
     void *ot = *(u32 **)(*(u8 **)(base + 0xA084) + 0x70);

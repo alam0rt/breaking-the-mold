@@ -15,20 +15,19 @@ static inline void BossBeaten(GameState *gs, u8 level) {
 struct DeathSmoke : Entity {
     u8 done, p101[3];                       /* 100 */
     DeathSmoke(Point pos);
-    void Tick() asm("DeathSmoke_Tick");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DeathSmoke_OnEvent");
-    void MovePath() asm("ApplyAnimationPositionOffsets");
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 
 /* The bubble round the Mage. */
 struct Shield : Entity {
     u8 off, glow;                           /* 100 */
     Shield(s16 px, s16 py);
-    void Tick() asm("BackgroundSparkleFadeTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("BackgroundSparkleContactEventHandler");
-    void Show() asm("SetEntityAnimationState");
-    void Hide() asm("InitBackgroundSparkleRevealState");
-    void Glow() asm("StartBackgroundSparkleFade");
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    void Show();
+    void Hide();
+    void Glow();
     /* The same as Show and Hide, for functions that have them inline. */
     void Appear() {
         ctx->visible = 1;
@@ -49,19 +48,18 @@ struct Staff : Entity {
     u8 count, gone, timer, p103; Entity *skull; /* 100 */
     s16 homeX, homeY; u8 fading, harm, p10E[2]; /* 108 */
     Staff(s16 px, s16 py);
-    void MovePath() asm("ApplyAnimationPositionOffsets");
-    void Tick() asm("EntityTickWithReadyCheck");
-    void TimerTick() asm("EntityTickWithTimer");
-    void LightTick() asm("MonkeyMageLightningLightTickCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandler");
-    s32 OnCountEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithCounter");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageLightningEventHandlerWithComplete");
-    void Idle() asm("MonkeyMageLightningState_Idle");
-    void Attack() asm("MonkeyMageLightningState_Attack");
-    void AttackWait() asm("MonkeyMageLightningState_AttackWait");
-    void Light() asm("MonkeyMageLightningState_Light");
-    void Resume() asm("MonkeyMageLightningState_AttackResume");
-    void Hit() asm("MonkeyMageLightningState_Hit");
+    void Tick();
+    void TimerTick();
+    void LightTick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnCountEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void Idle();
+    void Attack();
+    void AttackWait();
+    void Light();
+    void Resume();
+    void Hit();
     void GoHome() {
         SetBaseScale(0x10000);
         x = homeX;
@@ -75,29 +73,29 @@ struct MonkeyMage : Enemy {
     u8 level, p141[3]; s32 voice;           /* 140 */
     MonkeyMage(SpawnDef *s);
     ~MonkeyMage();
-    void Tick() asm("MonkeyMageTickCallback");
-    void TimerTick() asm("EntityTickWithShortTimer");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandler");
-    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageIdleEventHandler");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("MonkeyMageEventHandlerWithComplete");
-    void Follow() asm("EntityFollowPathTick");
-    void Idle() asm("MonkeyMageState_Idle");
-    void Attack() asm("MonkeyMageState_Attack");
-    void Hit() asm("MonkeyMageState_Hit");
-    void Recover() asm("MonkeyMageState_HitRecover");
-    void Dying() asm("MonkeyMageState_Die");
-    void Gone() asm("MonkeyMageState_DeathWait");
-    void FallFront() asm("MonkeyMageState_FallFront");
-    void FallBack() asm("MonkeyMageState_FallBack");
-    void Beaten() asm("MonkeyMageState_DeathEnd");
-    void StopVoice() asm("EntityStopSound");
-    void TakeSkull() asm("MonkeyMage_TakeSkull");
+    void Tick();
+    void TimerTick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void Follow();
+    void Idle();
+    void Attack();
+    void Hit();
+    void Recover();
+    void Dying();
+    void Gone();
+    void FallFront();
+    void FallBack();
+    void Beaten();
+    void StopVoice();
+    void TakeSkull();
 };
 /* The row of hearts for the boss. */
 struct BossBar : Entity {
     u8 shown;                               /* 100 */
     BossBar(u32 sprite, s16 dy);
-    void Tick() asm("BossHPBarTickCallback");
+    void Tick();
 };
 
 /* In all of them: level = where to go once it is beaten. */
@@ -106,70 +104,70 @@ struct GlennYntis : Enemy {
     u16 wait; u8 piece, p117; s32 voice;    /* 114, 118 */
     GlennYntis(SpawnDef *s);
     ~GlennYntis();
-    void IdleTick() asm("Hazard_TickWithBehaviorTransition");
-    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisEventHandler");
-    s32 OnOpenEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisDamageEventHandler");
-    s32 OnAttackEvent(u16 ev, s32 arg, Entity *from) asm("GlennYntisAttackEventHandler");
-    s32 OnDyingEvent(u16 ev, u32 arg, Entity *from) asm("GlennYntisDeathEventHandler");
-    void Idle() asm("GlennYntisState_Idle");
-    void AfterIdle() asm("HazardSelectRandomBehavior");
-    void Attacks() asm("GlennYntisSetPhaseFromHP");
-    void PickAttack() asm("GlennYntisSelectRandomAnimState");
-    void AttackA() asm("GlennYntisIdleAnimState");
-    void AttackB() asm("GlennYntisAnimStateB");
-    void AttackC() asm("GlennYntisAnimStateC");
-    void ShotLow() asm("GlennYntisState_Aggro");
-    void ShotHigh() asm("GlennYntisState_Hit1");
-    void Hurt() asm("GlennYntisState_Hit2");
-    void Dying() asm("GlennYntisDefeatedState");
-    void Beaten() asm("GlennYntisVictoryCallback");
-    void StopIdleSound() asm("HazardStopSound");
-    void StopHitSound() asm("HazardStopSoundAlt");
+    void IdleTick();
+    s32 OnIdleEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnOpenEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnAttackEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnDyingEvent(u16 ev, u32 arg, Entity *from);
+    void Idle();
+    void AfterIdle();
+    void Attacks();
+    void PickAttack();
+    void AttackA();
+    void AttackB();
+    void AttackC();
+    void ShotLow();
+    void ShotHigh();
+    void Hurt();
+    void Dying();
+    void Beaten();
+    void StopIdleSound();
+    void StopHitSound();
 };
 struct ShrineyGuard : Enemy {
     u8 level, loops, wait, stun, rolls, open, p116[2]; /* 110 */
     s32 speed; u8 steps;                    /* 118 */
     ShrineyGuard(SpawnDef *s);
-    void Tick() asm("EnemyUpdateWithCollisionAndDeath");
-    void IdleTick() asm("ShrineyGuardIdleTickCallback");
-    void StunTick() asm("ShrineyGuardStunTickCallback");
-    void Move() asm("ShrineyGuardMoveCallback");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardBossEventHandler");
-    s32 OnLoopEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardActiveEventHandler");
-    s32 OnRollEvent(u16 ev, s32 arg, Entity *from) asm("ShrineyGuardAttackEventHandler");
-    void Choose() asm("BossRandomAttackChoice");
-    void WindUp() asm("ShrineyGuardSetAttackState");
-    void WindUpTwice() asm("ShrineyGuardSetLoopingAttackState");
-    void NextRoll() asm("ShrineyGuardAttackCounterState");
-    void Roll() asm("ShrineyGuardAttackAnimState");
-    void Stop() asm("ShrineyGuardReadyAttackState");
-    void Spit() asm("ShrineyGuardIdleState");
-    void Hurt() asm("ShrineyGuardStartLoopingAttackState");
-    void Dying() asm("ShrineyGuardDeathState");
-    void Beaten() asm("ShrineyGuardDeathCallback");
+    void Tick();
+    void IdleTick();
+    void StunTick();
+    void Move();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnLoopEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnRollEvent(u16 ev, s32 arg, Entity *from);
+    void Choose();
+    void WindUp();
+    void WindUpTwice();
+    void NextRoll();
+    void Roll();
+    void Stop();
+    void Spit();
+    void Hurt();
+    void Dying();
+    void Beaten();
 };
 struct JoeHeadJoe : Enemy {
     u8 level, p111; u16 wait;               /* 110 */
     u8 ball, turn, hurt, walking; s32 voice; /* 114, 118 */
     JoeHeadJoe(SpawnDef *s);
     ~JoeHeadJoe();
-    void Tick() asm("JoeHeadJoeUpdateWithCollisionCheck");
-    void IdleTick() asm("JoeHeadJoe_CheckAttackAndUpdate");
-    s32 OnEvent(u16 ev, u32 arg, Entity *from) asm("JoeHeadJoeAttackEventHandler");
-    s32 OnEndEvent(u16 ev, u32 arg, Entity *from) asm("JoeHeadJoeBounceEventHandler");
-    s32 OnDyingEvent(u16 ev, s32 arg, Entity *from) asm("JoeHeadJoeDeathEventHandler");
-    void Idle() asm("JoeHeadJoeSetIdleState");
-    void Walk() asm("JoeHeadJoeMoveAndCheckAttack");
-    void PickAttack() asm("JoeHeadJoeSelectAttackPattern");
-    void RollBall() asm("JoeHeadJoeState_Attack1");
-    void ThrowBall() asm("JoeHeadJoeState_Attack2");
-    void Hit() asm("JoeHeadJoeState_Hit");
-    void Dying() asm("JoeHeadJoeDeathAnimState");
-    void Beaten() asm("JoeHeadJoe_Beaten");
-    void IdleVoiceOver() asm("JoeHeadJoeClearVoice");
-    void WalkVoiceOver() asm("JoeHeadJoeClearVoiceAlt");
-    void Turn() asm("JoeHeadJoeState_Turn");
-    u8 TurnToPlayer() asm("JoeHeadJoeCheckPlayerInAttackRange");
+    void Tick();
+    void IdleTick();
+    s32 OnEvent(u16 ev, u32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, u32 arg, Entity *from);
+    s32 OnDyingEvent(u16 ev, s32 arg, Entity *from);
+    void Idle();
+    void Walk();
+    void PickAttack();
+    void RollBall();
+    void ThrowBall();
+    void Hit();
+    void Dying();
+    void Beaten();
+    void IdleVoiceOver();
+    void WalkVoiceOver();
+    void Turn();
+    u8 TurnToPlayer();
 };
 /* Klogg stands on nothing, and is not an Enemy. */
 /* One throw of Klogg's: what each hand throws, and where he goes next. */
@@ -180,18 +178,18 @@ struct Klogg : Entity {
     s32 voice; u8 piece, p115; u16 quiet;   /* 110 */
     Klogg(SpawnDef *s);
     ~Klogg();
-    void Tick() asm("KloggUpdateWithSound");
-    void IdleTick() asm("KloggUpdateWithTimer");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("KloggEventHandler");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_EnemyHitWithCallback");
-    s32 OnDyingEvent(u16 ev, u32 arg, Entity *from) asm("KloggDeathEventHandler");
-    void MoveToTarget() asm("KloggMoveToTargetPosition");
-    void Idle() asm("KloggState_Idle");
-    void Move() asm("KloggSetMoveState");
-    void Throw() asm("KloggSpawnProjectilesCallback");
-    void Hit() asm("KloggState_Hit");
-    void Dying() asm("KloggDefeatState");
-    void Beaten() asm("Klogg_Beaten");
-    void Burst(s16 dx, s16 dy) asm("SpawnParticleAndMenuEntity");
+    void Tick();
+    void IdleTick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnDyingEvent(u16 ev, u32 arg, Entity *from);
+    void MoveToTarget();
+    void Idle();
+    void Move();
+    void Throw();
+    void Hit();
+    void Dying();
+    void Beaten();
+    void Burst(s16 dx, s16 dy);
 };
 #endif

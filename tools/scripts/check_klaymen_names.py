@@ -22,7 +22,7 @@ def calcHash(s: str) -> int:
 
 # Known FINN ids
 TARGETS = {
-    0x21842018: "InitPlayerEntity (FINN base player sprite)",
+    0x21842018: "HiddenActor_ctor (FINN base player sprite)",
     0x040a2110: "FINN sprite (popc=6)",
     0x10b95810: "FINN family stem (proven, K=2)",
     0x10b85810: "FINN dir sprite (e.g. up)",

@@ -29,7 +29,7 @@ The MENU level (Level 0) contains 6 stages representing different menu screens. 
 
 **Entity Size**: 0x140 bytes (320 bytes)  
 **Base Sprite ID**: 0xb8700ca1 (menu UI frame/background)  
-**Init Function**: `InitMenuEntity` @ 0x80076928 (line 36992)
+**Init Function**: `OptionsMenu_ctor` @ 0x80076928 (line 36992)
 
 **Key Entity Offsets**:
 | Offset | Type | Field | Purpose |
@@ -76,11 +76,11 @@ The MENU level (Level 0) contains 6 stages representing different menu screens. 
 | 0x38a0c119 | 950,468,889 | 2000 | Background layer 5 |
 
 **Klaymen Animation Entity**:
-- **Init**: InitEntityWithSprite with sprite table DAT_8009cbdc
+- **Init**: Entity_ctor_u32s_s16_s16_s16 with sprite table DAT_8009cbdc
 - **Position**: (0xa0, 0xa8) = (160, 168) pixels
 - **Z-Order**: 2000
 - **Callback**: DAT_800120ac
-- **State**: EntitySetState with null_FFFF0000h_800a6050
+- **State**: Entity_SetState with null_FFFF0000h_800a6050
 - **Purpose**: Animated Klaymen character on title screen
 
 **Menu Buttons** (4 buttons from position tables):
@@ -103,25 +103,25 @@ The MENU level (Level 0) contains 6 stages representing different menu screens. 
 - **Z-Order**: 0x44c = 1100
 
 **OR Alternative**:
-- Uses InitParticleEntity if sprite 0x40b18011 not found
+- Uses Particle_ctor if sprite 0x40b18011 not found
 - Creates particle effect entity instead
 
 ### Code Reference (Main Menu - Lines 37061-37154)
 
 ```c
-void InitMenuStage1(int menuEntity) {
+void OptionsMenu_Title(int menuEntity) {
     // 5 background layer sprites
     sprite = AllocateFromHeap(blbHeaderBufferBase, 0x100, 1, 0);
-    sprite = InitEntitySprite(sprite, 0x68c01218, 2000, 0xa0, 0xa8, 0);
-    AddEntityToSortedRenderList(g_pGameState, sprite);
+    sprite = Entity_ctor_u32_s16_s16_s16_u8(sprite, 0x68c01218, 2000, 0xa0, 0xa8, 0);
+    World_Add(g_pGameState, sprite);
     // ... repeat for other 4 background sprites ...
     
     // Klaymen animation
     entity = AllocateFromHeap(blbHeaderBufferBase, 0x104, 1, 0);
-    InitEntityWithSprite(entity, &DAT_8009cbdc, 2000, 0xa0, 0xa8);
+    Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009cbdc, 2000, 0xa0, 0xa8);
     entity[0x18] = &DAT_800120ac;
-    EntitySetState(entity, null_FFFF0000h_800a6050, PTR_LAB_800a6054);
-    AddEntityToSortedRenderList(g_pGameState, entity);
+    Entity_SetState(entity, null_FFFF0000h_800a6050, PTR_LAB_800a6054);
+    World_Add(g_pGameState, entity);
     
     // 4 menu buttons
     for (i = 0; i < 4; i++) {
@@ -130,25 +130,25 @@ void InitMenuStage1(int menuEntity) {
         type = DAT_8009cb10[i * 6];
         
         button = AllocateFromHeap(blbHeaderBufferBase, 0x10c, 1, 0);
-        InitEntitySprite(button, 0x10094096, 1000, x, y, 0);
+        Entity_ctor_u32_s16_s16_s16_u8(button, 0x10094096, 1000, x, y, 0);
         button[0x18] = &DAT_80012034;
         FUN_800754cc(button);  // Attach cursor/highlight
         button[0x18] = &DAT_80011fdc;
         button[0x109] = 0;
         button[0x108] = type;
         menuEntity[0x104 + menuEntity[0x4b]++] = button;
-        AddEntityToSortedRenderList(g_pGameState, button);
+        World_Add(g_pGameState, button);
     }
     
     // Optional: Check for bonus sprite 0x40b18011
     if (SpriteExists(0x40b18011)) {
         entity = AllocateFromHeap(blbHeaderBufferBase, 0x104, 1, 0);
-        InitEntityWithSprite(entity, &DAT_8009cbf8, 0x44c, 0x9f, 0xa8);
+        Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009cbf8, 0x44c, 0x9f, 0xa8);
         entity[0x18] = &DAT_80011eb4;
         entity[8] = 0xffff0000;
         entity[0xc] = &LAB_8007683c;
         entity[0x100] = 0;
-        AddEntityToSortedRenderList(g_pGameState, entity);
+        World_Add(g_pGameState, entity);
     }
 }
 ```
@@ -184,18 +184,18 @@ void InitMenuStage1(int menuEntity) {
 ### Code Reference (Password Entry - Lines 37165-37183)
 
 ```c
-void InitMenuStage2(int menuEntity) {
+void OptionsMenu_Password(int menuEntity) {
     // Create password entry entity (0x144 bytes)
     entity = AllocateFromHeap(blbHeaderBufferBase, 0x144, 1, 0);
     entity = FUN_80075ff4(entity, 0x24, 0x69, &DAT_8009cb00, &DAT_800a6041);
     // This creates 12 digit slots and cursor sprite
     
     menuEntity[0x104 + menuEntity[0x4b]++] = entity;
-    AddEntityToSortedRenderList(g_pGameState, entity);
+    World_Add(g_pGameState, entity);
     
     // Back button
     button = AllocateFromHeap(blbHeaderBufferBase, 0x10c, 1, 0);
-    InitEntitySprite(button, 0x10094096, 1000, 0x20, 0x85, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(button, 0x10094096, 1000, 0x20, 0x85, 0);
     button[0x18] = &DAT_80012034;
     FUN_800754cc(button);
     button[0x18] = &DAT_80011fdc;
@@ -203,7 +203,7 @@ void InitMenuStage2(int menuEntity) {
     button[0x108] = 1;  // Button type
     
     menuEntity[0x104 + menuEntity[0x4b]++] = button;
-    AddEntityToSortedRenderList(g_pGameState, button);
+    World_Add(g_pGameState, button);
     
     menuEntity[0x12d] = 1;  // Default to back button
 }
@@ -229,8 +229,8 @@ void InitMenuStage2(int menuEntity) {
 **Color Preview Configuration**:
 - TPage calculation for proper texture mapping
 - Z position: 0x4b0 = 1200
-- Animation disabled: SetAnimationActive(entity, 0)
-- Frame set: SetAnimationFrameIndex(entity, color_index)
+- Animation disabled: Entity_SetAnimating(entity, 0)
+- Frame set: Entity_SetFrame(entity, color_index)
 
 **Back Button**:
 - **Sprite ID**: 0x10094096
@@ -265,10 +265,10 @@ void OptionsMenu_ApplyControls(void) {
 ### Code Reference (Options - Lines 37197-37232)
 
 ```c
-void InitMenuStage3(int menuEntity) {
+void OptionsMenu_Controls(int menuEntity) {
     // Color picker button
     picker = AllocateFromHeap(blbHeaderBufferBase, 0x110, 1, 0);
-    InitEntitySprite(picker, 0x10094096, 1000, 0x5f, 0x9b, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(picker, 0x10094096, 1000, 0x5f, 0x9b, 0);
     picker[0x18] = &DAT_80012034;
     FUN_800754cc(picker);
     picker[0x18] = &DAT_80011f2c;  // Color picker callback
@@ -276,22 +276,22 @@ void InitMenuStage3(int menuEntity) {
     
     // Color preview sprite
     preview = AllocateFromHeap(blbHeaderBufferBase, 0x100, 1, 0);
-    preview = InitEntitySprite(preview, 0x81100030, 2000, 0xe8, 0xac, 0);
+    preview = Entity_ctor_u32_s16_s16_s16_u8(preview, 0x81100030, 2000, 0xe8, 0xac, 0);
     picker[0x10c] = preview;  // Store preview entity
     
     // Configure preview
     ConfigureTPage(preview);  // GPU texture page setup
     preview[z] = 0x4b0;  // Z-order 1200
-    AddEntityToSortedRenderList(g_pGameState, preview);
-    SetAnimationActive(preview, 0);  // Disable animation
-    SetAnimationFrameIndex(preview, *color_index);  // Set frame to color
+    World_Add(g_pGameState, preview);
+    Entity_SetAnimating(preview, 0);  // Disable animation
+    Entity_SetFrame(preview, *color_index);  // Set frame to color
     
     menuEntity[0x104 + menuEntity[0x4b]++] = picker;
-    AddEntityToSortedRenderList(g_pGameState, picker);
+    World_Add(g_pGameState, picker);
     
     // Back button
     back = AllocateFromHeap(blbHeaderBufferBase, 0x10c, 1, 0);
-    InitEntitySprite(back, 0x10094096, 1000, 0x59, 0xb7, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(back, 0x10094096, 1000, 0x59, 0xb7, 0);
     back[0x18] = &DAT_80012034;
     FUN_800754cc(back);
     back[0x18] = &DAT_80011fdc;
@@ -299,7 +299,7 @@ void InitMenuStage3(int menuEntity) {
     back[0x108] = 1;  // Type
     
     menuEntity[0x104 + menuEntity[0x4b]++] = back;
-    AddEntityToSortedRenderList(g_pGameState, back);
+    World_Add(g_pGameState, back);
     
     menuEntity[0x12d] = 1;  // Default to back
 }
@@ -352,7 +352,7 @@ void InitMenuStage3(int menuEntity) {
 ### Code Reference (Load Game - Lines 37246-37324)
 
 ```c
-void InitMenuStage4(int menuEntity) {
+void OptionsMenu_Sound(int menuEntity) {
     // Initialize slot selections from globals
     menuEntity[0x12e] = null_04h_800a607f;  // Slot 1
     menuEntity[0x12f] = null_04h_800a6080;  // Slot 2
@@ -363,7 +363,7 @@ void InitMenuStage4(int menuEntity) {
         selector = AllocateFromHeap(blbHeaderBufferBase, 0x11c, 1, 0);
         
         // Selector button
-        InitEntitySprite(selector, 0x10094096, 1000, x[i], y[i], 0);
+        Entity_ctor_u32_s16_s16_s16_u8(selector, 0x10094096, 1000, x[i], y[i], 0);
         selector[0x18] = &DAT_80012034;
         FUN_800754cc(selector);
         
@@ -377,18 +377,18 @@ void InitMenuStage4(int menuEntity) {
         // Create preview sprite
         preview = AllocateFromHeap(blbHeaderBufferBase, 0x100, 1, 0);
         position = data_table[selection_value * 4];  // X/Y from table
-        InitEntitySprite(preview, 0xe289c059, 2000, position.x, position.y, 0);
+        Entity_ctor_u32_s16_s16_s16_u8(preview, 0xe289c059, 2000, position.x, position.y, 0);
         selector[0x114] = preview;  // Store preview entity
         preview[z] = 0x4b0;  // Z-order 1200
-        AddEntityToSortedRenderList(g_pGameState, preview);
+        World_Add(g_pGameState, preview);
         
         menuEntity[0x104 + menuEntity[0x4b]++] = selector;
-        AddEntityToSortedRenderList(g_pGameState, selector);
+        World_Add(g_pGameState, selector);
     }
     
     // Back button
     back = AllocateFromHeap(blbHeaderBufferBase, 0x10c, 1, 0);
-    InitEntitySprite(back, 0x10094096, 1000, 0x29, 0xa2, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(back, 0x10094096, 1000, 0x29, 0xa2, 0);
     back[0x18] = &DAT_80012034;
     FUN_800754cc(back);
     back[0x18] = &DAT_80011fdc;
@@ -396,7 +396,7 @@ void InitMenuStage4(int menuEntity) {
     back[0x108] = 1;  // Type
     
     menuEntity[0x104 + menuEntity[0x4b]++] = back;
-    AddEntityToSortedRenderList(g_pGameState, back);
+    World_Add(g_pGameState, back);
     
     menuEntity[0x12d] = 3;  // Default to back (4th item, 0-indexed)
 }
@@ -432,7 +432,7 @@ void InitMenuStage4(int menuEntity) {
 ### Button Actions (Line 37359-37390)
 
 ```c
-void MenuInputHandler(int menuEntity) {
+void OptionsMenu_Input(int menuEntity) {
     if (menuEntity[0x4b] == 0) return;  // No items
     
     InputState* input = menuEntity[0x100];
@@ -543,7 +543,7 @@ void MenuInputHandler(int menuEntity) {
 
 ```c
 void InitMenuStageByIndex(Entity* menuEntity) {
-    byte stageIndex = GetCurrentStageIndex(g_pGameState + 0x84);
+    byte stageIndex = LevelData_Stage(g_pGameState + 0x84);
     
     if (stageIndex > 4) {
         stageIndex = 1;  // Default to main menu
@@ -738,65 +738,65 @@ func _input(event: InputEvent) -> void:
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80076928 | `InitMenuEntity` | Main menu entity initialization |
-| 0x80076ba0 | `InitMenuStage1` | Main menu (Play/Password/Options/Load) |
-| 0x80077068 | `InitMenuStage2` | Password entry |
-| 0x800771c4 | `InitMenuStage3` | Options menu |
-| 0x800773fc | `InitMenuStage4` | Load game |
-| 0x80019748 | `InitMenuEntityWithVtable` | Base menu entity init |
-| 0x80019790 | `InitMenuSpriteRenderContext` | Menu sprite setup |
+| 0x80076928 | `OptionsMenu_ctor` | Main menu entity initialization |
+| 0x80076ba0 | `OptionsMenu_Title` | Main menu (Play/Password/Options/Load) |
+| 0x80077068 | `OptionsMenu_Password` | Password entry |
+| 0x800771c4 | `OptionsMenu_Controls` | Options menu |
+| 0x800773fc | `OptionsMenu_Sound` | Load game |
+| 0x80019748 | `EntityBase_ctor` | Base menu entity init |
+| 0x80019790 | `AnimatedPalette_ctor` | Menu sprite setup |
 
 ### Menu Callbacks
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80077940 | `MenuTickCallback` | Main menu tick handler |
-| 0x80077af0 | `MenuInputHandler` | Process menu input |
-| 0x80019864 | `MenuEntityDestroyCallback` | Free CLUT + heap |
-| 0x80076ad8 | `OptionsMenuDestroyCallback` | Stage-specific cleanup |
-| 0x8007683c | `MenuLogoAnimEventHandler` | Cycle g_MenuLogoSprites |
+| 0x80077940 | `OptionsMenu_Tick` | Main menu tick handler |
+| 0x80077af0 | `OptionsMenu_Input` | Process menu input |
+| 0x80019864 | `AnimatedPalette_dtor` | Free CLUT + heap |
+| 0x80076ad8 | `OptionsMenu_dtor` | Stage-specific cleanup |
+| 0x8007683c | `MenuLogo_OnEvent` | Cycle g_MenuLogoSprites |
 
 ### Menu UI Functions
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80074f98 | `InitMenuCursorEntity` | Menu cursor initialization |
-| 0x80075234 | `InitMenuButtonEntity` | Menu button initialization |
-| 0x8007504c | `TimerEntityTick` | Timer-based tick |
-| 0x800750a0 | `MenuEntityCallback` | Entity callback (param2==2) |
-| 0x800750cc | `SetupMenuIdleAnimation` | Random timer 0xf0-0x16f |
-| 0x800752d8 | `MenuButtonCallback` | Button callback |
-| 0x80075304 | `SetupMenuButtonAnimation` | Button animation setup |
-| 0x800374c4 | `InitMenuItemEntity` | Menu item entity |
+| 0x80074f98 | `OptionMonkey_ctor` | Menu cursor initialization |
+| 0x80075234 | `Highlight_ctor` | Menu button initialization |
+| 0x8007504c | `OptionMonkey_Tick` | Timer-based tick |
+| 0x800750a0 | `OptionMonkey_OnEvent` | Entity callback (param2==2) |
+| 0x800750cc | `OptionMonkey_Idle` | Random timer 0xf0-0x16f |
+| 0x800752d8 | `Highlight_OnEvent` | Button callback |
+| 0x80075304 | `Highlight_Point` | Button animation setup |
+| 0x800374c4 | `Beam_ctor` | Menu item entity |
 
 ### Menu Sound Functions
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x800756ec | `Menu_PlayConfirmSound` | Play confirm sound |
-| 0x800758bc | `Menu_PlaySelectSoundIfEnabled` | Play selection sound |
-| 0x80075908 | `Menu_PlayConfirmSoundIfEnabled` | Conditional confirm sound |
-| 0x80075c38 | `Menu_DecrementAndPlaySound` | Decrement + sound |
-| 0x80075f2c | `Menu_CycleOptionAndPlaySound` | Cycle option + sound |
-| 0x80075f94 | `Menu_DecrementCounter` | Counter decrement |
+| 0x800756ec | `MenuButton_Cancel` | Play confirm sound |
+| 0x800758bc | `PageButton_Confirm` | Play selection sound |
+| 0x80075908 | `PageButton_Cancel` | Conditional confirm sound |
+| 0x80075c38 | `SliderButton_Left` | Decrement + sound |
+| 0x80075f2c | `LayoutButton_Right` | Cycle option + sound |
+| 0x80075f94 | `LayoutButton_Left` | Counter decrement |
 
 ### Menu Navigation
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80075b84 | `Menu_IncrementSelection` | Move selection up |
-| 0x800281a4 | `CreateMenuEntities` | Create menu entity list |
-| 0x8002b22c | `ShowPauseMenuHUD` | Show pause menu |
-| 0x8002bb94 | `HidePauseMenuHUD` | Hide pause menu |
-| 0x8002bde8 | `ToggleMenuSelectionHighlight` | Toggle highlight |
-| 0x8002be8c | `ToggleMenuOptionState` | Toggle option state |
+| 0x80075b84 | `SliderButton_Right` | Move selection up |
+| 0x800281a4 | `Hud_ctor` | Create menu entity list |
+| 0x8002b22c | `Hud_PauseOn` | Show pause menu |
+| 0x8002bb94 | `Hud_PauseOff` | Hide pause menu |
+| 0x8002bde8 | `Hud_MoveChoice` | Toggle highlight |
+| 0x8002be8c | `Hud_Choose` | Toggle option state |
 
 ### Entity Type Menu Functions
 
 | Address | Function | Purpose |
 |---------|----------|--------|
 | 0x80080948 | `EntityType079_RandomizedMenu_Init` | Type 79 init |
-| 0x800809b8 | `EntityType080_TimerMenu_Init` | Type 80 init |
+| 0x800809b8 | `GameState_MakeEnemySpawner` | Type 80 init |
 | 0x80080ebc | `EntityType080_TimerMenuAlt_Init` | Type 80 alt init |
 | 0x8008121c | `EntityType079_RandomizedMenuAlt_Init` | Type 79 alt init |
 | 0x80082c10 | `ProcessDebugMenuInput` | Debug menu handler |

@@ -7,12 +7,12 @@ SEED = 0x28C0E011
 
 # Targets with their code-context
 TARGETS = {
-    0x21842018: 'PLAYER BASE (InitPlayerEntity)',
-    0x2c182010: 'MEGA BOSS (SetEntitySpriteId)',
-    0x68c01218: 'MENU sprite (InitEntitySprite at z=2000)',
+    0x21842018: 'PLAYER BASE (HiddenActor_ctor)',
+    0x2c182010: 'MEGA BOSS (Entity_SetSprite)',
+    0x68c01218: 'MENU sprite (Entity_ctor_u32_s16_s16_s16_u8 at z=2000)',
     0x38a0c119: 'MENU sister at z=2000 (paired with 0x68c01218)',
     0x28c080df: 'DEMO global (z=30000 = top layer)',
-    0x10882010: 'BonusClayball EVIL (TimedSwitch_Init)',
+    0x10882010: 'BonusClayball EVIL (TimedSwitch_ctor)',
     0x04084011: 'throw-animation sprite (in code comment)',
     0x29808408: 'global audio (22 levels)',
     0x1847c001: 'type700 unknown',

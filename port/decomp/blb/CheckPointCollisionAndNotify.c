@@ -1,8 +1,8 @@
 /* =============================================================================
- * CheckPointCollisionAndNotify.c  --  PC-port point-collision dispatch
+ * World_SendAt.c  --  PC-port point-collision dispatch
  * =============================================================================
  * Functional-C conversion of
- * asm/nonmatchings/blb/CheckPointCollisionAndNotify.s
+ * asm/nonmatchings/blb/World_SendAt.s
  * (0x800224D0, 0x228 bytes; reference = export/SLES_010.90.c 18652).
  *
  * Finds the first collision-list entity whose AABB contains the test point,
@@ -16,7 +16,7 @@
 #include "globals.h"
 #include <stdint.h>
 
-extern s32 CheckPointInBox(void *entity, s16 pointX, s16 pointY);
+extern s32 Placed_Contains(void *entity, s16 pointX, s16 pointY);
 
 typedef int (*EventCb)(void *ctx, int eventId, int eventArg, void *excludeEntity);
 
@@ -45,14 +45,14 @@ static int notify_entity(u8 *e, u16 eventId, u32 eventArg, void *excludeEntity) 
     return (*fn)(e + ctxOff, (int)eventId, (int)eventArg, excludeEntity);
 }
 
-int CheckPointCollisionAndNotify(void *gameState, s16 pointX, s16 pointY,
+int World_SendAt(void *gameState, s16 pointX, s16 pointY,
                                  u16 mask, u16 eventId, u32 eventArg,
                                  void *excludeEntity) {
     u8 *gs = (u8 *)gameState;
     u8 *playerAlt = *(u8 **)(gs + 0x2C);
 
     if (mask == 2 && playerAlt != NULL) {
-        if (CheckPointInBox(playerAlt, pointX, pointY)) {
+        if (Placed_Contains(playerAlt, pointX, pointY)) {
             return notify_entity(playerAlt, eventId, eventArg, excludeEntity);
         }
     } else {
@@ -60,17 +60,17 @@ int CheckPointCollisionAndNotify(void *gameState, s16 pointX, s16 pointY,
         for (; node != NULL; node = (u32 *)node[0]) {
             u8 *entity = (u8 *)(uintptr_t)node[1];
             int hit = 0;
-            /* PC bring-up: a stubbed constructor (InitShrineyGuardBoss on
-             * level 4, InitJoeHeadJoeBoss on level 9) leaves a NULL entity on
+            /* PC bring-up: a stubbed constructor (ShrineyGuard_ctor on
+             * level 4, JoeHeadJoe_ctor on level 9) leaves a NULL entity on
              * the collision list; skip it rather than fault. Same guard, and
-             * the same reason, as the one in AddEntityToSortedRenderList.
+             * the same reason, as the one in World_Add.
              * Remove once those constructors are converted. */
             if (entity == NULL) {
                 continue;
             }
             if (entity != (u8 *)excludeEntity &&
                 (mask & *(u16 *)(entity + 0x12)) != 0) {
-                hit = CheckPointInBox(entity, pointX, pointY);
+                hit = Placed_Contains(entity, pointX, pointY);
             }
             if (hit) {
                 return notify_entity(entity, eventId, eventArg, excludeEntity);

@@ -1,14 +1,14 @@
 /* =============================================================================
- * RenderTilemapPrimitivesWithBounds.c  --  PC-port tilemap layer render callback
+ * MidGrid_Draw.c  --  PC-port tilemap layer render callback
  * =============================================================================
- * Faithful transcription of export/SLES_010.90.c RenderTilemapPrimitivesWithBounds
+ * Faithful transcription of export/SLES_010.90.c MidGrid_Draw
  * (0x8001xxxx, INCLUDE_ASM in src/sprite.c). The render callback (vtable +0xC) of
  * a bounded 16x16 tilemap layer: off-screen culls the layer against the camera,
  * then links its pre-built SPRT_16 primitive chain into the ordering table,
  * bracketed by two DR_OFFSET packets that shift the whole layer for scrolling.
  *
  * The SPRT_16 chain + the two DR_OFFSET slots live inside the layer struct
- * (param_1), pre-allocated/pre-filled by InitTilemapLayer16x16 at level load.
+ * (param_1), pre-allocated/pre-filled by MidGrid_ctor at level load.
  * The active frame buffer index is g_pBlbHeapBase+0xA088 (uVar1); the GPU
  * context ptr is g_pBlbHeapBase+0xA084 and its OT head is at +0x70.
  *
@@ -27,7 +27,7 @@ extern void  SetDrawOffset(void *p, u16 *ofs);
 extern void  AddPrim(void *ot, void *prim);
 extern void  AddPrims(void *ot, void *head, void *tail);
 
-void RenderTilemapPrimitivesWithBounds(u16 *param_1) {
+void MidGrid_Draw(u16 *param_1) {
     u8  *heap = (u8 *)g_pBlbHeapBase;
     u32  uVar1;
     /* One array, NOT two adjacent locals. SetDrawOffset reads ofs[0] and
@@ -68,7 +68,7 @@ void RenderTilemapPrimitivesWithBounds(u16 *param_1) {
      * +0x8000 sign bias and the +buf*0x100 framebuffer-half bias below -- is a
      * hardware artifact the single-texture PC backend must NOT apply, or a
      * negative scroll wraps to a huge positive offset and the whole 16x16 layer
-     * draws off screen. Use the raw scroll, matching SetupTilemapPrimitives. */
+     * draws off screen. Use the raw scroll, matching BigGrid_Queue. */
     ofs[0] = 0;
     ofs[1] = 0;
     SetDrawOffset(param_1 + uVar1 * 6 + 0x10, ofs);

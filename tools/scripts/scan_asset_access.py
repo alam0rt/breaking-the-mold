@@ -3,9 +3,9 @@
 
 For every KNOWN asset id (from cracked_names.csv), find every occurrence in
 export/SLES_010.90.c, the enclosing function, and the access mechanism:
-  init    InitEntitySprite(entity, ID, ...)        - entity gets this sprite
-  setspr  SetEntitySpriteId(.., ID, ..)            - sprite swap on an entity
-  alloc   AllocSpriteRenderContext(.., ID)         - sprite render alloc
+  init    Entity_ctor_u32_s16_s16_s16_u8(entity, ID, ...)        - entity gets this sprite
+  setspr  Entity_SetSprite(.., ID, ..)            - sprite swap on an entity
+  alloc   Entity_AllocOwn(.., ID)         - sprite render alloc
   sound   PlaySoundEffect(ID, ..)                  - audio
   token   == ID / != ID / case ID                  - discriminator (event arg / state)
   table   bare ID in a data/array initializer       - loaded via data table

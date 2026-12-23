@@ -14,7 +14,7 @@
  * based on render_param.
  * 
  * Size: 92 bytes (0x5C)
- * Accessor: GetLayerEntry @ 0x8007B700 - returns ctx[4] + index * 0x5C
+ * Accessor: LevelData_Layer @ 0x8007B700 - returns ctx[4] + index * 0x5C
  * 
  * Scroll Factors:
  *   0x10000 = 1.0 (scrolls with camera)

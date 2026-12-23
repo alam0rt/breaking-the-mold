@@ -68,7 +68,7 @@ vtables sharing one accessor interface, or one indexed dispatch table). It's dec
 but never *recognized* as a structure, so it reads as 58 noise functions.
 
 Smaller instances of the same shape:
-- `spracc.c` — 22 `RenderSprite` accessors (`func_80018xxx`, comments already good)
+- `spracc.c` — 22 `SpriteRef_Draw` accessors (`func_80018xxx`, comments already good)
 - `main.c`   — 22 `GameState` accessors (already richly commented: `boss_defeated`, `checkpoint_powerup_state`, …)
 - `finn.c`   — 23
 
@@ -133,8 +133,8 @@ misleading, not the file assignment. Confirm each before moving anything.
 
 | Prefix | Files | Addresses | Assessment |
 |--------|-------|-----------|------------|
-| **ShrineyGuard** | `bosses.c`, `clayball.c` | bosses `0x8004Bxxx` (`ShrineyGuardMoveCallback`, `ShrineyGuardDeathState`); clayball `0x80059xxx` (`TimedSwitch_Tick`, `TimedSwitch_OnEvent`, `ShrineyGuardDestroyWithSoundCleanup`) | **Different ROM regions** → likely two distinct variants, filed correctly. Probably a *naming* clarity issue (boss vs sound-emitting variant), not misfiling. |
-| **Finn** | `finn.c`, `enemies.c` | enemies `Enemy_FinnTick 0x8003AEF4`, `FinnModeCollectibleTickCallback 0x80046A2C`; finn.c proper `0x8006Exxx` | enemies-range funcs are filed by address correctly; name just carries "Finn". Naming overlap, not misfiling. |
+| **ShrineyGuard** | `bosses.c`, `clayball.c` | bosses `0x8004Bxxx` (`ShrineyGuard_Move`, `ShrineyGuard_Dying`); clayball `0x80059xxx` (`TimedSwitch_Tick`, `TimedSwitch_OnEvent`, `TimedSwitch_dtor`) | **Different ROM regions** → likely two distinct variants, filed correctly. Probably a *naming* clarity issue (boss vs sound-emitting variant), not misfiling. |
+| **Finn** | `finn.c`, `enemies.c` | enemies `Enemy_FinnTick 0x8003AEF4`, `FlyingBird_Tick 0x80046A2C`; finn.c proper `0x8006Exxx` | enemies-range funcs are filed by address correctly; name just carries "Finn". Naming overlap, not misfiling. |
 | **Collectible** | `bosses.c` (6), `enemies.c` (14), `pickups.c` (12) | spread | Three-way split — confirm whether each cluster is ROM-contiguous with its file before deciding. |
 | **Decor** | `effects.c`, `pickups.c` | — | Verify ROM ranges. |
 
@@ -146,7 +146,7 @@ genuinely stranded outside its sibling's ROM range.
 
 ## 4. Stopgap / hash names to retire
 
-- **`InitShrapnel`** (`effects.c:544`, `0x80034BB8`) — hex-hash name that escaped
+- **`Shrapnel_ctor`** (`effects.c:544`, `0x80034BB8`) — hex-hash name that escaped
   the naming pass. Identify the init's role and rename.
 - **`Walker_OnRunEvent`** + `_V2` (`enemies.c:122-123, 482, 488`,
   `0x8003BB84` / `0x8003BC74`) — encodes 3 event IDs in the name. Fine as a stopgap;

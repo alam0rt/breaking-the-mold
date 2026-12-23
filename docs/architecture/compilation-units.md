@@ -115,17 +115,17 @@ use a second name for a variable (`modeCell` for `mode`, and so on, defined in
 - At `-O3` the pooled constants also come out in the ROM's order.
 - In the gameplay files, small functions defined earlier in the same file are almost
   never called; the calls were inlined. The exceptions known are
-  `InitEntityDataPointers`, `SetEntityAnimationState` and `CheckTileCollisionOverride`.
+  `Pad_SetRecording`, `Shield_Show` and `Player_IsLethal`.
 ### What the move corrected
 
-- `InitFadeOverlayEntity` starts at `0x80027FD8`; we had it 0x30 bytes late, in the
+- `HudShade_ctor` starts at `0x80027FD8`; we had it 0x30 bytes late, in the
   middle of the function.
-- `DestroyEntityWithFlags` starts at `0x80074028`, where its vtable points; the
+- `RunnDeath_dtor` starts at `0x80074028`, where its vtable points; the
   instruction before belongs to a small setter.
 - Eight tiny functions in runn and finn (`NopStub_*`, `*GetInput`, `*SetInput`)
   were glued to the ends of their neighbours.
-- `InitEndingSequence` is not about the ending: it is a second copy of the
-  `LevelDataContext` constructor, next to `InitLevelDataContext`. Not renamed yet.
+- `LevelData_ctor_Header_void` is not about the ending: it is a second copy of the
+  `LevelDataContext` constructor, next to `LevelData_Init`. Not renamed yet.
 
 ---
 
@@ -193,19 +193,19 @@ gap (supporting).
 
 | VRAM start | inferred unit | anchor functions |
 |---|---|---|
-| `0x800131F0` [R] | `gfx.c` — video/double-buffer/OT + prim pool | `InitGraphicsSystem`, `SwapBuffersAndClearOT`, `AllocPrim20..36` |
-| `0x800138F0` [N] | `vram.c` — VRAM slots, heap, CLUT slots | `AllocateVRAMSlot`, `AllocateFromHeap`, `AllocateCLUTSlot` |
-| `0x8001543C` [N] | `sprite.c` — sprite + tilemap rendering | `RenderSpriteOrScaledQuad`, `RenderTilemapLayerWithScroll` |
-| `0x8001889C` [g] | `layer.c` — sprite obj + layer render-slot mgmt | `InitSpriteObject`, `FreeLayerRenderSlot`, `LoadSpriteFramesToVRAM` |
-| `0x80019748` [N] | `clut_fx.c` — menu-entity base + CLUT cycle/lerp | `InitMenuEntityWithVtable`, `CLUTPaletteCycleTickCallback` |
+| `0x800131F0` [R] | `gfx.c` — video/double-buffer/OT + prim pool | `Screen_Init`, `Screen_Swap`, `Screen_NewSprite..36` |
+| `0x800138F0` [N] | `vram.c` — VRAM slots, heap, CLUT slots | `Screen_TakeTexture`, `AllocateFromHeap`, `Screen_TakePalette` |
+| `0x8001543C` [N] | `sprite.c` — sprite + tilemap rendering | `SpriteContext_Draw`, `BigGrid_Draw` |
+| `0x8001889C` [g] | `layer.c` — sprite obj + layer render-slot mgmt | `ShapeList_ctor`, `SlotTable_Free`, `SlotTable_Load` |
+| `0x80019748` [N] | `clut_fx.c` — menu-entity base + CLUT cycle/lerp | `EntityBase_ctor`, `AnimatedPalette_Cycle` |
 
 ### Entity kernel  (jsonnet `ENGINE/entity_system`, `0x8001A0C8–0x8002A378`)
 
 One large engine unit (≈ `entity.c`), possibly split as entity + animation +
-collision + entity-list in the original. Anchors: `InitEntityStruct`, parallax /
-world↔screen transforms, `CheckBoxCollision`, `TickEntityAnimation`,
-`UpdateEntityRender`, `EntitySetState`, `World_PlaceEntities`, `RenderEntities`,
-`AddTo*List`, `GameState_LoadHeader`.
+collision + entity-list in the original. Anchors: `Placed_ctor`, parallax /
+world↔screen transforms, `World_AnyInBox`, `Entity_StepAnimation`,
+`Entity_Place`, `Entity_SetState`, `World_PlaceEntities`, `World_Render`,
+`AddTo*List`, `World_LoadHeader`.
 
 ### OBJECT blob  (jsonnet `OBJECT`, `0x8002A378–0x80058168`, ~188 KB → ~8 files)
 
@@ -213,15 +213,15 @@ This single jsonnet unit is really a stack of distinct source files:
 
 | VRAM start | inferred unit | anchor functions |
 |---|---|---|
-| `0x8002A378` [R] | `hud.c` — HUD + pause menu | `UpdateHUDEntityVisibility`, `ShowPauseMenuHUD` |
-| `0x8002BFF0` [N] | `entity_dtor.c` — generic destructor family | `EntityDestructor_Type0..6` |
-| `0x8002C7D8` [N] | `decor.c` — path/decor entities | `InitPathDecorEntity`, `DecorEntityTick*` |
-| `0x8002D474` [N] | `collectibles.c` — pickups | `ClayPickup_Init`, `Init*Collectible` (PhoenixHand, PhartHead, UniverseEnema, 1970Icon, HamsterShield, SuperWillie) |
-| `0x80030D0C` [N] | `effects.c` / `particles.c` — particles, grid/ripple/beam FX, password/VRAM-slot/menu-sprite/loading/fade entities | `InitParticleEntity`, `RenderGridDistortionEffect`, `RenderRippleExpandEffect`, `RenderSpotlightBeamEffect`, `InitDebrisParticleEntity` |
+| `0x8002A378` [R] | `hud.c` — HUD + pause menu | `Hud_Refresh`, `Hud_PauseOn` |
+| `0x8002BFF0` [N] | `entity_dtor.c` — generic destructor family | `HudSpin_dtor..6` |
+| `0x8002C7D8` [N] | `decor.c` — path/decor entities | `Pickup_ctor_SpawnDef_u32_u8_u8`, `DecorEntityTick*` |
+| `0x8002D474` [N] | `collectibles.c` — pickups | `ClayPickup_ctor`, `Init*Collectible` (PhoenixHand, PhartHead, UniverseEnema, 1970Icon, HamsterShield, SuperWillie) |
+| `0x80030D0C` [N] | `effects.c` / `particles.c` — particles, grid/ripple/beam FX, password/VRAM-slot/menu-sprite/loading/fade entities | `Particle_ctor`, `WarpedGrid_Draw`, `Ripple_Draw`, `Beam_Draw`, `Debris_ctor` |
 | `0x800389DC` [N] | `cd.c` — game-level CD/BLB I/O + audio track | `LoadGameAssetLocations`, `CdBLB_ReadSectors`, `PlayCDAudioTrack`, `ProcessCDStreamState` |
 | `0x80039150` [N] | `movie.c` — STR movie streaming/decode | `PlayMovieFromCD`, `InitMovieDecoder`, `MovieFrameDecodeCallback` |
-| `0x8003A394` [N] | `enemies.c` — enemy AI, projectiles, switches, teleporters, platforms, sound-emitters | `EntityEventHandler*`, `InitSnoBloEnemy`, `LaserMonkey*`, `Init*Projectile`, `Teleporter*` |
-| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `Staff_Init`, `InitMonkeyMageBoss`, `InitGlennYntisBoss`, `InitShrineyGuardBoss`, `InitJoeHeadJoeBoss`, `HomingProjectile_TrackTarget` |
+| `0x8003A394` [N] | `enemies.c` — enemy AI, projectiles, switches, teleporters, platforms, sound-emitters | `EntityEventHandler*`, `SnoBlo_ctor`, `LaserMonkey*`, `Init*Projectile`, `Teleporter*` |
+| `0x80047288` [N] | `bosses.c` — boss state machines + homing/clay projectiles | `Staff_ctor`, `MonkeyMage_ctor`, `GlennYntis_ctor`, `ShrineyGuard_ctor`, `JoeHeadJoe_ctor`, `Phoenix_Move` |
 
 > Note: the actual boss **state machines** (Shriney/Joe/Klogg/Glenn/MonkeyMage) live
 > here at `0x80047288+`, *inside* the OBJECT blob. The segment the jsonnet currently
@@ -230,7 +230,7 @@ This single jsonnet unit is really a stack of distinct source files:
 ### BOSS object  (jsonnet `BOSS/boss`, `0x80058168–0x8005A630`) [R]
 
 Clayball / circular-platform / ShrineyGuard-sound code: `CircularPlatform*`,
-`InitClayballWithSwitchBlock`, `TimedSwitch_Init`, `TimedSwitch_Tick`.
+`SwitchedPlatform_ctor`, `TimedSwitch_ctor`, `TimedSwitch_Tick`.
 (The jsonnet name "BOSS" is loose; its rodata at `0x80011628` is genuinely a separate
 object.)
 
@@ -238,9 +238,9 @@ object.)
 
 | VRAM start | inferred unit | anchors |
 |---|---|---|
-| `0x800596A4`* | `player.c` — create/init + collision/coord primitives | `CreatePlayerEntity`, `CheckWallCollision`, `TransformYCoordWithScaleSnapped` |
-| `0x8005A630` [R] | `player_states.c` — the big player FSM | `PlayerTickCallback`, `PlayerState_*`, `PlayerCallback_*` |
-| `0x8006E008` [N] | `finn.c` — FINN vehicle + subentity | `Finn*`, `FINN*`, `CreateGlidePlayerEntity` |
+| `0x800596A4`* | `player.c` — create/init + collision/coord primitives | `Player_ctor`, `Player_CanMove`, `Player_SnapY` |
+| `0x8005A630` [R] | `player_states.c` — the big player FSM | `Player_Tick`, `PlayerState_*`, `PlayerCallback_*` |
+| `0x8006E008` [N] | `finn.c` — FINN vehicle + subentity | `Finn*`, `FINN*`, `Glide_ctor` |
 
 *`player.c` start (`0x800596A4`) precedes the PLAYER rodata anchor; it sits at the tail
 of the prior segment in the jsonnet — `player.c` may itself be the first PLAYER-group object.
@@ -251,30 +251,30 @@ Another multi-file blob:
 
 | VRAM start | inferred unit | anchors |
 |---|---|---|
-| `0x80071048` [R] | `vehicle.c` — Runn/Soar/Finn vehicle modes + moving platforms | `RunnState_*`, `SoarState_*`, `Platform*`, `CreateRunnPlayerEntity`, `CreateFinnPlayerEntity` |
-| `0x80074F98` [N] | `menu.c` — cursor/buttons/options/level-select | `InitMenuCursorEntity`, `InitMenuButton*`, `InitMenuStage1..4`, `MenuInputHandler` |
-| `0x80075FF4` [N] | `password.c` — password entry UI | `InitPasswordDisplayEntity`, `PasswordDigitInputHandler` |
-| `0x80077FE8` [N] | `hud_results.c` — HUD digits + results screen | `InitHUDDigitDisplay`, `CreateResultsScreenEntity` |
-| `0x8007963C` [N] | `ending.c` — ending/credits | `EndingTickCallback`, `EndingCredits*` |
-| `0x8007A1BC` [N] | `level.c` — level-data context + playback sequence | `InitLevelDataContext`, `AdvancePlaybackSequence`, `LevelData_LoadLevel`, `LoadLevelByWorldIndex` |
-| `0x8007A9B0` [N] | `blb_accessors.c` — BLB/level/tile/sprite TOC accessors | `GetLevelCount`, `GetTilemapDataPtr`, `FindSpriteInTOC` (~120 tiny accessors) |
+| `0x80071048` [R] | `vehicle.c` — Runn/Soar/Finn vehicle modes + moving platforms | `RunnState_*`, `SoarState_*`, `Platform*`, `Runn_ctor`, `Finn_ctor` |
+| `0x80074F98` [N] | `menu.c` — cursor/buttons/options/level-select | `OptionMonkey_ctor`, `InitMenuButton*`, `OptionsMenu_Title..4`, `OptionsMenu_Input` |
+| `0x80075FF4` [N] | `password.c` — password entry UI | `PasswordDisplay_ctor`, `PasswordDisplay_Press` |
+| `0x80077FE8` [N] | `hud_results.c` — HUD digits + results screen | `ResultDigit_ctor`, `ResultsScreen_ctor` |
+| `0x8007963C` [N] | `ending.c` — ending/credits | `ResultsScreen_Tick`, `EndingCredits*` |
+| `0x8007A1BC` [N] | `level.c` — level-data context + playback sequence | `LevelData_Init`, `LevelData_Advance`, `LevelData_LoadLevel`, `LevelData_LoadByIndex` |
+| `0x8007A9B0` [N] | `blb_accessors.c` — BLB/level/tile/sprite TOC accessors | `LevelData_LevelCount`, `LevelData_Tilemap`, `LevelData_FindSprite` (~120 tiny accessors) |
 | `0x8007BFB8` [N] | `sound.c` — SPU upload, SFX, voice/volume/reverb, CD audio | `InitSPUDefaults`, `PlaySoundEffect`, `StartCDAudioForLevel` |
-| `0x8007CCFC` [N] | `gamestate.c` — `InitGameState`, respawn, level start | `InitGameState`, `RespawnAfterDeath`, `StartLevelWithResetOrAdvance` |
+| `0x8007CCFC` [N] | `gamestate.c` — `GameState_Start`, respawn, level start | `GameState_Start`, `GameState_Respawn`, `GameState_StartOver` |
 
 ### VEHICLE blob  (jsonnet `VEHICLE/vehicle`, `0x8007D1D0–0x80082E90`) [R]
 
 | VRAM start | inferred unit | anchors |
 |---|---|---|
-| `0x8007D1D0` [R] | `level_load.c` — load/setup level, game-mode loop, checkpoints, pause | `InitializeAndLoadLevel`, `GameModeCallback`, `SaveCheckpointState`, `PauseGameAndShowMenu` |
-| `0x8007EFD0` [N] | `entity_init.c` — the `EntityType###_*_Init` spawn table (~120 fns) + `RemapEntityTypesForLevel` | `EntityType000_..._Init`, `RemapEntityTypesForLevel`, `LoadLevelSpriteAssets` |
-| `0x800820B4` [N] | `main.c` — cheats, `main`, debug menu | `CheckCheatCodeInput`, `main`, `ProcessDebugMenuInput` |
+| `0x8007D1D0` [R] | `level_load.c` — load/setup level, game-mode loop, checkpoints, pause | `GameState_LoadLevel`, `GameState_Tick`, `GameState_Freeze`, `GameState_Pause` |
+| `0x8007EFD0` [N] | `entity_init.c` — the `EntityType###_*_Init` spawn table (~120 fns) + `GameState_RenumberObjects` | `EntityType000_..._Init`, `GameState_RenumberObjects`, `GameState_LoadSprites` |
+| `0x800820B4` [N] | `main.c` — cheats, `main`, debug menu | `GameState_CheckCodes`, `main`, `ProcessDebugMenuInput` |
 
 ### Tail game objects
 
 | VRAM start | unit |
 |---|---|
 | `0x80082E90` [R] | static GameState ctor (`DestroyStaticGameState`, `CRT_ConstructGameState`) |
-| `0x80082EF0` [R] | `blb_memory` (`FreeBLBMemory`) |
+| `0x80082EF0` [R] | `blb_memory` (`EntityBase_delete_Main`) |
 | `0x80082F54` [R] | libc-ish (`strcmp`,`memcpy`,`rand`,`srand`) |
 | `0x80082F94` [R] | `memmove` |
 
@@ -356,7 +356,7 @@ sdata analog of the rodata migration in `docs/plans/rodata-sdata-migration.md`.
 Cause (verified, byte-safe — **not a correctness bug**): the `clayball` rodata segment
 (`0x80011628`–`0x80011844`) bundles **player**-owned rodata at its tail —
 `g_PlayerCallbackTable` (`0x80011804`–`0x80011844`, an entity destructor/render callback
-vtable) is referenced only by `CreatePlayerEntity` @ `0x800596E8` (player text unit
+vtable) is referenced only by `Player_ctor` @ `0x800596E8` (player text unit
 `0x800596A4`), via **absolute** `lui/%hi + addiu/%lo`, not gp_rel. Because the order is
 still clayball-rodata < player-rodata < playst-rodata (matching clayball-text <
 player-text < playst-text), the bytes are correct; only the *label* is coarse. splat's

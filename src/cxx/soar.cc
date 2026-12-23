@@ -48,7 +48,7 @@ SoarDeath::SoarDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, p
 }
 
 void SoarDeath::Slide() {
-    Animate();
+    MoveByFrame();
     if (frame < 0x11) x += 5;
 }
 
@@ -466,7 +466,7 @@ void Soar::Touchdown() {
     velY = 0;
     velX = 0x50000;
     airborne = 0;
-    SetRender((TickFn)&Soar::Animate);
+    SetRender((TickFn)&Soar::MoveByFrame);
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
     active = 0;
@@ -510,7 +510,7 @@ void Soar::EndLevel() {
 
 void Soar::Leave() {
     airborne = 0;
-    SetRender((TickFn)&Soar::Animate);
+    SetRender((TickFn)&Soar::MoveByFrame);
     SetEvent((EventFn)&Soar::OnEventQueue);
     SetTick((TickFn)&Soar::Tick);
     active = 0;

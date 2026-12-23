@@ -8,7 +8,7 @@ tags: [systems, camera]
 
 **Status**: ✅ FULLY DOCUMENTED from decompiled source  
 **Source**: SLES_010.90.c lines 8418-8800  
-**Function**: `UpdateCameraPositionSmooth` @ 0x800233c0
+**Function**: `World_MoveCamera` @ 0x800233c0
 
 ## Overview
 
@@ -183,12 +183,12 @@ camera_y = camera_y + *(short *)(&DAT_8009b038 + GameState[0x11A] * 2);
 
 ## Triggering Camera Updates
 
-**Called from**: `EntityTickLoopWithCamera` @ 0x80020b34
+**Called from**: `World_TickAll` @ 0x80020b34
 
 ```c
 // Camera updates when entity z_order > 1999
 if (entity->z_order > 1999) {
-    UpdateCameraPositionSmooth(GameState);
+    World_MoveCamera(GameState);
 }
 ```
 
@@ -295,11 +295,11 @@ func _physics_process(delta: float) -> void:
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x80020b34 | `EntityTickLoopWithCamera` | Entity loop that triggers camera at z_order > 1999 |
-| 0x800233c0 | `UpdateCameraPositionSmooth` | Main camera update (smooth scrolling with lookup tables) |
-| 0x80023dbc | `SetCameraPositionDirect` | Instant camera positioning (no smooth interpolation) |
-| 0x80044f7c | `CreateCameraEntity` | Camera visual indicator entity with trigger zone tints |
-| 0x80045878 | `SoundSpot_Init` | Menu entity for camera tracking (vtable 0x44C) |
+| 0x80020b34 | `World_TickAll` | Entity loop that triggers camera at z_order > 1999 |
+| 0x800233c0 | `World_MoveCamera` | Main camera update (smooth scrolling with lookup tables) |
+| 0x80023dbc | `World_PlaceCamera` | Instant camera positioning (no smooth interpolation) |
+| 0x80044f7c | `TeleporterOut_ctor` | Camera visual indicator entity with trigger zone tints |
+| 0x80045878 | `SoundSpot_ctor` | Menu entity for camera tracking (vtable 0x44C) |
 
 ## Related Documentation
 

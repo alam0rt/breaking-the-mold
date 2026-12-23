@@ -25,10 +25,10 @@ struct Pad {
     u16 held, pressed; u8 recording, playing, p06[2];
     u16 *count; PadStep *steps; u16 index, timer; /* 08, 0C, 10, 12 */
     Pad();
-    void Update(u16 now) asm("UpdateInputState");
-    void SetRecording(void *where) asm("InitEntityDataPointers");
-    void Record(u8 on) asm("EnableDemoRecordingMode");
-    void Play(u8 on) asm("EnableDemoPlaybackMode");
+    void Update(u16 now);
+    void SetRecording(void *where);
+    void Record(u8 on);
+    void Play(u8 on);
 };
 
 extern "C" {

@@ -116,10 +116,10 @@ Offset  Size  Type      Description
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `LevelData_MovieId` | 0x8007acf0 | Returns pointer to MovieEntry at blbHeader + 0xB60 + (index × 0x1C) |
-| `GetCurrentMovieReserved` | 0x8007ad30 | Get reserved field for current movie |
-| `GetCurrentMovieFilename` | 0x8007adc8 | Returns ISO path string (e.g., "\\MVLOGO.STR;1") |
+| `LevelData_Movie` | 0x8007ad30 | Get reserved field for current movie |
+| `LevelData_MoviePath` | 0x8007adc8 | Returns ISO path string (e.g., "\\MVLOGO.STR;1") |
 | `GetMovieUnknown00` | 0x8007ae14 | Get unknown field at offset 0x00 |
-| `GetMovieSectorCount` | 0x8007ae58 | Returns sector count (u16) for current movie |
+| `LevelData_MovieSectors` | 0x8007ae58 | Returns sector count (u16) for current movie |
 
 ---
 

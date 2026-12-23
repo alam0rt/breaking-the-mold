@@ -8,7 +8,7 @@
 /* One decimal place of a counter. */
 struct ResultDigit : Entity {
     u16 *value, place; u8 showZero;         /* 100, 104, 106 */
-    void Tick() asm("HUDDigitDisplayTickCallback");
+    void Tick();
     ResultDigit(u16 *counter, u16 unit, s16 x, s16 y, u8 zero);
 };
 /* Counts what was found into the total, and gives the password. After the last
@@ -23,13 +23,13 @@ struct ResultsScreen : Entity {
     u8 wait, done, step, p14B, ending, p14D[3]; /* 148 .. 14C */
     s32 sound; u16 delay;                   /* 150, 154 */
     ResultsScreen(Pad *p, u8 last);
-    void Tick() asm("EndingTickCallback");
-    void Reveal() asm("ResultsScreen_Reveal");
-    void Pause() asm("ResultsScreen_Pause");
-    void AddSecrets() asm("ResultsScreen_AddSecrets");
-    void AddLevels() asm("ResultsScreen_AddLevels");
-    void AddLives() asm("ResultsScreen_AddLives");
-    void SlideOut() asm("ResultsScreen_SlideOut");
-    void Skip() asm("TriggerEndingSequence");
+    void Tick();
+    void Reveal();
+    void Pause();
+    void AddSecrets();
+    void AddLevels();
+    void AddLives();
+    void SlideOut();
+    void Skip();
 };
 #endif

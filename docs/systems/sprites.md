@@ -70,7 +70,7 @@ Offset  Size  Type    Description
 
 ### Frame Metadata (36 bytes each)
 
-**Layout VERIFIED against `UpdateSpriteFrameData` @ 0x8001D748**, which copies each
+**Layout VERIFIED against `Entity_LoadFrame` @ 0x8001D748**, which copies each
 field into the live entity (destination shown):
 
 ```
@@ -170,11 +170,11 @@ This optimization is typical for MIPS CPUs where memory bandwidth matters.
 ## Sprite Lookup Chain
 
 ```
-InitSpriteContext(ctx+0x78, sprite_id) @ 0x8007bc3c
+SpriteRef_Load(ctx+0x78, sprite_id) @ 0x8007bc3c
     └─► LookupSpriteById(sprite_id) @ 0x8007bb10
           ├─► Search tertiary: ctx+0x70
           └─► Search secondary: ctx+0x40 (g_pSecondarySpriteBank)
-                └─► FindSpriteInTOC(container, sprite_id) @ 0x8007b968
+                └─► LevelData_FindSprite(container, sprite_id) @ 0x8007b968
 ```
 
 ## Known Sprite IDs
@@ -185,7 +185,7 @@ Extracted from game code init functions:
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0x21842018 | InitPlayerEntity | Player (Klaymen) |
+| 0x21842018 | HiddenActor_ctor | Player (Klaymen) |
 | 0xe4ac9451 | CreateBossPlayerEntity | HUD digits (×18) |
 | 0xec95689b | CreateBossPlayerEntity | HUD status |
 | 0xaa0da270 | CreateBossPlayerEntity | HUD secondary |
@@ -194,27 +194,27 @@ Extracted from game code init functions:
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0xb8700ca1 | InitMenuEntity | Menu frame |
-| 0xe2f188 | CreateMenuEntities | Menu items (×12) |
-| 0xa9240484 | CreateMenuEntities | Buttons |
-| 0x88a28194 | CreateMenuEntities | Icons |
+| 0xb8700ca1 | OptionsMenu_ctor | Menu frame |
+| 0xe2f188 | Hud_ctor | Menu items (×12) |
+| 0xa9240484 | Hud_ctor | Buttons |
+| 0x88a28194 | Hud_ctor | Icons |
 
 ### Entities
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0x168254b5 | InitShrapnel | Particles (z_order=959) |
-| 0x6a351094 | InitScalableTimerEntity | Sparkle effect |
-| 0x1e1000b3 | InitPhartHeadBodyEntity | Enemy type 1 |
-| 0xc34aa22 | FallingDrop_Init | Flying collectible |
+| 0x168254b5 | Shrapnel_ctor | Particles (z_order=959) |
+| 0x6a351094 | Ring_ctor | Sparkle effect |
+| 0x1e1000b3 | LeftBody_ctor | Enemy type 1 |
+| 0xc34aa22 | FallingDrop_ctor | Flying collectible |
 
 ### Bosses
 
 | Sprite ID | Function | Purpose |
 |-----------|----------|---------|
-| 0x181c3854 | InitMonkeyMageBoss | Boss element 1 |
-| 0x8818a018 | InitCircularPlatformEntity | Boss element 2 (×6) |
-| 0x244655d | InitMonkeyMageBoss | Boss detail |
+| 0x181c3854 | MonkeyMage_ctor | Boss element 1 |
+| 0x8818a018 | RingPlatform_ctor | Boss element 2 (×6) |
+| 0x244655d | MonkeyMage_ctor | Boss detail |
 
 ## Entity-to-Sprite Mapping
 
@@ -230,20 +230,20 @@ Extracted from game code init functions:
 ### Spawn Chain
 
 ```
-GameState_LoadObjects() - copies 24-byte defs to ctx+0x28
+World_LoadObjects() - copies 24-byte defs to ctx+0x28
     ↓
 Entity type dispatch (switch on entity_type)
     ↓
 InitEntity_XXXXXXXX(entity) - entity-specific initializer
     ↓
-InitEntitySprite(entity, HARDCODED_SPRITE_ID, z_order, x, y, flags)
+Entity_ctor_u32_s16_s16_s16_u8(entity, HARDCODED_SPRITE_ID, z_order, x, y, flags)
     ↓
-InitSpriteContext() → LookupSpriteById() → FindSpriteInTOC()
+SpriteRef_Load() → LookupSpriteById() → LevelData_FindSprite()
 ```
 
 ### Player Sprite Tables
 
-Player uses `InitEntityWithSprite` with sprite ID tables:
+Player uses `Entity_ctor_u32s_s16_s16_s16` with sprite ID tables:
 
 | Table Address | Contents |
 |---------------|----------|
@@ -251,13 +251,13 @@ Player uses `InitEntityWithSprite` with sprite ID tables:
 | 0x8009c3a8 | 7 player sprite variants |
 | 0x8009b174 | Menu cursor sprites |
 
-`InitPlayerSpriteAvailability` (0x80059a70) checks which player sprites exist in current level.
+`Player_FindIdleSprites` (0x80059a70) checks which player sprites exist in current level.
 
 ### All Sprite ID Arrays
 
 The game executable contains **32 sprite ID arrays** across 7 memory regions. Each array is 
-null-terminated uint32 values passed to `InitEntityWithSprite()`, `Walker_Init()`, 
-`InitPathFollowingEnemy()`, `InitScaledPlatformEntity()`, and `CreatePlayerEntity()`.
+null-terminated uint32 values passed to `Entity_ctor_u32s_s16_s16_s16()`, `Walker_ctor()`, 
+`PathEnemy_ctor()`, `FireVent_ctor()`, and `Player_ctor()`.
 
 **Ghidra script**: `scripts/ghidra_define_all_sprite_arrays.py` defines all arrays.
 
@@ -265,38 +265,38 @@ null-terminated uint32 values passed to `InitEntityWithSprite()`, `Walker_Init()
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009B4DC | 4 | g_SpecialPickupSprites | InitJumpMonkey @ 0x8003cfd8 |
-| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | InitJumpMonkey2 @ 0x8003d638 |
+| 0x8009B4DC | 4 | g_SpecialPickupSprites | JumpMonkey_ctor @ 0x8003cfd8 |
+| 0x8009B4EC | 7 | g_WalkingCollectibleSprites | HoleMonkey_ctor @ 0x8003d638 |
 | 0x8009B508 | 7 | g_TempestPulsingMonkeySprites | InitTempestPulsingMonkey @ 0x8003e0fc |
-| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | InitHeadShooterMonkey @ 0x8003e950 |
+| 0x8009B524 | 3 | g_SoundEmittingEnemySprites | HeadShooter_ctor @ 0x8003e950 |
 | 0x8009B530 | 3 | **g_CutEntitySprites_UNUSED** | **CUT CONTENT** - see below |
-| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | InitPokeMonkey @ 0x8003f704 |
-| 0x8009B54C | 4 | g_CollectibleVariantSprites | InitEatMonkey @ 0x8003fe90 |
+| 0x8009B53C | 4 | g_LevelStateCollectibleSprites | PokeMonkey_ctor @ 0x8003f704 |
+| 0x8009B54C | 4 | g_CollectibleVariantSprites | EatMonkey_ctor @ 0x8003fe90 |
 
 #### Boss Region (0x8009BA48 - 0x8009BAE4)
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009BA48 | 7 | g_MonkeyMageBossSprites | InitMonkeyMageBoss @ 0x80047fb8 |
-| 0x8009BA64 | 9 | g_GlennYntisBossSprites | InitGlennYntisBoss @ 0x80049a54 |
-| 0x8009BA88 | 9 | g_ShrineyGuardBossSprites | InitShrineyGuardBoss @ 0x8004af64 |
-| 0x8009BAAC | 8 | g_JoeHeadJoeBossSprites | InitJoeHeadJoeBoss @ 0x8004c0e0 |
-| 0x8009BACC | 6 | g_MonkeyMageLightningSprites | InitMonkeyMageBoss @ 0x80047fb8 |
+| 0x8009BA48 | 7 | g_MonkeyMageBossSprites | MonkeyMage_ctor @ 0x80047fb8 |
+| 0x8009BA64 | 9 | g_GlennYntisBossSprites | GlennYntis_ctor @ 0x80049a54 |
+| 0x8009BA88 | 9 | g_ShrineyGuardBossSprites | ShrineyGuard_ctor @ 0x8004af64 |
+| 0x8009BAAC | 8 | g_JoeHeadJoeBossSprites | JoeHeadJoe_ctor @ 0x8004c0e0 |
+| 0x8009BACC | 6 | g_MonkeyMageLightningSprites | MonkeyMage_ctor @ 0x80047fb8 |
 
 #### Enemy Region (0x8009BBE0 - 0x8009BC08)
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009BBE0 | 3 | g_EnemyAISprites | InitPhoenixHandProjectile @ 0x8004f8dc |
-| 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | InitJoeHeadJoeBallRegular @ 0x80053afc |
-| 0x8009BBFC | 3 | g_ProjectileSprites | InitProjectileWithTimer @ 0x80050970 |
+| 0x8009BBE0 | 3 | g_EnemyAISprites | Phoenix_ctor @ 0x8004f8dc |
+| 0x8009BBEC | 4 | g_JoeHeadJoeBallRegularSprites | RoundBall_ctor @ 0x80053afc |
+| 0x8009BBFC | 3 | g_ProjectileSprites | TimedShot_ctor @ 0x80050970 |
 
 #### Special / Player Region
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009C0E8 | 3 | g_JoeHeadJoeBallSprites | InitJoeHeadJoeBallSpecial |
-| 0x8009C174 | 56 | **g_PlayerSprites** | CreatePlayerEntity @ 0x800596a4 |
+| 0x8009C0E8 | 3 | g_JoeHeadJoeBallSprites | SpecialBall_ctor |
+| 0x8009C174 | 56 | **g_PlayerSprites** | Player_ctor @ 0x800596a4 |
 
 The player sprite array is the largest with **55 sprite IDs** covering all Klaymen animations.
 
@@ -304,10 +304,10 @@ The player sprite array is the largest with **55 sprite IDs** covering all Klaym
 
 | Address | Entries | Label | Init Function |
 |---------|---------|-------|---------------|
-| 0x8009CBDC | 3 | g_MenuCursorSprites | InitMenuStage1 @ 0x80076ba0 |
-| 0x8009CBE8 | 4 | g_MenuButtonSprites | AttachCursorToButton @ 0x800754cc |
-| 0x8009CBF8 | 4 | g_MenuLogoSprites | InitMenuStage1 |
-| 0x8009CC08 | 4 | g_MenuBackgroundSprites | InitMenuStage1 |
+| 0x8009CBDC | 3 | g_MenuCursorSprites | OptionsMenu_Title @ 0x80076ba0 |
+| 0x8009CBE8 | 4 | g_MenuButtonSprites | MenuButton_AttachCursor @ 0x800754cc |
+| 0x8009CBF8 | 4 | g_MenuLogoSprites | OptionsMenu_Title |
+| 0x8009CC08 | 4 | g_MenuBackgroundSprites | OptionsMenu_Title |
 
 #### Entity Type Init Region (0x8009D9FC - 0x8009DADC)
 
@@ -326,8 +326,8 @@ The player sprite array is the largest with **55 sprite IDs** covering all Klaym
 | 0x8009DAB0 | 7 | g_SpriteList_Type111_Background | EntityType111_Background_Init |
 | 0x8009DACC | 5 | g_SpriteList_Type113_Hazard | EntityType113_Hazard_Init |
 
-These arrays are iterated by `CreateMultiFrameRenderContext()` to find max width/height across all
-sprite frames. The first entry is used as the initial sprite ID via `SetEntitySpriteId()`.
+These arrays are iterated by `Entity_AllocForAll()` to find max width/height across all
+sprite frames. The first entry is used as the initial sprite ID via `Entity_SetSprite()`.
 
 ### Cut Content: g_CutEntitySprites_UNUSED @ 0x8009B530
 
@@ -365,12 +365,12 @@ Each level's tertiary container has different sprites:
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitSpriteContext` | 0x8007bc3c | Parse sprite header |
+| `SpriteRef_Load` | 0x8007bc3c | Parse sprite header |
 | `LookupSpriteById` | 0x8007bb10 | Find sprite by 32-bit ID |
-| `FindSpriteInTOC` | 0x8007b968 | Search container TOC |
+| `LevelData_FindSprite` | 0x8007b968 | Search container TOC |
 | `DecodeRLESpriteCore` | 0x80010068 | RLE decoder with flip |
-| `GetFrameMetadata` | 0x8007bebc | Get 36-byte frame entry |
-| `InitEntitySprite` | 0x8001c720 | Core entity sprite init |
+| `SpriteRef_StartUnpacking` | 0x8007bebc | Get 36-byte frame entry |
+| `Entity_ctor_u32_s16_s16_s16_u8` | 0x8001c720 | Core entity sprite init |
 
 ## Global Variables
 

@@ -21,7 +21,7 @@ The player uses 16.16 fixed-point math for smooth sub-pixel movement. Position i
 | 0x6C | u16 | x_frac | X fractional (0-65535) |
 | 0x6E | u16 | y_frac | Y fractional (0-65535) |
 
-Position update formula (from `ApplyEntityPositionUpdate` @ 0x80061180):
+Position update formula (from `Entity_MoveByStep` @ 0x80061180):
 ```c
 // Combine whole + frac into 16.16 fixed
 int32 pos_x = (x_whole << 16) | x_frac;
@@ -67,7 +67,7 @@ y_frac = pos_y & 0xFFFF;
 
 ### Bounding Box
 
-From `PlayerTickCallback` at 0x8005b414:
+From `Player_Tick` at 0x8005b414:
 
 **Normal Mode** (estimated from collision checks):
 ```c
@@ -99,7 +99,7 @@ BoundingBox shrink = {
 
 ### Collision Check Points
 
-Wall collision (`CheckWallCollision` at 0x80059bc8) checks 4 vertical points:
+Wall collision (`Player_CanMove` at 0x80059bc8) checks 4 vertical points:
 - Y - 15 (0x0F) - lower body
 - Y - 16 (0x10) - lower body
 - Y - 32 (0x20) - mid body
@@ -120,7 +120,7 @@ Floor detection checks at:
 |--------------|----------------------|-------------|--------|--------|--------------|
 | IdleBlink | 2.91 | 3.25 | 0.0 | 7.0 | 114 |
 | IdleLook | 2.27 | 3.25 | -6.5 | 8.0 | 693 |
-| PlayerTickCallback (0x8005B414) | 0.61 | 3.0 | -0.25 | 6.25 | 42 |
+| Player_Tick (0x8005B414) | 0.61 | 3.0 | -0.25 | 6.25 | 42 |
 | Idle | 0.25 | 1.75 | 0.0 | 4.0 | 16 |
 | Cutscene (0x8001CB88) | 0.82 | 65.82 | -3.0 | 69.7 | 82 |
 
@@ -219,10 +219,10 @@ Player states are controlled via callbacks set at different entity offsets:
 
 | State | Entry Callback | Description |
 |-------|----------------|-------------|
-| Idle | `PlayerStateInit_Idle` (0x80066ce0) | Standing still |
+| Idle | `Player_Idle` (0x80066ce0) | Standing still |
 | Walking | Movement in `PlayerCallback_800638d0` | Horizontal movement |
-| Jumping | `PlayerStateInit_Jump` (0x80068b48) | Airborne, going up |
-| Falling | `PlayerStateInit_Fall` | Airborne, going down |
+| Jumping | `Player_Jump` (0x80068b48) | Airborne, going up |
+| Falling | `Player_Fall` | Airborne, going down |
 
 ## Collision Response
 
@@ -256,14 +256,14 @@ Ground check looks at Y+2 for solid tiles (attribute in range 0x01-0x3B):
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800596a4 | CreatePlayerEntity | Initialize player |
-| 0x8005b414 | PlayerTickCallback | Main per-frame update |
-| 0x80061180 | ApplyEntityPositionUpdate | Position update from velocity |
-| 0x800638d0 | PlayerCallback_HandleMovementAndCollision | Movement + collision |
-| 0x8005a914 | PlayerProcessTileCollision | Tile trigger processing |
-| 0x80059bc8 | CheckWallCollision | 4-point wall check |
-| 0x80066ce0 | PlayerStateInit_Idle | Idle state entry |
-| 0x80067e28 | PlayerStateInit_RunFast | Run-fast state entry |
+| 0x800596a4 | Player_ctor | Initialize player |
+| 0x8005b414 | Player_Tick | Main per-frame update |
+| 0x80061180 | Entity_MoveByStep | Position update from velocity |
+| 0x800638d0 | Player_GroundMove | Movement + collision |
+| 0x8005a914 | Player_CheckTiles | Tile trigger processing |
+| 0x80059bc8 | Player_CanMove | 4-point wall check |
+| 0x80066ce0 | Player_Idle | Idle state entry |
+| 0x80067e28 | Player_RunFast | Run-fast state entry |
 
 ## Animation System (Verified from Trace)
 

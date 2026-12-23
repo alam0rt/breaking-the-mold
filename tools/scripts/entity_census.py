@@ -7,7 +7,7 @@ role. So this builds, per level, the roster of entity types/roles present — th
 *context* for that level's assets (esp. the 274 BLB-only assets the code scan can't reach).
 
 Note: +0x12 is the BLB type, remapped to an internal type per-layer by
-RemapEntityTypesForLevel (we apply the documented layer-1 pickup remaps for 25/27;
+GameState_RenumberObjects (we apply the documented layer-1 pickup remaps for 25/27;
 otherwise assume identity, which holds for the layer-2 gameplay entities).
 
 Out: docs/analysis/asset-identification/entity_census.csv (+ .md)

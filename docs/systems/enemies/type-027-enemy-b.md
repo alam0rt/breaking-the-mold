@@ -73,7 +73,7 @@ void EnemyB_TickCallback(Entity* enemy) {
     }
     
     // Turn at walls or screen boundaries
-    if (CheckWallCollision(enemy) || OutOfBounds(enemy)) {
+    if (Player_CanMove(enemy) || OutOfBounds(enemy)) {
         enemy->facing_left = !enemy->facing_left;
     }
 }

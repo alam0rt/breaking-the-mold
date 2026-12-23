@@ -27,7 +27,7 @@ make && make check
 
 ## Common Patterns
 
-### Simple accessor (like GetLevelCount)
+### Simple accessor (like LevelData_LevelCount)
 ```c
 u8 FunctionName(void *gameState) {
     return ((u8 *)(*(s32 *)((u8 *)gameState + 0xOFFSET)))[0xINDEX];
@@ -81,7 +81,7 @@ mv src/YourFunc.c.bak src/YourFunc.c
 
 ```yaml
 # In config/splat.pal.yaml under main -> subsegments:
-- [0x6B1B0, c, GetLevelCount]      # ROM offset, type, name
+- [0x6B1B0, c, LevelData_LevelCount]      # ROM offset, type, name
 - [0x6B1C4, c, StateAccessors]     # Next function
 - [0x6B228, asm]                   # Assembly gap
 ```

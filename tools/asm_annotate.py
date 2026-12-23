@@ -23,7 +23,7 @@ annotations to each instruction it can decode:
     is a struct defined in include/Game/.
 
 Usage:
-    tools/asm_annotate.py asm/nonmatchings/main/CheckCheatCodeInput.s
+    tools/asm_annotate.py asm/nonmatchings/main/GameState_CheckCodes.s
     tools/asm_annotate.py asm/nonmatchings/main/main.s --no-bytes
     tools/asm_annotate.py asm/nonmatchings/main/main.s -o /tmp/main.annot.s
     tools/asm_annotate.py asm/nonmatchings/player/*.s --inplace=.annot

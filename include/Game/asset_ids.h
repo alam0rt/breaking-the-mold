@@ -117,7 +117,7 @@
 #define FX_MENU_SKULL_SCREAM               0x421d1000u
 #define FX_MENU_WILLIE_EXIT                0x42590440u
 #define FX_OBJECT_CHECKPOINT               0x2b2ca36bu
-#define FX_OBJECT_ELEVATOR                 0x06e0a824u  /* played by PlayerStateInit_Elevator (collision tile 0x53) */
+#define FX_OBJECT_ELEVATOR                 0x06e0a824u  /* played by Player_Elevator (collision tile 0x53) */
 #define FX_OBJECT_GLIDEY_BIRD              0x563ba142u
 #define FX_OBJECT_HAMSTER                  0x22a4aa42u
 #define FX_OBJECT_PHOENIX_FLY              0x1b610064u
@@ -213,7 +213,7 @@
 #define SPR_SWITCH_CLAYBALL_B              0xc89e9158u  /* Type 091 switch-block clayball B */
 #define SPR_SWITCH_CLAYBALL_C              0xc48c7158u  /* Type 092 switch-block clayball C */
 #define SPR_BONUS_CLAYBALL                 0x10882010u  /* Type 093 bonus/score clayball */
-#define SPR_LEVEL_FLAG2_EXTRA              0x168254b5u  /* level-flag-2 extra sprite (LoadLevelSpriteAssets) */
+#define SPR_LEVEL_FLAG2_EXTRA              0x168254b5u  /* level-flag-2 extra sprite (GameState_LoadSprites) */
 
 /* ---- Boss sprite roster, BOSS namespace (id = 0x08280150 ^ rotl(calcHash, 27))
  * Substituting these constants is documentation only — the consuming
@@ -242,9 +242,9 @@
 #define ANIM_SHRINEY_GUARD_LOOP_KEYFRAME   0xc00200c9u  /* looping-attack second-loop frame   */
 
 /* GLENN YNTIS (GLEN level 2 mini-boss) — shares boss vtable family with Shriney. */
-#define SPR_GLENN_YNTIS_ANIM_A             0x2d688254u  /* GlennYntisIdleAnimState (boss frame A)*/
-#define SPR_GLENN_YNTIS_ANIM_B             0x2b79835du  /* GlennYntisAnimStateB (boss frame B)   */
-#define SPR_GLENN_YNTIS_ANIM_C             0x69588258u  /* GlennYntisAnimStateC (boss frame C)   */
+#define SPR_GLENN_YNTIS_ANIM_A             0x2d688254u  /* GlennYntis_AttackA (boss frame A)*/
+#define SPR_GLENN_YNTIS_ANIM_B             0x2b79835du  /* GlennYntis_AttackB (boss frame B)   */
+#define SPR_GLENN_YNTIS_ANIM_C             0x69588258u  /* GlennYntis_AttackC (boss frame C)   */
 /* Glenn Yntis decoded BOSS-namespace roster (entity word YNT). Different ids
  * from the ANIM_A/B/C slots above; hash-exact incl. frame suffixes. */
 #define SPR_YNT_IDLE_1                     0x8068815cu  /* YNT_IDLE_1 */

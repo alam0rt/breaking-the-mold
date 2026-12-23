@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build tools/entity_viewer/entity_remap.json: (layer, BLB_type) -> internal_type,
-decoded from RemapEntityTypesForLevel @ 0x8008150C.
+decoded from GameState_RenumberObjects @ 0x8008150C.
 
 The function switches on the entity's layer byte (def +0x14) and routes the BLB
 type (def +0x12) through a per-layer jumptable:
@@ -13,7 +13,7 @@ import re, json, struct, pathlib
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ROM = (REPO / "bin/SLES_010.90").read_bytes()
-ASM = (REPO / "asm/nonmatchings/entinit/RemapEntityTypesForLevel.s").read_text().splitlines()
+ASM = (REPO / "asm/nonmatchings/entinit/GameState_RenumberObjects.s").read_text().splitlines()
 
 def romw(addr):
     o = addr - 0x80010000 + 0x800

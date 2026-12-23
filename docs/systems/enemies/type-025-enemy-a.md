@@ -66,14 +66,14 @@ void EnemyA_TickCallback(Entity* enemy) {
     }
     
     // Check wall collision (4-point check)
-    if (CheckWallCollision(enemy)) {
+    if (Player_CanMove(enemy)) {
         enemy->facing_left = !enemy->facing_left;  // Turn around
         enemy->push_x = 0;  // Stop this frame
     }
     
     // Check ledge (no floor ahead)
     int check_x = enemy->x + (enemy->facing_left ? -16 : 16);
-    u8 tile_attr = GetTileAttributeAtPosition(check_x, enemy->y + 2);
+    u8 tile_attr = World_TileAt(check_x, enemy->y + 2);
     
     if (tile_attr == 0 || tile_attr > 0x3B) {
         // No floor ahead - turn around

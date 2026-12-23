@@ -10,11 +10,11 @@ Known sprite IDs and their game roles (from collectible Init functions):
   0x08624580 -> SingleFrameDecor sprite    (100C trigger - generic)
 
 Boss/death sprites:
-  0xBE68D0C6 / 0xB868D0C6 -> death debris  (used in PlayerCallback_DeathDebrisSpawner)
+  0xBE68D0C6 / 0xB868D0C6 -> death debris  (used in Player_OnDead)
   0xB01C25F0 -> death-grow / JHJ ball fall
   0x0E3889BE -> JoeHeadJoe charging/landed
   0x069580A0 -> JoeHeadJoe ball splat
-  0xBB781481 -> wake-decor sprite (DecorPlaySoundAndAnimate plays 0x40023e30 then sprites to this)
+  0xBB781481 -> wake-decor sprite (PresentBall_Burst plays 0x40023e30 then sprites to this)
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))

@@ -67,7 +67,7 @@ Note: Movies are external .STR files, not embedded in GAME.BLB.
 
 > **Corrected 2026-12-23.** This table was documented as starting at 0xCD0, with the
 > sector fields last. The game reads the sector from `0xCCC + 16 * i`
-> (`GetCurrentSectorOffset` @ 0x8007ABCC), so the fields come **first**, and the old
+> (`LevelData_Sector` @ 0x8007ABCC), so the fields come **first**, and the old
 > layout gave every name the next entry's picture. `docs/blb.hexpat` still has
 > the old layout.
 

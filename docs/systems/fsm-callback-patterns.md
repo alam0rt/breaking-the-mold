@@ -27,7 +27,7 @@ Ghidra scan results:
 - 347 of those are immediately followed by a code-range pointer.
 - 345 are followed by a pointer that Ghidra resolves to a function entry.
 - 21 contiguous runs of two or more such slots were found, strongly indicating packed state/init tables.
-- `EntitySetState @ 0x8001EAAC` has 189 references from 146 unique caller functions.
+- `Entity_SetState @ 0x8001EAAC` has 189 references from 146 unique caller functions.
 - `Entity_SetOnExit @ 0x8001EC18` has 40 references from 39 unique caller functions.
 
 Not every `[0xFFFF0000, function]` pair is necessarily a runtime state transition. The entity type init table also has this shape. Interpret each pair by its caller and table context.
@@ -48,12 +48,12 @@ This same marker logic appears in the entity tick loop, collision/event dispatch
 
 | Layer | Slot shape | Location / evidence | Purpose |
 |-------|------------|---------------------|---------|
-| Game mode | `[marker, fn]` | `GameState+0x00/+0x04`; `GameModeCallback @ 0x8007E654` is installed by `InitGameState`, `InitializeAndLoadLevel`, and `SetupAndStartLevel`. | One top-level mode callback per frame. |
+| Game mode | `[marker, fn]` | `GameState+0x00/+0x04`; `GameState_Tick @ 0x8007E654` is installed by `GameState_Start`, `GameState_LoadLevel`, and `GameState_StartLevel`. | One top-level mode callback per frame. |
 | Entity tick | `[marker, fn]` | `Entity+0x00/+0x04`; called by `World_PlaceEntities @ 0x80020E1C`. | Per-frame actor update. |
-| Entity event | `[marker, fn]` | `Entity+0x08/+0x0C`; called through collision/event paths such as `DispatchEventToCollidingEntity @ 0x800226F8`. | Object-to-object messages, trigger events, damage, pickups. |
+| Entity event | `[marker, fn]` | `Entity+0x08/+0x0C`; called through collision/event paths such as `World_SendInBox @ 0x800226F8`. | Object-to-object messages, trigger events, damage, pickups. |
 | Entity render | `[marker, fn]` | `Entity+0x1C/+0x20`. | Render/update bridge for sprite contexts and layer render contexts. |
-| Movement transform X/Y | `[marker, fn]` | `Entity+0x24/+0x28` and `Entity+0x2C/+0x30`; verified by `EntityBroadcastPointCollision @ 0x8001B72C`. | Transform world coordinates before collision/render; used for platform-riding and scale/offset behavior. |
-| Animated state transition | `SpriteEntity+0x94..0xAC` sequence/queued/active/exit pairs. | `Entity_StartSequence @ 0x8001E790`, `StepAnimationSequence @ 0x8001E7B8`, `EntityProcessCallbackQueue @ 0x8001E928`, `EntitySetState @ 0x8001EAAC`, `Entity_SetOnExit @ 0x8001EC18`. | Queues/replaces animated entity states, runs animation callback sequences, and runs exit/finalizer hooks before replacement. |
+| Movement transform X/Y | `[marker, fn]` | `Entity+0x24/+0x28` and `Entity+0x2C/+0x30`; verified by `Entity_HitAllAtPoint @ 0x8001B72C`. | Transform world coordinates before collision/render; used for platform-riding and scale/offset behavior. |
+| Animated state transition | `SpriteEntity+0x94..0xAC` sequence/queued/active/exit pairs. | `Entity_StartSequence @ 0x8001E790`, `Entity_StepSequence @ 0x8001E7B8`, `Entity_ProcessQueue @ 0x8001E928`, `Entity_SetState @ 0x8001EAAC`, `Entity_SetOnExit @ 0x8001EC18`. | Queues/replaces animated entity states, runs animation callback sequences, and runs exit/finalizer hooks before replacement. |
 | Vtable slot | `EntityCallbackSlot {s16 offset; s16 pad; fn}` | Entity/menu/basic vtables. | Destroy/tick/texture/menu callback slots with explicit object-pointer adjustment. |
 | Dense pointer array | Raw function pointer array | `PlayerCallbackTable+0x40` bounce handlers. | Indexed dispatch without marker words. |
 
@@ -62,11 +62,11 @@ This same marker logic appears in the entity tick loop, collision/event dispatch
 ```text
 main
   └─ GameState mode slot
-       └─ GameModeCallback
+       └─ GameState_Tick
             ├─ spawn/load/pause/death/checkpoint logic
             ├─ World_PlaceEntities
             │    └─ each Entity tick slot
-            │         ├─ may call EntitySetState / Entity_SetOnExit
+            │         ├─ may call Entity_SetState / Entity_SetOnExit
             │         ├─ may dispatch collision/event slots
             │         └─ may update animation/render fields
             ├─ collision and trigger-zone checks
@@ -83,9 +83,9 @@ The previously ambiguous `SpriteEntity+0x98..0xAC` region is now resolved enough
 | Offset | Field | Evidence / role |
 |--------|-------|-----------------|
 | `+0x94` | `sequenceTable` | Pointer to a table of 8-byte `[marker, fn]` entries. Written by `Entity_StartSequence @ 0x8001E790`. |
-| `+0x98/+0x9C` | `queuedStateMarker`, `queuedStateCallback` | Pending next state. `EntityProcessCallbackQueue @ 0x8001E928` copies this pair into the active pair, clears the queued pair, then dispatches it. |
+| `+0x98/+0x9C` | `queuedStateMarker`, `queuedStateCallback` | Pending next state. `Entity_ProcessQueue @ 0x8001E928` copies this pair into the active pair, clears the queued pair, then dispatches it. |
 | `+0xA0/+0xA4` | `activeStateMarker`, `activeStateCallback` | Current state/sequence entry being dispatched. Sequence stepping copies the selected table entry here before calling it. |
-| `+0xA8/+0xAC` | `exitCallbackMarker`, `exitCallback` | Exit/finalizer hook installed by `Entity_SetOnExit @ 0x8001EC18`. It is dispatched and cleared before replacement, before `EntitySetState` installs a new state, and before stepping a sequence entry. |
+| `+0xA8/+0xAC` | `exitCallbackMarker`, `exitCallback` | Exit/finalizer hook installed by `Entity_SetOnExit @ 0x8001EC18`. It is dispatched and cleared before replacement, before `Entity_SetState` installs a new state, and before stepping a sequence entry. |
 | `+0xE2/+0xE4` | `sequenceStep`, `sequenceLength` | Current index and total length for `sequenceTable`. |
 
 `Entity_SetOnExit` is therefore not a generic “secondary state setter”. Its narrow behavior is:
@@ -93,9 +93,9 @@ The previously ambiguous `SpriteEntity+0x98..0xAC` region is now resolved enough
 1. If an `exitCallback` hook is already present at `+0xA8/+0xAC`, dispatch it through the normal marker logic.
 2. Store the new marker/callback into `+0xA8/+0xAC`.
 
-The caller set matches that interpretation: sound/voice teardown (`HazardStopSound`, `JoeHeadJoeClearVoice`, `PlatformState_StopSound`), player flag cleanup (`PlayerState_ClearShooting`, `PlayerState_ClearBounceFlag`, `PlayerState_ClearBounceAndShooting`), hitbox restoration (`PlayerCallback_RestoreNormalHitbox`), attached-entity cleanup, checkpoint restore completion, Universe Enema delayed effect, and SOAR/platform input re-enable hooks.
+The caller set matches that interpretation: sound/voice teardown (`GlennYntis_StopIdleSound`, `JoeHeadJoe_IdleVoiceOver`, `Soar_StopSound`), player flag cleanup (`Player_StopShooting`, `Player_ClearBounceFlag`, `Player_StopBouncingAndShooting`), hitbox restoration (`Player_NormalHitbox`), attached-entity cleanup, checkpoint restore completion, Universe Enema delayed effect, and SOAR/platform input re-enable hooks.
 
-`EntitySetState` is the heavier primitive: it clears the active state pair, runs/clears the existing exit/finalizer hook, and only if that hook did not install another state does it clear sequence/queued fields, install the new active pair, and immediately dispatch the new state enter handler.
+`Entity_SetState` is the heavier primitive: it clears the active state pair, runs/clears the existing exit/finalizer hook, and only if that hook did not install another state does it clear sequence/queued fields, install the new active pair, and immediately dispatch the new state enter handler.
 
 ## Global slot-table inventory
 
@@ -133,33 +133,33 @@ The dense player state run begins at `0x800A5D20` and includes direct state slot
 
 | Slot | Handler |
 |------|---------|
-| `0x800A5D20` | `PlayerStateInit_Idle @ 0x80066CE0` |
-| `0x800A5D80` | `PlayerState_Death @ 0x8006A0B8` |
-| `0x800A5DD0` | `PlayerStateInit_RunStartFromTurn @ 0x8006762C` |
-| `0x800A5E08` | `PlayerStateInit_ContinueShootRunning @ 0x80067798` |
-| `0x800A5E10` | `PlayerStateInit_RunStart @ 0x8006736C` |
-| `0x800A5E18` | `PlayerStateInit_Turn @ 0x800674CC` |
-| `0x800A5E50` | `PlayerStateInit_RunFast @ 0x80067E28` |
-| `0x800A5E58` | `PlayerStateInit_Run @ 0x800678D4` |
-| `0x800A5EB0` | `PlayerStateInit_ClimbPoleUp @ 0x8006B3F8` |
-| `0x800A5EC0` | `PlayerStateInit_ClimbPoleStop @ 0x8006B658` |
+| `0x800A5D20` | `Player_Idle @ 0x80066CE0` |
+| `0x800A5D80` | `Player_Die @ 0x8006A0B8` |
+| `0x800A5DD0` | `Player_RunOutOfTurn @ 0x8006762C` |
+| `0x800A5E08` | `Player_ContinueShootRunning @ 0x80067798` |
+| `0x800A5E10` | `Player_RunStart @ 0x8006736C` |
+| `0x800A5E18` | `Player_Turn @ 0x800674CC` |
+| `0x800A5E50` | `Player_RunFast @ 0x80067E28` |
+| `0x800A5E58` | `Player_Run @ 0x800678D4` |
+| `0x800A5EB0` | `Player_PoleUp @ 0x8006B3F8` |
+| `0x800A5EC0` | `Player_PoleStop @ 0x8006B658` |
 
-Player state code uses both `EntitySetState` and `Entity_SetOnExit`. `Entity_SetOnExit` appears in many init/recovery states, suggesting a secondary or follow-up callback slot around the `+0xA8/+0xAC` transition region.
+Player state code uses both `Entity_SetState` and `Entity_SetOnExit`. `Entity_SetOnExit` appears in many init/recovery states, suggesting a secondary or follow-up callback slot around the `+0xA8/+0xAC` transition region.
 
 ### Player bounce/collision states
 
-`Player_HitTile @ 0x8005A630` is a clear state-selection example. It switches on a collision byte and chooses one of several global slots before calling `EntitySetState`:
+`Player_HitTile @ 0x8005A630` is a clear state-selection example. It switches on a collision byte and chooses one of several global slots before calling `Entity_SetState`:
 
 | Collision byte | Slot | Handler |
 |----------------|------|---------|
-| `0xB5` / `-0x4B` | `0x800A5D38` | `PlayerStateInit_HurtKnockbackDownRight @ 0x8006AE0C` |
-| `0xB6` / `-0x4A` | `0x800A5D40` | `PlayerStateInit_HurtKnockbackDown @ 0x8006AE58` |
-| `0xB7` / `-0x49` | `0x800A5D48` | `PlayerStateInit_HurtKnockbackDownLeft @ 0x8006AE94` |
-| `0xC9` / `-0x37` | `0x800A5D50` | `PlayerStateInit_HitKnockbackRight @ 0x8006ADBC` |
-| `0xCB` / `-0x35` | `0x800A5D58` | `PlayerStateInit_HitKnockbackLeft @ 0x8006AEDC` |
-| `0xDD` / `-0x23` | `0x800A5D60` | `PlayerStateInit_HurtKnockbackUpRight @ 0x8006AD70` |
-| `0xDE` / `-0x22` | `0x800A5D68` | `PlayerStateInit_HurtKnockbackUp @ 0x8006AD34` |
-| `0xDF` / `-0x21` | `0x800A5D70` | `PlayerStateInit_HurtKnockbackUpLeft @ 0x8006AF28` |
+| `0xB5` / `-0x4B` | `0x800A5D38` | `Player_BlownDownRight @ 0x8006AE0C` |
+| `0xB6` / `-0x4A` | `0x800A5D40` | `Player_BlownDown @ 0x8006AE58` |
+| `0xB7` / `-0x49` | `0x800A5D48` | `Player_BlownDownLeft @ 0x8006AE94` |
+| `0xC9` / `-0x37` | `0x800A5D50` | `Player_KnockedRight @ 0x8006ADBC` |
+| `0xCB` / `-0x35` | `0x800A5D58` | `Player_KnockedLeft @ 0x8006AEDC` |
+| `0xDD` / `-0x23` | `0x800A5D60` | `Player_BlownUpRight @ 0x8006AD70` |
+| `0xDE` / `-0x22` | `0x800A5D68` | `Player_KnockedUp @ 0x8006AD34` |
+| `0xDF` / `-0x21` | `0x800A5D70` | `Player_BlownUpLeft @ 0x8006AF28` |
 
 This is the preferred way to model many player “enums”: use named `FSMStateSlot` globals and let the slot names carry the inferred meaning.
 
@@ -169,16 +169,16 @@ Boss functions are also state-slot driven. The `0x800A5B60` and `0x800A5C78` run
 
 | Slot | Handler |
 |------|---------|
-| `0x800A5BE8` | `BossRandomAttackChoice @ 0x8004BA74` |
-| `0x800A5BF8` | `ShrineyGuardDeathState @ 0x8004BFC4` |
-| `0x800A5C18` | `ShrineyGuardIdleState @ 0x8004BC90` |
-| `0x800A5C20` | `JoeHeadJoeSelectAttackPattern @ 0x8004CE74` |
-| `0x800A5C28` | `JoeHeadJoeDeathAnimState @ 0x8004D790` |
-| `0x800A5C88` | `ProjectileEnterActiveState @ 0x80051184` |
-| `0x800A5C90` | `BadDogState_Shot3 @ 0x80051D44` |
-| `0x800A5CA8` | `BadDogState_Bite @ 0x800521C8` |
+| `0x800A5BE8` | `ShrineyGuard_Choose @ 0x8004BA74` |
+| `0x800A5BF8` | `ShrineyGuard_Dying @ 0x8004BFC4` |
+| `0x800A5C18` | `ShrineyGuard_Spit @ 0x8004BC90` |
+| `0x800A5C20` | `JoeHeadJoe_PickAttack @ 0x8004CE74` |
+| `0x800A5C28` | `JoeHeadJoe_Dying @ 0x8004D790` |
+| `0x800A5C88` | `TimedShot_GoOut @ 0x80051184` |
+| `0x800A5C90` | `BadDog_ShotA @ 0x80051D44` |
+| `0x800A5CA8` | `BadDog_Bite @ 0x800521C8` |
 
-Boss event handlers call `EntitySetState` in response to damage, animation, and projectile events. The boss HP storage and exact phase timers are separate from the slot mechanism and should be documented per boss.
+Boss event handlers call `Entity_SetState` in response to damage, animation, and projectile events. The boss HP storage and exact phase timers are separate from the slot mechanism and should be documented per boss.
 
 ### Vehicle / special movement states
 
@@ -187,15 +187,15 @@ The later `.sdata` state slots cover player variants:
 | Slot | Handler |
 |------|---------|
 | `0x800A5F64` | `PlayerBird_Rest @ 0x8006E8F4` |
-| `0x800A5F84` | `FinnStateInit_SetSpriteByAngle @ 0x8006FDF4` |
-| `0x800A5F8C` | `FinnDeathExplosion @ 0x8006FE94` |
-| `0x800A5FB4` | `SoarStateInit_BeginFlightMode @ 0x80072A98` |
-| `0x800A5FBC` | `RunnEntityDamageEffect @ 0x80072DE0` |
-| `0x800A5FFC` | `RunnSetIdleState @ 0x80073D8C` |
-| `0x800A6004` | `RunnSetActiveState @ 0x80073EDC` |
-| `0x800A601C` | `FinnState_Spawn @ 0x80074BF4` |
-| `0x800A6024` | `FinnSetActiveState @ 0x80074DB0` |
-| `0x800A602C` | `FinnSetTurnState @ 0x80074C84` |
+| `0x800A5F84` | `Glide_Fly @ 0x8006FDF4` |
+| `0x800A5F8C` | `Glide_Die @ 0x8006FE94` |
+| `0x800A5FB4` | `Soar_Drop @ 0x80072A98` |
+| `0x800A5FBC` | `Soar_Die @ 0x80072DE0` |
+| `0x800A5FFC` | `Runn_Idle @ 0x80073D8C` |
+| `0x800A6004` | `Runn_Die @ 0x80073EDC` |
+| `0x800A601C` | `Finn_Drive @ 0x80074BF4` |
+| `0x800A6024` | `Finn_Die @ 0x80074DB0` |
+| `0x800A602C` | `Finn_Hurt @ 0x80074C84` |
 
 These functions are close in address to the FINN/RUNN/SOAR code cluster, matching the high-level source architecture hypothesis.
 
@@ -203,7 +203,7 @@ These functions are close in address to the FINN/RUNN/SOAR code cluster, matchin
 
 ### `FSMStateSlot`
 
-Use this for state globals passed as the marker/function pair into `EntitySetState` or similar marker dispatchers. Common direct slots are initialized as `[0xFFFF0000, handler]`.
+Use this for state globals passed as the marker/function pair into `Entity_SetState` or similar marker dispatchers. Common direct slots are initialized as `[0xFFFF0000, handler]`.
 
 ### `EntityCallbackSlot`
 
@@ -221,7 +221,7 @@ These appear in `EntityCallbackTableBase`, `MenuCallbackTable`, `BasicEntityVtab
 
 ### Entity type init table
 
-The table beginning at `0x8009D5F8` is an array of 8-byte entries mapping BLB entity type IDs to init functions, e.g. `EntityType000_003_004_PickupVariant_Init`, `EntityType001_BossEntity_Init`, and so on. Its first word often resembles the same `0xFFFF0000` sentinel, but table context matters: this is spawn-type dispatch, not a per-frame actor state.
+The table beginning at `0x8009D5F8` is an array of 8-byte entries mapping BLB entity type IDs to init functions, e.g. `GameState_MakeSkullmonkey`, `GameState_MakePlatformA`, and so on. Its first word often resembles the same `0xFFFF0000` sentinel, but table context matters: this is spawn-type dispatch, not a per-frame actor state.
 
 ### Dense pointer arrays
 
@@ -234,11 +234,11 @@ The player bounce table in `PlayerCallbackTable+0x40` is a dense array of raw fu
 3. If a table entry is `{s16 offset, s16 pad, fn}`, model it as `EntityCallbackSlot`, not `FSMStateSlot`.
 4. If a table entry is `{flags_or_marker, init_fn}` and is indexed by BLB entity type, keep it in the entity type table even if the first word is `0xFFFF0000`.
 5. Do not assume all state-slot tables are 8-byte aligned. At least one confirmed run starts at `0x800A5ECC`.
-6. Treat `Entity_SetOnExit` as an exit/finalizer hook installer for `SpriteEntity+0xA8/+0xAC`, not as the same operation as `EntitySetState`.
+6. Treat `Entity_SetOnExit` as an exit/finalizer hook installer for `SpriteEntity+0xA8/+0xAC`, not as the same operation as `Entity_SetState`.
 
 ## Open follow-ups
 
 - Rename the global `null_FFFF0000h_*` / `PTR_*` pairs in Ghidra as `FSMStateSlot` instances, starting with player and boss tables.
-- Produce a player-state graph from all `EntitySetState` call sites in the `0x80058000-0x8006DFFF` range.
+- Produce a player-state graph from all `Entity_SetState` call sites in the `0x80058000-0x8006DFFF` range.
 - Separate true actor state slots from spawn-type init entries in the `0x8009D5F8` entity type table.
 - Update stale docs that describe entity state as enum-like instead of callback-slot-driven.

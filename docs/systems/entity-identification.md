@@ -12,7 +12,7 @@ This document maps Skullmonkeys entity types to their in-game names and behavior
 > The same BLB type produces different entities on different layers. For example,
 > **BLB 25 on Layer 1 = Pickup (internal 0)**, but **BLB 25 on Layer 2 = Spawner (internal 79)**.
 > Never look up behavior from BLB type alone — always route through
-> `RemapEntityTypesForLevel @ 0x8008150c` with the entity's layer from Asset 501 offset +0x14.
+> `GameState_RenumberObjects @ 0x8008150c` with the entity's layer from Asset 501 offset +0x14.
 > See [ENTITY_REMAPPING_CORRECTION.md](../reference/ENTITY_REMAPPING_CORRECTION.md) for
 > the full tables and [entity-types.md](../reference/entity-types.md) for the callback table.
 
@@ -23,7 +23,7 @@ Entities in Skullmonkeys use a two-stage type system:
 2. **Internal Type**: The remapped type used at runtime to index the callback table
 3. **Variant**: Entity-specific parameter that modifies behavior (see below)
 
-The `RemapEntityTypesForLevel` function (0x8008150c) converts BLB types to internal types based on the entity's **layer**:
+The `GameState_RenumberObjects` function (0x8008150c) converts BLB types to internal types based on the entity's **layer**:
 - **Layer 1**: Foreground/decoration entities
 - **Layer 2**: Main gameplay entities (collectibles, enemies, platforms)
 - **Layer 3**: Special/effect entities (bosses, flying enemies)
@@ -58,7 +58,7 @@ The **variant** field at offset +0x0C is a multi-purpose parameter. Its meaning 
 | **Behavior Flags** | Collectibles (8) | Item subtype (1-up, health, etc.) |
 | **Destination** | Portal (42) | Target level/stage |
 
-When variant is non-zero, many entity init functions call `GetEntitySpawnData()` to retrieve path waypoints from tables at `0x8009bc08` (200 entries) or `0x8009bf28` (61 entries).
+When variant is non-zero, many entity init functions call `World_SwitchMap()` to retrieve path waypoints from tables at `0x8009bc08` (200 entries) or `0x8009bf28` (61 entries).
 
 **Full variant system documented in:** [Entity Types Reference](../reference/entity-types.md#the-variant-system)
 
@@ -224,8 +224,8 @@ void EntityTypeXXX_TickCallback(void* gameState, void* entityDef) {
     entity = InitFunction(entity, entityDef, spriteID, ...);
     
     // Add to game lists
-    AddEntityToSortedRenderList(gameState, entity);
-    AddToUpdateQueue(gameState, entity);
+    World_Add(gameState, entity);
+    World_AddSolid(gameState, entity);
 }
 ```
 

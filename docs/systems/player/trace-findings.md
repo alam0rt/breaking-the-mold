@@ -29,7 +29,7 @@ tags: [systems, player, trace, findings]
 
 **Falling** (0x800678D4)
 - Sprite: 0x0b2084d0
-- Uses special tick callback: PlayerCallback_8005bb80 (not normal PlayerTickCallback!)
+- Uses special tick callback: PlayerCallback_8005bb80 (not normal Player_Tick!)
 - Frames: 653, 1059, 1238
 
 **Jump** (0x80067E28)
@@ -117,7 +117,7 @@ Jump (731)
   ↓
 Death (814) ← Collision with monkey enemy
   ↓
-Respawn (984) [PlayerStateInit_Fall]
+Respawn (984) [Player_Fall]
   ↓
 Falling (1059) → Jump (1064)
   ↓
@@ -131,7 +131,7 @@ Pickup (1243) [CRASH - likely second pickup too fast]
 ## Key Findings
 
 ### 1. Falling State is Special
-The falling state uses **PlayerCallback_8005bb80** instead of the normal **PlayerTickCallback**. This is a unique tick callback only used for falling/airborne states.
+The falling state uses **PlayerCallback_8005bb80** instead of the normal **Player_Tick**. This is a unique tick callback only used for falling/airborne states.
 
 ### 2. Death Disables Movement
 Death state clears the movement callback pointers (+0x104/+0x108) by setting them to 0, preventing any collision or movement processing during death animation.
@@ -217,7 +217,7 @@ Every observed death (frames 663, 4596) and bonus-room transition (frames 3021�
 | **T-1** | `Player.textureDirty 1→0` (death texture uploaded to VRAM) |
 | **T+0** | `Player.collisionVtable 0x80011804 → 0x800104AC`; `GS.collision_list_head → NULL`; `GS.frame_counter → 0` (level resets); `GS.bg_color_change_flag 0→1` (fade prep); `GS.advance_level_flag 1→0` (consumed); `PS.lives--` |
 | **T+1** | `GS.{render,tick}_list_head` swap (lists rebuilding for respawn) |
-| **T+2** | `Player.collisionVtable → 0x80011804` (back to alive); `Player.world{X,Y}` warp to `GS.spawn_{x,y}`; `Player.velocity{X,Y} → 0`; `Player.eventCallback → PlayerEvent_ZoneTriggerHandler (0x8005BE6C)`; `GS.level_active 0→1` |
+| **T+2** | `Player.collisionVtable → 0x80011804` (back to alive); `Player.world{X,Y}` warp to `GS.spawn_{x,y}`; `Player.velocity{X,Y} → 0`; `Player.eventCallback → Player_OnZoneTrigger (0x8005BE6C)`; `GS.level_active 0→1` |
 
 Verified on frames 663 and 4596 — pattern is identical.
 
@@ -225,14 +225,14 @@ Verified on frames 663 and 4596 — pattern is identical.
 
 | Frame | Event |
 |---|---|
-| 2862 | Player despawn: `tickCallback → EntityUpdateCallback (0x8001CB88)` (generic fallback), event/render callbacks zeroed, both markers cleared |
+| 2862 | Player despawn: `tickCallback → Entity_Update (0x8001CB88)` (generic fallback), event/render callbacks zeroed, both markers cleared |
 | 3021 | Clayball consumed: vtable → Destroyed, `PS.clayball_flag_0 1→0`, `PS.total_1ups 0→1` |
 | 3022 | Level data wiped: `entity_spawn_list`, `palette_group_ptrs`, `tile_render_state_*` → NULL |
 | 3096 | Second wipe (camera/entity_callback_table/trigger_zones zeroed) and new palette+tile data begins loading; `player_entity_ptr/alt → NULL` |
 | 3182 | New level metadata loaded: `spawn_x=168`, `spawn_y=399`, camera limits 6400×640, bg color (126, 106, 49), new trigger/tile_collision pointers |
 | 3183 | `scroll_limit_*` enabled (all 4 bytes in same write) |
 | 3184 | `level_active 0→1`, `PS.world_index_tally 3→9` (bonus-room internal index), `PS.active 1→2` (transition state) |
-| 3185 | **New Player allocated at `0x801ACFE4`** (level-1 was `0x80194A04`/`0x801949D4`); vtable → alive; `eventCallback → PlayerEvent_ZoneTriggerHandler` |
+| 3185 | **New Player allocated at `0x801ACFE4`** (level-1 was `0x80194A04`/`0x801949D4`); vtable → alive; `eventCallback → Player_OnZoneTrigger` |
 
 **The Player entity is freed and re-allocated per level transition** — not held in a fixed slot. Frame 4596 death from inside the bonus-room re-allocates again at `0x80194E24`/`0x801B2244`.
 
@@ -240,19 +240,19 @@ Verified on frames 663 and 4596 — pattern is identical.
 
 | Slot | Address | Symbol |
 |---|---|---|
-| eventCallback | 0x8005C1C4 | `PlayerEntityEventHandler` (idle dispatcher) |
-| eventCallback | 0x8005CC84 | `PlayerCallback_EventHandlerWithQueue` |
-| eventCallback | 0x8005CF24 | `PlayerBounceCallback` (airborne) |
-| eventCallback | 0x8005CEC8 | `PlayerCallback_CollisionHandlerWithQueue` |
-| eventCallback | 0x8005BE6C | `PlayerEvent_ZoneTriggerHandler` (respawn/teleport) |
-| eventCallback | 0x8005D404 | `PlayerCallback_DeathDebrisSpawner` (death T+0) |
+| eventCallback | 0x8005C1C4 | `Player_OnEvent` (idle dispatcher) |
+| eventCallback | 0x8005CC84 | `Player_OnEventClip` |
+| eventCallback | 0x8005CF24 | `Player_OnBounce` (airborne) |
+| eventCallback | 0x8005CEC8 | `Player_OnAirEventClip` |
+| eventCallback | 0x8005BE6C | `Player_OnZoneTrigger` (respawn/teleport) |
+| eventCallback | 0x8005D404 | `Player_OnDead` (death T+0) |
 | eventCallback | 0x8005C400 | **UNKNOWN** — appears 8+ times in trace |
 | eventCallback | 0x8005F540 | **UNKNOWN** — appears 4+ times in trace |
-| tickCallback | 0x8005B414 | `PlayerTickCallback` (main) |
-| tickCallback | 0x8005BAD0 | `PlayerState_IdleRandom` |
-| tickCallback | 0x8005BB80 | `PlayerState_FrameCountTick` |
-| tickCallback | 0x8005BBAC | `PlayerState_CooldownTick` |
-| tickCallback | 0x8001CB88 | `EntityUpdateCallback` (generic, used when despawned) |
+| tickCallback | 0x8005B414 | `Player_Tick` (main) |
+| tickCallback | 0x8005BAD0 | `Player_IdleTick` |
+| tickCallback | 0x8005BB80 | `Player_CountTick` |
+| tickCallback | 0x8005BBAC | `Player_CooldownTick` |
+| tickCallback | 0x8001CB88 | `Entity_Update` (generic, used when despawned) |
 | tickCallback | 0x8005BDB4 | **UNKNOWN** — paired with eventCallback 0x8005CCE0 (also unknown) |
 | renderCallback | 0x80061180 | **UNKNOWN** |
 | renderCallback | 0x8006120C | **UNKNOWN** |
@@ -292,11 +292,11 @@ intended-killing-blow during attempt 1, defeated on attempt 2.
 ## 1. Shriney Guard combat loop (verified)
 
 `PS.boss_hp` lives at `PlayerState[+0x1D]` and is initialised to **3** by
-`InitShrineyGuardBoss` (confirms `docs/systems/boss-entity-pattern.md`).
+`ShrineyGuard_ctor` (confirms `docs/systems/boss-entity-pattern.md`).
 
 | Event | Signature (same frame, unless noted) |
 |---|---|
-| **Hit boss** | `GS.bounce_active_flag == 1` AND `GS.screen_shake_index` re-set to **19** AND `PS.boss_hp -= 1` AND `Player.eventCallback` flips through `PlayerCallback_CollisionHandlerWithQueue (0x8005CEC8)` AND `Player.{pFrameTable,pPaletteData}` swap to hit-anim assets |
+| **Hit boss** | `GS.bounce_active_flag == 1` AND `GS.screen_shake_index` re-set to **19** AND `PS.boss_hp -= 1` AND `Player.eventCallback` flips through `Player_OnAirEventClip (0x8005CEC8)` AND `Player.{pFrameTable,pPaletteData}` swap to hit-anim assets |
 | **Shriney slam** (boss's own attack) | `GS.screen_shake_index` re-set to **19** with **no** `PS.boss_hp` change; bounce_active may or may not be 1 |
 | **Player death impact** | `GS.screen_shake_index` set to **28** (single occurrence at f929; bigger than every hit/slam shake) |
 | **Boss defeat** | Final HP→0 hit (same signature as normal hit), then `GS.level_active 1→0` ~120 frames later, then `GS.direct_level_load = 99` (magic value) ~80 frames after that |
@@ -332,7 +332,7 @@ f1741  direct_level_load 99→0         consumed
 When the player died (f1051), `PS.boss_hp` was forced 1→0 in the *same
 frame* as `PS.lives--`, then re-initialised to 3 two frames later (f1053).
 The boss had **not** taken a third hit — this is a side-effect of the
-death/respawn sequence flushing `InitShrineyGuardBoss` again. Implication:
+death/respawn sequence flushing `ShrineyGuard_ctor` again. Implication:
 **`PS.boss_hp == 0` is NOT a reliable "boss defeated" signal on its own**;
 must be qualified with `lives` unchanged.
 
@@ -345,29 +345,29 @@ The bouncing-on-boss loop cycles four `tickCallback` values per bounce:
 
 | tickCallback | Symbol | Phase |
 |---|---|---|
-| `0x8005B414` | `PlayerTickCallback` | Airborne / falling onto boss |
-| `0x8005BBAC` | `PlayerState_CooldownTick` | Mid-bounce contact frame |
-| `0x8005BB80` | `PlayerState_FrameCountTick` | Post-hit pause (timer-gated) |
-| `0x8005BAD0` | `PlayerState_IdleRandom` | Recovery / landing |
+| `0x8005B414` | `Player_Tick` | Airborne / falling onto boss |
+| `0x8005BBAC` | `Player_CooldownTick` | Mid-bounce contact frame |
+| `0x8005BB80` | `Player_CountTick` | Post-hit pause (timer-gated) |
+| `0x8005BAD0` | `Player_IdleTick` | Recovery / landing |
 
 `eventCallback` cycles in parallel:
 
 | eventCallback | Symbol | Notes |
 |---|---|---|
-| `0x8005C400` | `PlayerEntityCollisionHandler` | Default (between bounces) |
-| `0x8005CF24` | `PlayerBounceCallback` | Active while bouncing on enemy (rising edge correlates with `bounce_active_flag 0→1`) |
-| `0x8005CEC8` | `PlayerCallback_CollisionHandlerWithQueue` | Fires the exact frame boss HP decrements (queued hit-event) |
-| `0x8005CC84` | `PlayerCallback_EventHandlerWithQueue` | Re-arms after queue drains |
-| `0x8005C1C4` | `PlayerEntityEventHandler` | Idle / between events |
+| `0x8005C400` | `Player_OnAirEvent` | Default (between bounces) |
+| `0x8005CF24` | `Player_OnBounce` | Active while bouncing on enemy (rising edge correlates with `bounce_active_flag 0→1`) |
+| `0x8005CEC8` | `Player_OnAirEventClip` | Fires the exact frame boss HP decrements (queued hit-event) |
+| `0x8005CC84` | `Player_OnEventClip` | Re-arms after queue drains |
+| `0x8005C1C4` | `Player_OnEvent` | Idle / between events |
 
 `renderCallback` toggles among now-labelled handlers:
 
 | renderCallback | Symbol |
 |---|---|
-| `0x80061180` | `ApplyEntityPositionUpdate` |
-| `0x8006120C` | `PlayerCallback_HorizontalWallCollision` |
-| `0x800638D0` | `PlayerCallback_HandleMovementAndCollision` |
-| `0x80064B40` | `PlayerCallback_WalkingCollisionHandler` |
+| `0x80061180` | `Entity_MoveByStep` |
+| `0x8006120C` | `Player_WallMove` |
+| `0x800638D0` | `Player_GroundMove` |
+| `0x80064B40` | `Player_WalkMove` |
 | `0x800650C4` | `Player_AirMove` |
 
 **Update**: this nukes 5 of the "UNKNOWN renderCallback" entries from the
@@ -381,7 +381,7 @@ results screen". On Shriney Guard victory this pulse happens at f1740,
 followed by an immediate clear (f1741, → 0). No other field changes between
 f1662 (`level_active 1→0`) and f1740, suggesting a timed wait.
 
-Worth verifying against `GetNextLevelInSequence` / `SeekToLevelInSequence
+Worth verifying against `GetNextLevelInSequence` / `LevelData_SeekLevel
 (0x8007A3AC)` in `src/lvlload.c` to see whether 99 is the explicit "next in
 campaign" code or whether it just means "consume the queue".
 
@@ -447,7 +447,7 @@ f592, f805, f1180):
 
 The two-frame "quiet window" at `Δ-2`/`Δ-1` (where neither `worldY` nor
 `velocityY` changed) is the **collision-resolve pause** — Y-physics is
-gated by the contact frames in `PlayerCallback_CollisionHandlerWithQueue`
+gated by the contact frames in `Player_OnAirEventClip`
 before the bounce impulse is applied. **This Y-trajectory pattern is a
 cleaner bounce detector than `velocityY` (which oscillates ±25000 every
 frame from sprite-pose churn) and than `screen_shake_index` (which can
@@ -473,18 +473,18 @@ The same 11k-event trace shows `Player.pFrameTable` cycles through
 
 | tickCallback | symbol | pFrameTable | role | frames |
 |---|---|---|---:|---:|
-| `0x8005BBAC` | `PlayerState_CooldownTick` | `0x801388E0` | Klayman bounce-cooldown anim (primary post-bounce pose) | 5319 |
-| `0x8005BBAC` | `PlayerState_CooldownTick` | `0x8013C610` | Klayman bounce-cooldown anim (secondary frame set) | 2415 |
-| `0x8005B414` | `PlayerTickCallback` | `0x800AF868` | Standing idle (main tick + low-addr idle frames) | 821 |
-| `0x8005BAD0` | `PlayerState_IdleRandom` | `0x8015677C` | Random idle anim (yawn / blink) | 372 |
-| `0x8005B414` | `PlayerTickCallback` | `0x8013211C` | Walk / run anim during main tick | 346 |
-| `0x8005BBAC` | `PlayerState_CooldownTick` | `0x800AFE08` | Cooldown into idle (transition frames) | 332 |
-| `0x8005BB80` | `PlayerState_FrameCountTick` | `0x801285A8` | Brief post-hit pause anim (timer-gated) | 315 |
-| `0x8005B414` | `PlayerTickCallback` | `0x80131F48` | Walk variant (left/right facing) | 245 |
-| `0x8005B414` | `PlayerTickCallback` | `0x80152C80` | Jump-ascending anim | 238 |
-| `0x8005B414` | `PlayerTickCallback` | `0x801507DC` | Pre-jump windup or falling-onset frames | 65 |
+| `0x8005BBAC` | `Player_CooldownTick` | `0x801388E0` | Klayman bounce-cooldown anim (primary post-bounce pose) | 5319 |
+| `0x8005BBAC` | `Player_CooldownTick` | `0x8013C610` | Klayman bounce-cooldown anim (secondary frame set) | 2415 |
+| `0x8005B414` | `Player_Tick` | `0x800AF868` | Standing idle (main tick + low-addr idle frames) | 821 |
+| `0x8005BAD0` | `Player_IdleTick` | `0x8015677C` | Random idle anim (yawn / blink) | 372 |
+| `0x8005B414` | `Player_Tick` | `0x8013211C` | Walk / run anim during main tick | 346 |
+| `0x8005BBAC` | `Player_CooldownTick` | `0x800AFE08` | Cooldown into idle (transition frames) | 332 |
+| `0x8005BB80` | `Player_CountTick` | `0x801285A8` | Brief post-hit pause anim (timer-gated) | 315 |
+| `0x8005B414` | `Player_Tick` | `0x80131F48` | Walk variant (left/right facing) | 245 |
+| `0x8005B414` | `Player_Tick` | `0x80152C80` | Jump-ascending anim | 238 |
+| `0x8005B414` | `Player_Tick` | `0x801507DC` | Pre-jump windup or falling-onset frames | 65 |
 
-The **`PlayerState_CooldownTick + 0x801388E0`** combo accounts for 50%+
+The **`Player_CooldownTick + 0x801388E0`** combo accounts for 50%+
 of the entire fight's per-frame samples — i.e., most of "fighting the
 boss" is the engine running the bounce-cooldown FSM with the bouncing
 sprite. Worth labelling these 13 pointers in `symbol_addrs.txt` next:
@@ -500,27 +500,27 @@ animations.
 
 ## 10. Implications for `src/player.c` / `src/playst.c` decompilation
 
-- `PlayerCallback_CollisionHandlerWithQueue (0x8005CEC8)` is **the
+- `Player_OnAirEventClip (0x8005CEC8)` is **the
   bounce-hit dispatcher** — it gates the 2-frame Y-physics pause +
-  applies the bounce impulse + queues `PlayerState_CooldownTick` as the
+  applies the bounce impulse + queues `Player_CooldownTick` as the
   next tickCallback. Already decompiled in src/playst.c.
-- `PlayerState_CooldownTick (0x8005BBAC)` is **already decompiled** in
+- `Player_CooldownTick (0x8005BBAC)` is **already decompiled** in
   [src/playst.c](../../../src/playst.c#L67). The trace clarifies its
-  semantics: it decrements `timer13C` then tail-calls `PlayerTickCallback`
+  semantics: it decrements `timer13C` then tail-calls `Player_Tick`
   but does **not itself** check `timer13C == 0` — so the state-exit
-  transition must happen inside `PlayerTickCallback` (still ASM, size
+  transition must happen inside `Player_Tick` (still ASM, size
   `0x6BC`) or in the event handler. Worth annotating with this trace
   evidence as a comment.
-- `PlayerState_FrameCountTick (0x8005BB80)` is **already decompiled**
+- `Player_CountTick (0x8005BB80)` is **already decompiled**
   in [src/playst.c](../../../src/playst.c#L52). Same pattern: increments
-  `jumpParam` then tail-calls `PlayerTickCallback`. The per-frame
+  `jumpParam` then tail-calls `Player_Tick`. The per-frame
   counter pattern (315 frames in the trace) confirms it's a brief
   windup state — not a long-running idle.
-- `PlayerState_IdleRandom (0x8005BAD0)`, size `0x94` — still
+- `Player_IdleTick (0x8005BAD0)`, size `0x94` — still
   `INCLUDE_ASM`. Trace shows transitions every ~120 frames (~2.4 s @
   PAL) — picks a random idle anim each cycle. **Easy decomp** given the
   trace-validated cadence.
-- `PlayerTickCallback (0x8005B414)`, size `0x6BC` — still `INCLUDE_ASM`.
+- `Player_Tick (0x8005B414)`, size `0x6BC` — still `INCLUDE_ASM`.
   The big one. All four `PlayerState_*` ticks tail-call into it, so
   this is the actual FSM dispatcher; the smaller ticks just maintain
   per-state counters on top. **Decompiling this unlocks the entire
@@ -529,7 +529,7 @@ animations.
 
 Trace-validated insight: the four `PlayerState_*` ticks are NOT
 self-driving FSM states — they are "main + side-effect" wrappers
-around `PlayerTickCallback`. The state-transition logic lives in the
+around `Player_Tick`. The state-transition logic lives in the
 main tick, not the per-state ticks.
 
 ---
@@ -544,19 +544,19 @@ FINN is a 3D top-down boat-driving level (the "Finn-Run" tank-control vehicle
 section) — fundamentally different from the platformer levels. The watcher
 ran on Level 4 / Stage 0 for ~60 s @ 50 Hz PAL.
 
-## 1. Entire level runs on ONE tick callback (`FinnMainTickHandler`)
+## 1. Entire level runs on ONE tick callback (`Glide_Tick`)
 
 `Player.tickCallback` had **only one transition over the entire trace**:
 
 | Frame | old | new | Meaning |
 |---|---|---|---|
-| 2910 | `FinnMainTickHandler (0x8006EFC8)` | `FinnTick_LevelExitCountdown (0x8006F0A8)` | Player crossed the exit zone — countdown installed |
+| 2910 | `Glide_Tick (0x8006EFC8)` | `Glide_TickExit (0x8006F0A8)` | Player crossed the exit zone — countdown installed |
 
 `Player.eventCallback` and `Player.renderCallback` **never changed**. This is a
 massive departure from platformer levels (Shriney trace had 30+ transitions
-over a 45 s fight). All FINN logic is encapsulated inside `FinnMainTickHandler`,
-which internally dispatches to `FinnHandleInput`, `FinnVehicleMovementUpdate`,
-`FinnUpdateRotationSprite`, etc. — see [src/finn.c](../../../src/finn.c).
+over a 45 s fight). All FINN logic is encapsulated inside `Glide_Tick`,
+which internally dispatches to `Glide_Steer`, `Glide_Move`,
+`Glide_TurnSprite`, etc. — see [src/finn.c](../../../src/finn.c).
 
 ## 2. Our `Entity` schema is too small for FINN — vehicle state lives at +0x80…+0x120
 
@@ -675,9 +675,9 @@ in this round.
 Where Shriney Guard pulsed `GS.direct_level_load = 99` ~200 frames after
 victory, **FINN uses an entirely different exit path**:
 
-- f2910: `Player.tickCallback` swaps from `FinnMainTickHandler` to
-  `FinnTick_LevelExitCountdown` (player drove into the exit zone)
-- Then `FinnTick_LevelExitCountdown` runs an internal frame counter at
+- f2910: `Player.tickCallback` swaps from `Glide_Tick` to
+  `Glide_TickExit` (player drove into the exit zone)
+- Then `Glide_TickExit` runs an internal frame counter at
   `+0x118` (per `FinnLevelExitEntity` typedef) and sets `+0x11A` when
   the timer hits 0 — that flag is presumably what advances the level
 - `GS.direct_level_load` was 0 throughout — the boss-level "direct_level_load=99"
@@ -811,7 +811,7 @@ velocity fields (vs the +0x6C/+0x6E sprite wave-bob).
 
 The schema's name `wakeEntity_or_velocityX` is appropriate: during
 init the field holds a `wakeEntity` pointer (the wake child sprite),
-and after `FinnVehicleMovementUpdate` overwrites it with the
+and after `Glide_Move` overwrites it with the
 fixed-point velocity component every frame.
 
 ## 5. `rotationSpriteBucket` is the cached 16-way sprite index
@@ -850,8 +850,8 @@ prior trace).
    physics model: `worldX += vel*cos(θ)`, `worldY += vel*sin(θ)`.
 3. **Decode Circle** with an isolated-button trace.
 4. Look at the corresponding source: [src/finn.c](src/finn.c) has
-   `FinnHandleInput` (input → rotationVelocity/thrust) and
-   `FinnVehicleMovementUpdate` (rotationVelocity → rotationAngle →
+   `Glide_Steer` (input → rotationVelocity/thrust) and
+   `Glide_Move` (rotationVelocity → rotationAngle →
    wakeX/velY) — both still `INCLUDE_ASM`. With the trace-validated
    physics constants (±8/frame angular accel, ±64 max angular vel,
    ±1.95/frame max linear), these are now feasible to decompile by hand

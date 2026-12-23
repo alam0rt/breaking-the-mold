@@ -5,8 +5,8 @@
  * frame loop depend on. On the byte-match build these are `INCLUDE_ASM` in
  * src/gfx.c; here they are strong C definitions that override the generated weak
  * stubs. Behaviour is transcribed from the disassembly
- * (asm/nonmatchings/gfx/{InitGraphicsSystem,SwapBuffersAndClearOT,
- * ClearOrderingTables}.s) with the double-buffer + ordering-table layout mapped
+ * (asm/nonmatchings/gfx/{Screen_Init,Screen_Swap,
+ * Screen_ClearLists}.s) with the double-buffer + ordering-table layout mapped
  * onto the OpenGL backend (port/spec/gpu_gl.c).
  *
  * ---- HEAP / GPU-CONTEXT LAYOUT (verified vs prim_records.h / spracc_records.h)
@@ -21,7 +21,7 @@
  *
  * ---- ORDERING TABLE (PC-native): gpu->ot points to a single-word list head
  * (one per buffer, s_ot_head[]). The game's AddPrim links primitives into that
- * head (via gpu->ot, reached as otContext->orderingTable); SwapBuffersAndClearOT
+ * head (via gpu->ot, reached as otContext->orderingTable); Screen_Swap
  * walks it with DrawOTag (the "present"). Both agree on the 32-bit-tag scheme in
  * gpu_gl.c. See docs/plans/pc-port.md CP-2.1 render-core note.
  * ========================================================================== */
@@ -33,10 +33,10 @@
 #include <stdint.h>
 
 /* Scratch buffer returned by the GetFrameReadyFlag *function entry* (see below).
- * InitGraphicsSystem aligns it up and stores it at base+0xA650 as the BLB header
- * read destination (GameState_LoadHeader reads 0x1000 bytes into it, and the level
- * loader carves a ~1 MB sub-heap starting just after it -- see the InitHeapConfig
- * call in InitializeAndLoadLevel: `size = 0x801FC000 - (buf+off)`). On PSX this
+ * Screen_Init aligns it up and stores it at base+0xA650 as the BLB header
+ * read destination (World_LoadHeader reads 0x1000 bytes into it, and the level
+ * loader carves a ~1 MB sub-heap starting just after it -- see the Screen_SetMemory
+ * call in GameState_LoadLevel: `size = 0x801FC000 - (buf+off)`). On PSX this
  * is the fixed RAM address 0x800AE3E0 inside the flat 2 MB map; on PC it lives
  * at the same offset inside the PSX-mirror arena (port_psx2host), so the staged
  * level data + sub-heap reproduce the PS1 RAM layout byte-for-byte. Overruns
@@ -53,7 +53,7 @@ extern void DrawOTag(u_int *ot);
 extern void ClearOTag(u_int *ot, int n);
 extern int  VSync(int mode);
 extern void *VSyncCallback(void (*f)(void));
-extern void InitVRAMSlotTable(void *base, int a1, int a2);
+extern void Screen_SetTexturePages(void *base, int a1, int a2);
 
 /* Heap / GPU-context offsets. */
 #define GPU_CTX0_OFF     0x0004
@@ -80,7 +80,7 @@ static u8 *ctx_ot(void *base, u32 ctx_off) {
 
 /* GetFrameReadyFlag @ 0x800131F0 is a DUAL-ENTRY function:
  *   - entry (0x800131F0): returns &D_800AE3E0 -- a scratch BUFFER POINTER
- *     (`lui/addiu` of the symbol). This is what InitGraphicsSystem calls.
+ *     (`lui/addiu` of the symbol). This is what Screen_Init calls.
  *   - entry+0xC (0x800131FC): `lbu g_FrameReady` -- returns the frame-ready
  *     byte; this is the VSync-ISR getter (served on PC by TriggerBufferSwapIfReady
  *     reading g_FrameReady directly).
@@ -98,19 +98,19 @@ void SetGraphDebug(int level) {
 /* TriggerBufferSwapIfReady @ 0x80013200: the VSync callback body. If a frame is
  * ready and no swap is in flight, latch the swap and perform it. Fired once per
  * host frame by port_bios_fire_vsync(). */
-void SwapBuffersAndClearOT(void *base);   /* fwd */
+void Screen_Swap(void *base);   /* fwd */
 
 void TriggerBufferSwapIfReady(void) {
     if (g_FrameReady && !g_SwapInFlight) {
         g_SwapInFlight = 1;
         g_FrameReady = 0;
-        SwapBuffersAndClearOT(g_pBlbHeapBase);
+        Screen_Swap(g_pBlbHeapBase);
     }
 }
 
-/* SwapBuffersAndClearOT @ 0x80013554: present the finished buffer (DrawOTag),
+/* Screen_Swap @ 0x80013554: present the finished buffer (DrawOTag),
  * flip to the other buffer, clear its OT + reset its prim-pool bump counters. */
-void SwapBuffersAndClearOT(void *base) {
+void Screen_Swap(void *base) {
     u8 *b = (u8 *)base;
     u8 *cur = *(u8 **)(b + GG_GPU_OFF);
     s32 vsync;
@@ -137,19 +137,19 @@ void SwapBuffersAndClearOT(void *base) {
     *(s32 *)(b + GG_VSYNC_OFF) = vsync;
 }
 
-/* ClearOrderingTables is now real matched-C in src/gfx.c (globbed into the
+/* Screen_ClearLists is now real matched-C in src/gfx.c (globbed into the
  * port build): it reads the OT head ptrs at base+0x74 / base+0x50B4 directly —
  * the same slots ctx_ot(base, GPU_CTX{0,1}_OFF) computed here. */
 
-/* InitGraphicsSystem @ 0x80013268: bring up the double-buffered GPU context,
+/* Screen_Init @ 0x80013268: bring up the double-buffered GPU context,
  * install the swap-on-vsync ISR, init VRAM slots, prime both buffers. */
-void InitGraphicsSystem(void *base) {
+void Screen_Init(void *base) {
     u8 *b = (u8 *)base;
     u8 *ctx0 = b + GPU_CTX0_OFF;
     u8 *ctx1 = b + GPU_CTX1_OFF;
 
     /* BLB-header read buffer: align the GetFrameReadyFlag scratch pointer up to
-     * 16 and stash it at base+0xA650 (GameState_LoadHeader reads it via gs+0x40). */
+     * 16 and stash it at base+0xA650 (World_LoadHeader reads it via gs+0x40). */
     *(s32 *)(b + GG_BLBBUF_OFF) = (GetFrameReadyFlag() + 0xF) & ~0xF;
 
     ResetGraph(0);
@@ -172,7 +172,7 @@ void InitGraphicsSystem(void *base) {
 
     /* Background auto-clear: isbg=1 with an initially black fill colour, on
      * both buffers. The ROM does this at 0x80013368..0x80013384 (base+0x1C /
-     * +0x505C = DRAWENV.isbg, +0x1D.. / +0x505D.. = r0,g0,b0). RenderEntities
+     * +0x505C = DRAWENV.isbg, +0x1D.. / +0x505D.. = r0,g0,b0). World_Render
      * later overwrites those three bytes with the level's backdrop RGB, so
      * omitting them left every level's background stuck at whatever the GL
      * backend happened to clear to. */
@@ -186,8 +186,8 @@ void InitGraphicsSystem(void *base) {
     ClearOTag((u_int *)&s_ot_head[0], 1);
     ClearOTag((u_int *)&s_ot_head[1], 1);
 
-    InitVRAMSlotTable(base, 0, 1);
+    Screen_SetTexturePages(base, 0, 1);
 
-    SwapBuffersAndClearOT(base);
-    SwapBuffersAndClearOT(base);
+    Screen_Swap(base);
+    Screen_Swap(base);
 }

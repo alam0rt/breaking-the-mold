@@ -1,12 +1,12 @@
 /* =============================================================================
  * tilemap_prims.c  --  PC-port medium-layer tilemap primitive builder
  * =============================================================================
- * Functional-C reconstruction of asm/nonmatchings/sprite/InitTilemapLayer16x16.s
+ * Functional-C reconstruction of asm/nonmatchings/sprite/MidGrid_ctor.s
  * (0x8001F250, 341 lines; reference = export/SLES_010.90.c 7913). Builds the
  * double-buffered SPRT_16 primitive lists for a 16x16-tile layer: for every
  * non-zero tilemap cell it emits one SPRT_16 textured sprite, buckets it by its
  * texture page, and chains the buckets (each headed by a DR_TPAGE descriptor)
- * into the layer's render list. The runtime renderer (RenderTilemapSprites16x16)
+ * into the layer's render list. The runtime renderer (BigGrid_Fill)
  * walks these prebuilt chains each frame.
  *
  * Sub-object layout (0x70 bytes, byte offsets):
@@ -41,14 +41,14 @@ extern u8  *AllocateFromHeap(u8 *heap, s32 align, s32 size, s32 flags);
 extern void *CatPrim(void *p0, void *p1);
 
 /* Sprite render vtables at fixed rodata (weak-backed on PC). The sub-object's
- * render-callback vtable at +0xC is what RenderEntities dispatches each frame. */
+ * render-callback vtable at +0xC is what World_Render dispatches each frame. */
 extern u8 D_8001039C[] asm("D_8001039C");   /* PrimObject base vtable    */
 extern u8 D_80010364[] asm("D_80010364");   /* 16x16 tilemap render vtable */
 
 #define SUB_U16(c, off)  (*(u16 *)((u8 *)(c) + (off)))
 #define SUB_PTR(c, off)  (*(u8 **)((u8 *)(c) + (off)))
 
-void *InitTilemapLayer16x16(void *storage, void *colorTable, s16 tileId, s32 tileTable,
+void *MidGrid_ctor(void *storage, void *colorTable, s16 tileId, s32 tileTable,
         u16 *tilemap, u32 pos0, u32 pos1, s16 count, u8 flagA, u8 flagB, u8 tpageBank) {
     u8 *c = (u8 *)storage;
     s32 heads[0x2C];       /* bucket head ptr (as int)                         */

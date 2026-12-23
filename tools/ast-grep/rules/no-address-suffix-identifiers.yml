@@ -4,7 +4,7 @@ severity: hint
 message: Identifier carries a raw hex-address suffix; replace with a semantic name.
 note: |
   Names like `VFX_ENTITY_VTABLE_10A68`, `func_80020134`, `InitEntity_168254b5`,
-  `EntityDestroyCallback_Vt80010A68`, and `NopStub_80038970` carry no
+  `EntityDestroyCallback_Vt80010A68`, and `EntityBase_Place_Effects` carry no
   information beyond the address they were minted from. Rename to reflect
   role (entity type, vtable role, single caller, sprite hash, etc.).
 

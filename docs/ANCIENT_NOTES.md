@@ -89,12 +89,12 @@ The GAME.BLB file offset is found by `CdSearchFile` and stored in `g_GameBLBSect
 
 Interesting structures start at 0x1000 and 0x6000. The latter has different content however.
 
-### Runtime structures touched by `GameState_LoadHeader`
+### Runtime structures touched by `World_LoadHeader`
 
 - `D_800A5960` always points at the live `GameState` blob (defaulting to `D_8009DC40` in `main`). The offsets we care about are:
     - `+0x3C` (`headerMirror`): pointer to `headerBuffer + 0x1000`. The engine seems to use this as a scratch page when the active BLB window advances.
     - `+0x40` (`headerBuffer`): destination for the first two sectors (`CdBLB_ReadSectors(0, 2, ...)`). Runtime tools and memdumps show this is `0x800AE3E0` (PAL) or `0x800AE450` (other versions).
-    - `+0x84` (`cdRequest`): 0x80-byte control block handed to `func_8007A1BC`/`func_8007BB00`, but the same window is also parsed by `func_8007A9B0`/`getLevelName`. After a synchronous read completes, `+0x84` contains the live header contents.
+    - `+0x84` (`cdRequest`): 0x80-byte control block handed to `func_8007A1BC`/`func_8007BB00`, but the same window is also parsed by `func_8007A9B0`/`LevelData_LevelName`. After a synchronous read completes, `+0x84` contains the live header contents.
 
 ### CD Request Control Block layout (the 0x80-byte struct at `GameState+0x84`)
 
@@ -112,10 +112,10 @@ These offsets are relative to `cdRequest` (i.e., `GameState+0x84`):
 `func_8007BB00(flag, cdRequest)` simply stores the flag in sdata global `D_800A6060` and the cdRequest pointer in `D_800A6064`, allowing background systems to poll / invoke the callback later.
     - `+0x11C` (`headerBufferSize`): length of the allocation reserved for header streaming (initialised to `0x10000`).
     - `+0x12C` (`headerMagic`): set to `0x01234567` and mirrored to the BSS word `D_801FC400`, providing a simple "header is ready" sentinel for other subsystems.
-- `D_800A5954` points at a 0xA650-byte engine context block (`D_800907EC`). Offset `+0xA650` inside that block is a `void *` pointing at the persistent BLB header buffer in main RAM; this is now expressed as `engine->blbHeaderBufferBase` in `GameState_LoadHeader`.
-- `D_801FC400` is a standalone word in the high BSS. `GameState_LoadHeader` writes the same `0x01234567` magic there immediately after populating `GameState+0x12C`, which is how other high-level systems detect whether the BLB header contents in RAM are valid.
+- `D_800A5954` points at a 0xA650-byte engine context block (`D_800907EC`). Offset `+0xA650` inside that block is a `void *` pointing at the persistent BLB header buffer in main RAM; this is now expressed as `engine->blbHeaderBufferBase` in `World_LoadHeader`.
+- `D_801FC400` is a standalone word in the high BSS. `World_LoadHeader` writes the same `0x01234567` magic there immediately after populating `GameState+0x12C`, which is how other high-level systems detect whether the BLB header contents in RAM are valid.
 
-The `main` loop’s hot path repeatedly dereferences `D_800A5960 + 0x84` to enumerate level assets (`func_8007A9B0`, `getLevelName`, `func_8007ACF0`, etc.), confirming that everything relying on BLB metadata shares a single in-memory window managed by `GameState_LoadHeader`.
+The `main` loop’s hot path repeatedly dereferences `D_800A5960 + 0x84` to enumerate level assets (`func_8007A9B0`, `LevelData_LevelName`, `func_8007ACF0`, etc.), confirming that everything relying on BLB metadata shares a single in-memory window managed by `World_LoadHeader`.
 
 
 ## Memory addresses
@@ -256,7 +256,7 @@ struct LevelMetadataEntry {
 };
 ```
 
-Accessed by `getLevelName(arg0, levelIndex)` which returns `*(arg0+0x5C) + (levelIndex * 0x70) + 0x5B`.
+Accessed by `LevelData_LevelName(arg0, levelIndex)` which returns `*(arg0+0x5C) + (levelIndex * 0x70) + 0x5B`.
 
 ### Sector Offset Table Entry Format (0x10 bytes each, starting at ~0xCC0)
 ```
@@ -423,7 +423,7 @@ are read at offsets determined by an internal counter:
 |--------|------------|------------|---------|
 | 0 | 0xF36 | 0xF92 | func_8007ABCC, func_8007AC54 (initial credits) |
 | 1 | 0xF37 | 0xF93 | func_8007ABCC, func_8007AC54 (after advance) |
-| 2 | 0xF38 | 0xF94 | GetMovieUnknown00, GetMovieSectorCount, GetMovieFilename (movie 0) |
+| 2 | 0xF38 | 0xF94 | GetMovieUnknown00, LevelData_MovieSectors, GetMovieFilename (movie 0) |
 | 3 | 0xF39 | 0xF95 | Movie accessors (movie 1) |
 | 4 | 0xF3A | 0xF96 | Movie accessors (movie 2) |
 | 5 | 0xF3B | 0xF97 | Movie accessors (movie 3) |
@@ -447,14 +447,14 @@ are read at offsets determined by an internal counter:
 | func_8007AC54 | 0x8007AC54 | 0xF36+n (mode) | 0xF92+n (index) | Credits table |
 | GetMovieFilename | 0x8007ADC8 | 0xF38+n (mode) | 0xF94+n (index) | Movie table |
 | GetMovieUnknown00 | 0x8007AE14 | 0xF38+n (mode) | 0xF94+n (index) | Movie[n].reserved @ 0xB60 |
-| GetMovieSectorCount | 0x8007AE58 | 0xF38+n (mode) | 0xF94+n (index) | Movie[n].sector_count @ 0xB62 |
+| LevelData_MovieSectors | 0x8007AE58 | 0xF38+n (mode) | 0xF94+n (index) | Movie[n].sector_count @ 0xB62 |
 | func_8007A62C | 0x8007A62C | 0xF40 (mode) | 0xF9C (index) | Level[0] @ 0x000 |
 | func_8007A9B0 | 0x8007A9B0 | 0xF31 (count) | Level[n]+0x0C | Enumerates level_index |
 | func_8007ACDC | 0x8007ACDC | 0xF32 (count) | - | Asset count accessor |
 
 ### Observed Startup Sequence
 
-1. `GameState_LoadHeader` reads sectors 0-1 (header) to 0x800AE3E0
+1. `World_LoadHeader` reads sectors 0-1 (header) to 0x800AE3E0
 2. `func_8007ABCC`/`func_8007AC54` read 0xF36, 0xF92 (credits window 0)
 3. `CdBLB_ReadSectors` loads bytes 0x1000-0x5000 (sector 2+)
 4. After some processing, window advances:
@@ -462,7 +462,7 @@ are read at offsets determined by an internal counter:
 5. Movie sequence starts:
    - `GetMovieFilename` reads 0xF38, 0xF94
    - `GetMovieUnknown00` reads Movie[0].reserved @ 0xB60
-   - `GetMovieSectorCount` reads Movie[0].sector_count @ 0xB62
+   - `LevelData_MovieSectors` reads Movie[0].sector_count @ 0xB62
 6. Each movie advances: 0xF39/0xF95 → 0xF3A/0xF96 → 0xF3B/0xF97
 7. Credits window at 0xF3F/0xF9B before menu loads
 8. Level parsing at 0xF40/0xF9C for menu (level 0)
@@ -472,7 +472,7 @@ are read at offsets determined by an internal counter:
 ## TODO: Research Original Compiler
 
 The current build uses GCC 2.7.2 with maspsx, but register allocation differs from
-the original binary in some functions (e.g., `GetMovieUnknown00`, `GetMovieSectorCount`).
+the original binary in some functions (e.g., `GetMovieUnknown00`, `LevelData_MovieSectors`).
 These functions currently use `INCLUDE_ASM` to achieve byte-matching.
 
 ### Research Tasks

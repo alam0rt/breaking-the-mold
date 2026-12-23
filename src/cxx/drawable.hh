@@ -25,7 +25,7 @@ struct SpriteContext : Drawable {
     u8 r, g, b, seeThrough, ghost, p39[3];           /* 34 */
     SpriteContext(s16 depthKey);
     SpriteContext(s16 depthKey, s16 w, s16 h, u8 bits);
-    void Draw() asm("RenderSpriteOrScaledQuad");
+    void Draw();
     virtual ~SpriteContext();
     /* What is written in the class. The compiler left a copy of each at the end of
        sprite_context.cc, so this is all of it, in its order. */
@@ -55,8 +55,8 @@ struct SpriteContext : Drawable {
     u16 TexturePage() { return tpage; }
     void GetTexturePlace(u8 *u, u8 *v) { *u = texU; *v = texV; }
     u16 Clut() { return clutUsed; }
-    void UploadPixels(void *pixels) asm("UploadTextureToVRAM");
-    void UploadPalette(void *palette) asm("UploadCLUTToVRAM");
+    void UploadPixels(void *pixels);
+    void UploadPalette(void *palette);
 };
 static inline void SetStyle(SpriteContext *const c, u8 seeThrough, u8 r, u8 g, u8 b, s16 z) {
     c->seeThrough = seeThrough;
@@ -70,12 +70,12 @@ struct FrameRef {
     void *data;
     FrameRef();
     FrameRef(u32 id);
-    void Set(u32 id) asm("FindOrderingTableSlotById");
-    u8 IsSet() asm("SpriteSlotRefIsSet");
-    Point Size() asm("SpriteSlotRefGetSize");
-    u16 Count() asm("GetSpriteFrameCount");
-    Frame *FrameAt(u16 n) asm("GetSpriteFrameDataByIndex");
-    void ShowOn(SpriteContext *s, u16 n) asm("SetupSpriteFromFrame");
+    void Set(u32 id);
+    u8 IsSet();
+    Point Size();
+    u16 Count();
+    Frame *FrameAt(u16 n);
+    void ShowOn(SpriteContext *s, u16 n);
 };
 
 #endif

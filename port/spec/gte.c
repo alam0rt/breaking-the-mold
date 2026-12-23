@@ -91,7 +91,7 @@ void RotTransPers(SVECTOR *v0, long *sxy, long *p, long *flag) {
 
 /* RotMatrixZ(r, m) -- build a Z-axis rotation matrix into m. On PSX this
  * right-multiplies the input matrix by Rz(r), but the only caller
- * (RenderSpriteOrScaledQuad) always passes a freshly-set identity, so writing
+ * (SpriteContext_Draw) always passes a freshly-set identity, so writing
  * Rz(r) directly is equivalent. Angle r is in PSX units where 4096 (ONE) is a
  * full turn; the 3x3 is 1.3.12 fixed point (4096 = 1.0). */
 void RotMatrixZ(long r, MATRIX *m) {
@@ -132,7 +132,7 @@ void RotTrans(SVECTOR *v0, VECTOR *v1, long *flag) {
  * Bit-exact transcription of the ROM code (ccos @0x8008CE7C, csincos
  * @0x8008CF40, csin_1 @0x8008D060, csin @0x8008D100): angle unit is
  * 4096 = full circle, result is 4.12 fixed (4096 = 1.0). Unlike the float
- * helpers above, these MUST be integer-exact -- Render_RotatingStarEffect
+ * helpers above, these MUST be integer-exact -- Star_Draw
  * stores the results into entity-owned prim buffers inside the PSX-mirror
  * arena, so any deviation shows up in whole-RAM trace diffs vs the PS1.
  * The 6-entry arctan table lives at 0x800A01A8 in the ROM.

@@ -48,12 +48,12 @@ struct AnimatedPalette : EntityBase {
     u8 depth, first, last, backwards, period, timer; /* 34 .. 39 */
     AnimatedPalette(u8 d);
     ~AnimatedPalette();
-    void SetColours(void *src) asm("CopyTextureData");
-    void Upload(u16 *c) asm("UploadTextureOrClut");
-    void Cycle() asm("CLUTPaletteCycleTickCallback");
-    void Tint() asm("CLUTColorLerpTickCallback");
-    void StartCycle(u8 speed, u8 from, u8 to, u8 back) asm("SetTexturePageParams");
-    void StartTint(Tone *t, u16 n, u8 speed, u8 from, u8 to) asm("InitCLUTColorLerpEffect");
+    void SetColours(void *src);
+    void Upload(u16 *c);
+    void Cycle();
+    void Tint();
+    void StartCycle(u8 speed, u8 from, u8 to, u8 back);
+    void StartTint(Tone *t, u16 n, u8 speed, u8 from, u8 to);
     u16 ClutId() { return clutId; }
 };
 /* Something with a place in the level: position, scale and bounds. */
@@ -67,30 +67,30 @@ struct Placed : EntityBase {
     s32 parallax, parallaxY; s16 x, y; u16 xf, yf; u16 goesWithHead, rotation; u8 flipX, flipY, changed, boundsValid;
     Placed(s16 z);
     ~Placed();
-    void Place() asm("Placed_Place");
-    void Flush() asm("Placed_Flush");
-    s16 ScaleX(s16 v) asm("ScaleXByEntityScale");
-    s16 ScaleY(s16 v) asm("ScaleYByEntityScale");
-    s16 ParallaxX(s16 v) asm("CalculateParallaxXOffset");
-    s16 ParallaxY(s16 v) asm("WorldToScreenYWithParallax");
+    void Place();
+    void Flush();
+    s16 ScaleX(s16 v);
+    s16 ScaleY(s16 v);
+    s16 ParallaxX(s16 v);
+    s16 ParallaxY(s16 v);
     /* Stays where it is on the screen. */
-    s16 FixedX(s16 v) asm("GetWorldPositionX");
-    s16 FixedY(s16 v) asm("GetWorldPositionY");
-    void MakeContext(s16 w, s16 h, s16 z, u8 f) asm("CreateEntityRenderContext");
-    void GetScreenBox(Rect *r) asm("GetEntityScreenBounds");
+    s16 FixedX(s16 v);
+    s16 FixedY(s16 v);
+    void MakeContext(s16 z, s16 w, s16 h, u8 bits);
+    void GetScreenBox(Rect *r);
     /* The drawn box in level coordinates; ignores scale. */
-    void GetDrawnBox(Rect *r) asm("CalculateEntityRenderBounds");
-    void SetFlipX(u8 to) asm("SetEntityFacingDirection");
-    void SetFlipY(u8 to) asm("Entity_SetFlipY");
-    u8 Contains(s16 x, s16 y) asm("CheckPointInBox");
-    u8 Overlaps(Point lo, Point hi) asm("CheckBoxOverlap");
-    s32 Play(u32 id) asm("PlayEntityPositionSound");
-    void PanVoice(s32 voice) asm("UpdateEntitySoundPanning");
-    u8 IsOffScreen() asm("IsEntityOffScreen");
-    void UpdateScreenBox() asm("CalculateEntityScreenBounds");
-    u8 IsOffLeft() asm("IsEntityOffScreenLeft");
-    u8 IsOffRight() asm("IsEntityOffScreenRight");
-    u8 IsOffY() asm("IsEntityOffScreenY");
+    void GetDrawnBox(Rect *r);
+    void SetFlipX(u8 to);
+    void SetFlipY(u8 to);
+    u8 Contains(s16 x, s16 y);
+    u8 Overlaps(Point lo, Point hi);
+    s32 Play(u32 id);
+    void PanVoice(s32 voice);
+    u8 IsOffScreen();
+    void UpdateScreenBox();
+    u8 IsOffLeft();
+    u8 IsOffRight();
+    u8 IsOffY();
     /* What is written in the class. The compiler left a copy of each at the end of
        entity.cc, so this is all of it, in its order. */
     void Render() { if (render) (this->*render)(); }
@@ -142,48 +142,48 @@ struct Entity : Placed {
     Entity(u32 sprite, s16 z, s16 x, s16 y, u8 flag);
     Entity(u32 *sprites, s16 z, s16 x, s16 y);
     ~Entity();
-    void Place() asm("UpdateEntityRender");
-    void Flush() asm("UploadEntityTextureIfDirty");
-    void ResetAnimation() asm("InitEntityAnimationState");
-    void AllocShared(s16 z) asm("AllocateSpriteContext");
-    void AllocOwn(s16 z, u32 sprite) asm("AllocSpriteRenderContext");
-    void AllocForAll(s16 z, u32 *sprites) asm("CreateMultiFrameRenderContext");
-    void Update() asm("EntityUpdateCallback");
-    void ProcessQueue() asm("EntityProcessCallbackQueue");
-    void StepSequence() asm("StepAnimationSequence");
+    void Place();
+    void Flush();
+    void ResetAnimation();
+    void AllocShared(s16 z);
+    void AllocOwn(s16 z, u32 sprite);
+    void AllocForAll(s16 z, u32 *sprites);
+    void Update();
+    void ProcessQueue();
+    void StepSequence();
     /* The kind of tile at a point. */
-    u8 TileAt(s16 x, s16 y) asm("Entity_TileAt");
+    u8 TileAt(s16 x, s16 y);
     /* How high the ground is there, in this entity's own scale. */
-    s16 GroundY(u8 tile, s16 px, s16 py) asm("CalcEntityYFromTileHeight");
-    void SetState(TickFn fn) asm("EntitySetState");
-    void SetFrame(s16 frame) asm("SetAnimationFrameIndex");
-    void SetFrameByCue(s32 event) asm("SetAnimationFrameCallback");
-    void SetLoopFrame(u16 frame) asm("SetAnimationLoopFrameIndex");
-    void SetLoopByCue(s32 event) asm("SetAnimationLoopFrame");
-    void SetLastFrame(s16 frame) asm("SetAnimationTargetFrameIndex");
-    void SetLastByCue(s32 event) asm("Entity_SetLastByCue");
-    void SetAnimating(u8 on) asm("SetAnimationActive");
-    void SetLoops(u8 on) asm("Entity_SetLoops");
-    void SetBackwards(u8 back) asm("SetAnimationDirection");
-    void NextFrame() asm("AdvanceAnimationFrame");
-    s16 FindCue(s32 event) asm("FindFrameIndexByValue");
-    void StartSequence(TickFn *states, s16 count) asm("Entity_StartSequence");
-    void SetOnExit(TickFn fn) asm("Entity_SetOnExit");
-    s32 HitBox(u16 mask, u16 ev, s32 arg) asm("CollisionCheckWrapper");
-    void HitAllInBox(u16 mask, u16 ev, s32 arg) asm("EntityBroadcastBoxCollision");
-    u8 Touches(u16 mask) asm("CheckEntityBoxCollision");
-    void AllocPixels() asm("AllocateEntityPixelBuffer");
-    void MoveByFrame() asm("ApplyAnimationPositionOffsets");
-    void MakeContextAndPixels(s16 w, s16 h, s16 z, u8 f) asm("InitEntitySpriteAndPixelBuffer");
-    void HitAllAtPoint(u16 mask, u16 ev, s32 arg) asm("EntityBroadcastPointCollision");
-    s32 HitAtPoint(u16 mask, u16 ev, s32 arg) asm("CheckEntityPointCollisionWithOffsets");
-    void UseWorldScale() asm("SetupEntityScaleCallbacks");
-    void ApplyChanges() asm("ApplyPendingSpriteState");
-    void StepAnimation() asm("TickEntityAnimation");
-    void LoadFrame() asm("UpdateSpriteFrameData");
-    void MoveByStep() asm("ApplyEntityPositionUpdate");
-    void SetSprite(u32 sprite, u16 flags) asm("SetEntitySpriteId");
-    void SwapSprite(u32 sprite, u16 flags) asm("SetAnimationSpriteFlags");
+    s16 GroundY(u8 tile, s16 px, s16 py);
+    void SetState(TickFn fn);
+    void SetFrame(s16 frame);
+    void SetFrameByCue(s32 event);
+    void SetLoopFrame(u16 frame);
+    void SetLoopByCue(s32 event);
+    void SetLastFrame(s16 frame);
+    void SetLastByCue(s32 event);
+    void SetAnimating(u8 on);
+    void SetLoops(u8 on);
+    void SetBackwards(u8 back);
+    void NextFrame();
+    s16 FindCue(s32 event);
+    void StartSequence(TickFn *states, s16 count);
+    void SetOnExit(TickFn fn);
+    s32 HitBox(u16 mask, u16 ev, s32 arg);
+    void HitAllInBox(u16 mask, u16 ev, s32 arg);
+    u8 Touches(u16 mask);
+    void AllocPixels();
+    void MoveByFrame();
+    void MakeContextAndPixels(s16 z, s16 w, s16 h, u8 bits);
+    void HitAllAtPoint(u16 mask, u16 ev, s32 arg);
+    s32 HitAtPoint(u16 mask, u16 ev, s32 arg);
+    void UseWorldScale();
+    void ApplyChanges();
+    void StepAnimation();
+    void LoadFrame();
+    void MoveByStep();
+    void SetSprite(u32 sprite, u16 flags);
+    void SwapSprite(u32 sprite, u16 flags);
     u32 SpriteId() { return spriteId; }
     s16 CurrentFrame() { return frame; }
     void QueueState(TickFn f) { queued = f; }
@@ -213,7 +213,7 @@ struct BigLayer : EntityBase {
     u8 wrapX, wrapY, fromRight, fromBottom; /* 38, 3A */
     BigLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, u8 wx, u8 wy, u8 f);
     ~BigLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Standard");
+    void Scroll();
     Drawable *Grid() { return grid; }
     void SetScrollX(s32 v) { scrollX = v; }
     void SetScrollY(s32 v) { scrollY = v; }
@@ -230,7 +230,7 @@ struct MidLayer : EntityBase {
     u8 wrapX, wrapY, fromRight, fromBottom; /* 38, 3A */
     MidLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, s16 n, u8 wx, u8 wy, u8 f);
     ~MidLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Medium");
+    void Scroll();
     Drawable *Grid() { return grid; }
     void SetScrollX(s32 v) { scrollX = v; }
     void SetScrollY(s32 v) { scrollY = v; }
@@ -247,7 +247,7 @@ struct SmallLayer : EntityBase {
     u8 wrapX, wrapY, fromRight, fromBottom; /* 38, 3A */
     SmallLayer(Color *tint, s16 z, TileInfo *tiles, u16 *map, Rect r, s16 w, s16 h, s16 n, u8 wx, u8 wy, u8 f);
     ~SmallLayer();
-    void Scroll() asm("UpdateParallaxScrollWithWrap_Small");
+    void Scroll();
     Drawable *Grid() { return grid; }
     void SetScrollX(s32 v) { scrollX = v; }
     void SetScrollY(s32 v) { scrollY = v; }
@@ -257,7 +257,7 @@ struct SmallLayer : EntityBase {
     void SetFromBottom(u8 v) { fromBottom = v; }
 };
 
-/* InitScrollingLayerEntity calls the ScreenSprite constructor, then
+/* LayerSprite_ctor calls the ScreenSprite constructor, then
    replaces just the destructor and Flush slots (800103CC -> 80010A88). */
 struct StripFrame { void **shapes; u8 duration, p5; Rect box; u16 pE; };
 struct ScreenSprite : EntityBase {
@@ -265,8 +265,8 @@ struct ScreenSprite : EntityBase {
     Rect box; s16 x, y; u8 frame, timer, fixed; /* 24, 2C, 30 */
     ScreenSprite(StripFrame *f, s16 z, s16 px, s16 py, u8 onScreen);
     ~ScreenSprite();
-    void Place() asm("UpdateEntityScreenPosition");
-    void Tick() asm("EntityTick_AnimationFrameAdvance");
+    void Place();
+    void Tick();
     ShapeList *Context() { return ctx; }
 };
 /* An invisible stand-in at the centre of the screen, where a level has no player. */

@@ -32,15 +32,15 @@ typedef enum {
     EVT_RIDER_ATTACH      = 0x1004, /* Rider attach/notify (forwarded to linked entity) */
     EVT_RIDER_DETACH      = 0x1005, /* Rider detach (clears stored rider) */
     EVT_UNBIND            = 0x1006, /* Child-destroyed / path-complete notify to parent */
-    EVT_ENEMY_HIT_BOUNDS  = 0x1007, /* Enemy hit with bounds check (CheckPlayerHitByEnemy) */
+    EVT_ENEMY_HIT_BOUNDS  = 0x1007, /* Enemy hit with bounds check (Player_PushedBy) */
     EVT_TOKEN_CLAIM       = 0x1008, /* Token claim (stores token if slot free) */
     EVT_TOKEN_RELEASE     = 0x1009, /* Dominant: destroy/death notify; overload: token release (clears on match) */
     EVT_PLATFORM_BOUNCE   = 0x100A, /* Player platform-bounce notify (1 site, low confidence) */
     EVT_IDENTITY_QUERY    = 0x100B, /* Identity query (handler returns its own entity ptr) */
-    EVT_ENTER_SHRINK_ZONE = 0x100C, /* Enter shrink/scale zone -> PlayerEnterShrinkZone. NOTE: was
+    EVT_ENTER_SHRINK_ZONE = 0x100C, /* Enter shrink/scale zone -> Player_Shrink. NOTE: was
                                      * mislabeled EVT_COLLECTIBLE_PICKUP; the sender is a scale-trigger
                                      * "collectible", not a normal pickup (docs/reference/entity-event-ids.md). */
-    EVT_EXIT_SHRINK_ZONE  = 0x100D, /* Exit shrink zone / reset scale -> PlayerExitShrinkZone */
+    EVT_EXIT_SHRINK_ZONE  = 0x100D, /* Exit shrink zone / reset scale -> Player_Unshrink */
     EVT_ATTACH_TO_ENTITY  = 0x100F, /* Checkpoint teleport / attach-ride-to-entity (snap to source position) */
     EVT_LEVEL_EXIT_TELEPORT = 0x1010, /* Level-exit teleporter (player); overload: multipart hide / try-idle query */
     EVT_RECOLOR_YELLOW    = 0x1011, /* Recolor indicator (yellow variant) */

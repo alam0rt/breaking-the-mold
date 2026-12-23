@@ -29,23 +29,23 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8001d024 | AllocateSpriteContext | Allocate sprite context | 100% |
-| 0x8001d0b0 | SetAnimationSpriteFlags | Set sprite render flags | 100% |
-| 0x8001d0c0 | SetAnimationFrameIndex | Set current frame | 100% |
-| 0x8001d0f0 | SetAnimationFrameCallback | Set frame callback | 100% |
-| 0x8001d170 | SetAnimationLoopFrame | Set loop target | 100% |
-| 0x8001d1c0 | SetAnimationTargetFrameIndex | Set target frame (index) | 100% |
+| 0x8001d024 | Entity_AllocShared | Allocate sprite context | 100% |
+| 0x8001d0b0 | Entity_SwapSprite | Set sprite render flags | 100% |
+| 0x8001d0c0 | Entity_SetFrame | Set current frame | 100% |
+| 0x8001d0f0 | Entity_SetFrameByCue | Set frame callback | 100% |
+| 0x8001d170 | Entity_SetLoopByCue | Set loop target | 100% |
+| 0x8001d1c0 | Entity_SetLastFrame | Set target frame (index) | 100% |
 | 0x8001d1f0 | Entity_SetLastByCue | Set sprite lookup callback | 100% |
-| 0x8001d218 | SetAnimationActive | Enable/disable animation | 100% |
+| 0x8001d218 | Entity_SetAnimating | Enable/disable animation | 100% |
 | 0x8001d240 | Entity_SetLoops | Set render flags | 100% |
-| 0x8001d290 | TickEntityAnimation | Main animation tick | 100% |
-| 0x8001d4bc | AdvanceAnimationFrame | Frame advancement logic | 100% |
-| 0x8001d554 | ApplyPendingSpriteState | Apply buffered state | 100% |
-| 0x8001d748 | UpdateSpriteFrameData | Load frame metadata | 100% |
+| 0x8001d290 | Entity_StepAnimation | Main animation tick | 100% |
+| 0x8001d4bc | Entity_NextFrame | Frame advancement logic | 100% |
+| 0x8001d554 | Entity_ApplyChanges | Apply buffered state | 100% |
+| 0x8001d748 | Entity_LoadFrame | Load frame metadata | 100% |
 | 0x8001e790 | Entity_StartSequence | Start sequence playback | 100% |
-| 0x8001e7b8 | StepAnimationSequence | Execute sequence step | 100% |
-| 0x8001e928 | EntityProcessCallbackQueue | Callback dispatch | 100% |
-| 0x8001eaac | EntitySetState | State machine transition | 100% |
+| 0x8001e7b8 | Entity_StepSequence | Execute sequence step | 100% |
+| 0x8001e928 | Entity_ProcessQueue | Callback dispatch | 100% |
+| 0x8001eaac | Entity_SetState | State machine transition | 100% |
 | 0x8001ec18 | Entity_SetOnExit | Set entity callback | 100% |
 
 **Source**: animation-setters-reference.md, animation-framework.md
@@ -59,10 +59,10 @@ This document consolidates all function discoveries from systematic C code analy
 | 0x8007c388 | PlaySoundEffect | Play sound with stereo pan | 100% |
 | 0x8007c7ec | StopAllSPUVoices | Stop all 24 voices | 100% |
 | 0x8007ca9c | StartCDAudioForLevel | Start CD music track | 100% |
-| 0x8001c4a4 | PlayEntityPositionSound | Entity-relative sound | 100% |
-| 0x8001c5b4 | **UpdateEntitySoundPanning** | Positional audio (stereo) | 100% |
+| 0x8001c4a4 | Placed_Play | Entity-relative sound | 100% |
+| 0x8001c5b4 | **Placed_PanVoice** | Positional audio (stereo) | 100% |
 | 0x8007c7b8 | **StopSPUVoice** | Stop single voice channel | 100% |
-| 0x8007c818 | **CalculateStereoVolume** | Pan → L/R volume conversion | 100% |
+| 0x8007c818 | **Volume_Set** | Pan → L/R volume conversion | 100% |
 | 0x8007ca28 | **SetVoicePanning** | Update voice pan in realtime | 100% |
 
 **Key Discovery**: Complete positional audio system (FUN_8001c5b4)  
@@ -76,26 +76,26 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x800213a8 | AddEntityToSortedRenderList | Add to render list (sorted) | 100% |
-| 0x80021b48 | AddEntityToBothLists | Add to tick + render lists | 100% |
-| 0x80021d30 | RemoveFromTickList | Remove from tick list | 100% |
-| 0x80021dc0 | RemoveFromRenderList | Remove from render list | 100% |
-| 0x80021e50 | RemoveEntityFromUpdateQueue | Remove from update queue | 100% |
-| 0x80022218 | ClearTickList | Free entire tick list | 100% |
-| 0x80022338 | ClearEntityDefList | Free entity definition list | 100% |
+| 0x800213a8 | World_Add | Add to render list (sorted) | 100% |
+| 0x80021b48 | World_AddSprite | Add to tick + render lists | 100% |
+| 0x80021d30 | World_RemoveTicking | Remove from tick list | 100% |
+| 0x80021dc0 | World_RemoveDrawing | Remove from render list | 100% |
+| 0x80021e50 | World_RemoveSolid | Remove from update queue | 100% |
+| 0x80022218 | World_ClearTicking | Free entire tick list | 100% |
+| 0x80022338 | World_ClearDefs | Free entity definition list | 100% |
 
 ### Newly Discovered
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
 | 0x80020974 | **World_AddTicking** | Add entity to z-order list | 100% |
-| 0x80020a1c | **AddToUpdateQueue** | Add entity to update queue | 100% |
+| 0x80020a1c | **World_AddSolid** | Add entity to update queue | 100% |
 | 0x80020a74 | **World_FreePalettes** | Remove entity from z-order list | 100% |
-| 0x8001ca60 | **DestroyEntityAndFreeMemory** | Entity destructor | 100% |
-| 0x8001aab4 | **SetEntityFacingDirection** | Set/toggle facing (mode 2=toggle) | 95% |
-| 0x8001c364 | **SetupEntityScaleCallbacks** | Configure shrink/grow scaling | 100% |
-| 0x80025b7c | **InitEntityDataPointers** | Set paired data pointers | 100% |
-| 0x80022d94 | **GameState_SendToSubject** | Send message to player entity | 100% |
+| 0x8001ca60 | **Entity_dtor** | Entity destructor | 100% |
+| 0x8001aab4 | **Placed_SetFlipX** | Set/toggle facing (mode 2=toggle) | 95% |
+| 0x8001c364 | **Entity_UseWorldScale** | Configure shrink/grow scaling | 100% |
+| 0x80025b7c | **Pad_SetRecording** | Set paired data pointers | 100% |
+| 0x80022d94 | **World_SendToSubject** | Send message to player entity | 100% |
 
 **Key Discovery**: Complete entity lifecycle and list management  
 **Source**: Batch 1-2
@@ -106,14 +106,14 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x80026b18 | ResetPlayerUnlocksByLevel | Reset powerups by level | 100% |
-| 0x80081e84 | ClearAlternateEntitySpawnFlags | Reset entity spawn flags | 100% |
-| 0x800261d4 | **InitializePlayerState** | Initialize all player state to defaults | 100% |
+| 0x80026b18 | PlayerState_LimitToLevel | Reset powerups by level | 100% |
+| 0x80081e84 | GameState_ForgetShownPaths | Reset entity spawn flags | 100% |
+| 0x800261d4 | **PlayerState_Init** | Initialize all player state to defaults | 100% |
 | 0x80026260 | **AdvanceLevelAndClearCollectibles** | Increment progress, clear collectibles | 100% |
-| 0x8002615c | **ClearSwirlyQCount** | Clear held Swirly Q count | 100% |
-| 0x80025c7c | **BuildPasswordFromPlayerState** | Generate password from state | 100% |
-| 0x80025bc0 | **EnableDemoPlaybackMode** | Enable demo mode | 100% |
-| 0x8001c4a4 | PlayEntityPositionSound | Sound with position | 100% |
+| 0x8002615c | **PlayerState_NoSwirlyQs** | Clear held Swirly Q count | 100% |
+| 0x80025c7c | **PlayerState_MakePassword** | Generate password from state | 100% |
+| 0x80025bc0 | **Pad_Play** | Enable demo mode | 100% |
+| 0x8001c4a4 | Placed_Play | Sound with position | 100% |
 
 **Key Discovery**: Password encoding algorithm (FUN_80025c7c)!  
 **Source**: Batch 1-2
@@ -124,7 +124,7 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x80024288 | SpawnOnScreenEntities | Main spawn dispatcher | 100% |
+| 0x80024288 | World_MakeNearObjects | Main spawn dispatcher | 100% |
 | 0x80025664 | **World_SetLeadX** | Set spawn offset group 1 (0/-48/+48) | 95% |
 | 0x800256b8 | **World_SetLeadY** | Set spawn offset group 2 (0/-48/+48) | 95% |
 | 0x80025630 | SpawnRelatedFunction | Spawn utility | 85% |
@@ -138,12 +138,12 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8001ecc0 | InitLayerRenderContext_Standard | Init standard layer | 100% |
-| 0x8001f150 | InitLayerRenderContext_Medium | Init medium layer | 100% |
-| 0x8001f534 | InitLayerRenderContext_Small | Init small layer | 100% |
-| 0x80019650 | GetSpriteFrameDataByIndex | Sprite-frame lookup: index frame table by `frameIndex * 0x14`, return metadata ptr (0x24-byte record). Renamed from stale `GetLayerProperty` (no such symbol; `symbol_addrs.txt` owns this address as GetSpriteFrameDataByIndex). | 100% |
+| 0x8001ecc0 | BigLayer_ctor | Init standard layer | 100% |
+| 0x8001f150 | MidLayer_ctor | Init medium layer | 100% |
+| 0x8001f534 | SmallLayer_ctor | Init small layer | 100% |
+| 0x80019650 | FrameRef_FrameAt | Sprite-frame lookup: index frame table by `frameIndex * 0x14`, return metadata ptr (0x24-byte record). Renamed from stale `GetLayerProperty` (no such symbol; `symbol_addrs.txt` owns this address as FrameRef_FrameAt). | 100% |
 | 0x800196d8 | **FreeAllLayerRenderSlotsWrapper** | Free layer slots wrapper | 100% |
-| 0x80019700 | **ClearAllLayerRenderSlots** | Initialize 20 layer slots | 100% |
+| 0x80019700 | **SlotTable_ctor** | Initialize 20 layer slots | 100% |
 
 **Source**: Batch 2
 
@@ -153,11 +153,11 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8007bc3c | InitSpriteContext | Initialize sprite context | 100% |
+| 0x8007bc3c | SpriteRef_Load | Initialize sprite context | 100% |
 | 0x8007bb10 | LookupSpriteById | Find sprite by ID | 100% |
-| 0x8007b968 | FindSpriteInTOC | Search sprite TOC | 100% |
-| 0x8007bbc0 | ClearSpriteContextWrapper | Clear sprite context wrapper | 100% |
-| 0x8007bbec | **InitSpriteContextWrapper** | Init sprite context wrapper | 100% |
+| 0x8007b968 | LevelData_FindSprite | Search sprite TOC | 100% |
+| 0x8007bbc0 | SpriteRef_ctor_Default | Clear sprite context wrapper | 100% |
+| 0x8007bbec | **SpriteRef_ctor_u32** | Init sprite context wrapper | 100% |
 | 0x8007bfb8 | SpriteSystemFunction | Sprite-related | 85% |
 
 **Source**: Batch 1-2, sprites.md
@@ -168,9 +168,9 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8001b360 | CheckPointInBox | Point-in-box collision test | 100% |
-| 0x8001b3f0 | CheckBoxOverlap | Box-box overlap test | 100% |
-| 0x8001b594 | CollisionCheckWrapper | Collision wrapper | 100% |
+| 0x8001b360 | Placed_Contains | Point-in-box collision test | 100% |
+| 0x8001b3f0 | Placed_Overlaps | Box-box overlap test | 100% |
+| 0x8001b594 | Entity_HitBox | Collision wrapper | 100% |
 
 **Source**: collision-complete.md
 
@@ -180,25 +180,25 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8006c0d8 | **UniverseEnemaActivate** | Activation callback for R1 powerup | 100% |
-| 0x8006c278 | **UniverseEnemaKillAllEnemies** | Kill phase - iterates and kills all enemies | 100% |
-| 0x80022f24 | GameState_SendToAll | Broadcast message to entities | 100% |
-| 0x8002615c | **ClearSwirlyQCount** | Clear held Swirly Q count on level start | 100% |
-| 0x8006d910 | **PlayerStateInit_DebugCamera** | Enter the debug fly camera | 100% |
+| 0x8006c0d8 | **Player_UniverseEnema** | Activation callback for R1 powerup | 100% |
+| 0x8006c278 | **Player_KillAllEnemies** | Kill phase - iterates and kills all enemies | 100% |
+| 0x80022f24 | World_SendToAll | Broadcast message to entities | 100% |
+| 0x8002615c | **PlayerState_NoSwirlyQs** | Clear held Swirly Q count on level start | 100% |
+| 0x8006d910 | **Player_DebugCamera** | Enter the debug fly camera | 100% |
 
 ### Universe Enema (R1) - Verified
 
 **Activation Flow**:
 1. R1 button press → check `g_pPlayerState[0x16]` > 0
-2. `UniverseEnemaActivate` broadcasts message 0x1018, sets screen effect flag
-3. `UniverseEnemaKillAllEnemies` iterates collision list (`g_pGameState+0x24`)
+2. `Player_UniverseEnema` broadcasts message 0x1018, sets screen effect flag
+3. `Player_KillAllEnemies` iterates collision list (`g_pGameState+0x24`)
 4. Sends message 0x1002 (projectile hit) to all killable entities (flag 0x04)
 5. Decrements enema count, clears screen effect
 
 ### Swirly Qs and the Hamster Shield
 
 **Swirly Qs**: `g_pPlayerState[0x1A]` (max 3), HUD sprite `0x80e85ea0` (`SQ_OBJECT_CURLY_BONUS_EXIT`), cheat 0x0A.
-**Hamster shield**: entity type 81. The pickup spawns `InitHamsterShieldEntity` (`SQ_PROJECTILE_HAMSTER`); it has no PlayerState counter.
+**Hamster shield**: entity type 81. The pickup spawns `HamsterShield_ctor` (`SQ_PROJECTILE_HAMSTER`); it has no PlayerState counter.
 
 **Source**: Ghidra decompilation (verified January 2026)
 
@@ -208,15 +208,15 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x80076928 | InitMenuEntity | Initialize menu entity | 100% |
-| 0x80076ba0 | **InitMenuStage1** | Main menu (title screen) | 100% |
-| 0x80077068 | **InitMenuStage2** | Password entry screen | 100% |
-| 0x800771c4 | **InitMenuStage3** | Options menu (color picker) | 100% |
-| 0x800773fc | **InitMenuStage4** | Load/Save game screen | 100% |
+| 0x80076928 | OptionsMenu_ctor | Initialize menu entity | 100% |
+| 0x80076ba0 | **OptionsMenu_Title** | Main menu (title screen) | 100% |
+| 0x80077068 | **OptionsMenu_Password** | Password entry screen | 100% |
+| 0x800771c4 | **OptionsMenu_Controls** | Options menu (color picker) | 100% |
+| 0x800773fc | **OptionsMenu_Sound** | Load/Save game screen | 100% |
 | 0x800778ec | **OptionsMenu_ApplyControls** | Apply color selection | 100% |
-| 0x80077af0 | **MenuInputHandler** | Process menu input | 100% |
-| 0x800754cc | **AttachCursorToButton** | Add cursor highlight | 100% |
-| 0x80075ff4 | **InitPasswordDisplayEntity** | Create password display UI | 100% |
+| 0x80077af0 | **OptionsMenu_Input** | Process menu input | 100% |
+| 0x800754cc | **MenuButton_AttachCursor** | Add cursor highlight | 100% |
+| 0x80075ff4 | **PasswordDisplay_ctor** | Create password display UI | 100% |
 
 **Source**: menu-system-complete.md
 
@@ -241,8 +241,8 @@ This document consolidates all function discoveries from systematic C code analy
 
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
-| 0x8007963c | **EndingTickCallback** | Check 48 Swirly Qs condition | 100% |
-| 0x800797a8 | **TriggerEndingSequence** | Trigger ending sequence | 100% |
+| 0x8007963c | **ResultsScreen_Tick** | Check 48 Swirly Qs condition | 100% |
+| 0x800797a8 | **ResultsScreen_Skip** | Trigger ending sequence | 100% |
 
 **Source**: secret-ending-system.md
 
@@ -253,12 +253,12 @@ This document consolidates all function discoveries from systematic C code analy
 | Address | Name | Purpose | Confidence |
 |---------|------|---------|------------|
 | 0x80014cf8 | UtilityFunction | Graphics utility | 75% |
-| 0x8007a150 | **PassThroughFunction** | Returns parameter unchanged | 100% |
-| 0x8007a194 | **ConditionalDelete** | Delete if flag set | 100% |
+| 0x8007a150 | **LevelData_ctor_Default** | Returns parameter unchanged | 100% |
+| 0x8007a194 | **LevelData_dtor** | Delete if flag set | 100% |
 | 0x8007a1e8 | UtilityInit | Initialization helper | 85% |
 | 0x80025630 | SpawnUtility | Spawn-related | 85% |
 | 0x800255c8 | SpawnUtility2 | Spawn-related | 85% |
-| 0x80025b7c | **InitEntityDataPointers** | Set data pointer pair | 90% |
+| 0x80025b7c | **Pad_SetRecording** | Set data pointer pair | 90% |
 | 0x8002bde8 | SystemUtility | System helper | 75% |
 
 ---
@@ -292,7 +292,7 @@ Functions with good confidence:
 
 ### 🔑 Password Encoding (MAJOR DISCOVERY)
 
-**FUN_80025c7c** @ 0x80025c7c → `BuildPasswordFromPlayerState`
+**FUN_80025c7c** @ 0x80025c7c → `PlayerState_MakePassword`
 
 **Discovery**: Passwords encode player state, not just pre-rendered!
 
@@ -312,7 +312,7 @@ Functions with good confidence:
 
 ### 🔊 Positional Audio System
 
-**FUN_8001c5b4** @ 0x8001c5b4 → `UpdateEntitySoundPanning`
+**FUN_8001c5b4** @ 0x8001c5b4 → `Placed_PanVoice`
 
 **Discovery**: Automatic stereo positioning based on entity-camera distance
 
@@ -328,7 +328,7 @@ Functions with good confidence:
 
 ### ⚙️ Entity Scaling System
 
-**FUN_8001c364** @ 0x8001c364 → `SetupEntityScaleCallbacks`
+**FUN_8001c364** @ 0x8001c364 → `Entity_UseWorldScale`
 
 **Discovery**: Complete shrink powerup implementation
 
@@ -398,7 +398,7 @@ void PlaySoundAtEntity(Entity* entity, uint sound_id) {
     int voice = PlayEntitySound(entity, sound_id);
     
     // Update stereo position
-    UpdateEntitySoundPanning(entity, voice);
+    Placed_PanVoice(entity, voice);
 }
 ```
 
@@ -411,7 +411,7 @@ void ApplyShrinkPowerup(Entity* entity) {
     g_pGameState[0x11c] = 0x8000;  // 0.5 scale
     
     // Configure entity for scaling
-    SetupEntityScaleCallbacks(entity);
+    Entity_UseWorldScale(entity);
 }
 ```
 

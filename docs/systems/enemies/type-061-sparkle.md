@@ -201,10 +201,10 @@ func play_sparkle_animation() -> void:
 ```c
 void SpawnSparkle(int x, int y, int sparkle_type) {
     Entity* sparkle = AllocateEntity(SPARKLE_SIZE);
-    InitEntitySprite(sparkle, 0x6a351094, Z_ORDER_EFFECTS, x, y, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(sparkle, 0x6a351094, Z_ORDER_EFFECTS, x, y, 0);
     sparkle->lifetime = SPARKLE_DURATION[sparkle_type];
     sparkle->callback = SparkleTickCallback;
-    AddToUpdateQueue(sparkle);
+    World_AddSolid(sparkle);
 }
 ```
 

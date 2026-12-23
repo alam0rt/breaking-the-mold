@@ -12,7 +12,7 @@ The bounce system allows the player to bounce upward when landing on enemies, ch
 
 ## Collision Detection
 
-Bounce is triggered through the tile/entity collision system in `PlayerCallback_HandleMovementAndCollision` @ `0x800638D0`.
+Bounce is triggered through the tile/entity collision system in `Player_GroundMove` @ `0x800638D0`.
 
 ### Collision Flow
 
@@ -53,7 +53,7 @@ void FUN_8005a630(int player_entity, char collision_type)
         // Spawn particle effect entity
         entity = AllocateFromHeap(...);
         entity = FUN_80030d0c(entity, 0x2e2414, ...);
-        AddEntityToSortedRenderList(g_pGameState, entity);
+        World_Add(g_pGameState, entity);
     }
     
     // Check if player can bounce (not dead)
@@ -61,37 +61,37 @@ void FUN_8005a630(int player_entity, char collision_type)
         // Player is dead - handle death state
         if (*(short *)(player_entity + 0x144) != 0) {
             // Has bounce entity reference - use special death callback
-            EntitySetState(player_entity, ..., PTR_Callback_8006c95c_800a5d7c);
+            Entity_SetState(player_entity, ..., PTR_Callback_8006c95c_800a5d7c);
         } else {
             // Normal death
-            EntitySetState(player_entity, ..., PTR_PlayerState_Death_800a5d84);
+            Entity_SetState(player_entity, ..., PTR_PlayerState_Death_800a5d84);
         }
     } else {
         // Player is alive - select bounce callback based on collision type
         switch (collision_type) {
             case -0x4b: // 0xB5
-                EntitySetState(player_entity, ..., PTR_PlayerStateCallback_3_800a5d3c);
+                Entity_SetState(player_entity, ..., PTR_PlayerStateCallback_3_800a5d3c);
                 break;
             case -0x4a: // 0xB6
-                EntitySetState(player_entity, ..., PTR_Callback_8006ae58_800a5d44);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006ae58_800a5d44);
                 break;
             case -0x49: // 0xB7
-                EntitySetState(player_entity, ..., PTR_Callback_8006ae94_800a5d4c);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006ae94_800a5d4c);
                 break;
             case -0x37: // 0xC9
-                EntitySetState(player_entity, ..., PTR_Callback_8006adbc_800a5d54);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006adbc_800a5d54);
                 break;
             case -0x35: // 0xCB
-                EntitySetState(player_entity, ..., PTR_PlayerState_QuickTurn_800a5d5c);
+                Entity_SetState(player_entity, ..., PTR_PlayerState_QuickTurn_800a5d5c);
                 break;
             case -0x23: // 0xDD
-                EntitySetState(player_entity, ..., PTR_Callback_8006ad70_800a5d64);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006ad70_800a5d64);
                 break;
             case -0x22: // 0xDE (primary bounce)
-                EntitySetState(player_entity, ..., PTR_Callback_8006ad34_800a5d6c);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006ad34_800a5d6c);
                 break;
             case -0x21: // 0xDF
-                EntitySetState(player_entity, ..., PTR_Callback_8006af28_800a5d74);
+                Entity_SetState(player_entity, ..., PTR_Callback_8006af28_800a5d74);
                 break;
         }
     }
@@ -168,13 +168,13 @@ void FUN_8006af70(int player_entity)
     if ((g_pPlayerState[0x17] & 1) == 0) {
         // Special bounce animation/state (triple-bounce?)
         *(u8 *)(player_entity + 0x5e) = 1;
-        SetEntitySpriteId(player_entity, 0x393c80c2, 1);
+        Entity_SetSprite(player_entity, 0x393c80c2, 1);
         FUN_8001ec18(player_entity, ..., PTR_Callback_8006b2dc_800a5f28);
         // Set various callbacks for special bounce state
     } else {
         // Normal bounce animation
         g_pPlayerState[0x17] = g_pPlayerState[0x17] & 0xfe;
-        SetEntitySpriteId(player_entity, 0x393c80c2, 1);
+        Entity_SetSprite(player_entity, 0x393c80c2, 1);
         FUN_8001ec18(player_entity, ..., PTR_Callback_800691d8_800a5f18);
         // Set various callbacks for normal bounce
     }
@@ -237,7 +237,7 @@ This function applies movement callbacks and adjusts the player's Y position bas
 
 **Bounce Flow:**
 1. `Entity_TileAt` detects collision below player → returns collision type byte
-2. `FUN_8005a630` checks collision type (0xDE, 0xDF, 0xDD, etc.) → calls EntitySetState with bounce callback
+2. `FUN_8005a630` checks collision type (0xDE, 0xDF, 0xDD, etc.) → calls Entity_SetState with bounce callback
 3. `Callback_8006ad34` sets upward velocity (0xFFFDC000) → calls FUN_8006af70
 4. `FUN_8006af70` sets up animation, checks `g_pPlayerState[0x17]` flag:
    - If bit 0 set: Normal bounce (sprite 0x393c80c2, normal callback)
@@ -254,17 +254,17 @@ This function applies movement callbacks and adjusts the player's Y position bas
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800638D0 | PlayerCallback_HandleMovementAndCollision | Main collision detection loop |
+| 0x800638D0 | Player_GroundMove | Main collision detection loop |
 | 0x8005A630 | FUN_8005a630 | Collision type handler - triggers bounce state |
 | 0x8005A218 | FUN_8005a218 | Position update with collision adjustment |
 | 0x8006AD34 | Callback_8006ad34 | Primary bounce callback (0xDE) - sets velocity |
 | 0x8006AF70 | FUN_8006af70 | Bounce setup - animation, sound, triple-bounce |
 | 0x8006AD70 | Callback_8006ad70 | Bounce callback for 0xDD collision |
 | 0x8006ADBC | Callback_8006adbc | Bounce callback for 0xC9 collision |
-| 0x8006AE0C | PlayerStateInit_HurtKnockbackDownRight | Bounce callback for 0xB5 collision |
+| 0x8006AE0C | Player_BlownDownRight | Bounce callback for 0xB5 collision |
 | 0x8006AE58 | Callback_8006ae58 | Bounce callback for 0xB6 collision |
 | 0x8006AE94 | Callback_8006ae94 | Bounce callback for 0xB7 collision |
-| 0x8006AEDC | PlayerStateInit_HitKnockbackLeft | Quick turn on 0xCB collision |
+| 0x8006AEDC | Player_KnockedLeft | Quick turn on 0xCB collision |
 | 0x8006AF28 | Callback_8006af28 | Bounce callback for 0xDF collision |
 
 **All bounce callbacks call FUN_8006af70 for common bounce setup.**

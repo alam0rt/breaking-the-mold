@@ -18,16 +18,16 @@ All item data verified via Ghidra decompilation and runtime tracing.
 
 **Technical Details:**
 - Entity Type: 2 (BLB type 2, no remapping)
-- Callback: `GenericSpriteEntityTickCallback` @ 0x80056518 (renamed from ClayballTickCallback)
-- Init: `GenericSpriteEntityInitCallback` @ 0x800561D4 (renamed from ClayballInitCallback)
+- Callback: `Platform_Tick` @ 0x80056518 (renamed from ClayballTickCallback)
+- Init: `Platform_Setup` @ 0x800561D4 (renamed from ClayballInitCallback)
 - Storage: `g_pPlayerState[0x12]` (u8, orb/clay count)
-- Collection Logic: Type mask = 2, special fast path via `DispatchEventToCollidingEntity` @ 0x800226f8
+- Collection Logic: Type mask = 2, special fast path via `World_SendInBox` @ 0x800226f8
 - Count: 5,727 total across all levels
 - Sprite ID: 0x09406d8a
 - Collision Flow:
   1. Clayball tick checks entity+0x110 flag
-  2. Calls `CollisionCheckWrapper` @ 0x8001b47c with type_mask=2
-  3. `DispatchEventToCollidingEntity` checks player at GameState+0x2c directly (optimization)
+  2. Calls `Entity_HitBox` @ 0x8001b47c with type_mask=2
+  3. `World_SendInBox` checks player at GameState+0x2c directly (optimization)
   4. On collision: Calls GameState callback with message 3 (COLLECTED)
   5. Clayball disappears, score increments
 
@@ -47,7 +47,7 @@ parameter determines the actual visual and behavior.
 - Entity Type: 8 (Item pickup with variant)
 - Init Callback: `EntityType008_InitCallback` @ 0x80081504 (empty stub)
 - Storage: `g_pPlayerState[0x17]` bit 0x01 (powerup_flags)
-- Visual Effect: `CreateHaloEntity` @ 0x8006de98 creates halo ring entity following player
+- Visual Effect: `Halo_ctor` @ 0x8006de98 creates halo ring entity following player
 - Player Entity Reference: Player entity+0x168 stores halo entity pointer
 - Duration: Timed via player entity+0x144 (powerup_timer)
 - Sprite ID: 0x0c34aa22 (Item type)
@@ -64,7 +64,7 @@ parameter determines the actual visual and behavior.
 
 - Storage: `g_pPlayerState[0x1A]` (`swirly_q_count`, max 3) and `[0x1B]` (`total_swirly_qs`, max 48)
 - Pickup: entity type 70, sprite `0x80e85ea0` (`SQ_OBJECT_CURLY_BONUS_EXIT`), sound `FX_PICKUP_CURLY`
-- Functions: `AddSwirlyQs` @ 0x80026954, `ClearSwirlyQCount` @ 0x8002615c, read by `TeleporterTickCallback`
+- Functions: `PlayerState_AddSwirlyQs` @ 0x80026954, `PlayerState_NoSwirlyQs` @ 0x8002615c, read by `TeleporterIn_Tick`
 - Cheat: 0x0A "Get all Swirly Q's" sets `[0x1A]` to 3
 
 ---
@@ -81,8 +81,8 @@ See [Hamster Shield](#hamster-shield) below. They have no PlayerState counter.
 
 **Technical Details:**
 - Storage: `g_pPlayerState[0x13]` (`green_bullets`)
-- Pickup: entity type 2, sprite `SQ_OBJECT_BALL_SHOOT`, sound `FX_PICKUP_BULLET`, via `AddGreenBullets` @ 0x800262cc
-- Fired by: `PlayerFireProjectile` @ 0x8005ad54, on the `SHOOT_PROJECTILE` animation event
+- Pickup: entity type 2, sprite `SQ_OBJECT_BALL_SHOOT`, sound `FX_PICKUP_BULLET`, via `PlayerState_AddBullets` @ 0x800262cc
+- Fired by: `Player_Shoot` @ 0x8005ad54, on the `SHOOT_PROJECTILE` animation event
 - Cheat: 0x03 "Max Green Bullets" sets it to 20
 - Max Count: 20 (per game manual)
 - Button: Circle
@@ -105,8 +105,8 @@ were wrong. The published sequences match rows 3 and 10 of ROM table `D_8009DAE0
 - Conversion: 100 clayballs → 1up automatic conversion
 - Total 1ups: `g_pPlayerState[0x05]` (u8, total_1ups, returned on reset)
 - Cheat: 0x05 @ 0x800822A8 sets lives to 99
-- Death Handler: `DecrementPlayerLives` @ 0x800262ac
-- Respawn: `RespawnAfterDeath` @ 0x8007cfc0
+- Death Handler: `PlayerState_LoseLife` @ 0x800262ac
+- Respawn: `GameState_Respawn` @ 0x8007cfc0
 
 **Verified:** 2025-01-13 via player-system.md line 16, death handling functions
 
@@ -126,7 +126,7 @@ were wrong. The published sequences match rows 3 and 10 of ROM table `D_8009DAE0
 - SEVN Level: special_level_id = 99, accessible from level 11
 - Cheat: 0x0B @ 0x800823B0 sets "1970" icons to 3
 - HUD Display: game-loop.md line 1113 ("1970" icons × 3)
-- Add Function: `Add1970Icons` @ 0x80026884
+- Add Function: `PlayerState_Add1970Icons` @ 0x80026884
 
 **Verified:** 2026-01-17 via Ghidra decompilation @ 0x80026884
 
@@ -151,8 +151,8 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 **Verified Functions (Ghidra):**
 | Address | Function | Purpose |
 |---------|----------|---------|
-| 0x8006c0d8 | UniverseEnemaActivate | Activation callback |
-| 0x8006c278 | UniverseEnemaKillAllEnemies | Kill all entities with flag 0x04 |
+| 0x8006c0d8 | Player_UniverseEnema | Activation callback |
+| 0x8006c278 | Player_KillAllEnemies | Kill all entities with flag 0x04 |
 
 **Activation Flow:**
 1. R1 pressed → checks `g_pPlayerState[0x16] > 0`
@@ -160,7 +160,7 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 3. Iterates collision list, sends MSG_PROJECTILE_HIT (0x1002) to killable entities
 4. Decrements count, clears screen effect flag
 
-- Add Function: `AddUniverseEnemas` @ 0x800267b4
+- Add Function: `PlayerState_AddUniverseEnemas` @ 0x800267b4
 
 **Verified:** 2026-01-17 via Ghidra decompilation @ 0x800267b4
 
@@ -177,7 +177,7 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 - Cheat: 0x07 @ 0x800822F8 sets count to 7
 - HUD Slot: Powerup icon 1 (pause menu +0x5C)
 - Effect: Spawns homing bird projectile entity on use
-- Add Function: `AddPhoenixHands` @ 0x80026614
+- Add Function: `PlayerState_AddPhoenixHands` @ 0x80026614
 
 **Verified:** 2026-01-17 via Ghidra decompilation @ 0x80026614
 
@@ -194,7 +194,7 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 - Cheat: 0x08 @ 0x80082320 sets count to 7
 - HUD Slot: Powerup icon 4 (pause menu +0x84)
 - Effect: Auto-collect all items on screen
-- Add Function: `AddSuperWillies` @ 0x80026a48
+- Add Function: `PlayerState_AddSuperWillies` @ 0x80026a48
 
 **Verified:** 2026-01-17 via Ghidra decompilation @ 0x80026a48
 
@@ -211,7 +211,7 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 - Cheat: 0x09 @ 0x80082348 sets count to 7 + resets flags
 - HUD Slot: Powerup icon 2 (pause menu +0x68)
 - Effect: Spawns ghostly scout clone entity
-- Add Function: `AddPhartHeads` @ 0x800266e4
+- Add Function: `PlayerState_AddPhartHeads` @ 0x800266e4
 
 **Verified:** 2026-01-17 via Ghidra decompilation @ 0x800266e4
 
@@ -224,9 +224,9 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 **Gameplay (manual):** Three hamsters circle Klaymen, killing the first three enemies they touch, then wander off.
 
 - Pickup: entity type 81, sprite `0xa9228088` (`SQ_OBJECT_HAMSTER`)
-- `CollectibleHamsterTickCallback` @ 0x8002f934 creates `InitHamsterShieldEntity` @ 0x80052678: sprite
+- `Hamster_Tick` @ 0x8002f934 creates `HamsterShield_ctor` @ 0x80052678: sprite
   `0xa89d0ad0` (`SQ_PROJECTILE_HAMSTER`), lifetime 0x4B0 frames, following the player
-- The first entity's event handler (`ProjectileKeyframeEventHandler`) has two more spawn sites, which would make three
+- The first entity's event handler (`HamsterShield_OnMakeEvent`) has two more spawn sites, which would make three
 - There is no PlayerState counter. An earlier "NOT IMPLEMENTED" verdict here came from treating `[0x1A]` as a
   hamster count; that byte is the Swirly Q count.
 
@@ -240,7 +240,7 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 
 **Technical Details:**
 - Storage: `g_pPlayerState[0x17]` bit 0x02 (powerup_flags, "Trail" bit)
-- Creator: `CreateYellowBirdEntity` @ 0x8006e1d8
+- Creator: `PlayerBird_ctor` @ 0x8006e1d8
 - Visual Effect: Trail entity following player
 - Player Entity Reference: Player entity+0x16c stores trail entity pointer
 - Input: Hold 'X' (jump button) while falling to activate glide
@@ -254,31 +254,31 @@ All powerup items stored in `g_pPlayerState` with max count of 7. Use buttons L1
 
 | Address | Name | Purpose |
 |---------|------|--------|
-| 0x80056518 | GenericSpriteEntityTickCallback | Generic sprite entity tick (was ClayballTickCallback) |
-| 0x800561D4 | GenericSpriteEntityInitCallback | Generic sprite entity init (was ClayballInitCallback) |
-| 0x800560A8 | InitGenericSpriteEntity | Base init for 12+ entity types (was InitClayballEntity) |
-| 0x800226f8 | DispatchEventToCollidingEntity | Main collision detection (type mask routing) |
-| 0x8001b47c | CollisionCheckWrapper | Wraps DispatchEventToCollidingEntity with entity bbox |
-| 0x8006de98 | CreateHaloEntity | Create halo powerup visual effect |
-| 0x8006e1d8 | CreateYellowBirdEntity | Create yellow bird / glide trail entity |
-| 0x8005ad54 | PlayerFireProjectile | Fire a green bullet (takes one from `[0x13]`) |
-| 0x8003cfd8 | InitJumpMonkey | Init special pickup (entity type 118/24) |
-| 0x800418a4 | InitFireBall | Init collectible entity (sprite 0x88210498) |
+| 0x80056518 | Platform_Tick | Generic sprite entity tick (was ClayballTickCallback) |
+| 0x800561D4 | Platform_Setup | Generic sprite entity init (was ClayballInitCallback) |
+| 0x800560A8 | Platform_ctor_SpawnDef_u32_u8_u8 | Base init for 12+ entity types (was InitClayballEntity) |
+| 0x800226f8 | World_SendInBox | Main collision detection (type mask routing) |
+| 0x8001b47c | Entity_HitBox | Wraps World_SendInBox with entity bbox |
+| 0x8006de98 | Halo_ctor | Create halo powerup visual effect |
+| 0x8006e1d8 | PlayerBird_ctor | Create yellow bird / glide trail entity |
+| 0x8005ad54 | Player_Shoot | Fire a green bullet (takes one from `[0x13]`) |
+| 0x8003cfd8 | JumpMonkey_ctor | Init special pickup (entity type 118/24) |
+| 0x800418a4 | FireBall_ctor | Init collectible entity (sprite 0x88210498) |
 | 0x80081504 | EntityType008_InitCallback | Item pickup init (empty stub) |
 | 0x800814A4 | EntityType095_InitCallback | "1970" icon init handler |
-| 0x800820B4 | CheckCheatCodeInput | Cheat code entry point (22 handlers) |
-| 0x800262ac | DecrementPlayerLives | Decrement lives counter |
-| 0x800262cc | AddGreenBullets | Add swirly Qs (max 20), notify HUD |
-| 0x8002639c | AddPlayerLives | Add lives (max 99), notify HUD |
-| 0x8002646c | AddPlayerOrbs | Add orbs, 100→1up conversion |
-| 0x80026614 | AddPhoenixHands | Add phoenix hands (max 7), notify HUD |
-| 0x800266e4 | AddPhartHeads | Add phart heads (max 7), notify HUD |
-| 0x800267b4 | AddUniverseEnemas | Add universe enemas (max 7), notify HUD |
-| 0x80026884 | Add1970Icons | Add 1970 icons (max 3), notify HUD |
-| 0x80026a48 | AddSuperWillies | Add super willies (max 7), notify HUD |
-| 0x8002615c | ClearSwirlyQCount | Clear held Swirly Q count on level start |
-| 0x80026164 | ResetPlayerCollectibles | Reset collectibles on death/level start |
-| 0x8007cfc0 | RespawnAfterDeath | Respawn player after death |
+| 0x800820B4 | GameState_CheckCodes | Cheat code entry point (22 handlers) |
+| 0x800262ac | PlayerState_LoseLife | Decrement lives counter |
+| 0x800262cc | PlayerState_AddBullets | Add swirly Qs (max 20), notify HUD |
+| 0x8002639c | PlayerState_AddLives | Add lives (max 99), notify HUD |
+| 0x8002646c | PlayerState_AddOrbs | Add orbs, 100→1up conversion |
+| 0x80026614 | PlayerState_AddPhoenixHands | Add phoenix hands (max 7), notify HUD |
+| 0x800266e4 | PlayerState_AddPhartHeads | Add phart heads (max 7), notify HUD |
+| 0x800267b4 | PlayerState_AddUniverseEnemas | Add universe enemas (max 7), notify HUD |
+| 0x80026884 | PlayerState_Add1970Icons | Add 1970 icons (max 3), notify HUD |
+| 0x80026a48 | PlayerState_AddSuperWillies | Add super willies (max 7), notify HUD |
+| 0x8002615c | PlayerState_NoSwirlyQs | Clear held Swirly Q count on level start |
+| 0x80026164 | PlayerState_LeaveLevel | Reset collectibles on death/level start |
+| 0x8007cfc0 | GameState_Respawn | Respawn player after death |
 
 **Weapon Button Mappings:**
 | Button | Weapon | Storage | Notes |
@@ -329,12 +329,12 @@ All verified via Ghidra decompilation on 2026-01-17:
 
 | Function | Address | Offset | Max | HUD Msg |
 |----------|---------|--------|-----|--------|
-| `AddPlayerLives` | 0x8002639c | 0x11 | 99 | 2 |
-| `AddPlayerOrbs` | 0x8002646c | 0x12 | 99→0 | 1 |
-| `AddGreenBullets` | 0x800262cc | 0x13 | 20 | 3 |
-| `AddPhoenixHands` | 0x80026614 | 0x14 | 7 | 6 |
-| `AddPhartHeads` | 0x800266e4 | 0x15 | 7 | 7 |
-| `AddUniverseEnemas` | 0x800267b4 | 0x16 | 7 | 8 |
-| `Add1970Icons` | 0x80026884 | 0x19 | 3 | 4 |
-| `AddSuperWillies` | 0x80026a48 | 0x1C | 7 | 9 |
-| `ClearSwirlyQCount` | 0x8002615c | 0x1A | (clear) | - |
+| `PlayerState_AddLives` | 0x8002639c | 0x11 | 99 | 2 |
+| `PlayerState_AddOrbs` | 0x8002646c | 0x12 | 99→0 | 1 |
+| `PlayerState_AddBullets` | 0x800262cc | 0x13 | 20 | 3 |
+| `PlayerState_AddPhoenixHands` | 0x80026614 | 0x14 | 7 | 6 |
+| `PlayerState_AddPhartHeads` | 0x800266e4 | 0x15 | 7 | 7 |
+| `PlayerState_AddUniverseEnemas` | 0x800267b4 | 0x16 | 7 | 8 |
+| `PlayerState_Add1970Icons` | 0x80026884 | 0x19 | 3 | 4 |
+| `PlayerState_AddSuperWillies` | 0x80026a48 | 0x1C | 7 | 9 |
+| `PlayerState_NoSwirlyQs` | 0x8002615c | 0x1A | (clear) | - |

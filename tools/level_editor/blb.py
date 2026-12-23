@@ -25,7 +25,7 @@ GAME.BLB (see test_blb.py, which asserts each rule over all 104 stages):
   * Header field 0x10[stage] is ceil32(map segment used bytes + header field
     0x08) / 32. The loader keeps the primary sprite bank (everything before
     asset 601) in RAM, appends the map segment, and starts the runtime heap at
-    ALIGN16(that field << 5) (InitializeAndLoadLevel). It therefore has to be
+    ALIGN16(that field << 5) (GameState_LoadLevel). It therefore has to be
     refreshed whenever the map segment's used length changes, or the heap
     would be laid over the tail of the level data.
 """

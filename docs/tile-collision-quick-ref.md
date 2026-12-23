@@ -6,7 +6,7 @@ tags: [tile, collision, quick, ref]
 
 # Quick Reference: Tile Collision Attributes
 
-**Source**: PlayerProcessTileCollision @ 0x8005a914  
+**Source**: Player_CheckTiles @ 0x8005a914  
 **Format**: 1 byte per tile from Asset 500
 
 ---
@@ -209,11 +209,11 @@ This allows underwater/cave areas with sloped floors and color effects.
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x800241f4 | GetTileAttributeAtPosition | Pixel → attr |
-| 0x8005a914 | PlayerProcessTileCollision | Switch handler |
-| 0x800226f8 | DispatchEventToCollidingEntity | Entity collisions |
-| 0x800245bc | CheckTriggerZoneCollision | Filter solid/trigger |
-| 0x80024cf4 | GameState_LoadTileKinds | Load Asset 500 |
+| 0x800241f4 | World_TileAt | Pixel → attr |
+| 0x8005a914 | Player_CheckTiles | Switch handler |
+| 0x800226f8 | World_SendInBox | Entity collisions |
+| 0x800245bc | World_FindZone | Filter solid/trigger |
+| 0x80024cf4 | World_LoadTileKinds | Load Asset 500 |
 
 ---
 
@@ -222,7 +222,7 @@ This allows underwater/cave areas with sloped floors and color effects.
 For game engines implementing Skullmonkeys collision:
 
 - [ ] Load Asset 500 (8-byte header + tile array)
-- [ ] Implement GetTileAttributeAtPosition (pixel >> 4 = tile coords)
+- [ ] Implement World_TileAt (pixel >> 4 = tile coords)
 - [ ] Implement solid test (attr > 0 && attr <= 0x3B)
 - [ ] Handle checkpoints (0x02-0x07, store ID)
 - [ ] Handle death zones (0x2A, check if in air)

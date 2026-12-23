@@ -15,7 +15,7 @@ tags: [systems, collision]
 
 Each tile has a **1-byte collision attribute** in Asset 500. Range `0x01-0x3B` is
 solid (with per-value slope heights in `g_SlopeHeightTable @ 0x8009d228`); `0x3C+`
-are trigger zones dispatched by `PlayerProcessTileCollision @ 0x8005a914`.
+are trigger zones dispatched by `Player_CheckTiles @ 0x8005a914`.
 
 ## Where to look
 
@@ -34,12 +34,12 @@ are trigger zones dispatched by `PlayerProcessTileCollision @ 0x8005a914`.
 
 | Address | Name |
 |---------|------|
-| 0x800241f4 | `GetTileAttributeAtPosition` |
-| 0x800245bc | `CheckTriggerZoneCollision` |
-| 0x80024cf4 | `GameState_LoadTileKinds` |
-| 0x8005a5c4 | `CheckTileCollisionOverride` (semi-solid) |
-| 0x8005a914 | `PlayerProcessTileCollision` |
-| 0x80059bc8 | `CheckWallCollision` |
+| 0x800241f4 | `World_TileAt` |
+| 0x800245bc | `World_FindZone` |
+| 0x80024cf4 | `World_LoadTileKinds` |
+| 0x8005a5c4 | `Player_IsLethal` (semi-solid) |
+| 0x8005a914 | `Player_CheckTiles` |
+| 0x80059bc8 | `Player_CanMove` |
 | 0x800638d0 | Player movement callback (main) |
-| 0x80081c0c | `GetSlopeHeightAtSubpixel` |
-| 0x800226f8 | `DispatchEventToCollidingEntity` |
+| 0x80081c0c | `GameState_SlopeHeight` |
+| 0x800226f8 | `World_SendInBox` |

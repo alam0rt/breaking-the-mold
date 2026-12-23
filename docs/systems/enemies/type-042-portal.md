@@ -37,7 +37,7 @@ Portals are level exit points that trigger level completion when player enters.
 
 ```c
 // When player enters portal
-if (DispatchEventToCollidingEntity(player, portal)) {
+if (World_SendInBox(player, portal)) {
     // Check if level complete conditions met
     if (LevelCompleteConditionsMet()) {
         // Trigger level completion

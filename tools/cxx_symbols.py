@@ -6,16 +6,19 @@ Usage: cxx_symbols.py [NAMES...]
 The C++ in src/cxx is compiled whole, and gcc 2.7.2 names what it makes in its
 own way: _._6Player is ~Player, _vt.6Player its vtable. The rest of the project,
 the PC port and Ghidra know those functions by the names in symbol_addrs.txt.
-tools/cxx_symbols.txt ties the two together, a section for each source file:
+A method is simply Class_Method there (see by_rule). tools/cxx_symbols.txt has
+everything else, a section for each source file: constructors, destructors,
+vtables, overloaded methods, and methods of which several files have a copy.
 
     [player]
-    _._6Player EntityDestructor_WithSPUVoiceStop
+    _._6Player Player_dtor
     _vt.6Player D_80011AB4 32               (a vtable also has its size)
 
 Run without arguments, this writes the file again from the last matching build:
 each symbol of a unit has an address there, and symbol_addrs.txt the name for
-it. The section [elsewhere] is kept by hand: functions outside those files. A name that symbol_addrs.txt lacks is kept from the old file, or taken from
-the files given ("address type name" lines, as nm prints).
+it. The section [elsewhere] is kept by hand: functions outside those files. A
+name that symbol_addrs.txt lacks is kept from the old file, or taken from the
+files given ("address type name" lines, as nm prints).
 """
 import os
 import re
@@ -41,6 +44,12 @@ def load():
         else:
             here[line[0]] = (line[1], int(line[2]) if len(line) > 2 else None)
     return units
+
+
+def by_rule(name):
+    """Class_Method for the compiler's name of a method, or None."""
+    m = re.match(r'([A-Za-z]\w*?)__(\d+)([A-Za-z]\w*)$', name)
+    return m and len(m[3]) >= int(m[2]) and f'{m[3][:int(m[2])]}_{m[1]}' or None
 
 
 def names(unit):
@@ -103,9 +112,8 @@ def main():
                 continue                    # not a name the compiler made up
             if new is None:
                 missing.append(f'{unit}: {name} at {address:#x}')
-            elif new != name:
+            elif new not in (name, by_rule(name)):
                 section.append((name, new, size))
-    # Functions that are still C, or C++ spliced into C, under the names the C++ calls them by.
     made = {name for section in out.values() for name, _, _ in section}
     out['elsewhere'] = [(name, new, size) for name, (new, size) in old.get('elsewhere', {}).items() if name not in made]
     if missing:

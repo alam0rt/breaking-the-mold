@@ -10,7 +10,7 @@
 struct PoleFront : Entity {
     Player *player;                         /* 100 */
     PoleFront(Player *p);
-    void Tick() asm("PoleFront_Tick");
+    void Tick();
     void ShowFrame(s16 f) { if (frame != f) SetFrame(f); }
     void SetGhost(u8 v) { ctx->ghost = v; }
 };
@@ -22,9 +22,9 @@ struct Halo : EntityBase {
     s32 scale; u8 done;                     /* 28, 2C */
     Halo(Entity *o);
     ~Halo();
-    void Follow() asm("Halo_Follow");
-    void Place() asm("FinnRenderCallback_ProjectToScreen");
-    void Flush() asm("FinnDispatchGsEventOnFlag");
+    void Follow();
+    void Place();
+    void Flush();
     Star *GetStar() { return star; }
     void StartStar() { star->Start(); }
     void StartFall() { done = 1; }
@@ -34,13 +34,13 @@ struct PlayerBird : Entity {
     Player *owner; s32 vx, vy;              /* 100, 104, 108 */
     u8 still, show, shown, quiet;           /* 10C: still = frames without moving */
     PlayerBird(Player *p);
-    void Near() asm("PlayerBird_Near");
-    void Chase() asm("EntityTick_FollowPlayerWithInterpolation");
-    void Rest() asm("PlayerBird_Rest");
-    void Turn() asm("PlayerBird_Turn");
-    void Flap() asm("PlayerBird_Flap");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("PlayerBird_OnEvent");
-    void Leave() asm("ClearEntityStateFlag");
-    void Come(u8 quiet) asm("SetEntityStateFlagWithValue");
+    void Near();
+    void Chase();
+    void Rest();
+    void Turn();
+    void Flap();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    void Leave();
+    void Come(u8 quiet);
 };
 #endif

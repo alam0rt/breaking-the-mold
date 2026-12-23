@@ -8,11 +8,11 @@
 #include <stdlib.h>
 #include "common.h"
 
-extern void InitHeapFreeList(void *base);
+extern void Screen_InitRuns(void *base);
 extern u8  *AllocateFromHeap(u8 *base, s32 align, s32 size, s32 flags);
 extern void FreeFromHeap(u8 *base, u8 *ptr, s32 size, s32 flags);
 
-/* Mirror InitHeapConfig (vram.c): heapStart @ +0xA640, heapSize @ +0xA644. */
+/* Mirror Screen_SetMemory (vram.c): heapStart @ +0xA640, heapSize @ +0xA644. */
 static void init_cfg(u8 *base, u8 *heap, u32 size) {
     *(u8 **)(base + 0xA640) = heap;
     *(u32 *)(base + 0xA644) = ((size >> 4) <= 0xFFFF) ? size : 0xFFFF0;
@@ -28,9 +28,9 @@ int main(void) {
     int fails = 0;
 
     init_cfg(base, heap, 0x100000);
-    InitHeapFreeList(base);
+    Screen_InitRuns(base);
     total_before = *(u16 *)(base + HEAP_HDR_TOTAL);
-    /* InitHeapConfig caps heapSize at 0xFFFF0 (the count field is u16), so a
+    /* Screen_SetMemory caps heapSize at 0xFFFF0 (the count field is u16), so a
      * 1 MB heap reports 0xFFFF 16-byte units, not 0x10000. */
     printf("init: total free 16-byte units = 0x%X (expect 0xFFFF)\n", total_before);
     if (total_before != 0xFFFF) { printf("FAIL init total\n"); fails++; }

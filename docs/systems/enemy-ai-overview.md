@@ -31,7 +31,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 
 ```
 1. Spawn Trigger
-   └─> SpawnOnScreenEntities detects entity in camera view
+   └─> World_MakeNearObjects detects entity in camera view
    
 2. Factory Init
    └─> EntityTypeXX_InitCallback called from callback table
@@ -64,7 +64,7 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | Offset | Size | Field | Description |
 |--------|------|-------|-------------|
 | `+0x00` | 4 | state_high | State machine upper word (typically 0xFFFF0000) |
-| `+0x04` | 4 | callback_main | Main update callback (EntityUpdateCallback) |
+| `+0x04` | 4 | callback_main | Main update callback (Entity_Update) |
 | `+0x08` | 2 | x_position | X position (for spatial sorting) |
 | `+0x0A` | 2 | y_position | Y position (for spatial sorting) |
 | `+0x18` | 4 | tick_callback | Per-frame vtable pointer (see World_PlaceEntities) |
@@ -89,11 +89,11 @@ Skullmonkeys enemies use a **factory + state machine pattern** where each enemy 
 | Function | Address | Purpose |
 |----------|---------|---------|
 | `InitGroundPatrolEnemy` | 0x8002ea3c | Initialize ground-based patrol enemies (Clay Keeper, Loud Mouth) |
-| `InitPhoenixHandProjectile` | 0x8004f8dc | Generic enemy init with AI state machine |
+| `Phoenix_ctor` | 0x8004f8dc | Generic enemy init with AI state machine |
 | `Phoenix_Tick` | 0x8004fb58 | Per-frame AI tick with randomized behavior |
-| `KloggEventHandler` | 0x8004ddf0 | Handle enemy damage messages and sounds |
-| `InitPathFollowingEnemy` | 0x8003c5b8 | Initialize path-following enemies |
-| `BadDog_Init` | 0x800514a0 | Walking enemy initialization |
+| `Klogg_OnEvent` | 0x8004ddf0 | Handle enemy damage messages and sounds |
+| `PathEnemy_ctor` | 0x8003c5b8 | Initialize path-following enemies |
+| `BadDog_ctor` | 0x800514a0 | Walking enemy initialization |
 | `EntityType025_GroundPatrolEnemy_Init` | 0x800805c8 | Type 25 factory callback |
 
 ### Phoenix_Tick (0x8004fb58)
@@ -110,25 +110,25 @@ void Phoenix_Tick(Entity* entity) {
         entity->ai_timer = (rand() & 0x1F) + 0x20;      // 32-63 frames
     }
     
-    EntityUpdateCallback(entity);  // Base update
+    Entity_Update(entity);  // Base update
     
     // Check off-screen cleanup when no collision target
     if (entity->collision_target == NULL) {
-        if (IsEntityOffScreen(entity)) {
+        if (Placed_IsOffScreen(entity)) {
             // Notify game state for cleanup (message 3)
             SendMessage(g_GameState, 3, 0, entity);
         }
     }
     
     // Collision check with mask 0x1002
-    Entity* collider = CollisionCheckWrapper(entity, 4, 0x1002, 0);
+    Entity* collider = Entity_HitBox(entity, 4, 0x1002, 0);
     if (collider == entity->collision_target) {
         SendMessage(g_GameState, 3, 0, entity);
     }
 }
 ```
 
-### KloggEventHandler (0x8004ddf0)
+### Klogg_OnEvent (0x8004ddf0)
 
 **Message types handled:**
 - `0x1002`: Player projectile hit - decrements boss HP (g_pPlayerState[0x1D]), spawns particle, max 4 hits
@@ -164,7 +164,7 @@ void PatrolAI_Tick(Entity* enemy) {
     enemy->velocity_y += GRAVITY;
     
     // Check wall collision
-    if (CheckWallCollision(enemy)) {
+    if (Player_CanMove(enemy)) {
         enemy->facing_left = !enemy->facing_left;  // Turn around
     }
     
@@ -410,7 +410,7 @@ if (enemy[0x16] == 0x8000) {
 enemy->hp -= damage;
 
 if (enemy->hp <= 0) {
-    EntitySetState(enemy, DeathCallback);
+    Entity_SetState(enemy, DeathCallback);
 }
 ```
 
@@ -438,7 +438,7 @@ After taking damage:
 **Collision Handler**:
 ```c
 // Check if enemy touches player
-if (DispatchEventToCollidingEntity(enemy, player)) {
+if (World_SendInBox(enemy, player)) {
     if (player->state == STATE_JUMP && player->velocity_y > 0) {
         // Player bouncing on enemy
         enemy->hp--;
@@ -453,7 +453,7 @@ if (DispatchEventToCollidingEntity(enemy, player)) {
 ### Enemy-Tile Collision
 
 Enemies use same collision system as player:
-- `GetTileAttributeAtPosition` for tile checks
+- `World_TileAt` for tile checks
 - Solid range (0x01-0x3B) blocks movement
 - Special handling for platforms (0x5B)
 
@@ -603,8 +603,8 @@ func take_damage(amount: int) -> void:
 - ✅ Collision detection patterns
 - ✅ **Entity struct AI offsets verified** (2026-01-16)
 - ✅ **Phoenix_Tick decompiled**
-- ✅ **KloggEventHandler decompiled**
-- ✅ **InitPhoenixHandProjectile decompiled**
+- ✅ **Klogg_OnEvent decompiled**
+- ✅ **Phoenix_ctor decompiled**
 - ✅ **InitGroundPatrolEnemy decompiled**
 
 ### In Progress (15%)

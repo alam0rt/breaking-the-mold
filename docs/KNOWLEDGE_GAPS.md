@@ -77,8 +77,8 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 **Known**: Password screens are pre-rendered, no memory card support  
 **Resolved**:
 - ✅ Password encoding algorithm documented in `reference/data-section-map.md`
-- ✅ `BuildPasswordFromPlayerState` @ 0x80025C7C encodes player state to 12-button sequence
-- ✅ `DecodePassword` @ 0x80025E48 decodes password back to state
+- ✅ `PlayerState_MakePassword` @ 0x80025C7C encodes player state to 12-button sequence
+- ✅ `PlayerState_ReadPassword` @ 0x80025E48 decodes password back to state
 - ✅ Encoding table at 0x8009B198 (32 field/bit pairs)
 - ✅ Encoded fields: level, lives, phoenix hands, phart heads, universe enemas, 1970 icons, swirly qs, super willies
 
@@ -116,23 +116,23 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 **Status**: Complete physics and input handling documented
 
 **FINN (Boat/Fish Mode) - 0x0400 Flag:**
-- **Input Handling**: `FinnHandleInput` @ 0x8006fbd0 - Tank controls
+- **Input Handling**: `Glide_Steer` @ 0x8006fbd0 - Tank controls
   - Up/Down D-Pad: Rotate ±0x10 per frame, max ±0x40
   - Action button: Move forward via sin/cos calculation
   - Rotation drag: ±8 per frame when no input
   - Angle range: 0-0x400 (360°)
-- **Physics**: `FinnVehicleMovementUpdate` @ 0x8006f250
+- **Physics**: `Glide_Move` @ 0x8006f250
   - Max velocity: ±0x20000 (2.0 px/frame per axis)
   - Drag: 0xC00 per frame
   - Bounce: `vel = -(vel >> 1)` on collision
   - 15+ tile collision types with specific handling (0xB5-0xE2)
 
 **RUNN (Auto-Scroller Mode) - 0x0100 Flag:**
-- **Input Handling**: `CreateRunnPlayerEntity` @ 0x80073934
+- **Input Handling**: `Runn_ctor` @ 0x80073934
   - Triangle (0x1000): Adjust left
   - X (0x4000): Adjust right  
   - D-Pad (0xF0): Jump/special
-- **Physics**: `RunnVerticalMovementUpdate` @ 0x80073b88
+- **Physics**: `Runn_Move` @ 0x80073b88
   - Max vertical velocity: ±0x40000 (4.0 px/frame)
   - Drag: 0x4000 per frame (0.25 px/frame)
   - Horizontal adjust: ±0xc000 (0.75 px/frame)
@@ -166,17 +166,17 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 
 **Sprite Lookup Chain:**
 1. `LookupSpriteById(sprite_id)` @ 0x8007bb10:
-   - Calls `FindSpriteInTOC(g_pLevelDataContext, sprite_id)`
+   - Calls `LevelData_FindSprite(g_pLevelDataContext, sprite_id)`
    - Falls back to `g_pSecondarySpriteBank` @ 0x800a6060 (often NULL)
 
-2. `FindSpriteInTOC(ctx, sprite_id)` @ 0x8007b968:
+2. `LevelData_FindSprite(ctx, sprite_id)` @ 0x8007b968:
    - **First** searches ctx+0x70 (tertiary - level enemies)
    - **Then** searches ctx+0x40 (primary - player/shared sprites)
    - TOC format: 12-byte entries [count, sprite_id, offset]
 
-3. `InitPlayerSpriteAvailability(player_entity)` @ 0x80059a70:
+3. `Player_FindIdleSprites(player_entity)` @ 0x80059a70:
    - Iterates table at `0x8009c3a8` (7 required sprite IDs)
-   - Verifies sprites exist via InitSpriteContextWrapper
+   - Verifies sprites exist via SpriteRef_ctor_u32
    - Stores available sprites at player+0x180 (up to 7)
    - Count at +0x19c
 
@@ -203,9 +203,9 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 **Status**: Complete runtime behavior documented via Ghidra decompilation
 
 **Key Functions:**
-- `CLUTPaletteCycleTickCallback` @ 0x8001991c - Per-frame palette rotation
-- `SetTexturePageParams` @ 0x80019f2c - Enables palette cycling for a texture page
-- `GetPaletteAnimData` @ 0x8007b530 - Returns Asset 401 pointer (ctx[9])
+- `AnimatedPalette_Cycle` @ 0x8001991c - Per-frame palette rotation
+- `AnimatedPalette_StartCycle` @ 0x80019f2c - Enables palette cycling for a texture page
+- `LevelData_PaletteAnims` @ 0x8007b530 - Returns Asset 401 pointer (ctx[9])
 
 **Entity Structure for Palette Animation:**
 | Offset | Size | Field | Description |
@@ -217,9 +217,9 @@ Previous docs incorrectly stated "BLB 25 = Loud Mouth enemy". In reality:
 | +0x38 | 1 | speed | Frames between color shifts (copied to +0x39) |
 | +0x39 | 1 | timer | Countdown until next shift |
 
-**Runtime Behavior (CLUTPaletteCycleTickCallback):**
+**Runtime Behavior (AnimatedPalette_Cycle):**
 ```c
-void CLUTPaletteCycleTickCallback(Entity* e) {
+void AnimatedPalette_Cycle(Entity* e) {
     if (--e->timer == 0) {
         u16* clut = e->clut_ptr;
         if (e->direction == 0) {  // Forward
@@ -233,7 +233,7 @@ void CLUTPaletteCycleTickCallback(Entity* e) {
                     (e->end_index - e->start_index) * 2);
             clut[e->start_index] = last;  // Wrap last to start
         }
-        UploadTextureOrClut(e, clut);  // Send to VRAM
+        AnimatedPalette_Upload(e, clut);  // Send to VRAM
         e->timer = e->speed;  // Reset countdown
     }
 }
@@ -247,8 +247,8 @@ void CLUTPaletteCycleTickCallback(Entity* e) {
 
 **Resolved**:
 - ✅ Input recording format: RLE-encoded (buttons u16, duration u16) in Asset 700
-- ✅ Frame-by-frame replay via `UpdateInputState` @ 0x800259D4
-- ✅ Demo selection: `MenuTickCallback` uses idle timer (1801 frames = 30s)
+- ✅ Frame-by-frame replay via `Pad_Update` @ 0x800259D4
+- ✅ Demo selection: `OptionsMenu_Tick` uses idle timer (1801 frames = 30s)
 - ✅ Data location: Asset 700 in tertiary segment (stage0) of 9 levels
 - ✅ Header: 16 bytes (count, id, size, offset=16)
 
@@ -259,9 +259,9 @@ void CLUTPaletteCycleTickCallback(Entity* e) {
 **Status**: Complete parallax calculation documented via Ghidra decompilation
 
 **Key Functions:**
-- `CalculateParallaxXOffset` @ 0x8001a304 - X offset with divisor
+- `Placed_ParallaxX` @ 0x8001a304 - X offset with divisor
 - `Placed_Place` @ 0x8001ab14 - Full X/Y parallax update
-- `UpdateParallaxScrollWithWrap_Standard/Medium/Small` @ 0x8001eeec/0x8001f368/0x8001f778
+- `BigLayer_Scroll/Medium/Small` @ 0x8001eeec/0x8001f368/0x8001f778
 
 **Parallax Divisor System (16.16 Fixed-Point):**
 | Entity Offset | Field | Description |
@@ -315,8 +315,8 @@ corrected here against `symbol_addrs.txt`.
 **Status**: 🔴 OPEN — the dominant present-day gap  
 **Ground truth (2026-06-29)**: ~731 functions are still `INCLUDE_ASM` stubs (named in
 `asm/nonmatchings/`, not yet matched in C). Many are per-entity tick/state callbacks
-(e.g. `WalkerIdleTick`, `Enemy_Tick`, `BossHPBarTickCallback`,
-`DebrisParticlePhysicsTick`). A symbol being **named** in `symbol_addrs.txt` or
+(e.g. `Walker_IdleTick`, `Enemy_Tick`, `BossBar_Tick`,
+`Debris_Move`). A symbol being **named** in `symbol_addrs.txt` or
 referenced in docs does **not** mean the function is decompiled/matched.
 
 - The old analysis framed this as "individual entity AI = 150+ functions, long-term."
@@ -344,14 +344,14 @@ triggers it.
 Theory: visual-effect or music-variation index. The accessor is
 `LevelData_Secrets @ 0x8007B490` (the old analysis called this
 `GetTileHeaderField08` / `LevelData_Secrets` — the former name is wrong; field is
-at struct +0x20). To close: trace the accessor's callers (incl. `InitGameState`) and
+at struct +0x20). To close: trace the accessor's callers (incl. `GameState_Start`) and
 see what consumes the value.
 
 ### 14. Slope Subtypes & Slope Physics Response
 **Location**: `docs/systems/collision-complete.md`, `docs/tile-collision-quick-ref.md`  
 **Status**: 🟡 OPEN (~10% of collision system)  
 The tile-attribute switch and the slope-height table (`g_SlopeHeightTable @ 0x8009D228`,
-read via `GetSlopeHeightAtSubpixel @ 0x80081C0C`) are documented. Remaining:
+read via `GameState_SlopeHeight @ 0x80081C0C`) are documented. Remaining:
 - Per-value behavior of slope subtypes within the solid range (~0x03-0x3B) needs
   case-by-case verification.
 - Physics **response** to slopes (angle handling, velocity projection along the slope).
@@ -360,7 +360,7 @@ read via `GetSlopeHeightAtSubpixel @ 0x80081C0C`) are documented. Remaining:
 ### Symbol-name corrections (do not reuse the old names)
 The retired analysis docs cited two symbols by wrong names. Authoritative
 (`symbol_addrs.txt`):
-- `0x80070414` = **`SpawnAngledProjectile`** (old doc said `SpawnProjectileEntity`).
+- `0x80070414` = **`Glide_Throw`** (old doc said `SpawnProjectileEntity`).
 - `0x80081E84` = **`ClearAlternateEntitySpawnFlag`** (old doc said `ClearSaveSlotFlags`;
   it is **not** a save-system function — the "no save functions named" claim was a
   misread, and the password/save picture is otherwise resolved below).
@@ -374,8 +374,8 @@ or `reference/` doc each:
 
 | Source file(s) | Subsystem (inferred) | Notes |
 |----------------|----------------------|-------|
-| `vram.c` | VRAM / CLUT / heap slot allocator | `AllocateVRAMSlot`, `AllocateCLUTSlot`, `InitHeapConfig`, `AllocateFromHeap` — every sprite/tile upload depends on it |
-| `prim.c` | GPU primitive pool allocator | `AllocPrim8/20/24/…` ring/pool; `rendering-order.md` covers z-order, not pool lifetime |
+| `vram.c` | VRAM / CLUT / heap slot allocator | `Screen_TakeTexture`, `Screen_TakePalette`, `Screen_SetMemory`, `AllocateFromHeap` — every sprite/tile upload depends on it |
+| `prim.c` | GPU primitive pool allocator | `Screen_NewMode/20/24/…` ring/pool; `rendering-order.md` covers z-order, not pool lifetime |
 | `layer.c`, `spracc.c`, `sprset.c` | Runtime render-slot / sprite-object accessors | `sprites.md` documents the on-disk RLE format, not the runtime accessor/render-slot layer |
 | `results.c` | End-of-level results / score-tally screen | `hud-system-complete.md` covers in-game HUD only |
 | `gstate.c`, `gstctor.c`, `soar.c`, `hud.c` (destructors) | GameState + entity construct/destruct lifecycle | `gamestate-field-analysis.md` covers struct layout, not init/teardown or the destructor dispatch table |
@@ -412,20 +412,20 @@ Key patterns discovered through comprehensive function decompilation:
    - When mode > 0: vtable lookup (unused in normal gameplay)
    - When mode <= 0: direct callback (standard path)
 
-2. **Double-Buffered Background Colors**: RenderEntities writes to two BLB header locations
+2. **Double-Buffered Background Colors**: World_Render writes to two BLB header locations
    - `blbHeaderBufferBase + 0x1D-0x1F` (primary)
    - `blbHeaderBufferBase + 0x505D-0x505F` (secondary)
 
 3. **Demo Mode**: Sets deterministic RNG (`srand(1)`), purple BG tint, special sprite at z=30000
 
 4. **Special Level Handling**:
-   - Level 98 (credits): redirects to menu after double AdvancePlaybackSequence
+   - Level 98 (credits): redirects to menu after double LevelData_Advance
    - Level 99 (menu): loaded at init, clears hamster count on entry
 
 5. ~~**Level Flags Bitmask**: Flags 0x04/0x10/0x100/0x200/0x400/0x2000 disable cheat effects~~
    **RESOLVED 2026-01-20**: All 16 level flag bits documented in `gamestate-field-analysis.md` §7.
    - 0x04=GLIDE, 0x10=SOAR, 0x100=RUNN, 0x200=MENU, 0x400=FINN, 0x2000=BOSS
-   - `IsNormalPlatformLevel` checks all 6 for cheat restrictions
+   - `GameState_IsPlatformLevel` checks all 6 for cheat restrictions
 
 ### Slope Height Table Discovery (2026-01-19)
 
@@ -433,7 +433,7 @@ Key patterns discovered through comprehensive function decompilation:
 
 - **Format**: 256 tile types × 16 height values = 4096 bytes
 - **Lookup**: `height = table[(attr & 0xFF) * 16 + (x_pixel & 0xF)]`
-- **Function**: `GetSlopeHeightAtSubpixel` @ 0x80081c0c (renamed from `GetLevelSoundTableEntry`)
+- **Function**: `GameState_SlopeHeight` @ 0x80081c0c (renamed from `GetLevelSoundTableEntry`)
 
 **Slope Types Documented**:
 - 45°, 22.5° (2-tile), 11.25° (3-tile), 5.6° (4-tile), 2.8° (8-tile), ~53° (special)

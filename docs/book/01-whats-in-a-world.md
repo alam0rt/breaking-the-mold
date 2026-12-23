@@ -8,7 +8,7 @@ tags: [book, world, tiles, tilemaps, entities, rendering]
 
 > *A note on names.* Skullmonkeys is a clean-room reconstruction. No original
 > source, symbols, or comments survive. Every function and field name in this
-> chapter — `LoadTileDataToVRAM`, `renderMarker`, `scroll_x` — is a guess we
+> chapter — `World_LoadTiles`, `renderMarker`, `scroll_x` — is a guess we
 > inferred from behaviour, and a guess can be wrong. The **data layouts**, on the
 > other hand, are read straight off the disc and verified against the running
 > machine; trust the byte offsets more than the labels attached to them.
@@ -35,7 +35,7 @@ and you find three questions, which are the three sections of this chapter:
 
 Before any of that, the world has to come off the disc. `GAME.BLB` is one ~48 MB
 archive holding all 90 stages, and a stage is never stored as a single thing.
-Each one is split into **three blocks**, loaded by `LoadAssetContainer`
+Each one is split into **three blocks**, loaded by `LevelData_LoadStage`
 (`0x8007b074`) into a scratch structure we call the `LevelDataContext` — really
 just a bag of pointers, one per asset type.
 
@@ -157,7 +157,7 @@ keeps both views because each is convenient at a different moment.
 
 All of the above is still in main RAM, and the GPU cannot texture from main RAM.
 So the last step of building a tileset is to **stamp every tile into video
-memory** — once, at load time — via `LoadTileDataToVRAM` (`0x80025240`). For each
+memory** — once, at load time — via `World_LoadTiles` (`0x80025240`). For each
 tile that isn't flagged *skip*, it pairs the pixels (Asset 300) with the chosen
 palette (Asset 400 via Asset 301) and `LoadImage`s the block into the PlayStation's
 1024×512 framebuffer, building a texture atlas the renderer will sample from all
@@ -273,7 +273,7 @@ sprite per cell" — turns out to be wrong, and the real design is far cannier.
 
 A level is big: a layer's grid can be hundreds of tiles across. But the *screen*
 is not. At any instant you can see only about **21 columns by 15 rows** of tiles.
-So `InitTilemapLayerRendering` (`0x8001601c`) allocates exactly that much and no
+So `BigGrid_ctor` (`0x8001601c`) allocates exactly that much and no
 more: a fixed **screen-sized grid** of `0x15` (21) × (screen-height-in-tiles + 1)
 primitive cells — and, because the PlayStation renders one frame while building the
 next, *two* copies of it (double-buffered). Each cell owns two little packets: a
@@ -290,7 +290,7 @@ dr[0] → spr[0] → dr[1] → spr[1] → dr[2] → spr[2] → … → spr[n]
 threads them. After init, the whole screen-grid is one long pre-linked list. The
 per-frame job is *not* to rebuild it — it's to **edit it in place.**
 
-That editing is `RenderTilemapSprites16x16` (`0x8001713c`). Given a rectangular
+That editing is `BigGrid_Fill` (`0x8001713c`). Given a rectangular
 window of cells to refresh, it visits each slot and does one of two things:
 
 ```c
@@ -331,13 +331,13 @@ mostly `DR_TPAGE` hops with a few sprites threaded between them.
 **Why go to all this trouble?** Because now scrolling is nearly free. Move the
 camera one tile and 20 of your 21 columns are *still valid* — they held last frame
 and hold this frame. Only the single new column sliding in at the edge needs
-re-stamping, so the per-frame scroll callbacks (`RenderTilemapHorizontalScroll` /
-`…VerticalScroll`) re-run `RenderTilemapSprites16x16` on just that **edge strip**,
+re-stamping, so the per-frame scroll callbacks (`BigGrid_ScrollX` /
+`…VerticalScroll`) re-run `BigGrid_Fill` on just that **edge strip**,
 and only when the integer tile position actually changed. The grid *wraps*: column
 21 reuses the packets of column 0, so a layer scrolls forever through a 21-wide
 ring of cells. Sub-tile smoothness — the 0–15px between whole-tile steps — comes
 not from re-stamping at all but from a single **`DR_OFFSET`** packet bracketing the
-chain (`SetupTilemapPrimitives`), which shifts the entire layer by the leftover
+chain (`BigGrid_Queue`), which shifts the entire layer by the leftover
 pixels in one stroke. Whole tiles wrap; fractional pixels slide; almost nothing is
 rebuilt.
 
@@ -350,7 +350,7 @@ large flat fills).
 
 Finally, that pre-linked chain gets handed to the **ordering table** (OT) — the
 PlayStation's z-sort: a long array of linked-list heads, drawn back-to-front by one
-`DrawOTag`. `SetupTilemapPrimitives` drops the layer's whole chain in at the slot
+`DrawOTag`. `BigGrid_Queue` drops the layer's whole chain in at the slot
 named by the layer's priority. Do that for every layer — and, as we'll see next,
 every entity's sprite — and the single `DrawOTag` at frame's end paints the entire
 stack in order. *That* is "drawing a world": not compositing pictures, and not even
@@ -386,13 +386,13 @@ and trusts something else to know how an enemy is drawn.
 
 That something else is the **game executable itself.** The engine carries roughly
 ninety per-type initialiser functions, dispatched on the `entity type ID`. Each one
-hardcodes a **32-bit sprite hash** and hands it to `InitEntitySprite`
+hardcodes a **32-bit sprite hash** and hands it to `Entity_ctor_u32_s16_s16_s16_u8`
 (`0x8001c720`) along with the entity's depth and position:
 
 ```c
 //                entity   sprite hash    z_order   x      y    flags
-InitEntitySprite(self,   0xa89d0ad0,     1001,    0xa0,  0x78,  0);  // a game entity
-InitEntitySprite(self,   0x168254b5,      959,    x,     y,     1);  // a particle
+Entity_ctor_u32_s16_s16_s16_u8(self,   0xa89d0ad0,     1001,    0xa0,  0x78,  0);  // a game entity
+Entity_ctor_u32_s16_s16_s16_u8(self,   0x168254b5,      959,    x,     y,     1);  // a particle
 ```
 
 The hash is the name of an art asset — but a *one-way* name. These IDs are opaque
@@ -443,13 +443,13 @@ faces left without a second copy of every frame.
 Tiles were uploaded to VRAM once and left there. Entities can't be, because they
 *animate* — the visible frame changes, and so the pixels in VRAM must change. So an
 entity's art makes the same journey, but **once per frame**, driven by
-`UpdateEntityRender` (`0x8001d988`), the tick callback installed in every sprite
+`Entity_Place` (`0x8001d988`), the tick callback installed in every sprite
 entity's vtable. Each frame it:
 
 1. resolves which animation frame should be showing (advancing timers, applying
    any queued animation change);
 2. if the frame changed, **RLE-decodes** it into the entity's private pixel buffer;
-3. marks the texture dirty, and `UploadEntityTextureIfDirty` re-uploads that buffer
+3. marks the texture dirty, and `Entity_Flush` re-uploads that buffer
    to the entity's **VRAM slot** and reloads its palette/CLUT;
 4. computes the entity's **screen position** from its world position, the camera,
    the layer's parallax, and any powerup scale;
@@ -466,7 +466,7 @@ of the foreground layer at 1350 without anyone comparing the two — the OT does
 One more layer of indirection, because entities are state machines and "how do I
 draw right now" is itself stateful. An entity doesn't call its renderer directly;
 it stores an 8-byte *[marker, function]* slot at `+0x1C/+0x20`, and the renderer is
-invoked through `InvokeEntityRenderCallback` (`0x80020744`), which reads the marker,
+invoked through `Placed_Render` (`0x80020744`), which reads the marker,
 resolves the right function (a direct call, or an entry pulled from a per-entity
 slot table), nudges the entity pointer by an encoded offset, and calls it. It is
 the same FSM-slot dispatch the engine uses for state, animation, and collision —
@@ -475,7 +475,7 @@ boss with several body parts, or an entity mid-transformation, swap *how it draw
 as fluidly as it swaps *how it behaves*.
 
 Pulling the per-entity machinery up to the top, the frame's entity pass is just a
-walk. `RenderEntities` (`0x80020e80`) marches the **z-sorted render list** — every
+walk. `World_Render` (`0x80020e80`) marches the **z-sorted render list** — every
 live entity, kept in priority order as they're inserted — and dispatches each one's
 render callback, which deposits its sprite into the OT.
 
@@ -489,7 +489,7 @@ frame:
 ```
 World_PlaceEntities          // advance every entity: physics, AI, animation timers
 WaitForVBlankIfNeeded   // sync to the display (unless told to run free)
-RenderEntities          // walk the z-sorted list; each entity -> OT
+World_Render          // walk the z-sorted list; each entity -> OT
 DrawSync(0)             // let the GPU catch up
 <layer render callback> // walk the layer list; each tile -> OT
 DrawSync(0)
@@ -514,21 +514,21 @@ never a world there at all — only the recipe, and the box of parts.
 
 | The part | Asset / source | Read by |
 |----------|----------------|---------|
-| Tile counts, spawn, BG colour | Asset 100 | `GetTotalTileCount` `0x8007b53c` |
-| Tile pixels (8bpp indexed) | Asset 300 | `LoadTileDataToVRAM` `0x80025240` |
-| Per-tile palette index | Asset 301 | `LoadTileDataToVRAM` |
-| Per-tile flags (size/skip/blend) | Asset 302 | `LoadTileDataToVRAM` |
-| Palettes (256-colour CLUTs) | Asset 400 | `LoadTileDataToVRAM` |
-| Tilemap grids (cells) | Asset 200 | `RenderTilemapSprites16x16` `0x8001713c` |
-| Screen-grid alloc + pre-chain | — | `InitTilemapLayerRendering` `0x8001601c` |
-| Per-frame edge re-stamp | — | `RenderTilemapHorizontalScroll` `0x80016838` / `…VerticalScroll` `0x80016ac8` |
-| Submit layer chain + scroll offset | — | `SetupTilemapPrimitives` `0x800178fc` |
-| Layer records (92 bytes) | Asset 201 | `InitLayersAndTileState` `0x80024778` |
+| Tile counts, spawn, BG colour | Asset 100 | `LevelData_TileCount` `0x8007b53c` |
+| Tile pixels (8bpp indexed) | Asset 300 | `World_LoadTiles` `0x80025240` |
+| Per-tile palette index | Asset 301 | `World_LoadTiles` |
+| Per-tile flags (size/skip/blend) | Asset 302 | `World_LoadTiles` |
+| Palettes (256-colour CLUTs) | Asset 400 | `World_LoadTiles` |
+| Tilemap grids (cells) | Asset 200 | `BigGrid_Fill` `0x8001713c` |
+| Screen-grid alloc + pre-chain | — | `BigGrid_ctor` `0x8001601c` |
+| Per-frame edge re-stamp | — | `BigGrid_ScrollX` `0x80016838` / `…VerticalScroll` `0x80016ac8` |
+| Submit layer chain + scroll offset | — | `BigGrid_Queue` `0x800178fc` |
+| Layer records (92 bytes) | Asset 201 | `World_MakeLayers` `0x80024778` |
 | Entity placements (24 bytes) | Asset 501 | per-type init dispatch |
 | Sprite art (RLE + palette) | Asset 600 | `LookupSpriteById` `0x8007bb10` |
-| Per-frame entity draw | — | `UpdateEntityRender` `0x8001d988` |
-| Entity render dispatch | — | `InvokeEntityRenderCallback` `0x80020744` |
-| Entity render walk | — | `RenderEntities` `0x80020e80` |
+| Per-frame entity draw | — | `Entity_Place` `0x8001d988` |
+| Entity render dispatch | — | `Placed_Render` `0x80020744` |
+| Entity render walk | — | `World_Render` `0x80020e80` |
 | RLE decoder (tiles + sprites) | — | `DecodeRLESpriteCore` `0x80010068` |
 
 ---

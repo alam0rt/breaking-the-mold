@@ -14,14 +14,6 @@
 
 #define PIECE(sprite) g_pGameState->Add(new Debris(sprite, pos.x, pos.y, baseScaleX))
 
-struct TimedEffect : Entity {
-    u8 p100, expired, timer;                /* 101, 102 */
-    void Tick() asm("EntityTickWithTimer");
-};
-struct BoltLight : Entity {
-    u8 p100, done, left, p103; Entity *owner; s32 p108; u8 fading, p10D; /* 101, 104, 10C */
-    void Tick() asm("MonkeyMageLightningLightTickCallback");
-};
 #define ANY(t) t[(u8)(rand() % 3)]
 
 Point skullPlaces[] asm("D_8009B860") = {
@@ -105,7 +97,7 @@ DeathSmoke::DeathSmoke(Point pos) : Entity(SPR_BOSS_WIZARD_SCEPTRE_2, 0x3D6, pos
     SetTick((TickFn)&DeathSmoke::Tick);
     SetEvent((EventFn)&DeathSmoke::OnEvent);
     SetLoops(0);
-    SetRender((TickFn)&DeathSmoke::MovePath);
+    SetRender((TickFn)&DeathSmoke::MoveByFrame);
     done = 0;
 }
 void DeathSmoke::Tick() {
@@ -170,7 +162,7 @@ Staff::Staff(s16 px, s16 py) : Entity(staffSprites, 0x3D4, px, py) {
     skull = 0;
     harm = 1;
     ctx->SetBlend(1);
-    SetRender((TickFn)&Staff::MovePath);
+    SetRender((TickFn)&Staff::MoveByFrame);
     count = 5;
     SetState((TickFn)&Staff::Idle);
 }
@@ -180,17 +172,17 @@ void Staff::Tick() {
     if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 
-void TimedEffect::Tick() {
+void Staff::TimerTick() {
     if (timer && --timer == 0) ProcessQueue();
     Update();
-    if (expired) g_pGameState->Send(EV_REMOVE, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 static inline s16 Lower(s16 a, s16 b) { return b > a ? a : b; }
-void BoltLight::Tick() {
+void Staff::LightTick() {
     s16 at = 0;
     s32 sum = g_pGameState->camY + (u16)SCREEN->h;
     s16 low = sum;
-    Entity *o = owner;
+    Entity *o = skull;
     if (o) {
         s32 nx = o->X() + 16;
         at = o->y;
@@ -198,15 +190,15 @@ void BoltLight::Tick() {
     }
     y = Lower(at, low);
     baseScaleX -= 0x800;
-    if (!fading && left < 12) {
-        if (owner) owner->Send(EV_LIGHT, 0, this);
+    if (!fading && timer < 12) {
+        if (skull) skull->Send(EV_LIGHT, 0, this);
         SetLastFrame(1);
         fading = 1;
-        p10D = 1;
+        harm = 1;
     }
-    if (left && --left == 0) ProcessQueue();
+    if (timer && --timer == 0) ProcessQueue();
     Update();
-    if (done) g_pGameState->Send(EV_REMOVE, 0, this);
+    if (gone) g_pGameState->Send(EV_REMOVE, 0, this);
 }
 s32 Staff::OnEvent(u16 ev, s32 arg, Entity *from) {
     s32 result = 0;
@@ -485,7 +477,7 @@ void MonkeyMage::Dying() {
     touchHarm = 2;
     SetTick((TickFn)&MonkeyMage::Tick);
     SetEvent((EventFn)&MonkeyMage::OnEndEvent);
-    SetRender((TickFn)&DeathSmoke::MovePath);
+    SetRender((TickFn)&DeathSmoke::MoveByFrame);
     SetSprite(SPR_WIZARD_DIE_01, 1);
     falls = 0;
     QueueState((TickFn)&MonkeyMage::Gone);
@@ -604,7 +596,7 @@ GlennYntis::GlennYntis(SpawnDef *s) : Enemy(s, glennSprites) {
     level = spawn->group;
     StandOnFloor();
     SetEvent((EventFn)&GlennYntis::OnIdleEvent);
-    SetRender((TickFn)&Enemy::MovePath);
+    SetRender((TickFn)&Enemy::MoveByFrame);
     voice = -1;
     SetState((TickFn)&GlennYntis::Idle);
 }
@@ -1059,7 +1051,7 @@ JoeHeadJoe::JoeHeadJoe(SpawnDef *s) : Enemy(s, joeSprites) {
     SetYform(0);
     level = spawn->group;
     StandOnFloor();
-    SetRender((TickFn)&Enemy::MovePath);
+    SetRender((TickFn)&Enemy::MoveByFrame);
     Idle();
     wait = 180;
     ball = 0;

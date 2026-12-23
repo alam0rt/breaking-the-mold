@@ -24,5 +24,5 @@ target remote localhost:3333
 
 echo \n=== Skullmonkeys debug session ===\n
 echo Attached to PCSX-Redux. The ELF's symbols are loaded.\n
-echo Try:  break PlayerTickCallback / break main / bt / info registers / x/8xw $sp\n
+echo Try:  break Player_Tick / break main / bt / info registers / x/8xw $sp\n
 echo If built with `make DEBUG=1 emu-exe`, `list` and `step` show C source.\n\n

@@ -5,7 +5,7 @@ For each XOR-sibling family (cluster_families.csv connected component):
   - bit-vote the shared stem hash; classify residuals as sequence-style (members differ
     by a single short token at consecutive bit positions) vs scattered/alias
   - join member ids -> the decompiled functions that reference them (asset_usage_raw.csv)
-    and the call type (SetEntitySpriteId / InitEntitySprite = sprite, PlaySoundEffect =
+    and the call type (Entity_SetSprite / Entity_ctor_u32_s16_s16_s16_u8 = sprite, PlaySoundEffect =
     audio, '== 0x' = discriminator token)
   - infer a category from the referencing function names
 
@@ -52,7 +52,7 @@ def main():
     # id -> (functions set, call-types Counter)
     id_funcs = defaultdict(set)
     id_calls = defaultdict(Counter)
-    CALLPAT = [("sprite", r"SetEntitySpriteId|InitEntitySprite|AllocSpriteRenderContext|SpriteId"),
+    CALLPAT = [("sprite", r"Entity_SetSprite|Entity_ctor_u32_s16_s16_s16_u8|Entity_AllocOwn|SpriteId"),
                ("audio",  r"PlaySoundEffect"),
                ("token",  r"== ?0x|!= ?0x")]
     with (AID / "asset_usage_raw.csv").open() as f:

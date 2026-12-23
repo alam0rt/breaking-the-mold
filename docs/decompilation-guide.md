@@ -193,7 +193,7 @@ nop
 
 **Decompiled C:**
 ```c
-u8 GetLevelCount(GameState *state) {
+u8 LevelData_LevelCount(GameState *state) {
     return state->headerBuffer[0xF31];
 }
 ```
@@ -223,8 +223,8 @@ Suggested order (highest leverage first):
    framework (`anim.c`). Gameplay can't be verified until levels parse and draw.
    See `docs/blb/` (BLB format) and the relevant `docs/systems/` pages.
 3. **Entity core** — `entity.c`/`entinit.c` (spawn, the entity callback dispatch
-   table, `EntitySetState`, `SetEntitySpriteId`) and the entity-vs-entity collision
-   path (`DispatchEventToCollidingEntity`). Most gameplay code dispatches through here.
+   table, `Entity_SetState`, `Entity_SetSprite`) and the entity-vs-entity collision
+   path (`World_SendInBox`). Most gameplay code dispatches through here.
 4. **Player** — `player.c`/`playst.c`. This is a large block of state
    callbacks; use [`reference/player-callback-inventory.md`](reference/player-callback-inventory.md)
    as the worklist. Within a cluster, start with the callback that has the most

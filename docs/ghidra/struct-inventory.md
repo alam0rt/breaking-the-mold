@@ -34,8 +34,8 @@ Entity (128 bytes, 0x80)            -- Base game entity with FSM, physics, colli
     ├── SoarPlayerEntity (296 bytes, 0x128) -- Flying player; alloc 0x128
     ├── GlidePlayerEntity (284 bytes, 0x11C)-- Glide platformer; alloc 0x11C
     │                                          NOTE: Ghidra currently types this as
-    │                                          SoarPlayerEntity (CreateGlidePlayerEntity
-    │                                          @ 0x8006EDB8 reuses FinnMainTickHandler
+    │                                          SoarPlayerEntity (Glide_ctor
+    │                                          @ 0x8006EDB8 reuses Glide_Tick
     │                                          + most Soar fields). Distinct struct TBD.
     └── PathEnemyEntity (288 bytes, 0x120)  -- Path-following enemy; alloc 0x130
 
@@ -43,15 +43,15 @@ BasicEntity (16 bytes, 0x10)        -- Minimal renderable object (UI/sprites)
 MenuEntityBase (28 bytes, 0x1C)     -- UI menu element with FSM
 ```
 
-Allocation sizes confirmed from `SpawnPlayerAndEntities @ 0x8007DF38`:
-- Normal player: `AllocateFromHeap(heap, 0x1B4, 1, 0)` → `CreatePlayerEntity`
-- FINN vehicle: `AllocateFromHeap(heap, 0x114, 1, 0)` → `CreateFinnPlayerEntity`
-- RUNN runner: `AllocateFromHeap(heap, 0x110, 1, 0)` → `CreateRunnPlayerEntity`
-- SOAR flyer: `AllocateFromHeap(heap, 0x128, 1, 0)` → `CreateSoarPlayerEntity`
-- Glide: `AllocateFromHeap(heap, 0x11C, 1, 0)` → `CreateGlidePlayerEntity`
-- Results/ending: `AllocateFromHeap(heap, 0x158, 1, 0)` → `CreateResultsScreenEntity`
-- Menu: `AllocateFromHeap(heap, 0x140, 1, 0)` → `InitMenuEntity`
-- Camera: `AllocateFromHeap(heap, 0x10C, 1, 0)` → `CreateCameraEntity`
+Allocation sizes confirmed from `GameState_MakePlayer @ 0x8007DF38`:
+- Normal player: `AllocateFromHeap(heap, 0x1B4, 1, 0)` → `Player_ctor`
+- FINN vehicle: `AllocateFromHeap(heap, 0x114, 1, 0)` → `Finn_ctor`
+- RUNN runner: `AllocateFromHeap(heap, 0x110, 1, 0)` → `Runn_ctor`
+- SOAR flyer: `AllocateFromHeap(heap, 0x128, 1, 0)` → `Soar_ctor`
+- Glide: `AllocateFromHeap(heap, 0x11C, 1, 0)` → `Glide_ctor`
+- Results/ending: `AllocateFromHeap(heap, 0x158, 1, 0)` → `ResultsScreen_ctor`
+- Menu: `AllocateFromHeap(heap, 0x140, 1, 0)` → `OptionsMenu_ctor`
+- Camera: `AllocateFromHeap(heap, 0x10C, 1, 0)` → `TeleporterOut_ctor`
 
 All extended types share the Entity base (0x00-0x7F) and the SpriteEntity animation fields (0x80-0xFF). Type-specific fields begin at offset 0x100.
 
@@ -67,25 +67,25 @@ below record behavioral findings.
 
 ### SpriteEntity (256 bytes) — Animation State Machine — ✅ in entity.h
 
-The bridge between `Entity` (0x80 bytes) and all extended entity types. Contains the full sprite animation system. Initialized by `InitEntitySprite @ 0x8001C720` which clears 0x44C bytes total (the SpriteEntity + workspace).
+The bridge between `Entity` (0x80 bytes) and all extended entity types. Contains the full sprite animation system. Initialized by `Entity_ctor_u32_s16_s16_s16_u8 @ 0x8001C720` which clears 0x44C bytes total (the SpriteEntity + workspace).
 
 **OFFSET CORRECTION (2026-06-12):** an earlier revision of this document
 placed `pFrameTable`/`unknownPtr84` at SpriteEntity+0x80/+0x84. The actual
-Ghidra layout (confirmed via `get_struct_layout` and `UpdateEntityRender
+Ghidra layout (confirmed via `get_struct_layout` and `Entity_Place
 @ 0x8001D988`) has the frame-table pointers at **Entity+0x78/+0x7C** (the
 tail of the Entity base, already in `entity.h`), bytes 0x80-0x87 unobserved
 (zeroed at init, no reader identified), and the animation fields starting at
 **0x88** (`frameCount`). See `include/Game/entity.h` for the full layout.
 
 **Notes:**
-- `InitEntitySprite` clears 0x44C bytes — the extra 0x34C is workspace for extended types
-- 152 xrefs to `InitEntitySprite` — every visible game entity uses this
+- `Entity_ctor_u32_s16_s16_s16_u8` clears 0x44C bytes — the extra 0x34C is workspace for extended types
+- 152 xrefs to `Entity_ctor_u32_s16_s16_s16_u8` — every visible game entity uses this
 
 ---
 
 ### PlayerEntity (436 bytes, 0x1B4) — Main Platformer Player — ✅ in entity.h
 
-The standard platformer/glide player. Created by `CreatePlayerEntity`. Extends SpriteEntity with physics, input handling, powerups, and HUD linkage.
+The standard platformer/glide player. Created by `Player_ctor`. Extends SpriteEntity with physics, input handling, powerups, and HUD linkage.
 
 ```c
 typedef struct PlayerEntity {
@@ -157,7 +157,7 @@ typedef struct PlayerEntity {
 **Notes:**
 - Many fields have gaps (Ghidra shows non-contiguous offsets) — likely unnamed padding or arrays
 - `allocSize` is set to 0x3E8 (1000 bytes) even though defined fields only reach 0x1B4 — extra space used as scratchpad
-- Created by `CreatePlayerEntity` (normal) and `CreateGlidePlayerEntity` (glide variant)
+- Created by `Player_ctor` (normal) and `Glide_ctor` (glide variant)
 
 ---
 
@@ -180,7 +180,7 @@ typedef struct FinnPlayerEntity {
 ```
 
 **Notes:**
-- Created by `CreateFinnPlayerEntity @ 0x80074100`
+- Created by `Finn_ctor @ 0x80074100`
 - Secondary sprite (wake) created with same sprite ID, z-order 0x3E9 (just behind player at 1000)
 - Tank controls: rotation angle stored at +0x10C, forward/backward movement
 - `allocSize` set to 1000 (0x3E8) — extra space for rotation tables and state
@@ -205,7 +205,7 @@ typedef struct RunnPlayerEntity {
 ```
 
 **Notes:**
-- Created by `CreateRunnPlayerEntity @ 0x80073934`
+- Created by `Runn_ctor @ 0x80073934`
 - NO secondary sprite (unlike FINN)
 - Limited controls: Triangle=adjust left, X=adjust right, D-Pad=jump
 - SPU voice initialized to -1 (no sound)
@@ -239,7 +239,7 @@ typedef struct SoarPlayerEntity {
 ```
 
 **Notes:**
-- Created by `CreateSoarPlayerEntity @ 0x80070D68`
+- Created by `Soar_ctor @ 0x80070D68`
 - Creates 2 child entities: secondary sprite (z=2000) + particle entity (z=0x3D4)
 - RGB tint initialized to gray (0x40, 0x40, 0x40)
 - Camera offset: -0x80 Y (camera positioned higher for aerial view)
@@ -268,7 +268,7 @@ typedef struct PathEnemyEntity {
 ```
 
 **Notes:**
-- Created via `EntityType076_PathEnemy_Init @ 0x8007F3DC` → `InitPathFollowingEnemy @ 0x8003C5B8`
+- Created via `GameState_MakeMine @ 0x8007F3DC` → `PathEnemy_ctor @ 0x8003C5B8`
 - Allocation size: 0x130 (304 bytes, slightly larger than struct for workspace)
 - Path system: waypoints loaded from spawn data (+0x0C variant field)
 - Looping detection: if first==last waypoint, sets loop flag and decrements count
@@ -365,7 +365,7 @@ typedef struct {
 
 | Offset | Field | Status | Notes |
 |--------|-------|--------|-------|
-| 0x10 | `unknown10` | ❓ Disproved | NOT layer list heads. Old claim disproved by `AddLayerToRenderList_Medium` analysis |
+| 0x10 | `unknown10` | ❓ Disproved | NOT layer list heads. Old claim disproved by `World_AddLayer_Mid` analysis |
 | 0x14 | `unknown14` | ❓ Disproved | Need to find actual readers/writers |
 | 0x18 | `unknown18` | ❓ Disproved | Need to find actual readers/writers |
 
@@ -375,7 +375,7 @@ typedef struct {
 
 ## Trigger Zone System (Undocumented)
 
-Discovered via `CheckTriggerZoneCollision @ 0x800245BC`. This is a complete spatial trigger system:
+Discovered via `World_FindZone @ 0x800245BC`. This is a complete spatial trigger system:
 
 **Zone Data Format (16 bytes per zone = 8 shorts):**
 ```
@@ -395,24 +395,24 @@ the Ghidra GameState struct now use the trigger-zone names, and the zone record
 layout lives in `include/Game/trigger_zone.h` (`TriggerZone`, 16 bytes).
 
 **Evidence chain:**
-1. `InitLayersAndTileState @ 0x80024778` stores `GetLevelDataContextField3C()` → GS+0x74, and `GetAsset100Field1C()` → GS+0x78
-2. `CheckTriggerZoneCollision @ 0x800245BC` reads GS+0x74 as zone array pointer and GS+0x78 as count
-3. 10 callers (including `EntityCheckTriggerZone`, `PlayerProcessTileCollision`) all pass `(int)g_pGameState` as first arg
+1. `World_MakeLayers @ 0x80024778` stores `LevelData_Zones()` → GS+0x74, and `LevelData_ZoneCount()` → GS+0x78
+2. `World_FindZone @ 0x800245BC` reads GS+0x74 as zone array pointer and GS+0x78 as count
+3. 10 callers (including `Platform_TakeZoneColour`, `Player_CheckTiles`) all pass `(int)g_pGameState` as first arg
 4. The data format at GS+0x74 is 16-byte zone structs (4 shorts for AABB + 2 ints for data)
 
 So: `LevelDataContext+0x3C` contains the **trigger zone definitions** (not animated tile offsets), and `TileHeader+0x1C` is the **trigger zone count** (not scroll limit height).
 
 **Related functions (10 total):**
-- `CheckTriggerZoneCollision @ 0x800245BC` — Core AABB test
-- `EntityCheckTriggerZone @ 0x80056478`
-- `EntityPathFollowerWithTriggerZone @ 0x8003F400`
-- `FinnCheckTriggerZones @ 0x80070128`
-- `HandleGenericTriggerZone @ 0x8007EE6C`
-- `InitTriggerZoneEntity @ 0x800441AC`
-- `PlatformEntityCheckTriggerZones @ 0x800722EC`
-- `SpawnEntityOrTriggerZone @ 0x8002FF88`
+- `World_FindZone @ 0x800245BC` — Core AABB test
+- `Platform_TakeZoneColour @ 0x80056478`
+- `PathHazard_Follow @ 0x8003F400`
+- `Glide_CheckZones @ 0x80070128`
+- `GameState_ZoneTint @ 0x8007EE6C`
+- `TeleporterIn_ctor @ 0x800441AC`
+- `Soar_CheckZones @ 0x800722EC`
+- `PresentBall_Open @ 0x8002FF88`
 - `Enemy_TakeZoneColour @ 0x8003A9B4`
-- `EntityType085_104_105_TriggerZone_Init @ 0x800812EC`
+- `GameState_MakeTeleporterIn @ 0x800812EC`
 
 ---
 
@@ -420,7 +420,7 @@ So: `LevelDataContext+0x3C` contains the **trigger zone definitions** (not anima
 
 ### Done (2026-06-12 header sync)
 1. ~~**Add SpriteEntity to `entity.h`**~~ ✅ Added, with offset correction (anim fields start 0x88)
-2. ~~**Verify GameState 0x74/0x78**~~ ✅ Trigger zones confirmed via `CheckTriggerZoneCollision`; header + Ghidra renamed; `TriggerZone` added in `trigger_zone.h`
+2. ~~**Verify GameState 0x74/0x78**~~ ✅ Trigger zones confirmed via `World_FindZone`; header + Ghidra renamed; `TriggerZone` added in `trigger_zone.h`
 3. ~~**Add player variant structs**~~ ✅ Finn/Runn/Soar in `entity.h`, sizes compile-checked
 4. ~~**Add PathEnemyEntity**~~ ✅ In `entity.h`
 5. ~~**Add BasicEntityVtable/VtableShort**~~ ✅ In `entity.h` (FSMStateSlot added too)
@@ -431,7 +431,7 @@ So: `LevelDataContext+0x3C` contains the **trigger zone definitions** (not anima
    names `layer_list_parallax`/`layer_list_standard`/`layer_render_context_ptr`,
    but these reflect the DISPROVED layer-list model (layers actually insert
    into the shared entity lists at +0x1C/+0x20 — see
-   `AddLayerToRenderList_Medium` plate). Treat the Ghidra names as stale;
+   `World_AddLayer_Mid` plate). Treat the Ghidra names as stale;
    the header keeps `unknown10/14/18` until actual readers are found.
 2. **Document SpriteTypeCallbackEntry callbacks** — Find what calls each slot
 3. **Define GlidePlayerEntity** — 0x11C alloc; currently typed as SoarPlayerEntity in Ghidra (see follow-ups doc)
@@ -457,10 +457,10 @@ Ran an inline GhidraScript scan of all defined data items with type `undefined1`
 
 | Address | Type | Xrefs | Current name | Likely identity |
 |---------|------|------:|--------------|-----------------|
-| `0x800907EC` | undefined2 | **784** | `null_0000h_800907ec` | **GameState-shaped singleton.** Passed as first arg to `AddToXPositionList(GameState*, …)`, `InitTilemapLayerRendering`, `AllocateSpriteContext`, `CreateMenuEntities`, `PrepareSpriteVRAMSlotForContext`, `InitMenuStage2`. `+0x20` is read as `render_list_head`, `+0x34` as a sprite-context slot, `+0x38..+0x40` as tilemap params. **Hypothesis:** secondary GameState/scene-context struct used during menu/title/tilemap setup, distinct from `g_GameStateBase @ 0x8009DC40`. Probably the **embedded TilemapLayerRenderState** or a global scratch `GameState` for menu UI. |
-| `0x800907EE` | undefined2 | 46 | `null_0000h_800907ee` | `0x800907EC + 2` — *same struct*, just a different field. All reads from `InitTilemapLayerRendering`, `RenderTilemapSprites16x16`, `SetCameraPositionDirect`, `CreateMenuEntities` (×11). |
-| `0x8009A870` | undefined4 | 47 | `null_00000000h_8009a870` | **GPU primitive list pointer / OT-head.** Read-only by every major renderer: `RenderTilemapWithWrapAround`, `RenderSpriteOrScaledQuad`, `SetupTilemapPrimitives`, `RenderTilemapPrimitivesWithBounds`, `SubmitPrimitiveBufferToGPU`, `RenderTilemapSprites16x16`. Likely `g_pCurrentPrimListHead` or `g_pRenderHeapEnd`. |
-| `0x8009B1D8`–`0x8009B1F5` | undefined1[~30] | 8–29 ea. | `null_00h_*` | **`PlayerState` struct (CONFIRMED).** `symbol_addrs.txt` declares `g_pPlayerState = 0x800A597C` with comment "Pointer to PlayerState structure (points to 0x8009B1D8)". `ResetPlayerUnlocksByLevel @ 0x80026B18` writes `g_pPlayerState[0x14/0x15/0x16/0x1C] = 0`. Initialised by `initPlayerState @ 0x800260D0` (size 0x8C). **Action:** define `PlayerState` struct in Ghidra and apply at `0x8009B1D8`. |
+| `0x800907EC` | undefined2 | **784** | `null_0000h_800907ec` | **GameState-shaped singleton.** Passed as first arg to `World_AddDrawing(GameState*, …)`, `BigGrid_ctor`, `Entity_AllocShared`, `Hud_ctor`, `SpriteContext_ctor_s16_s16_s16_u8`, `OptionsMenu_Password`. `+0x20` is read as `render_list_head`, `+0x34` as a sprite-context slot, `+0x38..+0x40` as tilemap params. **Hypothesis:** secondary GameState/scene-context struct used during menu/title/tilemap setup, distinct from `g_GameStateBase @ 0x8009DC40`. Probably the **embedded TilemapLayerRenderState** or a global scratch `GameState` for menu UI. |
+| `0x800907EE` | undefined2 | 46 | `null_0000h_800907ee` | `0x800907EC + 2` — *same struct*, just a different field. All reads from `BigGrid_ctor`, `BigGrid_Fill`, `World_PlaceCamera`, `Hud_ctor` (×11). |
+| `0x8009A870` | undefined4 | 47 | `null_00000000h_8009a870` | **GPU primitive list pointer / OT-head.** Read-only by every major renderer: `SmallGrid_Draw`, `SpriteContext_Draw`, `BigGrid_Queue`, `MidGrid_Draw`, `ShapeList_Draw`, `BigGrid_Fill`. Likely `g_pCurrentPrimListHead` or `g_pRenderHeapEnd`. |
+| `0x8009B1D8`–`0x8009B1F5` | undefined1[~30] | 8–29 ea. | `null_00h_*` | **`PlayerState` struct (CONFIRMED).** `symbol_addrs.txt` declares `g_pPlayerState = 0x800A597C` with comment "Pointer to PlayerState structure (points to 0x8009B1D8)". `PlayerState_LimitToLevel @ 0x80026B18` writes `g_pPlayerState[0x14/0x15/0x16/0x1C] = 0`. Initialised by `PlayerState_Reset @ 0x800260D0` (size 0x8C). **Action:** define `PlayerState` struct in Ghidra and apply at `0x8009B1D8`. |
 | `0x800A5988` | undefined4 | 27 | `null_FFFF0000h_800a5988` | **FSM marker** (sentinel `0xFFFF0000` matches Entity/GameState `mode_base_offset` pattern). Pair start of a tagged-union `[marker, fn]` slot. |
 | `0x800A0190` | undefined4 | 23 | `null_00000000h_800a0190` | Untyped subsystem state pointer. |
 | `0x8009DF24` | undefined4 | 22 | `null_00000000h_8009df24` | Untyped subsystem state. |
@@ -487,9 +487,9 @@ The `0x8009B1D8..0x8009B1F5` byte-by-byte cluster is the giveaway pattern: when 
 
 ### Action Items (added to backlog)
 
-1. **Define `PlayerState` struct** (HIGH) — Apply at `0x8009B1D8`. Header `include/Game/player_state.h` does not exist yet. Trace `initPlayerState @ 0x800260D0` to derive field layout.
+1. **Define `PlayerState` struct** (HIGH) — Apply at `0x8009B1D8`. Header `include/Game/player_state.h` does not exist yet. Trace `PlayerState_Reset @ 0x800260D0` to derive field layout.
 2. **Identify `0x800907EC` singleton** (HIGH) — Decompile callers; determine whether it's `g_MenuGameState`, `g_TilemapLayerScratch`, or a true `GameState` alias. Apply correct type & rename.
-3. **Identify `0x8009A870` render pointer** (MEDIUM) — Cross-check with `g_pBlbHeapBase + 0xa084` which `RenderSpriteOrScaledQuad` uses as the "current primitive list" lookup. May be redundant.
+3. **Identify `0x8009A870` render pointer** (MEDIUM) — Cross-check with `g_pBlbHeapBase + 0xa084` which `SpriteContext_Draw` uses as the "current primitive list" lookup. May be redundant.
 4. **Type known-named globals** (LOW, mechanical) — `g_GameFlags`, `g_DefaultBGColorR/G/B`, `g_SoundTableCount`, `g_SPUUploadBlockCount`, `g_DebugMenuCursor` — change from `undefined*` to proper int types (and add bitfield/enum where appropriate).
 5. **Sweep `null_FFFF0000h_*` clusters** (MEDIUM) — These are all FSM slot heads. Build a small inventory of subsystem mode tables and type each as a `[s32 marker; void* fn;]` pair (matches `mode_base_offset`/`mode_callback_ptr` in GameState).
 
@@ -525,18 +525,18 @@ After the survey, drilled into each high-xref item and applied types in Ghidra. 
 Action: labeled `0x800907EC` as `g_BlbHeapBase` with plate comment. The "+0xA084 → render-context-pointer" finding (i.e. `0x8009A870`) is now understood as a field inside the heap, not a separate global. Many of the other 0x80090000+ untyped items in the original list are similarly heap-internal offsets — not actionable as top-level globals.
 
 #### 3. FSMStateSlot pattern (`null_FFFF0000h_*`)
-**Status: RESOLVED — biggest single cleanup.** Confirmed the hypothesis: every `null_FFFF0000h_*` is the first word of an 8-byte `[s32 marker=0xFFFF0000, void *fn]` pair passed to `EntitySetState(entity, &slot.marker, slot.fn)` (and similar dispatchers). The fn-ptr halves were already named like `PTR_PlayerStateCallback_2_800a5d34`. Defined struct `/Skullmonkeys/FSMStateSlot { s32 marker; void *fn; }` and applied at every matching address in the binary (scanned all defined `undefined4` for value `0xFFFF0000` followed by a code-range pointer). **184 slots applied; 368 undefined4 entries cleared in one transaction.** Examples (representative):
+**Status: RESOLVED — biggest single cleanup.** Confirmed the hypothesis: every `null_FFFF0000h_*` is the first word of an 8-byte `[s32 marker=0xFFFF0000, void *fn]` pair passed to `Entity_SetState(entity, &slot.marker, slot.fn)` (and similar dispatchers). The fn-ptr halves were already named like `PTR_PlayerStateCallback_2_800a5d34`. Defined struct `/Skullmonkeys/FSMStateSlot { s32 marker; void *fn; }` and applied at every matching address in the binary (scanned all defined `undefined4` for value `0xFFFF0000` followed by a code-range pointer). **184 slots applied; 368 undefined4 entries cleared in one transaction.** Examples (representative):
 
 | Slot addr | Fn ptr | Name |
 |-----------|--------|------|
-| `0x800a5988` | `PlatformRideComplete` | menu HUD ride exit |
-| `0x800a5d30` | `PlayerStateInit_Fall` | Fall (`SQ_KLAY_FALL`). |
-| `0x800a5db0` | `PlayerStateInit_Jump` | Jump (`SQ_KLAY_JUMP_NORMAL`). |
-| `0x800a5db8` | `PlayerState_LevelExitTeleporter` | exit teleport |
-| `0x800a5e00` | `PlayerStateInit_ContinueShootJumping` | Shot in progress, now airborne (`SQ_KLAY_SHOOT_JUMPING`). |
-| `0x800a5f04` | `PlayerState_ClearShooting` | Clears `isShooting`. |
-| `0x800a5f14` | `PlayerState_ClearBounceFlag` | bounce flag clear |
-| `0x800a5fbc` | `RunnEntityDamageEffect` | RUNN damage |
+| `0x800a5988` | `HudItem_Stop` | menu HUD ride exit |
+| `0x800a5d30` | `Player_Fall` | Fall (`SQ_KLAY_FALL`). |
+| `0x800a5db0` | `Player_Jump` | Jump (`SQ_KLAY_JUMP_NORMAL`). |
+| `0x800a5db8` | `Player_LeaveLevel` | exit teleport |
+| `0x800a5e00` | `Player_ContinueShootJumping` | Shot in progress, now airborne (`SQ_KLAY_SHOOT_JUMPING`). |
+| `0x800a5f04` | `Player_StopShooting` | Clears `isShooting`. |
+| `0x800a5f14` | `Player_ClearBounceFlag` | bounce flag clear |
+| `0x800a5fbc` | `Soar_Die` | RUNN damage |
 
 The first 8 slot symbols were also renamed `fsmSlot_<fnname>` for readability.
 
@@ -583,7 +583,7 @@ Plus five more named via filtered scan:
 | `0x800A5A44` | `g_MovieBufferBase` | `void *` | base alloc (~409 KB total) |
 
 #### 6. VRAMSlotXY table @ 0x8009AE40
-**Status: RESOLVED.** Identified as the 3-entry × 8-byte constant table indexed by `InitVRAMSlotTable @ 0x80013B1C`. Each entry is `{ u32 x_coord; u32 clut_or_tpage; }`. Defined struct `/Skullmonkeys/VRAMSlotXY` and applied as `VRAMSlotXY[3]` at `0x8009AE40`, renamed to `g_VRAMSlotXYTable`. Values:
+**Status: RESOLVED.** Identified as the 3-entry × 8-byte constant table indexed by `Screen_SetTexturePages @ 0x80013B1C`. Each entry is `{ u32 x_coord; u32 clut_or_tpage; }`. Defined struct `/Skullmonkeys/VRAMSlotXY` and applied as `VRAMSlotXY[3]` at `0x8009AE40`, renamed to `g_VRAMSlotXYTable`. Values:
 
 | Entry | x_coord | clut_or_tpage |
 |-------|---------|---------------|

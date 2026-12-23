@@ -31,11 +31,11 @@ Delete the C function to switch to the C++.
 
 | Function | Reason |
 |---|---|
-| `UpdateSpriteFrameData`, `CheckPointCollisionAndNotify`, `DispatchEventToCollidingEntity`, `SetupAlternateEntitySpriteContext` | Guards for null or bad pointers that are harmless on the PlayStation |
-| `FreeTextureResource`, `InitGameState`, `GameState_LoadHeader` | Call the port's own hooks |
-| `gfx/render_core.c`, `sound/`, `gamecd/`, `lvlload/movie_stub.c`, `hud/UpdateInputState.c` | Replace console hardware: screen, sound, CD, movies, pads |
+| `Entity_LoadFrame`, `World_SendAt`, `World_SendInBox`, `PathEntity_MakeStrip` | Guards for null or bad pointers that are harmless on the PlayStation |
+| `SpriteContext_dtor`, `GameState_Start`, `World_LoadHeader` | Call the port's own hooks |
+| `gfx/render_core.c`, `sound/`, `gamecd/`, `lvlload/movie_stub.c`, `hud/Pad_Update.c` | Replace console hardware: screen, sound, CD, movies, pads |
 | `vram/vram_alloc.c` | Not compared with the C++ yet |
-| `RenderGridDistortionEffect` | Framebuffer offset differs |
-| `tilemap_scroll`, `RenderTilemapWithWrapAround`, `RenderTilemapPrimitivesWithBounds` | Output differed; probably the 24-bit ordering table links, not studied one by one |
+| `WarpedGrid_Draw` | Framebuffer offset differs |
+| `tilemap_scroll`, `SmallGrid_Draw`, `MidGrid_Draw` | Output differed; probably the 24-bit ordering table links, not studied one by one |
 | `tilemap_prims` | The `MidGrid` constructor relies on two stack arrays being adjacent |
 | `tile_vram`, `layer_render_ctx` | A few bytes the C leaves alone are zeroed; not explained yet |

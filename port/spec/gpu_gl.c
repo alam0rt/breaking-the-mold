@@ -600,7 +600,7 @@ static void blend_for_abe(int abe, unsigned tpage) {
 }
 
 /* ---- draw-into-VRAM software path -----------------------------------------
- * RenderGridDistortionEffect points the draw area at raw VRAM (DR_AREA
+ * WarpedGrid_Draw points the draw area at raw VRAM (DR_AREA
  * 0,0,1024,512) to capture the framebuffer region under the effect into a
  * scratch texture, then re-draws it as a distorted FT4 grid. The GL backend
  * renders to a window, not to VRAM, so while such an area is active TILE and
@@ -987,7 +987,7 @@ DR_TPAGE *SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage) {
     (void)dfe; (void)dtd;
     if (p) {
         /* Do NOT touch p->tag: the PSY-Q macro only sets the tag's len byte,
-         * never the next-pointer. RenderTilemapSprites16x16 calls this AFTER
+         * never the next-pointer. BigGrid_Fill calls this AFTER
          * CatPrim-chaining the packet -- zeroing the tag here severed the
          * SPRT_16 chain at every occupied tile (the level-1 scrambled-tiles
          * bug: stale s_cur_tpage for nearly every tile). */
@@ -1084,8 +1084,8 @@ DISPENV *SetDefDispEnv(DISPENV *env, int x, int y, int w, int h) {
 }
 
 /* PutDrawEnv with isbg set clears the draw area to (r0,g0,b0) on real hardware.
- * The game relies on this for the level backdrop: RenderEntities pokes the
- * level's backdrop RGB straight into both DRAWENVs, and SwapBuffersAndClearOT
+ * The game relies on this for the level backdrop: World_Render pokes the
+ * level's backdrop RGB straight into both DRAWENVs, and Screen_Swap
  * calls PutDrawEnv immediately before DrawOTag. Doing the clear here (rather
  * than in port_gpu_begin_frame) keeps it in the right place in the frame and
  * picks up the current frame's colour with no lag. */

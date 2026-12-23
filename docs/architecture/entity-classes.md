@@ -12,8 +12,8 @@ source in `src/cxx/`. Class and member names are ours.
 | `ScreenSprite : EntityBase` | `g_EntityVtable_ResourceType4` | an animated strip fixed to the screen or the level | `anim_layers.cc` |
 
 Evidence for the order: each constructor stores the vtables of its bases in
-turn. `InitEntityStruct` stores `Destroyed` then `PartialDestroy`, and the
-sprite constructors go on to store `SpriteBase`. `InitMenuEntityWithVtable` is
+turn. `Placed_ctor` stores `Destroyed` then `PartialDestroy`, and the
+sprite constructors go on to store `SpriteBase`. `EntityBase_ctor` is
 the `EntityBase` constructor compiled on its own.
 
 ## Things that draw
@@ -33,7 +33,7 @@ Each grid keeps two copies of its packets, one per screen buffer, and moves them
 The class names are ours. `layer.cc` also has two helpers:
 
 - `SlotTable`: 20 sprites kept decoded in video memory. `FrameRef` looks one up by sprite id. Its loader is
-  `LoadSpriteFramesToVRAM`.
+  `SlotTable_Load`.
 - `AnimatedPalette : EntityBase` (`D_8001048C`): owns a palette in video memory and either rotates a range
   of its colours or fades it through a list of tints. The ROM symbols call it a "menu entity", which is wrong.
 
@@ -41,7 +41,7 @@ The class names are ours. `layer.cc` also has two helpers:
 
 | Class | Vtable | What it is |
 |---|---|---|
-| `Hud : EntityBase` | `D_8001050C` | owns all the items, in nine groups; constructor `CreateMenuEntities` |
+| `Hud : EntityBase` | `D_8001050C` | owns all the items, in nine groups; constructor `Hud_ctor` |
 | `HudItem : Entity` | `D_800105CC` | an icon that slides in for 120 frames, or while held, then slides out |
 | `HudDigit : HudItem` | `D_800105AC` | one decimal place of a counter that counts towards its new value |
 | `HudPiece : HudItem` | `D_8001058C` | one of three pieces (1970 icons, Swirly Qs) |
@@ -52,11 +52,11 @@ The class names are ours. `layer.cc` also has two helpers:
 | `ResultDigit : Entity` | `D_80011E74` | one decimal place of a results counter |
 
 Source: `hud_items.cc` and `results.cc`. Many ROM symbols here are wrong:
-`InitCountdownTimerEntity` is the `HudItem` constructor, `InitLevelTitleEntity`
+`HudItem_ctor` is the `HudItem` constructor, `PauseArt_ctor`
 is the `PauseArt` constructor, and the `Platform...` functions are how HUD items
 slide and wobble. They have nothing to do with platforms.
 
-`CreateMenuEntities` is 8,660 bytes because `-O3` copied the constructors into
+`Hud_ctor` is 8,660 bytes because `-O3` copied the constructors into
 it for every item. The original file also defined `g_pPlayerState`: its code
 reaches the pointer through `$gp`, so `hud_items.cc` defines it too.
 

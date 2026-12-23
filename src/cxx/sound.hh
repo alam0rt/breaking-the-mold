@@ -14,7 +14,7 @@ struct Bank { s32 address, size; u16 sounds; };
 
 struct Volume {
     s16 left, right;
-    void Set(s16 volume, s16 at) asm("CalculateStereoVolume");
+    void Set(s16 volume, s16 at);
 };
 struct ExtAttr { Volume volume; s32 reverb, mix; };
 struct CommonAttr { u32 mask; Volume main, mode, now; ExtAttr cd, ext; };

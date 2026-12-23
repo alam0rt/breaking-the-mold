@@ -20,7 +20,7 @@ RunnDeath::RunnDeath(s16 px, s16 py) : Entity(SPR_KLAY_DIE_EXPLODE, 0x3E8, px, p
     allocSize = 0x442;
     SetEvent((EventFn)&RunnDeath::OnEvent);
     SetLoops(0);
-    SetRender((TickFn)&RunnDeath::Animate);
+    SetRender((TickFn)&RunnDeath::MoveByFrame);
     ctx->SetBlend(1);
 }
 
@@ -151,7 +151,7 @@ void Runn::Die() {
     shooting = 0;
     SetEvent((EventFn)&Runn::OnEventDying);
     SetSprite(SPR_KLAYMEN_YNT_SUB_DIE, 1);
-    SetRender((TickFn)&Runn::Animate);
+    SetRender((TickFn)&Runn::MoveByFrame);
     SetTick((TickFn)&Runn::Update);
     QueueState((TickFn)&Runn::Hide);
 }

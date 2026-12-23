@@ -8,8 +8,8 @@ tags: [boss, shriney-guard, mega, fsm, attack-state, sprite-roster, entity-type-
 
 **Entity type**: `ENTITY_TYPE_101_BOSS_SHRINEY_GUARD` (0x65)
 **Vtable**: `SHRINEY_GUARD_VTABLE` @ `D_800112A8`
-**Init function**: `InitShrineyGuardBoss` @ `0x8004AF64` (called from
-`EntityType101_Boss_ShrineyGuard_Init` in `src/entinit.c`)
+**Init function**: `ShrineyGuard_ctor` @ `0x8004AF64` (called from
+`GameState_MakeShrineyGuard` in `src/entinit.c`)
 **Source**: [src/bosses.c](../../../src/bosses.c) – the dedicated
 "SHRINEY GUARD" section block-commented in the file
 **Status**: ✅ Verified from ASM + runtime trace
@@ -33,19 +33,19 @@ which the engine consumes next frame to transition to the next world
 ## Verified runtime trace
 
 Captured at PAL 50 fps with `scripts/game_watcher.lua` hooked to
-`PlayerTickCallback`, `EntitySetState`, `SetEntitySpriteId`,
-`DispatchEventToCollidingEntity` and the
+`Player_Tick`, `Entity_SetState`, `Entity_SetSprite`,
+`World_SendInBox` and the
 `PlayerState` + `GameState` struct watchers.
 
 | Event | Frame | Field change | Cause |
 |------:|:-----:|:-------------|:------|
-| Spawn | 0405 | `PS.boss_hp 0 → 3` | `InitShrineyGuardBoss` writes 3 |
+| Spawn | 0405 | `PS.boss_hp 0 → 3` | `ShrineyGuard_ctor` writes 3 |
 | Hit 1 | 0592 | `GS.screen_shake_index 0 → 19`, `PS.boss_hp 3 → 2` | bounce damage |
 | Slam tell | 0758 | `GS.screen_shake_index 0 → 19` (no HP change) | boss slam impact |
 | Hit 2 | 0805 | `GS.screen_shake_index 0 → 19`, `PS.boss_hp 2 → 1` | bounce damage |
 | Player death | 0929 | `GS.screen_shake_index 0 → 28` | player fell off arena |
 | Death cleanup | 1051 | `PS.boss_hp 1 → 0` | tick-after-death cleanup |
-| Respawn | 1053 | `PS.boss_hp 0 → 3` | re-`InitShrineyGuardBoss` |
+| Respawn | 1053 | `PS.boss_hp 0 → 3` | re-`ShrineyGuard_ctor` |
 | Hit 1 (retry) | 1180 | `PS.boss_hp 3 → 2` | |
 | Slam tell  | 1346 | shake = 19 | |
 | Hit 2 (retry) | 1360 | shake re-set 6→19, `PS.boss_hp 2 → 1` | hit landed mid-shake |
@@ -56,12 +56,12 @@ Notes:
 - The shake amplitude is **19 for every hit** the player lands, and
   **28 only for the player's own death** (falling off). The shake-only
   spikes at f0758/f1346 are the boss's own slam impacts; they happen on
-  the same frame as `ShrineyGuardMoveCallback` reaches velocity 0.
+  the same frame as `ShrineyGuard_Move` reaches velocity 0.
 - Shake re-sets mid-ramp (f1360, f1541) show the engine simply latches
   `shake = max(shake, 19)` on each hit; the second hit happened while the
   previous ramp was still decaying.
 - Three hits kill the boss every time. No phase transition exists — HP is
-  raw decrement, dispatched purely via `ShrineyGuardBossEventHandler` event `0x1002`.
+  raw decrement, dispatched purely via `ShrineyGuard_OnEvent` event `0x1002`.
 
 ---
 
@@ -73,14 +73,14 @@ under the `SPR_SHRINEY_GUARD_*` and `ANIM_SHRINEY_GUARD_*` group.
 
 | Symbol | Hash | Role |
 |---|---|---|
-| `SPR_SHRINEY_GUARD_BASE` | `0xA8482860` | Initial `InitEntitySprite` hash (162×240 px, `DOWN_MOUNTLET`) |
-| `SPR_SHRINEY_GUARD_IDLE` | `0x09382152` | Passive idle pose (`ShrineyGuardIdleState`) |
+| `SPR_SHRINEY_GUARD_BASE` | `0xA8482860` | Initial `Entity_ctor_u32_s16_s16_s16_u8` hash (162×240 px, `DOWN_MOUNTLET`) |
+| `SPR_SHRINEY_GUARD_IDLE` | `0x09382152` | Passive idle pose (`ShrineyGuard_Spit`) |
 | `SPR_SHRINEY_GUARD_WINDUP` | `0x4C106054` | Attack-windup (single attack path; player bounce-damage frame) |
-| `SPR_SHRINEY_GUARD_LOOP_LINK` | `0x40106054` | First frame of looping-attack chain (`ShrineyGuardSetLoopingAttackState`) |
-| `SPR_SHRINEY_GUARD_LOOP_START` | `0x2C182010` | Looping-attack stun-window pose (`ShrineyGuardStartLoopingAttackState`) |
-| `SPR_SHRINEY_GUARD_READY` | `0x08192250` | Re-aim pose between slams (`ShrineyGuardReadyAttackState`) |
-| `SPR_SHRINEY_GUARD_SLAM` | `0x085860D4` | Slam animation – `MoveCallback` runs (`ShrineyGuardAttackAnimState`) |
-| `SPR_SHRINEY_GUARD_DEATH` | `0x0A1820D4` | Death pose (`ShrineyGuardDeathState`) |
+| `SPR_SHRINEY_GUARD_LOOP_LINK` | `0x40106054` | First frame of looping-attack chain (`ShrineyGuard_WindUpTwice`) |
+| `SPR_SHRINEY_GUARD_LOOP_START` | `0x2C182010` | Looping-attack stun-window pose (`ShrineyGuard_Hurt`) |
+| `SPR_SHRINEY_GUARD_READY` | `0x08192250` | Re-aim pose between slams (`ShrineyGuard_Stop`) |
+| `SPR_SHRINEY_GUARD_SLAM` | `0x085860D4` | Slam animation – `MoveCallback` runs (`ShrineyGuard_Roll`) |
+| `SPR_SHRINEY_GUARD_DEATH` | `0x0A1820D4` | Death pose (`ShrineyGuard_Dying`) |
 | `FE_START_LOOP` | `0x01084280` | Shared frame event/label `START_LOOP`; Shriney's `AttackEventHandler` compares `arg2` against it to trigger `MoveCallback` install (not Shriney-exclusive — also used across `src/enemies.c`) |
 | `ANIM_SHRINEY_GUARD_LOOP_KEYFRAME` | `0xC00200C9` | Looping-attack second-loop frame |
 | `FE_GOTO_START_LOOP` | `0x02421405` | Shared frame event/label `GOTO_START_LOOP` (not Shriney-exclusive) |
@@ -90,7 +90,7 @@ The "9-sprite multi-entity" listed in
 `g_ShrineyGuardBossSprites[9]` at `0x8009BA88` (declared in
 [`include/globals.h`](../../../include/globals.h)). These are the LBA
 table for the sprite payload; the boss only ever shows one of the above
-sprite-id slots at a time via `SetEntitySpriteId`.
+sprite-id slots at a time via `Entity_SetSprite`.
 
 ### Sound assets
 
@@ -101,7 +101,7 @@ plus whatever ambient layer the MEGA level loops.
 
 A sound-emitting clayball that **shares the "Shriney Guard" name
 prefix** (`TimedSwitch_Tick`, `TimedSwitch_OnEvent`,
-`ShrineyGuardDestroyWithSoundCleanup`, `TimedSwitch_Init`) lives
+`TimedSwitch_dtor`, `TimedSwitch_ctor`) lives
 in [`src/clayball.c`](../../../src/clayball.c). That entity is
 `ENTITY_TYPE_093_BONUS_CLAYBALL` (the audio-driven rolling clayball the
 boss summons in cinematics), **not** the boss entity. It manages its
@@ -109,8 +109,8 @@ own two SPU voices at `+0x128` (rolling loop) and `+0x12C` (impact /
 short loop).
 
 The companion Glenn Yntis mini-boss (GLEN level) uses a different audio
-path: `GlennYntisState_Idle` plays sound `0x7A318245` and
-`GlennYntisState_Hit1` plays `0x62318245` — both belong to the
+path: `GlennYntis_Idle` plays sound `0x7A318245` and
+`GlennYntis_ShotHigh` plays `0x62318245` — both belong to the
 GLEN-level audio cluster
 (`docs/gist/asset-system/sister_clusters.json`). Shriney Guard does
 not reach those.
@@ -126,7 +126,7 @@ Overlay on `SpriteEntity`. See `ShrineyGuardEntity` typedef in
 |---:|---|---|
 | `0x10C` | `readyFlag` | 0 = idle, 1 = slam-armed, 2 = stun/death lockout |
 | `0x110` | `destLevel` | level number for `GS.direct_level_load` on victory (cached from `EntitySpawnData[+0xC]` in `Init`) |
-| `0x111` | `activeTimer` | `ShrineyGuardActiveEventHandler` countdown target |
+| `0x111` | `activeTimer` | `ShrineyGuard_OnLoopEvent` countdown target |
 | `0x112` | `idleTimeout` | frames until next attack; init = `0xB4` (180), reset = `0x5A` (90) |
 | `0x113` | `stunTimer` | `StartLoopingAttackState` arms 5; `StunTickCallback` decays it |
 | `0x114` | `attackCounter` | number of consecutive slams (resets at 3) |
@@ -139,18 +139,18 @@ Overlay on `SpriteEntity`. See `ShrineyGuardEntity` typedef in
 ## FSM marker / callback table
 
 Pairs at `D_800A5B**` / `D_800A5C**` in sdata. Each pair is
-`(marker u32 = 0xFFFF0000, callback ptr)` so `EntitySetState` matches
+`(marker u32 = 0xFFFF0000, callback ptr)` so `Entity_SetState` matches
 on the tagged marker.
 
 | GP-rel marker / fn | Source | Used by | Result |
 |---|---|---|---|
-| `D_800A5BE8 / EC` | `BossRandomAttackChoice` | `InitShrineyGuardBoss` | enter combat |
-| `D_800A5BF0 / F4` | `ShrineyGuardAttackCounterState` | `IdleTickCallback` (idleTimeout=0) | decide loop-or-finish |
-| `D_800A5BF8 / FC` | `ShrineyGuardDeathState` | `ShrineyGuardBossEventHandler` (hp == 0) | terminal sequence |
-| `D_800A5C00 / 04` | `ShrineyGuardStartLoopingAttackState` | `ShrineyGuardBossEventHandler` (hp > 0 after hit) | 5-frame stun |
-| `D_800A5C08 / 0C` | `ShrineyGuardReadyAttackState` | `MoveCallback` (vel == 0) | re-aim |
-| `D_800A5C10 / 14` | `ShrineyGuardAttackAnimState` | `AttackCounterState` (count < 3) | next slam |
-| `D_800A5C18 / 1C` | `ShrineyGuardIdleState` | `AttackCounterState` (count == 3) | back to idle |
+| `D_800A5BE8 / EC` | `ShrineyGuard_Choose` | `ShrineyGuard_ctor` | enter combat |
+| `D_800A5BF0 / F4` | `ShrineyGuard_NextRoll` | `IdleTickCallback` (idleTimeout=0) | decide loop-or-finish |
+| `D_800A5BF8 / FC` | `ShrineyGuard_Dying` | `ShrineyGuard_OnEvent` (hp == 0) | terminal sequence |
+| `D_800A5C00 / 04` | `ShrineyGuard_Hurt` | `ShrineyGuard_OnEvent` (hp > 0 after hit) | 5-frame stun |
+| `D_800A5C08 / 0C` | `ShrineyGuard_Stop` | `MoveCallback` (vel == 0) | re-aim |
+| `D_800A5C10 / 14` | `ShrineyGuard_Roll` | `AttackCounterState` (count < 3) | next slam |
+| `D_800A5C18 / 1C` | `ShrineyGuard_Spit` | `AttackCounterState` (count == 3) | back to idle |
 
 ---
 
@@ -160,7 +160,7 @@ on the tagged marker.
                     Init (HP := 3, idleTimeout := 180)
                               │
                               ▼
-                    BossRandomAttackChoice (RNG 50/50)
+                    ShrineyGuard_Choose (RNG 50/50)
                        │                    │
                        ▼                    ▼
        SetAttackState (single)   SetLoopingAttackState (loop)
@@ -170,7 +170,7 @@ on the tagged marker.
                        AttackAnimState (sprite 0x085860D4)
                                  │
                                  │  ← anim keyframe 0x01084280
-                                 │    installs ShrineyGuardMoveCallback
+                                 │    installs ShrineyGuard_Move
                                  ▼
                    MoveCallback ramp:
                    • +0x8000/frame for 25 frames (accel)
@@ -181,24 +181,24 @@ on the tagged marker.
                                  │  vel == 0
                                  ▼
                        ReadyAttackState (sprite 0x08192250)
-                                 │ (queued: BossRandomAttackChoice)
+                                 │ (queued: ShrineyGuard_Choose)
                                  ▼
                                 ...
 
-   PLAYER BOUNCE on head → event 0x1001 → ShrineyGuardBossEventHandler
+   PLAYER BOUNCE on head → event 0x1001 → ShrineyGuard_OnEvent
        └→ if !stunActive: readyFlag := 1, dispatch queued state
 
-   PLAYER DAMAGE → event 0x1002 → ShrineyGuardBossEventHandler
+   PLAYER DAMAGE → event 0x1002 → ShrineyGuard_OnEvent
        └→ PS.boss_hp--
-          if hp > 0 → EntitySetState(D_800A5C00,
-                                      ShrineyGuardStartLoopingAttackState)
+          if hp > 0 → Entity_SetState(D_800A5C00,
+                                      ShrineyGuard_Hurt)
                        (5-frame stun, sprite 0x2C182010)
-          if hp == 0 → EntitySetState(D_800A5BF8,
-                                       ShrineyGuardDeathState)
+          if hp == 0 → Entity_SetState(D_800A5BF8,
+                                       ShrineyGuard_Dying)
                        (sprite 0x0A1820D4, queue DeathCallback)
 ```
 
-`ShrineyGuardDeathCallback` then copies the cached destination-level
+`ShrineyGuard_Beaten` then copies the cached destination-level
 byte (`+0x110`) into `GS.direct_level_load` and sets the entity-dead
 flag `+0x106 = 1`. The dispatcher tick callback running game-state sees
 `direct_level_load != 0` and performs the cross-level transition.
@@ -210,25 +210,25 @@ In vanilla MEGA the destination is `99`, which is the engine's
 
 ## Magic event arg constants
 
-Consumed by `ShrineyGuardBossEventHandler` on `event == 0x0001` (script triggers):
+Consumed by `ShrineyGuard_OnEvent` on `event == 0x0001` (script triggers):
 
 | `arg2` | Behaviour |
 |---|---|
-| `0x400B43A0` | Spawn directional projectile via `SlideShot_Init` (X offset ±0x38 based on facing) |
+| `0x400B43A0` | Spawn directional projectile via `SlideShot_ctor` (X offset ±0x38 based on facing) |
 | `0x18443181` | Write `GS+0x11A = 0x14` (intro / cinematic flag) |
-| `0x46384180` | Clear `GS.level_active` + spawn `CreateFadeOverlayEntity` → level-end fade |
+| `0x46384180` | Clear `GS.level_active` + spawn `ScreenFade_ctor` → level-end fade |
 
-Consumed by `ShrineyGuardAttackEventHandler` on `event == 1`:
+Consumed by `ShrineyGuard_OnRollEvent` on `event == 1`:
 
 | `arg2` | Behaviour |
 |---|---|
-| `0x01084280` | Slam keyframe fired from the slam animation. Installs `ShrineyGuardMoveCallback` on the movement slot `+0x1C/0x20`, sets `readyFlag = 1`, clears `stunActive = 0`. This is the moment the boss starts moving on each slam. |
+| `0x01084280` | Slam keyframe fired from the slam animation. Installs `ShrineyGuard_Move` on the movement slot `+0x1C/0x20`, sets `readyFlag = 1`, clears `stunActive = 0`. This is the moment the boss starts moving on each slam. |
 
 ---
 
 ## Slam physics (verified)
 
-In `ShrineyGuardMoveCallback`:
+In `ShrineyGuard_Move`:
 
 - read `worldX` hi/lo from `+0x68 / +0x6C` and facing byte from `+0x74`
 - increment `slamFrameCounter` (`+0x11C`)
@@ -237,7 +237,7 @@ In `ShrineyGuardMoveCallback`:
 - **else**:
     - `slamVelocity -= 0x1800` (`~0.094/frame`)
     - if `slamVelocity == 0`:
-      `EntitySetState(D_800A5C08, ShrineyGuardReadyAttackState)`
+      `Entity_SetState(D_800A5C08, ShrineyGuard_Stop)`
 - apply `±slamVelocity` to the `+0x68 / +0x6C` worldX pair according to
   facing (`0 = right`, `1 = left`)
 
@@ -251,7 +251,7 @@ per slam (~3 player widths).
 
 ---
 
-## Init constants (`InitShrineyGuardBoss`)
+## Init constants (`ShrineyGuard_ctor`)
 
 | Write | Value | Notes |
 |---|---|---|
@@ -261,7 +261,7 @@ per slam (~3 player widths).
 | `e[+0x110]` | `EntitySpawnData[+0xC]` | destination-level byte |
 | `e[+0x112]` | `0xB4` (180) | first idle timeout |
 | `e[+0x115]` | `1` | stunActive |
-| `EntitySetState` | `(D_800A5BE8, BossRandomAttackChoice)` | enter combat |
+| `Entity_SetState` | `(D_800A5BE8, ShrineyGuard_Choose)` | enter combat |
 
 ---
 
@@ -272,7 +272,7 @@ per slam (~3 player widths).
 - [src/clayball.c](../../../src/clayball.c) – the misnamed
   "TimedSwitch_Tick" family (actually entity type 093)
 - [src/entinit.c](../../../src/entinit.c) –
-  `EntityType101_Boss_ShrineyGuard_Init` dispatch
+  `GameState_MakeShrineyGuard` dispatch
 - [include/Game/asset_ids.h](../../../include/Game/asset_ids.h) –
   sprite-id and anim-hash constants
 

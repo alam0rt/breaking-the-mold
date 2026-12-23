@@ -7,7 +7,7 @@ tags: [reference, level, flags]
 # Level Flags Reference
 
 **Location**: TileHeader + 0x18 (16-bit word)  
-**Accessor**: `GetLevelFlags` @ 0x8007b47c  
+**Accessor**: `LevelData_Flags` @ 0x8007b47c  
 **Verified**: 2026-01-20 via Ghidra decompilation
 
 ## Quick Reference
@@ -27,7 +27,7 @@ tags: [reference, level, flags]
 | 10 | 0x0400 | LEVEL_FINN | FINN player mode (swamp boat) |
 | 11 | 0x0800 | AUTO_SCROLL | Level auto-scrolls |
 | 12 | 0x1000 | NO_CAMERA | Disables camera entity creation |
-| 13 | 0x2000 | LEVEL_RESULTS | Results/ending screen (formerly "LEVEL_BOSS" - CreateResultsScreenEntity body disproved boss-fight role) |
+| 13 | 0x2000 | LEVEL_RESULTS | Results/ending screen (formerly "LEVEL_BOSS" - ResultsScreen_ctor body disproved boss-fight role) |
 | 14 | 0x4000 | SHOW_HUD | Display HUD elements |
 | 15 | 0x8000 | DEBUG | Debug mode enabled |
 
@@ -37,15 +37,15 @@ The game uses 7 different player entity types based on level flags:
 
 | Priority | Flag | Player Type | Function | Size | Hitbox |
 |----------|------|-------------|----------|------|--------|
-| 1 | 0x400 | FINN | `CreateFinnPlayerEntity` | 0x114 | 0×-80 |
-| 2 | 0x200 | MENU | `InitMenuEntity` | 0x140 | 0×0 |
-| 3 | 0x2000 | RESULTS (formerly "BOSS") | `CreateResultsScreenEntity` | 0x158 | 0×0 |
-| 4 | 0x100 | RUNN | `CreateRunnPlayerEntity` | 0x110 | 40×-48 |
-| 5 | 0x010 | SOAR | `CreateSoarPlayerEntity` | 0x128 | 40×-96 |
-| 6 | 0x004 | GLIDE | `CreateGlidePlayerEntity` | 0x11C | 0×0 |
-| 7 | (none) | NORMAL | `CreatePlayerEntity` | 0x1B4 | 40×-48 |
+| 1 | 0x400 | FINN | `Finn_ctor` | 0x114 | 0×-80 |
+| 2 | 0x200 | MENU | `OptionsMenu_ctor` | 0x140 | 0×0 |
+| 3 | 0x2000 | RESULTS (formerly "BOSS") | `ResultsScreen_ctor` | 0x158 | 0×0 |
+| 4 | 0x100 | RUNN | `Runn_ctor` | 0x110 | 40×-48 |
+| 5 | 0x010 | SOAR | `Soar_ctor` | 0x128 | 40×-96 |
+| 6 | 0x004 | GLIDE | `Glide_ctor` | 0x11C | 0×0 |
+| 7 | (none) | NORMAL | `Player_ctor` | 0x1B4 | 40×-48 |
 
-Checked in cascade order by `SpawnPlayerAndEntities` @ 0x8007df38.
+Checked in cascade order by `GameState_MakePlayer` @ 0x8007df38.
 
 ## Camera Scroll Speed
 
@@ -61,13 +61,13 @@ Based on flags 0x0080 and 0x0008:
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `GetLevelFlags` | 0x8007b47c | Returns TileHeader+0x18 |
+| `LevelData_Flags` | 0x8007b47c | Returns TileHeader+0x18 |
 | `GameState_HasSplashes` | 0x80082748 | Returns (flags >> 15) - bit 15 |
-| `GetLevelShowHUDFlag` | 0x8008276c | Returns (flags >> 14) & 1 - bit 14 |
-| `GetLevelAutoScrollFlag` | 0x80082818 | Returns (flags >> 11) & 1 - bit 11 |
-| `IsNormalPlatformLevel` | 0x8008200c | True if no special player flags |
+| `GameState_HasDust` | 0x8008276c | Returns (flags >> 14) & 1 - bit 14 |
+| `GameState_FullSizeObjects` | 0x80082818 | Returns (flags >> 11) & 1 - bit 11 |
+| `GameState_IsPlatformLevel` | 0x8008200c | True if no special player flags |
 
-## IsNormalPlatformLevel
+## GameState_IsPlatformLevel
 
 Returns TRUE only when ALL these flags are **clear**:
 - 0x0400 (FINN)
@@ -81,7 +81,7 @@ Used by cheat system to restrict RGB effects to normal platformer levels.
 
 ## Cheat Restrictions
 
-Cheats 0x10, 0x11, 0x14, 0x15 call `IsNormalPlatformLevel` before applying effects:
+Cheats 0x10, 0x11, 0x14, 0x15 call `GameState_IsPlatformLevel` before applying effects:
 - **Cheat 0x10**: `Player_RandomTint` - random tint on player
 - **Cheat 0x11**: Sets `player_entity_alt[0x1AF] = 1`
 - **Cheat 0x14**: Sets `player_entity_alt[0x1B0] = 1`

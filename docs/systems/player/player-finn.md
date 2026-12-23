@@ -16,19 +16,19 @@ This flag takes priority over other player types in the dispatch order.
 
 ## Creation
 
-**Function**: `CreateFinnPlayerEntity` @ 0x80074100
+**Function**: `Finn_ctor` @ 0x80074100
 
 ```c
-Entity* CreateFinnPlayerEntity(void* buffer, void* inputController, 
+Entity* Finn_ctor(void* buffer, void* inputController, 
                                 short spawn_x, short spawn_y) {
     Entity* entity = buffer;
     
     // Initialize with sprite and z-order
-    InitEntityWithSprite(entity, &DAT_8009caec, 1000, spawn_x, spawn_y);
+    Entity_ctor_u32s_s16_s16_s16(entity, &DAT_8009caec, 1000, spawn_x, spawn_y);
     
     // Allocate secondary sprite (shadow/wake effect)
     Entity* shadow = AllocateFromHeap(g_BLBHeader, 0x100, 1, 0);
-    InitEntitySprite(shadow, 0x3da80d13, 0x3e9, spawn_x, spawn_y, 0);
+    Entity_ctor_u32_s16_s16_s16_u8(shadow, 0x3da80d13, 0x3e9, spawn_x, spawn_y, 0);
     shadow->vtable = 0x80011e14;
     
     // Store input controller and secondary sprite
@@ -51,7 +51,7 @@ Entity* CreateFinnPlayerEntity(void* buffer, void* inputController,
     entity[0x110] = FUN_8001c4a4(entity, 0xcc6c8070);
     
     // Initialize state machine
-    EntitySetState(entity, null_FFFF0000h_800a601c, PTR_LAB_800a6020);
+    Entity_SetState(entity, null_FFFF0000h_800a601c, PTR_LAB_800a6020);
     
     return entity;
 }
@@ -76,7 +76,7 @@ Standard entity base (0x100 bytes) plus FINN-specific fields:
 
 ## Tank Controls
 
-**Function**: `FinnHandleInput` @ 0x8006fbd0
+**Function**: `Glide_Steer` @ 0x8006fbd0
 
 Button masks (PSX controller):
 - `0x8000` - Up/D-Pad Up → Turn left (rotate counter-clockwise)
@@ -86,7 +86,7 @@ Button masks (PSX controller):
 ### Rotation System
 
 ```c
-void FinnHandleInput(Entity* entity) {
+void Glide_Steer(Entity* entity) {
     u16* input = entity->inputController;
     char rotVel = entity[0x10f];  // Current rotation velocity
     
@@ -134,7 +134,7 @@ void FinnHandleInput(Entity* entity) {
 - **Angle range**: 0-0x400 (wraps around, 0x400 = 360 degrees)
 - **No reverse**: Only forward movement available
 
-## Physics Constants (from FinnVehicleMovementUpdate @ 0x8006f250)
+## Physics Constants (from Glide_Move @ 0x8006f250)
 
 **Velocity System (16.16 fixed-point):**
 - **Max velocity**: ±0x20000 (2.0 pixels/frame in each axis)
@@ -144,7 +144,7 @@ void FinnHandleInput(Entity* entity) {
 **Tile Collision Attributes:**
 | Tile | Hex | Behavior |
 |------|-----|----------|
-| 0x52 | Death | Triggers `FinnDeathExplosion` state |
+| 0x52 | Death | Triggers `Glide_Die` state |
 | 0x65 | Diagonal NW/SE | Ejects based on X+Y position within tile |
 | 0xB5 | Diagonal slope | Reverses velocity, slides along edge |
 | 0xB6 | Horizontal floor | Snaps to tile top, reverses Y if negative |
@@ -164,17 +164,17 @@ When hitting solid tiles, velocity is halved and reversed: `vel = -(vel >> 1)`
 ## State Machine
 
 **State Table**: Located at 0x800a601c
-**Main Tick Callback**: 0x8006EFC8 (`FinnMainTickHandler`)
+**Main Tick Callback**: 0x8006EFC8 (`Glide_Tick`)
 
 The main player callback at 0x8006EFC8 is the active state handler that:
-1. Manages secondary entity (wake/shadow) at +0x104 (CORRECTED: was +0x114; verified in CreateFinnPlayerEntity @ 0x80074100 - InitEntitySprite return stored at +0x104)
+1. Manages secondary entity (wake/shadow) at +0x104 (CORRECTED: was +0x114; verified in Finn_ctor @ 0x80074100 - Entity_ctor_u32_s16_s16_s16_u8 return stored at +0x104)
 2. Random state timing claim at +0x112 SUSPECT: the verified sound-handle word at +0x110 covers 0x110-0x113 (re-verify which entity/offset the timer lives at)
 3. Calls movement/collision subsystems:
-   - `FinnCheckTriggerZones` @ 0x80070128 - Trigger zone collision detection
-   - `FinnHandleInput` @ 0x8006fbd0 - Tank control input handling
+   - `Glide_CheckZones` @ 0x80070128 - Trigger zone collision detection
+   - `Glide_Steer` @ 0x8006fbd0 - Tank control input handling
    - `FUN_8006f250` - Unknown (possibly physics/constraints)
    - `FUN_8006fd48` - Unknown (possibly animation)
-   - `EntityUpdateCallback` - Standard entity update
+   - `Entity_Update` - Standard entity update
 
 Format: 8-byte entries with END2 terminators
 ```
@@ -195,7 +195,7 @@ struct StateEntry {
 | 3 | 0x80074d18 | FinnStateSpecial | Special action/collision response |
 
 Note: The observed runtime callback 0x8006EFC8 is NOT in this table - it's the
-main entity tick handler that dispatches to these states via EntitySetState().
+main entity tick handler that dispatches to these states via Entity_SetState().
 
 ### Death/Explosion State @ 0x8006FE94
 
@@ -203,7 +203,7 @@ When the player hits a mine or dies, transition to `Callback_8006fe94` which:
 1. Spawns projectile entities in a loop (explosion particles)
 2. Changes sprite to 0x88c5011 (death animation)
 3. Sets new callbacks:
-   - Main: EntityUpdateCallback
+   - Main: Entity_Update
    - Secondary: EntityInitCallback_8006f224
    - Tertiary (+0x98): EntityInitCallback_80070064
 4. Calls FUN_8001d240(entity, 0) to trigger death sequence
@@ -220,23 +220,23 @@ Position update callback that:
 
 | Address | Name | Purpose |
 |---------|------|---------|  
-| 0x80074100 | CreateFinnPlayerEntity | Entity creation and initialization |
+| 0x80074100 | Finn_ctor | Entity creation and initialization |
 | 0x800742c8 | (inline tick) | Main tick callback (inline code, not a function) |
 | 0x80074a40 | (inline secondary) | Secondary position update callback |
-| 0x8006EFC8 | FinnMainTickHandler | Main active state handler (GLIDE reuses this) |
-| 0x8006fbd0 | FinnHandleInput | Tank control input and rotation |
-| 0x8006f250 | FinnVehicleMovementUpdate | Physics/velocity/tile collision subsystem |
-| 0x8006fd48 | FinnUpdateRotationSprite | Sprite rotation angle update |
-| 0x8006FE94 | FinnDeathExplosion | Death/explosion state |
-| 0x80070128 | FinnCheckTriggerZones | Trigger zone collision detection |
-| 0x80074b54 | FinnStateIdle | Idle state handler |
+| 0x8006EFC8 | Glide_Tick | Main active state handler (GLIDE reuses this) |
+| 0x8006fbd0 | Glide_Steer | Tank control input and rotation |
+| 0x8006f250 | Glide_Move | Physics/velocity/tile collision subsystem |
+| 0x8006fd48 | Glide_TurnSprite | Sprite rotation angle update |
+| 0x8006FE94 | Glide_Die | Death/explosion state |
+| 0x80070128 | Glide_CheckZones | Trigger zone collision detection |
+| 0x80074b54 | Finn_Steer | Idle state handler |
 | 0x8001fea8 | Entity_TileAt | X/Y movement dispatch |
-| 0x800241f4 | GetTileAttributeAtPosition | Collision lookup |
-| 0x8001eaac | EntitySetState | State machine dispatch | |
+| 0x800241f4 | World_TileAt | Collision lookup |
+| 0x8001eaac | Entity_SetState | State machine dispatch | |
 
 ## Collision & Pickups
 
-### Trigger Zones (`FinnCheckTriggerZones` @ 0x80070128)
+### Trigger Zones (`Glide_CheckZones` @ 0x80070128)
 
 The player checks for trigger zone collisions which handle:
 - **0x00**: State transition (sets callback at 0x80070094)
@@ -262,7 +262,7 @@ Pickups mentioned in trace:
 
 ## Collision
 
-Uses `GetTileAttributeAtPosition` @ 0x800241f4 for tile-based collision.
+Uses `World_TileAt` @ 0x800241f4 for tile-based collision.
 The function queries the tile attribute map (Asset 500) to determine
 solid tiles, water, hazards, etc.
 
@@ -277,7 +277,7 @@ FINN levels use Asset 504 for vehicle path data:
 
 To check if a level is a FINN level:
 ```c
-u16 flags = GetLevelFlags(ctx);  // @ 0x8007b47c
+u16 flags = LevelData_Flags(ctx);  // @ 0x8007b47c
 if (flags & 0x0400) {
     // This is a FINN swimming level
 }
@@ -286,7 +286,7 @@ if (flags & 0x0400) {
 ## Ghidra Notes
 
 The tick callbacks at 0x800742c8 and 0x80074a40 are not defined as
-functions in Ghidra - they are inline code after CreateFinnPlayerEntity.
+functions in Ghidra - they are inline code after Finn_ctor.
 Labels can be found at LAB_800742c8 and LAB_80074a40.
 
 The main active state handler EntityInitCallback_8006efc8 (0x8006EFC8) is

@@ -1,6 +1,6 @@
 """Handler for asset type 101 - VRAM Slot Configuration.
 
-VERIFIED 2026-01-20 via Ghidra (GetAsset101Entry @ 0x8007b3fc, InitVRAMSlotTable @ 0x80013b1c)
+VERIFIED 2026-01-20 via Ghidra (LevelData_TexturePages @ 0x8007b3fc, Screen_SetTexturePages @ 0x80013b1c)
 
 Asset 101 is always 12 bytes and controls texture page slot allocation.
 Only present in ~14 levels that need custom VRAM layouts.
@@ -10,7 +10,7 @@ Structure:
   - bank_b_count (u32): Texture slots in lower VRAM (y=0x1F0), values 0-1  
   - reserved (u32): Always 0
 
-InitVRAMSlotTable creates (bank_a_count + bank_b_count) * 3 texture page slots.
+Screen_SetTexturePages creates (bank_a_count + bank_b_count) * 3 texture page slots.
 When Asset 101 is absent, the engine defaults to bank_a=0, bank_b=2.
 
 Observed values:

@@ -41,7 +41,7 @@ TextBox::TextBox(SpawnDef *s) : Entity(SPR_OBJECT_TEXT_BOX_MESSAGES, 0x3DE, s->x
     allocSize = 900;
     spawn = s;
     SetTick((TickFn)&TextBox::Tick);
-    SetEvent((EventFn)&TextBox::OnEvent);
+    SetEvent((EventFn)&TextBox::Ignore);
     phase = g_pGameState->frame & 3;
     if ((u32)spawn->group < 15) SetFrame(spawn->group);
     SetAnimating(0);
@@ -661,7 +661,7 @@ void TeleporterIn::Swallow() {
     p->Send(EV_DISAPPEAR, 0, this);
     baseScaleX = size;
     baseScaleY = size;
-    SetTick((TickFn)&TeleporterIn::PlainTick);
+    SetTick((TickFn)&TeleporterIn::Update);
     SetEvent((EventFn)&TeleporterIn::OnEndEvent);
     SetSprite(SPR_OBJECT_LEVEL_EXIT_BALL_SPLOOSH, 1);
     if (sign) {
@@ -741,7 +741,7 @@ void TeleporterOut::Burst() {
     if (glow) glow->ctx->visible = 0;
     baseScaleX = size;
     baseScaleY = size;
-    SetTick((TickFn)&TeleporterOut::PlainTick);
+    SetTick((TickFn)&TeleporterOut::Update);
     SetEvent((EventFn)&TeleporterOut::OnBurstEvent);
     SetSprite(SPR_OBJECT_LEVEL_EXIT_BALL_BURST, 1);
     SetLoops(0);

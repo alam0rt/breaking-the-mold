@@ -3,7 +3,7 @@
 Entity Callback Decompiler - Batch decompile entity init callbacks via Ghidra MCP.
 
 Extracts key information from each entity type callback:
-- Sprite ID (from SetEntitySpriteId calls)
+- Sprite ID (from Entity_SetSprite calls)
 - Entity struct size (from AllocateFromHeap)
 - Init helper function used
 - Tick callback assigned
@@ -112,15 +112,15 @@ def get_function_info(address: str) -> dict:
 def extract_sprite_id(decompiled: str) -> Optional[str]:
     """Extract sprite ID from decompiled code."""
     # Look for common patterns:
-    # SetEntitySpriteId(entity, 0x12345678, ...)
-    # InitEntityWithSprite(entity, def, 0x12345678, ...)
+    # Entity_SetSprite(entity, 0x12345678, ...)
+    # Entity_ctor_u32s_s16_s16_s16(entity, def, 0x12345678, ...)
     # or direct assignment with hex constant
     
     patterns = [
-        r'SetEntitySpriteId\s*\([^,]+,\s*(0x[0-9a-fA-F]+)',
-        r'InitEntityWithSprite\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
-        r'InitGenericSpriteEntity\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
-        r'Walker_Init\s*\([^,]+,[^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
+        r'Entity_SetSprite\s*\([^,]+,\s*(0x[0-9a-fA-F]+)',
+        r'Entity_ctor_u32s_s16_s16_s16\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
+        r'Platform_ctor_SpawnDef_u32_u8_u8\s*\([^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
+        r'Walker_ctor\s*\([^,]+,[^,]+,[^,]+,\s*(0x[0-9a-fA-F]+)',
         # Sprite table reference (e.g., g_SpriteList_*)
         r'(g_SpriteList_\w+)',
         r'(g_PlayerSpriteTable)',
@@ -162,15 +162,15 @@ def extract_init_helper(decompiled: str) -> Optional[str]:
     """Extract the init helper function called."""
     # Common init helpers
     helpers = [
-        "Walker_Init",
-        "InitGenericSpriteEntity",
+        "Walker_ctor",
+        "Platform_ctor_SpawnDef_u32_u8_u8",
         "InitPathFollowingEntity",
-        "InitEntityWithSprite",
-        "InitEntityWithTable",
-        "InitEntityWithCallbackVtable",
+        "Entity_ctor_u32s_s16_s16_s16",
+        "World_ctor",
+        "RopeBack_ctor",
         "EatMonkey_EatTick",
-        "EatMonkeyState_Idle",
-        "EatMonkeyState_IdleEat",
+        "EatMonkey_Idle",
+        "EatMonkey_Eat",
     ]
     
     for helper in helpers:

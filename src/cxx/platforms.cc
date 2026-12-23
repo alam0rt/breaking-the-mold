@@ -66,7 +66,7 @@ s32 SmallBird::OnRunEvent(u16 ev, s32 arg, Entity *from) {
     return result;
 }
 void SmallBird::Follow() {
-    MovePath();
+    MoveByFrame();
     u8 tile = TileAt(x, y - 7);
     if (tile && tile < 0x3C) y = GroundY(tile, x, y - 7);
     else {

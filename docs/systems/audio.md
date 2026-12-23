@@ -138,17 +138,17 @@ This holds for all 91 secondary segments with audio data.
 
 ### 2.1 Loading Flow
 
-From `InitializeAndLoadLevel` @ 0x8007D1D0:
+From `GameState_LoadLevel` @ 0x8007D1D0:
 
 ```c
 // After loading the secondary segment
-audioSamples   = GetAsset601Ptr(ctx);   // Secondary Asset 601
-volumePanTable = GetAsset602Ptr(ctx);   // Secondary Asset 602
-audioSize      = GetAsset601Size(ctx);
+audioSamples   = LevelData_Sounds(ctx);   // Secondary Asset 601
+volumePanTable = LevelData_SoundPalette(ctx);   // Secondary Asset 602
+audioSize      = LevelData_SoundsSize(ctx);
 UploadAudioToSPU(audioSamples, volumePanTable, audioSize);
 ```
 
-`GetAsset601Ptr` checks `ctx[1]` to select between the primary and secondary
+`LevelData_Sounds` checks `ctx[1]` to select between the primary and secondary
 audio source:
 
 | Condition | Source | ctx offsets |
@@ -239,10 +239,10 @@ entry's `sz` from `SPU_UPLOAD_USED_BYTES`. `ShutdownSPUAndResetSoundState @
 | 0x8007C764 | `PlayGameSoundById` | matched | Play by numeric ID (0xC9-0xE4) |
 | 0x8007C7B8 | `StopSPUVoice` | matched | Stop one specific voice |
 | 0x8007C7EC | `StopAllSPUVoices` | matched | Stop all 24 voices |
-| 0x8007C818 | `CalculateStereoVolume` | INCLUDE_ASM | Convert (volume, pan) to L/R volumes |
+| 0x8007C818 | `Volume_Set` | INCLUDE_ASM | Convert (volume, pan) to L/R volumes |
 | 0x8007CA28 | `SetVoicePanning` | matched | Recompute a live voice's L/R volume from pan |
-| 0x8001C4A4 | `PlayEntityPositionSound` | matched/named | Play a sound relative to an entity |
-| 0x8001C5B4 | `UpdateEntitySoundPanning` | matched/named | Update a voice's pan as its entity moves |
+| 0x8001C4A4 | `Placed_Play` | matched/named | Play a sound relative to an entity |
+| 0x8001C5B4 | `Placed_PanVoice` | matched/named | Update a voice's pan as its entity moves |
 
 > The former overview labeled `0x8007C764` as taking IDs `0xC9-0xE4`. Source
 > confirms the guard `(soundId - 0xC9) >= 0x1C` (28 entries, 0xC9..0xE4) and the
@@ -265,13 +265,13 @@ entry's `sz` from `SPU_UPLOAD_USED_BYTES`. `ShutdownSPUAndResetSoundState @
 ### 3.3 Stereo Panning
 
 `SetVoicePanning(voice, pan)` looks up the voice's sound-definition volume and
-calls `CalculateStereoVolume`, then `SpuSetVoiceVolume`. `CalculateStereoVolume`
+calls `Volume_Set`, then `SpuSetVoiceVolume`. `Volume_Set`
 applies a pan law that maps a pan range to a left/right volume split; in
 `src/sound.c` the live pan range fed to it is `0..0x1E0` (0x1E0 = 480), and the
 final stage divides by 4 (reverb scale).
 
 The playback-function reference documents `PlaySoundEffect`'s pan as a screen-relative
-**-160..+160** range (left to center to right); `PlayEntityPositionSound`
+**-160..+160** range (left to center to right); `Placed_Play`
 derives that pan from the entity's screen position relative to the camera:
 
 ```c
@@ -376,17 +376,17 @@ layout is contradicted by `include/Game/game_state.h`, where 0x12C is
 
 | Address | Function | Status | Purpose |
 |---------|----------|--------|---------|
-| 0x8007787C | `ApplyAudioSettings` | matched | Apply all three settings from a menu entity |
+| 0x8007787C | `OptionsMenu_ApplyAudio` | matched | Apply all three settings from a menu entity |
 | 0x8007CC28 | `SetStereoMode` | matched | Set `STEREO_MODE_SETTING` (1/2) |
 | 0x8007CC4C | `SetReverbLevel` | matched | Set `REVERB_LEVEL_SETTING` (0-4) |
 | 0x8007CC68 | `SetAudioVolume` | matched | Set `AUDIO_VOLUME_SETTING` + push CD volume |
 | 0x8007C36C | `SetGameMode` | matched | Set `GAME_MODE_SETTING` (0-6) |
 
-`ApplyAudioSettings(OptionsMenuEntity *e)` (`src/passwd.c`) reads the menu
+`OptionsMenu_ApplyAudio(OptionsMenuEntity *e)` (`src/passwd.c`) reads the menu
 entity's settings and applies them:
 
 ```c
-void ApplyAudioSettings(OptionsMenuEntity *e) {
+void OptionsMenu_ApplyAudio(OptionsMenuEntity *e) {
     SetReverbLevel(e->reverbLevel);
     SetAudioVolume(e->audioVolume);
     SetStereoMode((u8)(e->stereoMode + 1));   // menu stores 0/1, global wants 1/2
@@ -471,36 +471,36 @@ Representative functions (verified in `symbol_addrs.txt`):
 
 | Address | Function | Purpose |
 |---------|----------|---------|
-| 0x8003C8D4 | `DestroySoundEmitterEntity` | Destroy sound emitter |
+| 0x8003C8D4 | `PathEnemy_dtor` | Destroy sound emitter |
 | 0x8003C950 | `PathEnemy_Tick` | Sound emitter tick |
-| 0x80048D60 | `EntityStopSound` | Stop an entity's sound |
-| 0x8004A768 | `GlennYntisState_Idle` | Hazard activation + sound |
-| 0x8004DD30 | `KloggUpdateWithSound` | Klogg boss sound update |
+| 0x80048D60 | `MonkeyMage_StopVoice` | Stop an entity's sound |
+| 0x8004A768 | `GlennYntis_Idle` | Hazard activation + sound |
+| 0x8004DD30 | `Klogg_Tick` | Klogg boss sound update |
 | 0x8005A3F8 | `Player_NearGround` | Sound-trigger proximity test |
 
 Additional named members of this family include `PathEnemy_StunnedTick`,
 `PathEnemy_Recover`, `PathEnemy_Fly`,
-`InitHeadShooterMonkey`, `DestroySoundEntityWithVoice`,
-`SoundEmitterIdleTickCallback`, `DestroyEntityWithSoundAndChild`,
-`CollectibleTickWithSoundPanning`, `SoundEmitterDestroyCallback`,
-`SoundEmitterWithPanningTick`, `SoundEntityDestroyCallback`,
-`HazardStopSound`, `GlennYntisState_Hit1`, `HazardStopSoundAlt`,
-`DestroySoundEntity`, `FallingSoundEntityTick`, `JoeHeadJoeBallStopSound`,
+`HeadShooter_ctor`, `PathHazard_dtor`,
+`PathHazard_Tick`, `HoverRobot_dtor`,
+`HoverRobot_Tick`, `SoundSpot_dtor`,
+`SoundSpot_Tick`, `FlyingBird_dtor`,
+`GlennYntis_StopIdleSound`, `GlennYntis_ShotHigh`, `GlennYntis_StopHitSound`,
+`RoundBall_dtor`, `RoundBall_RollTick`, `RoundBall_StopSound`,
 `ClockPlatform_Grow`, `TimedSwitch_Tick`,
-`FinnEntityDestroyWithSoundCleanup`, `EntityTick_ScaledSpriteWithSound`, and
-`FinnDestroyWithSoundCleanup`.
+`Glide_dtor`, `Runn_Tick`, and
+`Finn_dtor`.
 
 ### Sound-Emitter Cleanup Pattern
 
 Sound emitters stop their voice before normal entity cleanup. Conceptually:
 
 ```c
-void SoundEmitterDestroyCallback(Entity *entity, uint flags) {
+void SoundSpot_dtor(Entity *entity, uint flags) {
     uint voice = entity->spuVoice;     // voice index, or 0xFF if none
     if (voice != 0xFF) {
         StopSPUVoice(voice);
     }
-    DestroyEntityAndFreeMemory(entity, flags);
+    Entity_dtor(entity, flags);
 }
 ```
 

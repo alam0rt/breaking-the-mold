@@ -45,8 +45,8 @@ while (true) {
     u32 padData = PadRead(1);  // Read both controllers
     
     // Split into P1 and P2
-    UpdateInputState(g_pPlayer1Input, padData & 0xFFFF);      // P1 = low 16 bits
-    UpdateInputState(g_pPlayer2Input, padData >> 16);         // P2 = high 16 bits
+    Pad_Update(g_pPlayer1Input, padData & 0xFFFF);      // P1 = low 16 bits
+    Pad_Update(g_pPlayer2Input, padData >> 16);         // P2 = high 16 bits
     
     // ... rest of game loop
 }
@@ -121,7 +121,7 @@ From game-loop.md (lines 198-217):
 - Circle (0x0020): Context action (interact)
 - Triangle (0x0010): Look up (alternate)
 
-**Shoulder Buttons** (Weapons - verified in PlayerTickCallback):
+**Shoulder Buttons** (Weapons - verified in Player_Tick):
 - L1 (0x0004): Phoenix Hands
 - L2 (0x0001): Phart Heads  
 - R1 (0x0008): Universe Enema
@@ -136,14 +136,14 @@ From game-loop.md (lines 198-217):
 
 ---
 
-## UpdateInputState Function
+## Pad_Update Function
 
 **Address**: 0x800259d4 (VERIFIED in Ghidra - 0x80025ab4 was incorrect)
 
 **Purpose**: Process raw pad data into held/pressed states
 
 ```c
-void UpdateInputState(InputState* input, u16 pad_data) {
+void Pad_Update(InputState* input, u16 pad_data) {
     // Demo playback mode
     if (input->playback_active != 0) {
         if (input->playback_index < playback_buffer_count && pad_data == 0) {
@@ -194,8 +194,8 @@ void UpdateInputState(InputState* input, u16 pad_data) {
 
 **From game-loop.md** (lines 220-223):
 ```c
-UpdateInputState(g_pPlayer1Input, padData & 0xFFFF);   // P1
-UpdateInputState(g_pPlayer2Input, padData >> 16);      // P2
+Pad_Update(g_pPlayer1Input, padData & 0xFFFF);   // P1
+Pad_Update(g_pPlayer2Input, padData >> 16);      // P2
 ```
 
 **Conclusion**: ✅ **2-Player input reading is implemented**
@@ -239,7 +239,7 @@ UpdateInputState(g_pPlayer2Input, padData >> 16);      // P2
 
 ### Button Press Detection
 
-**Edge Detection** (from UpdateInputState):
+**Edge Detection** (from Pad_Update):
 ```c
 buttons_pressed = current & ~previous;
 ```
@@ -261,7 +261,7 @@ buttons_pressed = current & ~previous;
 
 ### Recording Format
 
-**Buffer Structure** (from UpdateInputState analysis):
+**Buffer Structure** (from Pad_Update analysis):
 ```c
 struct InputRecordEntry {
     u16 buttons;      // Button state
@@ -305,8 +305,8 @@ u16 pressed = input->buttons_pressed;
 graph TD
     PadRead[PadRead returns 32-bit]
     Split[Split P1/P2]
-    UpdateP1[UpdateInputState P1]
-    UpdateP2[UpdateInputState P2]
+    UpdateP1[Pad_Update P1]
+    UpdateP2[Pad_Update P2]
     PlayerEntity[Player Entity+0x40]
     PlayerCallback[Player Tick Callback]
     Movement[Movement Code]

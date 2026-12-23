@@ -1,6 +1,6 @@
 -- -----------------------------------------------------------------------------
 -- PlayerState
--- Player state structure initialized by initPlayerState @ 0x8001F3B4
+-- Player state structure initialized by PlayerState_Reset @ 0x8001F3B4
 -- Size: 30 bytes (0x1E)
 -- Exported from Ghidra via: python3 scripts/decompile.py --export-lua PlayerState
 -- -----------------------------------------------------------------------------

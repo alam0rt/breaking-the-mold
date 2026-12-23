@@ -10,11 +10,11 @@
  * Stores pointers to loaded BLB assets for the current level/stage.
  * 
  * Size: 128 bytes (0x80)
- * Initialized by: InitLevelDataContext @ 0x8007a1bc
- * Cleared by: ClearLevelDataContext @ 0x8007a234
- * Populated by: LoadAssetContainer @ 0x8007b074
+ * Initialized by: LevelData_Init @ 0x8007a1bc
+ * Cleared by: LevelData_ClearStage @ 0x8007a234
+ * Populated by: LevelData_LoadStage @ 0x8007b074
  * 
- * Asset types map to context indices as follows (from LoadAssetContainer):
+ * Asset types map to context indices as follows (from LevelData_LoadStage):
  *   100 (0x64)  → ctx[1]  = TileHeader
  *   101 (0x65)  → ctx[2]  = VRAMSlotConfig  
  *   200 (0xC8)  → ctx[3]  = TilemapContainer
@@ -37,7 +37,7 @@
  * ============================================================================= */
 
 typedef struct {
-    /* Asset Pointers (indices 0-22, cleared by ClearLevelDataContext) */
+    /* Asset Pointers (indices 0-22, cleared by LevelData_ClearStage) */
     /* 0x00 */ u32  current_sub_block;      /* Current sub-block index (0=none, 1=primary, 2=secondary) */
     /* 0x04 */ u32  tile_header;            /* Asset 100: TileHeader (36 bytes) */
     /* 0x08 */ u32  vram_slot_config;       /* Asset 101: VRAMSlotConfig (12 bytes) */
@@ -62,7 +62,7 @@ typedef struct {
     /* 0x54 */ u32  spu_samples;            /* Asset 700: SPUSamples (additional audio) */
     /* 0x58 */ u32  spu_samples_size;       /* Asset 700: Size in bytes */
 
-    /* BLB Navigation (indices 23-25, set by InitLevelDataContext) */
+    /* BLB Navigation (indices 23-25, set by LevelData_Init) */
     /* 0x5C */ u32  blb_header;             /* Pointer to loaded BLB header */
     /* 0x60 */ u8   current_sequence_index; /* Current playback sequence index (0xFF = none) */
     /* 0x61 */ u8   pad61;

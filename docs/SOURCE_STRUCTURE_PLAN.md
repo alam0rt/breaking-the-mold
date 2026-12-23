@@ -12,7 +12,7 @@ tags: [source, structure, plan]
 ## Current State
 
 Currently, source files are organized flatly in `src/`:
-- Individual function files (e.g., `LevelData_MovieCount.c`, `GetLevelCount.c`)
+- Individual function files (e.g., `LevelData_MovieCount.c`, `LevelData_LevelCount.c`)
 - Module files with INCLUDE_ASM (e.g., `StateAccessors.c`, `BLBHeaderAccessors.c`)
 - Some logical grouping exists but is inconsistent
 
@@ -30,12 +30,12 @@ src/
 │   └── initialization.c          # System initialization
 │
 ├── blb/                          # BLB file handling @ 0x8007A9B0 - 0x8007B073
-│   ├── blb_header.c              # Header parsing (GameState_LoadHeader @ 0x800208B0)
-│   ├── blb_accessors.c           # Generic accessors (LevelData_MovieCount, GetLevelCount)
+│   ├── blb_header.c              # Header parsing (World_LoadHeader @ 0x800208B0)
+│   ├── blb_accessors.c           # Generic accessors (LevelData_MovieCount, LevelData_LevelCount)
 │   ├── level_accessors.c         # Level-specific (StateAccessors.c @ 0x8007A9B0-0x8007ABCB)
 │   ├── movie_accessors.c         # Movie-specific (BLBHeaderAccessors.c @ 0x8007AE14-0x8007B073)
 │   ├── credits_accessors.c       # Credits-specific (CreditsAccessors.c @ 0x8007ABCC-0x8007AE13)
-│   └── asset_loading.c           # LoadAssetContainer @ 0x8007B074, container parsing
+│   └── asset_loading.c           # LevelData_LoadStage @ 0x8007B074, container parsing
 │
 ├── cd/                           # CD-ROM interface @ 0x80038BA0 - 0x80039128
 │   ├── cd_blb.c                  # CdBLB functions (read/wait/seek)
@@ -43,16 +43,16 @@ src/
 │   └── cd_wrapper.c              # PSY-Q SDK wrappers (CdIntToPos, CdControlF, etc.)
 │
 ├── level/                        # Level loading & management @ 0x8007A294 - 0x8007D1D0
-│   ├── level_loading.c           # InitializeAndLoadLevel @ 0x8007D1D0, main orchestrator
+│   ├── level_loading.c           # GameState_LoadLevel @ 0x8007D1D0, main orchestrator
 │   ├── level_parser.c            # func_8007A62C @ 0x8007A62C, data structure init
-│   ├── playback_sequence.c       # AdvancePlaybackSequence @ 0x8007A294, SeekToLevel
+│   ├── playback_sequence.c       # LevelData_Advance @ 0x8007A294, SeekToLevel
 │   └── level_data_context.c      # LevelDataContext management
 │
 ├── entities/                     # Entity system @ 0x80020E1C - 0x800250C8
 │   ├── entity_core.c             # Lists, Add/Remove functions
 │   ├── entity_tick.c             # World_PlaceEntities @ 0x80020E1C, callbacks
-│   ├── entity_render.c           # RenderEntities @ 0x80020E80
-│   ├── entity_collision.c        # DispatchEventToCollidingEntity @ 0x800226F8, BBox overlap
+│   ├── entity_render.c           # World_Render @ 0x80020E80
+│   ├── entity_collision.c        # World_SendInBox @ 0x800226F8, BBox overlap
 │   ├── entity_spawn.c            # LoadEntities @ 0x80024DC4, SpawnPlayer, RemapTypes @ 0x8008150C
 │   └── entity_types/             # Individual entity implementations
 │       ├── clayball.c            # ClayballTickCallback @ 0x80056518
@@ -62,8 +62,8 @@ src/
 │       └── ...                   # Other enemy/object types
 │
 ├── player/                       # Player character system
-│   ├── player_state.c            # initPlayerState @ 0x800260D0, state machine
-│   ├── player_input.c            # UpdateInputState @ 0x800259D4, input handling
+│   ├── player_state.c            # PlayerState_Reset @ 0x800260D0, state machine
+│   ├── player_input.c            # Pad_Update @ 0x800259D4, input handling
 │   ├── player_normal.c           # Normal platforming callbacks @ 0x8006864C
 │   ├── player_finn.c             # FINN vehicle mode
 │   ├── player_bounce.c           # Bounce mechanics
@@ -151,20 +151,20 @@ Update documentation to reference new structure:
 
 1. **Binary Matching Requirement**: Any reorganization of source files MUST maintain exact binary matching (SHA1: 5a14b65cb44813bfed1ee53c6a3f4456bc230f97). Changing file paths changes linker order, which breaks matching.
 
-2. **Splat Subdirectory Support**: Splat DOES support subdirectories in segment names (e.g., `blb/GameState_LoadHeader`). However:
-   - INCLUDE_ASM paths must match exactly: `INCLUDE_ASM("asm/pal/nonmatchings/blb/GameState_LoadHeader", GameState_LoadHeader)`
+2. **Splat Subdirectory Support**: Splat DOES support subdirectories in segment names (e.g., `blb/World_LoadHeader`). However:
+   - INCLUDE_ASM paths must match exactly: `INCLUDE_ASM("asm/pal/nonmatchings/blb/World_LoadHeader", World_LoadHeader)`
    - Object file paths in linker script will reflect the subdirectory structure
    - ALL files using INCLUDE_ASM must be updated when moving files
 
 3. **Splat Configuration Requirements**:
    - Segment offsets MUST be integers, not hex strings
-   - ❌ Wrong: `["0x161D4", "c", "UpdateInputState"]`
-   - ✅ Right: `[90580, "c", "UpdateInputState"]` or `[0x161D4, c, UpdateInputState]` (YAML hex literals)
+   - ❌ Wrong: `["0x161D4", "c", "Pad_Update"]`
+   - ✅ Right: `[90580, "c", "Pad_Update"]` or `[0x161D4, c, Pad_Update]` (YAML hex literals)
    - Python will auto-convert YAML hex literals (0x...) to integers
 
 4. **Function Size Detection Issues**:
    - Ghidra's function size may be incorrect if control flow extends beyond function boundary
-   - Example: UpdateInputState had branches to .L80025B70 which was outside its detected range
+   - Example: Pad_Update had branches to .L80025B70 which was outside its detected range
    - This creates unresolved symbols during linking
    - Always verify function boundaries before splitting
 

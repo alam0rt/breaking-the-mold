@@ -207,7 +207,7 @@ s16 Placed::ParallaxY(s16 v) {
     return (v * s >> 16) + g_pWorld->camY;
 }
 
-void Placed::MakeContext(s16 w, s16 h, s16 z, u8 f) { ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f); }
+void Placed::MakeContext(s16 z, s16 w, s16 h, u8 bits) { ctx = new SpriteContext(z, (u16)(w + 3) & 0xFFFC, h, bits); }
 
 void Placed::GetScreenBox(Rect *r) {
     UpdateScreenBox();
@@ -480,8 +480,8 @@ void Entity::MoveByFrame() {
     *(s16 *)&stepDX = 0;
     *(s16 *)&stepDY = 0;
 }
-void Entity::MakeContextAndPixels(s16 w, s16 h, s16 z, u8 f) {
-    ctx = new SpriteContext(w, (u16)(h + 3) & 0xFFFC, z, f);
+void Entity::MakeContextAndPixels(s16 z, s16 w, s16 h, u8 bits) {
+    ctx = new SpriteContext(z, (u16)(w + 3) & 0xFFFC, h, bits);
     pixelBytes = ctx->width * ctx->height;
     pixels = AllocateFromHeap(g_pBlbHeapBase, 1, pixelBytes, 0);
 }

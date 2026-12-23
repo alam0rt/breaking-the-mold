@@ -23,7 +23,7 @@ tags: [physics, quick, reference]
 #define SPEED_MODIFIER      0x8000     // +0.5 px/frame boost
 
 // Vertical movement (16.16 fixed-point)
-// Verified from EntityFallingGravityWithCollision @ 0x8003dad8
+// Verified from HoleMonkey_Fall @ 0x8003dad8
 #define JUMP_VELOCITY       0xFFFDC000 // -2.25 px/frame (upward, negative = up)
 #define JUMP_APEX_VELOCITY  0xFFD8     // -0.625 px/frame (peak)
 #define GRAVITY             0x8000     // 0.5 px/frame² (added each frame)
@@ -121,7 +121,7 @@ void SpawnProjectile(Entity* player, uint angle, int speed) {
     
     // Allocate and initialize
     Entity* proj = AllocateFromHeap(heap, 0x114, 1, 0);
-    InitShrapnel(proj, player->source_id,
+    Shrapnel_ctor(proj, player->source_id,
                         player->x + vel_x,
                         player->y - vel_y,
                         vel_x << 10,
@@ -144,7 +144,7 @@ void SpawnProjectile(Entity* player, uint angle, int speed) {
 #define TILE_CHECKPOINT     0x53  // Save point
 #define TILE_SPAWN_ZONE     0x65  // Entity spawn area
 
-// Trigger types (from CheckTriggerZoneCollision)
+// Trigger types (from World_FindZone)
 #define TRIGGER_CHECKPOINT  0x00       // Checkpoint marker
 #define TRIGGER_EXIT_START  0x02       // Level exit (6 types: 0x02-0x07)
 #define TRIGGER_COLLECT_START 0x32     // Collectible zones (10 types: 0x32-0x3B)

@@ -16,7 +16,7 @@
  "2": {
   "type": 2,
   "init_addr": "0x80080328",
-  "init_fn": "EntityType002_GreenBullets_Init",
+  "init_fn": "GameState_MakeGreenBullet",
   "alias": "",
   "category": "Collectible"
  },
@@ -37,28 +37,28 @@
  "5": {
   "type": 5,
   "init_addr": "0x8007f7b0",
-  "init_fn": "EntityType005_MovingPlatformA_Init",
+  "init_fn": "GameState_MakePlatformB",
   "alias": "",
   "category": "Platform"
  },
  "6": {
   "type": 6,
   "init_addr": "0x8007f830",
-  "init_fn": "EntityType006_MovingPlatformB_Init",
+  "init_fn": "GameState_MakePlatformC",
   "alias": "",
   "category": "Platform"
  },
  "7": {
   "type": 7,
   "init_addr": "0x80080408",
-  "init_fn": "EntityType007_Clayball_Init",
+  "init_fn": "GameState_MakeClayPickup",
   "alias": "",
   "category": "Collectible"
  },
  "8": {
   "type": 8,
   "init_addr": "0x80081504",
-  "init_fn": "EntityType008_KloggCatchableBall_Init",
+  "init_fn": "GameState_MakeCatchableBall",
   "alias": "",
   "category": "Boss Projectile"
  },
@@ -72,21 +72,21 @@
  "10": {
   "type": 10,
   "init_addr": "0x8007f244",
-  "init_fn": "EntityType010_EggBeater_Init",
+  "init_fn": "GameState_MakeFlyingMonkey",
   "alias": "",
   "category": "Enemy"
  },
  "11": {
   "type": 11,
   "init_addr": "0x80080478",
-  "init_fn": "EntityType011_ExtraLife_Init",
+  "init_fn": "GameState_MakeExtraLife",
   "alias": "",
   "category": "Collectible"
  },
  "12": {
   "type": 12,
   "init_addr": "0x8007f8b0",
-  "init_fn": "EntityType012_MovingPlatformC_Init",
+  "init_fn": "GameState_MakePushingPlatformA",
   "alias": "",
   "category": "Platform"
  },
@@ -135,21 +135,21 @@
  "19": {
   "type": 19,
   "init_addr": "0x8007fa30",
-  "init_fn": "EntityType019_ClockPlatformA_Init",
+  "init_fn": "GameState_MakeClockPlatformA",
   "alias": "",
   "category": "Platform"
  },
  "20": {
   "type": 20,
   "init_addr": "0x8007faac",
-  "init_fn": "EntityType020_ClockPlatformB_Init",
+  "init_fn": "GameState_MakeClockPlatformB",
   "alias": "",
   "category": "Platform"
  },
  "21": {
   "type": 21,
   "init_addr": "0x8007fb28",
-  "init_fn": "EntityType021_ClockPlatformC_Init",
+  "init_fn": "GameState_MakeClockPlatformC",
   "alias": "",
   "category": "Platform"
  },
@@ -163,7 +163,7 @@
  "23": {
   "type": 23,
   "init_addr": "0x80080558",
-  "init_fn": "EntityType023_PhoenixHand_Init",
+  "init_fn": "GameState_MakePhoenixHand",
   "alias": "",
   "category": "Collectible"
  },

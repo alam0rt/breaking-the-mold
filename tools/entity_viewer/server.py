@@ -77,10 +77,10 @@ def _hx(n: int) -> str:
 
 
 # internal entity_type -> sprite hashes, built by build_sprite_map.py from the
-# decompiled C (EntityTypeNNN_Init -> inner Init* -> SetEntitySpriteId / g_SpriteList
+# decompiled C (EntityTypeNNN_Init -> inner Init* -> Entity_SetSprite / g_SpriteList
 # array, arrays read from the ROM) and validated against the BLB hash set. These keys
 # are *internal* (post-remap) types; for the handful of layer-remapped BLB types the
-# raw lookup can differ (see RemapEntityTypesForLevel) — confirm those by hand.
+# raw lookup can differ (see GameState_RenumberObjects) — confirm those by hand.
 def load_entity_sprite_map() -> dict:
     p = HERE / "entity_sprite_map.json"
     if p.exists():
@@ -185,7 +185,7 @@ def export_symbols(edits: dict) -> dict:
 
 def load_remap() -> dict:
     """(layer,BLB_type) -> internal_type, decoded by build_remap.py from
-    RemapEntityTypesForLevel. Asset-501 stores the BLB type; the callback table
+    GameState_RenumberObjects. Asset-501 stores the BLB type; the callback table
     and sprite map are indexed by the post-remap internal type."""
     p = HERE / "entity_remap.json"
     if p.exists():

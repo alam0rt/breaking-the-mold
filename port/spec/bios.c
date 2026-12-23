@@ -119,7 +119,7 @@ void port_bios_advance_frame(void) {
  * The game's rand/srand are BIOS-call thunks (src/libc.c INCLUDE_ASM), so on
  * the port they would otherwise fall through to glibc's rand -- a different
  * generator. Determinism against a PS1 reference (the attract demo path does
- * srand(1) before enabling input playback, see SetupAndStartLevel) requires
+ * srand(1) before enabling input playback, see GameState_StartLevel) requires
  * the exact PSX BIOS LCG:
  *     seed = seed * 0x41C64E6D + 0x3039;  return (seed >> 16) & 0x7FFF;
  * Defining them here overrides the libc versions at link time. */

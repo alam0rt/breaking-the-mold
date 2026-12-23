@@ -43,13 +43,13 @@ one tick, and it always does the same things in the same order:
 while (true) {
     TickCDStreamBuffer();          // keep streaming the CD
     padData = PadRead(1);          // sample both controllers
-    UpdateInputState(p1, padData);   // edge-detect: held vs. just-pressed
-    UpdateInputState(p2, padData >> 16);
+    Pad_Update(p1, padData);   // edge-detect: held vs. just-pressed
+    Pad_Update(p2, padData >> 16);
 
-    GameModeCallback(...);         // (1) the mode's per-frame logic
+    GameState_Tick(...);         // (1) the mode's per-frame logic
     World_PlaceEntities(gameState);     // (2) give every live entity its turn
     WaitForVBlankIfNeeded(...);    // (3) sync to the display
-    RenderEntities(gameState);     // (4) draw entities  -> ordering table
+    World_Render(gameState);     // (4) draw entities  -> ordering table
     DrawSync(0);
     <layer render callback>;       // (5) draw tile layers -> ordering table
     DrawSync(0);
@@ -60,7 +60,7 @@ The shape worth holding onto is the **split between thinking and drawing**.
 Everything that *changes the world* — input, mode logic, entity updates, physics,
 AI, collisions — happens in steps (1) and (2), before a single pixel is touched.
 Drawing, steps (4) and (5), only *reads* the world the tick already settled. By
-the time `RenderEntities` runs, the frame's outcome is decided; rendering is just
+the time `World_Render` runs, the frame's outcome is decided; rendering is just
 photography. That separation is what makes the world coherent on screen — the
 renderer never catches an entity halfway through changing its mind, because the
 renderer runs *after* all the minds are made up.
@@ -87,7 +87,7 @@ three different orders for three different jobs:
 | List | `GameState` | Visited in | Used for |
 |------|-------------|-----------|----------|
 | **Tick list** | `+0x1C` | insertion order | per-frame updates (`World_PlaceEntities`) |
-| **Render list** | `+0x20` | **z-order** (priority-sorted) | drawing (`RenderEntities`) |
+| **Render list** | `+0x20` | **z-order** (priority-sorted) | drawing (`World_Render`) |
 | **Collision list** | `+0x24` | spatial | collision / event broadcast |
 
 The render list is the one we met last chapter — kept sorted by priority so a
@@ -161,17 +161,17 @@ simply IS the function pointer currently sitting in its tick slot.** A walking
 enemy has `Enemy_OnEvent` in its slots; an idle one has the idle handler.
 "Transitioning to the walk state" means *overwriting the slot* with a new function
 pointer. The proof that this is the dominant pattern: the function that installs a
-new state, `EntitySetState` (`0x8001eaac`), is called from **146 different places**
+new state, `Entity_SetState` (`0x8001eaac`), is called from **146 different places**
 across the codebase. The game is, mechanically, a few thousand function pointers
 being swapped in and out of slots.
 
 ### The default turn
 
 Most sprite entities don't write a tick function from scratch; they install the
-stock one, `EntityUpdateCallback` (`0x8001cb88`), which does the bookkeeping every
+stock one, `Entity_Update` (`0x8001cb88`), which does the bookkeeping every
 animated thing needs:
 
-1. **`TickEntityAnimation`** — count down the current frame's delay timer and, when
+1. **`Entity_StepAnimation`** — count down the current frame's delay timer and, when
    it expires, advance to the next animation frame.
 2. **Dispatch the render slot** (`+0x1C/+0x20`) — recompute the entity's on-screen
    position from its world position and the camera, and re-upload its texture to
@@ -187,29 +187,29 @@ the chaos, commit at a single deterministic moment**, so nothing ever observes t
 entity half-changed.
 
 A custom entity layers its behaviour *on top* of this. The player's tick
-(`PlayerTickCallback`) reads the controller, runs physics, picks a state — and
-then calls `EntityUpdateCallback` to do the shared animation/render upkeep. An
+(`Player_Tick`) reads the controller, runs physics, picks a state — and
+then calls `Entity_Update` to do the shared animation/render upkeep. An
 enemy's AI tick does the same. The stock turn is the floor everyone builds on.
 
 ### Changing your mind mid-turn
 
-When an entity *does* decide to become something else, it calls `EntitySetState`,
+When an entity *does* decide to become something else, it calls `Entity_SetState`,
 and the operation is more careful than a single pointer write. A state isn't one
 slot — it's a *set* of them. Watch a real enemy switch into its walk state
-(`WalkerState_Idle`); it installs three callbacks and a sprite in one breath:
+(`Walker_Idle`); it installs three callbacks and a sprite in one breath:
 
 ```c
 // render slot: cleared (this state has no render hook)
-// tick  slot: WalkerIdleTick   <- per-frame behaviour
+// tick  slot: Walker_IdleTick   <- per-frame behaviour
 // event slot: Enemy_OnEvent        <- how it reacts to messages
-SetEntitySpriteId(e, spriteIds[1], 1);       // <- the walking sprite
+Entity_SetSprite(e, spriteIds[1], 1);       // <- the walking sprite
 ```
 
-`EntitySetState` also runs an **exit hook** first: the slot at `+0xA8/+0xAC` holds
+`Entity_SetState` also runs an **exit hook** first: the slot at `+0xA8/+0xAC` holds
 an optional finalizer for the *outgoing* state — stop a looping sound, restore a
 hitbox, re-enable input — which fires and clears before the new state moves in.
 States can also queue *sequences*: a death or transformation plays a scripted run
-of `[marker, fn]` entries one tick at a time (`EntityProcessCallbackQueue`,
+of `[marker, fn]` entries one tick at a time (`Entity_ProcessQueue`,
 `0x8001e928`), each entry handing off to the next when its animation completes.
 Cutscene-grade choreography, built from the same 8-byte pairs as everything else.
 
@@ -245,7 +245,7 @@ void Phoenix_Tick(Entity *e) {
         e->ai_behavior = rand() & 7;        // roll a new behaviour, 0–7
         e->ai_timer    = (rand() & 0x1F) + 0x20;  // re-arm for 32–63 frames
     }
-    EntityUpdateCallback(e);                // shared animation/render upkeep
+    Entity_Update(e);                // shared animation/render upkeep
     // ...then off-screen culling and collision broadcasts
 }
 ```
@@ -261,8 +261,8 @@ you can't predict the next roll.
 
 The "decision," concretely, is choosing which state to install — which is to say,
 which trio of function pointers to write into the slots. A timer expiry in the
-idle handler calls `WalkerState_Idle`; a wall ahead flips the facing flag; a
-zero-HP result calls `EntitySetState` with a death state. Deciding and
+idle handler calls `Walker_Idle`; a wall ahead flips the facing flag; a
+zero-HP result calls `Entity_SetState` with a death state. Deciding and
 state-switching are the same act.
 
 ### Decisions in the mailbox: events
@@ -328,17 +328,17 @@ Trace a single tick end to end and the whole machine is visible at once:
 ```
 TICK N
   ├─ read controllers           input becomes "held" + "just-pressed" bits
-  ├─ GameModeCallback           level transitions, pause, death, checkpoints
+  ├─ GameState_Tick           level transitions, pause, death, checkpoints
   ├─ World_PlaceEntities             walk the tick list; for each entity:
   │     ├─ run its tick slot    physics / AI / animation timers
   │     │     ├─ timer hits 0?  roll the dice, pick a new behaviour
   │     │     ├─ wall / ledge?  flip facing
-  │     │     ├─ HP == 0?       EntitySetState(death)  — swap the pointers
-  │     │     └─ EntityUpdateCallback: advance frame, COMMIT pending state
+  │     │     ├─ HP == 0?       Entity_SetState(death)  — swap the pointers
+  │     │     └─ Entity_Update: advance frame, COMMIT pending state
   │     └─ events delivered      EVT_ANIM_END / EVT_DAMAGE / token handshakes
   ├─ update camera              follow the player, clamp to level bounds
   └─ ─────── world is now settled ───────
-        RenderEntities + layers  read the settled world -> ordering table -> screen
+        World_Render + layers  read the settled world -> ordering table -> screen
 ```
 
 Two properties fall out of this structure for free, and the engine leans on both.
@@ -375,18 +375,18 @@ and the monkeys go right back to rolling their dice.
 | The mechanism | Function / field | Address |
 |---------------|------------------|---------|
 | The main loop (one tick) | `main` | `0x800828b0` |
-| Per-frame mode logic | `GameModeCallback` | `0x8007e654` |
+| Per-frame mode logic | `GameState_Tick` | `0x8007e654` |
 | The scheduler | `World_PlaceEntities` | `0x80020e1c` |
 | Tick list / render list / collision list | `GameState +0x1C / +0x20 / +0x24` | — |
 | Tick callback slot | `Entity +0x00 / +0x04` | — |
 | Event handler slot | `Entity +0x08 / +0x0C` | — |
-| Default sprite-entity tick | `EntityUpdateCallback` | `0x8001cb88` |
-| Animation frame advance | `TickEntityAnimation` | `0x8001d290` |
-| Install a new state | `EntitySetState` | `0x8001eaac` |
+| Default sprite-entity tick | `Entity_Update` | `0x8001cb88` |
+| Animation frame advance | `Entity_StepAnimation` | `0x8001d290` |
+| Install a new state | `Entity_SetState` | `0x8001eaac` |
 | Install an exit/finalizer hook | `Entity_SetOnExit` | `0x8001ec18` |
-| Step a scripted state sequence | `EntityProcessCallbackQueue` | `0x8001e928` |
+| Step a scripted state sequence | `Entity_ProcessQueue` | `0x8001e928` |
 | Randomized enemy AI tick | `Phoenix_Tick` | `0x8004fb58` |
-| Draw the settled world | `RenderEntities` | `0x80020e80` |
+| Draw the settled world | `World_Render` | `0x80020e80` |
 | Event id definitions | `include/Game/entity_events.h` | — |
 
 ---

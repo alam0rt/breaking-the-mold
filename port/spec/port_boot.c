@@ -86,9 +86,9 @@ void port_game_main(void) {
 
         port_gpu_begin_frame();
         port_game_boot_frame();     /* one game frame (may abort until converted) */
-        /* Fire the registered VSync ISR (InitGraphicsSystem installs
+        /* Fire the registered VSync ISR (Screen_Init installs
          * TriggerBufferSwapIfReady): if the frame is ready it runs
-         * SwapBuffersAndClearOT -> DrawOTag, rendering the OT to the GL back
+         * Screen_Swap -> DrawOTag, rendering the OT to the GL back
          * buffer, which port_gpu_present then swaps to screen. */
         port_bios_fire_vsync();
         port_gpu_present();

@@ -30,7 +30,7 @@ apply only what the *current* diff calls for, and re-verify after each step.
 1. **Fix STRUCTURE first** (arg count, call arity, forwarded registers, loop
    shape). Run `m2c` before hand-guessing — the permuter cannot change
    structure, so a structurally-wrong base is a dead end no matter how long it
-   runs. See `decompile` skill Step 2.1 and the InvokeEntityRenderCallback
+   runs. See `decompile` skill Step 2.1 and the Placed_Render
    post-mortem.
 2. **Source-level shape** — declaration order, named temporaries, signed/
    unsigned type choice, `goto out` vs multiple `return`, comparison operand
@@ -130,17 +130,17 @@ These have been investigated to root cause. Recognize them early and keep the
   trailing `nop`; the delay slot is the next function's first instruction. cc1
   always emits the `nop` for standalone leaf C (+4 bytes). *Tell:* build 4 bytes
   long, first diff in a downstream data table, function's own range MATCHes,
-  permuter score 0. Hit on `ClearAllLayerRenderSlots @ 0x80018D54`. See
+  permuter score 0. Hit on `SlotTable_ctor @ 0x80018D54`. See
   [jr-ra delay-slot bleed]. (Inverse trick — deliberately reusing another
   function's epilogue via source/link order — is `effects-epilogue-gluing`.)
-- **CLUT slot-install 140-floor** — `SetTexturePageParams @ 0x80019F2C` and
-  `InitCLUTColorLerpEffect @ 0x80019F88`. Exhaustively swept (every 2.6.x–2.7.x
+- **CLUT slot-install 140-floor** — `AnimatedPalette_StartCycle @ 0x80019F2C` and
+  `AnimatedPalette_StartTint @ 0x80019F88`. Exhaustively swept (every 2.6.x–2.7.x
   cc1 incl. the real PSY-Q 4.0 SN build, 80+ source shapes, all flag combos):
   floor is a 5-instruction `la`-scheduling window that no reachable toolchain or
   source shape breaks. `do {} while (0)` does *not* help these two specifically.
   compiler-quirks.md Quirk 5.
 - **Initialized gp+N small global (`D_800A595C`)** — blocks
-  `FindLayerSlotByEntityPointer` until the global is defined in-TU (see row E).
+  `FrameRef_ctor_u32` until the global is defined in-TU (see row E).
   Currently shelved; permuter-floored at 160 on a residual branch-sense diff.
 
 ## Verification discipline

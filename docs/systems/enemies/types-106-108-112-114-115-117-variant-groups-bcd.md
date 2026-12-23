@@ -159,7 +159,7 @@ func _ready() -> void:
 
 **Extraction Method**:
 ```bash
-# Search for InitEntitySprite calls in callbacks
+# Search for Entity_ctor_u32_s16_s16_s16_u8 calls in callbacks
 # Extract sprite ID constants
 # Map to entity types
 ```

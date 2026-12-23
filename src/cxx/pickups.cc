@@ -339,7 +339,7 @@ PhartHead::PhartHead(SpawnDef *i) : Pickup(i, SPR_PREFIX_FARTHEAD, 0, 0) {
     body->x = x - 8;
     body->y = y - 0x10;
     body->useBlend = 0;
-    body->SetTick((TickFn)&Pickup::PlainTick);
+    body->SetTick((TickFn)&Pickup::Update);
     SetStyle(body->ctx, 0, 0x20, 0x60, 0x30, 0x3E0);
     g_pGameState->Add(body);
 }

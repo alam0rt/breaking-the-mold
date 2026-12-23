@@ -8,7 +8,7 @@
  * (0x80018BD8 - 0x80018D4B, tail of Game/RENDER_5C3C).
  *
  * Field semantics verified against the GPU primitive builder
- * RenderSpriteOrScaledQuad @ 0x80015764 (see export/SLES_010.90.c). The
+ * SpriteContext_Draw @ 0x80015764 (see export/SLES_010.90.c). The
  * object shares the base 2D-prim head (x/y/width/height/id/enabled/vtable)
  * with PrimObject/BasicPrimObject: the draw width/height are +0x04/+0x06
  * (SPRT p->w/p->h), NOT +0x2A/+0x2C (which are the rotation pivot). The
@@ -18,8 +18,8 @@
  * +0x37/+0x38 as semi-transparency flags.
  */
 
-/* NOTE: named RenderSpriteObj (not RenderSprite) to avoid shadowing the engine
- * function symbol RenderSprite @ 0x8007BDE8 (symbol_addrs.txt). A `RenderSprite`
+/* NOTE: named RenderSpriteObj (not SpriteRef_Draw) to avoid shadowing the engine
+ * function symbol SpriteRef_Draw @ 0x8007BDE8 (symbol_addrs.txt). A `SpriteRef_Draw`
  * typedef sits in the ordinary namespace and would conflict with any prototype of
  * that function in a TU that includes this header (playst.c and spracc.c both do). */
 typedef struct RenderSpriteObj {
@@ -57,8 +57,8 @@ typedef struct RenderSpriteObj {
 } RenderSpriteObj;
 
 /*
- * The prim-buffer object initialized by InitSpriteObject and flushed by
- * SubmitPrimitiveBufferToGPU. Per-frame (double buffered) draw-env prim
+ * The prim-buffer object initialized by ShapeList_ctor and flushed by
+ * ShapeList_Draw. Per-frame (double buffered) draw-env prim
  * arrays live at 0x14/0x2C (12 bytes each) and 0x44 (8 bytes each).
  */
 typedef struct PrimObject {

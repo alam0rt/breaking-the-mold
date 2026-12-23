@@ -1,5 +1,5 @@
 """0x00880c1e (popc=13) = password type/digit-press sound.
-Used 3x: PasswordDigitInputHandler, PasswordBackspaceHandler, EndingCredits scroll.
+Used 3x: PasswordDisplay_Press, PasswordDisplay_Left, EndingCredits scroll.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))

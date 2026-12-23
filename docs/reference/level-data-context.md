@@ -15,7 +15,7 @@ Central data structure for level loading, located at GameState+0x84.
 
 ```c
 struct LevelDataContext {
-    // Asset Pointers (populated by LoadAssetContainer)
+    // Asset Pointers (populated by LevelData_LoadStage)
     /* 0x00 */ int      subBlockFlag;         // Set to stageIndex or 1
     /* 0x04 */ void*    tileHeader;           // Asset 100 (36 bytes)
     /* 0x08 */ void*    vramSlotConfig;       // Asset 101 (12 bytes: bank_a_count, bank_b_count, reserved)
@@ -97,7 +97,7 @@ For code using `ctx[N]` notation:
 
 ## Initialization
 
-`InitLevelDataContext` @ 0x8007A1BC:
+`LevelData_Init` @ 0x8007A1BC:
 - Sets `blbHeaderBuffer` [0x17]
 - Sets `sector_read_callback` [0x19]
 - Sets `slidingWindowIndex` to 0xFF [0x18]
@@ -109,7 +109,7 @@ For code using `ctx[N]` notation:
    - Parses primary TOC
    - Populates [0x1A-0x1F] from primary segment
 
-2. **LoadAssetContainer** @ 0x8007B074:
+2. **LevelData_LoadStage** @ 0x8007B074:
    - Parses secondary/tertiary TOC
    - Populates [0x00-0x16] based on asset IDs
 
@@ -130,15 +130,15 @@ asset25A:      0x8014E0EC (148 bytes palette)
 
 | Function | Address | Returns |
 |----------|---------|---------|
-| `GetLayerCount` | 0x8007B6C8 | u16 from ctx[3] |
-| `GetLayerEntry` | 0x8007B700 | ctx[4] + index*92 |
-| `GetTotalTileCount` | 0x8007B53C | Sum from ctx[1] |
-| `GetTileSizeFlags` | 0x8007B6BC | ctx[7] |
-| `GetPaletteIndices` | 0x8007B6B0 | ctx[6] |
-| `GetPaletteDataPtr` | 0x8007B4F8 | From ctx[8] sub-TOC |
-| `GetEntityCount` | 0x8007B7A8 | From ctx[1]+0x1E |
-| `GetAsset601Ptr` | 0x8007BA78 | ctx[18] or ctx[29] |
-| `GetAsset602Ptr` | 0x8007BAA0 | ctx[20] or ctx[31] |
+| `LevelData_LayerCount` | 0x8007B6C8 | u16 from ctx[3] |
+| `LevelData_Layer` | 0x8007B700 | ctx[4] + index*92 |
+| `LevelData_TileCount` | 0x8007B53C | Sum from ctx[1] |
+| `LevelData_TileFlags` | 0x8007B6BC | ctx[7] |
+| `LevelData_TilePalettes` | 0x8007B6B0 | ctx[6] |
+| `LevelData_Palette` | 0x8007B4F8 | From ctx[8] sub-TOC |
+| `LevelData_ObjectCount` | 0x8007B7A8 | From ctx[1]+0x1E |
+| `LevelData_Sounds` | 0x8007BA78 | ctx[18] or ctx[29] |
+| `LevelData_SoundPalette` | 0x8007BAA0 | ctx[20] or ctx[31] |
 
 ## Related Documentation
 

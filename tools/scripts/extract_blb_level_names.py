@@ -10,9 +10,9 @@ ROOT = Path("/home/sam/projects/btm")
 #   levels start at offset 0
 #   each level entry: 0x70 = 112 bytes
 #   per-entry:
-#     +0x0C: GetLevelAssetIndex (u8)
-#     +0x0D: GetLevelFlagByIndex (u8)
-#     +0x56: getLevelName (char*) - display name string
+#     +0x0C: LevelData_LevelNumber (u8)
+#     +0x0D: LevelData_LevelHasPassword (u8)
+#     +0x56: LevelData_LevelName (char*) - display name string
 #     +0x5B: 4-letter level_id (char[4])
 
 # But wait — the levels are inside the first 0x1000 bytes. 

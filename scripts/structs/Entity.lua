@@ -1,6 +1,6 @@
 -- -----------------------------------------------------------------------------
 -- Entity
--- Runtime entity structure (0x44C = 1100 bytes). Initialized by InitEntityStruct @ 0x8001a0c8. Combines sprite graphics, behavior callbacks, and state data.
+-- Runtime entity structure (0x44C = 1100 bytes). Initialized by Placed_ctor @ 0x8001a0c8. Combines sprite graphics, behavior callbacks, and state data.
 -- Size: 491 bytes (0x1EB)
 -- Exported from Ghidra via: python3 scripts/decompile.py --export-lua Entity
 -- -----------------------------------------------------------------------------
@@ -8,7 +8,7 @@
 local Entity_offsets = {
     _size = 0x1EB,  -- Total struct size
     state_high = 0x00, -- u32, State machine upper word
-    callback_main = 0x04, -- ptr, Main update callback (EntityUpdateCallback)
+    callback_main = 0x04, -- ptr, Main update callback (Entity_Update)
     x_position = 0x08, -- u16, X position (for spatial sorting)
     y_position = 0x0A, -- u16, Y position
     callback2 = 0x0C, -- ptr, Secondary callback
@@ -18,7 +18,7 @@ local Entity_offsets = {
     field_15 = 0x15, -- u8
     field_16 = 0x16, -- u8
     field_17 = 0x17, -- u8
-    tick_callback = 0x18, -- ptr, Per-frame tick callback (set by EntitySetState)
+    tick_callback = 0x18, -- ptr, Per-frame tick callback (set by Entity_SetState)
     z_list_head = 0x1C, -- ptr, Z-order sorted list head
     x_list_head = 0x20, -- ptr, X-position sorted list head
     collision_x_offset = 0x24, -- short, X collision offset/data parameter

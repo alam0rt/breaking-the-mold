@@ -18,10 +18,10 @@ When the player remains idle at the main menu for approximately 30 seconds, the 
 
 | Address | Name | Purpose |
 |---------|------|--------|
-| 0x80076928 | `InitMenuEntity` | Menu entity initialization (uses sprite 0xb8700ca1) |
-| 0x800313cc | `FrameDrift_Init` | **Second** menu entity init (different, uses sprite 0xb8700ca1) |
-| 0x80077940 | `MenuTickCallback` | Menu idle timer logic (VERIFIED) |
-| 0x80077aa0 | `DemoCountdownCallback` | 20-frame countdown before demo load (VERIFIED) |
+| 0x80076928 | `OptionsMenu_ctor` | Menu entity initialization (uses sprite 0xb8700ca1) |
+| 0x800313cc | `FrameDrift_ctor` | **Second** menu entity init (different, uses sprite 0xb8700ca1) |
+| 0x80077940 | `OptionsMenu_Tick` | Menu idle timer logic (VERIFIED) |
+| 0x80077aa0 | `OptionsMenu_Countdown` | 20-frame countdown before demo load (VERIFIED) |
 | 0x800a6043 | `g_DemoIndex` | Current demo index (gp+0x6ef) |
 | 0x800a6045 | `DAT_800a6045` | Demo-related flag (gp+0x6f1) |
 | 0x800a60a4 | `g_MenuDemoRotationCounter` | Demo mode cycling counter (0-4) |
@@ -37,14 +37,14 @@ When the player remains idle at the main menu for approximately 30 seconds, the 
 | 0x13c | u16 | Demo countdown timer (set to 20) |
 | 0x148 | u8 | Menu mode (99 = trigger demo) |
 
-## Idle Timer Logic (MenuTickCallback @ 0x80077940)
+## Idle Timer Logic (OptionsMenu_Tick @ 0x80077940)
 
 **VERIFIED via Ghidra decompilation (2026-01-16)**
 
 ```c
 // Actual decompiled code from Ghidra
-void MenuTickCallback(undefined4 *param_1) {
-    byte stage = GetCurrentStageIndex(g_pGameState + 0x84);
+void OptionsMenu_Tick(undefined4 *param_1) {
+    byte stage = LevelData_Stage(g_pGameState + 0x84);
     if (stage > 4) stage = 1;
     
     // Check if any input is pressed (param_1[0x40] = input state ptr)
@@ -58,7 +58,7 @@ void MenuTickCallback(undefined4 *param_1) {
             // Check threshold: 0x709 = 1801 frames ≈ 30 seconds at 60fps
             if (timer > 0x708 && *(char *)(param_1 + 0x4e) != '\0') {
                 // Trigger demo mode
-                SeekToLevelInSequence(
+                LevelData_SeekLevel(
                     g_pGameState + 0x84,
                     *(undefined1 *)(param_1[0x4d] + (uint)g_DemoIndex),
                     1, 0
@@ -79,18 +79,18 @@ void MenuTickCallback(undefined4 *param_1) {
     }
     
     FUN_80077af0(param_1);  // Menu state update
-    EntityUpdateCallback(param_1);
+    Entity_Update(param_1);
     
     // Check if demo flag was set
     if (g_DemoFlag != '\0') {
         *(undefined2 *)(param_1 + 0x4f) = 0x14;  // Countdown = 20 frames
         *param_1 = 0xffff0000;
-        param_1[1] = DemoCountdownCallback;  // Switch callback
+        param_1[1] = OptionsMenu_Countdown;  // Switch callback
     }
 }
 ```
 
-## Demo Countdown Callback (DemoCountdownCallback @ 0x80077aa0)
+## Demo Countdown Callback (OptionsMenu_Countdown @ 0x80077aa0)
 
 **VERIFIED via Ghidra decompilation (2026-01-16)**
 
@@ -98,7 +98,7 @@ After the idle threshold is reached, this callback counts down for 20 frames bef
 
 ```c
 // Actual decompiled code from Ghidra
-void DemoCountdownCallback(int param_1) {
+void OptionsMenu_Countdown(int param_1) {
     short timer = *(short *)(param_1 + 0x13c) - 1;
     *(short *)(param_1 + 0x13c) = timer;
     
@@ -107,19 +107,19 @@ void DemoCountdownCallback(int param_1) {
         *(undefined1 *)(g_pGameState + 0x148) = g_DemoFlag;
     }
     
-    EntityUpdateCallback();
+    Entity_Update();
 }
 ```
 
-## Demo Mode Rotation (InitializeAndLoadLevel @ 0x8007d1d0)
+## Demo Mode Rotation (GameState_LoadLevel @ 0x8007d1d0)
 
 **VERIFIED via Ghidra analysis (2026-01-16)**
 
 When loading level 0 (MENU) with param_2=1, the demo rotation logic activates:
 
 ```c
-// VERIFIED from Ghidra decompilation of InitializeAndLoadLevel
-cVar2 = GetCurrentLevelAssetIndex(param_1 + 0x21);
+// VERIFIED from Ghidra decompilation of GameState_LoadLevel
+cVar2 = LevelData_Level(param_1 + 0x21);
 if ((cVar2 == '\0') && (param_2 == 1)) {
     param_2 = 5;  // Default to demo mode 1
     
@@ -153,7 +153,7 @@ if ((cVar2 == '\0') && (param_2 == 1)) {
 | 5 | Demo Mode 1 | First demo playback mode |
 | 6 | Demo Mode 2 | Set by comma operator, but immediately overwritten to 1 |
 
-## Input Replay System (UpdateInputState @ 0x800259d4)
+## Input Replay System (Pad_Update @ 0x800259d4)
 
 The same function handles both live input and replay playback.
 
@@ -184,7 +184,7 @@ The replay format uses run-length encoding: each entry specifies a button state 
 ### Playback Logic
 
 ```c
-void UpdateInputState(InputState* state, u16 raw_buttons) {
+void Pad_Update(InputState* state, u16 raw_buttons) {
     if (state->playback_mode) {
         // Playback mode: ignore raw_buttons, read from buffer
         if (state->current_index < *state->frame_count_ptr && raw_buttons == 0) {
@@ -274,11 +274,11 @@ The demo system uses the playback sequence data in the BLB header to determine w
 
 | Address | Name | Purpose |
 |---------|------|---------|
-| 0x8007a294 | `AdvancePlaybackSequence` | Advance through BLB playback sequence |
-| 0x8007a33c | `SetSequenceIndexByMode` | Find sequence entry by mode value |
-| 0x8007a3ac | `SeekToLevelInSequence` | Find sequence entry by level index |
-| 0x800259d4 | `UpdateInputState` | Input processing with replay support |
-| 0x8001cb88 | `EntityUpdateCallback` | Entity update (called after menu tick) |
+| 0x8007a294 | `LevelData_Advance` | Advance through BLB playback sequence |
+| 0x8007a33c | `LevelData_SeekKind` | Find sequence entry by mode value |
+| 0x8007a3ac | `LevelData_SeekLevel` | Find sequence entry by level index |
+| 0x800259d4 | `Pad_Update` | Input processing with replay support |
+| 0x8001cb88 | `Entity_Update` | Entity update (called after menu tick) |
 
 ## Demo Levels
 
@@ -304,7 +304,7 @@ Based on the playback sequence and demo mode values, the game cycles through spe
 
 Previous documentation incorrectly identified Asset 700 as "unused SPU audio data". It is actually the **demo input replay buffer**.
 
-**Key Discovery**: `GetDemoDataPtr` @ 0x8007BAC8 returns `ctx[0x54] + 0x10`, which is the Asset 700 pointer + 16 bytes (skipping the header).
+**Key Discovery**: `LevelData_Demo` @ 0x8007BAC8 returns `ctx[0x54] + 0x10`, which is the Asset 700 pointer + 16 bytes (skipping the header).
 
 ### Asset 700 Format
 
@@ -373,22 +373,22 @@ Total: 120 entries, 3072 frames (~51 seconds)
 
 ### Code Flow for Demo Playback
 
-1. **Idle Detection** (`MenuTickCallback` @ 0x80077940):
+1. **Idle Detection** (`OptionsMenu_Tick` @ 0x80077940):
    - Counts idle frames at MenuEntity+0x13A
    - At 1801 frames (~30s), triggers demo mode
 
 2. **Demo Level Selection**:
    - Reads from demo level array at MenuEntity+0x134
    - Uses `g_DemoIndex` (0x800A6043) to rotate through demos
-   - Calls `SeekToLevelInSequence` to find demo level
+   - Calls `LevelData_SeekLevel` to find demo level
 
-3. **Level Loading** (`SetupAndStartLevel` @ 0x8007D8A0):
+3. **Level Loading** (`GameState_StartLevel` @ 0x8007D8A0):
    - Checks `gameState->field_0x152` for demo mode
-   - Calls `GetDemoDataPtr(ctx)` → returns Asset 700 + 0x10
-   - Calls `InitEntityDataPointers(inputState, demoDataPtr)`
-   - Calls `EnableDemoPlaybackMode(inputState, 1)`
+   - Calls `LevelData_Demo(ctx)` → returns Asset 700 + 0x10
+   - Calls `Pad_SetRecording(inputState, demoDataPtr)`
+   - Calls `Pad_Play(inputState, 1)`
 
-4. **Input Replay** (`UpdateInputState` @ 0x800259D4):
+4. **Input Replay** (`Pad_Update` @ 0x800259D4):
    - When playback_active flag set, reads from replay buffer
    - Decrements duration counter each frame
    - Advances to next entry when counter hits 0

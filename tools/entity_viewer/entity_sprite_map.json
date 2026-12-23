@@ -19,21 +19,21 @@
    "0xe398d28d",
    "0xf8494814"
   ],
-  "via": "cb:EntityType000_003_004_PickupVariant_Init"
+  "via": "cb:GameState_MakeSkullmonkey"
  },
  "1": {
   "hashes": [
    "0x88783718",
    "0x98f8221e"
   ],
-  "via": "cb:EntityType001_BossEntity_Init"
+  "via": "cb:GameState_MakePlatformA"
  },
  "2": {
   "hashes": [
    "0xb8700ca1",
    "0xe8628689"
   ],
-  "via": "cb:EntityType002_GreenBullets_Init"
+  "via": "cb:GameState_MakeGreenBullet"
  },
  "3": {
   "hashes": [
@@ -55,7 +55,7 @@
    "0xe398d28d",
    "0xf8494814"
   ],
-  "via": "cb:EntityType000_003_004_PickupVariant_Init"
+  "via": "cb:GameState_MakeSkullmonkey"
  },
  "4": {
   "hashes": [
@@ -77,28 +77,28 @@
    "0xe398d28d",
    "0xf8494814"
   ],
-  "via": "cb:EntityType000_003_004_PickupVariant_Init"
+  "via": "cb:GameState_MakeSkullmonkey"
  },
  "5": {
   "hashes": [
    "0x8818a018",
    "0x88783718"
   ],
-  "via": "cb:EntityType005_MovingPlatformA_Init"
+  "via": "cb:GameState_MakePlatformB"
  },
  "6": {
   "hashes": [
    "0x8818a018",
    "0x9299c307"
   ],
-  "via": "cb:EntityType006_MovingPlatformB_Init"
+  "via": "cb:GameState_MakePlatformC"
  },
  "7": {
   "hashes": [
    "0xa9240484",
    "0xb8700ca1"
   ],
-  "via": "cb:EntityType007_Clayball_Init"
+  "via": "cb:GameState_MakeClayPickup"
  },
  "8": {
   "hashes": [
@@ -114,7 +114,7 @@
    "0xe8628689",
    "0xfa700ce7"
   ],
-  "via": "cb:EntityType008_KloggCatchableBall_Init"
+  "via": "cb:GameState_MakeCatchableBall"
  },
  "9": {
   "hashes": [
@@ -124,7 +124,7 @@
    "0x9158a0f6",
    "0x980861a3"
   ],
-  "via": "cb:EntityType009_CheckpointFlag_Init"
+  "via": "cb:GameState_MakeCheckpointFlag"
  },
  "10": {
   "hashes": [
@@ -133,7 +133,7 @@
    "0x0428801e",
    "0x40489938"
   ],
-  "via": "cb:EntityType010_EggBeater_Init"
+  "via": "cb:GameState_MakeFlyingMonkey"
  },
  "11": {
   "hashes": [
@@ -143,38 +143,38 @@
    "0x980861a3",
    "0xa9240484"
   ],
-  "via": "cb:EntityType011_ExtraLife_Init"
+  "via": "cb:GameState_MakeExtraLife"
  },
  "12": {
   "hashes": [
    "0x9299c307"
   ],
-  "via": "cb:EntityType012_MovingPlatformC_Init"
+  "via": "cb:GameState_MakePushingPlatformA"
  },
  "19": {
   "hashes": [
    "0x93043811"
   ],
-  "via": "cb:EntityType019_ClockPlatformA_Init"
+  "via": "cb:GameState_MakeClockPlatformA"
  },
  "20": {
   "hashes": [
    "0xd2801814"
   ],
-  "via": "cb:EntityType020_ClockPlatformB_Init"
+  "via": "cb:GameState_MakeClockPlatformB"
  },
  "21": {
   "hashes": [
    "0x12800031",
    "0x98f8221e"
   ],
-  "via": "cb:EntityType021_ClockPlatformC_Init"
+  "via": "cb:GameState_MakeClockPlatformC"
  },
  "22": {
   "hashes": [
    "0xb8700ca1"
   ],
-  "via": "cb:EntityType022_EnemyCluster_Init"
+  "via": "cb:GameState_MakeHaloPickup"
  },
  "23": {
   "hashes": [
@@ -182,7 +182,7 @@
    "0x9158a0f6",
    "0xa9240484"
   ],
-  "via": "cb:EntityType023_PhoenixHand_Init"
+  "via": "cb:GameState_MakePhoenixHand"
  },
  "24": {
   "hashes": [
@@ -193,7 +193,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType024_118_JumpMonkey_Init"
+  "via": "cb:GameState_MakeJumpMonkey"
  },
  "25": {
   "hashes": [
@@ -201,7 +201,7 @@
    "0x8c510186",
    "0xa9240484"
   ],
-  "via": "cb:EntityType025_PhartHeadCollectible_Init"
+  "via": "cb:GameState_MakePhartHead"
  },
  "26": {
   "hashes": [
@@ -211,7 +211,7 @@
    "0x40489938",
    "0x425a399c"
   ],
-  "via": "cb:EntityType026_FlyingEnemy_Init"
+  "via": "cb:GameState_MakeStrongFlyer"
  },
  "27": {
   "hashes": [
@@ -220,21 +220,21 @@
    "0x040a2110",
    "0x425a399c"
   ],
-  "via": "cb:EntityType027_FlyingEnemyVariant_Init"
+  "via": "cb:GameState_MakeRegrowingFlyer"
  },
  "28": {
   "hashes": [
    "0x08624580",
    "0x8c30008c"
   ],
-  "via": "cb:EntityType028_ShrinkCollectible_Init"
+  "via": "cb:GameState_MakeShrink"
  },
  "29": {
   "hashes": [
    "0x6a351094",
    "0x8c30008c"
   ],
-  "via": "cb:EntityType029_GrowCollectible_Init"
+  "via": "cb:GameState_MakeGrow"
  },
  "30": {
   "hashes": [
@@ -242,7 +242,7 @@
    "0x88210498",
    "0xfb260440"
   ],
-  "via": "cb:EntityType030_FireBall_Init"
+  "via": "cb:GameState_MakeFireBall"
  },
  "31": {
   "hashes": [
@@ -250,7 +250,7 @@
    "0x9b2204a0",
    "0xfb260440"
   ],
-  "via": "cb:EntityType031_032_033_ScaledMovingPlatform_Init"
+  "via": "cb:GameState_MakeFireVentA"
  },
  "32": {
   "hashes": [
@@ -258,7 +258,7 @@
    "0x9b2204a0",
    "0xfb260440"
   ],
-  "via": "cb:EntityType031_032_033_ScaledMovingPlatform_Init"
+  "via": "cb:GameState_MakeFireVentA"
  },
  "33": {
   "hashes": [
@@ -266,40 +266,40 @@
    "0x9b2204a0",
    "0xfb260440"
   ],
-  "via": "cb:EntityType031_032_033_ScaledMovingPlatform_Init"
+  "via": "cb:GameState_MakeFireVentA"
  },
  "34": {
   "hashes": [
    "0x84004480",
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType034_035_036_TriggerPlatform_Init"
+  "via": "cb:GameState_MakeFireVentB"
  },
  "35": {
   "hashes": [
    "0x84004480",
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType034_035_036_TriggerPlatform_Init"
+  "via": "cb:GameState_MakeFireVentB"
  },
  "36": {
   "hashes": [
    "0x84004480",
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType034_035_036_TriggerPlatform_Init"
+  "via": "cb:GameState_MakeFireVentB"
  },
  "37": {
   "hashes": [
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType037_038_DirectionalScaled_Init"
+  "via": "cb:GameState_MakeSideBlast"
  },
  "38": {
   "hashes": [
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType037_038_DirectionalScaled_Init"
+  "via": "cb:GameState_MakeSideBlast"
  },
  "39": {
   "hashes": [
@@ -309,7 +309,7 @@
    "0xe4cb8330",
    "0xe6830101"
   ],
-  "via": "cb:EntityType039_052_FloatingEnemy_Init"
+  "via": "cb:GameState_MakeSmallBird"
  },
  "40": {
   "hashes": [
@@ -322,7 +322,7 @@
    "0x62aa1c9c",
    "0xe4cb8330"
   ],
-  "via": "cb:EntityType040_FlyingBird_Init"
+  "via": "cb:GameState_MakeFlyingBird"
  },
  "41": {
   "hashes": [
@@ -339,7 +339,7 @@
    "0x62aa1c9c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType041_JumpMonkey2_Init"
+  "via": "cb:GameState_MakeHoleMonkey"
  },
  "42": {
   "hashes": [
@@ -352,7 +352,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "43": {
   "hashes": [
@@ -365,7 +365,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "44": {
   "hashes": [
@@ -378,7 +378,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "45": {
   "hashes": [
@@ -392,7 +392,7 @@
    "0xe7443a6f",
    "0xf175320e"
   ],
-  "via": "cb:EntityType045_BounceClay_Init"
+  "via": "cb:GameState_MakeBubble"
  },
  "46": {
   "hashes": [
@@ -401,21 +401,21 @@
    "0xe4834384",
    "0xe6830101"
   ],
-  "via": "cb:EntityType046_FireWall_Init"
+  "via": "cb:GameState_MakeFireWall"
  },
  "47": {
   "hashes": [
    "0x212a9c2d",
    "0x35289fae"
   ],
-  "via": "cb:EntityType047_048_HeadShooterMonkey_Init"
+  "via": "cb:GameState_MakeHeadShooter"
  },
  "48": {
   "hashes": [
    "0x212a9c2d",
    "0x35289fae"
   ],
-  "via": "cb:EntityType047_048_HeadShooterMonkey_Init"
+  "via": "cb:GameState_MakeHeadShooter"
  },
  "49": {
   "hashes": [
@@ -445,7 +445,7 @@
    "0xe4cb8330",
    "0xe6830101"
   ],
-  "via": "cb:EntityType039_052_FloatingEnemy_Init"
+  "via": "cb:GameState_MakeSmallBird"
  },
  "53": {
   "hashes": [
@@ -458,7 +458,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "54": {
   "hashes": [
@@ -471,7 +471,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "55": {
   "hashes": [
@@ -484,25 +484,25 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "57": {
   "hashes": [
    "0x98f8221e"
   ],
-  "via": "cb:EntityType057_WaypointClayballA_Init"
+  "via": "cb:GameState_MakeStepPlatformA"
  },
  "58": {
   "hashes": [
    "0x88783718"
   ],
-  "via": "cb:EntityType058_WaypointClayballB_Init"
+  "via": "cb:GameState_MakeStepPlatformB"
  },
  "59": {
   "hashes": [
    "0x8818a018"
   ],
-  "via": "cb:EntityType059_WaypointClayballC_Init"
+  "via": "cb:GameState_MakeStepPlatformC"
  },
  "60": {
   "hashes": [
@@ -515,7 +515,7 @@
    "0x53209c1c",
    "0xa0299a4d"
   ],
-  "via": "cb:EntityType042_thru_060_SnoBlo_Init"
+  "via": "cb:GameState_MakeSnoBlo"
  },
  "61": {
   "hashes": [
@@ -524,7 +524,7 @@
    "0x88a28194",
    "0xa00a0c30"
   ],
-  "via": "cb:EntityType061_UniverseEnema_Init"
+  "via": "cb:GameState_MakeUniverseEnema"
  },
  "62": {
   "hashes": [
@@ -532,7 +532,7 @@
    "0xb12c0854",
    "0xb92c4850"
   ],
-  "via": "cb:EntityType062_ClayballVariantA_Init"
+  "via": "cb:GameState_MakePlatformD"
  },
  "63": {
   "hashes": [
@@ -547,7 +547,7 @@
    "0x84004480",
    "0x9b2204a0"
   ],
-  "via": "cb:EntityType064_Particle_Init"
+  "via": "cb:GameState_MakePlatformF"
  },
  "65": {
   "hashes": [
@@ -572,39 +572,39 @@
    "0x883d14b4",
    "0xca282402"
   ],
-  "via": "cb:EntityType065_Password_Init"
+  "via": "cb:GameState_MakePasswordSign"
  },
  "66": {
   "hashes": [
    "0xb69c8356"
   ],
-  "via": "cb:EntityType066_ClayballVariantC_Init"
+  "via": "cb:GameState_MakeHarmfulPlatformA"
  },
  "67": {
   "hashes": [
    "0xb7cce25e"
   ],
-  "via": "cb:EntityType067_ClayballVariantD_Init"
+  "via": "cb:GameState_MakeHarmfulPlatformB"
  },
  "68": {
   "hashes": [
    "0xbebce258"
   ],
-  "via": "cb:EntityType068_ClayballVariantE_Init"
+  "via": "cb:GameState_MakeHarmfulPlatformC"
  },
  "69": {
   "hashes": [
    "0x80e85ea0",
    "0x88a28194"
   ],
-  "via": "cb:EntityType069_1970Icon_Init"
+  "via": "cb:GameState_MakeIcon1970"
  },
  "70": {
   "hashes": [
    "0x80e85ea0",
    "0x902c0002"
   ],
-  "via": "cb:EntityType070_SwirlyQ_Init"
+  "via": "cb:GameState_MakeSwirlyQ"
  },
  "71": {
   "hashes": [
@@ -632,7 +632,7 @@
    "0xc8f90114",
    "0xca282402"
   ],
-  "via": "cb:EntityType071_Boss_MonkeyMage_Init"
+  "via": "cb:GameState_MakeMonkeyMage"
  },
  "72": {
   "hashes": [
@@ -640,7 +640,7 @@
    "0xb8700ca1",
    "0xc87ca082"
   ],
-  "via": "cb:EntityType072_SuperWillie_Init"
+  "via": "cb:GameState_MakeSuperWillie"
  },
  "75": {
   "hashes": [
@@ -649,19 +649,19 @@
    "0xb8700ca1",
    "0xc87ca082"
   ],
-  "via": "cb:EntityType075_YellowBird_Init"
+  "via": "cb:GameState_MakeYellowBird"
  },
  "76": {
   "hashes": [
    "0x040a2110"
   ],
-  "via": "cb:EntityType076_PathEnemy_Init"
+  "via": "cb:GameState_MakeMine"
  },
  "79": {
   "hashes": [
    "0x12308128"
   ],
-  "via": "cb:EntityType079_EnemySpawner_Init"
+  "via": "cb:GameState_MakeDriftSource"
  },
  "80": {
   "hashes": [
@@ -669,7 +669,7 @@
    "0xe7443a6f",
    "0xf175320e"
   ],
-  "via": "cb:EntityType080_TimerMenu_Init"
+  "via": "cb:GameState_MakeEnemySpawner"
  },
  "81": {
   "hashes": [
@@ -678,7 +678,7 @@
    "0xbb781481",
    "0xfa700ce7"
   ],
-  "via": "cb:EntityType081_Hamster_Init"
+  "via": "cb:GameState_MakeHamster"
  },
  "82": {
   "hashes": [
@@ -690,7 +690,7 @@
    "0xa9387d8c",
    "0xc9387d8c"
   ],
-  "via": "cb:EntityType082_PathHazard_Init"
+  "via": "cb:GameState_MakePathHazard"
  },
  "83": {
   "hashes": [
@@ -699,7 +699,7 @@
    "0xbb781481",
    "0xfa700ce7"
   ],
-  "via": "cb:EntityType083_InteractiveDecor_Init"
+  "via": "cb:GameState_MakePresentBall"
  },
  "84": {
   "hashes": [
@@ -707,7 +707,7 @@
    "0xb12c0854",
    "0xb92c4850"
   ],
-  "via": "cb:EntityType084_PathEnemyAlt_Init"
+  "via": "cb:GameState_MakeFlyingYnt"
  },
  "85": {
   "hashes": [
@@ -718,7 +718,7 @@
    "0xa9387d8c",
    "0xc9387d8c"
   ],
-  "via": "cb:EntityType085_104_105_TriggerZone_Init"
+  "via": "cb:GameState_MakeTeleporterIn"
  },
  "86": {
   "hashes": [
@@ -729,7 +729,7 @@
    "0xba094800",
    "0xf8494814"
   ],
-  "via": "cb:EntityType086_087_088_InvisibleHazard_Init"
+  "via": "cb:GameState_MakeYntMonkey"
  },
  "87": {
   "hashes": [
@@ -740,7 +740,7 @@
    "0xba094800",
    "0xf8494814"
   ],
-  "via": "cb:EntityType086_087_088_InvisibleHazard_Init"
+  "via": "cb:GameState_MakeYntMonkey"
  },
  "88": {
   "hashes": [
@@ -751,32 +751,32 @@
    "0xba094800",
    "0xf8494814"
   ],
-  "via": "cb:EntityType086_087_088_InvisibleHazard_Init"
+  "via": "cb:GameState_MakeYntMonkey"
  },
  "90": {
   "hashes": [
    "0xd89c319a"
   ],
-  "via": "cb:EntityType090_SwitchClayballA_Init"
+  "via": "cb:GameState_MakeSwitchedPlatformA"
  },
  "91": {
   "hashes": [
    "0xc89e9158"
   ],
-  "via": "cb:EntityType091_SwitchClayballB_Init"
+  "via": "cb:GameState_MakeSwitchedPlatformB"
  },
  "92": {
   "hashes": [
    "0xc48c7158"
   ],
-  "via": "cb:EntityType092_SwitchClayballC_Init"
+  "via": "cb:GameState_MakeSwitchedPlatformC"
  },
  "93": {
   "hashes": [
    "0x10882010",
    "0xe8628689"
   ],
-  "via": "cb:EntityType093_BonusClayball_Init"
+  "via": "cb:GameState_MakeTimedSwitch"
  },
  "96": {
   "hashes": [
@@ -785,7 +785,7 @@
    "0xb12c0854",
    "0xb92c4850"
   ],
-  "via": "cb:EntityType096_PathPlatformEnemy_Init"
+  "via": "cb:GameState_MakeStrongYntFlyer"
  },
  "99": {
   "hashes": [
@@ -794,7 +794,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType099_PokeMonkey_Init"
+  "via": "cb:GameState_MakePokeMonkey"
  },
  "100": {
   "hashes": [
@@ -817,7 +817,7 @@
    "0xa8482860",
    "0xc8f90114"
   ],
-  "via": "cb:EntityType100_Boss_GlennYntis_Init"
+  "via": "cb:GameState_MakeGlennYntis"
  },
  "101": {
   "hashes": [
@@ -839,7 +839,7 @@
    "0x8a3809f2",
    "0xa8482860"
   ],
-  "via": "cb:EntityType101_Boss_ShrineyGuard_Init"
+  "via": "cb:GameState_MakeShrineyGuard"
  },
  "102": {
   "hashes": [
@@ -862,7 +862,7 @@
    "0xca282402",
    "0xcaadc032"
   ],
-  "via": "cb:EntityType102_Boss_JoeHeadJoe_Init"
+  "via": "cb:GameState_MakeJoeHeadJoe"
  },
  "103": {
   "hashes": [
@@ -877,7 +877,7 @@
    "0xca282402",
    "0xcaadc032"
   ],
-  "via": "cb:EntityType103_Boss_Klogg_Init"
+  "via": "cb:GameState_MakeKlogg"
  },
  "104": {
   "hashes": [
@@ -888,7 +888,7 @@
    "0xa9387d8c",
    "0xc9387d8c"
   ],
-  "via": "cb:EntityType085_104_105_TriggerZone_Init"
+  "via": "cb:GameState_MakeTeleporterIn"
  },
  "105": {
   "hashes": [
@@ -899,7 +899,7 @@
    "0xa9387d8c",
    "0xc9387d8c"
   ],
-  "via": "cb:EntityType085_104_105_TriggerZone_Init"
+  "via": "cb:GameState_MakeTeleporterIn"
  },
  "106": {
   "hashes": [
@@ -912,7 +912,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_EatMonkey_Init"
+  "via": "cb:GameState_MakeEatMonkey"
  },
  "107": {
   "hashes": [
@@ -925,7 +925,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_EatMonkey_Init"
+  "via": "cb:GameState_MakeEatMonkey"
  },
  "108": {
   "hashes": [
@@ -938,14 +938,14 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType106_107_108_EatMonkey_Init"
+  "via": "cb:GameState_MakeEatMonkey"
  },
  "109": {
   "hashes": [
    "0x52186e1c",
    "0xa00a0c30"
   ],
-  "via": "cb:EntityType109_TimedCollectible_Init"
+  "via": "cb:GameState_MakeTimedMine"
  },
  "111": {
   "hashes": [
@@ -967,7 +967,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType112_113_114_AnimatedDecor_Init"
+  "via": "cb:GameState_MakeHotMonkey"
  },
  "113": {
   "hashes": [
@@ -982,7 +982,7 @@
    "0x9158a0f6",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType112_113_114_AnimatedDecor_Init"
+  "via": "cb:GameState_MakeHotMonkey"
  },
  "114": {
   "hashes": [
@@ -993,7 +993,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType112_113_114_AnimatedDecor_Init"
+  "via": "cb:GameState_MakeHotMonkey"
  },
  "115": {
   "hashes": [
@@ -1005,7 +1005,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType115_116_117_ParallaxDecor_Init"
+  "via": "cb:GameState_MakeFastMonkey"
  },
  "116": {
   "hashes": [
@@ -1017,7 +1017,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType115_116_117_ParallaxDecor_Init"
+  "via": "cb:GameState_MakeFastMonkey"
  },
  "117": {
   "hashes": [
@@ -1029,7 +1029,7 @@
    "0x75189608",
    "0xe398d28d"
   ],
-  "via": "cb:EntityType115_116_117_ParallaxDecor_Init"
+  "via": "cb:GameState_MakeFastMonkey"
  },
  "118": {
   "hashes": [
@@ -1040,7 +1040,7 @@
    "0x6d209c95",
    "0xed209c94"
   ],
-  "via": "cb:EntityType024_118_JumpMonkey_Init"
+  "via": "cb:GameState_MakeJumpMonkey"
  },
  "119": {
   "hashes": [
@@ -1048,7 +1048,7 @@
    "0x88210498",
    "0x88329285"
   ],
-  "via": "cb:EntityType119_TextBox_Init"
+  "via": "cb:GameState_MakeTextBox"
  },
  "120": {
   "hashes": [
@@ -1056,6 +1056,6 @@
    "0x8429153c",
    "0x98f8221e"
   ],
-  "via": "cb:EntityType120_HoverRobot_Init"
+  "via": "cb:GameState_MakeHoverRobot"
  }
 }

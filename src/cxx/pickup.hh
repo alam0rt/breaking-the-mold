@@ -18,16 +18,15 @@ struct Pickup : Entity {
     Pickup(SpawnDef *d, u32 *images, u8 still);
     Pickup(s16 px, s16 py, u32 image, u8 flag);
     Pickup(s16 px, s16 py, u32 *images);
-    void Setup(SpawnDef *d, u8 still) asm("InitPathFollowingDecorEntity");
-    void Tick() asm("DecorEntityTickWithOffscreenCheck");
-    void PlainTick() asm("EntityUpdateCallback");
-    void FollowPath() asm("EntityTick_PathFollowUpdate");
-    void FlyTo(s16 tx, s16 ty, u8 burst) asm("InitDecorEntityWithScreenOffset");
-    void Fly() asm("EntityTick_EasedMovementInterpolation");
-    void Sparkle() asm("SpawnDecorParticleEffect");
-    void TakeZoneColour() asm("UpdateDecorEntityTriggerColors");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollisionHandler_SpecialTrigger");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("EntityCollision_FlagAndDispatch");
+    void Setup(SpawnDef *d, u8 still);
+    void Tick();
+    void FollowPath();
+    void FlyTo(s16 tx, s16 ty, u8 burst);
+    void Fly();
+    void Sparkle();
+    void TakeZoneColour();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
     /* The Super Willie shot collects things for the player with EV_TAKE. */
     s32 TakeEvent(u16 ev) {
         s32 result = 0;
@@ -48,96 +47,96 @@ struct Pickup : Entity {
 
 struct GreenBullet : Pickup {
     GreenBullet(SpawnDef *d);
-    void Tick() asm("CollectibleGreenBulletsTickCallback");
+    void Tick();
 };
 /* Drawn as a ring instead of a sprite. */
 struct HaloPickup : Pickup {
     Star *ring; u8 done;                    /* 120, 124 */
     HaloPickup(SpawnDef *d);
     ~HaloPickup();
-    void Tick() asm("HaloPickup_Tick");
-    void Place() asm("EntityRenderWithScaledPosition");
-    void Flush() asm("HaloPickup_Flush");
+    void Tick();
+    void Place();
+    void Flush();
 };
 struct YellowBird : Pickup {
     YellowBird(SpawnDef *d);
-    void Tick() asm("CollectibleYellowBirdTickCallback");
+    void Tick();
 };
 /* One clayball. A hundred make an extra life. */
 struct ClayPickup : Pickup {
     ClayPickup(SpawnDef *d);
-    void Tick() asm("CollectibleClaySingleTickCallback");
+    void Tick();
 };
 /* Stands on the ground, and is already reached if the player last restarted
  * here. Armed again once the player has left it. */
 struct CheckpointFlag : Pickup {
     u8 reached, armed;                      /* 120 */
     CheckpointFlag(SpawnDef *d);
-    void Tick() asm("CheckpointFlag_Tick");
-    void Unchecked() asm("CheckpointFlagState_Unchecked");
-    void Checked() asm("CheckpointFlagState_Checked");
-    void CheckFirst() asm("CheckpointFlagState_CheckFirst");
-    void CheckAgain() asm("CheckpointFlagState_CheckAgain");
+    void Tick();
+    void Unchecked();
+    void Checked();
+    void CheckFirst();
+    void CheckAgain();
 };
 struct ExtraLife : Pickup {
     ExtraLife(SpawnDef *d);
-    void Tick() asm("CollectibleExtraLifeTickCallback");
+    void Tick();
 };
 struct PhoenixHand : Pickup {
     PhoenixHand(SpawnDef *d);
-    void Tick() asm("CollectiblePhoenixHandTickCallback");
+    void Tick();
 };
 struct PhartHead : Pickup {
     Pickup *body;                           /* 120 */
     PhartHead(SpawnDef *d);
-    void Tick() asm("CollectiblePhartHeadTickCallback");
+    void Tick();
 };
 struct UniverseEnema : Pickup {
     UniverseEnema(SpawnDef *d);
-    void Tick() asm("CollectibleUniverseEnemaTickCallback");
+    void Tick();
 };
 struct Shrink : Pickup {
     Shrink(SpawnDef *d);
-    void Tick() asm("CollectibleShrinkTickCallback");
+    void Tick();
 };
 struct Grow : Pickup {
     Grow(SpawnDef *d);
-    void Tick() asm("CollectibleGrowTickCallback");
+    void Tick();
 };
 struct Icon1970 : Pickup {
     Icon1970(SpawnDef *d);
-    void Tick() asm("Collectible1970IconTickCallback");
+    void Tick();
 };
 struct SwirlyQ : Pickup {
     SwirlyQ(SpawnDef *d);
-    void Tick() asm("CollectibleSwirlyQTickCallback");
+    void Tick();
 };
 struct SuperWillie : Pickup {
     SuperWillie(SpawnDef *d);
-    void Tick() asm("CollectibleSuperWillieTickCallback");
+    void Tick();
 };
 /* Waits a random time between blinks. */
 struct Hamster : Pickup {
     u8 timer;                               /* 120 */
     Hamster(SpawnDef *d);
-    void Tick() asm("CollectibleHamsterTickCallback");
-    void Blink() asm("DecorStartWithRandomTimer");
-    void Wait() asm("DecorSetRandomTimer");
+    void Tick();
+    void Blink();
+    void Wait();
 };
 /* Hurts to touch, but bursts when jumped on and leaves what its spawn record
  * names. */
 struct PresentBall : Pickup {
     PresentBall(SpawnDef *d);
-    void Tick() asm("DecorEntityTickWithCollision");
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandler");
-    s32 OnEndEvent(u16 ev, s32 arg, Entity *from) asm("DecorEntityCollisionHandlerExt");
-    void Burst() asm("DecorPlaySoundAndAnimate");
-    void Open() asm("SpawnEntityOrTriggerZone");
-    void Vanish() asm("DecorEntityDestroyWithParticles");
+    void Tick();
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
+    s32 OnEndEvent(u16 ev, s32 arg, Entity *from);
+    void Burst();
+    void Open();
+    void Vanish();
 };
 /* What a present ball holds by default: five clayballs. */
 struct FiveClay : Pickup {
     FiveClay(s16 px, s16 py);
-    s32 OnEvent(u16 ev, s32 arg, Entity *from) asm("FiveClay_OnEvent");
+    s32 OnEvent(u16 ev, s32 arg, Entity *from);
 };
 #endif

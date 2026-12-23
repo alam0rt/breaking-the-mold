@@ -61,7 +61,7 @@ ENT = dict(
     worldX=0x68, worldY=0x6A, pendingSpriteId=0xBC,
     currentSpriteId=0xCC, displayedSpriteId=0xD0,
 )
-# GetCurrentLevelDisplayName @0x8007AA90 byte layout (relative to blb_header+seq)
+# LevelData_Id @0x8007AA90 byte layout (relative to blb_header+seq)
 NAME_TYPE_OFF = 0xF36   # u8, must == 3 for a named level
 NAME_IDX_OFF  = 0xF92   # u8, index into name records
 NAME_STRIDE   = 0x70    # bytes per name record
@@ -227,7 +227,7 @@ def walk_list(m, sym, head, label, labels, cap=256):
 
 
 def level_name(m, gs):
-    """Replicate GetCurrentLevelDisplayName @0x8007AA90."""
+    """Replicate LevelData_Id @0x8007AA90."""
     ctx = gs + GS["level_context"]
     blbh = m.u32(ctx + LDC["blb_header"])
     seq = m.u8(ctx + LDC["current_sequence_index"])

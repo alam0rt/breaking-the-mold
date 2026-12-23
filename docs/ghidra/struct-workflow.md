@@ -66,7 +66,7 @@ python3 scripts/decompile.py --export-struct PlayerState > include/player.h
 ```c
 /* -----------------------------------------------------------------------------
  * PlayerState
- * Player state structure initialized by initPlayerState @ 0x8001F3B4
+ * Player state structure initialized by PlayerState_Reset @ 0x8001F3B4
  * Size: 18 bytes (0x12)
  * Exported from Ghidra
  * ----------------------------------------------------------------------------- */
@@ -114,7 +114,7 @@ In Ghidra:
 
 In C source (for binary matching):
 ```c
-void initPlayerState(PlayerState *state) {
+void PlayerState_Reset(PlayerState *state) {
     u8 *ptr = (u8 *)state;  // Keep pointer arithmetic for matching
     ptr[0x00] = 1;  // lives
     ptr[0x01] = 1;  // continues

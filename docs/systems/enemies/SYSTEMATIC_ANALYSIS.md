@@ -168,7 +168,7 @@ Look for common patterns in callbacks:
 ### Step 3: Sprite ID Extraction
 
 For each callback:
-1. Search C code for InitEntitySprite calls
+1. Search C code for Entity_ctor_u32_s16_s16_s16_u8 calls
 2. Extract sprite ID(s)
 3. Document visual appearance
 

@@ -93,10 +93,6 @@ static inline void UnscaleBounds(Entity *e, Rect *b) {
     b->t = Unscale(b->t, e->scaleY);
     b->b = Unscale(b->b, e->scaleY);
 }
-struct BouncyBall : Entity {
-    s32 vy, vx; u8 left;                    /* 100, 104, 108 */
-    void Move() asm("JoeHeadJoeApplyPhysicsWithBounce");
-};
 
 /* A full turn is 256; the result is in 1/256. */
 extern "C" s16 Sine(u8 a) {
@@ -381,19 +377,19 @@ void BadDog::Chase() {
 }
 
 void BadDog::ShotA() {
-    SetRender((TickFn)&BadDog::MovePath);
+    SetRender((TickFn)&BadDog::MoveByFrame);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT_3, 1);
     QueueState((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotB() {
-    SetRender((TickFn)&BadDog::MovePath);
+    SetRender((TickFn)&BadDog::MoveByFrame);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT, 1);
     QueueState((TickFn)&BadDog::Idle);
 }
 void BadDog::ShotC() {
-    SetRender((TickFn)&BadDog::MovePath);
+    SetRender((TickFn)&BadDog::MoveByFrame);
     SetEvent((EventFn)&BadDog::OnEndEvent);
     SetSprite(SPR_BAD_DOG_SHOT_2, 1);
     QueueState((TickFn)&BadDog::Idle);
@@ -602,7 +598,7 @@ void SlideShot::Move() {
 RoundBall::RoundBall(s16 px, s16 py, u8 left) : Entity(roundBallSprites, 0x3CA, px, py) {
     allocSize = 0x38E;
     SetTick((TickFn)&RoundBall::Tick);
-    SetRender((TickFn)&RoundBall::MovePath);
+    SetRender((TickFn)&RoundBall::MoveByFrame);
     SetFlipX(left);
     SetState((TickFn)&RoundBall::Start);
     voice = -1;
@@ -632,7 +628,7 @@ void RoundBall::Start() {
 void RoundBall::Roll() {
     voice = Play(FX_BOSS_HEAD_EYE_ROLL);
     SetSprite(SPR_BOSS_JOEHEAD_EYE_ROLL, 1);
-    SetEvent((EventFn)&RoundBall::OnNothing);
+    SetEvent((EventFn)&RoundBall::Ignore);
     SetTick((TickFn)&RoundBall::RollTick);
     QueueState((TickFn)&RoundBall::Burst);
     SetOnExit((TickFn)&RoundBall::StopSound);
@@ -675,7 +671,7 @@ SpecialBall::SpecialBall(s16 px, s16 py, u8 left) : Entity(specialBallSprites, 0
     flipX = left;
     g_pGameState->AddSolid(this);
     UseWorldScale();
-    SetRender((TickFn)&RoundBall::MovePath);
+    SetRender((TickFn)&RoundBall::MoveByFrame);
     SetState((TickFn)&SpecialBall::Start);
     mask = 0;
     goesWithHead = 0;
@@ -700,7 +696,7 @@ void SpecialBall::Start() {
     QueueState((TickFn)&SpecialBall::Burst);
 }
 void SpecialBall::Burst() {
-    SetTick((TickFn)&SpecialBall::PlainTick);
+    SetTick((TickFn)&SpecialBall::Update);
     SetEvent((EventFn)&SpecialBall::OnEndEvent);
     SetSprite(SPR_OBJECT_BUBBLE_BOUNCE_BURST, 1);
     QueueState((TickFn)&SpecialBall::Gone);
@@ -744,7 +740,7 @@ void FallingDrop::Tick() {
     }
     if (HitBox(4, EV_SHOT, 0)) Remove(this);
 }
-void SplitBall::Fall() {
+void FallingDrop::Move() {
     s32 at = (y << 16) + yf;
     vy += 0x1000;
     at += vy;
@@ -770,7 +766,7 @@ void SoftBall::Tick() {
     else if (IsOffScreen()) g_pGameState->Send(EV_REMOVE, 0, this);
     else if (HitBox(2, EV_HURT, 1)) g_pGameState->Send(EV_REMOVE, 0, this);
 }
-void BouncyBall::Move() {
+void SoftBall::Move() {
     vy += 0x5000;
     if (vy > 0x80000) vy = 0x80000;
     if (left == 1) {

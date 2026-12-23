@@ -53,7 +53,7 @@ extern EntityTypeCallback g_EntityTypeCallbackTable[121];
 
 /* Main player sprite ID table (56 entries)
  * Address: 0x8009C174
- * Used by CreatePlayerEntity to select animation sprites
+ * Used by Player_ctor to select animation sprites
  */
 extern u32 g_PlayerSpriteTable[56];
 
@@ -95,16 +95,16 @@ extern u8 g_MenuBackgroundColorTable[15];
  * COLLECTIBLE SPRITE TABLES
  * ============================================================================= */
 
-/* Special pickup sprites (4 entries) - InitJumpMonkey @ 0x8003cfd8 */
+/* Special pickup sprites (4 entries) - JumpMonkey_ctor @ 0x8003cfd8 */
 extern u32 g_SpecialPickupSprites[4];         /* 0x8009B4DC */
 
-/* Walking collectible sprites (7 entries) - InitJumpMonkey2 @ 0x8003d638 */
+/* Walking collectible sprites (7 entries) - HoleMonkey_ctor @ 0x8003d638 */
 extern u32 g_WalkingCollectibleSprites[7];    /* 0x8009B4EC */
 
 /* Tempest pulsing monkey sprites (7 entries) - InitTempestPulsingMonkey @ 0x8003e0fc */
 extern u32 g_TempestPulsingMonkeySprites[7];  /* 0x8009B508 */
 
-/* Sound emitting enemy sprites (3 entries) - InitHeadShooterMonkey @ 0x8003e950 */
+/* Sound emitting enemy sprites (3 entries) - HeadShooter_ctor @ 0x8003e950 */
 extern u32 g_SoundEmittingEnemySprites[3];    /* 0x8009B524 */
 
 /* CUT CONTENT - Unused sprite IDs not in BLB
@@ -112,42 +112,42 @@ extern u32 g_SoundEmittingEnemySprites[3];    /* 0x8009B524 */
  */
 extern u32 g_CutEntitySprites_UNUSED[3];
 
-/* Level state collectible sprites (4 entries) - InitPokeMonkey @ 0x8003f704 */
+/* Level state collectible sprites (4 entries) - PokeMonkey_ctor @ 0x8003f704 */
 extern u32 g_LevelStateCollectibleSprites[4]; /* 0x8009B53C */
 
-/* Collectible variant sprites (4 entries) - InitEatMonkey @ 0x8003fe90 */
+/* Collectible variant sprites (4 entries) - EatMonkey_ctor @ 0x8003fe90 */
 extern u32 g_CollectibleVariantSprites[4];    /* 0x8009B54C */
 
 /* =============================================================================
  * BOSS SPRITE TABLES
  * ============================================================================= */
 
-/* Monkey Mage boss sprites (7 entries) - InitMonkeyMageBoss @ 0x80047fb8 */
+/* Monkey Mage boss sprites (7 entries) - MonkeyMage_ctor @ 0x80047fb8 */
 extern u32 g_MonkeyMageBossSprites[7];        /* 0x8009BA48 */
 
-/* Glenn Yntis boss sprites (9 entries) - InitGlennYntisBoss @ 0x80049a54 */
+/* Glenn Yntis boss sprites (9 entries) - GlennYntis_ctor @ 0x80049a54 */
 extern u32 g_GlennYntisBossSprites[9];        /* 0x8009BA64 */
 
-/* Shriney Guard boss sprites (9 entries) - InitShrineyGuardBoss @ 0x8004af64 */
+/* Shriney Guard boss sprites (9 entries) - ShrineyGuard_ctor @ 0x8004af64 */
 extern u32 g_ShrineyGuardBossSprites[9];      /* 0x8009BA88 */
 
-/* Joe Head Joe boss sprites (8 entries) - InitJoeHeadJoeBoss @ 0x8004c0e0 */
+/* Joe Head Joe boss sprites (8 entries) - JoeHeadJoe_ctor @ 0x8004c0e0 */
 extern u32 g_JoeHeadJoeBossSprites[8];        /* 0x8009BAAC */
 
-/* Klogg boss sprites (6 entries) - InitKloggBoss @ 0x8004d88c */
+/* Klogg boss sprites (6 entries) - Klogg_ctor @ 0x8004d88c */
 extern u32 g_MonkeyMageLightningSprites[6];             /* 0x8009BACC */
 
 /* =============================================================================
  * ENEMY SPRITE TABLES
  * ============================================================================= */
 
-/* Enemy AI sprites (3 entries) - InitPhoenixHandProjectile @ 0x8004f8dc */
+/* Enemy AI sprites (3 entries) - Phoenix_ctor @ 0x8004f8dc */
 extern u32 g_EnemyAISprites[3];               /* 0x8009BBE0 */
 
-/* Joe Head Joe ball regular sprites (4 entries) - InitJoeHeadJoeBallRegular @ 0x80053afc */
+/* Joe Head Joe ball regular sprites (4 entries) - RoundBall_ctor @ 0x80053afc */
 extern u32 g_JoeHeadJoeBallRegularSprites[4]; /* 0x8009BBEC */
 
-/* Projectile sprites (3 entries) - InitProjectileWithTimer @ 0x80050970 */
+/* Projectile sprites (3 entries) - TimedShot_ctor @ 0x80050970 */
 extern u32 g_ProjectileSprites[3];            /* 0x8009BBFC */
 
 /* Joe Head Joe ball special sprites (3 entries) */
@@ -158,7 +158,7 @@ extern u32 g_JoeHeadJoeBallSprites[3];        /* 0x8009C0E8 */
  * 
  * Address: 0x8009D9C0
  * Size: 60 bytes (20 entries × 3 bytes RGB)
- * Used by HandleGenericTriggerZone for color-coded zones
+ * Used by GameState_ZoneTint for color-coded zones
  * ============================================================================= */
 
 extern u8 g_TriggerZoneColorTable[60];
@@ -228,7 +228,7 @@ extern u8  g_TotalMenuItems;        /* 0x800A60C0 - upper bound on cursor */
  * Points to strings at 0x800A60C4: "sub 01", "sub 02", ..., "sub 10".
  * Index N can be replaced with the "END2" sentinel string at 0x800A60A8
  * to mark the menu's end-of-list, which switches the selection-commit
- * path from mode-1 to mode-4 in SetSequenceIndexByMode.
+ * path from mode-1 to mode-4 in LevelData_SeekKind.
  */
 extern char* g_DebugMenuItemNames[10];
 extern char  g_DebugMenuSentinelStr[8];  /* 0x800A60A8 "END2" */

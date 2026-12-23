@@ -259,6 +259,28 @@ def apply(text, edits):
     return text
 
 
+DECLARED = re.compile(r'(?<![\w~])(?!return\b|new\b|delete\b)[A-Za-z][\w \t]*[ \t*&]+(\w+)[ \t]*(\((?:[^(){};]|\([^(){};]*\))*\))[ \t]*(?=;)')
+
+
+def label(text):
+    """Give each method that a class only declares its name in the project,
+    Class_Method, by which the C half of the port knows it. Overloaded methods
+    are in tools/cxx_symbols.txt instead; bridges() sees to those."""
+    code, edits = blank(text), []
+    for m in CLASS.finditer(code):
+        body = list(code[m.end():close(code, m.end() - 1)])
+        depth = 0
+        for i, c in enumerate(body):                    # leave out the bodies of methods
+            depth += c == '{'
+            if depth and c != '\n':
+                body[i] = ' '
+            depth -= c == '}'
+        found = [d for d in DECLARED.finditer(''.join(body)) if d[1] not in ('operator', m[1])]
+        count = [d[1] for d in found]
+        edits += [(m.end() + d.end(), m.end() + d.end(), f' asm("{m[1]}_{d[1]}")') for d in found if count.count(d[1]) == 1]
+    return apply(text, edits)
+
+
 NARROW = re.compile(r'^(extern\s+)?(u8|s8|s16|u16)\s+(?:(\w+)::)?(\w+)\s*\(([^(){};]*)\)\s*(?=\{)', re.M)
 NARROW_METHOD = re.compile(r'\b(u8|s8|s16|u16)\s+(\w+)\s*\(([^(){};]*)\)\s*asm\s*\([^)]*\)\s*;')
 
@@ -293,7 +315,7 @@ def widen(text, methods):
 
 
 def translate(text, classes, vtables, space='', methods=None):
-    text = widen(text, methods if methods is not None else {})
+    text = widen(label(text), methods if methods is not None else {})
     text = MEMBER_TYPEDEF.sub(
         lambda m: f'typedef PsxMember<{", ".join([m[2], m[1].strip()] + split_args(m[4]))}> {m[3]};', text)
     text = re.sub(r'(?<![\w>\s])(\s*)::(?=[A-Z]\w*\()', rf'\1{space}::', text)

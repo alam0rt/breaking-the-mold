@@ -21,7 +21,7 @@ typedef struct {
 /* =============================================================================
  * VRAMSlotXY (8 bytes)
  *
- * Constant VRAM placement entry used by InitVRAMSlotTable @ 0x80013B1C.
+ * Constant VRAM placement entry used by Screen_SetTexturePages @ 0x80013B1C.
  * 3-entry table g_VRAMSlotXYTable @ 0x8009AE40:
  *   { 7, 0x300 }, { 7, 0x200 }, { 6, 0x1F0 }
  * ============================================================================= */

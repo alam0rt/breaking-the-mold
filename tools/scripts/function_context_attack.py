@@ -6,19 +6,19 @@ into tokens and try those tokens as candidate asset names — including
 combinations with action verbs.
 
 Examples of useful function names from asset_usage_by_function.csv:
-- ShrineyGuardAttackAnimState → 0x085860d4 (and 4 others)
-- KloggDeathEventHandler → 0x800da102 (and 5 others)
-- JoeHeadJoeMoveAndCheckAttack → 0x0b290ba2 (and 3 others)
-- InitMonkeyMageBoss → 0x0244655d (and 2 others)
-- GlennYntisDeathEventHandler → 0x18e88310 (and 3 others)
-- GlennYntisDamageEventHandler → 0x8b603980 (and 2 others)
+- ShrineyGuard_Roll → 0x085860d4 (and 4 others)
+- Klogg_OnDyingEvent → 0x800da102 (and 5 others)
+- JoeHeadJoe_Walk → 0x0b290ba2 (and 3 others)
+- MonkeyMage_ctor → 0x0244655d (and 2 others)
+- GlennYntis_OnDyingEvent → 0x18e88310 (and 3 others)
+- GlennYntis_OnOpenEvent → 0x8b603980 (and 2 others)
 - TimedSwitch_Tick → 0x086e44c0 (and 3 others)
-- TeleporterActivate → 0x0bbb70ac (and 2 others)
-- ClayballState_DestroyWithDebris → 0x462c6040 (and 4 others)
-- MonkeyMageState_Die → 0x424d1840 (and 1 other)
-- CollectibleSwirlyQTickCallback → 0x42906465 (and 1 other)
-- InitPhartHeadCollectible → 0x8c510186 (and 1 other)
-- Collectible1970IconTickCallback → 0x408a6461 (and 1 other)
+- TeleporterIn_Swallow → 0x0bbb70ac (and 2 others)
+- ClockPlatform_Shatter → 0x462c6040 (and 4 others)
+- MonkeyMage_Dying → 0x424d1840 (and 1 other)
+- SwirlyQ_Tick → 0x42906465 (and 1 other)
+- PhartHead_ctor → 0x8c510186 (and 1 other)
+- Icon1970_Tick → 0x408a6461 (and 1 other)
 
 Strategy: extract camelCase tokens from function name, build candidate
 strings (UPPER, with/without underscores, with action suffixes).

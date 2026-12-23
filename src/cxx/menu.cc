@@ -62,7 +62,7 @@ OptionMonkey::OptionMonkey(s16 px, s16 py) : Entity(monkeySprites, 2000, px, py)
 }
 void OptionMonkey::Tick() {
     if (timer && --timer == 0) ProcessQueue();
-    PlainTick();
+    Update();
 }
 s32 OptionMonkey::OnEvent(u16 ev, s32 arg, Entity *from) {
     if (ev == EV_ANIM_END) ProcessQueue();
@@ -76,7 +76,7 @@ void OptionMonkey::Idle() {
     QueueState((TickFn)&OptionMonkey::Screech);
 }
 void OptionMonkey::Screech() {
-    SetTick((TickFn)&OptionMonkey::PlainTick);
+    SetTick((TickFn)&OptionMonkey::Update);
     SetEvent((EventFn)&OptionMonkey::OnEvent);
     SetSprite(SPR_OPTION_MONKEY_SCREECH, 1);
     QueueState((TickFn)&OptionMonkey::Idle);

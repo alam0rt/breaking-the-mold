@@ -32,8 +32,8 @@ Skullmonkeys has a **secret ending** (END2/MVWIN.STR) that is only accessible by
 if ((byte)g_pPlayerState[0x1b] > 0x2f) {  // 0x2f = 47, so > 47 means >= 48
     // Spawn special entity (secret ending trigger)
     entity = AllocateFromHeap(blbHeaderBufferBase, 0x100, 1, 0);
-    entity = InitEntitySprite(entity, 0xaa0da270, 1000, 0, 0, 0);
-    AddEntityToSortedRenderList(g_pGameState, entity);
+    entity = Entity_ctor_u32_s16_s16_s16_u8(entity, 0xaa0da270, 1000, 0, 0, 0);
+    World_Add(g_pGameState, entity);
 }
 ```
 

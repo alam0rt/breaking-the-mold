@@ -120,7 +120,7 @@ hang in the air.
 > These are the values read from `Player_AirMove` itself. An
 > older note (the [Physics Quick Reference](../PHYSICS_QUICK_REFERENCE.md)) lists
 > gravity as `0x8000` — but that's from a *different*, generic-entity fall routine
-> (`EntityFallingGravityWithCollision`), not Klaymen's airborne path. When the two
+> (`HoleMonkey_Fall`), not Klaymen's airborne path. When the two
 > disagree, trust the function that actually runs for the thing you're watching.
 
 The horizontal half is the same shape but carries an extra term, `carryMotionX`
@@ -188,7 +188,7 @@ chosen around the body:
   one-tile gap you could squeeze through doesn't read as a wall.
 
 The tool that answers each probe is `Entity_TileAt`
-(`0x8001fea8`) → `GetTileAttributeAtPosition` (`0x800241f4`): hand it a world (x, y)
+(`0x8001fea8`) → `World_TileAt` (`0x800241f4`): hand it a world (x, y)
 and it returns the **collision attribute byte** of the tile there. The airborne
 function calls it many times per frame — one call per probe point, at several
 heights — which is why "check the floor" in the code is a little ladder of nearly
@@ -249,7 +249,7 @@ would feel nauseous. So the camera doesn't *follow* the player; it **chases** hi
 and the gap between chase and target is what makes the motion feel like a camera and
 not a clamp.
 
-`UpdateCameraPositionSmooth` (`0x800233c0`) runs after the player has settled, and
+`World_MoveCamera` (`0x800233c0`) runs after the player has settled, and
 it's the same fixed-point accumulator machinery from Section 1, applied to the
 camera instead of Klaymen. Each frame it:
 
@@ -304,8 +304,8 @@ PLAYER TICK
   │     ├─ solid (0x01–0x3B)?   stop; snap to slope height
   │     ├─ trigger (>0x3B)?     fire event: bounce / wind / death / exit
   │     └─ invincible?          treat death tile as safe (0x65)
-  ├─ maybe change state         EntitySetState(...) — swap the pointers (Chapter 2)
-  └─ EntityUpdateCallback       advance animation, commit, upload texture (Chapter 2)
+  ├─ maybe change state         Entity_SetState(...) — swap the pointers (Chapter 2)
+  └─ Entity_Update       advance animation, commit, upload texture (Chapter 2)
 
 CAMERA TICK (after the player has settled)
   └─ ease camera velocity toward the player's rendered position, clamp, shake
@@ -331,18 +331,18 @@ chapter well enough to write it.
 | The mechanism | Function / field | Address |
 |---------------|------------------|---------|
 | Airborne physics core | `Player_AirMove` | `0x800650c4` |
-| Player per-frame tick | `PlayerTickCallback` | `0x8005b414` |
+| Player per-frame tick | `Player_Tick` | `0x8005b414` |
 | Apply position + collision | `Player_GroundY` | `0x8005a218` |
 | Whole-pixel X / Y position | `Entity +0x68 / +0x6A` | — |
 | **Sub-pixel** X / Y fraction (mislabelled "velocity") | `Entity +0x6C / +0x6E` | — |
 | Real velocity (16.16) X / Y | `Entity +0x114 / +0x110` | — |
 | Platform-momentum carry | `Entity +0x10C` (`carryMotionX`) | — |
 | Probe a tile through move-FSM | `Entity_TileAt` | `0x8001fea8` |
-| Tile attribute lookup | `GetTileAttributeAtPosition` | `0x800241f4` |
+| Tile attribute lookup | `World_TileAt` | `0x800241f4` |
 | Slope height table | `g_SlopeHeightTable` | `0x8009d228` |
-| Semi-solid / one-way override | `CheckTileCollisionOverride` | `0x8005a5c4` |
-| Trigger-zone dispatch | `PlayerProcessTileCollision` | `0x8005a914` |
-| Smooth camera follow | `UpdateCameraPositionSmooth` | `0x800233c0` |
+| Semi-solid / one-way override | `Player_IsLethal` | `0x8005a5c4` |
+| Trigger-zone dispatch | `Player_CheckTiles` | `0x8005a914` |
+| Smooth camera follow | `World_MoveCamera` | `0x800233c0` |
 | Camera velocity (16.16) X / Y | `GameState +0x4C / +0x50` | — |
 | Camera sub-pixel X / Y | `GameState +0x5C / +0x5E` | — |
 | Camera accel tables (V / diag / H) | — | `0x8009b074 / b0bc / b104` |

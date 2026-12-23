@@ -100,7 +100,7 @@ for r in ["FX_KMEN_ROLL_LEFT_DOWN","FX_KMEN_ROLL_LEFT","FX_KMEN_ROLL","FX_KMEN_R
     else:
         print(f"  {r:35s} -> 0x{h:08x}")
 
-# Audit Init1970IconEntity context for 0x428a6465 (1970 icon = bonus item)
+# Audit Icon1970_ctor context for 0x428a6465 (1970 icon = bonus item)
 print()
 print("=== 0x428a6465 sisters: 1970 icon variants ===")
 # 1970 = bonus collectible icon. Try icon-related names

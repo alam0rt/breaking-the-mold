@@ -2,7 +2,7 @@
 """Correlate verified FX sounds with sprites by CODE CO-OCCURRENCE (behavior, not names).
 
 If a function plays a verified FX sound (e.g. FX_BOSS_HEAD_HIT) and also sets a sprite
-(SetEntitySpriteId / InitEntitySprite), that sprite is that sound's animation. This labels
+(Entity_SetSprite / Entity_ctor_u32_s16_s16_s16_u8), that sprite is that sound's animation. This labels
 sprites using the VERIFIED sound as the anchor, independent of the (guessed) function names.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ FUNC_DEF = re.compile(r"^[A-Za-z_][\w \*]*\b([A-Za-z_]\w+)\s*\(")
 CTRL = {"if","for","while","switch","return","do","else","case"}
 HEX = re.compile(r"0x[0-9a-fA-F]{6,8}")
 PLAY = re.compile(r"PlaySoundEffect\s*\(\s*(0x[0-9a-fA-F]+)")
-SETSPR = re.compile(r"(?:SetEntitySpriteId|InitEntitySprite|AllocSpriteRenderContext)\s*\([^;]*?(0x[0-9a-fA-F]{6,8})")
+SETSPR = re.compile(r"(?:Entity_SetSprite|Entity_ctor_u32_s16_s16_s16_u8|Entity_AllocOwn)\s*\([^;]*?(0x[0-9a-fA-F]{6,8})")
 
 def functions():
     pending=None; cur="<global>"; buf=[]; start=0

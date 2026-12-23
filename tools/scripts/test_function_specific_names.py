@@ -19,83 +19,83 @@ with open(f"{ROOT}/docs/reference/asset-ids-master.csv") as f:
 
 # Function-context: asset ID → list of likely tokens
 CONTEXTS = {
-    # ShrineyGuardAttackAnimState: sprite for Shriney Guard's attack animation
+    # ShrineyGuard_Roll: sprite for Shriney Guard's attack animation
     0x085860d4: {
-        "context": "ShrineyGuardAttackAnimState",
+        "context": "ShrineyGuard_Roll",
         "subjects": ["SHRINEY","SHRINEYGUARD","GUARD","MEGA","MEGABOSS","BOSS","SG","SH"],
         "actions": ["ATTACK","ATTACKS","ATTACKING","SLAM","SLAMMING","FALL","FALLING","STRIKE","STRIKING","SMASH","SMASHING","CHARGE","CHARGING","JUMP","JUMPING","HIT","HITTING","HURT","HURTING"],
         "modifiers": ["","_ANIM","ANIM","_SPRITE","SPRITE","_LOOP","LOOP","_CYCLE","CYCLE","_STATE","_ANIMATION","_FRAME","FRAME","_FRAMES","FRAMES","_SPR","SPR","_FX","FX","_ICON","ICON"],
     },
-    # ShrineyGuardReadyAttackState: sprite 0x8192250
+    # ShrineyGuard_Stop: sprite 0x8192250
     0x08192250: {
-        "context": "ShrineyGuardReadyAttackState",
+        "context": "ShrineyGuard_Stop",
         "subjects": ["SHRINEY","SHRINEYGUARD","GUARD","MEGA","BOSS","SG"],
         "actions": ["READY","READYATTACK","READYING","PREPARE","PREPARING","CHARGE","CHARGING","WINDUP","WIND_UP","BUILDUP","TELL","INTRO","START","STARTING","STAND","STANDING","WAIT","WAITING","IDLE","TAUNT","TAUNTING"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR"],
     },
-    # JoeHeadJoeMoveAndCheckAttack: 0x0b290ba2, 0x0e3889be, 0x603588e8
+    # JoeHeadJoe_Walk: 0x0b290ba2, 0x0e3889be, 0x603588e8
     0x0b290ba2: {
-        "context": "JoeHeadJoeMoveAndCheckAttack",
+        "context": "JoeHeadJoe_Walk",
         "subjects": ["JOE","JOEHEAD","JOEHEADJOE","JHJ","HEAD","JHEAD","HEADJOE"],
         "actions": ["MOVE","MOVING","WALK","WALKING","CHECK","CHECKING","ATTACK","ATTACKING","SCAN","SCANNING","TURN","TURNING","ROAM","ROAMING","HUNT","HUNTING","CHASE","CHASING","FOLLOW","FOLLOWING","SPOT","SPOTTING","ANIM"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR","_FX","FX"],
     },
     0x0e3889be: {
-        "context": "JoeHeadJoeMoveAndCheckAttack",
+        "context": "JoeHeadJoe_Walk",
         "subjects": ["JOE","JOEHEAD","JOEHEADJOE","JHJ","HEAD"],
         "actions": ["MOVE","MOVING","WALK","WALKING","CHECK","CHECKING","ATTACK","ATTACKING","SCAN","SCANNING","TURN","TURNING","ROAM","ROAMING","HUNT","HUNTING","CHASE","CHASING","FOLLOW","FOLLOWING","SPOT","SPOTTING","ANIM"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR","_FX","FX"],
     },
-    # GlennYntisDeathEventHandler: 0x18e88310, 0x18e88510, 0x18e88910, 0x18e8c704
+    # GlennYntis_OnDyingEvent: 0x18e88310, 0x18e88510, 0x18e88910, 0x18e8c704
     0x18e88310: {
-        "context": "GlennYntisDeathEventHandler",
+        "context": "GlennYntis_OnDyingEvent",
         "subjects": ["GLEN","GLENN","GLENNYNTIS","YNTIS","YNT","GLENYNT","GY"],
         "actions": ["DIE","DEATH","DYING","DEAD","KILL","KILLED","DEFEAT","DEFEATED","FALL","FALLING","HURT","HURTING","DAMAGE","DAMAGED","DEBRIS","EXPLODE","EXPLOSION","DEATHANIM","DEATHFX"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR","_FX","FX","_PARTICLE","PARTICLE","_DEBRIS","DEBRIS"],
     },
     0x18e88510: {
-        "context": "GlennYntisDeathEventHandler",
+        "context": "GlennYntis_OnDyingEvent",
         "subjects": ["GLEN","GLENN","GLENNYNTIS","YNTIS","YNT","GLENYNT","GY"],
         "actions": ["DIE","DEATH","DYING","DEAD","KILL","KILLED","DEFEAT","DEFEATED","FALL","FALLING","HURT","HURTING","DAMAGE","DAMAGED","DEBRIS","EXPLODE","EXPLOSION","DEATHANIM","DEATHFX"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR","_FX","FX","_PARTICLE","PARTICLE","_DEBRIS","DEBRIS"],
     },
     0x18e88910: {
-        "context": "GlennYntisDeathEventHandler",
+        "context": "GlennYntis_OnDyingEvent",
         "subjects": ["GLEN","GLENN","GLENNYNTIS","YNTIS","YNT","GLENYNT","GY"],
         "actions": ["DIE","DEATH","DYING","DEAD","KILL","KILLED","DEFEAT","DEFEATED","FALL","FALLING","HURT","HURTING","DAMAGE","DAMAGED","DEBRIS","EXPLODE","EXPLOSION","DEATHANIM","DEATHFX"],
         "modifiers": ["","_ANIM","ANIM","_LOOP","LOOP","_STATE","_FRAME","FRAME","_SPR","SPR","_FX","FX","_PARTICLE","PARTICLE","_DEBRIS","DEBRIS"],
     },
-    # InitMonkeyMageBoss: 0x0244655d, 0x181c3854, 0x8818a018
+    # MonkeyMage_ctor: 0x0244655d, 0x181c3854, 0x8818a018
     0x0244655d: {
-        "context": "InitMonkeyMageBoss",
+        "context": "MonkeyMage_ctor",
         "subjects": ["MONKEYMAGE","MAGE","MONKEY","BOSS","MM","MONKEYMAGEBOSS","KING","MAGEMONK"],
         "actions": ["INIT","SPAWN","ENTRY","ENTER","INTRO","START","STARTING","APPEAR","APPEARING","BIRTH","ANIM","SPRITE","SPR","BASE","IDLE","STAND","STANDING"],
         "modifiers": ["","_ANIM","ANIM","_SPR","SPR","_FRAME","FRAME","_LOOP","LOOP","_STATE","_FX","FX","_ICON","ICON"],
     },
-    # InitPhartHeadCollectible: 0x8c510186, 0xa9240484
+    # PhartHead_ctor: 0x8c510186, 0xa9240484
     0x8c510186: {
-        "context": "InitPhartHeadCollectible",
+        "context": "PhartHead_ctor",
         "subjects": ["PHART","PHARTHEAD","FART","FARTHEAD","HEAD","COLLECTIBLE","ITEM","PICKUP","BONUS","POWERUP","WEAPON"],
         "actions": ["","ICON","ANIM","SPR","FX","ITEM","PICKUP","COLLECT","COLLECTED","SPIN","SPINNING","ROTATE","ROTATING","FLOAT","FLOATING"],
         "modifiers": ["","_ICON","ICON","_ANIM","ANIM","_SPR","SPR","_FX","FX","_PIC","PIC","_FRAME","FRAME","_LOOP","LOOP","_STATE","_PICKUP","PICKUP","_COLLECT","COLLECT","_BONUS","BONUS","_ITEM","ITEM"],
     },
-    # CollectibleSwirlyQTickCallback: 0x42906465, 0xc2906565
+    # SwirlyQ_Tick: 0x42906465, 0xc2906565
     0x42906465: {
-        "context": "CollectibleSwirlyQTickCallback",
+        "context": "SwirlyQ_Tick",
         "subjects": ["HAMSTER","HAMSTERSHIELD","SHIELD","COLLECTIBLE","ITEM","PICKUP","BONUS","POWERUP"],
         "actions": ["","ICON","ANIM","SPR","FX","ITEM","PICKUP","COLLECT","SPIN","SPINNING","TICK","CALLBACK","STATE","FRAME","LOOP","CYCLE","SHIMMER","GLOW","SHINE","SPARKLE","TWINKLE"],
         "modifiers": ["","_ICON","ICON","_ANIM","ANIM","_SPR","SPR","_FX","FX","_PIC","PIC","_FRAME","FRAME","_LOOP","LOOP","_STATE","_PICKUP","PICKUP","_COLLECT","COLLECT","_BONUS","BONUS","_ITEM","ITEM"],
     },
-    # Collectible1970IconTickCallback: 0x408a6461, 0x428a6465 
+    # Icon1970_Tick: 0x408a6461, 0x428a6465 
     0x408a6461: {
-        "context": "Collectible1970IconTickCallback",
+        "context": "Icon1970_Tick",
         "subjects": ["1970","ICON1970","SWIRLY","SWIRLYQ","CHECKPOINT","CHECKPNT","BONUS","ITEM","PICKUP","COLLECTIBLE","COLLECT","FREEBIE","Q","SWIRL"],
         "actions": ["","ICON","ANIM","SPR","FX","ITEM","PICKUP","COLLECT","SPIN","SPINNING","FLOAT","ROTATE","FLOATING","ROTATING","TICK","FRAME","LOOP","CYCLE","SHIMMER","GLOW","SHINE","SPARKLE","TWINKLE","BLINK"],
         "modifiers": ["","_ICON","ICON","_ANIM","ANIM","_SPR","SPR","_FX","FX","_PIC","PIC","_FRAME","FRAME","_LOOP","LOOP","_STATE","_PICKUP","PICKUP","_COLLECT","COLLECT","_BONUS","BONUS","_ITEM","ITEM","_BLINK","BLINK","_SHINE","SHINE","_GLOW","GLOW","_SHIMMER","SHIMMER","_SPARKLE","SPARKLE","_TWINKLE","TWINKLE"],
     },
-    # KloggDeathEventHandler: 0x800da102, 0x800da116, 0x800da11a, 0x800da132, 0x800da152, 0x888da193
+    # Klogg_OnDyingEvent: 0x800da102, 0x800da116, 0x800da11a, 0x800da132, 0x800da152, 0x888da193
     0x800da102: {
-        "context": "KloggDeathEventHandler",
+        "context": "Klogg_OnDyingEvent",
         "subjects": ["KLOGG","KLOG","KLOGGTHEKLOGG","KLOGGBALL","BOSS","KING","SCIE","SCIEBOSS"],
         "actions": ["DIE","DEATH","DYING","DEFEAT","DEFEATED","FALL","FALLING","HURT","HURTING","EXPLODE","EXPLOSION","DEBRIS","BURST","SHATTER","CRACK","BREAK","DESTROY","DESTROYED","DEATHANIM","DEATHFX","DEATHPART","DEATHBURST"],
         "modifiers": ["","_ANIM","ANIM","_FX","FX","_PARTICLE","PARTICLE","_DEBRIS","DEBRIS","_PIECE","PIECE","_PART","PART","_FRAGMENT","FRAGMENT","_CHUNK","CHUNK","_SHARD","SHARD"],

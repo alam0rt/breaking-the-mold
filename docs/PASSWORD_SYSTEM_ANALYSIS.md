@@ -140,20 +140,20 @@ struct GameState {
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `InitMenuStage2` (FUN_80077068) | 0x80077068 | Initialize password entry screen |
+| `OptionsMenu_Password` (FUN_80077068) | 0x80077068 | Initialize password entry screen |
 | `InitPasswordEntry` (FUN_80075ff4) | 0x80075ff4 | Create 12 digit sprites + cursor |
-| `GetLevelFlagByIndex` | 0x8007aa28 | Check if level is password-selectable |
-| `InitGameState` | 0x8007cd34 | Build password level list |
-| `SetupAndStartLevel` | 0x8007d8a0 | Load level after validation |
-| `ResetPlayerCollectibles` | Unknown | Reset player state on password load |
+| `LevelData_LevelHasPassword` | 0x8007aa28 | Check if level is password-selectable |
+| `GameState_Start` | 0x8007cd34 | Build password level list |
+| `GameState_StartLevel` | 0x8007d8a0 | Load level after validation |
+| `PlayerState_LeaveLevel` | Unknown | Reset player state on password load |
 
 ### Related Functions (For Reference)
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `CheckCheatCodeInput` | 0x80082550 | Cheat validation (similar pattern) |
-| `ResetPlayerUnlocksByLevel` | 0x80026162 | Reset powerups by level |
-| `DecrementPlayerLives` | 0x80081e84 | Lives management |
+| `GameState_CheckCodes` | 0x80082550 | Cheat validation (similar pattern) |
+| `PlayerState_LimitToLevel` | 0x80026162 | Reset powerups by level |
+| `PlayerState_LoseLife` | 0x80081e84 | Lives management |
 
 ---
 

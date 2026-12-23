@@ -2,7 +2,7 @@
 
 For each unknown ID:
   1. Look up its callers in asset_usage_by_function.csv.
-  2. Map the function call (PlayEntityPositionSound, InitParticleEntity, etc.) to the asset role.
+  2. Map the function call (Placed_Play, Particle_ctor, etc.) to the asset role.
   3. Score each combine candidate with role-relevant keywords boosted.
 """
 
@@ -12,8 +12,8 @@ from collections import defaultdict
 
 # Role inference from function names that take asset IDs:
 ROLE_RULES = [
-    (re.compile(r'PlaySound|PlayEntityPositionSound|StartSound|PlayMusic|PlayBgm|PlaySE', re.I), 'audio'),
-    (re.compile(r'SetEntitySpriteId|InitSprite|StartAnimation|SetSpriteId|LoadSprite', re.I), 'sprite'),
+    (re.compile(r'PlaySound|Placed_Play|StartSound|PlayMusic|PlayBgm|PlaySE', re.I), 'audio'),
+    (re.compile(r'Entity_SetSprite|InitSprite|StartAnimation|SetSpriteId|LoadSprite', re.I), 'sprite'),
     (re.compile(r'InitParticle|EmitParticle|SpawnParticle', re.I), 'particle'),
     (re.compile(r'Background|setBackground|LoadBg|SetBg', re.I), 'background'),
     (re.compile(r'Tile|Tilemap', re.I), 'tile'),

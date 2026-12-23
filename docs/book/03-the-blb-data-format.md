@@ -258,7 +258,7 @@ its simplest, incrementing that cursor and acting on the mode it lands on. But t
 cursor can also be *seeked*, and that's how the non-linear parts of the game work:
 
 - The **menu** sets the cursor by searching the sequence for a level by ID
-  (`SeekToLevelInSequence`).
+  (`LevelData_SeekLevel`).
 - The **password system** does the same to drop you into a later world.
 - The **attract-mode demo** is the prettiest case: leave the menu idle and the game
   seeks the cursor to a specific level (the Monkey Shrines), plays it under recorded
@@ -319,16 +319,16 @@ game also stores the order in which to play it.
 
 | The piece | Doc / function | Address |
 |-----------|----------------|---------|
-| Header bootstrap (read 2 sectors) | `GameState_LoadHeader` | `0x800208b0` |
+| Header bootstrap (read 2 sectors) | `World_LoadHeader` | `0x800208b0` |
 | Header in RAM (PAL) | — | `0x800AE3E0` |
 | BLB start sector | — | `0x146` (stored at `0x800A59F0`) |
 | Parse a level's primary block | `LevelData_LoadLevel` | `0x8007a62c` |
-| Parse a tileset/map block's TOC | `LoadAssetContainer` | `0x8007b074` |
-| Find a sprite in a container sub-TOC | `FindSpriteInTOC` | `0x8007b968` |
+| Parse a tileset/map block's TOC | `LevelData_LoadStage` | `0x8007b074` |
+| Find a sprite in a container sub-TOC | `LevelData_FindSprite` | `0x8007b968` |
 | Low-level CD read | `CdBLB_ReadSectors` | `0x80038ba0` |
 | Streaming read callback | `BLB_ReadSectorsWrapper` | `0x80020848` |
-| Advance the sequence cursor | `AdvancePlaybackSequence` | (src/level.c) |
-| Seek the cursor to a level | `SeekToLevelInSequence` | (src/level.c) |
+| Advance the sequence cursor | `LevelData_Advance` | (src/level.c) |
+| Seek the cursor to a level | `LevelData_SeekLevel` | (src/level.c) |
 | The asset → context pointer map | `LevelDataContext` | — |
 
 ---

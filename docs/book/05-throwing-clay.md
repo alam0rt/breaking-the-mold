@@ -8,7 +8,7 @@ tags: [book, combat, projectiles, weapons, damage, death, powerups, fixed-point]
 
 > *A note on names.* The clean-room caveat holds hardest in this chapter, because
 > combat is where the older notes and the game's own menus disagree most. Names
-> like `SpawnAngledProjectile` and `PlayerStateInit_Hurt` are behaviour
+> like `Glide_Throw` and `Player_HurtState` are behaviour
 > guesses; the powerup slot numbers and the trig math are read off the code and are
 > firmer. Where a value is genuinely unknown, this chapter says "unknown" rather
 > than inventing one — and where the game's *own cheat menu* mislabels things (it
@@ -32,7 +32,7 @@ chapter where the earlier machinery finally does something violent:
 ## Section 1 — Firing a bullet
 
 Press Circle with ammo in the tank and Klaymen throws a **Green Bullet** — a little
-projectile of clay. The whole act is one function, `SpawnAngledProjectile`
+projectile of clay. The whole act is one function, `Glide_Throw`
 (`0x80070414`), and it's a beautiful little demonstration of every trick from
 Chapter 4 pointed in a new direction: instead of moving a body, it *launches* one.
 
@@ -46,7 +46,7 @@ by 4096 — i.e. `1.0` comes back as `0x1000`. Divide by 4096 (a `>> 12` shift) 
 multiplying and you're back in normal units:
 
 ```c
-void SpawnAngledProjectile(Entity *player, uint angle, int speed) {
+void Glide_Throw(Entity *player, uint angle, int speed) {
     int a = 0xC00 - (angle & 0xFFFF);      // rotate into the game's frame
     int vx = (ccos(a) * speed) >> 12;      // cos * speed, undo the 4096 scale
     int vy = (csin(a) * speed) >> 12;      // sin * speed
@@ -59,7 +59,7 @@ void SpawnAngledProjectile(Entity *player, uint angle, int speed) {
                    spawn_x, spawn_y,
                    (vx << 16) >> 6,        // -> 16.16 velocity, then scaled down
                    (vy * -0x10000) >> 6);  // (negated: up is negative Y)
-    AddEntityToSortedRenderList(g_pGameState, p);       // Chapter 1's OT list
+    World_Add(g_pGameState, p);       // Chapter 1's OT list
 }
 ```
 
@@ -84,7 +84,7 @@ stepping the angle by `0x200` (45°) each time:
 
 ```c
 for (uint angle = 0; angle < 0x1000; angle += 0x200)   // 0x1000 = full circle
-    SpawnAngledProjectile(player, angle, (angle >> 9) + 0x10);
+    Glide_Throw(player, angle, (angle >> 9) + 0x10);
 // -> 8 bullets at 0°, 45°, 90°, … 315°  (the "explosion" pattern)
 ```
 
@@ -115,7 +115,7 @@ act, decrement the counter.**
 
 ```c
 if (g_pPlayerState[0x13] == 0) return;   // no Green Bullets -> can't shoot
-SpawnAngledProjectile(player, forward, speed);
+Glide_Throw(player, forward, speed);
 g_pPlayerState[0x13]--;                  // spend one
 ```
 
@@ -161,13 +161,13 @@ A **Halo** (`[0x17]` bit 0) is a one-shot: the hit clears the bit, knocks you ba
 If you're out on a **Phart Head** run instead, a hit just sends you back to your body.
 **Hamsters** work differently: they are entities that kill enemies on contact, so the
 damage code never asks about them. If nothing stops the hit,
-Klaymen goes straight to `PlayerState_Death` (`0x8006a0b8`). The counter at `[0x11]` drops a
+Klaymen goes straight to `Player_Die` (`0x8006a0b8`). The counter at `[0x11]` drops a
 little later, when he respawns.
 
 When the Halo takes a hit, Klaymen enters a **damage-knockback state**
-(`PlayerStateInit_Hurt`, `0x8006af70`, which runs the ordinary airborne physics,
+(`Player_HurtState`, `0x8006af70`, which runs the ordinary airborne physics,
 `Player_AirMove`, `0x800650c4`). This is a *state* in the Chapter 2
-sense — `EntitySetState` swaps his tick/event pointers to the knockback code — and
+sense — `Entity_SetState` swaps his tick/event pointers to the knockback code — and
 it's built on the Chapter 4 physics: a knockback velocity is loaded (away from the
 attacker, up and back), and the same fixed-point integrator that handles a jump now
 handles being launched. The player keeps control on the way down, and the i-frame timer is
@@ -198,7 +198,7 @@ table** and only restored a couple of frames into respawn, so the dying and
 just-respawned Klaymen literally runs *different code* than the live one — the same
 "state is a pointer" idea, applied to death.
 
-Then **respawn** (`RespawnAfterDeath`, `0x8007cfc0`) runs the reverse ceremony:
+Then **respawn** (`GameState_Respawn`, `0x8007cfc0`) runs the reverse ceremony:
 decrement lives, clean up the entities the old life left lying around
 (`GameState_RemoveHeadThings`, `0x8007eed8` — you don't want the previous attempt's
 bullets and particles persisting), and re-place Klaymen at the last **checkpoint**.
@@ -209,7 +209,7 @@ state. The world, meanwhile, never stopped — the tick list kept walking (Chapt
 only Klaymen's own entity cycled through death and rebirth.
 
 Run out of lives entirely and there's no respawn to run — the mode callback
-(Chapter 2's `GameModeCallback`) notices the lives counter hit zero and transitions
+(Chapter 2's `GameState_Tick`) notices the lives counter hit zero and transitions
 the *whole game* to the game-over screen, which is a different mode with a different
 tick list entirely.
 
@@ -230,10 +230,10 @@ KLAYMEN ATTACKS
 
 KLAYMEN IS HIT   (an EVT_DAMAGE event lands in his event slot — Chapter 2)
   ├─ invincible?      i-frames running -> ignore the hit entirely
-  ├─ Halo?            spend it -> PlayerStateInit_Hurt: launch back, i-frames
+  ├─ Halo?            spend it -> Player_HurtState: launch back, i-frames
   │                     (Chapter 4 physics, driven by a Chapter 2 state swap)
   ├─ Phart Head run?  back to the body
-  ├─ none of these -> PlayerState_Death -> respawn at checkpoint (tile 0x53)
+  ├─ none of these -> Player_Die -> respawn at checkpoint (tile 0x53)
   │                     lives-- happens here, at [0x11]; none left -> game over
   └─ world keeps ticking throughout — only Klaymen's entity cycles
 ```
@@ -260,19 +260,19 @@ same three callback slots doing yet another job.
 
 | The mechanism | Function / field | Address |
 |---------------|------------------|---------|
-| Fire an angled projectile | `SpawnAngledProjectile` | `0x80070414` |
+| Fire an angled projectile | `Glide_Throw` | `0x80070414` |
 | Fixed-point cosine / sine | `ccos` / `csin` | `0x8008ce7c` / `0x8008d100` |
 | Projectile sprite hash | — | `0x168254b5` |
 | Ammo / weapon counters | `g_pPlayerState[0x13…0x1C]` | — |
 | Lives counter | `g_pPlayerState[0x11]` (u8, default 5) | — |
 | Halo shield | `g_pPlayerState[0x17]` bit0 | — |
-| Damage-knockback state | `PlayerStateInit_Hurt` | `0x8006af70` |
+| Damage-knockback state | `Player_HurtState` | `0x8006af70` |
 | Knockback physics | `Player_AirMove` | `0x800650c4` |
 | Death (growing) tick | `WillieShot_Tick` | `0x8005334c` |
 | Spawn death effect | `Player_ShowDust` | `0x8005b2d4` |
-| Respawn after death | `RespawnAfterDeath` | `0x8007cfc0` |
+| Respawn after death | `GameState_Respawn` | `0x8007cfc0` |
 | Clean up old-life entities | `GameState_RemoveHeadThings` | `0x8007eed8` |
-| Death state | `PlayerState_Death` | `0x8006a0b8` |
+| Death state | `Player_Die` | `0x8006a0b8` |
 | Checkpoint tile attribute | — | `0x53` |
 
 ---

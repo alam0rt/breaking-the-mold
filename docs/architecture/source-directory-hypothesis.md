@@ -25,7 +25,7 @@ The loaded program has 2269 functions in the game/lib address range. Function or
 | `0x8003E000-0x80057FFF` | Enemies, projectiles, bosses, path platforms, clayballs, sound emitters | Actor implementations: enemy/projectile/boss/platform object code. |
 | `0x80058000-0x8006DFFF` | Dense `Player*` state-machine functions, normal platforming physics/collision/death/powerups | Main platformer player module group. |
 | `0x8006E000-0x800747FF` | FINN/RUNN/SOAR/GLIDE vehicle and variant-player code | Player variants / special movement modes. |
-| `0x80074800-0x8007CFFF` | Menu cursor/buttons/password display, ending/credits, sprite lookup, audio upload/settings, `InitGameState` tail | Frontend/UI plus resource lookup/audio setup. |
+| `0x80074800-0x8007CFFF` | Menu cursor/buttons/password display, ending/credits, sprite lookup, audio upload/settings, `GameState_Start` tail | Frontend/UI plus resource lookup/audio setup. |
 | `0x8007D000-0x800830FF` | Level load/setup, spawn, game-mode callback, checkpoint, entity type init table region, cheat input, `main` | Game mode orchestration and top-level level lifecycle. |
 | `0x80083100-0x800907D3` | `Cd*`, `Spu*`, `Pad*`, `Fnt*`, libc-like helpers | PSY-Q/libc/libgpu/libspu/libcd support. |
 
@@ -80,13 +80,13 @@ src/
   render/
     vram.c               # VRAM slot allocation, CLUT/texture upload
     primitives.c         # POLY/SPRT/TILE primitive allocation/setup
-    sprite_render.c      # RenderSpriteOrScaledQuad, RLE decode bridge
+    sprite_render.c      # SpriteContext_Draw, RLE decode bridge
     tilemap_render.c     # wrapped tilemap/layer render paths
     palette_effects.c    # CLUT cycling / color lerp effects
 
   world/
     gamestate.c          # GameState init/reset, mode flags, checkpoint globals
-    level_load.c         # InitializeAndLoadLevel / SetupAndStartLevel
+    level_load.c         # GameState_LoadLevel / GameState_StartLevel
     layer.c              # LayerEntry parsing, parallax/autoscroll layer contexts
     tile_collision.c     # Tile attributes and collision map queries
     trigger_zone.c       # TriggerZone iteration and dispatch
@@ -96,9 +96,9 @@ src/
   entity/
     entity.c             # Entity base init/free, callback marker dispatch
     entity_lists.c       # tick/render/collision linked-list management
-    entity_render.c      # UpdateEntityRender, texture dirty/upload paths
+    entity_render.c      # Entity_Place, texture dirty/upload paths
     entity_collision.c   # entity/entity and point/box collision messaging
-    animation.c          # SetEntitySpriteId, frame timing, sequence stepping
+    animation.c          # Entity_SetSprite, frame timing, sequence stepping
     callbacks.c          # vtable/callback slot glue
 
   objects/
@@ -162,14 +162,14 @@ For source migration, these are safer than pretending to know exact original pat
 
 | Proposed module group | Anchor functions / evidence |
 |-----------------------|------------------------------|
-| `render/` | `InitGraphicsSystem`, `RenderSpriteOrScaledQuad`, `RenderTilemapLayerWithScroll`, VRAM/CLUT helpers. |
-| `entity/` | `InitEntityStruct`, `UpdateEntityRender`, entity list/collision/message dispatchers. |
-| `world/` | `InitLayersAndTileState`, `GameState_LoadTileKinds`, `GameState_LoadObjects`, trigger/camera helpers. |
+| `render/` | `Screen_Init`, `SpriteContext_Draw`, `BigGrid_Draw`, VRAM/CLUT helpers. |
+| `entity/` | `Placed_ctor`, `Entity_Place`, entity list/collision/message dispatchers. |
+| `world/` | `World_MakeLayers`, `World_LoadTileKinds`, `World_LoadObjects`, trigger/camera helpers. |
 | `objects/` | `Init*Entity`, collectible/decor/path/projectile/boss clusters between roughly `0x8002C800-0x80057FFF`. |
 | `player/normal/` | Dense `PlayerCallback_*` and `PlayerState_*` functions around `0x80058000-0x8006DFFF`. |
 | `player/vehicles/` | FINN/RUNN/SOAR/GLIDE blocks around `0x8006E000-0x800747FF`. |
 | `ui/` | `InitMenu*`, password UI, pause, ending/credits/result-screen entities around `0x80074800-0x8007CFFF`. |
-| `assets/level/` | `InitLevelDataContext`, `LoadAssetContainer`, `InitializeAndLoadLevel`, `SetupAndStartLevel`. |
+| `assets/level/` | `LevelData_Init`, `LevelData_LoadStage`, `GameState_LoadLevel`, `GameState_StartLevel`. |
 | `audio/` | SPU upload/settings and CD audio helpers, split between game wrappers and PSY-Q library calls. |
 | `libs/` | PSY-Q/libc support at `0x80083100+`; should remain separate from game-authored source. |
 

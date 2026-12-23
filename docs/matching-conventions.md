@@ -34,7 +34,7 @@ bytes — only the methodology transfers.
 - the macro body itself is obtuse comma-operator soup.
 
 Prefer expanding to explicit struct-value writes (the approach validated in
-`src/effects.c`: `InitScrollingLayerEntity`, `InitPlayerDeathParticle`) and
+`src/effects.c`: `LayerSprite_ctor`, `Ghost_ctor`) and
 tag any remaining armor at the site.
 
 ## Tag every hack

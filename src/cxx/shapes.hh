@@ -11,7 +11,7 @@ struct Packet { u32 tag; u8 r, g, b, code; };
 struct ShapeList : Drawable {
     void **shapes; DrOffset after[2], before[2]; DrMode mode[2]; u8 blend; /* 10, 14, 2C, 44, 54 */
     ShapeList(s16 z);
-    void Draw() asm("SubmitPrimitiveBufferToGPU");
+    void Draw();
     void SetShapes(void **list) { shapes = list; }
     void SetBlend(u8 mode) { blend = mode; }
 };

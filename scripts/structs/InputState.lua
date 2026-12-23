@@ -1,6 +1,6 @@
 -- -----------------------------------------------------------------------------
 -- InputState
--- Input state structure for controller handling, processed by UpdateInputState @ 0x800259d4. Used at g_pPlayer1Input and g_pPlayer2Input.
+-- Input state structure for controller handling, processed by Pad_Update @ 0x800259d4. Used at g_pPlayer1Input and g_pPlayer2Input.
 -- Size: 20 bytes (0x14)
 -- Exported from Ghidra via: python3 scripts/decompile.py --export-lua InputState
 -- -----------------------------------------------------------------------------

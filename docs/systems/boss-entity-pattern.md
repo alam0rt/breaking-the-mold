@@ -19,11 +19,11 @@ Boss entities are complex multi-entity systems that share a common pattern:
 
 | Type | Name | Level | HP | Init Function | Address |
 |------|------|-------|----|----|---------|
-| 71 | MonkeyMage | WIZZ (21) | 5 | `InitMonkeyMageBoss` | 0x80047fb8 |
-| 100 | GlennYntis | GLEN (3) | 5 | `InitGlennYntisBoss` | 0x80049a54 |
-| 101 | ShrineyGuard | SHRI (9) | 3 | `InitShrineyGuardBoss` | 0x8004af64 |
-| 102 | JoeHeadJoe | HEAD (15) | 5 | `InitJoeHeadJoeBoss` | 0x8004c0e0 |
-| 103 | Klogg | KLOG (24) | 5 | `InitKloggBoss` | 0x8004d88c |
+| 71 | MonkeyMage | WIZZ (21) | 5 | `MonkeyMage_ctor` | 0x80047fb8 |
+| 100 | GlennYntis | GLEN (3) | 5 | `GlennYntis_ctor` | 0x80049a54 |
+| 101 | ShrineyGuard | SHRI (9) | 3 | `ShrineyGuard_ctor` | 0x8004af64 |
+| 102 | JoeHeadJoe | HEAD (15) | 5 | `JoeHeadJoe_ctor` | 0x8004c0e0 |
+| 103 | Klogg | KLOG (24) | 5 | `Klogg_ctor` | 0x8004d88c |
 
 ## Common Entity Structure
 
@@ -70,26 +70,26 @@ All bosses create an HP bar HUD entity with this pattern:
 puVar = AllocateFromHeap(blbHeaderBufferBase, 0x104, 1, 0);
 
 // Initialize with boss-specific sprite
-InitEntitySprite(puVar, HP_SPRITE_ID, Z_ORDER, X_POS, Y_POS, 0);
+Entity_ctor_u32_s16_s16_s16_u8(puVar, HP_SPRITE_ID, Z_ORDER, X_POS, Y_POS, 0);
 
 // Set vtable for HP bar type
 puVar[6] = 0x800112e8;
 
 // Set tick callback to update sprite based on HP
 puVar[0] = 0xffff0000;
-puVar[1] = BossHPBarTickCallback;  // 0x8004992c
+puVar[1] = BossBar_Tick;  // 0x8004992c
 
 // Set position callbacks (usually fixed screen position)
 puVar[9] = 0xffff0000;
-puVar[10] = GetWorldPositionX;
+puVar[10] = Placed_FixedX;
 puVar[0xb] = 0xffff0000;
-puVar[0xc] = GetWorldPositionY;
+puVar[0xc] = Placed_FixedY;
 
 // Store initial HP for comparison
 *(byte*)(puVar + 0x40) = g_pPlayerState[0x1d];
 
 // Add to render list
-AddEntityToSortedRenderList(g_pGameState, puVar);
+World_Add(g_pGameState, puVar);
 ```
 
 ### HP Bar Sprites
@@ -102,7 +102,7 @@ AddEntityToSortedRenderList(g_pGameState, puVar);
 | ShrineyGuard | 0xa8482860 | (0xA2, 0xF0) |
 | MonkeyMage | 0x181c3854 | HUD style |
 
-### BossHPBarTickCallback (0x8004992c)
+### BossBar_Tick (0x8004992c)
 
 The HP bar tick callback:
 1. Reads current HP from `g_pPlayerState[0x1D]`
@@ -169,7 +169,7 @@ void BossDeathState(entity) {
     entity[2-3] = death event handler;
     
     // Set death animation sprite
-    SetEntitySpriteId(entity, DEATH_SPRITE, 1);
+    Entity_SetSprite(entity, DEATH_SPRITE, 1);
     
     // Set animation completion callback for victory transition
     entity[0x26-0x27] = victory callback;
@@ -185,9 +185,9 @@ void BossDeathState(entity) {
 **Ball Types**:
 | Type | Value | Init Function | Behavior |
 |------|-------|---------------|----------|
-| Regular | 0 | `InitJoeHeadJoeBallRegular` (0x80053afc) | Catchable, reflects off paddle |
-| Spiky | 1 | `InitJoeHeadJoeBallSpiky` (0x80054060) | HAZARD - damages player! |
-| Special | 2 | `InitJoeHeadJoeBallSpecial` (0x800543c0) | Scaled/animated variant |
+| Regular | 0 | `RoundBall_ctor` (0x80053afc) | Catchable, reflects off paddle |
+| Spiky | 1 | `SpikyBall_ctor` (0x80054060) | HAZARD - damages player! |
+| Special | 2 | `SpecialBall_ctor` (0x800543c0) | Scaled/animated variant |
 
 **Attack Pattern Table** (0x8009bb28):
 - 5 phases based on (5 - HP): Phase 0 = full HP, Phase 4 = 1 HP
@@ -198,27 +198,27 @@ void BossDeathState(entity) {
 
 **Mechanic**: Butt-bounce to damage when vulnerable
 
-**Phases**: Uses `KloggState_Idle` for pacing between attacks
+**Phases**: Uses `Klogg_Idle` for pacing between attacks
 
-**Special**: `MonkeyMageState_Attack` (0x80048e2c) was once listed here as a Klogg chase; it plays `SQ_BOSS_WIZARD_ATTACK_01` and belongs to the Monkey Mage
+**Special**: `MonkeyMage_Attack` (0x80048e2c) was once listed here as a Klogg chase; it plays `SQ_BOSS_WIZARD_ATTACK_01` and belongs to the Monkey Mage
 
 ### ShrineyGuard
 
 **Mechanic**: Butt-bounce during vulnerable window
 
 **States**:
-- `ShrineyGuardIdleState` - Waiting
-- `ShrineyGuardAttackAnimState` - Wind-up
-- `ShrineyGuardSetAttackState` - Attack active
-- `ShrineyGuardSetLoopingAttackState` - Continuous attack
-- `BossRandomAttackChoice` - Random attack selection
+- `ShrineyGuard_Spit` - Waiting
+- `ShrineyGuard_Roll` - Wind-up
+- `ShrineyGuard_WindUp` - Attack active
+- `ShrineyGuard_WindUpTwice` - Continuous attack
+- `ShrineyGuard_Choose` - Random attack selection
 
 ### MonkeyMage
 
 **Mechanic**: Platform-based boss - ride rotating platforms, butt-bounce on head when force field turns blue
 
 **Child Entities**:
-- 6 rotating platforms (`InitCircularPlatformEntity`)
+- 6 rotating platforms (`RingPlatform_ctor`)
 - Force field entity (red = invulnerable, blue = vulnerable)
 - Additional boss part (0x244655d)
 
@@ -242,20 +242,20 @@ void BossDeathState(entity) {
 
 | Function | Address | Purpose |
 |----------|---------|---------|
-| `BossHPBarTickCallback` | 0x8004992c | Update HP bar display |
-| `ShrineyGuardBossEventHandler` | 0x8004b5fc | Handle damage/animation events (ShrineyGuard) |
-| `JoeHeadJoeAttackEventHandler` | 0x8004ca44 | Handle ball events |
-| `JoeHeadJoeSelectAttackPattern` | 0x8004ce74 | Choose ball type based on HP |
-| `EntitySetState` | 0x8001eaac | Set entity state (tick + event handler) |
+| `BossBar_Tick` | 0x8004992c | Update HP bar display |
+| `ShrineyGuard_OnEvent` | 0x8004b5fc | Handle damage/animation events (ShrineyGuard) |
+| `JoeHeadJoe_OnEvent` | 0x8004ca44 | Handle ball events |
+| `JoeHeadJoe_PickAttack` | 0x8004ce74 | Choose ball type based on HP |
+| `Entity_SetState` | 0x8001eaac | Set entity state (tick + event handler) |
 
 ## Verification Notes
 
 All patterns verified via Ghidra decompilation of:
-- `InitJoeHeadJoeBoss` (0x8004c0e0)
-- `InitKloggBoss` (0x8004d88c)
-- `InitGlennYntisBoss` (0x80049a54)
-- `InitShrineyGuardBoss` (0x8004af64)
-- `InitMonkeyMageBoss` (0x80047fb8)
-- `BossHPBarTickCallback` (0x8004992c)
-- `ShrineyGuardBossEventHandler` (0x8004b5fc)
-- `JoeHeadJoeAttackEventHandler` (0x8004ca44)
+- `JoeHeadJoe_ctor` (0x8004c0e0)
+- `Klogg_ctor` (0x8004d88c)
+- `GlennYntis_ctor` (0x80049a54)
+- `ShrineyGuard_ctor` (0x8004af64)
+- `MonkeyMage_ctor` (0x80047fb8)
+- `BossBar_Tick` (0x8004992c)
+- `ShrineyGuard_OnEvent` (0x8004b5fc)
+- `JoeHeadJoe_OnEvent` (0x8004ca44)

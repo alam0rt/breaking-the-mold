@@ -19,18 +19,18 @@ struct SlotTable {
     Slot slots[20];
     SlotTable();
     ~SlotTable();
-    void FreeAll() asm("FreeAllLayerRenderSlots");
+    void FreeAll();
     Slot *Find(u32 id) {
         for (s16 i = 0; i < 20; i++)
             if (slots[i].id == id) return &slots[i];
         return 0;
     }
-    void Load(u32 id) asm("LoadSpriteFramesToVRAM");
-    void Free(u8 n) asm("FreeLayerRenderSlot");
-    void LoadList(u32 *ids) asm("LoadSpriteHashArrayToVRAM");
-    void FreeId(u32 id) asm("FreeLayerSlotByEntityPointer");
-    void FreeList(u32 *ids) asm("FreeLayerSlotsByEntityList");
-    Slot *FindSlot(u32 id) asm("SlotTable_FindSlot");
+    void Load(u32 id);
+    void Free(u8 n);
+    void LoadList(u32 *ids);
+    void FreeId(u32 id);
+    void FreeList(u32 *ids);
+    Slot *FindSlot(u32 id);
 };
 extern "C" SlotTable *spriteTable asm("D_800A595C");
 

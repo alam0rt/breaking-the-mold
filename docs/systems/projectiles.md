@@ -36,7 +36,7 @@ This document describes projectile entities and the weapon/powerup systems.
 
 | Item | Storage | Max | Purpose |
 |------|---------|-----|----------|
-| Hamsters | entities, no counter | 3 | Orbiting `SQ_PROJECTILE_HAMSTER` entities (`InitHamsterShieldEntity`) |
+| Hamsters | entities, no counter | 3 | Orbiting `SQ_PROJECTILE_HAMSTER` entities (`HamsterShield_ctor`) |
 | Halo | `[0x17]` bit 0 | 1 | Single-hit shield |
 
 ### Cheat Codes
@@ -90,7 +90,7 @@ void SpawnProjectileEntity(Entity* player, uint angle, int speed) {
     void* projectile = AllocateFromHeap(blbHeaderBufferBase, 0x114, 1, 0);
     
     // Step 5: Initialize with sprite 0x168254b5
-    projectile = InitShrapnel(
+    projectile = Shrapnel_ctor(
         projectile,
         player[0x60],           // Some player field (flags?)
         spawn_x,                // X position
@@ -100,7 +100,7 @@ void SpawnProjectileEntity(Entity* player, uint angle, int speed) {
     );
     
     // Step 6: Add to render list
-    AddEntityToSortedRenderList(g_pGameState, projectile);
+    World_Add(g_pGameState, projectile);
 }
 ```
 
@@ -212,7 +212,7 @@ speed = (angle >> 9) + 0x10;  // Base 16 + angle-based variation
 **HUD Display**: Swirl icon with count  
 **Purpose**: Collect 3 to unlock bonus room portal at stage exit
 
-**Green bullet shot**: `PlayerFireProjectile` @ 0x8005ad54
+**Green bullet shot**: `Player_Shoot` @ 0x8005ad54
 - Decrements `[0x13]` when portal is spawned
 - Uses sprite 0xca1b20cb or 0x3d348056
 
@@ -269,7 +269,7 @@ if (input->buttons_pressed & 0x8000) {  // Square
 
 ### Initialization
 
-**Function**: `InitShrapnel` (referenced at line 35316)
+**Function**: `Shrapnel_ctor` (referenced at line 35316)
 
 **Parameters**:
 1. Entity pointer
@@ -282,7 +282,7 @@ if (input->buttons_pressed & 0x8000) {  // Square
 ### Movement
 
 Projectile likely uses standard entity velocity system:
-- Velocity applied each frame via EntityUpdateCallback
+- Velocity applied each frame via Entity_Update
 - Position updated based on velocity
 - No gravity (straight-line trajectory)
 
@@ -579,9 +579,9 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 | Address | Name | Purpose |
 |---------|------|---------|
 | 0x80070414 | SpawnProjectileEntity | Spawn projectile with angle/speed |
-| Unknown | InitShrapnel | Initialize projectile entity |
+| Unknown | Shrapnel_ctor | Initialize projectile entity |
 | 0x800143f0 | AllocateFromHeap | Allocate entity memory |
-| 0x800213a8 | AddEntityToSortedRenderList | Add to render list |
+| 0x800213a8 | World_Add | Add to render list |
 | Unknown | csin | PSX sine function (-4096 to +4096) |
 | Unknown | ccos | PSX cosine function (-4096 to +4096) |
 
@@ -595,28 +595,28 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80070414 | `SpawnAngledProjectile` | Spawn projectile with angle/speed |
+| 0x80070414 | `Glide_Throw` | Spawn projectile with angle/speed |
 | 0x80040918 | `Enemy_ThrowPart` | Spawn projectile from entity def |
-| 0x8004f704 | `ProjectileUpdateWithCleanup` | Update + destroy when offscreen |
-| 0x8005120c | `ProjectileDeactivate` | Deactivate projectile |
-| 0x8005138c | `ProjectileEntityTick` | Main projectile tick callback |
-| 0x80051470 | `ProjectileMoveHorizontal` | Horizontal movement only |
-| 0x80052554 | `ProjectileApplyVelocity` | Apply +0x100/+0x104 velocity to position |
-| 0x8005294c | `ProjectileTickWithLifetime` | Timer at +0x106, deactivate on timeout |
-| 0x80052a68 | `ProjectileZOrderCallback` | Z-order based rendering |
+| 0x8004f704 | `PlainShot_Tick` | Update + destroy when offscreen |
+| 0x8005120c | `TimedShot_Vanish` | Deactivate projectile |
+| 0x8005138c | `Snowball_Tick` | Main projectile tick callback |
+| 0x80051470 | `Snowball_Move` | Horizontal movement only |
+| 0x80052554 | `AimedShot_Move` | Apply +0x100/+0x104 velocity to position |
+| 0x8005294c | `HamsterShield_Tick` | Timer at +0x106, deactivate on timeout |
+| 0x80052a68 | `HamsterShield_OnEvent` | Z-order based rendering |
 | 0x80052adc | `ProjectileCollisionCallback` | Collision detection |
-| 0x80052fd8 | `ProjectileTickWithCollision` | Tick + collision check |
+| 0x80052fd8 | `FallShot_Tick` | Tick + collision check |
 
 ### Homing Projectile System
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x80050ce4 | `HomingProjectileTick` | Calculate angle to player, apply velocity |
-| 0x8004fdb8 | `HomingProjectile_TrackTarget` | Track target position |
-| 0x80051898 | `HomingMissileTrackTarget` | Missile-specific tracking |
-| 0x80051f54 | `BadDogState_Idle` | Homing state machine |
-| 0x80052278 | `InitHomingProjectileEntity` | Initialize homing projectile |
-| 0x80050970 | `InitProjectileWithTimer` | Init with lifetime timer |
+| 0x80050ce4 | `TimedShot_Move` | Calculate angle to player, apply velocity |
+| 0x8004fdb8 | `Phoenix_Move` | Track target position |
+| 0x80051898 | `BadDog_Chase` | Missile-specific tracking |
+| 0x80051f54 | `BadDog_Idle` | Homing state machine |
+| 0x80052278 | `AimedShot_ctor` | Initialize homing projectile |
+| 0x80050970 | `TimedShot_ctor` | Init with lifetime timer |
 
 ### Sine/Cosine Lookup
 
@@ -631,14 +631,14 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 | Address | Function | Purpose |
 |---------|----------|--------|
 | 0x80053920 | `SlideShot_Move` | Projectile that bounces off surfaces |
-| 0x80056144 | `InitClayballProjectile` | Clayball-specific projectile |
+| 0x80056144 | `Platform_ctor_u32_s16_s16_u16_u8_u8` | Clayball-specific projectile |
 | 0x80040800 | `ThrownBall_Follow` | Projectile following path data |
 
 ### Player Projectile Callbacks
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x8005e170 | `PlayerCallback_SuperWillieEventHandler` | Handle projectile collision events |
+| 0x8005e170 | `Player_OnWillie` | Handle projectile collision events |
 | 0x8005e248 | `PlayerCallback_ProjectileSetStateAndSpawn` | Set state + spawn projectile |
 | 0x8003e2b0 | `SnoBlo_OnShootEvent` | Event handler to spawn projectile |
 | 0x80040d74 | `HoverRobot_OnShootEvent` | Spawn circular projectile burst |
@@ -647,7 +647,7 @@ Projectile 7: angle=0xE00 (315°)  speed=23
 
 | Address | Function | Purpose |
 |---------|----------|--------|
-| 0x8004e680 | `KloggSpawnProjectilesCallback` | Klogg boss projectile attack |
+| 0x8004e680 | `Klogg_Throw` | Klogg boss projectile attack |
 
 ---
 

@@ -1,7 +1,7 @@
 /* =============================================================================
- * UpdateSpriteFrameData.c  --  PC-port per-frame sprite metadata loader
+ * Entity_LoadFrame.c  --  PC-port per-frame sprite metadata loader
  * =============================================================================
- * Faithful transcription of asm/nonmatchings/anim/UpdateSpriteFrameData.s
+ * Faithful transcription of asm/nonmatchings/anim/Entity_LoadFrame.s
  * (0x8001D748, INCLUDE_ASM in src/anim.c). Loads the current animation frame's
  * 0x24-byte metadata record into the entity's live render fields: frame delay,
  * render offset/size, per-frame motion vectors, and hitbox, then updates the
@@ -26,13 +26,13 @@
 
 typedef void (*FrameEventFn)(void *base, int msg, u32 callbackId, void *entity);
 
-extern void *GetSpriteFrameDataByIndex(void *pFrameData, u32 index);
+extern void *FrameRef_FrameAt(void *pFrameData, u32 index);
 /* Takes the sound id too: the ROM passes record[0] (this frame's callbackId)
- * in $a1 (UpdateSpriteFrameData.s @0x8001D8C8). Declaring it single-argument
+ * in $a1 (Entity_LoadFrame.s @0x8001D8C8). Declaring it single-argument
  * left the id as whatever happened to be in the second slot. */
-extern void  PlayEntityPositionSound(void *entity, u32 soundId);
+extern void  Placed_Play(void *entity, u32 soundId);
 
-void UpdateSpriteFrameData(void *entityPtr) {
+void Entity_LoadFrame(void *entityPtr) {
     u8 *e = (u8 *)entityPtr;
     u8 *record;
     u16 frameDiv;
@@ -40,7 +40,7 @@ void UpdateSpriteFrameData(void *entityPtr) {
 
     if (*(u8 *)(e + 0xF7) == 0) {                       /* staticSpriteFlag */
         /* PC divergence: when the pending sprite id missed every TOC,
-         * InitSpriteContext leaves the frame-metadata base NULL. The PSX build
+         * SpriteRef_Load leaves the frame-metadata base NULL. The PSX build
          * reads kernel RAM at ~0x0 harmlessly; on PC that's a segfault, so
          * skip the frame update instead (the entity keeps its stale fields). */
         if (*(u8 **)(e + 0x78) == NULL) {
@@ -48,7 +48,7 @@ void UpdateSpriteFrameData(void *entityPtr) {
         }
         record = *(u8 **)(e + 0x78) + (u16)*(u16 *)(e + 0xDA) * 0x24;
     } else {
-        record = (u8 *)GetSpriteFrameDataByIndex(e + 0x8C, (u16)*(u16 *)(e + 0xDA));
+        record = (u8 *)FrameRef_FrameAt(e + 0x8C, (u16)*(u16 *)(e + 0xDA));
     }
 
     frameDiv = *(u16 *)(record + 0x4);
@@ -83,7 +83,7 @@ void UpdateSpriteFrameData(void *entityPtr) {
     if (callbackId != 0) {
         s32 hi;
         if ((*(u32 *)(record + 0x1C) & 1) != 0) {
-            PlayEntityPositionSound(e, callbackId);
+            Placed_Play(e, callbackId);
         }
         hi = *(s16 *)(e + 0xA);                          /* eventMarkerHi */
         if (hi != 0) {

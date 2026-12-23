@@ -66,9 +66,9 @@ local CONFIG = {
         PlayerMove = false,        -- Player movement
         PlayerAnim = false,        -- Player animation changes
         PlayerVelocity = false,    -- Player velocity samples (high frequency)
-        EntitySetState = false,    -- Entity state machine transitions
-        SetEntitySpriteId = false, -- Sprite ID changes
-        TickEntityAnimation = false, -- Animation tick events
+        Entity_SetState = false,    -- Entity state machine transitions
+        Entity_SetSprite = false, -- Sprite ID changes
+        Entity_StepAnimation = false, -- Animation tick events
         PlayerCollisionCheck = false, -- Collision checks
         TileAttrCheck = false,     -- Tile attribute lookups
         LoadAsset = false,         -- Asset container loading
@@ -838,7 +838,7 @@ local function read_game_state_tick()
     local mode_index = read_s16(gs_base + 0x02)
     local mode_callback_ptr = read_u32(gs_base + 0x04)
 
-    -- Background color change (RenderEntities clears this)
+    -- Background color change (World_Render clears this)
     local bg_change_flag = read_u8(gs_base + 0x130)
     local bg_r = read_u8(gs_base + 0x131)
     local bg_g = read_u8(gs_base + 0x132)
@@ -870,7 +870,7 @@ end
 local function read_input_state(input_ptr)
     if not is_valid_ptr(input_ptr) then return nil end
 
-    -- Input structure offsets from UpdateInputState analysis:
+    -- Input structure offsets from Pad_Update analysis:
     -- +0x00: u16 held_buttons (current frame)
     -- +0x01: u16 pressed_buttons (newly pressed this frame)
     -- +0x04: recording flag/pointer
@@ -1241,7 +1241,7 @@ local function on_tile_attribute_check(address, width, cause)
     if not CONFIG.watch_collision then return end
 
     local regs = PCSX.getRegisters()
-    -- Function signature: GetTileAttributeAtPosition(ctx, pixel_x, pixel_y)
+    -- Function signature: World_TileAt(ctx, pixel_x, pixel_y)
     local _ctx = regs.GPR.n.a0  -- luacheck: ignore (part of documented signature)
     local pixel_x = regs.GPR.n.a1
     local pixel_y = regs.GPR.n.a2
@@ -1355,7 +1355,7 @@ local function on_load_asset_container(address, width, cause)
     -- Decode load mode (1=secondary, 0=tertiary)
     local segment_type = (load_mode == 1) and "secondary" or "tertiary"
 
-    log_entry("LoadAssetContainer", {
+    log_entry("LevelData_LoadStage", {
         level_id = blb.valid and blb.level.id or "UNKNOWN",
         stage_index = blb.valid and blb.current.stage_index or -1,
         asset_index = asset_index,
@@ -1382,9 +1382,9 @@ local function on_upload_audio(address, width, cause)
     })
 end
 
--- Called when InitLevelDataContext completes (CRITICAL: BLB header is now loaded and safe to modify)
--- This is called from GameState_LoadHeader @ 0x800208B0 AFTER the header is read from disc
--- Call chain: main → InitGameState → GameState_LoadHeader → InitLevelDataContext → [HERE]
+-- Called when LevelData_Init completes (CRITICAL: BLB header is now loaded and safe to modify)
+-- This is called from World_LoadHeader @ 0x800208B0 AFTER the header is read from disc
+-- Call chain: main → GameState_Start → World_LoadHeader → LevelData_Init → [HERE]
 -- At this point: BLB header is in RAM, no videos have played, safe to patch level indices
 local function on_header_loaded(address, width, cause)
     print(string.format("[BP-BOOT] on_header_loaded fired @ 0x%08X", address))
@@ -1545,10 +1545,10 @@ local function setup_breakpoints()
     print("Setting up comprehensive Skullmonkeys watchers...")
 
     -- Set up boot-time level override guard
-    -- This breakpoint fires AFTER InitLevelDataContext completes, when BLB header is safely loaded
-    -- Call chain: main → InitGameState @ 0x8007CD34 → GameState_LoadHeader @ 0x800208B0 →
-    --             InitLevelDataContext @ 0x8007A1BC → [return address]
-    -- Return address is 0x80020950 (inside GameState_LoadHeader, right after jal InitLevelDataContext)
+    -- This breakpoint fires AFTER LevelData_Init completes, when BLB header is safely loaded
+    -- Call chain: main → GameState_Start @ 0x8007CD34 → World_LoadHeader @ 0x800208B0 →
+    --             LevelData_Init @ 0x8007A1BC → [return address]
+    -- Return address is 0x80020950 (inside World_LoadHeader, right after jal LevelData_Init)
     -- Disassembly: 0x80020948: jal 0x8007a1bc
     --              0x8002094C: move a0,s1 (delay slot)
     --              0x80020950: clear a0  ← BREAKPOINT HERE
@@ -1561,10 +1561,10 @@ local function setup_breakpoints()
         print(string.format("  [!] Boot override configured: Level %d, Stage %d",
             CONFIG.boot_level_override.level or 0,
             CONFIG.boot_level_override.stage or 0))
-        print("  [!] Setting breakpoint at InitLevelDataContext return (0x80020950)")
+        print("  [!] Setting breakpoint at LevelData_Init return (0x80020950)")
 
-        -- Breakpoint at return address in GameState_LoadHeader (0x80020950 = offset +0xA0 from function start)
-        -- This is right after: jal InitLevelDataContext (0x80020948) + delay slot (0x8002094C)
+        -- Breakpoint at return address in World_LoadHeader (0x80020950 = offset +0xA0 from function start)
+        -- This is right after: jal LevelData_Init (0x80020948) + delay slot (0x8002094C)
         state.breakpoints.header_loaded = PCSX.addBreakpoint(
             0x80020950, 'Exec', 4,
             'BLBHeaderLoaded', safe_breakpoint_handler('BLBHeaderLoaded', on_header_loaded)
@@ -1592,7 +1592,7 @@ local function setup_breakpoints()
     if CONFIG.watch_player then
         state.breakpoints.player_tick = PCSX.addBreakpoint(
             ADDR.FN_PlayerTickCallback, 'Exec', 4,
-            'PlayerTickCallback', safe_breakpoint_handler('PlayerTickCallback', on_player_tick)
+            'Player_Tick', safe_breakpoint_handler('Player_Tick', on_player_tick)
         )
         print("  [x] Player movement tracking")
     end
@@ -1601,15 +1601,15 @@ local function setup_breakpoints()
     if CONFIG.watch_animation then
         state.breakpoints.set_state = PCSX.addBreakpoint(
             ADDR.FN_EntitySetState, 'Exec', 4,
-            'EntitySetState', safe_breakpoint_handler('EntitySetState', on_entity_set_state)
+            'Entity_SetState', safe_breakpoint_handler('Entity_SetState', on_entity_set_state)
         )
         state.breakpoints.set_sprite = PCSX.addBreakpoint(
             ADDR.FN_SetEntitySpriteId, 'Exec', 4,
-            'SetEntitySpriteId', safe_breakpoint_handler('SetEntitySpriteId', on_set_sprite_id)
+            'Entity_SetSprite', safe_breakpoint_handler('Entity_SetSprite', on_set_sprite_id)
         )
         state.breakpoints.tick_anim = PCSX.addBreakpoint(
             ADDR.FN_TickEntityAnimation, 'Exec', 4,
-            'TickEntityAnimation', safe_breakpoint_handler('TickEntityAnimation', on_tick_animation)
+            'Entity_StepAnimation', safe_breakpoint_handler('Entity_StepAnimation', on_tick_animation)
         )
         print("  [x] Animation/state change tracking")
     end
@@ -1618,11 +1618,11 @@ local function setup_breakpoints()
     if CONFIG.watch_collision then
         state.breakpoints.tile_attr = PCSX.addBreakpoint(
             ADDR.FN_GetTileAttributeAtPosition, 'Exec', 4,
-            'GetTileAttributeAtPosition', safe_breakpoint_handler('TileAttrCheck', on_tile_attribute_check)
+            'World_TileAt', safe_breakpoint_handler('TileAttrCheck', on_tile_attribute_check)
         )
         state.breakpoints.collision = PCSX.addBreakpoint(
             ADDR.FN_DispatchEventToCollidingEntity, 'Exec', 4,
-            'DispatchEventToCollidingEntity', safe_breakpoint_handler('EntityCollision', on_entity_collision_check)
+            'World_SendInBox', safe_breakpoint_handler('EntityCollision', on_entity_collision_check)
         )
         print("  [x] Collision tracking")
     end
@@ -1631,11 +1631,11 @@ local function setup_breakpoints()
     if CONFIG.watch_level_load then
         state.breakpoints.level_load = PCSX.addBreakpoint(
             ADDR.FN_InitializeAndLoadLevel, 'Exec', 4,
-            'InitializeAndLoadLevel', safe_breakpoint_handler('LevelLoad', on_level_load)
+            'GameState_LoadLevel', safe_breakpoint_handler('LevelLoad', on_level_load)
         )
         state.breakpoints.spawn = PCSX.addBreakpoint(
             ADDR.FN_SpawnPlayerAndEntities, 'Exec', 4,
-            'SpawnPlayerAndEntities', safe_breakpoint_handler('SpawnEntities', on_spawn_entities)
+            'GameState_MakePlayer', safe_breakpoint_handler('SpawnEntities', on_spawn_entities)
         )
         print("  [x] Level load tracking")
     end
@@ -1644,7 +1644,7 @@ local function setup_breakpoints()
     if CONFIG.watch_blb_access then
         state.breakpoints.load_asset = PCSX.addBreakpoint(
             ADDR.FN_LoadAssetContainer, 'Exec', 4,
-            'LoadAssetContainer', safe_breakpoint_handler('LoadAsset', on_load_asset_container)
+            'LevelData_LoadStage', safe_breakpoint_handler('LoadAsset', on_load_asset_container)
         )
         state.breakpoints.upload_audio = PCSX.addBreakpoint(
             ADDR.FN_UploadAudioToSPU, 'Exec', 4,

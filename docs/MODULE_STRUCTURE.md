@@ -35,17 +35,17 @@ The earliest game code that runs after the PSX BIOS. Contains:
 ### core/graphics (0x800131F0 - 0x8001A0C7)
 Graphics subsystem initialization and rendering primitives:
 - `GetFrameReadyFlag`, `TriggerBufferSwapIfReady` - Frame sync
-- `InitGraphicsSystem` - Display init
+- `Screen_Init` - Display init
 - `AllocPrimSlot_*` - GPU primitive allocation
-- `AllocateVRAMSlot`, `FreeVRAMSlot` - VRAM management
-- `InitHeapConfig`, `AllocateFromHeap` - Memory heap
-- `RenderTilemapLayerWithScroll` - Tilemap rendering
-- `LoadSpriteFramesToVRAM` - Sprite loading
+- `Screen_TakeTexture`, `Screen_FreeTexture` - VRAM management
+- `Screen_SetMemory`, `AllocateFromHeap` - Memory heap
+- `BigGrid_Draw` - Tilemap rendering
+- `SlotTable_Load` - Sprite loading
 
 ### entity/core (0x8001A0C8 - 0x8002A377)
 Core entity system that all game objects use:
-- `InitEntityStruct` - Entity initialization
-- `GetEntityXPosition`, `GetEntityYPosition` - Position accessors
+- `Placed_ctor` - Entity initialization
+- `Placed_WorldX`, `Placed_WorldY` - Position accessors
 - `EntityDestructor_*` - Cleanup callbacks
 - `SpawnEntity*` - Entity spawning
 - Collision detection foundations
@@ -72,9 +72,9 @@ Player character state machine and physics:
 ### level/loader (0x80071048 - 0x80082FFF)
 Level loading, BLB parsing, and game flow:
 - `LoadLevelFromBLB` - Main level loader
-- `SpawnPlayerAndEntities` - Level initialization
-- `GameModeCallback` - Game state management
-- `SaveCheckpointState`, `RestoreCheckpointEntities` - Checkpoints
+- `GameState_MakePlayer` - Level initialization
+- `GameState_Tick` - Game state management
+- `GameState_Freeze`, `GameState_Unfreeze` - Checkpoints
 - Menu system functions
 - `EntityTypeXXX_Init` - Entity init dispatcher
 

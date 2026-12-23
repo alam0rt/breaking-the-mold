@@ -89,7 +89,7 @@ void StopSoundEffect(uint voice_index) {
 
 ---
 
-### 3. FUN_8007c818 - CalculateStereoVolume
+### 3. FUN_8007c818 - Volume_Set
 
 **Address**: 0x8007c818 (line 40496)
 
@@ -97,7 +97,7 @@ void StopSoundEffect(uint voice_index) {
 
 **Signature**:
 ```c
-void CalculateStereoVolume(ushort* out_volumes, ushort base_volume, short pan_pos)
+void Volume_Set(ushort* out_volumes, ushort base_volume, short pan_pos)
 ```
 
 **Parameters**:
@@ -116,7 +116,7 @@ void CalculateStereoVolume(ushort* out_volumes, ushort base_volume, short pan_po
 
 **Implementation**:
 ```c
-void CalculateStereoVolume(ushort* out, ushort vol, short pan) {
+void Volume_Set(ushort* out, ushort vol, short pan) {
     // Apply master volume multiplier
     ushort master = null_04h_800a607f;  // Global master volume
     
@@ -160,7 +160,7 @@ void SetVoicePanning(uint voice_index, short pan_pos) {
         ushort volumes[2];
         ushort base_vol = g_SoundTable[voice_index].base_volume;
         
-        CalculateStereoVolume(volumes, base_vol, pan_pos);
+        Volume_Set(volumes, base_vol, pan_pos);
         SpuSetVoiceVolume(voice_index, volumes[0], volumes[1]);
     }
 }
@@ -246,7 +246,7 @@ graph TD
     SoundTable[g_SoundTable<br/>SPU addresses]
     PlaySound[PlaySoundEffect<br/>sound_id, pan]
     FindVoice[Find Free Voice<br/>round-robin]
-    CalcVolume[CalculateStereoVolume<br/>pan to L/R]
+    CalcVolume[Volume_Set<br/>pan to L/R]
     SPUPlay[SpuSetVoiceAttr<br/>Start playback]
     
     LoadLevel --> UploadAudio
@@ -266,12 +266,12 @@ graph TD
 | 0x8007c388 | PlaySoundEffect | ✅ Named + commented |
 | 0x8007c7b8 | StopSPUVoice | ✅ Named + commented |
 | 0x8007c7ec | StopAllSPUVoices | ✅ Named |
-| 0x8007c818 | CalculateStereoVolume | ✅ Named + commented |
+| 0x8007c818 | Volume_Set | ✅ Named + commented |
 | 0x8007ca28 | SetVoicePanning | ✅ Named |
 | 0x8007ca9c | StartCDAudioForLevel | ✅ Named |
 | 0x8007c088 | UploadAudioToSPU | ✅ Named + commented |
-| 0x8001c4a4 | PlayEntityPositionSound | ✅ Named + commented |
-| 0x8001c5b4 | UpdateEntitySoundPanning | ✅ Named |
+| 0x8001c4a4 | Placed_Play | ✅ Named + commented |
+| 0x8001c5b4 | Placed_PanVoice | ✅ Named |
 
 ---
 

@@ -30,7 +30,7 @@ Entity type → sprite ID mapping is **HARDCODED** in game code, not stored in B
 
 | Entity Type | BLB Type | Name | Sprite ID | Hex | Source |
 |-------------|----------|------|-----------|-----|--------|
-| Player | N/A | Main Player | 0x21842018 | 0x21842018 | InitPlayerEntity |
+| Player | N/A | Main Player | 0x21842018 | 0x21842018 | HiddenActor_ctor |
 | N/A | N/A | Jump Animation | 0x092B8480 | 0x092B8480 | Player state |
 | N/A | N/A | Fall Animation | 0x0B2084D0 | 0x0B2084D0 | Player state |
 | N/A | N/A | Pickup Animation | 0x1C3AA013 | 0x1C3AA013 | Player state |
@@ -127,7 +127,7 @@ Sprite IDs are **32-bit hash values**, likely generated from asset file names.
 To extract remaining sprite IDs, for each entity callback function:
 
 1. Find function in Ghidra @ callback address
-2. Search for `SetEntitySpriteId` or `InitEntityWithSprite` calls
+2. Search for `Entity_SetSprite` or `Entity_ctor_u32s_s16_s16_s16` calls
 3. Extract sprite ID constant (second parameter)
 4. Add to mapping table
 
@@ -136,7 +136,7 @@ To extract remaining sprite IDs, for each entity callback function:
 // EntityCallback_Type02 @ 0x80080328 (Clayball)
 void ClayballInit(Entity* entity) {
     // ...
-    SetEntitySpriteId(entity, 0x09406d8a, flags);  // ← Extract this
+    Entity_SetSprite(entity, 0x09406d8a, flags);  // ← Extract this
 }
 ```
 
@@ -195,13 +195,13 @@ From entity-types.md, these types exist but sprite IDs unknown:
 
 **Function Chain**:
 ```
-InitEntityWithSprite(entity, sprite_id, z_order, ...)
+Entity_ctor_u32s_s16_s16_s16(entity, sprite_id, z_order, ...)
   ↓
-InitSpriteContext(entity+0x78, sprite_id) @ 0x8007bc3c
+SpriteRef_Load(entity+0x78, sprite_id) @ 0x8007bc3c
   ↓
 LookupSpriteById(sprite_id) @ 0x8007bb10
   ↓
-FindSpriteInTOC(g_SpriteTable, sprite_id) @ 0x8007b968
+LevelData_FindSprite(g_SpriteTable, sprite_id) @ 0x8007b968
   ↓
 Returns pointer to sprite data in Asset 600
 ```
@@ -231,7 +231,7 @@ For each entity type 0-120:
 
 1. Get callback address from table @ 0x8009d5f8
 2. If callback != 0x00000000 (not unused):
-   - Search function for SetEntitySpriteId calls
+   - Search function for Entity_SetSprite calls
    - Extract sprite ID parameter
    - Add to mapping table
 3. Document in this file
