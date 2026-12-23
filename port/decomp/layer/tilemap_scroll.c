@@ -34,6 +34,7 @@
  * corrupt the chain; the CatPrim relink alone carries the semantics.
  * ========================================================================== */
 #include "common.h"
+#include "view.h"
 #include "globals.h"
 #include "port_hal.h"
 #include <stdint.h>
@@ -305,6 +306,8 @@ void BigGrid_Queue(void *layer) {
     u16  ofs[2];
     u8  *offReset  = c + buf * 12 + 0x20;   /* embedded DR_OFFSET pair */
     u8  *offScroll = c + buf * 12 + 0x38;
+
+    if (port_view_wide_grid(layer)) return;
 
     ofs[0] = 0;
     ofs[1] = 0;                             /* (PSX: buf * 0x100 fb-half bias) */

@@ -19,6 +19,7 @@
  * spanW@[0x32], spanH@[0x33].
  * ---------------------------------------------------------------------------*/
 #include "common.h"
+#include "view.h"
 #include "globals.h"
 #include <stdint.h>
 
@@ -39,13 +40,14 @@ void MidGrid_Draw(u16 *param_1) {
      * leaving the DRAWENV backdrop showing through as a blank background. */
     u16  ofs[2];
     void *ot;
+    s32 margin = g_viewMargin;
 
     /* ---- X-axis off-screen cull (unless noBoundsX) ---- */
     if ((char)param_1[0x36] == 0) {
-        if ((s32)(s16)param_1[0x30] + (s32)(s16)param_1[0x32] <= -(s32)(s16)param_1[0] >> 4) {
+        if ((s32)(s16)param_1[0x30] + (s32)(s16)param_1[0x32] <= -(s32)(s16)param_1[0] - margin >> 4) {
             return;
         }
-        if (-(s32)(s16)param_1[0] + (s32)*(s16 *)heap - 1 >> 4 < (s32)(s16)param_1[0x30]) {
+        if (-(s32)(s16)param_1[0] + (s32)*(s16 *)heap + margin - 1 >> 4 < (s32)(s16)param_1[0x30]) {
             return;
         }
     }
@@ -81,4 +83,5 @@ void MidGrid_Draw(u16 *param_1) {
     ofs[1] = param_1[1];
     SetDrawOffset(param_1 + uVar1 * 6 + 0x1c, ofs);
     AddPrim(ot, param_1 + uVar1 * 6 + 0x1c);
+    port_view_repeat(param_1);
 }

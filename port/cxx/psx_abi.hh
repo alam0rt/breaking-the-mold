@@ -17,6 +17,8 @@
 #error "the member-function calling convention below is i386 SysV only"
 #endif
 
+#include "view.h"     /* for what patches.py puts in */
+
 struct PsxVtableEntry { short delta, index; void *fn; };
 
 template <class C, class R, class... A> struct PsxMember {

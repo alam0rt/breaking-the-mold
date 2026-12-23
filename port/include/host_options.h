@@ -1,9 +1,10 @@
 /* =============================================================================
  * host_options.h  --  the player's settings for the PC port
  * =============================================================================
- * Kept in an .ini file (see host_options.c). Nothing here may change what the
- * game computes: these are only about the window, the sound level, the speed
- * the frames are shown at and which key means which button.
+ * Kept in an .ini file (see host_options.c). These are about
+ * the window, the sound level, the speed the frames are shown at and which key
+ * means which button. Only "wide" reaches the game: things are made and kept
+ * as far to the sides as the picture goes.
  * ========================================================================== */
 #ifndef HOST_OPTIONS_H
 #define HOST_OPTIONS_H
@@ -15,6 +16,7 @@ extern "C" {
 typedef struct HostOptions {
     int fullscreen;         /* start in fullscreen                             */
     int window_scale;       /* window size, in multiples of 320x240            */
+    int wide;               /* show more of the level in a wide window         */
     int integer_scale;      /* only whole multiples: even pixels, wider bars   */
     int vsync;
     int pause_unfocused;    /* freeze while another window has the focus       */
@@ -46,6 +48,7 @@ void port_gpu_redraw(void);          /* draw the last frame once more          *
 void port_gpu_request_screenshot(void);
 void port_gpu_set_vsync(int on);
 void port_window_toggle_fullscreen(void);
+void port_window_toggle_wide(void);
 void port_window_show_paused(int paused);
 void port_spu_set_paused(int paused);
 void port_spu_set_volume(int percent);

@@ -37,6 +37,7 @@ Start it from the repo root, or name the game data with `SKULLMONKEYS_BLB`.
 | Arrows or WASD | move |
 | Space / Left Shift / Left Ctrl | Cross (jump) / Square (run) / Circle |
 | Enter or Escape | Start |
+| F10 | wide view on or off |
 | F11 or Alt+Enter | fullscreen |
 | P or Pause | freeze the port (the game's own pause is Start) |
 | Backspace, held | fast-forward, up to 4x |
@@ -61,9 +62,27 @@ damaged file is renamed to `.bad`. Passwords still work, from the same page.
 A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
 `PORT_TRACE_*`) reads no settings or saves unless `PORT_CONFIG` or `PORT_SAVES` names a file, and never
 freezes for a lost focus, so that it gives the
-same result everywhere. None of the settings may change what the game computes.
+same result everywhere. None of the settings may change what the game computes,
+except `wide`.
 
-The picture is drawn off-screen at a whole multiple of 320x240 and then scaled to
+### Wide view
+
+A window wider than 4:3 shows more of the level, up to a little over 32:9. Resize
+the window or go fullscreen; `wide = 0` in the settings (or F10) keeps to 4:3.
+
+- The game goes on working with 320 pixels, and up to 272 more are shown on each side
+  (`g_viewMargin`, see `include/view.h`). So menus, bosses and effects keep their
+  places. The corner counters move out to the sides.
+- Things are made, and kept, as far out as they can be seen. Timing can differ a
+  little from 4:3: a fire that is seen earlier also starts earlier.
+- The menus, results pages and recorded demos stay 4:3. Levels narrower than the
+  view, such as some boss fights, are shown no wider than they are.
+- Fixed backdrops are only 320 pixels wide. They continue as mirror images.
+- `PORT_VIEW=568` opens a window that wide (times 240), also in tests.
+
+What this changes in the game's own C++ is listed in `cxx/patches.py`.
+
+The picture is drawn off-screen at a whole multiple of its size (320x240, or wider) and then scaled to
 the window: drawn at any other size, sprites and tiles show thin lines at their edges.
 
 ## Building

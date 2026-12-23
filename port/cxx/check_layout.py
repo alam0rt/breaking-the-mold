@@ -99,7 +99,7 @@ def check(args):
         open(new, 'w').write(text[:cut] + '\n' + table + text[cut:])
         subprocess.run([host, '-E', '-x', 'c++', '-P', '-nostdinc', '-undef', '-I', SRC, '-I', os.path.join(SRC, '../../include'), old, '-o', old + '.ii'], check=True)
         a = subprocess.run([CC1PLUS, '-quiet', '-O2', '-G8', '-mcpu=3000', old + '.ii', '-o', old + '.s'], capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        b = subprocess.run([host, '-x', 'c++', '-std=gnu++14', '-m32', '-S', '-fpermissive', '-w', '-I', translated, '-I', os.path.join(SRC, '../../include'), '-I', HERE, new, '-o', new + '.s'], capture_output=True, text=True)
+        b = subprocess.run([host, '-x', 'c++', '-std=gnu++14', '-m32', '-S', '-fpermissive', '-w', '-I', translated, '-I', os.path.join(SRC, '../../include'), '-I', HERE, '-I', os.path.join(HERE, '../include'), new, '-o', new + '.s'], capture_output=True, text=True)
         try:
             va, vb = values(open(old + '.s').read()), values(open(new + '.s').read())
         except (OSError, IndexError, ValueError) as e:

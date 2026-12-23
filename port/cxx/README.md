@@ -20,6 +20,9 @@ code uses, `support.cc` the few functions it needs.
 C++ definitions are weak. A C function of the same name in `port/decomp` wins.
 Delete the C function to switch to the C++.
 
+`patches.py` lists the few lines of src/cxx that the port needs different. The
+translator puts them in, and stops if a line is no longer found.
+
 `extra/` has C++ that only the port has (`load_game.cc`: the page with the saved
 games). It is written against the headers in `src/cxx` and translated the same way,
 but its definitions are ordinary ones, so they win too. A new class there needs a

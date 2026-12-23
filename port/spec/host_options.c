@@ -11,6 +11,7 @@
 
 #include "port_runtime.h"
 #include "host_options.h"
+#include "view.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -19,6 +20,7 @@
 HostOptions g_host_options = {
     0,      /* fullscreen */
     2,      /* window_scale */
+    1,      /* wide */
     0,      /* integer_scale */
     1,      /* vsync */
     1,      /* pause_unfocused */
@@ -33,6 +35,7 @@ static const struct {
 } k_options[] = {
     { "fullscreen",      &g_host_options.fullscreen,      0, 1,   "start in fullscreen (F11 or Alt+Enter while playing)" },
     { "window_scale",    &g_host_options.window_scale,    1, 16,  "window size, in multiples of 320x240" },
+    { "wide",            &g_host_options.wide,            0, 1,   "a wide window shows more of the level (F10 while playing); 0 = always 4:3" },
     { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
@@ -43,6 +46,16 @@ static const struct {
 static char s_dir[1024];
 static char s_path[1024];
 static int  s_changed;
+
+int port_view_forced(void) {
+    static int width = -1;
+    if (width < 0) {
+        const char *env = getenv("PORT_VIEW");
+        width = env ? atoi(env) & ~1 : 0;
+        if (width < VIEW_W) width = 0;
+    }
+    return width;
+}
 
 int host_options_scripted(void) {
     static const char *const k_test_vars[] = {

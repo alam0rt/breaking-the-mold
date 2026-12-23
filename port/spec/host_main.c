@@ -19,6 +19,7 @@
 #include "port_runtime.h"
 #include "port_hal.h"
 #include "host_options.h"
+#include "view.h"
 
 /* SDL is used ONLY when CMake found the (32-bit) SDL2 library AND added it to
  * the link (it defines PORT_HAVE_SDL2 in that case). We deliberately do NOT
@@ -63,6 +64,11 @@ void port_window_toggle_fullscreen(void) {
     host_options_changed();
 }
 
+void port_window_toggle_wide(void) {
+    g_host_options.wide = !g_host_options.wide;
+    host_options_changed();
+}
+
 void port_window_show_paused(int paused) {
     SDL_SetWindowTitle(g_window, paused ? "Skullmonkeys (PC port) - paused" : "Skullmonkeys (PC port)");
 }
@@ -82,7 +88,7 @@ static int host_sdl_init(void) {
     g_window = SDL_CreateWindow(
         "Skullmonkeys (PC port)",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        HOST_W * g_host_options.window_scale, HOST_H * g_host_options.window_scale,
+        (port_view_forced() ? port_view_forced() : HOST_W) * g_host_options.window_scale, HOST_H * g_host_options.window_scale,
         SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     if (!g_window) {
         port_log("SDL_CreateWindow failed: %s", SDL_GetError());

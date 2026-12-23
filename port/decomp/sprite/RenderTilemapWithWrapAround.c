@@ -18,6 +18,7 @@
 #include "common.h"
 #include "globals.h"
 #include <stdint.h>
+#include "view.h"
 
 extern void SetDrawOffset(void *p, u16 *ofs);
 extern void AddPrim(void *ot, void *prim);
@@ -48,4 +49,5 @@ void SmallGrid_Draw(void *layer) {
     ofs[1] = *(u16 *)(c + 0x02);    /* scrollY */
     SetDrawOffset(offScroll, ofs);
     AddPrim(ot, offScroll);
+    port_view_repeat(layer);
 }

@@ -23,6 +23,7 @@
 #include "globals.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "view.h"
 
 /* ---- boot globals not in globals.h (raw absolute-address aliases) --------- */
 extern u8   g_GameStateBase[] asm("g_GameStateBase");     /* 0x1A0 GameState    */
@@ -290,6 +291,7 @@ void port_game_boot_frame(void) {
     s16 modeId;
 
     TickCDStreamBuffer();
+    port_view_update();
 
     {
         u_long padBits = PadRead(1);

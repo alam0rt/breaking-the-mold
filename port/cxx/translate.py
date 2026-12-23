@@ -35,6 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'))
 import cxx_symbols
+import patches
 
 MEMBER_TYPEDEF = re.compile(r'typedef\s+([\w ]+?[\s*]+)\((\w+)::\*(\w+)\)\s*\(([^)]*)\)\s*;')
 CLASS = re.compile(r'\bstruct\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)\s*)?\{')
@@ -472,6 +473,10 @@ def main():
     for name in headers + [n for n in names if n.endswith('.cc')]:
         path = os.path.abspath(paths[name])
         text = open(path).read()
+        try:
+            text = patches.apply(name, text)
+        except ValueError as e:
+            sys.exit(str(e))
         if name.endswith('.hh'):
             # Header classes always store the vptr; PsxVt_<Class> is per file.
             try:

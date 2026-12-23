@@ -36,6 +36,7 @@
 #include "port_runtime.h"
 #include "port_hal.h"
 #include "host_options.h"
+#include "view.h"
 #include <time.h>
 
 #if defined(PORT_HAVE_SDL2)
@@ -49,8 +50,8 @@
 /* PSX VRAM geometry + display. */
 #define VRAM_W 1024
 #define VRAM_H 512
-#define DISP_W 320
-#define DISP_H 240
+#define DISP_W VIEW_W
+#define DISP_H VIEW_H
 
 /* PSX GPU primitive command codes (the `code` byte of each primitive). */
 enum {
@@ -59,7 +60,8 @@ enum {
     GP_LINE_F2 = 0x40, GP_LINE_G2 = 0x50,
     GP_TILE = 0x60, GP_SPRT = 0x64, GP_TILE_1 = 0x68, GP_TILE_8 = 0x70,
     GP_SPRT_8 = 0x74, GP_TILE_16 = 0x78, GP_SPRT_16 = 0x7C,
-    GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5
+    GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5,
+    GP_REPEAT = 0xF1        /* the port's own: SetRepeat in view.h */
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -72,7 +74,9 @@ static GLuint      s_vram_tex;
  * s_vram_tex when dirty. */
 static unsigned short s_vram[VRAM_W * VRAM_H];
 static int s_vram_dirty;
-static int s_view_x, s_view_y, s_view_w, s_view_h;   /* the 4:3 picture in the window */
+static int s_margin;        /* g_viewMargin of the frame being drawn */
+#define SHOWN_W (DISP_W + 2 * s_margin)
+static int s_view_x, s_view_y, s_view_w, s_view_h;   /* the picture in the window */
 /* Where the primitives are drawn: a whole multiple of 320x240. At any other
  * size the samples on a quad's edge fall outside its texture and show as thin
  * lines. The finished picture is then scaled to the view in one piece. */
@@ -537,6 +541,10 @@ static void quad_solid(short x0, short y0, short x1, short y1,
                        u_char r, u_char g, u_char b) {
     x0 = (short)(x0 + s_draw_off_x); x1 = (short)(x1 + s_draw_off_x);
     y0 = (short)(y0 + s_draw_off_y); y1 = (short)(y1 + s_draw_off_y);
+    if (x0 <= 0 && x1 >= DISP_W) {      /* a flash or a shade over the whole picture */
+        x0 = (short)(x0 - s_margin);
+        x1 = (short)(x1 + s_margin);
+    }
     if (s_have_shader) {
         pglUseProgram(0);
     }
@@ -676,15 +684,16 @@ static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) 
     struct cap_region *c;
     if (!s_window) return;
     if (win_w <= 0 || win_h <= 0) return;
-    /* Clamp the PSX-space source rect to the display. */
+    /* Clamp the source rect to the picture. Its x counts from the left edge that
+     * is shown, not from the left of the 320 pixels. */
     if (sx < 0) { w += sx; dx -= sx; sx = 0; }
     if (sy < 0) { h += sy; dy -= sy; sy = 0; }
-    if (sx + w > DISP_W) w = DISP_W - sx;
+    if (sx + w > SHOWN_W) w = SHOWN_W - sx;
     if (sy + h > DISP_H) h = DISP_H - sy;
     if (w <= 0 || h <= 0) return;
     /* Covering rect inside the picture (GL rows run bottom-up). */
-    rx0 = (sx * win_w) / DISP_W;
-    rx1 = ((sx + w) * win_w + DISP_W - 1) / DISP_W;
+    rx0 = (sx * win_w) / SHOWN_W;
+    rx1 = ((sx + w) * win_w + SHOWN_W - 1) / SHOWN_W;
     ry0 = win_h - ((sy + h) * win_h + DISP_H - 1) / DISP_H;
     ry1 = win_h - (sy * win_h) / DISP_H;
     if (rx0 < 0) rx0 = 0;
@@ -765,6 +774,63 @@ static void quad_tex_captured(struct cap_region *c,
     glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
 }
 
+/* Repeated layers (SetRepeat in view.h). The packets between two draw offsets
+ * are walked once for each copy, with the copies told apart by the GL matrix. */
+enum { REPEAT_OFF, REPEAT_ASKED, REPEATING };
+static struct {
+    int   state, stepX, stepY, mirror;
+    int   kx, ky, firstX, lastX, lastY;
+    u_int first;
+} s_repeat;
+
+static int floor_div(int a, int b) {
+    return a >= 0 ? a / b : -((b - 1 - a) / b);
+}
+
+static void repeat_place(void) {
+    int moveX = s_repeat.kx * s_repeat.stepX, moveY = s_repeat.ky * s_repeat.stepY;
+    glLoadIdentity();
+    if (s_repeat.mirror && (s_repeat.kx & 1)) {
+        glTranslatef((float)(2 * s_draw_off_x + moveX + s_repeat.stepX), (float)moveY, 0.0f);
+        glScalef(-1.0f, 1.0f, 1.0f);
+    } else {
+        glTranslatef((float)moveX, (float)moveY, 0.0f);
+    }
+}
+
+static void repeat_begin(u_int first) {
+    int stepX = s_repeat.stepX, stepY = s_repeat.stepY;
+    s_repeat.first = first;
+    s_repeat.firstX = s_repeat.lastX = s_repeat.ky = s_repeat.lastY = 0;
+    if (stepX > 0) {
+        s_repeat.firstX = floor_div(-s_margin - s_draw_off_x, stepX);
+        s_repeat.lastX = floor_div(DISP_W + s_margin - 1 - s_draw_off_x, stepX);
+        /* Something may stick out of its own copy into the next. */
+        if (!s_repeat.mirror) s_repeat.firstX--;
+    }
+    if (stepY > 0) {
+        s_repeat.ky = floor_div(-s_draw_off_y, stepY);
+        s_repeat.lastY = floor_div(DISP_H - 1 - s_draw_off_y, stepY);
+    }
+    s_repeat.kx = s_repeat.firstX;
+    s_repeat.state = REPEATING;
+    repeat_place();
+}
+
+/* 0 when the last copy has been drawn. */
+static int repeat_next(void) {
+    if (++s_repeat.kx > s_repeat.lastX) {
+        s_repeat.kx = s_repeat.firstX;
+        if (++s_repeat.ky > s_repeat.lastY) {
+            s_repeat.state = REPEAT_OFF;
+            glLoadIdentity();
+            return 0;
+        }
+    }
+    repeat_place();
+    return 1;
+}
+
 /* Decode + render one primitive; returns the next-pointer (its tag word).
  * The low two bits of poly/rect code bytes are the TGE (raw-texture) and ABE
  * (semi-transparent) flags -- dispatch on the code with them masked off, so
@@ -792,7 +858,7 @@ static u_int render_prim(u_char *p) {
             int depth = (int)(s_cur_tpage >> 7) & 3;
             int sx = bx + s->u0, sy = by + s->v0;
             int dx = s->x0 + s_draw_off_x, dy = s->y0 + s_draw_off_y;
-            if (depth == 2 && sx < DISP_W && sy < DISP_H) {
+            if (depth == 2 && sx < SHOWN_W && sy < DISP_H) {
                 vram_grab_framebuffer(sx, sy, dx, dy, s->w, s->h);
             } else if (depth == 2) {
                 int i, j;
@@ -943,8 +1009,19 @@ static u_int render_prim(u_char *p) {
          * +6 because its high byte would overwrite the code byte at +7, which
          * silently killed every draw offset before this layout). Used by the
          * tilemap layers to shift a pre-built SPRT chain for scrolling. */
+        if (s_repeat.state == REPEATING) {      /* the end of one copy */
+            if (repeat_next()) return s_repeat.first;
+        }
         s_draw_off_x = ((short *)p)[2];
         s_draw_off_y = ((short *)p)[4];
+        if (s_repeat.state == REPEAT_ASKED) repeat_begin(next);
+        break;
+    }
+    case GP_REPEAT: {
+        s_repeat.stepX = ((short *)p)[2];
+        s_repeat.stepY = ((short *)p)[4];
+        s_repeat.mirror = ((short *)p)[5];
+        s_repeat.state = REPEAT_ASKED;
         break;
     }
     default:
@@ -974,6 +1051,12 @@ void DrawOTag(u_int *ot) {
         }
     }
     vram_upload();
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(-s_margin, DISP_W + s_margin, DISP_H, 0, -1, 1);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    s_repeat.state = REPEAT_OFF;
     s_draw_off_x = 0;   /* draw origin resets each OT pass */
     s_draw_off_y = 0;
     s_area_w = DISP_W;  /* clip resets to the display area each OT pass */
@@ -1038,6 +1121,13 @@ DR_TPAGE *SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage) {
  * translation (ofs[0]=X, ofs[1]=Y as shorts). render_prim applies it to every
  * subsequent primitive until the next DR_OFFSET. Stores the two shorts right
  * after the tag word (offset 4/6) to match the GP_DR_OFFSET decoder. */
+void SetRepeat(void *p, int stepX, int stepY, int mirror) {
+    set_code(p, GP_REPEAT);
+    ((short *)p)[2] = (short)stepX;
+    ((short *)p)[4] = (short)stepY;
+    ((short *)p)[5] = (short)mirror;
+}
+
 void SetDrawOffset(void *p, u_short *ofs) {
     if (p) {
         /* Leave the tag/next-pointer alone (same rule as SetDrawTPage): the
@@ -1315,12 +1405,6 @@ int port_gpu_init(void) {
                  GL_RED_INTEGER, GL_UNSIGNED_SHORT, s_vram);
     s_vram_dirty = 0;
 
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    glOrtho(0, DISP_W, DISP_H, 0, -1, 1);   /* y-down like the PSX framebuffer */
-    glMatrixMode(GL_MODELVIEW);
-    glLoadIdentity();
-
     s_have_shader = gpu_init_shader();
 
     pglGenFramebuffers        = (PFNglGenFramebuffers)       SDL_GL_GetProcAddress("glGenFramebuffers");
@@ -1397,17 +1481,18 @@ void port_gpu_begin_frame(void) {
     if (!s_window) return;
     SDL_GL_GetDrawableSize(s_window, &w, &h);
     if (w <= 0 || h <= 0) return;
-    /* The picture keeps the TV's 4:3; the rest of the window stays black. */
+    /* 4:3 without a margin, like the TV; the rest of the window stays black. */
+    s_margin = g_viewMargin;
     s_view_w = w;
     s_view_h = h;
-    if ((g_host_options.integer_scale || !s_have_fbo) && w >= DISP_W && h >= DISP_H) {
-        int n = w / DISP_W < h / DISP_H ? w / DISP_W : h / DISP_H;
-        s_view_w = DISP_W * n;
+    if ((g_host_options.integer_scale || !s_have_fbo) && w >= SHOWN_W && h >= DISP_H) {
+        int n = w / SHOWN_W < h / DISP_H ? w / SHOWN_W : h / DISP_H;
+        s_view_w = SHOWN_W * n;
         s_view_h = DISP_H * n;
-    } else if (w * 3 > h * 4) {
-        s_view_w = h * 4 / 3;
+    } else if (w * DISP_H > h * SHOWN_W) {
+        s_view_w = h * SHOWN_W / DISP_H;
     } else {
-        s_view_h = w * 3 / 4;
+        s_view_h = w * DISP_H / SHOWN_W;
     }
     s_view_x = (w - s_view_w) / 2;
     s_view_y = (h - s_view_h) / 2;
@@ -1416,7 +1501,7 @@ void port_gpu_begin_frame(void) {
         /* The next whole multiple up, so that scaling only ever shrinks it. */
         int n = (s_view_h + DISP_H - 1) / DISP_H;
         s_draw_x = s_draw_y = 0;
-        s_draw_w = DISP_W * n;
+        s_draw_w = SHOWN_W * n;
         s_draw_h = DISP_H * n;
         if (!bind_offscreen(s_draw_w, s_draw_h)) {
             s_draw_x = s_view_x;
@@ -1435,6 +1520,27 @@ void port_gpu_begin_frame(void) {
     glScissor(s_draw_x, s_draw_y, s_draw_w, s_draw_h);
     glEnable(GL_SCISSOR_TEST);
 #endif
+}
+
+/* How many more pixels fit on each side of the 320 when the picture is as high
+ * as the window. */
+int port_gpu_view_margin(void) {
+    int margin = port_view_forced() ? (port_view_forced() - DISP_W) / 2 : 0;
+#if GPU_USE_GL
+    int w = 0, h = 0;
+    if (s_window && g_host_options.wide) {
+        SDL_GL_GetDrawableSize(s_window, &w, &h);
+        if (w <= 0 || h < DISP_H) return 0;
+        if (g_host_options.integer_scale || !s_have_fbo) {
+            int n = w / DISP_W < h / DISP_H ? w / DISP_W : h / DISP_H;
+            margin = n > 0 ? (w / n - DISP_W) / 2 : 0;
+        } else {
+            margin = (w * DISP_H / h - DISP_W) / 2;
+        }
+    }
+#endif
+    if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
+    return margin > 0 ? margin : 0;
 }
 
 /* While the game is frozen its last ordering table is still in memory, so the

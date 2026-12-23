@@ -23,6 +23,7 @@
  * (+0x44..+0xFC strides) are kept exactly as the ROM lays them out.
  * ========================================================================== */
 #include "common.h"
+#include "view.h"
 #include "globals.h"
 
 extern void SetPolyFT4(void *p);
@@ -104,13 +105,15 @@ void WarpedGrid_Draw(void *arg0) {
     ch = *(u16 *)(e + 0x6);
     dstX = *(u16 *)(e + 0x10);
     dstY = *(u16 *)(e + 0x12);
+    /* From here on x counts from the left edge that is shown. */
+    x += g_viewMargin;
     if (x < 0) {
         cw += x;
         dstX -= x;
         x = 0;
     }
-    if (scrW < x + cw) {
-        cw = scrW - x;
+    if (scrW + 2 * g_viewMargin < x + cw) {
+        cw = scrW + 2 * g_viewMargin - x;
     }
     if (y < 0) {
         ch += y;

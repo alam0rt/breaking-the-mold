@@ -1,0 +1,180 @@
+/* =============================================================================
+ * wide_layers.c  --  tile layers in a picture wider than 320 pixels
+ * =============================================================================
+ * - Layers that repeat (SmallGrid, MidGrid) hold every tile once. The renderer
+ *   is told how far apart the copies are (SetRepeat).
+ * - Large layers (BigGrid) hold 21 columns of packets. With a margin their
+ *   packets are made anew each frame instead, for all the columns shown.
+ * - Fixed backdrops are 320 pixels wide in 53 stages. They are continued to
+ *   both sides as mirror images, so that no edge shows.
+ *
+ * The packets come from host memory: the game's heap keeps its layout.
+ * ========================================================================== */
+#include "common.h"
+#include "globals.h"
+#include "view.h"
+
+int g_viewMargin;
+
+extern void AddPrim(void *ot, void *prim);
+extern void AddPrims(void *ot, void *head, void *tail);
+extern void CatPrim(void *p0, void *p1);
+extern void SetSprt16(void *p);
+extern void SetShadeTex(void *p, int tge);
+extern void SetSemiTrans(void *p, int abe);
+extern void SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage);
+extern void SetDrawOffset(void *p, u16 *ofs);
+
+typedef struct {
+    void *grid;
+    s32   stepX, stepY;     /* in pixels; 0 = does not repeat */
+    u8    mirror;
+} LayerNote;
+
+static LayerNote s_notes[64];
+static u32       s_next;
+
+void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h,
+                          int wrapX, int wrapY, int scrollX, int speedX, int levelWidth) {
+    LayerNote *n = NULL;
+    u32 i;
+    /* A new layer can get the memory of one from an earlier level. */
+    for (i = 0; i < 64 && !n; i++) {
+        if (s_notes[i].grid == grid) n = &s_notes[i];
+    }
+    if (!n) n = &s_notes[s_next++ % 64];
+    n->grid = grid;
+    n->stepX = wrapX ? w * 16 : 0;
+    n->stepY = wrapY ? h * 16 : 0;
+    n->mirror = 0;
+    /* A backdrop: slower than the level, and in the original its picture always
+     * reaches from one side of the screen to the other. One that is said to
+     * repeat but never moves was never seen to, and does not fit itself. */
+    if ((!wrapX || (scrollX == 0 && speedX == 0)) && scrollX >= 0 && scrollX < 0x10000 && firstColumn == 0) {
+        s32 needed = 320 + (s32)(((s64)(levelWidth - 320) * scrollX) >> 16);
+        if (levelWidth >= 320 && columns * 16 + 15 >= needed) {
+            n->stepX = columns * 16;
+            n->mirror = 1;
+        }
+    }
+}
+
+static LayerNote *find_note(void *grid) {
+    u32 i;
+    for (i = 0; i < 64; i++) {
+        if (s_notes[i].grid == grid) return &s_notes[i];
+    }
+    return NULL;
+}
+
+/* ---- packets for one frame, one set for each screen buffer --------------- */
+#define POOL_BYTES 0x80000
+static u8  s_pool[2][POOL_BYTES] __attribute__((aligned(8)));
+static u32 s_used[2];
+static s32 s_poolBuffer = -1;
+
+static u8 *take(u32 bytes) {
+    s32 buf = *(u8 *)((u8 *)g_pScreen + 0xA088);
+    u8 *p;
+    if (buf != s_poolBuffer) {
+        s_poolBuffer = buf;
+        s_used[buf] = 0;
+    }
+    if (s_used[buf] + bytes > POOL_BYTES) return NULL;
+    p = s_pool[buf] + s_used[buf];
+    s_used[buf] += bytes;
+    return p;
+}
+
+static u32 *current_ot(void) {
+    return *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
+}
+
+void port_view_repeat(void *grid) {
+    LayerNote *n = find_note(grid);
+    u8 *p;
+    if (!n || (!n->stepX && !n->stepY)) return;
+    if (n->mirror && !g_viewMargin) return;
+    p = take(REPEAT_PACKET_SIZE);
+    if (!p) return;
+    SetRepeat(p, n->stepX, n->stepY, n->mirror);
+    AddPrim(current_ot(), p);
+}
+
+static s32 wrapped(s32 v, s32 size) {
+    v %= size;
+    return v < 0 ? v + size : v;
+}
+
+int port_view_wide_grid(void *layer) {
+    u8  *c = (u8 *)layer;
+    LayerNote *n = find_note(layer);
+    s16  drawX = *(s16 *)(c + 0x00), drawY = *(s16 *)(c + 0x02);
+    s16  left = *(s16 *)(c + 0x74), top = *(s16 *)(c + 0x76);
+    s16  cols = *(s16 *)(c + 0x78), rows = *(s16 *)(c + 0x7A);
+    s16  wrapX = *(s16 *)(c + 0x7C), wrapY = *(s16 *)(c + 0x7E);
+    s32  screenH = *(s16 *)((u8 *)g_pScreen + 2);
+    s32  x0 = (-drawX - g_viewMargin) >> 4, x1 = (-drawX + 320 + g_viewMargin - 1) >> 4;
+    s32  y0 = -drawY >> 4, y1 = (-drawY + screenH - 1) >> 4;
+    int  mirror = n && n->mirror;
+    u8  *offset, *head = NULL, *tail = NULL;
+    u16  ofs[2];
+    s32  x, y;
+
+    if (!g_viewMargin) return 0;
+    if (mirror) {               /* the other copies show columns this one does not */
+        x0 = left;
+        x1 = left + cols - 1;
+    }
+    for (y = y0; y <= y1; y++) {
+        s32 my = (wrapY ? wrapped(y, wrapY) : y) - top;
+        if (my < 0 || my >= rows) continue;
+        for (x = x0; x <= x1; x++) {
+            s32 mx = (wrapX && !mirror ? wrapped(x, wrapX) : x) - left;
+            u16 cell;
+            u16 *tile;
+            u8  *tint, *mode;
+            SPRT_16 *p;
+            if (mx < 0 || mx >= cols) continue;
+            cell = (*(u16 **)(c + 0x6C))[mx + my * cols];
+            if (!cell) continue;
+            mode = take(8 + 16);
+            if (!mode) break;
+            p = (SPRT_16 *)(mode + 8);
+            tile = (u16 *)(*(u8 **)(c + 0x68) + (cell & 0xFFF) * 8);
+            tint = *(u8 **)(c + 0x70) + (cell >> 12) * 3;
+            SetDrawTPage((DR_TPAGE *)mode, 0, 0, (s32)((u32)tile[0] | ((u32)c[0x80] << 5)));
+            SetSprt16(p);
+            SetSemiTrans(p, ((u8 *)tile)[6]);
+            SetShadeTex(p, 0);
+            p->r0 = tint[0];
+            p->g0 = tint[1];
+            p->b0 = tint[2];
+            p->x0 = (s16)(x << 4);
+            p->y0 = (s16)(y << 4);
+            p->u0 = (u8)tile[2];
+            p->v0 = ((u8 *)tile)[5];
+            p->clut = tile[1];
+            CatPrim(mode, p);
+            if (tail) CatPrim(tail, mode);
+            else head = mode;
+            tail = (u8 *)p;
+        }
+    }
+    if (!head) return 1;
+
+    ofs[0] = ofs[1] = 0;
+    offset = take(16);
+    if (!offset) return 1;
+    SetDrawOffset(offset, ofs);
+    AddPrim(current_ot(), offset);
+    AddPrims(current_ot(), head, tail);
+    ofs[0] = (u16)drawX;
+    ofs[1] = (u16)drawY;
+    offset = take(16);
+    if (!offset) return 1;
+    SetDrawOffset(offset, ofs);
+    AddPrim(current_ot(), offset);
+    if (mirror) port_view_repeat(layer);
+    return 1;
+}
