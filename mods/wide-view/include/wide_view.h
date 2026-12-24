@@ -16,6 +16,9 @@ void port_gpu_view_margin(int levelW, int levelH, int *x, int *y);
 /* The game has run out of texture memory (0) or main memory (1). */
 void port_view_full(int kind);
 
+/* Where a sound at x (0 to 320 is the original's picture) is heard from. */
+int port_view_pan(int x);
+
 /* Texture memory below the original's (more_vram.c), only for a wider view.
  * Places are in VRAM pixels; the free functions return 0 for the original's. */
 void port_more_reset(void);

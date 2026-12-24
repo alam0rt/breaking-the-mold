@@ -53,6 +53,8 @@ PATCHES = [
     ('drawable.cc', 'if (drawX + w + 0x200 < 0) return;', f'if (drawX + w + 0x200 < -{M}) return;', 1),
     ('screen.cc', '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    return 0;',
      '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    port_view_full(0);\n    return 0;', 1),
+    # Sounds go from left to right over the whole picture, and fade out beyond it.
+    ('sound.cc', 'void Volume::Set(s16 volume, s16 at) {\n', 'void Volume::Set(s16 volume, s16 at) {\n    at = port_view_pan(at);\n', 1),
     # The original's texture memory is full: the port has more (pc/more_vram.c).
     ('screen.cc', 'void Screen::FreeTexture(VramRect r) {\n', 'void Screen::FreeTexture(VramRect r) {\n    if (port_more_free(r.x, r.y)) return;\n', 1),
     ('screen.cc', '    return 0;\n}\nstatic inline void SetRect(', '    return port_more_take_palette(&at->x, &at->y, depth);\n}\nstatic inline void SetRect(', 1),

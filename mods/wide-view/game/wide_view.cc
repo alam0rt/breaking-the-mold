@@ -11,6 +11,15 @@ static s32 s_full[2];
 
 extern "C" void port_view_full(int kind) { s_full[kind]++; }
 
+/* The game fades a sound out over the 160 pixels beside its picture. At the end of
+ * a level the player can be further out than that here, and still be shown. */
+extern "C" int port_view_pan(int x) {
+    int m = g_viewMargin;
+    if (x < -m) return x + m;
+    if (x > VIEW_W + m) return x - m;
+    return (x + m) * VIEW_W / (VIEW_W + 2 * m);
+}
+
 /* The menus, the results and the recorded demos stay as they were: their pages
  * are 320 pixels wide, and a demo only works out if everything is made when it
  * was in the original. A small level is shown no wider than it is. */
