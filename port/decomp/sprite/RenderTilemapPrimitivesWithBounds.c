@@ -40,7 +40,7 @@ void MidGrid_Draw(u16 *param_1) {
      * leaving the DRAWENV backdrop showing through as a blank background. */
     u16  ofs[2];
     void *ot;
-    s32 margin = g_viewMargin;
+    s32 margin = g_viewMargin, marginY = g_viewMarginY;
 
     /* ---- X-axis off-screen cull (unless noBoundsX) ---- */
     if ((char)param_1[0x36] == 0) {
@@ -53,10 +53,10 @@ void MidGrid_Draw(u16 *param_1) {
     }
     /* ---- Y-axis off-screen cull (unless noBoundsY) ---- */
     if (*(char *)((u8 *)param_1 + 0x6d) == 0) {
-        if ((s32)(s16)param_1[0x31] + (s32)(s16)param_1[0x33] <= -(s32)(s16)param_1[1] >> 4) {
+        if ((s32)(s16)param_1[0x31] + (s32)(s16)param_1[0x33] <= -(s32)(s16)param_1[1] - marginY >> 4) {
             return;
         }
-        if (-(s32)(s16)param_1[1] + (s32)*(s16 *)(heap + 2) - 1 >> 4 < (s32)(s16)param_1[0x31]) {
+        if (-(s32)(s16)param_1[1] + (s32)*(s16 *)(heap + 2) + marginY - 1 >> 4 < (s32)(s16)param_1[0x31]) {
             return;
         }
     }

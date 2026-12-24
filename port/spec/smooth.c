@@ -11,9 +11,9 @@
 #include "smooth.h"
 #include "view.h"
 
-#define MAX_OWNERS  1024
-#define MAX_PACKETS 4096
-#define HASH_SIZE   8192            /* a power of two, over twice MAX_PACKETS */
+#define MAX_OWNERS  4096
+#define MAX_PACKETS 16384
+#define HASH_SIZE   65536           /* a power of two, over twice MAX_PACKETS */
 #define JUMP        40              /* pixels in a step: it did not move, it was put there */
 #define BEND        24              /* a point further off than this from the rest */
 

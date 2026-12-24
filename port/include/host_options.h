@@ -17,6 +17,7 @@ typedef struct HostOptions {
     int fullscreen;         /* start in fullscreen                             */
     int window_scale;       /* window size, in multiples of 320x240            */
     int wide;               /* show more of the level in a wide window         */
+    int zoom;               /* window pixels to one of the game's; 0 = 240 high */
     int integer_scale;      /* only whole multiples: even pixels, wider bars   */
     int vsync;
     int smooth;             /* pictures between two steps, see smooth.h        */
@@ -50,6 +51,7 @@ int  port_pad_take_redraw(void);     /* the window needs its picture again     *
 void port_gpu_redraw(void);          /* draw the last frame once more          */
 void port_gpu_request_screenshot(void);
 void port_gpu_set_vsync(int on);
+void port_gpu_next_zoom(void);
 int  port_window_refresh(void);      /* pictures a second the monitor shows    */
 void port_window_toggle_fullscreen(void);
 void port_window_toggle_wide(void);

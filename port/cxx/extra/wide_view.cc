@@ -1,21 +1,34 @@
 /*
- * How much more than the original's 320 pixels is shown. See port/include/view.h.
+ * How much more than the original's 320x240 pixels is shown. See port/include/view.h.
  */
 #include "game.hh"
 #include "view.h"
+#include "screen.hh"
+#include <stdlib.h>
+
+extern "C" void port_log(const char *fmt, ...);
+static s32 s_full[2];
+
+extern "C" void port_view_full(int kind) { s_full[kind]++; }
 
 /* The menus, the results and the recorded demos stay as they were: their pages
  * are 320 pixels wide, and a demo only works out if everything is made when it
  * was in the original. A small level is shown no wider than it is. */
 extern "C" void port_view_update() {
-    s32 margin = port_gpu_view_margin();
+    static const char *log = getenv("PORT_LOG_MEMORY");
+    if (log && g_pGameState && g_pGameState->frame % 100 == 0)
+        port_log("memory: %d free, %d at the least; %d textures and %d blocks refused",
+                 g_pScreen->unitsLeft * 16, g_pScreen->lowest * 16, s_full[0], s_full[1]);
+    int x = 0, y = 0;
     GameState *g = g_pGameState;
-    if (margin && (!g || !g->level.tileHeader || g->demo || !g->player
-        || (g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS)))) margin = 0;
-    if (margin && (g->limitLeft || g->limitRight)) {
-        s32 room = (g->levelRight - VIEW_W) / 2;
-        if (room < 0) room = 0;
-        if (margin > room) margin = room;
+    if (g && g->level.tileHeader && !g->demo && g->player
+        && !(g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS))) {
+        s32 wide = g->limitLeft || g->limitRight ? g->levelRight : 0;
+        s32 high = g->limitTop || g->limitBottom ? g->levelBottom - 10 : 0;     /* the camera stays 5 away */
+        port_gpu_view_margin(wide, high, &x, &y);
+        if (wide && x > (wide - VIEW_W) / 2) x = (wide - VIEW_W) / 2;
+        if (high && y > (high - VIEW_H) / 2) y = (high - VIEW_H) / 2;
     }
-    g_viewMargin = margin;
+    g_viewMargin = x > 0 ? x : 0;
+    g_viewMarginY = y > 0 ? y : 0;
 }

@@ -7,7 +7,10 @@
  * on the screen runs from -g_viewMargin to 320 + g_viewMargin.
  *
  * The margin is 0 for the original picture, and then nothing differs from it.
- * It is worked out before every frame, from the window's shape and the level:
+ * Zoomed out (the zoom setting) there is also more above and below the 240 lines:
+ * g_viewMarginY on each side, and y runs from -g_viewMarginY to 240 + g_viewMarginY.
+ *
+ * Both are worked out before every frame, from the window's shape and the level:
  * see port_view_update in port/cxx/extra/wide_view.cc.
  * ========================================================================== */
 #ifndef PORT_VIEW_H
@@ -20,27 +23,43 @@ extern "C" {
 #define VIEW_W      320             /* the original's */
 #define VIEW_H      240
 #define VIEW_MARGIN 272             /* the most: a little over 32:9 */
+#define VIEW_ZOOM_X 800             /* the most when zoomed out: 1920x1080 */
+#define VIEW_ZOOM_Y 420
 
-extern int g_viewMargin;
+extern int g_viewMargin, g_viewMarginY;
 
 void port_view_update(void);        /* once before each frame of the game      */
-int  port_gpu_view_margin(void);    /* what the window has room for            */
+/* What the window has room for. The level's size in pixels, or 0 where it has no
+ * edge: the zoom stops where the level would no longer fill the window. */
+void port_gpu_view_margin(int levelW, int levelH, int *x, int *y);
+/* A sprite packet that copies from the picture: from where, counted from the top
+ * left corner that is shown. The packet itself has no room for that much. */
+void port_gpu_note_source(void *packet, int x, int y);
+/* Room for a packet of this frame, when the game's own has run out. Never 0. */
+void *port_view_packet(unsigned bytes);
 int  port_view_forced(void);        /* PORT_VIEW=<width>, for tests; else 0    */
 
 /* A tile layer was made: which map columns it has, the size it repeats at in
  * tiles, and how fast it moves with the camera (0x10000 = like the level) and by itself. */
 void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h,
                           int wrapX, int wrapY, int scrollX, int speedX, int levelWidth);
+/* The same for the rows, after it. */
+void port_view_note_rows(void *grid, int firstRow, int rows, int wrapY, int scrollY, int speedY, int levelHeight);
 
 /* Drawn just before a layer's packets: the renderer draws everything between
  * the next two draw offsets again and again, stepX and stepY pixels apart, as
  * far as the picture goes. 0 = not in that direction. With mirror, every other
- * copy sideways is reversed. */
+ * copy in that direction is reversed. */
+#define REPEAT_MIRROR_X 1
+#define REPEAT_MIRROR_Y 2
 void SetRepeat(void *packet, int stepX, int stepY, int mirror);
 /* How far on a layer looks the same again, in pixels; 0 = never, or no layer. */
 void port_view_layer_size(void *grid, int *stepX, int *stepY);
 void port_view_repeat(void *grid);  /* adds that packet if the layer needs it  */
 int  port_view_wide_grid(void *grid); /* draws a BigGrid; 0 = use its own way  */
+
+/* The game has run out of texture memory (0) or main memory (1). */
+void port_view_full(int kind);
 
 #define REPEAT_PACKET_SIZE 16
 

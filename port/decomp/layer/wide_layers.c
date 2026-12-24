@@ -7,7 +7,8 @@
  *   packets are made anew each frame instead, for all the columns shown. So
  *   they are for pictures between two steps (smooth.h).
  * - Fixed backdrops are 320 pixels wide in 53 stages. They are continued to
- *   both sides as mirror images, so that no edge shows.
+ *   both sides as mirror images, so that no edge shows. Zoomed out the same goes
+ *   for those that are not much higher than the screen.
  *
  * The packets come from host memory: the game's heap keeps its layout.
  * ========================================================================== */
@@ -16,7 +17,7 @@
 #include "view.h"
 #include "smooth.h"
 
-int g_viewMargin;
+int g_viewMargin, g_viewMarginY;
 
 extern void AddPrim(void *ot, void *prim);
 extern void AddPrims(void *ot, void *head, void *tail);
@@ -33,6 +34,7 @@ typedef struct {
     u8    mirror;
 } LayerNote;
 
+static LayerNote *find_note(void *grid);
 static LayerNote s_notes[64];
 static u32       s_next;
 
@@ -57,7 +59,19 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
         s32 needed = 320 + (s32)(((s64)(levelWidth - 320) * scrollX) >> 16);
         if (levelWidth >= 320 && columns * 16 + 15 >= needed) {
             n->stepX = columns * 16;
-            n->mirror = 1;
+            n->mirror = REPEAT_MIRROR_X;
+        }
+    }
+}
+
+void port_view_note_rows(void *grid, int firstRow, int rows, int wrapY, int scrollY, int speedY, int levelHeight) {
+    LayerNote *n = find_note(grid);
+    if (!n || scrollY < 0 || scrollY >= 0x10000 || firstRow != 0) return;
+    if (!wrapY || (scrollY == 0 && speedY == 0)) {
+        s32 needed = 240 + (s32)(((s64)(levelHeight - 240) * scrollY) >> 16);
+        if (levelHeight >= 240 && rows * 16 + 15 >= needed) {
+            n->stepY = rows * 16;
+            n->mirror |= REPEAT_MIRROR_Y;
         }
     }
 }
@@ -72,12 +86,12 @@ static LayerNote *find_note(void *grid) {
 
 void port_view_layer_size(void *grid, int *stepX, int *stepY) {
     LayerNote *n = find_note(grid);
-    *stepX = n && !n->mirror ? n->stepX : 0;
-    *stepY = n ? n->stepY : 0;
+    *stepX = n && !(n->mirror & REPEAT_MIRROR_X) ? n->stepX : 0;
+    *stepY = n && !(n->mirror & REPEAT_MIRROR_Y) ? n->stepY : 0;
 }
 
 /* ---- packets for one frame, one set for each screen buffer --------------- */
-#define POOL_BYTES 0x80000
+#define POOL_BYTES 0x800000    /* zoomed out: 8000 tiles in each of a dozen layers */
 static u8  s_pool[2][POOL_BYTES] __attribute__((aligned(8)));
 static u32 s_used[2];
 static s32 s_poolBuffer = -1;
@@ -95,18 +109,27 @@ static u8 *take(u32 bytes) {
     return p;
 }
 
+void *port_view_packet(unsigned bytes) {
+    static u8 spare[256];       /* written to, but never seen */
+    u8 *p = take((bytes + 7) & ~7u);
+    return p ? p : spare;
+}
+
 static u32 *current_ot(void) {
     return *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
 }
 
 void port_view_repeat(void *grid) {
     LayerNote *n = find_note(grid);
+    s32 stepX, stepY;
     u8 *p;
-    if (!n || (!n->stepX && !n->stepY)) return;
-    if (n->mirror && !g_viewMargin) return;
+    if (!n) return;
+    stepX = (n->mirror & REPEAT_MIRROR_X) && !g_viewMargin ? 0 : n->stepX;
+    stepY = (n->mirror & REPEAT_MIRROR_Y) && !g_viewMarginY ? 0 : n->stepY;
+    if (!stepX && !stepY) return;
     p = take(REPEAT_PACKET_SIZE);
     if (!p) return;
-    SetRepeat(p, n->stepX, n->stepY, n->mirror);
+    SetRepeat(p, stepX, stepY, n->mirror);
     AddPrim(current_ot(), p);
 }
 
@@ -124,13 +147,14 @@ int port_view_wide_grid(void *layer) {
     s16  wrapX = *(s16 *)(c + 0x7C), wrapY = *(s16 *)(c + 0x7E);
     s32  screenH = *(s16 *)((u8 *)g_pScreen + 2);
     s32  x0 = (-drawX - g_viewMargin) >> 4, x1 = (-drawX + 320 + g_viewMargin - 1) >> 4;
-    s32  y0 = -drawY >> 4, y1 = (-drawY + screenH - 1) >> 4;
-    int  mirror = g_viewMargin && n && n->mirror;
+    s32  y0 = (-drawY - g_viewMarginY) >> 4, y1 = (-drawY + screenH + g_viewMarginY - 1) >> 4;
+    int  mirror = g_viewMargin && n && (n->mirror & REPEAT_MIRROR_X);
+    int  mirrorY = g_viewMarginY && n && (n->mirror & REPEAT_MIRROR_Y);
     u8  *offset, *head = NULL, *tail = NULL;
     u16  ofs[2];
     s32  x, y;
 
-    if (!g_viewMargin && !port_smooth_on()) return 0;
+    if (!g_viewMargin && !g_viewMarginY && !port_smooth_on()) return 0;
     if (port_smooth_on()) {     /* between two steps it is up to 40 pixels further back */
         x0 -= 3; x1 += 3;
         y0 -= 3; y1 += 3;
@@ -139,8 +163,12 @@ int port_view_wide_grid(void *layer) {
         x0 = left;
         x1 = left + cols - 1;
     }
+    if (mirrorY) {
+        y0 = top;
+        y1 = top + rows - 1;
+    }
     for (y = y0; y <= y1; y++) {
-        s32 my = (wrapY ? wrapped(y, wrapY) : y) - top;
+        s32 my = (wrapY && !mirrorY ? wrapped(y, wrapY) : y) - top;
         if (my < 0 || my >= rows) continue;
         for (x = x0; x <= x1; x++) {
             s32 mx = (wrapX && !mirror ? wrapped(x, wrapX) : x) - left;
@@ -188,6 +216,6 @@ int port_view_wide_grid(void *layer) {
     if (!offset) return 1;
     SetDrawOffset(offset, ofs);
     AddPrim(current_ot(), offset);
-    if (mirror) port_view_repeat(layer);
+    if (mirror || mirrorY) port_view_repeat(layer);
     return 1;
 }

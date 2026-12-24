@@ -77,7 +77,9 @@ static GLuint      s_vram_tex;
 static unsigned short s_vram[VRAM_W * VRAM_H];
 static int s_vram_dirty;
 static int s_margin;        /* g_viewMargin of the frame being drawn */
+static int s_margin_y;      /* and g_viewMarginY                    */
 #define SHOWN_W (DISP_W + 2 * s_margin)
+#define SHOWN_H (DISP_H + 2 * s_margin_y)
 static int s_view_x, s_view_y, s_view_w, s_view_h;   /* the picture in the window */
 /* Where the primitives are drawn: a whole multiple of 320x240. At any other
  * size the samples on a quad's edge fall outside its texture and show as thin
@@ -201,6 +203,7 @@ static void glBlendEquation_compat(GLenum eq) {
 }
 
 static GLuint s_clut_prog;          /* CLUT-expansion shader program */
+static GLuint s_tiles_prog;         /* the same for a batch of tiles, or 0 */
 static int    s_have_shader;        /* 1 once the program links */
 static GL_int s_u_bitdepth, s_u_pagebase, s_u_clutbase, s_u_vram, s_u_debugtransp, s_u_stpmode;
 #endif
@@ -558,6 +561,10 @@ static void quad_solid(short x0, short y0, short x1, short y1,
     if (x0 <= 0 && x1 >= DISP_W) {      /* a flash or a shade over the whole picture */
         x0 = (short)(x0 - s_margin);
         x1 = (short)(x1 + s_margin);
+        if (y0 <= 0 && y1 >= DISP_H) {
+            y0 = (short)(y0 - s_margin_y);
+            y1 = (short)(y1 + s_margin_y);
+        }
     }
     if (s_have_shader) {
         pglUseProgram(0);
@@ -703,13 +710,13 @@ static void vram_grab_framebuffer(int sx, int sy, int dx, int dy, int w, int h) 
     if (sx < 0) { w += sx; dx -= sx; sx = 0; }
     if (sy < 0) { h += sy; dy -= sy; sy = 0; }
     if (sx + w > SHOWN_W) w = SHOWN_W - sx;
-    if (sy + h > DISP_H) h = DISP_H - sy;
+    if (sy + h > SHOWN_H) h = SHOWN_H - sy;
     if (w <= 0 || h <= 0) return;
     /* Covering rect inside the picture (GL rows run bottom-up). */
     rx0 = (sx * win_w) / SHOWN_W;
     rx1 = ((sx + w) * win_w + SHOWN_W - 1) / SHOWN_W;
-    ry0 = win_h - ((sy + h) * win_h + DISP_H - 1) / DISP_H;
-    ry1 = win_h - (sy * win_h) / DISP_H;
+    ry0 = win_h - ((sy + h) * win_h + SHOWN_H - 1) / SHOWN_H;
+    ry1 = win_h - (sy * win_h) / SHOWN_H;
     if (rx0 < 0) rx0 = 0;
     if (ry0 < 0) ry0 = 0;
     if (rx1 > win_w) rx1 = win_w;
@@ -803,13 +810,12 @@ static int floor_div(int a, int b) {
 
 static void repeat_place(void) {
     int moveX = s_repeat.kx * s_repeat.stepX, moveY = s_repeat.ky * s_repeat.stepY;
+    int turnX = (s_repeat.mirror & REPEAT_MIRROR_X) && (s_repeat.kx & 1);
+    int turnY = (s_repeat.mirror & REPEAT_MIRROR_Y) && (s_repeat.ky & 1);
     glLoadIdentity();
-    if (s_repeat.mirror && (s_repeat.kx & 1)) {
-        glTranslatef(2 * (s_draw_off_x + s_move_x) + (float)(moveX + s_repeat.stepX), (float)moveY, 0.0f);
-        glScalef(-1.0f, 1.0f, 1.0f);
-    } else {
-        glTranslatef((float)moveX, (float)moveY, 0.0f);
-    }
+    glTranslatef(turnX ? 2 * (s_draw_off_x + s_move_x) + (float)(moveX + s_repeat.stepX) : (float)moveX,
+                 turnY ? 2 * (s_draw_off_y + s_move_y) + (float)(moveY + s_repeat.stepY) : (float)moveY, 0.0f);
+    if (turnX || turnY) glScalef(turnX ? -1.0f : 1.0f, turnY ? -1.0f : 1.0f, 1.0f);
 }
 
 static void repeat_begin(u_int first) {
@@ -823,11 +829,11 @@ static void repeat_begin(u_int first) {
         s_repeat.firstX = floor_div(-s_margin - right, stepX);
         s_repeat.lastX = floor_div(DISP_W + s_margin - 1 - left, stepX);
         /* Something may stick out of its own copy into the next. */
-        if (!s_repeat.mirror) s_repeat.firstX--;
+        if (!(s_repeat.mirror & REPEAT_MIRROR_X)) s_repeat.firstX--;
     }
     if (stepY > 0) {
-        s_repeat.ky = floor_div(-bottom, stepY);
-        s_repeat.lastY = floor_div(DISP_H - 1 - top, stepY);
+        s_repeat.ky = floor_div(-s_margin_y - bottom, stepY);
+        s_repeat.lastY = floor_div(DISP_H + s_margin_y - 1 - top, stepY);
     }
     s_repeat.kx = s_repeat.firstX;
     s_repeat.state = REPEATING;
@@ -851,7 +857,7 @@ static int repeat_next(void) {
 /* Move the packet back towards where it was a step ago. A tile of a layer has no
  * place of its own and goes with the draw offset before it. */
 static void place_between(u_char *p) {
-    float scale = (float)s_draw_h / DISP_H;
+    float scale = (float)s_draw_h / SHOWN_H;
     SmoothMove m;
     int i;
     if (!port_smooth_move(p, s_back, &m)) return;
@@ -864,12 +870,88 @@ static void place_between(u_char *p) {
     }
 }
 
+/* The tiles of one layer are drawn together: they do not cover each other, so
+ * the see-through parts can all come after the solid ones. */
+struct tile_corner { float x, y, u, v, tpage, clut, r, g, b; };
+#define TILES_MAX 4096
+static struct tile_corner s_tiles[TILES_MAX * 4], s_glass[TILES_MAX * 4];
+static int s_tile_count, s_glass_count, s_glass_rate;
+
+static void tiles_draw(const struct tile_corner *c, int count) {
+    glVertexPointer(2, GL_FLOAT, sizeof(*c), &c->x);
+    glTexCoordPointer(4, GL_FLOAT, sizeof(*c), &c->u);
+    glColorPointer(3, GL_FLOAT, sizeof(*c), &c->r);
+    glDrawArrays(GL_QUADS, 0, count * 4);
+}
+
+static void tiles_flush(void) {
+    if (!s_tile_count) return;
+    vram_upload();
+    glBindTexture(GL_TEXTURE_2D, s_vram_tex);
+    pglUseProgram(s_tiles_prog);
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    glEnableClientState(GL_COLOR_ARRAY);
+    blend_for_abe(0, 0);
+    tiles_draw(s_tiles, s_tile_count);
+    if (s_glass_count) {
+        blend_for_abe(1, (unsigned)s_glass_rate << 5);
+        tiles_draw(s_glass, s_glass_count);
+        blend_for_abe(0, 0);
+    }
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    glDisableClientState(GL_COLOR_ARRAY);
+    pglUseProgram(0);
+    s_tile_count = s_glass_count = 0;
+}
+
+static void tile_add(const SPRT_16 *s, int raw, int abe) {
+    int rate = (int)(s_cur_tpage >> 5) & 3, i;
+    float x = s->x0 + s_draw_off_x + s_move_x, y = s->y0 + s_draw_off_y + s_move_y;
+    struct tile_corner *c;
+    if (s_tile_count == TILES_MAX || (abe && s_glass_count && rate != s_glass_rate)) tiles_flush();
+    c = &s_tiles[s_tile_count++ * 4];
+    for (i = 0; i < 4; i++) {
+        int right = i == 1 || i == 2, low = i >= 2;
+        c[i].x = x + 16 * right;
+        c[i].y = y + 16 * low;
+        c[i].u = (float)(s->u0 + 16 * right);
+        c[i].v = (float)(s->v0 + 16 * low);
+        c[i].tpage = (float)((s_cur_tpage & 0xFFF) | (abe ? 0x1000 : 0));
+        c[i].clut = (float)s->clut;
+        c[i].r = raw ? 1.0f : s->r0 / 128.0f;
+        c[i].g = raw ? 1.0f : s->g0 / 128.0f;
+        c[i].b = raw ? 1.0f : s->b0 / 128.0f;
+    }
+    if (abe) {
+        struct tile_corner *g = &s_glass[s_glass_count++ * 4];
+        memcpy(g, c, 4 * sizeof(*c));
+        for (i = 0; i < 4; i++) g[i].tpage += 0x1000;
+        s_glass_rate = rate;
+    }
+}
+
 /* A 16x16 tile that no part of the picture shows. */
 static int tile_hidden(const SPRT_16 *s) {
     int x = s->x0 + s_draw_off_x, y = s->y0 + s_draw_off_y;
     if (s_repeat.state == REPEATING) return 0;
     return x + s_move_x + 16 <= -s_margin || x + s_move_x >= DISP_W + s_margin ||
-           y + s_move_y + 16 <= 0 || y + s_move_y >= DISP_H;
+           y + s_move_y + 16 <= -s_margin_y || y + s_move_y >= DISP_H + s_margin_y;
+}
+
+/* Where a copy from the picture comes from, see view.h. */
+static struct { void *packet; int x, y; } s_source[64];
+
+static int find_source(void *packet, int *x, int *y) {
+    int i;
+    for (i = 0; i < 64; i++) {
+        if (s_source[i].packet != packet) continue;
+        *x = s_source[i].x;
+        *y = s_source[i].y;
+        return 1;
+    }
+    return 0;
 }
 
 /* Decode + render one primitive; returns the next-pointer (its tag word).
@@ -888,6 +970,7 @@ static u_int render_prim(u_char *p) {
     if (s_ot_log_active) {
         ot_log_prim(p, rawcode);
     }
+    if (s_tile_count && code != GP_SPRT_16 && code != GP_DR_TPAGE) tiles_flush();
     if (s_between) place_between(p);
     switch (code) {
     case GP_SPRT: {
@@ -901,7 +984,7 @@ static u_int render_prim(u_char *p) {
             int sx = bx + s->u0, sy = by + s->v0;
             int dx = s->x0 + s_draw_off_x, dy = s->y0 + s_draw_off_y;
             if (s_between && s->w == 1 && s->h == 1) break;  /* the game reads this one */
-            if (depth == 2 && sx < SHOWN_W && sy < DISP_H) {
+            if (depth == 2 && (find_source(p, &sx, &sy) || (sx < SHOWN_W && sy < SHOWN_H))) {
                 vram_grab_framebuffer(sx, sy, dx, dy, s->w, s->h);
             } else if (depth == 2) {
                 int i, j;
@@ -944,6 +1027,11 @@ static u_int render_prim(u_char *p) {
                        255, 0, 255);
             break;
         }
+        if (s_tiles_prog && ((s_cur_tpage >> 7) & 3) != 2) {
+            tile_add(s, raw, abe);
+            break;
+        }
+        tiles_flush();
         quad_tex(s->x0, s->y0, (short)(s->x0 + 16), (short)(s->y0 + 16),
                  s->u0, s->v0, s->u0 + 16, s->v0 + 16,
                  s_cur_tpage, s->clut, s->r0, s->g0, s->b0, raw, abe);
@@ -1098,7 +1186,7 @@ void DrawOTag(u_int *ot) {
     vram_upload();
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(-s_margin, DISP_W + s_margin, DISP_H, 0, -1, 1);
+    glOrtho(-s_margin, DISP_W + s_margin, DISP_H + s_margin_y, -s_margin_y, -1, 1);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     s_repeat.state = REPEAT_OFF;
@@ -1111,9 +1199,10 @@ void DrawOTag(u_int *ot) {
     memset(s_point_y, 0, sizeof(s_point_y));
     if (!s_between) port_smooth_ready();
     p = *ot;
-    while (p != OT_TERM && guard++ < 200000) {
+    while (p != OT_TERM && guard++ < 2000000) {
         p = render_prim((u_char *)(uintptr_t)p);
     }
+    tiles_flush();
 #else
     (void)ot;
 #endif
@@ -1321,42 +1410,72 @@ static const char *k_vs_src =
     "  vTexel = gl_MultiTexCoord0.xy;\n"
     "  vTint = gl_Color;\n"
     "}\n";
-static const char *k_fs_src =
+#define FS_BODY \
+    "in vec2 vTexel;\n" \
+    "in vec4 vTint;\n" \
+    "out vec4 oColor;\n" \
+    "int vramAt(int x,int y){ return int(texelFetch(uVram, ivec2(x,y), 0).r); }\n" \
+    "void main(){\n" \
+    "  int u = int(floor(vTexel.x));\n" \
+    "  int v = int(floor(vTexel.y));\n" \
+    "  int color;\n" \
+    "  if (uBitDepth == 2) {\n" \
+    "    color = vramAt(uPageBase.x + u, uPageBase.y + v);\n" \
+    "  } else if (uBitDepth == 1) {\n" \
+    "    int w = vramAt(uPageBase.x + (u >> 1), uPageBase.y + v);\n" \
+    "    int idx = ((u & 1) != 0) ? ((w >> 8) & 0xFF) : (w & 0xFF);\n" \
+    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n" \
+    "  } else {\n" \
+    "    int w = vramAt(uPageBase.x + (u >> 2), uPageBase.y + v);\n" \
+    "    int idx = (w >> ((u & 3) * 4)) & 0xF;\n" \
+    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n" \
+    "  }\n" \
+    "  if (color == 0) { if (uDebugTransp != 0) { oColor = vec4(1.0,0.0,1.0,1.0); return; } discard; }\n" \
+    "  int stp = (color >> 15) & 1;\n" \
+    "  if (uStpMode == 1 && stp != 0) discard;\n"   /* opaque pass: skip STP texels */ \
+    "  if (uStpMode == 2 && stp == 0) discard;\n"   /* blend pass: only STP texels */ \
+    "  float r = float(color & 0x1F) / 31.0;\n" \
+    "  float g = float((color >> 5) & 0x1F) / 31.0;\n" \
+    "  float b = float((color >> 10) & 0x1F) / 31.0;\n" \
+    "  oColor = vec4(vec3(r,g,b) * vTint.rgb, 1.0);\n" \
+    "}\n"
+
+/* The same for many tiles at once: each corner says where the texture is, as
+ * the tpage and clut words, with the STP mode in bits 12-13 of the tpage. */
+static const char *k_tiles_vs_src =
     "#version 130\n"
-    "uniform usampler2D uVram;\n"
+    "out vec2 vTexel;\n"
+    "out vec4 vTint;\n"
+    "flat out ivec4 vWhere;\n"
+    "flat out ivec2 vModes;\n"
+    "void main(){\n"
+    "  int tpage = int(gl_MultiTexCoord0.z), clut = int(gl_MultiTexCoord0.w);\n"
+    "  gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;\n"
+    "  vTexel = gl_MultiTexCoord0.xy;\n"
+    "  vTint = gl_Color;\n"
+    "  vWhere = ivec4((tpage & 15) << 6, ((tpage >> 4) & 1) << 8, (clut & 63) << 4, (clut >> 6) & 511);\n"
+    "  vModes = ivec2((tpage >> 7) & 3, (tpage >> 12) & 3);\n"
+    "}\n";
+#define FS_HEAD \
+    "#version 130\n" \
+    "uniform usampler2D uVram;\n" \
+    "uniform int   uDebugTransp;\n"
+static const char *k_fs_src =
+    FS_HEAD
     "uniform int   uBitDepth;\n"
     "uniform ivec2 uPageBase;\n"
     "uniform ivec2 uClutBase;\n"
-    "uniform int   uDebugTransp;\n"
     "uniform int   uStpMode;\n"   /* 0=all, 1=only STP==0, 2=only STP==1 */
-    "in vec2 vTexel;\n"
-    "in vec4 vTint;\n"
-    "out vec4 oColor;\n"
-    "int vramAt(int x,int y){ return int(texelFetch(uVram, ivec2(x,y), 0).r); }\n"
-    "void main(){\n"
-    "  int u = int(floor(vTexel.x));\n"
-    "  int v = int(floor(vTexel.y));\n"
-    "  int color;\n"
-    "  if (uBitDepth == 2) {\n"
-    "    color = vramAt(uPageBase.x + u, uPageBase.y + v);\n"
-    "  } else if (uBitDepth == 1) {\n"
-    "    int w = vramAt(uPageBase.x + (u >> 1), uPageBase.y + v);\n"
-    "    int idx = ((u & 1) != 0) ? ((w >> 8) & 0xFF) : (w & 0xFF);\n"
-    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n"
-    "  } else {\n"
-    "    int w = vramAt(uPageBase.x + (u >> 2), uPageBase.y + v);\n"
-    "    int idx = (w >> ((u & 3) * 4)) & 0xF;\n"
-    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n"
-    "  }\n"
-    "  if (color == 0) { if (uDebugTransp != 0) { oColor = vec4(1.0,0.0,1.0,1.0); return; } discard; }\n"
-    "  int stp = (color >> 15) & 1;\n"
-    "  if (uStpMode == 1 && stp != 0) discard;\n"   /* opaque pass: skip STP texels */
-    "  if (uStpMode == 2 && stp == 0) discard;\n"   /* blend pass: only STP texels */
-    "  float r = float(color & 0x1F) / 31.0;\n"
-    "  float g = float((color >> 5) & 0x1F) / 31.0;\n"
-    "  float b = float((color >> 10) & 0x1F) / 31.0;\n"
-    "  oColor = vec4(vec3(r,g,b) * vTint.rgb, 1.0);\n"
-    "}\n";
+    FS_BODY;
+static const char *k_tiles_fs_src =
+    FS_HEAD
+    "flat in ivec4 vWhere;\n"
+    "flat in ivec2 vModes;\n"
+    "#define uBitDepth vModes.x\n"
+    "#define uStpMode vModes.y\n"
+    "#define uPageBase vWhere.xy\n"
+    "#define uClutBase vWhere.zw\n"
+    FS_BODY;
 
 static GLuint compile_shader(GLenum type, const char *src) {
     GLuint sh = pglCreateShader(type);
@@ -1406,6 +1525,25 @@ static int gpu_init_shader(void) {
         !pglUseProgram || !pglGetUniformLocation || !pglUniform1i || !pglUniform2i) {
         port_log("gpu: GL 2.x shader entry points unavailable; CLUT expansion off");
         return 0;
+    }
+
+    vs = compile_shader(GL_VERTEX_SHADER, k_tiles_vs_src);
+    fs = compile_shader(GL_FRAGMENT_SHADER, k_tiles_fs_src);
+    if (vs && fs) {
+        s_tiles_prog = pglCreateProgram();
+        pglAttachShader(s_tiles_prog, vs);
+        pglAttachShader(s_tiles_prog, fs);
+        pglLinkProgram(s_tiles_prog);
+        pglGetProgramiv(s_tiles_prog, GL_LINK_STATUS, &ok);
+        if (ok) {
+            pglUseProgram(s_tiles_prog);
+            pglUniform1i(pglGetUniformLocation(s_tiles_prog, "uVram"), 0);
+            pglUniform1i(pglGetUniformLocation(s_tiles_prog, "uDebugTransp"), getenv("PORT_SHOW_TRANSP") != NULL);
+            pglUseProgram(0);
+        } else {
+            port_log("gpu: tiles are drawn one by one");
+            s_tiles_prog = 0;
+        }
     }
 
     vs = compile_shader(GL_VERTEX_SHADER, k_vs_src);
@@ -1532,26 +1670,27 @@ void port_gpu_begin_frame(void) {
     if (w <= 0 || h <= 0) return;
     /* 4:3 without a margin, like the TV; the rest of the window stays black. */
     s_margin = g_viewMargin;
+    s_margin_y = g_viewMarginY;
     s_view_w = w;
     s_view_h = h;
-    if ((g_host_options.integer_scale || !s_have_fbo) && w >= SHOWN_W && h >= DISP_H) {
-        int n = w / SHOWN_W < h / DISP_H ? w / SHOWN_W : h / DISP_H;
+    if ((g_host_options.integer_scale || !s_have_fbo) && w >= SHOWN_W && h >= SHOWN_H) {
+        int n = w / SHOWN_W < h / SHOWN_H ? w / SHOWN_W : h / SHOWN_H;
         s_view_w = SHOWN_W * n;
-        s_view_h = DISP_H * n;
-    } else if (w * DISP_H > h * SHOWN_W) {
-        s_view_w = h * SHOWN_W / DISP_H;
+        s_view_h = SHOWN_H * n;
+    } else if (w * SHOWN_H > h * SHOWN_W) {
+        s_view_w = h * SHOWN_W / SHOWN_H;
     } else {
-        s_view_h = w * DISP_H / SHOWN_W;
+        s_view_h = w * SHOWN_H / SHOWN_W;
     }
     s_view_x = (w - s_view_w) / 2;
     s_view_y = (h - s_view_h) / 2;
 
     {
         /* The next whole multiple up, so that scaling only ever shrinks it. */
-        int n = (s_view_h + DISP_H - 1) / DISP_H;
+        int n = (s_view_h + SHOWN_H - 1) / SHOWN_H;
         s_draw_x = s_draw_y = 0;
         s_draw_w = SHOWN_W * n;
-        s_draw_h = DISP_H * n;
+        s_draw_h = SHOWN_H * n;
         if (!bind_offscreen(s_draw_w, s_draw_h)) {
             s_draw_x = s_view_x;
             s_draw_y = s_view_y;
@@ -1571,15 +1710,44 @@ void port_gpu_begin_frame(void) {
 #endif
 }
 
-/* How many more pixels fit on each side of the 320 when the picture is as high
- * as the window. */
-int port_gpu_view_margin(void) {
+void port_gpu_note_source(void *packet, int x, int y) {
+#if GPU_USE_GL
+    static int next;
+    int i;
+    for (i = 0; i < 64 && s_source[i].packet != packet; i++) { }
+    if (i == 64) i = next++ % 64;
+    s_source[i].packet = packet;
+    s_source[i].x = x;
+    s_source[i].y = y;
+#else
+    (void)packet; (void)x; (void)y;
+#endif
+}
+
+/* F6: 4, 3, 2, 1 pixels of the window to one of the game, then the original's
+ * height again (0). It begins with the first that shows more than that. */
+void port_gpu_next_zoom(void) {
+#if GPU_USE_GL
+    int w = 0, h = 0, n = g_host_options.zoom;
+    if (s_window) SDL_GL_GetDrawableSize(s_window, &w, &h);
+    if (n == 0 || n * DISP_H >= h) n = (h + DISP_H - 1) / DISP_H;
+    n--;
+    g_host_options.zoom = n;
+    host_options_changed();
+    if (n) port_log("zoom: %d pixels to one of the game's", n);
+    else port_log("zoom: off");
+#endif
+}
+
+/* How many more pixels fit on each side of the 320, and above and below the 240.
+ * Without zoom the 240 are as high as the window. */
+void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
     int margin = port_view_forced() ? (port_view_forced() - DISP_W) / 2 : 0;
 #if GPU_USE_GL
     int w = 0, h = 0;
     if (s_window && g_host_options.wide) {
         SDL_GL_GetDrawableSize(s_window, &w, &h);
-        if (w <= 0 || h < DISP_H) return 0;
+        if (w <= 0 || h < DISP_H) return;
         if (g_host_options.integer_scale || !s_have_fbo) {
             int n = w / DISP_W < h / DISP_H ? w / DISP_W : h / DISP_H;
             margin = n > 0 ? (w / n - DISP_W) / 2 : 0;
@@ -1589,7 +1757,26 @@ int port_gpu_view_margin(void) {
     }
 #endif
     if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
-    return margin > 0 ? margin : 0;
+    *marginX = margin > 0 ? margin : 0;
+#if GPU_USE_GL
+    if (s_window && g_host_options.zoom) {
+        float scale = (float)g_host_options.zoom;
+        int up;
+        SDL_GL_GetDrawableSize(s_window, &w, &h);
+        if (levelW && scale < (float)w / levelW) scale = (float)w / levelW;
+        if (levelH && scale < (float)h / levelH) scale = (float)h / levelH;
+        up = (int)((h / scale - DISP_H) / 2);
+        if (up <= 0) return;
+        if (up > VIEW_ZOOM_Y) up = VIEW_ZOOM_Y;
+        margin = (int)((w / scale - DISP_W) / 2);
+        if (!g_host_options.wide && margin > (up * DISP_W) / DISP_H) margin = up * DISP_W / DISP_H;
+        if (margin > VIEW_ZOOM_X) margin = VIEW_ZOOM_X;
+        *marginX = margin > 0 ? margin : 0;
+        *marginY = up;
+    }
+#else
+    (void)levelW; (void)levelH; (void)marginY;
+#endif
 }
 
 /* While the game is frozen its last ordering table is still in memory, so the
@@ -1625,7 +1812,7 @@ void port_gpu_show_picture(const unsigned char *rgba, int w, int h) {
 #if GPU_USE_GL
     static GLuint tex;
     if (!s_window) return;
-    g_viewMargin = 0;
+    g_viewMargin = g_viewMarginY = 0;
     port_gpu_begin_frame();
     if (!tex) glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);

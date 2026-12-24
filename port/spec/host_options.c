@@ -22,6 +22,7 @@ HostOptions g_host_options = {
     0,      /* fullscreen */
     2,      /* window_scale */
     1,      /* wide */
+    0,      /* zoom */
     0,      /* integer_scale */
     1,      /* vsync */
     1,      /* smooth */
@@ -40,6 +41,7 @@ static const struct {
     { "fullscreen",      &g_host_options.fullscreen,      0, 1,   "start in fullscreen (F11 or Alt+Enter while playing)" },
     { "window_scale",    &g_host_options.window_scale,    1, 16,  "window size, in multiples of 320x240" },
     { "wide",            &g_host_options.wide,            0, 1,   "a wide window shows more of the level (F10 while playing); 0 = always 4:3" },
+    { "zoom",            &g_host_options.zoom,            0, 16,  "window pixels to one of the game's (F6 while playing): 1 = tiny sprites and the most of the level; 0 = as high as the original's picture" },
     { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
     { "smooth",          &g_host_options.smooth,          0, 1,   "move smoothly on a monitor above 50 Hz (F7 while playing); shows everything up to 1/50 s later" },

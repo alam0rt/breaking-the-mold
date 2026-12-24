@@ -105,8 +105,9 @@ void WarpedGrid_Draw(void *arg0) {
     ch = *(u16 *)(e + 0x6);
     dstX = *(u16 *)(e + 0x10);
     dstY = *(u16 *)(e + 0x12);
-    /* From here on x counts from the left edge that is shown. */
+    /* From here on they count from the top left corner that is shown. */
     x += g_viewMargin;
+    y += g_viewMarginY;
     if (x < 0) {
         cw += x;
         dstX -= x;
@@ -120,8 +121,8 @@ void WarpedGrid_Draw(void *arg0) {
         dstY -= y;
         y = 0;
     }
-    if (scrH < y + ch) {
-        ch = scrH - y;
+    if (scrH + 2 * g_viewMarginY < y + ch) {
+        ch = scrH + 2 * g_viewMarginY - y;
     }
 
     /* -- grid-pass draw state: origin + framebuffer clip -- */
@@ -153,6 +154,7 @@ void WarpedGrid_Draw(void *arg0) {
         *(s16 *)(spr + 0x10) = (s16)cw;
         *(s16 *)(spr + 0x12) = (s16)ch;
         *(u16 *)(spr + 0xE)  = 0;
+        port_gpu_note_source(spr, x, y);
         AddPrim(ot, spr);
         SetDrawTPage(tp, 0, 0,
                      (int)(GetTPage(2, 0, x & ~0x3F, y & ~0xFF) & 0xFFFF));

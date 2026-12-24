@@ -38,6 +38,7 @@ An image is all it needs; `SKULLMONKEYS_BLB` names a loose GAME.BLB instead.
 | Arrows or WASD | move |
 | Space / Left Shift / Left Ctrl | Cross (jump) / Square (run) / Circle |
 | Enter or Escape | Start |
+| F6 | zoom out a step: smaller sprites, more of the level; after the last step back to normal |
 | F7 | smooth motion on or off |
 | F8 | the level editor |
 | F9 | Super Clay Boy on or off |
@@ -160,6 +161,18 @@ the window or go fullscreen; `wide = 0` in the settings (or F10) keeps to 4:3.
   key input for it (see `read_script` in `editor/editor.c`), and `PORT_STAGES` is the folder of
   stage files. Tests use no stage files unless it is set.
 - `PORT_VIEW=568` opens a window that wide (times 240), also in tests.
+
+### Zoom
+
+`zoom` in the settings (or F6) is how many pixels of the window one pixel of the game takes. 1 shows
+the most, 1920x1080 pixels of the level on a screen of that size; 0 is the original's height.
+
+- There is more above and below as well then (`g_viewMarginY`), and things are made and kept that far
+  out. So many more enemies are awake at once, and the game plays differently.
+- It stops where the level would no longer fill the window. Menus, results and demos are not zoomed.
+- Layers that were made for 240 lines end where the original's picture did. Backdrops continue as
+  mirror images; pieces of scenery in front are cut off.
+- `PORT_LOG_MEMORY=1` logs how much of the game's memory is left, and what it had no room for.
 
 What this changes in the game's own C++ is listed in `cxx/patches.py`.
 
