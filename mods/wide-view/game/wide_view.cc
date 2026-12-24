@@ -17,8 +17,12 @@ extern "C" void port_view_full(int kind) { s_full[kind]++; }
 extern "C" void port_view_update() {
     static const char *log = getenv("PORT_LOG_MEMORY");
     if (log && g_pGameState && g_pGameState->frame % 100 == 0)
-        port_log("memory: %d free, %d at the least; %d textures and %d blocks refused",
-                 g_pScreen->unitsLeft * 16, g_pScreen->lowest * 16, s_full[0], s_full[1]);
+    {
+        int now, most, all;
+        port_more_used(&now, &most, &all);
+        port_log("memory: %d free, %d at the least; %d textures and %d blocks refused; extra texture memory %d, %d at the most, of %d",
+                 g_pScreen->unitsLeft * 16, g_pScreen->lowest * 16, s_full[0], s_full[1], now, most, all);
+    }
     int x = 0, y = 0;
     GameState *g = g_pGameState;
     if (g && g->level.tileHeader && !g->demo && (g->player || g_viewFree)

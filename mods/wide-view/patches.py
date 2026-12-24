@@ -52,7 +52,14 @@ PATCHES = [
     ('drawable.cc', 'if (drawX - 0x200 > SCREEN->w) return;', f'if (drawX - 0x200 > SCREEN->w + {M}) return;', 1),
     ('drawable.cc', 'if (drawX + w + 0x200 < 0) return;', f'if (drawX + w + 0x200 < -{M}) return;', 1),
     ('screen.cc', '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    return 0;',
-     '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    port_view_full(0);\n    return 0;', 1),
+     '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    port_view_full(0);\n    return 0;', 1),
+    # The original's texture memory is full: the port has more (pc/more_vram.c).
+    ('screen.cc', 'void Screen::FreeTexture(VramRect r) {\n', 'void Screen::FreeTexture(VramRect r) {\n    if (port_more_free(r.x, r.y)) return;\n', 1),
+    ('screen.cc', '    return 0;\n}\nstatic inline void SetRect(', '    return port_more_take_palette(&at->x, &at->y, depth);\n}\nstatic inline void SetRect(', 1),
+    ('screen.cc', 'void Screen::FreePalette(Point *at) {\n', 'void Screen::FreePalette(Point *at) {\n    if (port_more_free_palette(at->x, at->y)) return;\n', 1),
+    ('screen.cc', 'void Screen::InitSlots() {\n', 'void Screen::InitSlots() {\n    port_more_reset();\n', 1),
+    ('player.cc', 'if (SCREEN->HasRoom()) {', 'if (port_more_has_room(SCREEN->HasRoom(), SCREEN->unitsLeft)) {', 4),
+    ('shots.cc', '&& SCREEN->HasRoom())', '&& port_more_has_room(SCREEN->HasRoom(), SCREEN->unitsLeft))', 1),
     ('screen.cc', '        at = heap->runs[at].next;\n    }\n    return 0;', '        at = heap->runs[at].next;\n    }\n    port_view_full(1);\n    return 0;', 1),
     # The counters keep to the sides of the picture; what is in the middle stays there.
     ('hud.cc', 'HudItem::HudItem(s16 px, s16 inY',

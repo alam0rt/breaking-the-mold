@@ -51,7 +51,9 @@
 
 /* PSX VRAM geometry + display. */
 #define VRAM_W 1024
-#define VRAM_H 512
+/* The console has 512 rows. The page and palette words have a bit to spare for
+ * twice that; the game itself never uses the lower half. */
+#define VRAM_H 1024
 #define DISP_W VIEW_W
 #define DISP_H VIEW_H
 
@@ -225,7 +227,7 @@ long GetTPage(int tp, int abr, int x, int y) {
 }
 
 u_short GetClut(int x, int y) {
-    return (u_short)(((y & 0x1FF) << 6) | ((x >> 4) & 0x3F));
+    return (u_short)(((y & 0x3FF) << 6) | ((x >> 4) & 0x3F));
 }
 
 /* =============================================================================
@@ -395,14 +397,14 @@ void AddPrim(u_char *ot, u_char *prim) {
  * and colour-mode bit depth (0=4bit, 1=8bit, 2=16bit). */
 static void tpage_decode(unsigned tpage, int *bx, int *by, int *bitdepth) {
     *bx = (int)((tpage & 0x0F) << 6);
-    *by = (int)(((tpage >> 4) & 1) << 8);
+    *by = (int)(((tpage >> 4) & 1) << 8 | ((tpage >> 11) & 1) << 9);
     *bitdepth = (int)((tpage >> 7) & 3);
 }
 
 /* Resolve a clut word to its VRAM pixel base (X in 16px units, Y in 1px). */
 static void clut_base(unsigned clut, int *cx, int *cy) {
     *cx = (int)((clut & 0x3F) << 4);
-    *cy = (int)((clut >> 6) & 0x1FF);
+    *cy = (int)((clut >> 6) & 0x3FF);
 }
 
 static void blend_for_abe(int abe, unsigned tpage);
@@ -1416,8 +1418,10 @@ static const char *k_vs_src =
     "out vec4 oColor;\n" \
     "int vramAt(int x,int y){ return int(texelFetch(uVram, ivec2(x,y), 0).r); }\n" \
     "void main(){\n" \
-    "  int u = int(floor(vTexel.x));\n" \
-    "  int v = int(floor(vTexel.y));\n" \
+    /* The nudge: a point just on the edge of a texel must not depend on rounding, which
+ * differs with the place of the picture in VRAM. */ \
+    "  int u = int(floor(vTexel.x + 0.001));\n" \
+    "  int v = int(floor(vTexel.y + 0.001));\n" \
     "  int color;\n" \
     "  if (uBitDepth == 2) {\n" \
     "    color = vramAt(uPageBase.x + u, uPageBase.y + v);\n" \
@@ -1453,7 +1457,7 @@ static const char *k_tiles_vs_src =
     "  gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;\n"
     "  vTexel = gl_MultiTexCoord0.xy;\n"
     "  vTint = gl_Color;\n"
-    "  vWhere = ivec4((tpage & 15) << 6, ((tpage >> 4) & 1) << 8, (clut & 63) << 4, (clut >> 6) & 511);\n"
+    "  vWhere = ivec4((tpage & 15) << 6, ((tpage >> 4) & 1) << 8 | ((tpage >> 11) & 1) << 9, (clut & 63) << 4, (clut >> 6) & 1023);\n"
     "  vModes = ivec2((tpage >> 7) & 3, (tpage >> 12) & 3);\n"
     "}\n";
 #define FS_HEAD \

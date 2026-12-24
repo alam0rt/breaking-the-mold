@@ -156,7 +156,7 @@ the original packing algorithm). Confidence: **high**.
 - `InitVRAMSlotTable(bankA,bankB)` emits `(bankA+bankB)*3` CLUT descriptors from
   template `D_8009AE40`, Y descending from 0xF0 (bank A) / 0x1F0 (bank B).
 
-Source: `port/decomp/vram/vram_alloc.c:15`.
+Source: `src/cxx/screen.cc` (the port runs this code itself).
 
 ### BLB heap free-list
 

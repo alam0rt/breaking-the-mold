@@ -16,6 +16,16 @@ void port_gpu_view_margin(int levelW, int levelH, int *x, int *y);
 /* The game has run out of texture memory (0) or main memory (1). */
 void port_view_full(int kind);
 
+/* Texture memory below the original's (more_vram.c), only for a wider view.
+ * Places are in VRAM pixels; the free functions return 0 for the original's. */
+void port_more_reset(void);
+int port_more_take(short *x, short *y, int w, int h, int depth);
+int port_more_free(int x, int y);
+int port_more_take_palette(short *x, short *y, int deep);
+int port_more_free_palette(int x, int y);
+int port_more_has_room(int original, int unitsLeft);
+void port_more_used(int *now, int *most, int *all);
+
 #ifdef __cplusplus
 }
 #endif
