@@ -2,6 +2,8 @@
 """
 HEADERS = ['clean.h']
 PATCHES = [
+    ('player.cc', '        ctx->ghost = 0;\n        SetTint(savedR, savedG, savedB);\n    }\n    if (afterimages',
+     '        ctx->ghost = 0;\n        SetTint(savedR, savedG, savedB);\n        clean_tint_player(this);\n    }\n    if (afterimages', 1),
     ('effects.cc', '    if (isRope) {\n        ((Rope *)ctx)->backX = ',
      '    clean_wall_place(ctx, def->parallaxX, def->backParallaxX);\n    if (isRope) {\n        ((Rope *)ctx)->backX = ', 1),
     ('effects.cc', '        g_pGameState->AddPolygon(p);\n',

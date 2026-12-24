@@ -17,13 +17,13 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 |---|---|---|
 | `evil-engine` | what the others need; goes straight to the menu (`skip_intro`) | |
 | `wide-view` | wide windows show more of the level; zooming out | F10, F6 |
-| `smooth-motion` | pictures between two steps of the game | F7 |
+| `smooth-motion` | pictures between two steps of the game | F7; far layers glide by less than a pixel |
 | `level-editor` | changes a level while playing | F8 |
 | `modern-feel` | Klaymen moves like in a modern platformer | F9 |
 | `better-enemies` | fixes in how the enemies behave | |
 | `camera` | a smoother camera that stays calm while Klaymen jumps and turns | |
-| `better-water` | reflections with waves, which answer to what lands in the water | |
-| `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's | |
+| `better-water` | reflections with waves, which answer to what lands in the water |; the lava lamp and the slime falls bend without kinks |
+| `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's |; Klaymen and enemies fade from the light of one place to the next |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 
 ## Builds

@@ -6,9 +6,9 @@
 #include "clean.h"
 #include "evil.h"
 
-static int s_walls = 1, s_shadows = 1, s_echo = 1;
+static int s_walls = 1, s_shadows = 1, s_echo = 1, s_tints = 1;
 
-/* PORT_CLEAN: 0 to 7, 1 = walls, 2 = shadows, 4 = echo, for tests; they are off there otherwise. */
+/* PORT_CLEAN: 0 to 15, 1 = walls, 2 = shadows, 4 = echo, 8 = tints, for tests; they are off there otherwise. */
 static int wanted(int bit, int setting) {
     static int forced = -2;
     if (forced == -2) {
@@ -19,6 +19,7 @@ static int wanted(int bit, int setting) {
 }
 int clean_walls(void) { return wanted(1, s_walls); }
 int clean_shadows(void) { return wanted(2, s_shadows); }
+int clean_tints(void) { return wanted(8, s_tints); }
 static int whole_echo(void) { return wanted(4, s_echo); }
 
 /* How much smaller things are at the back of a strip. */
@@ -79,5 +80,7 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "SOFT SHADOWS", "ON THE GROUND, UNDER KLAYMEN AND ENEMIES" },
     { "whole_echo", &s_echo, 0, 1, "the turning echoes in the 1970's fill the picture",
       SETTING_PICTURE, "WHOLE ECHOES", "THE TURNING PICTURES BEHIND THE 1970'S ARE NOT CUT OFF" },
+    { "soft_tints", &s_tints, 0, 1, "Klaymen and enemies change their colour slowly from one light to the next",
+      SETTING_PICTURE, "SOFT LIGHT CHANGES", "KLAYMEN AND ENEMIES FADE FROM THE LIGHT OF ONE PLACE TO THE NEXT" },
 };
-const EvilMod evil_clean_picture = { .name = "clean-picture", .settings = k_settings, .settingCount = 3, .init = init, .frame = frame };
+const EvilMod evil_clean_picture = { .name = "clean-picture", .settings = k_settings, .settingCount = 4, .init = init, .frame = frame };

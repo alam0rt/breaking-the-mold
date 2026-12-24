@@ -174,9 +174,78 @@ static u8 InList(World *w, Drawable *d) {
     return 0;
 }
 
+/* ---- the light of a zone ----------------------------------------------------- */
+
+/* Only the colour that is shown changes slowly; what the game remembers is as it was. */
+static u8 Towards(u8 is, u8 goal) {
+    s32 d = goal - is, step = d / 8;
+    if (!step) step = d > 0 ? 1 : d < 0 ? -1 : 0;
+    return is + step;
+}
+
+extern "C" void clean_tint_player(void *player) {
+    static Entity *of;
+    static u32 last;
+    static u8 r, g, b;
+    Player *p = (Player *)player;
+    u32 now = g_pGameState->frame;
+    if (!clean_tints() || of != p || now - last > 1) {      /* he is new, or had another colour */
+        of = p;
+        r = p->savedR;
+        g = p->savedG;
+        b = p->savedB;
+    } else {
+        r = Towards(r, p->savedR);
+        g = Towards(g, p->savedG);
+        b = Towards(b, p->savedB);
+        p->ctx->SetColour(r, g, b);
+    }
+    last = now;
+}
+
+/* Enemies look for the light where they are made, and keep it. Here they look again as
+ * they go, unless something else gives them their colour. */
+enum { LIT = 48 };
+static struct { Entity *of; u8 r, g, b, other, seen; } lit[LIT];
+
+static void TintOne(GameState *g, Entity *e) {
+    s32 i, free = -1;
+    u32 zone;
+    s32 value;
+    u8 r, gr, b;
+    SpriteContext *c = e->ctx;
+    for (i = 0; i < LIT && lit[i].of != e; i++) if (!lit[i].of) free = i;
+    if (i == LIT) {
+        if (free < 0) return;
+        i = free;
+        lit[i].of = e;
+        lit[i].other = 0;
+    } else if (c->r != lit[i].r || c->g != lit[i].g || c->b != lit[i].b) {
+        if (lit[i].other < 2) lit[i].other++;
+    } else if (lit[i].other < 2 && g->FindZone(e->WorldX(), e->WorldY(), &zone, &value) && g->ZoneTint(zone, &r, &gr, &b)) {
+        c->SetColour(Towards(c->r, r), Towards(c->g, gr), Towards(c->b, b));
+    }
+    lit[i].seen = 1;
+    lit[i].r = c->r;
+    lit[i].g = c->g;
+    lit[i].b = c->b;
+}
+
+static void TintAll(GameState *g) {
+    for (s32 i = 0; i < LIT; i++) lit[i].seen = 0;
+    if (clean_tints() && !g->demo && g->level.tileHeader && g->subject) {
+        for (SolidNode *n = g->solids; n; n = n->next) {
+            Entity *e = n->item;
+            if (e != g->player && e->ctx && (e->mask & 4) && e->allocSize == 900) TintOne(g, e);
+        }
+    }
+    for (s32 i = 0; i < LIT; i++) if (!lit[i].seen) lit[i].of = 0;
+}
+
 extern "C" void clean_shadows_place(void *world) {
     GameState *g = (GameState *)world;
     if (g != g_pGameState) return;
+    TintAll(g);
     u8 on = Wanted(g);
     if (!on && !inList) return;
     u8 there = InList(g, &shadows[0]);                          /* a new stage has a new list */
