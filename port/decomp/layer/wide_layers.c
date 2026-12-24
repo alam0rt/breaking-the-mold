@@ -10,6 +10,9 @@
  *   both sides as mirror images, so that no edge shows. Zoomed out the same goes
  *   for those that are not much higher than the screen.
  *
+ * - A level of one screen's width (three of the bosses) has nothing beside it, so
+ *   all its layers are continued like that.
+ *
  * The packets come from host memory: the game's heap keeps its layout.
  * ========================================================================== */
 #include "common.h"
@@ -17,7 +20,7 @@
 #include "view.h"
 #include "port_hooks.h"
 
-int g_viewMargin, g_viewMarginY, g_viewAround, g_viewFree;
+int g_viewMargin, g_viewMarginY, g_viewEdge, g_viewAround, g_viewFree;
 
 extern void AddPrim(void *ot, void *prim);
 extern void AddPrims(void *ot, void *head, void *tail);
@@ -32,6 +35,7 @@ typedef struct {
     void *grid;
     s32   stepX, stepY;     /* in pixels; 0 = does not repeat */
     u8    mirror;
+    u8    room;             /* of a level of one screen's width */
 } LayerNote;
 
 static LayerNote *find_note(void *grid);
@@ -51,7 +55,7 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
     n->grid = grid;
     n->stepX = wrapX ? w * 16 : 0;
     n->stepY = wrapY ? h * 16 : 0;
-    n->mirror = 0;
+    n->mirror = n->room = 0;
     /* A backdrop: slower than the level, and in the original its picture always
      * reaches from one side of the screen to the other. One that is said to
      * repeat but never moves was never seen to, and does not fit itself. */
@@ -62,10 +66,19 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
             n->mirror = REPEAT_MIRROR_X;
         }
     }
+    /* A boss in a room of one screen: all of it is mirrored at the sides of the room. */
+    if (levelWidth == 320 && !(wrapX && (scrollX || speedX))) {
+        n->stepX = 320;
+        n->mirror = REPEAT_MIRROR_X;
+        n->room = 1;
+    }
 }
 
 void port_view_note_rows(void *grid, int firstRow, int rows, int wrapY, int scrollY, int speedY, int levelHeight) {
     LayerNote *n = find_note(grid);
+    /* The Shriney Guard's slime: a strip that runs down behind the curtain, from where
+     * it is copied to the falls. It is not to be seen itself. */
+    if (n && n->room && wrapY && speedY) n->stepX = n->mirror = 0;
     if (!n || scrollY < 0 || scrollY >= 0x10000 || firstRow != 0) return;
     if (!wrapY || (scrollY == 0 && speedY == 0)) {
         s32 needed = 240 + (s32)(((s64)(levelHeight - 240) * scrollY) >> 16);
@@ -119,18 +132,20 @@ static u32 *current_ot(void) {
     return *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
 }
 
-void port_view_repeat(void *grid) {
-    LayerNote *n = find_note(grid);
-    s32 stepX, stepY;
+static void add_repeat(LayerNote *n, s32 stepX, s32 stepY) {
     u8 *p;
-    if (!n) return;
-    stepX = (n->mirror & REPEAT_MIRROR_X) && !g_viewMargin ? 0 : n->stepX;
-    stepY = (n->mirror & REPEAT_MIRROR_Y) && !g_viewMarginY ? 0 : n->stepY;
     if (!stepX && !stepY) return;
     p = take(REPEAT_PACKET_SIZE);
     if (!p) return;
     SetRepeat(p, stepX, stepY, n->mirror);
     AddPrim(current_ot(), p);
+}
+
+void port_view_repeat(void *grid) {
+    LayerNote *n = find_note(grid);
+    if (!n) return;
+    add_repeat(n, (n->mirror & REPEAT_MIRROR_X) && !g_viewMargin ? 0 : n->stepX,
+                  (n->mirror & REPEAT_MIRROR_Y) && !g_viewMarginY ? 0 : n->stepY);
 }
 
 static s32 wrapped(s32 v, s32 size) {
@@ -214,6 +229,7 @@ int port_view_wide_grid(void *layer) {
     if (!offset) return 1;
     SetDrawOffset(offset, ofs);
     AddPrim(current_ot(), offset);
-    if (mirror || mirrorY) port_view_repeat(layer);
+    /* In the other direction all that is shown is there already. */
+    if (mirror || mirrorY) add_repeat(n, mirror ? n->stepX : 0, mirrorY ? n->stepY : 0);
     return 1;
 }

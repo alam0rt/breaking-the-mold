@@ -5,14 +5,15 @@ does what the original does.
 HEADERS = ['wide_view.h']
 M = 'g_viewMargin'
 MY = 'g_viewMarginY'
+EDGE = 'g_viewEdge'
 PATCHES = [
     # The camera stays that much further from the ends of the level.
-    ('world.cc', 'if (limitLeft && toX < 0) toX = 0;', f'if (limitLeft && toX < {M}) toX = {M};', 1),
+    ('world.cc', 'if (limitLeft && toX < 0) toX = 0;', f'if (limitLeft && toX < {EDGE}) toX = {EDGE};', 1),
     ('world.cc', 'if (toX > levelRight - SCREEN->w) toX = levelRight - SCREEN->w;\n        if (toX < 0) toX = 0;',
-     f'if (toX > levelRight - SCREEN->w - {M}) toX = levelRight - SCREEN->w - {M};\n        if (toX < {M}) toX = {M};', 1),
-    ('world.cc', 'if (limitLeft && camX < 0) camX = 0;', f'if (limitLeft && camX < {M}) camX = {M};', 2),
+     f'if (toX > levelRight - SCREEN->w - {EDGE}) toX = levelRight - SCREEN->w - {EDGE};\n        if (toX < {EDGE}) toX = {EDGE};', 1),
+    ('world.cc', 'if (limitLeft && camX < 0) camX = 0;', f'if (limitLeft && camX < {EDGE}) camX = {EDGE};', 2),
     ('world.cc', 'if (camX > levelRight - SCREEN->w) camX = levelRight - SCREEN->w;\n        if (camX < 0) camX = 0;',
-     f'if (camX > levelRight - SCREEN->w - {M}) camX = levelRight - SCREEN->w - {M};\n        if (camX < {M}) camX = {M};', 2),
+     f'if (camX > levelRight - SCREEN->w - {EDGE}) camX = levelRight - SCREEN->w - {EDGE};\n        if (camX < {EDGE}) camX = {EDGE};', 2),
     ('world.cc', 'if (limitTop && toY < 5) toY = 5;', f'if (limitTop && toY < 5 + {MY}) toY = 5 + {MY};', 1),
     ('world.cc', 'if (toY > levelBottom - SCREEN->h - 5) toY = levelBottom - SCREEN->h - 5;\n        if (toY < 0) toY = 0;',
      f'if (toY > levelBottom - SCREEN->h - 5 - {MY}) toY = levelBottom - SCREEN->h - 5 - {MY};\n        if (toY < {MY}) toY = {MY};', 1),
