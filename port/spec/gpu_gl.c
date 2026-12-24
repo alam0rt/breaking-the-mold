@@ -455,6 +455,46 @@ static void quad_tex_captured(struct cap_region *c,
                               int bx, int by, unsigned tpage,
                               u_char r, u_char g, u_char b, int rawTex, int abe);
 
+/* The last picture, for TurnedFrame: the console still has it, in the buffer that is
+ * shown. It is only kept while something asks for it. */
+static struct cap_region s_last[2];
+static int s_last_turn, s_last_asked;
+
+static struct cap_region *last_picture(void) {
+    struct cap_region *c = &s_last[s_last_turn];
+    s_last_asked = 1;
+    return c->valid ? c : NULL;
+}
+
+static void last_picture_keep(void) {
+    struct cap_region *c;
+    if (!s_last_asked) {
+        s_last[0].valid = s_last[1].valid = 0;
+        return;
+    }
+    s_last_asked = 0;
+    s_last_turn ^= 1;               /* the other one is still needed for pictures between two steps */
+    c = &s_last[s_last_turn];
+    if (!c->tex) glGenTextures(1, &c->tex);
+    glBindTexture(GL_TEXTURE_2D, c->tex);
+    if (c->tw != s_draw_w || c->th != s_draw_h) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, s_draw_w, s_draw_h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        c->tw = s_draw_w;
+        c->th = s_draw_h;
+    }
+    glReadBuffer(s_have_fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s_draw_x, s_draw_y, s_draw_w, s_draw_h);
+    c->valid = 1;
+    c->vx = -s_margin;              /* where in the 320 x 240 picture it begins */
+    c->vy = -s_margin_y;
+    c->vw = SHOWN_W;
+    c->vh = SHOWN_H;
+}
+
 /* Emit one textured quad through the CLUT-expansion shader. Texcoords are
  * page-local texel coordinates (0..w within the texture page); the shader adds
  * the page base and does the index/CLUT lookup. rawTex!=0 draws the texture
@@ -524,6 +564,11 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         if (c) {
             quad_tex_captured(c, px, py, pu, pv, bx, by, tpage,
                               r, g, b, rawTex, abe);
+            return;
+        }
+        if (bx + maxu < DISP_W && by < 512) {
+            c = last_picture();
+            if (c) quad_tex_captured(c, px, py, pu, pv, bx, 0, tpage, r, g, b, rawTex, abe);
             return;
         }
     }
@@ -1348,6 +1393,7 @@ void DrawOTag(u_int *ot) {
         p = render_prim((u_char *)(uintptr_t)p);
     }
     tiles_flush();
+    if (!s_between) last_picture_keep();
 #else
     (void)ot;
 #endif
