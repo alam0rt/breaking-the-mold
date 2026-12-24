@@ -20,6 +20,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `smooth-motion` | pictures between two steps of the game | F7 |
 | `level-editor` | changes a level while playing | F8 |
 | `modern-feel` | Klaymen moves like in a modern platformer | F9 |
+| `clay-physics` | clayballs fall, roll and bounce, and can be thrown | F4 |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 
 ## Builds
