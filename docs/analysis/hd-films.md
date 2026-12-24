@@ -1,12 +1,44 @@
-# HD films: results so far
+# Restoring and upscaling the films and art
 
 Status on 2026-12-24: work in progress. The aim is the game's films at 1440x1080
 (4:3), from the 320x240, 15 fps files on the disc. The measurements below are of
 `MVWIN`, and mostly of its frames 60-136.
 
-**Best so far:** the baseline model below, shrunk to 640x480, then SeedVR2 on one frame
+**Best upscaling so far:** the baseline model below, shrunk to 640x480, then SeedVR2 on one frame
 at a time. The whole of `MVWIN` is being rendered that way. The step that smooths the
 flicker, and the finished film, are not checked yet.
+
+## Preferred approach for now: restore first, do not upscale
+
+Decided 2026-12-24. **Not built or tested yet.** Undo the damage done to fit the art on a
+PS1, at the art's own size: what the game would look like with full colour and no
+compression. The upscaling below remains as a separate, later step; a clean picture also
+gives an upscaler less damage to exaggerate.
+
+What was lost:
+
+| Art | Damage | Recoverable |
+|---|---|---|
+| Sprites, backgrounds | 15-bit colour (32 levels a channel); palettes of 256 colours, or 16 for some tiles | Gradients and banding: well. Texture flattened to one colour: a guess |
+| Films | MDEC block compression; colour at half resolution | Blocks and colour smearing: well. Discarded detail: a guess |
+
+Method:
+
+1. Put clean pictures through the same damage and train a small same-size (1x) model to
+   undo it. For the films, `film_hd.py` already simulates the compression, and the 64
+   matched stills, shrunk to 320x240, show the frames before it.
+2. Keep the result consistent with the disc. A stored 5-bit value stands for about 8 of
+   256 levels, so a restored colour stays near that range, with more slack where the
+   palette was tight. For films, each block coefficient has a similar range, from its
+   quantizer. This limits what a model can invent.
+3. Check: put the result through the damage again. It should give the disc's data back.
+   For films, also measure against the stills kept out of training.
+
+Start with `MVWIN`, because the stills can show whether it works. In the port, showing
+this needs drawing in 24-bit colour.
+
+Expect smoother skies and glows and cleaner film colour, with the same pixels and the
+same softness.
 
 ## Source material
 
@@ -84,6 +116,7 @@ GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card
 
 ## Next
 
+0. Restore `MVWIN` at 320x240, as above. This comes first.
 1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
    shimmer (creases on the skull).
 2. If it holds up in motion, do the other 12 films the same way.

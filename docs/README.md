@@ -80,7 +80,7 @@ Ongoing research and unverified findings:
 | [unconfirmed-findings.md](analysis/unconfirmed-findings.md) | Observations awaiting verification |
 | [port-decomp-findings.md](analysis/port-decomp-findings.md) | Struct maps / data tables / name corrections harvested from the `port/decomp/` functional-C reconstructions |
 | [struct-field-cleanup-2026-06-12.md](analysis/struct-field-cleanup-2026-06-12.md) | Ghidra-backed cleanup of placeholder struct field names |
-| [hd-films.md](analysis/hd-films.md) | Upscaling the films to 1080p: methods tried, measurements, best result so far |
+| [hd-films.md](analysis/hd-films.md) | Films and art: the preferred restore-first approach, and upscaling results so far |
 
 ### Project Status
 
