@@ -10,6 +10,7 @@
 #ifndef EVIL_H
 #define EVIL_H
 
+#include "events.h"
 #include "port_hooks.h"
 
 #ifdef __cplusplus
@@ -27,6 +28,7 @@ typedef struct EvilMod {
     int  (*show)(void);                 /* shows the step and waits; 0 = not done   */
     void (*draw_over)(void);            /* over the finished picture                */
     void (*quit)(void);
+    void (*event)(const EvilEvent *e);  /* something happened in the game, see events.h */
     int  (*song)(int level, int stage); /* 1 = music for the first level is started */
 } EvilMod;
 

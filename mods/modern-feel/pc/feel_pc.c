@@ -60,4 +60,6 @@ static const PortSetting k_settings[] = {
     { "weight", &s_weight, 0, 2, "with modern_feel: 0 = stops and turns at once, 1 = slides a little, 2 = heavy",
       SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY" },
 };
-const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 2, .key = key };
+static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
+
+const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 2, .key = key, .event = event };

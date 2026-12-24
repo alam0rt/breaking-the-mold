@@ -64,6 +64,20 @@ mods/<name>/
 - A mod that is off changes nothing. The settings of mods that are not in a build stay
   in the settings file.
 
+## What happens in the game
+
+Set `.event` in the mod's `EvilMod` to be told when a stage starts or is left, of every step, and
+when Klaymen jumps, bounces, lands, is hurt, dies, picks something up, uses something or finds a
+secret, and when an enemy is beaten. It needs no change to the game's code, and any number of
+mods can listen. `evil-engine/include/events.h` lists them. `PORT_LOG_EVENTS=1` logs them.
+
+```c
+static void event(const EvilEvent *e) {
+    if (e->what == EVIL_ENEMY_BEATEN) port_log("one less, at %d,%d", e->x, e->y);
+}
+const EvilMod evil_my_mod = { .name = "my-mod", .event = event };
+```
+
 ## Checking
 
 `PORT_CC=... python3 tools/check_mods.py` builds the port without mods, with all, and with
