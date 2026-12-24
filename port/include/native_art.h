@@ -17,7 +17,7 @@ enum {
     STEP_IS_LEVEL = 3, STEP_IS_SCREEN = 4
 };
 enum { ASSET_HEADER = 100, ASSET_MAPS = 200, ASSET_LAYERS = 201, ASSET_PIXELS = 300, ASSET_TILE_PALETTES = 301,
-       ASSET_PALETTES = 400, ASSET_SPRITES = 600 };
+       ASSET_PALETTES = 400, ASSET_SPRITES = 600, ASSET_SAMPLES = 601, ASSET_SAMPLE_SETTINGS = 602 };
 
 typedef struct Image { int w, h; U8 *px; } Image;       /* RGBA */
 typedef struct Box { int l, t, r, b; } Box;
@@ -34,6 +34,7 @@ const Image *art_menu_layer(int stage, int layer);
 void art_drop_layers(void);
 U8 *art_read_sectors(unsigned sector, unsigned count);
 const U8 *art_disc_header(void);
+const U8 *art_item(const U8 *list, U32 number, U32 *size, int *index);
 U8 *art_copy_sprite(unsigned sector, unsigned sectors, U32 id, U32 new_id);
 
 #endif

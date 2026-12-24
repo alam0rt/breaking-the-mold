@@ -95,7 +95,25 @@ enum { TITLE_LETTER_H = 20, TITLE_LINE = 17 };
 const unsigned char *port_art_letter(int c, int *w);
 /* Letter c of the debug menu, 8x8 in the same form; or 0. */
 const unsigned char *port_art_debug_letter(int c);
-unsigned char *port_art_logo(int *w, int *h);   /* RGBA, to be freed; or 0         */
+
+/* The logo and the original menu sequences. Repeated frames share a texture. */
+typedef unsigned (*TitleTexture)(int w, int h, const void *rgba);
+typedef struct TitleFrame {
+    unsigned tex;
+    int x, y, w, h, ticks, scream;
+} TitleFrame;
+typedef struct TitleClip {
+    TitleFrame *frames;
+    int count, frame, elapsed;
+} TitleClip;
+typedef struct TitleArt {
+    TitleFrame logo;
+    TitleClip idle, screech, rest, dance;
+    unsigned char *sample;
+    unsigned bytes;
+    int pitch, volume;
+} TitleArt;
+void port_art_menu(TitleArt *art, TitleTexture upload);
 
 #ifdef __cplusplus
 }

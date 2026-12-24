@@ -40,13 +40,18 @@ const U8 *art_disc_header(void) {
 }
 
 /* One item of a {count, {number, size, offset} ...} list. */
-static const U8 *find_item(const U8 *list, U32 number) {
-    U32 i, n = get32(list);
+const U8 *art_item(const U8 *list, U32 number, U32 *size, int *index) {
+    U32 i, n = list ? get32(list) : 0;
     for (i = 0; i < n && i < 5000; i++) {
-        if (get32(list + 4 + 12 * i) == number) return list + get32(list + 12 + 12 * i);
+        const U8 *entry = list + 4 + 12 * i;
+        if (get32(entry) != number) continue;
+        if (size) *size = get32(entry + 4);
+        if (index) *index = (int)i;
+        return list + get32(entry + 8);
     }
     return NULL;
 }
+static const U8 *find_item(const U8 *list, U32 number) { return art_item(list, number, NULL, NULL); }
 static const U8 *nth_item(const U8 *list, U32 n) { return list + get32(list + 12 + 12 * n); }
 
 /* ---- pictures in memory --------------------------------------------------- */
@@ -460,15 +465,12 @@ static int make_title(void) {
 /* A sprite of one block, copied and given another number. */
 U8 *art_copy_sprite(unsigned sector, unsigned sectors, U32 id, U32 new_id) {
     U8 *block = art_read_sectors(sector, sectors), *copy = NULL;
-    const U8 *list = block ? find_item(block, ASSET_SPRITES) : NULL;
-    U32 i;
-    for (i = 0; list && i < get32(list); i++) {
-        const U8 *item = list + 4 + 12 * i;
-        if (get32(item) != id) continue;
-        copy = malloc(get32(item + 4));
-        if (copy) memcpy(copy, list + get32(item + 8), get32(item + 4));
+    U32 i, size;
+    const U8 *file = art_item(find_item(block, ASSET_SPRITES), id, &size, NULL);
+    if (file) {
+        copy = malloc(size);
+        if (copy) memcpy(copy, file, size);
         for (i = 0; copy && i < get16(copy); i++) if (get32(copy + 12 + 12 * i) == id) put32(copy + 12 + 12 * i, new_id);
-        break;
     }
     free(block);
     return copy;
