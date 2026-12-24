@@ -18,6 +18,9 @@ are next made.
   to other bits near them and join them, with their colours mixed. Four are a ball again, and
   nothing gets bigger than that. A burst throws clay near it about.
 - Collecting counts the bits: four are one on the counter, and the rest is kept for the next.
+- Balls grip each other, so they lie in heaps, which slump, and collapse when one is taken out
+  from below. They roll over edges, down slopes and spin. An enemy that a ball blows up throws the
+  clay around it about.
 - Platforms carry clay, up, down and sideways, and one that stops short throws it up. A ball over
   a hole waits for a platform to pass under it.
 - Clay stays where it comes to rest, also when he dies; what fell out of the level is gone.
@@ -25,3 +28,6 @@ are next made.
 
 A saved game keeps no more than 255 of them. The numbers are at the top of `game/clay.cc`.
 For tests, `PORT_CLAY=1` turns it on and `PORT_CLAY=150` starts with 150 balls.
+
+For tests: `PORT_CLAY=n` starts with n balls, `PORT_CLAY_RAIN=n` lets n fall next to him, and
+`PORT_TRACE_PLAYER=1` logs how the heap lies and any change in how much clay there is in all.

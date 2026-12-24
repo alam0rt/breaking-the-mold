@@ -26,16 +26,21 @@ extern "C" float cbrtf(float v);
 extern "C" float sinf(float v);
 extern "C" float cosf(float v);
 extern "C" char *getenv(const char *name);
+extern "C" int atoi(const char *text);
 extern "C" void port_log(const char *format, ...);
 extern "C" void *LookupSpriteById(u32 id);
 
 #define GRAVITY   0.3125f       /* pixels a frame, 50 of which are a second; the original's */
 #define TOP_SPEED 9.0f
-#define WALL_BOUNCE 0.62f
-#define FLOOR_BOUNCE 0.55f
+#define WALL_BOUNCE 0.6f        /* what is left of the speed after one */
+#define FLOOR_BOUNCE 0.45f
+#define BALL_BOUNCE 0.15f
+#define SOFT_LANDING 1.2f       /* no bounce from less than this */
+#define GROUND_GRIP 0.6f        /* friction */
+#define BALL_GRIP 0.9f
+#define KNOCK 0.8f              /* wakes one that lies still */
 #define ROLL 0.985f             /* what is left of the speed after a frame on the ground */
-#define LEDGE_GRIP 0.85f        /* the same on a platform */
-#define CLAMMY 0.12f            /* how much two balls that touch slow each other down */
+#define LEDGE_GRIP 0.7f        /* the same on a platform */
 #define HARMFUL 2.5f            /* slower than this it does nothing to an enemy */
 #define HARD_HIT 4.5f           /* against an enemy it bursts from here on ... */
 #define HARD_WALL 8.4f          /* ... and against the level from here: a throw on the run, or from high up */
@@ -49,7 +54,6 @@ enum {
     WALL = 0x65,
     BITS = 4,                           /* in the game's ball */
     MOST_BALLS = 512, MOST_PLATFORMS = 64, MOST_SHOVED = 16, MOST_CLAY = 999,
-    STEP = 4,                           /* no further than this at once, to miss nothing */
     SLEEPY = 20,                        /* frames at rest */
     THROW_WAIT = 14,                    /* frames until a thrown ball can be collected */
     LOOSE = 55,                         /* frames that bits fly about before they stick again */
@@ -66,24 +70,29 @@ static float Abs(float v) { return v < 0 ? -v : v; }
 
 struct Ledge;
 struct ClayBall : Pickup {
-    float cx, cy, vx, vy, r, rolled;        /* on a platform the speed is counted from that */
+    float cx, cy, vx, vy, r;                /* on a platform the speed is counted from that */
+    float spin, rolled;                     /* spin: radians a frame, clockwise */
+    float startX, startY, fromX, fromY;     /* where it was at the start of the frame, and of the step */
+    float steep;                            /* of what it lies on: 0 = level, 1 = upright */
     float burstX, burstY;                   /* bursts in its next Tick, away from there */
     Entity *on;                             /* the platform it lies on */
     u16 rest, loose, crawl;
+    u8 lying, grounded, stirred;            /* on a platform; on anything; the ones on it have to move */
     u8 bits, hangs, harmful, wait, bursts, spent;   /* spent: became part of another */
     u8 tint[3], light[3];
     ClayBall(SpawnDef *d, u32 image);
     void Tick();
-    void Wake() { rest = 0; crawl = 0; if (hangs == IN_AIR) hangs = 0; }
+    void Wake() { if (rest >= SLEEPY) stirred = 1; rest = 0; crawl = 0; if (hangs == IN_AIR) hangs = 0; }
     u8 Still() { return hangs || rest >= SLEEPY; }
     void SetBits(s32 n);
     void Tint();
     void Colour();                          /* any */
     void Paint(SpriteContext *c);
-    float Ground(float px, float py);
     u8 Strike(float speed, float awayX, float awayY);
-    void Hit(float slope);
-    void Move();
+    void LieOn(Ledge *l);
+    void PushOut(float nx, float ny, float deep);
+    void LeaveLevel();
+    void Settle();
     void Show();
     void Collect();
     void Lose();
@@ -271,7 +280,10 @@ ClayBall::ClayBall(SpawnDef *d, u32 image) : Pickup(d, image, 1, 1) {
     Tint();
     cx = d->x + 6.5f * Scale();
     cy = d->y + 7.5f * Scale();
-    vx = vy = rolled = burstX = burstY = 0;
+    vx = vy = spin = rolled = burstX = burstY = steep = 0;
+    startX = fromX = cx;
+    startY = fromY = cy;
+    lying = grounded = stirred = 0;
     on = 0;
     rest = loose = crawl = 0;
     harmful = wait = bursts = spent = 0;
@@ -421,9 +433,33 @@ static Ledge *LedgeUnder(ClayBall *b, float far) {
 
 /* ---- moving --------------------------------------------------------------- */
 
-/* The height of the ground there, from the middle of the ball down; far away if there is none. */
-float ClayBall::Ground(float px, float py) {
-    for (s32 row = (s32)py & ~15; row <= py + r + 2; row += 16) {
+/* A frame is done in small steps. In each, everything moves, then what is inside something
+   else is pushed out, a few times over, and the way it went is its new speed. That keeps heaps
+   steady. What touched what is noted, for bounces and friction, which come last. */
+enum { STEPS = 4, PASSES = 3, MOST_TOUCHES = 4096 };
+
+struct Touch { ClayBall *a, *b; float nx, ny, into, deep; };    /* b: 0 = the level; n points to a */
+static Touch touches[MOST_TOUCHES];
+static s32 touchCount;
+
+static void Note(ClayBall *a, ClayBall *b, float nx, float ny, float deep) {
+    for (s32 i = touchCount - 1; i >= 0 && i > touchCount - 200; i--) {
+        Touch *t = &touches[i];
+        if (t->a == a && t->b == b && nx * t->nx + ny * t->ny > 0.9f) { t->deep += deep; return; }
+    }
+    if (touchCount == MOST_TOUCHES) return;
+    Touch *t = &touches[touchCount++];
+    t->a = a;
+    t->b = b;
+    t->nx = nx;
+    t->ny = ny;
+    t->deep = deep;
+    t->into = (a->vx - (b ? b->vx : 0)) * nx + (a->vy - (b ? b->vy : 0)) * ny;
+}
+
+/* The height of the ground there, from `from` down; far away if there is none. */
+static float Ground(float px, float from, float to) {
+    for (s32 row = (s32)from & ~15; row <= to; row += 16) {
         u8 tile = g_pGameState->TileAt((s16)px, row);
         if (tile == WALL) return row;
         if (IsSolid(tile)) return row + 15 - g_pGameState->SlopeHeight(tile, (s32)px);
@@ -431,97 +467,92 @@ float ClayBall::Ground(float px, float py) {
     return 32000;
 }
 
-/* A thrown ball that hits this hard bursts. */
-u8 ClayBall::Strike(float speed, float awayX, float awayY) {
-    if (!harmful || speed < HARD_WALL) return 0;
-    bursts = 1;
-    burstX = awayX * speed;
-    burstY = awayY * speed;
-    return 1;
-}
-/* It touches something that rises by `slope` to the right and down: bounces, or rolls on. */
-void ClayBall::Hit(float slope) {
-    float n = 1 / sqrtf(1 + slope * slope), nx = slope * n, ny = -n;
-    float into = vx * nx + vy * ny;
-    if (into < 0) {
-        Strike(-into, nx, ny);
-        float back = -into > 1.2f ? 1 + FLOOR_BOUNCE : 1;
-        vx -= back * into * nx;
-        vy -= back * into * ny;
-        if (-into > HARMFUL && harmful) Play(FX_KLAY_BOINK);
-    }
-    vx *= ROLL;
-    if (Abs(vx) < 0.12f && Abs(slope) < 0.2f) vx = 0;
+/* Its speed is counted from the platform it lies on, or that what it lies on lies on. */
+void ClayBall::LieOn(Ledge *l) {
+    Ledge *was = FindLedge(on);
+    lying = 1;
+    if (l == was) return;
+    float x = (l ? l->vx : 0) - (was ? was->vx : 0), y = (l ? l->vy : 0) - (was ? was->vy : 0);
+    vx -= x;
+    vy -= y;
+    fromX += x / STEPS;
+    fromY += y / STEPS;
+    on = l ? l->e : 0;
 }
 
-void ClayBall::Move() {
-    if (hangs == IN_AIR && LedgeUnder(this, 200)) hangs = 0;    /* it can be caught */
-    if (Still()) return;
-    /* What it lies on takes it along; stopping short throws it up. */
-    Ledge *under = FindLedge(on);
-    if (under) {
-        cx += under->dx;
-        cy += under->dy;
-        if (under->oldVy - under->vy < -1) vy += 3 * (under->oldVy - under->vy);
-    }
-    on = 0;
-    float fast = Abs(vx) > Abs(vy) ? Abs(vx) : Abs(vy);
-    s32 steps = 1 + (s32)(fast / STEP);
-    float fromX = cx, fromY = cy;
-    Ledge *was = under;
-    for (s32 i = 0; i < steps; i++) {
-        cx += vx / steps;
-        s32 side = vx > 0 ? 1 : -1;
-        if (vx != 0 && g_pGameState->TileAt((s16)(cx + side * r), (s16)cy) == WALL) {
-            s32 edge = (s32)(cx + side * r) & ~15;
-            cx = side > 0 ? edge - r - 0.1f : edge + 16 + r;
-            Strike(Abs(vx), -side, -0.3f);
-            vx = -vx * WALL_BOUNCE;
-        }
-        cy += vy / steps;
-        if (vy < 0) {
-            if (g_pGameState->TileAt((s16)cx, (s16)(cy - r)) == WALL) {
-                cy = ((s32)(cy - r) & ~15) + 16 + r;
-                Strike(-vy, 0, 1);
-                vy = -vy * WALL_BOUNCE;
+void ClayBall::PushOut(float nx, float ny, float deep) {
+    cx += nx * deep;
+    cy += ny * deep;
+    Note(this, 0, nx, ny, deep);
+    if (ny < -0.5f) grounded = 1;
+}
+
+/* Out of the level, by the deepest place first. */
+void ClayBall::LeaveLevel() {
+    for (s32 again = 0; again < 3; again++) {
+        float deep = 0.01f, nx = 0, ny = 0;
+        Ledge *ledge = 0;
+        /* Walls: the nearest point of each. A ball that rolls over their joints feels only the
+           one below it, as it is no longer in the next after it is out of this. */
+        for (s32 ty = (s32)(cy - r) & ~15; ty < cy + r; ty += 16)
+            for (s32 tx = (s32)(cx - r) & ~15; tx < cx + r; tx += 16) {
+                if (g_pGameState->TileAt(tx, ty) != WALL) continue;
+                float qx = cx < tx ? tx : cx > tx + 16 ? tx + 16 : cx, qy = cy < ty ? ty : cy > ty + 16 ? ty + 16 : cy;
+                float dx = cx - qx, dy = cy - qy, far = dx * dx + dy * dy;
+                if (far >= r * r) continue;
+                if (far > 0.01f) {
+                    far = sqrtf(far);
+                    if (r - far > deep) { deep = r - far; nx = dx / far; ny = dy / far; }
+                } else {
+                    /* Its middle is in it: back to where it came from. */
+                    dx = fromX - (tx + 8);
+                    dy = fromY - (ty + 8);
+                    u8 side = Abs(dx) > Abs(dy);
+                    nx = side ? (dx < 0 ? -1 : 1) : 0;
+                    ny = side ? 0 : dy < 0 ? -1 : 1;
+                    deep = r + (side ? 8 - Abs(cx - (tx + 8)) : 8 - Abs(cy - (ty + 8)));
+                }
             }
-            continue;
-        }
-        float ground = Ground(cx, cy);
-        Ledge *l = LedgeUnder(this, was ? 2 : 0);
-        if (l && l->box.t <= ground) {
-            if (l != was) {
-                /* From here on its speed is counted from the platform. */
-                vx += (was ? was->vx : 0) - l->vx;
-                vy += (was ? was->vy : 0) - l->vy;
-                was = l;
+        /* The ground, which can be jumped through from below. */
+        float under = Ground(cx, cy, cy + r + 2), slope = 0;
+        u8 flat = 0;
+        if (under < 30000) {
+            float a = Ground(cx - 4, cy - 6, cy + r + 8), b = Ground(cx + 4, cy - 6, cy + r + 8);
+            if (Abs(a - under) < 8 && Abs(b - under) < 8) {
+                flat = 1;
+                slope = (b - a) / 8;
+                float n = 1 / sqrtf(1 + slope * slope), in = r - (under - cy) * n;
+                if (in > deep && (in < 6 || vy >= 0)) { deep = in; nx = slope * n; ny = -n; }
             }
-            cy = l->box.t - r;
-            Hit(0);
-            /* It grips, and lands softly, or the platform would leave without it. */
-            vx *= LEDGE_GRIP;
-            if (vy < 0) vy = vy > -2 ? 0 : vy * 0.5f;
-            on = l->e;
-            continue;
         }
-        if (cy + r < ground) continue;
-        float a = Ground(cx - 4, cy - 4), b = Ground(cx + 4, cy - 4);
-        float slope = Abs(a - ground) < 10 && Abs(b - ground) < 10 ? (b - a) / 8 : 0;
-        cy = ground - r;
-        Hit(slope);
-        if (was) { vx += was->vx; was = 0; }
+        /* Its edges, and where it bends. */
+        for (s32 px = (s32)(cx - r) + 1; px < cx + r; px++) {
+            float h = Ground(px, cy - 4, cy + r);
+            if (h > cy + r || h < cy - 4) continue;
+            float dx = cx - px, dy = cy - h, far = sqrtf(dx * dx + dy * dy), in = r - far;
+            if (in <= deep + (flat ? 1.2f : 0) || in > 6 || far < 0.1f) continue;
+            deep = in; nx = dx / far; ny = dy / far;
+        }
+        for (s32 i = 0; i < ledgeCount; i++) {
+            Ledge *l = &ledges[i];
+            if (cy > l->box.t + 6 || cy + r < l->box.t || cx + r < l->box.l || cx - r > l->box.r) continue;
+            float qx = cx < l->box.l ? l->box.l : cx > l->box.r ? l->box.r : cx, dx = cx - qx, dy = cy - l->box.t;
+            float far = sqrtf(dx * dx + dy * dy), in = r - far;
+            if (dx == 0) { in = cy + r - l->box.t; far = -dy; }
+            if (in <= deep || (vy < -1 && in > 6)) continue;
+            deep = in; ledge = l;
+            nx = dx == 0 ? 0 : dx / far;
+            ny = dx == 0 ? -1 : dy / far;
+        }
+        if (cx - r < 0 && r - cx > deep) { deep = r - cx; nx = 1; ny = 0; ledge = 0; }
+        if (cx + r > g_pGameState->levelRight && cx + r - g_pGameState->levelRight > deep) {
+            deep = cx + r - g_pGameState->levelRight; nx = -1; ny = 0; ledge = 0;
+        }
+        if (nx == 0 && ny == 0) return;
+        if (ledge) LieOn(ledge);
+        PushOut(nx, ny, deep);
+        if (ny < -0.5f) steep = Abs(nx);
     }
-    if (was && !on) {
-        vx += was->vx;
-        vy += was->vy;
-    }
-    if (cx < r) { cx = r; vx = Abs(vx); }
-    if (cx > g_pGameState->levelRight - r) { cx = g_pGameState->levelRight - r; vx = -Abs(vx); }
-    if (Abs(vx) + Abs(vy) < HARMFUL) harmful = 0;
-    rolled += cx - fromX;
-    if (Abs(cx - fromX) + Abs(cy - fromY) < 0.3f && !on && !loose) rest++;
-    else rest = 0;
-    if (rest >= SLEEPY) vx = vy = 0;
 }
 
 /* ---- all of them ---------------------------------------------------------- */
@@ -539,22 +570,25 @@ static void Gather() {
 
 /* Bits that touch become one lump, or a ball. */
 static u8 Join(ClayBall *a, ClayBall *b, float speed) {
-    if ((a->bits >= BITS && b->bits >= BITS) || a->bits + b->bits > BITS) return 0;
+    if (a->bits + b->bits > BITS) return 0;
     if (a->loose || b->loose || a->harmful || b->harmful || a->hangs || b->hangs || speed > SOFT) return 0;
     if (b->bits > a->bits) { ClayBall *c = a; a = b; b = c; }
     s32 all = a->bits + b->bits;
     for (s32 i = 0; i < 3; i++) a->tint[i] = (a->tint[i] * a->bits + b->tint[i] * b->bits) / all;
     a->Tint();
-    a->vx = (a->vx * a->bits + b->vx * b->bits) / all;
-    a->vy = (a->vy * a->bits + b->vy * b->bits) / all;
-    float before = a->r;
-    a->SetBits(all);
-    a->cy -= a->r - before;
     a->Wake();
+    /* Where their weight is, and as fast. */
+    a->cx += (b->cx - a->cx) * b->bits / all;
+    a->cy += (b->cy - a->cy) * b->bits / all;
+    a->vx += (b->vx - a->vx) * b->bits / all;
+    a->vy += (b->vy - a->vy) * b->bits / all;
+    a->fromX = a->cx - a->vx / STEPS;
+    a->fromY = a->cy - a->vy / STEPS;
+    a->SetBits(all);
     b->spent = 1;
     return 1;
 }
-/* Bits that lie about roll towards the nearest clay on their level, for a while. */
+/* Bits that lie about roll towards the nearest others on their level, for a while. */
 static void Crawl(ClayBall *b) {
     if (b->bits >= BITS || b->loose || b->harmful || b->hangs || b->crawl >= CRAWL_TIME || Abs(b->vx) > CRAWL) return;
     ClayBall *to = 0;
@@ -571,35 +605,79 @@ static void Crawl(ClayBall *b) {
     b->vx += to->cx > b->cx ? 0.08f : -0.08f;
 }
 
-/* Two balls cannot be in the same place. One that lies still gives way only to a knock. */
+/* How much of a push each of two gets: the lighter one more, one at rest nothing. */
+static float ShareOf(ClayBall *a, ClayBall *b) { return a->Still() ? 0 : b->Still() ? 1 : b->bits / (float)(a->bits + b->bits); }
+
+/* Two balls cannot be in the same place. One at rest gives way only to a knock. */
 static void Part(ClayBall *a, ClayBall *b) {
-    if (a->spent || b->spent) return;
-    if (a->Still() && b->Still()) return;
-    float dx = b->cx - a->cx, dy = b->cy - a->cy, reach = a->r + b->r;
+    float dx = a->cx - b->cx, dy = a->cy - b->cy, reach = a->r + b->r;
     if (dx > reach || dx < -reach || dy > reach || dy < -reach) return;
+    if (a->spent || b->spent || (a->Still() && b->Still())) return;
     float far = dx * dx + dy * dy;
     if (far >= reach * reach) return;
-    if (far < 0.01f) { dx = 0.1f; dy = -0.1f; far = 0.02f; }
+    if (far < 0.01f) { dx = 0.1f; dy = 0.1f; far = 0.02f; }
     far = sqrtf(far);
     float nx = dx / far, ny = dy / far, deep = reach - far;
-    float vx = b->vx - a->vx, vy = b->vy - a->vy;
-    float into = vx * nx + vy * ny;
-    if (into < -0.8f) { a->Wake(); b->Wake(); }
+    float vx = a->vx - b->vx, vy = a->vy - b->vy;
+    if (vx * nx + vy * ny < -KNOCK) { a->Wake(); b->Wake(); }
     if (Join(a, b, Abs(vx) + Abs(vy))) return;
-    float shareA = a->Still() ? 0 : b->Still() ? 1 : b->bits / (float)(a->bits + b->bits), shareB = 1 - shareA;
-    a->cx -= nx * deep * shareA;
-    a->cy -= ny * deep * shareA;
-    b->cx += nx * deep * shareB;
-    b->cy += ny * deep * shareB;
-    if (into >= 0) return;
-    float back = into < -1.2f ? 1.4f : 1;
-    /* Along the line between them they bounce; sideways they stick a little. */
-    float sx = (vx - into * nx) * CLAMMY, sy = (vy - into * ny) * CLAMMY;
-    float ix = into * back * nx + sx, iy = into * back * ny + sy;
-    a->vx += ix * shareA;
-    a->vy += iy * shareA;
-    b->vx -= ix * shareB;
-    b->vy -= iy * shareB;
+    /* One that was put into another comes out bit by bit, not with a bang. */
+    if (deep > 2) deep = 2 + (deep - 2) * 0.3f;
+    float share = ShareOf(a, b);
+    a->cx += nx * deep * share;
+    a->cy += ny * deep * share;
+    b->cx -= nx * deep * (1 - share);
+    b->cy -= ny * deep * (1 - share);
+    Note(a, b, nx, ny, deep);
+    /* The upper one goes where the lower one is taken. */
+    if (ny < -0.5f) { a->grounded = 1; if (b->on && !a->Still()) a->LieOn(FindLedge(b->on)); }
+    if (ny > 0.5f) { b->grounded = 1; if (a->on && !b->Still()) b->LieOn(FindLedge(a->on)); }
+}
+
+/* A thrown ball that hits this hard bursts. */
+u8 ClayBall::Strike(float speed, float awayX, float awayY) {
+    if (!harmful || speed < HARD_WALL) return 0;
+    bursts = 1;
+    burstX = awayX * speed;
+    burstY = awayY * speed;
+    return 1;
+}
+
+/* Bounce, friction, and spin. */
+static void Answer(Touch *t) {
+    ClayBall *a = t->a, *b = t->b;
+    if (a->spent || (b && b->spent)) return;
+    float shareA = b ? ShareOf(a, b) : 1, shareB = 1 - shareA;
+    if (b ? a->Still() && b->Still() : a->Still()) return;
+    float vx = a->vx - (b ? b->vx : 0), vy = a->vy - (b ? b->vy : 0), now = vx * t->nx + vy * t->ny;
+    /* Being pushed out must not make it faster than it was; only a bounce sends it back. */
+    float want = t->into >= 0 ? t->into : t->into < -SOFT_LANDING ? -t->into * (b ? BALL_BOUNCE : t->ny < -0.5f ? FLOOR_BOUNCE : WALL_BOUNCE) : 0;
+    float push = want - now;
+    a->vx += push * t->nx * shareA;
+    a->vy += push * t->ny * shareA;
+    if (b) {
+        b->vx -= push * t->nx * shareB;
+        b->vy -= push * t->ny * shareB;
+    } else if (a->harmful && t->into < -HARMFUL) {
+        if (!a->bursts) a->Strike(-t->into, t->nx, t->ny);
+        a->Play(FX_KLAY_BOINK);
+    }
+    /* Along the surface: what rolls does not slip, but the grip is only as good as the push. */
+    float tx = -t->ny, ty = t->nx;
+    float slip = vx * tx + vy * ty - a->spin * a->r - (b ? b->spin * b->r : 0);
+    float grip = (t->into < 0 ? -t->into : 0) + t->deep * STEPS;
+    grip *= b ? BALL_GRIP : GROUND_GRIP;
+    float hold = slip * 2 / 7;
+    if (hold > grip) hold = grip;
+    if (hold < -grip) hold = -grip;
+    a->vx -= hold * tx * shareA;
+    a->vy -= hold * ty * shareA;
+    a->spin += 2.5f * hold * shareA / a->r;
+    if (b) {
+        b->vx += hold * tx * shareB;
+        b->vy += hold * ty * shareB;
+        b->spin += 2.5f * hold * shareB / b->r;
+    }
 }
 
 static void MoveAll() {
@@ -608,19 +686,73 @@ static void MoveAll() {
     movedIn = g_pGameState;
     Gather();
     GatherLedges();
-    s32 i, k, pass;
+    s32 i, k, step, pass;
     for (i = 0; i < ballCount; i++) {
         ClayBall *b = balls[i];
-        if (b->Still()) continue;
-        b->vy += GRAVITY;
-        if (b->vy > TOP_SPEED) b->vy = TOP_SPEED;
+        if (b->hangs == IN_AIR && LedgeUnder(b, 200)) b->hangs = 0;      /* it can be caught */
+        b->lying = b->grounded = 0;
+        b->steep = 0;
         if (b->loose) b->loose--;
+        /* What lies on one that moves away falls after it. */
+        if (b->stirred) {
+            b->stirred = 0;
+            for (k = 0; k < ballCount; k++) {
+                ClayBall *o = balls[k];
+                if (o != b && !o->hangs && o->rest >= SLEEPY && o->cy < b->cy + 2 && Abs(o->cx - b->cx) < o->r + b->r + 2 && b->cy - o->cy < o->r + b->r + 2) o->Wake();
+            }
+        }
+        b->startX = b->cx;
+        b->startY = b->cy;
+        Ledge *l = b->Still() ? 0 : FindLedge(b->on);
+        if (!l) continue;
+        /* What it lies on takes it along; stopping short throws it up. */
+        b->cx += l->dx;
+        b->cy += l->dy;
+        if (l->oldVy - l->vy < -1) b->vy += 3 * (l->oldVy - l->vy);
     }
     for (i = 0; i < ballCount; i++) Crawl(balls[i]);
-    for (pass = 0; pass < 2; pass++)
-        for (i = 0; i < ballCount; i++)
-            for (k = i + 1; k < ballCount; k++) Part(balls[i], balls[k]);
-    for (i = 0; i < ballCount; i++) if (!balls[i]->spent) balls[i]->Move();
+    for (step = 0; step < STEPS; step++) {
+        touchCount = 0;
+        for (i = 0; i < ballCount; i++) {
+            ClayBall *b = balls[i];
+            b->fromX = b->cx;
+            b->fromY = b->cy;
+            if (b->Still() || b->spent) continue;
+            b->vy += GRAVITY / STEPS;
+            float fast = sqrtf(b->vx * b->vx + b->vy * b->vy);
+            if (fast > TOP_SPEED) { b->vx *= TOP_SPEED / fast; b->vy *= TOP_SPEED / fast; }
+            b->cx += b->vx / STEPS;
+            b->cy += b->vy / STEPS;
+        }
+        for (pass = 0; pass < PASSES; pass++) {
+            for (i = 0; i < ballCount; i++)
+                for (k = i + 1; k < ballCount; k++) Part(balls[i], balls[k]);
+            for (i = 0; i < ballCount; i++) if (!balls[i]->Still() && !balls[i]->spent) balls[i]->LeaveLevel();
+        }
+        for (i = 0; i < ballCount; i++) {
+            ClayBall *b = balls[i];
+            if (b->Still() || b->spent) continue;
+            b->vx = (b->cx - b->fromX) * STEPS;
+            b->vy = (b->cy - b->fromY) * STEPS;
+        }
+        for (i = 0; i < touchCount; i++) Answer(&touches[i]);
+    }
+    for (i = 0; i < ballCount; i++) balls[i]->Settle();
+}
+void ClayBall::Settle() {
+    if (Still() || spent) return;
+    if (!lying && on) LieOn(0);
+    if (grounded) {
+        /* Clay does not roll for ever. */
+        vx *= on ? LEDGE_GRIP : ROLL;
+        spin *= on ? LEDGE_GRIP : ROLL;
+        if (steep < 0.2f && Abs(vx) < 0.15f && Abs(vy) < 0.4f) { vx = 0; spin = 0; }
+    }
+    if (Abs(vx) + Abs(vy) < HARMFUL) harmful = 0;
+    rolled += spin * r;
+    if (Abs(cx - startX) + Abs(cy - startY) < 0.35f && !on && !loose) rest++;
+    else rest = 0;
+    if (rest >= SLEEPY) vx = vy = spin = 0;
 }
 /* What lay on a ball that is taken away has to fall. */
 static void WakeAround(ClayBall *from) {
@@ -669,6 +801,7 @@ void ClayBall::Collect() {
     FlyTo(0x18, 0x16, 1);
 }
 void ClayBall::Lose() {
+    if (!spent) Trace("lost", this);
     GiveBack(this);
     g_pGameState->Send(EV_REMOVE, 0, this);
 }
@@ -680,6 +813,20 @@ static void AddBall(ClayBall *b) {
     g_pGameState->AddSolid(b);
 }
 
+/* Clay near it is thrown about: the nearer and lighter, the faster. */
+static void Blast(float x, float y, float reach, float speed, ClayBall *but) {
+    Gather();
+    for (s32 i = 0; i < ballCount; i++) {
+        ClayBall *b = balls[i];
+        float dx = b->cx - x, dy = b->cy - y, far = 1 + sqrtf(dx * dx + dy * dy);
+        if (b == but || b->hangs || far >= reach) continue;
+        float push = (1 - far / reach) * speed * 2 * BITS / (BITS + b->bits);
+        b->Wake();
+        b->vx += dx / far * push;
+        b->vy += dy / far * push - push * 0.3f;
+    }
+}
+
 /* Into its bits, and what lies around is thrown about. */
 void ClayBall::Burst() {
     bursts = harmful = 0;
@@ -687,16 +834,7 @@ void ClayBall::Burst() {
     Gather();
     s32 lumps = bits, left = bits, i;
     if (ballCount + lumps > MOST_BALLS) return;
-    for (i = 0; i < ballCount; i++) {
-        ClayBall *b = balls[i];
-        float dx = b->cx - cx, dy = b->cy - cy;
-        if (b == this || b->hangs || Abs(dx) > 48 || Abs(dy) > 48) continue;
-        float far = 1 + sqrtf(dx * dx + dy * dy), push = (60 - far) / 14 * BITS / (BITS + b->bits);
-        if (push <= 0) continue;
-        b->Wake();
-        b->vx += dx / far * push;
-        b->vy += dy / far * push - 1;
-    }
+    Blast(cx, cy, 60, 4.3f, this);
     float fromX = cx, fromY = cy, scale = Scale();
     for (i = lumps; i > 0; i--) {
         s32 n = left / i;
@@ -774,7 +912,9 @@ static void MoveShoved() {
         if (s->left > 0) continue;
         u8 hard = s->hard;
         s->who = 0;
-        if (hard) e->Send(EV_SHOT, 0, g_pGameState->subject);
+        if (!hard) continue;
+        e->Send(EV_SHOT, 0, g_pGameState->subject);
+        Blast(e->WorldX(), e->WorldY() - 12, 90, 8, 0);     /* it blows up */
     }
 }
 
@@ -837,12 +977,55 @@ extern "C" void *clay_make(void *spawn, int burst) {
     if (!clay_on() || !g_pGameState->IsPlatformLevel()) return 0;
     ClayBall *b = NewBall((SpawnDef *)spawn);
     if (burst) {
+        Trace("given", b);
         b->hangs = 0;
         b->vx = (rand() % 200 - 100) / 40.0f;
         b->vy = -2 - rand() % 100 / 40.0f;
         b->wait = THROW_WAIT;
     }
     return b;
+}
+
+/* ---- for tests ------------------------------------------------------------ */
+
+/* PORT_CLAY_RAIN=n: so many balls fall next to him. */
+static void Rain() {
+    static s32 left = -1;
+    if (left < 0) left = getenv("PORT_CLAY_RAIN") ? atoi(getenv("PORT_CLAY_RAIN")) : 0;
+    Player *p = (Player *)g_pGameState->subject;
+    if (!left || !p || p != g_pGameState->player || g_pGameState->frame < 120 || (g_pGameState->frame & 3)) return;
+    left--;
+    SpawnDef *d = TakeDef();
+    d->once = 0;
+    d->x = p->WorldX() + 100 + rand() % 9;
+    d->y = p->WorldY() - 150;
+    ClayBall *b = NewBall(d);
+    b->vy = 5;
+    AddBall(b);
+}
+/* How well a pile lies. */
+static void Report() {
+    if (g_pGameState->frame % 50) return;
+    float deep = 0, fast = 0, l = 1e9f, r = -1e9f, high = 1e9f, low = -1e9f;
+    s32 awake = 0, i, k;
+    Gather();
+    for (i = 0; i < ballCount; i++) {
+        ClayBall *a = balls[i];
+        if (a->hangs) continue;
+        if (!a->Still()) awake++;
+        if (Abs(a->vx) + Abs(a->vy) > fast) fast = Abs(a->vx) + Abs(a->vy);
+        if (a->cx < l) l = a->cx;
+        if (a->cx > r) r = a->cx;
+        if (a->cy < high) high = a->cy;
+        if (a->cy > low) low = a->cy;
+        for (k = i + 1; k < ballCount; k++) {
+            ClayBall *b = balls[k];
+            float dx = a->cx - b->cx, dy = a->cy - b->cy, in = a->r + b->r - sqrtf(dx * dx + dy * dy);
+            if (!b->hangs && in > deep) deep = in;
+        }
+    }
+    port_log("clay pile frame %d: %d balls, %d awake, overlap %d%%, fastest %d/100, %d wide, %d high",
+             g_pGameState->frame, ballCount, awake, (s32)(deep * 100 / (2 * RADIUS)), (s32)(fast * 100), (s32)(r - l), (s32)(low - high));
 }
 
 /* ---- throwing ------------------------------------------------------------- */
@@ -863,7 +1046,8 @@ extern "C" void clay_frame() {
     in = g_pGameState;
     last = g_pGameState->frame;
     MoveShoved();
-    if (Tracing()) CheckTotal();
+    Rain();
+    if (Tracing()) { CheckTotal(); Report(); }
     if (!clay_ready()) return;
     Player *p = (Player *)g_pGameState->subject;
     if (p && p == g_pGameState->player && p->isShooting && p->holdCount > 1) p->holdCount--;
