@@ -38,6 +38,7 @@
 #include "host_options.h"
 #include "view.h"
 #include "port_hooks.h"
+#include "lag.h"
 #include <time.h>
 #include <math.h>
 
@@ -100,6 +101,7 @@ static int      s_area_h = DISP_H;  /* the display => drawing into raw VRAM  */
  * is still to come, and where that puts the packet being drawn. */
 static int   s_between;
 static float s_back;
+static float s_shown_part = 1.0f;       /* for the lag log */
 static float s_move_x, s_move_y;        /* the whole packet */
 static float s_point_x[4], s_point_y[4]; /* each point, in the packet's order */
 
@@ -1858,6 +1860,7 @@ void port_gpu_draw_between(float back) {
     PutDrawEnv(&s_draw_env);
     s_between = 1;
     s_back = back;
+    s_shown_part = 1.0f - back;
     DrawOTag(s_last_ot);
     s_between = 0;
 #else
@@ -2066,6 +2069,9 @@ void port_gpu_present(void) {
         save_screenshot();
     }
     if (s_window) SDL_GL_SwapWindow(s_window);
+    if (lag_waits()) glFinish();
+    lag_shown(s_shown_part);
+    s_shown_part = 1.0f;
 #endif
 }
 

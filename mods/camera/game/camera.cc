@@ -14,6 +14,8 @@
 #include "camera.h"
 
 extern s16 shakeOffsets[];
+/* From modern-feel, if it is there: a hard landing pushes the camera down. How far since the last call. */
+extern "C" int feel_camera() __attribute__((weak));
 
 enum {
     TURN_AFTER = 40,            /* pixels the other way before it looks there ... */
@@ -124,10 +126,10 @@ extern "C" int camera_move(void *world) {
     s32 toY = (s.ground + rest << 16) + s.look;
     s32 leastX = -0x7000 << 16, mostX = 0x7000 << 16, leastY = leastX, mostY = mostX;
     if (w->limitRight) {
-        mostX = w->levelRight - SCREEN->w - g_viewMargin << 16;
-        if (mostX < g_viewMargin << 16) leastX = mostX = g_viewMargin << 16;
+        mostX = w->levelRight - SCREEN->w - g_viewEdge << 16;
+        if (mostX < g_viewEdge << 16) leastX = mostX = g_viewEdge << 16;
     }
-    if (w->limitLeft) leastX = g_viewMargin << 16;
+    if (w->limitLeft) leastX = g_viewEdge << 16;
     if (w->limitBottom) {
         mostY = w->levelBottom - SCREEN->h - 5 - g_viewMarginY << 16;
         if (mostY < g_viewMarginY << 16) mostY = g_viewMarginY << 16;
@@ -144,6 +146,7 @@ extern "C" int camera_move(void *world) {
     s16 low = Limit(16 - rest, BOTTOM_ROOM, 236);
     s.y.Keep(py - low << 16, py - 16 << 16);
     s.x.Keep(leastX, mostX);
+    if (feel_camera) s.y.at += feel_camera() << 16;
     s.y.Keep(leastY, mostY);
 
     w->camVelX = s.x.speed;

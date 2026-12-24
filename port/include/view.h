@@ -26,6 +26,9 @@ extern "C" {
 #define VIEW_ZOOM_Y 420
 
 extern int g_viewMargin, g_viewMarginY;
+/* How far the camera stays from the sides of the level: as g_viewMargin, but 0 in
+ * a level of one screen's width, which goes on beside itself as mirror images. */
+extern int g_viewEdge;
 /* Pixels around the picture that a layer is made for too, as it may be drawn again further on. */
 extern int g_viewAround;
 /* There is no player to follow: something else moves the camera, within the level. */

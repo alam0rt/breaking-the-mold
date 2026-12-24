@@ -17,6 +17,11 @@ PATCHES = [
     # the picture, and a sprite that the level does not have.
     ('effects.cc', '    Entity::Place();\n    s16 sx, sy;\n    if (def->backParallaxX', '    Entity::Place();\n    if (!def) return;\n    s16 sx, sy;\n    if (def->backParallaxX', 1),
     ('entity.cc', '    if (!pixels) return;\n    if (!drawAlways && IsOffScreen()) return;', '    if (!pixels || !sprite.frames) return;\n    if (!drawAlways && IsOffScreen()) return;', 1),
+    # Glenn Yntis standing idle: a result that nothing sets. On a PlayStation it is what register t0
+    # holds, and all that send events call the handler through t0: its own address, so never 0. So
+    # he takes no notice of anything but shots.
+    ('bosses.cc', '    s32 result;\n    Point pos;\n    if (ev == EV_SHOT) {\n        pos.x = from->x;\n        pos.y = from->Y();\n        if (y - pos.y < 40) {\n            SetState((TickFn)&GlennYntis::ShotLow);',
+     '    s32 result = 1;\n    Point pos;\n    if (ev == EV_SHOT) {\n        pos.x = from->x;\n        pos.y = from->Y();\n        if (y - pos.y < 40) {\n            SetState((TickFn)&GlennYntis::ShotLow);', 1),
     # A platform that follows a path, in a stage without any.
     ('clayball.cc', 'Point *path, s16 count, s16 ticks) {\n', 'Point *path, s16 count, s16 ticks) {\n    if (count <= 0) { out->x = 0; out->y = 0; return; }\n', 1),
 ]
