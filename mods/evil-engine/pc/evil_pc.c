@@ -1,9 +1,12 @@
 /* evil_pc.c  --  fills the port's hooks, and passes them on to the mods. */
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "evil.h"
 #include "intro.h"
 #include "port_runtime.h"
+#include "port_saves.h"
 
 #define EACH(m, what) \
     const EvilMod *const *m; \
@@ -17,6 +20,8 @@ int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !ge
 static const PortSetting k_own[] = {
     { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
       SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
+    { "passwords", &g_portPasswords, 0, 1, "show and ask for passwords as the original does; the game is saved after each world anyway",
+      SETTING_GAME, "PASSWORDS", "SHOWN AND ASKED FOR AS WELL AS SAVED GAMES" },
 };
 enum { OWN = sizeof(k_own) / sizeof(k_own[0]) };
 
@@ -39,7 +44,7 @@ static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stag
 
 const char *evil_event_name(EvilWhat what) {
     static const char *const k[] = { "stage start", "stage left", "step", "pickup", "used", "jump", "bounce",
-                                     "land", "hurt", "died", "secret", "enemy beaten" };
+                                     "land", "hurt", "died", "secret", "enemy beaten", "code" };
     return (unsigned)what < sizeof(k) / sizeof(k[0]) ? k[what] : "?";
 }
 
@@ -51,8 +56,24 @@ void evil_pass_on(const EvilEvent *e) {
     { EACH(m, event) (*m)->event(e); }
 }
 
+int evil_hold(unsigned pressed) {
+    int waits = 0;
+    EACH(m, hold) waits |= (*m)->hold(pressed);
+    return waits;
+}
+void evil_rules(char *out, unsigned size) {
+    out[0] = 0;
+    { EACH(m, rule) {
+        const char *word = (*m)->rule();
+        size_t n = strlen(out);
+        if (word) snprintf(out + n, size - n, "%s%s", n ? "," : "", word);
+    } }
+    if (!out[0]) snprintf(out, size, "original");
+}
+
 /* Before main, so that the port has nothing to call. */
 __attribute__((constructor)) static void plug_in(void) {
+    g_portPasswords = 0;
     g_portHooks.setting = setting;
     g_portHooks.key = key;
     g_portHooks.loop = loop;

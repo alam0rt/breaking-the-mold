@@ -21,6 +21,7 @@ extern u8 levelChosen;
 
 /* The slot this game was loaded from or saved to; -1 until it is saved. */
 static s16 slotPlayed = -1;
+static u8 savedNow;                         /* the results screen could save */
 
 /* Where things go on the page. */
 enum { PLATES_X = 90, BOARD_X = 182, BOARD_Y = 73, NUMBER_X = 222, NUMBER_Y = 174 };
@@ -214,11 +215,13 @@ static void LoadPage(OptionsMenu *menu) {
     AddSprite(PORT_SPR_LOAD_GAME_TITLE, 1250, 48, 0);
     AddLettering(PORT_SPR_LOAD, 1150, PLATES_X, 74);
     AddLettering(PORT_SPR_ERASE, 1150, PLATES_X, 101);
-    AddLettering(PORT_SPR_PASSWORD, 1150, PLATES_X, 130);
+    if (port_passwords()) AddLettering(PORT_SPR_PASSWORD, 1150, PLATES_X, 130);
     LoadButton *games = new LoadButton(0x29, 0x41);
     AddItem(menu, games);
     AddItem(menu, new EraseButton(0x2B, 0x5E, games));
-    AddItem(menu, new PageButton(0x29, 0x7F, 2, 1));
+    PageButton *password = new PageButton(0x29, 0x7F, 2, 1);
+    if (port_passwords()) AddItem(menu, password);
+    else g_pGameState->Add(password);       /* only there to be dark: it cannot be chosen */
     AddItem(menu, new PageButton(0x29, 0xA2, 1, 1));
     menu->demoCount = 0;
 }
@@ -260,8 +263,11 @@ static u8 NextWorld(u8 level) {
     if (next == 5 || next == 17) next++;
     return next;
 }
+/* If saving failed, the password is shown after all. */
+extern "C" int port_saved_instead() { return savedNow && !port_passwords(); }
 /* Called when the results screen has been made, so this is where it saves. */
 void PlayerState::LevelDone() {
+    savedNow = 0;
     secretsFound = 0;
     secrets = 0;
     levelsDone++;
@@ -285,6 +291,7 @@ void PlayerState::LevelDone() {
     s16 slot = port_saves_put(slotPlayed, &game);
     if (slot < 0) return;
     slotPlayed = slot;
+    savedNow = 1;
     Entity *sign = AddLettering(PORT_SPR_SAVED, 2000, 160, 219);
     sign->SetXform(&Placed::FixedX);
     sign->SetYform(&Placed::FixedY);

@@ -15,7 +15,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 
 | Mod | What it does | Keys |
 |---|---|---|
-| `evil-engine` | what the others need; goes straight to the menu (`skip_intro`) | |
+| `evil-engine` | what the others need; goes straight to the menu (`skip_intro`); saved games only, without passwords (`passwords`) | |
 | `wide-view` | wide windows show more of the level; zooming out | F10, F6 |
 | `smooth-motion` | pictures between two steps of the game; far layers glide by less than a pixel | F7 |
 | `level-editor` | changes a level while playing | F8 |

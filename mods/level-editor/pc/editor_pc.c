@@ -6,6 +6,7 @@
 #include "editor.h"
 #include "evil.h"
 #include "port_hal.h"
+#include "stage.h"
 
 static int s_wanted;
 
@@ -35,4 +36,6 @@ static void loop(void) {
     }
 }
 
-const EvilMod evil_level_editor = { .name = "level-editor", .key = key, .loop = loop, .quit = port_editor_rescue };
+static const char *rule(void) { return stage_is_changed() ? "changed-stage" : 0; }
+
+const EvilMod evil_level_editor = { .name = "level-editor", .key = key, .loop = loop, .quit = port_editor_rescue, .rule = rule };

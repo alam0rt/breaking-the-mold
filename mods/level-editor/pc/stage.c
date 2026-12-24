@@ -466,7 +466,7 @@ void stage_view(const Stage *s, StageView *view) {
     *view = old;
 }
 
-int stage_for_game(const char *id, int stage, StageView *view) {
+static int find_for_game(const char *id, int stage, StageView *view) {
     StageLevel levels[32];
     const char *path;
     FILE *f;
@@ -501,3 +501,7 @@ int stage_for_game(const char *id, int stage, StageView *view) {
     }
     return 0;
 }
+
+static int s_changed;
+int stage_for_game(const char *id, int stage, StageView *view) { return s_changed = find_for_game(id, stage, view); }
+int stage_is_changed(void) { return s_changed; }

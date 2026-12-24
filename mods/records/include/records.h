@@ -18,12 +18,20 @@ enum { RECORDS_LEVELS = 32, RECORDS_STAGES = 16 };
 typedef struct StageRecord {
     unsigned started, finished;
     Counts all;                         /* every visit together */
-    Counts best;                        /* the quickest finished one; steps 0 = none */
-    unsigned leastDeaths;               /* of the finished ones */
     unsigned chain;                     /* the most bounces in a row */
 } StageRecord;
 
+/* The best under the same rules (EvilMod.rule): with a double jump, say, a stage takes less. */
+typedef struct BestRecord {
+    int level, stage;
+    char rules[96];
+    unsigned finished;
+    Counts quickest;                    /* the whole of that visit */
+    unsigned leastDeaths;               /* maybe of another one    */
+} BestRecord;
+
 const StageRecord *records_of(int level, int stage);    /* 0 = there is no such stage */
+const BestRecord *records_best(int level, int stage, const char *rules);     /* or 0 */
 const Counts *records_now(void);                        /* of the present visit       */
 
 #endif
