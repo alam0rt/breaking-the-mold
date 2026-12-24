@@ -30,6 +30,7 @@ int  feel_slide(void *p);           /* standing: pixels he still slides         
 int  feel_skids(void *p);           /* too fast to stand still                   */
 void feel_shape(void *entity, int footX, int footY);    /* every entity, once it is placed; on the screen */
 int  feel_camera(void);             /* pixels to move the camera down            */
+int  feel_camera_off(void);          /* and to take it off again before the camera moves */
 
 #ifdef __cplusplus
 }

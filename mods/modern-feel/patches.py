@@ -28,6 +28,7 @@ PATCHES = [
     ('player.cc', '    s16 step = 1;\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', '    s16 step = 1;\n    push += feel_slide(this);\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', 1),
     ('player.cc', 'void Player::Idle() {\n', 'void Player::Idle() {\n    if (feel_skids(this)) { SetState((TickFn)&Player::RunStop); return; }\n', 1),
     ('entity.cc', '    if (sharedPixels) {\n        if (!changed) return;\n', '    feel_shape(this, WorldX() - cx, WorldY() - cy);\n    if (sharedPixels) {\n        if (!changed) return;\n', 1),
+    ('world.cc', '    if (!player || camFrozen) return;\n', '    if (!player || camFrozen) return;\n    camY -= feel_camera_off();\n', 1),
     ('world.cc', 'camY += shakeOffsets[shake];', 'camY += shakeOffsets[shake] + feel_camera();', 2),
     ('player.cc', 'void Player::AirInput() {\n', 'void Player::AirInput() {\n    if (feel_air_jump(this)) return;\n', 1),
     ('player.cc', 'void Player::JumpInput() {\n', 'void Player::JumpInput() {\n    if (feel_air_jump(this)) return;\n', 1),

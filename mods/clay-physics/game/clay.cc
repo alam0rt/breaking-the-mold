@@ -52,7 +52,7 @@ static float Abs(float v) { return v < 0 ? -v : v; }
 struct ClayBall : Pickup {
     float cx, cy, r;
     float vx, vy; u8 loose;                 /* becomes material in its next Tick, this fast */
-    u8 tint[3], light[3];
+    u8 tint[3], light[3], flies;            /* to the counter */
     ClayBall(SpawnDef *d, u32 image);
     void Tick();
     void Paint(SpriteContext *c);
@@ -228,7 +228,7 @@ ClayBall::ClayBall(SpawnDef *d, u32 image) : Pickup(d, image, 1, 1) {
     cx = d->x + 6.5f * Scale();
     cy = d->y + r;
     vx = vy = 0;
-    loose = 0;
+    loose = flies = 0;
 }
 /* The player died and the level is put back. Loose clay stays as it lies, and what he has stays
    gone: otherwise dying would make clay out of nothing. */
@@ -258,6 +258,10 @@ static void Count(s32 particles) {
 void ClayBall::Collect() {
     Gone(this);
     Count(Unit());
+    /* From here on it is where the flight puts it, and no longer in the level. */
+    cx -= WorldX();
+    cy -= WorldY();
+    flies = 1;
     FlyTo(0x18, 0x16, 1);
 }
 static void Emit(float x, float y, float vx, float vy, u8 *tint, s32 wait) {
@@ -342,7 +346,9 @@ static void Quad(ResidentSeq *s, ResidentFrame *f, SpriteContext *c, float mx, f
 void ClayBall::Paint(SpriteContext *c) {
     ResidentSeq *s = residentSeqs->FindSlot(PALE_BALL);
     if (!s) s = residentSeqs->FindSlot(SPR_OBJECT_BALL_COLLECT_ONE);
-    if (s && c->visible) Quad(s, &s->frames[CurrentFrame() % s->count], c, cx - ScrollX(this), cy - ScrollY(this), Scale(), 0);
+    float mx = cx, my = cy;
+    if (flies) { mx += WorldX(); my += WorldY(); }
+    if (s && c->visible) Quad(s, &s->frames[CurrentFrame() % s->count], c, mx - ScrollX(this), my - ScrollY(this), Scale(), 0);
 }
 
 static SpriteContext *layer;                /* its place in the drawing list is that of all loose clay */

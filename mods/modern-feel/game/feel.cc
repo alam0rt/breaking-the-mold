@@ -230,11 +230,16 @@ extern "C" void feel_shape(void *entity, int footX, int footY) {
     c->drawY = footY + ((c->drawY - footY) * high >> 16);
 }
 
-/* A hard landing pushes the camera down a little. How far since the last call. */
+/* A hard landing pushes the camera down a little. That is put on top of where the game wants the
+   camera and taken off before it moves it: else it tries to make up for it, and then goes a pixel
+   to and fro for good. */
 extern "C" int feel_camera() {
-    s16 at = feel_on() ? s.dip.at >> 16 : 0;
-    s16 by = at - s.dipShown;
-    s.dipShown = at;
+    s.dipShown = feel_on() ? (s.dip.at + 0x8000) >> 16 : 0;
+    return s.dipShown;
+}
+extern "C" int feel_camera_off() {
+    s16 by = s.dipShown;
+    s.dipShown = 0;
     return by;
 }
 
