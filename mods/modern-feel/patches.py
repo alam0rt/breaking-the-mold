@@ -23,8 +23,6 @@ PATCHES = [
     ('player.cc', 'void Player::Jump() {\n',
      'void Player::Jump() {\n    if (feel_on()) {\n        s32 v = velY - 0x60000;\n        LandFromRide();\n'
      '        velY = v < -0x90000 ? -0x90000 : v;\n        return;\n    }\n', 1),
-    ('player.cc', 'void Player::LandFromRide() {\n', 'void Player::LandFromRide() {\n    feel_jumped(this);\n', 1),
-    ('player.cc', 'void Player::ContinueShootJumping() {\n', 'void Player::ContinueShootJumping() {\n    feel_jumped(this);\n', 1),
     # Weight.
     ('player.cc', '    s16 step = 1;\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', '    s16 step = 1;\n    push += feel_slide(this);\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', 1),
     ('player.cc', 'void Player::Idle() {\n', 'void Player::Idle() {\n    if (feel_skids(this)) { SetState((TickFn)&Player::RunStop); return; }\n', 1),

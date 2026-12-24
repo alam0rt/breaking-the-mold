@@ -1,0 +1,82 @@
+/* events.cc  --  works out what a mod is told, see events.h. */
+#include "player.hh"
+#include "enemy.hh"
+#include "events.h"
+
+enum { ENEMIES = 512 };
+static struct { Enemy *who; s16 type; } s_enemies[ENEMIES];
+static s32 s_enemyCount, s_steps;
+static u8 s_playing;                    /* a stage has begun, and not ended */
+static u8 s_died;                       /* ... and it begins again */
+static s16 s_level, s_stage;            /* when it is left, the game has the next one already */
+static Point s_at;                      /* where Klaymen last was in the level */
+
+static u8 Quiet() { return !g_pGameState || g_pGameState->demo; }
+
+static void Tell(EvilWhat what, s32 kind, s32 count, s32 again, Point at, void *who) {
+    EvilEvent e = { what, kind, count, again, at.x, at.y, who };
+    evil_pass_on(&e);
+}
+
+static void LookWhere() {
+    Entity *p = g_pGameState->player;
+    /* While he dies he is held in the middle of the picture. */
+    if (!p || p->xform == (CoordFn)&Placed::FixedX) return;
+    s_at.x = p->WorldX();
+    s_at.y = p->WorldY();
+}
+
+extern "C" void evil_happened(int what, int kind, int count) {
+    if (Quiet() || !s_playing) return;
+    if (what == EVIL_DIED) {
+        s_died = 1;
+        s_enemyCount = 0;               /* the stage is about to be made again */
+    }
+    if (what == EVIL_STEP) {
+        LookWhere();
+        count = ++s_steps;
+    }
+    Tell((EvilWhat)what, kind, count, 0, s_at, g_pGameState->player);
+}
+
+extern "C" void evil_stage(int left) {
+    GameState *g = g_pGameState;
+    if (left) {
+        if (s_playing && !Quiet()) Tell(EVIL_STAGE_LEFT, s_level, s_stage, g->quit || !g->nextLevel, s_at, g->player);
+        s_playing = s_died = 0;
+        s_enemyCount = 0;
+        return;
+    }
+    u8 again = s_died;
+    s_playing = 1;
+    s_level = g->level.Level();
+    s_stage = g->level.Stage();
+    s_died = 0;
+    if (!again) s_steps = 0;
+    if (Quiet()) return;
+    LookWhere();
+    Tell(EVIL_STAGE_START, s_level, s_stage, again, s_at, g->player);
+}
+
+extern "C" void evil_enemy_made(void *enemy, int type) {
+    if (s_enemyCount == ENEMIES) return;
+    s_enemies[s_enemyCount].who = (Enemy *)enemy;
+    s_enemies[s_enemyCount++].type = type;
+}
+
+/* It is about to be deleted: beaten, or only too far away? */
+extern "C" void evil_gone(void *entity) {
+    for (s32 i = 0; i < s_enemyCount; i++) {
+        if (s_enemies[i].who != entity) continue;
+        Enemy *e = s_enemies[i].who;
+        s16 type = s_enemies[i].type;
+        s_enemies[i] = s_enemies[--s_enemyCount];
+        if (e->hit && !Quiet() && s_playing) {
+            Point at;
+            at.x = e->WorldX();
+            at.y = e->WorldY();
+            Tell(EVIL_ENEMY_BEATEN, type, 0, 0, at, e);
+        }
+        return;
+    }
+}

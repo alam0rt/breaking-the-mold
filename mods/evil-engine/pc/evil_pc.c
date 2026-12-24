@@ -37,6 +37,20 @@ static void draw_over(void) { EACH(m, draw_over) (*m)->draw_over(); }
 static void quit(void) { EACH(m, quit) (*m)->quit(); }
 static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stage)) return 1; return 0; }
 
+const char *evil_event_name(EvilWhat what) {
+    static const char *const k[] = { "stage start", "stage left", "step", "pickup", "used", "jump", "bounce",
+                                     "land", "hurt", "died", "secret", "enemy beaten" };
+    return (unsigned)what < sizeof(k) / sizeof(k[0]) ? k[what] : "?";
+}
+
+void evil_pass_on(const EvilEvent *e) {
+    static int log = -1;
+    if (log < 0) log = getenv("PORT_LOG_EVENTS") != 0;
+    if (log && e->what != EVIL_STEP)
+        port_log("event: %s, kind %d, count %d%s, at %d,%d", evil_event_name(e->what), e->kind, e->count, e->again ? ", again" : "", e->x, e->y);
+    { EACH(m, event) (*m)->event(e); }
+}
+
 /* Before main, so that the port has nothing to call. */
 __attribute__((constructor)) static void plug_in(void) {
     g_portHooks.setting = setting;
