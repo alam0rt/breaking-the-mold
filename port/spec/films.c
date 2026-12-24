@@ -143,6 +143,7 @@ U8 PlayMovieFromCD(char *path, int sector, int frames, U8 *memory) {
     if (strchr(name, ';')) *strchr(name, ';') = 0;
     if (!disc_find(name, &sector, &count) || !(film = calloc(1, sizeof(*film)))) return 1;
     port_log("film: %s", name);
+    hd_film_open(name);
 
     film->next = sector;
     film->end = sector + count;
@@ -169,13 +170,17 @@ U8 PlayMovieFromCD(char *path, int sector, int frames, U8 *memory) {
             film->count--;
         }
         if (show) {
-            if (mdec_picture(show->data, show->size, FILM_W, FILM_H, picture)) port_gpu_show_picture(picture, FILM_W, FILM_H);
+            int w, h;
+            const U8 *better = hd_film_frame(show->number, show->data, show->size, &w, &h);
+            if (better) port_gpu_show_picture(better, w, h);
+            else if (mdec_picture(show->data, show->size, FILM_W, FILM_H, picture)) port_gpu_show_picture(picture, FILM_W, FILM_H);
             if (show->number >= film->last) break;
         } else {
             SDL_Delay(5);
         }
     }
     xa_begin();
+    hd_film_close();
     SetAudioVolume(volume);
     free(film);
     return completed;

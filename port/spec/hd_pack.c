@@ -5,6 +5,10 @@
  * in the current folder. A picture in it is named after the compressed picture
  * it stands for (pictures/<64-bit FNV-1a of the bytes>.qoi), so it fits every
  * version of the game that has that picture, and never a changed one.
+ *
+ * films/MVWIN.film is a film: "SKFILM1\0", width, height and number of frames,
+ * for each frame where it starts, its size and the hash of the disc's frame,
+ * then the frames as JPEG pictures. All numbers have their lowest byte first.
  * ========================================================================== */
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,17 +95,21 @@ static FILE *open_in_pack(const char *name) {
     return f;
 }
 
-unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int *h) {
+static unsigned long long hash_of(const U8 *data, unsigned size) {
     unsigned long long hash = 0xcbf29ce484222325ull;
+    unsigned i;
+    for (i = 0; i < size; i++) hash = (hash ^ data[i]) * 0x100000001b3ull;
+    return hash;
+}
+
+unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int *h) {
     char name[48];
     U8 *file = NULL, *out = NULL;
     long length;
-    unsigned i;
     FILE *f;
 
     if (!g_host_options.hd) return NULL;
-    for (i = 0; i < size; i++) hash = (hash ^ data[i]) * 0x100000001b3ull;
-    snprintf(name, sizeof(name), "pictures/%016llx.qoi", hash);
+    snprintf(name, sizeof(name), "pictures/%016llx.qoi", hash_of(data, size));
     if (!(f = open_in_pack(name))) return NULL;
     if (fseek(f, 0, SEEK_END) == 0 && (length = ftell(f)) > 0 && fseek(f, 0, SEEK_SET) == 0
         && (file = malloc((size_t)length)) && fread(file, 1, (size_t)length, f) == (size_t)length) {
@@ -112,4 +120,70 @@ unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int 
     if (out) port_log("hd: %s, %d x %d", name, *w, *h);
     else port_log("hd: %s is damaged; showing the disc's own picture", name);
     return out;
+}
+
+/* ---- films ---------------------------------------------------------------- */
+
+enum { ENTRY = 16, FRAME_MAX = 8 << 20 };
+
+static struct Film {
+    FILE *f;
+    int w, h, count;
+    U8 *table, *data, *rgba;
+} s_film;
+
+static unsigned get32(const U8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+
+void hd_film_close(void) {
+    if (s_film.f) fclose(s_film.f);
+    free(s_film.table);
+    free(s_film.data);
+    free(s_film.rgba);
+    memset(&s_film, 0, sizeof(s_film));
+}
+
+int hd_film_open(const char *name) {
+    char path[64];
+    U8 head[20];
+    hd_film_close();
+    if (!g_host_options.hd) return 0;
+    snprintf(path, sizeof(path), "films/%.*s.film", (int)strcspn(name, "."), name);
+    if (!(s_film.f = open_in_pack(path))) return 0;
+    if (fread(head, 1, sizeof(head), s_film.f) == sizeof(head) && memcmp(head, "SKFILM1", 8) == 0) {
+        unsigned w = get32(head + 8), h = get32(head + 12), count = get32(head + 16);
+        if (w && h && w <= 4096 && h <= 4096 && count && count < 100000) {
+            s_film.w = (int)w;
+            s_film.h = (int)h;
+            s_film.count = (int)count;
+            s_film.table = malloc((size_t)count * ENTRY);
+            s_film.rgba = malloc((size_t)w * h * 4);
+            if (s_film.table && s_film.rgba && fread(s_film.table, ENTRY, count, s_film.f) == count) {
+                port_log("hd: %s, %u x %u, %u frames", path, w, h, count);
+                return 1;
+            }
+        }
+    }
+    port_log("hd: %s is damaged; showing the disc's own film", path);
+    hd_film_close();
+    return 0;
+}
+
+const unsigned char *hd_film_frame(int number, const unsigned char *data, unsigned size, int *w, int *h) {
+    const U8 *entry;
+    U8 *room;
+    unsigned at, length;
+    unsigned long long hash;
+    if (!s_film.f || number < 1 || number > s_film.count) return NULL;
+    entry = s_film.table + (size_t)(number - 1) * ENTRY;
+    at = get32(entry);
+    length = get32(entry + 4);
+    hash = get32(entry + 8) | (unsigned long long)get32(entry + 12) << 32;
+    if (!length || length > FRAME_MAX || hash != hash_of(data, size)) return NULL;
+    if (!(room = realloc(s_film.data, length))) return NULL;
+    s_film.data = room;
+    if (fseek(s_film.f, (long)at, SEEK_SET) != 0 || fread(room, 1, length, s_film.f) != length
+        || !jpeg_picture(room, length, s_film.w, s_film.h, s_film.rgba)) return NULL;
+    *w = s_film.w;
+    *h = s_film.h;
+    return s_film.rgba;
 }

@@ -123,7 +123,10 @@ that was stopped goes on where it was. `hdpack.py settings hdpack.toml` writes a
 the settings, for `--settings`.
 
 - So far it makes the stills: loading screens, Game Over, the notices and the credits (49
-  in the PAL version). Films, sprites and backgrounds are still to come.
+  in the PAL version). Cleaned films need `tools/restore.py`, which is still
+  being made; the port can show them already. Sprites and backgrounds are still to come.
+- The pictures keep their own size, 320x256, in 24-bit colour and without the marks of the
+  compression. `make = "hd"` in the settings enlarges them to 1280x1024 as well.
 - The pack goes to `hd/` beside the settings file, where the port looks for it; `PORT_HD=`
   names another folder, and `hd = 0` in the settings leaves it out.
 - It is made of the game's art, so do not share it. The tool itself holds none, and only
@@ -227,7 +230,7 @@ port/
     host_main.c         SDL window + real main(); drives the game boot
     host_options.c      the settings file (skullmonkeys.ini)
     saves.c             the file with the saved games
-    hd_pack.c           pictures from the player's HD pack
+    hd_pack.c, jpeg.c   pictures and films from the player's HD pack
     native_art.c        sprites for the load page, made from the disc's own art
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface
     (gpu_gl.c, gte.c, spu_sdl.c, cd_files.c, pad_sdl.c, bios.c — Phase 1)

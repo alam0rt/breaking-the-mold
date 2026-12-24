@@ -43,13 +43,17 @@ from pathlib import Path
 DEFAULTS = '''# Settings of the HD pack. Run "hdpack.py build" again after a change.
 
 [pictures]              # loading screens, Game Over, notices and credits
-make = "hd"             # "hd" = 1280x1024, "clean" = 320x256 without the compression, "off"
+make = "clean"          # "clean" = 320x256 in 24-bit colour, without the compression; "hd" = 1280x1024; "off"
 keep_colours = true     # light and colour exactly as on the disc; only finer detail is new
+
+[films]                 # needs an image of the disc
+make = "off"            # "clean" = 320x240 in 24-bit colour, without the compression; "off"
 
 [device]
 use = "auto"            # "auto", "cuda" or "cpu" (slow: minutes for each picture)
 '''
-CHOICES = {('pictures', 'make'): ('hd', 'clean', 'off'), ('pictures', 'keep_colours'): (True, False),
+CHOICES = {('pictures', 'make'): ('clean', 'hd', 'off'), ('pictures', 'keep_colours'): (True, False),
+           ('films', 'make'): ('clean', 'off'),
            ('device', 'use'): ('auto', 'cuda', 'cpu')}
 RECIPE = 1              # change this when a change to the code changes the pictures
 W, H, SCALE = 320, 256, 4
@@ -88,7 +92,11 @@ class Disc:
         if name not in self.files:
             raise SystemExit(f'There is no {name} on {self.path}. Is it Skullmonkeys?')
         first, size = self.files[name]
-        data = b''.join(self.sector(first + i) for i in range((size + SECTOR - 1) // SECTOR))[:size]
+        if not self.raw:
+            self.f.seek(first * SECTOR)
+            data = self.f.read(size)
+        else:
+            data = b''.join(self.sector(first + i) for i in range((size + SECTOR - 1) // SECTOR))[:size]
         if len(data) != size:
             raise SystemExit(f'{self.path} ends too early.')
         return data
@@ -137,23 +145,70 @@ def key(data):
     return f'{h:016x}'
 
 
-def decode(data):
-    """A PlayStation picture, by way of ffmpeg: dressed up as a film of two frames."""
-    from PIL import Image
-    parts = [data[i:i + 2016].ljust(2016, b'\0') for i in range(0, len(data), 2016)]
-    film = b''.join(
-        b'\0' + b'\xff' * 10 + b'\0' + bytes([0, 2, (k * len(parts) + i) % 75, 2]) + bytes([1, 1, 0x48, 0]) * 2
-        + struct.pack('<IHHIIHH', 0x80010160, i, len(parts), k + 1, len(data), W, H) + data[:8] + bytes(4) + p + bytes(280)
-        for k in range(2) for i, p in enumerate(parts))
+def decode(frames, w, h, flags=()):
+    """PlayStation pictures, by way of ffmpeg, which wants them as a film."""
+    import numpy as np
+    parts = [[data[i:i + 2016].ljust(2016, b'\0') for i in range(0, len(data), 2016)] for data in frames]
+    parts.append(parts[-1])                     # it only shows a frame when the next one comes
     with tempfile.NamedTemporaryFile(suffix='.str') as f:
-        f.write(film)
+        n = 0
+        for k, pieces in enumerate(parts, 1):
+            for i, piece in enumerate(pieces):
+                f.write(b'\0' + b'\xff' * 10 + b'\0' + bytes([0, 2, n % 75, 2]) + bytes([1, 1, 0x48, 0]) * 2
+                        + struct.pack('<IHHIIHH', 0x80010160, i, len(pieces), k, 2016 * len(pieces), w, h)
+                        + pieces[0][:8] + bytes(4) + piece + bytes(280))
+                n += 1
         f.flush()
-        done = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'psxstr', '-i', f.name, '-frames:v', '1',
-                               '-sws_flags', 'accurate_rnd+full_chroma_int+bicubic', '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
+        done = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'psxstr', '-i', f.name, '-fps_mode', 'passthrough',
+                               '-frames:v', str(len(frames)), *flags, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'],
                               capture_output=True)
-    if len(done.stdout) != W * H * 3:
+    if len(done.stdout) != len(frames) * w * h * 3:
         raise SystemExit('ffmpeg could not read a picture: ' + done.stderr.decode(errors='replace')[:300])
-    return Image.frombytes('RGB', (W, H), done.stdout)
+    return np.frombuffer(done.stdout, np.uint8).reshape(len(frames), h, w, 3)
+
+
+def film_frames(disc, name):
+    """The compressed frames of a film, as the port puts them together."""
+    first, size = disc.files[name]
+    frames, parts = [], {}
+    for n in range(first, first + (size + SECTOR - 1) // SECTOR):
+        s = disc.sector(n)
+        if s[:4] != b'\x60\x01\x01\x80':
+            continue
+        part, count, number = struct.unpack_from('<HHI', s, 4)
+        if part == 0:
+            parts = {}
+        parts[part] = s[32:32 + 2016]
+        if part == count - 1 and len(parts) == count:
+            if number != len(frames) + 1:
+                raise SystemExit(f'{name}: frame {len(frames) + 1} is missing on this disc image.')
+            frames.append(b''.join(parts[i] for i in range(count)))
+    return frames
+
+
+def scenes(frames):
+    """Where each scene begins and ends."""
+    import numpy as np
+    n, h, w, _ = frames.shape
+    small = np.stack([f.reshape(h // 16, 16, w // 16, 16, 3).mean((1, 3)) for f in frames]).astype(np.float32)
+    change = np.abs(np.diff(small, axis=0)).mean((1, 2, 3))
+    usual = np.array([np.median(change[max(0, i - 4):i + 5]) for i in range(n - 1)])
+    cuts = [0, *(np.flatnonzero((change > 12) & (change > 3 * usual)) + 1).tolist(), n]
+    return list(zip(cuts, cuts[1:]))
+
+
+def write_film(path, frames, sources):
+    """For the port: see port/spec/hd_pack.c."""
+    from PIL import Image
+    n, h, w, _ = frames.shape
+    table, body, at = [], [], 20 + 16 * n
+    for frame, source in zip(frames, sources, strict=True):
+        f = io.BytesIO()
+        Image.fromarray(frame).save(f, 'JPEG', quality=95, subsampling=0, optimize=True)
+        table.append(struct.pack('<IIQ', at, f.tell(), int(key(source), 16)))
+        body.append(f.getvalue())
+        at += f.tell()
+    save(path, b'SKFILM1\0' + struct.pack('<III', w, h, n) + b''.join(table + body))
 
 
 # ---- better pictures ----------------------------------------------------------
@@ -258,22 +313,63 @@ def save(path, data):
     part.replace(path)
 
 
+def clean_films(args, settings, listing, pack):
+    out = args.out / 'films'
+    old = {k: v for k, v in pack.get('films', {}).items() if (out / f'{k}.film').exists()}
+    pack['films'] = old
+    if settings['films']['make'] == 'off':
+        for k in old:
+            (out / f'{k}.film').unlink()
+        pack['films'] = {}
+        return
+    if args.game.suffix.lower() == '.blb':
+        raise SystemExit('The films are not in GAME.BLB: give an image of the disc, or set [films] make = "off".')
+    try:
+        import restore
+    except ImportError:
+        raise SystemExit('tools/restore.py is not here yet: set [films] make = "off".')
+    import torch
+    disc = Disc(args.game)
+    device = settings['device']['use']
+    if device == 'auto':
+        device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    names = sorted(n[:-4] for n in disc.files if n.endswith('.STR'))
+    recipe = [RECIPE, restore.RECIPE]
+    for name in names:
+        if old.get(name, {}).get('recipe') == recipe:
+            continue
+        begun, sources = time.time(), film_frames(disc, name + '.STR')
+        frames = decode(sources, 320, 240)      # as restore.py's model learnt them
+        made = frames.copy()
+        for first, end in scenes(frames):
+            for a in range(first, end, 100):
+                b = min(a + 100, end)
+                low, high = max(first, a - restore.CONTEXT), min(end, b + restore.CONTEXT)
+                made[a:b] = restore.restore_film(frames[low:high], device)[a - low:b - low]
+        write_film(out / f'{name}.film', made, sources)
+        old[name] = dict(frames=len(made), recipe=recipe)
+        save(listing, (json.dumps(pack, indent=1) + '\n').encode())
+        print(f'film {name}: {len(made)} frames in {time.time() - begun:.0f} s', flush=True)
+
+
 def build(args):
     settings = read_settings(args.settings)
+    from PIL import Image
     todo = {}
     for name, data in pictures(read_blb(args.game)):
         todo.setdefault(key(data), (name, data))
     if args.command == 'list':
         for k, (name, data) in todo.items():
             print(k, name, len(data))
-        print(f'{len(todo)} pictures')
+        films = [] if args.game.suffix.lower() == '.blb' else [n for n in Disc(args.game).files if n.endswith('.STR')]
+        print(f'{len(todo)} pictures, {len(films)} films')
         return
     make, keep = settings['pictures']['make'], settings['pictures']['keep_colours']
     out, folder = args.out, args.out / 'pictures'
     listing = out / 'pack.json'
-    old = json.loads(listing.read_text()) if listing.exists() else {}
+    pack = json.loads(listing.read_text()) if listing.exists() else {}
     recipe = [RECIPE, make, keep]
-    done = {k: v for k, v in old.get('pictures', {}).items() if (folder / f'{k}.qoi').exists()}
+    done = {k: v for k, v in pack.get('pictures', {}).items() if (folder / f'{k}.qoi').exists()}
     if make == 'off':
         # Only what this tool made and wrote down is taken away.
         for k in done:
@@ -284,12 +380,13 @@ def build(args):
     restorer, begun = None, time.time()
 
     def write():
-        save(listing, (json.dumps(dict(format=1, pictures=done), indent=1) + '\n').encode())
+        pack.update(format=1, pictures=done)
+        save(listing, (json.dumps(pack, indent=1) + '\n').encode())
     left = [k for k in todo if done.get(k, {}).get('recipe') != recipe]
     for n, k in enumerate(left, 1):
         name, data = todo[k]
         restorer = restorer or Restorer(settings['device']['use'], args.cache)
-        image = restorer(decode(data), keep)
+        image = restorer(Image.fromarray(decode([data], W, H, ('-sws_flags', 'accurate_rnd+full_chroma_int+bicubic'))[0]), keep)
         if make == 'clean':
             image = image.resize((W, H), 4)         # 4 = the mean of each block
         save(folder / f'{k}.qoi', qoi(image))
@@ -299,8 +396,9 @@ def build(args):
         done[k] = dict(name=name, size=image.size, recipe=recipe)
         write()
         print(f'{n}/{len(left)} {name}  {(time.time() - begun) / n:.0f} s each', flush=True)
+    clean_films(args, settings, listing, pack)
     write()
-    print(f'{len(done)} pictures in {out}')
+    print(f'{len(done)} pictures and {len(pack["films"])} films in {out}')
 
 
 def main():
