@@ -65,7 +65,8 @@ The results screen after each world saves the game by itself. "Load game" on the
 title menu lists the saves, newest first; erasing one has to be asked for twice. There are 32 slots: a new game takes a free one, or the
 oldest if none is free, and a loaded game goes on in its own. They are in
 `skullmonkeys.sav`, beside the settings; `PORT_SAVES=path` uses another file. A
-damaged file is renamed to `.bad`. Passwords still work, from the same page.
+damaged file is renamed to `.bad`. Passwords still work, from the same page, unless a mod turns them off: evil-engine does,
+and its setting `passwords=1` brings them back. Without saves there are always passwords.
 
 A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
 `PORT_TRACE_*`) reads no settings or saves unless `PORT_CONFIG` or `PORT_SAVES` names a file, and never

@@ -6,6 +6,7 @@
 #include "evil.h"
 #include "intro.h"
 #include "port_runtime.h"
+#include "port_saves.h"
 
 #define EACH(m, what) \
     const EvilMod *const *m; \
@@ -19,6 +20,8 @@ int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !ge
 static const PortSetting k_own[] = {
     { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
       SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
+    { "passwords", &g_portPasswords, 0, 1, "show and ask for passwords as the original does; the game is saved after each world anyway",
+      SETTING_GAME, "PASSWORDS", "SHOWN AND ASKED FOR AS WELL AS SAVED GAMES" },
 };
 enum { OWN = sizeof(k_own) / sizeof(k_own[0]) };
 
@@ -70,6 +73,7 @@ void evil_rules(char *out, unsigned size) {
 
 /* Before main, so that the port has nothing to call. */
 __attribute__((constructor)) static void plug_in(void) {
+    g_portPasswords = 0;
     g_portHooks.setting = setting;
     g_portHooks.key = key;
     g_portHooks.loop = loop;

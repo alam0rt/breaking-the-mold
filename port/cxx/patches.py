@@ -5,7 +5,7 @@ patches.py (see mods/README.md). Each entry is (file, old text, new text, how of
 the old text occurs); translate.py stops if a count is wrong, so an edit in
 src/cxx cannot silently undo a change.
 """
-HEADERS = ['view.h']
+HEADERS = ['view.h', 'port_saves.h']
 PATCHES = [
     # The layers tell the port how they repeat; see port_view_note_layer. Without it the renderer
     # leaves out the copies of those that do.
@@ -13,6 +13,9 @@ PATCHES = [
      'l->SetScrollX(def->scrollX); port_view_note_layer(l->grid, def->area.l, def->area.r, w, h, wrapX, wrapY,'
      ' def->scrollX, def->speedX, levelRight); port_view_note_rows(l->grid, def->area.t, def->area.b, wrapY,'
      ' def->scrollY, def->speedY, levelBottom);', 3),
+    # The game is saved, so there may be no need for a password; see port_saves.h.
+    ('menu.cc', '    if (!ending) g_pPlayerState->LevelDone();\n',
+     '    if (!ending) g_pPlayerState->LevelDone();\n    if (!ending && port_saved_instead()) letterCount = 0;\n', 1),
     # Reads through an empty pointer, which do no harm on a PlayStation: a rope that has just left
     # the picture, and a sprite that the level does not have.
     ('effects.cc', '    Entity::Place();\n    s16 sx, sy;\n    if (def->backParallaxX', '    Entity::Place();\n    if (!def) return;\n    s16 sx, sy;\n    if (def->backParallaxX', 1),

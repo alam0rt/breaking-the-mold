@@ -1,8 +1,9 @@
 # Title menu
 The title page is a menu over a camera ride through the levels, without enemies or pickups; it
 starts at the Monkey Shrines. The chosen level is shown while you browse Level Select, where every
-level is open. New Game starts at Science Center, as the original's does. Passwords still use the
-original's page. `menu = 0` in the settings brings the original title page back.
+level is open. New Game starts at Science Center, as the original's does. Load Game lists
+the saves, newest first. With `passwords = 1` Level Select ends with Enter Password, which uses
+the original's page. `menu = 0` in the settings brings the original title page back.
 
 Pausing in a level (Escape, or Start on a controller) opens the same menu over it: Resume, Load
 Game, Level Select, Options, Main Menu and Quit Game. The last two have to be chosen twice, because
