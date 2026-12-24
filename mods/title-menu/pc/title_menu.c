@@ -644,12 +644,16 @@ static void draw_help(const char *t, int x, int line, int width) {
     }
 }
 
+static void prepare_text(int h) {
+    make_glyphs();
+    L = &k_looks[s_font != 0 || !s_glyphs['A'].tex];
+    U = (h + L->height - 1) / L->height;
+}
+
 static void draw_menu(int w, int h) {
     int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
     char left[64], right[64], help[160];
 
-    L = &k_looks[s_font != 0 || !s_glyphs['A'].tex];
-    U = (h + L->height - 1) / L->height;
     x = L->x + (s_playing ? L->beside : 0);
     X = x + L->cursor;
     vw = w / U;
@@ -705,7 +709,7 @@ void port_title_draw(void) {
 #if TITLE_USE_GL
     int w, h;
     if (!(g_titleTouring || g_titlePaused) || !port_gpu_direct_begin(&w, &h)) return;
-    make_glyphs();
+    prepare_text(h);
     if (getenv("PORT_TITLE_BARE")) { port_gpu_direct_end(); return; }    /* for tests: no menu */
     if (s_fade > 0) shade(0, h, w, s_fade / 100.0f, s_fade / 100.0f);
     if (!(s_out && s_ask != TITLE_SCENE && s_fade >= 100)) draw_menu(w, h);
@@ -718,9 +722,7 @@ int port_title_page_begin(TitlePage *page) {
 #if TITLE_USE_GL
     int w, h;
     if (!port_gpu_direct_begin(&w, &h)) return 0;
-    make_glyphs();
-    L = &k_looks[s_font != 0];
-    U = (h + L->height - 1) / L->height;
+    prepare_text(h);
     shade(0, h, w, 0.45f, 0.75f);
     *page = (TitlePage){ w / U, h / U, L->x + L->cursor, L->row };
     return 1;
