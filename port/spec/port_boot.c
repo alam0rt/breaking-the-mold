@@ -23,20 +23,17 @@
 #endif
 
 #include "disc.h"
-#include "smooth.h"
-#include "editor.h"
+#include "port_hooks.h"
 
-/* PAL is 50 Hz -> 20 ms/frame. */
-#define PORT_FRAME_MS 20
 #define FAST_FORWARD  4
 
 #if defined(PORT_HAVE_SDL2)
 /* Sleep until the next frame is due. The due times are 20 ms apart whatever the
  * frame itself took, and however long the swap waited for the monitor: a fixed
  * sleep after the swap gave 30 frames a second on a 60 Hz display. */
-static Uint64 due;
+unsigned long long g_portDue;
 
-static void pace_frame(void) {
+void port_pace_frame(void) {
     static int was_fast;
     Uint64 freq = SDL_GetPerformanceFrequency();
     Uint64 now = SDL_GetPerformanceCounter();
@@ -49,89 +46,16 @@ static void pace_frame(void) {
     }
     if (fast) step /= FAST_FORWARD;
 
-    due += step;
+    g_portDue += step;
     /* First frame, or far behind (a pause, a slow load): start afresh instead
      * of rushing through the missed frames. */
-    if (now > due + freq / 10) {
-        due = now;
+    if (now > g_portDue + freq / 10) {
+        g_portDue = now;
         return;
     }
-    if (due > now) SDL_Delay((Uint32)((due - now) * 1000 / freq));
+    if (g_portDue > now) SDL_Delay((Uint32)((g_portDue - now) * 1000 / freq));
 }
 
-/* PORT_LOG_PACE=1: how regular the pictures are, once a second. */
-static void log_pace(Uint64 now, Uint64 freq, int first, float at) {
-    static int on = -1, steps, pictures;
-    static Uint64 since, last, longest;
-    static float lastAt, least = 9, most;
-    float moved;
-    if (on < 0) on = getenv("PORT_LOG_PACE") != NULL;
-    if (!on) return;
-    if (last && now - last > longest) longest = now - last;
-    last = now;
-    moved = at - lastAt + (first ? 1 : 0);      /* in steps, since the last picture */
-    lastAt = at;
-    if (moved < least) least = moved;
-    if (moved > most) most = moved;
-    steps += first;
-    pictures++;
-    if (now - since < freq) return;
-    if (since) port_log("pace: %d steps, %d pictures, longest %.1f ms, moved %.2f to %.2f steps each",
-                        steps, pictures, longest * 1000.0 / freq, least, most);
-    since = now;
-    steps = pictures = 0;
-    longest = 0;
-    least = 9;
-    most = 0;
-}
-
-/* Show the way from the step before the last to the last one, in as many
- * pictures as the monitor has time for. Returns 1 when the next step is due; 0 if
- * the last step is to be shown as it is, by the caller. */
-static int show_between(void) {
-    static Uint64 shown;            /* the time the next picture is for */
-    static Uint64 last;             /* when the last one was put up */
-    Uint64 freq = SDL_GetPerformanceFrequency();
-    Uint64 step = freq * PORT_FRAME_MS / 1000, now = SDL_GetPerformanceCounter();
-    int refresh, n = port_smooth_forced(), i, first = 1;
-    Uint64 period;
-
-    if (!port_smooth_on() || !port_smooth_usable()) return 0;
-    if (n) {
-        for (i = 1; i <= n; i++) {
-            port_gpu_draw_between(1.0f - (float)i / n);
-            port_gpu_present();
-        }
-        pace_frame();
-        return 1;
-    }
-    refresh = port_window_refresh();
-    if (refresh <= 55 || port_pad_fast_forward()) return 0;
-    period = freq / refresh;
-    if (now > due + freq / 10 || due > now + step) due = shown = now;
-    if (now > due + step) return 0;     /* behind: the game's speed comes first */
-    if (shown < due || shown > now + period) shown = now > due ? now : due;
-    do {
-        float at = (float)(shown - due) / step;
-        port_gpu_draw_between(at < 1.0f ? 1.0f - at : 0.0f);
-        port_gpu_present();
-        now = SDL_GetPerformanceCounter();
-        log_pace(now, freq, first, at < 1.0f ? at : 1.0f);
-        first = 0;
-        /* The swap does not wait without vsync, or for a window nobody sees. */
-        if (now < last + period * 3 / 4) {
-            SDL_Delay((Uint32)((last + period - now) * 1000 / freq));
-            now = SDL_GetPerformanceCounter();
-        }
-        last = now;
-        /* The monitor is regular, the return from the swap less so: follow it slowly. */
-        shown += period;
-        if (now > shown + period / 2 || shown > now + period / 2) shown = now;
-        else shown = (Uint64)((Sint64)shown + (Sint64)(now - shown) / 8);
-    } while (shown < due + step);
-    due += step;
-    return 1;
-}
 #endif
 
 /* Bring up every HAL backend + the BLB heap. Returns 0 on success. */
@@ -167,17 +91,15 @@ static void port_hal_harness(unsigned frame_cap) {
         port_bios_advance_frame();
         if (frame_cap && port_bios_vblank_count() >= frame_cap) break;
 #if defined(PORT_HAVE_SDL2)
-        pace_frame();
+        port_pace_frame();
 #endif
     }
 }
 
 void port_game_main(void) {
     const char *cap_env = getenv("PORT_MAX_FRAMES");
-    unsigned edit = getenv("PORT_EDIT") ? (unsigned)strtoul(getenv("PORT_EDIT"), 0, 10) : 0;   /* at that frame */
-    int list_objects = getenv("PORT_LIST_OBJECTS") != NULL;
 #if defined(PORT_HAVE_SDL2)
-    int between;
+    int shown;
 #endif
     unsigned frame_cap = cap_env ? (unsigned)strtoul(cap_env, 0, 10) : 0;
 
@@ -197,16 +119,8 @@ void port_game_main(void) {
     for (;;) {
         port_pad_poll();
         if (port_pad_quit_requested()) break;
-        if (port_pad_take_editor() || (edit && port_bios_vblank_count() >= edit)) {
-            edit = 0;
-            port_editor_run();
-            if (port_pad_quit_requested()) break;
-            port_pad_poll();
-        }
-        if (list_objects && port_bios_vblank_count() >= 5) {
-            port_list_objects();
-            break;
-        }
+        if (g_portHooks.loop) g_portHooks.loop();
+        if (port_pad_quit_requested()) break;
 #if defined(PORT_HAVE_SDL2)
         if (port_pad_paused()) {
             if (port_pad_take_redraw()) port_gpu_redraw();
@@ -225,19 +139,19 @@ void port_game_main(void) {
         port_bios_fire_vsync();
         port_trace_frame();         /* optional GameState dump (PORT_TRACE_* env) */
 #if defined(PORT_HAVE_SDL2)
-        between = show_between();
-        if (!between)
+        shown = g_portHooks.show && g_portHooks.show();
+        if (!shown)
 #endif
             port_gpu_present();
         port_bios_advance_frame();
         if (frame_cap && port_bios_vblank_count() >= frame_cap) break;
 #if defined(PORT_HAVE_SDL2)
-        if (!between) pace_frame();
+        if (!shown) port_pace_frame();
 #endif
     }
 
 done:
-    port_editor_rescue();
+    if (g_portHooks.quit) g_portHooks.quit();
     port_log("shutdown after %u frames.", port_bios_vblank_count());
     port_spu_shutdown();
     port_gpu_shutdown();

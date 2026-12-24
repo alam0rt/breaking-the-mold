@@ -1,0 +1,3 @@
+description = "Pictures between two steps of the game, for monitors above 50 Hz"
+builds = ["pc"]
+needs = ["evil-engine"]

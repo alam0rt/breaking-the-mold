@@ -7,11 +7,13 @@
  * the game's memory, so a run gives the same result with it on or off.
  *
  * What is matched from step to step is a Drawable (see src/cxx/drawable.hh) and,
- * for polygons, the how-manieth packet it queued. port/cxx/patches.py puts the
+ * for polygons, the how-manieth packet it queued. ../patches.py puts the
  * calls for the game's side into src/cxx.
  * ========================================================================== */
 #ifndef PORT_SMOOTH_H
 #define PORT_SMOOTH_H
+
+#include "port_hooks.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,18 +32,12 @@ void port_smooth_tag(void *packet); /* from this one, although queued later     
 void port_smooth_forget(void *drawable); /* a new one: it may have the address of an old one */
 
 /* ---- the renderer's side ------------------------------------------------- */
-typedef struct SmoothMove {
-    float x, y;                     /* the whole packet                         */
-    int   points;                   /* a polygon that changes shape: how many   */
-    float px[4], py[4];             /* ... and each point, instead of x and y   */
-} SmoothMove;
-
 void port_smooth_note(void *packet);     /* it was queued                       */
 void port_smooth_ready(void);            /* the list is complete                */
 int  port_smooth_usable(void);           /* 0 = nothing to draw in between      */
 /* Where to draw it when `back` (1 to 0) of the last step is still to come. 0 if
  * it was not queued by itself: a tile, which goes with the rest of its layer. */
-int  port_smooth_move(void *packet, float back, SmoothMove *out);
+int  port_smooth_move(void *packet, float back, PacketMove *out);
 
 #ifdef __cplusplus
 }

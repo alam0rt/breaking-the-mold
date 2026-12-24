@@ -1,6 +1,6 @@
 /*
  * "Super Clay Boy": how Klaymen moves on foot in the port's own mode. See
- * port/include/super.h. The heights of a jump that is held are the original's, so
+ * include/super.h. The heights of a jump that is held are the original's, so
  * every place can still be reached; the rest is faster and turns at once.
  *
  * Speeds are 16.16 pixels a frame, of which there are 50 a second.

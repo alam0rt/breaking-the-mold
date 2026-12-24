@@ -1,0 +1,44 @@
+/* =============================================================================
+ * port_hooks.h  --  where something else can take part in the port
+ * =============================================================================
+ * All of these are empty in the plain port, which knows nothing about who fills
+ * them. mods/evil-engine does, and passes them on to the mods.
+ * ========================================================================== */
+#ifndef PORT_HOOKS_H
+#define PORT_HOOKS_H
+
+#include "host_options.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* How far a packet is to be moved when the last picture is drawn again. */
+typedef struct PacketMove {
+    float x, y;                         /* the whole packet                         */
+    int   points;                       /* a polygon that changes shape: how many   */
+    float px[4], py[4];                 /* ... and each point, instead of x and y   */
+} PacketMove;
+
+typedef struct PortHooks {
+    const PortSetting *(*setting)(int i);   /* more settings; 0 after the last      */
+    int  (*key)(int sym);               /* an SDL key went down; 1 = it was for us  */
+    void (*loop)(void);                 /* before each step, outside of the game    */
+    void (*frame)(void);                /* at the start of each step                */
+    int  (*show)(void);                 /* shows the step and waits; 0 = the port is to */
+    void (*draw_over)(void);            /* over the finished picture                */
+    void (*quit)(void);
+    int  (*song)(int level, int stage); /* 1 = music for the first level is started */
+    /* The renderer: a packet was queued, the list is complete, and where a packet
+     * goes when `back` (1 to 0) of the last step is still to come (0 = with its layer). */
+    void (*packet)(void *packet);
+    void (*packets_ready)(void);
+    int  (*packet_move)(void *packet, float back, PacketMove *out);
+    void (*layer_made)(void *grid);     /* a tile layer, maybe where an old one was */
+} PortHooks;
+extern PortHooks g_portHooks;
+
+#ifdef __cplusplus
+}
+#endif
+#endif

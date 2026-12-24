@@ -34,6 +34,10 @@ make diff FUNC=FuncName       # asm-differ side-by-side (-mw3)
 make permuter-import FILE=src/X.c FUNC=FuncName
 make permuter FUNC=FuncName
 
+# PC port (needs PORT_CC or the Nix shell)
+make port                     # with all mods; MODS=none, or MODS=a,b
+PORT_CC=... python3 tools/check_mods.py   # port and mods stay apart, and mods that are off change nothing
+
 # Lint
 make lint            # luacheck on scripts/*.lua
 make check-lua       # luacheck + luac -p syntax check
@@ -67,6 +71,7 @@ Switching compilers (e.g. 2.5.7-psx) may improve some functions but break others
 ## Repo Layout (essentials)
 
 - `src/cxx/` — the game, in C++. Each `.cc` is one original source file, compiled whole; the `.hh` files hold the classes. `src/*.s` is handwritten assembly from the original, and `src/libs/` holds the decompiled parts of the PSY-Q libraries, in C.
+- `port/` — the PC port: only what is needed to run on a PC. `mods/` — every feature or change to the game, each in its own folder. **Read `mods/README.md` before adding a feature**: `src/` must never contain one, and `port/` must not refer to a mod.
 - `include/` — `common.h` (base types, m2c context source), `Game/`, `globals.h`, `macro.inc`, `labels.inc`, `gte_macros.inc`. **Don't modify unless instructed**; `common.h` is the source for `ctx.c`.
 - `asm/` — splat output; **never edit by hand**. `asm/nonmatchings/` holds per-function asm pulled in via `INCLUDE_ASM`.
 - `SLES_010.90.yaml` / `SLES_010.90.ld` — splat config and generated linker script.

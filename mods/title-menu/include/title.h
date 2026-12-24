@@ -1,14 +1,14 @@
 /* =============================================================================
- * title.h  --  the port's title menu: a camera going through the levels
+ * title.h  --  the title menu: a camera going through the levels
  * =============================================================================
  * Instead of the original's title page, a level is loaded without a player and
  * without enemies, and the camera moves through it. The menu is drawn over the
  * finished picture, so it does not change with the zoom, the fades or a load.
  *
- *   port/cxx/extra/title_tour.cc   the level, the camera, starting a game
- *   port/spec/title_menu.c         the menu: what is on it, input, drawing
- *   port/spec/native_art.c         the letters and the logo, cut from the disc
- *   port/cxx/patches.py            where the game asks for all this
+ *   game/title_tour.cc   the level, the camera, starting a game
+ *   pc/title_menu.c      the menu: what is on it, input, drawing
+ *   pc/title_art.c       the letters and the logo, cut from the disc
+ *   patches.py           where the game asks for all this
  *
  * `menu = 0` in the settings brings the original's title page back. Test runs
  * have that one too, unless PORT_MENU=1.
@@ -50,14 +50,24 @@ int  port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b)
 /* ---- title_tour.cc ------------------------------------------------------- */
 extern int g_titleTouring;                  /* a scene is being shown              */
 void port_title_sound(int which);           /* 0 = move, 1 = choose, 2 = no        */
-int  port_title_get(int what);              /* settings that the game itself keeps */
-void port_title_set(int what, int value);
-enum { TITLE_MUSIC, TITLE_EFFECTS, TITLE_STEREO, TITLE_LAYOUT, TITLE_SONG };
+/* The settings (title_menu.c), and what makes the game use one of them. */
+enum { TITLE_MUSIC, TITLE_EFFECTS, TITLE_STEREO, TITLE_LAYOUT, TITLE_SONG, TITLE_SETTINGS };
+extern int g_titleSettings[TITLE_SETTINGS];
+void port_title_apply(int what);
 /* TITLE_SONG: the title song, the shown level's own, or one of the game's others. */
 enum { SONG_TITLE, SONG_SCENERY, SONG_FIRST };
 int  port_title_songs(void);                /* how many choices there are          */
 /* Where the game plays that one (SONG_FIRST and on). */
 void port_title_song_from(int choice, int *level, int *stage);
+
+/* For patches.py. */
+int   port_title_start(int stage);
+int   port_title_find(int stage);
+void  port_title_stop_song(void);
+void  port_title_song(int level, int stage);
+int   port_title_leaves_out(int kind);
+void *port_title_make_player(void *state);
+int   port_title_hush(int force);
 
 /* ---- drawing ------------------------------------------------------------- */
 void port_title_draw(void);                 /* over the picture, before the swap   */

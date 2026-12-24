@@ -2,8 +2,7 @@
  * How much more than the original's 320x240 pixels is shown. See port/include/view.h.
  */
 #include "game.hh"
-#include "view.h"
-#include "title.h"
+#include "wide_view.h"
 #include "screen.hh"
 #include <stdlib.h>
 
@@ -22,10 +21,10 @@ extern "C" void port_view_update() {
                  g_pScreen->unitsLeft * 16, g_pScreen->lowest * 16, s_full[0], s_full[1]);
     int x = 0, y = 0;
     GameState *g = g_pGameState;
-    if (g && g->level.tileHeader && !g->demo && (g->player || g_titleTouring)
+    if (g && g->level.tileHeader && !g->demo && (g->player || g_viewFree)
         && !(g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS))) {
-        s32 wide = g->limitLeft || g->limitRight || g_titleTouring ? g->levelRight : 0;
-        s32 high = g->limitTop || g->limitBottom || g_titleTouring ? g->levelBottom - 10 : 0;     /* the camera stays 5 away */
+        s32 wide = g->limitLeft || g->limitRight || g_viewFree ? g->levelRight : 0;
+        s32 high = g->limitTop || g->limitBottom || g_viewFree ? g->levelBottom - 10 : 0;     /* the camera stays 5 away */
         port_gpu_view_margin(wide, high, &x, &y);
         if (wide && x > (wide - VIEW_W) / 2) x = (wide - VIEW_W) / 2;
         if (high && y > (high - VIEW_H) / 2) y = (high - VIEW_H) / 2;

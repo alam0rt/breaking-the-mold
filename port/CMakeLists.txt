@@ -60,16 +60,48 @@ else()
     message(WARNING "python3 not found; using checked-in port/decomp/_auto*.c as-is")
 endif()
 
+# --- mods (see ../mods/README.md) ---------------------------------------------
+set(MODS "all" CACHE STRING "all, none, or the names of mods with commas between")
+set(MOD_DIR ${REPO_ROOT}/mods)
+execute_process(COMMAND ${PYTHON3} ${MOD_DIR}/mods.py order pc "${MODS}"
+    OUTPUT_VARIABLE MOD_NAMES OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+string(REPLACE "\n" ";" MOD_NAMES "${MOD_NAMES}")
+file(GLOB MOD_TOMLS CONFIGURE_DEPENDS ${MOD_DIR}/*/mod.toml)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${MOD_TOMLS} ${MOD_DIR}/mods.py)
+set(MOD_SRC)            # C for the host
+set(MOD_GAME_SRC)       # C++ like the game's, translated with it
+set(MOD_PATCHES)
+foreach(mod ${MOD_NAMES})
+    file(GLOB pc CONFIGURE_DEPENDS ${MOD_DIR}/${mod}/pc/*.c)
+    file(GLOB game CONFIGURE_DEPENDS ${MOD_DIR}/${mod}/game/*.cc)
+    file(GLOB changes CONFIGURE_DEPENDS ${MOD_DIR}/${mod}/patches.py)
+    list(APPEND MOD_SRC ${pc})
+    list(APPEND MOD_GAME_SRC ${game})
+    list(APPEND MOD_PATCHES ${changes})
+endforeach()
+list(JOIN MOD_NAMES "," MOD_LIST)
+if(MOD_NAMES)
+    execute_process(COMMAND ${PYTHON3} ${MOD_DIR}/mods.py table pc "${MODS}"
+        OUTPUT_VARIABLE table COMMAND_ERROR_IS_FATAL ANY)
+    file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/evil_mods.c CONTENT "${table}" @ONLY)
+    list(APPEND MOD_SRC ${CMAKE_CURRENT_BINARY_DIR}/evil_mods.c)
+endif()
+# Changes when another set of mods is chosen, so that the game is translated again.
+file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/mods.txt CONTENT "${MOD_LIST}\n" @ONLY)
+message(STATUS "Mods: ${MOD_LIST}")
+
 # --- the TARGET_PC pivot: injected into EVERY translation unit ---------------
 # Order matters: port_config.h must be seen before common.h so its INCLUDE_ASM /
 # PSX_REG neutralisation and the 32-bit assert take effect. port/include comes
 # first on the include path so LIB*.H resolve to the PC shims, not psyq/.
 add_compile_definitions(TARGET_PC=1 _LANGUAGE_C)
 include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/editor
     ${CMAKE_CURRENT_SOURCE_DIR}/include   # port shims (LIB*.H -> psyq_pc.h) FIRST
     ${REPO_ROOT}/include                  # shared game headers (common.h, Game/)
 )
+foreach(mod ${MOD_NAMES})
+    include_directories(${MOD_DIR}/${mod}/include)
+endforeach()
 add_compile_options(-include ${CMAKE_CURRENT_SOURCE_DIR}/include/port_config.h)
 
 # --- tolerate the decomp's pre-C99-strict idioms on a modern GCC -------------
@@ -93,8 +125,7 @@ add_compile_options(
 
 # --- sources -----------------------------------------------------------------
 file(GLOB GAME_SRC       CONFIGURE_DEPENDS ${REPO_ROOT}/src/*.c)
-file(GLOB SPEC_SRC       CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spec/*.c
-                                          ${CMAKE_CURRENT_SOURCE_DIR}/editor/*.c)
+file(GLOB SPEC_SRC       CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spec/*.c)
 # decomp/ holds the generated weak stub/global TUs at the top level AND the
 # hand/m2c functional-C bodies for still-asm GAME functions under per-segment
 # subdirs (decomp/<seg>/<Func>.c). Recurse so both are compiled; a strong body
@@ -126,6 +157,7 @@ add_executable(skullmonkeys
     ${GAME_SRC}
     ${SPEC_SRC}
     ${DECOMP_SRC}
+    ${MOD_SRC}
 )
 
 target_link_libraries(skullmonkeys PRIVATE port_fallback)

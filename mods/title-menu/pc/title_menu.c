@@ -2,13 +2,14 @@
  * title_menu.c  --  the title menu: what is on it, input and drawing
  * =============================================================================
  * White lettering at the bottom left, over a level that the camera goes through.
- * See port/include/title.h.
+ * See include/title.h.
  * ========================================================================== */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "evil.h"
 #include "port_hal.h"
 #include "port_runtime.h"
 #include "host_options.h"
@@ -22,10 +23,6 @@
 #else
 #  define TITLE_USE_GL 0
 #endif
-
-int port_gpu_direct_begin(int *w, int *h);
-void port_gpu_direct_end(void);
-void port_pad_request_quit(void);
 
 /* ---- the levels ----------------------------------------------------------- */
 
@@ -76,44 +73,29 @@ enum { TOUR = sizeof(k_tour) / sizeof(k_tour[0]) };
 
 /* ---- settings ------------------------------------------------------------- */
 
-enum Kind { HEADING, SWITCH, NUMBER, GAME_SWITCH, GAME_NUMBER, BACK };
-enum { FULLSCREEN_ROW = 1 };
-typedef struct Setting {
-    unsigned char kind;
-    const char *label, *help;
-    int *value;                             /* a setting of the port, or ...       */
-    int game;                               /* ... of the game: TITLE_MUSIC etc.   */
-    int max, step;
-    const char *key;                        /* changes it at any time              */
-} Setting;
+/* The rows of the page: every setting that has a label, in groups, and back. */
+typedef struct SettingRow { const char *heading; const PortSetting *setting; } SettingRow;
+enum { MOST_SETTINGS = 64, FIRST_SETTING = 1 };
+static SettingRow s_settings[MOST_SETTINGS];
+static int s_settingRows;
 
-static const Setting k_settings[] = {
-    { HEADING, "PICTURE", 0, 0, 0, 0, 0 },
-    { SWITCH, "FULL SCREEN", "FILLS THE SCREEN", &g_host_options.fullscreen, 0, 1, 1, "F11" },
-    { SWITCH, "WIDE VIEW", "MORE OF THE LEVEL AT THE SIDES INSTEAD OF BLACK BARS", &g_host_options.wide, 0, 1, 1, "F10" },
-    { NUMBER, "VIEW DISTANCE", "HOW FAR BACK THE CAMERA IS. FARTHER SHOWS MORE OF THE LEVEL", &g_host_options.zoom, 0, 4, 1, "F6" },
-    { SWITCH, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", &g_host_options.smooth, 0, 1, 1, "F7" },
-    { SWITCH, "EVEN PIXELS", "ONLY WHOLE MULTIPLES OF THE ORIGINAL PICTURE. BARS MAY BE WIDER", &g_host_options.integer_scale, 0, 1, 1 },
-    { SWITCH, "WAIT FOR MONITOR", "PREVENTS TEARING", &g_host_options.vsync, 0, 1, 1 },
-    { SWITCH, "PLAIN LETTERS", "THIS MENU IN THE LETTERS OF THE GAMES OWN DEBUG MENU", &g_host_options.menu_font, 0, 1, 1 },
-    { HEADING, "", 0, 0, 0, 0, 0 },
-    { HEADING, "GAME", 0, 0, 0, 0, 0 },
-    { SWITCH, "SUPER CLAY BOY", "RUN FASTER, STEER IN THE AIR, JUMP OFF WALLS, LOSE NO LIVES", &g_host_options.super, 0, 1, 1, "F9" },
-    { SWITCH, "FILMS", "SHOWS THE FILMS. ANY BUTTON SKIPS ONE", &g_host_options.films, 0, 1, 1 },
-    { SWITCH, "PAUSE WHEN AWAY", "STOPS WHILE ANOTHER WINDOW IS IN USE", &g_host_options.pause_unfocused, 0, 1, 1 },
-    { HEADING, "", 0, 0, 0, 0, 0 },
-    { HEADING, "SOUND", 0, 0, 0, 0, 0 },
-    { NUMBER, "VOLUME", "EVERYTHING TOGETHER", &g_host_options.volume, 0, 100, 5 },
-    { GAME_NUMBER, "MUSIC", "", 0, TITLE_MUSIC, 4, 1 },
-    { GAME_NUMBER, "MENU MUSIC", "", 0, TITLE_SONG, 0, 1 },
-    { GAME_NUMBER, "EFFECTS", "", 0, TITLE_EFFECTS, 4, 1 },
-    { GAME_SWITCH, "STEREO", "", 0, TITLE_STEREO, 1, 1 },
-    { HEADING, "", 0, 0, 0, 0, 0 },
-    { HEADING, "CONTROLS", 0, 0, 0, 0, 0 },
-    { GAME_NUMBER, "LAYOUT", "", 0, TITLE_LAYOUT, 4, 1 },
-    { BACK, "BACK", "", 0, 0, 0, 0 },
-};
-enum { SETTINGS = sizeof(k_settings) / sizeof(k_settings[0]) };
+static void make_settings(void) {
+    static const char *const k_groups[SETTING_GROUPS] = { 0, "PICTURE", "GAME", "SOUND", "CONTROLS" };
+    int group, i, any;
+    const PortSetting *s;
+    s_settingRows = 0;
+    for (group = SETTING_PICTURE; group < SETTING_GROUPS; group++) {
+        any = 0;
+        for (i = 0; (s = host_setting(i)); i++) {
+            if (s->group != group || !s->label || s_settingRows > MOST_SETTINGS - 4) continue;
+            if (!any && s_settingRows) s_settings[s_settingRows++] = (SettingRow){ "", 0 };
+            if (!any) s_settings[s_settingRows++] = (SettingRow){ k_groups[group], 0 };
+            any = 1;
+            s_settings[s_settingRows++] = (SettingRow){ 0, s };
+        }
+    }
+    s_settings[s_settingRows++] = (SettingRow){ 0, 0 };     /* back */
+}
 
 /* The original's five layouts, as in menu.cc: what runs, jumps and shoots. */
 enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, LEFT = 0x8000, START = 0x800,
@@ -123,52 +105,66 @@ static const unsigned char k_layouts[5][3] = {
     { CIRCLE, TRIANGLE, SQUARE }, { CIRCLE, CROSS, SQUARE },
 };
 
-static int setting_value(const Setting *s) { return s->value ? *s->value : port_title_get(s->game); }
+static int s_menu = 1, s_font = 1;          /* 0 = the original's page; 0 = the pen */
+int g_titleSettings[TITLE_SETTINGS] = { 4, 4, 1, 0, 0 };
 
-/* How far back: 0 = as the original, up to port_gpu_zoom_steps(). The setting itself is
- * in pixels of the window, so there the farther, the lower the number. */
-static int zoom_place(int zoom) {
-    int place = zoom ? port_gpu_zoom_steps() + 1 - zoom : 0;
-    return place > 0 ? place : 0;
+static void set_music(void) { port_title_apply(TITLE_MUSIC); }
+static void set_effects(void) { port_title_apply(TITLE_EFFECTS); }
+static void set_stereo(void) { port_title_apply(TITLE_STEREO); }
+static void set_layout(void) { port_title_apply(TITLE_LAYOUT); }
+static void set_song(void) { port_title_apply(TITLE_SONG); }
+
+static int go_round(int *value, int by, int n) { *value = (*value + by + n) % n; return 1; }
+static int move_layout(int by) { return go_round(&g_titleSettings[TITLE_LAYOUT], by, 5); }
+static int move_song(int by) { return go_round(&g_titleSettings[TITLE_SONG], by, port_title_songs()); }
+
+static void layout_text(char *out, unsigned size) { snprintf(out, size, "%d", g_titleSettings[TITLE_LAYOUT] + 1); }
+static void describe_layout(char *out, unsigned size) {
+    const unsigned char *l = k_layouts[g_titleSettings[TITLE_LAYOUT] % 5];
+    char run[32], jump[32], shoot[32];
+    port_pad_button_name(l[0], run, sizeof(run));
+    port_pad_button_name(l[1], jump, sizeof(jump));
+    port_pad_button_name(l[2], shoot, sizeof(shoot));
+    snprintf(out, size, "%s JUMPS, %s SHOOTS, %s RUNS", jump, shoot, run);
+}
+static void song_text(char *out, unsigned size) {
+    int v = g_titleSettings[TITLE_SONG];
+    if (v < SONG_FIRST) snprintf(out, size, v == SONG_SCENERY ? "SCENERY" : "TITLE");
+    else snprintf(out, size, "SONG %d", v - SONG_FIRST + 1);
+}
+static void describe_song(char *out, unsigned size) {
+    int v = g_titleSettings[TITLE_SONG], level, stage;
+    const TitleLevel *l;
+    port_title_song_from(v, &level, &stage);
+    l = &g_titleLevels[level_index(level)];
+    if (v == SONG_SCENERY) snprintf(out, size, "WHATEVER BELONGS TO THE LEVEL IN THE VIEW");
+    else if (!level) snprintf(out, size, "THE TITLE SONG");
+    else if (stage > l->parts) snprintf(out, size, "FROM THE INTRODUCTION");
+    else if (l->bonus && stage == l->parts) snprintf(out, size, "FROM THE BONUS ROOMS");
+    else if (l->parts > 1) snprintf(out, size, "FROM %s, PART %d", l->name, stage);
+    else snprintf(out, size, "FROM %s", l->name);
 }
 
-static void change_setting(const Setting *s, int by) {
-    int old = setting_value(s), now = old;
-    if (s->kind == SWITCH || s->kind == GAME_SWITCH) now = !old;
-    else if (s->value == &g_host_options.zoom) {
-        int place = zoom_place(old) + by, steps = port_gpu_zoom_steps();
-        if (place < 0 || place > steps) return;
-        now = place ? steps + 1 - place : 0;
-    } else if ((s->game == TITLE_LAYOUT || s->game == TITLE_SONG) && !s->value) {
-        int n = s->game == TITLE_SONG ? port_title_songs() : s->max + 1;
-        now = (old + by + n) % n;
-    } else {
-        now = old + by * s->step;
-        if (now < 0) now = 0;
-        if (now > s->max) now = s->max;
-    }
-    if (now == old) return;
-    if (s->value == &g_host_options.fullscreen) port_window_toggle_fullscreen();
-    else if (s->value) {
-        *s->value = now;
-        if (s->value == &g_host_options.vsync) port_gpu_set_vsync(now);
-        if (s->value == &g_host_options.volume) port_spu_set_volume(now);
-        host_options_changed();
-    } else port_title_set(s->game, now);
-    port_title_sound(0);
-}
-
-static void setting_text(const Setting *s, char *out, size_t size) {
-    int v = setting_value(s);
-    out[0] = 0;
-    if (s->kind == HEADING || s->kind == BACK) return;
-    if (s->kind == SWITCH || s->kind == GAME_SWITCH) snprintf(out, size, "%s", v ? "ON" : "OFF");
-    else if (s->value == &g_host_options.zoom) snprintf(out, size, zoom_place(v) ? "%d" : "NORMAL", zoom_place(v));
-    else if (!s->value && s->game == TITLE_SONG && v < SONG_FIRST) snprintf(out, size, v == SONG_SCENERY ? "SCENERY" : "TITLE");
-    else if (!s->value && s->game == TITLE_SONG) snprintf(out, size, "SONG %d", v - SONG_FIRST + 1);
-    else if (!s->value && s->game == TITLE_LAYOUT) snprintf(out, size, "%d", v + 1);
-    else snprintf(out, size, "%d", v);
-}
+static const PortSetting k_own[] = {
+    { "menu", &s_menu, 0, 1, "title menu: 1 = over a tour of the levels, 0 = the original's" },
+    { "menu_font", &s_font, 0, 1, "lettering of the title menu: 0 = the pen of the game's pages, 1 = the plain one of its debug menu",
+      SETTING_PICTURE, "PLAIN LETTERS", "THIS MENU IN THE LETTERS OF THE GAMES OWN DEBUG MENU" },
+    { "music", &g_titleSettings[TITLE_MUSIC], 0, 4, "how loud the music is",
+      SETTING_SOUND, "MUSIC", "", .changed = set_music },
+    { "menu_song", &g_titleSettings[TITLE_SONG], 0, 99, "music of the title menu: 0 = the title song, 1 = the shown level's own, from 2 the game's other songs",
+      SETTING_SOUND, "MENU MUSIC", "", .move = move_song, .changed = set_song, .text = song_text, .describe = describe_song },
+    { "effects", &g_titleSettings[TITLE_EFFECTS], 0, 4, "how loud everything else is",
+      SETTING_SOUND, "EFFECTS", "", .changed = set_effects },
+    { "stereo", &g_titleSettings[TITLE_STEREO], 0, 1, "0 = mono",
+      SETTING_SOUND, "STEREO", "", .changed = set_stereo },
+    { "layout", &g_titleSettings[TITLE_LAYOUT], 0, 4, "which button does what: the original's five layouts",
+      SETTING_CONTROLS, "LAYOUT", "", .move = move_layout, .changed = set_layout, .text = layout_text, .describe = describe_layout },
+};
+static int first_song(int level, int stage) { port_title_song(level, stage); return 1; }
+const EvilMod evil_title_menu = {
+    .name = "title-menu", .settings = k_own, .settingCount = sizeof(k_own) / sizeof(k_own[0]),
+    .draw_over = port_title_draw, .song = first_song,
+};
 
 /* ---- the pages ------------------------------------------------------------ */
 
@@ -201,12 +197,12 @@ static int rows(int page) {
     case MAIN: return MAIN_ROWS;
     case LOAD: return saves(slots) + 1;
     case LEVELS: return g_titleLevelCount + 2;      /* the password, and back */
-    default: return SETTINGS;
+    default: return s_settingRows;
     }
 }
 static int can_choose(int page, int row) {
     if (page == MAIN && (row == CONTINUE || row == LOAD_GAME)) return port_saves_newest() >= 0;
-    return page != SETTINGS_PAGE || k_settings[row].kind != HEADING;
+    return page != SETTINGS_PAGE || !s_settings[row].heading;
 }
 static int browsing_level(void) { return s_page == LEVELS && s_row[LEVELS] < g_titleLevelCount; }
 
@@ -235,8 +231,10 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
         } else snprintf(left, size, row == g_titleLevelCount ? "ENTER PASSWORD" : "BACK");
         break;
     default:
-        snprintf(left, size, "%s", k_settings[row].label);
-        setting_text(&k_settings[row], right, size);
+        if (s_settings[row].setting) {
+            snprintf(left, size, "%s", s_settings[row].setting->label);
+            host_setting_text(s_settings[row].setting, right, (unsigned)size);
+        } else snprintf(left, size, "%s", s_settings[row].heading ? s_settings[row].heading : "BACK");
         break;
     }
 }
@@ -258,27 +256,11 @@ static void help_text(char *out, size_t size) {
     } else if (browsing_level() && g_titleLevels[row].parts > 1) {
         snprintf(out, size, "LEFT AND RIGHT CHOOSE THE PART");
     } else if (s_page == SETTINGS_PAGE) {
-        const Setting *s = &k_settings[row];
-        if (s->kind == GAME_NUMBER && s->game == TITLE_LAYOUT) {
-            const unsigned char *l = k_layouts[port_title_get(TITLE_LAYOUT) % 5];
-            char run[32], jump[32], shoot[32];
-            port_pad_button_name(l[0], run, sizeof(run));
-            port_pad_button_name(l[1], jump, sizeof(jump));
-            port_pad_button_name(l[2], shoot, sizeof(shoot));
-            snprintf(out, size, "%s JUMPS, %s SHOOTS, %s RUNS", jump, shoot, run);
-        } else if (s->kind == GAME_NUMBER && s->game == TITLE_SONG) {
-            int v = port_title_get(TITLE_SONG), level, stage;
-            const TitleLevel *l;
-            port_title_song_from(v, &level, &stage);
-            l = &g_titleLevels[level_index(level)];
-            if (v == SONG_SCENERY) snprintf(out, size, "WHATEVER BELONGS TO THE LEVEL IN THE VIEW");
-            else if (!level) snprintf(out, size, "THE TITLE SONG");
-            else if (stage > l->parts) snprintf(out, size, "FROM THE INTRODUCTION");
-            else if (l->bonus && stage == l->parts) snprintf(out, size, "FROM THE BONUS ROOMS");
-            else if (l->parts > 1) snprintf(out, size, "FROM %s, PART %d", l->name, stage);
-            else snprintf(out, size, "FROM %s", l->name);
-        } else if (s->key && !port_pad_has_controller()) snprintf(out, size, "%s. KEY %s", s->help, s->key);
-        else snprintf(out, size, "%s", s->help);
+        const PortSetting *s = s_settings[row].setting;
+        if (!s) return;
+        if (s->describe) s->describe(out, (unsigned)size);
+        else if (s->key && !port_pad_has_controller()) snprintf(out, size, "%s. KEY %s", s->hint, s->key);
+        else snprintf(out, size, "%s", s->hint);
     }
 }
 
@@ -290,7 +272,7 @@ int port_title_wanted(void) {
         const char *env = getenv("PORT_MENU");
         forced = env ? atoi(env) != 0 : host_options_scripted() ? 0 : -1;
     }
-    return forced >= 0 ? forced : g_host_options.menu;
+    return forced >= 0 ? forced : s_menu;
 }
 
 const TitleScene *port_title_scene(void) {
@@ -338,8 +320,9 @@ static void go(int page) {
     s_page = page;
     s_erase = -1;
     if (page == LEVELS) s_part = 1;
+    if (page == SETTINGS_PAGE) make_settings();
     if (page != MAIN) {
-        s_row[page] = page == SETTINGS_PAGE ? FULLSCREEN_ROW : 0;
+        s_row[page] = page == SETTINGS_PAGE ? FIRST_SETTING : 0;
         s_top[page] = 0;
     }
     s_settle = 0;
@@ -354,7 +337,7 @@ static void move_row(int by) {
     port_title_sound(0);
 }
 static void sideways(int by) {
-    if (s_page == SETTINGS_PAGE) change_setting(&k_settings[s_row[s_page]], by);
+    if (s_page == SETTINGS_PAGE && s_settings[s_row[s_page]].setting && host_setting_move(s_settings[s_row[s_page]].setting, by)) port_title_sound(0);
     if (browsing_level()) {
         int parts = g_titleLevels[s_row[LEVELS]].parts;
         if (parts < 2) return;
@@ -387,8 +370,8 @@ static void choose(void) {
         else go(MAIN);
         break;
     default:
-        if (k_settings[row].kind == BACK) go(MAIN);
-        else if (k_settings[row].kind == SWITCH || k_settings[row].kind == GAME_SWITCH) change_setting(&k_settings[row], 1);
+        if (!s_settings[row].setting) go(MAIN);
+        else if (s_settings[row].setting->max == 1 && host_setting_move(s_settings[row].setting, 1)) port_title_sound(0);
         break;
     }
 }
@@ -606,7 +589,7 @@ static void draw_menu(int w, int h) {
     int X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
     char left[64], right[64], help[160];
 
-    L = &k_looks[g_host_options.menu_font != 0];
+    L = &k_looks[s_font != 0];
     U = (h + L->height - 1) / L->height;
     X = L->x + L->cursor;
     vw = w / U;
@@ -645,7 +628,7 @@ static void draw_menu(int w, int h) {
         if (s_page == MAIN && !can_choose(MAIN, i)) continue;
         show--;
         row_text(s_page, i, left, right, sizeof(left));
-        if (s_page == SETTINGS_PAGE && k_settings[i].kind == HEADING) light = plain() ? 0.4f : 0.28f;
+        if (s_page == SETTINGS_PAGE && s_settings[i].heading) light = plain() ? 0.4f : 0.28f;
         /* A long name in a narrow window loses its last words. */
         while (right[0] && text_width(left) + text_width(right) + 2 * L->space > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
         if (L->cursor && i == row) text(L->x, line, ">", light);

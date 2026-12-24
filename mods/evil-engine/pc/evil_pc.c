@@ -1,0 +1,51 @@
+/* evil_pc.c  --  fills the port's hooks, and passes them on to the mods. */
+#include <stdlib.h>
+
+#include "evil.h"
+#include "intro.h"
+#include "port_runtime.h"
+
+#define EACH(m, what) \
+    const EvilMod *const *m; \
+    for (m = g_evilMods; *m; m++) if ((*m)->what)
+
+static int s_skip = 1;
+
+/* Not when a test drives the port, or asks for a level. */
+int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !getenv("PORT_LEVEL"); }
+
+static const PortSetting k_own[] = {
+    { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
+      SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
+};
+enum { OWN = sizeof(k_own) / sizeof(k_own[0]) };
+
+static const PortSetting *setting(int i) {
+    if (i < OWN) return &k_own[i];
+    i -= OWN;
+    { EACH(m, settings) {
+        if (i < (*m)->settingCount) return &(*m)->settings[i];
+        i -= (*m)->settingCount;
+    } }
+    return 0;
+}
+static int key(int sym) { EACH(m, key) if ((*m)->key(sym)) return 1; return 0; }
+static void loop(void) { EACH(m, loop) (*m)->loop(); }
+static void frame(void) { EACH(m, frame) (*m)->frame(); }
+static int show(void) { EACH(m, show) if ((*m)->show()) return 1; return 0; }
+static void draw_over(void) { EACH(m, draw_over) (*m)->draw_over(); }
+static void quit(void) { EACH(m, quit) (*m)->quit(); }
+static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stage)) return 1; return 0; }
+
+/* Before main, so that the port has nothing to call. */
+__attribute__((constructor)) static void plug_in(void) {
+    g_portHooks.setting = setting;
+    g_portHooks.key = key;
+    g_portHooks.loop = loop;
+    g_portHooks.frame = frame;
+    g_portHooks.show = show;
+    g_portHooks.draw_over = draw_over;
+    g_portHooks.quit = quit;
+    g_portHooks.song = song;
+    { EACH(m, init) (*m)->init(); }
+}

@@ -1,0 +1,3 @@
+description = "Change a level while playing (F8), and play changed ones"
+builds = ["pc"]
+needs = ["evil-engine"]

@@ -37,6 +37,9 @@ int  port_saves_put(int slot, SavedGame *game); /* slot -1 = a free one, or else
                                                    the oldest; -1 = failed     */
 int  port_saves_erase(int slot);                /* 0 = failed                  */
 
+/* ---- cxx/extra/load_game.cc ----------------------------------------------- */
+void port_saves_start(int slot);                /* goes on with it; -1 = a new game */
+
 /* ---- spec/native_art.c ---------------------------------------------------- */
 /* The menu level has six stages. The page is a seventh: the sound page, with
  * other lettering. */

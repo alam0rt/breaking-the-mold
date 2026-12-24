@@ -37,8 +37,7 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "view.h"
-#include "title.h"
-#include "smooth.h"
+#include "port_hooks.h"
 #include <time.h>
 #include <math.h>
 
@@ -95,7 +94,7 @@ static short    s_draw_off_x;  /* current DR_OFFSET draw origin (X) */
 static short    s_draw_off_y;  /* current DR_OFFSET draw origin (Y) */
 static int      s_area_w = DISP_W;  /* current DR_AREA clip size; wider than */
 static int      s_area_h = DISP_H;  /* the display => drawing into raw VRAM  */
-/* A picture between two steps of the game (smooth.h): how much of the last step
+/* A picture between two steps of the game (port_gpu_draw_between): how much of the last step
  * is still to come, and where that puts the packet being drawn. */
 static int   s_between;
 static float s_back;
@@ -388,7 +387,7 @@ void AddPrim(u_char *ot, u_char *prim) {
     }
     *(u_int *)prim = *(u_int *)ot;              /* prim->next = *ot */
     *(u_int *)ot = (u_int)(uintptr_t)prim;      /* *ot = prim       */
-    port_smooth_note(prim);
+    if (g_portHooks.packet) g_portHooks.packet(prim);
 }
 
 #if GPU_USE_GL
@@ -859,9 +858,9 @@ static int repeat_next(void) {
  * place of its own and goes with the draw offset before it. */
 static void place_between(u_char *p) {
     float scale = (float)s_draw_h / SHOWN_H;
-    SmoothMove m;
+    PacketMove m;
     int i;
-    if (!port_smooth_move(p, s_back, &m)) return;
+    if (!g_portHooks.packet_move || !g_portHooks.packet_move(p, s_back, &m)) return;
     /* To whole pixels of the output: in between, a tile shows its neighbour's edge. */
     s_move_x = floorf(m.x * scale + 0.5f) / scale;
     s_move_y = floorf(m.y * scale + 0.5f) / scale;
@@ -1198,7 +1197,7 @@ void DrawOTag(u_int *ot) {
     s_move_x = s_move_y = 0;
     memset(s_point_x, 0, sizeof(s_point_x));
     memset(s_point_y, 0, sizeof(s_point_y));
-    if (!s_between) port_smooth_ready();
+    if (!s_between && g_portHooks.packets_ready) g_portHooks.packets_ready();
     p = *ot;
     while (p != OT_TERM && guard++ < 2000000) {
         p = render_prim((u_char *)(uintptr_t)p);
@@ -1725,67 +1724,21 @@ void port_gpu_note_source(void *packet, int x, int y) {
 #endif
 }
 
-int port_gpu_zoom_steps(void) {
-    int w = 0, h = 0;
+/* The window's size in its own pixels; 0 = there is none. */
+int port_gpu_window_size(int *w, int *h) {
+    *w = *h = 0;
 #if GPU_USE_GL
-    if (s_window) SDL_GL_GetDrawableSize(s_window, &w, &h);
+    if (s_window) SDL_GL_GetDrawableSize(s_window, w, h);
 #endif
-    (void)w;
-    return h > DISP_H ? (h + DISP_H - 1) / DISP_H - 1 : 0;
+    return *w > 0 && *h > 0;
 }
 
-/* F6: 4, 3, 2, 1 pixels of the window to one of the game, then the original's
- * height again (0). It begins with the first that shows more than that. */
-void port_gpu_next_zoom(void) {
+/* 1 = a pixel of the game has to be a whole number of the window's. */
+int port_gpu_whole_pixels(void) {
 #if GPU_USE_GL
-    int n = g_host_options.zoom, steps = port_gpu_zoom_steps();
-    if (n == 0 || n > steps) n = steps + 1;
-    n--;
-    g_host_options.zoom = n;
-    host_options_changed();
-    if (n) port_log("zoom: %d pixels to one of the game's", n);
-    else port_log("zoom: off");
-#endif
-}
-
-/* How many more pixels fit on each side of the 320, and above and below the 240.
- * Without zoom the 240 are as high as the window. */
-void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
-    int margin = port_view_forced() ? (port_view_forced() - DISP_W) / 2 : 0;
-#if GPU_USE_GL
-    int w = 0, h = 0;
-    if (s_window && g_host_options.wide) {
-        SDL_GL_GetDrawableSize(s_window, &w, &h);
-        if (w <= 0 || h < DISP_H) return;
-        if (g_host_options.integer_scale || !s_have_fbo) {
-            int n = w / DISP_W < h / DISP_H ? w / DISP_W : h / DISP_H;
-            margin = n > 0 ? (w / n - DISP_W) / 2 : 0;
-        } else {
-            margin = (w * DISP_H / h - DISP_W) / 2;
-        }
-    }
-#endif
-    if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
-    *marginX = margin > 0 ? margin : 0;
-#if GPU_USE_GL
-    if (s_window && (g_host_options.zoom || g_titleTouring)) {
-        float scale = (float)g_host_options.zoom;
-        int up;
-        SDL_GL_GetDrawableSize(s_window, &w, &h);
-        if (!scale) scale = (float)(h / 320 > 0 ? h / 320 : 1);     /* the title menu shows a little more */
-        if (levelW && scale < (float)w / levelW) scale = (float)w / levelW;
-        if (levelH && scale < (float)h / levelH) scale = (float)h / levelH;
-        up = (int)((h / scale - DISP_H) / 2);
-        if (up < 4) return;                 /* a strip above the sky is not worth it */
-        if (up > VIEW_ZOOM_Y) up = VIEW_ZOOM_Y;
-        margin = (int)((w / scale - DISP_W) / 2);
-        if (!g_host_options.wide && margin > (up * DISP_W) / DISP_H) margin = up * DISP_W / DISP_H;
-        if (margin > VIEW_ZOOM_X) margin = VIEW_ZOOM_X;
-        *marginX = margin > 0 ? margin : 0;
-        *marginY = up;
-    }
+    return g_host_options.integer_scale || !s_have_fbo;
 #else
-    (void)levelW; (void)levelH; (void)marginY;
+    return 1;
 #endif
 }
 
@@ -1854,7 +1807,7 @@ void port_gpu_show_picture(const unsigned char *rgba, int w, int h) {
 #endif
 }
 
-/* For the level editor: draw in the window's own pixels, from the top left. */
+/* For what is drawn over the picture: draw in the window's own pixels, from the top left. */
 int port_gpu_direct_begin(int *w, int *h) {
 #if GPU_USE_GL
     if (!s_window) return 0;
@@ -1927,7 +1880,7 @@ static void save_screenshot(void) {
 void port_gpu_present(void) {
 #if GPU_USE_GL
     show_offscreen();
-    port_title_draw();
+    if (g_portHooks.draw_over) g_portHooks.draw_over();
     /* Optional VRAM dump: PORT_VRAM_DUMP=path.ppm writes the full 1024x512 VRAM
      * (BGR555 -> RGB, mask bit ignored) once, so textures/CLUTs can be inspected. */
     {

@@ -1,6 +1,6 @@
 /*
  * The levels behind the port's title menu, and what the menu starts.
- * See port/include/title.h; patches.py says where the game calls this.
+ * See include/title.h; patches.py says where the game calls this.
  */
 #include "game.hh"
 #include "screen.hh"
@@ -8,7 +8,9 @@
 #include "cues.hh"
 #include "title.h"
 #include "view.h"
-#include "host_options.h"
+#include "port_hal.h"
+#include "port_hooks.h"
+#include "port_saves.h"
 
 extern u8 layout;
 extern "C" {
@@ -16,8 +18,6 @@ extern u8 stereo, effectVolume, musicVolume;
 void StopCDStreaming();
 void StartCDAudioForLevel(u8 level, s32 stage);
 void SetAudioVolume(u8 level); void SetReverbLevel(u8 level); void SetStereoMode(u8 mode);
-void port_saves_start(int slot);
-void port_pad_request_quit(void);
 int g_titleTouring;
 }
 
@@ -75,7 +75,7 @@ extern "C" void port_title_song_from(int choice, int *level, int *stage) {
 
 /* level, stage: what is shown. */
 static void PlaySong(int level, int stage) {
-    int choice = g_host_options.menu_song;
+    int choice = g_titleSettings[TITLE_SONG];
     if (!port_title_own_song() && choice != SONG_SCENERY) port_title_song_from(choice, &level, &stage);
     if (level == songLevel && stage == songStage) return;
     StopCDStreaming();
@@ -91,13 +91,13 @@ static void ApplySettings() {
     static u8 done;
     if (done) return;
     done = 1;
-    for (s32 i = 0; i < 4; i++) port_title_set(i, port_title_get(i));
+    for (s32 i = 0; i < TITLE_SONG; i++) port_title_apply(i);
 }
 
 /* At the start of StartLevel. The title page of the original leads here. */
 extern "C" int port_title_start(int stage) {
     GameState *g = g_pGameState;
-    if (!movingOn) g_titleTouring = 0;
+    if (!movingOn) g_titleTouring = g_viewFree = 0;
     ApplyLayout();
     if (stage == 1 && port_title_wanted() && g->level.Level() == 0 && (g->level.Flags() & LEVEL_MENU)) {
         g->level.SeekLevel(0, 0, 0);
@@ -110,7 +110,7 @@ extern "C" int port_title_start(int stage) {
 extern "C" int port_title_find(int stage) {
     GameState *g = g_pGameState;
     ApplySettings();
-    g_titleTouring = 0;
+    g_titleTouring = g_viewFree = 0;
     u8 part = partWanted, page = pageWanted;
     partWanted = pageWanted = 0;
     if (g->level.Level()) return part ? part : stage;
@@ -119,7 +119,7 @@ extern "C" int port_title_find(int stage) {
     const TitleScene *s = port_title_scene();
     g->level.SeekLevel(s->level, 0, 0);
     g->level.Advance();
-    g_titleTouring = 1;
+    g_titleTouring = g_viewFree = 1;
     return s->stage;
 }
 
@@ -195,7 +195,7 @@ extern "C" void *port_title_make_player(void *state) {
     e->SetTick((TickFn)&TourCamera::Tick);
     g->camFrozen = 1;
     g->canPause = 0;
-    port_view_update();
+    if (g_portHooks.frame) g_portHooks.frame();     /* the view, for the camera's limits */
     PlaceView();
     port_title_shown();
     return e;
@@ -257,17 +257,8 @@ extern "C" void port_title_sound(int which) {
 }
 extern "C" int port_title_hush(int force) { return g_titleTouring && !force; }
 
-static int *Kept(int what) {
-    static int *const kept[] = { &g_host_options.music, &g_host_options.effects, &g_host_options.stereo, &g_host_options.layout,
-                                  &g_host_options.menu_song };
-    return kept[what];
-}
-extern "C" int port_title_get(int what) { return *Kept(what); }
-extern "C" void port_title_set(int what, int value) {
-    if (*Kept(what) != value) {
-        *Kept(what) = value;
-        host_options_changed();
-    }
+extern "C" void port_title_apply(int what) {
+    int value = g_titleSettings[what];
     switch (what) {
     case TITLE_MUSIC: if (musicVolume != value) SetAudioVolume(value); break;
     case TITLE_EFFECTS: if (effectVolume != value) SetReverbLevel(value); break;

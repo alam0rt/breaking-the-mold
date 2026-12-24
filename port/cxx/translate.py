@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Rewrite src/cxx/*.{cc,hh} so a modern 32-bit compiler keeps the PSX ABI.
 
-Usage: translate.py SRCDIR OUTDIR [FILE.cc ...]
+Usage: translate.py [--mods=NAME,...] SRCDIR OUTDIR [FILE.cc ...]
 
 With files, only those are translated, together with the headers of SRCDIR that
-they include. That is for the port's own C++ (port/cxx/extra).
+they include. That is for the port's own C++ (port/cxx/extra) and that of the mods.
+--mods: the changes of these are made too, in that order (mods/mods.py).
 
 The sources are written for gcc 2.7.2 and matched against the ROM, and stay
 untouched. The C half of the port shares objects, vtables and function names
@@ -34,7 +35,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../mods'))
 import cxx_symbols
+import mods
 import patches
 
 MEMBER_TYPEDEF = re.compile(r'typedef\s+([\w ]+?[\s*]+)\((\w+)::\*(\w+)\)\s*\(([^)]*)\)\s*;')
@@ -453,6 +456,10 @@ def include_order(src, headers):
 
 
 def main():
+    changes = [('port/cxx/patches.py', patches.PATCHES, patches.HEADERS)]
+    if sys.argv[1].startswith('--mods='):
+        for mod in filter(None, sys.argv.pop(1)[7:].split(',')):
+            changes.append((f'mods/{mod}/patches.py', *mods.patches(mod)))
     src, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
     paths = {n: os.path.join(src, n) for n in os.listdir(src)}
@@ -474,7 +481,12 @@ def main():
         path = os.path.abspath(paths[name])
         text = open(path).read()
         try:
-            text = patches.apply(name, text)
+            needed = []
+            for where, listed, wanted in changes:
+                changed = patches.apply(name, text, listed, where)
+                if changed != text:
+                    needed += [h for h in wanted if h not in needed]
+                text = changed
         except ValueError as e:
             sys.exit(str(e))
         if name.endswith('.hh'):
@@ -502,7 +514,7 @@ def main():
                 sys.exit(f'{name}: {e}')
             tables = [f'extern "C" char PsxVt_{c}[] asm("{vtables.get(c, "PsxVt_unmapped")}");'
                       for c, k in classes.items() if k.polymorphic]
-            body = '\n'.join(['#include "psx_abi.hh"', *aliases, f'namespace {space} {{', *tables,
+            body = '\n'.join(['#include "psx_abi.hh"', *(f'#include "{h}"' for h in needed), *aliases, f'namespace {space} {{', *tables,
                               f'#line 1 "{path}"', main_text, *bridge, '}', ''])
         dest = os.path.join(out, name)
         if not os.path.exists(dest) or open(dest).read() != body:

@@ -22,6 +22,7 @@
 
 #include "font.h"
 #include "host_options.h"
+#include "port_hal.h"
 #include "port_runtime.h"
 #include "stage.h"
 

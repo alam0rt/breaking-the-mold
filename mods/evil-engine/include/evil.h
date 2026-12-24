@@ -1,0 +1,38 @@
+/* =============================================================================
+ * evil.h  --  what a mod can do
+ * =============================================================================
+ * Every mod defines one EvilMod, named after it: evil_super_clay_boy for
+ * mods/super-clay-boy. Anything it does not need stays 0. They are called in the
+ * order of mods/mods.py: after the mods that they need.
+ *
+ * Changes to the game's own code are in a mod's patches.py. See mods/README.md.
+ * ========================================================================== */
+#ifndef EVIL_H
+#define EVIL_H
+
+#include "port_hooks.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct EvilMod {
+    const char *name;
+    const PortSetting *settings;        /* for the settings file and the menu       */
+    int   settingCount;
+    void (*init)(void);                 /* once, before the settings are read       */
+    int  (*key)(int sym);               /* an SDL key went down; 1 = it was for us  */
+    void (*loop)(void);                 /* before each step, outside of the game    */
+    void (*frame)(void);                /* at the start of each step                */
+    int  (*show)(void);                 /* shows the step and waits; 0 = not done   */
+    void (*draw_over)(void);            /* over the finished picture                */
+    void (*quit)(void);
+    int  (*song)(int level, int stage); /* 1 = music for the first level is started */
+} EvilMod;
+
+extern const EvilMod *const g_evilMods[];   /* 0 after the last                     */
+
+#ifdef __cplusplus
+}
+#endif
+#endif

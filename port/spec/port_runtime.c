@@ -11,6 +11,9 @@
 #include <stdarg.h>
 
 #include "port_runtime.h"
+#include "port_hooks.h"
+
+PortHooks g_portHooks;       /* see port_hooks.h */
 
 /* Set to 1 to keep running (return a zeroed value) instead of aborting on the
  * first unimplemented call. Useful for surveying how far boot gets. */

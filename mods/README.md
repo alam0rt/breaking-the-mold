@@ -1,0 +1,65 @@
+# Mods
+
+Everything that changes the game or adds to it. The repository has three layers, and
+each one only knows about those above it:
+
+| Layer | Where | What it may do |
+|---|---|---|
+| Original | `src/` | Matches the disc byte for byte (`make check`). Never contains a feature. |
+| Port | `port/` | What is needed to run on a PC: picture, sound, input, files. It plays as the original does. |
+| Mods | `mods/<name>/` | Everything else. |
+
+The port has empty hooks (`port/include/port_hooks.h`) and does not know who fills them.
+**evil-engine** does: it is the mod that all others are built on, and gives them settings,
+keys and a say in each frame (`evil-engine/include/evil.h`).
+
+| Mod | What it does | Keys |
+|---|---|---|
+| `evil-engine` | what the others need; goes straight to the menu (`skip_intro`) | |
+| `wide-view` | wide windows show more of the level; zooming out | F10, F6 |
+| `smooth-motion` | pictures between two steps of the game | F7 |
+| `level-editor` | changes a level while playing | F8 |
+| `super-clay-boy` | Klaymen moves like Super Meat Boy | F9 |
+| `title-menu` | a menu over a ride through the levels | |
+
+## Builds
+
+```bash
+make check                          # the original
+make port                           # the port with all mods
+make port MODS=none                 # the port by itself
+make port MODS=title-menu,wide-view # these, and what they need
+python3 mods/mods.py graph          # what needs what
+```
+
+A PSX build with mods does not exist yet; `builds` in `mod.toml` is ready for it.
+
+## What a mod consists of
+
+```
+mods/<name>/
+  mod.toml       description, builds ("pc", "psx"), needs (other mods)
+  patches.py     its changes to the game's code: PATCHES and the HEADERS they use
+  include/       headers
+  game/*.cc      C++ like the game's own, translated with it (port/cxx/README.md)
+  pc/*.c         C for the PC only
+```
+
+- All parts but `mod.toml` are optional, except that a C file defines the mod's
+  `EvilMod`: `evil_super_clay_boy` for `super-clay-boy`.
+- `needs` makes a graph without circles. A mod comes after what it needs, both when the
+  game's code is changed and when the hooks are called. Every mod needs `evil-engine`;
+  that does not have to be written down.
+- `patches.py` replaces text in a copy of `src/cxx`, never in the files themselves. The
+  build stops if the text is not there as often as expected. Two mods that change the
+  same line do not go together, unless one needs the other and expects its text.
+- File names in `game/` must be different in all mods.
+- A setting with a label is in the options of the title menu by itself.
+- A mod that is off changes nothing. The settings of mods that are not in a build stay
+  in the settings file.
+
+## Checking
+
+`PORT_CC=... python3 tools/check_mods.py` builds the port without mods, with all, and with
+each one alone, and plays the same input through all of them with the mods off. The state
+of the game in every step and the picture have to be the same.

@@ -25,13 +25,25 @@ int  port_gpu_init(void);                /* GL objects; VRAM texture; shaders   
 void port_gpu_shutdown(void);
 void port_gpu_begin_frame(void);         /* bind default FBO, set viewport      */
 void port_gpu_present(void);             /* swap the SDL GL buffers             */
-void port_gpu_draw_between(float back);  /* see smooth.h                        */
+void port_gpu_draw_between(float back);  /* the last picture again, with `back` (1 to 0)
+                                            of its step to come: see PortHooks.packet_move */
+int  port_gpu_window_size(int *w, int *h);  /* in its own pixels; 0 = no window */
+int  port_gpu_whole_pixels(void);        /* 1 = only whole multiples of 320x240 */
+/* Draw straight to the window, one unit a pixel, from the top left. */
+int  port_gpu_direct_begin(int *w, int *h);     /* 0 = no window */
+void port_gpu_direct_end(void);
 void port_gpu_set_window(void *sdl_window); /* host_main hands us the window     */
 void port_gpu_selftest(void);            /* synthetic 3-primitive OT walk        */
+
+/* ---- port_boot.c --------------------------------------------------------- */
+#define PORT_FRAME_MS 20                 /* PAL is 50 Hz                        */
+extern unsigned long long g_portDue;     /* when the next step is due, on SDL's performance counter */
+void port_pace_frame(void);              /* waits until then                    */
 
 /* ---- pad_sdl.c ----------------------------------------------------------- */
 void   port_pad_init(void);
 void   port_pad_poll(void);              /* drain SDL input into the pad state  */
+void   port_pad_request_quit(void);
 int    port_pad_quit_requested(void);    /* window close / ESC               */
 
 /* ---- spu_sdl.c ----------------------------------------------------------- */

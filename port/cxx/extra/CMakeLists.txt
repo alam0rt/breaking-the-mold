@@ -1,7 +1,8 @@
-# The port's own C++: written like src/cxx and translated in the same way, but
+# The port's own C++ and that of the mods: written like src/cxx and translated in the same way, but
 # its definitions are ordinary ones, so they replace the game's.
 set(EXTRA_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/translated)
 file(GLOB EXTRA_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cc)
+list(APPEND EXTRA_SOURCES ${MOD_GAME_SRC})
 set(EXTRA_TRANSLATED)
 foreach(source ${EXTRA_SOURCES})
     get_filename_component(name ${source} NAME)
@@ -14,7 +15,7 @@ add_custom_command(
     DEPENDS ${EXTRA_SOURCES} ${CXX_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/../translate.py
             ${REPO_ROOT}/tools/cxx_symbols.py ${REPO_ROOT}/tools/cxx_symbols.txt
             ${REPO_ROOT}/symbol_addrs.txt
-    COMMENT "Translating port/cxx/extra for the host")
+    COMMENT "Translating port/cxx/extra and the mods for the host")
 
 add_library(game_cxx_extra OBJECT ${EXTRA_TRANSLATED})
 target_include_directories(game_cxx_extra BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)

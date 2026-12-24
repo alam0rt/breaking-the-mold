@@ -1,0 +1,15 @@
+# Title menu
+The title page is a menu over a camera ride through the levels, without enemies or pickups; it
+starts at the Monkey Shrines. The chosen level is shown while you browse Level Select, where every
+level is open. New Game starts at Science Center, as the original's does. Passwords still use the
+original's page. `menu = 0` in the settings brings the original title page back.
+
+- Options changes most settings while you watch. Help lines name your own keys, or the buttons
+  of the controller if one is plugged in. Escape goes back; Delete erases a saved game.
+- The letters are those of the game's debug menu, read from the program (`menu_font = 1`), or the
+  pen of its other pages, cut from the disc (`menu_font = 0`).
+- `menu_song` is what it plays: the title song, the shown level's own, or another of the game's.
+
+Code: `include/title.h` says what is where. For tests, `PORT_MENU=1` shows the menu in scripted
+runs, `PORT_TITLE_SCENE=level,stage,x,y,dx,dy` chooses the view, `PORT_TITLE_BARE=1` leaves out the menu
+and `PORT_PAD_NAMES=1` pretends that a controller is there.

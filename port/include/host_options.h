@@ -3,8 +3,7 @@
  * =============================================================================
  * Kept in an .ini file (see host_options.c). These are about
  * the window, the sound level, the speed the frames are shown at and which key
- * means which button. Only "wide" reaches the game: things are made and kept
- * as far to the sides as the picture goes.
+ * means which button. None of them reaches the game.
  * ========================================================================== */
 #ifndef HOST_OPTIONS_H
 #define HOST_OPTIONS_H
@@ -16,24 +15,35 @@ extern "C" {
 typedef struct HostOptions {
     int fullscreen;         /* start in fullscreen                             */
     int window_scale;       /* window size, in multiples of 320x240            */
-    int wide;               /* show more of the level in a wide window         */
-    int zoom;               /* window pixels to one of the game's; 0 = 240 high */
     int integer_scale;      /* only whole multiples: even pixels, wider bars   */
     int vsync;
-    int smooth;             /* pictures between two steps, see smooth.h        */
     int pause_unfocused;    /* freeze while another window has the focus       */
-    int super;              /* "Super Clay Boy", see super.h                  */
     int films;              /* show the films and the pages before the menu    */
     int volume;             /* 0..100                                          */
-    int menu;               /* 1 = the port's title menu, see title.h          */
-    int music, effects;     /* 0..4, as on the original's sound page           */
-    int stereo;
-    int layout;             /* 0..4, as on the original's controls page        */
-    int menu_font;          /* 0 = the pen of the game's pages, 1 = the debug menu's */
-    int menu_song;          /* what the title menu plays: TITLE_SONG in title.h */
 } HostOptions;
 
 extern HostOptions g_host_options;
+
+/* A setting: a line in the file, and for a menu that wants to show it, a name
+ * and what it does. The port has its own; g_portHooks.setting gives more. */
+enum { SETTING_FILE_ONLY, SETTING_PICTURE, SETTING_GAME, SETTING_SOUND, SETTING_CONTROLS, SETTING_GROUPS };
+typedef struct PortSetting {
+    const char *name;                       /* in the file                     */
+    int  *value;
+    int   min, max;                         /* 0 and 1: on or off              */
+    const char *help;                       /* in the file                     */
+    int   group;
+    const char *label, *hint;               /* in capitals                     */
+    const char *key;                        /* that changes it at any time     */
+    int   step;                             /* 0 = 1                           */
+    int  (*move)(int by);                   /* instead of adding; 0 = no further */
+    void (*changed)(void);
+    void (*text)(char *out, unsigned size);     /* instead of the number       */
+    void (*describe)(char *out, unsigned size); /* instead of hint             */
+} PortSetting;
+const PortSetting *host_setting(int i);     /* 0 after the last                */
+int  host_setting_move(const PortSetting *s, int by);   /* 1 = it changed      */
+void host_setting_text(const PortSetting *s, char *out, unsigned size);
 
 /* 1 when a test drives the port (PORT_MAX_FRAMES, PORT_AUTOINPUT, a capture or
  * a trace). Such a run ignores the settings file, so that it gives the same
@@ -62,11 +72,8 @@ int  port_pad_take_redraw(void);     /* the window needs its picture again     *
 void port_gpu_redraw(void);          /* draw the last frame once more          */
 void port_gpu_request_screenshot(void);
 void port_gpu_set_vsync(int on);
-void port_gpu_next_zoom(void);
-int  port_gpu_zoom_steps(void);      /* how many there are for this window      */
 int  port_window_refresh(void);      /* pictures a second the monitor shows    */
 void port_window_toggle_fullscreen(void);
-void port_window_toggle_wide(void);
 void port_window_show_paused(int paused);
 void port_spu_set_paused(int paused);
 void port_spu_set_volume(int percent);

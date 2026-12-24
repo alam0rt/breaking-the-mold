@@ -5,7 +5,7 @@
  *   is told how far apart the copies are (SetRepeat).
  * - Large layers (BigGrid) hold 21 columns of packets. With a margin their
  *   packets are made anew each frame instead, for all the columns shown. So
- *   they are for pictures between two steps (smooth.h).
+ *   they are with g_viewAround.
  * - Fixed backdrops are 320 pixels wide in 53 stages. They are continued to
  *   both sides as mirror images, so that no edge shows. Zoomed out the same goes
  *   for those that are not much higher than the screen.
@@ -15,9 +15,9 @@
 #include "common.h"
 #include "globals.h"
 #include "view.h"
-#include "smooth.h"
+#include "port_hooks.h"
 
-int g_viewMargin, g_viewMarginY;
+int g_viewMargin, g_viewMarginY, g_viewAround, g_viewFree;
 
 extern void AddPrim(void *ot, void *prim);
 extern void AddPrims(void *ot, void *head, void *tail);
@@ -42,7 +42,7 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
                           int wrapX, int wrapY, int scrollX, int speedX, int levelWidth) {
     LayerNote *n = NULL;
     u32 i;
-    port_smooth_forget(grid);
+    if (g_portHooks.layer_made) g_portHooks.layer_made(grid);
     /* A new layer can get the memory of one from an earlier level. */
     for (i = 0; i < 64 && !n; i++) {
         if (s_notes[i].grid == grid) n = &s_notes[i];
@@ -154,11 +154,9 @@ int port_view_wide_grid(void *layer) {
     u16  ofs[2];
     s32  x, y;
 
-    if (!g_viewMargin && !g_viewMarginY && !port_smooth_on()) return 0;
-    if (port_smooth_on()) {     /* between two steps it is up to 40 pixels further back */
-        x0 -= 3; x1 += 3;
-        y0 -= 3; y1 += 3;
-    }
+    if (!g_viewMargin && !g_viewMarginY && !g_viewAround) return 0;
+    x0 -= g_viewAround >> 4; x1 += g_viewAround >> 4;
+    y0 -= g_viewAround >> 4; y1 += g_viewAround >> 4;
     if (mirror) {               /* the other copies show columns this one does not */
         x0 = left;
         x1 = left + cols - 1;

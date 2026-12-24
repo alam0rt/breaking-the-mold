@@ -1,5 +1,5 @@
 /*
- * Between the game and the port's level editor (port/editor).
+ * Between the game and the level editor.
  */
 #include "game.hh"
 #include "stage.h"

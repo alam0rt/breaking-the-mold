@@ -63,15 +63,6 @@ int port_smooth_forced(void) {
     return n;
 }
 
-int port_smooth_on(void) {
-    if (port_smooth_forced()) return 1;
-#if defined(PORT_HAVE_SDL2)
-    return g_host_options.smooth && !host_options_scripted();
-#else
-    return 0;
-#endif
-}
-
 static unsigned hash(const void *p) {
     return ((unsigned)(uintptr_t)p * 2654435761u) >> 19;     /* 13 bits */
 }
@@ -89,6 +80,7 @@ static int find_packet(const void *at) {
 void port_smooth_begin(void) {
     Step *old = s_before;
     s_open = s_usable = 0;
+    g_viewAround = port_smooth_on() ? 48 : 0;       /* more than JUMP, in whole tiles */
     if (!port_smooth_on()) return;
     s_before = s_now;
     s_now = old;
@@ -252,7 +244,7 @@ void port_smooth_ready(void) {
 
 int port_smooth_usable(void) { return s_usable; }
 
-int port_smooth_move(void *packet, float back, SmoothMove *out) {
+int port_smooth_move(void *packet, float back, PacketMove *out) {
     int n = find_packet(packet), i;
     const Packet *p;
     const Owner *o;

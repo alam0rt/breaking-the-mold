@@ -16,9 +16,9 @@ endforeach()
 
 add_custom_command(
     OUTPUT ${CXX_TRANSLATED}
-    COMMAND ${PYTHON3} ${CMAKE_CURRENT_SOURCE_DIR}/translate.py ${CXX_SRC_DIR} ${CXX_OUT_DIR}
+    COMMAND ${PYTHON3} ${CMAKE_CURRENT_SOURCE_DIR}/translate.py --mods=${MOD_LIST} ${CXX_SRC_DIR} ${CXX_OUT_DIR}
     DEPENDS ${CXX_SOURCES} ${CXX_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/translate.py
-            ${CMAKE_CURRENT_SOURCE_DIR}/patches.py
+            ${CMAKE_CURRENT_SOURCE_DIR}/patches.py ${MOD_PATCHES} ${MOD_DIR}/mods.py ${PROJECT_BINARY_DIR}/mods.txt
             ${REPO_ROOT}/tools/cxx_symbols.py ${REPO_ROOT}/tools/cxx_symbols.txt
             ${REPO_ROOT}/symbol_addrs.txt
     COMMENT "Translating src/cxx for the host")

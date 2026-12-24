@@ -39,7 +39,9 @@ SRC_DIR := src
 # src/ but compiles it 32-bit for the host with the PSY-Q surface replaced by
 # SDL2/OpenGL backends in port/spec/. Never touches the MIPS build.
 PORT_DIR       := port
-PORT_BUILD_DIR := $(PORT_DIR)/build-linux-debug
+PORT_BUILD_DIR ?= $(PORT_DIR)/build-linux-debug
+# The mods that go into the port: all, none, or names with commas between (mods/).
+MODS           ?= all
 PORT_BIN       := $(PORT_BUILD_DIR)/skullmonkeys
 # 32-bit host C compiler. Override with: make port PORT_CC=/path/to/multilib-gcc
 # Default resolution order: PORT_CC > port-cc on PATH > port-cc from the flake.
@@ -260,7 +262,7 @@ port:
 	 echo ">> port compiler: $$CC"; \
 	 python3 tools/gen_port_stubs.py >/dev/null; \
 	 cmake -S $(PORT_DIR) -B $(PORT_BUILD_DIR) -G Ninja \
-	     -DCMAKE_C_COMPILER="$$CC" -DCMAKE_BUILD_TYPE=Debug >/dev/null && \
+	     -DCMAKE_C_COMPILER="$$CC" -DCMAKE_BUILD_TYPE=Debug -DMODS="$(MODS)" >/dev/null && \
 	 cmake --build $(PORT_BUILD_DIR) -j
 	@echo "Port built: $(PORT_BIN)"
 

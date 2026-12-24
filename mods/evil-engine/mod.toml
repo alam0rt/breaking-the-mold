@@ -1,0 +1,3 @@
+description = "What every other mod is built on: settings, keys, and a say in each frame"
+builds = ["pc"]
+needs = []

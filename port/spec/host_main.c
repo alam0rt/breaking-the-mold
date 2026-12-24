@@ -64,11 +64,6 @@ void port_window_toggle_fullscreen(void) {
     host_options_changed();
 }
 
-void port_window_toggle_wide(void) {
-    g_host_options.wide = !g_host_options.wide;
-    host_options_changed();
-}
-
 void port_window_show_paused(int paused) {
     SDL_SetWindowTitle(g_window, paused ? "Skullmonkeys (PC port) - paused" : "Skullmonkeys (PC port)");
 }

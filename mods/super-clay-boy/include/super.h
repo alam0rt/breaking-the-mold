@@ -2,7 +2,7 @@
  * super.h  --  "Super Clay Boy": Klaymen on foot moves like Super Meat Boy
  * =============================================================================
  * An option of the port (super = 1, F9, or PORT_SUPER=1 in tests). The code is
- * in port/cxx/extra/super.cc; port/cxx/patches.py puts these calls into
+ * in game/super.cc; patches.py puts these calls into
  * src/cxx/player.cc. When it is off they change nothing. p is the Player.
  * ========================================================================== */
 #ifndef PORT_SUPER_H

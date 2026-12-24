@@ -10,8 +10,7 @@
  * Zoomed out (the zoom setting) there is also more above and below the 240 lines:
  * g_viewMarginY on each side, and y runs from -g_viewMarginY to 240 + g_viewMarginY.
  *
- * Both are worked out before every frame, from the window's shape and the level:
- * see port_view_update in port/cxx/extra/wide_view.cc.
+ * Both stay 0 unless something sets them before a frame (mods/wide-view does).
  * ========================================================================== */
 #ifndef PORT_VIEW_H
 #define PORT_VIEW_H
@@ -27,11 +26,11 @@ extern "C" {
 #define VIEW_ZOOM_Y 420
 
 extern int g_viewMargin, g_viewMarginY;
+/* Pixels around the picture that a layer is made for too, as it may be drawn again further on. */
+extern int g_viewAround;
+/* There is no player to follow: something else moves the camera, within the level. */
+extern int g_viewFree;
 
-void port_view_update(void);        /* once before each frame of the game      */
-/* What the window has room for. The level's size in pixels, or 0 where it has no
- * edge: the zoom stops where the level would no longer fill the window. */
-void port_gpu_view_margin(int levelW, int levelH, int *x, int *y);
 /* A sprite packet that copies from the picture: from where, counted from the top
  * left corner that is shown. The packet itself has no room for that much. */
 void port_gpu_note_source(void *packet, int x, int y);
@@ -57,9 +56,6 @@ void SetRepeat(void *packet, int stepX, int stepY, int mirror);
 void port_view_layer_size(void *grid, int *stepX, int *stepY);
 void port_view_repeat(void *grid);  /* adds that packet if the layer needs it  */
 int  port_view_wide_grid(void *grid); /* draws a BigGrid; 0 = use its own way  */
-
-/* The game has run out of texture memory (0) or main memory (1). */
-void port_view_full(int kind);
 
 #define REPEAT_PACKET_SIZE 16
 

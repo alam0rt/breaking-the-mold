@@ -28,6 +28,7 @@
 #include "port_runtime.h"
 #include "port_hal.h"
 #include "host_options.h"
+#include "port_hooks.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -239,8 +240,6 @@ static void change_volume(int by) {
     port_log("volume %d", g_host_options.volume);
 }
 
-static int s_editor;
-
 /* Keys that mean something else in the title menu than in the game (Escape is Start there),
  * since the last call. */
 static int s_menu_keys;
@@ -295,35 +294,19 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     case SDLK_ESCAPE: s_menu_keys |= MENU_KEY_BACK; break;
     case SDLK_DELETE: s_menu_keys |= MENU_KEY_DELETE; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
-    case SDLK_F6:     port_gpu_next_zoom(); break;
-    case SDLK_F7:
-        g_host_options.smooth = !g_host_options.smooth;
-        host_options_changed();
-        port_log("smooth motion %s", g_host_options.smooth ? "on" : "off");
-        break;
-    case SDLK_F8:     s_editor = 1; break;
-    case SDLK_F9:
-        g_host_options.super = !g_host_options.super;
-        host_options_changed();
-        port_log("Super Clay Boy %s", g_host_options.super ? "on" : "off");
-        break;
-    case SDLK_F10:    port_window_toggle_wide(); s_redraw = 1; break;
     case SDLK_F11:    port_window_toggle_fullscreen(); break;
     case SDLK_F12:    port_gpu_request_screenshot(); s_redraw = 1; break;
     case SDLK_PAUSE:
     case SDLK_p:      s_pause_key = !s_pause_key; apply_pause(); break;
+    default:
+        if (g_portHooks.key && g_portHooks.key(key->keysym.sym)) s_redraw = 1;
+        break;
     }
 }
 
 static void open_controller(int device) {
     s_controller = SDL_GameControllerOpen(device);
     if (s_controller) port_log("pad: gamepad = %s", SDL_GameControllerName(s_controller));
-}
-
-int port_pad_take_editor(void) {
-    int e = s_editor;
-    s_editor = 0;
-    return e;
 }
 
 int port_pad_fast_forward(void) {
@@ -343,7 +326,6 @@ int port_pad_take_redraw(void) {
 const char *port_pad_binding_name(int i) { (void)i; return NULL; }
 int  port_pad_bind(const char *name, char *value) { (void)name; (void)value; return 0; }
 void port_pad_binding_text(int i, char *buf, int size) { (void)i; (void)size; buf[0] = 0; }
-int  port_pad_take_editor(void) { return 0; }
 int  port_pad_take_menu_keys(void) { return 0; }
 int  port_pad_has_controller(void) { return 0; }
 void port_pad_button_name(unsigned mask, char *out, int size) { (void)mask; (void)size; out[0] = 0; }

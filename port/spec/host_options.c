@@ -11,7 +11,7 @@
 
 #include "port_runtime.h"
 #include "host_options.h"
-#include "super.h"
+#include "port_hooks.h"
 #include "view.h"
 
 #if defined(PORT_HAVE_SDL2)
@@ -19,51 +19,60 @@
 #endif
 
 HostOptions g_host_options = {
-    0,      /* fullscreen */
-    2,      /* window_scale */
-    1,      /* wide */
-    0,      /* zoom */
-    0,      /* integer_scale */
-    1,      /* vsync */
-    1,      /* smooth */
-    1,      /* pause_unfocused */
-    0,      /* super */
-    1,      /* films */
-    100,    /* volume */
-    1,      /* menu */
-    4, 4,   /* music, effects */
-    1,      /* stereo */
-    0,      /* layout */
-    1,      /* menu_font */
-    0,      /* menu_song */
+    .window_scale = 2, .vsync = 1, .pause_unfocused = 1, .films = 1, .volume = 100,
 };
 
-static const struct {
-    const char *name;
-    int        *value;
-    int         min, max;
-    const char *help;
-} k_options[] = {
-    { "fullscreen",      &g_host_options.fullscreen,      0, 1,   "start in fullscreen (F11 or Alt+Enter while playing)" },
-    { "window_scale",    &g_host_options.window_scale,    1, 16,  "window size, in multiples of 320x240" },
-    { "wide",            &g_host_options.wide,            0, 1,   "a wide window shows more of the level (F10 while playing); 0 = always 4:3" },
-    { "zoom",            &g_host_options.zoom,            0, 16,  "window pixels to one of the game's (F6 while playing): 1 = tiny sprites and the most of the level; 0 = as high as the original's picture" },
-    { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
-    { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
-    { "smooth",          &g_host_options.smooth,          0, 1,   "move smoothly on a monitor above 50 Hz (F7 while playing); shows everything up to 1/50 s later" },
-    { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
-    { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
-    { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
-    { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },
-    { "menu",            &g_host_options.menu,            0, 1,   "title menu: 1 = over a tour of the levels, 0 = the original's" },
-    { "music",           &g_host_options.music,           0, 4,   "how loud the music is" },
-    { "effects",         &g_host_options.effects,         0, 4,   "how loud everything else is" },
-    { "stereo",          &g_host_options.stereo,          0, 1,   "0 = mono" },
-    { "layout",          &g_host_options.layout,          0, 4,   "which button does what: the original's five layouts" },
-    { "menu_font",       &g_host_options.menu_font,       0, 1,   "lettering of the title menu: 0 = the pen of the game's pages, 1 = the plain one of its debug menu" },
-    { "menu_song",       &g_host_options.menu_song,       0, 99,  "music of the title menu: 0 = the title song, 1 = the shown level's own, from 2 the game's other songs" },
+static int  move_fullscreen(int by) { (void)by; port_window_toggle_fullscreen(); return 1; }
+static void set_vsync(void) { port_gpu_set_vsync(g_host_options.vsync); }
+static void set_volume(void) { port_spu_set_volume(g_host_options.volume); }
+
+static const PortSetting k_settings[] = {
+    { "fullscreen", &g_host_options.fullscreen, 0, 1, "start in fullscreen (F11 or Alt+Enter while playing)",
+      SETTING_PICTURE, "FULL SCREEN", "FILLS THE SCREEN", "F11", .move = move_fullscreen },
+    { "window_scale", &g_host_options.window_scale, 1, 16, "window size, in multiples of 320x240" },
+    { "integer_scale", &g_host_options.integer_scale, 0, 1, "only whole multiples of 320x240: even pixels, wider bars",
+      SETTING_PICTURE, "EVEN PIXELS", "ONLY WHOLE MULTIPLES OF THE ORIGINAL PICTURE. BARS MAY BE WIDER" },
+    { "vsync", &g_host_options.vsync, 0, 1, "wait for the monitor, which prevents tearing",
+      SETTING_PICTURE, "WAIT FOR MONITOR", "PREVENTS TEARING", .changed = set_vsync },
+    { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1, "freeze while another window has the focus",
+      SETTING_GAME, "PAUSE WHEN AWAY", "STOPS WHILE ANOTHER WINDOW IS IN USE" },
+    { "films", &g_host_options.films, 0, 1, "show the films; any button skips one, Start the whole introduction",
+      SETTING_GAME, "FILMS", "SHOWS THE FILMS. ANY BUTTON SKIPS ONE" },
+    { "volume", &g_host_options.volume, 0, 100, "- and = while playing",
+      SETTING_SOUND, "VOLUME", "EVERYTHING TOGETHER", .step = 5, .changed = set_volume },
 };
-#define OPTION_COUNT ((int)(sizeof(k_options) / sizeof(k_options[0])))
+enum { OWN_SETTINGS = sizeof(k_settings) / sizeof(k_settings[0]) };
+
+const PortSetting *host_setting(int i) {
+    if (i < OWN_SETTINGS) return &k_settings[i];
+    return g_portHooks.setting ? g_portHooks.setting(i - OWN_SETTINGS) : 0;
+}
+
+int host_setting_move(const PortSetting *s, int by) {
+    int old = *s->value, now = old;
+    if (s->move) {
+        if (!s->move(by)) return 0;
+    } else {
+        if (s->min == 0 && s->max == 1) now = !old;
+        else now += by * (s->step ? s->step : 1);
+        if (now < s->min) now = s->min;
+        if (now > s->max) now = s->max;
+        if (now == old) return 0;
+        *s->value = now;
+    }
+    if (s->changed) s->changed();
+    host_options_changed();
+    return 1;
+}
+
+void host_setting_text(const PortSetting *s, char *out, unsigned size) {
+    if (s->text) s->text(out, size);
+    else if (s->min == 0 && s->max == 1) snprintf(out, size, "%s", *s->value ? "ON" : "OFF");
+    else snprintf(out, size, "%d", *s->value);
+}
+
+/* Lines for settings that are not in this build: they stay in the file. */
+static char s_others[4096];
 
 static char s_dir[1024];
 static char s_path[1024];
@@ -77,15 +86,6 @@ int port_view_forced(void) {
         if (width < VIEW_W) width = 0;
     }
     return width;
-}
-
-int super_wanted(void) {
-    static int forced = -1;
-    if (forced < 0) {
-        const char *env = getenv("PORT_SUPER");
-        forced = env && atoi(env);
-    }
-    return forced || g_host_options.super;
 }
 
 int host_options_scripted(void) {
@@ -123,16 +123,17 @@ static char *trim(char *s) {
 }
 
 static int set_option(const char *name, const char *value) {
+    const PortSetting *s;
     int i;
-    for (i = 0; i < OPTION_COUNT; i++) {
+    for (i = 0; (s = host_setting(i)); i++) {
         char *end;
         long n;
-        if (strcmp(name, k_options[i].name) != 0) continue;
+        if (strcmp(name, s->name) != 0) continue;
         n = strtol(value, &end, 10);
-        if (end == value || *end || n < k_options[i].min || n > k_options[i].max) {
-            port_log("options: %s must be %d to %d, not '%s'", name, k_options[i].min, k_options[i].max, value);
+        if (end == value || *end || n < s->min || n > s->max) {
+            port_log("options: %s must be %d to %d, not '%s'", name, s->min, s->max, value);
         } else {
-            *k_options[i].value = (int)n;
+            *s->value = (int)n;
         }
         return 1;
     }
@@ -141,6 +142,7 @@ static int set_option(const char *name, const char *value) {
 
 static void write_file(void) {
     char tmp[1040];
+    const PortSetting *s;
     FILE *f;
     int i, ok;
 
@@ -154,9 +156,8 @@ static void write_file(void) {
     }
     fprintf(f, "# Settings of the Skullmonkeys PC port. Delete this file to get the defaults back.\n"
                "# The game writes it again when you change a setting while playing.\n\n");
-    for (i = 0; i < OPTION_COUNT; i++) {
-        fprintf(f, "%s = %d    # %s\n", k_options[i].name, *k_options[i].value, k_options[i].help);
-    }
+    for (i = 0; (s = host_setting(i)); i++) fprintf(f, "%s = %d    # %s\n", s->name, *s->value, s->help);
+    if (s_others[0]) fprintf(f, "\n# Not in this build.\n%s", s_others);
     fprintf(f, "\n# Buttons of the PlayStation pad. Up to four names each, with commas between.\n"
                "# key_ takes SDL key names (Space, Left Shift, F5); pad_ takes SDL controller\n"
                "# names (a, b, x, y, dpup, leftshoulder, lefttrigger). The left stick always steers.\n");
@@ -206,7 +207,11 @@ void host_options_load(void) {
         name = trim(name);
         value = trim(eq + 1);
         if (!set_option(name, value) && !port_pad_bind(name, value)) {
-            port_log("options: there is no setting '%s'", name);
+            size_t used = strlen(s_others);
+            port_log("options: this build has no setting '%s'", name);
+            if (used + strlen(name) + strlen(value) + 5 < sizeof(s_others)) {
+                snprintf(s_others + used, sizeof(s_others) - used, "%s = %s\n", name, value);
+            }
         }
     }
     fclose(f);
