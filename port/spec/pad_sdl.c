@@ -29,6 +29,7 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "port_hooks.h"
+#include "pad_taps.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -57,6 +58,7 @@ static unsigned s_buttons;      /* 1 = pressed (post-invert convention)      */
 static int      s_quit;
 #if PAD_USE_SDL
 static SDL_GameController *s_controller;
+static PadTaps  s_taps;
 #endif
 
 void port_pad_init(void) {
@@ -111,6 +113,7 @@ static PadBinding s_bind[] = {
 #undef KEY
 #undef BTN
 #define BIND_COUNT ((int)(sizeof(s_bind) / sizeof(s_bind[0])))
+#define BINDINGS (sizeof(s_bind) / sizeof(s_bind[0]))
 
 static int button_from_name(const char *name) {
     int b = SDL_GameControllerGetButtonFromString(name);
@@ -219,6 +222,70 @@ static unsigned pad_from_keyboard(void) {
         }
     }
     return b;
+}
+
+/* ---- presses between two steps -------------------------------------------- *
+ * SDL's own state is what is down once all events are read; what happened on the
+ * way there is followed here, one event at a time. */
+static unsigned char s_key_down[BINDINGS][BIND_MAX], s_pad_down[BINDINGS][BIND_MAX];
+static unsigned s_stick;
+
+static void follow_change(void) {
+    unsigned b = s_stick;
+    int i, n;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) {
+            if (s_key_down[i][n] || s_pad_down[i][n]) b |= s_bind[i].mask;
+        }
+    }
+    pad_taps_change(&s_taps, b);
+}
+
+static void follow_key(const SDL_KeyboardEvent *key) {
+    int i, n, down = key->type == SDL_KEYDOWN;
+    if (key->repeat || (down && (key->keysym.mod & KMOD_ALT))) return;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) {
+            if (s_bind[i].key[n] == (int)key->keysym.scancode) s_key_down[i][n] = down;
+        }
+    }
+    follow_change();
+}
+
+static void follow_pad(int code, int down) {
+    int i, n;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) if (s_bind[i].pad[n] == code) s_pad_down[i][n] = down;
+    }
+    follow_change();
+}
+
+static void follow_axis(const SDL_ControllerAxisEvent *axis) {
+    unsigned less = 0, more = 0;
+    switch (axis->axis) {
+    case SDL_CONTROLLER_AXIS_LEFTX: less = PAD_LEFT; more = PAD_RIGHT; break;
+    case SDL_CONTROLLER_AXIS_LEFTY: less = PAD_UP; more = PAD_DOWN; break;
+    default:
+        follow_pad(AXIS_BIT | axis->axis, axis->value > 0x4000);
+        return;
+    }
+    s_stick &= ~(less | more);
+    if (axis->value < -0x4000) s_stick |= less;
+    if (axis->value > 0x4000) s_stick |= more;
+    follow_change();
+}
+
+/* All events are read: start the next step from what SDL says is down. */
+static void follow_state(void) {
+    const Uint8 *k = SDL_GetKeyboardState(NULL);
+    int i, n, alt = (SDL_GetModState() & KMOD_ALT) != 0;
+    for (i = 0; i < BIND_COUNT; i++) {
+        for (n = 0; n < BIND_MAX; n++) {
+            s_key_down[i][n] = !alt && s_bind[i].key[n] != UNBOUND && k[s_bind[i].key[n]];
+            if (!s_controller) s_pad_down[i][n] = 0;
+        }
+    }
+    if (!s_controller) s_stick = 0;
 }
 
 /* ---- quick keys ------------------------------------------------------------ */
@@ -344,6 +411,17 @@ void port_pad_poll(void) {
             break;
         case SDL_KEYDOWN:
             quick_key(&ev.key);
+            follow_key(&ev.key);
+            break;
+        case SDL_KEYUP:
+            follow_key(&ev.key);
+            break;
+        case SDL_CONTROLLERBUTTONDOWN:
+        case SDL_CONTROLLERBUTTONUP:
+            follow_pad(ev.cbutton.button, ev.type == SDL_CONTROLLERBUTTONDOWN);
+            break;
+        case SDL_CONTROLLERAXISMOTION:
+            follow_axis(&ev.caxis);
             break;
         case SDL_WINDOWEVENT:
             switch (ev.window.event) {
@@ -386,7 +464,9 @@ void port_pad_poll(void) {
             break;
         }
     }
-    s_buttons = pad_from_keyboard() | pad_from_controller();
+    if (port_pad_paused()) pad_taps_forget(&s_taps);
+    s_buttons = pad_taps_step(&s_taps, pad_from_keyboard() | pad_from_controller());
+    follow_state();
 #endif
 }
 
