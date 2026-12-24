@@ -6,13 +6,14 @@ def layer(kind, before):
     drift on already when they get here."""
     old = f'void {kind}::Scroll() {{\n    u16 pos;\n'
     return ('entity.cc', old, f'''void {kind}::Scroll() {{
-    port_smooth_layer(grid, g_pWorld->camX, scrollX, fromRight, wrapX && speedX ? driftX : 0, wrapX ? speedX : 0,
-                      g_pWorld->camY, scrollY, fromBottom, wrapY && speedY ? driftY : 0, wrapY ? speedY : 0, {before});
+    LayerWay wayX = {{ g_pWorld->camX, g_viewEdge, g_pWorld->levelRight - SCREEN->w - g_viewEdge, scrollX, fromRight, driftX, wrapX ? speedX : 0 }};
+    LayerWay wayY = {{ g_pWorld->camY, 5 + g_viewMarginY, g_pWorld->levelBottom - SCREEN->h - 5 - g_viewMarginY, scrollY, fromBottom, driftY, wrapY ? speedY : 0 }};
+    port_smooth_layer(grid, &wayX, &wayY, {before});
     u16 pos;
 ''', 1)
 
 
-HEADERS = ['smooth.h']
+HEADERS = ['smooth.h', 'view.h']
 PATCHES = [
     layer('BigLayer', 0), layer('MidLayer', 1), layer('SmallLayer', 1),
     ('world.cc', 'for (DrawNode *l = drawing; l; l = l->next) l->item->Draw();',

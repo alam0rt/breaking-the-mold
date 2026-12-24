@@ -1,6 +1,7 @@
 /* =============================================================================
  * smooth.c  --  where everything was one step of the game ago (see smooth.h)
  * ========================================================================== */
+#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,7 @@
 
 /* A layer that moves slower or faster than the camera is not where the game puts it:
  * the game cuts its place to whole pixels, and far layers stand still and then jump. */
-typedef struct { int on; float rest; } Part;    /* what was cut off; not on: moves with the camera */
+typedef struct { int on; float rest, least, most; } Part;   /* what was cut off; not on: moves with the camera */
 
 typedef struct {
     void *drawable;
@@ -149,25 +150,43 @@ void port_smooth_anchor(void *drawable, int x, int y) {
     a->y = (short)y;
 }
 
-static Part part_of(int cam, int scroll, int fromEnd, int drift, int speed, int before) {
-    Part p = { 0, 0 };
-    p.on = scroll != 0x10000 || speed;
+/* The pictures of the game cover the screen where the camera can go, but only at whole
+ * pixels: some end just there. So the way of a layer begins and ends where the game's
+ * does, and in between it goes evenly. */
+static Part part_of(const LayerWay *w, int before) {
+    Part p = { 0, 0, -JUMP, JUMP };
+    int cam = w->cam < w->first ? w->first : w->cam > w->last ? w->last : w->cam;
+    double k = w->scroll / 65536.0, at = w->cam * k, first = w->first * k, last = w->last * k, way = 0;
+    p.on = w->scroll != 0x10000 || w->speed;
     if (!p.on) return p;
-    p.rest = ((unsigned)cam * (unsigned)scroll & 0xFFFF) / 65536.0f;
-    if (!fromEnd) p.rest = -p.rest;             /* the place is the camera's, turned round */
-    if (speed) p.rest -= ((before ? drift : drift - speed) & 7) / 8.0f;
+    if (!w->speed && w->last <= w->first) return p;
+    if (!w->speed) {
+        way = (floor(last) - floor(first)) / (w->last - w->first);
+        at += floor(first) + (cam - w->first) * way - cam * k;
+    }
+    p.rest = (float)(at - floor(w->cam * k));
+    if (!w->speed && cam == w->cam) {           /* no further than the ends */
+        p.least = p.rest - (float)((cam - w->first) * way);
+        p.most = p.rest + (float)((w->last - cam) * way);
+    }
+    if (!w->fromEnd) {                          /* the place is the camera's, turned round */
+        float least = p.least;
+        p.rest = -p.rest;
+        p.least = -p.most;
+        p.most = -least;
+    }
+    if (w->speed) p.rest -= ((before ? w->drift : w->drift - w->speed) & 7) / 8.0f;
     return p;
 }
 
-void port_smooth_layer(void *drawable, int camX, int scrollX, int fromRight, int driftX, int speedX,
-                       int camY, int scrollY, int fromBottom, int driftY, int speedY, int before) {
+void port_smooth_layer(void *drawable, const LayerWay *x, const LayerWay *y, int before) {
     int i;
     for (i = 0; i < s_layerCount && s_layers[i].drawable != drawable; i++) ;
     if (i == MAX_LAYERS) return;
     if (i == s_layerCount) s_layerCount++;
     s_layers[i].drawable = drawable;
-    s_layers[i].x = part_of(camX, scrollX, fromRight, driftX, speedX, before);
-    s_layers[i].y = part_of(camY, scrollY, fromBottom, driftY, speedY, before);
+    s_layers[i].x = part_of(x, before);
+    s_layers[i].y = part_of(y, before);
 }
 
 void port_smooth_forget(void *drawable) {
@@ -367,7 +386,8 @@ int port_smooth_usable(void) { return s_usable; }
 static float place(const Part *p, float move, float step, const float *past, float back) {
     if (!p->on) return move;
     if (back < 0) return p->rest;
-    return p->rest + (port_smooth_ahead() ? steady_part(step, past) * (back - 1) : step * back);
+    move = p->rest + (port_smooth_ahead() ? steady_part(step, past) * (back - 1) : step * back);
+    return move < p->least ? p->least : move > p->most ? p->most : move;
 }
 
 static int move_of(void *packet, float back, PacketMove *out);

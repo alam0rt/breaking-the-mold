@@ -28,10 +28,11 @@ void port_smooth_owner(void *drawable);  /* the next packets are from this one; 
 /* Where the thing itself is on the screen. Without this the corner of its
  * picture counts, and that jumps about when an animation changes the picture. */
 void port_smooth_anchor(void *drawable, int x, int y);
-/* A layer is about to be put at whole pixels: what decides its place. `before` = its
- * drift counts as it is now, and not after the next bit of it. */
-void port_smooth_layer(void *drawable, int camX, int scrollX, int fromRight, int driftX, int speedX,
-                       int camY, int scrollY, int fromBottom, int driftY, int speedY, int before);
+/* What decides the place of a layer, across or down. The camera goes from `first` to `last`. */
+typedef struct LayerWay { int cam, first, last, scroll, fromEnd, drift, speed; } LayerWay;
+/* It is about to be put at whole pixels. `before` = its drift counts as it is now, and
+ * not after the next bit of it. */
+void port_smooth_layer(void *drawable, const LayerWay *x, const LayerWay *y, int before);
 int  port_smooth_layers(void);      /* wanted: layers by less than a pixel      */
 void port_smooth_tag(void *packet); /* from this one, although queued later     */
 void port_smooth_forget(void *drawable); /* a new one: it may have the address of an old one */
