@@ -163,6 +163,7 @@ static void read_points(Packet *p) {
     case 0x28: n = 4; stride = 4;  break;               /* F4 */
     case 0x2C: n = 4; stride = 8;  uv = 4; break;       /* FT4 */
     case 0x30: n = 3; stride = 8;  break;               /* G3 */
+    case 0x38: n = 4; stride = 8;  break;               /* G4 */
     case 0x3C: n = 4; stride = 12; uv = 4; break;       /* GT4 */
     default: return;
     }
