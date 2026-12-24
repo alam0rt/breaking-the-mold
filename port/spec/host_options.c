@@ -24,6 +24,7 @@ HostOptions g_host_options = {
     1,      /* wide */
     0,      /* integer_scale */
     1,      /* vsync */
+    1,      /* smooth */
     1,      /* pause_unfocused */
     0,      /* super */
     1,      /* films */
@@ -41,6 +42,7 @@ static const struct {
     { "wide",            &g_host_options.wide,            0, 1,   "a wide window shows more of the level (F10 while playing); 0 = always 4:3" },
     { "integer_scale",   &g_host_options.integer_scale,   0, 1,   "only whole multiples of 320x240: even pixels, wider bars" },
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
+    { "smooth",          &g_host_options.smooth,          0, 1,   "move smoothly on a monitor above 50 Hz (F7 while playing); shows everything up to 1/50 s later" },
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
     { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
     { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },

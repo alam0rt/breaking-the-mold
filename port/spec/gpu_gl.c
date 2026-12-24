@@ -37,7 +37,9 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "view.h"
+#include "smooth.h"
 #include <time.h>
+#include <math.h>
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -90,6 +92,12 @@ static short    s_draw_off_x;  /* current DR_OFFSET draw origin (X) */
 static short    s_draw_off_y;  /* current DR_OFFSET draw origin (Y) */
 static int      s_area_w = DISP_W;  /* current DR_AREA clip size; wider than */
 static int      s_area_h = DISP_H;  /* the display => drawing into raw VRAM  */
+/* A picture between two steps of the game (smooth.h): how much of the last step
+ * is still to come, and where that puts the packet being drawn. */
+static int   s_between;
+static float s_back;
+static float s_move_x, s_move_y;        /* the whole packet */
+static float s_point_x[4], s_point_y[4]; /* each point, in the packet's order */
 
 /* ---- GL 2.x shader plumbing (loaded via SDL_GL_GetProcAddress) -------------
  * PSX sprites are 4-/8-bit CLUT-indexed textures; sampling the raw 16-bit VRAM
@@ -376,6 +384,7 @@ void AddPrim(u_char *ot, u_char *prim) {
     }
     *(u_int *)prim = *(u_int *)ot;              /* prim->next = *ot */
     *(u_int *)ot = (u_int)(uintptr_t)prim;      /* *ot = prim       */
+    port_smooth_note(prim);
 }
 
 #if GPU_USE_GL
@@ -445,7 +454,12 @@ static void quad_tex_captured(struct cap_region *c,
 static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
                         unsigned tpage, unsigned clut,
                         u_char r, u_char g, u_char b, int rawTex, int abe) {
+    static int debug = -1, showTransp;
     int bx, by, bd, cx, cy, i;
+    if (debug < 0) {
+        debug = getenv("PORT_GPU_DEBUG") != NULL;
+        showTransp = getenv("PORT_SHOW_TRANSP") != NULL;
+    }
     tpage_decode(tpage, &bx, &by, &bd);
     clut_base(clut, &cx, &cy);
 
@@ -468,7 +482,7 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         }
     }
 
-    if (getenv("PORT_GPU_DEBUG")) {
+    if (debug) {
         static int n = 0;
         if (n++ < 16) {
             port_log("tex#%d bd=%d page=(%d,%d) clut=(%d,%d) tint=(%d,%d,%d) raw=%d pos=(%d,%d..%d,%d) uv=(%d,%d)",
@@ -483,7 +497,7 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         pglUniform1i(s_u_bitdepth, bd);
         pglUniform2i(s_u_pagebase, bx, by);
         pglUniform2i(s_u_clutbase, cx, cy);
-        pglUniform1i(s_u_debugtransp, getenv("PORT_SHOW_TRANSP") ? 1 : 0);
+        pglUniform1i(s_u_debugtransp, showTransp);
     }
     vram_upload();   /* flush mid-walk writes (grid-distortion capture) */
     glBindTexture(GL_TEXTURE_2D, s_vram_tex);
@@ -514,7 +528,7 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
           for (i = 0; i < 4; i++) {
             int k = order[i];
             glTexCoord2i(pu[k], pv[k]);
-            glVertex2i(px[k] + s_draw_off_x, py[k] + s_draw_off_y);
+            glVertex2f(px[k] + s_draw_off_x + s_point_x[i], py[k] + s_draw_off_y + s_point_y[i]);
           } }
         glEnd();
       } }
@@ -551,8 +565,8 @@ static void quad_solid(short x0, short y0, short x1, short y1,
     glDisable(GL_TEXTURE_2D);
     glColor4f(r / 255.0f, g / 255.0f, b / 255.0f, 1.0f);
     glBegin(GL_TRIANGLE_STRIP);
-    glVertex2i(x0, y0); glVertex2i(x1, y0);
-    glVertex2i(x0, y1); glVertex2i(x1, y1);
+    glVertex2f(x0 + s_point_x[0], y0 + s_point_y[0]); glVertex2f(x1 + s_point_x[1], y0 + s_point_y[1]);
+    glVertex2f(x0 + s_point_x[2], y1 + s_point_y[2]); glVertex2f(x1 + s_point_x[3], y1 + s_point_y[3]);
     glEnd();
 }
 
@@ -767,7 +781,7 @@ static void quad_tex_captured(struct cap_region *c,
         float s = (float)(bx + pu[k] - c->vx) / (float)c->vw;
         float t = (float)(c->vy + c->vh - (by + pv[k])) / (float)c->vh;
         glTexCoord2f(s, t);
-        glVertex2i(px[k] + s_draw_off_x, py[k] + s_draw_off_y);
+        glVertex2f(px[k] + s_draw_off_x + s_point_x[i], py[k] + s_draw_off_y + s_point_y[i]);
     }
     glEnd();
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -791,7 +805,7 @@ static void repeat_place(void) {
     int moveX = s_repeat.kx * s_repeat.stepX, moveY = s_repeat.ky * s_repeat.stepY;
     glLoadIdentity();
     if (s_repeat.mirror && (s_repeat.kx & 1)) {
-        glTranslatef((float)(2 * s_draw_off_x + moveX + s_repeat.stepX), (float)moveY, 0.0f);
+        glTranslatef(2 * (s_draw_off_x + s_move_x) + (float)(moveX + s_repeat.stepX), (float)moveY, 0.0f);
         glScalef(-1.0f, 1.0f, 1.0f);
     } else {
         glTranslatef((float)moveX, (float)moveY, 0.0f);
@@ -800,17 +814,20 @@ static void repeat_place(void) {
 
 static void repeat_begin(u_int first) {
     int stepX = s_repeat.stepX, stepY = s_repeat.stepY;
+    /* Whole pixels on both sides of where it is. */
+    int left = s_draw_off_x + (int)floorf(s_move_x), right = s_draw_off_x + (int)ceilf(s_move_x);
+    int top = s_draw_off_y + (int)floorf(s_move_y), bottom = s_draw_off_y + (int)ceilf(s_move_y);
     s_repeat.first = first;
     s_repeat.firstX = s_repeat.lastX = s_repeat.ky = s_repeat.lastY = 0;
     if (stepX > 0) {
-        s_repeat.firstX = floor_div(-s_margin - s_draw_off_x, stepX);
-        s_repeat.lastX = floor_div(DISP_W + s_margin - 1 - s_draw_off_x, stepX);
+        s_repeat.firstX = floor_div(-s_margin - right, stepX);
+        s_repeat.lastX = floor_div(DISP_W + s_margin - 1 - left, stepX);
         /* Something may stick out of its own copy into the next. */
         if (!s_repeat.mirror) s_repeat.firstX--;
     }
     if (stepY > 0) {
-        s_repeat.ky = floor_div(-s_draw_off_y, stepY);
-        s_repeat.lastY = floor_div(DISP_H - 1 - s_draw_off_y, stepY);
+        s_repeat.ky = floor_div(-bottom, stepY);
+        s_repeat.lastY = floor_div(DISP_H - 1 - top, stepY);
     }
     s_repeat.kx = s_repeat.firstX;
     s_repeat.state = REPEATING;
@@ -831,6 +848,30 @@ static int repeat_next(void) {
     return 1;
 }
 
+/* Move the packet back towards where it was a step ago. A tile of a layer has no
+ * place of its own and goes with the draw offset before it. */
+static void place_between(u_char *p) {
+    float scale = (float)s_draw_h / DISP_H;
+    SmoothMove m;
+    int i;
+    if (!port_smooth_move(p, s_back, &m)) return;
+    /* To whole pixels of the output: in between, a tile shows its neighbour's edge. */
+    s_move_x = floorf(m.x * scale + 0.5f) / scale;
+    s_move_y = floorf(m.y * scale + 0.5f) / scale;
+    for (i = 0; i < 4; i++) {
+        s_point_x[i] = i < m.points ? m.px[i] : s_move_x;
+        s_point_y[i] = i < m.points ? m.py[i] : s_move_y;
+    }
+}
+
+/* A 16x16 tile that no part of the picture shows. */
+static int tile_hidden(const SPRT_16 *s) {
+    int x = s->x0 + s_draw_off_x, y = s->y0 + s_draw_off_y;
+    if (s_repeat.state == REPEATING) return 0;
+    return x + s_move_x + 16 <= -s_margin || x + s_move_x >= DISP_W + s_margin ||
+           y + s_move_y + 16 <= 0 || y + s_move_y >= DISP_H;
+}
+
 /* Decode + render one primitive; returns the next-pointer (its tag word).
  * The low two bits of poly/rect code bytes are the TGE (raw-texture) and ABE
  * (semi-transparent) flags -- dispatch on the code with them masked off, so
@@ -847,6 +888,7 @@ static u_int render_prim(u_char *p) {
     if (s_ot_log_active) {
         ot_log_prim(p, rawcode);
     }
+    if (s_between) place_between(p);
     switch (code) {
     case GP_SPRT: {
         SPRT *s = (SPRT *)p;
@@ -858,6 +900,7 @@ static u_int render_prim(u_char *p) {
             int depth = (int)(s_cur_tpage >> 7) & 3;
             int sx = bx + s->u0, sy = by + s->v0;
             int dx = s->x0 + s_draw_off_x, dy = s->y0 + s_draw_off_y;
+            if (s_between && s->w == 1 && s->h == 1) break;  /* the game reads this one */
             if (depth == 2 && sx < SHOWN_W && sy < DISP_H) {
                 vram_grab_framebuffer(sx, sy, dx, dy, s->w, s->h);
             } else if (depth == 2) {
@@ -894,6 +937,7 @@ static u_int render_prim(u_char *p) {
         /* TEMP DEBUG: PORT_TILE_DEBUG=1 draws every SPRT_16 as solid magenta
          * to localize invisible tile layers (texture vs placement issues). */
         static int s_tile_dbg = -1;
+        if (tile_hidden(s)) break;
         if (s_tile_dbg < 0) s_tile_dbg = getenv("PORT_TILE_DEBUG") != 0;
         if (s_tile_dbg) {
             quad_solid(s->x0, s->y0, (short)(s->x0 + 16), (short)(s->y0 + 16),
@@ -908,6 +952,7 @@ static u_int render_prim(u_char *p) {
     case GP_TILE_1: {
         TILE_1 *t = (TILE_1 *)p;
         if (area_targets_vram()) {
+            if (s_between) break;
             vram_fill_rect(t->x0 + s_draw_off_x, t->y0 + s_draw_off_y, 1, 1,
                            (unsigned short)(((t->b0 >> 3) << 10) |
                                             ((t->g0 >> 3) << 5) |
@@ -955,11 +1000,11 @@ static u_int render_prim(u_char *p) {
         glDisable(GL_TEXTURE_2D);
         glBegin(GL_TRIANGLES);
         glColor4f(q->r0 / 255.0f, q->g0 / 255.0f, q->b0 / 255.0f, 1.0f);
-        glVertex2i(q->x0 + s_draw_off_x, q->y0 + s_draw_off_y);
+        glVertex2f(q->x0 + s_draw_off_x + s_point_x[0], q->y0 + s_draw_off_y + s_point_y[0]);
         glColor4f(q->r1 / 255.0f, q->g1 / 255.0f, q->b1 / 255.0f, 1.0f);
-        glVertex2i(q->x1 + s_draw_off_x, q->y1 + s_draw_off_y);
+        glVertex2f(q->x1 + s_draw_off_x + s_point_x[1], q->y1 + s_draw_off_y + s_point_y[1]);
         glColor4f(q->r2 / 255.0f, q->g2 / 255.0f, q->b2 / 255.0f, 1.0f);
-        glVertex2i(q->x2 + s_draw_off_x, q->y2 + s_draw_off_y);
+        glVertex2f(q->x2 + s_draw_off_x + s_point_x[2], q->y2 + s_draw_off_y + s_point_y[2]);
         glEnd();
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
@@ -1061,6 +1106,10 @@ void DrawOTag(u_int *ot) {
     s_draw_off_y = 0;
     s_area_w = DISP_W;  /* clip resets to the display area each OT pass */
     s_area_h = DISP_H;
+    s_move_x = s_move_y = 0;
+    memset(s_point_x, 0, sizeof(s_point_x));
+    memset(s_point_y, 0, sizeof(s_point_y));
+    if (!s_between) port_smooth_ready();
     p = *ot;
     while (p != OT_TERM && guard++ < 200000) {
         p = render_prim((u_char *)(uintptr_t)p);
@@ -1552,6 +1601,22 @@ void port_gpu_redraw(void) {
     PutDrawEnv(&s_draw_env);
     DrawOTag(s_last_ot);
     port_gpu_present();
+#endif
+}
+
+/* The last ordering table once more, with `back` (1 to 0) of the step before it
+ * still to come. */
+void port_gpu_draw_between(float back) {
+#if GPU_USE_GL
+    if (!s_last_ot) return;
+    port_gpu_begin_frame();
+    PutDrawEnv(&s_draw_env);
+    s_between = 1;
+    s_back = back;
+    DrawOTag(s_last_ot);
+    s_between = 0;
+#else
+    (void)back;
 #endif
 }
 

@@ -4,7 +4,8 @@
  * - Layers that repeat (SmallGrid, MidGrid) hold every tile once. The renderer
  *   is told how far apart the copies are (SetRepeat).
  * - Large layers (BigGrid) hold 21 columns of packets. With a margin their
- *   packets are made anew each frame instead, for all the columns shown.
+ *   packets are made anew each frame instead, for all the columns shown. So
+ *   they are for pictures between two steps (smooth.h).
  * - Fixed backdrops are 320 pixels wide in 53 stages. They are continued to
  *   both sides as mirror images, so that no edge shows.
  *
@@ -13,6 +14,7 @@
 #include "common.h"
 #include "globals.h"
 #include "view.h"
+#include "smooth.h"
 
 int g_viewMargin;
 
@@ -38,6 +40,7 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
                           int wrapX, int wrapY, int scrollX, int speedX, int levelWidth) {
     LayerNote *n = NULL;
     u32 i;
+    port_smooth_forget(grid);
     /* A new layer can get the memory of one from an earlier level. */
     for (i = 0; i < 64 && !n; i++) {
         if (s_notes[i].grid == grid) n = &s_notes[i];
@@ -65,6 +68,12 @@ static LayerNote *find_note(void *grid) {
         if (s_notes[i].grid == grid) return &s_notes[i];
     }
     return NULL;
+}
+
+void port_view_layer_size(void *grid, int *stepX, int *stepY) {
+    LayerNote *n = find_note(grid);
+    *stepX = n && !n->mirror ? n->stepX : 0;
+    *stepY = n ? n->stepY : 0;
 }
 
 /* ---- packets for one frame, one set for each screen buffer --------------- */
@@ -116,12 +125,16 @@ int port_view_wide_grid(void *layer) {
     s32  screenH = *(s16 *)((u8 *)g_pScreen + 2);
     s32  x0 = (-drawX - g_viewMargin) >> 4, x1 = (-drawX + 320 + g_viewMargin - 1) >> 4;
     s32  y0 = -drawY >> 4, y1 = (-drawY + screenH - 1) >> 4;
-    int  mirror = n && n->mirror;
+    int  mirror = g_viewMargin && n && n->mirror;
     u8  *offset, *head = NULL, *tail = NULL;
     u16  ofs[2];
     s32  x, y;
 
-    if (!g_viewMargin) return 0;
+    if (!g_viewMargin && !port_smooth_on()) return 0;
+    if (port_smooth_on()) {     /* between two steps it is up to 40 pixels further back */
+        x0 -= 3; x1 += 3;
+        y0 -= 3; y1 += 3;
+    }
     if (mirror) {               /* the other copies show columns this one does not */
         x0 = left;
         x1 = left + cols - 1;

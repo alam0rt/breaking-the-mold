@@ -37,6 +37,8 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
  * far as the picture goes. 0 = not in that direction. With mirror, every other
  * copy sideways is reversed. */
 void SetRepeat(void *packet, int stepX, int stepY, int mirror);
+/* How far on a layer looks the same again, in pixels; 0 = never, or no layer. */
+void port_view_layer_size(void *grid, int *stepX, int *stepY);
 void port_view_repeat(void *grid);  /* adds that packet if the layer needs it  */
 int  port_view_wide_grid(void *grid); /* draws a BigGrid; 0 = use its own way  */
 

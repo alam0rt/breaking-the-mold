@@ -77,6 +77,15 @@ void port_gpu_set_vsync(int on) {
     SDL_GL_SetSwapInterval(on ? 1 : 0);
 }
 
+int port_window_refresh(void) {
+    SDL_DisplayMode mode;
+    const char *env = getenv("PORT_REFRESH");       /* for tests */
+    if (env && atoi(env) > 0) return atoi(env);
+    int display = SDL_GetWindowDisplayIndex(g_window);
+    if (display < 0 || SDL_GetCurrentDisplayMode(display, &mode) != 0 || mode.refresh_rate <= 0) return 60;
+    return mode.refresh_rate;
+}
+
 static int host_sdl_init(void) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) {
         port_log("SDL_Init failed: %s", SDL_GetError());

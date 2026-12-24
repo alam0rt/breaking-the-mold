@@ -19,6 +19,7 @@ typedef struct HostOptions {
     int wide;               /* show more of the level in a wide window         */
     int integer_scale;      /* only whole multiples: even pixels, wider bars   */
     int vsync;
+    int smooth;             /* pictures between two steps, see smooth.h        */
     int pause_unfocused;    /* freeze while another window has the focus       */
     int super;              /* "Super Clay Boy", see super.h                  */
     int films;              /* show the films and the pages before the menu    */
@@ -49,6 +50,7 @@ int  port_pad_take_redraw(void);     /* the window needs its picture again     *
 void port_gpu_redraw(void);          /* draw the last frame once more          */
 void port_gpu_request_screenshot(void);
 void port_gpu_set_vsync(int on);
+int  port_window_refresh(void);      /* pictures a second the monitor shows    */
 void port_window_toggle_fullscreen(void);
 void port_window_toggle_wide(void);
 void port_window_show_paused(int paused);

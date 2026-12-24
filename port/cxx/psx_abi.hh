@@ -17,8 +17,9 @@
 #error "the member-function calling convention below is i386 SysV only"
 #endif
 
-#include "view.h"     /* these two for what patches.py puts in */
+#include "view.h"     /* these three for what patches.py puts in */
 #include "super.h"
+#include "smooth.h"
 extern "C" void port_stage_loaded(void *level);     /* port/cxx/extra/editor_game.cc */
 
 struct PsxVtableEntry { short delta, index; void *fn; };

@@ -25,6 +25,7 @@ int  port_gpu_init(void);                /* GL objects; VRAM texture; shaders   
 void port_gpu_shutdown(void);
 void port_gpu_begin_frame(void);         /* bind default FBO, set viewport      */
 void port_gpu_present(void);             /* swap the SDL GL buffers             */
+void port_gpu_draw_between(float back);  /* see smooth.h                        */
 void port_gpu_set_window(void *sdl_window); /* host_main hands us the window     */
 void port_gpu_selftest(void);            /* synthetic 3-primitive OT walk        */
 

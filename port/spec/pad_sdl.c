@@ -253,6 +253,11 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     switch (key->keysym.sym) {
     case SDLK_q:      if (ctrl) s_quit = 1; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
+    case SDLK_F7:
+        g_host_options.smooth = !g_host_options.smooth;
+        host_options_changed();
+        port_log("smooth motion %s", g_host_options.smooth ? "on" : "off");
+        break;
     case SDLK_F8:     s_editor = 1; break;
     case SDLK_F9:
         g_host_options.super = !g_host_options.super;
