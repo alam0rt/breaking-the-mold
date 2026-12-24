@@ -8,6 +8,7 @@
 #include "asset_names.hh"
 #include "cues.hh"
 #include "title.h"
+#include "events.h"
 #include "view.h"
 #include "port_hal.h"
 #include "port_hooks.h"
@@ -207,6 +208,7 @@ extern "C" void *port_title_make_player(void *state) {
 static void Do(int what, int a, int b) {
     GameState *g = g_pGameState;
     PlayerState *p = g_pPlayerState;
+    evil_gave_up();
     g->nextLevel = 99;
     switch (what) {
     case TITLE_SCENE:

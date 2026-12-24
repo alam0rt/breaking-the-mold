@@ -245,6 +245,8 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
     }
 }
 
+void (*g_titleNote)(int level, int part, char *out, unsigned size);
+
 static void help_text(char *out, size_t size) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
     out[0] = 0;
@@ -269,8 +271,9 @@ static void help_text(char *out, size_t size) {
         }
         if (s_erase == row) snprintf(out, size, "%s AGAIN TO ERASE THIS GAME", erases);
         else snprintf(out, size, "%s LOADS, %s ERASES", load, erases);
-    } else if (browsing_level() && g_titleLevels[row].parts > 1) {
-        snprintf(out, size, "LEFT AND RIGHT CHOOSE THE PART");
+    } else if (browsing_level()) {
+        if (g_titleNote) g_titleNote(g_titleLevels[row].number, s_part, out, (unsigned)size);
+        if (!out[0] && g_titleLevels[row].parts > 1) snprintf(out, size, "LEFT AND RIGHT CHOOSE THE PART");
     } else if (s_page == SETTINGS_PAGE) {
         const PortSetting *s = s_settings[row].setting;
         if (!s) return;
@@ -522,16 +525,21 @@ static GLuint new_texture(int w, int h, const void *rgba) {
 }
 
 static void make_glyphs(void) {
-    static unsigned char dot[TITLE_LETTER_H * 2], comma[TITLE_LETTER_H * 2];
+    static int made;
+    static unsigned char dot[TITLE_LETTER_H * 2], comma[TITLE_LETTER_H * 2], colon[TITLE_LETTER_H * 2];
     int c, i, w, h;
     unsigned char *logo;
-    /* A full stop and a comma: the lettering has none. */
+    if (made) return;
+    made = 1;
+    /* A full stop, a comma and a colon: the lettering has none. */
     for (i = TITLE_LINE - 2; i < TITLE_LINE; i++) dot[i * 2] = dot[i * 2 + 1] = 230;
     memcpy(comma, dot, sizeof(dot));
+    memcpy(colon, dot, sizeof(dot));
+    memcpy(colon + (TITLE_LINE - 9) * 2, dot + (TITLE_LINE - 2) * 2, 4);
     comma[TITLE_LINE * 2 + 1] = 230;
     comma[TITLE_LINE * 2 + 2] = 160;
     for (c = 0; c < 128; c++) {
-        const unsigned char *ink = c == '.' ? (w = 2, dot) : c == ',' ? (w = 2, comma) : port_art_letter(c, &w);
+        const unsigned char *ink = c == '.' ? (w = 2, dot) : c == ',' ? (w = 2, comma) : c == ':' ? (w = 2, colon) : port_art_letter(c, &w);
         unsigned char *px;
         if (!ink) continue;
         px = malloc((size_t)w * TITLE_LETTER_H * 4);
@@ -688,15 +696,50 @@ static void draw_menu(int w, int h) {
 void port_title_draw(void) {
 #if TITLE_USE_GL
     int w, h;
-    static int made;
     if (!(g_titleTouring || g_titlePaused) || !port_gpu_direct_begin(&w, &h)) return;
-    if (!made) {
-        made = 1;
-        make_glyphs();
-    }
+    make_glyphs();
     if (getenv("PORT_TITLE_BARE")) { port_gpu_direct_end(); return; }    /* for tests: no menu */
     if (s_fade > 0) shade(0, h, w, s_fade / 100.0f, s_fade / 100.0f);
     if (!(s_out && s_ask != TITLE_SCENE && s_fade >= 100)) draw_menu(w, h);
+    port_gpu_direct_end();
+#endif
+}
+
+/* ---- pages of other mods --------------------------------------------------- */
+int port_title_page_begin(TitlePage *page) {
+#if TITLE_USE_GL
+    int w, h;
+    if (!port_gpu_direct_begin(&w, &h)) return 0;
+    make_glyphs();
+    L = &k_looks[s_font != 0];
+    U = (h + L->height - 1) / L->height;
+    shade(0, h, w, 0.45f, 0.75f);
+    *page = (TitlePage){ w / U, h / U, L->x + L->cursor, L->row };
+    return 1;
+#else
+    (void)page;
+    return 0;
+#endif
+}
+void port_title_page_text(int x, int line, const char *t, float light) {
+#if TITLE_USE_GL
+    text(x, line, t, light);
+#endif
+}
+void port_title_page_note(int x, int line, const char *t, int width) {
+#if TITLE_USE_GL
+    draw_help(t, x, line, width);
+#endif
+}
+int port_title_page_width(const char *t) {
+#if TITLE_USE_GL
+    return text_width(t);
+#else
+    return 0;
+#endif
+}
+void port_title_page_end(void) {
+#if TITLE_USE_GL
     port_gpu_direct_end();
 #endif
 }

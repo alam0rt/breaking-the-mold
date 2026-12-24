@@ -30,9 +30,16 @@ typedef struct EvilMod {
     void (*quit)(void);
     void (*event)(const EvilEvent *e);  /* something happened in the game, see events.h */
     int  (*song)(int level, int stage); /* 1 = music for the first level is started */
+    /* The stage is finished, and the next one is about to start: asked in each step, with
+     * the buttons that went down. 1 = wait; the game stands still behind it. */
+    int  (*hold)(unsigned pressed);
+    /* A word for how it changes what Klaymen or his enemies can do, as it is set now;
+     * 0 = it does not. Results are only compared with others under the same rules. */
+    const char *(*rule)(void);
 } EvilMod;
 
 extern const EvilMod *const g_evilMods[];   /* 0 after the last                     */
+void evil_rules(char *out, unsigned size);  /* of all mods, or "original"           */
 
 #ifdef __cplusplus
 }

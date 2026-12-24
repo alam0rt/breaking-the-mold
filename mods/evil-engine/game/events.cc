@@ -8,6 +8,7 @@ static struct { Enemy *who; s16 type; } s_enemies[ENEMIES];
 static s32 s_enemyCount, s_steps;
 static u8 s_playing;                    /* a stage has begun, and not ended */
 static u8 s_died;                       /* ... and it begins again */
+static u8 s_gaveUp;
 static s16 s_level, s_stage;            /* when it is left, the game has the next one already */
 static Point s_at;                      /* where Klaymen last was in the level */
 
@@ -36,14 +37,25 @@ extern "C" void evil_happened(int what, int kind, int count) {
         LookWhere();
         count = ++s_steps;
     }
+    /* These lead to other levels, the first by the original's list of them. */
+    if (what == EVIL_CODE && (kind == 0 || kind == 12 || kind == 13)) s_gaveUp = 1;
     Tell((EvilWhat)what, kind, count, 0, s_at, g_pGameState->player);
+}
+
+extern "C" void evil_gave_up() { s_gaveUp = 1; }
+static u8 Finished(GameState *g) { return g->nextLevel && !g->quit && !s_gaveUp; }
+
+extern "C" int evil_holds() {
+    GameState *g = g_pGameState;
+    if (!s_playing || Quiet() || g->paused || g->levelOver || !Finished(g)) return 0;
+    return evil_hold(g->pad->pressed);
 }
 
 extern "C" void evil_stage(int left) {
     GameState *g = g_pGameState;
     if (left) {
-        if (s_playing && !Quiet()) Tell(EVIL_STAGE_LEFT, s_level, s_stage, g->quit || !g->nextLevel, s_at, g->player);
-        s_playing = s_died = 0;
+        if (s_playing && !Quiet()) Tell(EVIL_STAGE_LEFT, s_level, s_stage, !Finished(g), s_at, g->player);
+        s_playing = s_died = s_gaveUp = 0;
         s_enemyCount = 0;
         return;
     }

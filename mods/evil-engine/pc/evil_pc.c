@@ -1,5 +1,7 @@
 /* evil_pc.c  --  fills the port's hooks, and passes them on to the mods. */
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "evil.h"
 #include "intro.h"
@@ -39,7 +41,7 @@ static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stag
 
 const char *evil_event_name(EvilWhat what) {
     static const char *const k[] = { "stage start", "stage left", "step", "pickup", "used", "jump", "bounce",
-                                     "land", "hurt", "died", "secret", "enemy beaten" };
+                                     "land", "hurt", "died", "secret", "enemy beaten", "code" };
     return (unsigned)what < sizeof(k) / sizeof(k[0]) ? k[what] : "?";
 }
 
@@ -49,6 +51,21 @@ void evil_pass_on(const EvilEvent *e) {
     if (log && e->what != EVIL_STEP)
         port_log("event: %s, kind %d, count %d%s, at %d,%d", evil_event_name(e->what), e->kind, e->count, e->again ? ", again" : "", e->x, e->y);
     { EACH(m, event) (*m)->event(e); }
+}
+
+int evil_hold(unsigned pressed) {
+    int waits = 0;
+    EACH(m, hold) waits |= (*m)->hold(pressed);
+    return waits;
+}
+void evil_rules(char *out, unsigned size) {
+    out[0] = 0;
+    { EACH(m, rule) {
+        const char *word = (*m)->rule();
+        size_t n = strlen(out);
+        if (word) snprintf(out + n, size - n, "%s%s", n ? "," : "", word);
+    } }
+    if (!out[0]) snprintf(out, size, "original");
 }
 
 /* Before main, so that the port has nothing to call. */
