@@ -29,6 +29,7 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "port_hooks.h"
+#include "lag.h"
 #include "pad_taps.h"
 
 #if defined(PORT_HAVE_SDL2)
@@ -229,6 +230,7 @@ static unsigned pad_from_keyboard(void) {
  * way there is followed here, one event at a time. */
 static unsigned char s_key_down[BINDINGS][BIND_MAX], s_pad_down[BINDINGS][BIND_MAX];
 static unsigned s_stick;
+static unsigned s_event_time;
 
 static void follow_change(void) {
     unsigned b = s_stick;
@@ -238,6 +240,7 @@ static void follow_change(void) {
             if (s_key_down[i][n] || s_pad_down[i][n]) b |= s_bind[i].mask;
         }
     }
+    if (b & ~s_taps.live) lag_pressed(s_event_time);
     pad_taps_change(&s_taps, b);
 }
 
@@ -405,6 +408,7 @@ void port_pad_poll(void) {
 #if PAD_USE_SDL
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
+        s_event_time = ev.common.timestamp;
         switch (ev.type) {
         case SDL_QUIT:
             s_quit = 1;
@@ -466,6 +470,7 @@ void port_pad_poll(void) {
     }
     if (port_pad_paused()) pad_taps_forget(&s_taps);
     s_buttons = pad_taps_step(&s_taps, pad_from_keyboard() | pad_from_controller());
+    lag_step();
     follow_state();
 #endif
 }
