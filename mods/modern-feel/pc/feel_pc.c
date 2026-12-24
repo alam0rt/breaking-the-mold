@@ -7,7 +7,7 @@
 #include "feel.h"
 #include "port_runtime.h"
 
-static int s_feel, s_double = 1;
+static int s_feel, s_double = 1, s_weight = 1;
 
 int feel_wanted(void) {
     static int forced = -1;
@@ -19,6 +19,15 @@ int feel_wanted(void) {
 }
 
 int feel_double_jump(void) { return s_double; }
+
+int feel_weight(void) {
+    static int forced = -2;
+    if (forced == -2) {
+        const char *env = getenv("PORT_WEIGHT");
+        forced = env ? atoi(env) : -1;
+    }
+    return forced >= 0 && forced <= 2 ? forced : s_weight;
+}
 
 static int key(int sym) {
     if (sym != SDLK_F9) return 0;
@@ -33,5 +42,7 @@ static const PortSetting k_settings[] = {
       SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9" },
     { "double_jump", &s_double, 0, 1, "with modern_feel: jump once more in the air",
       SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL" },
+    { "weight", &s_weight, 0, 2, "with modern_feel: 0 = stops and turns at once, 1 = slides a little, 2 = heavy",
+      SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY" },
 };
 const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 2, .key = key };

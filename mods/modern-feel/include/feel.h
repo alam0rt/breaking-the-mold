@@ -24,6 +24,13 @@ void feel_air_speed(void *p);       /* steering in the air                      
 void feel_rise(void *p);            /* before gravity: short jumps, corners      */
 int  feel_gravity(void *p);         /* 16.16 a frame                             */
 
+/* His weight. */
+int  feel_weight(void);             /* the setting: 0, 1 or 2                    */
+int  feel_slide(void *p);           /* standing: pixels he still slides          */
+int  feel_skids(void *p);           /* too fast to stand still                   */
+void feel_shape(void *entity, int footX, int footY);    /* every entity, once it is placed; on the screen */
+int  feel_camera(void);             /* pixels to move the camera down            */
+
 #ifdef __cplusplus
 }
 #endif
