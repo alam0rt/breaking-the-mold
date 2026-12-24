@@ -39,10 +39,9 @@ void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
     }
     if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
     *marginX = margin > 0 ? margin : 0;
-    if (window && (g_zoom || g_viewFree)) {
+    if (window && g_zoom) {
         float scale = (float)g_zoom;
         int up;
-        if (!scale) scale = (float)(h / 320 > 0 ? h / 320 : 1);     /* a camera by itself shows a little more */
         if (levelW && scale < (float)w / levelW) scale = (float)w / levelW;
         if (levelH && scale < (float)h / levelH) scale = (float)h / levelH;
         up = (int)((h / scale - VIEW_H) / 2);
@@ -90,6 +89,8 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "VIEW DISTANCE", "HOW FAR BACK THE CAMERA IS. FARTHER SHOWS MORE OF THE LEVEL", "F6",
       .move = move_zoom, .text = zoom_text },
 };
+static void init(void) { g_viewFar = zoom_place; }
+
 const EvilMod evil_wide_view = {
-    .name = "wide-view", .settings = k_settings, .settingCount = 2, .key = key, .frame = port_view_update,
+    .name = "wide-view", .settings = k_settings, .settingCount = 2, .init = init, .key = key, .frame = port_view_update,
 };

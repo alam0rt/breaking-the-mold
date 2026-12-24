@@ -33,6 +33,8 @@ extern int g_viewEdge;
 extern int g_viewAround;
 /* There is no player to follow: something else moves the camera, within the level. */
 extern int g_viewFree;
+/* How far back the player wants the camera, in steps from 0 = as the original; may be 0. */
+extern int (*g_viewFar)(void);
 
 /* A sprite packet that copies from the picture: from where, counted from the top
  * left corner that is shown. The packet itself has no room for that much. */

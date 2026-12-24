@@ -16,6 +16,7 @@
 #include "host_options.h"
 #include "port_saves.h"
 #include "title.h"
+#include "view.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -71,6 +72,13 @@ static const TitleScene k_tour[] = {
     { 3, 2, 213, 128, 2, 0 },
 };
 enum { TOUR = sizeof(k_tour) / sizeof(k_tour[0]) };
+/* Those are no higher than the original's picture. From further back, levels that are. */
+static const TitleScene k_farTour[TOUR] = {
+    { 7, 2, -1, -1, 2, 0 },
+    { 2, 1, 2400, -1, 2, 0 },
+    { 1, 1, -1, -1, 2, 0 },
+};
+static int is_far(void) { return g_viewFar && g_viewFar() > 0; }
 
 /* ---- settings ------------------------------------------------------------- */
 
@@ -182,6 +190,7 @@ static int s_fade = 100, s_out;             /* 0 = clear, 100 = black; going out
 static int s_ask, s_a, s_b;                 /* what to do once it is black          */
 static int s_tour, s_browse, s_settle;      /* the scene; the chosen level instead  */
 static TitleScene s_scene;
+static int s_farShown;                      /* the scene is one of k_farTour       */
 
 /* The saved games, the newest first. */
 static int saves(int *slots) {
@@ -301,6 +310,7 @@ int port_title_wanted(void) {
 
 const TitleScene *port_title_scene(void) {
     const char *env = getenv("PORT_TITLE_SCENE");       /* level,stage,x,y,dx,dy: for tests */
+    s_farShown = is_far();
     if (s_browse) {
         int i;
         memset(&s_scene, 0, sizeof(s_scene));
@@ -311,7 +321,7 @@ const TitleScene *port_title_scene(void) {
             if (k_tour[i].level == s_scene.level && k_tour[i].stage == s_scene.stage) s_scene = k_tour[i];
         }
     } else {
-        s_scene = k_tour[s_tour % TOUR];
+        s_scene = (s_farShown ? k_farTour : k_tour)[s_tour % TOUR];
         if (env) {
             int v[6] = { 1, 1, -1, -1, 1, 0 };
             sscanf(env, "%d,%d,%d,%d,%d,%d", v, v + 1, v + 2, v + 3, v + 4, v + 5);
@@ -481,7 +491,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     /* The level that is chosen is shown once the choice has settled. */
     browse = browsing_level() ? g_titleLevels[s_row[LEVELS]].number << 8 | s_part : s_page == LEVELS ? s_browse : 0;
     if (!s_out || s_ask == TITLE_SCENE) {
-        if (browse != s_browse) {
+        if (browse != s_browse || (!browse && s_farShown != is_far())) {
             if (++s_settle >= SETTLE) {
                 s_browse = browse;
                 ask(TITLE_SCENE, 0, 0);

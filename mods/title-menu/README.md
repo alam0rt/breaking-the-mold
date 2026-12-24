@@ -1,7 +1,9 @@
 # Title menu
 The title page is a menu over a camera ride through the levels, without enemies or pickups; it
 starts at the Monkey Shrines. The chosen level is shown while you browse Level Select, where every
-level is open. New Game starts at Science Center, as the original's does. Load Game lists
+level is open. The view distance of `wide-view` counts here too: the Monkey Shrines are no higher than
+the original's picture, so from further back the ride goes through SNO, Science Center and Skullmonkey
+Gate. New Game starts at Science Center, as the original's does. Load Game lists
 the saves, newest first. With `passwords = 1` Level Select ends with Enter Password, which uses
 the original's page. `menu = 0` in the settings brings the original title page back.
 
