@@ -3,8 +3,10 @@
 
   restore.py train [--hold-out MVWIN,MVYNT]    from film_hd.py's frames and stills
   restore.py test  [--hold-out MVWIN,MVYNT]    against stills of films it has not seen
+  restore.py train-art, test-art               the same for sprites and backgrounds
 
 For other programs:  restore_film(frames, device)  -> frames, same size, 8 bits
+                     restore_art(rgba, device)     -> one sprite frame or one whole layer
 A piece from the middle of a scene needs CONTEXT more frames on either side.
 
 The model starts as film_hd.py's, whose 4x4 dots for each dot are averaged into
@@ -25,7 +27,7 @@ CONTEXT = SPAN
 LIGHT = np.array([.299, .587, .114], np.float32)
 
 
-def network(weights=None):
+def network(weights=None, span=SPAN):
     import torch
     from torch import nn
 
@@ -34,11 +36,11 @@ def network(weights=None):
             super().__init__()
             layers = []
             for i in range(33):
-                layers += [nn.Conv2d(3 * (2 * SPAN + 1) if i == 0 else 64, 64, 3, padding=1), nn.PReLU(64)]
+                layers += [nn.Conv2d(3 * (2 * span + 1) if i == 0 else 64, 64, 3, padding=1), nn.PReLU(64)]
             self.body = nn.Sequential(*layers, nn.Conv2d(64, 3, 3, padding=1))
 
         def forward(self, x):
-            return self.body(x) + x[:, 3 * SPAN:3 * SPAN + 3]
+            return self.body(x) + x[:, 3 * span:3 * span + 3]
 
     net = Net()
     if weights:
@@ -50,13 +52,13 @@ def network(weights=None):
 
 
 @lru_cache(maxsize=2)
-def load(name, device):
+def load(name, device, span=SPAN):
     import torch
     path = WORK / f'{name}.pth'
     if not path.exists():
         raise FileNotFoundError(f'The film restorer needs its weights in {path}. They are not published: make them '
                                 'with film_hd.py extract, match and train, then restore.py train (see each --help).')
-    return network(torch.load(path, map_location='cpu', weights_only=True)).to(device).eval()
+    return network(torch.load(path, map_location='cpu', weights_only=True), span).to(device).eval()
 
 
 def restore_film(frames, device='cuda', model='restore'):
@@ -71,6 +73,148 @@ def restore_film(frames, device='cuda', model='restore'):
             t = net(torch.from_numpy(near.transpose(2, 0, 1)[None].copy()).to(device).float() / 255)
             out[n] = (t[0].clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()
     return out
+
+
+def spread(rgb, solid, times=12):
+    """Carry the colours of the outline outwards, so that no background shows in the art."""
+    out, known = rgb * solid[..., None].astype(np.float32), solid.copy()
+    for _ in range(times):
+        total, count = np.zeros_like(out), np.zeros(known.shape, np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            total += np.roll(out * known[..., None], (dy, dx), (0, 1))
+            count += np.roll(known, (dy, dx), (0, 1))
+        new = ~known & (count > 0)
+        out[new] = total[new] / count[new][:, None]
+        known |= new
+    if solid.any():
+        out[~known] = out[solid].mean(0)
+    return out
+
+
+def restore_art(rgba, device='cuda', model='restore-art', limit=None):
+    """height x width x 4, uint8, without its tint. A background comes as one whole
+    layer. Transparency is kept; limit is the furthest a colour may move, of 255."""
+    import torch
+    net = model if not isinstance(model, str) else load(model, device, 0)
+    solid = rgba[..., 3] > 0
+    edge = 12
+    wide = np.pad(rgba, ((edge, edge), (edge, edge), (0, 0)))
+    rgb = spread(wide[..., :3], wide[..., 3] > 0)
+    with torch.no_grad():
+        t = net(torch.from_numpy(rgb.transpose(2, 0, 1)[None].copy()).to(device).float() / 255)
+    got = (t[0].clamp(0, 1) * 255).permute(1, 2, 0).cpu().numpy()[edge:-edge, edge:-edge]
+    old = rgba[..., :3].astype(np.float32)
+    if limit:
+        got = np.clip(got, old - limit, old + limit)
+    out = rgba.copy()
+    out[solid, :3] = got[solid].round().clip(0, 255)
+    return out
+
+
+def squeeze(rgb, colours, dither):
+    """What was done to the game's art: one palette of 15-bit colours, dots of two mixed for those between."""
+    from PIL import Image
+    im = Image.fromarray(rgb)
+    table = np.array(im.quantize(colours, Image.Quantize.MEDIANCUT, kmeans=1).getpalette()[:3 * colours])
+    table = np.round(table / 255 * 31).astype(int)
+    table = ((table << 3) | (table >> 2)).astype(np.uint8)
+    pal = Image.new('P', (1, 1))
+    pal.putpalette(np.resize(table, 768).tobytes())
+    how = Image.Dither.FLOYDSTEINBERG if dither else Image.Dither.NONE
+    return np.asarray(im.quantize(palette=pal, dither=how).convert('RGB'))
+
+
+def art_pair(job):
+    """A clean picture of puppets at some size and light, and the game's version of it."""
+    from PIL import Image
+    path, index, seed = job
+    rnd = np.random.default_rng(seed)
+    if index is None:
+        a = np.load(path)
+    else:
+        a = np.load(path, mmap_mode='r')[index].transpose(1, 2, 0)
+    h, w, _ = a.shape
+    zoom = rnd.uniform(2, 3) if index is None else rnd.uniform(3, 7)
+    ch, cw = min(h, int(192 * zoom)), min(w, int(192 * zoom))
+    t, l = rnd.integers(h - ch + 1), rnd.integers(w - cw + 1)
+    im = Image.fromarray(np.ascontiguousarray(a[t:t + ch, l:l + cw])).resize((192, 192), Image.Resampling.BOX)
+    a = np.asarray(im).astype(np.float32) / 255
+    if rnd.random() < .5:
+        a = a[:, ::-1]
+    a = a[..., rnd.permutation(3)] if rnd.random() < .4 else a              # any colour of clay
+    a = (a * rnd.uniform(.6, 1.5) * rnd.uniform(.8, 1.2, 3)).clip(0, 1) ** rnd.uniform(.7, 1.3)
+    clean = (a * 255).round().astype(np.uint8)
+    return squeeze(clean, int(2 ** rnd.uniform(4, 8)), rnd.random() < .8), clean
+
+
+def train_art(args):
+    import torch
+    from concurrent.futures import ProcessPoolExecutor
+    torch.manual_seed(1)
+    dev, out, begun = args.device, held(args), time.time()
+    stills = [str(WORK / 'stills' / f"{p['still']}.npy") for p in json.loads((WORK / 'pairs.json').read_text()) if p['film'] not in out]
+    photos = str(WORK / 'photos.npy')
+    count = len(np.load(photos, mmap_mode='r'))
+    jobs = [(photos, n % count, n) if n % 2 else (stills[n // 2 % len(stills)], None, n) for n in range(4000)]
+    with ProcessPoolExecutor(8) as pool:
+        low, high = (torch.from_numpy(np.stack(v)).permute(0, 3, 1, 2).to(dev) for v in zip(*pool.map(art_pair, jobs, chunksize=50)))
+    print(f'{len(low)} pictures, {args.steps} steps, {time.time() - begun:.0f} s to make', flush=True)
+    start = torch.load(WORK / f'{args.start}.pth', map_location='cpu', weights_only=True)
+    start['body.0.weight'] = start['body.0.weight'].unflatten(1, (-1, 3)).sum(1)      # one frame, not five
+    net = network(start, 0).to(dev)
+    average = {k: v.detach().clone() for k, v in net.state_dict().items()}
+    opt = torch.optim.Adam(net.parameters(), args.rate, betas=(.9, .99))
+    plan = torch.optim.lr_scheduler.OneCycleLR(opt, args.rate, total_steps=args.steps, pct_start=.05)
+    size, seen, begun = 64, [], time.time()
+    for step in range(1, args.steps + 1):
+        n = torch.randint(len(low), (16,)).tolist()
+        spots = torch.randint(192 - size + 1, (16, 2)).tolist()
+        x, y = (torch.stack([a[i, :, t:t + size, l:l + size] for i, (t, l) in zip(n, spots)]).float() / 255 for a in (low, high))
+        gap = net(x) - y
+        loss = (gap * gap + 1e-6).sqrt().mean()
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1)
+        opt.step()
+        plan.step()
+        with torch.no_grad():
+            for k, v in net.state_dict().items():
+                average[k].lerp_(v, 1 - min(.999, step / (step + 10)))
+        seen.append(loss.detach())
+        if step % 250 == 0 or step == args.steps:
+            print(f'{step:6} loss {float(torch.stack(seen).mean()):.5f}  {time.time() - begun:.0f} s', flush=True)
+            seen = []
+            torch.save({k: v.cpu() for k, v in average.items()}, WORK / f'{args.model}.pth')
+
+
+def test_art(args):
+    """Unseen stills, squeezed as the art was. --hat FILE also tries the big public model."""
+    import torch
+    db = lambda a, b: 10 * np.log10(65025 / np.mean((a.astype(np.float32) - b) ** 2))
+    hat = None
+    if args.hat:
+        from spandrel import ModelLoader
+        hat = ModelLoader(device=args.device).load_from_file(args.hat).eval()
+    total = {}
+    for p in json.loads((WORK / 'pairs.json').read_text()):
+        if p['film'] not in held(args):
+            continue
+        clean = halve(np.load(WORK / 'stills' / f"{p['still']}.npy")).round().astype(np.uint8)
+        for colours, dither in ((40, True), (150, True), (250, True), (150, False)):
+            low = squeeze(clean, colours, dither)
+            rgba = np.dstack((low, np.full(low.shape[:2], 255, np.uint8)))
+            got = {'art': low, 'restored': restore_art(rgba, args.device, args.model)[..., :3],
+                   'at most 12': restore_art(rgba, args.device, args.model, 12)[..., :3]}
+            if hat and (colours, dither) == (150, True):
+                with torch.no_grad():
+                    t = hat(torch.from_numpy(low.copy()).permute(2, 0, 1)[None].to(args.device).float() / 255)
+                t = (torch.nn.functional.avg_pool2d(t, 4)[0].clamp(0, 1) * 255).permute(1, 2, 0).cpu().numpy()
+                got['HAT'] = t
+                got['HAT at most 12'] = np.clip(t, low - 12., low + 12.)
+            for k, v in got.items():
+                total.setdefault((colours, dither), {}).setdefault(k, []).append(db(v, clean))
+    for (colours, dither), row in total.items():
+        print(f"{colours:4} colours{', dither' if dither else '':10}", '  '.join(f'{k} {np.mean(v):.2f}' for k, v in row.items()))
 
 
 def halve(still):
@@ -178,15 +322,19 @@ def test(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('train', 'test'))
+    parser.add_argument('command', choices=('train', 'test', 'train-art', 'test-art'))
     parser.add_argument('--hold-out', default='MVWIN,MVYNT')
-    parser.add_argument('--model', default='restore')
-    parser.add_argument('--start', default='base-heldout')
+    parser.add_argument('--model')
+    parser.add_argument('--start')
+    parser.add_argument('--hat', help='test-art: file of the public HAT model')
     parser.add_argument('--steps', type=int, default=8000)
     parser.add_argument('--rate', type=float, default=2e-4)
     parser.add_argument('--device', default='cuda')
     args = parser.parse_args()
-    {'train': train, 'test': test}[args.command](args)
+    art = args.command.endswith('art')
+    args.model = args.model or ('restore-art' if art else 'restore')
+    args.start = args.start or ('restore' if art else 'base-heldout')
+    {'train': train, 'test': test, 'train-art': train_art, 'test-art': test_art}[args.command](args)
 
 
 if __name__ == '__main__':

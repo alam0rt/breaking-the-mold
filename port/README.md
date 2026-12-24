@@ -126,9 +126,10 @@ the settings, for `--settings`.
 - It makes the stills (loading screens, Game Over, the notices and the credits; 49 in the
   PAL version) and the sprites. Backgrounds are still to come.
 - Sprites keep their size and outline. The pack holds what the palette's 32 shades of each
-  colour could not, at most 12 levels of 256, and the port adds it while drawing, so fades
-  and flashes work as before. There are 2755 pictures, which takes 15 to 30 minutes on
-  an RTX A1000 and longer on a small card.
+  colour could not, and the port adds it while drawing, so fades
+  and flashes work as before. There are 2755 pictures. If you have trained a model for the
+  game's art with `tools/restore.py`, it is used; else the public one, which smooths more
+  and needs 15 to 30 minutes on an RTX A1000.
 - `[films] make = "clean"` cleans the films with `tools/restore.py`. Its model is not public,
   so this needs a model of your own in `.cache/hd-films`; the default is `"off"`.
 - The pictures keep their own size, 320x256, in 24-bit colour and without the marks of the

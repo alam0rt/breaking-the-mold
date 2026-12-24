@@ -11,8 +11,8 @@ flicker, and the finished film, are not checked yet.
 ## Preferred approach for now: restore first, do not upscale
 
 Decided 2026-12-24: for now **nothing is upscaled**, neither films, game art nor stills.
-Only full 24-bit colour and clean-up, at the original size. The film restorer works; the one for game
-art is **not built yet**. Undo the damage done to fit the art on a
+Only full 24-bit colour and clean-up, at the original size. Both restorers, for films and for
+game art, work. Undo the damage done to fit the art on a
 PS1, at the art's own size: what the game would look like with full colour and no
 compression. The upscaling below remains as a separate, later step; a clean picture also
 gives an upscaler less damage to exaggerate.
@@ -67,6 +67,27 @@ It takes 0.06 seconds a frame on that card. Not done yet: holding the result to 
 that the disc's quantizers allow. The weights learned from the promo stills and are not in
 git; whether to publish them is not decided.
 
+### Game art at its own size: works (2026-12-24)
+
+What the art went through: each of ten backgrounds has one palette of 16 to 251 15-bit
+colours, and is dithered (dots of two colours mixed for those between).
+`restore.py train-art` does the same to clean stills and photographs of the puppets and
+learns the way back: 4000 steps, 9 minutes on an RTX A1000. PSNR on the seven stills kept
+out of training, squeezed the same way:
+
+| Squeezed to | Art | Restored | Restored, at most 12 levels | HAT, shrunk (at most 12) |
+|---|---|---|---|---|
+| 40 colours, dither | 30.92 | **36.31** | 34.85 | |
+| 150 colours, dither | 33.89 | **39.17** | 38.19 | 33.45 (34.17) |
+| 250 colours, dither | 35.34 | **40.38** | 39.75 | |
+| 150 colours, no dither | 35.82 | **38.44** | 38.42 | |
+
+There is no clean original of the game's own art to measure against. By eye, speckle is
+gone from the moon (`WEED`), furnace (`EVIL`), sky (`SCIE`) and clay (`BRG1`), and shapes
+are the same. The pink and green round the furnace light stay: they are broad areas, and
+may be in the photograph. In four backgrounds 0.3-2.1% of dots move by more than 12 levels.
+Not checked: whether sprites flicker from one animation frame to the next.
+
 ### First look at game art (2026-12-24)
 
 A quick stand-in for the trained restorer: HAT (`4xNomos8kHAT-L_otf`) at 4x, shrunk back
@@ -81,7 +102,7 @@ is clearer, but reinterprets faces slightly and leaves jagged outlines. **Decisi
 the original size for now.**
 
 Strong damage survives: the speckled highlight on the moon (`WEED`) and the colour patches
-round the furnace light (`EVIL`). A restorer trained on this damage is still needed.
+round the furnace light (`EVIL`). This stand-in is replaced by the restorer above.
 SeedVR2 is not suitable for still art: it wrinkled stone and roughened Klaymen.
 
 ## Source material
@@ -160,7 +181,7 @@ GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card
 
 ## Next
 
-0. Train a restorer for sprites and backgrounds (15-bit colour, palettes). This comes first.
+0. Restored art in the port: whole background layers, and sprites in motion. This comes first.
 1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
    shimmer (creases on the skull).
 2. If it holds up in motion, do the other 12 films the same way.

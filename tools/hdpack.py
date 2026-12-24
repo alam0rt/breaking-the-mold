@@ -351,40 +351,81 @@ def sprite_frames(blb):
     return found
 
 
-LIMIT = 12              # of 256 levels: how far a colour may move. A palette's steps are 8 apart.
+# Of 255 levels: how far a colour may move. A palette's steps are 8 apart, and further
+# where 256 colours were too few.
+LIMIT, LIMIT_HAT = 32, 12
+
+
+class ArtRestorer:
+    """The model made for the game's art. It is not public: see tools/restore.py."""
+    def __init__(self, use):
+        import torch
+        import restore
+        self.device = ('cuda' if torch.cuda.is_available() else 'cpu') if use == 'auto' else use
+        self.restore = restore
+
+    @staticmethod
+    def recipe():
+        """None if there is no such model here."""
+        try:
+            import restore
+        except ImportError:
+            return None
+        model = restore.WORK / 'restore-art.pth'
+        return ['art', LIMIT, key(model.read_bytes())] if model.exists() else None
+
+    def __call__(self, rgb, solid):
+        import numpy as np
+        rgba = np.dstack([np.rint(rgb), solid * 255]).astype(np.uint8)
+        return self.restore.restore_art(rgba, self.device)[:, :, :3], LIMIT
+
+
+class PublicRestorer:
+    """The model that also makes the stills. It smooths more than the other."""
+    def __init__(self, restorer):
+        self.restorer = restorer
+
+    def __call__(self, rgb, solid):
+        import numpy as np
+        from PIL import Image
+        from remaster import spread
+        edge = 8
+        room = ((edge, edge), (edge, edge), (0, 0))
+        around = spread(np.pad(rgb, room), np.pad(solid, room))
+        better = self.restorer(Image.fromarray(np.rint(around).clip(0, 255).astype(np.uint8)), True, around=8)
+        better = np.asarray(better, np.float32).reshape(around.shape[0], SCALE, around.shape[1], SCALE, 3).mean((1, 3))
+        return better[edge:-edge, edge:-edge], LIMIT_HAT
 
 
 def fine_colour(restorer, indices, palette):
     """What to add to the colours of a sprite frame, plus 128."""
     import numpy as np
     from PIL import Image
-    from remaster import spread
     rgb = np.array([[(c >> s & 31) * 255 / 31 for s in (0, 5, 10)] for c in palette], np.float32)[indices]
     solid = ((indices > 0) & (np.array(palette)[indices] != 0))[:, :, None].astype(np.float32)
-    edge = 8
-    room = ((edge, edge), (edge, edge), (0, 0))
-    around = spread(np.pad(rgb, room), np.pad(solid, room))
-    better = restorer(Image.fromarray(np.rint(around).clip(0, 255).astype(np.uint8)), True, around=8)
-    better = np.asarray(better, np.float32).reshape(around.shape[0], SCALE, around.shape[1], SCALE, 3).mean((1, 3))
-    change = (better[edge:-edge, edge:-edge] - rgb).clip(-LIMIT, LIMIT) * solid
-    return Image.fromarray(np.rint(change + 128).astype(np.uint8))
+    better, limit = restorer(rgb, solid)
+    return Image.fromarray(np.rint((better - rgb).clip(-limit, limit) * solid + 128).astype(np.uint8))
 
 
 def clean_sprites(args, settings, listing, pack, blb, restorer):
-    path, recipe = args.out / 'sprites.fine', [RECIPE, LIMIT]
+    path, recipe = args.out / 'sprites.fine', ArtRestorer.recipe() or [RECIPE, LIMIT_HAT]
     if settings['sprites']['make'] == 'off':
         if pack.pop('sprites', None):
             path.unlink(missing_ok=True)
         return restorer
     if path.exists() and pack.get('sprites', {}).get('recipe') == recipe:
         return restorer
-    todo, begun, new = sprite_frames(blb), time.time(), 0
+    todo, begun, new, model = sprite_frames(blb), time.time(), 0, None
     kept = args.cache / 'hdpack' / ('sprites-' + '-'.join(map(str, recipe)))
     kept.mkdir(parents=True, exist_ok=True)
     for n, (name, (indices, palette)) in enumerate(todo.items(), 1):
         if not (kept / name).exists():
-            restorer = restorer or Restorer(settings['device']['use'], args.cache)
-            save(kept / name, qoi(fine_colour(restorer, indices, palette)))
+            if not model and recipe[0] == 'art':
+                model = ArtRestorer(settings['device']['use'])
+            elif not model:
+                restorer = restorer or Restorer(settings['device']['use'], args.cache)
+                model = PublicRestorer(restorer)
+            save(kept / name, qoi(fine_colour(model, indices, palette)))
             new += 1
             if new % 100 == 0:
                 print(f'sprites: {n}/{len(todo)}, {time.time() - begun:.0f} s', flush=True)
