@@ -124,10 +124,10 @@ extern "C" int camera_move(void *world) {
     s32 toY = (s.ground + rest << 16) + s.look;
     s32 leastX = -0x7000 << 16, mostX = 0x7000 << 16, leastY = leastX, mostY = mostX;
     if (w->limitRight) {
-        mostX = w->levelRight - SCREEN->w - g_viewMargin << 16;
-        if (mostX < g_viewMargin << 16) leastX = mostX = g_viewMargin << 16;
+        mostX = w->levelRight - SCREEN->w - g_viewEdge << 16;
+        if (mostX < g_viewEdge << 16) leastX = mostX = g_viewEdge << 16;
     }
-    if (w->limitLeft) leastX = g_viewMargin << 16;
+    if (w->limitLeft) leastX = g_viewEdge << 16;
     if (w->limitBottom) {
         mostY = w->levelBottom - SCREEN->h - 5 - g_viewMarginY << 16;
         if (mostY < g_viewMarginY << 16) mostY = g_viewMarginY << 16;

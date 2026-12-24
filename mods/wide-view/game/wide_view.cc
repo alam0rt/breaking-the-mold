@@ -22,7 +22,8 @@ extern "C" int port_view_pan(int x) {
 
 /* The menus, the results and the recorded demos stay as they were: their pages
  * are 320 pixels wide, and a demo only works out if everything is made when it
- * was in the original. A small level is shown no wider than it is. */
+ * was in the original. A small level is shown no wider than it is, but one of just
+ * a screen is: port/decomp/layer/wide_layers.c mirrors it. */
 extern "C" void port_view_update() {
     static const char *log = getenv("PORT_LOG_MEMORY");
     if (log && g_pGameState && g_pGameState->frame % 100 == 0)
@@ -33,15 +34,19 @@ extern "C" void port_view_update() {
                  g_pScreen->unitsLeft * 16, g_pScreen->lowest * 16, s_full[0], s_full[1], now, most, all);
     }
     int x = 0, y = 0;
+    u8 room = 0;
     GameState *g = g_pGameState;
     if (g && g->level.tileHeader && !g->demo && (g->player || g_viewFree)
         && !(g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS))) {
         s32 wide = g->limitLeft || g->limitRight || g_viewFree ? g->levelRight : 0;
         s32 high = g->limitTop || g->limitBottom || g_viewFree ? g->levelBottom - 10 : 0;     /* the camera stays 5 away */
+        room = g->levelRight == VIEW_W;
+        if (room) wide = 0;
         port_gpu_view_margin(wide, high, &x, &y);
         if (wide && x > (wide - VIEW_W) / 2) x = (wide - VIEW_W) / 2;
         if (high && y > (high - VIEW_H) / 2) y = (high - VIEW_H) / 2;
     }
     g_viewMargin = x > 0 ? x : 0;
     g_viewMarginY = y > 0 ? y : 0;
+    g_viewEdge = room ? 0 : g_viewMargin;
 }
