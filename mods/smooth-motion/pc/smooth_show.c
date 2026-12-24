@@ -9,7 +9,7 @@
 #include "port_runtime.h"
 #include "smooth.h"
 
-static int s_smooth = 1, s_ahead = 1;
+static int s_smooth = 1, s_ahead = 1, s_layers = 1;
 
 int port_smooth_ahead(void) {
     static int forced = -2;                 /* -1 = not */
@@ -18,6 +18,16 @@ int port_smooth_ahead(void) {
         forced = env ? atoi(env) != 0 : -1;
     }
     return forced >= 0 ? forced : s_ahead;
+}
+
+/* PORT_SMOOTH_LAYERS: 0 or 1 for tests. */
+int port_smooth_layers(void) {
+    static int forced = -2;                 /* -1 = not */
+    if (forced == -2) {
+        const char *env = getenv("PORT_SMOOTH_LAYERS");
+        forced = env ? atoi(env) != 0 : -1;
+    }
+    return forced >= 0 ? forced : s_layers;
 }
 
 int port_smooth_on(void) {
@@ -120,7 +130,9 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", "F7" },
     { "smooth_ahead", &s_ahead, 0, 1, "with smooth: guess where things go next, instead of showing them 1/50 s later",
       SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH" },
+    { "smooth_layers", &s_layers, 0, 1, "with smooth: far layers glide by less than a pixel",
+      SETTING_PICTURE, "GLIDING BACKGROUNDS", "WITH SMOOTH MOTION: FAR LAYERS GLIDE INSTEAD OF JUMPING FROM PIXEL TO PIXEL" },
 };
 const EvilMod evil_smooth_motion = {
-    .name = "smooth-motion", .settings = k_settings, .settingCount = 1, .init = init, .key = key, .show = port_smooth_show,
+    .name = "smooth-motion", .settings = k_settings, .settingCount = 3, .init = init, .key = key, .show = port_smooth_show,
 };

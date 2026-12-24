@@ -32,6 +32,19 @@ typedef struct SurfacePacket {
 
 void SetSurface(SurfacePacket *p);
 
+/* A copy of the picture (WarpedGrid) on a net with places between the pixels. The
+ * points go from left to right, then down. */
+typedef struct MeshPoint { float x, y, u, v; } MeshPoint;
+typedef struct MeshPacket {
+    unsigned tag;
+    unsigned char r, g, b, code;        /* 128 = as it is; the last bits are the game's */
+    unsigned short tpage;
+    short cols, rows;                   /* points                                   */
+    const MeshPoint *points;
+} MeshPacket;
+
+void SetMesh(MeshPacket *p, int raw, int seeThrough);
+
 #ifdef __cplusplus
 }
 #endif

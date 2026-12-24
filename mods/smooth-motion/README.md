@@ -13,6 +13,8 @@ stepping. `smooth = 0` in the settings (or F7) turns it off.
   `PORT_SMOOTH_AHEAD=0` or `1` sets it in tests.
 - Only places are worked out in between: sprites, layers, and the corners of ropes and
   turning things. Animations still change their pictures 50 times a second or less.
+- Layers slower or faster than the camera, and those that drift, are drawn where they are to
+  the part of a pixel (`smooth_layers`); the game cuts that off. `PORT_SMOOTH_LAYERS=0` or `1`.
 - Something that moves more than 40 pixels in a step was put there, and is not moved.
 - The game itself is not touched (`include/smooth.h`). If the computer cannot keep up, or
   while fast-forwarding, the steps are shown as they are.

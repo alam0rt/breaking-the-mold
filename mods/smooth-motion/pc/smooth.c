@@ -18,12 +18,19 @@
 #define PAST        3               /* steps that have to agree before a movement is carried on */
 #define BEND        24              /* a point further off than this from the rest */
 
+/* A layer that moves slower or faster than the camera is not where the game puts it:
+ * the game cuts its place to whole pixels, and far layers stand still and then jump. */
+typedef struct { int on; float rest; } Part;    /* what was cut off; not on: moves with the camera */
+
 typedef struct {
     void *drawable;
     int   x, y;
     int   first;                    /* its packets: a list through Packet.next */
     int   count;
     int   dx, dy;                   /* from here to where it was; 0, 0 = stay */
+    Part  partX, partY;
+    float stepX, stepY;             /* a layer: from here to where it was, exactly */
+    float layerX[PAST], layerY[PAST];
     int   known;                    /* it was there a step ago, and near */
     int   pastX[PAST], pastY[PAST]; /* dx, dy of the steps before */
     int   onX, onY;                 /* smooth_ahead: how far it is trusted to go on, as dx, dy */
@@ -48,13 +55,18 @@ typedef struct {
 
 typedef struct { void *drawable; int x, y; } Anchor;
 
+typedef struct { void *drawable; Part x, y; } Layer;
+#define MAX_LAYERS 64
+static Layer  s_layers[MAX_LAYERS];
+static int    s_layerCount;
+
 static Step   s_steps[2];
 static Step  *s_now = &s_steps[0], *s_before = &s_steps[1];
 static short  s_hash[HASH_SIZE];    /* packet address -> its number + 1, for s_now */
 static Anchor s_anchors[MAX_OWNERS * 2];
 static int    s_anchorCount;
 static int    s_owner = -1;
-static int    s_open, s_usable;
+static int    s_open, s_usable, s_placed;
 static PlayerRoom s_player;
 static int    s_player_known;
 static int    s_camera_dx, s_camera_dy;
@@ -85,7 +97,7 @@ static int find_packet(const void *at) {
 /* ---- the game's side ----------------------------------------------------- */
 void port_smooth_begin(void) {
     Step *old = s_before;
-    s_open = s_usable = 0;
+    s_open = s_usable = s_placed = 0;
     g_viewAround = port_smooth_on() ? 48 : 0;       /* more than JUMP, in whole tiles */
     if (!port_smooth_on()) return;
     s_before = s_now;
@@ -114,6 +126,11 @@ void port_smooth_owner(void *drawable) {
     o->first = -1;
     o->x = corner[0];
     o->y = corner[1];
+    for (i = 0; i < s_layerCount && port_smooth_layers(); i++) {
+        if (s_layers[i].drawable != drawable) continue;
+        o->partX = s_layers[i].x;
+        o->partY = s_layers[i].y;
+    }
     for (i = s_anchorCount - 1; i >= 0; i--) {
         if (s_anchors[i].drawable == drawable) {
             o->x = s_anchors[i].x;
@@ -132,8 +149,32 @@ void port_smooth_anchor(void *drawable, int x, int y) {
     a->y = (short)y;
 }
 
+static Part part_of(int cam, int scroll, int fromEnd, int drift, int speed, int before) {
+    Part p = { 0, 0 };
+    p.on = scroll != 0x10000 || speed;
+    if (!p.on) return p;
+    p.rest = ((unsigned)cam * (unsigned)scroll & 0xFFFF) / 65536.0f;
+    if (!fromEnd) p.rest = -p.rest;             /* the place is the camera's, turned round */
+    if (speed) p.rest -= ((before ? drift : drift - speed) & 7) / 8.0f;
+    return p;
+}
+
+void port_smooth_layer(void *drawable, int camX, int scrollX, int fromRight, int driftX, int speedX,
+                       int camY, int scrollY, int fromBottom, int driftY, int speedY, int before) {
+    int i;
+    for (i = 0; i < s_layerCount && s_layers[i].drawable != drawable; i++) ;
+    if (i == MAX_LAYERS) return;
+    if (i == s_layerCount) s_layerCount++;
+    s_layers[i].drawable = drawable;
+    s_layers[i].x = part_of(camX, scrollX, fromRight, driftX, speedX, before);
+    s_layers[i].y = part_of(camY, scrollY, fromBottom, driftY, speedY, before);
+}
+
 void port_smooth_forget(void *drawable) {
     int s, i;
+    for (i = 0; i < s_layerCount; i++) {
+        if (s_layers[i].drawable == drawable) s_layers[i--] = s_layers[--s_layerCount];
+    }
     for (s = 0; s < 2; s++) {
         for (i = 0; i < s_steps[s].ownerCount; i++) {
             if (s_steps[s].owners[i].drawable == drawable) s_steps[s].owners[i].drawable = NULL;
@@ -241,6 +282,29 @@ static int steady(int d, const int *past) {
     return least == 1 || least == -1 ? 0 : least;
 }
 
+static float steady_part(float d, const float *past) {
+    float least = d;
+    int i;
+    for (i = 0; i < PAST; i++) {
+        if (d * past[i] <= 0) return 0;
+        if (d > 0 ? past[i] < least : past[i] > least) least = past[i];
+    }
+    return least;
+}
+
+/* From the exact places of both steps. */
+static void layer_step(Owner *o, const Owner *was) {
+    int i;
+    for (i = PAST - 1; i > 0; i--) {
+        o->layerX[i] = was->layerX[i - 1];
+        o->layerY[i] = was->layerY[i - 1];
+    }
+    o->layerX[0] = was->stepX;
+    o->layerY[0] = was->stepY;
+    if (o->partX.on) o->stepX = o->dx + was->partX.rest - o->partX.rest;
+    if (o->partY.on) o->stepY = o->dy + was->partY.rest - o->partY.rest;
+}
+
 void port_smooth_ready(void) {
     int i, j;
     if (port_smooth_ahead()) read_player();
@@ -264,7 +328,10 @@ void port_smooth_ready(void) {
         for (p = o->first; p >= 0; p = s_now->packets[p].next) {
             if (s_now->packets[p].at[7] == 0xE3) fixed = 1;
         }
-        if (fixed) continue;
+        if (fixed) {
+            o->partX.on = o->partY.on = 0;
+            continue;
+        }
         port_view_layer_size(o->drawable, &stepX, &stepY);
         o->dx = nearest(was->x - o->x, stepX);
         o->dy = nearest(was->y - o->y, stepY);
@@ -273,6 +340,7 @@ void port_smooth_ready(void) {
             continue;
         }
         o->known = 1;
+        layer_step(o, was);
         for (p = PAST - 1; p > 0; p--) {
             o->pastX[p] = was->pastX[p - 1];
             o->pastY[p] = was->pastY[p - 1];
@@ -290,12 +358,48 @@ void port_smooth_ready(void) {
             }
         }
     }
-    s_usable = 1;
+    s_usable = s_placed = 1;
 }
 
 int port_smooth_usable(void) { return s_usable; }
 
+/* Where a layer really is: `move` is what the whole pixels would do. */
+static float place(const Part *p, float move, float step, const float *past, float back) {
+    if (!p->on) return move;
+    if (back < 0) return p->rest;
+    return p->rest + (port_smooth_ahead() ? steady_part(step, past) * (back - 1) : step * back);
+}
+
+static int move_of(void *packet, float back, PacketMove *out);
+
+/* PORT_LOG_LAYERS=1: where each layer is in each picture. */
+static void log_layer(const Owner *o, float back, const PacketMove *m) {
+    static int on = -1;
+    int i;
+    if (on < 0) on = getenv("PORT_LOG_LAYERS") != NULL;
+    if (!on || back < 0) return;
+    for (i = 0; i < s_layerCount; i++) {
+        if (s_layers[i].drawable == o->drawable) {
+            port_log("layer %d step %u back %.2f at %.3f %.3f", i, s_now->frame, back, o->x + m->x, o->y + m->y);
+        }
+    }
+}
+
 int port_smooth_move(void *packet, float back, PacketMove *out) {
+    int n = s_placed ? find_packet(packet) : -1;
+    const Owner *o;
+    if (n < 0) return 0;
+    if (back >= 0) move_of(packet, back, out);
+    else memset(out, 0, sizeof(*out));
+    if (s_now->packets[n].owner < 0) return 1;
+    o = &s_now->owners[s_now->packets[n].owner];
+    out->x = place(&o->partX, out->x, o->stepX, o->layerX, back);
+    out->y = place(&o->partY, out->y, o->stepY, o->layerY, back);
+    if (packet == s_now->packets[o->first].at) log_layer(o, back, out);
+    return 1;
+}
+
+static int move_of(void *packet, float back, PacketMove *out) {
     int n = find_packet(packet), i;
     const Packet *p;
     const Owner *o;

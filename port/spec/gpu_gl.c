@@ -68,7 +68,8 @@ enum {
     GP_SPRT_8 = 0x74, GP_TILE_16 = 0x78, GP_SPRT_16 = 0x7C,
     GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5,
     GP_REPEAT = 0xF1,       /* the port's own: SetRepeat in view.h */
-    GP_SURFACE = 0xF2       /* and surface.h */
+    GP_SURFACE = 0xF2,      /* and surface.h */
+    GP_MESH = 0xF4          /* with the flags of a polygon */
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -904,6 +905,33 @@ static void quad_tex_captured(struct cap_region *c,
     glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
 }
 
+/* A captured region on a fine net (surface.h). */
+static void mesh_draw(const MeshPacket *p, int raw, int abe) {
+    int bx = (p->tpage & 0xF) * 64, by = ((p->tpage >> 4) & 1) * 256 + ((p->tpage >> 11) & 1) * 512, i, j, k;
+    const MeshPoint *m = p->points, *end;
+    struct cap_region *c;
+    if (!m || p->cols < 2 || p->rows < 2) return;
+    end = m + p->cols * p->rows - 1;
+    c = cap_lookup(bx + (int)m->u, by + (int)m->v, bx + (int)end->u, by + (int)end->v);
+    if (!c) return;
+    if (s_have_shader) pglUseProgram(0);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, c->tex);
+    if (raw) glColor4f(1, 1, 1, 1);
+    else glColor4f(p->r / 128.0f, p->g / 128.0f, p->b / 128.0f, 1.0f);
+    blend_for_abe(abe, p->tpage);
+    for (j = 0; j < p->rows - 1; j++) {
+        glBegin(GL_TRIANGLE_STRIP);
+        for (i = 0; i < p->cols; i++) for (k = 0; k < 2; k++) {
+            const MeshPoint *q = &m[(j + k) * p->cols + i];
+            glTexCoord2f((bx + q->u - c->vx) / c->vw, (c->vy + c->vh - (by + q->v)) / c->vh);
+            glVertex2f(q->x, q->y);
+        }
+        glEnd();
+    }
+    blend_for_abe(0, 0);
+}
+
 /* What has been drawn so far, upside down and bent (surface.h). */
 typedef void (*PFNglUniform4f)(GL_int, GLfloat, GLfloat, GLfloat, GLfloat);
 typedef void (*PFNglActiveTexture)(GLenum);
@@ -1045,13 +1073,14 @@ static int repeat_next(void) {
     return 1;
 }
 
-/* Move the packet back towards where it was a step ago. A tile of a layer has no
+/* Move the packet back towards where it was a step ago; in the picture of the step itself
+ * by what the game cuts off. A tile of a layer has no
  * place of its own and goes with the draw offset before it. */
 static void place_between(u_char *p) {
     float scale = (float)s_draw_h / SHOWN_H;
     PacketMove m;
     int i;
-    if (!g_portHooks.packet_move || !g_portHooks.packet_move(p, s_back, &m)) return;
+    if (!g_portHooks.packet_move || !g_portHooks.packet_move(p, s_between ? s_back : -1.0f, &m)) return;
     /* To whole pixels of the output: in between, a tile shows its neighbour's edge. */
     s_move_x = floorf(m.x * scale + 0.5f) / scale;
     s_move_y = floorf(m.y * scale + 0.5f) / scale;
@@ -1164,7 +1193,7 @@ static u_int render_prim(u_char *p) {
         ot_log_prim(p, rawcode);
     }
     if (s_tile_count && code != GP_SPRT_16 && code != GP_DR_TPAGE) tiles_flush();
-    if (s_between) place_between(p);
+    place_between(p);
     switch (code) {
     case GP_SPRT: {
         SPRT *s = (SPRT *)p;
@@ -1367,6 +1396,9 @@ static u_int render_prim(u_char *p) {
         if (s_repeat.state == REPEAT_ASKED) repeat_begin(next);
         break;
     }
+    case GP_MESH: case GP_MESH | 1: case GP_MESH | 2: case GP_MESH | 3:
+        mesh_draw((MeshPacket *)p, rawcode & 1, (rawcode & 2) != 0);
+        break;
     case GP_SURFACE:
         surface_draw((SurfacePacket *)p);
         break;
@@ -1498,6 +1530,10 @@ void SetRepeatSize(void *p, float size, float moveX, float moveY) {
 }
 
 void SetSurface(SurfacePacket *p) { set_code(p, GP_SURFACE); }
+
+void SetMesh(MeshPacket *p, int raw, int seeThrough) {
+    set_code(p, (u_char)(GP_MESH | (raw ? 1 : 0) | (seeThrough ? 2 : 0)));
+}
 
 void SetDrawOffset(void *p, u_short *ofs) {
     if (p) {

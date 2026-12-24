@@ -1,7 +1,20 @@
 """What was drawn for what, see include/smooth.h.
 """
+
+def layer(kind, before):
+    """The rest of a pixel that Scroll cuts off. MidLayer and SmallLayer have moved the
+    drift on already when they get here."""
+    old = f'void {kind}::Scroll() {{\n    u16 pos;\n'
+    return ('entity.cc', old, f'''void {kind}::Scroll() {{
+    port_smooth_layer(grid, g_pWorld->camX, scrollX, fromRight, wrapX && speedX ? driftX : 0, wrapX ? speedX : 0,
+                      g_pWorld->camY, scrollY, fromBottom, wrapY && speedY ? driftY : 0, wrapY ? speedY : 0, {before});
+    u16 pos;
+''', 1)
+
+
 HEADERS = ['smooth.h']
 PATCHES = [
+    layer('BigLayer', 0), layer('MidLayer', 1), layer('SmallLayer', 1),
     ('world.cc', 'for (DrawNode *l = drawing; l; l = l->next) l->item->Draw();',
      'port_smooth_begin();\n    for (DrawNode *l = drawing; l; l = l->next) { port_smooth_owner(l->item); l->item->Draw(); }\n'
      '    port_smooth_owner(0);', 1),
