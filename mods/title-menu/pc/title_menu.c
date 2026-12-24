@@ -560,12 +560,16 @@ static void make_glyphs(void) {
     free(logo);
 }
 
-static int step_of(int c) {
-    return plain() ? 8 : s_glyphs[c].tex ? s_glyphs[c].w + 1 : L->space;
+/* Count the gap between letters only, never past the right edge of a label. */
+static int step_of(int c, int next) {
+    if (plain()) return 8;
+    if (!s_glyphs[c].tex) return L->space;
+    if (!s_glyphs[next].tex) return s_glyphs[c].w;
+    return s_glyphs[c].w + 1 + (c == 'I' || next == 'I');
 }
 static int text_width(const char *t) {
     int w = 0;
-    for (; *t; t++) w += step_of(*t & 127);
+    for (; *t; t++) w += step_of(*t & 127, t[1] & 127);
     return w;
 }
 static void picture(GLuint tex, double x, double y, double w, double h) {
@@ -590,7 +594,7 @@ static void text(int x, int line, const char *t, float light) {
             int c = (unsigned char)*p & 127;
             GLuint tex = plain() ? s_plain[c].tex : s_glyphs[c].tex;
             if (tex) picture(tex, at, y, plain() ? 8 : s_glyphs[c].w, L->letter);
-            at += step_of(c);
+            at += step_of(c, p[1] & 127);
         }
     }
 }
@@ -632,7 +636,7 @@ static void draw_menu(int w, int h) {
     int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
     char left[64], right[64], help[160];
 
-    L = &k_looks[s_font != 0];
+    L = &k_looks[s_font != 0 || !s_glyphs['A'].tex];
     U = (h + L->height - 1) / L->height;
     x = L->x + (s_playing ? L->beside : 0);
     X = x + L->cursor;

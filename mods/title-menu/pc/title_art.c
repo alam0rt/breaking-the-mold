@@ -7,64 +7,24 @@
 #include "native_art.h"
 #include "title.h"
 
-/* All of the alphabet is somewhere on the menu's and the results' pages, except Z
- * (make_z).
- * stage 0: the results page after the world-th one. */
-typedef struct PenLetter { char c; signed char stage, layer; unsigned char world; Box box; double scale; } PenLetter;
-static const PenLetter k_pen[] = {
-    { 'A', 0, 4, 4, { 126, 18, 135, 33 }, 1 }, { 'B', 0, 4, 4, { 183, 1, 194, 16 }, 1 },
-    { 'C', 0, 4, 4, { 135, 18, 143, 33 }, 1 }, { 'D', 0, 4, 4, { 81, 18, 91, 33 }, 1 },
-    { 'E', 0, 4, 4, { 236, 18, 244, 33 }, 1 }, { 'F', 0, 4, 4, { 117, 18, 126, 33 }, 1 },
-    { 'G', 0, 4, 4, { 101, 18, 109, 33 }, 1 }, { 'H', 0, 4, 4, { 48, 18, 58, 33 }, 1 },
-    { 'I', 4, 2, 0, { 226, 33, 228, 47 }, 1.15 }, { 'J', 4, 2, 0, { 193, 107, 200, 121 }, 1.15 },
-    { 'K', 0, 4, 4, { 85, 1, 92, 16 }, 1 }, { 'L', 0, 4, 4, { 102, 1, 110, 16 }, 1 },
-    { 'M', 0, 4, 4, { 120, 1, 130, 16 }, 1 }, { 'N', 0, 4, 4, { 140, 1, 149, 16 }, 1 },
-    { 'O', 0, 4, 4, { 198, 18, 205, 33 }, 1 }, { 'P', 0, 4, 4, { 219, 18, 226, 33 }, 1 },
-    { 'R', 0, 4, 4, { 162, 18, 173, 33 }, 1 }, { 'S', 0, 4, 4, { 74, 1, 84, 16 }, 1 },
-    { 'T', 0, 4, 4, { 143, 18, 152, 33 }, 1 }, { 'U', 0, 4, 4, { 94, 1, 101, 16 }, 1 },
-    { 'V', 0, 4, 0, { 39, 78, 47, 92 }, 1.25 }, { 'W', 2, 2, 0, { 120, 163, 132, 179 }, 0.92 },
-    { 'X', 3, 2, 0, { 59, 65, 64, 79 }, 1.1 }, { 'Y', 0, 4, 4, { 173, 18, 183, 33 }, 1 },
+/* Tight cuts from SKULLMONKEY BRAND HOT DOG FACTORY and the counters
+ * underneath. The last number is the width at the menu's cap height. */
+static const struct { char c; Box box; int width; } k_pen[] = {
+    { 'A', { 125, 18, 135, 31 }, 9 }, { 'B', { 183, 2, 193, 15 }, 9 },
+    { 'C', { 135, 20, 143, 30 }, 8 }, { 'D', { 81, 18, 91, 31 }, 9 },
+    { 'E', { 236, 18, 244, 30 }, 8 }, { 'F', { 116, 17, 126, 31 }, 8 },
+    { 'G', { 99, 18, 109, 32 }, 9 },  { 'H', { 48, 18, 57, 31 }, 9 },
+    { 'I', { 37, 79, 39, 89 }, 2 },   { 'K', { 85, 5, 93, 16 }, 8 },
+    { 'L', { 102, 5, 110, 16 }, 8 },  { 'M', { 120, 3, 131, 15 }, 11 },
+    { 'N', { 140, 4, 149, 13 }, 9 },  { 'O', { 198, 18, 205, 29 }, 8 },
+    { 'P', { 219, 17, 227, 29 }, 8 }, { 'R', { 162, 19, 173, 30 }, 10 },
+    { 'S', { 74, 5, 84, 17 }, 10 },   { 'T', { 143, 19, 152, 30 }, 9 },
+    { 'U', { 235, 119, 242, 128 }, 8 }, { 'V', { 40, 79, 48, 89 }, 8 },
+    { 'Y', { 173, 18, 182, 32 }, 9 },
 };
 
-static struct { int w; U8 *ink; } s_letters[128];
-
-/* What is left of the letters beside it: small spots, most of them at the edge. */
-static void clean_letter(Image *image) {
-    enum { DARK = 45, MOST = 32 * 32 };
-    static const int k_x[] = { 1, 1, 1, 0, 0, -1, -1, -1 }, k_y[] = { 1, 0, -1, 1, -1, 1, 0, -1 };
-    int spot[MOST], stack[MOST], size[MOST + 1] = { 0 }, edge[MOST + 1] = { 0 }, spots = 0, biggest = 0, i, k, n;
-    n = image->w * image->h;
-    if (n > MOST) return;
-    memset(spot, 0, sizeof(spot));
-    for (i = 0; i < n; i++) {
-        int top = 0;
-        if (spot[i] || image->px[i * 4] <= DARK) continue;
-        spot[i] = ++spots;
-        stack[top++] = i;
-        while (top) {
-            int j = stack[--top], x = j % image->w, y = j / image->w;
-            size[spots]++;
-            if (x == 0 || x == image->w - 1) edge[spots] = 1;
-            for (k = 0; k < 8; k++) {
-                int to = (y + k_y[k]) * image->w + x + k_x[k];
-                if (!inside(image, x + k_x[k], y + k_y[k]) || spot[to] || image->px[to * 4] <= DARK) continue;
-                spot[to] = spots;
-                stack[top++] = to;
-            }
-        }
-        if (size[spots] > biggest) biggest = size[spots];
-    }
-    for (i = 0; i < n; i++) {
-        int x = i % image->w, y = i / image->w, keep = 0;
-        for (k = -1; k < 8 && !keep; k++) {
-            int tx = k < 0 ? x : x + k_x[k], ty = k < 0 ? y : y + k_y[k], s;
-            if (!inside(image, tx, ty)) continue;
-            s = spot[ty * image->w + tx];
-            keep = s && size[s] >= 4 && !(edge[s] && size[s] * 100 < biggest * 35);
-        }
-        if (!keep) memset(image->px + i * 4, 0, 3);
-    }
-}
+enum { CAP = 12, WIDEST = 11, DIGIT = 8 };
+static struct { int w; U8 ink[WIDEST * TITLE_LETTER_H]; } s_letters['Z' + 1];
 
 /* The box in which anything is darker than `dark`. */
 static Box dark_box(const Image *image, int dark) {
@@ -80,34 +40,29 @@ static Box dark_box(const Image *image, int dark) {
     return b;
 }
 
-/* Keeps a letter, standing on the line. */
-static void keep_letter(int c, const Image *from, Box box, double scale) {
-    Image cut = art_new_image(box.r - box.l, box.b - box.t), sized;
-    Box dark;
-    int x, y, w, h;
-    for (y = 0; y < cut.h; y++) for (x = 0; x < cut.w; x++) {
-        const U8 *p;
-        at(&cut, x, y)[3] = 255;
-        if (!inside(from, box.l + x, box.t + y)) continue;
-        p = at(from, box.l + x, box.t + y);
-        if (p[3] && p[0] >= 14) memset(at(&cut, x, y), p[0], 3);
-    }
-    clean_letter(&cut);
-    dark = dark_box(&cut, 60);
-    if (dark.r > dark.l) {
-        w = (int)((dark.r - dark.l) * scale + 0.5);
-        h = (int)((dark.b - dark.t) * scale + 0.5);
-        sized = art_new_image(w, h);
-        art_paste(&sized, 0, 0, &cut, dark, scale, scale);
-        s_letters[c].ink = calloc((size_t)w * TITLE_LETTER_H, 1);
+/* Scale the whole stroke to the same cap line, not by the size of the
+ * surrounding tile. Only the tail of Q goes below the baseline. */
+static void keep_letter(int c, const Image *from, Box box, int width) {
+    U8 pixels[WIDEST * (CAP + 1) * 4];
+    int height = CAP + (c == 'Q'), digit = c >= '0' && c <= '9';
+    int w = digit ? DIGIT : width, left = (w - width) / 2, x, y;
+    /* Z is the N turned clockwise. Scale before turning it. */
+    Image scaled = { c == 'Z' ? height : width, c == 'Z' ? width : height, pixels };
+    if (box.r <= box.l || box.b <= box.t || !from->px) return;
+    memset(pixels, 0, sizeof(pixels));
+    art_paste(&scaled, 0, 0, from, box, (double)scaled.w / (box.r - box.l), (double)scaled.h / (box.b - box.t));
+    for (y = 0; y < height; y++) for (x = 0; x < width; x++) {
+        int ink = c == 'Z' ? at(&scaled, y, width - 1 - x)[0] : at(&scaled, x, y)[0];
+        /* In FACTORY the F and A share a corner and the T overhangs both neighbours. */
+        if (c == 'F' && x >= 5 && y >= 6) continue;
+        if (c == 'A' && !x && !y) continue;
+        if (c == 'T' && y >= 3 && (x < 2 || x >= 7)) continue;
+        /* Suppress the faint fringe but keep the pen's soft edges. */
+        if (ink <= 32) continue;
+        ink = (ink - 32) * 3 / 2;
+        s_letters[c].ink[(TITLE_LINE - CAP + y) * w + left + x] = ink > 255 ? 255 : (U8)ink;
         s_letters[c].w = w;
-        for (y = 0; s_letters[c].ink && y < h; y++) for (x = 0; x < w; x++) {
-            int ty = TITLE_LINE - h + y;
-            if (ty >= 0) s_letters[c].ink[ty * w + x] = at(&sized, x, y)[0];
-        }
-        art_drop_image(&sized);
     }
-    art_drop_image(&cut);
 }
 
 /* One picture of a sprite file, and where its corner is from the sprite's own place. */
@@ -139,31 +94,36 @@ static Image sprite_picture(const U8 *file, int number, int *left, int *top) {
 }
 
 static void make_letters(void) {
-    enum { RESULT_DIGITS = (int)0xE4AC9451, QUIT = (int)0x68C0F413, FIRST_LEVEL = 1 };
-    const U8 *header = art_disc_header(), *level;
-    Image page[2] = { { 0, 0, NULL }, { 0, 0, NULL } };
-    static const int k_world[2] = { 0, 4 };
+    enum { RESULT_DIGITS = (int)0xE4AC9451, QUIT = (int)0x68C0F413, FIRST_LEVEL = 1, HOT_DOG = 4 };
+    const U8 *header = art_disc_header(), *level, *entry;
     U8 *file;
+    Image page;
     int i, x, y;
 
     if (!header) return;
-    for (i = 0; i < 2; i++) {
-        const U8 *entry = header + HEADER_RESULTS + k_world[i] * 4;
-        U8 *block = art_read_sectors(get16(entry), get16(entry + 2));
-        if (block) page[i] = art_draw_layer(block, block, 4);
-        free(block);
+    entry = header + HEADER_RESULTS + HOT_DOG * 4;
+    file = art_read_sectors(get16(entry), get16(entry + 2));
+    if (!file) return;
+    page = art_draw_layer(file, file, 4);
+    free(file);
+    /* The French and German pages are 288 pixels wide, with different words. */
+    if (page.w != 320) {
+        art_drop_image(&page);
+        return;
     }
     for (i = 0; i < (int)(sizeof(k_pen) / sizeof(k_pen[0])); i++) {
-        const PenLetter *l = &k_pen[i];
-        keep_letter(l->c, l->stage ? art_menu_layer(l->stage, l->layer) : &page[l->world == k_world[1]], l->box, l->scale);
+        keep_letter(k_pen[i].c, &page, k_pen[i].box, k_pen[i].width);
+        if (k_pen[i].c == 'N') keep_letter('Z', &page, k_pen[i].box, 9);
     }
+    art_drop_image(&page);
+    keep_letter('J', art_menu_layer(4, 2), (Box){ 193, 109, 200, 119 }, 7);   /* ADJUST */
+    keep_letter('W', art_menu_layer(2, 2), (Box){ 120, 169, 132, 184 }, 11);  /* PASSWORD */
+    keep_letter('X', art_menu_layer(3, 2), (Box){ 58, 66, 64, 79 }, 7);       /* PHOENIX */
     art_drop_layers();
-    art_drop_image(&page[0]);
-    art_drop_image(&page[1]);
     file = art_copy_sprite(get16(header + HEADER_RESULTS), get16(header + HEADER_RESULTS + 2), RESULT_DIGITS, 0);
     for (i = 0; file && i < 10; i++) {
         Image digit = sprite_picture(file, i, &x, &y);
-        keep_letter('0' + i, &digit, (Box){ 0, 0, digit.w, digit.h }, 1);
+        keep_letter('0' + i, &digit, dark_box(&digit, 60), i == 1 ? 5 : i == 4 ? 8 : 7);
         art_drop_image(&digit);
     }
     free(file);
@@ -172,30 +132,10 @@ static void make_letters(void) {
     file = art_copy_sprite(get16(level), get16(level + 2), QUIT, 0);
     if (file) {
         Image quit = sprite_picture(file, 0, &x, &y);
-        keep_letter('Q', &quit, (Box){ 0, 0, 9, quit.h }, 1);
+        keep_letter('Q', &quit, (Box){ 0, 1, 9, quit.h }, 9);
         art_drop_image(&quit);
         free(file);
     }
-}
-
-/* An N on its side. */
-static void make_z(void) {
-    enum { WIDTH = 9, HEIGHT = 13 };
-    Image n = art_new_image(TITLE_LINE, s_letters['N'].w);
-    Box dark;
-    int x, y;
-    for (y = 0; y < n.h; y++) for (x = 0; x < n.w; x++) {
-        memset(at(&n, x, y), s_letters['N'].ink[(TITLE_LINE - 1 - x) * n.h + y], 3);
-        at(&n, x, y)[3] = 255;
-    }
-    dark = dark_box(&n, 60);
-    if (dark.r > dark.l) {
-        Image z = art_new_image(WIDTH, HEIGHT);
-        art_paste(&z, 0, 0, &n, dark, (double)WIDTH / (dark.r - dark.l), (double)HEIGHT / (dark.b - dark.t));
-        keep_letter('Z', &z, (Box){ 0, 0, WIDTH, HEIGHT }, 1);
-        art_drop_image(&z);
-    }
-    art_drop_image(&n);
 }
 
 const unsigned char *port_art_letter(int c, int *w) {
@@ -203,9 +143,8 @@ const unsigned char *port_art_letter(int c, int *w) {
     if (!made) {
         made = 1;
         make_letters();
-        if (s_letters['N'].ink) make_z();
     }
-    if (c < 0 || c >= 128 || !s_letters[c].ink) return NULL;
+    if (c < 0 || c > 'Z' || !s_letters[c].w) return NULL;
     *w = s_letters[c].w;
     return s_letters[c].ink;
 }
