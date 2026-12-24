@@ -11,7 +11,8 @@ flicker, and the finished film, are not checked yet.
 ## Preferred approach for now: restore first, do not upscale
 
 Decided 2026-12-24: for now **nothing is upscaled**, neither films, game art nor stills.
-Only full 24-bit colour and clean-up, at the original size. The trained restorer is **not built yet**. Undo the damage done to fit the art on a
+Only full 24-bit colour and clean-up, at the original size. The film restorer works; the one for game
+art is **not built yet**. Undo the damage done to fit the art on a
 PS1, at the art's own size: what the game would look like with full colour and no
 compression. The upscaling below remains as a separate, later step; a clean picture also
 gives an upscaler less damage to exaggerate.
@@ -41,21 +42,30 @@ this needs drawing in 24-bit colour.
 Expect smoother skies and glows and cleaner film colour, with the same pixels and the
 same softness.
 
-### Starting point for the films (2026-12-24)
+### Films at their own size: works (2026-12-24)
 
-The baseline film model below, its output shrunk back to 320x240. No new training, no
-limit from the disc's data yet. Mean over the seven stills kept out of training, each
-shrunk to 320x240:
+`tools/restore.py`: the baseline model below with its 4x4 output dots averaged into one,
+then 5000 steps (13 minutes on an RTX A1000) for this size alone. Mean over the seven
+stills kept out of training, each shrunk to 320x240:
+
+| | Disc | Baseline, shrunk | `restore.py` |
+|---|---|---|---|
+| PSNR | 38.29 dB | 40.27 dB | **40.59 dB** |
+| Brightness only | 41.45 dB | 42.33 dB | 42.82 dB |
+| Colour only | 41.23 dB | 44.37 dB | 44.63 dB |
+| Error in flat areas (levels of 256) | 2.25 | 1.78 | 1.74 |
+
+Better than both on all seven. The whole of `MVWIN`, which was not trained on:
 
 | | Disc | Restored |
 |---|---|---|
-| PSNR | 38.29 dB | **40.33 dB** |
-| Brightness only | 41.45 dB | 42.37 dB |
-| Colour only | 41.23 dB | **44.49 dB** |
-| Error in flat areas (levels of 256) | 2.25 | 1.76 |
+| Flicker in still, lit areas | 1.14 | 0.85 |
+| Ghosted moving blocks | - | 0 of 24336 |
+| Steps at 8-dot block edges, relative to inside blocks | 1.166 | 1.049 |
 
-Better on all seven stills. Most of the gain is in colour, which the disc stores at half
-resolution. A model trained for this size has to beat these figures.
+It takes 0.06 seconds a frame on that card. Not done yet: holding the result to the ranges
+that the disc's quantizers allow. The weights learned from the promo stills and are not in
+git; whether to publish them is not decided.
 
 ### First look at game art (2026-12-24)
 
@@ -150,7 +160,7 @@ GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card
 
 ## Next
 
-0. Restore `MVWIN` at 320x240, as above. This comes first.
+0. Train a restorer for sprites and backgrounds (15-bit colour, palettes). This comes first.
 1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
    shimmer (creases on the skull).
 2. If it holds up in motion, do the other 12 films the same way.
