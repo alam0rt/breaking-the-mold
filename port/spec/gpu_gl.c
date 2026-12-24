@@ -1111,7 +1111,21 @@ static u_int render_prim(u_char *p) {
     case GP_POLY_F4: {
         POLY_F4 *q = (POLY_F4 *)p;
         blend_for_abe(abe, s_cur_tpage);
-        quad_solid(q->x0, q->y0, q->x3, q->y3, q->r0, q->g0, q->b0);
+        if (q->x0 == q->x2 && q->x1 == q->x3 && q->y0 == q->y1 && q->y2 == q->y3) {
+            quad_solid(q->x0, q->y0, q->x3, q->y3, q->r0, q->g0, q->b0);
+        } else {                            /* any four corners */
+            if (s_have_shader) {
+                pglUseProgram(0);
+            }
+            glDisable(GL_TEXTURE_2D);
+            glColor4f(q->r0 / 255.0f, q->g0 / 255.0f, q->b0 / 255.0f, 1.0f);
+            glBegin(GL_TRIANGLE_STRIP);
+            glVertex2f(q->x0 + s_draw_off_x + s_point_x[0], q->y0 + s_draw_off_y + s_point_y[0]);
+            glVertex2f(q->x1 + s_draw_off_x + s_point_x[1], q->y1 + s_draw_off_y + s_point_y[1]);
+            glVertex2f(q->x2 + s_draw_off_x + s_point_x[2], q->y2 + s_draw_off_y + s_point_y[2]);
+            glVertex2f(q->x3 + s_draw_off_x + s_point_x[3], q->y3 + s_draw_off_y + s_point_y[3]);
+            glEnd();
+        }
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
         break;
