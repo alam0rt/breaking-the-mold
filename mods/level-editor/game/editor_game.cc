@@ -1,6 +1,7 @@
 /*
  * Between the game and the level editor.
  */
+#include "events.h"
 #include "game.hh"
 #include "stage.h"
 
@@ -43,6 +44,7 @@ extern "C" void port_editor_start(int number, int stage) {
         g->demo = 0;
         g->pad->Play(0);
     }
+    evil_happened(EVIL_CODE, -1, 0);
     if (g->paused) g->Unpause();
     if (!g_pPlayerState->lives) g_pPlayerState->lives = 5;
     if (g->level.Level() != number || !g->level.Id()) {

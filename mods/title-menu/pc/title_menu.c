@@ -263,6 +263,8 @@ static void help_text(char *out, size_t size) {
     } else if (s_page == MAIN && row == CONTINUE && n) {
         const SavedGame *g = port_saves_get(slots[0]);
         snprintf(out, size, "%s. LIVES %d", g_titleLevels[level_index(g->level)].name, g->lives);
+    } else if (s_page == MAIN && row == NEW_GAME) {
+        if (g_titleNote) g_titleNote(0, 0, out, (unsigned)size);
     } else if (s_page == LOAD && row < n) {
         char load[32] = "ENTER", erases[32] = "DEL";
         if (port_pad_has_controller()) {

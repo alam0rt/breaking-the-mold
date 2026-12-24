@@ -12,6 +12,9 @@ clayballs, enemies beaten, shots, secrets and distance. `records = 0` turns it o
   jump, better enemies, a changed stage (`EvilMod.rule`). If that changes on the way, or a cheat code
   is used, the visit only counts for the totals. Leaving for another level is not finishing.
 - Clayballs have no best: after a death they can be picked up again, and are counted again.
+- After the results that follow the last level, a page shows the same for the whole game, with the
+  score. The counts go along with the saved game, and what was played after saving and then lost
+  counts too. Only a game played from its first level is kept and compared. New Game shows the best.
 - It is in `skullmonkeys.records`, beside the settings, as text. It is written when a stage
   ends and when the game is closed, so a crash loses the present visit at most. A file of a
   later version is left alone.

@@ -42,9 +42,15 @@ static void draw_over(void) { EACH(m, draw_over) (*m)->draw_over(); }
 static void quit(void) { EACH(m, quit) (*m)->quit(); }
 static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stage)) return 1; return 0; }
 
+static void game(int saved, int slot) {
+    const SavedGame *g = port_saves_get(slot);
+    evil_game(saved ? EVIL_GAME_SAVED : g ? EVIL_GAME_LOADED : EVIL_GAME_NEW, slot, g ? (int)g->order : 0);
+}
+
 const char *evil_event_name(EvilWhat what) {
     static const char *const k[] = { "stage start", "stage left", "step", "pickup", "used", "jump", "bounce",
-                                     "land", "hurt", "died", "secret", "enemy beaten", "code" };
+                                     "land", "hurt", "died", "secret", "enemy beaten", "code", "new game", "game loaded",
+                                     "game saved", "game finished" };
     return (unsigned)what < sizeof(k) / sizeof(k[0]) ? k[what] : "?";
 }
 
@@ -82,5 +88,6 @@ __attribute__((constructor)) static void plug_in(void) {
     g_portHooks.draw_over = draw_over;
     g_portHooks.quit = quit;
     g_portHooks.song = song;
+    g_portHooks.game = game;
     { EACH(m, init) (*m)->init(); }
 }

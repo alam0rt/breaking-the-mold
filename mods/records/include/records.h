@@ -30,6 +30,17 @@ typedef struct BestRecord {
     unsigned leastDeaths;               /* maybe of another one    */
 } BestRecord;
 
+/* A game from its start to where it is now. It goes on with the saved game of that order,
+ * also with what was played after saving and then lost. */
+typedef struct GameRecord {
+    unsigned order;                     /* of the saved game; 0 = not saved yet */
+    char rules[96];
+    unsigned whole;                     /* from the first level on      */
+    unsigned mixed, code;               /* the rules changed; a cheat code was used */
+    unsigned score;                     /* when finished                */
+    Counts all;
+} GameRecord;
+
 const StageRecord *records_of(int level, int stage);    /* 0 = there is no such stage */
 const BestRecord *records_best(int level, int stage, const char *rules);     /* or 0 */
 const Counts *records_now(void);                        /* of the present visit       */

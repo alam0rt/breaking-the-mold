@@ -178,6 +178,7 @@ static u8 PlaceView() {
 extern "C" void *port_title_make_player(void *state) {
     GameState *g = (GameState *)state;
     const TitleScene *s = port_title_scene();
+    evil_only_shown();
     dirX = s->dx;
     dirY = s->dy;
     middleX = s->x < 0 ? g->spawnPoint.x : s->x;
@@ -233,6 +234,7 @@ static void Do(int what, int a, int b) {
         break;
     case TITLE_PASSWORD:
         p->Reset();
+        port_saves_start(-1);               /* not into the slot of the game before */
         pageWanted = 2;
         g->level.SeekLevel(0, 0, 0);
         break;

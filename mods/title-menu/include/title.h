@@ -86,7 +86,8 @@ void port_title_page_text(int x, int line, const char *t, float light);
 void port_title_page_note(int x, int line, const char *t, int width);   /* in as many lines as it takes */
 int  port_title_page_width(const char *t);
 void port_title_page_end(void);
-/* What another mod has to say about a part of a level, in Level Select. */
+/* What another mod has to say about a part of a level, in Level Select; level 0: about a
+ * whole game, at New Game. */
 extern void (*g_titleNote)(int level, int part, char *out, unsigned size);
 
 /* A letter in the pen of the game's own pages: how dark each point is, or 0. All

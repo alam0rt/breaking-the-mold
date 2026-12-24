@@ -16,6 +16,7 @@
 #include "asset_names.hh"
 #include "cues.hh"
 #include "port_saves.h"
+#include "port_hooks.h"
 
 extern u8 levelChosen;
 
@@ -93,6 +94,7 @@ static u32 WorldPicture(s16 slot) { return PORT_SPR_WORLD + port_saves_get(slot)
 /* Goes on with a saved game; -1: a new one, which has no slot yet. */
 extern "C" void port_saves_start(int slot) {
     slotPlayed = slot;
+    if (g_portHooks.game) g_portHooks.game(0, slot);
     const SavedGame *game = port_saves_get(slot);
     if (!game) return;
     PlayerState *p = g_pPlayerState;
@@ -246,7 +248,7 @@ OptionsMenu::OptionsMenu(Pad *p, u8 *levels, u8 n) : Entity(SPR_OBJECT_BALL_COLL
     case 4: Sound(); break;
     case PORT_LOAD_PAGE: LoadPage(this); break;
     default:
-        slotPlayed = -1;
+        port_saves_start(-1);
         Title();
         if (port_saves_on()) {
             ((PageButton *)items[3])->page = PORT_LOAD_PAGE;
@@ -292,6 +294,7 @@ void PlayerState::LevelDone() {
     if (slot < 0) return;
     slotPlayed = slot;
     savedNow = 1;
+    if (g_portHooks.game) g_portHooks.game(1, slot);
     Entity *sign = AddLettering(PORT_SPR_SAVED, 2000, 160, 219);
     sign->SetXform(&Placed::FixedX);
     sign->SetYform(&Placed::FixedY);
