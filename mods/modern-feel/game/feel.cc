@@ -10,6 +10,8 @@
  */
 #include "player.hh"
 #include "asset_names.hh"
+#include "effects.hh"
+#include "screen.hh"
 #include "feel.h"
 
 extern "C" char *getenv(const char *name);
@@ -82,6 +84,7 @@ extern "C" void feel_tick(void *player) {
         s.own = s.rising = s.used = 0;
         s.who = p;
         s.stepped = s.onGround = -100;
+        if (feel_on()) feel_dust();         /* read now, not in the middle of a jump */
     }
     s.now++;
     if (p->plat) s.onGround = s.now;
@@ -141,14 +144,27 @@ static void JumpNow(Player *p) {
     p->velY = 0;
     p->SetState(p->isShooting ? (TickFn)&Player::ContinueShootJumping : (TickFn)&Player::LandFromRide);
 }
-/* The leap and the shout of the third bounce in a row. The shout is part of the animation. */
+/* The roll of the second bounce in a row. Its first frame, on the ground and with a sound
+ * of its own, is left out. */
 struct FeelPlayer : Player {
     void DoubleJump() {
         LandFromRide();
-        SetSprite(SPR_KLAY_BUTT_BOUNCE_3, 1);
+        SetSprite(SPR_KLAY_BUTT_BOUNCE_2, 1);
+        SetFrame(1);
         QueueState((TickFn)&Player::Bounce);
     }
 };
+
+/* As Player::ShowDust, but in every level. */
+static void Dust(Player *p) {
+    if (!feel_dust() || !SCREEN->HasRoom()) return;
+    Point pos;
+    pos.x = p->x;
+    pos.y = p->y;
+    Particle *puff = new Particle(FEEL_DUST, pos, p->flipX, p->scaleX, 0x3D4, 0);
+    puff->ctx->SetBlend(1);
+    g_pGameState->Add(puff);
+}
 
 extern "C" int feel_air_jump(void *player) {
     Player *p = (Player *)player;
@@ -162,16 +178,15 @@ extern "C" int feel_air_jump(void *player) {
     }
     if (s.used || !feel_double_jump() || Landing(p)) return 0;
     Note(Bouncing(p) ? "double jump from a bounce" : "double jump");
-    if (p->isShooting) {
-        JumpNow(p);
-        p->Play(FX_KLAY_BUTT_BOUNCE_03);
-    } else p->SetState((TickFn)&FeelPlayer::DoubleJump);
+    if (p->isShooting) JumpNow(p);
+    else p->SetState((TickFn)&FeelPlayer::DoubleJump);
+    p->Play(FX_KLAY_BUTT_BOUNCE_03);        /* the shout of the third bounce */
     s.used = 1;
     p->velY = -DOUBLE_JUMP;
     p->landingTimer = DOUBLE_JUMP_FRAMES;
     s16 way = Held(p);
     if (p->carryX * way < 0) p->carryX = 0;     /* the other way at once */
-    p->ShowDust(0);
+    Dust(p);
     return 1;
 }
 

@@ -9,8 +9,8 @@ do demos.
 - He takes off as soon as jump is pressed. Let go early for a lower jump.
 - He hangs for a moment at the top while jump is held, and comes down faster.
 - Jump still works up to 6 frames after running off an edge, and up to 6 before landing.
-- Jump in the air for a second, slightly lower one, with the shout and the heel click of the third
-  bounce in a row. Landing, a pole or bouncing off something
+- Jump in the air for a second, slightly lower one, with the roll of the second bounce in a
+  row, the shout of the third, and a puff of dust. Landing, a pole or bouncing off something
   gives it back. Pressed right as he bounces off an enemy, jump makes that bounce higher, as in the
   original; from then on it is the double jump. `double_jump = 0` turns it off.
 - He slips past a corner instead of hitting his head on the last few pixels of it.

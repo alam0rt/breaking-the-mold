@@ -24,6 +24,10 @@ void feel_air_speed(void *p);       /* steering in the air                      
 void feel_rise(void *p);            /* before gravity: short jumps, corners      */
 int  feel_gravity(void *p);         /* 16.16 a frame                             */
 
+/* The puff of dust that only one level has, under a number that is no asset's. */
+#define FEEL_DUST 0xFEE1D057u
+void *feel_dust(void);              /* the sprite, read from the disc once; or 0 */
+
 #ifdef __cplusplus
 }
 #endif
