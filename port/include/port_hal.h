@@ -51,7 +51,7 @@ int  port_spu_init(void);
 void port_spu_shutdown(void);
 
 /* ---- cd_files.c ---------------------------------------------------------- */
-int  port_cd_init(void);                 /* locate + open GAME.BLB               */
+int  port_cd_init(void);                 /* GAME.BLB, once game_files.c found it */
 int  port_cd_read_sectors(int lba, int nsectors, void *buf); /* 0 = ok           */
 void port_cd_set_blb_base(int base_lba); /* LBA subtracted from reads (default 0)*/
 

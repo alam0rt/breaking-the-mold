@@ -16,7 +16,8 @@ void port_panic(const char *fmt, ...) __attribute__((noreturn));
 void port_stub(const char *fn);
 
 /* Game-boot entry: weak stub in port_runtime.c, strong override in Phase 2. */
-void port_game_main(void);
+int port_game_main(void);        /* 0, or 1 when there is no game */
+extern const char *g_portNamedGame;     /* on the command line, or 0 */
 
 /* Optional per-frame GameState dump for comparing the port against a PS1
  * reference trace (port/spec/port_trace.c). No-op unless PORT_TRACE_* is set. */

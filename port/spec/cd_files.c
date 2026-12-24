@@ -53,13 +53,14 @@ enum {
 };
 
 static FILE *s_blb;
+static char  s_path[1024];     /* of that file */
 static int   s_blb_on_disc;    /* where it starts there, if there is no file */
 static long  s_blb_sectors;
 static int   s_latched_lba;    /* set by CdControl(CdlSetloc)               */
 static int   s_blb_base;       /* subtracted from latched LBA (default 0)   */
 static unsigned char s_mode;
 
-/* GAME.BLB search order (PAL build first). Override with SKULLMONKEYS_BLB. */
+/* Where the repository has it (see game_files.c for how the game is found). */
 static const char *k_blb_candidates[] = {
     "disks/blb/GAME.BLB",
     "disks/blb/sles-01090.blb",
@@ -102,60 +103,47 @@ void port_cd_set_blb_base(int base_lba) {
     s_blb_base = base_lba;
 }
 
-int port_cd_init(void) {
-    const char *env = getenv("SKULLMONKEYS_BLB");
-    const char *path = NULL;
-    size_t i;
-    long size;
-    unsigned char magic[CD_SECTOR_BYTES];
+const char *port_cd_path(void) { return s_path; }
 
-    if (env && env[0]) {
-        path = env;
-    } else {
-        for (i = 0; i < sizeof(k_blb_candidates) / sizeof(k_blb_candidates[0]); i++) {
-            FILE *f = fopen(k_blb_candidates[i], "rb");
-            if (f) {
-                fclose(f);
-                path = k_blb_candidates[i];
-                break;
-            }
-        }
+/* GAME.BLB as a file of its own. */
+GameCheck port_cd_use(const char *path) {
+    static unsigned char start[2 * CD_SECTOR_BYTES];
+    FILE *f = fopen(path, "rb");
+    GameCheck good;
+    if (!f) return GAME_MISSING;
+    if (fread(start, 1, sizeof(start), f) != sizeof(start)) good = GAME_OTHER;
+    else good = game_files_check_header(start);
+    if (good != GAME_GOOD) {
+        fclose(f);
+        return good;
     }
-    if (!path) {
-        int count;
-        if (disc_open() && disc_find("GAME.BLB", &s_blb_on_disc, &count)) {
-            s_blb_sectors = count;
-            port_log("cd: GAME.BLB is read from the disc image");
-            return 0;
-        }
-        port_log("cd: GAME.BLB not found (set SKULLMONKEYS_BLB or SKULLMONKEYS_DISC)");
-        return -1;
-    }
-
-    s_blb = fopen(path, "rb");
-    if (!s_blb) {
-        port_log("cd: cannot open %s", path);
-        return -1;
-    }
+    if (s_blb) fclose(s_blb);
+    s_blb = f;
     fseek(s_blb, 0, SEEK_END);
-    size = ftell(s_blb);
-    fseek(s_blb, 0, SEEK_SET);
-    s_blb_sectors = size / CD_SECTOR_BYTES;
-    s_blb_base = 0;
-    s_latched_lba = 0;
+    s_blb_sectors = ftell(s_blb) / CD_SECTOR_BYTES;
+    s_blb_base = s_latched_lba = 0;
+    snprintf(s_path, sizeof(s_path), "%s", path);
+    port_log("cd: GAME.BLB = %s (%ld sectors)", path, s_blb_sectors);
+    return GAME_GOOD;
+}
 
-    /* Self-test: sector 0 must start with the BLB header magic (0x002000C9 LE
-     * for the PAL build). Soft check -- warn but proceed for other regions. */
-    if (port_cd_read_sectors(0, 1, magic) != 0) {
-        port_log("cd: sector-0 read failed on %s", path);
+int port_cd_find(void) {
+    size_t i;
+    for (i = 0; i < sizeof(k_blb_candidates) / sizeof(k_blb_candidates[0]); i++) {
+        if (port_cd_use(k_blb_candidates[i]) == GAME_GOOD) return 1;
+    }
+    return 0;
+}
+
+int port_cd_init(void) {
+    int count;
+    if (s_blb || s_blb_sectors) return 0;
+    if (!disc_open() || !disc_find("GAME.BLB", &s_blb_on_disc, &count)) {
+        port_log("cd: there is no GAME.BLB");
         return -1;
     }
-    fseek(s_blb, 0, SEEK_SET);
-    port_log("cd: GAME.BLB = %s (%ld sectors, magic %02x%02x%02x%02x)",
-             path, s_blb_sectors, magic[0], magic[1], magic[2], magic[3]);
-    if (!(magic[0] == 0xC9 && magic[1] == 0x00 && magic[2] == 0x20)) {
-        port_log("cd: WARNING unexpected BLB magic (non-PAL build?)");
-    }
+    s_blb_sectors = count;
+    port_log("cd: GAME.BLB is read from the disc image");
     return 0;
 }
 
