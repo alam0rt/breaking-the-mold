@@ -604,3 +604,90 @@ void port_load_page_edit(unsigned short sector, unsigned char *map) {
         put16(layers + TITLE * 92 + 0x28, 1);           /* not drawn */
     }
 }
+
+/* ---- the results screen without a password -------------------------------- */
+
+/* The tray for the password is part of the clay board. Its place is filled with the
+ * clay above it, mirrored, and the light is made to agree along the edges: the
+ * difference there is spread evenly over the inside. */
+static const U8 *clay_above(const Image *board, Box hole, int x, int y) {
+    int up = y < hole.t ? hole.t - 1 - y : y - hole.t;      /* rows from the hole's edge */
+    up %= 2 * hole.t;
+    if (up >= hole.t) up = 2 * hole.t - 1 - up;
+    return at(board, x, hole.t - 1 - up);
+}
+static int fill_with_clay(Image *board, Box hole) {
+    enum { TURNS = 2000 };
+    const int w = hole.r - hole.l + 2, h = hole.b - hole.t + 2;     /* with the edge */
+    float *diff = calloc((size_t)w * h * 3, sizeof(float));
+    int x, y, c, i, turn;
+    if (!diff) return 0;
+    for (y = 0; y < h; y++) {
+        for (x = 0; x < w; x++) {
+            const int bx = hole.l - 1 + x, by = hole.t - 1 + y;
+            if (x && y && x < w - 1 && y < h - 1) continue;
+            for (c = 0; c < 3; c++) diff[(y * w + x) * 3 + c] = (float)at(board, bx, by)[c] - clay_above(board, hole, bx, by)[c];
+        }
+    }
+    for (turn = 0; turn < TURNS; turn++) {
+        for (y = 1; y < h - 1; y++) {
+            for (i = (y * w + 1) * 3; i < (y * w + w - 1) * 3; i++) {
+                float mean = (diff[i - 3] + diff[i + 3] + diff[i - w * 3] + diff[i + w * 3]) / 4;
+                diff[i] += (mean - diff[i]) * 1.9f;         /* over the mark: gets there sooner */
+            }
+        }
+    }
+    for (y = 1; y < h - 1; y++) {
+        for (x = 1; x < w - 1; x++) {
+            const int bx = hole.l - 1 + x, by = hole.t - 1 + y;
+            const U8 *clay = clay_above(board, hole, bx, by);
+            for (c = 0; c < 3; c++) at(board, bx, by)[c] = (U8)fmaxf(0, fminf(255, clay[c] + diff[(y * w + x) * 3 + c] + 0.5f));
+        }
+    }
+    free(diff);
+    return 1;
+}
+
+void port_results_edit(unsigned short sector, unsigned char *page) {
+    enum { BOARD = 3, COLS = 20, SCREENS = 16, CLAY_ROWS = 3 };     /* the 17th has no tray */
+    static const Box k_tray = { 178, 54, 308, 133 };     /* and its shadow */
+    const U8 *disc = art_disc_header(), *layer, *grid, *which, *palette;
+    U8 *pixels, used[256] = { 0 };
+    Image board;
+    int i, x, y;
+    if (port_passwords() || !disc) return;
+    for (i = 0; i < SCREENS && get16(disc + HEADER_RESULTS + i * 4) != sector; i++) {}
+    if (i == SCREENS) return;
+    layer = find_item(page, ASSET_LAYERS);
+    if (!layer || get16(layer + BOARD * 92 + 4) != COLS) return;
+    board = art_draw_layer(page, page, BOARD);
+    if (!board.px) return;
+    grid = nth_item(find_item(page, ASSET_MAPS), BOARD);
+    pixels = (U8 *)find_item(page, ASSET_PIXELS);
+    which = find_item(page, ASSET_TILE_PALETTES);
+#define TILE(x, y) ((get16(grid + ((y) / 16 * COLS + (x) / 16) * 2) & 0x7FF) - 1)
+#define PIXEL(x, y) pixels[TILE(x, y) * 256 + (y) % 16 * 16 + (x) % 16]
+    palette = nth_item(find_item(page, ASSET_PALETTES), which[TILE(k_tray.l, k_tray.t)]);
+    for (y = 0; y < CLAY_ROWS * 16; y++) for (x = k_tray.l; x < k_tray.r; x++) used[PIXEL(x, y)] = 1;
+    if (fill_with_clay(&board, k_tray)) {
+        for (y = k_tray.t; y < k_tray.b; y++) {
+            for (x = k_tray.l; x < k_tray.r; x++) {
+                const U8 *want = at(&board, x, y);
+                int best = -1, least = 0;
+                for (i = 0; i < 256; i++) {                 /* the clay's own colours */
+                    int colour = get16(palette + i * 2), r, g, b, off;
+                    if (!used[i] || !colour) continue;
+                    r = (colour & 31) * 255 / 31 - want[0];
+                    g = (colour >> 5 & 31) * 255 / 31 - want[1];
+                    b = (colour >> 10 & 31) * 255 / 31 - want[2];
+                    off = r * r + g * g + b * b;
+                    if (best < 0 || off < least) { best = i; least = off; }
+                }
+                if (best >= 0) PIXEL(x, y) = (U8)best;
+            }
+        }
+    }
+#undef PIXEL
+#undef TILE
+    art_drop_image(&board);
+}

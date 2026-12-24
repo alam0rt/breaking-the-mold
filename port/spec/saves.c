@@ -69,6 +69,9 @@ int port_saves_on(void) {
     return s_on;
 }
 
+int g_portPasswords = 1;
+int port_passwords(void) { return g_portPasswords || !port_saves_on(); }
+
 static int write_file(void) {
     char tmp[1040];
     int ok;

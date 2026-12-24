@@ -35,7 +35,10 @@ extern u32  D_801FC400 asm("D_801FC400");
 static s32 port_blb_read_sectors(u32 sector, u32 count, u8 *dst) {
     u16 real = port_load_page_sector((u16)sector);
     s32 ok = CdBLB_ReadSectors(real, (u16)count, dst);
-    if (ok) port_load_page_edit((u16)sector, dst);
+    if (ok) {
+        port_load_page_edit((u16)sector, dst);
+        port_results_edit((u16)sector, dst);
+    }
     return ok;
 }
 

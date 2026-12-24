@@ -37,7 +37,13 @@ int  port_saves_put(int slot, SavedGame *game); /* slot -1 = a free one, or else
                                                    the oldest; -1 = failed     */
 int  port_saves_erase(int slot);                /* 0 = failed                  */
 
+/* Whether passwords are shown and asked for: always without saves, and else as
+ * g_portPasswords says. A mod may set it to 0; the port itself leaves it at 1. */
+extern int g_portPasswords;
+int  port_passwords(void);
+
 /* ---- cxx/extra/load_game.cc ----------------------------------------------- */
+int  port_saved_instead(void);                  /* the results need no password */
 void port_saves_start(int slot);                /* goes on with it; -1 = a new game */
 
 /* ---- spec/native_art.c ---------------------------------------------------- */
@@ -63,6 +69,8 @@ int   port_art_make(unsigned int id);                   /* 0 = failed          *
 void  port_load_page_header(unsigned char *header);     /* adds the stage      */
 unsigned short port_load_page_sector(unsigned short sector);
 void  port_load_page_edit(unsigned short sector, unsigned char *map);
+void  port_results_edit(unsigned short sector, unsigned char *page);    /* takes the
+                                        tray for the password off a results screen */
 
 #ifdef __cplusplus
 }
