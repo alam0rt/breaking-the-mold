@@ -10,7 +10,7 @@ flicker, and the finished film, are not checked yet.
 
 ## Preferred approach for now: restore first, do not upscale
 
-Decided 2026-12-24. **Not built or tested yet.** Undo the damage done to fit the art on a
+Decided 2026-12-24. The trained restorer is **not built yet**. Undo the damage done to fit the art on a
 PS1, at the art's own size: what the game would look like with full colour and no
 compression. The upscaling below remains as a separate, later step; a clean picture also
 gives an upscaler less damage to exaggerate.
@@ -39,6 +39,23 @@ this needs drawing in 24-bit colour.
 
 Expect smoother skies and glows and cleaner film colour, with the same pixels and the
 same softness.
+
+### First look at game art (2026-12-24)
+
+A quick stand-in for the trained restorer: HAT (`4xNomos8kHAT-L_otf`) at 4x, shrunk back
+to the original size with a box filter, and no channel moved more than 12 of 256 levels.
+Sprites keep their exact outline. Transparent areas are first filled with the nearest edge
+colours, so that no backdrop colour bleeds into the art.
+
+Tried on a mock-up of the boiler room (`BOIL`, first stage). Each layer is restored on its
+own and without its tint, then tinted and stacked in 24-bit colour, as the port could do.
+Colour speckle is mostly gone and shading is smoother; the change is subtle. A 2x version
+is clearer, but reinterprets faces slightly and leaves jagged outlines. **Decision: keep
+the original size for now.**
+
+Strong damage survives: the speckled highlight on the moon (`WEED`) and the colour patches
+round the furnace light (`EVIL`). A restorer trained on this damage is still needed.
+SeedVR2 is not suitable for still art: it wrinkled stone and roughened Klaymen.
 
 ## Source material
 
