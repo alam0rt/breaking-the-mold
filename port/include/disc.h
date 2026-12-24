@@ -2,6 +2,8 @@
 #ifndef PORT_DISC_H
 #define PORT_DISC_H
 
+#include "game_files.h"
+
 /* What is known of one sector. A raw image (2352 bytes a sector, .bin) has all
  * of it. A plain one (2048 bytes, .iso) has cut the end off every sound sector,
  * and does not say which song a sector belongs to: bytes is 2048, channel -1. */
@@ -10,10 +12,17 @@ typedef struct DiscSector {
     int bytes, channel, sound;      /* sound: -1 = not known */
 } DiscSector;
 
+GameCheck disc_use(const char *path);       /* plays from this image, if it is a good one */
+const char *disc_path(void);                /* or "" */
 int  disc_open(void);                       /* 0 = there is none; it is looked for once */
 int  disc_find(const char *name, int *sector, int *count);  /* "MUSIC1.XA" */
 int  disc_read(int sector, DiscSector *to);
 int  disc_is_raw(void);
+
+/* ---- cd_files.c: GAME.BLB as a file of its own ------------------------------ */
+GameCheck port_cd_use(const char *path);
+int  port_cd_find(void);                    /* where the repository has it */
+const char *port_cd_path(void);             /* or "" */
 
 /* ---- mdec.c: PlayStation pictures ----------------------------------------- */
 /* data starts with the 8-byte header; rgba has w * h * 4 bytes. 0 = damaged. */

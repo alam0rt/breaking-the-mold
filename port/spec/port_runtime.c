@@ -63,7 +63,8 @@ void port_stub(const char *fn) {
 /* Weak game-boot entry. host_main() calls this after bringing up the window.
  * Phase 0: aborts on the first HAL call (no game code wired yet). Phase 2: the
  * functional-C boot loop (converted PSX `main`) provides a strong override. */
-__attribute__((weak)) void port_game_main(void) {
+__attribute__((weak)) int port_game_main(void) {
     port_stub("port_game_main (game boot not yet wired -- Phase 2)");
+    return 1;
 }
 

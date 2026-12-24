@@ -24,6 +24,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `camera` | a smoother camera that stays calm while Klaymen jumps and turns | |
 | `better-water` | reflections with waves, which answer to what lands in the water; the lava lamp and the slime falls bend without kinks; water in the canals where Klaymen swims with Finn | |
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's; Klaymen and enemies fade from the light of one place to the next | |
+| `records` | counts what happens in each stage, and keeps the best results | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 
 ## Builds

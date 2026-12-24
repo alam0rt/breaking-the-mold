@@ -20,6 +20,7 @@ typedef struct HostOptions {
     int pause_unfocused;    /* freeze while another window has the focus       */
     int films;              /* show the films and the pages before the menu    */
     int volume;             /* 0..100                                          */
+    char game[1024];        /* the player's copy of the game, see game_files.c */
 } HostOptions;
 
 extern HostOptions g_host_options;

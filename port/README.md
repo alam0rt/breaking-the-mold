@@ -30,8 +30,17 @@ SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # other 
 
 ## Playing
 
-Start it from the repo root, or name an image of your disc with `SKULLMONKEYS_DISC`.
-An image is all it needs; `SKULLMONKEYS_BLB` names a loose GAME.BLB instead.
+Start it, and drop an image of your disc on the window: `.bin`, `.cue`, `.iso` or `.img`.
+Or name it when starting (`skullmonkeys 'My disc.cue'`), or put it into the `game/` folder
+beside the settings, which Enter opens. That is only needed once: the line `game` in the
+settings remembers it. The image is read where it is; nothing is unpacked or changed.
+
+- The European, French and German versions play, each in its own language. The Japanese one
+  does not yet.
+- GAME.BLB alone is enough to play, without music and films.
+- In the repository, `disks/blb/GAME.BLB` and the images in `disks/` are found by themselves.
+- `SKULLMONKEYS_DISC=path` or `SKULLMONKEYS_BLB=path` is for one run, and is not remembered.
+- A test (`host_options_scripted`) never asks: without a game it ends with 1.
 
 | Key | |
 |---|---|
@@ -65,9 +74,9 @@ same result everywhere. None of the port's own settings may change what the game
 
 ### Films and music
 
-These are only on the disc, not in GAME.BLB. The port looks for an image (`.bin`, `.img`
-or `.iso`) in the current folder, `disks/`, `disks/pal/` and beside GAME.BLB. Without one
-the films are skipped and there is no music; the loading pictures and credits still show.
+These are only on the disc, not in GAME.BLB. If the port plays from GAME.BLB,
+it looks for an image (`.bin`, `.img` or `.iso`) in the current folder, `disks/`,
+`disks/pal/`, `game/` and beside GAME.BLB. Without one the films are skipped and there is no music; the loading pictures and credits still show.
 
 - **Use a raw image (2352 bytes a sector, `.bin`) if you can.** A plain `.iso` (2048)
   has lost a ninth of the sound of every film and song: 6 of every 53 ms. The port
@@ -144,6 +153,7 @@ port/
     port_runtime.c      port_stub(), logging, weak port_game_main
     host_main.c         SDL window + real main(); drives the game boot
     host_options.c      the settings file (skullmonkeys.ini)
+    game_files.c        finds the player's copy of the game, or asks for it
     saves.c             the file with the saved games
     native_art.c        sprites for the load page, made from the disc's own art
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface

@@ -3,7 +3,7 @@
  * =============================================================================
  * A mod sets EvilMod.event and is told of all of these. So it needs no change to
  * the game's text for them, and two mods can listen to the same thing.
- * Nothing is told in the recorded demos. PORT_LOG_EVENTS=1 logs them all.
+ * Nothing is told in the recorded demos, the menus and the pages with results. PORT_LOG_EVENTS=1 logs them all.
  * ========================================================================== */
 #ifndef EVIL_EVENTS_H
 #define EVIL_EVENTS_H

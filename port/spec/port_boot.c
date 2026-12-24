@@ -23,6 +23,7 @@
 #endif
 
 #include "disc.h"
+#include "game_files.h"
 #include "port_hooks.h"
 
 #define FAST_FORWARD  4
@@ -58,17 +59,20 @@ void port_pace_frame(void) {
 
 #endif
 
+const char *g_portNamedGame;                /* on the command line */
+
 /* Bring up every HAL backend + the BLB heap. Returns 0 on success. */
 static int port_hal_bringup(void) {
+    if (port_gpu_init() != 0) {
+        port_panic("GPU backend failed to initialise");
+    }
+    if (!game_files_ready(g_portNamedGame)) return -1;
     if (port_cd_init() == 0) {
         static unsigned char sec0[2048];
         if (port_cd_read_sectors(0, 1, sec0) == 0) {
             port_log("cd: self-test read sector 0 ok (%02x %02x %02x %02x)",
                      sec0[0], sec0[1], sec0[2], sec0[3]);
         }
-    }
-    if (port_gpu_init() != 0) {
-        port_panic("GPU backend failed to initialise");
     }
     port_spu_init();
     port_pad_init();
@@ -96,7 +100,7 @@ static void port_hal_harness(unsigned frame_cap) {
     }
 }
 
-void port_game_main(void) {
+int port_game_main(void) {
     const char *cap_env = getenv("PORT_MAX_FRAMES");
 #if defined(PORT_HAVE_SDL2)
     int shown;
@@ -104,7 +108,10 @@ void port_game_main(void) {
     unsigned frame_cap = cap_env ? (unsigned)strtoul(cap_env, 0, 10) : 0;
 
     port_log("Skullmonkeys game boot starting.");
-    port_hal_bringup();
+    if (port_hal_bringup() != 0) {
+        port_gpu_shutdown();
+        return 1;
+    }
 
     if (getenv("PORT_HAL_HARNESS")) {
         port_hal_harness(frame_cap);
@@ -156,6 +163,7 @@ done:
     port_spu_shutdown();
     port_gpu_shutdown();
     port_heap_shutdown();
+    return 0;
 }
 
 
