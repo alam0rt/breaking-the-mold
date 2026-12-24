@@ -40,4 +40,8 @@ static const PortSetting k_settings[] = {
     { "canal_push", &s_push, 0, 1, "the water in the canals moves Klaymen too",
       SETTING_GAME, "WAVES PUSH KLAYMEN", "THE WATER IN THE CANALS CARRIES HIM ALONG AND THROWS HIM ABOUT" },
 };
-const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 4, .frame = frame };
+/* Mines and clayballs float away even when he is not pushed. The same word in all stages, not
+ * only where there are canals, so that a whole game is played under one rule. */
+static const char *rule(void) { return !canal_wanted() ? 0 : canal_push_wanted() ? "canals-push" : "canals"; }
+
+const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 4, .frame = frame, .rule = rule };
