@@ -31,6 +31,7 @@
 #include "port_hal.h"
 #include "disc.h"
 
+#include <math.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -59,6 +60,10 @@ typedef struct {
     unsigned short pitch;
     short          vol_l, vol_r;
     unsigned char  keyed;           /* voice is producing output               */
+    unsigned char  last;            /* buf holds the end of the sample         */
+    unsigned char  ending;          /* the sample is over; this many still ring */
+    short          past[32];        /* the last 16 samples, twice in a row     */
+    int            past_at;
 } PortVoice;
 
 static PortVoice     s_voice[SPU_NUM_VOICES];
@@ -163,16 +168,21 @@ static int spu_decode_block(PortVoice *v) {
 }
 
 static void spu_key_on(PortVoice *v) {
+    int first;
     v->cur_addr    = v->start_addr;
     v->repeat_addr = v->start_addr;
     v->prev1 = v->prev2 = 0;
     v->pos   = 0;
     v->frac  = 0;
+    v->last  = v->ending = 0;
+    memset(v->past, 0, sizeof(v->past));
     memset(v->buf, 0, sizeof(v->buf));
-    if (spu_decode_block(v) == 0) {
+    first = spu_decode_block(v);
+    if (first == 0) {
         v->keyed = 0;
         return;
     }
+    v->last = first == 2;
     v->keyed = 1;
 }
 
@@ -187,7 +197,7 @@ static int          s_stream_hold;
 void port_spu_stream_push(const short *lr, int frames) {
     int i;
     SPU_LOCK();
-    for (i = 0; i < frames && s_stream_in - s_stream_out < STREAM_FRAMES; i++, s_stream_in++) {
+    for (i = 0; i < frames && s_stream_in - s_stream_out < STREAM_FRAMES - 16; i++, s_stream_in++) {
         s_stream[s_stream_in % STREAM_FRAMES][0] = lr[i * 2];
         s_stream[s_stream_in % STREAM_FRAMES][1] = lr[i * 2 + 1];
     }
@@ -201,9 +211,11 @@ int port_spu_stream_queued(void) {
     return n;
 }
 void port_spu_stream_clear(void) {
+    unsigned i;
     SPU_LOCK();
     s_stream_out = s_stream_in;
     s_stream_frac = 0;
+    for (i = 1; i <= 16; i++) memset(s_stream[(s_stream_in - i) % STREAM_FRAMES], 0, sizeof(s_stream[0]));
     SPU_UNLOCK();
 }
 void port_spu_stream_hold(int hold) { s_stream_hold = hold; }
@@ -217,20 +229,45 @@ int port_spu_on(void) {
 }
 
 #if defined(PORT_HAVE_SDL2)
-static short add_clip(int a, int b) {
-    int v = a + b;
-    return (short)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+/* Between the samples: 16 of them, weighted by sinc(x) under a Kaiser window. The
+ * effects are at 11 or 22 kHz and the music at 37.8, so this decides how they
+ * sound. The console weights 4 samples, which also takes some of the treble. */
+enum { TAPS = 16, PHASES = 1024 };
+static float s_taps[PHASES + 1][TAPS];
+
+static double bessel0(double x) {
+    double sum = 1, term = 1;
+    int k;
+    for (k = 1; k < 30; k++) {
+        term *= (x / 2 / k) * (x / 2 / k);
+        sum += term;
+    }
+    return sum;
 }
-static void mix_stream(short *out, int frames) {
-    int i, side;
+static void make_taps(void) {
+    int phase, i;
+    for (phase = 0; phase <= PHASES; phase++) {
+        double sum = 0;
+        for (i = 0; i < TAPS; i++) {
+            double x = i - (TAPS / 2 - 1) - (double)phase / PHASES, w = x / (TAPS / 2), y = 3.14159265358979 * x * 0.95;
+            double value = w <= -1 || w >= 1 ? 0 : bessel0(7 * sqrt(1 - w * w)) * (fabs(y) < 1e-9 ? 1 : sin(y) / y);
+            s_taps[phase][i] = (float)value;
+            sum += value;
+        }
+        for (i = 0; i < TAPS; i++) s_taps[phase][i] /= (float)sum;
+    }
+}
+
+static void mix_stream(int *out, int frames) {
+    int i, k, side;
     if (s_stream_hold) return;
-    for (i = 0; i < frames && s_stream_in - s_stream_out >= 2; i++) {
-        const short *a = s_stream[s_stream_out % STREAM_FRAMES], *b = s_stream[(s_stream_out + 1) % STREAM_FRAMES];
+    for (i = 0; i < frames && s_stream_in - s_stream_out > TAPS / 2; i++) {
+        const float *taps = s_taps[s_stream_frac * PHASES >> 16];
         int vol[2] = { s_cd_vol_l, s_cd_vol_r };
         for (side = 0; side < 2; side++) {
-            int v = a[side] + (int)((b[side] - a[side]) * (int)(s_stream_frac >> 2) / 16384);
-            v = ((v * vol[side]) >> 15) * s_master_vol >> 14;
-            out[i * 2 + side] = add_clip(out[i * 2 + side], v);
+            float v = 0;
+            for (k = 0; k < TAPS; k++) v += taps[k] * s_stream[(s_stream_out + k - (TAPS / 2 - 1)) % STREAM_FRAMES][side];
+            out[i * 2 + side] += (((int)v * vol[side]) >> 15) * s_master_vol >> 14;
         }
         s_stream_frac += (unsigned)((65536ull * XA_RATE + SPU_RATE / 2) / SPU_RATE);
         s_stream_out += s_stream_frac >> 16;
@@ -242,58 +279,52 @@ static void mix_stream(short *out, int frames) {
 static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
     short *out = (short *)stream;
     int frames = len / (int)(2 * sizeof(short));
-    int i, vi;
+    int i, k, vi;
+    static int sum[2 * 4096];
     (void)ud;
+    if (frames > 4096) frames = 4096;
+    memset(sum, 0, sizeof(sum));
 
     memset(stream, 0, (size_t)len);
 
     for (vi = 0; vi < SPU_NUM_VOICES; vi++) {
         PortVoice *v = &s_voice[vi];
-        int last = 0;
         if (!v->keyed || v->pitch == 0) {
             continue;
         }
         for (i = 0; i < frames; i++) {
-            int s, l, r;
+            const float *taps = s_taps[v->frac >> 2];
+            const short *past = v->past + v->past_at;
+            float s = 0;
 
-            if (v->pos >= SPU_BLOCK_SAMPLES) {
-                int st;
-                v->pos -= SPU_BLOCK_SAMPLES;
-                st = last ? 0 : spu_decode_block(v);
-                if (st == 0) { v->keyed = 0; break; }
-                if (st == 2) { last = 1; }
-                if (v->pos >= SPU_BLOCK_SAMPLES) { v->pos = 0; }
+            for (k = 0; k < TAPS; k++) s += taps[k] * past[k];
+            sum[i * 2 + 0] += ((((int)s * v->vol_l) >> 15) * s_master_vol) >> 14;
+            sum[i * 2 + 1] += ((((int)s * v->vol_r) >> 15) * s_master_vol) >> 14;
+
+            for (v->frac += v->pitch; v->frac >= 0x1000; v->frac -= 0x1000) {
+                short next = 0;
+                if (!v->ending && v->pos >= SPU_BLOCK_SAMPLES) {
+                    int st = v->last ? 0 : spu_decode_block(v);
+                    v->pos = 0;
+                    if (st == 0) v->ending = TAPS + 1;
+                    if (st == 2) v->last = 1;
+                }
+                if (!v->ending) next = v->buf[v->pos++];
+                else if (--v->ending == 0) {
+                    v->keyed = 0;
+                    break;
+                }
+                v->past[v->past_at] = v->past[v->past_at + TAPS] = next;
+                v->past_at = (v->past_at + 1) % TAPS;
             }
-
-            s = v->buf[v->pos];
-            l = (s * v->vol_l) >> 15;
-            r = (s * v->vol_r) >> 15;
-            l = (l * s_master_vol) >> 14;
-            r = (r * s_master_vol) >> 14;
-
-            {
-                int ol = out[i * 2 + 0] + l;
-                int or_ = out[i * 2 + 1] + r;
-                if (ol >  32767) ol =  32767;
-                if (ol < -32768) ol = -32768;
-                if (or_ >  32767) or_ =  32767;
-                if (or_ < -32768) or_ = -32768;
-                out[i * 2 + 0] = (short)ol;
-                out[i * 2 + 1] = (short)or_;
-            }
-
-            v->frac += v->pitch;
-            v->pos  += (int)(v->frac >> 12);
-            v->frac &= 0xFFF;
+            if (!v->keyed) break;
         }
     }
 
-    mix_stream(out, frames);
-
-    if (s_host_vol != 100) {
-        for (i = 0; i < frames * 2; i++) {
-            out[i] = (short)(out[i] * s_host_vol / 100);
-        }
+    mix_stream(sum, frames);
+    for (i = 0; i < frames * 2; i++) {
+        int v = sum[i] > 32767 ? 32767 : sum[i] < -32768 ? -32768 : sum[i];
+        out[i] = (short)(v * s_host_vol / 100);
     }
 
     if (s_dump) {
@@ -312,6 +343,9 @@ int port_spu_init(void) {
     s_xfer_addr = 0;
     s_host_vol = g_host_options.volume;
     spu_dump_open();
+#if defined(PORT_HAVE_SDL2)
+    make_taps();
+#endif
 
 #if defined(PORT_HAVE_SDL2)
     if (getenv("PORT_NO_AUDIO")) {
