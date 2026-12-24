@@ -25,6 +25,7 @@ PATCHES = [
     ('player.cc', 'void Player::LandFromRide() {\n', 'void Player::LandFromRide() {\n    feel_jumped(this);\n', 1),
     ('player.cc', 'void Player::ContinueShootJumping() {\n', 'void Player::ContinueShootJumping() {\n    feel_jumped(this);\n', 1),
     ('player.cc', 'void Player::AirInput() {\n', 'void Player::AirInput() {\n    if (feel_air_jump(this)) return;\n', 1),
+    ('player.cc', 'void Player::JumpInput() {\n', 'void Player::JumpInput() {\n    if (feel_air_jump(this)) return;\n', 1),
     ('player.cc', '    if (carryX > 0) {\n        carryX -= 0x4000;', '    feel_air_speed(this);\n    if (carryX > 0) {\n        carryX -= 0x4000;', 1),
     ('player.cc', '    if (cushion) {\n        velY += cushion;\n        fy += velY;', '    feel_rise(this);\n    if (cushion) {\n        velY += cushion;\n        fy += velY;', 1),
     ('player.cc', '        velY += 0x5000;\n        if (velY > 0x80000) velY = 0x80000;', '        velY += feel_gravity(this);\n        if (velY > 0x80000) velY = 0x80000;', 1),

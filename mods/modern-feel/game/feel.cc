@@ -60,6 +60,8 @@ static s16 Held(Player *p) {
 static u8 Steered(Player *p) {
     return p->input == (TickFn)&Player::AirInput || p->input == (TickFn)&Player::JumpInput;
 }
+/* Just thrown up by an enemy or a checkpoint. */
+static u8 Bouncing(Player *p) { return p->input == (TickFn)&Player::JumpInput; }
 static u8 Running(Player *p) {
     return p->state == (TickFn)&Player::Run || p->state == (TickFn)&Player::RunFast
         || p->state == (TickFn)&Player::RunStart || p->state == (TickFn)&Player::RunStop
@@ -84,7 +86,8 @@ extern "C" void feel_tick(void *player) {
     s.now++;
     if (p->plat) s.onGround = s.now;
     /* On the ground, on a pole, or bouncing off something. */
-    if (!Steered(p) || p->input == (TickFn)&Player::JumpInput || p->plat) s.used = 0;
+    if (!Steered(p) || Bouncing(p) || p->plat) s.used = 0;
+    if (Bouncing(p)) s.onGround = -100;     /* a jump now is the one in the air */
 }
 
 extern "C" void feel_turn(void *player) {
@@ -150,13 +153,15 @@ struct FeelPlayer : Player {
 extern "C" int feel_air_jump(void *player) {
     Player *p = (Player *)player;
     if (!feel_on() || p->jumpHold || p->drifting || !(p->pInput->pressed & jumpButton)) return 0;
+    /* Right after a bounce jump makes that one higher, as in the original. */
+    if (Bouncing(p) && (p->lateJump || p->bounceLock)) return 0;
     if (s.now - s.onGround <= LATE_FRAMES) {
         Note("late jump");
         JumpNow(p);
         return 1;
     }
     if (s.used || !feel_double_jump() || Landing(p)) return 0;
-    Note("double jump");
+    Note(Bouncing(p) ? "double jump from a bounce" : "double jump");
     if (p->isShooting) {
         JumpNow(p);
         p->Play(FX_KLAY_BUTT_BOUNCE_03);

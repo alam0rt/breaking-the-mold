@@ -11,7 +11,8 @@ do demos.
 - Jump still works up to 6 frames after running off an edge, and up to 6 before landing.
 - Jump in the air for a second, slightly lower one, with the shout and the heel click of the third
   bounce in a row. Landing, a pole or bouncing off something
-  gives it back. `double_jump = 0` turns it off.
+  gives it back. Pressed right as he bounces off an enemy, jump makes that bounce higher, as in the
+  original; from then on it is the double jump. `double_jump = 0` turns it off.
 - He slips past a corner instead of hitting his head on the last few pixels of it.
 
 The top speeds on the ground and the full height of a jump are the original's, so the levels
