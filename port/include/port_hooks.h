@@ -35,6 +35,10 @@ typedef struct PortHooks {
     void (*packets_ready)(void);
     int  (*packet_move)(void *packet, float back, PacketMove *out);
     void (*layer_made)(void *grid);     /* a tile layer, maybe where an old one was */
+    /* A shaded and textured quad whose first two corners are further from the eye:
+     * how big things are there, compared with the other two (0.5 = twice as far).
+     * It is drawn as such, without the console's bends. 0 = as the console does. */
+    float (*quad_depth)(void *packet);
 } PortHooks;
 extern PortHooks g_portHooks;
 

@@ -207,7 +207,7 @@ static void glBlendEquation_compat(GLenum eq) {
 static GLuint s_clut_prog;          /* CLUT-expansion shader program */
 static GLuint s_tiles_prog;         /* the same for a batch of tiles, or 0 */
 static int    s_have_shader;        /* 1 once the program links */
-static GL_int s_u_bitdepth, s_u_pagebase, s_u_clutbase, s_u_vram, s_u_debugtransp, s_u_stpmode;
+static GL_int s_u_bitdepth, s_u_pagebase, s_u_clutbase, s_u_vram, s_u_debugtransp, s_u_stpmode, s_u_smooth, s_u_first, s_u_last;
 #endif
 
 void port_gpu_set_window(void *sdl_window) {
@@ -456,9 +456,46 @@ static void quad_tex_captured(struct cap_region *c,
  * the page base and does the index/CLUT lookup. rawTex!=0 draws the texture
  * un-modulated (PSX "texture, no shading"); otherwise it modulates by the
  * primitive colour (0x80 = neutral). */
+struct quad_corners { u_char rgb[4][3]; float depth; };     /* TL, TR, BL, BR */
+
+/* A shaded quad: as the console does it, in two triangles; or with a depth (see
+ * port_hooks.h) as a grid fine enough that neither the picture nor the shading
+ * bends along a diagonal. */
+static void quad_shaded(const short px[4], const short py[4], const int pu[4], const int pv[4],
+                        const struct quad_corners *q, int rawTex) {
+    static const int order[4] = {0, 1, 3, 2};
+    const int across = q->depth > 0 ? 6 : 1, down = q->depth > 0 ? 8 : 1;
+    float at[4][7];                 /* x, y, u, v, r, g, b */
+    int i, j, k, n;
+    for (i = 0; i < 4; i++) {
+        k = order[i];
+        at[i][0] = px[k] + s_draw_off_x + s_point_x[i];
+        at[i][1] = py[k] + s_draw_off_y + s_point_y[i];
+        at[i][2] = (float)pu[k];
+        at[i][3] = (float)pv[k];
+        for (n = 0; n < 3; n++) at[i][4 + n] = rawTex ? 1.0f : q->rgb[i][n] / 128.0f;
+    }
+    for (j = 0; j < down; j++) {
+        glBegin(GL_TRIANGLE_STRIP);
+        for (i = 0; i <= across; i++) for (k = 0; k < 2; k++) {
+            float s = (float)i / across, t = (float)(j + k) / down, c[7];
+            /* Going away from the eye: the far end shows more of the picture in the same space. */
+            float in = q->depth > 0 ? t / (t + (1 - t) * q->depth) : t;
+            for (n = 0; n < 7; n++) {
+                float w = n == 3 ? in : t;
+                c[n] = (at[0][n] * (1 - s) + at[1][n] * s) * (1 - w) + (at[2][n] * (1 - s) + at[3][n] * s) * w;
+            }
+            glColor4f(c[4], c[5], c[6], 1.0f);
+            glTexCoord2f(c[2], c[3]);
+            glVertex2f(c[0], c[1]);
+        }
+        glEnd();
+    }
+}
+
 static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
                         unsigned tpage, unsigned clut,
-                        u_char r, u_char g, u_char b, int rawTex, int abe) {
+                        u_char r, u_char g, u_char b, const struct quad_corners *corners, int rawTex, int abe) {
     static int debug = -1, showTransp;
     int bx, by, bd, cx, cy, i;
     if (debug < 0) {
@@ -503,6 +540,9 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         pglUniform2i(s_u_pagebase, bx, by);
         pglUniform2i(s_u_clutbase, cx, cy);
         pglUniform1i(s_u_debugtransp, showTransp);
+        pglUniform1i(s_u_smooth, corners && corners->depth > 0);
+        pglUniform2i(s_u_last, pu[1] > pu[0] ? pu[1] : pu[0], pv[2] > pv[1] ? pv[2] : pv[1]);
+        pglUniform2i(s_u_first, pu[1] > pu[0] ? pu[0] : pu[1], pv[2] > pv[1] ? pv[1] : pv[2]);
     }
     vram_upload();   /* flush mid-walk writes (grid-distortion capture) */
     glBindTexture(GL_TEXTURE_2D, s_vram_tex);
@@ -526,6 +566,10 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
             blend_for_abe(1, tpage);                 /* STP texels */
         } else {
             blend_for_abe(abe && !s_have_shader, tpage);
+        }
+        if (corners) {
+            quad_shaded(px, py, pu, pv, corners, rawTex);
+            continue;
         }
         glBegin(GL_TRIANGLE_STRIP);
         /* strip order: 0,1,2,3 = TL,TR,BL,BR */
@@ -553,7 +597,7 @@ static void quad_tex(short x0, short y0, short x1, short y1,
     short py[4] = { y0, y0, y1, y1 };
     int   pu[4] = { u0, u1, u1, u0 };
     int   pv[4] = { v0, v0, v1, v1 };
-    quad_tex_ex(px, py, pu, pv, tpage, clut, r, g, b, rawTex, abe);
+    quad_tex_ex(px, py, pu, pv, tpage, clut, r, g, b, NULL, rawTex, abe);
 }
 
 static void quad_solid(short x0, short y0, short x1, short y1,
@@ -1107,7 +1151,28 @@ static u_int render_prim(u_char *p) {
         short py[4] = { q->y0, q->y1, q->y3, q->y2 };
         int   pu[4] = { q->u0, q->u1, q->u3, q->u2 };
         int   pv[4] = { q->v0, q->v1, q->v3, q->v2 };
-        quad_tex_ex(px, py, pu, pv, q->tpage, q->clut, q->r0, q->g0, q->b0, raw, abe);
+        quad_tex_ex(px, py, pu, pv, q->tpage, q->clut, q->r0, q->g0, q->b0, NULL, raw, abe);
+        break;
+    }
+    case GP_POLY_G4: {
+        POLY_G4 *q = (POLY_G4 *)p;
+        blend_for_abe(abe, s_cur_tpage);
+        if (s_have_shader) {
+            pglUseProgram(0);
+        }
+        glDisable(GL_TEXTURE_2D);
+        glBegin(GL_TRIANGLE_STRIP);
+        glColor4f(q->r0 / 255.0f, q->g0 / 255.0f, q->b0 / 255.0f, 1.0f);
+        glVertex2f(q->x0 + s_draw_off_x + s_point_x[0], q->y0 + s_draw_off_y + s_point_y[0]);
+        glColor4f(q->r1 / 255.0f, q->g1 / 255.0f, q->b1 / 255.0f, 1.0f);
+        glVertex2f(q->x1 + s_draw_off_x + s_point_x[1], q->y1 + s_draw_off_y + s_point_y[1]);
+        glColor4f(q->r2 / 255.0f, q->g2 / 255.0f, q->b2 / 255.0f, 1.0f);
+        glVertex2f(q->x2 + s_draw_off_x + s_point_x[2], q->y2 + s_draw_off_y + s_point_y[2]);
+        glColor4f(q->r3 / 255.0f, q->g3 / 255.0f, q->b3 / 255.0f, 1.0f);
+        glVertex2f(q->x3 + s_draw_off_x + s_point_x[3], q->y3 + s_draw_off_y + s_point_y[3]);
+        glEnd();
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
         break;
     }
     case GP_POLY_GT4: {
@@ -1117,7 +1182,10 @@ static u_int render_prim(u_char *p) {
         short py[4] = { q->y0, q->y1, q->y3, q->y2 };
         int   pu[4] = { q->u0, q->u1, q->u3, q->u2 };
         int   pv[4] = { q->v0, q->v1, q->v3, q->v2 };
-        quad_tex_ex(px, py, pu, pv, q->tpage, q->clut, q->r0, q->g0, q->b0, raw, abe);
+        struct quad_corners c = { { { q->r0, q->g0, q->b0 }, { q->r1, q->g1, q->b1 },
+                                    { q->r2, q->g2, q->b2 }, { q->r3, q->g3, q->b3 } }, 0 };
+        if (g_portHooks.quad_depth) c.depth = g_portHooks.quad_depth(p);
+        quad_tex_ex(px, py, pu, pv, q->tpage, q->clut, q->r0, q->g0, q->b0, &c, raw, abe);
         break;
     }
     case GP_DR_TPAGE: {
@@ -1417,32 +1485,48 @@ static const char *k_vs_src =
     "in vec4 vTint;\n" \
     "out vec4 oColor;\n" \
     "int vramAt(int x,int y){ return int(texelFetch(uVram, ivec2(x,y), 0).r); }\n" \
-    "void main(){\n" \
     /* The nudge: a point just on the edge of a texel must not depend on rounding, which
  * differs with the place of the picture in VRAM. */ \
-    "  int u = int(floor(vTexel.x + 0.001));\n" \
-    "  int v = int(floor(vTexel.y + 0.001));\n" \
-    "  int color;\n" \
-    "  if (uBitDepth == 2) {\n" \
-    "    color = vramAt(uPageBase.x + u, uPageBase.y + v);\n" \
-    "  } else if (uBitDepth == 1) {\n" \
+    "int colorAt(vec2 at){\n" \
+    "  int u = int(floor(at.x + 0.001));\n" \
+    "  int v = int(floor(at.y + 0.001));\n" \
+    "  if (uBitDepth == 2) return vramAt(uPageBase.x + u, uPageBase.y + v);\n" \
+    "  if (uBitDepth == 1) {\n" \
     "    int w = vramAt(uPageBase.x + (u >> 1), uPageBase.y + v);\n" \
     "    int idx = ((u & 1) != 0) ? ((w >> 8) & 0xFF) : (w & 0xFF);\n" \
-    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n" \
-    "  } else {\n" \
-    "    int w = vramAt(uPageBase.x + (u >> 2), uPageBase.y + v);\n" \
-    "    int idx = (w >> ((u & 3) * 4)) & 0xF;\n" \
-    "    color = vramAt(uClutBase.x + idx, uClutBase.y);\n" \
+    "    return vramAt(uClutBase.x + idx, uClutBase.y);\n" \
     "  }\n" \
+    "  int w = vramAt(uPageBase.x + (u >> 2), uPageBase.y + v);\n" \
+    "  int idx = (w >> ((u & 3) * 4)) & 0xF;\n" \
+    "  return vramAt(uClutBase.x + idx, uClutBase.y);\n" \
+    "}\n" \
+    "vec3 rgbOf(int color){\n" \
+    "  return vec3(float(color & 0x1F), float((color >> 5) & 0x1F), float((color >> 10) & 0x1F)) / 31.0;\n" \
+    "}\n" \
+    "void main(){\n" \
+    SMOOTH_BODY \
+    "  int color = colorAt(vTexel);\n" \
     "  if (color == 0) { if (uDebugTransp != 0) { oColor = vec4(1.0,0.0,1.0,1.0); return; } discard; }\n" \
     "  int stp = (color >> 15) & 1;\n" \
     "  if (uStpMode == 1 && stp != 0) discard;\n"   /* opaque pass: skip STP texels */ \
     "  if (uStpMode == 2 && stp == 0) discard;\n"   /* blend pass: only STP texels */ \
-    "  float r = float(color & 0x1F) / 31.0;\n" \
-    "  float g = float((color >> 5) & 0x1F) / 31.0;\n" \
-    "  float b = float((color >> 10) & 0x1F) / 31.0;\n" \
-    "  oColor = vec4(vec3(r,g,b) * vTint.rgb, 1.0);\n" \
+    "  oColor = vec4(rgbOf(color) * vTint.rgb, 1.0);\n" \
     "}\n"
+/* The mean of what one pixel of the output covers: no crawling where the picture
+ * is squeezed, and clean edges between texels where it is stretched. */
+#define SMOOTH_BODY \
+    "  if (uSmooth != 0 && uStpMode == 0) {\n" \
+    "    vec2 dx = dFdx(vTexel), dy = dFdy(vTexel);\n" \
+    "    vec3 sum = vec3(0.0); float n = 0.0;\n" \
+    "    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {\n" \
+    "      vec2 at = vTexel + dx * (float(i) - 1.5) / 4.0 + dy * (float(j) - 1.5) / 4.0;\n" \
+    "      int c = colorAt(clamp(at, vec2(uFirst), vec2(uLast) - 0.01));\n" \
+    "      if (c != 0) { sum += rgbOf(c); n += 1.0; }\n" \
+    "    }\n" \
+    "    if (n < 8.0) discard;\n" \
+    "    oColor = vec4(sum / n * vTint.rgb, 1.0);\n" \
+    "    return;\n" \
+    "  }\n"
 
 /* The same for many tiles at once: each corner says where the texture is, as
  * the tpage and clut words, with the STP mode in bits 12-13 of the tpage. */
@@ -1470,11 +1554,15 @@ static const char *k_fs_src =
     "uniform ivec2 uPageBase;\n"
     "uniform ivec2 uClutBase;\n"
     "uniform int   uStpMode;\n"   /* 0=all, 1=only STP==0, 2=only STP==1 */
+    "uniform int   uSmooth;\n"
+    "uniform ivec2 uFirst, uLast;\n"     /* smooth: the part of the page that is this picture */
     FS_BODY;
 static const char *k_tiles_fs_src =
     FS_HEAD
     "flat in ivec4 vWhere;\n"
     "flat in ivec2 vModes;\n"
+    "const int uSmooth = 0;\n"
+    "const ivec2 uFirst = ivec2(0), uLast = ivec2(0);\n"
     "#define uBitDepth vModes.x\n"
     "#define uStpMode vModes.y\n"
     "#define uPageBase vWhere.xy\n"
@@ -1572,6 +1660,9 @@ static int gpu_init_shader(void) {
     s_u_clutbase = pglGetUniformLocation(s_clut_prog, "uClutBase");
     s_u_debugtransp = pglGetUniformLocation(s_clut_prog, "uDebugTransp");
     s_u_stpmode     = pglGetUniformLocation(s_clut_prog, "uStpMode");
+    s_u_smooth      = pglGetUniformLocation(s_clut_prog, "uSmooth");
+    s_u_first       = pglGetUniformLocation(s_clut_prog, "uFirst");
+    s_u_last        = pglGetUniformLocation(s_clut_prog, "uLast");
     port_log("gpu: CLUT-expansion shader ready");
     return 1;
 }
