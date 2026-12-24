@@ -1,9 +1,10 @@
 /* =============================================================================
- * title.h  --  the title menu: a camera going through the levels
+ * title.h  --  the menu: over a tour of the levels, or over the level being played
  * =============================================================================
  * Instead of the original's title page, a level is loaded without a player and
  * without enemies, and the camera moves through it. The menu is drawn over the
  * finished picture, so it does not change with the zoom, the fades or a load.
+ * Pausing in a level gives the same menu, with other rows on its first page.
  *
  *   game/title_tour.cc   the level, the camera, starting a game
  *   pc/title_menu.c      the menu: what is on it, input, drawing
@@ -38,17 +39,21 @@ typedef struct TitleScene {
 
 /* ---- title_menu.c, for the game's side ----------------------------------- */
 enum TitleAsk {
-    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT
+    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT,
+    TITLE_RESUME, TITLE_MAIN_MENU           /* only when paused                    */
 };
 int  port_title_wanted(void);               /* the setting                         */
 const TitleScene *port_title_scene(void);   /* what to show now                    */
 int  port_title_own_song(void);             /* the scene's own song, not the menu's */
 void port_title_shown(void);                /* the scene is there: fade it in      */
+void port_title_opened(int level, int stage);   /* paused there               */
+int  port_title_on_first_page(void);
 /* One step. pressed and held are the pad's; ended: the camera can go no further. */
 int  port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b);
 
 /* ---- title_tour.cc ------------------------------------------------------- */
 extern int g_titleTouring;                  /* a scene is being shown              */
+extern int g_titlePaused;                   /* a level is paused, with this menu   */
 void port_title_sound(int which);           /* 0 = move, 1 = choose, 2 = no        */
 /* The settings (title_menu.c), and what makes the game use one of them. */
 enum { TITLE_MUSIC, TITLE_EFFECTS, TITLE_STEREO, TITLE_LAYOUT, TITLE_SONG, TITLE_SETTINGS };
@@ -68,6 +73,8 @@ void  port_title_song(int level, int stage);
 int   port_title_leaves_out(int kind);
 void *port_title_make_player(void *state);
 int   port_title_hush(int force);
+void  port_title_pause(void);
+int   port_title_paused(void);              /* 1 = the menu has dealt with this step */
 
 /* ---- drawing ------------------------------------------------------------- */
 void port_title_draw(void);                 /* over the picture, before the swap   */

@@ -1,7 +1,8 @@
 /* =============================================================================
- * title_menu.c  --  the title menu: what is on it, input and drawing
+ * title_menu.c  --  the menu: what is on it, input and drawing
  * =============================================================================
- * White lettering at the bottom left, over a level that the camera goes through.
+ * White lettering at the bottom left, over a level that the camera goes through,
+ * or the one that is being played.
  * See include/title.h.
  * ========================================================================== */
 #include <ctype.h>
@@ -169,8 +170,11 @@ const EvilMod evil_title_menu = {
 /* ---- the pages ------------------------------------------------------------ */
 
 enum Page { MAIN, LOAD, LEVELS, SETTINGS_PAGE, PAGES };
-enum MainRow { CONTINUE, NEW_GAME, LOAD_GAME, LEVEL_SELECT, OPTIONS, QUIT, MAIN_ROWS };
-static const char *const k_main[MAIN_ROWS] = { "CONTINUE", "NEW GAME", "LOAD GAME", "LEVEL SELECT", "OPTIONS", "QUIT GAME" };
+enum MainRow { RESUME, CONTINUE, NEW_GAME, LOAD_GAME, LEVEL_SELECT, OPTIONS, MAIN_MENU, QUIT, MAIN_ROWS };
+static const char *const k_main[MAIN_ROWS] = { "RESUME", "CONTINUE", "NEW GAME", "LOAD GAME", "LEVEL SELECT", "OPTIONS", "MAIN MENU", "QUIT GAME" };
+
+static int s_playing, s_level, s_stage;     /* paused in a level: which             */
+static int s_sure;                          /* leaving it was chosen once           */
 
 static int s_page, s_row[PAGES] = { -1 }, s_top[PAGES], s_part = 1, s_erase = -1;
 static int s_held;                          /* steps that a direction has been held */
@@ -201,6 +205,8 @@ static int rows(int page) {
     }
 }
 static int can_choose(int page, int row) {
+    if (page == MAIN && (row == RESUME || row == MAIN_MENU) && !s_playing) return 0;
+    if (page == MAIN && (row == CONTINUE || row == NEW_GAME) && s_playing) return 0;
     if (page == MAIN && (row == CONTINUE || row == LOAD_GAME)) return port_saves_newest() >= 0;
     return page != SETTINGS_PAGE || !s_settings[row].heading;
 }
@@ -242,7 +248,17 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
 static void help_text(char *out, size_t size) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
     out[0] = 0;
-    if (s_page == MAIN && row == CONTINUE && n) {
+    if (s_page == MAIN && s_sure) {
+        char yes[32] = "ENTER";
+        if (port_pad_has_controller()) port_pad_button_name(CROSS, yes, sizeof(yes));
+        snprintf(out, size, "NOT SAVED. %s AGAIN TO LEAVE", yes);
+    } else if (s_page == MAIN && row == RESUME) {
+        const TitleLevel *l = &g_titleLevels[level_index(s_level)];
+        if (l->number != s_level) return;
+        if (l->bonus && s_stage == l->parts) snprintf(out, size, "%s, BONUS", l->name);
+        else if (l->parts > 1) snprintf(out, size, "%s, PART %d", l->name, s_stage);
+        else snprintf(out, size, "%s", l->name);
+    } else if (s_page == MAIN && row == CONTINUE && n) {
         const SavedGame *g = port_saves_get(slots[0]);
         snprintf(out, size, "%s. LIVES %d", g_titleLevels[level_index(g->level)].name, g->lives);
     } else if (s_page == LOAD && row < n) {
@@ -299,6 +315,8 @@ const TitleScene *port_title_scene(void) {
 int port_title_own_song(void) { return s_browse != 0; }
 
 void port_title_shown(void) {
+    if (s_playing) s_row[MAIN] = -1;
+    s_playing = s_sure = 0;
     s_fade = 100;
     s_out = 0;
     s_ask = TITLE_NOTHING;
@@ -319,6 +337,7 @@ static void ask(int what, int a, int b) {
 static void go(int page) {
     s_page = page;
     s_erase = -1;
+    s_sure = 0;
     if (page == LEVELS) s_part = 1;
     if (page == SETTINGS_PAGE) make_settings();
     if (page != MAIN) {
@@ -332,6 +351,7 @@ static void move_row(int by) {
     do row = (row + by + n) % n; while (!can_choose(s_page, row));
     s_row[s_page] = row;
     s_erase = -1;
+    s_sure = 0;
     s_part = 1;
     s_settle = 0;
     port_title_sound(0);
@@ -346,18 +366,25 @@ static void sideways(int by) {
         port_title_sound(0);
     }
 }
+/* Out of a level only when it was chosen twice. */
+static void leave(int what) {
+    if (s_playing && !s_sure) s_sure = 1;
+    else ask(what, 0, 0);
+}
 static void choose(void) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
     port_title_sound(1);
     switch (s_page) {
     case MAIN:
         switch (row) {
+        case RESUME: s_ask = TITLE_RESUME; break;
         case CONTINUE: if (n) ask(TITLE_LOAD, slots[0], 0); break;
         case NEW_GAME: ask(TITLE_NEW_GAME, 0, 0); break;
         case LOAD_GAME: go(LOAD); break;
         case LEVEL_SELECT: go(LEVELS); break;
         case OPTIONS: go(SETTINGS_PAGE); break;
-        case QUIT: ask(TITLE_QUIT, 0, 0); break;
+        case MAIN_MENU: leave(TITLE_MAIN_MENU); break;
+        case QUIT: leave(TITLE_QUIT); break;
         }
         break;
     case LOAD:
@@ -387,9 +414,21 @@ static void erase(void) {
     port_title_sound(port_saves_erase(slots[row]) ? 1 : 2);
     if (port_saves_newest() < 0) {
         go(MAIN);
-        s_row[MAIN] = NEW_GAME;
+        s_row[MAIN] = s_playing ? RESUME : NEW_GAME;
     }
 }
+
+void port_title_opened(int level, int stage) {
+    s_playing = 1;
+    s_level = level;
+    s_stage = stage;
+    s_fade = s_out = s_browse = 0;
+    s_ask = TITLE_NOTHING;
+    go(MAIN);
+    s_row[MAIN] = RESUME;
+    port_pad_take_menu_keys();              /* the key that paused */
+}
+int port_title_on_first_page(void) { return s_page == MAIN && !s_out; }
 
 int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) {
     enum { WAYS = UP | DOWN | LEFT | RIGHT };
@@ -423,10 +462,13 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     else if (pressed & RIGHT) sideways(1);
     else if (pressed & (CROSS | START)) choose();
     else if (pressed & SQUARE && s_page == LOAD) erase();
+    else if (keys & MENU_KEY_BACK && s_page == MAIN && s_playing) s_ask = TITLE_RESUME;
     else if (pressed & (TRIANGLE | CIRCLE) && s_page != MAIN) {
         port_title_sound(1);
         go(MAIN);
     }
+
+    if (s_playing) return s_ask == TITLE_RESUME ? TITLE_RESUME : TITLE_NOTHING;
 
     /* The level that is chosen is shown once the choice has settled. */
     browse = browsing_level() ? g_titleLevels[s_row[LEVELS]].number << 8 | s_part : s_page == LEVELS ? s_browse : 0;
@@ -457,10 +499,11 @@ typedef struct Look {
     int height;                             /* of the picture, at least            */
     int letter, line, space;
     int x, row, foot, split, helpRow, column, most, cursor;
+    int beside;                             /* the counters of a paused level       */
 } Look;
 static const Look k_looks[2] = {
-    { 360, TITLE_LETTER_H, TITLE_LINE, 6, 26, 17, 12, 6, 15, 300, 11, 0 },
-    { 240, 8, 7, 8, 8, 10, 8, 5, 10, 240, 14, 16 },    /* "> " before the chosen one */
+    { 360, TITLE_LETTER_H, TITLE_LINE, 6, 26, 17, 12, 6, 15, 300, 11, 0, 84 },
+    { 240, 8, 7, 8, 8, 10, 8, 5, 10, 240, 14, 16, 56 },    /* "> " before the chosen one */
 };
 static const Look *L = &k_looks[0];
 static int plain(void) { return L == &k_looks[1]; }
@@ -563,7 +606,7 @@ static void shade(double top, double bottom, double right, float from, float to)
 enum { HELP_LINES = 2 };
 
 /* In as many lines as it takes, cut between words. */
-static void draw_help(const char *t, int line, int width) {
+static void draw_help(const char *t, int x, int line, int width) {
     char part[128];
     while (*t) {
         int n = 0, i;
@@ -578,7 +621,7 @@ static void draw_help(const char *t, int line, int width) {
         if (!n) return;
         memcpy(part, t, (size_t)n);
         part[n] = 0;
-        text(L->x + L->cursor, line, part, 0.75f);
+        text(x, line, part, 0.75f);
         line += L->helpRow;
         t += n;
         while (*t == ' ') t++;
@@ -586,15 +629,16 @@ static void draw_help(const char *t, int line, int width) {
 }
 
 static void draw_menu(int w, int h) {
-    int X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
+    int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
     char left[64], right[64], help[160];
 
     L = &k_looks[s_font != 0];
     U = (h + L->height - 1) / L->height;
-    X = L->x + L->cursor;
+    x = L->x + (s_playing ? L->beside : 0);
+    X = x + L->cursor;
     vw = w / U;
     vh = h / U;
-    column = vw - X - L->x < L->column ? vw - X - L->x : L->column;
+    column = vw - X - x < L->column ? vw - X - x : L->column;
     if (s_page == MAIN) shade(h * 0.35, h, w, 0, 0.75f);
     else shade(0, h, w, 0.35f, 0.85f);
 
@@ -612,7 +656,7 @@ static void draw_menu(int w, int h) {
     s_top[s_page] = first;
 
     line = vh - L->foot - HELP_LINES * L->helpRow - (show - 1) * L->row - L->split;
-    if (s_page == MAIN && s_logo) {
+    if (s_page == MAIN && s_logo && !s_playing) {
         glEnable(GL_TEXTURE_2D);
         glColor4f(1, 1, 1, 1);
         {
@@ -631,13 +675,13 @@ static void draw_menu(int w, int h) {
         if (s_page == SETTINGS_PAGE && s_settings[i].heading) light = plain() ? 0.4f : 0.28f;
         /* A long name in a narrow window loses its last words. */
         while (right[0] && text_width(left) + text_width(right) + 2 * L->space > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
-        if (L->cursor && i == row) text(L->x, line, ">", light);
+        if (L->cursor && i == row) text(x, line, ">", light);
         text(X, line, left, light);
         if (right[0]) text(X + column - text_width(right), line, right, light);
         line += L->row;
     }
     help_text(help, sizeof(help));
-    draw_help(help, vh - L->foot - (HELP_LINES - 1) * L->helpRow, vw - X - L->x);
+    draw_help(help, X, vh - L->foot - (HELP_LINES - 1) * L->helpRow, vw - X - x);
 }
 #endif
 
@@ -645,7 +689,7 @@ void port_title_draw(void) {
 #if TITLE_USE_GL
     int w, h;
     static int made;
-    if (!g_titleTouring || !port_gpu_direct_begin(&w, &h)) return;
+    if (!(g_titleTouring || g_titlePaused) || !port_gpu_direct_begin(&w, &h)) return;
     if (!made) {
         made = 1;
         make_glyphs();

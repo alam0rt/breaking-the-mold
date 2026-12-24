@@ -4,6 +4,11 @@ starts at the Monkey Shrines. The chosen level is shown while you browse Level S
 level is open. New Game starts at Science Center, as the original's does. Passwords still use the
 original's page. `menu = 0` in the settings brings the original title page back.
 
+Pausing in a level (Escape, or Start on a controller) opens the same menu over it: Resume, Load
+Game, Level Select, Options, Main Menu and Quit Game. The last two have to be chosen twice, because
+the level is not saved. The counters are shown and the cheat codes work as in the original's pause
+menu, which `menu = 0` brings back.
+
 - Options changes most settings while you watch. Help lines name your own keys, or the buttons
   of the controller if one is plugged in. Escape goes back; Delete erases a saved game.
 - The letters are those of the game's debug menu, read from the program (`menu_font = 1`), or the

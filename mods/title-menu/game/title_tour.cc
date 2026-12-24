@@ -4,6 +4,7 @@
  */
 #include "game.hh"
 #include "screen.hh"
+#include "hud.hh"
 #include "asset_names.hh"
 #include "cues.hh"
 #include "title.h"
@@ -18,7 +19,7 @@ extern u8 stereo, effectVolume, musicVolume;
 void StopCDStreaming();
 void StartCDAudioForLevel(u8 level, s32 stage);
 void SetAudioVolume(u8 level); void SetReverbLevel(u8 level); void SetStereoMode(u8 mode);
-int g_titleTouring;
+int g_titleTouring, g_titlePaused;
 }
 
 static s16 songLevel = -1, songStage;       /* what is being played; -1: not by the menu */
@@ -98,6 +99,7 @@ static void ApplySettings() {
 extern "C" int port_title_start(int stage) {
     GameState *g = g_pGameState;
     if (!movingOn) g_titleTouring = g_viewFree = 0;
+    g_titlePaused = 0;
     ApplyLayout();
     if (stage == 1 && port_title_wanted() && g->level.Level() == 0 && (g->level.Flags() & LEVEL_MENU)) {
         g->level.SeekLevel(0, 0, 0);
@@ -201,18 +203,9 @@ extern "C" void *port_title_make_player(void *state) {
     return e;
 }
 
-static u32 since;
-void TourCamera::Tick() {
+/* What was chosen. The game starts the next level at the end of this step. */
+static void Do(int what, int a, int b) {
     GameState *g = g_pGameState;
-    int a = 0, b = 0;
-    if (g->frame == 0) since = 0;
-    middleX += dirX;
-    middleY += dirY;
-    u8 ended = PlaceView();
-    if (++since < 250) ended = 0;           /* a level no larger than the picture */
-    if (songWait && --songWait == 0) PlaySong(g->level.Level(), g->level.Stage());
-    int what = port_title_step(g->pad->pressed, g->pad->held, ended, &a, &b);
-    if (what == TITLE_NOTHING) return;
     PlayerState *p = g_pPlayerState;
     g->nextLevel = 99;
     switch (what) {
@@ -246,6 +239,63 @@ void TourCamera::Tick() {
         port_pad_request_quit();
         break;
     }
+}
+
+static u32 since;
+void TourCamera::Tick() {
+    GameState *g = g_pGameState;
+    int a = 0, b = 0;
+    if (g->frame == 0) since = 0;
+    middleX += dirX;
+    middleY += dirY;
+    u8 ended = PlaceView();
+    if (++since < 250) ended = 0;           /* a level no larger than the picture */
+    if (songWait && --songWait == 0) PlaySong(g->level.Level(), g->level.Stage());
+    int what = port_title_step(g->pad->pressed, g->pad->held, ended, &a, &b);
+    if (what == TITLE_NOTHING) return;
+    Do(what, a, b);
+}
+
+/* ---- paused in a level ---- */
+
+/* The game has just paused. The original's own words are there, but not shown. */
+extern "C" void port_title_pause() {
+    GameState *g = g_pGameState;
+    u8 ours = port_title_wanted() != 0;
+    Hud *hud = g->hud;
+    hud->title->ctx->visible = hud->choices[0]->ctx->visible = hud->choices[1]->ctx->visible = !ours;
+    g_titlePaused = ours;
+    if (ours) port_title_opened(g->level.Level(), g->level.Stage());
+}
+
+static u8 resuming;
+extern "C" int port_title_paused() {
+    GameState *g = g_pGameState;
+    if (!g_titlePaused) return 0;
+    int a = 0, b = 0, what = TITLE_NOTHING;
+    if (g->pauseTimer) g->pauseTimer--;     /* the counters are still coming in */
+    if (!resuming) {
+        what = port_title_step(g->pad->pressed, g->pad->held, 0, &a, &b);
+        if (what == TITLE_NOTHING && port_title_on_first_page() && !(g->pad->pressed & (PADRdown | PADstart)) && g->CheckCodes()) what = TITLE_RESUME;
+        if (what == TITLE_NOTHING) return 1;
+    }
+    if (what == TITLE_QUIT) {
+        port_pad_request_quit();
+        return 1;
+    }
+    if (what == TITLE_RESUME || resuming) {
+        resuming = g->pauseTimer != 0;
+        if (resuming) return 1;
+        g_titlePaused = 0;
+        g->StartUnpause();                  /* the original's way from here on */
+        return 1;
+    }
+    g_titlePaused = 0;
+    g->Unpause();
+    g->levelOver = 0;
+    if (what == TITLE_MAIN_MENU) g->quit = 1;
+    else Do(what, a, b);
+    return 1;
 }
 
 /* ---- for the menu ---- */

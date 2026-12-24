@@ -1,4 +1,4 @@
-"""A tour of the levels instead of the title page, see include/title.h.
+"""A tour of the levels instead of the title page, and the same menu in a level, see include/title.h.
 """
 HEADERS = ['title.h']
 PATCHES = [
@@ -8,6 +8,10 @@ PATCHES = [
     ('gamestate.cc', 'StartCDAudioForLevel(level.Level(), level.Stage());', 'port_title_song(level.Level(), level.Stage());', 1),
     ('gamestate.cc', 'StartCDAudioForLevel(this->level.Level(), this->level.Stage());',
      'port_title_song(this->level.Level(), this->level.Stage());', 1),
+    # Pausing in a level: the same menu, over the level.
+    ('gamestate.cc', '    hud->PauseOn();\n', '    hud->PauseOn();\n    port_title_pause();\n', 1),
+    ('gamestate.cc', '    if (pauseTimer) {\n        if (--pauseTimer == 0 && unpauseAtZero) Unpause();',
+     '    if (paused && port_title_paused()) {\n    } else if (pauseTimer) {\n        if (--pauseTimer == 0 && unpauseAtZero) Unpause();', 1),
     ('gamestate.cc', '    Entity *e;\n    if (level.Flags() & LEVEL_FINN) {',
      '    Entity *e;\n    if (g_titleTouring) {\n        e = (Entity *)port_title_make_player(this);\n        player = e;\n'
      '    } else if (level.Flags() & LEVEL_FINN) {', 1),
