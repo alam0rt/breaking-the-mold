@@ -12,8 +12,9 @@ menu, which `menu = 0` brings back.
 
 - Options changes most settings while you watch. Help lines name your own keys, or the buttons
   of the controller if one is plugged in. Escape goes back; Delete erases a saved game.
-- The letters are those of the game's debug menu, read from the program (`menu_font = 1`), or the
-  pen of its other pages, cut from the disc (`menu_font = 0`).
+- By default the menu uses the pen lettering cut from the disc (`menu_font = 0`).
+  Turn on Plain Letters (`menu_font = 1`) for the debug menu font. French and German
+  discs use plain letters because their pages have different text.
 - `menu_song` is what it plays: the title song, the shown level's own, or another of the game's.
 
 Code: `include/title.h` says what is where. For tests, `PORT_MENU=1` shows the menu in scripted
