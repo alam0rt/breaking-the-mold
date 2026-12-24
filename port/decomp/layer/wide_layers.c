@@ -7,8 +7,9 @@
  *   packets are made anew each frame instead, for all the columns shown. So
  *   they are with g_viewAround.
  * - Fixed backdrops are 320 pixels wide in 53 stages. They are continued to
- *   both sides as mirror images, so that no edge shows. Zoomed out the same goes
- *   for those that are not much higher than the screen.
+ *   both sides as mirror images, so that no edge shows.
+ * - Zoomed out, all that lies behind the level (it moves slower than the camera) is
+ *   made bigger instead, see fit_layer.
  *
  * - A level of one screen's width (three of the bosses) has nothing beside it, so
  *   all its layers are continued like that.
@@ -19,6 +20,8 @@
 #include "globals.h"
 #include "view.h"
 #include "port_hooks.h"
+#include "port_runtime.h"
+#include <stdlib.h>
 
 int g_viewMargin, g_viewMarginY, g_viewEdge, g_viewAround, g_viewFree;
 
@@ -36,6 +39,9 @@ typedef struct {
     s32   stepX, stepY;     /* in pixels; 0 = does not repeat */
     u8    mirror;
     u8    room;             /* of a level of one screen's width */
+    u8    wrapX, wrapY;     /* it does repeat, and that was to be seen */
+    s32   scrollX, scrollY, speedX, speedY, levelW, levelH;
+    s32   firstX, columns, repeatX;             /* for the log */
 } LayerNote;
 
 static LayerNote *find_note(void *grid);
@@ -53,9 +59,17 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
     }
     if (!n) n = &s_notes[s_next++ % 64];
     n->grid = grid;
+    n->firstX = firstColumn;
+    n->columns = columns;
+    n->repeatX = wrapX;
     n->stepX = wrapX ? w * 16 : 0;
     n->stepY = wrapY ? h * 16 : 0;
     n->mirror = n->room = 0;
+    n->wrapX = wrapX && (scrollX || speedX);
+    n->scrollX = scrollX;
+    n->speedX = wrapX ? speedX : 0;
+    n->levelW = levelWidth;
+    n->levelH = 0;
     /* A backdrop: slower than the level, and in the original its picture always
      * reaches from one side of the screen to the other. One that is said to
      * repeat but never moves was never seen to, and does not fit itself. */
@@ -76,6 +90,16 @@ void port_view_note_layer(void *grid, int firstColumn, int columns, int w, int h
 
 void port_view_note_rows(void *grid, int firstRow, int rows, int wrapY, int scrollY, int speedY, int levelHeight) {
     LayerNote *n = find_note(grid);
+    if (n) {
+        n->wrapY = wrapY && (scrollY || speedY);
+        n->scrollY = scrollY;
+        n->speedY = wrapY ? speedY : 0;
+        n->levelH = levelHeight;
+        if (getenv("PORT_LOG_LAYERS"))
+            port_log("layer: x %d+%d repeats %d scroll %.3f speed %d of %d | y %d+%d repeats %d scroll %.3f speed %d of %d",
+                     n->firstX, n->columns, n->repeatX, n->scrollX / 65536.0, n->speedX, n->levelW,
+                     firstRow, rows, wrapY, scrollY / 65536.0, speedY, levelHeight);
+    }
     /* The Shriney Guard's slime: a strip that runs down behind the curtain, from where
      * it is copied to the falls. It is not to be seen itself. */
     if (n && n->room && wrapY && speedY) n->stepX = n->mirror = 0;
@@ -132,6 +156,54 @@ static u32 *current_ot(void) {
     return *(u32 **)(*(u8 **)((u8 *)g_pScreen + 0xA084) + 0x70);
 }
 
+/* Zoomed out, W pixels are shown where the original showed 320. What is behind the level was made
+ * for those 320, and for as far as it moves while the camera crosses the level. It is made so much
+ * bigger that this covers the W pixels just as well, at the same speed; and as much in the
+ * other direction, so that it keeps its shape. The faster it moves, the less it grows,
+ * so that near and far still fit each other. What repeats in both directions fills the picture by itself. */
+#define NEAR 0xE000         /* 7/8 of the camera's speed: a wall just behind the level, which has to stay with it */
+typedef struct { float size, moveX, moveY; } Fit;
+
+static float share(s32 scroll) { return scroll / 65536.0f; }
+
+/* How far that goes in one direction, in the original and now. */
+static float made_for(s32 shown, s32 level, s32 scroll) {
+    return shown + (level > shown ? level - shown : 0) * share(scroll);
+}
+
+static int fit_layer(const LayerNote *n, s16 drawX, s16 drawY, Fit *f) {
+    u8 *world = (u8 *)g_pGameState;
+    s32 wide = VIEW_W + 2 * g_viewMargin, high = VIEW_H + 2 * g_viewMarginY;
+    float wasX, wasY, isX, isY, x, y;
+    if (!g_viewMarginY || !n || n->room || !n->levelH || (n->wrapX && n->wrapY)) return 0;
+    if (n->scrollX < 0 || n->scrollX >= NEAR || n->scrollY < 0 || n->scrollY >= NEAR) return 0;
+    wasX = made_for(VIEW_W, n->levelW, n->scrollX);
+    wasY = made_for(VIEW_H, n->levelH, n->scrollY);
+    isX = made_for(wide, n->levelW, n->scrollX);
+    isY = made_for(high, n->levelH, n->scrollY);
+    x = isX / wasX;
+    y = isY / wasY;
+    f->size = x > y ? x : y;
+    f->moveX = -g_viewMargin * (1.0f - share(n->scrollX)) - (f->size * wasX - isX) / 2;
+    f->moveY = -g_viewMarginY * (1.0f - share(n->scrollY)) - (f->size * wasY - isY) / 2;
+    /* What it moves by itself grows too, as it starts again after one of its lengths. */
+    if (n->speedX) f->moveX += (f->size - 1) * (drawX + (*(s16 *)(world + 0x44) * n->scrollX >> 16));
+    if (n->speedY) f->moveY += (f->size - 1) * (drawY + (*(s16 *)(world + 0x46) * n->scrollY >> 16));
+    return 1;
+}
+
+static int add_fit(const LayerNote *n, s16 drawX, s16 drawY, s32 stepX, s32 stepY) {
+    Fit f;
+    u8 *p;
+    if (!fit_layer(n, drawX, drawY, &f)) return 0;
+    p = take(REPEAT_PACKET_SIZE);
+    if (!p) return 0;
+    SetRepeat(p, stepX, stepY, 0);
+    SetRepeatSize(p, f.size, f.moveX, f.moveY);
+    AddPrim(current_ot(), p);
+    return 1;
+}
+
 static void add_repeat(LayerNote *n, s32 stepX, s32 stepY) {
     u8 *p;
     if (!stepX && !stepY) return;
@@ -144,6 +216,7 @@ static void add_repeat(LayerNote *n, s32 stepX, s32 stepY) {
 void port_view_repeat(void *grid) {
     LayerNote *n = find_note(grid);
     if (!n) return;
+    if (add_fit(n, *(s16 *)grid, *(s16 *)((u8 *)grid + 2), n->wrapX ? n->stepX : 0, n->wrapY ? n->stepY : 0)) return;
     add_repeat(n, (n->mirror & REPEAT_MIRROR_X) && !g_viewMargin ? 0 : n->stepX,
                   (n->mirror & REPEAT_MIRROR_Y) && !g_viewMarginY ? 0 : n->stepY);
 }
@@ -168,10 +241,24 @@ int port_view_wide_grid(void *layer) {
     u8  *offset, *head = NULL, *tail = NULL;
     u16  ofs[2];
     s32  x, y;
+    Fit  f;
+    int  fits = fit_layer(n, drawX, drawY, &f);
 
     if (!g_viewMargin && !g_viewMarginY && !g_viewAround) return 0;
     x0 -= g_viewAround >> 4; x1 += g_viewAround >> 4;
     y0 -= g_viewAround >> 4; y1 += g_viewAround >> 4;
+    if (fits) {
+        float left0 = drawX + f.moveX, top0 = drawY + f.moveY;
+        s32 around = g_viewAround + 16;
+        mirror = mirrorY = 0;
+        x0 = (s32)((-g_viewMargin - around - left0) / f.size) / 16 - 1;
+        x1 = (s32)((VIEW_W + g_viewMargin + around - left0) / f.size) / 16 + 1;
+        y0 = (s32)((-g_viewMarginY - around - top0) / f.size) / 16 - 1;
+        y1 = (s32)((VIEW_H + g_viewMarginY + around - top0) / f.size) / 16 + 1;
+        /* One that is said to repeat, but was never seen to. */
+        if (!n->wrapX) wrapX = 0;
+        if (!n->wrapY) wrapY = 0;
+    }
     if (mirror) {               /* the other copies show columns this one does not */
         x0 = left;
         x1 = left + cols - 1;
@@ -230,6 +317,7 @@ int port_view_wide_grid(void *layer) {
     SetDrawOffset(offset, ofs);
     AddPrim(current_ot(), offset);
     /* In the other direction all that is shown is there already. */
-    if (mirror || mirrorY) add_repeat(n, mirror ? n->stepX : 0, mirrorY ? n->stepY : 0);
+    if (fits) add_fit(n, drawX, drawY, 0, 0);
+    else if (mirror || mirrorY) add_repeat(n, mirror ? n->stepX : 0, mirrorY ? n->stepY : 0);
     return 1;
 }

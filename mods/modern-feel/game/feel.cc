@@ -46,9 +46,15 @@ static const struct {
 #define W weights[feel_weight()]
 
 /* Pushed out of place, it swings back once or twice. */
+enum { REST = 0x40 };           /* a thousandth of a pixel */
 struct Spring {
     s32 at, speed;
-    void Step() { speed -= at * 19 / 64 + speed * 22 / 64; at += speed; }
+    void Step() {
+        speed -= at * 19 / 64 + speed * 22 / 64;
+        at += speed;
+        /* The divisions leave nothing of the last bit, so it would swing for ever. */
+        if (at < REST && at > -REST && speed < REST && speed > -REST) at = speed = 0;
+    }
 };
 
 /* There is one player at a time; a new one starts afresh. */
@@ -235,7 +241,7 @@ extern "C" void feel_shape(void *entity, int footX, int footY) {
 
 /* A hard landing pushes the camera down a little. How far since the last call. */
 extern "C" int feel_camera() {
-    s16 at = feel_on() ? s.dip.at >> 16 : 0;
+    s16 at = feel_on() ? (s.dip.at + 0x8000) >> 16 : 0;
     s16 by = at - s.dipShown;
     s.dipShown = at;
     return by;

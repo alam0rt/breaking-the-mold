@@ -977,6 +977,7 @@ static void surface_draw(SurfacePacket *p) {
 enum { REPEAT_OFF, REPEAT_ASKED, REPEATING };
 static struct {
     int   state, stepX, stepY, mirror;
+    float size, moveX, moveY;           /* SetRepeatSize */
     int   kx, ky, firstX, lastX, lastY;
     u_int first;
 } s_repeat;
@@ -990,6 +991,12 @@ static void repeat_place(void) {
     int turnX = (s_repeat.mirror & REPEAT_MIRROR_X) && (s_repeat.kx & 1);
     int turnY = (s_repeat.mirror & REPEAT_MIRROR_Y) && (s_repeat.ky & 1);
     glLoadIdentity();
+    if (s_repeat.size != 1.0f) {            /* the corner stays where the draw offset puts it */
+        float size = s_repeat.size, x = s_draw_off_x + s_move_x, y = s_draw_off_y + s_move_y;
+        glTranslatef(x + s_repeat.moveX + size * (moveX - x), y + s_repeat.moveY + size * (moveY - y), 0.0f);
+        glScalef(size, size, 1.0f);
+        return;
+    }
     glTranslatef(turnX ? 2 * (s_draw_off_x + s_move_x) + (float)(moveX + s_repeat.stepX) : (float)moveX,
                  turnY ? 2 * (s_draw_off_y + s_move_y) + (float)(moveY + s_repeat.stepY) : (float)moveY, 0.0f);
     if (turnX || turnY) glScalef(turnX ? -1.0f : 1.0f, turnY ? -1.0f : 1.0f, 1.0f);
@@ -1000,6 +1007,13 @@ static void repeat_begin(u_int first) {
     /* Whole pixels on both sides of where it is. */
     int left = s_draw_off_x + (int)floorf(s_move_x), right = s_draw_off_x + (int)ceilf(s_move_x);
     int top = s_draw_off_y + (int)floorf(s_move_y), bottom = s_draw_off_y + (int)ceilf(s_move_y);
+    if (s_repeat.size != 1.0f) {            /* as seen from the layer */
+        float size = s_repeat.size;
+        left = (int)floorf((left + s_repeat.moveX + s_margin) / size) - (int)(s_margin);
+        right = left + 1;
+        top = (int)floorf((top + s_repeat.moveY + s_margin_y) / size) - (int)(s_margin_y);
+        bottom = top + 1;
+    }
     s_repeat.first = first;
     s_repeat.firstX = s_repeat.lastX = s_repeat.ky = s_repeat.lastY = 0;
     if (stepX > 0) {
@@ -1086,6 +1100,8 @@ static void tiles_flush(void) {
 static void tile_add(const SPRT_16 *s, int raw, int abe) {
     int rate = (int)(s_cur_tpage >> 5) & 3, i;
     float x = s->x0 + s_draw_off_x + s_move_x, y = s->y0 + s_draw_off_y + s_move_y;
+    /* Made bigger, a pixel of the output can lie just on the edge, where the next picture begins. */
+    float in = s_repeat.state == REPEATING && s_repeat.size != 1.0f ? 0.02f : 0.0f;
     struct tile_corner *c;
     if (s_tile_count == TILES_MAX || (abe && s_glass_count && rate != s_glass_rate)) tiles_flush();
     c = &s_tiles[s_tile_count++ * 4];
@@ -1093,8 +1109,8 @@ static void tile_add(const SPRT_16 *s, int raw, int abe) {
         int right = i == 1 || i == 2, low = i >= 2;
         c[i].x = x + 16 * right;
         c[i].y = y + 16 * low;
-        c[i].u = (float)(s->u0 + 16 * right);
-        c[i].v = (float)(s->v0 + 16 * low);
+        c[i].u = s->u0 + (right ? 16 - in : in);
+        c[i].v = s->v0 + (low ? 16 - in : in);
         c[i].tpage = (float)((s_cur_tpage & 0xFFF) | (abe ? 0x1000 : 0));
         c[i].clut = (float)s->clut;
         c[i].r = raw ? 1.0f : s->r0 / 128.0f;
@@ -1358,6 +1374,9 @@ static u_int render_prim(u_char *p) {
         s_repeat.stepX = ((short *)p)[2];
         s_repeat.stepY = ((short *)p)[4];
         s_repeat.mirror = ((short *)p)[5];
+        s_repeat.size = ((float *)p)[3];
+        s_repeat.moveX = ((float *)p)[4];
+        s_repeat.moveY = ((float *)p)[5];
         s_repeat.state = REPEAT_ASKED;
         break;
     }
@@ -1469,6 +1488,13 @@ void SetRepeat(void *p, int stepX, int stepY, int mirror) {
     ((short *)p)[2] = (short)stepX;
     ((short *)p)[4] = (short)stepY;
     ((short *)p)[5] = (short)mirror;
+    SetRepeatSize(p, 1.0f, 0.0f, 0.0f);
+}
+
+void SetRepeatSize(void *p, float size, float moveX, float moveY) {
+    ((float *)p)[3] = size;
+    ((float *)p)[4] = moveX;
+    ((float *)p)[5] = moveY;
 }
 
 void SetSurface(SurfacePacket *p) { set_code(p, GP_SURFACE); }
