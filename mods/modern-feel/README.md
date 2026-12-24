@@ -1,0 +1,19 @@
+# Modern feel
+
+`modern_feel = 1` in the settings, or F9 at any time, makes Klaymen move like in a modern
+platformer. It is for the levels on foot; Finn, Runn, Soar and Glide play as before, and so
+do demos.
+
+- He speeds up, stops and turns at once, on the ground and in the air, and keeps his speed
+  when he jumps.
+- He takes off as soon as jump is pressed. Let go early for a lower jump.
+- He hangs for a moment at the top while jump is held, and comes down faster.
+- Jump still works up to 6 frames after running off an edge, and up to 6 before landing.
+- Jump in the air for a second, slightly lower one, with the shout and the heel click of the third
+  bounce in a row. Landing, a pole or bouncing off something
+  gives it back. `double_jump = 0` turns it off.
+- He slips past a corner instead of hitting his head on the last few pixels of it.
+
+The top speeds on the ground and the full height of a jump are the original's, so the levels
+work as they were made; only the double jump reaches places that were not meant to be. Lives, bouncing off enemies, poles and the parachute are untouched.
+The numbers are at the top of `game/feel.cc`.

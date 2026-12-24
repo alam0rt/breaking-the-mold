@@ -1,8 +1,8 @@
 /* =============================================================================
  * evil.h  --  what a mod can do
  * =============================================================================
- * Every mod defines one EvilMod, named after it: evil_super_clay_boy for
- * mods/super-clay-boy. Anything it does not need stays 0. They are called in the
+ * Every mod defines one EvilMod, named after it: evil_modern_feel for
+ * mods/modern-feel. Anything it does not need stays 0. They are called in the
  * order of mods/mods.py: after the mods that they need.
  *
  * Changes to the game's own code are in a mod's patches.py. See mods/README.md.

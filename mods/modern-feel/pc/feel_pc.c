@@ -1,0 +1,37 @@
+/* feel_pc.c  --  the setting and the key of the modern feel. */
+#include <stdlib.h>
+
+#include <SDL2/SDL.h>
+
+#include "evil.h"
+#include "feel.h"
+#include "port_runtime.h"
+
+static int s_feel, s_double = 1;
+
+int feel_wanted(void) {
+    static int forced = -1;
+    if (forced < 0) {
+        const char *env = getenv("PORT_FEEL");
+        forced = env && atoi(env);
+    }
+    return forced || s_feel;
+}
+
+int feel_double_jump(void) { return s_double; }
+
+static int key(int sym) {
+    if (sym != SDLK_F9) return 0;
+    s_feel = !s_feel;
+    host_options_changed();
+    port_log("modern feel %s", s_feel ? "on" : "off");
+    return 1;
+}
+
+static const PortSetting k_settings[] = {
+    { "modern_feel", &s_feel, 0, 1, "Klaymen moves like in a modern platformer: quicker, and more forgiving jumps (F9 while playing)",
+      SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9" },
+    { "double_jump", &s_double, 0, 1, "with modern_feel: jump once more in the air",
+      SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL" },
+};
+const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 2, .key = key };

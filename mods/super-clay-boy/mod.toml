@@ -1,3 +1,0 @@
-description = "Klaymen on foot moves like Super Meat Boy"
-builds = ["pc"]
-needs = ["evil-engine"]

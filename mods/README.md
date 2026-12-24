@@ -19,7 +19,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `wide-view` | wide windows show more of the level; zooming out | F10, F6 |
 | `smooth-motion` | pictures between two steps of the game | F7 |
 | `level-editor` | changes a level while playing | F8 |
-| `super-clay-boy` | Klaymen moves like Super Meat Boy | F9 |
+| `modern-feel` | Klaymen moves like in a modern platformer | F9 |
 | `title-menu` | a menu over a ride through the levels | |
 
 ## Builds
@@ -46,7 +46,7 @@ mods/<name>/
 ```
 
 - All parts but `mod.toml` are optional, except that a C file defines the mod's
-  `EvilMod`: `evil_super_clay_boy` for `super-clay-boy`.
+  `EvilMod`: `evil_modern_feel` for `modern-feel`.
 - `needs` makes a graph without circles. A mod comes after what it needs, both when the
   game's code is changed and when the hooks are called. Every mod needs `evil-engine`;
   that does not have to be written down.
