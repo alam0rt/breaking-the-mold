@@ -4,11 +4,21 @@
 #include <SDL2/SDL.h>
 
 #include "evil.h"
+#include "lag.h"
 #include "port_hal.h"
 #include "port_runtime.h"
 #include "smooth.h"
 
-static int s_smooth = 1;
+static int s_smooth = 1, s_ahead;
+
+int port_smooth_ahead(void) {
+    static int forced = -1;
+    if (forced < 0) {
+        const char *env = getenv("PORT_SMOOTH_AHEAD");
+        forced = env && atoi(env);
+    }
+    return forced || s_ahead;
+}
 
 int port_smooth_on(void) {
     return port_smooth_forced() || (s_smooth && !host_options_scripted());
@@ -55,6 +65,7 @@ int port_smooth_show(void) {
     if (n) {
         for (i = 1; i <= n; i++) {
             port_gpu_draw_between(1.0f - (float)i / n);
+            if (port_smooth_ahead()) lag_whole();
             port_gpu_present();
         }
         port_pace_frame();
@@ -69,6 +80,7 @@ int port_smooth_show(void) {
     do {
         float at = (float)(shown - g_portDue) / step;
         port_gpu_draw_between(at < 1.0f ? 1.0f - at : 0.0f);
+        if (port_smooth_ahead()) lag_whole();
         port_gpu_present();
         now = SDL_GetPerformanceCounter();
         log_pace(now, freq, first, at < 1.0f ? at : 1.0f);
@@ -106,6 +118,8 @@ static int key(int sym) {
 static const PortSetting k_settings[] = {
     { "smooth", &s_smooth, 0, 1, "move smoothly on a monitor above 50 Hz (F7 while playing); shows everything up to 1/50 s later",
       SETTING_PICTURE, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", "F7" },
+    { "smooth_ahead", &s_ahead, 0, 1, "with smooth: guess where things go next, instead of showing them 1/50 s later",
+      SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH" },
 };
 const EvilMod evil_smooth_motion = {
     .name = "smooth-motion", .settings = k_settings, .settingCount = 1, .init = init, .key = key, .show = port_smooth_show,

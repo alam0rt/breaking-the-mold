@@ -15,6 +15,7 @@
 #define MAX_PACKETS 16384
 #define HASH_SIZE   65536           /* a power of two, over twice MAX_PACKETS */
 #define JUMP        40              /* pixels in a step: it did not move, it was put there */
+#define PAST        3               /* steps that have to agree before a movement is carried on */
 #define BEND        24              /* a point further off than this from the rest */
 
 typedef struct {
@@ -24,6 +25,8 @@ typedef struct {
     int   count;
     int   dx, dy;                   /* from here to where it was; 0, 0 = stay */
     int   known;                    /* it was there a step ago, and near */
+    int   pastX[PAST], pastY[PAST]; /* dx, dy of the steps before */
+    int   onX, onY;                 /* smooth_ahead: how far it is trusted to go on, as dx, dy */
 } Owner;
 
 typedef struct {
@@ -52,6 +55,9 @@ static Anchor s_anchors[MAX_OWNERS * 2];
 static int    s_anchorCount;
 static int    s_owner = -1;
 static int    s_open, s_usable;
+static PlayerRoom s_player;
+static int    s_player_known;
+static int    s_camera_dx, s_camera_dy;
 
 int port_smooth_forced(void) {
     static int n = -1;
@@ -201,8 +207,44 @@ static void match_points(Packet *p, const Packet *old, const Owner *o) {
     p->bends = !same;
 }
 
+static void read_player(void) {
+    PlayerRoom was = s_player;
+    int before = s_player_known;
+    s_player_known = 0;
+    if (!port_smooth_player(&s_player)) return;
+    s_player_known = 1;
+    s_camera_dx = s_player.cameraX - was.cameraX;
+    s_camera_dy = s_player.cameraY - was.cameraY;
+    if (!before || far_off(s_camera_dx, 0, JUMP) || far_off(s_camera_dy, 0, JUMP)) s_camera_dx = s_camera_dy = 0;
+}
+
+static float at_most(float v, int least, int most) {
+    return v < least ? least : v > most ? most : v;
+}
+
+/* What does not fit in front of him is given back: he does not go into a wall or the floor.
+ * His way in the level is that on the screen and the camera's. */
+static void keep_out(float on, const Owner *o, PacketMove *out) {
+    float x = (s_camera_dx - o->onX) * on, y = (s_camera_dy - o->onY) * on;
+    out->x += at_most(x, -s_player.left, s_player.right) - x;
+    out->y += at_most(y, -SMOOTH_FAR, s_player.down) - y;
+}
+
+/* The least of the last steps, if all go the same way: what speeds up, slows down, turns or
+ * creeps a pixel now and then is not carried on further than it goes. */
+static int steady(int d, const int *past) {
+    int i, least = d;
+    for (i = 0; i < PAST; i++) {
+        if ((d > 0) != (past[i] > 0) || !past[i]) return 0;
+        if (d > 0 ? past[i] < least : past[i] > least) least = past[i];
+    }
+    return least == 1 || least == -1 ? 0 : least;
+}
+
 void port_smooth_ready(void) {
     int i, j;
+    if (port_smooth_ahead()) read_player();
+    else s_player_known = 0;
     s_usable = 0;
     if (!s_open) return;
     s_open = 0;
@@ -231,6 +273,14 @@ void port_smooth_ready(void) {
             continue;
         }
         o->known = 1;
+        for (p = PAST - 1; p > 0; p--) {
+            o->pastX[p] = was->pastX[p - 1];
+            o->pastY[p] = was->pastY[p - 1];
+        }
+        o->pastX[0] = was->dx;
+        o->pastY[0] = was->dy;
+        o->onX = steady(o->dx, o->pastX);
+        o->onY = steady(o->dy, o->pastY);
         /* Both lists run from the last packet to the first. */
         for (p = o->first, q = was->first; p >= 0; p = s_now->packets[p].next) {
             while (q >= 0 && s_before->packets[q].order > s_now->packets[p].order) q = s_before->packets[q].next;
@@ -255,6 +305,12 @@ int port_smooth_move(void *packet, float back, PacketMove *out) {
     if (p->owner < 0) return 1;
     o = &s_now->owners[p->owner];
     if (!o->known) return 1;
+    if (port_smooth_ahead()) {                  /* on from here, in one piece */
+        out->x = o->onX * (back - 1);
+        out->y = o->onY * (back - 1);
+        if (s_player_known && o->drawable == s_player.drawable) keep_out(1 - back, o, out);
+        return 1;
+    }
     out->x = o->dx * back;
     out->y = o->dy * back;
     if (p->bends) {

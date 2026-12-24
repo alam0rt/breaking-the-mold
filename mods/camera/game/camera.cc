@@ -40,6 +40,9 @@ struct Follow {
         speed += (far >> 6) * (stiff * stiff) >> 6;
         speed += ((with >> 1) - speed) / 64 * (2 * stiff);
         at += speed;
+        /* There: without this it would creep about the place, a pixel to and fro. */
+        far = to - at;
+        if (!with && far < 0x4000 && far > -0x4000 && speed < 0x1000 && speed > -0x1000) Put(to);
     }
     void Put(s32 to) { at = to; speed = 0; }
     void Keep(s32 least, s32 most) {
@@ -112,15 +115,17 @@ extern "C" int camera_move(void *world) {
     } else if (py - TOP_ROOM < s.ground + rest) s.ground = py - TOP_ROOM - rest;
     s32 look = 0;
     if (falling) look = Limit((p->velY >> 16) * 8, 0, LOOK_DOWN);
-    s.look += (look << 16) - s.look >> (falling ? 4 : 2);                  /* gone soon after he lands */
+    s.look += ((look << 16) - s.look) / (falling ? 16 : 4);                  /* gone soon after he lands */
     s32 grounds = s.ground - before;
     if (grounds > 12 || grounds < -12) grounds = 0;                        /* a landing, not a movement */
 
     s32 moved = px - s.lastX;
     if (moved > 16 || moved < -16) moved = 0;
     s.lastX = px;
-    s.alongX += (moved << 16) - s.alongX >> 2;
-    s.alongY += (grounds << 16) - s.alongY >> 2;
+    s.alongX += ((moved << 16) - s.alongX) / 4;
+    s.alongY += ((grounds << 16) - s.alongY) / 4;
+    if (!moved && s.alongX < 0x100 && s.alongX > -0x100) s.alongX = 0;
+    if (!grounds && s.alongY < 0x100 && s.alongY > -0x100) s.alongY = 0;
 
     s32 toX = (px + w->look.x + w->lead.x - 0xA0 << 16) + s.lead.at;
     s32 toY = (s.ground + rest << 16) + s.look;
@@ -151,8 +156,8 @@ extern "C" int camera_move(void *world) {
 
     w->camVelX = s.x.speed;
     w->camVelY = s.y.speed;
-    w->camX = s.x.at >> 16;
-    w->camY = (s.y.at >> 16) + shakeOffsets[w->shake];                     /* not part of where it is */
+    w->camX = s.x.at + 0x8000 >> 16;
+    w->camY = (s.y.at + 0x8000 >> 16) + shakeOffsets[w->shake];                     /* not part of where it is */
     w->camSubX = s.x.at;
     w->camSubY = s.y.at;
     w->lastSeen.x = px;
