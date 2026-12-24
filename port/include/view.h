@@ -55,12 +55,14 @@ void port_view_note_rows(void *grid, int firstRow, int rows, int wrapY, int scro
 #define REPEAT_MIRROR_X 1
 #define REPEAT_MIRROR_Y 2
 void SetRepeat(void *packet, int stepX, int stepY, int mirror);
+/* Makes the layer of that packet bigger, and moves it. The steps grow with it. */
+void SetRepeatSize(void *packet, float size, float moveX, float moveY);
 /* How far on a layer looks the same again, in pixels; 0 = never, or no layer. */
 void port_view_layer_size(void *grid, int *stepX, int *stepY);
 void port_view_repeat(void *grid);  /* adds that packet if the layer needs it  */
 int  port_view_wide_grid(void *grid); /* draws a BigGrid; 0 = use its own way  */
 
-#define REPEAT_PACKET_SIZE 16
+#define REPEAT_PACKET_SIZE 24
 
 #ifdef __cplusplus
 }
