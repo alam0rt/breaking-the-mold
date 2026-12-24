@@ -22,6 +22,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `modern-feel` | Klaymen moves like in a modern platformer | F9 |
 | `better-enemies` | fixes in how the enemies behave | |
 | `camera` | a smoother camera that stays calm while Klaymen jumps and turns | |
+| `better-water` | reflections with waves, which answer to what lands in the water | |
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 

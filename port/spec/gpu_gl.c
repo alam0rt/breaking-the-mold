@@ -36,6 +36,7 @@
 #include "port_runtime.h"
 #include "port_hal.h"
 #include "host_options.h"
+#include "surface.h"
 #include "view.h"
 #include "port_hooks.h"
 #include "lag.h"
@@ -66,7 +67,8 @@ enum {
     GP_TILE = 0x60, GP_SPRT = 0x64, GP_TILE_1 = 0x68, GP_TILE_8 = 0x70,
     GP_SPRT_8 = 0x74, GP_TILE_16 = 0x78, GP_SPRT_16 = 0x7C,
     GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5,
-    GP_REPEAT = 0xF1        /* the port's own: SetRepeat in view.h */
+    GP_REPEAT = 0xF1,       /* the port's own: SetRepeat in view.h */
+    GP_SURFACE = 0xF2       /* and surface.h */
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -843,6 +845,74 @@ static void quad_tex_captured(struct cap_region *c,
     glBlendEquation_compat(GL_FUNC_ADD_COMPAT);
 }
 
+/* What has been drawn so far, upside down and bent (surface.h). */
+typedef void (*PFNglUniform4f)(GL_int, GLfloat, GLfloat, GLfloat, GLfloat);
+typedef void (*PFNglActiveTexture)(GLenum);
+static GLuint surface_program(void);
+
+static void surface_draw(SurfacePacket *p) {
+    static GLuint s_scene;
+    static int s_scene_w, s_scene_h;
+    static PFNglUniform4f uniform4f;
+    static PFNglActiveTexture activeTexture;
+    static GLuint prog;
+    static int tried;
+    SurfaceTable *t = p->table;
+    float x0 = p->x, y0 = p->y, x1 = x0 + p->w, y1 = y0 + p->h;
+    int fresh = 0;
+    if (!tried) {
+        tried = 1;
+        uniform4f = (PFNglUniform4f)SDL_GL_GetProcAddress("glUniform4f");
+        activeTexture = (PFNglActiveTexture)SDL_GL_GetProcAddress("glActiveTexture");
+        if (s_have_shader && uniform4f && activeTexture) prog = surface_program();
+    }
+    if (!prog || !t || !t->bend || s_draw_w <= 0 || s_draw_h <= 0) return;
+    if (!s_scene) { glGenTextures(1, &s_scene); fresh = 1; }
+    glBindTexture(GL_TEXTURE_2D, s_scene);
+    if (fresh || s_scene_w != s_draw_w || s_scene_h != s_draw_h) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, s_draw_w, s_draw_h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x812F);     /* to the edge */
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x812F);
+        s_scene_w = s_draw_w;
+        s_scene_h = s_draw_h;
+    }
+    glReadBuffer(s_have_fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s_draw_x, s_draw_y, s_draw_w, s_draw_h);
+
+    activeTexture(0x84C1);                                  /* the second one */
+    fresh = !t->texture;
+    if (fresh) glGenTextures(1, &t->texture);
+    glBindTexture(GL_TEXTURE_2D, t->texture);
+    if (fresh || t->changed) {
+        glTexImage2D(GL_TEXTURE_2D, 0, 0x881A, t->w, t->h, 0, GL_RGBA, GL_FLOAT, t->bend);  /* RGBA16F */
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x812F);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x812F);
+        t->changed = 0;
+    }
+    activeTexture(0x84C0);
+
+    pglUseProgram(prog);
+    pglUniform1i(pglGetUniformLocation(prog, "uScene"), 0);
+    pglUniform1i(pglGetUniformLocation(prog, "uBend"), 1);
+    uniform4f(pglGetUniformLocation(prog, "uShown"), (float)s_margin, (float)s_margin_y, (float)SHOWN_W, (float)SHOWN_H);
+    uniform4f(pglGetUniformLocation(prog, "uFrom"), y0, (float)p->line, (float)p->high / (float)p->h, p->glow);
+    uniform4f(pglGetUniformLocation(prog, "uTint"), p->tint[0] / 128.0f, p->tint[1] / 128.0f, p->tint[2] / 128.0f, 1.0f);
+    uniform4f(pglGetUniformLocation(prog, "uLight"), p->light[0] / 255.0f, p->light[1] / 255.0f, p->light[2] / 255.0f, 1.0f);
+    blend_for_abe(0, 0);
+    glColor4f(1, 1, 1, 1);
+    glBegin(GL_TRIANGLE_STRIP);
+    glTexCoord4f(0, 0, x0, y0); glVertex2f(x0, y0);
+    glTexCoord4f(1, 0, x1, y0); glVertex2f(x1, y0);
+    glTexCoord4f(0, 1, x0, y1); glVertex2f(x0, y1);
+    glTexCoord4f(1, 1, x1, y1); glVertex2f(x1, y1);
+    glEnd();
+    pglUseProgram(0);
+}
+
 /* Repeated layers (SetRepeat in view.h). The packets between two draw offsets
  * are walked once for each copy, with the copies told apart by the GL matrix. */
 enum { REPEAT_OFF, REPEAT_ASKED, REPEATING };
@@ -1222,6 +1292,9 @@ static u_int render_prim(u_char *p) {
         if (s_repeat.state == REPEAT_ASKED) repeat_begin(next);
         break;
     }
+    case GP_SURFACE:
+        surface_draw((SurfacePacket *)p);
+        break;
     case GP_REPEAT: {
         s_repeat.stepX = ((short *)p)[2];
         s_repeat.stepY = ((short *)p)[4];
@@ -1337,6 +1410,8 @@ void SetRepeat(void *p, int stepX, int stepY, int mirror) {
     ((short *)p)[4] = (short)stepY;
     ((short *)p)[5] = (short)mirror;
 }
+
+void SetSurface(SurfacePacket *p) { set_code(p, GP_SURFACE); }
 
 void SetDrawOffset(void *p, u_short *ofs) {
     if (p) {
@@ -1585,6 +1660,46 @@ static GLuint compile_shader(GLenum type, const char *src) {
         return 0;
     }
     return sh;
+}
+
+static const char k_surface_fs[] =
+    "#version 120\n"
+    "uniform sampler2D uScene, uBend;\n"
+    "uniform vec4 uShown, uFrom, uTint, uLight;\n"
+    "vec3 seen(vec2 at) {\n"
+    "  at.y = min(at.y, uFrom.y - 0.5);\n"
+    "  vec2 t = (at + uShown.xy) / uShown.zw;\n"
+    "  return texture2D(uScene, vec2(abs(t.x), 1.0 - abs(t.y))).rgb;\n"
+    "}\n"
+    "void main() {\n"
+    "  vec4 b = texture2D(uBend, gl_TexCoord[0].xy);\n"
+    "  float down = gl_TexCoord[0].w - uFrom.x;\n"
+    "  vec2 at = vec2(gl_TexCoord[0].z + b.x, uFrom.y - down * uFrom.z + b.y);\n"
+    "  vec3 c = seen(at);\n"
+    "  if (uFrom.w > 0.0) {\n"            /* rough water draws a warm light out into a column */
+    "    vec3 sum = vec3(0.0);\n"
+    "    for (int i = 1; i <= 10; i++) {\n"
+    "      vec3 s = seen(vec2(at.x + b.x * 0.8, uFrom.y - float(i) * 9.0 + b.y));\n"
+    "      sum += s * smoothstep(0.12, 0.42, dot(s, vec3(0.6, 0.6, -0.2)));\n"
+    "    }\n"
+    "    c += sum * uFrom.w * (0.25 + 1.5 * smoothstep(-0.5, 2.5, b.y));\n"
+    "  }\n"
+    "  gl_FragColor = vec4(c * uTint.rgb + uLight.rgb * b.z, b.w);\n"
+    "}\n";
+static const char k_surface_vs[] =
+    "#version 120\n"
+    "void main() { gl_TexCoord[0] = gl_MultiTexCoord0; gl_Position = ftransform(); }\n";
+
+static GLuint surface_program(void) {
+    GLuint vs = compile_shader(GL_VERTEX_SHADER, k_surface_vs), fs = compile_shader(GL_FRAGMENT_SHADER, k_surface_fs), prog;
+    GL_int ok = 0;
+    if (!vs || !fs) return 0;
+    prog = pglCreateProgram();
+    pglAttachShader(prog, vs);
+    pglAttachShader(prog, fs);
+    pglLinkProgram(prog);
+    pglGetProgramiv(prog, GL_LINK_STATUS, &ok);
+    return ok ? prog : 0;
 }
 
 /* Load the GL 2.x entry points and build the CLUT shader. Returns 1 on success;
