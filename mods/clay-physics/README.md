@@ -11,8 +11,16 @@ are next made.
   new hundred is still an extra life, but not again for balls that were thrown and collected.
 - Shoot throws one, as long as there are no green bullets, which go first. Hold it to go on
   throwing. Up throws high, ducking rolls it, and his own speed is added.
-- A thrown ball hurts enemies like a bullet while it is fast, and can be collected again. Balls
-  stay where they come to rest; dying puts back what the level had.
+- A ball that hits an enemy hard bursts, and throws the enemy back before it goes down. A slow
+  one only gives it a shove. Bosses are hurt but stay where they are. A throw on the run, or one
+  that comes down from high up, also bursts on walls and floors.
+- No clay is made or lost: a ball is four bits, which fly about, bounce, and after a second roll
+  to other bits near them and join them, with their colours mixed. Four are a ball again, and
+  nothing gets bigger than that. A burst throws clay near it about.
+- Collecting counts the bits: four are one on the counter, and the rest is kept for the next.
+- Platforms carry clay, up, down and sideways, and one that stops short throws it up. A ball over
+  a hole waits for a platform to pass under it.
+- Clay stays where it comes to rest, also when he dies; what fell out of the level is gone.
 - They have all colours (`clay_colours = 0`: the original's).
 
 A saved game keeps no more than 255 of them. The numbers are at the top of `game/clay.cc`.
