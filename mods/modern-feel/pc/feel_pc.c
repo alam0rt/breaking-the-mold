@@ -62,4 +62,4 @@ static const PortSetting k_settings[] = {
 };
 static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
 
-const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 2, .key = key, .event = event };
+const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 3, .key = key, .event = event };

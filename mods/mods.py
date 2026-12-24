@@ -159,6 +159,15 @@ def check(mods=None):
                 if say not in said:
                     said.add(say)
                     bad.append((f'{build}, {wanted}', say))
+    for name in mods:
+        folder = os.path.join(HERE, name, 'pc')
+        for file in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            with open(os.path.join(folder, file)) as f:
+                text = f.read()
+            table = re.search(r'PortSetting k_settings\[\] = \{\n(.*?)^\};', text, re.S | re.M)
+            said = re.search(r'\.settingCount = (\d+)', text)
+            if table and said and int(said[1]) != (has := len(re.findall(r'^    \{ "', table[1], re.M))):
+                bad.append((name, f'{file} has {has} settings, but .settingCount = {said[1]}: the rest cannot be reached'))
     seen = {}
     for name in mods:
         folder = os.path.join(HERE, name, 'game')

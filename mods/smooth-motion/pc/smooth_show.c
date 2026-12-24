@@ -122,5 +122,5 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH" },
 };
 const EvilMod evil_smooth_motion = {
-    .name = "smooth-motion", .settings = k_settings, .settingCount = 1, .init = init, .key = key, .show = port_smooth_show,
+    .name = "smooth-motion", .settings = k_settings, .settingCount = 2, .init = init, .key = key, .show = port_smooth_show,
 };
