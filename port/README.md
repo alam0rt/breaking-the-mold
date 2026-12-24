@@ -110,6 +110,25 @@ It is for the levels on foot; Finn, Runn, Soar and Glide play as before, and so 
 The levels were not made for this: walls can be climbed that were meant to end the level.
 The numbers are at the top of `cxx/extra/super.cc`.
 
+### HD pack
+
+`tools/hdpack.py` makes better pictures from your own copy of the game, for the port to
+show instead of the disc's:
+
+    uv run tools/hdpack.py build --game 'Skullmonkeys.bin'
+
+`--game` takes an image of the disc (`.bin`, `.cue`, `.img`, `.iso`) or GAME.BLB. It needs
+ffmpeg, and should have a graphics card: about 20 seconds a picture on a GTX 1650. A run
+that was stopped goes on where it was. `hdpack.py settings hdpack.toml` writes a file with
+the settings, for `--settings`.
+
+- So far it makes the stills: loading screens, Game Over, the notices and the credits (49
+  in the PAL version). Films, sprites and backgrounds are still to come.
+- The pack goes to `hd/` beside the settings file, where the port looks for it; `PORT_HD=`
+  names another folder, and `hd = 0` in the settings leaves it out.
+- It is made of the game's art, so do not share it. The tool itself holds none, and only
+  fetches a public model.
+
 ### Films and music
 
 These are only on the disc, not in GAME.BLB. The port looks for an image (`.bin`, `.img`
@@ -208,6 +227,7 @@ port/
     host_main.c         SDL window + real main(); drives the game boot
     host_options.c      the settings file (skullmonkeys.ini)
     saves.c             the file with the saved games
+    hd_pack.c           pictures from the player's HD pack
     native_art.c        sprites for the load page, made from the disc's own art
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface
     (gpu_gl.c, gte.c, spu_sdl.c, cd_files.c, pad_sdl.c, bios.c — Phase 1)

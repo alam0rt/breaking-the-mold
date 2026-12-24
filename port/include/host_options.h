@@ -22,6 +22,7 @@ typedef struct HostOptions {
     int pause_unfocused;    /* freeze while another window has the focus       */
     int super;              /* "Super Clay Boy", see super.h                  */
     int films;              /* show the films and the pages before the menu    */
+    int hd;                 /* use the HD pack, if there is one (hd_pack.c)     */
     int volume;             /* 0..100                                          */
 } HostOptions;
 

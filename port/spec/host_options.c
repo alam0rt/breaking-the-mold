@@ -27,6 +27,7 @@ HostOptions g_host_options = {
     1,      /* pause_unfocused */
     0,      /* super */
     1,      /* films */
+    1,      /* hd */
     100,    /* volume */
 };
 
@@ -44,6 +45,7 @@ static const struct {
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
     { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
     { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
+    { "hd",              &g_host_options.hd,              0, 1,   "use the pictures of the HD pack, if you made one (tools/hdpack.py)" },
     { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },
 };
 #define OPTION_COUNT ((int)(sizeof(k_options) / sizeof(k_options[0])))

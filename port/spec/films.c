@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "disc.h"
+#include "hd_pack.h"
 #include "host_options.h"
 #include "port_hal.h"
 #include "port_runtime.h"
@@ -184,6 +185,13 @@ U8 PlayMovieFromCD(char *path, int sector, int frames, U8 *memory) {
 
 static int show_page(const U8 *data, unsigned size) {
     static U8 picture[PAGE_W * PAGE_H * 4];
+    int w, h;
+    U8 *better = hd_picture(data, size, &w, &h);
+    if (better) {
+        port_gpu_show_picture(better, w, h);
+        free(better);
+        return 1;
+    }
     if (!mdec_picture(data, size, PAGE_W, PAGE_H, picture)) return 0;
     port_gpu_show_picture(picture, PAGE_W, PAGE_H);
     return 1;
