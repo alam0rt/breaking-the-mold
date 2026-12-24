@@ -24,6 +24,11 @@ PATCHES = [
      '        velY = v < -0x90000 ? -0x90000 : v;\n        return;\n    }\n', 1),
     ('player.cc', 'void Player::LandFromRide() {\n', 'void Player::LandFromRide() {\n    feel_jumped(this);\n', 1),
     ('player.cc', 'void Player::ContinueShootJumping() {\n', 'void Player::ContinueShootJumping() {\n    feel_jumped(this);\n', 1),
+    # Weight.
+    ('player.cc', '    s16 step = 1;\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', '    s16 step = 1;\n    push += feel_slide(this);\n    x += push;\n    if (push < 0) step = -1;\n    t0 = TileAt(x + step, y - 0xF);', 1),
+    ('player.cc', 'void Player::Idle() {\n', 'void Player::Idle() {\n    if (feel_skids(this)) { SetState((TickFn)&Player::RunStop); return; }\n', 1),
+    ('entity.cc', '    if (sharedPixels) {\n        if (!changed) return;\n', '    feel_shape(this, WorldX() - cx, WorldY() - cy);\n    if (sharedPixels) {\n        if (!changed) return;\n', 1),
+    ('world.cc', 'camY += shakeOffsets[shake];', 'camY += shakeOffsets[shake] + feel_camera();', 2),
     ('player.cc', 'void Player::AirInput() {\n', 'void Player::AirInput() {\n    if (feel_air_jump(this)) return;\n', 1),
     ('player.cc', 'void Player::JumpInput() {\n', 'void Player::JumpInput() {\n    if (feel_air_jump(this)) return;\n', 1),
     ('player.cc', '    if (carryX > 0) {\n        carryX -= 0x4000;', '    feel_air_speed(this);\n    if (carryX > 0) {\n        carryX -= 0x4000;', 1),
