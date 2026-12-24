@@ -62,4 +62,12 @@ static const PortSetting k_settings[] = {
 };
 static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
 
-const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 3, .key = key, .event = event };
+static const char *rule(void) {
+    static const char *const k[2][3] = {
+        { "modern-weight0", "modern-weight1", "modern-weight2" },
+        { "modern-weight0-double", "modern-weight1-double", "modern-weight2-double" },
+    };
+    return feel_wanted() ? k[feel_double_jump() != 0][feel_weight()] : 0;
+}
+
+const EvilMod evil_modern_feel = { .name = "modern-feel", .settings = k_settings, .settingCount = 3, .key = key, .event = event, .rule = rule };

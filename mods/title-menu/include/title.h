@@ -78,6 +78,17 @@ int   port_title_paused(void);              /* 1 = the menu has dealt with this 
 
 /* ---- drawing ------------------------------------------------------------- */
 void port_title_draw(void);                 /* over the picture, before the swap   */
+/* A page of another mod in the menu's letters: begin, text, end, in draw_over. All in pixels
+ * of a letter; line: where the letters stand; light: 0 to 1. begin makes the picture darker. */
+typedef struct TitlePage { int w, h, x, row; } TitlePage;      /* x: the margin */
+int  port_title_page_begin(TitlePage *page);        /* 0 = nothing can be drawn */
+void port_title_page_text(int x, int line, const char *t, float light);
+void port_title_page_note(int x, int line, const char *t, int width);   /* in as many lines as it takes */
+int  port_title_page_width(const char *t);
+void port_title_page_end(void);
+/* What another mod has to say about a part of a level, in Level Select. */
+extern void (*g_titleNote)(int level, int part, char *out, unsigned size);
+
 /* A letter in the pen of the game's own pages: how dark each point is, or 0. All
  * have the same height, with the line they stand on at TITLE_LINE. */
 enum { TITLE_LETTER_H = 20, TITLE_LINE = 17 };

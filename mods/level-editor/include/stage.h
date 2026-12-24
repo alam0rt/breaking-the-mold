@@ -74,6 +74,7 @@ typedef struct StageView { void *header, *tilemaps, *layers, *kinds, *objects, *
 void   stage_view(const Stage *s, StageView *view);
 /* For a stage that the game loads: 1 = use the view. */
 int    stage_for_game(const char *id, int stage, StageView *view);
+int  stage_is_changed(void);                /* the one that the game loaded last */
 /* The editor's stage goes before any file. NULL = none. start: tiles, or -1. */
 void   stage_set_live(const Stage *s, int startX, int startY);
 
