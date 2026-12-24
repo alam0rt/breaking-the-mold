@@ -26,6 +26,7 @@ HostOptions g_host_options = {
     1,      /* vsync */
     1,      /* pause_unfocused */
     0,      /* super */
+    0,      /* clay_colours */
     1,      /* films */
     1,      /* hd */
     100,    /* volume */
@@ -44,6 +45,7 @@ static const struct {
     { "vsync",           &g_host_options.vsync,           0, 1,   "wait for the monitor, which prevents tearing" },
     { "pause_unfocused", &g_host_options.pause_unfocused, 0, 1,   "freeze while another window has the focus" },
     { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
+    { "clay_colours",    &g_host_options.clay_colours,    0, 1,   "every ball of clay in a colour of its own (F6 while playing)" },
     { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
     { "hd",              &g_host_options.hd,              0, 1,   "use the pictures of the HD pack, if you made one (tools/hdpack.py)" },
     { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },

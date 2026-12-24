@@ -6,6 +6,11 @@
  * it stands for (pictures/<64-bit FNV-1a of the bytes>.qoi), so it fits every
  * version of the game that has that picture, and never a changed one.
  *
+ * sprites.fine has the sprite frames: "SKFINE1\0", their number, and for each its
+ * hash (of width and height, two bytes each, and the indices, without the clear
+ * rows and columns around them), where it starts and its size, in the order of
+ * the hashes; then the fine colours as QOI pictures, see hd_sprite().
+ *
  * films/MVWIN.film is a film: "SKFILM1\0", width, height and number of frames,
  * for each frame where it starts, its size and the hash of the disc's frame,
  * then the frames as JPEG pictures. All numbers have their lowest byte first.
@@ -20,8 +25,9 @@
 
 typedef unsigned char U8;
 
-enum { HEADER = 14, SIZE_MAX_PIXELS = 4096 * 4096 };
+enum { HEADER = 14, SIZE_MAX_PIXELS = 4096 * 4096, ENTRY = 16 };
 
+static unsigned get32(const U8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 static unsigned get32be(const U8 *p) { return (unsigned)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
 
 /* The QOI format (qoiformat.org). NULL if the file is damaged. */
@@ -122,17 +128,98 @@ unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int 
     return out;
 }
 
+/* ---- sprites -------------------------------------------------------------- */
+
+static U8 *s_fine;                      /* the whole file */
+static size_t s_fine_size;
+static unsigned s_fine_count;
+
+static void read_fine(void) {
+    long size;
+    FILE *f = open_in_pack("sprites.fine");
+    if (!f) return;
+    if (fseek(f, 0, SEEK_END) == 0 && (size = ftell(f)) >= 12 && fseek(f, 0, SEEK_SET) == 0
+        && (s_fine = malloc((size_t)size)) && fread(s_fine, 1, (size_t)size, f) == (size_t)size
+        && memcmp(s_fine, "SKFINE1", 8) == 0 && get32(s_fine + 8) <= ((size_t)size - 12) / ENTRY) {
+        s_fine_count = get32(s_fine + 8);
+        s_fine_size = (size_t)size;
+        port_log("hd: sprites.fine, %u pictures", s_fine_count);
+    } else {
+        port_log("hd: sprites.fine is damaged; showing the disc's own sprites");
+    }
+    fclose(f);
+}
+
+static const U8 *find_fine(unsigned long long hash) {
+    unsigned low = 0, high = s_fine_count;
+    while (low < high) {
+        unsigned mid = (low + high) / 2;
+        const U8 *entry = s_fine + 12 + (size_t)mid * ENTRY;
+        unsigned long long here = get32(entry) | (unsigned long long)get32(entry + 4) << 32;
+        if (here == hash) return entry;
+        if (here < hash) low = mid + 1;
+        else high = mid;
+    }
+    return NULL;
+}
+
+int hd_sprite(const U8 *pixels, int w, int h, U8 *fine, int row) {
+    static int tried;
+    int left = w, right = 0, top = h, bottom = 0, x, y, turn;
+    if (!g_host_options.hd) return 0;
+    if (!tried) {
+        tried = 1;
+        read_fine();
+    }
+    if (!s_fine_count) return 0;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (pixels[y * w + x]) {
+        if (x < left) left = x;
+        if (x >= right) right = x + 1;
+        if (y < top) top = y;
+        bottom = y + 1;
+    }
+    if (left >= right) return 0;
+    w = right - left;
+    h = bottom - top;
+    pixels += top * (long)(row / 4) + left;
+    fine += top * (long)row + left * 4;
+    for (turn = 0; turn < 4; turn++) {              /* 1: mirrored sideways, 2: upside down */
+        unsigned long long hash = 0xcbf29ce484222325ull;
+        const U8 *entry;
+        U8 *rgba;
+        int wide, high;
+        unsigned at, size;
+#define MIX(b) (hash = (hash ^ (U8)(b)) * 0x100000001b3ull)
+#define HERE(x, y) ((turn & 2 ? h - 1 - (y) : (y)) * (long)(row / 4) + (turn & 1 ? w - 1 - (x) : (x)))
+        MIX(w); MIX(w >> 8); MIX(h); MIX(h >> 8);
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) MIX(pixels[HERE(x, y)]);
+        if (!(entry = find_fine(hash))) continue;
+        at = get32(entry + 8);
+        size = get32(entry + 12);
+        if (at > s_fine_size || size > s_fine_size - at || !(rgba = qoi_read(s_fine + at, size, &wide, &high))) return 0;
+        if (wide == w && high == h) {
+            for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+                long to = HERE(x, y);
+                if (pixels[to]) memcpy(fine + to * 4, rgba + (y * (long)w + x) * 4, 4);
+            }
+        }
+        free(rgba);
+        return 1;
+#undef MIX
+#undef HERE
+    }
+    return 0;
+}
+
 /* ---- films ---------------------------------------------------------------- */
 
-enum { ENTRY = 16, FRAME_MAX = 8 << 20 };
+enum { FRAME_MAX = 8 << 20 };
 
 static struct Film {
     FILE *f;
     int w, h, count;
     U8 *table, *data, *rgba;
 } s_film;
-
-static unsigned get32(const U8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
 
 void hd_film_close(void) {
     if (s_film.f) fclose(s_film.f);

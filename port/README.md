@@ -38,6 +38,7 @@ An image is all it needs; `SKULLMONKEYS_BLB` names a loose GAME.BLB instead.
 | Arrows or WASD | move |
 | Space / Left Shift / Left Ctrl | Cross (jump) / Square (run) / Circle |
 | Enter or Escape | Start |
+| F6 | clay balls in random colours, on or off |
 | F8 | the level editor |
 | F9 | Super Clay Boy on or off |
 | F10 | wide view on or off |
@@ -122,9 +123,14 @@ ffmpeg, and should have a graphics card: about 20 seconds a picture on a GTX 165
 that was stopped goes on where it was. `hdpack.py settings hdpack.toml` writes a file with
 the settings, for `--settings`.
 
-- So far it makes the stills: loading screens, Game Over, the notices and the credits (49
-  in the PAL version). Cleaned films need `tools/restore.py`, which is still
-  being made; the port can show them already. Sprites and backgrounds are still to come.
+- It makes the stills (loading screens, Game Over, the notices and the credits; 49 in the
+  PAL version) and the sprites. Backgrounds are still to come.
+- Sprites keep their size and outline. The pack holds what the palette's 32 shades of each
+  colour could not, at most 12 levels of 256, and the port adds it while drawing, so fades
+  and flashes work as before. There are 2755 pictures, which takes 15 to 30 minutes on
+  an RTX A1000 and longer on a small card.
+- `[films] make = "clean"` cleans the films with `tools/restore.py`. Its model is not public,
+  so this needs a model of your own in `.cache/hd-films`; the default is `"off"`.
 - The pictures keep their own size, 320x256, in 24-bit colour and without the marks of the
   compression. `make = "hd"` in the settings enlarges them to 1280x1024 as well.
 - The pack goes to `hd/` beside the settings file, where the port looks for it; `PORT_HD=`

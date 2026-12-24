@@ -6,6 +6,12 @@
  * NULL when there is none. */
 unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int *h);
 
+/* The fine colour of a sprite frame, which the game uploads as w x h indices,
+ * maybe mirrored and with clear edges. Writes to fine, h rows of row bytes,
+ * four for each dot: how far red, green and blue are from the palette's colour,
+ * plus 128, and 255; dots it leaves alone keep what is there. 0 = not known. */
+int hd_sprite(const unsigned char *pixels, int w, int h, unsigned char *fine, int row);
+
 /* A film of the pack: "MVWIN.STR". 0 = there is none. One is open at a time. */
 int  hd_film_open(const char *name);
 void hd_film_close(void);

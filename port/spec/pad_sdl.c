@@ -253,6 +253,11 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     switch (key->keysym.sym) {
     case SDLK_q:      if (ctrl) s_quit = 1; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
+    case SDLK_F6:
+        g_host_options.clay_colours = !g_host_options.clay_colours;
+        host_options_changed();
+        s_redraw = 1;
+        break;
     case SDLK_F8:     s_editor = 1; break;
     case SDLK_F9:
         g_host_options.super = !g_host_options.super;

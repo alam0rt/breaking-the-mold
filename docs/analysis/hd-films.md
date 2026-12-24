@@ -1,0 +1,169 @@
+# Restoring and upscaling the films and art
+
+Status on 2026-12-24: work in progress. The aim is the game's films at 1440x1080
+(4:3), from the 320x240, 15 fps files on the disc. The measurements below are of
+`MVWIN`, and mostly of its frames 60-136.
+
+**Best upscaling so far:** the baseline model below, shrunk to 640x480, then SeedVR2 on one frame
+at a time. The whole of `MVWIN` is being rendered that way. The step that smooths the
+flicker, and the finished film, are not checked yet.
+
+## Preferred approach for now: restore first, do not upscale
+
+Decided 2026-12-24: for now **nothing is upscaled**, neither films, game art nor stills.
+Only full 24-bit colour and clean-up, at the original size. The film restorer works; the one for game
+art is **not built yet**. Undo the damage done to fit the art on a
+PS1, at the art's own size: what the game would look like with full colour and no
+compression. The upscaling below remains as a separate, later step; a clean picture also
+gives an upscaler less damage to exaggerate.
+
+What was lost:
+
+| Art | Damage | Recoverable |
+|---|---|---|
+| Sprites, backgrounds | 15-bit colour (32 levels a channel); palettes of 256 colours, or 16 for some tiles | Gradients and banding: well. Texture flattened to one colour: a guess |
+| Films | MDEC block compression; colour at half resolution | Blocks and colour smearing: well. Discarded detail: a guess |
+
+Method:
+
+1. Put clean pictures through the same damage and train a small same-size (1x) model to
+   undo it. For the films, `film_hd.py` already simulates the compression, and the 64
+   matched stills, shrunk to 320x240, show the frames before it.
+2. Keep the result consistent with the disc. A stored 5-bit value stands for about 8 of
+   256 levels, so a restored colour stays near that range, with more slack where the
+   palette was tight. For films, each block coefficient has a similar range, from its
+   quantizer. This limits what a model can invent.
+3. Check: put the result through the damage again. It should give the disc's data back.
+   For films, also measure against the stills kept out of training.
+
+Start with `MVWIN`, because the stills can show whether it works. In the port, showing
+this needs drawing in 24-bit colour.
+
+Expect smoother skies and glows and cleaner film colour, with the same pixels and the
+same softness.
+
+### Films at their own size: works (2026-12-24)
+
+`tools/restore.py`: the baseline model below with its 4x4 output dots averaged into one,
+then 5000 steps (13 minutes on an RTX A1000) for this size alone. Mean over the seven
+stills kept out of training, each shrunk to 320x240:
+
+| | Disc | Baseline, shrunk | `restore.py` |
+|---|---|---|---|
+| PSNR | 38.29 dB | 40.27 dB | **40.59 dB** |
+| Brightness only | 41.45 dB | 42.33 dB | 42.82 dB |
+| Colour only | 41.23 dB | 44.37 dB | 44.63 dB |
+| Error in flat areas (levels of 256) | 2.25 | 1.78 | 1.74 |
+
+Better than both on all seven. The whole of `MVWIN`, which was not trained on:
+
+| | Disc | Restored |
+|---|---|---|
+| Flicker in still, lit areas | 1.14 | 0.85 |
+| Ghosted moving blocks | - | 0 of 24336 |
+| Steps at 8-dot block edges, relative to inside blocks | 1.166 | 1.049 |
+
+It takes 0.06 seconds a frame on that card. Not done yet: holding the result to the ranges
+that the disc's quantizers allow. The weights learned from the promo stills and are not in
+git; whether to publish them is not decided.
+
+### First look at game art (2026-12-24)
+
+A quick stand-in for the trained restorer: HAT (`4xNomos8kHAT-L_otf`) at 4x, shrunk back
+to the original size with a box filter, and no channel moved more than 12 of 256 levels.
+Sprites keep their exact outline. Transparent areas are first filled with the nearest edge
+colours, so that no backdrop colour bleeds into the art.
+
+Tried on a mock-up of the boiler room (`BOIL`, first stage). Each layer is restored on its
+own and without its tint, then tinted and stacked in 24-bit colour, as the port could do.
+Colour speckle is mostly gone and shading is smoother; the change is subtle. A 2x version
+is clearer, but reinterprets faces slightly and leaves jagged outlines. **Decision: keep
+the original size for now.**
+
+Strong damage survives: the speckled highlight on the moon (`WEED`) and the colour patches
+round the furnace light (`EVIL`). A restorer trained on this damage is still needed.
+SeedVR2 is not suitable for still art: it wrinkled stone and roughened Klaymen.
+
+## Source material
+
+- `promo_cd/MovieStills`: 64 of the 86 stills are exact film frames from before Sony's
+  compression, with no offset. But they are only 640x480 and soft. A model trained on
+  them comes closer to the originals; it cannot look like real 1080p.
+- The large promo photographs of the puppets have real detail, but match no film frame.
+- The sound needs a raw disc image (2352 bytes a sector).
+
+## Baseline model (`tools/film_hd.py`)
+
+A small Real-ESRGAN video model that sees 5 frames, trained on the stills through a
+simulation of the disc's compression (40.6-44.6 dB against real frames).
+Seven stills from two films, `MVWIN` and `MVYNT`, were kept out of training:
+
+| Method | Mean PSNR |
+|---|---|
+| Plain enlargement (bicubic) | 34.70 dB |
+| Same model, untrained on the stills | 33.49 dB |
+| **Trained on the stills** | **36.59 dB** |
+| Also trained on the photographs, with a critic | 36.34 dB |
+
+Faithful, but it still looks like SD. The photographs made almost no visible difference.
+
+## Comparison on MVWIN
+
+Sharpness: mean difference between neighbouring pixels, film frame 77, at 1440x1080.
+Flicker: mean change between frames in still, lit areas, at 960x720. PSNR: film frame
+77 against the still `secret09`.
+
+| Method | Sharpness | Flicker | PSNR |
+|---|---|---|---|
+| Plain enlargement | 1.41 | 1.08 | 33.7 dB |
+| Baseline | 1.85 | 1.11 | 35.2 dB |
+| Texture model, stage 1 | 2.41 | 1.69 | 33.4 dB |
+| SeedVR2 3B, whole clip | 1.87 | 0.60 | 30.8 dB |
+
+**Low flicker can be smearing.** SeedVR2 on the whole clip has the best flicker figure
+and visible ghosting. So measure ghosting too: the share of a neighbouring frame that is
+present in small moving blocks (24x32 at 320x240).
+
+| Method | Ghosted blocks, whole clip | Clip frames 49-61 |
+|---|---|---|
+| Baseline | 0 of 3631 | 0 of 896 |
+| SeedVR2, whole clip | 29 of 3631 | 3 of 896 |
+| SeedVR2, one frame at a time | not measured | **0 of 896** |
+
+The check finds only strong cases; the eye finds more.
+
+## SeedVR2, one frame at a time
+
+- No ghosting or colour fringes, and in the five frames compared by eye the skull keeps
+  its shape. On the whole clip, eye sockets changed and cracks appeared.
+- A probable cause of the ghosting: the model packs four frames together, and stop
+  motion jumps between frames. Not proved.
+- Flicker rises from 1.39 to 2.14. Averaging neighbours only where the disc's picture
+  stands still gives 0.83, with sharpness 2.44 against 2.14. These figures come from the
+  session that made it, on its own scale: do not compare them with the table above.
+- Some fine detail, such as small creases in the curtain, is invented.
+- About 5 seconds a frame on an 8 GB RTX A1000, so about 70 minutes for `MVWIN`.
+
+Settings (ComfyUI nodes): `seedvr2_3b_int8_convrot`, VAE `seedvr2_ema_vae_fp16`; input
+640x480 enlarged to 1440x1080 with lanczos; tiled VAE 512, overlap 128; 1 step, cfg 1,
+euler, simple, denoise 1, seed 1; `lab` colour correction.
+
+## Tried and dropped
+
+- **HAT and similar upscalers on the stills, as training targets.** HAT was the best of
+  them. It cleans edges but adds little real detail. Never used for training.
+- **Stable Diffusion 1.5 with a tile ControlNet.** Changed the puppets (nostril, teeth,
+  brow) and was softer on 2 of 3 pictures.
+- **SeedVR2 on whole clips.** Ghosting, as above.
+
+GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card.
+
+## Next
+
+0. Train a restorer for sprites and backgrounds (15-bit colour, palettes). This comes first.
+1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
+   shimmer (creases on the skull).
+2. If it holds up in motion, do the other 12 films the same way.
+3. Bring the single-frame and smoothing scripts into `tools/`; they are not in this
+   branch yet.
+4. Not tested: RelayVSR, SeedVR2 7B.

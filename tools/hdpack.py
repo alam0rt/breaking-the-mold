@@ -46,6 +46,9 @@ DEFAULTS = '''# Settings of the HD pack. Run "hdpack.py build" again after a cha
 make = "clean"          # "clean" = 320x256 in 24-bit colour, without the compression; "hd" = 1280x1024; "off"
 keep_colours = true     # light and colour exactly as on the disc; only finer detail is new
 
+[sprites]               # characters, enemies, pickups and everything else that moves
+make = "clean"          # "clean" = their own size, in 24-bit colour; "off"
+
 [films]                 # needs an image of the disc
 make = "off"            # "clean" = 320x240 in 24-bit colour, without the compression; "off"
 
@@ -53,7 +56,7 @@ make = "off"            # "clean" = 320x240 in 24-bit colour, without the compre
 use = "auto"            # "auto", "cuda" or "cpu" (slow: minutes for each picture)
 '''
 CHOICES = {('pictures', 'make'): ('clean', 'hd', 'off'), ('pictures', 'keep_colours'): (True, False),
-           ('films', 'make'): ('clean', 'off'),
+           ('sprites', 'make'): ('clean', 'off'), ('films', 'make'): ('clean', 'off'),
            ('device', 'use'): ('auto', 'cuda', 'cpu')}
 RECIPE = 1              # change this when a change to the code changes the pictures
 W, H, SCALE = 320, 256, 4
@@ -308,9 +311,94 @@ def default_out():
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_suffix('.part')
+    part = path.with_name(path.name + '.part')
     part.write_bytes(data)
     part.replace(path)
+
+
+def sprite_frames(blb):
+    """Every different sprite frame once: {hash: (indices, palette)}, without the clear edges."""
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'level_editor'))
+    from blb import Blb
+    from blb_project import parse_sprite, read_toc
+    disc, seen, found = Blb(blb), set(), {}
+    for level in disc.levels:
+        segments = [disc.shared_segment(level)]
+        for i in range(level.stage_count):
+            segments += [disc.tileset_segment(level, i), disc.map_segment(level, i)]
+        for segment in segments:
+            for _, data, _ in read_toc(segment.get(600) or b'') or ():
+                data = bytes(data)
+                if data in seen:
+                    continue
+                seen.add(data)
+                try:
+                    parsed = parse_sprite(data)
+                except struct.error:
+                    parsed = None
+                if not parsed:
+                    continue
+                for w, h, pixels in parsed[1]:
+                    a = np.frombuffer(pixels, np.uint8).reshape(h, w)
+                    if not a.any():
+                        continue
+                    ys, xs = np.flatnonzero(a.any(1)), np.flatnonzero(a.any(0))
+                    a = a[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+                    if a.shape[0] >= 2:
+                        name = key(struct.pack('<HH', a.shape[1], a.shape[0]) + a.tobytes())
+                        found.setdefault(name, (a, tuple(parsed[0]['palette'])))
+    return found
+
+
+LIMIT = 12              # of 256 levels: how far a colour may move. A palette's steps are 8 apart.
+
+
+def fine_colour(restorer, indices, palette):
+    """What to add to the colours of a sprite frame, plus 128."""
+    import numpy as np
+    from PIL import Image
+    from remaster import spread
+    rgb = np.array([[(c >> s & 31) * 255 / 31 for s in (0, 5, 10)] for c in palette], np.float32)[indices]
+    solid = ((indices > 0) & (np.array(palette)[indices] != 0))[:, :, None].astype(np.float32)
+    edge = 8
+    room = ((edge, edge), (edge, edge), (0, 0))
+    around = spread(np.pad(rgb, room), np.pad(solid, room))
+    better = restorer(Image.fromarray(np.rint(around).clip(0, 255).astype(np.uint8)), True, around=8)
+    better = np.asarray(better, np.float32).reshape(around.shape[0], SCALE, around.shape[1], SCALE, 3).mean((1, 3))
+    change = (better[edge:-edge, edge:-edge] - rgb).clip(-LIMIT, LIMIT) * solid
+    return Image.fromarray(np.rint(change + 128).astype(np.uint8))
+
+
+def clean_sprites(args, settings, listing, pack, blb, restorer):
+    path, recipe = args.out / 'sprites.fine', [RECIPE, LIMIT]
+    if settings['sprites']['make'] == 'off':
+        if pack.pop('sprites', None):
+            path.unlink(missing_ok=True)
+        return restorer
+    if path.exists() and pack.get('sprites', {}).get('recipe') == recipe:
+        return restorer
+    todo, begun, new = sprite_frames(blb), time.time(), 0
+    kept = args.cache / 'hdpack' / ('sprites-' + '-'.join(map(str, recipe)))
+    kept.mkdir(parents=True, exist_ok=True)
+    for n, (name, (indices, palette)) in enumerate(todo.items(), 1):
+        if not (kept / name).exists():
+            restorer = restorer or Restorer(settings['device']['use'], args.cache)
+            save(kept / name, qoi(fine_colour(restorer, indices, palette)))
+            new += 1
+            if new % 100 == 0:
+                print(f'sprites: {n}/{len(todo)}, {time.time() - begun:.0f} s', flush=True)
+    names = sorted(todo, key=lambda k: int(k, 16))
+    data = [(kept / k).read_bytes() for k in names]
+    at, table = 12 + 16 * len(names), []
+    for k, d in zip(names, data):
+        table.append(struct.pack('<QII', int(k, 16), at, len(d)))
+        at += len(d)
+    save(path, b'SKFINE1\0' + struct.pack('<I', len(names)) + b''.join(table + data))
+    pack['sprites'] = dict(pictures=len(names), recipe=recipe)
+    save(listing, (json.dumps(pack, indent=1) + '\n').encode())
+    print(f'{len(names)} sprite pictures in {time.time() - begun:.0f} s', flush=True)
+    return restorer
 
 
 def clean_films(args, settings, listing, pack):
@@ -327,7 +415,7 @@ def clean_films(args, settings, listing, pack):
     try:
         import restore
     except ImportError:
-        raise SystemExit('tools/restore.py is not here yet: set [films] make = "off".')
+        raise SystemExit('tools/restore.py is missing: set [films] make = "off".')
     import torch
     disc = Disc(args.game)
     device = settings['device']['use']
@@ -345,7 +433,10 @@ def clean_films(args, settings, listing, pack):
             for a in range(first, end, 100):
                 b = min(a + 100, end)
                 low, high = max(first, a - restore.CONTEXT), min(end, b + restore.CONTEXT)
-                made[a:b] = restore.restore_film(frames[low:high], device)[a - low:b - low]
+                try:
+                    made[a:b] = restore.restore_film(frames[low:high], device)[a - low:b - low]
+                except FileNotFoundError as error:
+                    raise SystemExit(f'{error}\nOr set [films] make = "off".')
         write_film(out / f'{name}.film', made, sources)
         old[name] = dict(frames=len(made), recipe=recipe)
         save(listing, (json.dumps(pack, indent=1) + '\n').encode())
@@ -356,7 +447,8 @@ def build(args):
     settings = read_settings(args.settings)
     from PIL import Image
     todo = {}
-    for name, data in pictures(read_blb(args.game)):
+    blb = read_blb(args.game)
+    for name, data in pictures(blb):
         todo.setdefault(key(data), (name, data))
     if args.command == 'list':
         for k, (name, data) in todo.items():
@@ -396,6 +488,8 @@ def build(args):
         done[k] = dict(name=name, size=image.size, recipe=recipe)
         write()
         print(f'{n}/{len(left)} {name}  {(time.time() - begun) / n:.0f} s each', flush=True)
+    write()
+    clean_sprites(args, settings, listing, pack, blb, restorer)
     clean_films(args, settings, listing, pack)
     write()
     print(f'{len(done)} pictures and {len(pack["films"])} films in {out}')

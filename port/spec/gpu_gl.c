@@ -35,6 +35,7 @@
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "hd_pack.h"
 #include "host_options.h"
 #include "view.h"
 #include <time.h>
@@ -151,6 +152,7 @@ static PFNglUseProgram          pglUseProgram;
 static PFNglGetUniformLocation  pglGetUniformLocation;
 static PFNglUniform1i           pglUniform1i;
 static PFNglUniform2i           pglUniform2i;
+static void (APIENTRY *pglActiveTexture)(GLenum);
 static PFNglBlendEquation       pglBlendEquation;
 static PFNglBlendColor          pglBlendColor;
 
@@ -194,7 +196,8 @@ static void glBlendEquation_compat(GLenum eq) {
 
 static GLuint s_clut_prog;          /* CLUT-expansion shader program */
 static int    s_have_shader;        /* 1 once the program links */
-static GL_int s_u_bitdepth, s_u_pagebase, s_u_clutbase, s_u_vram, s_u_debugtransp, s_u_stpmode;
+static GL_int s_u_bitdepth, s_u_pagebase, s_u_clutbase, s_u_vram, s_u_debugtransp, s_u_stpmode, s_u_fine, s_u_usefine, s_u_recolour;
+static void (APIENTRY *pglUniform4f)(GL_int, GLfloat, GLfloat, GLfloat, GLfloat);
 #endif
 
 void port_gpu_set_window(void *sdl_window) {
@@ -228,6 +231,12 @@ static int s_dirty_x0, s_dirty_y0, s_dirty_x1, s_dirty_y1;
 
 static void cap_invalidate(int x0, int y0, int x1, int y1);
 
+/* The fine colour that a palette of 32 shades cannot hold: for every dot of a
+ * 256-colour picture in s_vram, what to add to its colour (see hd_sprite). */
+static unsigned char s_fine[VRAM_H][VRAM_W * 2][4];
+static GLuint s_fine_tex;
+static int s_fine_used;
+
 static void vram_mark_dirty(int x0, int y0, int x1, int y1) {
     cap_invalidate(x0, y0, x1, y1);
     if (x0 < 0) x0 = 0;
@@ -235,6 +244,10 @@ static void vram_mark_dirty(int x0, int y0, int x1, int y1) {
     if (x1 > VRAM_W) x1 = VRAM_W;
     if (y1 > VRAM_H) y1 = VRAM_H;
     if (x0 >= x1 || y0 >= y1) return;
+    if (s_fine_used) {
+        int y;
+        for (y = y0; y < y1; y++) memset(s_fine[y][x0 * 2], 0, (size_t)(x1 - x0) * 8);
+    }
     if (!s_vram_dirty) {
         s_dirty_x0 = x0; s_dirty_y0 = y0; s_dirty_x1 = x1; s_dirty_y1 = y1;
         s_vram_dirty = 1;
@@ -260,8 +273,33 @@ static void vram_upload(void) {
                     s_dirty_x1 - s_dirty_x0, s_dirty_y1 - s_dirty_y0,
                     GL_RED_INTEGER, GL_UNSIGNED_SHORT,
                     s_vram + s_dirty_y0 * VRAM_W + s_dirty_x0);
+    if (s_fine_used) {
+        if (!s_fine_tex) {
+            glGenTextures(1, &s_fine_tex);
+            glBindTexture(GL_TEXTURE_2D, s_fine_tex);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, VRAM_W * 2, VRAM_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, s_fine);
+        } else {
+            glBindTexture(GL_TEXTURE_2D, s_fine_tex);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, VRAM_W * 2);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, s_dirty_x0 * 2, s_dirty_y0, (s_dirty_x1 - s_dirty_x0) * 2, s_dirty_y1 - s_dirty_y0,
+                            GL_RGBA, GL_UNSIGNED_BYTE, s_fine[s_dirty_y0][s_dirty_x0 * 2]);
+        }
+    }
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     s_vram_dirty = 0;
+}
+
+static void load_fine(const RECT *r, const unsigned char *pixels) {
+    static unsigned char fine[VRAM_H * 512 * 4];
+    int w = r->w * 2, y;
+    if (r->h < 2 || r->h > VRAM_H || w > 512 || r->x < 0 || r->y < 0 || r->x + r->w > VRAM_W || r->y + r->h > VRAM_H) return;
+    memset(fine, 0, (size_t)w * r->h * 4);
+    if (!hd_sprite(pixels, w, r->h, fine, w * 4)) return;
+    s_fine_used = 1;
+    for (y = 0; y < r->h; y++) memcpy(s_fine[r->y + y][r->x * 2], fine + y * w * 4, (size_t)w * 4);
 }
 #endif
 
@@ -287,6 +325,7 @@ int LoadImage(RECT *rect, u_int *data) {
         }
     }
     vram_mark_dirty(rect->x, rect->y, rect->x + rect->w, rect->y + rect->h);
+    if (s_have_shader && pglActiveTexture) load_fine(rect, (const unsigned char *)data);
 #else
     (void)rect; (void)data;
 #endif
@@ -442,10 +481,34 @@ static void quad_tex_captured(struct cap_region *c,
  * the page base and does the index/CLUT lookup. rawTex!=0 draws the texture
  * un-modulated (PSX "texture, no shading"); otherwise it modulates by the
  * primitive colour (0x80 = neutral). */
+
+/* A ball of clay. The game varies the light on each a little, by chance; that
+ * picks its colour here, so it stays the same for as long as the ball is there. */
+static int clay_colour(unsigned clut, u_char *r, u_char *g, u_char *b, float hue[3]) {
+    unsigned n;
+    float at;
+    int i, light;
+    if (!(clut & 0x8000) || !g_host_options.clay_colours) return 0;
+    n = (*r * 65536u + *g * 256u + *b) * 2654435761u;
+    at = (float)(n >> 16) * 6.0f / 65536.0f;
+    for (i = 0; i < 3; i++) {
+        float away = at - 2.0f * (float)i;          /* red at 0, green at 2, blue at 4 */
+        if (away < 0) away = -away;
+        if (away > 3) away = 6 - away;
+        hue[i] = away <= 1 ? 1.0f : away >= 2 ? 0.0f : 2.0f - away;
+    }
+    light = *r > *g ? *r : *g;
+    if (*b > light) light = *b;
+    *r = *g = *b = (u_char)light;
+    return 1;
+}
+
 static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
                         unsigned tpage, unsigned clut,
                         u_char r, u_char g, u_char b, int rawTex, int abe) {
     int bx, by, bd, cx, cy, i;
+    float hue[3] = { 0, 0, 0 };
+    int recolour = clay_colour(clut, &r, &g, &b, hue);
     tpage_decode(tpage, &bx, &by, &bd);
     clut_base(clut, &cx, &cy);
 
@@ -480,6 +543,14 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
     if (s_have_shader) {
         pglUseProgram(s_clut_prog);
         pglUniform1i(s_u_vram, 0);
+        pglUniform1i(s_u_fine, 1);
+        pglUniform1i(s_u_usefine, s_fine_tex != 0);
+        pglUniform4f(s_u_recolour, hue[0], hue[1], hue[2], (float)recolour);
+        if (s_fine_tex) {
+            pglActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, s_fine_tex);
+            pglActiveTexture(GL_TEXTURE0);
+        }
         pglUniform1i(s_u_bitdepth, bd);
         pglUniform2i(s_u_pagebase, bx, by);
         pglUniform2i(s_u_clutbase, cx, cy);
@@ -1275,6 +1346,9 @@ static const char *k_vs_src =
 static const char *k_fs_src =
     "#version 130\n"
     "uniform usampler2D uVram;\n"
+    "uniform sampler2D uFine;\n"
+    "uniform int   uUseFine;\n"
+    "uniform vec4  uRecolour;\n"
     "uniform int   uBitDepth;\n"
     "uniform ivec2 uPageBase;\n"
     "uniform ivec2 uClutBase;\n"
@@ -1306,7 +1380,16 @@ static const char *k_fs_src =
     "  float r = float(color & 0x1F) / 31.0;\n"
     "  float g = float((color >> 5) & 0x1F) / 31.0;\n"
     "  float b = float((color >> 10) & 0x1F) / 31.0;\n"
-    "  oColor = vec4(vec3(r,g,b) * vTint.rgb, 1.0);\n"
+    "  vec3 c = vec3(r,g,b);\n"
+    "  if (uUseFine != 0 && uBitDepth == 1) {\n"
+    "    vec4 f = texelFetch(uFine, ivec2(uPageBase.x * 2 + u, uPageBase.y + v), 0);\n"
+    "    if (f.a > 0.5) c = clamp(c + (f.rgb * 255.0 - 128.0) / 255.0, 0.0, 1.0);\n"
+    "  }\n"
+    "  if (uRecolour.a > 0.5) {\n"      /* the same light and shine, another hue */
+    "    float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b));\n"
+    "    c = lo + (hi - lo) * uRecolour.rgb;\n"
+    "  }\n"
+    "  oColor = vec4(c * vTint.rgb, 1.0);\n"
     "}\n";
 
 static GLuint compile_shader(GLenum type, const char *src) {
@@ -1346,6 +1429,8 @@ static int gpu_init_shader(void) {
     pglGetUniformLocation = (PFNglGetUniformLocation)SDL_GL_GetProcAddress("glGetUniformLocation");
     pglUniform1i          = (PFNglUniform1i)         SDL_GL_GetProcAddress("glUniform1i");
     pglUniform2i          = (PFNglUniform2i)         SDL_GL_GetProcAddress("glUniform2i");
+    *(void **)&pglUniform4f = SDL_GL_GetProcAddress("glUniform4f");
+    *(void **)&pglActiveTexture = SDL_GL_GetProcAddress("glActiveTexture");
     pglBlendEquation      = (PFNglBlendEquation)     SDL_GL_GetProcAddress("glBlendEquation");
     pglBlendColor         = (PFNglBlendColor)        SDL_GL_GetProcAddress("glBlendColor");
     if (pglBlendColor) {
@@ -1354,7 +1439,7 @@ static int gpu_init_shader(void) {
 
     if (!pglCreateShader || !pglShaderSource || !pglCompileShader || !pglGetShaderiv ||
         !pglCreateProgram || !pglAttachShader || !pglLinkProgram || !pglGetProgramiv ||
-        !pglUseProgram || !pglGetUniformLocation || !pglUniform1i || !pglUniform2i) {
+        !pglUseProgram || !pglGetUniformLocation || !pglUniform1i || !pglUniform2i || !pglUniform4f) {
         port_log("gpu: GL 2.x shader entry points unavailable; CLUT expansion off");
         return 0;
     }
@@ -1376,6 +1461,9 @@ static int gpu_init_shader(void) {
         return 0;
     }
     s_u_vram     = pglGetUniformLocation(s_clut_prog, "uVram");
+    s_u_fine     = pglGetUniformLocation(s_clut_prog, "uFine");
+    s_u_recolour = pglGetUniformLocation(s_clut_prog, "uRecolour");
+    s_u_usefine  = pglGetUniformLocation(s_clut_prog, "uUseFine");
     s_u_bitdepth = pglGetUniformLocation(s_clut_prog, "uBitDepth");
     s_u_pagebase = pglGetUniformLocation(s_clut_prog, "uPageBase");
     s_u_clutbase = pglGetUniformLocation(s_clut_prog, "uClutBase");

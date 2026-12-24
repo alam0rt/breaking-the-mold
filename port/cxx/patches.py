@@ -88,6 +88,10 @@ PATCHES = [
     ('hud.cc', 'if (lives) lives--;', 'if (lives && !super_on()) lives--;', 1),
     # A platform that follows a path, in a stage without any.
     ('clayball.cc', 'Point *path, s16 count, s16 ticks) {\n', 'Point *path, s16 count, s16 ticks) {\n    if (count <= 0) { out->x = 0; out->y = 0; return; }\n', 1),
+    # The balls of clay are marked for the renderer, which can give each its own colour (clay_colours).
+    # The mark is a bit that the place of a palette leaves free.
+    ('pickups.cc', '    q->SetColour(c.r, c.g, c.b);\n', '    q->SetColour(c.r, c.g, c.b);\n    q->clutUsed |= 0x8000;\n', 1),
+    ('resident_seqs.cc', '    s->clutUsed = seq->clutId;\n', '    s->clutUsed = seq->clutId | (s->clutUsed & 0x8000);\n', 1),
     # The level editor, see port/editor: its stage instead of the one on the disc.
     ('level_data.cc', '        case 700: demo = data; demoSize = size; break;\n        }\n    }\n}',
      '        case 700: demo = data; demoSize = size; break;\n        }\n    }\n    port_stage_loaded(this);\n}', 1),
