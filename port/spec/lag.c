@@ -16,7 +16,7 @@ static int s_at;                    /* how far the press that is followed has co
 static unsigned s_when;
 static int s_next;                  /* the step after it has begun */
 static unsigned s_time[PARTS][PRESSES];
-static int s_count;
+static int s_count, s_all;
 
 static int level(void) {
     static int on = -1;
@@ -57,8 +57,12 @@ void lag_step(void) {
     } else if (s_at != NOTHING) s_next = 1;
 }
 
+void lag_whole(void) { s_all = 1; }
+
 void lag_shown(float part) {
     unsigned now;
+    if (s_all) part = 1;
+    s_all = 0;
     if (s_at < STEPPED) return;
     now = SDL_GetTicks() - s_when;
     if (s_at == STEPPED && (part > 0 || s_next)) {
@@ -79,5 +83,6 @@ void lag_shown(float part) {
 void lag_pressed(unsigned when) { (void)when; }
 void lag_step(void) {}
 int  lag_waits(void) { return 0; }
+void lag_whole(void) {}
 void lag_shown(float part) { (void)part; }
 #endif

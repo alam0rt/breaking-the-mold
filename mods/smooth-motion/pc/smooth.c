@@ -52,6 +52,9 @@ static Anchor s_anchors[MAX_OWNERS * 2];
 static int    s_anchorCount;
 static int    s_owner = -1;
 static int    s_open, s_usable;
+static PlayerRoom s_player;
+static int    s_player_dx, s_player_dy, s_player_known;    /* his last step, in the level */
+static int    s_camera_dx, s_camera_dy;
 
 int port_smooth_forced(void) {
     static int n = -1;
@@ -201,8 +204,34 @@ static void match_points(Packet *p, const Packet *old, const Owner *o) {
     p->bends = !same;
 }
 
+static void read_player(void) {
+    PlayerRoom was = s_player;
+    int before = s_player_known;
+    s_player_known = 0;
+    if (!port_smooth_player(&s_player)) return;
+    s_player_known = 1;
+    s_player_dx = s_player.x - was.x;
+    s_player_dy = s_player.y - was.y;
+    s_camera_dx = s_player.cameraX - was.cameraX;
+    s_camera_dy = s_player.cameraY - was.cameraY;
+    if (!before || far_off(s_player_dx, 0, JUMP) || far_off(s_player_dy, 0, JUMP)) s_player_dx = s_player_dy = 0;
+}
+
+static float at_most(float v, int least, int most) {
+    return v < least ? least : v > most ? most : v;
+}
+
+/* What does not fit in front of him is given back: he does not go into a wall or the floor. */
+static void keep_out(float on, PacketMove *out) {
+    float x = s_player_dx * on, y = s_player_dy * on;
+    out->x += at_most(x, -s_player.left, s_player.right) - x;
+    out->y += at_most(y, -SMOOTH_FAR, s_player.down) - y;
+}
+
 void port_smooth_ready(void) {
     int i, j;
+    if (port_smooth_ahead()) read_player();
+    else s_player_known = 0;
     s_usable = 0;
     if (!s_open) return;
     s_open = 0;
@@ -255,8 +284,10 @@ int port_smooth_move(void *packet, float back, PacketMove *out) {
     if (p->owner < 0) return 1;
     o = &s_now->owners[p->owner];
     if (!o->known) return 1;
+    if (port_smooth_ahead()) back -= 1;         /* as far again as it came, instead of the way it came */
     out->x = o->dx * back;
     out->y = o->dy * back;
+    if (back < 0 && s_player_known && o->drawable == s_player.drawable) keep_out(-back, out);
     if (p->bends) {
         out->points = p->points;
         for (i = 0; i < p->points; i++) {

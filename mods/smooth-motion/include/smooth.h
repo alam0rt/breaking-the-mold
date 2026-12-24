@@ -31,9 +31,19 @@ void port_smooth_anchor(void *drawable, int x, int y);
 void port_smooth_tag(void *packet); /* from this one, although queued later     */
 void port_smooth_forget(void *drawable); /* a new one: it may have the address of an old one */
 
+/* Klaymen on foot, and how many pixels he can go before a wall or the floor. 0 = not there. */
+enum { SMOOTH_FAR = 40 };
+typedef struct PlayerRoom {
+    void *drawable;
+    int   x, y, cameraX, cameraY;
+    int   left, right, down;
+} PlayerRoom;
+int  port_smooth_player(PlayerRoom *out);
+
 /* ---- the renderer's side ------------------------------------------------- */
 void port_smooth_note(void *packet);     /* it was queued                       */
 void port_smooth_ready(void);            /* the list is complete                */
+int  port_smooth_ahead(void);            /* moved on from the last step, instead of towards it */
 int  port_smooth_usable(void);           /* 0 = nothing to draw in between      */
 /* Where to draw it when `back` (1 to 0) of the last step is still to come. 0 if
  * it was not queued by itself: a tile, which goes with the rest of its layer. */
