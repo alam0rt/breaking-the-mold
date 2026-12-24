@@ -15,7 +15,8 @@
 extern "C" {
 #endif
 
-int  water_wanted(void);                /* the setting                               */
+int  water_wanted(void);                /* the settings                              */
+int  smooth_bends(void);
 
 /* ---- for everything that touches water: places in the level, in pixels ----- */
 /* Where the water begins, or -1 if there is none in the picture. */

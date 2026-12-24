@@ -69,9 +69,75 @@ void Water::Draw() {
 struct WaterFall : WarpedGrid {
     WaterFall(s16 z, void *mesh, u16 n) : WarpedGrid(z, mesh, n) { }
     void Draw();
+    void DrawFine();
 };
-void WaterFall::Draw() {
+/* The same corners, with a curve through them instead of flat pieces: the lava lamp
+ * in the 1970's and the slime falls. A net belongs to one of them as long as it is drawn. */
+enum { NETS = 6, FINE = 6, MOST = 9 * FINE + 1 };
+static struct { void *of; u32 used; MeshPacket packets[2]; MeshPoint points[2][MOST * MOST]; } nets[NETS];
+
+/* A curve through b and c, at t of the way between them (Catmull and Rom). */
+static float Curve(float a, float b, float c, float d, float t) {
+    return b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+
+/* Along an edge the next corner that is not there is as far on as the last one. */
+static float At(Point *p, s32 wide, s32 high, s32 i, s32 j, u8 down) {
+    if (i < 0) return 2 * At(p, wide, high, 0, j, down) - At(p, wide, high, 1, j, down);
+    if (i >= wide) return 2 * At(p, wide, high, wide - 1, j, down) - At(p, wide, high, wide - 2, j, down);
+    if (j < 0) return 2 * At(p, wide, high, i, 0, down) - At(p, wide, high, i, 1, down);
+    if (j >= high) return 2 * At(p, wide, high, i, high - 1, down) - At(p, wide, high, i, high - 2, down);
+    return down ? p[j * wide + i].y : p[j * wide + i].x;
+}
+
+void WaterFall::DrawFine() {
+    s32 n = -1, u, v;
+    for (s32 i = 0; i < NETS; i++) if (nets[i].of == this) n = i;
+    for (s32 i = 0; i < NETS && n < 0; i++) if (!nets[i].of || g_pGameState->frame - nets[i].used > 2) n = i;
+    if (n < 0 || !ownsVram || !visible || !width || !height || cols > 9 || rows > 9) {
+        WarpedGrid::Draw();
+        return;
+    }
+    nets[n].of = this;
+    nets[n].used = g_pGameState->frame;
+    u8 buffer = SCREEN->buffer;
+    MeshPoint *to = nets[n].points[buffer];
+    s32 across = cols * FINE + 1, down = rows * FINE + 1, cellW = (width - 1) / cols, cellH = (height - 1) / rows;
+    for (v = 0; v < down; v++) for (u = 0; u < across; u++, to++) {
+        s32 i = u / FINE, j = v / FINE;
+        float a = (u - i * FINE) / (float)FINE, d = (v - j * FINE) / (float)FINE, at[2];
+        for (s32 way = 0; way < 2; way++) {
+            float row[4];
+            for (s32 k = 0; k < 4; k++) {
+                row[k] = Curve(At(corners + 2, cols + 1, rows + 1, i - 1, j + k - 1, way), At(corners + 2, cols + 1, rows + 1, i, j + k - 1, way),
+                               At(corners + 2, cols + 1, rows + 1, i + 1, j + k - 1, way), At(corners + 2, cols + 1, rows + 1, i + 2, j + k - 1, way), a);
+            }
+            at[way] = Curve(row[0], row[1], row[2], row[3], d);
+        }
+        to->x = drawX + at[0];
+        to->y = drawY + at[1];
+        to->u = texU + cellW * (u / (float)FINE);
+        to->v = texV + cellH * (v / (float)FINE);
+    }
+    MeshPacket *p = &nets[n].packets[buffer];
+    SetMesh(p, !shaded, seeThrough || ghost);
+    p->r = r;
+    p->g = g;
+    p->b = b;
+    p->tpage = tpage;
+    p->cols = across;
+    p->rows = down;
+    p->points = nets[n].points[buffer];
+    ADD(p);
+    /* Now the copy, which comes before it, without the flat pieces. */
+    u8 pieces = count;
+    count = 0;
     WarpedGrid::Draw();
+    count = pieces;
+}
+void WaterFall::Draw() {
+    if (smooth_bends()) DrawFine();
+    else WarpedGrid::Draw();
     if (!water_wanted() || !visible) return;
     GameState *g = g_pGameState;
     Point *end = &corners[2 + (cols + 1) * rows];
