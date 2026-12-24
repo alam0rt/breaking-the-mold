@@ -124,12 +124,15 @@ that was stopped goes on where it was. `hdpack.py settings hdpack.toml` writes a
 the settings, for `--settings`.
 
 - It makes the stills (loading screens, Game Over, the notices and the credits; 49 in the
-  PAL version) and the sprites. Backgrounds are still to come.
+  PAL version), the sprites and the levels' tiles.
 - Sprites keep their size and outline. The pack holds what the palette's 32 shades of each
   colour could not, and the port adds it while drawing, so fades
   and flashes work as before. There are 2755 pictures. If you have trained a model for the
   game's art with `tools/restore.py`, it is used; else the public one, which smooths more
   and needs 15 to 30 minutes on an RTX A1000.
+- The tiles are cleaned as parts of the whole background, in up to four of the places where
+  each is used. Colours that move through a palette stay as they are. This needs the model
+  for the game's art; without it the disc's tiles are shown.
 - `[films] make = "clean"` cleans the films with `tools/restore.py`. Its model is not public,
   so this needs a model of your own in `.cache/hd-films`; the default is `"off"`.
 - The pictures keep their own size, 320x256, in 24-bit colour and without the marks of the

@@ -11,6 +11,9 @@
  * rows and columns around them), where it starts and its size, in the order of
  * the hashes; then the fine colours as QOI pictures, see hd_sprite().
  *
+ * tiles.fine has the level tiles: "SKTILE1\0", their number, the hashes in order
+ * (of the indices and the 256 colours), then the fine colours of 16 x 16 dots each.
+ *
  * films/MVWIN.film is a film: "SKFILM1\0", width, height and number of frames,
  * for each frame where it starts, its size and the hash of the disc's frame,
  * then the frames as JPEG pictures. All numbers have their lowest byte first.
@@ -130,31 +133,30 @@ unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int 
 
 /* ---- sprites -------------------------------------------------------------- */
 
-static U8 *s_fine;                      /* the whole file */
-static size_t s_fine_size;
-static unsigned s_fine_count;
+typedef struct Fine { U8 *data; size_t size; unsigned count; } Fine;   /* a whole file */
+static Fine s_sprites, s_tiles;
 
-static void read_fine(void) {
+static void read_fine(Fine *fine, const char *name, const char *magic, size_t each) {
     long size;
-    FILE *f = open_in_pack("sprites.fine");
+    FILE *f = open_in_pack(name);
     if (!f) return;
     if (fseek(f, 0, SEEK_END) == 0 && (size = ftell(f)) >= 12 && fseek(f, 0, SEEK_SET) == 0
-        && (s_fine = malloc((size_t)size)) && fread(s_fine, 1, (size_t)size, f) == (size_t)size
-        && memcmp(s_fine, "SKFINE1", 8) == 0 && get32(s_fine + 8) <= ((size_t)size - 12) / ENTRY) {
-        s_fine_count = get32(s_fine + 8);
-        s_fine_size = (size_t)size;
-        port_log("hd: sprites.fine, %u pictures", s_fine_count);
+        && (fine->data = malloc((size_t)size)) && fread(fine->data, 1, (size_t)size, f) == (size_t)size
+        && memcmp(fine->data, magic, 8) == 0 && get32(fine->data + 8) <= ((size_t)size - 12) / each) {
+        fine->count = get32(fine->data + 8);
+        fine->size = (size_t)size;
+        port_log("hd: %s, %u pictures", name, fine->count);
     } else {
-        port_log("hd: sprites.fine is damaged; showing the disc's own sprites");
+        port_log("hd: %s is damaged; showing the disc's own", name);
     }
     fclose(f);
 }
 
-static const U8 *find_fine(unsigned long long hash) {
-    unsigned low = 0, high = s_fine_count;
+static const U8 *find_fine(const Fine *fine, unsigned long long hash, size_t step) {
+    unsigned low = 0, high = fine->count;
     while (low < high) {
         unsigned mid = (low + high) / 2;
-        const U8 *entry = s_fine + 12 + (size_t)mid * ENTRY;
+        const U8 *entry = fine->data + 12 + (size_t)mid * step;
         unsigned long long here = get32(entry) | (unsigned long long)get32(entry + 4) << 32;
         if (here == hash) return entry;
         if (here < hash) low = mid + 1;
@@ -169,9 +171,9 @@ int hd_sprite(const U8 *pixels, int w, int h, U8 *fine, int row) {
     if (!g_host_options.hd) return 0;
     if (!tried) {
         tried = 1;
-        read_fine();
+        read_fine(&s_sprites, "sprites.fine", "SKFINE1", ENTRY);
     }
-    if (!s_fine_count) return 0;
+    if (!s_sprites.count) return 0;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (pixels[y * w + x]) {
         if (x < left) left = x;
         if (x >= right) right = x + 1;
@@ -193,10 +195,10 @@ int hd_sprite(const U8 *pixels, int w, int h, U8 *fine, int row) {
 #define HERE(x, y) ((turn & 2 ? h - 1 - (y) : (y)) * (long)(row / 4) + (turn & 1 ? w - 1 - (x) : (x)))
         MIX(w); MIX(w >> 8); MIX(h); MIX(h >> 8);
         for (y = 0; y < h; y++) for (x = 0; x < w; x++) MIX(pixels[HERE(x, y)]);
-        if (!(entry = find_fine(hash))) continue;
+        if (!(entry = find_fine(&s_sprites, hash, ENTRY))) continue;
         at = get32(entry + 8);
         size = get32(entry + 12);
-        if (at > s_fine_size || size > s_fine_size - at || !(rgba = qoi_read(s_fine + at, size, &wide, &high))) return 0;
+        if (at > s_sprites.size || size > s_sprites.size - at || !(rgba = qoi_read(s_sprites.data + at, size, &wide, &high))) return 0;
         if (wide == w && high == h) {
             for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
                 long to = HERE(x, y);
@@ -209,6 +211,24 @@ int hd_sprite(const U8 *pixels, int w, int h, U8 *fine, int row) {
 #undef HERE
     }
     return 0;
+}
+
+const U8 *hd_tile(const U8 *pixels, int bytes, const unsigned short *palette) {
+    enum { DOTS = 16 * 16 * 3 };
+    static int tried;
+    unsigned long long hash = 0xcbf29ce484222325ull;
+    const U8 *entry;
+    int i;
+    if (!g_host_options.hd) return NULL;
+    if (!tried) {
+        tried = 1;
+        read_fine(&s_tiles, "tiles.fine", "SKTILE1", 8 + DOTS);
+    }
+    if (!s_tiles.count) return NULL;
+    for (i = 0; i < bytes; i++) hash = (hash ^ pixels[i]) * 0x100000001b3ull;
+    for (i = 0; i < 512; i++) hash = (hash ^ (U8)(palette[i / 2] >> (i & 1) * 8)) * 0x100000001b3ull;
+    if (!(entry = find_fine(&s_tiles, hash, 8))) return NULL;
+    return s_tiles.data + 12 + (size_t)s_tiles.count * 8 + (size_t)((entry - s_tiles.data - 12) / 8) * DOTS;
 }
 
 /* ---- films ---------------------------------------------------------------- */

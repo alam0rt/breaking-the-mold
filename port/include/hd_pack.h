@@ -12,6 +12,11 @@ unsigned char *hd_picture(const unsigned char *data, unsigned size, int *w, int 
  * plus 128, and 255; dots it leaves alone keep what is there. 0 = not known. */
 int hd_sprite(const unsigned char *pixels, int w, int h, unsigned char *fine, int row);
 
+/* The same for a tile of a level: its indices as on the disc (256 bytes, or 128
+ * with 16 colours) and its 256 colours. Gives red, green and blue of 16 x 16
+ * dots, plus 128, or NULL. */
+const unsigned char *hd_tile(const unsigned char *pixels, int bytes, const unsigned short *palette);
+
 /* A film of the pack: "MVWIN.STR". 0 = there is none. One is open at a time. */
 int  hd_film_open(const char *name);
 void hd_film_close(void);

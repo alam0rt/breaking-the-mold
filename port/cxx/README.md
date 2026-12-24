@@ -48,4 +48,4 @@ vtable written out, and an `@symbol` line in a comment for each compiler name.
 | `WarpedGrid_Draw` | Framebuffer offset differs |
 | `tilemap_scroll`, `SmallGrid_Draw`, `MidGrid_Draw` | Output differed; probably the 24-bit ordering table links, not studied one by one |
 | `tilemap_prims` | The `MidGrid` constructor relies on two stack arrays being adjacent |
-| `tile_vram`, `layer_render_ctx` | A few bytes the C leaves alone are zeroed; not explained yet |
+| `layer_render_ctx` | A few bytes the C leaves alone are zeroed; not explained yet |

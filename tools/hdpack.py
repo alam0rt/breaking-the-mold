@@ -49,6 +49,9 @@ keep_colours = true     # light and colour exactly as on the disc; only finer de
 [sprites]               # characters, enemies, pickups and everything else that moves
 make = "clean"          # "clean" = their own size, in 24-bit colour; "off"
 
+[backgrounds]           # the levels' tiles
+make = "clean"          # "clean" (needs a model of your own, see tools/restore.py) or "off"
+
 [films]                 # needs an image of the disc
 make = "off"            # "clean" = 320x240 in 24-bit colour, without the compression; "off"
 
@@ -56,7 +59,7 @@ make = "off"            # "clean" = 320x240 in 24-bit colour, without the compre
 use = "auto"            # "auto", "cuda" or "cpu" (slow: minutes for each picture)
 '''
 CHOICES = {('pictures', 'make'): ('clean', 'hd', 'off'), ('pictures', 'keep_colours'): (True, False),
-           ('sprites', 'make'): ('clean', 'off'), ('films', 'make'): ('clean', 'off'),
+           ('sprites', 'make'): ('clean', 'off'), ('backgrounds', 'make'): ('clean', 'off'), ('films', 'make'): ('clean', 'off'),
            ('device', 'use'): ('auto', 'cuda', 'cpu')}
 RECIPE = 1              # change this when a change to the code changes the pictures
 W, H, SCALE = 320, 256, 4
@@ -442,6 +445,119 @@ def clean_sprites(args, settings, listing, pack, blb, restorer):
     return restorer
 
 
+LOOKS = 4               # a tile is cleaned in up to this many of the places where it is used
+CELLS = 24              # at a time, both ways, and one more on each side to see what is next to them
+
+
+def tile_hashes(rows):
+    """key() of every row at once."""
+    import numpy as np
+    h = np.full(len(rows), 0xcbf29ce484222325, np.uint64)
+    for column in rows.T:
+        h = (h ^ column) * np.uint64(0x100000001b3)
+    return h
+
+
+def clean_stage(model, stage):
+    """The hashes of a stage's tiles, and what to add to their colours, plus 128."""
+    import numpy as np
+    from stage import ATLAS_COLS, parse_palettes
+    big, small = stage.header['tiles_8bpp'], stage.header['tiles_4bpp']
+    count = big + small
+    pixels, which = stage.tile_seg.get(300), np.frombuffer(stage.tile_seg.get(301), np.uint8)[:count]
+    palettes = np.zeros((256, 256), np.uint16)
+    for i, p in enumerate(parse_palettes(stage.tile_seg.get(400))):
+        palettes[i, :len(p)] = p
+    colours = palettes.astype('<u2').view(np.uint8).reshape(256, 512)
+    eight = np.frombuffer(pixels, np.uint8, big * 256).reshape(big, 256)
+    four = np.frombuffer(pixels, np.uint8, small * 128, big * 256).reshape(small, 128)
+    hashes = np.concatenate([tile_hashes(np.hstack([eight, colours[which[:big]]])),
+                             tile_hashes(np.hstack([four, colours[which[big:]]]))])
+    indices = np.concatenate([eight, np.stack([four & 15, four >> 4], 2).reshape(small, 256)])
+    # Colours that move through the palette have to stay as they are.
+    moving = np.zeros((256, 256), bool)
+    for motion in stage.tile_seg.get(401) or b'', stage.map_seg.get(401) or b'':
+        for i in range(len(motion) // 4):
+            flags, first, last, _ = motion[i * 4:i * 4 + 4]
+            if flags & 1:
+                moving[i, min(first, last):max(first, last) + 1] = True
+    value = palettes[which[:, None], indices]
+    disc = np.stack([(value >> s & 31) * (255 / 31) for s in (0, 5, 10)], 2).astype(np.float32)
+    keep = ((value == 0) | moving[which[:, None], indices])[:, :, None]
+
+    w, h, sheet = stage.atlas()
+    sheet = np.frombuffer(sheet, np.uint8).reshape(h // 16, 16, ATLAS_COLS, 16, 4).swapaxes(1, 2).reshape(-1, 16, 16, 4)
+    total, seen = np.zeros((count, 256, 3), np.float32), np.zeros(count, int)
+    for layer in stage.layers:
+        if layer['skip']:
+            continue
+        cells = np.frombuffer(layer['tiles'], '<u2').reshape(layer['h'], layer['w']) & 0xFFF
+        # Only a layer that fills its span meets itself at its own edge.
+        around = np.pad(cells, ((1, 1), (0, 0)), 'wrap' if layer['wrap_y'] and layer['span_h'] == layer['h'] else 'constant')
+        around = np.pad(around, ((0, 0), (1, 1)), 'wrap' if layer['wrap_x'] and layer['span_w'] == layer['w'] else 'constant')
+        for y in range(0, layer['h'], CELLS):
+            for x in range(0, layer['w'], CELLS):
+                here = cells[y:y + CELLS, x:x + CELLS]
+                rows, columns = np.nonzero((here > 0) & (here <= count))
+                numbers = here[rows, columns].astype(int) - 1
+                if not (seen[numbers] < LOOKS).any():
+                    continue
+                part = around[y:y + CELLS + 2, x:x + CELLS + 2]
+                art = sheet[part].swapaxes(1, 2).reshape(part.shape[0] * 16, part.shape[1] * 16, 4).copy()
+                art[art[:, :, 3] == 254, 3] = 255       # it marks the dots that blend
+                art = model.restore.restore_art(art, model.device)[16:-16, 16:-16, :3]
+                art = art.reshape(here.shape[0], 16, here.shape[1], 16, 3).swapaxes(1, 2)[rows, columns]
+                np.add.at(total, numbers, art.reshape(-1, 256, 3))
+                np.add.at(seen, numbers, 1)
+    used = seen > 0
+    change = total[used] / seen[used, None, None] - disc[used]
+    change = np.where(keep[used], 0, change.clip(-LIMIT, LIMIT))
+    return hashes[used], np.rint(change + 128).astype(np.uint8)
+
+
+def clean_tiles(args, settings, listing, pack, blb):
+    import numpy as np
+    path, recipe = args.out / 'tiles.fine', ArtRestorer.recipe()
+    if settings['backgrounds']['make'] == 'off':
+        if pack.pop('tiles', None):
+            path.unlink(missing_ok=True)
+        return
+    if not recipe:
+        print('Backgrounds need a model of your own, see tools/restore.py: left as they are on the disc.')
+        return
+    recipe += [LOOKS]
+    if path.exists() and pack.get('tiles', {}).get('recipe') == recipe:
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'level_editor'))
+    from blb import Blb
+    from stage import Stage, StageError
+    disc, begun, model, parts = Blb(blb), time.time(), None, []
+    kept = args.cache / 'hdpack' / ('tiles-' + hashlib.sha256(blb).hexdigest()[:16] + '-' + '-'.join(map(str, recipe)))
+    kept.mkdir(parents=True, exist_ok=True)
+    stages = [(level, i) for level in disc.levels for i in range(level.stage_count)]
+    for n, (level, i) in enumerate(stages, 1):
+        file = kept / f'{level.index}-{i}.npz'
+        if not file.exists():
+            model = model or ArtRestorer(settings['device']['use'])
+            try:
+                hashes, change = clean_stage(model, Stage(disc, level, i))
+            except StageError as error:
+                print(f'{level.id} stage {i + 1}: {error}; left out')
+                continue
+            made = io.BytesIO()
+            np.savez_compressed(made, hashes=hashes, change=change)
+            save(file, made.getvalue())
+            print(f'backgrounds: {n}/{len(stages)} {level.id} stage {i + 1}, {len(hashes)} tiles, {time.time() - begun:.0f} s', flush=True)
+        with np.load(file) as f:
+            parts.append((f['hashes'], f['change']))
+    hashes, first = np.unique(np.concatenate([p[0] for p in parts]), return_index=True)
+    change = np.concatenate([p[1] for p in parts])[first]
+    save(path, b'SKTILE1\0' + struct.pack('<I', len(hashes)) + hashes.astype('<u8').tobytes() + change.tobytes())
+    pack['tiles'] = dict(pictures=len(hashes), recipe=recipe)
+    save(listing, (json.dumps(pack, indent=1) + '\n').encode())
+    print(f'{len(hashes)} level tiles in {time.time() - begun:.0f} s', flush=True)
+
+
 def clean_films(args, settings, listing, pack):
     out = args.out / 'films'
     old = {k: v for k, v in pack.get('films', {}).items() if (out / f'{k}.film').exists()}
@@ -531,6 +647,7 @@ def build(args):
         print(f'{n}/{len(left)} {name}  {(time.time() - begun) / n:.0f} s each', flush=True)
     write()
     clean_sprites(args, settings, listing, pack, blb, restorer)
+    clean_tiles(args, settings, listing, pack, blb)
     clean_films(args, settings, listing, pack)
     write()
     print(f'{len(done)} pictures and {len(pack["films"])} films in {out}')

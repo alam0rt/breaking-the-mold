@@ -232,8 +232,10 @@ static int s_dirty_x0, s_dirty_y0, s_dirty_x1, s_dirty_y1;
 static void cap_invalidate(int x0, int y0, int x1, int y1);
 
 /* The fine colour that a palette of 32 shades cannot hold: for every dot of a
- * 256-colour picture in s_vram, what to add to its colour (see hd_sprite). */
-static unsigned char s_fine[VRAM_H][VRAM_W * 2][4];
+ * picture in s_vram, what to add to its colour (see hd_sprite). A word of s_vram
+ * has four places, of which a 256-colour picture uses the first two. */
+enum { FINE = 4 };
+static unsigned char s_fine[VRAM_H][VRAM_W * FINE][4];
 static GLuint s_fine_tex;
 static int s_fine_used;
 
@@ -246,7 +248,7 @@ static void vram_mark_dirty(int x0, int y0, int x1, int y1) {
     if (x0 >= x1 || y0 >= y1) return;
     if (s_fine_used) {
         int y;
-        for (y = y0; y < y1; y++) memset(s_fine[y][x0 * 2], 0, (size_t)(x1 - x0) * 8);
+        for (y = y0; y < y1; y++) memset(s_fine[y][x0 * FINE], 0, (size_t)(x1 - x0) * FINE * 4);
     }
     if (!s_vram_dirty) {
         s_dirty_x0 = x0; s_dirty_y0 = y0; s_dirty_x1 = x1; s_dirty_y1 = y1;
@@ -280,12 +282,12 @@ static void vram_upload(void) {
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
             glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, VRAM_W * 2, VRAM_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, s_fine);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, VRAM_W * FINE, VRAM_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, s_fine);
         } else {
             glBindTexture(GL_TEXTURE_2D, s_fine_tex);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, VRAM_W * 2);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, s_dirty_x0 * 2, s_dirty_y0, (s_dirty_x1 - s_dirty_x0) * 2, s_dirty_y1 - s_dirty_y0,
-                            GL_RGBA, GL_UNSIGNED_BYTE, s_fine[s_dirty_y0][s_dirty_x0 * 2]);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, VRAM_W * FINE);
+            glTexSubImage2D(GL_TEXTURE_2D, 0, s_dirty_x0 * FINE, s_dirty_y0, (s_dirty_x1 - s_dirty_x0) * FINE, s_dirty_y1 - s_dirty_y0,
+                            GL_RGBA, GL_UNSIGNED_BYTE, s_fine[s_dirty_y0][s_dirty_x0 * FINE]);
         }
     }
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
@@ -294,12 +296,13 @@ static void vram_upload(void) {
 
 static void load_fine(const RECT *r, const unsigned char *pixels) {
     static unsigned char fine[VRAM_H * 512 * 4];
-    int w = r->w * 2, y;
+    int w = r->w * 2, x, y;
     if (r->h < 2 || r->h > VRAM_H || w > 512 || r->x < 0 || r->y < 0 || r->x + r->w > VRAM_W || r->y + r->h > VRAM_H) return;
     memset(fine, 0, (size_t)w * r->h * 4);
     if (!hd_sprite(pixels, w, r->h, fine, w * 4)) return;
     s_fine_used = 1;
-    for (y = 0; y < r->h; y++) memcpy(s_fine[r->y + y][r->x * 2], fine + y * w * 4, (size_t)w * 4);
+    for (y = 0; y < r->h; y++) for (x = 0; x < w; x++)
+        memcpy(s_fine[r->y + y][(r->x + x / 2) * FINE + x % 2], fine + (y * w + x) * 4, 4);
 }
 #endif
 
@@ -380,6 +383,23 @@ int MoveImage(RECT *rect, int x, int y) {
 int LoadTPage(RECT *rect, int tp, int abr, int x, int y, int w, int h) {
     (void)rect; (void)w; (void)h;
     return (int)(GetTPage(tp, abr, x, y) & 0xFFFF);
+}
+
+/* A tile of the level has just gone to x, y: from LoadTiles, see port/cxx/patches.py. */
+void port_tile_loaded(int x, int y, int deep, const void *pixels, const void *palette) {
+#if GPU_USE_GL
+    int words = deep ? 8 : 4, dot, row;
+    const unsigned char *fine;
+    if (!s_have_shader || !pglActiveTexture) return;
+    if (x < 0 || y < 0 || x + words > VRAM_W || y + 16 > VRAM_H) return;
+    if (!(fine = hd_tile(pixels, words * 32, palette))) return;
+    s_fine_used = 1;
+    for (row = 0; row < 16; row++) for (dot = 0; dot < 16; dot++, fine += 3) {
+        unsigned char *to = s_fine[y + row][deep ? (x + dot / 2) * FINE + dot % 2 : x * FINE + dot];
+        memcpy(to, fine, 3);
+        to[3] = 255;
+    }
+#endif
 }
 
 int LoadClut(u_int *clut, int x, int y) {
@@ -1381,8 +1401,9 @@ static const char *k_fs_src =
     "  float g = float((color >> 5) & 0x1F) / 31.0;\n"
     "  float b = float((color >> 10) & 0x1F) / 31.0;\n"
     "  vec3 c = vec3(r,g,b);\n"
-    "  if (uUseFine != 0 && uBitDepth == 1) {\n"
-    "    vec4 f = texelFetch(uFine, ivec2(uPageBase.x * 2 + u, uPageBase.y + v), 0);\n"
+    "  if (uUseFine != 0 && uBitDepth != 2) {\n"
+    "    int fx = uPageBase.x * 4 + (uBitDepth == 1 ? u / 2 * 4 + u % 2 : u);\n"
+    "    vec4 f = texelFetch(uFine, ivec2(fx, uPageBase.y + v), 0);\n"
     "    if (f.a > 0.5) c = clamp(c + (f.rgb * 255.0 - 128.0) / 255.0, 0.0, 1.0);\n"
     "  }\n"
     "  if (uRecolour.a > 0.5) {\n"      /* the same light and shine, another hue */
