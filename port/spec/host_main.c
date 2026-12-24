@@ -42,7 +42,6 @@
 /* The game boot spine. Weak stub in port_runtime.c (Phase 0); strong override
  * in port_boot.c (Phase 1 HAL bring-up harness) / the converted PSX main
  * (Phase 2). host_main() brings up the window, then hands off here. */
-extern void port_game_main(void);
 
 #if HOST_USE_SDL
 static SDL_Window *g_window;
@@ -120,7 +119,8 @@ static void host_sdl_shutdown(void) {
 #endif /* HOST_USE_SDL */
 
 int main(int argc, char **argv) {
-    (void)argc; (void)argv;
+    int bad;
+    g_portNamedGame = argc > 1 ? argv[1] : NULL;
     port_log("Skullmonkeys PC port starting.");
 
     host_options_load();
@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
 #endif
 
     /* Hand off to the game boot / HAL bring-up loop. */
-    port_game_main();
+    bad = port_game_main();
     host_options_save();
 
 #if HOST_USE_SDL
@@ -143,6 +143,6 @@ int main(int argc, char **argv) {
     /* On the console main never returns, so the destructors of the game's global
      * objects never run. They must not here either: the heap they free into is gone. */
     fflush(NULL);
-    _Exit(0);
+    _Exit(bad);
 }
 

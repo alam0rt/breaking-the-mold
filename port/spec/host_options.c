@@ -156,6 +156,7 @@ static void write_file(void) {
     }
     fprintf(f, "# Settings of the Skullmonkeys PC port. Delete this file to get the defaults back.\n"
                "# The game writes it again when you change a setting while playing.\n\n");
+    fprintf(f, "# Your copy of the game: an image of the disc, or GAME.BLB. Without one the game asks.\ngame = %s\n\n", g_host_options.game);
     for (i = 0; (s = host_setting(i)); i++) fprintf(f, "%s = %d    # %s\n", s->name, *s->value, s->help);
     if (s_others[0]) fprintf(f, "\n# Not in this build.\n%s", s_others);
     fprintf(f, "\n# Buttons of the PlayStation pad. Up to four names each, with commas between.\n"
@@ -176,7 +177,7 @@ static void write_file(void) {
 
 void host_options_load(void) {
     const char *env = getenv("PORT_CONFIG");
-    char line[512];
+    char line[1200];
     FILE *f;
 
     if (env && *env) {
@@ -195,6 +196,11 @@ void host_options_load(void) {
     while (fgets(line, sizeof(line), f)) {
         char *hash = strchr(line, '#');
         char *eq, *name, *value;
+        name = trim(line);
+        if (strncmp(name, "game", 4) == 0 && *(value = name + 4 + strspn(name + 4, " \t")) == '=') {
+            snprintf(g_host_options.game, sizeof(g_host_options.game), "%s", trim(value + 1));   /* with any # */
+            continue;
+        }
         if (hash) *hash = 0;
         name = trim(line);
         if (!*name) continue;

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "game_files.h"
 #include "native_art.h"
 #include "title.h"
 
@@ -210,13 +211,31 @@ const unsigned char *port_art_letter(int c, int *w) {
 }
 
 /* The font that the game's debug menu prints with (FntLoad): 16 letters in a row, 8x8, four
- * bits to a point, after a palette of 512 bytes. It is part of the program itself. */
+ * bits to a point, after a palette of 512 bytes. It is part of the program itself, so with GAME.BLB
+ * alone, or a disc whose program is another one, the port's own letters stand in. */
+static int has_debug_font(const U8 *pixels) {
+    enum { BYTES = 2048 };
+    static int has = -1;
+    if (has < 0) {
+        unsigned sum = 0;
+        int i;
+        for (i = 0; i < BYTES; i++) sum = sum * 31 + pixels[i];
+        has = sum == 0x73FC9674u;
+    }
+    return has;
+}
+
 const unsigned char *port_art_debug_letter(int c) {
     enum { FONT = 0x8009F630, ACROSS = 16 };
     static unsigned char ink[64];
     const U8 *pixels = (const U8 *)(uintptr_t)FONT + 512;
     int x, y;
     if (c <= ' ' || c >= 96) return NULL;
+    if (!has_debug_font(pixels)) {
+        const unsigned char *plain = port_plain_letter(c);
+        for (y = 0; y < 64; y++) ink[y] = plain[y / 8] >> (7 - y % 8) & 1 ? 255 : 0;
+        return ink;
+    }
     c -= ' ';
     for (y = 0; y < 8; y++) {
         const U8 *row = pixels + (c / ACROSS * 8 + y) * ACROSS * 4 + c % ACROSS * 4;

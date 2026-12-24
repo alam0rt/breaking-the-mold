@@ -157,6 +157,7 @@
             p7zip
             clang-tools
             ast-grep
+            beads                 # bd: the tickets in .beads
             jsonnet
             rustc
             cargo
