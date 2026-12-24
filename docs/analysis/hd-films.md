@@ -86,7 +86,11 @@ There is no clean original of the game's own art to measure against. By eye, spe
 gone from the moon (`WEED`), furnace (`EVIL`), sky (`SCIE`) and clay (`BRG1`), and shapes
 are the same. The pink and green round the furnace light stay: they are broad areas, and
 may be in the photograph. In four backgrounds 0.3-2.1% of dots move by more than 12 levels.
-Not checked: whether sprites flicker from one animation frame to the next.
+
+Motion: 16 frames of `MVWIN` (as restored, standing in for clean ones), squeezed to one
+palette of 150 dithered colours, change by 1.98 levels a frame where the scene is still.
+Restored one by one they change by 0.88; before squeezing it was 0.87. So the restorer
+removes the dither's shimmer and adds none. Klaymen's run (`88B9833C`) looks steady too.
 
 ### First look at game art (2026-12-24)
 
