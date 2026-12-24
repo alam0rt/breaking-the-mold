@@ -2,7 +2,7 @@
 
 - **Reflections** (`better_water`): the game's flat upside-down pieces become a surface with
   waves. `include/water.h`, `pc/water_sim.c`, `game/water.cc`.
-- **The canals** (`canal_water`): water where Klaymen swims with Finn; the game draws none there.
+- **The canals** (`canal_water`, off until it is tuned): water where Klaymen swims with Finn; the game draws none there.
   `include/canal.h`, `pc/canal_sim.c`, `game/canal.cc`.
 - **The lava lamp and the slime falls** (`smooth_bends`) bend without kinks.
 

@@ -5,7 +5,7 @@
 #include "water.h"
 #include "canal.h"
 
-static int s_water = 1, s_bends = 1, s_canal = 1, s_push = 1;
+static int s_water = 1, s_bends = 1, s_canal = 0, s_push = 1;
 
 /* PORT_WATER: 0 to 15 for tests, where it is off otherwise. 1 = water, 2 = bends, 4 = canals,
  * 8 = they push Klaymen. */
