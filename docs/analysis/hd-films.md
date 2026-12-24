@@ -1,0 +1,92 @@
+# HD films: results so far
+
+Status on 2026-12-24: work in progress. The aim is the game's films at 1440x1080
+(4:3), from the 320x240, 15 fps files on the disc. The measurements below are of
+`MVWIN`, and mostly of its frames 60-136.
+
+**Best so far:** the baseline model below, shrunk to 640x480, then SeedVR2 on one frame
+at a time. The whole of `MVWIN` is being rendered that way. The step that smooths the
+flicker, and the finished film, are not checked yet.
+
+## Source material
+
+- `promo_cd/MovieStills`: 64 of the 86 stills are exact film frames from before Sony's
+  compression, with no offset. But they are only 640x480 and soft. A model trained on
+  them comes closer to the originals; it cannot look like real 1080p.
+- The large promo photographs of the puppets have real detail, but match no film frame.
+- The sound needs a raw disc image (2352 bytes a sector).
+
+## Baseline model (`tools/film_hd.py`)
+
+A small Real-ESRGAN video model that sees 5 frames, trained on the stills through a
+simulation of the disc's compression (40.6-44.6 dB against real frames).
+Seven stills from two films, `MVWIN` and `MVYNT`, were kept out of training:
+
+| Method | Mean PSNR |
+|---|---|
+| Plain enlargement (bicubic) | 34.70 dB |
+| Same model, untrained on the stills | 33.49 dB |
+| **Trained on the stills** | **36.59 dB** |
+| Also trained on the photographs, with a critic | 36.34 dB |
+
+Faithful, but it still looks like SD. The photographs made almost no visible difference.
+
+## Comparison on MVWIN
+
+Sharpness: mean difference between neighbouring pixels, film frame 77, at 1440x1080.
+Flicker: mean change between frames in still, lit areas, at 960x720. PSNR: film frame
+77 against the still `secret09`.
+
+| Method | Sharpness | Flicker | PSNR |
+|---|---|---|---|
+| Plain enlargement | 1.41 | 1.08 | 33.7 dB |
+| Baseline | 1.85 | 1.11 | 35.2 dB |
+| Texture model, stage 1 | 2.41 | 1.69 | 33.4 dB |
+| SeedVR2 3B, whole clip | 1.87 | 0.60 | 30.8 dB |
+
+**Low flicker can be smearing.** SeedVR2 on the whole clip has the best flicker figure
+and visible ghosting. So measure ghosting too: the share of a neighbouring frame that is
+present in small moving blocks (24x32 at 320x240).
+
+| Method | Ghosted blocks, whole clip | Clip frames 49-61 |
+|---|---|---|
+| Baseline | 0 of 3631 | 0 of 896 |
+| SeedVR2, whole clip | 29 of 3631 | 3 of 896 |
+| SeedVR2, one frame at a time | not measured | **0 of 896** |
+
+The check finds only strong cases; the eye finds more.
+
+## SeedVR2, one frame at a time
+
+- No ghosting or colour fringes, and in the five frames compared by eye the skull keeps
+  its shape. On the whole clip, eye sockets changed and cracks appeared.
+- A probable cause of the ghosting: the model packs four frames together, and stop
+  motion jumps between frames. Not proved.
+- Flicker rises from 1.39 to 2.14. Averaging neighbours only where the disc's picture
+  stands still gives 0.83, with sharpness 2.44 against 2.14. These figures come from the
+  session that made it, on its own scale: do not compare them with the table above.
+- Some fine detail, such as small creases in the curtain, is invented.
+- About 5 seconds a frame on an 8 GB RTX A1000, so about 70 minutes for `MVWIN`.
+
+Settings (ComfyUI nodes): `seedvr2_3b_int8_convrot`, VAE `seedvr2_ema_vae_fp16`; input
+640x480 enlarged to 1440x1080 with lanczos; tiled VAE 512, overlap 128; 1 step, cfg 1,
+euler, simple, denoise 1, seed 1; `lab` colour correction.
+
+## Tried and dropped
+
+- **HAT and similar upscalers on the stills, as training targets.** HAT was the best of
+  them. It cleans edges but adds little real detail. Never used for training.
+- **Stable Diffusion 1.5 with a tile ControlNet.** Changed the puppets (nostril, teeth,
+  brow) and was softer on 2 of 3 pictures.
+- **SeedVR2 on whole clips.** Ghosting, as above.
+
+GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card.
+
+## Next
+
+1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
+   shimmer (creases on the skull).
+2. If it holds up in motion, do the other 12 films the same way.
+3. Bring the single-frame and smoothing scripts into `tools/`; they are not in this
+   branch yet.
+4. Not tested: RelayVSR, SeedVR2 7B.
