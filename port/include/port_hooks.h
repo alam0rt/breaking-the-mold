@@ -29,6 +29,8 @@ typedef struct PortHooks {
     void (*draw_over)(void);            /* over the finished picture                */
     void (*quit)(void);
     int  (*song)(int level, int stage); /* 1 = music for the first level is started */
+    /* A game was saved (1), or goes on from there or begins (0). slot: port_saves.h; -1 = a new game. */
+    void (*game)(int saved, int slot);
     /* The renderer: a packet was queued, the list is complete, and where a packet
      * goes when `back` (1 to 0) of the last step is still to come (0 = with its layer). */
     void (*packet)(void *packet);

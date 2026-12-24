@@ -27,7 +27,11 @@ typedef enum EvilWhat {
     EVIL_DIED,          /* lives left               -                              */
     EVIL_SECRET,        /* which                    -                              */
     EVIL_ENEMY_BEATEN,  /* SpawnDef::type, or -1    -                              */
-    EVIL_CODE           /* which cheat code         -                              */
+    EVIL_CODE,          /* which cheat code; -1 = the level editor went there      */
+    EVIL_GAME_NEW,      /* -                        -                              */
+    EVIL_GAME_LOADED,   /* the slot                 SavedGame::order               */
+    EVIL_GAME_SAVED,    /* the slot                 the order that it has now      */
+    EVIL_GAME_FINISHED  /* the score                -                              */
 } EvilWhat;
 
 enum {                  /* what he picks up, and uses */
@@ -47,6 +51,8 @@ const char *evil_event_name(EvilWhat what);
 /* ---- for the calls that ../patches.py puts into the game ------------------ */
 void evil_happened(int what, int kind, int count);
 void evil_stage(int left);
+void evil_game(int what, int kind, int count);
+void evil_only_shown(void);     /* this stage is only scenery, until the next one */
 void evil_gave_up(void);        /* what starts now is not what comes after this stage */
 int  evil_holds(void);          /* 1 = the next stage has to wait */
 int  evil_hold(unsigned pressed);           /* pc/evil_pc.c */

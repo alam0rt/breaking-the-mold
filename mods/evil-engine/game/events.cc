@@ -8,7 +8,8 @@ static struct { Enemy *who; s16 type; } s_enemies[ENEMIES];
 static s32 s_enemyCount, s_steps;
 static u8 s_playing;                    /* a stage has begun, and not ended */
 static u8 s_died;                       /* ... and it begins again */
-static u8 s_gaveUp;
+static u8 s_gaveUp, s_scenery;
+static u8 s_ending;                     /* the results after the last level */
 static s16 s_level, s_stage;            /* when it is left, the game has the next one already */
 static Point s_at;                      /* where Klaymen last was in the level */
 
@@ -42,12 +43,20 @@ extern "C" void evil_happened(int what, int kind, int count) {
     Tell((EvilWhat)what, kind, count, 0, s_at, g_pGameState->player);
 }
 
+extern "C" void evil_game(int what, int kind, int count) {
+    if (what == EVIL_GAME_FINISHED) {
+        if (Quiet()) return;
+        s_ending = 1;
+    }
+    Tell((EvilWhat)what, kind, count, 0, s_at, 0);
+}
+extern "C" void evil_only_shown() { s_scenery = 1; }
 extern "C" void evil_gave_up() { s_gaveUp = 1; }
 static u8 Finished(GameState *g) { return g->nextLevel && !g->quit && !s_gaveUp; }
 
 extern "C" int evil_holds() {
     GameState *g = g_pGameState;
-    if (!s_playing || Quiet() || g->paused || g->levelOver || !Finished(g)) return 0;
+    if ((!s_playing && !s_ending) || Quiet() || g->paused || g->levelOver || !Finished(g)) return 0;
     return evil_hold(g->pad->pressed);
 }
 
@@ -55,11 +64,11 @@ extern "C" void evil_stage(int left) {
     GameState *g = g_pGameState;
     if (left) {
         if (s_playing && !Quiet()) Tell(EVIL_STAGE_LEFT, s_level, s_stage, !Finished(g), s_at, g->player);
-        s_playing = s_died = s_gaveUp = 0;
+        s_playing = s_died = s_gaveUp = s_ending = s_scenery = 0;
         s_enemyCount = 0;
         return;
     }
-    if (g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS)) return;
+    if (s_scenery || g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS)) return;
     u8 again = s_died;
     s_playing = 1;
     s_level = g->level.Level();

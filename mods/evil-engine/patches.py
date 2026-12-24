@@ -10,6 +10,8 @@ PATCHES = [
      '    evil_stage(1);\n    if (stage == 98) {\n', 1),
     ('gamestate.cc', '    if (!frozen) TickAll();\n',
      '    if (!frozen) TickAll();\n    if (!frozen && !paused) evil_happened(EVIL_STEP, 0, 0);\n', 1),
+    ('menu.cc', '    if (!ending) g_pPlayerState->total = newTotal;\n',
+     '    if (!ending) g_pPlayerState->total = newTotal;\n    else evil_game(EVIL_GAME_FINISHED, newTotal, 0);\n', 1),
     ('gamestate.cc', 'void GameState::Tick() {\n', 'void GameState::Tick() {\n    if (evil_holds()) return;\n', 1),
     ('gamestate.cc', '        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);\n        switch (code) {\n',
      '        PlaySoundEffect(FX_MENU_SELECT, 0xA0, 1);\n        evil_happened(EVIL_CODE, code, 0);\n        switch (code) {\n', 1),
