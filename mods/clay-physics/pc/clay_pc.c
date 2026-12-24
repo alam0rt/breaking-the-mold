@@ -6,6 +6,7 @@
 #include "clay.h"
 #include "evil.h"
 #include "port_runtime.h"
+#include "view.h"
 
 static int s_clay, s_colours = 1;
 
@@ -22,6 +23,8 @@ int clay_wanted(void) { return forced() || s_clay; }
 int clay_start(void) { return forced() > 1 ? forced() : 0; }
 
 int clay_colours(void) { return s_colours; }
+int clay_margin_x(void) { return g_viewMargin; }
+int clay_margin_y(void) { return g_viewMarginY; }
 
 static int key(int sym) {
     if (sym != SDLK_F4) return 0;

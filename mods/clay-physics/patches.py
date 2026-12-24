@@ -11,6 +11,7 @@ PATCHES = [
      '            Entity *e = (Entity *)clay_make(d, 1);\n            if (!e) e = new ClayPickup(d);\n', 1),
     ('sprite_ref.cc', '    u8 *file = (u8 *)LookupSpriteById(id);\n', '    u8 *file = (u8 *)clay_sprite(id, LookupSpriteById(id));\n', 1),
     ('world.cc', '            n->item->flags = 0;\n', '            n->item->flags = 0;\n            clay_forget(n->item);\n', 1),
+    ('world.cc', 'void World::PlaceEntities() {\n', 'void World::PlaceEntities() {\n    clay_place();\n', 1),
     ('drawable.cc', 'void SpriteContext::Draw() {\n', 'void SpriteContext::Draw() {\n    if (clay_draw(this)) return;\n', 1),
     # Throwing them.
     ('player.cc', 'g_pPlayerState->bullets && (pInput->pressed & shootButton)',

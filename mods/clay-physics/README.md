@@ -5,29 +5,25 @@ instead of points that hang in the air. It is for the levels on foot; in the oth
 demos, they are as before. Balls that are already there when it is switched on change when they
 are next made.
 
-- They fall, roll down slopes, bounce off walls and floors, push each other and pile up. One
-  that hangs over a bottomless hole stays there until something touches it.
-- Touch one to collect it. The counter is what you have, and goes on past 100 (up to 999). Each
-  new hundred is still an extra life, but not again for balls that were thrown and collected.
-- Shoot throws one, as long as there are no green bullets, which go first. Hold it to go on
-  throwing. Up throws high, ducking rolls it, and his own speed is added.
-- A ball that hits an enemy hard bursts, and throws the enemy back before it goes down. A slow
-  one only gives it a shove. Bosses are hurt but stay where they are. A throw on the run, or one
-  that comes down from high up, also bursts on walls and floors.
-- No clay is made or lost: a ball is four bits, which fly about, bounce, and after a second roll
-  to other bits near them and join them, with their colours mixed. Four are a ball again, and
-  nothing gets bigger than that. A burst throws clay near it about.
-- Collecting counts the bits: four are one on the counter, and the rest is kept for the next.
-- Balls grip each other, so they lie in heaps, which slump, and collapse when one is taken out
-  from below. They roll over edges, down slopes and spin. An enemy that a ball blows up throws the
-  clay around it about.
-- Platforms carry clay, up, down and sideways, and one that stops short throws it up. A ball over
-  a hole waits for a platform to pass under it.
-- Clay stays where it comes to rest, also when he dies; what fell out of the level is gone.
+- Clay is a material, not balls: thousands of particles on a grid (MLS-MPM, `pc/clay_sim.c`). It
+  gives a little, and beyond that keeps the shape it was pressed into. So it is squashed, smeared
+  and torn, sticks to walls and to other clay, and piles up into lumps.
+- The level's own balls hang where they always did, until fast clay or a blast knocks them loose.
+- Touch clay to collect it, also a part of a lump. The counter is what you have, and goes on past
+  100 (up to 999); what is less than a ball is kept for the next. Each new hundred is still an
+  extra life, but not again for clay that was thrown and collected.
+- Shoot throws a ball, as long as there are no green bullets, which go first. Hold it to go on
+  throwing. Up throws high, down throws low.
+- Enough fast clay against an enemy throws it back and then it goes down, and the blast throws the
+  clay around it about. Bosses are hurt but stay where they are.
+- Platforms carry clay, up, down and sideways.
+- No clay is made or lost. It stays where it comes to rest, also when he dies; only what falls out
+  of the level is gone.
+- Clay at rest sleeps and costs next to nothing.
 - They have all colours (`clay_colours = 0`: the original's).
 
-A saved game keeps no more than 255 of them. The numbers are at the top of `game/clay.cc`.
-For tests, `PORT_CLAY=1` turns it on and `PORT_CLAY=150` starts with 150 balls.
+A saved game keeps no more than 255 of them. The numbers are at the top of
+`game/clay.cc` and `pc/clay_sim.c`.
 
 For tests: `PORT_CLAY=n` starts with n balls, `PORT_CLAY_RAIN=n` lets n fall next to him, and
-`PORT_TRACE_PLAYER=1` logs how the heap lies and any change in how much clay there is in all.
+`PORT_TRACE_PLAYER=1` logs how much of the clay is awake and any change in how much clay there is in all.

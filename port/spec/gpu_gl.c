@@ -37,6 +37,7 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "view.h"
+#include "picture.h"
 #include "port_hooks.h"
 #include <time.h>
 #include <math.h>
@@ -65,7 +66,8 @@ enum {
     GP_TILE = 0x60, GP_SPRT = 0x64, GP_TILE_1 = 0x68, GP_TILE_8 = 0x70,
     GP_SPRT_8 = 0x74, GP_TILE_16 = 0x78, GP_SPRT_16 = 0x7C,
     GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5,
-    GP_REPEAT = 0xF1        /* the port's own: SetRepeat in view.h */
+    GP_REPEAT = 0xF1,       /* the port's own: SetRepeat in view.h */
+    GP_PICTURE = 0xF2       /* and SetPicture in picture.h */
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -960,6 +962,39 @@ static int find_source(void *packet, int *x, int *y) {
  * The low two bits of poly/rect code bytes are the TGE (raw-texture) and ABE
  * (semi-transparent) flags -- dispatch on the code with them masked off, so
  * e.g. 0x66 (SPRT|ABE) and 0x7e (SPRT_16|ABE) decode as their base type. */
+/* See picture.h. */
+static void picture_draw(PicturePacket *p) {
+    PortPicture *pic = p->picture;
+    float x = p->x + s_draw_off_x + s_move_x, y = p->y + s_draw_off_y + s_move_y;
+    GLuint texture;
+    if (!pic || !pic->rgba) return;
+    texture = pic->texture;
+    if (!texture) {
+        glGenTextures(1, &texture);
+        pic->texture = texture;
+        glBindTexture(GL_TEXTURE_2D, texture);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, pic->w, pic->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pic->rgba);
+        pic->changed = 0;
+    }
+    glBindTexture(GL_TEXTURE_2D, texture);
+    if (pic->changed) {
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pic->w, pic->h, GL_RGBA, GL_UNSIGNED_BYTE, pic->rgba);
+        pic->changed = 0;
+    }
+    glEnable(GL_TEXTURE_2D);
+    glColor4f(p->r / 128.0f, p->g / 128.0f, p->b / 128.0f, 1);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBegin(GL_TRIANGLE_STRIP);
+    glTexCoord2f(0, 0); glVertex2f(x, y);
+    glTexCoord2f(1, 0); glVertex2f(x + pic->w, y);
+    glTexCoord2f(0, 1); glVertex2f(x, y + pic->h);
+    glTexCoord2f(1, 1); glVertex2f(x + pic->w, y + pic->h);
+    glEnd();
+    glBindTexture(GL_TEXTURE_2D, s_vram_tex);
+}
+
 static u_int render_prim(u_char *p) {
     u_int next = *(u_int *)p;
     u_char rawcode = p[7];            /* code byte (TAG_FIELDS offset 7) */
@@ -1152,6 +1187,9 @@ static u_int render_prim(u_char *p) {
         if (s_repeat.state == REPEAT_ASKED) repeat_begin(next);
         break;
     }
+    case GP_PICTURE:
+        picture_draw((PicturePacket *)p);
+        break;
     case GP_REPEAT: {
         s_repeat.stepX = ((short *)p)[2];
         s_repeat.stepY = ((short *)p)[4];
@@ -1261,6 +1299,14 @@ DR_TPAGE *SetDrawTPage(DR_TPAGE *p, int dfe, int dtd, int tpage) {
  * translation (ofs[0]=X, ofs[1]=Y as shorts). render_prim applies it to every
  * subsequent primitive until the next DR_OFFSET. Stores the two shorts right
  * after the tag word (offset 4/6) to match the GP_DR_OFFSET decoder. */
+void SetPicture(PicturePacket *p, PortPicture *picture, int x, int y, int r, int g, int b) {
+    set_code(p, GP_PICTURE);
+    p->picture = picture;
+    p->x = (short)x;
+    p->y = (short)y;
+    p->r = (u_char)r; p->g = (u_char)g; p->b = (u_char)b;
+}
+
 void SetRepeat(void *p, int stepX, int stepY, int mirror) {
     set_code(p, GP_REPEAT);
     ((short *)p)[2] = (short)stepX;

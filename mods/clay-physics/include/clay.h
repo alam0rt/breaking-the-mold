@@ -24,12 +24,15 @@ int  clay_add(int n);               /* 1 = done                                 
 int  clay_ready(void);              /* the next shot is a clayball               */
 int  clay_again(void *p);           /* shoot is still held                       */
 void clay_frame(void);              /* at the start of each step                 */
+void clay_place(void);              /* when the camera is where it will be */
 int  clay_throw(void *p);           /* 1 = done                                  */
 void *clay_make(void *spawn, int burst);    /* a ball instead of a ClayPickup; 0 = none */
 void clay_forget(void *def);        /* the level is put back after a death       */
 void *clay_sprite(unsigned id, void *file); /* the sprite file that is used for id      */
 
 int  clay_draw(void *context);      /* a SpriteContext; 1 = it was a ball, and is drawn */
+int  clay_margin_x(void);           /* how much more than the game's picture is to be seen */
+int  clay_margin_y(void);
 
 /* The third digit. */
 enum { CLAY_HUD_NEW, CLAY_HUD_ADD, CLAY_HUD_TICK, CLAY_HUD_WAKE, CLAY_HUD_SET, CLAY_HUD_COUNT,
