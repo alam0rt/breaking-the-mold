@@ -5,6 +5,7 @@
 
 #include "evil.h"
 #include "feel.h"
+#include "native_art.h"
 #include "port_runtime.h"
 
 static int s_feel, s_double = 1, s_weight = 1;
@@ -27,6 +28,20 @@ int feel_weight(void) {
         forced = env ? atoi(env) : -1;
     }
     return forced >= 0 && forced <= 2 ? forced : s_weight;
+}
+
+void *feel_dust(void) {
+    enum { CLOUDS = 16, CLOUD_PUFF = 0x422A0225 };     /* the level, and SPR_FX_CLOUD_PUFF */
+    static U8 *sprite;
+    static int tried;
+    const U8 *level = tried ? NULL : art_disc_header();
+    if (level) {
+        level += CLOUDS * LEVEL_BYTES;
+        sprite = art_copy_sprite(get16(level), get16(level + 2), CLOUD_PUFF, FEEL_DUST);
+        if (!sprite) port_log("modern feel: no dust on this disc");
+    }
+    tried = 1;
+    return sprite;
 }
 
 static int key(int sym) {

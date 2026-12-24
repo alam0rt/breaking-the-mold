@@ -2,6 +2,7 @@
 """
 HEADERS = ['feel.h']
 PATCHES = [
+    ('sprite_lookup.cc', 'LookupSpriteById(u32 id) {\n', 'LookupSpriteById(u32 id) {\n    if (id == FEEL_DUST) return feel_dust();\n', 1),
     ('player.cc', '    if (input) (this->*(input))();\n    Update();', '    feel_tick(this);\n    if (input) (this->*(input))();\n    Update();', 1),
     ('player.cc', '            if (CanMove(0)) {\n',
      '            if (CanMove(0) && !isShooting && feel_on()) { flipX = 0; SetState((TickFn)&Player::Run); }\n'

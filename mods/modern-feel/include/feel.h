@@ -31,6 +31,10 @@ int  feel_skids(void *p);           /* too fast to stand still                  
 void feel_shape(void *entity, int footX, int footY);    /* every entity, once it is placed; on the screen */
 int  feel_camera(void);             /* pixels to move the camera down            */
 
+/* The puff of dust that only one level has, under a number that is no asset's. */
+#define FEEL_DUST 0xFEE1D057u
+void *feel_dust(void);              /* the sprite, read from the disc once; or 0 */
+
 #ifdef __cplusplus
 }
 #endif
