@@ -241,6 +241,46 @@ static void change_volume(int by) {
 
 static int s_editor;
 
+/* Keys that mean something else in the title menu than in the game (Escape is Start there),
+ * since the last call. */
+static int s_menu_keys;
+int port_pad_take_menu_keys(void) {
+    int was = s_menu_keys;
+    s_menu_keys = 0;
+    return was;
+}
+
+/* PORT_PAD_NAMES=1: as if a controller were plugged in, for tests. */
+int port_pad_has_controller(void) {
+    return s_controller != NULL || getenv("PORT_PAD_NAMES") != NULL;
+}
+
+/* What the player calls a button of the PlayStation pad: the first key that is bound to it,
+ * or the button of the controller if one is plugged in. In capitals. */
+void port_pad_button_name(unsigned mask, char *out, int size) {
+    int pad = port_pad_has_controller(), i, n;
+    const char *name = "";
+    for (i = 0; i < BIND_COUNT && s_bind[i].mask != mask; i++) { }
+    for (n = 0; i < BIND_COUNT && n < BIND_MAX && !*name; n++) {
+        int code = pad ? s_bind[i].pad[n] : s_bind[i].key[n];
+        if (code == UNBOUND) continue;
+        if (!pad) {
+            name = SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)code));
+            if (!*name) name = SDL_GetScancodeName((SDL_Scancode)code);
+        } else if (code & AXIS_BIT) {
+            name = (code & ~AXIS_BIT) == SDL_CONTROLLER_AXIS_TRIGGERLEFT ? "LEFT TRIGGER" : "RIGHT TRIGGER";
+        } else {
+            static const char *const k_sony[] = { "CROSS", "CIRCLE", "SQUARE", "TRIANGLE" };
+            SDL_GameControllerType type = s_controller ? SDL_GameControllerGetType(s_controller) : SDL_CONTROLLER_TYPE_UNKNOWN;
+            int sony = type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5;
+            if (sony && code >= SDL_CONTROLLER_BUTTON_A && code <= SDL_CONTROLLER_BUTTON_Y) name = k_sony[code - SDL_CONTROLLER_BUTTON_A];
+            else name = SDL_GameControllerGetStringForButton((SDL_GameControllerButton)code);
+        }
+    }
+    snprintf(out, (size_t)size, "%s", name && *name ? name : "NOTHING");
+    for (; *out; out++) if (*out >= 'a' && *out <= 'z') *out -= 'a' - 'A';
+}
+
 static void quick_key(const SDL_KeyboardEvent *key) {
     int alt = (key->keysym.mod & KMOD_ALT) != 0;
     int ctrl = (key->keysym.mod & KMOD_CTRL) != 0;
@@ -252,6 +292,8 @@ static void quick_key(const SDL_KeyboardEvent *key) {
     if (key->repeat) return;
     switch (key->keysym.sym) {
     case SDLK_q:      if (ctrl) s_quit = 1; break;
+    case SDLK_ESCAPE: s_menu_keys |= MENU_KEY_BACK; break;
+    case SDLK_DELETE: s_menu_keys |= MENU_KEY_DELETE; break;
     case SDLK_RETURN: if (alt) port_window_toggle_fullscreen(); break;
     case SDLK_F6:     port_gpu_next_zoom(); break;
     case SDLK_F7:
@@ -302,6 +344,9 @@ const char *port_pad_binding_name(int i) { (void)i; return NULL; }
 int  port_pad_bind(const char *name, char *value) { (void)name; (void)value; return 0; }
 void port_pad_binding_text(int i, char *buf, int size) { (void)i; (void)size; buf[0] = 0; }
 int  port_pad_take_editor(void) { return 0; }
+int  port_pad_take_menu_keys(void) { return 0; }
+int  port_pad_has_controller(void) { return 0; }
+void port_pad_button_name(unsigned mask, char *out, int size) { (void)mask; (void)size; out[0] = 0; }
 int  port_pad_fast_forward(void) { return 0; }
 int  port_pad_paused(void) { return 0; }
 int  port_pad_take_redraw(void) { return 0; }

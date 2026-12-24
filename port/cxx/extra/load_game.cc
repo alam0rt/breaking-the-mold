@@ -89,6 +89,29 @@ static Entity *AddLettering(u32 id, s16 z, s16 middle, s16 y) {
 }
 static u32 WorldPicture(s16 slot) { return PORT_SPR_WORLD + port_saves_get(slot)->level; }
 
+/* Goes on with a saved game; -1: a new one, which has no slot yet. */
+extern "C" void port_saves_start(int slot) {
+    slotPlayed = slot;
+    const SavedGame *game = port_saves_get(slot);
+    if (!game) return;
+    PlayerState *p = g_pPlayerState;
+    p->Reset();
+    p->total = game->total;
+    p->lives = game->lives;
+    p->orbs = game->orbs;
+    p->bullets = game->bullets;
+    p->phoenixHands = game->phoenixHands;
+    p->phartHeads = game->phartHeads;
+    p->universeEnemas = game->universeEnemas;
+    p->superWillies = game->superWillies;
+    p->powerups = game->powerups;
+    p->icons1970 = game->icons1970;
+    p->swirlyQTotal = game->swirlyQTotal;
+    p->bossHP = game->bossHP;
+    p->levelsDone = game->levelsDone;
+    g_pGameState->level.SeekLevel(game->level, 1, 1);
+}
+
 LoadButton::LoadButton(s16 px, s16 py) : MenuButton(SPR_MENU_BUTTON_NAV, px, py) {
     slot = port_saves_newest();
     asking = 0;
@@ -145,23 +168,7 @@ void LoadButton::Confirm(u8 start) {
         PlaySoundEffect(FX_BUTTON_BUZZER, 0xA0, 0);
         return;
     }
-    PlayerState *p = g_pPlayerState;
-    p->Reset();
-    p->total = game->total;
-    p->lives = game->lives;
-    p->orbs = game->orbs;
-    p->bullets = game->bullets;
-    p->phoenixHands = game->phoenixHands;
-    p->phartHeads = game->phartHeads;
-    p->universeEnemas = game->universeEnemas;
-    p->superWillies = game->superWillies;
-    p->powerups = game->powerups;
-    p->icons1970 = game->icons1970;
-    p->swirlyQTotal = game->swirlyQTotal;
-    p->bossHP = game->bossHP;
-    p->levelsDone = game->levelsDone;
-    slotPlayed = slot;
-    g_pGameState->level.SeekLevel(game->level, 1, 1);
+    port_saves_start(slot);
     PlaySoundEffect(FX_PICKUP_CURLY, 0xA0, 0);
     levelChosen = 99;
 }

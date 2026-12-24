@@ -30,6 +30,12 @@ HostOptions g_host_options = {
     0,      /* super */
     1,      /* films */
     100,    /* volume */
+    1,      /* menu */
+    4, 4,   /* music, effects */
+    1,      /* stereo */
+    0,      /* layout */
+    1,      /* menu_font */
+    0,      /* menu_song */
 };
 
 static const struct {
@@ -49,6 +55,13 @@ static const struct {
     { "super",           &g_host_options.super,           0, 1,   "\"Super Clay Boy\": run, stop and jump off walls like Super Meat Boy (F9 while playing)" },
     { "films",           &g_host_options.films,           0, 1,   "show the films; any button skips one, Start the whole introduction" },
     { "volume",          &g_host_options.volume,          0, 100, "- and = while playing" },
+    { "menu",            &g_host_options.menu,            0, 1,   "title menu: 1 = over a tour of the levels, 0 = the original's" },
+    { "music",           &g_host_options.music,           0, 4,   "how loud the music is" },
+    { "effects",         &g_host_options.effects,         0, 4,   "how loud everything else is" },
+    { "stereo",          &g_host_options.stereo,          0, 1,   "0 = mono" },
+    { "layout",          &g_host_options.layout,          0, 4,   "which button does what: the original's five layouts" },
+    { "menu_font",       &g_host_options.menu_font,       0, 1,   "lettering of the title menu: 0 = the pen of the game's pages, 1 = the plain one of its debug menu" },
+    { "menu_song",       &g_host_options.menu_song,       0, 99,  "music of the title menu: 0 = the title song, 1 = the shown level's own, from 2 the game's other songs" },
 };
 #define OPTION_COUNT ((int)(sizeof(k_options) / sizeof(k_options[0])))
 

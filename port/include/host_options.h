@@ -25,6 +25,12 @@ typedef struct HostOptions {
     int super;              /* "Super Clay Boy", see super.h                  */
     int films;              /* show the films and the pages before the menu    */
     int volume;             /* 0..100                                          */
+    int menu;               /* 1 = the port's title menu, see title.h          */
+    int music, effects;     /* 0..4, as on the original's sound page           */
+    int stereo;
+    int layout;             /* 0..4, as on the original's controls page        */
+    int menu_font;          /* 0 = the pen of the game's pages, 1 = the debug menu's */
+    int menu_song;          /* what the title menu plays: TITLE_SONG in title.h */
 } HostOptions;
 
 extern HostOptions g_host_options;
@@ -44,6 +50,11 @@ const char *port_pad_binding_name(int i);              /* NULL after the last  *
 int  port_pad_bind(const char *name, char *value);     /* 0 = no such binding  */
 void port_pad_binding_text(int i, char *buf, int size);
 
+enum { MENU_KEY_BACK = 1, MENU_KEY_DELETE = 2 };
+int  port_pad_take_menu_keys(void);
+int  port_pad_has_controller(void);
+void port_pad_button_name(unsigned mask, char *out, int size);     /* for the player to read */
+
 /* ---- what the quick keys ask for ------------------------------------------ */
 int  port_pad_paused(void);          /* frozen by the player or a lost focus   */
 int  port_pad_fast_forward(void);
@@ -52,6 +63,7 @@ void port_gpu_redraw(void);          /* draw the last frame once more          *
 void port_gpu_request_screenshot(void);
 void port_gpu_set_vsync(int on);
 void port_gpu_next_zoom(void);
+int  port_gpu_zoom_steps(void);      /* how many there are for this window      */
 int  port_window_refresh(void);      /* pictures a second the monitor shows    */
 void port_window_toggle_fullscreen(void);
 void port_window_toggle_wide(void);

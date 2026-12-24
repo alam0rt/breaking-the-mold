@@ -58,8 +58,7 @@ run writes (on Linux in `~/.local/share/skullmonkeys/`; the log prints the path)
 `PORT_CONFIG=path` uses another file. Quick keys that a binding also uses do both.
 
 The results screen after each world saves the game by itself. "Load game" on the
-title menu lists the saves, newest first; left and right change the slot, and Erase
-has to be pressed twice. There are 32 slots: a new game takes a free one, or the
+title menu lists the saves, newest first; erasing one has to be asked for twice. There are 32 slots: a new game takes a free one, or the
 oldest if none is free, and a loaded game goes on in its own. They are in
 `skullmonkeys.sav`, beside the settings; `PORT_SAVES=path` uses another file. A
 damaged file is renamed to `.bad`. Passwords still work, from the same page.
@@ -143,6 +142,22 @@ the films are skipped and there is no music; the loading pictures and credits st
 - At Game Over, Triangle goes on and Start ends the game, as the picture says.
 - Tests show no films unless `PORT_FILMS=1`, and have no music with `PORT_NO_AUDIO=1`.
   `PORT_AUDIO_DUMP=path.wav` records what is played.
+
+### Title menu
+The title page is a menu over a camera ride through the levels, without enemies or pickups; it
+starts at the Monkey Shrines. The chosen level is shown while you browse Level Select, where every
+level is open. New Game starts at Science Center, as the original's does. Passwords still use the
+original's page. `menu = 0` in the settings brings the original title page back.
+
+- Options changes most settings while you watch. Help lines name your own keys, or the buttons
+  of the controller if one is plugged in. Escape goes back; Delete erases a saved game.
+- The letters are those of the game's debug menu, read from the program (`menu_font = 1`), or the
+  pen of its other pages, cut from the disc (`menu_font = 0`).
+- `menu_song` is what it plays: the title song, the shown level's own, or another of the game's.
+
+Code: `port/include/title.h` says what is where. For tests, `PORT_MENU=1` shows the menu in scripted
+runs, `PORT_TITLE_SCENE=level,stage,x,y,dx,dy` chooses the view, `PORT_TITLE_BARE=1` leaves out the menu
+and `PORT_PAD_NAMES=1` pretends that a controller is there.
 
 ### Wide view
 

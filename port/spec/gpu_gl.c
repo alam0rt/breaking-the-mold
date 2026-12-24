@@ -37,6 +37,7 @@
 #include "port_hal.h"
 #include "host_options.h"
 #include "view.h"
+#include "title.h"
 #include "smooth.h"
 #include <time.h>
 #include <math.h>
@@ -1724,13 +1725,21 @@ void port_gpu_note_source(void *packet, int x, int y) {
 #endif
 }
 
+int port_gpu_zoom_steps(void) {
+    int w = 0, h = 0;
+#if GPU_USE_GL
+    if (s_window) SDL_GL_GetDrawableSize(s_window, &w, &h);
+#endif
+    (void)w;
+    return h > DISP_H ? (h + DISP_H - 1) / DISP_H - 1 : 0;
+}
+
 /* F6: 4, 3, 2, 1 pixels of the window to one of the game, then the original's
  * height again (0). It begins with the first that shows more than that. */
 void port_gpu_next_zoom(void) {
 #if GPU_USE_GL
-    int w = 0, h = 0, n = g_host_options.zoom;
-    if (s_window) SDL_GL_GetDrawableSize(s_window, &w, &h);
-    if (n == 0 || n * DISP_H >= h) n = (h + DISP_H - 1) / DISP_H;
+    int n = g_host_options.zoom, steps = port_gpu_zoom_steps();
+    if (n == 0 || n > steps) n = steps + 1;
     n--;
     g_host_options.zoom = n;
     host_options_changed();
@@ -1759,14 +1768,15 @@ void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
     if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
     *marginX = margin > 0 ? margin : 0;
 #if GPU_USE_GL
-    if (s_window && g_host_options.zoom) {
+    if (s_window && (g_host_options.zoom || g_titleTouring)) {
         float scale = (float)g_host_options.zoom;
         int up;
         SDL_GL_GetDrawableSize(s_window, &w, &h);
+        if (!scale) scale = (float)(h / 320 > 0 ? h / 320 : 1);     /* the title menu shows a little more */
         if (levelW && scale < (float)w / levelW) scale = (float)w / levelW;
         if (levelH && scale < (float)h / levelH) scale = (float)h / levelH;
         up = (int)((h / scale - DISP_H) / 2);
-        if (up <= 0) return;
+        if (up < 4) return;                 /* a strip above the sky is not worth it */
         if (up > VIEW_ZOOM_Y) up = VIEW_ZOOM_Y;
         margin = (int)((w / scale - DISP_W) / 2);
         if (!g_host_options.wide && margin > (up * DISP_W) / DISP_H) margin = up * DISP_W / DISP_H;
@@ -1917,6 +1927,7 @@ static void save_screenshot(void) {
 void port_gpu_present(void) {
 #if GPU_USE_GL
     show_offscreen();
+    port_title_draw();
     /* Optional VRAM dump: PORT_VRAM_DUMP=path.ppm writes the full 1024x512 VRAM
      * (BGR555 -> RGB, mask bit ignored) once, so textures/CLUTs can be inspected. */
     {

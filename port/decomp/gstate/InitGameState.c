@@ -42,7 +42,7 @@ extern s8   LevelData_Secrets(void *ctx);
 extern s32  LevelData_Paths(void *ctx);
 extern void GameState_RenumberObjects(void *gs);
 extern void GameState_ForgetShownPaths(void *gs);
-extern void StartCDAudioForLevel(int assetIdx, int stageIdx);
+extern void port_title_song(int level, int stage);   /* title_tour.cc */
 extern void GameState_MakePlayer(void *gs);
 extern void port_demo_prestart(void *gs);   /* PORT_DEMO parity, game_boot.c */
 
@@ -92,7 +92,7 @@ void GameState_Start(void *arg0, s32 arg1) {
     *(void **)(gs + 0x7C) = D_8009D5F8;
     gs[0x80] = 0x79;
 
-    StartCDAudioForLevel(LevelData_Level(ctx) & 0xFF,
+    port_title_song(LevelData_Level(ctx) & 0xFF,
                          LevelData_Stage(ctx) & 0xFF);
 
     /* Build the sub-level asset list at +0x171 (capacity 0xA). */

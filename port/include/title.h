@@ -1,0 +1,76 @@
+/* =============================================================================
+ * title.h  --  the port's title menu: a camera going through the levels
+ * =============================================================================
+ * Instead of the original's title page, a level is loaded without a player and
+ * without enemies, and the camera moves through it. The menu is drawn over the
+ * finished picture, so it does not change with the zoom, the fades or a load.
+ *
+ *   port/cxx/extra/title_tour.cc   the level, the camera, starting a game
+ *   port/spec/title_menu.c         the menu: what is on it, input, drawing
+ *   port/spec/native_art.c         the letters and the logo, cut from the disc
+ *   port/cxx/patches.py            where the game asks for all this
+ *
+ * `menu = 0` in the settings brings the original's title page back. Test runs
+ * have that one too, unless PORT_MENU=1.
+ * ========================================================================== */
+#ifndef PORT_TITLE_H
+#define PORT_TITLE_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* ---- the levels ---------------------------------------------------------- */
+typedef struct TitleLevel {
+    unsigned char number, parts, bonus;     /* bonus: the last part is a bonus room */
+    const char   *name;
+} TitleLevel;
+extern const TitleLevel g_titleLevels[];    /* in the order they are played        */
+extern const int g_titleLevelCount;
+
+/* Where the camera goes: the middle of the picture, in pixels of the level, and
+ * how far it moves every step. Whole numbers, so that it glides evenly. */
+typedef struct TitleScene {
+    unsigned char level, stage;
+    short x, y;                             /* -1: from where the player starts    */
+    signed char dx, dy;
+} TitleScene;
+
+/* ---- title_menu.c, for the game's side ----------------------------------- */
+enum TitleAsk {
+    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT
+};
+int  port_title_wanted(void);               /* the setting                         */
+const TitleScene *port_title_scene(void);   /* what to show now                    */
+int  port_title_own_song(void);             /* the scene's own song, not the menu's */
+void port_title_shown(void);                /* the scene is there: fade it in      */
+/* One step. pressed and held are the pad's; ended: the camera can go no further. */
+int  port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b);
+
+/* ---- title_tour.cc ------------------------------------------------------- */
+extern int g_titleTouring;                  /* a scene is being shown              */
+void port_title_sound(int which);           /* 0 = move, 1 = choose, 2 = no        */
+int  port_title_get(int what);              /* settings that the game itself keeps */
+void port_title_set(int what, int value);
+enum { TITLE_MUSIC, TITLE_EFFECTS, TITLE_STEREO, TITLE_LAYOUT, TITLE_SONG };
+/* TITLE_SONG: the title song, the shown level's own, or one of the game's others. */
+enum { SONG_TITLE, SONG_SCENERY, SONG_FIRST };
+int  port_title_songs(void);                /* how many choices there are          */
+/* Where the game plays that one (SONG_FIRST and on). */
+void port_title_song_from(int choice, int *level, int *stage);
+
+/* ---- drawing ------------------------------------------------------------- */
+void port_title_draw(void);                 /* over the picture, before the swap   */
+/* A letter in the pen of the game's own pages: how dark each point is, or 0. All
+ * have the same height, with the line they stand on at TITLE_LINE. */
+enum { TITLE_LETTER_H = 20, TITLE_LINE = 17 };
+const unsigned char *port_art_letter(int c, int *w);
+/* Letter c of the debug menu, 8x8 in the same form; or 0. */
+const unsigned char *port_art_debug_letter(int c);
+unsigned char *port_art_logo(int *w, int *h);   /* RGBA, to be freed; or 0         */
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* PORT_TITLE_H */
