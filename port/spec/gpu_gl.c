@@ -568,6 +568,20 @@ static void quad_tex_ex(short px[4], short py[4], int pu[4], int pv[4],
         }
         if (bx + maxu < DISP_W && by < 512) {
             c = last_picture();
+            if (c && g_portHooks.whole_echo && g_portHooks.whole_echo() && pu[1] != pu[0] && pv[3] != pv[0]) {
+                /* The same turn and size, for the whole picture. */
+                const int l = -s_margin, right = DISP_W + s_margin, t = -s_margin_y, low = DISP_H + s_margin_y;
+                int wu[4] = { l, right, right, l }, wv[4] = { t, t, low, low };
+                short wx[4], wy[4];
+                for (i = 0; i < 4; i++) {
+                    float a = (float)(wu[i] - bx - pu[0]) / (float)(pu[1] - pu[0]);
+                    float d = (float)(wv[i] - pv[0]) / (float)(pv[3] - pv[0]);
+                    wx[i] = (short)lrintf(px[0] + a * (px[1] - px[0]) + d * (px[3] - px[0]));
+                    wy[i] = (short)lrintf(py[0] + a * (py[1] - py[0]) + d * (py[3] - py[0]));
+                }
+                quad_tex_captured(c, wx, wy, wu, wv, 0, 0, tpage, r, g, b, rawTex, abe);
+                return;
+            }
             if (c) quad_tex_captured(c, px, py, pu, pv, bx, 0, tpage, r, g, b, rawTex, abe);
             return;
         }

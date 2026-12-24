@@ -6,9 +6,9 @@
 #include "clean.h"
 #include "evil.h"
 
-static int s_walls = 1, s_shadows = 1;
+static int s_walls = 1, s_shadows = 1, s_echo = 1;
 
-/* PORT_CLEAN: 0 to 3, 1 = walls, 2 = shadows, for tests; they are off there otherwise. */
+/* PORT_CLEAN: 0 to 7, 1 = walls, 2 = shadows, 4 = echo, for tests; they are off there otherwise. */
 static int wanted(int bit, int setting) {
     static int forced = -2;
     if (forced == -2) {
@@ -19,6 +19,7 @@ static int wanted(int bit, int setting) {
 }
 int clean_walls(void) { return wanted(1, s_walls); }
 int clean_shadows(void) { return wanted(2, s_shadows); }
+static int whole_echo(void) { return wanted(4, s_echo); }
 
 /* How much smaller things are at the back of a strip. */
 #define STRIPS 128
@@ -66,12 +67,17 @@ float clean_quad_depth(void *packet) {
 }
 
 static void frame(void) { s_now++; }
-static void init(void) { g_portHooks.quad_depth = clean_quad_depth; }
+static void init(void) {
+    g_portHooks.quad_depth = clean_quad_depth;
+    g_portHooks.whole_echo = whole_echo;
+}
 
 static const PortSetting k_settings[] = {
     { "clean_walls", &s_walls, 0, 1, "walls with depth are drawn without the console's bends and steps",
       SETTING_PICTURE, "CLEAN WALLS", "WALLS WITH DEPTH WITHOUT BENT PICTURES AND STEPS IN THEIR LIGHT" },
     { "soft_shadows", &s_shadows, 0, 1, "soft shadows on the ground under Klaymen and enemies",
       SETTING_PICTURE, "SOFT SHADOWS", "ON THE GROUND, UNDER KLAYMEN AND ENEMIES" },
+    { "whole_echo", &s_echo, 0, 1, "the turning echoes in the 1970's fill the picture",
+      SETTING_PICTURE, "WHOLE ECHOES", "THE TURNING PICTURES BEHIND THE 1970'S ARE NOT CUT OFF" },
 };
-const EvilMod evil_clean_picture = { .name = "clean-picture", .settings = k_settings, .settingCount = 2, .init = init, .frame = frame };
+const EvilMod evil_clean_picture = { .name = "clean-picture", .settings = k_settings, .settingCount = 3, .init = init, .frame = frame };
