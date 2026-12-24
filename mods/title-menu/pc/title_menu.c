@@ -106,7 +106,7 @@ static const unsigned char k_layouts[5][3] = {
     { CIRCLE, TRIANGLE, SQUARE }, { CIRCLE, CROSS, SQUARE },
 };
 
-static int s_menu = 1, s_font = 1;          /* 0 = the original's page; 0 = the pen */
+static int s_menu = 1, s_font = 0;          /* 0 = the original's page; 0 = the pen */
 int g_titleSettings[TITLE_SETTINGS] = { 4, 4, 1, 0, 0 };
 
 static void set_music(void) { port_title_apply(TITLE_MUSIC); }
