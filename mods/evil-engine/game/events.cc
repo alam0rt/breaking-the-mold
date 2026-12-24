@@ -47,6 +47,7 @@ extern "C" void evil_stage(int left) {
         s_enemyCount = 0;
         return;
     }
+    if (g->level.Flags() & (LEVEL_MENU | LEVEL_RESULTS)) return;
     u8 again = s_died;
     s_playing = 1;
     s_level = g->level.Level();
