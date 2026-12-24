@@ -30,6 +30,8 @@ make port                           # the port with all mods
 make port MODS=none                 # the port by itself
 make port MODS=title-menu,wide-view # these, and what they need
 python3 mods/mods.py graph          # what needs what
+python3 mods/mods.py new my-mod     # a mod to start from, which builds as it is
+python3 mods/mods.py check          # do all changes to the game's code fit? Takes no time
 ```
 
 A PSX build with mods does not exist yet; `builds` in `mod.toml` is ready for it.
@@ -63,3 +65,4 @@ mods/<name>/
 `PORT_CC=... python3 tools/check_mods.py` builds the port without mods, with all, and with
 each one alone, and plays the same input through all of them with the mods off. The state
 of the game in every step and the picture have to be the same.
+`--only my-mod` leaves out the other mods by themselves.

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check that the port and the mods stay apart.
 
-    PORT_CC=... tools/check_mods.py [--out DIR] [--levels 2,3,...]
+    PORT_CC=... tools/check_mods.py [--out DIR] [--levels 2,3,...] [--only NAME,...]
 
 Builds the port without mods, with all, and with each one alone (and what it
 needs). The build without shows that the port does not refer to a mod. Then each
 plays the same input, in which every mod is off, and has to end up with the same
-game state in every step and the same picture as the port without mods.
+game state in every step and the same picture as the port without mods. First of
+all it looks whether the changes to the game's code fit (mods/mods.py check).
+--only leaves out the other mods by themselves: quicker while working on one.
 """
 import argparse
 import os
@@ -67,11 +69,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', default=f'{ROOT}/port/build-mods')
     ap.add_argument('--levels', default='2,3,6,13')
+    ap.add_argument('--only', help='only these, besides none and all')
     args = ap.parse_args()
+    if bad := mods.check():
+        sys.exit('\n'.join(f'[{build}] {say}' for build, say in bad))
     cc = os.environ.get('PORT_CC') or sys.exit('PORT_CC: the 32-bit compiler')
     levels, cores = args.levels.split(','), os.cpu_count() or 2
     out = os.path.abspath(args.out)
     sets = {'none': 'none', 'all': 'all', **{n: n for n, m in mods.load().items() if 'pc' in m['builds']}}
+    if args.only:
+        only = args.only.split(',')
+        if unknown := set(only) - set(sets):
+            sys.exit(f'no mod {", ".join(sorted(unknown))}')
+        sets = {n: w for n, w in sets.items() if n in ('none', 'all', *only)}
     failed = 0
     for name, wanted in sets.items():           # one by one: it writes port/decomp/_auto*.c
         if (ok := configure(name, wanted, out, cc)) is not True:
