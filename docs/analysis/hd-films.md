@@ -10,7 +10,8 @@ flicker, and the finished film, are not checked yet.
 
 ## Preferred approach for now: restore first, do not upscale
 
-Decided 2026-12-24. The trained restorer is **not built yet**. Undo the damage done to fit the art on a
+Decided 2026-12-24: for now **nothing is upscaled**, neither films, game art nor stills.
+Only full 24-bit colour and clean-up, at the original size. The trained restorer is **not built yet**. Undo the damage done to fit the art on a
 PS1, at the art's own size: what the game would look like with full colour and no
 compression. The upscaling below remains as a separate, later step; a clean picture also
 gives an upscaler less damage to exaggerate.
@@ -39,6 +40,22 @@ this needs drawing in 24-bit colour.
 
 Expect smoother skies and glows and cleaner film colour, with the same pixels and the
 same softness.
+
+### Starting point for the films (2026-12-24)
+
+The baseline film model below, its output shrunk back to 320x240. No new training, no
+limit from the disc's data yet. Mean over the seven stills kept out of training, each
+shrunk to 320x240:
+
+| | Disc | Restored |
+|---|---|---|
+| PSNR | 38.29 dB | **40.33 dB** |
+| Brightness only | 41.45 dB | 42.37 dB |
+| Colour only | 41.23 dB | **44.49 dB** |
+| Error in flat areas (levels of 256) | 2.25 | 1.76 |
+
+Better on all seven stills. Most of the gain is in colour, which the disc stores at half
+resolution. A model trained for this size has to beat these figures.
 
 ### First look at game art (2026-12-24)
 
