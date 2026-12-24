@@ -4,13 +4,13 @@ The game works in 50 steps a second. On a monitor that shows more than 55 pictur
 second, the port draws pictures between two steps, so that things glide instead of
 stepping. `smooth = 0` in the settings (or F7) turns it off.
 
-- Everything is shown up to 1/50 of a second later than without it, because the way to a
-  step can only be drawn once the step is known.
-- `smooth_ahead = 1` (SMOOTH WITHOUT DELAY) is a trial: everything is drawn moved on by its
-  speed from the last step, instead of on the way to it. Only a movement that went the same
-  way for four steps is carried on, and only as far as the least of them. Klaymen stops at walls and the
-  floor; other things that stop or turn suddenly go too far for a picture or two.
-  `PORT_SMOOTH_AHEAD=1` does it in tests.
+- Everything is drawn moved on from the last step by its speed, so the buttons are answered as
+  quickly as without smooth motion. Only a movement that went the same way for four steps is
+  carried on, and only as far as the least of them. Klaymen stops at walls and the floor; other
+  things that stop or turn suddenly may go a little too far for a picture or two.
+- `smooth_ahead = 0` (SMOOTH WITHOUT DELAY) draws the way to the last step instead. That never
+  goes too far, but shows everything up to 1/50 of a second later.
+  `PORT_SMOOTH_AHEAD=0` or `1` sets it in tests.
 - Only places are worked out in between: sprites, layers, and the corners of ropes and
   turning things. Animations still change their pictures 50 times a second or less.
 - Something that moves more than 40 pixels in a step was put there, and is not moved.
