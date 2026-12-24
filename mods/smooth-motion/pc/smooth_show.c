@@ -9,15 +9,15 @@
 #include "port_runtime.h"
 #include "smooth.h"
 
-static int s_smooth = 1, s_ahead;
+static int s_smooth = 1, s_ahead = 1;
 
 int port_smooth_ahead(void) {
-    static int forced = -1;
-    if (forced < 0) {
+    static int forced = -2;                 /* -1 = not */
+    if (forced == -2) {
         const char *env = getenv("PORT_SMOOTH_AHEAD");
-        forced = env && atoi(env);
+        forced = env ? atoi(env) != 0 : -1;
     }
-    return forced || s_ahead;
+    return forced >= 0 ? forced : s_ahead;
 }
 
 int port_smooth_on(void) {
@@ -116,7 +116,7 @@ static int key(int sym) {
 }
 
 static const PortSetting k_settings[] = {
-    { "smooth", &s_smooth, 0, 1, "move smoothly on a monitor above 50 Hz (F7 while playing); shows everything up to 1/50 s later",
+    { "smooth", &s_smooth, 0, 1, "move smoothly on a monitor above 50 Hz (F7 while playing)",
       SETTING_PICTURE, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", "F7" },
     { "smooth_ahead", &s_ahead, 0, 1, "with smooth: guess where things go next, instead of showing them 1/50 s later",
       SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH" },
