@@ -69,7 +69,8 @@ enum {
     GP_DR_TPAGE = 0xE1, GP_DR_AREA = 0xE3, GP_DR_OFFSET = 0xE5,
     GP_REPEAT = 0xF1,       /* the port's own: SetRepeat in view.h */
     GP_SURFACE = 0xF2,      /* and surface.h */
-    GP_MESH = 0xF4          /* with the flags of a polygon */
+    GP_MESH = 0xF4,         /* with the flags of a polygon */
+    GP_NET = 0xF8
 };
 
 /* OT terminator: a tag value that ends a primitive chain. */
@@ -1000,6 +1001,68 @@ static void surface_draw(SurfacePacket *p) {
     pglUseProgram(0);
 }
 
+static GLuint net_program(void);
+
+/* A net of water (surface.h). */
+static void net_draw(const NetPacket *p) {
+    static GLuint scene, map, prog;
+    static int sceneW, sceneH, number, tried;
+    static PFNglUniform4f uniform4f;
+    static PFNglActiveTexture activeTexture;
+    const NetPoint *at = p->points;
+    if (!tried) {
+        tried = 1;
+        uniform4f = (PFNglUniform4f)SDL_GL_GetProcAddress("glUniform4f");
+        activeTexture = (PFNglActiveTexture)SDL_GL_GetProcAddress("glActiveTexture");
+        if (s_have_shader && uniform4f && activeTexture) prog = net_program();
+        glGenTextures(1, &scene);
+        glGenTextures(1, &map);
+    }
+    if (!prog || p->count < 3 || !p->map || s_draw_w <= 0 || s_draw_h <= 0) return;
+    glBindTexture(GL_TEXTURE_2D, scene);
+    if (sceneW != s_draw_w || sceneH != s_draw_h) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, s_draw_w, s_draw_h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x812F);     /* to the edge */
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x812F);
+        sceneW = s_draw_w;
+        sceneH = s_draw_h;
+    }
+    glReadBuffer(s_have_fbo ? GL_COLOR_ATTACHMENT0 : GL_BACK);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s_draw_x, s_draw_y, s_draw_w, s_draw_h);
+    activeTexture(0x84C1);
+    glBindTexture(GL_TEXTURE_2D, map);
+    if (number != p->mapNumber) {
+        number = p->mapNumber;
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, p->mapW, p->mapH, 0, GL_LUMINANCE, GL_UNSIGNED_BYTE, p->map);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x812F);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x812F);
+    }
+    activeTexture(0x84C0);
+    pglUseProgram(prog);
+    pglUniform1i(pglGetUniformLocation(prog, "uScene"), 0);
+    pglUniform1i(pglGetUniformLocation(prog, "uMap"), 1);
+    uniform4f(pglGetUniformLocation(prog, "uShown"), (float)s_margin, (float)s_margin_y, (float)SHOWN_W, (float)SHOWN_H);
+    uniform4f(pglGetUniformLocation(prog, "uSize"), (float)p->mapW, (float)p->mapH, s_move_x, s_move_y);
+    blend_for_abe(0, 0);
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    glEnableClientState(GL_NORMAL_ARRAY);
+    glVertexPointer(2, GL_FLOAT, sizeof(*at), &at->x);
+    glTexCoordPointer(4, GL_FLOAT, sizeof(*at), &at->mapX);
+    glNormalPointer(GL_FLOAT, sizeof(*at), &at->slopeX);
+    glDrawElements(GL_TRIANGLES, p->count, GL_UNSIGNED_INT, p->index);
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    glDisableClientState(GL_NORMAL_ARRAY);
+    pglUseProgram(0);
+}
+
 /* Repeated layers (SetRepeat in view.h). The packets between two draw offsets
  * are walked once for each copy, with the copies told apart by the GL matrix. */
 enum { REPEAT_OFF, REPEAT_ASKED, REPEATING };
@@ -1399,6 +1462,9 @@ static u_int render_prim(u_char *p) {
     case GP_MESH: case GP_MESH | 1: case GP_MESH | 2: case GP_MESH | 3:
         mesh_draw((MeshPacket *)p, rawcode & 1, (rawcode & 2) != 0);
         break;
+    case GP_NET:
+        net_draw((NetPacket *)p);
+        break;
     case GP_SURFACE:
         surface_draw((SurfacePacket *)p);
         break;
@@ -1530,6 +1596,7 @@ void SetRepeatSize(void *p, float size, float moveX, float moveY) {
 }
 
 void SetSurface(SurfacePacket *p) { set_code(p, GP_SURFACE); }
+void SetNet(NetPacket *p) { set_code(p, GP_NET); }
 
 void SetMesh(MeshPacket *p, int raw, int seeThrough) {
     set_code(p, (u_char)(GP_MESH | (raw ? 1 : 0) | (seeThrough ? 2 : 0)));
@@ -1814,6 +1881,56 @@ static const char k_surface_vs[] =
 
 static GLuint surface_program(void) {
     GLuint vs = compile_shader(GL_VERTEX_SHADER, k_surface_vs), fs = compile_shader(GL_FRAGMENT_SHADER, k_surface_fs), prog;
+    GL_int ok = 0;
+    if (!vs || !fs) return 0;
+    prog = pglCreateProgram();
+    pglAttachShader(prog, vs);
+    pglAttachShader(prog, fs);
+    pglLinkProgram(prog);
+    pglGetProgramiv(prog, GL_LINK_STATUS, &ok);
+    return ok ? prog : 0;
+}
+
+/* Light on a net: what it shows of the walls below, how the slopes catch the light, foam. */
+static const char k_net_vs[] =
+    "#version 120\n"
+    "uniform vec4 uSize;\n"
+    "varying vec4 vMap; varying vec2 vSlope, vAt;\n"
+    "void main() {\n"
+    "  vMap = gl_MultiTexCoord0; vSlope = gl_Normal.xy; vAt = gl_Vertex.xy + uSize.zw;\n"
+    "  gl_Position = gl_ModelViewProjectionMatrix * vec4(vAt, 0.0, 1.0);\n"
+    "}\n";
+static const char k_net_fs[] =
+    "#version 120\n"
+    "uniform sampler2D uScene, uMap;\n"
+    "uniform vec4 uShown, uSize;\n"
+    "varying vec4 vMap; varying vec2 vSlope, vAt;\n"
+    "float open(vec2 p) { return texture2D(uMap, p / uSize.xy).r; }\n"
+    "vec3 seen(vec2 p) { vec2 t = (p + uShown.xy) / uShown.zw; return texture2D(uScene, vec2(t.x, 1.0 - t.y)).rgb; }\n"
+    "float hash(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }\n"
+    "float grain(vec2 p) {\n"
+    "  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\n"
+    "  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);\n"
+    "}\n"
+    "void main() {\n"
+    "  if (open(vMap.xy) < 0.5) discard;\n"
+    "  vec3 n = normalize(vec3(-vSlope * 5.0, 1.0));\n"
+    "  vec3 l = normalize(vec3(-0.55, -0.65, 0.75));\n"
+    "  vec3 under = seen(vAt + n.xy * 14.0);\n"
+    "  float light = dot(n, l) - l.z;\n"
+    "  vec3 c = under * vec3(0.55, 0.78, 0.72) + vec3(0.015, 0.115, 0.125);\n"
+    "  c += vec3(0.14, 0.40, 0.38) * max(light, 0.0) + vec3(0.03, 0.15, 0.16) * max(min(light, 0.0), -0.42);\n"
+    "  c += vec3(0.02, 0.10, 0.09) * clamp(vMap.z / 5.0, -0.6, 1.0);\n"
+    "  float shine = max(dot(reflect(-l, n), vec3(0.0, 0.0, 1.0)), 0.0);\n"
+    "  c += vec3(0.85, 0.80, 0.60) * pow(shine, 26.0) * 0.55;\n"
+    "  float shore = 1.0 - 0.25 * (open(vMap.xy + vec2(3, 0)) + open(vMap.xy - vec2(3, 0)) + open(vMap.xy + vec2(0, 3)) + open(vMap.xy - vec2(0, 3)));\n"
+    "  float foam = vMap.w * 1.1 + shore * (0.30 + 0.10 * vMap.z);\n"
+    "  float g = grain(vMap.xy * 0.45) * 0.65 + grain(vMap.xy * 1.1) * 0.35;\n"
+    "  c = mix(c, vec3(0.62, 0.74, 0.68), smoothstep(0.15 + g * 0.7, 0.55 + g * 0.8, foam) * 0.7);\n"
+    "  gl_FragColor = vec4(max(c, 0.0), 1.0);\n"
+    "}\n";
+static GLuint net_program(void) {
+    GLuint vs = compile_shader(GL_VERTEX_SHADER, k_net_vs), fs = compile_shader(GL_FRAGMENT_SHADER, k_net_fs), prog;
     GL_int ok = 0;
     if (!vs || !fs) return 0;
     prog = pglCreateProgram();

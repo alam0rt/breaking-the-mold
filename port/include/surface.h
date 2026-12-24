@@ -45,6 +45,25 @@ typedef struct MeshPacket {
 
 void SetMesh(MeshPacket *p, int raw, int seeThrough);
 
+/* Water as a net of points in space, already where the eye sees them. What is below it
+ * is seen through it. */
+typedef struct NetPoint {
+    float x, y;                         /* in the picture                           */
+    float mapX, mapY, height, foam;
+    float slopeX, slopeY, zero;
+} NetPoint;
+typedef struct NetPacket {
+    unsigned tag;
+    unsigned char pad[3], code;
+    const NetPoint *points;
+    const unsigned *index;              /* three for each triangle                  */
+    int   count;
+    const unsigned char *map;           /* 0 = no water here, whatever the net says */
+    int   mapW, mapH, mapNumber;        /* another number: the map has changed      */
+} NetPacket;
+
+void SetNet(NetPacket *p);
+
 #ifdef __cplusplus
 }
 #endif

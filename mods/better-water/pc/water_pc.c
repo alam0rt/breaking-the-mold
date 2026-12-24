@@ -3,10 +3,12 @@
 
 #include "evil.h"
 #include "water.h"
+#include "canal.h"
 
-static int s_water = 1, s_bends = 1;
+static int s_water = 1, s_bends = 1, s_canal = 1, s_push = 1;
 
-/* PORT_WATER: 0 to 3 for tests, where it is off otherwise. 1 = water, 2 = bends. */
+/* PORT_WATER: 0 to 15 for tests, where it is off otherwise. 1 = water, 2 = bends, 4 = canals,
+ * 8 = they push Klaymen. */
 static int wanted(int bit, int setting) {
     static int forced = -2;
     if (forced == -2) {
@@ -17,8 +19,12 @@ static int wanted(int bit, int setting) {
 }
 int water_wanted(void) { return wanted(1, s_water); }
 int smooth_bends(void) { return wanted(2, s_bends); }
+int canal_wanted(void) { return wanted(4, s_canal); }
+int canal_push_wanted(void) { return wanted(8, s_push); }
 
 static void frame(void) {
+    if (canal_wanted()) canal_frame();
+    else canal_forget();
     if (!water_wanted()) return;
     water_bodies();
     water_sim_step();
@@ -29,5 +35,9 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "BETTER WATER", "REFLECTIONS WITH WAVES THAT ANSWER TO WHAT LANDS IN THEM" },
     { "smooth_bends", &s_bends, 0, 1, "the lava lamp and the slime falls bend without kinks",
       SETTING_PICTURE, "SMOOTH BENDS", "THE LAVA LAMP AND THE SLIME FALLS WITHOUT KINKS" },
+    { "canal_water", &s_canal, 0, 1, "there is water where Klaymen dives with Finn, with waves that things float on",
+      SETTING_PICTURE, "WATER IN THE CANALS", "WAVES, WAKES AND THINGS THAT FLOAT, WHERE KLAYMEN SWIMS WITH FINN" },
+    { "canal_push", &s_push, 0, 1, "the water in the canals moves Klaymen too",
+      SETTING_GAME, "WAVES PUSH KLAYMEN", "THE WATER IN THE CANALS CARRIES HIM ALONG AND THROWS HIM ABOUT" },
 };
-const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 2, .frame = frame };
+const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 4, .frame = frame };
