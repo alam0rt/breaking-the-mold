@@ -49,4 +49,13 @@ extern "C" void port_view_update() {
     g_viewMargin = x > 0 ? x : 0;
     g_viewMarginY = y > 0 ? y : 0;
     g_viewEdge = room ? 0 : g_viewMargin;
+    if (g_viewKept) {
+        if (g_viewMargin > g_playMargin) g_viewMargin = g_playMargin;
+        if (g_viewMarginY > g_playMarginY) g_viewMarginY = g_playMarginY;
+        g_viewEdge = g_playEdge;
+        return;
+    }
+    g_playMargin = g_viewMargin;
+    g_playMarginY = g_viewMarginY;
+    g_playEdge = g_viewEdge;
 }

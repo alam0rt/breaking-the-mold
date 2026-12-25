@@ -4,6 +4,7 @@
  * A mod sets EvilMod.event and is told of all of these. So it needs no change to
  * the game's text for them, and two mods can listen to the same thing.
  * Nothing is told in the recorded demos, the menus and the pages with results.
+ * What counts leaves out those with `watched`; what belongs to how he moves does not.
  * PORT_LOG_EVENTS=1 logs them all.
  * ========================================================================== */
 #ifndef EVIL_EVENTS_H
@@ -44,6 +45,7 @@ typedef struct EvilEvent {
     int   kind, count, again;
     int   x, y;                 /* where in the level: the enemy, or else Klaymen */
     void *who;                  /* the enemy, or else the Player; may be 0 */
+    int   watched;              /* 1 = a replay is shown: nothing that counts */
 } EvilEvent;
 
 const char *evil_event_name(EvilWhat what);

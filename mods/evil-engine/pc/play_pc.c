@@ -1,5 +1,7 @@
 /* play_pc.c  --  which kind of game is played, and the settings for it. See include/play.h. */
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "evil.h"
 #include "play.h"
@@ -11,6 +13,7 @@ static int s_default[MOST], s_own[MOST], s_count;
 static int s_swapped;                       /* s_own holds the player's values */
 static EvilPlay s_kind, s_next;
 static unsigned s_boxes, s_nextBoxes;
+static int s_watching;
 int g_evilClassic;
 
 EvilPlay evil_play_kind(void) { return s_kind; }
@@ -30,6 +33,7 @@ int evil_classic(void) {
 }
 /* In the menu too, for the page of Custom Game. */
 int evil_locked(void) {
+    if (s_watching) return evil_classic() ? 1 : 2;
     if (s_kind == EVIL_PLAY_RESKULLPTED) return 2;
     return evil_classic() || (s_kind == EVIL_PLAY_MENU && g_evilClassic);
 }
@@ -57,6 +61,45 @@ static void set(EvilPlay kind, unsigned boxes) {
     s_kind = kind;
     s_boxes = boxes;
 }
+int evil_watching(void) { return s_watching; }
+void evil_watch_set(const char *text) {
+    char name[64];
+    int i, v, n;
+    for (; sscanf(text, "%63s %d%n", name, &v, &n) == 2; text += n) {
+        for (i = 0; i < s_count; i++) {
+            const PortSetting *s = s_settings[i];
+            if (strcmp(s->name, name) || *s->value == v || v < s->min || v > s->max) continue;
+            *s->value = v;
+            if (s->changed) s->changed();
+        }
+    }
+}
+void evil_watch(EvilPlay kind, const char *text) {
+    int i;
+    set(kind == EVIL_PLAY_RESKULLPTED ? EVIL_PLAY_OWN : kind, 0);
+    for (i = 0; i < s_count; i++) s_own[i] = *s_settings[i]->value;
+    s_swapped = s_watching = 1;
+    s_kind = kind;
+    evil_watch_set(text);
+}
+void evil_watch_end(void) {
+    if (!s_watching) return;
+    s_watching = 0;
+    set(EVIL_PLAY_MENU, 0);
+}
+void evil_settings_text(char *out, unsigned size) {
+    unsigned n = 0;
+    int i;
+    out[0] = 0;
+    for (i = 0; i < s_count && n < size; i++) n += (unsigned)snprintf(out + n, size - n, "%s%s %d", n ? " " : "", s_settings[i]->name, *s_settings[i]->value);
+}
+unsigned evil_settings_sum(void) {
+    unsigned sum = 2166136261u;
+    int i;
+    for (i = 0; i < s_count; i++) sum = (sum ^ (unsigned)*s_settings[i]->value) * 16777619u;
+    return sum;
+}
+
 void evil_play_menu(void) { set(EVIL_PLAY_MENU, 0); }
 void evil_play_next(EvilPlay kind, unsigned boxes) { s_next = kind; s_nextBoxes = boxes; }
 

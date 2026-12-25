@@ -224,8 +224,10 @@ static u8 InList(World *w, Drawable *d) {
     return 0;
 }
 
+static u8 *of;
+extern "C" void canal_begin(void) { of = 0; }
+
 extern "C" void canal_frame(void) {
-    static u8 *of;
     static u32 last;
     static s32 stage;
     GameState *g = g_pGameState;

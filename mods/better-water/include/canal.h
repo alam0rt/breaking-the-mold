@@ -45,6 +45,7 @@ int  canal_trace(void);                 /* PORT_TRACE_WATER=1                   
 void canal_log(const char *what, float x, float y, float vx, float vy, int n);
 
 /* ---- the game's side -------------------------------------------------------- */
+void canal_begin(void);                 /* a stage begins: still water */
 void canal_frame(void);
 
 #ifdef __cplusplus

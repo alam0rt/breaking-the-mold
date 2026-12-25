@@ -40,7 +40,7 @@ typedef struct TitleScene {
 
 /* ---- title_menu.c, for the game's side ----------------------------------- */
 enum TitleAsk {
-    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT,
+    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT, TITLE_REPLAY,
     TITLE_RESUME, TITLE_MAIN_MENU           /* only when paused                    */
 };
 int  port_title_wanted(void);               /* the setting                         */
@@ -83,6 +83,7 @@ void port_title_draw(void);                 /* over the picture, before the swap
  * of a letter; line: where the letters stand; light: 0 to 1. begin makes the picture darker. */
 typedef struct TitlePage { int w, h, x, row; } TitlePage;      /* x: the margin */
 int  port_title_page_begin(TitlePage *page);        /* 0 = nothing can be drawn */
+int  port_title_over_begin(TitlePage *page);        /* the same, but the picture stays as it is */
 void port_title_page_text(int x, int line, const char *t, float light);
 void port_title_page_note(int x, int line, const char *t, int width);   /* in as many lines as it takes */
 int  port_title_page_width(const char *t);
@@ -98,7 +99,11 @@ typedef struct TitleHall {
     char name[64], part[16], time[16], detail[200];
     unsigned deaths;
     int  kind;
+    int  level, stage;                      /* 0 = a whole game */
+    char rules[96];                         /* what it is kept under */
 } TitleHall;
+/* The run of that row can be shown: 1 = there is one; play: and starts it. */
+extern int (*g_titleReplay)(const TitleHall *row, int play);
 extern int (*g_titleHall)(int i, TitleHall *row);
 /* At the end of a custom game: what was done, above the menu's own choices. */
 extern void (*g_titleResults)(const TitlePage *p);

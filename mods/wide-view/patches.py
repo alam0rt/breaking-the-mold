@@ -3,9 +3,9 @@ are shown on each side, and g_viewMarginY above and below. With margins of 0 eve
 does what the original does.
 """
 HEADERS = ['wide_view.h']
-M = 'g_viewMargin'
-MY = 'g_viewMarginY'
-EDGE = 'g_viewEdge'
+# What is drawn, and what the game goes by: port/include/view.h.
+DRAWN, DRAWNY = 'g_viewMargin', 'g_viewMarginY'
+M, MY, EDGE = 'g_playMargin', 'g_playMarginY', 'g_playEdge'
 PATCHES = [
     # The camera stays that much further from the ends of the level.
     ('world.cc', 'if (limitLeft && toX < 0) toX = 0;', f'if (limitLeft && toX < {EDGE}) toX = {EDGE};', 1),
@@ -32,10 +32,10 @@ PATCHES = [
     ('gamestate.cc', 'r.t = sy - 16;', f'r.t = sy - 16 - {MY};', 1),
     ('gamestate.cc', 'r.b = h + sy + 16;', f'r.b = h + sy + 16 + {MY};', 1),
     ('effects.cc', 'def->area.b < sy - 16 || sy + SCREEN->h + 16 < def->area.t', f'def->area.b < sy - 16 - {MY} || sy + SCREEN->h + 16 + {MY} < def->area.t', 1),
-    ('drawable.cc', 'if (drawY > SCREEN->h) return;', f'if (drawY > SCREEN->h + {MY}) return;', 1),
-    ('drawable.cc', 'if (drawY + height < 0) return;', f'if (drawY + height < -{MY}) return;', 1),
-    ('drawable.cc', 'if (drawY - 0x200 > SCREEN->h) return;', f'if (drawY - 0x200 > SCREEN->h + {MY}) return;', 1),
-    ('drawable.cc', 'if (drawY + h + 0x200 < 0) return;', f'if (drawY + h + 0x200 < -{MY}) return;', 1),
+    ('drawable.cc', 'if (drawY > SCREEN->h) return;', f'if (drawY > SCREEN->h + {DRAWNY}) return;', 1),
+    ('drawable.cc', 'if (drawY + height < 0) return;', f'if (drawY + height < -{DRAWNY}) return;', 1),
+    ('drawable.cc', 'if (drawY - 0x200 > SCREEN->h) return;', f'if (drawY - 0x200 > SCREEN->h + {DRAWNY}) return;', 1),
+    ('drawable.cc', 'if (drawY + h + 0x200 < 0) return;', f'if (drawY + h + 0x200 < -{DRAWNY}) return;', 1),
     # More sprites than the game has packets for.
     ('screen.cc', 'if (n == size) return 0; \\', 'if (n == size) return (T *)port_view_packet(sizeof(T)); \\', 1),
     ('entity.cc', 'TransformX(r.r) - cx < -0x10 || TransformX(r.l) - cx > SCREEN->w + 0x10',
@@ -48,10 +48,10 @@ PATCHES = [
     ('gamestate.cc', 'r.r = w + sx + 16;', f'r.r = w + sx + 16 + {M};', 1),
     ('effects.cc', 'def->area.r < sx - 16 || sx + SCREEN->w + 16 < def->area.l',
      f'def->area.r < sx - 16 - {M} || sx + SCREEN->w + 16 + {M} < def->area.l', 1),
-    ('drawable.cc', 'if (drawX > SCREEN->w) return;', f'if (drawX > SCREEN->w + {M}) return;', 1),
-    ('drawable.cc', 'if (drawX + width < 0) return;', f'if (drawX + width < -{M}) return;', 1),
-    ('drawable.cc', 'if (drawX - 0x200 > SCREEN->w) return;', f'if (drawX - 0x200 > SCREEN->w + {M}) return;', 1),
-    ('drawable.cc', 'if (drawX + w + 0x200 < 0) return;', f'if (drawX + w + 0x200 < -{M}) return;', 1),
+    ('drawable.cc', 'if (drawX > SCREEN->w) return;', f'if (drawX > SCREEN->w + {DRAWN}) return;', 1),
+    ('drawable.cc', 'if (drawX + width < 0) return;', f'if (drawX + width < -{DRAWN}) return;', 1),
+    ('drawable.cc', 'if (drawX - 0x200 > SCREEN->w) return;', f'if (drawX - 0x200 > SCREEN->w + {DRAWN}) return;', 1),
+    ('drawable.cc', 'if (drawX + w + 0x200 < 0) return;', f'if (drawX + w + 0x200 < -{DRAWN}) return;', 1),
     ('screen.cc', 'if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    return 0;',
      'if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    port_view_full(0);\n    return 0;', 1),
     # Sounds go from left to right over the whole picture, and fade out beyond it.
@@ -64,9 +64,9 @@ PATCHES = [
     ('hud.cc', 'SetTick((TickFn)&HudItem::Tick);\n    SetXform(&Placed::FixedX);\n    SetYform(&Placed::FixedY);',
      'SetTick((TickFn)&HudItem::Tick);\n    SetXform((CoordFn)&HudSide::SideX);\n    SetYform((CoordFn)&HudSide::SideY);', 1),
     # A pixel read back from the picture: counted from the left edge that is shown.
-    ('effects.cc', 'u8 u = px & 0x3F;', f'u8 u = (px + {M}) & 0x3F; if (!page) port_gpu_note_source(&sprt[page], px + {M}, py + {MY});', 1),
+    ('effects.cc', 'u8 u = px & 0x3F;', f'u8 u = (px + {DRAWN}) & 0x3F; if (!page) port_gpu_note_source(&sprt[page], px + {DRAWN}, py + {DRAWNY});', 1),
     ('effects.cc', 'if (px >= 0 && px < SCREEN->w && py >= 0 && py < SCREEN->h',
-     f'if (px >= -{M} && px < SCREEN->w + {M} && py >= -{MY} && py < SCREEN->h + {MY}', 1),
+     f'if (px >= -{DRAWN} && px < SCREEN->w + {DRAWN} && py >= -{DRAWNY} && py < SCREEN->h + {DRAWNY}', 1),
     ('effects.cc', 'GetTPage(2, 0, Wide(px) & ~0x3F, Wide(sy) & ~0xFF)',
-     f'GetTPage(2, 0, Wide(px + {M}) & ~0x3F, Wide(sy) & ~0xFF)', 1),
+     f'GetTPage(2, 0, Wide(px + {DRAWN}) & ~0x3F, Wide(sy) & ~0xFF)', 1),
 ]

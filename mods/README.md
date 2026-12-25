@@ -25,6 +25,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `better-water` | reflections with waves, which answer to what lands in the water; the lava lamp and the slime falls bend without kinks; water in the canals where Klaymen swims with Finn (off by default) | |
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's; Klaymen and enemies fade from the light of one place to the next | |
 | `records` | counts what happens in each stage, and keeps the best results | |
+| `replays` | records the buttons of every run, and shows the quickest ones again; F5 starts a stage once more | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 | `arena` | SPACE ARENA, a map of its own in Custom Game, made from the disc's pictures | |
 | `atmosphere` | FREE FALL, a map from space down through the clouds, in Custom Game | |
@@ -98,6 +99,15 @@ which with `.play`, and has `.locked = evil_locked`:
 
 What changes how the game plays is a box, not a part. `classic = 1` in the settings (All As In
 Klassic) does the same for custom games. Tests are neither: there the settings count as they are.
+
+## Replays
+
+A run is recorded as its buttons, and has to come out the same when it is played again
+(`mods/replays/README.md`). So a mod that changes the game does not go by the clock, by what is
+drawn, or by what it remembers of the stage before: forget that at `EVIL_STAGE_START`. An address is no
+sign that something is the same as before; the next Klaymen is often made where the last one was.
+`tools/check_replays.py port/build/skullmonkeys` tries it in many levels.
+What counts things leaves out events with `e->watched`: a replay is being shown.
 
 ## Official runs
 

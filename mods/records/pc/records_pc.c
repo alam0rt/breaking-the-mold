@@ -12,7 +12,7 @@
 #define VERSION 2
 #define FAR     40                      /* pixels in a step: he was put there */
 
-static int s_on = 1, s_pageOn = 1;
+static int s_on = 1, s_pageOn = 1, s_timer;
 static StageRecord s_records[RECORDS_LEVELS][RECORDS_STAGES];
 static BestRecord s_best[1024];
 static int s_bestCount;
@@ -32,6 +32,7 @@ static StageRecord *find(int level, int stage) {
     return &s_records[level][stage];
 }
 const StageRecord *records_of(int level, int stage) { return find(level, stage); }
+void (*g_recordsBest)(int level, int stage, const char *rules);
 const Counts *records_now(void) { return &s_now; }
 
 /* ---- whole games ---------------------------------------------------------- */
@@ -237,7 +238,6 @@ static void find_file(void) {
 }
 
 static BestRecord s_before;             /* the best until now, for the page */
-static void time_text(char *out, unsigned size, unsigned steps);
 
 /* What the results are kept under. Games from before there were kinds have the rules only. */
 static const char *key(void) {
@@ -278,7 +278,10 @@ static void leave(int finished) {
         if (official()) r->official++;
         if (b) {
             if (!b->finished || s_now.deaths < b->leastDeaths) b->leastDeaths = s_now.deaths;
-            if (!b->finished || s_now.steps < b->quickest.steps) b->quickest = s_now;
+            if (!b->finished || s_now.steps < b->quickest.steps) {
+                b->quickest = s_now;
+                if (g_recordsBest) g_recordsBest(s_level, s_number, key());
+            }
             b->finished++;
         }
     }
@@ -366,6 +369,7 @@ static void game_event(const EvilEvent *e) {
 }
 
 static void event(const EvilEvent *e) {
+    if (e->watched) return;
     if (e->what >= EVIL_GAME_NEW) {
         game_event(e);
         return;
@@ -413,10 +417,9 @@ static int hold(unsigned pressed) {
     return 1;
 }
 
-static void time_text(char *out, unsigned size, unsigned steps) {
+void records_time(char *out, unsigned size, unsigned steps) {
     if (steps >= 180000) snprintf(out, size, "%u:%02u:%02u", steps / 180000, steps / 3000 % 60, steps / 50 % 60);
-    else
-    snprintf(out, size, "%u:%02u.%02u", steps / 3000, steps / 50 % 60, steps % 50 * 2);
+    else snprintf(out, size, "%u:%02u.%02u", steps / 3000, steps / 50 % 60, steps % 50 * 2);
 }
 static void name_text(char *out, unsigned size, int level, int stage) {
     int i;
@@ -450,8 +453,8 @@ static void number_row(const TitlePage *p, int *line, const char *name, unsigned
 }
 static void time_row(const TitlePage *p, int *line, unsigned steps, const unsigned *best) {
     char text[16], was[16];
-    time_text(text, sizeof(text), steps);
-    if (best) time_text(was, sizeof(was), *best);
+    records_time(text, sizeof(text), steps);
+    if (best) records_time(was, sizeof(was), *best);
     row(p, line, "TIME", text, best ? was : 0, best && steps < *best);
 }
 
@@ -490,8 +493,18 @@ static void draw_results(const TitlePage *page) {
     }
     if (note) port_title_page_note(p.x, line + p.row / 2, note, p.w - 2 * p.x);
 }
+/* While he plays: the time so far, between the two counters at the top. */
+static void draw_timer(void) {
+    TitlePage p;
+    char text[32];
+    if (!s_timer || !s_stage || s_page || g_titlePaused || !port_title_over_begin(&p)) return;
+    records_time(text, sizeof(text), s_now.steps);
+    port_title_page_text((p.w - port_title_page_width("0:00.00")) / 2, p.row * 3 / 2, text, 1);
+    port_title_page_end();
+}
 static void draw(void) {
     TitlePage p;
+    draw_timer();
     if (!s_page || !port_title_page_begin(&p)) return;
     draw_results(&p);
     if (s_page > SOON) port_title_page_text(p.x, p.h - p.row * 2, "ANY BUTTON GOES ON", 0.7f);
@@ -524,7 +537,7 @@ static void hall_row(TitleHall *row, const char *rules, const Counts *c) {
     char words[96];
     size_t n = strlen(row->detail);
     row->kind = kind_of(rules, words, sizeof(words));
-    time_text(row->time, sizeof(row->time), c->steps);
+    records_time(row->time, sizeof(row->time), c->steps);
     row->deaths = c->deaths;
     snprintf(row->detail + n, sizeof(row->detail) - n, "CLAY %u, ENEMIES %u%s%s", c->clayballs, c->enemies, words[0] ? ". " : "", words);
 }
@@ -568,6 +581,9 @@ static int hall(int i, TitleHall *row) {
         if (l->bonus && best[i]->stage == l->parts) snprintf(row->part, sizeof(row->part), "BONUS");
         else if (l->parts > 1) snprintf(row->part, sizeof(row->part), "%d", best[i]->stage);
     }
+    row->level = best[i]->level;
+    row->stage = best[i]->stage;
+    snprintf(row->rules, sizeof(row->rules), "%s", best[i]->rules);
     hall_row(row, best[i]->rules, &best[i]->quickest);
     return 1;
 }
@@ -591,7 +607,7 @@ static void level_note(int level, int part, char *out, unsigned size) {
         if (c->level == level && c->stage == part && c->finished && (!b || c->quickest.steps < b->quickest.steps)) b = c;
     }
     if (b && b->finished) {
-        time_text(time, sizeof(time), b->quickest.steps);
+        records_time(time, sizeof(time), b->quickest.steps);
         snprintf(out, size, "BEST %s, DEATHS %u", time, b->leastDeaths);
     }
     if (level_mark(level, part)) snprintf(out + strlen(out), size - strlen(out), "%sOFFICIAL RUN", out[0] ? "\n" : "");
@@ -608,8 +624,10 @@ static const PortSetting k_settings[] = {
       SETTING_GAME, "RECORDS", "COUNTS TIME, DEATHS, JUMPS AND MORE FOR EACH STAGE" },
     { "records_page", &s_pageOn, 0, 1, "with records: show time, deaths and the best ones when a stage is finished",
       SETTING_GAME, "RESULTS PAGE", "WITH RECORDS: TIME, DEATHS AND THE BEST ONES AFTER EACH STAGE" },
+    { "timer", &s_timer, 0, 1, "with records: show the time of the present run while playing",
+      SETTING_GAME, "TIMER", "WITH RECORDS: THE TIME SO FAR, AT THE TOP. PAUSES DO NOT COUNT" },
 };
 const EvilMod evil_records = {
-    .name = "records", .settings = k_settings, .settingCount = 2, .init = init, .event = event, .quit = quit,
+    .name = "records", .settings = k_settings, .settingCount = 3, .init = init, .event = event, .quit = quit,
     .hold = hold, .draw_over = draw,
 };

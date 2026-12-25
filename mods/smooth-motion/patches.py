@@ -6,8 +6,8 @@ def layer(kind, before):
     drift on already when they get here."""
     old = f'void {kind}::Scroll() {{\n    u16 pos;\n'
     return ('entity.cc', old, f'''void {kind}::Scroll() {{
-    LayerWay wayX = {{ g_pWorld->camX, g_viewEdge, g_pWorld->levelRight - SCREEN->w - g_viewEdge, scrollX, fromRight, driftX, wrapX ? speedX : 0 }};
-    LayerWay wayY = {{ g_pWorld->camY, 5 + g_viewMarginY, g_pWorld->levelBottom - SCREEN->h - 5 - g_viewMarginY, scrollY, fromBottom, driftY, wrapY ? speedY : 0 }};
+    LayerWay wayX = {{ g_pWorld->camX, g_playEdge, g_pWorld->levelRight - SCREEN->w - g_playEdge, scrollX, fromRight, driftX, wrapX ? speedX : 0 }};
+    LayerWay wayY = {{ g_pWorld->camY, 5 + g_playMarginY, g_pWorld->levelBottom - SCREEN->h - 5 - g_playMarginY, scrollY, fromBottom, driftY, wrapY ? speedY : 0 }};
     port_smooth_layer(grid, &wayX, &wayY, {before});
     u16 pos;
 ''', 1)

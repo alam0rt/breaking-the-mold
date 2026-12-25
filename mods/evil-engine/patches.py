@@ -65,6 +65,8 @@ PATCHES = [
      'void Enemy::Setup(SpawnDef *s) {\n    evil_enemy_made(this, s ? s->type : -1);\n', 1),
     ('world.cc', 'void World::ProcessRemoval() {\n    if (!removing) return;\n',
      'void World::ProcessRemoval() {\n    if (!removing) return;\n    if (!removingShape) evil_gone(removing);\n', 1),
+    # A voice is free or not by the clock of the sound; the numbers that decide the game must not go by that.
+    ('sound.cc', '    if (!found) return -1;\n    nextVoice', '    if (!found) {\n        if (sounds[i].flags & 0x70) rand();\n        return -1;\n    }\n    nextVoice', 1),
     # More memory than the console's, for mods that ask for it: include/memory.h.
     ('screen.cc', '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    return 0;',
      '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    return 0;', 1),

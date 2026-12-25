@@ -44,4 +44,6 @@ static const PortSetting k_settings[] = {
  * only where there are canals, so that a whole game is played under one rule. */
 static const char *rule(void) { return !canal_wanted() ? 0 : canal_push_wanted() ? "canals-push" : "canals"; }
 
-const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 4, .frame = frame, .rule = rule };
+static void event(const EvilEvent *e) { if (e->what == EVIL_STAGE_START) canal_begin(); }
+
+const EvilMod evil_better_water = { .name = "better-water", .settings = k_settings, .settingCount = 4, .frame = frame, .rule = rule, .event = event };

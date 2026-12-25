@@ -101,7 +101,7 @@ static const char *unofficial(void) { return g_viewMarginY ? "VIEW DISTANCE" : g
 static void init(void) { g_viewFar = zoom_place; }
 /* By the settings and not the margins: a level makes its first sprites before they are known. */
 static int more_memory(void) {
-    return g_viewMargin || g_viewMarginY ? EVIL_MORE_EFFECTS : port_view_wide() || port_view_zoom() ? EVIL_MORE_MEMORY : 0;
+    return g_playMargin || g_playMarginY ? EVIL_MORE_EFFECTS : port_view_wide() || port_view_zoom() ? EVIL_MORE_MEMORY : 0;
 }
 
 const EvilMod evil_wide_view = {

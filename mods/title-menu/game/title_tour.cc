@@ -212,6 +212,7 @@ extern "C" void *port_title_make_player(void *state) {
 static void Do(int what, int a, int b) {
     GameState *g = g_pGameState;
     PlayerState *p = g_pPlayerState;
+    if (what == TITLE_REPLAY) return;       /* the replay has said where to go */
     evil_gave_up();
     g->nextLevel = 99;
     switch (what) {
