@@ -238,6 +238,7 @@ void port_art_menu(TitleArt *art, TitleTexture upload) {
     sprites = art_item(shared, ASSET_SPRITES, NULL, NULL);
     load_clip(&art->rest, sprites, SPR_MENU_HIGHLIGHT_IDLE, upload);
     load_clip(&art->dance, sprites, SPR_MENU_HIGHLIGHT_IDLE_ALT, upload);
+    load_clip(&art->ball, sprites, SPR_OBJECT_BALL_COLLECT_ONE, upload);
     free(shared);
 
     tiles = art_read_sectors(get16(level + LEVEL_TILE_SECTOR), get16(level + LEVEL_TILE_SECTORS));

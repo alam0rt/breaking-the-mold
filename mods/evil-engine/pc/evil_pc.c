@@ -88,6 +88,22 @@ void evil_rules(char *out, unsigned size) {
     if (!out[0]) snprintf(out, size, "original");
 }
 
+const char *evil_unofficial(void) {
+    static char name[32];
+    const char *why;
+    int i;
+    { EACH(m, unofficial) if ((why = (*m)->unofficial())) return why; }
+    { EACH(m, rule) if ((*m)->rule()) {
+        for (i = 0; (*m)->name[i] && i < (int)sizeof(name) - 1; i++) {
+            char c = (*m)->name[i];
+            name[i] = c == '-' ? ' ' : c >= 'a' && c <= 'z' ? (char)(c - 32) : c;
+        }
+        name[i] = 0;
+        return name;
+    } }
+    return 0;
+}
+
 /* Before main, so that the port has nothing to call. */
 __attribute__((constructor)) static void plug_in(void) {
     g_portPasswords = 0;

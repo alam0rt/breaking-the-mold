@@ -36,6 +36,10 @@ typedef struct EvilMod {
     /* A word for how it changes what Klaymen or his enemies can do, as it is set now;
      * 0 = it does not. Results are only compared with others under the same rules. */
     const char *(*rule)(void);
+    /* Why a run does not count as official, in the player's words, although the results are
+     * compared with the original's: "WIDE VIEW" lets things begin earlier. 0 = nothing. A
+     * mod with a rule needs none, its name is used. */
+    const char *(*unofficial)(void);
 } EvilMod;
 
 extern const EvilMod *const g_evilMods[];   /* 0 after the last                     */
@@ -43,6 +47,8 @@ extern const EvilMod *const g_evilMods[];   /* 0 after the last                 
  * then, whatever its own setting says, and has `.locked = evil_classic` in its PortSetting. */
 int evil_classic(void);
 void evil_rules(char *out, unsigned size);  /* of all mods, or "original"           */
+/* What makes the game play differently from the original now, for the player; 0 = nothing. */
+const char *evil_unofficial(void);
 
 #ifdef __cplusplus
 }

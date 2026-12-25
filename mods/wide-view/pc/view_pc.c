@@ -89,8 +89,12 @@ static const PortSetting k_settings[] = {
       SETTING_PICTURE, "VIEW DISTANCE", "HOW FAR BACK THE CAMERA IS. FARTHER SHOWS MORE OF THE LEVEL", "F6",
       .move = move_zoom, .text = zoom_text },
 };
+/* Things begin when they come into the picture: earlier in a wider one. In a 4:3 window
+ * without zoom there is no more to see, and so nothing that differs. */
+static const char *unofficial(void) { return g_viewMarginY ? "VIEW DISTANCE" : g_viewMargin ? "WIDE VIEW" : 0; }
 static void init(void) { g_viewFar = zoom_place; }
 
 const EvilMod evil_wide_view = {
     .name = "wide-view", .settings = k_settings, .settingCount = 2, .init = init, .key = key, .frame = port_view_update,
+    .unofficial = unofficial,
 };

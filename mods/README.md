@@ -88,6 +88,16 @@ starts stays: the wide view, smooth motion, saved games, records. A mod that cha
 plays asks `evil_classic()` where it asks its own setting, and puts `.locked = evil_classic` into
 the setting; `EvilMod.rule` must return 0 then.
 
+## Official runs
+
+`mods/records` marks a stage that was finished with everything as in the original. A mod with a
+`rule` counts against that by itself. One that has none, but does make a difference, sets
+`EvilMod.unofficial`: the wide view and the calm camera do, because things begin when they come
+into the picture. "It only changes the picture" has to be tried: the same input for 1000 steps with
+the setting on and off, and the events (`PORT_LOG_EVENTS=1`) and the state of the game have to be
+the same. On 2026-12-25 that was so in levels 2, 3, 6 and 13 for clean picture, better water without
+the canals, and smooth motion.
+
 ## Checking
 
 `PORT_CC=... python3 tools/check_mods.py` builds the port without mods, with all, and with

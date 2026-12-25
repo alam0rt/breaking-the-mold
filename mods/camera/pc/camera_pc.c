@@ -19,4 +19,6 @@ static const PortSetting k_settings[] = {
     { "camera", &s_on, 0, 1, "the camera moves smoothly, and stays calm while he jumps and turns",
       SETTING_PICTURE, "CALM CAMERA", "SMOOTHER, AND STEADY WHILE KLAYMEN JUMPS AND TURNS", .locked = evil_classic },
 };
-const EvilMod evil_camera = { .name = "camera", .settings = k_settings, .settingCount = 1 };
+/* Things begin when they come into the picture, and shots end when they leave it. */
+static const char *unofficial(void) { return camera_wanted() ? "CALM CAMERA" : 0; }
+const EvilMod evil_camera = { .name = "camera", .settings = k_settings, .settingCount = 1, .unofficial = unofficial };

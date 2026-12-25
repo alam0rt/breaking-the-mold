@@ -283,6 +283,7 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
 }
 
 void (*g_titleNote)(int level, int part, char *out, unsigned size);
+int (*g_titleMark)(int level, int part);
 
 static void help_text(char *out, size_t size) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
@@ -703,8 +704,28 @@ static void draw_icon(int x, int line, int selected) {
             p->w * scale, p->h * scale);
 }
 
+/* How many of its parts have a mark: 0 = none, 1 = some, 2 = all. */
+static int marks(const TitleLevel *l) {
+    int part, n = 0;
+    for (part = 1; g_titleMark && part <= l->parts; part++) n += g_titleMark(l->number, part) != 0;
+    return n == l->parts ? 2 : n > 0;
+}
+enum { BALL = 11 };                         /* as high as a letter and a little more */
+static void draw_mark(int x, int line, float light) {
+    const TitleFrame *p = s_art.ball.frames;
+    double scale;
+    if (!p || !p->tex) {
+        text(x, line, ".", light);
+        return;
+    }
+    scale = (plain() ? 8.0 : BALL) / p->h;
+    glEnable(GL_TEXTURE_2D);
+    glColor4f(1, 1, 1, light);
+    picture(p->tex, x, line - p->h * scale + (plain() ? 1 : 0), p->w * scale, p->h * scale);
+}
+
 static void draw_menu(int w, int h) {
-    int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
+    int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0, mark;
     char left[64], right[64], help[160];
 
     x = L->x + (s_playing ? L->beside : 0);
@@ -752,9 +773,11 @@ static void draw_menu(int w, int h) {
         row_text(s_page, i, left, right, sizeof(left));
         if (s_page == SETTINGS_PAGE && s_settings[i].heading) light = plain() ? 0.4f : 0.28f;
         /* A long name in a narrow window loses its last words. */
-        while (right[0] && text_width(left) + text_width(right) + 2 * L->space > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
+        while (right[0] && text_width(left) + text_width(right) + 2 * L->space + (s_page == LEVELS ? 2 * BALL : 0) > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
         if (can_choose(s_page, i)) draw_icon(X, line, i == row);
         text(X, line, left, light);
+        if (s_page == LEVELS && i < g_titleLevelCount && (mark = marks(&g_titleLevels[i])))
+            draw_mark(X + text_width(left) + L->space, line, mark == 2 ? 1 : 0.35f);
         if (right[0]) text(X + column - text_width(right), line, right, light);
         line += L->row;
     }

@@ -19,6 +19,7 @@ static int s_bestCount;
 static Counts s_now;
 static char s_rules[96];                /* since the visit began       */
 static int s_mixed, s_code;             /* they changed; a code was used */
+static char s_why[32];                  /* the first thing that made it no official run */
 static StageRecord *s_stage;            /* the one that is played */
 static int s_level, s_number;
 static int s_x, s_y, s_placed;
@@ -163,6 +164,7 @@ static void read_line(char *line) {
         } else if (!strcmp(word, "started")) r->started = value;
         else if (!strcmp(word, "finished")) r->finished = value;
         else if (!strcmp(word, "chain")) r->chain = value;
+        else if (!strcmp(word, "official")) r->official = value;
         else read_counts(&r->all, word, value);
     }
 }
@@ -196,6 +198,7 @@ static void save(void) {
             const StageRecord *r = &s_records[level][stage];
             if (!r->started) continue;
             fprintf(f, "stage %d %d started %u finished %u chain %u", level, stage, r->started, r->finished, r->chain);
+            if (r->official) fprintf(f, " official %u", r->official);
             write_counts(f, &r->all);
             fputc('\n', f);
         }
@@ -235,6 +238,13 @@ static void find_file(void) {
 static BestRecord s_before;             /* the best until now, for the page */
 
 /* ---- counting -------------------------------------------------------------- */
+static void not_official(const char *why) { if (!s_why[0]) snprintf(s_why, sizeof(s_why), "%s", why); }
+/* What a code gave stays with him in the stages after it. */
+static int official(void) {
+    if (s_game.code) not_official("A CODE");
+    return s_now.steps && !s_why[0];
+}
+
 static void leave(int finished) {
     StageRecord *r = s_stage;
     if (!r) return;
@@ -251,14 +261,15 @@ static void leave(int finished) {
         BestRecord *b = s_mixed || s_code ? 0 : find_best(s_level, s_number, s_rules, 1);
         s_before = b ? *b : (BestRecord){ 0 };
         r->finished++;
+        if (official()) r->official++;
         if (b) {
             if (!b->finished || s_now.deaths < b->leastDeaths) b->leastDeaths = s_now.deaths;
             if (!b->finished || s_now.steps < b->quickest.steps) b->quickest = s_now;
             b->finished++;
         }
     }
-    port_log("records: level %d stage %d %s: %u.%02u s, %u deaths, %u jumps, %u clayballs, %u enemies", s_level, s_number,
-             finished ? "finished" : "left", s_now.steps / 50, s_now.steps % 50 * 2, s_now.deaths, s_now.jumps,
+    port_log("records: level %d stage %d %s%s%s: %u.%02u s, %u deaths, %u jumps, %u clayballs, %u enemies", s_level, s_number,
+             finished ? "finished" : "left", !finished ? "" : s_why[0] ? ", not official: " : ", official", finished ? s_why : "", s_now.steps / 50, s_now.steps % 50 * 2, s_now.deaths, s_now.jumps,
              s_now.clayballs, s_now.enemies);
     s_stage = 0;
     save();
@@ -274,6 +285,7 @@ static void start(const EvilEvent *e) {
     leave(0);
     memset(&s_now, 0, sizeof(s_now));
     s_mixed = s_code = s_page = 0;
+    s_why[0] = 0;
     if (!s_on) return;
     find_file();
     s_level = e->kind;
@@ -287,6 +299,8 @@ static int apart(int a, int b) { return a > b ? a - b : b - a; }
 
 static void step(const EvilEvent *e) {
     char rules[sizeof(s_rules)];
+    const char *why = evil_unofficial();
+    if (why) not_official(why);
     evil_rules(rules, sizeof(rules));
     if (!s_now.steps++) strcpy(s_rules, rules);
     else if (strcmp(s_rules, rules)) s_mixed = 1;
@@ -425,7 +439,7 @@ static void time_row(const TitlePage *p, int *line, unsigned steps, const unsign
 }
 
 static void draw(void) {
-    enum { ROWS = 7 };
+    enum { ROWS = 8 };
     TitlePage p;
     char title[96];
     const char *note = 0;
@@ -451,11 +465,23 @@ static void draw(void) {
     else if (code) note = "A CODE WAS USED, SO THIS IS NOT COMPARED";
     else if (mixed) note = "OPTIONS WERE CHANGED, SO THIS IS NOT COMPARED";
     else if (!best) note = "FINISHED FOR THE FIRST TIME WITH THESE OPTIONS";
+    if (!s_whole) {
+        if (s_why[0]) snprintf(title, sizeof(title), "NOT AN OFFICIAL RUN: %s", s_why);
+        else snprintf(title, sizeof(title), "OFFICIAL RUN");
+        port_title_page_text(p.x, line, title, s_why[0] ? 0.7f : 1);
+        line += p.row;
+    }
     if (note) port_title_page_note(p.x, line + p.row / 2, note, p.w - 2 * p.x);
     if (s_page > SOON) port_title_page_text(p.x, p.h - p.row * 2, "ANY BUTTON GOES ON", 0.7f);
     port_title_page_end();
 }
 
+static int level_mark(int level, int part) {
+    const StageRecord *r;
+    if (!s_on) return 0;
+    find_file();
+    return (r = records_of(level, part)) && r->official;
+}
 /* In Level Select: with the options as they are now. */
 static void level_note(int level, int part, char *out, unsigned size) {
     char rules[sizeof(s_rules)], time[32];
@@ -470,11 +496,16 @@ static void level_note(int level, int part, char *out, unsigned size) {
         snprintf(out, size, "BEST TIME %s, FEWEST DEATHS %u, BEST SCORE %u", time, deaths, score);
         return;
     }
-    if (!(b = records_best(level, part, rules)) || !b->finished) return;
-    time_text(time, sizeof(time), b->quickest.steps);
-    snprintf(out, size, "BEST TIME %s, FEWEST DEATHS %u", time, b->leastDeaths);
+    if ((b = records_best(level, part, rules)) && b->finished) {
+        time_text(time, sizeof(time), b->quickest.steps);
+        snprintf(out, size, "BEST TIME %s, FEWEST DEATHS %u", time, b->leastDeaths);
+    }
+    if (level_mark(level, part)) snprintf(out + strlen(out), size - strlen(out), "%sFINISHED IN AN OFFICIAL RUN", out[0] ? "\n" : "");
 }
-static void init(void) { g_titleNote = level_note; }
+static void init(void) {
+    g_titleNote = level_note;
+    g_titleMark = level_mark;
+}
 
 static const PortSetting k_settings[] = {
     { "records", &s_on, 0, 1, "count what happens in each stage, in skullmonkeys.records beside this file",
