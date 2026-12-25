@@ -232,7 +232,7 @@ static void find_file(void) {
     if (done) return;
     done = 1;
     if (env) snprintf(s_path, sizeof(s_path), "%s", env);
-    else if (!host_options_scripted() && host_options_dir()[0])
+    else if (host_options_keeps() && host_options_dir()[0])
         snprintf(s_path, sizeof(s_path), "%sskullmonkeys.records", host_options_dir());
     if (s_path[0]) load();
 }

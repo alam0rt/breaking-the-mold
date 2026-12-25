@@ -104,6 +104,9 @@ typedef struct TitleHall {
 } TitleHall;
 /* The run of that row can be shown: 1 = there is one; play: and starts it. */
 extern int (*g_titleReplay)(const TitleHall *row, int play);
+/* The page of Check Mods. i from 0: what was found, returns 0 after the last; i = -1: begins it. */
+typedef struct TitleCheck { char name[64], result[24], detail[160]; } TitleCheck;
+extern int (*g_titleCheck)(int i, TitleCheck *row);
 extern int (*g_titleHall)(int i, TitleHall *row);
 /* At the end of a custom game: what was done, above the menu's own choices. */
 extern void (*g_titleResults)(const TitlePage *p);

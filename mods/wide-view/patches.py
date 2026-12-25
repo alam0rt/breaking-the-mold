@@ -63,6 +63,9 @@ PATCHES = [
      ' ? g_viewMargin : 0); } s16 SideY(s16 v) { return v + g_pWorld->camY + (v < 120 ? -g_viewMarginY : g_viewMarginY); } }; HudItem::HudItem(s16 px, s16 inY', 1),
     ('hud.cc', 'SetTick((TickFn)&HudItem::Tick);\n    SetXform(&Placed::FixedX);\n    SetYform(&Placed::FixedY);',
      'SetTick((TickFn)&HudItem::Tick);\n    SetXform((CoordFn)&HudSide::SideX);\n    SetYform((CoordFn)&HudSide::SideY);', 1),
+    # What is collected flies to its counter.
+    ('pickups.cc', '    to.x = tx;\n    to.y = ty;\n',
+     '    to.x = tx + (tx < 120 ? -g_viewMargin : tx > 200 ? g_viewMargin : 0);\n    to.y = ty + (ty < 120 ? -g_viewMarginY : g_viewMarginY);\n', 1),
     # A pixel read back from the picture: counted from the left edge that is shown.
     ('effects.cc', 'u8 u = px & 0x3F;', f'u8 u = (px + {DRAWN}) & 0x3F; if (!page) port_gpu_note_source(&sprt[page], px + {DRAWN}, py + {DRAWNY});', 1),
     ('effects.cc', 'if (px >= 0 && px < SCREEN->w && py >= 0 && py < SCREEN->h',

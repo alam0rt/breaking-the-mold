@@ -42,6 +42,7 @@ typedef struct PortSetting {
     void (*text)(char *out, unsigned size);     /* instead of the number       */
     void (*describe)(char *out, unsigned size); /* instead of hint             */
     int  (*locked)(void);                   /* 1 = counts as off for now, 2 = as it is; cannot be changed */
+    int   looks;                            /* 1 = promises that it never changes how the game plays */
     int   play;                             /* not for the port: mods/evil-engine/include/play.h */
 } PortSetting;
 const PortSetting *host_setting(int i);     /* 0 after the last                */
@@ -52,6 +53,9 @@ void host_setting_text(const PortSetting *s, char *out, unsigned size);
  * a trace). Such a run ignores the settings file, so that it gives the same
  * result on every machine, and never stops for a lost focus. */
 int  host_options_scripted(void);
+/* 0 in a test, and when there is something to do without a player (g_portJob): saves, records and
+ * replays are left alone then. */
+int  host_options_keeps(void);
 
 void host_options_load(void);        /* reads the file, or writes a new one    */
 void host_options_changed(void);     /* a setting was changed while playing    */

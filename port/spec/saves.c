@@ -61,7 +61,7 @@ int port_saves_on(void) {
     if (s_on < 0) {
         const char *env = getenv("PORT_SAVES");
         if (env && *env) snprintf(s_path, sizeof(s_path), "%s", env);
-        else if (!host_options_scripted() && host_options_dir()[0])
+        else if (host_options_keeps() && host_options_dir()[0])
             snprintf(s_path, sizeof(s_path), "%sskullmonkeys.sav", host_options_dir());
         s_on = s_path[0] != 0;
         if (s_on) load();

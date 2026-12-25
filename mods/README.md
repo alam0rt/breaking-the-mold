@@ -97,6 +97,10 @@ which with `.play`, and has `.locked = evil_locked`:
 | `EVIL_FIXED` | as in a new settings file | Custom Game |
 | 0 | the player's own | Options |
 
+A setting that only changes the picture says so with `.looks = 1`. Options, Check Mods tests that
+promise (mods/replays), so nothing in the game may depend on it: no rand(), no entity, no memory of
+the game.
+
 What changes how the game plays is a box, not a part. `classic = 1` in the settings (All As In
 Klassic) does the same for custom games. Tests are neither: there the settings count as they are.
 

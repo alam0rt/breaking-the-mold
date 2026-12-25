@@ -32,7 +32,7 @@ typedef unsigned char U8;
 static int films_on(void) {
     const char *env = getenv("PORT_FILMS");
     if (env && *env) return atoi(env) != 0;
-    return !host_options_scripted();
+    return !host_options_scripted() && !g_portHurry;
 }
 
 #if defined(PORT_HAVE_SDL2)

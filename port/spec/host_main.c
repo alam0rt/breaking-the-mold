@@ -98,8 +98,8 @@ static int host_sdl_init(void) {
     g_window = SDL_CreateWindow(
         "Skullmonkeys (PC port)",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        (port_view_forced() ? port_view_forced() : HOST_W) * g_host_options.window_scale, HOST_H * g_host_options.window_scale,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+        (port_view_forced() ? port_view_forced() : g_portJob == PORT_JOB_CHECK ? HOST_H * 16 / 9 : HOST_W) * g_host_options.window_scale, HOST_H * g_host_options.window_scale,
+        SDL_WINDOW_OPENGL | (g_portJob ? SDL_WINDOW_HIDDEN : SDL_WINDOW_SHOWN) | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     if (!g_window) {
         port_log("SDL_CreateWindow failed: %s", SDL_GetError());
         return -1;
@@ -110,8 +110,8 @@ static int host_sdl_init(void) {
         return -1;
     }
     SDL_SetWindowMinimumSize(g_window, HOST_W, HOST_H);
-    port_gpu_set_vsync(g_host_options.vsync);   /* the boot loop paces to 50 Hz */
-    if (g_host_options.fullscreen) set_fullscreen(1);
+    port_gpu_set_vsync(g_host_options.vsync && !g_portJob);   /* the boot loop paces to 50 Hz */
+    if (g_host_options.fullscreen && !g_portJob) set_fullscreen(1);
     /* Hand the window to the GPU backend so it can present (SwapWindow). */
     port_gpu_set_window(g_window);
     port_log("SDL window + GL2.1 context up (%dx%d @%dx, %s).", HOST_W, HOST_H, g_host_options.window_scale, SDL_GetCurrentVideoDriver());
@@ -125,9 +125,37 @@ static void host_sdl_shutdown(void) {
 }
 #endif /* HOST_USE_SDL */
 
+/* Something to do without a player: no window, no sound, no waiting. mods/replays does it. */
+static int take_job(int argc, char **argv) {
+    int at = 1;
+    if (argc > 1 && !strcmp(argv[1], "--verify")) {
+        if (argc < 3) return 0;
+        g_portJob = PORT_JOB_VERIFY;
+        g_portJobFile = argv[2];
+        at = 3;
+    } else if (argc > 1 && !strcmp(argv[1], "--check")) {
+        g_portJob = PORT_JOB_CHECK;
+        at = 2;
+    } else if (argc > 1 && !strncmp(argv[1], "--", 2)) return 0;
+    g_portNamedGame = argc > at ? argv[at] : NULL;
+    if (g_portJob) {
+        g_portHurry = 1;
+#if HOST_USE_SDL
+        SDL_setenv("PORT_NO_AUDIO", "1", 1);
+        SDL_setenv("PORT_LEVEL", "2", 0);       /* the menu is not needed */
+#endif
+    }
+    return 1;
+}
+
 int main(int argc, char **argv) {
     int bad;
-    g_portNamedGame = argc > 1 ? argv[1] : NULL;
+    if (!take_job(argc, argv)) {
+        fprintf(stderr, "skullmonkeys [game]\n"
+                        "skullmonkeys --verify RUN [game]   play a kept run without a window; 0 = it is true, 1 = it is not, 2 = not a run\n"
+                        "skullmonkeys --check [game]        do the mods that are on change the game? 0 = none does\n");
+        return 2;
+    }
     port_log("Skullmonkeys PC port starting.");
 
     host_options_load();
@@ -142,7 +170,8 @@ int main(int argc, char **argv) {
 
     /* Hand off to the game boot / HAL bring-up loop. */
     bad = port_game_main();
-    host_options_save();
+    if (!g_portJob) host_options_save();
+    if (g_portJob && !bad) bad = g_portJobResult;
 
 #if HOST_USE_SDL
     host_sdl_shutdown();

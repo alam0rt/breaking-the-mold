@@ -31,7 +31,7 @@ int port_smooth_layers(void) {
 }
 
 int port_smooth_on(void) {
-    return !evil_classic() && (port_smooth_forced() || (s_smooth && !host_options_scripted()));
+    return !evil_classic() && (port_smooth_forced() || (s_smooth && !evil_test_plain()));
 }
 
 /* PORT_LOG_PACE=1: how regular the pictures are, once a second. */
@@ -131,11 +131,11 @@ static int key(int sym) {
 
 static const PortSetting k_settings[] = {
     { "smooth", &s_smooth, 0, 1, "move smoothly on a monitor above 50 Hz (F7 while playing)",
-      SETTING_PICTURE, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", "F7", .locked = evil_classic },
+      SETTING_PICTURE, "SMOOTH MOTION", "MORE THAN THE ORIGINAL 50 PICTURES A SECOND, IF THE MONITOR CAN SHOW THEM", "F7", .looks = 1, .locked = evil_classic },
     { "smooth_ahead", &s_ahead, 0, 1, "with smooth: guess where things go next, instead of showing them 1/50 s later",
-      SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH", .locked = evil_classic },
+      SETTING_PICTURE, "SMOOTH WITHOUT DELAY", "WITH SMOOTH MOTION: QUICKER TO THE BUTTONS. THINGS THAT STOP SUDDENLY MAY TWITCH", .looks = 1, .locked = evil_classic },
     { "smooth_layers", &s_layers, 0, 1, "with smooth: far layers glide by less than a pixel",
-      SETTING_PICTURE, "GLIDING BACKGROUNDS", "WITH SMOOTH MOTION: FAR LAYERS GLIDE INSTEAD OF JUMPING FROM PIXEL TO PIXEL", .locked = evil_classic },
+      SETTING_PICTURE, "GLIDING BACKGROUNDS", "WITH SMOOTH MOTION: FAR LAYERS GLIDE INSTEAD OF JUMPING FROM PIXEL TO PIXEL", .looks = 1, .locked = evil_classic },
 };
 const EvilMod evil_smooth_motion = {
     .name = "smooth-motion", .settings = k_settings, .settingCount = 3, .init = init, .key = key, .show = port_smooth_show,

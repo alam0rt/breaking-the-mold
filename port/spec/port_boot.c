@@ -33,16 +33,18 @@
  * frame itself took, and however long the swap waited for the monitor: a fixed
  * sleep after the swap gave 30 frames a second on a 60 Hz display. */
 unsigned long long g_portDue;
+int g_portHurry;
 
 void port_pace_frame(void) {
-    static int was_fast, hurry = -1;
+    static int was_fast, asked;
     Uint64 freq = SDL_GetPerformanceFrequency();
     Uint64 now = SDL_GetPerformanceCounter();
     int fast = port_pad_fast_forward();
     Uint64 step = freq * PORT_FRAME_MS / 1000;
 
-    if (hurry < 0) hurry = getenv("PORT_FAST") != NULL;     /* a test: as many steps as there is time for */
-    if (hurry) {
+    if (!asked && getenv("PORT_FAST")) g_portHurry = 1;     /* a test */
+    asked = 1;
+    if (g_portHurry) {
         g_portDue = now;
         return;
     }
@@ -65,6 +67,8 @@ void port_pace_frame(void) {
 #endif
 
 const char *g_portNamedGame;                /* on the command line */
+const char *g_portJobFile;
+int g_portJob, g_portJobResult = 2;
 
 /* Bring up every HAL backend + the BLB heap. Returns 0 on success. */
 static int port_hal_bringup(void) {
