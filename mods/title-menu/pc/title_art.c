@@ -5,6 +5,7 @@
 
 #include "Game/asset_ids.h"
 #include "game_files.h"
+#include "library.h"
 #include "native_art.h"
 #include "title.h"
 
@@ -94,19 +95,42 @@ static Image sprite_picture(const U8 *file, int number, int *left, int *top) {
     return image;
 }
 
-static void make_letters(void) {
+/* Every cut, including QUIT in a playable level, must use the same original
+ * GAME.BLB. The running view can have an English menu but a French pause page. */
+static int pen_source(void) {
+    int active = library_active_translation(), i;
+    if (active >= 0 && library_active_language() != LIB_ENGLISH) {
+        for (i = 0; i < library_count(); i++) {
+            if (library_get(i)->language == LIB_ENGLISH && language_compatible(active, i)) return i;
+        }
+    }
+    return active;
+}
+
+static void menu_letter(int source, const U8 *header, int stage, int c, Box box, int width) {
+    Image layer = art_read_menu_layer(source, header, stage, 2);
+    keep_letter(c, &layer, box, width);
+    art_drop_image(&layer);
+}
+
+static void make_letters(int source) {
     enum { RESULT_DIGITS = (int)0xE4AC9451, QUIT = (int)0x68C0F413, FIRST_LEVEL = 1, HOT_DOG = 4 };
-    const U8 *header = art_disc_header(), *level, *entry;
-    U8 *file;
+    U8 original[4096], *block;
+    const U8 *header, *level, *entry, *file;
     Image page;
     int i, x, y;
 
+    if (source < 0) header = art_disc_header();
+    else {
+        if (!library_read(source, 0, 2, original)) return;
+        header = original;
+    }
     if (!header) return;
     entry = header + HEADER_RESULTS + HOT_DOG * 4;
-    file = art_read_sectors(get16(entry), get16(entry + 2));
-    if (!file) return;
-    page = art_draw_layer(file, file, 4);
-    free(file);
+    block = art_read_source(source, get16(entry), get16(entry + 2));
+    if (!block) return;
+    page = art_draw_layer(block, block, 4);
+    free(block);
     /* The French and German pages are 288 pixels wide, with different words. */
     if (page.w != 320) {
         art_drop_image(&page);
@@ -117,33 +141,36 @@ static void make_letters(void) {
         if (k_pen[i].c == 'N') keep_letter('Z', &page, k_pen[i].box, 9);
     }
     art_drop_image(&page);
-    keep_letter('J', art_menu_layer(4, 2), (Box){ 193, 109, 200, 119 }, 7);   /* ADJUST */
-    keep_letter('W', art_menu_layer(2, 2), (Box){ 120, 169, 132, 184 }, 11);  /* PASSWORD */
-    keep_letter('X', art_menu_layer(3, 2), (Box){ 58, 66, 64, 79 }, 7);       /* PHOENIX */
-    art_drop_layers();
-    file = art_copy_sprite(get16(header + HEADER_RESULTS), get16(header + HEADER_RESULTS + 2), RESULT_DIGITS, 0);
+    menu_letter(source, header, 4, 'J', (Box){ 193, 109, 200, 119 }, 7);   /* ADJUST */
+    menu_letter(source, header, 2, 'W', (Box){ 120, 169, 132, 184 }, 11);  /* PASSWORD */
+    menu_letter(source, header, 3, 'X', (Box){ 58, 66, 64, 79 }, 7);       /* PHOENIX */
+    block = art_read_source(source, get16(header + HEADER_RESULTS), get16(header + HEADER_RESULTS + 2));
+    file = art_item(art_item(block, ASSET_SPRITES, NULL, NULL), RESULT_DIGITS, NULL, NULL);
     for (i = 0; file && i < 10; i++) {
         Image digit = sprite_picture(file, i, &x, &y);
         keep_letter('0' + i, &digit, dark_box(&digit, 60), i == 1 ? 5 : i == 4 ? 8 : 7);
         art_drop_image(&digit);
     }
-    free(file);
+    free(block);
     /* The only Q is that of QUIT in the pause menu, which every level has. */
     level = header + FIRST_LEVEL * LEVEL_BYTES;
-    file = art_copy_sprite(get16(level), get16(level + 2), QUIT, 0);
+    block = art_read_source(source, get16(level), get16(level + 2));
+    file = art_item(art_item(block, ASSET_SPRITES, NULL, NULL), QUIT, NULL, NULL);
     if (file) {
         Image quit = sprite_picture(file, 0, &x, &y);
         keep_letter('Q', &quit, (Box){ 0, 1, 9, quit.h }, 9);
         art_drop_image(&quit);
-        free(file);
     }
+    free(block);
 }
 
 const unsigned char *port_art_letter(int c, int *w) {
-    static int made;
-    if (!made) {
-        made = 1;
-        make_letters();
+    static int active = -2, releases;
+    if (active != library_active_translation() || releases != library_count()) {
+        active = library_active_translation();
+        releases = library_count();
+        memset(s_letters, 0, sizeof(s_letters));
+        make_letters(pen_source());
     }
     if (c < 0 || c > 'Z' || !s_letters[c].w) return NULL;
     *w = s_letters[c].w;

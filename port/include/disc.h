@@ -2,6 +2,7 @@
 #ifndef PORT_DISC_H
 #define PORT_DISC_H
 
+#include <stdio.h>
 #include "game_files.h"
 
 /* What is known of one sector. A raw image (2352 bytes a sector, .bin) has all
@@ -11,6 +12,15 @@ typedef struct DiscSector {
     unsigned char data[2328];
     int bytes, channel, sound;      /* sound: -1 = not known */
 } DiscSector;
+
+/* Root directory files in physical order. Sizes in logical 2048-byte sectors. */
+enum { DISC_FILES = 64 };
+typedef struct DiscFile { char name[32]; int sector, count; } DiscFile;
+typedef struct DiscImage {
+    int stride, count;
+    DiscFile files[DISC_FILES];
+} DiscImage;
+GameCheck disc_inspect(FILE *file, DiscImage *image, unsigned char header[4096]);
 
 GameCheck disc_use(const char *path);       /* plays from this image, if it is a good one */
 const char *disc_path(void);                /* or "" */
@@ -23,6 +33,7 @@ int  disc_is_raw(void);
 GameCheck port_cd_use(const char *path);
 int  port_cd_find(void);                    /* where the repository has it */
 const char *port_cd_path(void);             /* or "" */
+int  port_cd_blb_sectors(void);             /* of the GAME.BLB in use, or 0 */
 
 /* ---- mdec.c: PlayStation pictures ----------------------------------------- */
 /* data starts with the 8-byte header; rgba has w * h * 4 bytes. 0 = damaged. */

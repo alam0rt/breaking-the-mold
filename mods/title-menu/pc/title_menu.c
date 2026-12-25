@@ -17,6 +17,8 @@
 #include "port_saves.h"
 #include "title.h"
 #include "view.h"
+#include "library.h"
+#include "title_strings.h"
 
 #if defined(PORT_HAVE_SDL2)
 #  include <SDL2/SDL.h>
@@ -83,8 +85,8 @@ static int is_far(void) { return g_viewFar && g_viewFar() > 0; }
 /* ---- settings ------------------------------------------------------------- */
 
 /* The rows of the page: every setting that has a label, in groups, and back. */
-typedef struct SettingRow { const char *heading; const PortSetting *setting; } SettingRow;
-enum { MOST_SETTINGS = 64, FIRST_SETTING = 1 };
+typedef struct SettingRow { const char *label; const PortSetting *setting; } SettingRow;
+enum { LIBRARY_GROUP, OPT_FILES, OPT_LANGUAGE, MOST_SETTINGS = 64 };
 static SettingRow s_settings[MOST_SETTINGS];
 static int s_settingRows;
 
@@ -92,18 +94,23 @@ static void make_settings(void) {
     static const char *const k_groups[SETTING_GROUPS] = { 0, "PICTURE", "GAME", "SOUND", "CONTROLS" };
     int group, i, any;
     const PortSetting *s;
-    s_settingRows = 0;
+    s_settings[LIBRARY_GROUP] = (SettingRow){ .label = tr("LIBRARY", "BIBLIOTHEQUE", "BIBLIOTHEK") };
+    s_settings[OPT_FILES] = (SettingRow){ .label = tr("GAME FILES", "FICHIERS DU JEU", "SPIELDATEIEN") };
+    s_settings[OPT_LANGUAGE] = (SettingRow){ .label = tr("LANGUAGE", "LANGUE", "SPRACHE") };
+    s_settingRows = OPT_LANGUAGE + 1;
     for (group = SETTING_PICTURE; group < SETTING_GROUPS; group++) {
         any = 0;
         for (i = 0; (s = host_setting(i)); i++) {
             if (s->group != group || !s->label || s_settingRows > MOST_SETTINGS - 4) continue;
-            if (!any && s_settingRows) s_settings[s_settingRows++] = (SettingRow){ "", 0 };
-            if (!any) s_settings[s_settingRows++] = (SettingRow){ k_groups[group], 0 };
-            any = 1;
-            s_settings[s_settingRows++] = (SettingRow){ 0, s };
+            if (!any) {
+                s_settings[s_settingRows++] = (SettingRow){ .label = "" };
+                s_settings[s_settingRows++] = (SettingRow){ .label = k_groups[group] };
+                any = 1;
+            }
+            s_settings[s_settingRows++] = (SettingRow){ s->label, s };
         }
     }
-    s_settings[s_settingRows++] = (SettingRow){ 0, 0 };     /* back */
+    s_settings[s_settingRows++] = (SettingRow){ .label = "BACK" };
 }
 
 /* The original's five layouts, as in menu.cc: what runs, jumps and shoots. */
@@ -138,7 +145,7 @@ static void describe_layout(char *out, unsigned size) {
 }
 static void song_text(char *out, unsigned size) {
     int v = g_titleSettings[TITLE_SONG];
-    if (v < SONG_FIRST) snprintf(out, size, v == SONG_SCENERY ? "SCENERY" : "TITLE");
+    if (v < SONG_FIRST) snprintf(out, size, "%s", v == SONG_SCENERY ? "SCENERY" : "TITLE");
     else snprintf(out, size, "SONG %d", v - SONG_FIRST + 1);
 }
 static void describe_song(char *out, unsigned size) {
@@ -177,7 +184,8 @@ const EvilMod evil_title_menu = {
 
 /* ---- the pages ------------------------------------------------------------ */
 
-enum Page { MAIN, LOAD, LEVELS, SETTINGS_PAGE, PAGES };
+enum Page { MAIN, LOAD, LEVELS, SETTINGS_PAGE, FILES_PAGE, RELEASE_PAGE, PAGES };
+enum ReleaseRow { RELEASE_ID, RELEASE_KNOWN, SOURCE_HASH, BLB_HASH, USE_BASE, VERIFY_FILES, OPEN_RECEIPT, RELEASE_BACK };
 enum MainRow { RESUME, CONTINUE, NEW_GAME, LOAD_GAME, LEVEL_SELECT, OPTIONS, MAIN_MENU, QUIT, MAIN_ROWS };
 static const char *const k_main[MAIN_ROWS] = { "RESUME", "CONTINUE", "NEW GAME", "LOAD GAME", "LEVEL SELECT", "OPTIONS", "MAIN MENU", "QUIT GAME" };
 
@@ -193,6 +201,62 @@ static TitleScene s_scene;
 static int s_farShown;                      /* the scene is one of k_farTour       */
 static TitleArt s_art;
 static int s_idle = 240;
+
+/* A drop can arrive on any page. Count game steps, not interpolated draws. */
+static char s_notice[128];
+static int s_noticeTime;
+
+static void notice(const char *message) {
+    snprintf(s_notice, sizeof(s_notice), "%s", message);
+    s_noticeTime = 4 * 50;
+}
+
+/* Only check compatibility on a button press. Prefer the base for its own
+ * language, even when another copy of the same language was imported first. */
+static void move_language(int by) {
+    int base = library_base(), i, next, current;
+    const LibraryRelease *selected = library_get(library_translation());
+    if (base < 0) {
+        notice(tr("CHOOSE A BASE IN GAME FILES", "CHOISISSEZ UNE BASE DANS FICHIERS DU JEU", "BASIS UNTER SPIELDATEIEN WAEHLEN"));
+        return;
+    }
+    current = next = (selected ? selected : library_get(base))->language;
+    for (i = 0; i < LIB_GERMAN; i++) {
+        int index;
+        next += by;
+        if (next < LIB_ENGLISH) next = LIB_GERMAN;
+        if (next > LIB_GERMAN) next = LIB_ENGLISH;
+        if (next == current) break;
+        for (index = -1; index < library_count(); index++) {
+            int candidate = index < 0 ? base : index;
+            const LibraryRelease *r = library_get(candidate);
+            if (index == base || !r->playable || (int)r->language != next || !language_compatible(base, candidate)) continue;
+            port_title_sound(library_select(base, candidate) ? 0 : 2);
+            return;
+        }
+    }
+    notice(tr("DROP A COMPATIBLE DISC IN ANOTHER LANGUAGE", "DEPOSEZ UN DISQUE COMPATIBLE DANS UNE AUTRE LANGUE",
+              "PASSENDE DISC IN ANDERER SPRACHE HIERHER ZIEHEN"));
+}
+
+/* Serial numbers and hashes come from receipts, not the menu font. */
+static void source_id(const LibraryRelease *r, char *out, size_t size) {
+    snprintf(out, size, "%s", r->serial[0] ? r->serial : r->format);
+    for (; *out; out++) *out = isalnum((unsigned char)*out) ? toupper((unsigned char)*out) : ' ';
+}
+
+static void fingerprint(const char *hash, char *out, size_t size) {
+    snprintf(out, size, "%.12s", hash);
+    for (; *out; out++) *out = toupper((unsigned char)*out);
+}
+
+static const char *release_language(const LibraryRelease *r) {
+    return translated(library_language_name(r ? r->language : library_active_language()));
+}
+
+static const char *restart_note(void) {
+    return library_pending() ? tr("RESTART NEEDED", "REDEMARRER", "NEUSTART NOETIG") : "";
+}
 
 static const TitleFrame *current_frame(const TitleClip *clip) {
     return clip->count ? &clip->frames[clip->frame] : NULL;
@@ -238,6 +302,8 @@ static int rows(int page) {
     case MAIN: return MAIN_ROWS;
     case LOAD: return saves(slots) + 1;
     case LEVELS: return g_titleLevelCount + port_passwords() + 1;       /* the password, and back */
+    case FILES_PAGE: return 2 + library_count() + (library_base() < 0);   /* heading, releases, import, back */
+    case RELEASE_PAGE: return RELEASE_BACK + 1;
     default: return s_settingRows;
     }
 }
@@ -245,12 +311,21 @@ static int can_choose(int page, int row) {
     if (page == MAIN && (row == RESUME || row == MAIN_MENU) && !s_playing) return 0;
     if (page == MAIN && (row == CONTINUE || row == NEW_GAME) && s_playing) return 0;
     if (page == MAIN && (row == CONTINUE || row == LOAD_GAME)) return port_saves_newest() >= 0;
-    return page != SETTINGS_PAGE || !s_settings[row].heading;
+    if (page == SETTINGS_PAGE) return row == OPT_FILES || row == OPT_LANGUAGE || row == s_settingRows - 1 || s_settings[row].setting;
+    if (page == FILES_PAGE) return row != 0;
+    if (page == RELEASE_PAGE) {
+        int index = s_row[FILES_PAGE] - 1;
+        return row > USE_BASE || (row == USE_BASE && index != library_base() && library_get(index)->playable);
+    }
+    return 1;
 }
 static int browsing_level(void) { return s_page == LEVELS && s_row[LEVELS] < g_titleLevelCount; }
 
 static void row_text(int page, int row, char *left, char *right, size_t size) {
     int slots[PORT_SAVE_SLOTS], n;
+    const char *back = page == FILES_PAGE || page == RELEASE_PAGE ? tr("BACK", "RETOUR", "ZURUECK") : "BACK";
+    const LibraryRelease *r;
+    char id[16], hash[13];
     left[0] = right[0] = 0;
     switch (page) {
     case MAIN:
@@ -262,7 +337,7 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
             const SavedGame *g = port_saves_get(slots[row]);
             snprintf(left, size, "%s", g_titleLevels[level_index(g->level)].name);
             snprintf(right, size, "LIVES %d", g->lives);
-        } else snprintf(left, size, "BACK");
+        } else snprintf(left, size, "%s", back);
         break;
     case LEVELS:
         if (row < g_titleLevelCount) {
@@ -271,13 +346,63 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
             if (row != s_row[LEVELS] || l->parts < 2) break;
             if (l->bonus && s_part == l->parts) snprintf(right, size, "BONUS");
             else snprintf(right, size, "PART %d", s_part);
-        } else snprintf(left, size, port_passwords() && row == g_titleLevelCount ? "ENTER PASSWORD" : "BACK");
+        } else snprintf(left, size, "%s", port_passwords() && row == g_titleLevelCount ? "ENTER PASSWORD" : back);
         break;
-    default:
-        if (s_settings[row].setting) {
-            snprintf(left, size, "%s", s_settings[row].setting->label);
+    case SETTINGS_PAGE:
+        snprintf(left, size, "%s", s_settings[row].label);
+        if (row == LIBRARY_GROUP) snprintf(right, size, "%s", restart_note());
+        else if (row == OPT_FILES) {
+            r = library_get(library_base());
+            if (r) source_id(r, right, size);
+            else snprintf(right, size, "%s", tr("DIRECT", "DIRECT", "DIREKT"));
+        } else if (row == OPT_LANGUAGE) snprintf(right, size, "%s", release_language(library_get(library_translation())));
+        else if (s_settings[row].setting) {
             host_setting_text(s_settings[row].setting, right, (unsigned)size);
-        } else snprintf(left, size, "%s", s_settings[row].heading ? s_settings[row].heading : "BACK");
+        }
+        break;
+    case FILES_PAGE:
+        if (!row) {
+            snprintf(left, size, "%s", s_settings[OPT_FILES].label);
+            snprintf(right, size, "%s", restart_note());
+        } else if (row <= library_count()) {
+            r = library_get(row - 1);
+            source_id(r, id, sizeof(id));
+            fingerprint(r->sha256, hash, sizeof(hash));
+            snprintf(left, size, "%s  %.8s", id, hash);
+            snprintf(right, size, "%s", !r->playable ? tr("ARCHIVE", "ARCHIVE", "ARCHIV") :
+                     row - 1 == library_base() ? tr("BASE", "BASE", "BASIS") : release_language(r));
+        } else if (row == rows(page) - 1) snprintf(left, size, "%s", back);
+        else snprintf(left, size, "%s", tr("IMPORT CURRENT GAME", "IMPORTER LE JEU ACTUEL", "AKTUELLES SPIEL IMPORTIEREN"));
+        break;
+    case RELEASE_PAGE:
+        r = library_get(s_row[FILES_PAGE] - 1);
+        switch (row) {
+        case RELEASE_ID:
+            source_id(r, left, size);
+            snprintf(right, size, "%s", release_language(r));
+            break;
+        case RELEASE_KNOWN:
+            snprintf(left, size, "%s", r->known ? tr("KNOWN RELEASE", "VERSION RECONNUE", "BEKANNTE VERSION")
+                                                : tr("NOT A KNOWN RELEASE", "VERSION NON RECONNUE", "UNBEKANNTE VERSION"));
+            break;
+        case SOURCE_HASH:
+            snprintf(left, size, "%s SHA256", r->format);
+            fingerprint(r->sha256, right, size);
+            break;
+        case BLB_HASH:
+            snprintf(left, size, "GAME.BLB SHA256");
+            fingerprint(r->blb_sha256, right, size);
+            break;
+        case USE_BASE:
+            snprintf(left, size, "%s", !r->playable ? tr("ARCHIVE ONLY", "ARCHIVE UNIQUEMENT", "NUR ARCHIV") :
+                     can_choose(page, row) ? tr("USE AS BASE", "CHOISIR COMME BASE", "ALS BASIS WAEHLEN") :
+                     tr("SELECTED BASE", "BASE CHOISIE", "GEWAEHLTE BASIS"));
+            snprintf(right, size, "%s", restart_note());
+            break;
+        case VERIFY_FILES: snprintf(left, size, "%s", tr("VERIFY FILES", "VERIFIER LES FICHIERS", "DATEIEN PRUEFEN")); break;
+        case OPEN_RECEIPT: snprintf(left, size, "%s", tr("OPEN RECEIPT", "OUVRIR LE RELEVE", "BELEG OEFFNEN")); break;
+        default: snprintf(left, size, "%s", back); break;
+        }
         break;
     }
 }
@@ -288,6 +413,10 @@ int (*g_titleMark)(int level, int part);
 static void help_text(char *out, size_t size) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
     out[0] = 0;
+    if (s_noticeTime && !s_sure && s_erase < 0) {
+        snprintf(out, size, "%s", s_notice);
+        return;
+    }
     if (s_page == MAIN && s_sure) {
         char yes[32] = "ENTER";
         if (port_pad_has_controller()) port_pad_button_name(CROSS, yes, sizeof(yes));
@@ -312,18 +441,35 @@ static void help_text(char *out, size_t size) {
         if (s_erase == row) snprintf(out, size, "%s AGAIN TO ERASE THIS GAME", erases);
         else {
             const SavedGame *g = port_saves_get(slots[row]);
-            snprintf(out, size, "WORLDS %d, SCORE %d\n%s LOAD, %s ERASE", g->levelsDone - 1, g->total, load, erases);    /* it counts from 1 */
+            snprintf(out, size, "WORLDS %d, SCORE %d\n%s LOAD, %s ERASE", g->levelsDone - 1, g->total, load, erases);
         }
     } else if (browsing_level()) {
         if (g_titleNote) g_titleNote(g_titleLevels[row].number, s_part, out, (unsigned)size);
         if (!out[0] && g_titleLevels[row].parts > 1) snprintf(out, size, "LEFT AND RIGHT CHOOSE THE PART");
     } else if (s_page == SETTINGS_PAGE) {
         const PortSetting *s = s_settings[row].setting;
-        if (!s) return;
-        if (s->locked && s->locked()) snprintf(out, size, "OFF IN CLASSIC MODE");
-        else if (s->describe) s->describe(out, (unsigned)size);
-        else if (s->key && !port_pad_has_controller()) snprintf(out, size, "%s. KEY %s", s->hint, s->key);
-        else snprintf(out, size, "%s", s->hint);
+        if (row == OPT_FILES) {
+            snprintf(out, size, "%s", tr("CHOOSE THE BASE GAME AND CHECK IMPORTED FILES", "CHOISIR LE JEU DE BASE ET VERIFIER LES FICHIERS", "BASISSPIEL WAEHLEN UND DATEIEN PRUEFEN"));
+        } else if (row == OPT_LANGUAGE) {
+            const LibraryRelease *r = library_get(library_translation());
+            char id[16];
+            if (!r) snprintf(out, size, "%s", tr("CHOOSE A BASE IN GAME FILES", "CHOISISSEZ UNE BASE DANS FICHIERS DU JEU", "BASIS UNTER SPIELDATEIEN WAEHLEN"));
+            else {
+                source_id(r, id, sizeof(id));
+                snprintf(out, size, tr("LEFT OR RIGHT TO CHANGE\nLANGUAGE FROM %s", "GAUCHE OU DROITE POUR CHANGER\nLANGUE DE %s", "MIT LINKS ODER RECHTS WECHSELN\nSPRACHE AUS %s"), id);
+            }
+        } else if (s) {
+            if (s->locked && s->locked()) snprintf(out, size, "OFF IN CLASSIC MODE");
+            else if (s->describe) s->describe(out, (unsigned)size);
+            else if (s->key && !port_pad_has_controller()) snprintf(out, size, "%s. KEY %s", s->hint, s->key);
+            else snprintf(out, size, "%s", s->hint);
+        }
+    } else if (s_page == FILES_PAGE) {
+        snprintf(out, size, "%s", tr("DROP A DISC IMAGE OR GAME.BLB HERE", "DEPOSEZ UNE IMAGE DISQUE OU GAME.BLB ICI", "DISC ABBILD ODER GAME.BLB HIERHER ZIEHEN"));
+    } else if (s_page == RELEASE_PAGE) {
+        if (row == USE_BASE) snprintf(out, size, "%s", tr("SETS GAMEPLAY AND DEFAULT LANGUAGE", "DEFINIT LE JEU ET LA LANGUE PAR DEFAUT", "LEGT SPIEL UND STANDARDSPRACHE FEST"));
+        if (row == VERIFY_FILES) snprintf(out, size, "%s", tr("COMPARE STORED FILES WITH THE IMPORT CHECKSUMS", "COMPARER LES FICHIERS AUX SOMMES DE CONTROLE INITIALES", "DATEIEN MIT DEN PRUEFSUMMEN VOM IMPORT VERGLEICHEN"));
+        if (row == OPEN_RECEIPT) snprintf(out, size, "%s", tr("SOURCE FILE AND FULL SHA256 CHECKSUMS", "FICHIER SOURCE ET SOMMES SHA256 COMPLETES", "QUELLDATEI UND VOLLE SHA256 PRUEFSUMMEN"));
     }
 }
 
@@ -383,6 +529,7 @@ static void ask(int what, int a, int b) {
     s_out = 1;
 }
 static void go(int page) {
+    int from = s_page;
     s_page = page;
     s_art.dance.frame = s_art.dance.elapsed = 0;
     s_art.screech.frame = s_art.screech.elapsed = 0;
@@ -391,8 +538,11 @@ static void go(int page) {
     s_sure = 0;
     if (page == LEVELS) s_part = 1;
     if (page == SETTINGS_PAGE) make_settings();
-    if (page != MAIN) {
-        s_row[page] = page == SETTINGS_PAGE ? FIRST_SETTING : 0;
+    if (page != MAIN && !(page == FILES_PAGE && from == RELEASE_PAGE)) {
+        s_row[page] = 0;
+        if (page == SETTINGS_PAGE) s_row[page] = OPT_FILES;
+        if (page == FILES_PAGE) s_row[page] = (library_base() < 0 ? library_count() : library_base()) + 1;
+        if (page == RELEASE_PAGE) s_row[page] = can_choose(page, USE_BASE) ? USE_BASE : VERIFY_FILES;
         s_top[page] = 0;
     }
     s_settle = 0;
@@ -409,6 +559,7 @@ static void move_row(int by) {
     port_title_sound(0);
 }
 static void sideways(int by) {
+    if (s_page == SETTINGS_PAGE && s_row[s_page] == OPT_LANGUAGE) move_language(by);
     if (s_page == SETTINGS_PAGE && s_settings[s_row[s_page]].setting && host_setting_move(s_settings[s_row[s_page]].setting, by)) port_title_sound(0);
     if (browsing_level()) {
         int parts = g_titleLevels[s_row[LEVELS]].parts;
@@ -425,7 +576,7 @@ static void leave(int what) {
 }
 static void choose(void) {
     int slots[PORT_SAVE_SLOTS], n = saves(slots), row = s_row[s_page];
-    port_title_sound(1);
+    if (s_page != RELEASE_PAGE && !(s_page == SETTINGS_PAGE && row == OPT_LANGUAGE)) port_title_sound(1);
     switch (s_page) {
     case MAIN:
         switch (row) {
@@ -448,8 +599,28 @@ static void choose(void) {
         else if (port_passwords() && row == g_titleLevelCount) ask(TITLE_PASSWORD, 0, 0);
         else go(MAIN);
         break;
-    default:
-        if (!s_settings[row].setting) go(MAIN);
+    case FILES_PAGE:
+        if (row <= library_count()) go(RELEASE_PAGE);
+        else if (row == rows(s_page) - 1) go(SETTINGS_PAGE);
+        else if (game_files_import_current()) go(FILES_PAGE);
+        else port_title_sound(2);
+        break;
+    case RELEASE_PAGE: {
+        int index = s_row[FILES_PAGE] - 1;
+        int ok = 1;
+        if (row == USE_BASE) {
+            ok = library_select(index, index);
+            if (ok) go(FILES_PAGE);
+        } else if (row == VERIFY_FILES) ok = library_verify(index);
+        else if (row == OPEN_RECEIPT) ok = library_open_receipt(index);
+        else go(FILES_PAGE);
+        port_title_sound(ok ? 1 : 2);
+        break;
+    }
+    case SETTINGS_PAGE:
+        if (row == OPT_FILES) go(FILES_PAGE);
+        else if (row == OPT_LANGUAGE) move_language(1);
+        else if (!s_settings[row].setting) go(MAIN);
         else if (s_settings[row].setting->max == 1 && host_setting_move(s_settings[row].setting, 1)) port_title_sound(0);
         break;
     }
@@ -487,6 +658,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     int keys = port_pad_take_menu_keys(), browse;
 
     animate_menu();
+    if (s_noticeTime) s_noticeTime--;
     if (s_out) {
         /* The menu goes on working while only the scene changes; not in the step in which
          * something is pressed, or that would be lost. */
@@ -505,7 +677,10 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     if (s_out && s_ask != TITLE_SCENE) return TITLE_NOTHING;
 
     s_held = held & WAYS ? s_held + 1 : 0;
-    if (s_held > REPEAT_AFTER && (s_held - REPEAT_AFTER) % REPEAT_EVERY == 0) pressed |= held & WAYS;
+    if (s_held > REPEAT_AFTER && (s_held - REPEAT_AFTER) % REPEAT_EVERY == 0) {
+        int language = s_page == SETTINGS_PAGE && s_row[s_page] == OPT_LANGUAGE;
+        pressed |= held & (language ? UP | DOWN : WAYS);
+    }
     if (keys & MENU_KEY_BACK) pressed = (pressed & ~START) | TRIANGLE;      /* Escape is also Start in the game */
     if (keys & MENU_KEY_DELETE) pressed |= SQUARE;
 
@@ -518,7 +693,11 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     else if (keys & MENU_KEY_BACK && s_page == MAIN && s_playing) s_ask = TITLE_RESUME;
     else if (pressed & (TRIANGLE | CIRCLE) && s_page != MAIN) {
         port_title_sound(1);
-        go(MAIN);
+        go(s_page == RELEASE_PAGE ? FILES_PAGE : s_page == FILES_PAGE ? SETTINGS_PAGE : MAIN);
+    }
+    if (*library_status()) {
+        notice(translated(library_status()));
+        library_clear_status();
     }
 
     if (s_playing) return s_ask == TITLE_RESUME ? TITLE_RESUME : TITLE_NOTHING;
@@ -771,7 +950,7 @@ static void draw_menu(int w, int h) {
         if (s_page == MAIN && !can_choose(MAIN, i)) continue;
         show--;
         row_text(s_page, i, left, right, sizeof(left));
-        if (s_page == SETTINGS_PAGE && s_settings[i].heading) light = plain() ? 0.4f : 0.28f;
+        if (s_page >= SETTINGS_PAGE && !can_choose(s_page, i)) light = plain() ? 0.4f : 0.28f;
         /* A long name in a narrow window loses its last words. */
         while (right[0] && text_width(left) + text_width(right) + 2 * L->space + (s_page == LEVELS ? 2 * BALL : 0) > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
         if (can_choose(s_page, i)) draw_icon(X, line, i == row);
