@@ -24,6 +24,7 @@
 #include <stdlib.h>
 
 int g_viewMargin, g_viewMarginY, g_viewEdge, g_viewAround, g_viewFree;
+int g_playMargin, g_playMarginY, g_playEdge, g_viewKept;
 int (*g_viewFar)(void);
 
 extern void AddPrim(void *ot, void *prim);

@@ -43,6 +43,9 @@ typedef struct PortHooks {
      * how big things are there, compared with the other two (0.5 = twice as far).
      * It is drawn as such, without the console's bends. 0 = as the console does. */
     float (*quad_depth)(void *packet);
+    /* On the sound thread, 44100 Hz, left and right in turn: what the game's voices sound
+     * like, and then the music by itself (music = 1). It may be changed. */
+    void (*sound)(short *lr, int frames, int music);
     /* 1 = where the game draws its last picture again, all of it is drawn. The console
      * leaves out what is to the right of its 256th pixel. */
     int  (*whole_echo)(void);

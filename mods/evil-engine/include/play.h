@@ -44,6 +44,15 @@ int  evil_box_of(int play);                             /* -1 = none */
 void evil_settings_reset(void);                         /* all that Custom Game shows */
 int  evil_endless_lives(void);
 
+/* ---- a replay is shown (mods/replays) ---- */
+int  evil_watching(void);
+/* As in a ReSkullpted game: these settings now, and the player's own after it. */
+void evil_watch(EvilPlay kind, const char *settings);
+void evil_watch_set(const char *settings);              /* one was changed on the way */
+void evil_watch_end(void);
+void evil_settings_text(char *out, unsigned size);      /* those with .play: "name value name value" */
+unsigned evil_settings_sum(void);                       /* another one when one has changed */
+
 #ifdef __cplusplus
 }
 #endif

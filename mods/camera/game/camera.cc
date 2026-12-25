@@ -66,6 +66,7 @@ static u8 OnFoot(World *w) {
     return !(w->level.Flags() & (LEVEL_FINN | LEVEL_MENU | LEVEL_RESULTS | LEVEL_RUNN | LEVEL_SOAR | LEVEL_GLIDE));
 }
 
+extern "C" void camera_forget() { s.who = 0; }
 extern "C" int camera_move(void *world) {
     World *w = (World *)world;
     if (!camera_wanted() || g_pGameState->demo || w->player != w->subject || !OnFoot(w)) {
@@ -131,15 +132,15 @@ extern "C" int camera_move(void *world) {
     s32 toY = (s.ground + rest << 16) + s.look;
     s32 leastX = -0x7000 << 16, mostX = 0x7000 << 16, leastY = leastX, mostY = mostX;
     if (w->limitRight) {
-        mostX = w->levelRight - SCREEN->w - g_viewEdge << 16;
-        if (mostX < g_viewEdge << 16) leastX = mostX = g_viewEdge << 16;
+        mostX = w->levelRight - SCREEN->w - g_playEdge << 16;
+        if (mostX < g_playEdge << 16) leastX = mostX = g_playEdge << 16;
     }
-    if (w->limitLeft) leastX = g_viewEdge << 16;
+    if (w->limitLeft) leastX = g_playEdge << 16;
     if (w->limitBottom) {
-        mostY = w->levelBottom - SCREEN->h - 5 - g_viewMarginY << 16;
-        if (mostY < g_viewMarginY << 16) mostY = g_viewMarginY << 16;
+        mostY = w->levelBottom - SCREEN->h - 5 - g_playMarginY << 16;
+        if (mostY < g_playMarginY << 16) mostY = g_playMarginY << 16;
     }
-    if (w->limitTop) leastY = 5 + g_viewMarginY << 16;
+    if (w->limitTop) leastY = 5 + g_playMarginY << 16;
     if (mostX < leastX) mostX = leastX;
     if (mostY < leastY) mostY = leastY;
     toX = toX < leastX ? leastX : toX > mostX ? mostX : toX;

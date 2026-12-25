@@ -29,6 +29,11 @@ extern int g_viewMargin, g_viewMarginY;
 /* How far the camera stays from the sides of the level: as g_viewMargin, but 0 in
  * a level of one screen's width, which goes on beside itself as mirror images. */
 extern int g_viewEdge;
+/* The same three for everything that decides: when something begins, how far the camera goes. They are
+ * those above, but in a replay those of the recording (g_viewKept), and then no more than that is drawn. */
+/* Where the picture is in the window, black bars left out; 0 = there is no window. */
+int port_gpu_view(int *x, int *y, int *w, int *h);
+extern int g_playMargin, g_playMarginY, g_playEdge, g_viewKept;
 /* Pixels around the picture that a layer is made for too, as it may be drawn again further on. */
 extern int g_viewAround;
 /* There is no player to follow: something else moves the camera, within the level. */

@@ -21,4 +21,5 @@ static const PortSetting k_settings[] = {
 };
 /* Things begin when they come into the picture, and shots end when they leave it. */
 static const char *unofficial(void) { return camera_wanted() ? "CALM CAMERA" : 0; }
-const EvilMod evil_camera = { .name = "camera", .settings = k_settings, .settingCount = 1, .unofficial = unofficial };
+static void event(const EvilEvent *e) { if (e->what == EVIL_STAGE_START) camera_forget(); }
+const EvilMod evil_camera = { .name = "camera", .settings = k_settings, .settingCount = 1, .unofficial = unofficial, .event = event };

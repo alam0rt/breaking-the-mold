@@ -130,6 +130,8 @@ int rand(void) {
     return (int)((s_bios_rand_seed >> 16) & 0x7FFF);
 }
 
+unsigned port_rand_seed(void) { return s_bios_rand_seed; }
+
 void srand(unsigned int seed) {
     s_bios_rand_seed = seed;
 }

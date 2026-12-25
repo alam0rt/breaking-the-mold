@@ -32,7 +32,7 @@ the most, 1920x1080 pixels of the level on a screen of that size; 0 is the origi
 - Sounds are heard from left to right over the whole picture, and fade out beyond its edges.
 - `PORT_LOG_MEMORY=1` logs how much of the game's memory is left, and what it had no room for.
 - Sprites that do not fit in the original's texture memory go to a second half that only the port has
-  (`pc/more_vram.c`). With `wide = 0` and `zoom = 0` such a sprite is left out, as on the console.
+  (`mods/evil-engine/include/memory.h`). With `wide = 0` and `zoom = 0` such a sprite is left out, as on the console.
 
 What this changes in the game's own C++ is listed in `patches.py`.
 

@@ -12,6 +12,7 @@
 
 #include "evil.h"
 #include "host_options.h"
+#include "own_stage.h"
 #include "port_runtime.h"
 #include "stage.h"
 
@@ -46,6 +47,16 @@ static const U8 *disc_header(void) {
     return header;
 }
 
+enum { MOST_ADDED = 4 };
+static const OwnStage *s_added[MOST_ADDED];
+static int s_added_count;
+extern void own_remember(const OwnStage *s);        /* for the game: game/own_stage.cc */
+void own_stage_add(const OwnStage *s) {
+    if (s_added_count == MOST_ADDED) return;
+    s_added[s_added_count++] = s;
+    own_remember(s);
+}
+
 int stage_levels(StageLevel *to, int most) {
     const U8 *header = disc_header();
     int i, count = header ? header[HEADER_LEVELS] : 0;
@@ -57,6 +68,13 @@ int stage_levels(StageLevel *to, int most) {
         to[i].id[4] = to[i].name[20] = 0;
         to[i].number = e[0x0C];
         to[i].stages = e[0x0E];
+    }
+    for (i = 0; header && i < s_added_count && count < most; i++, count++) {
+        memset(&to[count], 0, sizeof(to[count]));
+        memcpy(to[count].id, s_added[i]->id, 4);
+        memcpy(to[count].name, s_added[i]->name, 20);
+        to[count].number = s_added[i]->number;
+        to[count].stages = 1;
     }
     return count;
 }
@@ -91,7 +109,13 @@ Stage *stage_open(int level, int stage) {
     Stage *s;
     int i, at = (stage - 1) * 2;
 
-    if (!header || level < 0 || level >= header[HEADER_LEVELS]) return NULL;
+    if (!header || level < 0) return NULL;
+    if (level >= header[HEADER_LEVELS]) {
+        i = level - header[HEADER_LEVELS];
+        s = i < s_added_count && stage == 1 ? s_added[i]->open() : NULL;
+        if (s) s->level = level;
+        return s;
+    }
     e = header + level * LEVEL_BYTES;
     if (stage < 1 || stage > e[0x0E] || !(s = calloc(1, sizeof(*s)))) return NULL;
     memcpy(s->id, e + 0x56, 4);

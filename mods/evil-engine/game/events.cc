@@ -2,6 +2,7 @@
 #include "player.hh"
 #include "enemy.hh"
 #include "events.h"
+#include "play.h"
 
 enum { ENEMIES = 512 };
 static struct { Enemy *who; s16 type; } s_enemies[ENEMIES];
@@ -16,7 +17,7 @@ static Point s_at;                      /* where Klaymen last was in the level *
 static u8 Quiet() { return !g_pGameState || g_pGameState->demo; }
 
 static void Tell(EvilWhat what, s32 kind, s32 count, s32 again, Point at, void *who) {
-    EvilEvent e = { what, kind, count, again, at.x, at.y, who };
+    EvilEvent e = { what, kind, count, again, at.x, at.y, who, evil_watching() };
     evil_pass_on(&e);
 }
 
@@ -56,7 +57,7 @@ static u8 Finished(GameState *g) { return g->nextLevel && !g->quit && !s_gaveUp;
 
 extern "C" int evil_holds() {
     GameState *g = g_pGameState;
-    if ((!s_playing && !s_ending) || Quiet() || g->paused || g->levelOver || !Finished(g)) return 0;
+    if ((!s_playing && !s_ending) || Quiet() || evil_watching() || g->paused || g->levelOver || !Finished(g)) return 0;
     return evil_hold(g->pad->pressed);
 }
 

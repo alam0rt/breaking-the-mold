@@ -26,8 +26,9 @@ typedef struct TitleLevel {
     unsigned char number, parts, bonus;     /* bonus: the last part is a bonus room */
     const char   *name;
 } TitleLevel;
-extern const TitleLevel g_titleLevels[];    /* in the order they are played        */
-extern const int g_titleLevelCount;
+extern TitleLevel g_titleLevels[];          /* in the order they are played        */
+extern int g_titleLevelCount;
+void title_add_level(const TitleLevel *level);  /* one that is not on the disc     */
 
 /* Where the camera goes: the middle of the picture, in pixels of the level, and
  * how far it moves every step. Whole numbers, so that it glides evenly. */
@@ -39,7 +40,7 @@ typedef struct TitleScene {
 
 /* ---- title_menu.c, for the game's side ----------------------------------- */
 enum TitleAsk {
-    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT,
+    TITLE_NOTHING, TITLE_SCENE, TITLE_NEW_GAME, TITLE_LOAD, TITLE_LEVEL, TITLE_PASSWORD, TITLE_QUIT, TITLE_REPLAY,
     TITLE_RESUME, TITLE_MAIN_MENU           /* only when paused                    */
 };
 int  port_title_wanted(void);               /* the setting                         */
@@ -82,6 +83,7 @@ void port_title_draw(void);                 /* over the picture, before the swap
  * of a letter; line: where the letters stand; light: 0 to 1. begin makes the picture darker. */
 typedef struct TitlePage { int w, h, x, row; } TitlePage;      /* x: the margin */
 int  port_title_page_begin(TitlePage *page);        /* 0 = nothing can be drawn */
+int  port_title_over_begin(TitlePage *page);        /* the same, but the picture stays as it is */
 void port_title_page_text(int x, int line, const char *t, float light);
 void port_title_page_note(int x, int line, const char *t, int width);   /* in as many lines as it takes */
 int  port_title_page_width(const char *t);
@@ -97,7 +99,11 @@ typedef struct TitleHall {
     char name[64], part[16], time[16], detail[200];
     unsigned deaths;
     int  kind;
+    int  level, stage;                      /* 0 = a whole game */
+    char rules[96];                         /* what it is kept under */
 } TitleHall;
+/* The run of that row can be shown: 1 = there is one; play: and starts it. */
+extern int (*g_titleReplay)(const TitleHall *row, int play);
 extern int (*g_titleHall)(int i, TitleHall *row);
 /* At the end of a custom game: what was done, above the menu's own choices. */
 extern void (*g_titleResults)(const TitlePage *p);
@@ -111,6 +117,10 @@ enum { TITLE_LETTER_H = 20, TITLE_LINE = 17 };
 const unsigned char *port_art_letter(int c, int *w);
 /* Letter c of the debug menu, 8x8 in the same form; or 0. */
 const unsigned char *port_art_debug_letter(int c);
+
+/* One picture of a sprite file, w by h of RGBA to be freed, and where its corner is from the sprite's
+ * own place; or 0. */
+unsigned char *port_art_picture(const unsigned char *file, int number, int *w, int *h, int *left, int *top);
 
 /* The logo and the original menu sequences. Repeated frames share a texture. */
 typedef unsigned (*TitleTexture)(int w, int h, const void *rgba);

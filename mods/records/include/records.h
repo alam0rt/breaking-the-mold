@@ -47,4 +47,9 @@ const StageRecord *records_of(int level, int stage);    /* 0 = there is no such 
 const BestRecord *records_best(int level, int stage, const char *rules);     /* or 0 */
 const Counts *records_now(void);                        /* of the present visit       */
 
+void records_time(char *out, unsigned size, unsigned steps);      /* 1:02.34 */
+const char *records_key(void);              /* what the present visit would be kept under; known after its first step */
+/* Called when the present run is the quickest so far, with what it is kept under. */
+extern void (*g_recordsBest)(int level, int stage, const char *rules);
+
 #endif

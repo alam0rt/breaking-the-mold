@@ -3,6 +3,7 @@
 Counts what happens in each stage: time (without pauses), deaths, jumps, bounces, hurts,
 clayballs, enemies beaten, shots, secrets and distance. `records = 0` turns it off.
 
+- `timer = 1` shows the time of the present visit while playing.
 - A visit goes on through deaths, and ends when the stage is finished or given up. It is then
   added to the stage's totals.
 - When a stage is finished, a page shows time, deaths, clayballs and enemies, and the best time and

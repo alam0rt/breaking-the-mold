@@ -27,6 +27,7 @@
  * ========================================================================== */
 #include "psyq_pc.h"
 #include "host_options.h"
+#include "port_hooks.h"
 #include "port_runtime.h"
 #include "port_hal.h"
 #include "disc.h"
@@ -298,7 +299,20 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
         }
     }
 
-    mix_stream(out, frames);
+    if (g_portHooks.sound) {
+        static short music[2048 * 2];
+        int from, n;
+        g_portHooks.sound(out, frames, 0);
+        for (from = 0; from < frames; from += n) {
+            n = frames - from < 2048 ? frames - from : 2048;
+            memset(music, 0, (size_t)n * 4);
+            mix_stream(music, n);
+            g_portHooks.sound(music, n, 1);
+            for (i = 0; i < n * 2; i++) out[from * 2 + i] = add_clip(out[from * 2 + i], music[i]);
+        }
+    } else {
+        mix_stream(out, frames);
+    }
 
     if (s_host_vol != 100) {
         for (i = 0; i < frames * 2; i++) {

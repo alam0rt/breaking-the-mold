@@ -49,6 +49,7 @@ static u8 songFrom[MOST_SONGS][2], songCount;
 
 /* Every song once, where it is first heard; the title song has a choice of its own. */
 static void AddSong(s32 level, s32 stage) {
+    if (level >= 26) return;                /* not on the disc: it borrows one */
     const Song &song = songs[level * 6 + stage - 1], &title = songs[0];
     if (song.track >= 5 || (song.track == title.track && song.channel == title.channel)) return;
     for (s32 i = 0; i < songCount; i++) {
@@ -211,6 +212,7 @@ extern "C" void *port_title_make_player(void *state) {
 static void Do(int what, int a, int b) {
     GameState *g = g_pGameState;
     PlayerState *p = g_pPlayerState;
+    if (what == TITLE_REPLAY) return;       /* the replay has said where to go */
     evil_gave_up();
     g->nextLevel = 99;
     switch (what) {

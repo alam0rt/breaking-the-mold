@@ -64,7 +64,10 @@ static const PortSetting k_settings[] = {
     { "weight", &s_weight, 0, 2, "with modern_feel: 0 = stops and turns at once, 1 = slides a little, 2 = heavy",
       SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY", .locked = evil_locked, .play = EVIL_FIXED },
 };
-static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
+static void event(const EvilEvent *e) {
+    if (e->what == EVIL_STAGE_START) feel_forget();
+    if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who);
+}
 
 static const char *rule(void) {
     static const char *const k[2][3] = {

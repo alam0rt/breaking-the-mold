@@ -30,6 +30,7 @@ with them, so the host build needs these changes (helpers in psx_abi.hh):
 Anything not understood is an error here or at link time, never a guess.
 """
 import copy
+import glob
 import os
 import re
 import sys
@@ -455,6 +456,19 @@ def include_order(src, headers):
     return order
 
 
+def read(path, names):
+    """The text of a file. Headers of the mods with C++ in them (mods/<name>/include/*.hh) are put in
+    its place: they are translated as a part of each file that uses them."""
+    def put_in(m):
+        found = [] if m[1] in names else glob.glob(os.path.join(os.path.dirname(os.path.abspath(mods.__file__)), '*', 'include', m[1]))
+        if not found:
+            return m[0]
+        line = text[:m.start()].count('\n') + 2
+        return f'#line 1 "{found[0]}"\n{read(found[0], names)}\n#line {line} "{os.path.abspath(path)}"'
+    text = open(path).read()
+    return re.sub(r'^#include "(\w+\.hh)"', put_in, text, flags=re.M)
+
+
 def main():
     changes = [('port/cxx/patches.py', patches.PATCHES, patches.HEADERS)]
     if sys.argv[1].startswith('--mods='):
@@ -469,7 +483,7 @@ def main():
     names = sorted(paths)
     headers = include_order(src, [n for n in names if n.endswith('.hh')])
     shared, shared_methods, inside = {}, {}, {}
-    includes = {n: re.findall(r'^#include "(\w+\.hh)"', open(paths[n]).read(), re.M) for n in names if n.endswith(('.cc', '.hh'))}
+    includes = {n: re.findall(r'^#include "(\w+\.hh)"', read(paths[n], names), re.M) for n in names if n.endswith(('.cc', '.hh'))}
 
     def reach(name, seen):
         for other in includes[name]:
@@ -479,7 +493,7 @@ def main():
         return seen
     for name in headers + [n for n in names if n.endswith('.cc')]:
         path = os.path.abspath(paths[name])
-        text = open(path).read()
+        text = read(path, names)
         try:
             needed = []
             for where, listed, wanted in changes:

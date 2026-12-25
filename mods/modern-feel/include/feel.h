@@ -16,6 +16,7 @@ int  feel_on(void);                 /* and not a recorded demo                  
 void feel_tick(void *p);            /* once a frame, before the input            */
 void feel_turn(void *p);            /* running: turn round at once               */
 int  feel_ground_step(void *p);     /* how far to go on the ground, 16.16        */
+void feel_forget(void);         /* a stage begins: he may be where the last one was in memory */
 void feel_jumped(void *p);          /* he has just taken off                     */
 int  feel_double_jump(void);        /* the setting                               */
 int  feel_air_jump(void *p);        /* after an edge, or once more in the air; 1 = done */

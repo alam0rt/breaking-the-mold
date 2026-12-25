@@ -31,7 +31,8 @@
 
 /* ---- the levels ----------------------------------------------------------- */
 
-const TitleLevel g_titleLevels[] = {
+enum { DISC_LEVELS = 25, MOST_LEVELS = 32 };
+TitleLevel g_titleLevels[MOST_LEVELS] = {
     { 1, 3, 1, "SKULLMONKEY GATE" },
     { 2, 5, 1, "SCIENCE CENTER" },
     { 3, 4, 1, "MONKEY SHRINES" },
@@ -58,7 +59,8 @@ const TitleLevel g_titleLevels[] = {
     { 25, 5, 0, "EVIL ENGINE 9" },
     { 24, 1, 0, "KLOGG" },
 };
-const int g_titleLevelCount = sizeof(g_titleLevels) / sizeof(g_titleLevels[0]);
+int g_titleLevelCount = DISC_LEVELS;
+void title_add_level(const TitleLevel *level) { if (g_titleLevelCount < MOST_LEVELS) g_titleLevels[g_titleLevelCount++] = *level; }
 
 static int level_index(int number) {
     int i;
@@ -363,6 +365,7 @@ static int saves(int *slots) {
 
 int (*g_titleMark)(int level, int part);
 int (*g_titleHall)(int i, TitleHall *row);
+int (*g_titleReplay)(const TitleHall *row, int play);
 void (*g_titleResults)(const TitlePage *p);
 
 /* ---- the Hall of Records ---- */
@@ -551,7 +554,8 @@ static void help_text(char *out, size_t size) {
         else if (row == new_start()) snprintf(out, size, "%s. STAYS LIKE THIS FOR THE WHOLE GAME", s_klassic ? "KLASSIC" : "RESKULLPTED");
     } else if (s_page == HALL) {
         if (!s_hallRows) snprintf(out, size, s_hallKind < 0 ? "NOTHING FINISHED YET" : "NOTHING FINISHED YET IN %s", s_hallKind < 0 ? "" : hall_kind(s_hallKind));
-        else if (row < s_hallRows) snprintf(out, size, "%s. %s", hall_kind(s_hall[row].kind), s_hall[row].detail);
+        else if (row < s_hallRows) snprintf(out, size, "%s. %s%s", hall_kind(s_hall[row].kind), s_hall[row].detail,
+                                            g_titleReplay && g_titleReplay(&s_hall[row], 0) ? ". CHOOSE IT TO WATCH THE RUN" : "");
         else snprintf(out, size, "LEFT AND RIGHT CHOOSE THE KIND OF GAME");
     } else if (s_page == LOAD && row < n) {
         char load[32] = "ENTER", erases[32] = "DEL";
@@ -761,6 +765,7 @@ static void choose(void) {
         break;
     case HALL:
         if (row == s_hallRows) go(MAIN);
+        else if (g_titleReplay && g_titleReplay(&s_hall[row], 0)) ask(TITLE_REPLAY, 0, 0);
         break;
     case NEW:
         if (row == NEW_RESKULLPTED) s_klassic = 0;
@@ -844,6 +849,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
             }
             *a = s_a;
             *b = s_b;
+            if (s_ask == TITLE_REPLAY) return g_titleReplay(&s_hall[s_row[HALL]], 1) ? TITLE_REPLAY : TITLE_SCENE;
             return s_ask;
         }
     } else if (s_fade > 0) s_fade -= FADE;
@@ -905,7 +911,7 @@ static int next_part(void) {
 }
 static void event(const EvilEvent *e) {
     if (e->what == EVIL_STAGE_LEFT) s_ending = 0;
-    if (e->what != EVIL_STAGE_START) return;
+    if (e->what != EVIL_STAGE_START || e->watched) return;
     const TitleLevel *l = &g_titleLevels[level_index(e->kind)];
     s_ending = s_ended = 0;
     if (!(l->bonus && e->count == l->parts)) s_lastPart = e->count;
@@ -1330,11 +1336,19 @@ void port_title_draw(void) {
 
 /* ---- pages of other mods --------------------------------------------------- */
 int port_title_page_begin(TitlePage *page) {
+    if (!port_title_over_begin(page)) return 0;
+#if TITLE_USE_GL
+    GLint window[4];
+    glGetIntegerv(GL_VIEWPORT, window);
+    shade(0, window[3], window[2], 0.45f, 0.75f);
+#endif
+    return 1;
+}
+int port_title_over_begin(TitlePage *page) {
 #if TITLE_USE_GL
     int w, h;
     if (!port_gpu_direct_begin(&w, &h)) return 0;
     prepare_text(w, h);
-    shade(0, h, w, 0.45f, 0.75f);
     *page = (TitlePage){ w / U, h / U, L->x + L->cursor, L->row };
     return 1;
 #else

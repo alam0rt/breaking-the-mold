@@ -72,6 +72,7 @@ static struct {
     s16 dipShown;
 } s;
 
+extern "C" void feel_forget() { s.who = 0; }
 extern "C" int feel_on() { return feel_wanted() && g_pGameState && !g_pGameState->demo; }
 
 /* For PORT_TRACE_PLAYER. */
