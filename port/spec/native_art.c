@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "disc.h"
+#include "library.h"
 #include "port_runtime.h"
 #include "port_saves.h"
 #include "native_art.h"
@@ -26,11 +27,16 @@ static void put32(U8 *p, U32 v) { put16(p, v); put16(p + 2, v >> 16); }
 
 /* ---- reading the disc ----------------------------------------------------- */
 
-U8 *art_read_sectors(unsigned sector, unsigned count) {
+U8 *art_read_source(int release, unsigned sector, unsigned count) {
     U8 *block = malloc(count * 2048 + 1);
-    if (block && CdBLB_ReadSectors((U16)sector, (U16)count, block)) return block;
+    if (block && (release < 0 ? CdBLB_ReadSectors((U16)sector, (U16)count, block)
+                              : library_read(release, sector, count, block))) return block;
     free(block);
     return NULL;
+}
+
+U8 *art_read_sectors(unsigned sector, unsigned count) {
+    return art_read_source(-1, sector, count);
 }
 
 const U8 *art_disc_header(void) {
@@ -143,17 +149,21 @@ Image art_draw_layer(const U8 *tiles, const U8 *maps, int layer) {
 enum { MENU_STAGES = 6, MENU_LAYERS = 5 };
 static Image s_layers[MENU_STAGES + 1][MENU_LAYERS];
 
+Image art_read_menu_layer(int release, const U8 *level, int stage, int layer) {
+    const int i = (stage - 1) * 2;
+    Image image = { 0, 0, NULL };
+    U8 *tiles = art_read_source(release, get16(level + LEVEL_TILE_SECTOR + i), get16(level + LEVEL_TILE_SECTORS + i));
+    U8 *maps = art_read_source(release, get16(level + LEVEL_MAP_SECTOR + i), get16(level + LEVEL_MAP_SECTORS + i));
+    if (tiles && maps) image = art_draw_layer(tiles, maps, layer);
+    free(tiles);
+    free(maps);
+    return image;
+}
+
 const Image *art_menu_layer(int stage, int layer) {
     Image *image = &s_layers[stage][layer];
     const U8 *level = art_disc_header();            /* the menu is the first level */
-    if (!image->px && level) {
-        const int i = (stage - 1) * 2;
-        U8 *tiles = art_read_sectors(get16(level + LEVEL_TILE_SECTOR + i), get16(level + LEVEL_TILE_SECTORS + i));
-        U8 *maps = art_read_sectors(get16(level + LEVEL_MAP_SECTOR + i), get16(level + LEVEL_MAP_SECTORS + i));
-        if (tiles && maps) *image = art_draw_layer(tiles, maps, layer);
-        free(tiles);
-        free(maps);
-    }
+    if (!image->px && level) *image = art_read_menu_layer(-1, level, stage, layer);
     return image;
 }
 void art_drop_layers(void) {
@@ -521,21 +531,26 @@ static int make_not_used(void) {
 }
 
 /* The picture shown while a level loads. It has the name of the world on it. */
-static int make_world(int level) {
+Image art_loading_picture(int level) {
     const U8 *header = art_disc_header();
-    int step, ok = 0;
-    for (step = 1; step < header[HEADER_STEPS]; step++) {
+    Image none = { 0, 0, NULL };
+    int step;
+    for (step = 1; header && step < header[HEADER_STEPS]; step++) {
         const U8 *entry = header + header[HEADER_ARGS + step] * LEVEL_BYTES;
         if (header[HEADER_KINDS + step] != STEP_IS_LEVEL || entry[LEVEL_INDEX] != level) continue;
-        if (header[HEADER_KINDS + step - 1] == STEP_IS_SCREEN) {
-            Image picture = read_picture(header[HEADER_ARGS + step - 1]), small = art_new_image(96, 77);
-            art_paste(&small, 0, 0, &picture, (Box){ 0, 0, 320, 256 }, 96 / 320.0, 77 / 256.0);
-            ok = picture.px && make_sprite((U32)PORT_SPR_WORLD + level, &small, 0);
-            art_drop_image(&picture);
-            art_drop_image(&small);
-        }
-        break;
+        if (header[HEADER_KINDS + step - 1] == STEP_IS_SCREEN) return read_picture(header[HEADER_ARGS + step - 1]);
     }
+    return none;
+}
+static int make_world(int level) {
+    Image picture = art_loading_picture(level), small;
+    int ok;
+    if (!picture.px) return 0;
+    small = art_new_image(96, 77);
+    art_paste(&small, 0, 0, &picture, (Box){ 0, 0, 320, 256 }, 96 / 320.0, 77 / 256.0);
+    ok = make_sprite((U32)PORT_SPR_WORLD + level, &small, 0);
+    art_drop_image(&picture);
+    art_drop_image(&small);
     return ok;
 }
 

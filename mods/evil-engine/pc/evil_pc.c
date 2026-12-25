@@ -5,6 +5,8 @@
 
 #include "evil.h"
 #include "intro.h"
+#include "play.h"
+#include "play_pc.h"
 #include "port_runtime.h"
 #include "port_saves.h"
 
@@ -12,23 +14,14 @@
     const EvilMod *const *m; \
     for (m = g_evilMods; *m; m++) if ((*m)->what)
 
-static int s_skip = 1, s_classic;
-
-int evil_classic(void) {
-    static int forced = -1;
-    if (forced < 0) {
-        const char *env = getenv("PORT_CLASSIC");
-        forced = env && atoi(env);
-    }
-    return forced || s_classic;
-}
+static int s_skip = 1;
 
 /* Not when a test drives the port, or asks for a level. */
 int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !getenv("PORT_LEVEL"); }
 
 static const PortSetting k_own[] = {
-    { "classic", &s_classic, 0, 1, "as on the PlayStation: everything that changes how the game plays or looks is off, and keeps its own setting for later",
-      SETTING_GAME, "CLASSIC MODE", "PLAYS AND LOOKS AS ON THE PLAYSTATION. SAVED GAMES AND RECORDS STAY" },
+    { "classic", &g_evilClassic, 0, 1, "custom games as on the PlayStation: everything that changes how the game plays or looks is off, and keeps its own setting for later",
+      SETTING_GAME, "ALL AS IN KLASSIC", "EVERYTHING BELOW IS OFF, AND KEEPS ITS SETTING FOR LATER", .play = EVIL_OWN },
     { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
       SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
     { "passwords", &g_portPasswords, 0, 1, "show and ask for passwords as the original does; the game is saved after each world anyway",
@@ -56,6 +49,7 @@ static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stag
 static void game(int saved, int slot) {
     const SavedGame *g = port_saves_get(slot);
     evil_game(saved ? EVIL_GAME_SAVED : g ? EVIL_GAME_LOADED : EVIL_GAME_NEW, slot, g ? (int)g->order : 0);
+    if (!saved) play_begin(g);
 }
 
 const char *evil_event_name(EvilWhat what) {
@@ -106,6 +100,7 @@ const char *evil_unofficial(void) {
 
 /* Before main, so that the port has nothing to call. */
 __attribute__((constructor)) static void plug_in(void) {
+    int i;
     g_portPasswords = 0;
     g_portHooks.setting = setting;
     g_portHooks.key = key;
@@ -116,5 +111,8 @@ __attribute__((constructor)) static void plug_in(void) {
     g_portHooks.quit = quit;
     g_portHooks.song = song;
     g_portHooks.game = game;
+    g_portHooks.mode = play_mode;
+    g_portHooks.kept = play_kept;
+    for (i = 0; setting(i); i++) play_know(setting(i));
     { EACH(m, init) (*m)->init(); }
 }

@@ -277,6 +277,7 @@ void PlayerState::LevelDone() {
     if (!port_saves_on() || g_pGameState->demo) return;
     SavedGame game = { 0 };
     game.level = NextWorld(level);
+    if (g_portHooks.mode) game.mode = g_portHooks.mode();
     game.total = total;
     game.lives = lives;
     game.orbs = orbs;

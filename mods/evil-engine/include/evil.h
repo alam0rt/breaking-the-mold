@@ -11,6 +11,7 @@
 #define EVIL_H
 
 #include "events.h"
+#include "play.h"
 #include "port_hooks.h"
 
 #ifdef __cplusplus
@@ -43,8 +44,8 @@ typedef struct EvilMod {
 } EvilMod;
 
 extern const EvilMod *const g_evilMods[];   /* 0 after the last                     */
-/* Classic mode: as on the PlayStation. A mod that changes how the game plays or looks is off
- * then, whatever its own setting says, and has `.locked = evil_classic` in its PortSetting. */
+/* Klassic: as on the PlayStation. A mod that changes how the game plays or looks is off then,
+ * whatever its own setting says. Its PortSetting has `.locked = evil_locked` and `.play`: play.h. */
 int evil_classic(void);
 void evil_rules(char *out, unsigned size);  /* of all mods, or "original"           */
 /* What makes the game play differently from the original now, for the player; 0 = nothing. */

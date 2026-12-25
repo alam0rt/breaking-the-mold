@@ -1,10 +1,10 @@
 /* =============================================================================
  * game_files.c  --  finding the player's copy of the game, or asking for it
  * =============================================================================
- * Nothing of the game comes with the port and nothing is unpacked: it reads the
- * player's disc image, or GAME.BLB, where it is. Which one that is, is the line
- * "game" in the settings. Without one the window asks, and takes a file that is
- * dropped on it or put into the port's own folder.
+ * Nothing of the game comes with the port. An image that is dropped on the window
+ * is copied into the library (library.c), and is not needed any more. One that is
+ * named on the command line, or lies in the usual folders, is played where it is.
+ * The line "game" in the settings says which it was.
  * ========================================================================== */
 #include <dirent.h>
 #include <stdio.h>
@@ -16,7 +16,9 @@
 #include "disc.h"
 #include "game_files.h"
 #include "host_options.h"
+#include "library.h"
 #include "port_hal.h"
+#include "port_hooks.h"
 #include "port_runtime.h"
 
 #if defined(PORT_HAVE_SDL2)
@@ -56,8 +58,19 @@ static int is_image(const char *path) {
     return ends_in(path, ".bin") || ends_in(path, ".img") || ends_in(path, ".iso");
 }
 
+/* What to do with an image or GAME.BLB; cue is the file that named it, or 0. */
+typedef GameCheck Take(const char *path, const char *cue);
+
+static GameCheck play(const char *path, const char *cue) {
+    (void)cue;
+    return ends_in(path, ".blb") ? port_cd_use(path) : disc_use(path);
+}
+
+static int s_imported;
+static GameCheck import(const char *path, const char *cue) { return library_import(path, cue, &s_imported); }
+
 /* The first file that a .cue names, which is in the same folder. */
-static GameCheck use_cue(const char *path) {
+static GameCheck take_cue(const char *path, Take *take) {
     char line[PATH_SIZE], file[PATH_SIZE * 2];
     const char *slash = strrchr(path, '/');
     FILE *f = fopen(path, "r");
@@ -74,22 +87,21 @@ static GameCheck use_cue(const char *path) {
         *end = 0;
         if (*name == '/' || strchr(name, ':')) name = strrchr(name, '\\') ? strrchr(name, '\\') + 1 : strrchr(name, '/') ? strrchr(name, '/') + 1 : name;
         snprintf(file, sizeof(file), "%.*s%s", slash ? (int)(slash + 1 - path) : 0, path, name);
-        found = disc_use(file);
+        found = take(file, path);
         break;
     }
     fclose(f);
     return found;
 }
 
-static GameCheck use_file(const char *path) {
+static GameCheck take_file(const char *path, Take *take) {
     if (is_packed(path)) return GAME_PACKED;
-    if (ends_in(path, ".cue")) return use_cue(path);
-    if (ends_in(path, ".blb")) return port_cd_use(path);
-    return disc_use(path);
+    if (ends_in(path, ".cue")) return take_cue(path, take);
+    return take(path, NULL);
 }
 
 /* The best that a folder has: a disc image before GAME.BLB, which lacks music and films. */
-static GameCheck use_folder(const char *path) {
+static GameCheck take_folder(const char *path, Take *take) {
     GameCheck worst = GAME_MISSING, now;
     int turn;
     for (turn = 0; turn < 3; turn++) {
@@ -101,7 +113,7 @@ static GameCheck use_folder(const char *path) {
             const char *n = e->d_name;
             if (turn == 0 ? !ends_in(n, ".cue") : turn == 1 ? !is_image(n) : !(strcasecmp(n, "GAME.BLB") == 0 || is_packed(n))) continue;
             snprintf(file, sizeof(file), "%s/%s", path, n);
-            now = use_file(file);
+            now = take_file(file, take);
             if (now == GAME_GOOD) {
                 closedir(d);
                 return now;
@@ -113,10 +125,57 @@ static GameCheck use_folder(const char *path) {
     return worst;
 }
 
-GameCheck game_files_use(const char *path) {
+static GameCheck take_path(const char *path, Take *take) {
     struct stat s;
     if (!path || !*path || stat(path, &s) != 0) return GAME_MISSING;
-    return S_ISDIR(s.st_mode) ? use_folder(path) : use_file(path);
+    return S_ISDIR(s.st_mode) ? take_folder(path, take) : take_file(path, take);
+}
+
+GameCheck game_files_use(const char *path) { return take_path(path, play); }
+
+GameCheck game_files_import(const char *path, int *index) {
+    GameCheck check = take_path(path, import);
+    if (index) *index = s_imported;
+    library_report(check);
+    return check;
+}
+
+int game_files_import_current(void) {
+    return library_import_running(disc_path()[0] ? disc_path() : port_cd_path());
+}
+
+/* ---- dropped on the running game ------------------------------------------- */
+
+enum { MOST_DROPS = 16 };                   /* several files can be dropped at once */
+static char s_dropped[MOST_DROPS][PATH_SIZE];
+static int s_drops;
+
+void game_files_dropped(const char *path) {
+    if (s_drops < MOST_DROPS) snprintf(s_dropped[s_drops++], PATH_SIZE, "%s", path);
+}
+
+void game_files_take_drop(void) {
+    int i;
+    if (!s_drops) return;
+    port_spu_set_paused(1);
+    for (i = 0; i < s_drops; i++) game_files_import(s_dropped[i], NULL);
+    s_drops = 0;
+    port_spu_set_paused(port_pad_paused());
+}
+
+/* ---- the settings ---------------------------------------------------------- */
+
+static int remember(void) {
+    const char *path = disc_path()[0] ? disc_path() : port_cd_path();
+#if !defined(_WIN32)
+    static char whole[4096];
+    if (realpath(path, whole)) path = whole;
+#endif
+    if (strlen(path) >= sizeof(g_host_options.game) || strcmp(path, g_host_options.game) == 0) return 1;
+    strcpy(g_host_options.game, path);
+    host_options_changed();
+    host_options_save();
+    return 1;
 }
 
 /* ---- the page that asks ---------------------------------------------------- */
@@ -147,6 +206,33 @@ static void write_path(const char *path, int y, unsigned colour) {
     size_t n = strlen(path);
     snprintf(text, sizeof(text), "%s%s", n > MOST ? "..." : "", n > MOST ? path + n - (MOST - 3) : path);
     write_line(text, y, 2, colour);
+}
+
+/* It takes some seconds, or minutes from a slow drive. The window has to stay alive. */
+void game_files_progress(const char *what, unsigned done, unsigned total) {
+    enum { LEFT = 80, TOP = 230, HIGH = 24 };
+    static Uint32 next;
+    void (*over)(void);
+    char text[48];
+    int x, y, w = total ? (int)((unsigned long long)done * (W - 2 * LEFT) / total) : 0;
+    if (!SDL_TICKS_PASSED(SDL_GetTicks(), next)) return;
+    next = SDL_GetTicks() + 50;
+    SDL_PumpEvents();
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        int bar = y >= TOP && y < TOP + HIGH && x >= LEFT && x < W - LEFT;
+        unsigned c = !bar ? 0x181410 : x < LEFT + w ? 0xF0E8D8 : 0x786858;
+        s_page[y][x][0] = (unsigned char)(c >> 16);
+        s_page[y][x][1] = (unsigned char)(c >> 8);
+        s_page[y][x][2] = (unsigned char)c;
+        s_page[y][x][3] = 255;
+    }
+    write_line(what, TOP - 50, 3, 0xF0E8D8);
+    snprintf(text, sizeof(text), "%u OF %u MB", done >> 20, total >> 20);
+    write_line(text, TOP + 44, 2, 0xA09888);
+    over = g_portHooks.draw_over;               /* the menu that asked for it is not to cover it */
+    g_portHooks.draw_over = NULL;
+    port_gpu_show_picture(&s_page[0][0][0], W, H);
+    g_portHooks.draw_over = over;
 }
 
 static void draw_page(const char *trouble, const char *more, const char *about, int over) {
@@ -196,6 +282,10 @@ static void explain(GameCheck what, const char **trouble, const char **more) {
         *trouble = "THIS FILE IS COMPRESSED.";
         *more = "PLEASE UNPACK IT, AND DROP THE .BIN OR .ISO HERE.";
         break;
+    case GAME_DAMAGED:
+        *trouble = "THE IMPORTED COPY IS DAMAGED OR GONE.";
+        *more = "DROP THE SAME DISC HERE TO REPAIR IT.";
+        break;
     default:
         *trouble = "THIS IS NOT THE SKULLMONKEYS DISC.";
         break;
@@ -224,17 +314,30 @@ static unsigned long folder_state(void) {
     return state;
 }
 
-static void open_folder(void) {
+int game_files_open(const char *path) {
     char url[PATH_SIZE * 3 + 8] = "file://";
     size_t n = strlen(url);
     const char *p;
-    for (p = game_files_folder(); *p && n + 4 < sizeof(url); p++) {
+    for (p = path; *p && n + 4 < sizeof(url); p++) {
         unsigned char c = (unsigned char)*p;
         if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("/-_.~", c)) url[n++] = (char)c;
         else n += (size_t)snprintf(url + n, sizeof(url) - n, "%%%02X", c);
     }
     url[n] = 0;
-    if (SDL_OpenURL(url) != 0) port_log("game: cannot open the folder: %s", SDL_GetError());
+    if (SDL_OpenURL(url) == 0) return 1;
+    port_log("game: cannot open %s: %s", path, SDL_GetError());
+    return 0;
+}
+
+/* Into the library if there is room, else it is played where it is. */
+static GameCheck take_dropped(const char *path) {
+    GameCheck now = game_files_use(path);
+    int index;
+    if (now != GAME_GOOD) return now;
+    if (game_files_import(path, &index) == GAME_GOOD && library_select(index, index)
+        && library_mount(g_host_options.game) == GAME_GOOD) library_clear_status();
+    else remember();
+    return GAME_GOOD;
 }
 
 static int ask(GameCheck why, const char *about_first) {
@@ -271,7 +374,7 @@ static int ask(GameCheck why, const char *about_first) {
                 if (ev.key.keysym.sym == SDLK_F11 || (ev.key.keysym.sym == SDLK_RETURN && (ev.key.keysym.mod & KMOD_ALT))) {
                     port_window_toggle_fullscreen();
                 } else if (ev.key.keysym.sym == SDLK_RETURN && game_files_folder()[0]) {
-                    open_folder();
+                    game_files_open(game_files_folder());
                 }
                 break;
             case SDL_DROPBEGIN:
@@ -282,7 +385,7 @@ static int ask(GameCheck why, const char *about_first) {
                 draw = 1;
                 break;
             case SDL_DROPFILE:
-                now = game_files_use(ev.drop.file);
+                now = take_dropped(ev.drop.file);
                 snprintf(about, sizeof(about), "%s", ev.drop.file);
                 SDL_free(ev.drop.file);
                 if (now == GAME_GOOD) return 1;
@@ -300,7 +403,7 @@ static int ask(GameCheck why, const char *about_first) {
             if (state && state != seen && state == last) {
                 seen = state;
                 now = game_files_use(game_files_folder());
-                if (now == GAME_GOOD) return 1;
+                if (now == GAME_GOOD) return remember();
                 if (now != GAME_MISSING) {
                     snprintf(about, sizeof(about), "%s", game_files_folder());
                     explain(now, &trouble, &more);
@@ -317,6 +420,9 @@ static int ask(GameCheck why, const char *about_first) {
         SDL_Delay(20);
     }
 }
+#else
+void game_files_progress(const char *what, unsigned done, unsigned total) { (void)what; (void)done; (void)total; }
+int game_files_open(const char *path) { (void)path; return 0; }
 #endif
 
 /* ---- at the start ----------------------------------------------------------- */
@@ -340,24 +446,12 @@ static int find_it(void) {
     return 0;
 }
 
-static int remember(void) {
-    const char *path = disc_path()[0] ? disc_path() : port_cd_path();
-#if !defined(_WIN32)
-    static char whole[4096];
-    if (realpath(path, whole)) path = whole;
-#endif
-    if (strlen(path) >= sizeof(g_host_options.game) || strcmp(path, g_host_options.game) == 0) return 1;
-    strcpy(g_host_options.game, path);
-    host_options_changed();
-    host_options_save();
-    return 1;
-}
-
 int game_files_ready(const char *named) {
     GameCheck why = GAME_MISSING;
     const char *about = NULL;
     const char *disc = getenv("SKULLMONKEYS_DISC"), *blb = getenv("SKULLMONKEYS_BLB");
 
+    if (!host_options_scripted() || getenv("PORT_CONFIG")) library_scan();
     if (named) {
         if ((why = game_files_use(named)) == GAME_GOOD) return remember();
         about = named;
@@ -365,15 +459,18 @@ int game_files_ready(const char *named) {
         about = blb && *blb ? blb : disc;
         if (blb && *blb ? (why = port_cd_use(blb)) == GAME_GOOD : (why = disc_use(disc)) == GAME_GOOD) return 1;
     } else {
-        if (g_host_options.game[0]) {
+        if (library_is_selection(g_host_options.game)) {
+            if ((why = library_mount(g_host_options.game)) == GAME_GOOD) return 1;
+            about = g_host_options.game;
+        } else if (g_host_options.game[0]) {
             if ((why = game_files_use(g_host_options.game)) == GAME_GOOD) return 1;
             about = g_host_options.game;
         }
-        if (find_it()) return 1;
+        if (why != GAME_DAMAGED && (find_it() || library_mount_any())) return 1;
     }
     port_log("game: %s%s", about ? "cannot play from " : "there is no copy of the game", about ? about : "");
 #if defined(PORT_HAVE_SDL2)
-    if (!host_options_scripted() && ask(why, about)) return remember();
+    if (!host_options_scripted() && ask(why, about)) return 1;
 #endif
     return 0;
 }

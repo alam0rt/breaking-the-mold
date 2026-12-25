@@ -19,7 +19,8 @@ extern "C" {
 
 /* The first 15 bytes are those of the Japanese version's record. */
 typedef struct SavedGame {
-    unsigned char  easy;            /* never set: PAL has no Easy mode         */
+    unsigned char  mode;            /* there: Easy mode, which PAL has not. Here for
+                                       the mods: g_portHooks.mode              */
     unsigned char  level;           /* the one to start at; 0 = free slot      */
     unsigned short total;
     unsigned char  lives, orbs, bullets, phoenixHands, phartHeads, universeEnemas;

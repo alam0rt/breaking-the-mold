@@ -126,6 +126,7 @@ int port_game_main(void) {
     for (;;) {
         port_pad_poll();
         if (port_pad_quit_requested()) break;
+        game_files_take_drop();     /* also while another window has the focus */
         if (g_portHooks.loop) g_portHooks.loop();
         if (port_pad_quit_requested()) break;
 #if defined(PORT_HAVE_SDL2)

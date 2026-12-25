@@ -9,11 +9,8 @@
  *     CdRead(num_sectors, buffer, mode);                  // read the sectors
  *     CdReadSync(0, 0);                                   // wait (synchronous)
  *
- * On PC we do NOT parse the ISO. We open GAME.BLB directly and treat it as a
- * flat array of 2048-byte data sectors: sector 0 = start of GAME.BLB. The PC
- * boot sets BLB_BASE_SECTOR = 0 (the file starts at its own sector 0), so the
- * latched LBA IS the GAME.BLB sector index. The whole BLB asset parser
- * (blbacc.c / blbmem.c / lvlload.c) then runs unchanged on the bytes we feed it.
+ * An imported game is read by library.c and language.c. Without one it is a
+ * loose GAME.BLB, or the sectors of the disc image it is in.
  *
  * The music and the films are not in GAME.BLB: see disc.c, cd_music.c, films.c.
  * See docs/plans/pc-port.md CP-1.3.
@@ -23,6 +20,7 @@
 #include <string.h>
 
 #include "disc.h"
+#include "library.h"
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
@@ -73,6 +71,9 @@ static const char *k_blb_candidates[] = {
 int port_cd_read_sectors(int lba, int nsectors, void *buf) {
     long off;
     size_t want, got;
+    if (library_mounted()) {
+        return nsectors > 0 && lba >= s_blb_base && language_read(lba - s_blb_base, nsectors, buf) ? 0 : -1;
+    }
     if ((!s_blb && !s_blb_on_disc) || nsectors <= 0 || !buf) {
         return -1;
     }
@@ -104,6 +105,7 @@ void port_cd_set_blb_base(int base_lba) {
 }
 
 const char *port_cd_path(void) { return s_path; }
+int port_cd_blb_sectors(void) { return library_mounted() ? library_mounted() : (int)s_blb_sectors; }
 
 /* GAME.BLB as a file of its own. */
 GameCheck port_cd_use(const char *path) {
@@ -137,6 +139,7 @@ int port_cd_find(void) {
 
 int port_cd_init(void) {
     int count;
+    if (library_mounted()) return 0;
     if (s_blb || s_blb_sectors) return 0;
     if (!disc_open() || !disc_find("GAME.BLB", &s_blb_on_disc, &count)) {
         port_log("cd: there is no GAME.BLB");

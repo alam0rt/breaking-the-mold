@@ -19,6 +19,7 @@ static int s_bestCount;
 static Counts s_now;
 static char s_rules[96];                /* since the visit began       */
 static int s_mixed, s_code;             /* they changed; a code was used */
+static EvilPlay s_kind;                 /* of the game it belongs to    */
 static char s_why[32];                  /* the first thing that made it no official run */
 static StageRecord *s_stage;            /* the one that is played */
 static int s_level, s_number;
@@ -236,6 +237,18 @@ static void find_file(void) {
 }
 
 static BestRecord s_before;             /* the best until now, for the page */
+static void time_text(char *out, unsigned size, unsigned steps);
+
+/* What the results are kept under. Games from before there were kinds have the rules only. */
+static const char *key(void) {
+    static char out[128];
+    const char *kind = s_kind == EVIL_PLAY_KLASSIC || (s_kind == EVIL_PLAY_CUSTOM && !s_why[0]) ? "klassic"
+                       : s_kind == EVIL_PLAY_RESKULLPTED ? "reskullpted" : s_kind == EVIL_PLAY_CUSTOM ? "custom" : "";
+    if (!*kind) return s_rules;
+    if (!strcmp(kind, "klassic") || !strcmp(s_rules, "original")) return kind;
+    snprintf(out, sizeof(out), "%s,%s", kind, s_rules);
+    return out;
+}
 
 /* ---- counting -------------------------------------------------------------- */
 static void not_official(const char *why) { if (!s_why[0]) snprintf(s_why, sizeof(s_why), "%s", why); }
@@ -252,13 +265,14 @@ static void leave(int finished) {
     RECORDS_COUNTS(X)
 #undef X
     if (s_code) s_game.code = 1;
+    official();
     if (s_now.steps) {
-        if (!s_game.rules[0]) strcpy(s_game.rules, s_rules);
-        if (s_mixed || strcmp(s_game.rules, s_rules)) s_game.mixed = 1;
+        if (!s_game.rules[0]) snprintf(s_game.rules, sizeof(s_game.rules), "%s", key());
+        if (s_mixed || strcmp(s_game.rules, key())) s_game.mixed = 1;
     }
     keep_game();
     if (finished) {
-        BestRecord *b = s_mixed || s_code ? 0 : find_best(s_level, s_number, s_rules, 1);
+        BestRecord *b = s_mixed || s_code ? 0 : find_best(s_level, s_number, key(), 1);
         s_before = b ? *b : (BestRecord){ 0 };
         r->finished++;
         if (official()) r->official++;
@@ -289,6 +303,7 @@ static void start(const EvilEvent *e) {
     if (!s_on) return;
     find_file();
     s_level = e->kind;
+    s_kind = evil_play_kind();
     s_number = e->count;
     if (s_gameBegins) s_game.whole = s_level <= 2 && s_number == 1;     /* a new game leaves out level 1 */
     s_gameBegins = 0;
@@ -385,6 +400,8 @@ enum { SOON = 15, BUTTONS = 0x8F0 };     /* steps in which no button counts; Sta
 
 static int hold(unsigned pressed) {
     if (!s_page) {
+        if (s_stage && port_title_ends()) leave(1);     /* the menu has a page of its own there */
+        if (port_title_ends()) return 0;
         if ((!s_stage && !s_whole) || !s_pageOn || (host_options_scripted() && !getenv("PORT_RECORDS"))) return 0;
         leave(1);
         s_goOn = 0;
@@ -438,16 +455,15 @@ static void time_row(const TitlePage *p, int *line, unsigned steps, const unsign
     row(p, line, "TIME", text, best ? was : 0, best && steps < *best);
 }
 
-static void draw(void) {
+static void draw_results(const TitlePage *page) {
     enum { ROWS = 8 };
-    TitlePage p;
+    TitlePage p = *page;
     char title[96];
     const char *note = 0;
     const Counts *c = s_whole ? &s_done.all : &s_now;
     int line, best = s_whole ? s_hasBest : s_before.finished != 0;
     int code = s_whole ? s_done.code : s_code, mixed = s_whole ? s_done.mixed : s_mixed;
     unsigned steps = s_whole ? s_was[0] : s_before.quickest.steps, deaths = s_whole ? s_was[1] : s_before.leastDeaths;
-    if (!s_page || !port_title_page_begin(&p)) return;
     line = (p.h - ROWS * p.row) / 3;
     if (s_whole) snprintf(title, sizeof(title), "THE WHOLE GAME");
     else name_text(title, sizeof(title), s_level, s_number);
@@ -466,14 +482,94 @@ static void draw(void) {
     else if (mixed) note = "OPTIONS WERE CHANGED, SO THIS IS NOT COMPARED";
     else if (!best) note = "FINISHED FOR THE FIRST TIME WITH THESE OPTIONS";
     if (!s_whole) {
-        if (s_why[0]) snprintf(title, sizeof(title), "NOT AN OFFICIAL RUN: %s", s_why);
+        if (s_kind == EVIL_PLAY_RESKULLPTED) snprintf(title, sizeof(title), "RESKULLPTED");
+        else if (s_why[0]) snprintf(title, sizeof(title), "NOT AN OFFICIAL RUN: %s", s_why);
         else snprintf(title, sizeof(title), "OFFICIAL RUN");
         port_title_page_text(p.x, line, title, s_why[0] ? 0.7f : 1);
         line += p.row;
     }
     if (note) port_title_page_note(p.x, line + p.row / 2, note, p.w - 2 * p.x);
+}
+static void draw(void) {
+    TitlePage p;
+    if (!s_page || !port_title_page_begin(&p)) return;
+    draw_results(&p);
     if (s_page > SOON) port_title_page_text(p.x, p.h - p.row * 2, "ANY BUTTON GOES ON", 0.7f);
     port_title_page_end();
+}
+
+/* ---- the Hall of Records --------------------------------------------------- */
+/* What a key says: the kind, and the rules in the player's words. */
+static EvilPlay kind_of(const char *rules, char *out, size_t size) {
+    static const struct { const char *word; EvilPlay kind; } k[] = {
+        { "klassic", EVIL_PLAY_KLASSIC }, { "reskullpted", EVIL_PLAY_RESKULLPTED }, { "custom", EVIL_PLAY_CUSTOM } };
+    EvilPlay kind = EVIL_PLAY_OWN;
+    size_t i, n;
+    for (i = 0; i < 3; i++) {
+        n = strlen(k[i].word);
+        if (strncmp(rules, k[i].word, n) || (rules[n] && rules[n] != ',')) continue;
+        kind = k[i].kind;
+        rules += n + (rules[n] == ',');
+        break;
+    }
+    if (!strcmp(rules, "original")) rules = "";
+    for (n = 0; *rules && n + 3 < size; rules++) {
+        out[n++] = *rules == '-' || *rules == '+' ? ' ' : *rules >= 'a' && *rules <= 'z' ? (char)(*rules - 32) : *rules;
+        if (*rules == ',') out[n++] = ' ';
+    }
+    out[n] = 0;
+    return kind;
+}
+static void hall_row(TitleHall *row, const char *rules, const Counts *c) {
+    char words[96];
+    size_t n = strlen(row->detail);
+    row->kind = kind_of(rules, words, sizeof(words));
+    time_text(row->time, sizeof(row->time), c->steps);
+    row->deaths = c->deaths;
+    snprintf(row->detail + n, sizeof(row->detail) - n, "CLAY %u, ENEMIES %u%s%s", c->clayballs, c->enemies, words[0] ? ". " : "", words);
+}
+/* Whole games first, then the levels in the order of the game, each quickest first. */
+static int hall(int i, TitleHall *row) {
+    static const GameRecord *games[MOST_FINISHED];
+    static const BestRecord *best[sizeof(s_best) / sizeof(s_best[0])];
+    static int gameCount, bestCount;
+    int j, k, level, part;
+    if (!i) {
+        find_file();
+        gameCount = bestCount = 0;
+        for (j = 0; j < s_finishedCount; j++) {
+            if (!compared(&s_finished[j])) continue;
+            for (k = gameCount++; k && games[k - 1]->all.steps > s_finished[j].all.steps; k--) games[k] = games[k - 1];
+            games[k] = &s_finished[j];
+        }
+        for (level = 0; level < g_titleLevelCount; level++) for (part = 1; part <= g_titleLevels[level].parts; part++) {
+            int from = bestCount;
+            for (j = 0; j < s_bestCount; j++) {
+                const BestRecord *b = &s_best[j];
+                if (b->level != g_titleLevels[level].number || b->stage != part || !b->finished) continue;
+                for (k = bestCount++; k > from && best[k - 1]->quickest.steps > b->quickest.steps; k--) best[k] = best[k - 1];
+                best[k] = b;
+            }
+        }
+    }
+    memset(row, 0, sizeof(*row));
+    if (i < gameCount) {
+        snprintf(row->name, sizeof(row->name), "THE WHOLE GAME");
+        snprintf(row->detail, sizeof(row->detail), "SCORE %u, ", games[i]->score);
+        hall_row(row, games[i]->rules, &games[i]->all);
+        return 1;
+    }
+    i -= gameCount;
+    if (i >= bestCount) return 0;
+    for (j = 0; j < g_titleLevelCount; j++) {
+        const TitleLevel *l = &g_titleLevels[j];
+        if (l->number != best[i]->level) continue;
+        snprintf(row->name, sizeof(row->name), "%s", l->name);
+        if (l->bonus && best[i]->stage == l->parts) snprintf(row->part, sizeof(row->part), "BONUS");
+        else if (l->parts > 1) snprintf(row->part, sizeof(row->part), "%d", best[i]->stage);
+    }
+    hall_row(row, best[i]->rules, &best[i]->quickest);
+    return 1;
 }
 
 static int level_mark(int level, int part) {
@@ -482,29 +578,29 @@ static int level_mark(int level, int part) {
     find_file();
     return (r = records_of(level, part)) && r->official;
 }
-/* In Level Select: with the options as they are now. */
+/* In Custom Game: the best time in Klassic, or else in any other way. */
 static void level_note(int level, int part, char *out, unsigned size) {
-    char rules[sizeof(s_rules)], time[32];
+    char time[32];
     const BestRecord *b;
+    int i;
     if (!s_on) return;
     find_file();
-    evil_rules(rules, sizeof(rules));
-    if (!level) {
-        unsigned steps, deaths, score;
-        if (!best_game(rules, &steps, &deaths, &score)) return;
-        time_text(time, sizeof(time), steps);
-        snprintf(out, size, "BEST TIME %s, FEWEST DEATHS %u, BEST SCORE %u", time, deaths, score);
-        return;
+    b = records_best(level, part, "klassic");
+    for (i = 0; (!b || strcmp(b->rules, "klassic")) && i < s_bestCount; i++) {
+        const BestRecord *c = &s_best[i];
+        if (c->level == level && c->stage == part && c->finished && (!b || c->quickest.steps < b->quickest.steps)) b = c;
     }
-    if ((b = records_best(level, part, rules)) && b->finished) {
+    if (b && b->finished) {
         time_text(time, sizeof(time), b->quickest.steps);
-        snprintf(out, size, "BEST TIME %s, FEWEST DEATHS %u", time, b->leastDeaths);
+        snprintf(out, size, "BEST %s, DEATHS %u", time, b->leastDeaths);
     }
-    if (level_mark(level, part)) snprintf(out + strlen(out), size - strlen(out), "%sFINISHED IN AN OFFICIAL RUN", out[0] ? "\n" : "");
+    if (level_mark(level, part)) snprintf(out + strlen(out), size - strlen(out), "%sOFFICIAL RUN", out[0] ? "\n" : "");
 }
 static void init(void) {
     g_titleNote = level_note;
     g_titleMark = level_mark;
+    g_titleHall = hall;
+    g_titleResults = draw_results;
 }
 
 static const PortSetting k_settings[] = {

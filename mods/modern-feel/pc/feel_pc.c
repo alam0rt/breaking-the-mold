@@ -46,8 +46,8 @@ void *feel_dust(void) {
 
 static int key(int sym) {
     if (sym != SDLK_F9) return 0;
-    if (evil_classic()) {
-        port_log("modern feel is off in classic mode");
+    if (evil_locked()) {
+        port_log("modern feel cannot be changed in this game");
         return 1;
     }
     s_feel = !s_feel;
@@ -58,18 +58,18 @@ static int key(int sym) {
 
 static const PortSetting k_settings[] = {
     { "modern_feel", &s_feel, 0, 1, "Klaymen moves like in a modern platformer: quicker, and more forgiving jumps (F9 while playing)",
-      SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9", .locked = evil_classic },
+      SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9", .locked = evil_locked, .play = EVIL_BOX + 0 },
     { "double_jump", &s_double, 0, 1, "with modern_feel: jump once more in the air",
-      SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL", .locked = evil_classic },
+      SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL", .locked = evil_locked, .play = EVIL_BOX + 1 + EVIL_UNDER },
     { "weight", &s_weight, 0, 2, "with modern_feel: 0 = stops and turns at once, 1 = slides a little, 2 = heavy",
-      SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY", .locked = evil_classic },
+      SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY", .locked = evil_locked, .play = EVIL_FIXED },
 };
 static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
 
 static const char *rule(void) {
     static const char *const k[2][3] = {
-        { "modern-weight0", "modern-weight1", "modern-weight2" },
-        { "modern-weight0-double", "modern-weight1-double", "modern-weight2-double" },
+        { "modern-feel-weight-0", "modern-feel", "modern-feel-weight-2" },
+        { "modern-feel-weight-0,double-jump", "modern-feel,double-jump", "modern-feel-weight-2,double-jump" },
     };
     return feel_wanted() ? k[feel_double_jump() != 0][feel_weight()] : 0;
 }

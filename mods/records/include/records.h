@@ -22,7 +22,8 @@ typedef struct StageRecord {
     unsigned official;                  /* finished with everything as in the original */
 } StageRecord;
 
-/* The best under the same rules (EvilMod.rule): with a double jump, say, a stage takes less. */
+/* The best of the same kind of game and under the same rules (EvilMod.rule): with a double
+ * jump, say, a stage takes less. "klassic", "reskullpted" or "custom", and the rules after it. */
 typedef struct BestRecord {
     int level, stage;
     char rules[96];

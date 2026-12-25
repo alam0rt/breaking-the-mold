@@ -31,12 +31,14 @@ SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # other 
 ## Playing
 
 Start it, and drop an image of your disc on the window: `.bin`, `.cue`, `.iso` or `.img`.
-Or name it when starting (`skullmonkeys 'My disc.cue'`), or put it into the `game/` folder
-beside the settings, which Enter opens. That is only needed once: the line `game` in the
-settings remembers it. The image is read where it is; nothing is unpacked or changed.
+That copies the game into the library, which takes some seconds and 500 MB. The image is
+not needed after that. See "Game files and languages".
 
-- The European, French and German versions play, each in its own language. The Japanese one
-  does not yet.
+To play an image where it is, name it when starting (`skullmonkeys 'My disc.cue'`), or put it
+into the `game/` folder beside the settings, which Enter opens. The line `game` in the
+settings remembers it; Options, Game files can import it later.
+
+- The European, French, German and US versions play. The Japanese one does not yet.
 - GAME.BLB alone is enough to play, without music and films.
 - In the repository, `disks/blb/GAME.BLB` and the images in `disks/` are found by themselves.
 - `SKULLMONKEYS_DISC=path` or `SKULLMONKEYS_BLB=path` is for one run, and is not remembered.
@@ -72,6 +74,26 @@ A run driven by a test (`PORT_MAX_FRAMES`, `PORT_AUTOINPUT`, `PORT_CAPTURE`,
 `PORT_TRACE_*`) reads no settings or saves unless `PORT_CONFIG` or `PORT_SAVES` names a file, and never
 freezes for a lost focus, so that it gives the
 same result everywhere. None of the port's own settings may change what the game computes.
+
+### Game files and languages
+
+More discs can be dropped on the window at any time. Options, Game files lists them, and says
+which one gives the levels (the base). Options, Language takes the menu pictures, loading and
+result screens, credits and films from a disc in another language. Pictures inside the levels,
+and the original pause page, stay those of the base. Both change at the next start.
+
+    library/<SHA-256 of the image>.txt      the receipt
+    library/objects/<SHA-256 of the file>   GAME.BLB, films, music and the program, each once
+
+- What several discs have in common is stored once: a second language takes 250 MB.
+- A receipt names the source file and its SHA-256, the `.cue`, the disc ID, and the place and
+  SHA-256 of every file that was kept. Verify files compares them. That shows that nothing has
+  changed since the import. "Known release" means that GAME.BLB and the program are those of a
+  European, French, German or US disc.
+- Dropping the same disc again repairs damaged files.
+- The music is the same on all discs. If there is an `.iso` and a `.bin`, the `.bin` gives the
+  films and music, as it has all of the sound.
+- Japanese discs are kept, but cannot be chosen.
 
 ### Films and music
 
@@ -155,6 +177,9 @@ port/
     host_main.c         SDL window + real main(); drives the game boot
     host_options.c      the settings file (skullmonkeys.ini)
     game_files.c        finds the player's copy of the game, or asks for it
+    library.c           the imported games, and which files are played
+    library_store.c     importing and checking them
+    language.c          levels of one disc with the language of another
     saves.c             the file with the saved games
     native_art.c        sprites for the load page, made from the disc's own art
     hal_stubs.c         weak aborting bodies for the whole PSY-Q HAL surface

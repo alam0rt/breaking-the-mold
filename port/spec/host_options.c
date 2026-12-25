@@ -67,7 +67,7 @@ int host_setting_move(const PortSetting *s, int by) {
 }
 
 void host_setting_text(const PortSetting *s, char *out, unsigned size) {
-    if (s->locked && s->locked()) snprintf(out, size, "OFF");
+    if (s->locked && s->locked() == 1) snprintf(out, size, "OFF");
     else if (s->text) s->text(out, size);
     else if (s->min == 0 && s->max == 1) snprintf(out, size, "%s", *s->value ? "ON" : "OFF");
     else snprintf(out, size, "%d", *s->value);
@@ -142,24 +142,29 @@ static int set_option(const char *name, const char *value) {
     return 0;
 }
 
-static void write_file(void) {
+static int write_file(void) {
     char tmp[1040];
     const PortSetting *s;
     FILE *f;
     int i, ok;
 
-    if (!s_path[0]) return;
+    if (!s_path[0]) return 0;
     /* To a second file first: a crash here must not lose the player's keys. */
     snprintf(tmp, sizeof(tmp), "%s.new", s_path);
     f = fopen(tmp, "w");
     if (!f) {
         port_log("options: cannot write %s", tmp);
-        return;
+        return 0;
     }
     fprintf(f, "# Settings of the Skullmonkeys PC port. Delete this file to get the defaults back.\n"
                "# The game writes it again when you change a setting while playing.\n\n");
-    fprintf(f, "# Your copy of the game: an image of the disc, or GAME.BLB. Without one the game asks.\ngame = %s\n\n", g_host_options.game);
-    for (i = 0; (s = host_setting(i)); i++) fprintf(f, "%s = %d    # %s\n", s->name, *s->value, s->help);
+    fprintf(f, "# Your copy of the game: an image of the disc, GAME.BLB, or library: and the checksum of an\n"
+               "# imported one (Options, Game files). Without one the game asks.\ngame = %s\n\n", g_host_options.game);
+    for (i = 0; (s = host_setting(i)); i++) {
+        int value = *s->value;
+        if (g_portHooks.kept) g_portHooks.kept(s, &value);
+        fprintf(f, "%s = %d    # %s\n", s->name, value, s->help);
+    }
     if (s_others[0]) fprintf(f, "\n# Not in this build.\n%s", s_others);
     fprintf(f, "\n# Buttons of the PlayStation pad. Up to four names each, with commas between.\n"
                "# key_ takes SDL key names (Space, Left Shift, F5); pad_ takes SDL controller\n"
@@ -174,7 +179,9 @@ static void write_file(void) {
     if (!ok || rename(tmp, s_path) != 0) {
         port_log("options: cannot write %s", s_path);
         remove(tmp);
+        return 0;
     }
+    return 1;
 }
 
 void host_options_load(void) {
@@ -230,7 +237,8 @@ void host_options_changed(void) {
     s_changed = 1;
 }
 
-void host_options_save(void) {
-    if (s_changed) write_file();
+int host_options_save(void) {
+    int ok = !s_changed || write_file();
     s_changed = 0;
+    return ok;
 }

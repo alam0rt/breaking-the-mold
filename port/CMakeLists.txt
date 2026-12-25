@@ -162,6 +162,9 @@ add_executable(skullmonkeys
 
 target_link_libraries(skullmonkeys PRIVATE port_fallback)
 
+# An import hashes a whole disc, which takes far too long at -O0.
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/spec/sha256.c PROPERTIES COMPILE_OPTIONS "-O2")
+
 # --- optional SDL2 + OpenGL --------------------------------------------------
 # host_main.c compiles with or without SDL (falls back to a windowless boot that
 # still exercises the link + HAL abort path). When SDL2/GL are present we link

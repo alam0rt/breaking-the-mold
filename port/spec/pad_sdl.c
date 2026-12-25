@@ -27,6 +27,7 @@
 #include "psyq_pc.h"
 #include "port_runtime.h"
 #include "port_hal.h"
+#include "game_files.h"
 #include "host_options.h"
 #include "port_hooks.h"
 #include "lag.h"
@@ -419,6 +420,10 @@ void port_pad_poll(void) {
             break;
         case SDL_KEYUP:
             follow_key(&ev.key);
+            break;
+        case SDL_DROPFILE:
+            game_files_dropped(ev.drop.file);
+            SDL_free(ev.drop.file);
             break;
         case SDL_CONTROLLERBUTTONDOWN:
         case SDL_CONTROLLERBUTTONUP:

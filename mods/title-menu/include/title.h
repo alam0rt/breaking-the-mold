@@ -92,6 +92,18 @@ extern void (*g_titleNote)(int level, int part, char *out, unsigned size);
 /* 1 = that part has a mark. A level with all of them has a clayball beside its name, with
  * some a pale one. */
 extern int (*g_titleMark)(int level, int part);
+/* One row of the Hall of Records; i from 0, returns 0 after the last. kind: an EvilPlay. */
+typedef struct TitleHall {
+    char name[64], part[16], time[16], detail[200];
+    unsigned deaths;
+    int  kind;
+} TitleHall;
+extern int (*g_titleHall)(int i, TitleHall *row);
+/* At the end of a custom game: what was done, above the menu's own choices. */
+extern void (*g_titleResults)(const TitlePage *p);
+int  port_title_ends(void);                 /* 1 = the menu asks what comes after this stage */
+/* What was chosen there: the part to play, 0 = back to the page with the maps. */
+void port_title_after(int level, int part, int fresh);
 
 /* A letter in the pen of the game's own pages: how dark each point is, or 0. All
  * have the same height, with the line they stand on at TITLE_LINE. */
@@ -112,7 +124,7 @@ typedef struct TitleClip {
 } TitleClip;
 typedef struct TitleArt {
     TitleFrame logo;
-    TitleClip idle, screech, rest, dance, ball;
+    TitleClip idle, screech, rest, dance, ball, buttons;
     unsigned char *sample;
     unsigned bytes;
     int pitch, volume;
