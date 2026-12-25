@@ -1,12 +1,14 @@
 # Restoring and upscaling the films and art
 
+**What each try looked like**, with pictures and verdicts: `btm-hd-texture/journal/README.md` on the
+share (`/mnt/share/sam`). Pictures are not kept in git.
+
 Status on 2026-12-24: work in progress. The aim is the game's films at 1440x1080
 (4:3), from the 320x240, 15 fps files on the disc. The measurements below are of
 `MVWIN`, and mostly of its frames 60-136.
 
 **Best upscaling so far:** the baseline model below, shrunk to 640x480, then SeedVR2 on one frame
-at a time. The whole of `MVWIN` is being rendered that way. The step that smooths the
-flicker, and the finished film, are not checked yet.
+at a time, then smoothed. The whole of `MVWIN` is done: see "Stills and MVWIN in HD".
 
 ## Preferred approach for now: restore first, do not upscale
 
@@ -109,6 +111,47 @@ Strong damage survives: the speckled highlight on the moon (`WEED`) and the colo
 round the furnace light (`EVIL`). This stand-in is replaced by the restorer above.
 SeedVR2 is not suitable for still art: it wrinkled stone and roughened Klaymen.
 
+## Stills and MVWIN in HD (2026-12-25)
+
+Asked for on that day, so upscaling these is allowed again. Everything runs through
+`tools/hd_comfy.py`, on the computer with ComfyUI (0.45.4, no extra nodes). The results are not in git.
+
+The tool was checked against the first results: one still and three film frames came out
+identical, dot for dot.
+
+**Stills.** `hd_comfy.py still OUTDIR promo_cd/MovieStills/intro25.bmp ...` makes 2880x2160 and
+1440x1080. Done: intro07, 09, 11, 25, 30, in `output/stills-hd/intro/`. HAT at 4x, about
+35 seconds each on an RTX A1000, then the original's broad colour is put back.
+
+Each still was shrunk to 320x240, rebuilt, and compared with itself at 640x480 (PSNR, dB):
+
+| Still | Bicubic | HAT | DAT2 | HAT, every dot matched | HAT, matched within 4 levels |
+|---|---|---|---|---|---|
+| intro07 | 34.43 | 31.20 | 34.03 | **36.60** | 35.02 |
+| intro09 | 37.16 | 34.40 | 36.93 | **39.92** | 37.52 |
+| intro11 | 36.13 | 33.11 | 35.34 | **37.92** | 36.03 |
+| intro25 | **39.65** | 34.52 | 37.08 | 38.90 | 37.25 |
+| intro30 | **39.65** | 35.17 | 37.13 | 39.15 | 37.34 |
+
+**The best figure is not the best picture.** Matching the dots, even within 4 levels, puts the
+original's jagged, dark-fringed edges back; the user saw it at once. So only the error blurred by
+6 dots is corrected. That version was not measured in this test; it was chosen by eye.
+
+**MVWIN**, the secret ending, 1440x1080: `output/films-hd/MVWIN-1080p.mp4`. To make it again:
+
+    film_hd.py extract --disc 'Skullmonkeys (Europe).bin'
+    film_hd.py render --model base-heldout --out CLIPS MVWIN
+    hd_comfy.py film CLIPS/MVWIN.mp4 .cache/hd-films/frames/MVWIN.npy .cache/hd-films/sound/MVWIN.wav OUT.mp4
+
+About 5 seconds a frame. With brightness matched: flicker 0.97 (disc 1.94), and 37 of 29414 moving
+blocks flagged as ghosted. It is 3-4 levels darker than the disc. The softer places are
+where the disc is compressed hardest: quantizer 5-6 at frames 151-192 and 544-574, and on every
+fourth frame of 215-291 and 423-447.
+
+Kept outside git, on the share: `base-heldout.pth` in `btm-hd-films/trained` (sha256 `c897ef9c...`).
+Public models: `4xNomos8kHAT-L_otf.pth` (`16c10572...`), `seedvr2_3b_int8_convrot` (`c3dec8bc...`),
+`seedvr2_ema_vae_fp16` (`20678548...`).
+
 ## Source material
 
 - `promo_cd/MovieStills`: 64 of the 86 stills are exact film frames from before Sony's
@@ -186,9 +229,6 @@ GTX 16xx and T1000 cards give NaN or garbage in half precision. Use another card
 ## Next
 
 0. Restored art in the port: whole background layers, and sprites in motion. This comes first.
-1. Check the smoothed `MVWIN`, all 793 frames, for ghosting (sequins, curtain) and
-   shimmer (creases on the skull).
+1. Watch the finished `MVWIN` in motion for shimmer (curtain, sequins, creases on the skull).
 2. If it holds up in motion, do the other 12 films the same way.
-3. Bring the single-frame and smoothing scripts into `tools/`; they are not in this
-   branch yet.
-4. Not tested: RelayVSR, SeedVR2 7B.
+3. Not tested: RelayVSR, SeedVR2 7B.
