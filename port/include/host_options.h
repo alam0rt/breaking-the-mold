@@ -20,7 +20,7 @@ typedef struct HostOptions {
     int pause_unfocused;    /* freeze while another window has the focus       */
     int films;              /* show the films and the pages before the menu    */
     int volume;             /* 0..100                                          */
-    char game[1024];        /* the player's copy of the game, see game_files.c */
+    char game[1024];        /* the player's copy of the game: game_files.c, library.c */
 } HostOptions;
 
 extern HostOptions g_host_options;
@@ -53,7 +53,7 @@ int  host_options_scripted(void);
 
 void host_options_load(void);        /* reads the file, or writes a new one    */
 void host_options_changed(void);     /* a setting was changed while playing    */
-void host_options_save(void);        /* writes the file if one was changed     */
+int  host_options_save(void);        /* writes the file if one was changed. 0 = it cannot */
 const char *host_options_dir(void);  /* with a trailing separator, or ""       */
 
 /* ---- pad_sdl.c: which key and which pad button is which PSX button -------- */

@@ -9,11 +9,19 @@ typedef enum GameCheck {
     GAME_CUT_SHORT,         /* the end is missing: not all of it was copied   */
     GAME_JAPANESE,          /* its levels are arranged in another way         */
     GAME_PACKED,            /* .zip, .7z, .rar, .chd, .pbp ...                */
+    GAME_IMPORT_FAILED,     /* it is good, but could not be copied           */
+    GAME_DAMAGED,           /* the imported copy is not what it was          */
 } GameCheck;
 
 /* Takes the file or folder if the game can be played from it: an image of the disc
  * (.bin, .cue, .img, .iso), GAME.BLB, or a folder with one of these. */
 GameCheck game_files_use(const char *path);
+GameCheck game_files_import(const char *path, int *index);  /* copies it into the library: library.c */
+int  game_files_import_current(void);       /* the one that is played, if it is not from there */
+void game_files_dropped(const char *path);  /* on the window of the running game */
+void game_files_take_drop(void);            /* between two frames: imports it */
+void game_files_progress(const char *what, unsigned done, unsigned total);
+int  game_files_open(const char *path);     /* in the desktop's viewer. 0 = it cannot */
 
 /* Finds the game: what the player named when starting the port, the environment, the one
  * used last, the usual folders. If there is none, asks for it in the window.
