@@ -152,6 +152,28 @@ Kept outside git, on the share: `base-heldout.pth` in `btm-hd-films/trained` (sh
 Public models: `4xNomos8kHAT-L_otf.pth` (`16c10572...`), `seedvr2_3b_int8_convrot` (`c3dec8bc...`),
 `seedvr2_ema_vae_fp16` (`20678548...`).
 
+## The intro film at 1440x1080 (2026-12-25)
+
+`tools/film_hat.py OUTDIR MVINTRO2 MVINTRO1`: `film_hd.py`'s model, shrunk to 320x240, HAT at 4x,
+broad colour put back, enlarged to 1440x1080. No invented texture and no smoothing.
+
+- `promo_cd/Movies/intro.avi` is a worse source than the disc: 80-100 colours a frame, and 31-35 dB
+  against the stills where the disc has 37-41.
+- HAT's input, on the frame of still `intro09`, against the still (each colour's mean matched):
+
+| Input | PSNR | Seconds a frame (A1000) |
+|---|---|---|
+| 320x240 (used) | 33.2 dB | 5.3 |
+| 480x360 | 34.2 dB | 18 |
+| 640x480 | 35.0 dB | 27 |
+
+- RealPLKSR (`4xNomosWebPhoto_RealPLKSR`) takes 1.25 seconds from 640x480 to 4K, but looks harder
+  and keeps dark outlines.
+- `MVINTRO2`, 156 frames: flicker in still areas 2.20 (disc 2.34), about 2 levels darker than the disc,
+  no jump between pieces.
+- `MVINTRO1`, 3091 frames: flicker 1.56 (disc 1.89), about 1 level darker, no jump between pieces;
+  4.6 hours on the A1000. Neither film has been smoothed.
+
 ## Source material
 
 - `promo_cd/MovieStills`: 64 of the 86 stills are exact film frames from before Sony's
