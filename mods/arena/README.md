@@ -20,5 +20,5 @@ is a place to play around in, with the game's things and enemies, or with the le
 `PORT_LEVEL=31` starts it directly. Changes made with the editor are kept as for any other level, in
 `ARNA-1.txt`.
 
-Another map can be added in the same way: `stage_add` (level-editor, `stage.h`) for its files and
+Another map can be added in the same way: `own_stage_add` (level-editor, `own_stage.h`; `stage_make.h` has the tools) for its files and
 `title_add_level` (title-menu, `title.h`) for its row in the list.

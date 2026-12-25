@@ -24,6 +24,7 @@ Quick self-tests (headless-friendly):
 
 ```bash
 PORT_MAX_FRAMES=25 ./build-linux-debug/skullmonkeys      # run 25 frames then exit
+PORT_FAST=1 PORT_MAX_FRAMES=1000 ./build-linux-debug/skullmonkeys  # the same steps, without waiting for the clock
 PORT_GPU_SELFTEST=1 PORT_MAX_FRAMES=3 ./build-linux-debug/skullmonkeys  # draw a synthetic OT
 SKULLMONKEYS_BLB=/path/to/GAME.BLB ./build-linux-debug/skullmonkeys     # other level data
 ```

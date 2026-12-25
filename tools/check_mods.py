@@ -47,7 +47,7 @@ def play(name, level, out, build=None, settings={}):
     to = f'{out}/runs/{name}-{level}'
     os.makedirs(to, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith('PORT_')}
-    env.update(SDL_VIDEODRIVER='offscreen', PORT_NO_AUDIO='1', PORT_LEVEL=str(level), PORT_AUTOINPUT=INPUT,
+    env.update(SDL_VIDEODRIVER='offscreen', PORT_NO_AUDIO='1', PORT_FAST='1', PORT_LEVEL=str(level), PORT_AUTOINPUT=INPUT,
                PORT_MAX_FRAMES=str(STEPS), PORT_CAPTURE=f'{to}/picture.ppm', PORT_CAPTURE_FRAME=str(STEPS - 5),
                PORT_TRACE_REGION='0x8009DC40:0x1A0', PORT_TRACE_OUT=to, **settings)
     with open(f'{to}/log', 'w') as log:

@@ -40,7 +40,11 @@ static const PortSetting *setting(int i) {
 }
 static int key(int sym) { EACH(m, key) if ((*m)->key(sym)) return 1; return 0; }
 static void loop(void) { EACH(m, loop) (*m)->loop(); }
-static void frame(void) { EACH(m, frame) (*m)->frame(); }
+static void ask_muffle(void);
+static void frame(void) {
+    { EACH(m, frame) (*m)->frame(); }
+    ask_muffle();
+}
 static int show(void) { EACH(m, show) if ((*m)->show()) return 1; return 0; }
 static void draw_over(void) { EACH(m, draw_over) (*m)->draw_over(); }
 static void quit(void) { EACH(m, quit) (*m)->quit(); }
@@ -51,7 +55,17 @@ int evil_more_memory(void) {
     { EACH(m, more_memory) if ((n = (*m)->more_memory()) > most) most = n; }
     return most;
 }
-static void sound(short *lr, int frames, int music) { EACH(m, sound) (*m)->sound(lr, frames, music); }
+void evil_muffle_set(float amount);         /* muffle.c */
+void evil_muffle_mix(short *lr, int frames, int music);
+static void ask_muffle(void) {
+    float most = 0, v;
+    { EACH(m, muffle) if ((v = (*m)->muffle()) > most) most = v; }
+    evil_muffle_set(most);
+}
+static void sound(short *lr, int frames, int music) {
+    { EACH(m, sound) (*m)->sound(lr, frames, music); }
+    evil_muffle_mix(lr, frames, music);
+}
 
 static void game(int saved, int slot) {
     const SavedGame *g = port_saves_get(slot);

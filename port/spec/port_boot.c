@@ -35,12 +35,17 @@
 unsigned long long g_portDue;
 
 void port_pace_frame(void) {
-    static int was_fast;
+    static int was_fast, hurry = -1;
     Uint64 freq = SDL_GetPerformanceFrequency();
     Uint64 now = SDL_GetPerformanceCounter();
     int fast = port_pad_fast_forward();
     Uint64 step = freq * PORT_FRAME_MS / 1000;
 
+    if (hurry < 0) hurry = getenv("PORT_FAST") != NULL;     /* a test: as many steps as there is time for */
+    if (hurry) {
+        g_portDue = now;
+        return;
+    }
     if (fast != was_fast) {
         was_fast = fast;
         port_gpu_set_vsync(g_host_options.vsync && !fast);

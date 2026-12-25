@@ -4,10 +4,7 @@
  *
  * What is drawn here are the game's own particles that move differently, so their
  * tables are the game's too:
- * @symbol _vt.8Particle D_80010BA8
- * @symbol _vt.5Light D_80010BA8
  * @symbol _vt.6Nebula D_80010BA8
- * @symbol _vt.5Flash D_80010BA8
  * @symbol _vt.5Comet D_80010BA8
  * @symbol _vt.5Flare D_80010BA8
  * @symbol _vt.10EntityBase EntityBase_vtable
@@ -19,50 +16,11 @@
 #include "screen.hh"
 #include "arena.h"
 #include "view.h"
-#include "memory.h"
-
-enum { ONE = 0x10000 };
-
-/* ---- which level ---- */
-
-extern "C" { int g_arenaOn; }
-extern "C" void arena_seek(u8 *level, u8 *oneBack, u8 *withMovie) {
-    g_arenaOn = *level == ARENA_LEVEL && arena_data() != 0;
-    if (*level != ARENA_LEVEL) return;
-    *level = ARENA_HOST;                    /* without its film and loading picture */
-    *oneBack = *withMovie = 0;
-}
-extern "C" int arena_level(int level) { return g_arenaOn && level == ARENA_HOST ? ARENA_LEVEL : level; }
-extern "C" char *arena_id(int level, char *id) {
-    static char own[] = "ARNA";
-    return g_arenaOn && level == ARENA_HOST ? own : id;
-}
-static u8 Here(LevelData *level) { return g_arenaOn && level->Level() == ARENA_LEVEL; }
-
-extern "C" void arena_loaded(void *data) {
-    LevelData *level = (LevelData *)data;
-    const ArenaData *a = Here(level) ? arena_data() : 0;
-    if (!a || !level->stage) return;
-    level->tileHeader = (TileHeader *)a->header;
-    level->tilemaps = (Contents *)a->tilemaps;
-    level->layers = (LayerDef *)a->layers;
-    level->tileKinds = (TileAttributes *)a->kinds;
-    level->objects = (SpawnDef *)a->objects;
-    level->zones = (Zone *)a->zones;
-    level->tilePixels = (u8 *)a->pixels;
-    level->tilePalettes = (u8 *)a->tilePalettes;
-    level->tileFlags = (u8 *)a->tileFlags;
-    level->palettes = (Contents *)a->palettes;
-    level->paletteAnims = (PaletteMotion *)a->paletteMotion;
-    level->stageSprites = (u8 *)a->sprites;
-    level->movingTiles = 0;
-    level->paths = 0;
-    level->switchMaps = 0;
-}
+#include "lights.hh"
 
 /* Three quarters of his weight, and he never falls as fast. */
 extern "C" int arena_fall(int speed) {
-    if (!g_arenaOn) return speed;
+    if (own_stage_here() != ARENA_LEVEL) return speed;
     speed -= 0x1400;
     return speed > 0x60000 ? 0x60000 : speed;
 }
@@ -71,47 +29,6 @@ extern "C" int arena_fall(int speed) {
 
 static u32 seed = 1997;
 static s32 Roll(s32 n) { seed = seed * 1103515245 + 12345; return (s32)((seed >> 16 & 0x7FFF) * n) >> 15; }
-static u8 Dim(s32 colour, s32 level) { s32 v = colour * level >> 8; return v < 0 ? 0 : v > 255 ? 255 : v; }
-/* 0 to 256 and back, once in `length` steps. */
-static s32 Swing(u32 t, s32 length) {
-    s32 at = (t % length) * 512 / length;
-    return at < 256 ? at : 512 - at;
-}
-
-static Point At(s16 x, s16 y) { Point p; p.x = x; p.y = y; return p; }
-
-/* Light in the sky, at a depth of its own. */
-struct Light : Particle {
-    s32 size; Point middle; u8 red, green, blue;
-    Light(u32 id, s16 px, s16 py, s32 far, s16 z, s32 scale) : Particle(id, At(px, py), 0, scale, z, 0) {
-        parallax = parallaxY = far;
-        /* Particle takes the scale for the place too. */
-        SetXform(0);
-        SetYform(0);
-        scaleX = ONE;
-        *(s32 *)&scaleY = ONE;
-        size = scale;
-        middle = At(px, py);
-        drawAlways = 1;
-        ctx->SetBlend(1);
-        ctx->SetSeeThrough(1);
-        ctx->shaded = 1;
-        SetHue(128, 128, 128);
-        Glow(256);
-        allocSize = 900;
-    }
-    void SetHue(u8 r, u8 g, u8 b) { red = r; green = g; blue = b; }
-    void Glow(s32 level) { ctx->SetColour(Dim(red, level), Dim(green, level), Dim(blue, level)); }
-    /* These sprites hang from a corner; here they grow from the middle. */
-    void Resize(s32 scale) {
-        SetBaseScale(scale);
-        if (rotation) return;
-        x = middle.x - ((box.l + box.r) / 2 * (scale >> 8) >> 8);
-        y = middle.y - ((box.t + box.b) / 2 * (scale >> 8) >> 8);
-    }
-    void End() { g_pGameState->Send(EV_REMOVE, 0, this); }
-};
-
 /* Stays, and breathes. */
 struct Nebula : Light {
     u32 phase; s32 beat; s32 spin;
@@ -134,36 +51,6 @@ struct Nebula : Light {
 };
 
 /* A star that bursts: a glow that draws together, the burst, a ring that runs away. */
-struct Flash : Light {
-    s32 age, length, from, to, wait;
-    Flash(u32 id, s16 px, s16 py, s32 far, s32 start, s32 end, s32 steps, s32 later) : Light(id, px, py, far, 186, start) {
-        age = 0;
-        from = start;
-        to = end;
-        length = steps;
-        wait = later;
-        SetLoops(1);
-        SetTick((TickFn)&Flash::Tick);
-        SetEvent((EventFn)&Placed::Ignore);
-        ctx->visible = later == 0;
-    }
-    void Tick() {
-        if (wait) {
-            if (--wait) return;
-            ctx->visible = 1;
-        }
-        Update();
-        if (++age >= length) { End(); return; }
-        s32 left = 256 - age * 256 / length, gone = 256 - (left * left >> 8);      /* fast at first */
-        Resize(from + ((to - from) >> 8) * gone);
-        Glow(age < 3 ? 256 : left * 5 / 4);
-    }
-};
-static u8 HasRoom() { return port_more_has_room(SCREEN->HasRoom(), SCREEN->unitsLeft); }
-static void AddLight(Light *l, u8 r, u8 g, u8 b) {
-    l->SetHue(r, g, b);
-    g_pGameState->Add(l);
-}
 static void Burst() {
     static const u8 hues[5][3] = { { 150, 140, 150 }, { 90, 130, 190 }, { 190, 110, 70 }, { 90, 180, 130 }, { 170, 80, 190 } };
     const u8 *h = hues[Roll(5)];
@@ -268,9 +155,8 @@ void Sky::Tick() {
 }
 
 /* At the end of World::MakeLayers, which is also how a stage begins again after a death. */
-extern "C" void arena_layers(void *world) {
+extern "C" void arena_begun() {
     GameState *g = g_pGameState;
-    if (!Here(&g->level)) return;
     static const struct { u32 id; s16 x, y; s32 far, scale; s16 beat, spin; u8 r, g, b; } still[] = {
         { SPR_FX_UNIVERSE_ENEMA_BURST, 520, 110, 0x1C00, 0x10000, 160, 0, 90, 84, 100 },
         { SPR_PREFIX_UNIVERSE_ENEMA_1, 230, 64, 0x1000, 0x9000, 240, 2, 64, 70, 100 },

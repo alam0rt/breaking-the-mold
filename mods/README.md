@@ -27,6 +27,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `records` | counts what happens in each stage, and keeps the best results | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 | `arena` | SPACE ARENA, a map of its own in Custom Game, made from the disc's pictures | |
+| `atmosphere` | FREE FALL, a map from space down through the clouds, in Custom Game | |
 
 ## Builds
 

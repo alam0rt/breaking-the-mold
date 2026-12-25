@@ -35,6 +35,8 @@ typedef struct EvilMod {
     /* EVIL_MORE_MEMORY, EVIL_MORE_EFFECTS (memory.h) or 0: does it need more than the console has,
      * as things are now? Asked whenever a sprite does not fit. */
     int  (*more_memory)(void);
+    /* How far away all sounds are, 0 to 1: dull and with an echo, as in space (muffle.c). */
+    float (*muffle)(void);
     /* On the sound thread: the game's voices, then the music; see PortHooks. */
     void (*sound)(short *lr, int frames, int music);
     /* The stage is finished, and the next one is about to start: asked in each step, with
