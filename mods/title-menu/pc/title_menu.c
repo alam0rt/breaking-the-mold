@@ -282,7 +282,8 @@ static void help_text(char *out, size_t size) {
     } else if (s_page == SETTINGS_PAGE) {
         const PortSetting *s = s_settings[row].setting;
         if (!s) return;
-        if (s->describe) s->describe(out, (unsigned)size);
+        if (s->locked && s->locked()) snprintf(out, size, "OFF IN CLASSIC MODE");
+        else if (s->describe) s->describe(out, (unsigned)size);
         else if (s->key && !port_pad_has_controller()) snprintf(out, size, "%s. KEY %s", s->hint, s->key);
         else snprintf(out, size, "%s", s->hint);
     }

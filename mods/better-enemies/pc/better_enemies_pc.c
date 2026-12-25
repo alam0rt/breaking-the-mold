@@ -12,12 +12,12 @@ int better_enemies_wanted(void) {
         const char *env = getenv("PORT_BETTER_ENEMIES");
         forced = env && atoi(env);
     }
-    return forced || s_on;
+    return (forced || s_on) && !evil_classic();
 }
 
 static const PortSetting k_settings[] = {
     { "better_enemies", &s_on, 0, 1, "shots and dogs that follow Klaymen turn the short way round",
-      SETTING_GAME, "BETTER ENEMIES", "SHOTS AND DOGS THAT FOLLOW KLAYMEN TURN THE SHORT WAY ROUND" },
+      SETTING_GAME, "BETTER ENEMIES", "SHOTS AND DOGS THAT FOLLOW KLAYMEN TURN THE SHORT WAY ROUND", .locked = evil_classic },
 };
 static const char *rule(void) { return better_enemies_wanted() ? "better-enemies" : 0; }
 const EvilMod evil_better_enemies = { .name = "better-enemies", .settings = k_settings, .settingCount = 1, .rule = rule };

@@ -39,6 +39,9 @@ typedef struct EvilMod {
 } EvilMod;
 
 extern const EvilMod *const g_evilMods[];   /* 0 after the last                     */
+/* Classic mode: the game plays as the original did. A mod that changes how it plays is off
+ * then, whatever its own setting says, and has `.locked = evil_classic` in its PortSetting. */
+int evil_classic(void);
 void evil_rules(char *out, unsigned size);  /* of all mods, or "original"           */
 
 #ifdef __cplusplus

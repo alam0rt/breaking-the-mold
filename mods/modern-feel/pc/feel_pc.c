@@ -16,7 +16,7 @@ int feel_wanted(void) {
         const char *env = getenv("PORT_FEEL");
         forced = env && atoi(env);
     }
-    return forced || s_feel;
+    return (forced || s_feel) && !evil_classic();
 }
 
 int feel_double_jump(void) { return s_double; }
@@ -46,6 +46,10 @@ void *feel_dust(void) {
 
 static int key(int sym) {
     if (sym != SDLK_F9) return 0;
+    if (evil_classic()) {
+        port_log("modern feel is off in classic mode");
+        return 1;
+    }
     s_feel = !s_feel;
     host_options_changed();
     port_log("modern feel %s", s_feel ? "on" : "off");
@@ -54,11 +58,11 @@ static int key(int sym) {
 
 static const PortSetting k_settings[] = {
     { "modern_feel", &s_feel, 0, 1, "Klaymen moves like in a modern platformer: quicker, and more forgiving jumps (F9 while playing)",
-      SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9" },
+      SETTING_GAME, "MODERN FEEL", "QUICKER TURNS, STEERING IN THE AIR, MORE FORGIVING JUMPS", "F9", .locked = evil_classic },
     { "double_jump", &s_double, 0, 1, "with modern_feel: jump once more in the air",
-      SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL" },
+      SETTING_GAME, "DOUBLE JUMP", "WITH MODERN FEEL: JUMP ONCE MORE IN THE AIR. MAY LEAD PAST PARTS OF A LEVEL", .locked = evil_classic },
     { "weight", &s_weight, 0, 2, "with modern_feel: 0 = stops and turns at once, 1 = slides a little, 2 = heavy",
-      SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY" },
+      SETTING_GAME, "WEIGHT", "WITH MODERN FEEL: 0 STOPS AND TURNS AT ONCE, 1 SLIDES A LITTLE, 2 IS HEAVY", .locked = evil_classic },
 };
 static void event(const EvilEvent *e) { if (e->what == EVIL_JUMP && e->kind != 2) feel_jumped(e->who); }
 

@@ -19,7 +19,7 @@ static int wanted(int bit, int setting) {
 }
 int water_wanted(void) { return wanted(1, s_water); }
 int smooth_bends(void) { return wanted(2, s_bends); }
-int canal_wanted(void) { return wanted(4, s_canal); }
+int canal_wanted(void) { return wanted(4, s_canal) && !evil_classic(); }
 int canal_push_wanted(void) { return wanted(8, s_push); }
 
 static void frame(void) {
@@ -36,9 +36,9 @@ static const PortSetting k_settings[] = {
     { "smooth_bends", &s_bends, 0, 1, "the lava lamp and the slime falls bend without kinks",
       SETTING_PICTURE, "SMOOTH BENDS", "THE LAVA LAMP AND THE SLIME FALLS WITHOUT KINKS" },
     { "canal_water", &s_canal, 0, 1, "there is water where Klaymen dives with Finn, with waves that things float on",
-      SETTING_PICTURE, "WATER IN THE CANALS", "WAVES, WAKES AND THINGS THAT FLOAT, WHERE KLAYMEN SWIMS WITH FINN" },
+      SETTING_PICTURE, "WATER IN THE CANALS", "WAVES, WAKES AND THINGS THAT FLOAT, WHERE KLAYMEN SWIMS WITH FINN", .locked = evil_classic },
     { "canal_push", &s_push, 0, 1, "the water in the canals moves Klaymen too",
-      SETTING_GAME, "WAVES PUSH KLAYMEN", "THE WATER IN THE CANALS CARRIES HIM ALONG AND THROWS HIM ABOUT" },
+      SETTING_GAME, "WAVES PUSH KLAYMEN", "THE WATER IN THE CANALS CARRIES HIM ALONG AND THROWS HIM ABOUT", .locked = evil_classic },
 };
 /* Mines and clayballs float away even when he is not pushed. The same word in all stages, not
  * only where there are canals, so that a whole game is played under one rule. */

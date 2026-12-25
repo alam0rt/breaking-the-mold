@@ -41,6 +41,7 @@ typedef struct PortSetting {
     void (*changed)(void);
     void (*text)(char *out, unsigned size);     /* instead of the number       */
     void (*describe)(char *out, unsigned size); /* instead of hint             */
+    int  (*locked)(void);                   /* 1 = counts as off for now, and cannot be changed */
 } PortSetting;
 const PortSetting *host_setting(int i);     /* 0 after the last                */
 int  host_setting_move(const PortSetting *s, int by);   /* 1 = it changed      */

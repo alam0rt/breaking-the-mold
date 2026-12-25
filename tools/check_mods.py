@@ -6,7 +6,9 @@
 Builds the port without mods, with all, and with each one alone (and what it
 needs). The build without shows that the port does not refer to a mod. Then each
 plays the same input, in which every mod is off, and has to end up with the same
-game state in every step and the same picture as the port without mods. First of
+game state in every step and the same picture as the port without mods. Last,
+the build with all plays with everything on that changes the game: that has to make
+a difference, and none in classic mode. First of
 all it looks whether the changes to the game's code fit (mods/mods.py check).
 --only leaves out the other mods by themselves: quicker while working on one.
 """
@@ -24,6 +26,10 @@ STEPS = 400
 # Right all the time, with a jump now and then, and a shot.
 INPUT = '60-390:2000,' + ','.join(f'{f}-{f + 14}:40' for f in range(80, 390, 55)) + ',120:20,230:20'
 
+# All that changes how the game plays. Add a new one here.
+CHANGES = {'PORT_FEEL': '1', 'PORT_CAMERA': '1', 'PORT_BETTER_ENEMIES': '1', 'PORT_WATER': '12'}
+SWIMMING = '5'                                  # a level for the water in the canals
+
 
 def configure(name, wanted, out, cc):
     done = subprocess.run(['cmake', '-S', f'{ROOT}/port', '-B', f'{out}/{name}', '-G', 'Ninja', f'-DCMAKE_C_COMPILER={cc}',
@@ -36,15 +42,15 @@ def build(name, out, jobs):
     return done.returncode == 0 or '\n'.join(l for l in done.stdout.splitlines() if 'error' in l or 'undefined' in l)
 
 
-def play(name, level, out):
+def play(name, level, out, build=None, settings={}):
     to = f'{out}/runs/{name}-{level}'
     os.makedirs(to, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith('PORT_')}
     env.update(SDL_VIDEODRIVER='offscreen', PORT_NO_AUDIO='1', PORT_LEVEL=str(level), PORT_AUTOINPUT=INPUT,
                PORT_MAX_FRAMES=str(STEPS), PORT_CAPTURE=f'{to}/picture.ppm', PORT_CAPTURE_FRAME=str(STEPS - 5),
-               PORT_TRACE_REGION='0x8009DC40:0x1A0', PORT_TRACE_OUT=to)
+               PORT_TRACE_REGION='0x8009DC40:0x1A0', PORT_TRACE_OUT=to, **settings)
     with open(f'{to}/log', 'w') as log:
-        return subprocess.run(['timeout', '60', f'{out}/{name}/skullmonkeys'], cwd=ROOT, env=env,
+        return subprocess.run(['timeout', '60', f'{out}/{build or name}/skullmonkeys'], cwd=ROOT, env=env,
                               stdin=subprocess.DEVNULL, stdout=log, stderr=log).returncode
 
 
@@ -96,10 +102,24 @@ def main():
     runs = [(n, l) for n in sets for l in levels]
     with ThreadPoolExecutor(min(6, cores)) as pool:
         codes = dict(zip(runs, pool.map(lambda r: play(*r, out), runs)))
+        more = levels + [SWIMMING] * (SWIMMING not in levels)
+        if SWIMMING not in levels:
+            codes['none', SWIMMING] = play('none', SWIMMING, out)
+        extra = [(n, l) for n in ('changed', 'classic') for l in more]
+        codes.update(zip(extra, pool.map(lambda r: play(*r, out, 'all', {**CHANGES, 'PORT_CLASSIC': str(int(r[0] == 'classic'))}), extra)))
     for name in sets:
         bad = [f'level {l}: exit {codes[name, l]}' for l in levels if codes[name, l]]
         if not bad and name != 'none':
             bad = [f'level {l}: {d}' for l in levels if (d := differences(name, l, out))]
+        failed |= bool(bad)
+        print(f'{name}: ' + ('; '.join(bad) or 'ok'))
+    for name in ('changed', 'classic'):
+        bad = [f'level {l}: exit {codes[n, l]}' for l in more for n in ('none', name) if codes[n, l]]
+        found = [] if bad else [f'level {l}: {d}' for l in more if (d := differences(name, l, out))]
+        if name == 'classic':
+            bad += found
+        elif not bad and not found:
+            bad = ['the mods change nothing, so classic mode is not checked']
         failed |= bool(bad)
         print(f'{name}: ' + ('; '.join(bad) or 'ok'))
     sys.exit(failed)

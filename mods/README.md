@@ -79,6 +79,15 @@ static void event(const EvilEvent *e) {
 const EvilMod evil_my_mod = { .name = "my-mod", .event = event };
 ```
 
+## Classic mode
+
+`classic = 1` (CLASSIC MODE under Options) makes the game play as the original did. What changes
+how it plays is off then and keeps its own setting for later: modern feel, better enemies, the calm
+camera, the water in the canals, changed stages and the editor. What only changes how it looks or
+starts stays: the wide view, smooth motion, saved games, records. A mod that changes how the game
+plays asks `evil_classic()` where it asks its own setting, and puts `.locked = evil_classic` into
+the setting; `EvilMod.rule` must return 0 then.
+
 ## Checking
 
 `PORT_CC=... python3 tools/check_mods.py` builds the port without mods, with all, and with

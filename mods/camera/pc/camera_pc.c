@@ -12,11 +12,11 @@ int camera_wanted(void) {
         const char *env = getenv("PORT_CAMERA");
         forced = env && atoi(env);
     }
-    return forced || s_on;
+    return (forced || s_on) && !evil_classic();
 }
 
 static const PortSetting k_settings[] = {
     { "camera", &s_on, 0, 1, "the camera moves smoothly, and stays calm while he jumps and turns",
-      SETTING_PICTURE, "CALM CAMERA", "SMOOTHER, AND STEADY WHILE KLAYMEN JUMPS AND TURNS" },
+      SETTING_PICTURE, "CALM CAMERA", "SMOOTHER, AND STEADY WHILE KLAYMEN JUMPS AND TURNS", .locked = evil_classic },
 };
 const EvilMod evil_camera = { .name = "camera", .settings = k_settings, .settingCount = 1 };

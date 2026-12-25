@@ -10,6 +10,7 @@
 #include <direct.h>
 #endif
 
+#include "evil.h"
 #include "host_options.h"
 #include "port_runtime.h"
 #include "stage.h"
@@ -503,5 +504,5 @@ static int find_for_game(const char *id, int stage, StageView *view) {
 }
 
 static int s_changed;
-int stage_for_game(const char *id, int stage, StageView *view) { return s_changed = find_for_game(id, stage, view); }
+int stage_for_game(const char *id, int stage, StageView *view) { return s_changed = !evil_classic() && find_for_game(id, stage, view); }
 int stage_is_changed(void) { return s_changed; }
