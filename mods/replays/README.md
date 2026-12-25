@@ -14,9 +14,17 @@ is kept, next to its time in `skullmonkeys.records`: choose it in the Hall of Re
   If they differ while it is shown, the game says so: it was recorded by another version.
 - A run with a cheat code is not kept: codes are not in the buttons.
 - Nothing is counted while one is shown (`EvilEvent.watched`), and nothing saved.
-- Files are in `replays/` beside the settings, `LEVEL-STAGE-RULES.replay`, as text, about 7 KB for a minute.
+- Files are in `replays/` beside the settings, `LEVEL-STAGE-RULES.replay`, as text, about 40 KB for a minute.
 - F5 starts a stage once more, from exactly the same start, chance included. Only in a custom
   game: in the others a lost life would come back.
+
+## Ghost
+
+`ghost = 1`: the quickest run under the same rules is there too, pale, and a line at the top says how
+far he is ahead of it or behind, by when it was at the same place. How Klaymen looked in each step is in
+the file, and is drawn over the finished picture. So the ghost touches nothing and nothing is
+different with it. It is in front of everything, and only Klaymen: no shots, no Phart Head.
+A test takes `PORT_GHOST=<file>`.
 
 ## What a mod has to do
 

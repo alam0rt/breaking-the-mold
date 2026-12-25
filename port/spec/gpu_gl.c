@@ -2260,6 +2260,19 @@ void port_gpu_show_picture(const unsigned char *rgba, int w, int h) {
 }
 
 /* For what is drawn over the picture: draw in the window's own pixels, from the top left. */
+int port_gpu_view(int *x, int *y, int *w, int *h) {
+#if GPU_USE_GL
+    *x = s_view_x;
+    *y = s_view_y;
+    *w = s_view_w;
+    *h = s_view_h;
+    return s_window && s_view_w > 0 && s_view_h > 0;
+#else
+    (void)x; (void)y; (void)w; (void)h;
+    return 0;
+#endif
+}
+
 int port_gpu_direct_begin(int *w, int *h) {
 #if GPU_USE_GL
     if (!s_window) return 0;

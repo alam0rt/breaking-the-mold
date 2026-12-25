@@ -83,6 +83,21 @@ static const ReplaySums *Sums() {
     return &s;
 }
 
+extern "C" void replay_look(ReplayLook *to) {
+    Entity *p = g_pGameState->player;
+    to->x = p->WorldX();
+    to->y = p->WorldY();
+    to->sprite = p->ctx && p->ctx->visible && p->xform != (CoordFn)&Placed::FixedX ? p->spriteId : 0;
+    to->frame = p->frame;
+    to->flip = (p->flipX != 0) | (p->flipY != 0) << 1;
+    to->scale = p->ctx ? p->ctx->sx : 0x10000;
+}
+extern "C" void replay_camera(int *x, int *y) {
+    *x = g_pGameState->camX;
+    *y = g_pGameState->camY;
+}
+extern "C" const u8 *replay_sprite(unsigned id) { return (const u8 *)g_pGameState->level.FindSprite(id); }
+
 extern "C" void replay_stepped() { if (g_pGameState->player) replay_done(Sums); }
 
 extern "C" void replay_go(int level, int stage) {

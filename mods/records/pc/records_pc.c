@@ -250,6 +250,8 @@ static const char *key(void) {
     return out;
 }
 
+const char *records_key(void) { return key(); }
+
 /* ---- counting -------------------------------------------------------------- */
 static void not_official(const char *why) { if (!s_why[0]) snprintf(s_why, sizeof(s_why), "%s", why); }
 /* What a code gave stays with him in the stages after it. */

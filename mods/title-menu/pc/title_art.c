@@ -95,6 +95,15 @@ static Image sprite_picture(const U8 *file, int number, int *left, int *top) {
     return image;
 }
 
+unsigned char *port_art_picture(const unsigned char *file, int number, int *w, int *h, int *left, int *top) {
+    Image image;
+    if (number < 0 || number >= get16(file + 16)) return 0;
+    image = sprite_picture(file, number, left, top);
+    *w = image.w;
+    *h = image.h;
+    return image.px;
+}
+
 /* Every cut, including QUIT in a playable level, must use the same original
  * GAME.BLB. The running view can have an English menu but a French pause page. */
 static int pen_source(void) {

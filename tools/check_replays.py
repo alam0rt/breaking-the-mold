@@ -5,7 +5,8 @@
 
 PORT is the built program, with all mods. Presses buttons by chance (the same ones every time)
 in each level, with the mods off, on, in a wide view, and with pauses; then plays the recording, and
-expects the same check sums in every step. Last, a recording with one press taken out, which has to be noticed.
+expects the same check sums in every step. Last, a recording with one press taken out, which has to be noticed,
+and one with a ghost beside it, which has to change nothing.
 """
 import argparse
 import os
@@ -79,6 +80,17 @@ def spoilt(port, out, level):
     return at and any('another game' in s for s in said)
 
 
+def haunted(port, out, level, steps):
+    """The same input with a ghost beside him: the same buttons, sums and places."""
+    runs = []
+    for name, extra in (('alone', {}), ('haunted', {'PORT_GHOST': f'{out}/ghost.replay'})):
+        run(port, f'{out}/{name}.log', steps, PORT_LEVEL=str(level), PORT_RECORD=f'{out}/{name}.replay',
+            PORT_AUTOINPUT=buttons(level, steps, False), **extra)
+        with open(f'{out}/{name}.replay') as f:
+            runs.append([l for l in f if not l.startswith('set ')])     # the option itself
+    return runs[0] == runs[1]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('port')
@@ -100,6 +112,12 @@ def main():
         if 'plain' in args.kinds and not spoilt(port, out, levels[0]):
             bad.append('')
             print('a recording with a press less was not noticed')
+        if 'plain' in args.kinds:
+            run(port, f'{out}/ghost.log', args.steps, PORT_LEVEL=str(levels[0]), PORT_RECORD=f'{out}/ghost.replay',
+                PORT_AUTOINPUT=buttons(99, args.steps, False))
+            if not haunted(port, out, levels[0], args.steps):
+                bad.append('')
+                print('a ghost changes the game')
     sys.exit(bool(bad))
 
 

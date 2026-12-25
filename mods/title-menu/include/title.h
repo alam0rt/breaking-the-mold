@@ -118,6 +118,10 @@ const unsigned char *port_art_letter(int c, int *w);
 /* Letter c of the debug menu, 8x8 in the same form; or 0. */
 const unsigned char *port_art_debug_letter(int c);
 
+/* One picture of a sprite file, w by h of RGBA to be freed, and where its corner is from the sprite's
+ * own place; or 0. */
+unsigned char *port_art_picture(const unsigned char *file, int number, int *w, int *h, int *left, int *top);
+
 /* The logo and the original menu sequences. Repeated frames share a texture. */
 typedef unsigned (*TitleTexture)(int w, int h, const void *rgba);
 typedef struct TitleFrame {
