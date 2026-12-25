@@ -27,8 +27,8 @@ int evil_classic(void) {
 int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !getenv("PORT_LEVEL"); }
 
 static const PortSetting k_own[] = {
-    { "classic", &s_classic, 0, 1, "play as the original: everything that changes how the game plays is off, and keeps its own setting for later",
-      SETTING_GAME, "CLASSIC MODE", "PLAYS AS THE ORIGINAL. WIDE VIEW, SMOOTH MOTION AND SAVED GAMES STAY" },
+    { "classic", &s_classic, 0, 1, "as on the PlayStation: everything that changes how the game plays or looks is off, and keeps its own setting for later",
+      SETTING_GAME, "CLASSIC MODE", "PLAYS AND LOOKS AS ON THE PLAYSTATION. SAVED GAMES AND RECORDS STAY" },
     { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
       SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
     { "passwords", &g_portPasswords, 0, 1, "show and ask for passwords as the original does; the game is saved after each world anyway",

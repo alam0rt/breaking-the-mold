@@ -25,7 +25,7 @@ void port_more_reset(void) {
 }
 
 /* Not the margins: a level makes its first sprites before they are known. */
-static int is_on(void) { return g_wide || g_zoom; }
+static int is_on(void) { return port_view_wide() || port_view_zoom(); }
 
 static int is_free(int col, int row, int w, int h) {
     int i;

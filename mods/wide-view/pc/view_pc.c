@@ -9,6 +9,8 @@
 #include "wide_view.h"
 
 int g_wide = 1, g_zoom;
+int port_view_wide(void) { return g_wide && !evil_classic(); }
+int port_view_zoom(void) { return evil_classic() ? 0 : g_zoom; }
 
 /* How many zoom steps there are in this window. */
 static int zoom_steps(void) {
@@ -19,16 +21,16 @@ static int zoom_steps(void) {
 /* How far back: 0 = as the original, up to zoom_steps(). The setting itself is in
  * pixels of the window, so there the farther, the lower the number. */
 static int zoom_place(void) {
-    int place = g_zoom ? zoom_steps() + 1 - g_zoom : 0;
+    int zoom = port_view_zoom(), place = zoom ? zoom_steps() + 1 - zoom : 0;
     return place > 0 ? place : 0;
 }
 
 /* How many more pixels fit on each side of the 320, and above and below the 240.
  * Without zoom the 240 are as high as the window. */
 void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
-    int margin = port_view_forced() ? (port_view_forced() - VIEW_W) / 2 : 0, w, h;
+    int zoom = port_view_zoom(), margin = port_view_forced() && !evil_classic() ? (port_view_forced() - VIEW_W) / 2 : 0, w, h;
     int window = port_gpu_window_size(&w, &h);
-    if (window && g_wide) {
+    if (window && port_view_wide()) {
         if (h < VIEW_H) return;
         if (port_gpu_whole_pixels()) {
             int n = w / VIEW_W < h / VIEW_H ? w / VIEW_W : h / VIEW_H;
@@ -39,8 +41,8 @@ void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
     }
     if (margin > VIEW_MARGIN) margin = VIEW_MARGIN;
     *marginX = margin > 0 ? margin : 0;
-    if (window && g_zoom) {
-        float scale = (float)g_zoom;
+    if (window && zoom) {
+        float scale = (float)zoom;
         int up;
         if (levelW && scale < (float)w / levelW) scale = (float)w / levelW;
         if (levelH && scale < (float)h / levelH) scale = (float)h / levelH;
@@ -48,7 +50,7 @@ void port_gpu_view_margin(int levelW, int levelH, int *marginX, int *marginY) {
         if (up < 4) return;                 /* a strip above the sky is not worth it */
         if (up > VIEW_ZOOM_Y) up = VIEW_ZOOM_Y;
         margin = (int)((w / scale - VIEW_W) / 2);
-        if (!g_wide && margin > (up * VIEW_W) / VIEW_H) margin = up * VIEW_W / VIEW_H;
+        if (!port_view_wide() && margin > (up * VIEW_W) / VIEW_H) margin = up * VIEW_W / VIEW_H;
         if (margin > VIEW_ZOOM_X) margin = VIEW_ZOOM_X;
         *marginX = margin > 0 ? margin : 0;
         *marginY = up;
@@ -69,6 +71,10 @@ static void zoom_text(char *out, unsigned size) {
 
 /* F6: one step back each time, and after the last the original's height again. */
 static int key(int sym) {
+    if ((sym == SDLK_F6 || sym == SDLK_F10) && evil_classic()) {
+        port_log("the wide view is off in classic mode");
+        return 1;
+    }
     switch (sym) {
     case SDLK_F6:
         if (!move_zoom(1)) g_zoom = 0;
@@ -84,10 +90,10 @@ static int key(int sym) {
 
 static const PortSetting k_settings[] = {
     { "wide", &g_wide, 0, 1, "a wide window shows more of the level (F10 while playing); 0 = always 4:3",
-      SETTING_PICTURE, "WIDE VIEW", "MORE OF THE LEVEL AT THE SIDES INSTEAD OF BLACK BARS", "F10" },
+      SETTING_PICTURE, "WIDE VIEW", "MORE OF THE LEVEL AT THE SIDES INSTEAD OF BLACK BARS", "F10", .locked = evil_classic },
     { "zoom", &g_zoom, 0, 16, "window pixels to one of the game's (F6 while playing): 1 = tiny sprites and the most of the level; 0 = as high as the original's picture",
       SETTING_PICTURE, "VIEW DISTANCE", "HOW FAR BACK THE CAMERA IS. FARTHER SHOWS MORE OF THE LEVEL", "F6",
-      .move = move_zoom, .text = zoom_text },
+      .move = move_zoom, .text = zoom_text, .locked = evil_classic },
 };
 /* Things begin when they come into the picture: earlier in a wider one. In a 4:3 window
  * without zoom there is no more to see, and so nothing that differs. */

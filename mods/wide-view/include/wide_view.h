@@ -8,6 +8,7 @@ extern "C" {
 
 /* The settings: a wide window shows more; and window pixels to one of the game's, 0 = 240 high. */
 extern int g_wide, g_zoom;
+int port_view_wide(void), port_view_zoom(void);     /* the same, but 0 in classic mode */
 
 void port_view_update(void);        /* once before each frame of the game      */
 /* What the window has room for. The level's size in pixels, or 0 where it has no

@@ -81,12 +81,12 @@ const EvilMod evil_my_mod = { .name = "my-mod", .event = event };
 
 ## Classic mode
 
-`classic = 1` (CLASSIC MODE under Options) makes the game play as the original did. What changes
-how it plays is off then and keeps its own setting for later: modern feel, better enemies, the calm
-camera, the water in the canals, changed stages and the editor. What only changes how it looks or
-starts stays: the wide view, smooth motion, saved games, records. A mod that changes how the game
-plays asks `evil_classic()` where it asks its own setting, and puts `.locked = evil_classic` into
-the setting; `EvilMod.rule` must return 0 then.
+`classic = 1` (CLASSIC MODE under Options) is the game as on the PlayStation. All that changes how
+it plays or looks is off then and keeps its own setting for later: modern feel, better enemies, the
+calm camera, the wide view and view distance, smooth motion, clean picture, better water, changed
+stages and the editor. The title menu, saved games, skipped intro and records stay. A mod that changes
+how the game plays or looks asks `evil_classic()` where it asks its own setting, and puts
+`.locked = evil_classic` into the setting; `EvilMod.rule` must return 0 then.
 
 ## Official runs
 
