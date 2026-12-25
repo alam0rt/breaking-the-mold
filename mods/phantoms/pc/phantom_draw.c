@@ -98,6 +98,46 @@ static unsigned char *whitened(const unsigned char *px, int w, int h) {
     return out;
 }
 
+/* A pool and a few drops beside it, in perspective on the ground, with a faint red light around them. */
+static unsigned char *stain(int shape, int *w, int *h, int *left, int *top) {
+    enum { W = 52, H = 17, MIDDLE = 11, SQUASH = 4, BLOBS = 6 };
+    static const signed char k[STAIN_SHAPES][BLOBS][3] = {      /* from the middle: x, y, how large */
+        { { 0, 0, 11 }, { 9, 0, 6 }, { -10, 1, 5 }, { 18, -1, 2 }, { -19, 0, 2 }, { -15, -2, 1 } },
+        { { -3, 0, 10 }, { 7, 1, 8 }, { -13, -1, 4 }, { -20, 1, 2 }, { 17, -1, 3 }, { 21, 1, 1 } },
+        { { 2, 0, 12 }, { -9, -1, 5 }, { -17, 1, 3 }, { 14, 1, 4 }, { 20, -1, 1 }, { -21, -1, 1 } },
+        { { -6, 0, 8 }, { 5, 0, 9 }, { 14, -1, 4 }, { -15, 1, 4 }, { 21, 0, 2 }, { -21, 0, 1 } },
+    };
+    unsigned char *px = shape >= 0 && shape < STAIN_SHAPES ? calloc(W * H, 4) : 0;
+    int x, y, i;
+    if (!px) return 0;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+        unsigned char *p = px + (y * W + x) * 4;
+        float in = 0, over = 0;
+        for (i = 0; i < BLOBS; i++) {
+            float dx = (float)(x - W / 2 - k[shape][i][0]), dy = (float)((y - MIDDLE - k[shape][i][1]) * SQUASH), r = k[shape][i][2];
+            in += r * r / (dx * dx + dy * dy + 1);
+            dy -= SQUASH;                   /* the same, a line higher: is the edge above it? */
+            over += r * r / (dx * dx + dy * dy + 1);
+        }
+        if (in >= 1) {
+            int wet = over < 1 && (x + shape) % 5 < 3;
+            p[0] = wet ? 214 : in > 3 ? 96 : 138;
+            p[1] = wet ? 52 : 4;
+            p[2] = wet ? 44 : 8;
+            p[3] = 235;
+        } else {
+            p[0] = 255;
+            p[1] = p[2] = 24;
+            p[3] = (unsigned char)(in > 0.12f ? (in - 0.12f) * 105 : 0);
+        }
+    }
+    *w = W;
+    *h = H;
+    *left = -W / 2;
+    *top = -MIDDLE;
+    return px;
+}
+
 static const Picture *picture_of(unsigned sprite, int frame, int white) {
     unsigned at = (sprite ^ sprite >> 13 ^ (unsigned)frame * 31) % PICTURES, n;
     const unsigned char *file = 0;
@@ -110,8 +150,12 @@ static const Picture *picture_of(unsigned sprite, int frame, int white) {
     if (n == PICTURES) return 0;
     if (p->sprite) return p;
     /* All of them say 0 to what is not there: a friend's file may name anything. */
-    if (!(file = own_file(sprite))) file = replay_sprite(sprite);
-    if (!file || !(px = port_art_picture(file, frame, &p->w, &p->h, &p->left, &p->top))) return 0;
+    if (sprite == PHANTOM_STAIN) px = stain(frame, &p->w, &p->h, &p->left, &p->top);
+    else {
+        if (!(file = own_file(sprite))) file = replay_sprite(sprite);
+        px = file ? port_art_picture(file, frame, &p->w, &p->h, &p->left, &p->top) : 0;
+    }
+    if (!px) return 0;
     if (white) {
         unsigned char *w = whitened(px, p->w, p->h);
         free(px);
@@ -180,16 +224,23 @@ int phantom_place(double x, double y, PhantomPlace *to) {
     to->bottom = viewY + viewH;
     return 1;
 }
-void phantom_draw(const ReplayLook *look, float strength) {
+static void draw_at(const ReplayLook *look, float strength, int stained) {
     int w, h;
     PhantomPlace at;
-    if (!look->sprite || strength <= 0 || !phantom_place(look->x, look->y, &at) || !port_gpu_direct_begin(&w, &h)) return;
+    if (!look->sprite || (look->sprite == PHANTOM_STAIN) != stained || strength <= 0 || !phantom_place(look->x, look->y, &at) || !port_gpu_direct_begin(&w, &h)) return;
     glEnable(GL_SCISSOR_TEST);
     glScissor((int)at.left, h - (int)at.bottom, (int)(at.right - at.left), (int)(at.bottom - at.top));
-    phantom_put(look->sprite, look->frame, 1, look->flip, at.x, at.y, at.unit * look->scale / 65536.0, strength);
+    phantom_put(look->sprite, look->frame, !stained, look->flip, at.x, at.y, at.unit * look->scale / 65536.0, strength);
     port_gpu_direct_end();
 }
+/* A friend's file cannot ask for a stain as his picture, so the two are apart. */
+void phantom_draw(const ReplayLook *look, float strength) { draw_at(look, strength, 0); }
+void stain_draw(int x, int y, int shape, float strength) {
+    ReplayLook l = { .x = (short)x, .y = (short)y, .sprite = PHANTOM_STAIN, .frame = shape, .scale = 0x10000 };
+    draw_at(&l, strength, 1);
+}
 #else
+void stain_draw(int x, int y, int shape, float strength) { (void)x; (void)y; (void)shape; (void)strength; }
 int  phantom_frame(unsigned sprite, unsigned clock) { (void)sprite; (void)clock; return 0; }
 void phantom_put(unsigned sprite, int frame, int white, int flip, double x, double y, double unit, float strength) {
     (void)sprite; (void)frame; (void)white; (void)flip; (void)x; (void)y; (void)unit; (void)strength;

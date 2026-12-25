@@ -8,7 +8,7 @@
 #include "phantoms.h"
 #include "title.h"
 
-enum { AT_ONCE = 3, NEAR_X = 150, NEAR_Y = 110, REST = 250, FADE_IN = 12, FADE_OUT = 25, READ_X = 45, READ_Y = 70, COMES = 16 };
+enum { AT_ONCE = 3, STAINS = 40, NEAR_X = 45, NEAR_Y = 70, REST = 250, FADE_IN = 12, FADE_OUT = 25, READ_X = 45, READ_Y = 70, COMES = 16 };
 
 static int s_on;
 static int s_playing, s_level, s_stage, s_blink;
@@ -20,6 +20,30 @@ static const ReplayLook *now(void) { return s_lastCount ? &s_last[(s_lastCount -
 static int here(const Mark *m) { return m->level == s_level && m->stage == s_stage; }
 static int far(int a, int b) { return abs(a - b); }
 
+/* Where he last stood. He may have died in the air or fallen into a pit, and the stain is to be on the
+ * ground. He stands from landing until he jumps. Nobody tells of walking over an edge: then he gets faster
+ * downwards, which he does not on a slope, and it was a few steps before that shows. */
+static int s_stands, s_falls, s_stood, s_groundX, s_groundY;    /* s_stands: steps since he landed */
+static const ReplayLook *before(int steps) { return &s_last[(s_lastCount - 1 - (unsigned)steps) % PHANTOM_LOOKS]; }
+static void note_ground(void) {
+    enum { SPAN = 5, FASTER = 4, FASTEST = 6 * SPAN, SHOWS = 8 };
+    const ReplayLook *he = now();
+    if (!s_stands || !he->sprite) return;
+    if (++s_stands > 2 * SPAN) {
+        int late = he->y - before(SPAN)->y, early = before(SPAN)->y - before(2 * SPAN)->y;
+        if (late - early >= FASTER || late > FASTEST) {
+            if (!s_falls) he = before(SHOWS);
+            else return;
+            s_falls = 1;
+        } else if (s_falls && late != early) return;
+        else s_falls = 0;
+    }
+    if (!he->sprite) return;
+    s_groundX = he->x;
+    s_groundY = he->y;
+    s_stood = 1;
+}
+
 /* ---- a step --------------------------------------------------------------------- */
 static void died(void) {
     ReplayLook looks[PHANTOM_LOOKS];
@@ -30,7 +54,10 @@ static void died(void) {
         /* He is not to be seen while he falls towards the player, and blinks after he was hurt. */
         if (l->sprite) looks[m.count++] = *l;
     }
-    if (m.count) marks_add(&m);
+    if (!m.count) return;
+    m.x = s_stood ? s_groundX : looks[m.count - 1].x;
+    m.y = s_stood ? s_groundY : looks[m.count - 1].y;
+    marks_add(&m);
 }
 static void show_marks(void) {
     const ReplayLook *he = now();
@@ -50,7 +77,7 @@ static void show_marks(void) {
                 m->wait = REST;
             }
         } else if (m->wait) m->wait--;
-        else if (shown < AT_ONCE && he->sprite && far(he->x, l->x) < NEAR_X && far(he->y, l->y) < NEAR_Y) {
+        else if (shown < AT_ONCE && he->sprite && far(he->x, m->x) < NEAR_X && far(he->y, m->y) < NEAR_Y) {
             m->at = 1;
             shown++;
         }
@@ -64,6 +91,7 @@ static void event(const EvilEvent *e) {
         s_level = e->kind;
         s_stage = e->count;
         s_lastCount = 0;
+        s_stands = s_falls = s_stood = 0;
         for (i = 0; i < g_markCount; i++) g_marks[i].at = g_marks[i].wait = g_marks[i].near = 0;
     }
     if (!s_playing) return;
@@ -75,8 +103,14 @@ static void event(const EvilEvent *e) {
         marks_load();
         replay_look(&s_last[s_lastCount++ % PHANTOM_LOOKS]);
         s_clock++;
+        note_ground();
         show_marks();
     }
+    if (e->what == EVIL_LAND) {
+        s_stands = 1;
+        s_falls = 0;
+    }
+    if (e->what == EVIL_JUMP || e->what == EVIL_BOUNCE) s_stands = 0;
     if (e->what == EVIL_DIED && !e->watched) died();
 }
 
@@ -163,8 +197,14 @@ static void draw_mark(const Mark *m, float strength) {
     phantom_draw(&l, strength);
 }
 static void draw(void) {
-    int i, best = -1;
+    int i, best = -1, stains = 0;
     if (!s_on || !s_playing || g_titlePaused) return;
+    for (i = g_markCount - 1; i >= 0 && stains < STAINS; i--) {     /* the latest; under all phantoms */
+        const Mark *m = &g_marks[i];
+        if (!here(m) || m->message) continue;
+        stain_draw(m->x, m->y, i % STAIN_SHAPES, shimmer(i));
+        stains++;
+    }
     for (i = 0; i < g_markCount; i++) {
         const Mark *m = &g_marks[i];
         if (!here(m)) continue;
@@ -306,9 +346,9 @@ static void init(void) {
 }
 
 static const PortSetting k_settings[] = {
-    { "phantoms", &s_on, 0, 1, "white phantoms show how you died in a level, and carry messages, which are written in the pause menu. "
+    { "phantoms", &s_on, 0, 1, "bloodstains are where you died, white phantoms show how, and there are messages, which are written in the pause menu. "
       "Files of friends go into the folder phantoms beside this file. Nothing in the game changes with it, in Klassic neither",
-      SETTING_GAME, "WHITE PHANTOMS", "HOW YOU DIED HERE, AND MESSAGES. THE GAME STAYS AS IT IS, KLASSIC TOO", .looks = 1 },
+      SETTING_GAME, "WHITE PHANTOMS", "BLOODSTAINS, HOW YOU DIED THERE, AND MESSAGES. THE GAME STAYS AS IT IS, KLASSIC TOO", .looks = 1 },
 };
 const EvilMod evil_phantoms = {
     .name = "phantoms", .settings = k_settings, .settingCount = 1, .init = init, .draw_over = draw, .event = event,

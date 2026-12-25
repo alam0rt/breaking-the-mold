@@ -2,8 +2,9 @@
 
 `phantoms = 1` (Options, White Phantoms; off at first):
 
-- Where you died, Klaymen's **white phantom** acts out his last four seconds when you come near. The last eight
-  deaths of each stage are kept.
+- Where you died there is a red **bloodstain**. Walk up to it, and Klaymen's **white phantom** acts out his last
+  four seconds. After a fall it is where he last stood. Every death is recorded; the latest 40 stains of a
+  stage are shown, and three phantoms at a time.
 - **Messages** lie on the ground as white bits of clay, hopping. Beside one, a card of clay says what it says and
   points to it. Pause and choose Leave a Message to write one: with your own words, up to 60 letters, or from
   the word lists. The same page erases your own message that you stand beside.
@@ -27,10 +28,14 @@ In `phantoms/` beside the settings. `own.phantoms` is yours. Put a friend's ther
 ends in `.phantoms`, and theirs are in your levels too; it is only read. It is text (`pc/phantom_files.c`),
 and what does not fit is left out.
 
+A death takes 1.3 KB (0.3 compressed), so a thousand are little more than a megabyte. Only after 10000 do the oldest
+go. For comparison, a minute of a whole replay is about 36 KB: 29 of it how he looked, 5 the buttons.
+
 ## Pictures
 
 All from the disc: `SQ_OBJECT_TEXT_BOX` is the card, `SQ_OPTION_PASSWORD_CURSOR` the cursor while writing,
-`SQ_KLAY_IDLE_NIPPLES` what hops on the ground.
+`SQ_KLAY_IDLE_NIPPLES` what hops on the ground. The blood is made in memory: the disc has none. Nothing is drawn
+with larger pixels than the game's.
 
 ## Later
 

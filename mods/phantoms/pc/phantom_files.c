@@ -1,7 +1,7 @@
 /* phantom_files.c  --  the marks, and the folder phantoms/ beside the settings.
  *
  * own.phantoms has what was made here. Every other *.phantoms in there is a friend's, and is only read. Text:
- * `death LEVEL STAGE`, `say LEVEL STAGE TEXT` or `message LEVEL STAGE FORM WORD JOIN FORM2 WORD2`, then how he
+ * `death LEVEL STAGE X Y` with where the stain is, `say LEVEL STAGE TEXT` or `message LEVEL STAGE FORM WORD JOIN FORM2 WORD2`, then how he
  * looked: `p SPRITE FRAME FLIP SCALE X Y` for a picture, `g STEPS DX DY` for steps with it that move so much, and `end`.
  * A friend's file can have anything in it: what does not fit is left out. */
 #define _FILE_OFFSET_BITS 64                /* or a 32-bit program finds no files with large numbers */
@@ -17,7 +17,9 @@
 #include "phantoms.h"
 #include "port_runtime.h"
 
-enum { VERSION = 1, MOST = 8192, OWN_DEATHS = 8 };     /* deaths kept in each stage: the last ones */
+/* Every death is kept, at 1.3 KB each. Only so that it cannot grow for ever, the oldest FEWER go at once
+ * when there are OWN_DEATHS. */
+enum { VERSION = 1, MOST = 20000, OWN_DEATHS = 10000, FEWER = 1000 };
 #define OWN "own.phantoms"
 
 Mark *g_marks;
@@ -46,15 +48,15 @@ static void take_out(int i) {
 static int keep(const Mark *m) {
     Mark *to;
     ReplayLook *looks;
-    int i, same = 0, oldest = -1;
+    int i, n, deaths = 0;
     if (m->own && !m->message) {
-        for (i = 0; i < g_markCount; i++) {
-            if (!g_marks[i].own || g_marks[i].message || g_marks[i].level != m->level || g_marks[i].stage != m->stage) continue;
-            if (oldest < 0) oldest = i;
-            same++;
-        }
-        if (same >= OWN_DEATHS) {
-            take_out(oldest);
+        for (i = 0; i < g_markCount; i++) deaths += g_marks[i].own && !g_marks[i].message;
+        if (deaths >= OWN_DEATHS) {
+            for (i = n = 0; i < g_markCount && n < FEWER; ) {
+                if (!g_marks[i].own || g_marks[i].message) { i++; continue; }
+                take_out(i);
+                n++;
+            }
             s_dropped = 1;
         }
     }
@@ -81,7 +83,7 @@ static void write_mark(FILE *f, const Mark *m) {
     int i, n;
     if (m->says.text[0]) fprintf(f, "say %d %d %s\n", m->level, m->stage, m->says.text);
     else if (m->message) fprintf(f, "message %d %d %d %d %d %d %d\n", m->level, m->stage, m->says.form, m->says.word, m->says.join, m->says.form2, m->says.word2);
-    else fprintf(f, "death %d %d\n", m->level, m->stage);
+    else fprintf(f, "death %d %d %d %d\n", m->level, m->stage, m->x, m->y);
     for (i = 0; i < m->count; i += n) {
         const ReplayLook *l = &m->looks[i];
         int dx = 0, dy = 0;
@@ -102,7 +104,7 @@ static void read_file(const char *path, int own) {
     char line[256];
     Mark m = { 0 };
     ReplayLook l;
-    int version = 0, open = 0, n, dx, dy, x, y, left = 0;
+    int version = 0, open = 0, n, dx, dy, x = 0, y = 0, left = 0, stained = 0;
     FILE *f = fopen(path, "r");
     if (!f) return;
     if (!fgets(line, sizeof(line), f) || sscanf(line, "skullmonkeys phantoms %d", &version) != 1 || version != VERSION) {
@@ -113,7 +115,7 @@ static void read_file(const char *path, int own) {
     }
     while (fgets(line, sizeof(line), f)) {
         Message *s = &m.says;
-        int death = sscanf(line, "death %d %d", &m.level, &m.stage) == 2, say = 0;
+        int places = sscanf(line, "death %d %d %d %d", &m.level, &m.stage, &x, &y), death = places >= 2, say = 0;
         line[strcspn(line, "\r\n")] = 0;
         if (death || !strncmp(line, "message ", 8)) s->text[0] = 0;
         if (!death && sscanf(line, "say %d %d %n", &m.level, &m.stage, &say) == 2 && say) snprintf(s->text, sizeof(s->text), "%s", line + say);
@@ -122,6 +124,9 @@ static void read_file(const char *path, int own) {
             m.message = !death;
             m.looks = looks;
             m.count = 0;
+            stained = places == 4 && x == (short)x && y == (short)y;
+            m.x = x;
+            m.y = y;
             open = m.level > 0 && m.level < 100 && m.stage > 0 && m.stage < 100 && (death || words_fit(s));
             left += !open;
         } else if (!open) continue;
@@ -146,6 +151,10 @@ static void read_file(const char *path, int own) {
             }
         } else if (!strncmp(line, "end", 3)) {
             if (m.message && m.count > 1) m.count = 1;
+            if (m.count && !stained) {      /* from before there were stains */
+                m.x = looks[m.count - 1].x;
+                m.y = looks[m.count - 1].y;
+            }
             if (m.count) keep(&m);
             open = 0;
         }

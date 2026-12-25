@@ -44,6 +44,12 @@ g 100 1 1
 p {sprite} 0 0 10000 {x} {y}
 g 2000000000 30000 30000
 end
+death {level} 1 99999 -99999
+p {sprite} 0 0 10000 {x} {y}
+end
+death {level} 1 {x} {y}
+p 1 0 0 10000 {x} {y}
+end
 death {level} 1
 p {sprite} -7 9 10000 99999 {y}
 """

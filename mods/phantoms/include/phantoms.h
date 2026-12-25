@@ -24,6 +24,7 @@ typedef struct Mark {
     int level, stage, own;                  /* own: made here, not by a friend */
     int message;                            /* 0 = a death */
     Message says;
+    int x, y;                               /* the stain: where he last stood before he died */
     ReplayLook *looks;                      /* a message has one */
     int count;
     int at, wait;                           /* the step that is shown, 0 = none; how long until it may begin again */
@@ -51,7 +52,11 @@ void words_say(const Message *m, char *out, unsigned size);
 #define PHANTOM_CURSOR SPR_OPTION_PASSWORD_CURSOR
 #define PHANTOM_BOX    0x88329285u          /* SQ_OBJECT_TEXT_BOX */
 #define PHANTOM_MARK   SPR_KLAY_IDLE_NIPPLES
+/* Not on the disc: blood on the ground, made here. frame: which of the shapes. */
+#define PHANTOM_STAIN  1u
+enum { STAIN_SHAPES = 4 };
 void phantom_draw(const ReplayLook *look, float strength);
+void stain_draw(int x, int y, int shape, float strength);
 int  phantom_frame(unsigned sprite, unsigned clock);        /* of one of those three, which goes round */
 /* In pixels of the window, between port_title_over_begin and _end. */
 void phantom_put(unsigned sprite, int frame, int white, int flip, double x, double y, double unit, float strength);
