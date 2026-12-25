@@ -531,21 +531,26 @@ static int make_not_used(void) {
 }
 
 /* The picture shown while a level loads. It has the name of the world on it. */
-static int make_world(int level) {
+Image art_loading_picture(int level) {
     const U8 *header = art_disc_header();
-    int step, ok = 0;
-    for (step = 1; step < header[HEADER_STEPS]; step++) {
+    Image none = { 0, 0, NULL };
+    int step;
+    for (step = 1; header && step < header[HEADER_STEPS]; step++) {
         const U8 *entry = header + header[HEADER_ARGS + step] * LEVEL_BYTES;
         if (header[HEADER_KINDS + step] != STEP_IS_LEVEL || entry[LEVEL_INDEX] != level) continue;
-        if (header[HEADER_KINDS + step - 1] == STEP_IS_SCREEN) {
-            Image picture = read_picture(header[HEADER_ARGS + step - 1]), small = art_new_image(96, 77);
-            art_paste(&small, 0, 0, &picture, (Box){ 0, 0, 320, 256 }, 96 / 320.0, 77 / 256.0);
-            ok = picture.px && make_sprite((U32)PORT_SPR_WORLD + level, &small, 0);
-            art_drop_image(&picture);
-            art_drop_image(&small);
-        }
-        break;
+        if (header[HEADER_KINDS + step - 1] == STEP_IS_SCREEN) return read_picture(header[HEADER_ARGS + step - 1]);
     }
+    return none;
+}
+static int make_world(int level) {
+    Image picture = art_loading_picture(level), small;
+    int ok;
+    if (!picture.px) return 0;
+    small = art_new_image(96, 77);
+    art_paste(&small, 0, 0, &picture, (Box){ 0, 0, 320, 256 }, 96 / 320.0, 77 / 256.0);
+    ok = make_sprite((U32)PORT_SPR_WORLD + level, &small, 0);
+    art_drop_image(&picture);
+    art_drop_image(&small);
     return ok;
 }
 

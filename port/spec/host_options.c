@@ -67,7 +67,7 @@ int host_setting_move(const PortSetting *s, int by) {
 }
 
 void host_setting_text(const PortSetting *s, char *out, unsigned size) {
-    if (s->locked && s->locked()) snprintf(out, size, "OFF");
+    if (s->locked && s->locked() == 1) snprintf(out, size, "OFF");
     else if (s->text) s->text(out, size);
     else if (s->min == 0 && s->max == 1) snprintf(out, size, "%s", *s->value ? "ON" : "OFF");
     else snprintf(out, size, "%d", *s->value);
@@ -160,7 +160,11 @@ static int write_file(void) {
                "# The game writes it again when you change a setting while playing.\n\n");
     fprintf(f, "# Your copy of the game: an image of the disc, GAME.BLB, or library: and the checksum of an\n"
                "# imported one (Options, Game files). Without one the game asks.\ngame = %s\n\n", g_host_options.game);
-    for (i = 0; (s = host_setting(i)); i++) fprintf(f, "%s = %d    # %s\n", s->name, *s->value, s->help);
+    for (i = 0; (s = host_setting(i)); i++) {
+        int value = *s->value;
+        if (g_portHooks.kept) g_portHooks.kept(s, &value);
+        fprintf(f, "%s = %d    # %s\n", s->name, value, s->help);
+    }
     if (s_others[0]) fprintf(f, "\n# Not in this build.\n%s", s_others);
     fprintf(f, "\n# Buttons of the PlayStation pad. Up to four names each, with commas between.\n"
                "# key_ takes SDL key names (Space, Left Shift, F5); pad_ takes SDL controller\n"

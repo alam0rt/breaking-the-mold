@@ -27,7 +27,7 @@ extern HostOptions g_host_options;
 
 /* A setting: a line in the file, and for a menu that wants to show it, a name
  * and what it does. The port has its own; g_portHooks.setting gives more. */
-enum { SETTING_FILE_ONLY, SETTING_PICTURE, SETTING_GAME, SETTING_SOUND, SETTING_CONTROLS, SETTING_GROUPS };
+enum { SETTING_FILE_ONLY, SETTING_PICTURE, SETTING_GAME, SETTING_SOUND, SETTING_CONTROLS, SETTING_UI, SETTING_GROUPS };
 typedef struct PortSetting {
     const char *name;                       /* in the file                     */
     int  *value;
@@ -41,7 +41,8 @@ typedef struct PortSetting {
     void (*changed)(void);
     void (*text)(char *out, unsigned size);     /* instead of the number       */
     void (*describe)(char *out, unsigned size); /* instead of hint             */
-    int  (*locked)(void);                   /* 1 = counts as off for now, and cannot be changed */
+    int  (*locked)(void);                   /* 1 = counts as off for now, 2 = as it is; cannot be changed */
+    int   play;                             /* not for the port: mods/evil-engine/include/play.h */
 } PortSetting;
 const PortSetting *host_setting(int i);     /* 0 after the last                */
 int  host_setting_move(const PortSetting *s, int by);   /* 1 = it changed      */

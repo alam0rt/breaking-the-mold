@@ -79,14 +79,23 @@ static void event(const EvilEvent *e) {
 const EvilMod evil_my_mod = { .name = "my-mod", .event = event };
 ```
 
-## Classic mode
+## Klassic, ReSkullpted and custom games
 
-`classic = 1` (CLASSIC MODE under Options) is the game as on the PlayStation. All that changes how
-it plays or looks is off then and keeps its own setting for later: modern feel, better enemies, the
-calm camera, the wide view and view distance, smooth motion, clean picture, better water, changed
-stages and the editor. The title menu, saved games, skipped intro and records stay. A mod that changes
-how the game plays or looks asks `evil_classic()` where it asks its own setting, and puts
-`.locked = evil_classic` into the setting; `EvilMod.rule` must return 0 then.
+New Game asks for one of the first two (`evil-engine/include/play.h`). Klassic is the game as on the
+PlayStation: all that changes how it plays or looks is off. A mod asks `evil_classic()` for that
+where it asks its own setting; `EvilMod.rule` must return 0 then. In a ReSkullpted game the settings
+of the mods have values that belong to it, and the player's own come back afterwards. A setting says
+which with `.play`, and has `.locked = evil_locked`:
+
+| `.play` | in ReSkullpted | where it is shown |
+|---|---|---|
+| `EVIL_PART` | on | Custom Game |
+| `EVIL_BOX + n` | a box at New Game, off at first; the number is in the saves | New Game, Custom Game |
+| `EVIL_FIXED` | as in a new settings file | Custom Game |
+| 0 | the player's own | Options |
+
+What changes how the game plays is a box, not a part. `classic = 1` in the settings (All As In
+Klassic) does the same for custom games. Tests are neither: there the settings count as they are.
 
 ## Official runs
 

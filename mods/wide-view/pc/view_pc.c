@@ -71,8 +71,8 @@ static void zoom_text(char *out, unsigned size) {
 
 /* F6: one step back each time, and after the last the original's height again. */
 static int key(int sym) {
-    if ((sym == SDLK_F6 || sym == SDLK_F10) && evil_classic()) {
-        port_log("the wide view is off in classic mode");
+    if ((sym == SDLK_F6 && evil_classic()) || (sym == SDLK_F10 && evil_locked())) {
+        port_log("the wide view cannot be changed in this game");
         return 1;
     }
     switch (sym) {
@@ -90,7 +90,7 @@ static int key(int sym) {
 
 static const PortSetting k_settings[] = {
     { "wide", &g_wide, 0, 1, "a wide window shows more of the level (F10 while playing); 0 = always 4:3",
-      SETTING_PICTURE, "WIDE VIEW", "MORE OF THE LEVEL AT THE SIDES INSTEAD OF BLACK BARS", "F10", .locked = evil_classic },
+      SETTING_PICTURE, "WIDE VIEW", "MORE OF THE LEVEL AT THE SIDES INSTEAD OF BLACK BARS", "F10", .locked = evil_locked, .play = EVIL_PART },
     { "zoom", &g_zoom, 0, 16, "window pixels to one of the game's (F6 while playing): 1 = tiny sprites and the most of the level; 0 = as high as the original's picture",
       SETTING_PICTURE, "VIEW DISTANCE", "HOW FAR BACK THE CAMERA IS. FARTHER SHOWS MORE OF THE LEVEL", "F6",
       .move = move_zoom, .text = zoom_text, .locked = evil_classic },

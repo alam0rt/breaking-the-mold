@@ -28,6 +28,8 @@ static inline int inside(const Image *image, int x, int y) { return x >= 0 && y 
 /* Scaled by sx and sy; the pictures are to be dropped afterwards. */
 Image art_new_image(int w, int h);
 void art_drop_image(Image *image);
+/* The picture shown while a level loads, 320x256; px = 0: it has none. */
+Image art_loading_picture(int level);
 void art_paste(Image *to, int left, int top, const Image *from, Box box, double sx, double sy);
 Image art_draw_layer(const U8 *tiles, const U8 *maps, int layer);
 /* Uncached reads from one installed release, or from the running game for -1. */

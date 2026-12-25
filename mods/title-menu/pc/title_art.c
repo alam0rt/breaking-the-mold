@@ -257,7 +257,7 @@ static void load_scream(TitleArt *art, const U8 *tiles) {
 }
 
 void port_art_menu(TitleArt *art, TitleTexture upload) {
-    enum { LETTERING = 4, BOTTOM = 64 };
+    enum { LETTERING = 4, BOTTOM = 64, PASSWORD = 2 };  /* the stage of the password page */
     const U8 *level = art_disc_header(), *sprites;
     U8 *shared, *tiles, *maps;
     if (!level) return;
@@ -285,4 +285,7 @@ void port_art_menu(TitleArt *art, TitleTexture upload) {
     }
     free(maps);
     free(tiles);
+    maps = art_read_sectors(get16(level + LEVEL_MAP_SECTOR + 2 * (PASSWORD - 1)), get16(level + LEVEL_MAP_SECTORS + 2 * (PASSWORD - 1)));
+    load_clip(&art->buttons, maps ? art_item(maps, ASSET_SPRITES, NULL, NULL) : NULL, SPR_OPTION_PASSWORD_BUTTONS, upload);
+    free(maps);
 }

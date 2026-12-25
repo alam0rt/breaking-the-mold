@@ -9,6 +9,7 @@
 #include "cues.hh"
 #include "title.h"
 #include "events.h"
+#include "play.h"
 #include "view.h"
 #include "port_hal.h"
 #include "port_hooks.h"
@@ -179,6 +180,7 @@ extern "C" void *port_title_make_player(void *state) {
     GameState *g = (GameState *)state;
     const TitleScene *s = port_title_scene();
     evil_only_shown();
+    evil_play_menu();
     dirX = s->dx;
     dirY = s->dy;
     middleX = s->x < 0 ? g->spawnPoint.x : s->x;
@@ -243,6 +245,24 @@ static void Do(int what, int a, int b) {
         port_pad_request_quit();
         break;
     }
+}
+
+/* A stage of a custom game is finished: not on in the running order, but as was chosen. */
+extern "C" void port_title_after(int level, int part, int fresh) {
+    GameState *g = g_pGameState;
+    g->nextLevel = 99;
+    movingOn = 0;
+    if (!part) {
+        g->level.SeekLevel(0, 0, 0);
+        return;
+    }
+    if (fresh) {
+        g_pPlayerState->Reset();
+        evil_play_next(EVIL_PLAY_CUSTOM, 0);
+        port_saves_start(-1);
+    }
+    g->level.SeekLevel(level, 1, 1);
+    partWanted = part;
 }
 
 static u32 since;

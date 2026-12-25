@@ -1,0 +1,90 @@
+/* play_pc.c  --  which kind of game is played, and the settings for it. See include/play.h. */
+#include <stdlib.h>
+
+#include "evil.h"
+#include "play.h"
+#include "play_pc.h"
+
+enum { MOST = 128 };
+static const PortSetting *s_settings[MOST];
+static int s_default[MOST], s_own[MOST], s_count;
+static int s_swapped;                       /* s_own holds the player's values */
+static EvilPlay s_kind, s_next;
+static unsigned s_boxes, s_nextBoxes;
+int g_evilClassic;
+
+EvilPlay evil_play_kind(void) { return s_kind; }
+const char *evil_play_name(EvilPlay kind) {
+    static const char *const k[] = { "OWN SETTINGS", "KLASSIC", "RESKULLPTED", "CUSTOM", "" };
+    return k[kind];
+}
+int evil_box_of(int play) { return play >= EVIL_BOX ? (play & ~EVIL_UNDER) - EVIL_BOX : -1; }
+
+int evil_classic(void) {
+    static int forced = -1;
+    if (forced < 0) {
+        const char *env = getenv("PORT_CLASSIC");
+        forced = env && atoi(env);
+    }
+    return forced || s_kind == EVIL_PLAY_KLASSIC || (g_evilClassic && (s_kind == EVIL_PLAY_OWN || s_kind == EVIL_PLAY_CUSTOM));
+}
+/* In the menu too, for the page of Custom Game. */
+int evil_locked(void) {
+    if (s_kind == EVIL_PLAY_RESKULLPTED) return 2;
+    return evil_classic() || (s_kind == EVIL_PLAY_MENU && g_evilClassic);
+}
+int evil_endless_lives(void) { return s_kind == EVIL_PLAY_CUSTOM; }
+
+void play_know(const PortSetting *s) {      /* before the file is read */
+    if (!s->play || s_count == MOST) return;
+    s_default[s_count] = *s->value;
+    s_settings[s_count++] = s;
+}
+
+static void set(EvilPlay kind, unsigned boxes) {
+    int i, box, v;
+    for (i = 0; s_swapped && i < s_count; i++) *s_settings[i]->value = s_own[i];
+    s_swapped = kind == EVIL_PLAY_RESKULLPTED;
+    for (i = 0; s_swapped && i < s_count; i++) {
+        const PortSetting *s = s_settings[i];
+        v = s_own[i] = *s->value;
+        box = evil_box_of(s->play);
+        if (box >= 0) v = boxes >> box & 1 && (!(s->play & EVIL_UNDER) || (box && boxes >> (box - 1) & 1));
+        else if (s->play == EVIL_PART) v = 1;
+        else if (s->play == EVIL_FIXED) v = s_default[i];
+        *s->value = v;
+    }
+    s_kind = kind;
+    s_boxes = boxes;
+}
+void evil_play_menu(void) { set(EVIL_PLAY_MENU, 0); }
+void evil_play_next(EvilPlay kind, unsigned boxes) { s_next = kind; s_nextBoxes = boxes; }
+
+int play_kept(const PortSetting *s, int *value) {
+    int i;
+    for (i = 0; s_swapped && i < s_count; i++) {
+        if (s_settings[i] == s) { *value = s_own[i]; return 1; }
+    }
+    return 0;
+}
+void evil_settings_reset(void) {
+    int i;
+    if (s_swapped) return;
+    for (i = 0; i < s_count; i++) {
+        *s_settings[i]->value = s_default[i];
+        if (s_settings[i]->changed) s_settings[i]->changed();
+    }
+    host_options_changed();
+}
+
+/* SavedGame::mode: 0 = from before there was this. */
+unsigned char play_mode(void) {
+    return s_kind == EVIL_PLAY_KLASSIC || s_kind == EVIL_PLAY_RESKULLPTED ? (unsigned char)(s_kind | s_boxes << 2) : 0;
+}
+EvilPlay evil_play_of(unsigned char mode) { return mode & 3 ? (EvilPlay)(mode & 3) : EVIL_PLAY_OWN; }
+void play_begin(const SavedGame *g) {
+    if (g) set(evil_play_of(g->mode), g->mode >> 2);
+    else set(s_next, s_nextBoxes);
+    s_next = EVIL_PLAY_OWN;
+    s_nextBoxes = 0;
+}

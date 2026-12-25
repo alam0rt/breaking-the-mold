@@ -1,6 +1,6 @@
 """Going straight to the menu, see include/intro.h, and what mods are told of, see include/events.h.
 """
-HEADERS = ['intro.h', 'events.h']
+HEADERS = ['intro.h', 'events.h', 'play.h']
 PATCHES = [
     ('gamestate.cc', '        stage = 1;\n        u8 mode;\n        do {\n',
      '        stage = 1;\n        u8 mode;\n        evil_skip_intro(&level);\n        do {\n', 1),
@@ -34,7 +34,7 @@ PATCHES = [
     ('hud.cc', 'void PlayerState::AddSuperWillies(u8 n) {',
      'void PlayerState::AddSuperWillies(u8 n) { evil_happened(EVIL_PICKUP, EVIL_SUPER_WILLIE, n);', 1),
     ('hud.cc', '    if (lives) lives--;\n',
-     '    if (lives) lives--;\n    evil_happened(EVIL_DIED, lives, 0);\n', 1),
+     '    if (lives && !evil_endless_lives()) lives--;\n    evil_happened(EVIL_DIED, lives, 0);\n', 1),
     ('player.cc', 'g_pPlayerState->bullets--;',
      'g_pPlayerState->bullets--; evil_happened(EVIL_USED, EVIL_BULLET, 1);', 1),
     ('player.cc', 'g_pPlayerState->phoenixHands--;',
