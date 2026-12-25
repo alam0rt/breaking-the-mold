@@ -46,6 +46,15 @@ static const U8 *disc_header(void) {
     return header;
 }
 
+enum { MOST_ADDED = 4 };
+static struct { StageLevel level; StageOpen open; } s_added[MOST_ADDED];
+static int s_added_count;
+void stage_add(const StageLevel *level, StageOpen open) {
+    if (s_added_count == MOST_ADDED) return;
+    s_added[s_added_count].level = *level;
+    s_added[s_added_count++].open = open;
+}
+
 int stage_levels(StageLevel *to, int most) {
     const U8 *header = disc_header();
     int i, count = header ? header[HEADER_LEVELS] : 0;
@@ -58,6 +67,7 @@ int stage_levels(StageLevel *to, int most) {
         to[i].number = e[0x0C];
         to[i].stages = e[0x0E];
     }
+    for (i = 0; header && i < s_added_count && count < most; i++) to[count++] = s_added[i].level;
     return count;
 }
 
@@ -91,7 +101,13 @@ Stage *stage_open(int level, int stage) {
     Stage *s;
     int i, at = (stage - 1) * 2;
 
-    if (!header || level < 0 || level >= header[HEADER_LEVELS]) return NULL;
+    if (!header || level < 0) return NULL;
+    if (level >= header[HEADER_LEVELS]) {
+        i = level - header[HEADER_LEVELS];
+        s = i < s_added_count && stage == 1 ? s_added[i].open() : NULL;
+        if (s) s->level = level;
+        return s;
+    }
     e = header + level * LEVEL_BYTES;
     if (stage < 1 || stage > e[0x0E] || !(s = calloc(1, sizeof(*s)))) return NULL;
     memcpy(s->id, e + 0x56, 4);

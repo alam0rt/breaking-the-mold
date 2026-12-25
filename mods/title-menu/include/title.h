@@ -26,8 +26,9 @@ typedef struct TitleLevel {
     unsigned char number, parts, bonus;     /* bonus: the last part is a bonus room */
     const char   *name;
 } TitleLevel;
-extern const TitleLevel g_titleLevels[];    /* in the order they are played        */
-extern const int g_titleLevelCount;
+extern TitleLevel g_titleLevels[];          /* in the order they are played        */
+extern int g_titleLevelCount;
+void title_add_level(const TitleLevel *level);  /* one that is not on the disc     */
 
 /* Where the camera goes: the middle of the picture, in pixels of the level, and
  * how far it moves every step. Whole numbers, so that it glides evenly. */

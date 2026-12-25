@@ -1,6 +1,6 @@
 """Going straight to the menu, see include/intro.h, and what mods are told of, see include/events.h.
 """
-HEADERS = ['intro.h', 'events.h', 'play.h']
+HEADERS = ['intro.h', 'events.h', 'play.h', 'memory.h']
 PATCHES = [
     ('gamestate.cc', '        stage = 1;\n        u8 mode;\n        do {\n',
      '        stage = 1;\n        u8 mode;\n        evil_skip_intro(&level);\n        do {\n', 1),
@@ -65,4 +65,14 @@ PATCHES = [
      'void Enemy::Setup(SpawnDef *s) {\n    evil_enemy_made(this, s ? s->type : -1);\n', 1),
     ('world.cc', 'void World::ProcessRemoval() {\n    if (!removing) return;\n',
      'void World::ProcessRemoval() {\n    if (!removing) return;\n    if (!removingShape) evil_gone(removing);\n', 1),
+    # More memory than the console's, for mods that ask for it: include/memory.h.
+    ('screen.cc', '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    return 0;',
+     '        r->y = (u16)at.y * 16 + 256;\n        return 1;\n    }\n    if (port_more_take(&r->x, &r->y, r->w, h, depth)) return 1;\n    return 0;', 1),
+    ('screen.cc', 'void Screen::FreeTexture(VramRect r) {\n', 'void Screen::FreeTexture(VramRect r) {\n    if (port_more_free(r.x, r.y)) return;\n', 1),
+    ('screen.cc', '    return 0;\n}\nstatic inline void SetRect(', '    return port_more_take_palette(&at->x, &at->y, depth);\n}\nstatic inline void SetRect(', 1),
+    ('screen.cc', 'void Screen::FreePalette(Point *at) {\n', 'void Screen::FreePalette(Point *at) {\n    if (port_more_free_palette(at->x, at->y)) return;\n', 1),
+    ('screen.cc', 'void Screen::InitSlots() {\n', 'void Screen::InitSlots() {\n    port_more_reset();\n', 1),
+    ('player.cc', 'if (SCREEN->HasRoom()) {', 'if (port_more_has_room(SCREEN->HasRoom(), SCREEN->unitsLeft)) {', 4),
+    ('shots.cc', '&& SCREEN->HasRoom())', '&& port_more_has_room(SCREEN->HasRoom(), SCREEN->unitsLeft))', 1),
+    ('gamestate.cc', '    if (hold) FreeFromHeap(g_pScreen, hold, spare, 1);\n', '    if (hold) FreeFromHeap(g_pScreen, hold, spare, 1);\n    evil_lend_memory();\n', 1),
 ]

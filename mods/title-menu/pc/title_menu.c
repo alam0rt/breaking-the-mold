@@ -31,7 +31,8 @@
 
 /* ---- the levels ----------------------------------------------------------- */
 
-const TitleLevel g_titleLevels[] = {
+enum { DISC_LEVELS = 25, MOST_LEVELS = 32 };
+TitleLevel g_titleLevels[MOST_LEVELS] = {
     { 1, 3, 1, "SKULLMONKEY GATE" },
     { 2, 5, 1, "SCIENCE CENTER" },
     { 3, 4, 1, "MONKEY SHRINES" },
@@ -58,7 +59,8 @@ const TitleLevel g_titleLevels[] = {
     { 25, 5, 0, "EVIL ENGINE 9" },
     { 24, 1, 0, "KLOGG" },
 };
-const int g_titleLevelCount = sizeof(g_titleLevels) / sizeof(g_titleLevels[0]);
+int g_titleLevelCount = DISC_LEVELS;
+void title_add_level(const TitleLevel *level) { if (g_titleLevelCount < MOST_LEVELS) g_titleLevels[g_titleLevelCount++] = *level; }
 
 static int level_index(int number) {
     int i;

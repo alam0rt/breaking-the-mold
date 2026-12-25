@@ -1,0 +1,3 @@
+description = "A map of its own to play around in: the Gate's stones among the stars"
+builds = ["pc"]
+needs = ["evil-engine", "level-editor", "title-menu"]

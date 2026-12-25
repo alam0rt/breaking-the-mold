@@ -26,6 +26,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's; Klaymen and enemies fade from the light of one place to the next | |
 | `records` | counts what happens in each stage, and keeps the best results | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
+| `arena` | SPACE ARENA, a map of its own in Custom Game, made from the disc's pictures | |
 
 ## Builds
 

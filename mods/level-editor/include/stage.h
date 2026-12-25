@@ -55,6 +55,9 @@ typedef struct Stage {
 
 typedef struct StageLevel { char id[5], name[21]; int number, stages; } StageLevel;
 int  stage_levels(StageLevel *to, int most);
+/* One that is not on the disc, from another mod; `open` gives what stage_open would. */
+typedef struct Stage *(*StageOpen)(void);
+void stage_add(const StageLevel *level, StageOpen open);
 
 Stage *stage_open(int level, int stage);    /* as on the disc; NULL if it cannot be read */
 Stage *stage_copy(const Stage *s);          /* shares the files, so close the original last */
