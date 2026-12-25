@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL2/SDL.h>
 
 #include "evil.h"
 #include "intro.h"
@@ -45,7 +46,18 @@ static void frame(void) {
     { EACH(m, frame) (*m)->frame(); }
     ask_muffle();
 }
-static int show(void) { EACH(m, show) if ((*m)->show()) return 1; return 0; }
+/* While mods are checked ten pictures a second are enough, and the rest of the time is for the steps. */
+static int show(void) {
+    static Uint32 last;
+    if (g_portJob) return 1;                /* nobody is looking */
+    if (evil_checking()) {
+        Uint32 now = SDL_GetTicks();
+        if (now - last < 100) return 1;
+        last = now;
+    }
+    { EACH(m, show) if ((*m)->show()) return 1; }
+    return 0;
+}
 static void draw_over(void) { EACH(m, draw_over) (*m)->draw_over(); }
 static void quit(void) { EACH(m, quit) (*m)->quit(); }
 static int song(int level, int stage) { EACH(m, song) if ((*m)->song(level, stage)) return 1; return 0; }

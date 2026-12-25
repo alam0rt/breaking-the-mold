@@ -1,0 +1,3 @@
+description = "White phantoms: how he died here, and messages left in the levels"
+builds = ["pc"]
+needs = ["evil-engine", "replays", "title-menu"]

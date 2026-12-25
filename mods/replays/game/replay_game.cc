@@ -49,7 +49,7 @@ extern "C" void replay_tick() {
     GameState *g = g_pGameState;
     if (g->paused || !g->player) return;
     /* Start still pauses a replay, for the menu. */
-    if (evil_watching() && g->pad->pressed & PADstart && g->canPause && !g->pauseTimer) return;
+    if (evil_watching() && !evil_checking() && g->pad->pressed & PADstart && g->canPause && !g->pauseTimer) return;
     Next();
 }
 

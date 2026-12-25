@@ -230,7 +230,7 @@ static const char *stages_dir(void) {
     static char dir[1100];
     const char *env = getenv("PORT_STAGES");
     if (env && *env) return env;
-    if (host_options_scripted()) return NULL;
+    if (host_options_scripted() || evil_checking()) return NULL;
     if (!dir[0]) snprintf(dir, sizeof(dir), "%sstages", host_options_dir());
     return dir;
 }

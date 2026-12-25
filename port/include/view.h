@@ -66,6 +66,8 @@ void SetRepeat(void *packet, int stepX, int stepY, int mirror);
 void SetRepeatSize(void *packet, float size, float moveX, float moveY);
 /* How far on a layer looks the same again, in pixels; 0 = never, or no layer. */
 void port_view_layer_size(void *grid, int *stepX, int *stepY);
+/* Nothing of a layer is in the picture. Its place in the map is in tiles; one that repeats is never out. */
+int  port_view_layer_out(void *grid, int firstX, int columns, int firstY, int rows, int wrapX, int wrapY);
 void port_view_repeat(void *grid);  /* adds that packet if the layer needs it  */
 int  port_view_wide_grid(void *grid); /* draws a BigGrid; 0 = use its own way  */
 

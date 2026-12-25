@@ -23,6 +23,14 @@ extern const char *g_portNamedGame;     /* on the command line, or 0 */
  * reference trace (port/spec/port_trace.c). No-op unless PORT_TRACE_* is set. */
 void port_trace_frame(void);
 
+/* As many steps as there is time for, instead of 50 a second. */
+extern int g_portHurry;
+/* Asked for on the command line. The one who does it sets the result, which is the program's, and
+ * then ends the program (port_pad_request_quit). */
+enum { PORT_JOB_VERIFY = 1, PORT_JOB_CHECK };
+extern int g_portJob, g_portJobResult;
+extern const char *g_portJobFile;
+
 #ifdef __cplusplus
 }
 #endif

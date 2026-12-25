@@ -13,9 +13,9 @@ static int wanted(int bit, int setting) {
     static int forced = -2;
     if (forced == -2) {
         const char *env = getenv("PORT_CLEAN");
-        forced = env ? atoi(env) : host_options_scripted() ? 0 : -1;
+        forced = env ? atoi(env) : -1;
     }
-    return !evil_classic() && (forced >= 0 ? (forced & bit) != 0 : setting);
+    return !evil_classic() && (forced >= 0 ? (forced & bit) != 0 : !evil_test_plain() && setting);
 }
 int clean_walls(void) { return wanted(1, s_walls); }
 int clean_shadows(void) { return wanted(2, s_shadows); }
@@ -75,12 +75,12 @@ static void init(void) {
 
 static const PortSetting k_settings[] = {
     { "clean_walls", &s_walls, 0, 1, "walls with depth are drawn without the console's bends and steps",
-      SETTING_PICTURE, "CLEAN WALLS", "WALLS WITH DEPTH WITHOUT BENT PICTURES AND STEPS IN THEIR LIGHT", .locked = evil_locked, .play = EVIL_PART },
+      SETTING_PICTURE, "CLEAN WALLS", "WALLS WITH DEPTH WITHOUT BENT PICTURES AND STEPS IN THEIR LIGHT", .looks = 1, .locked = evil_locked, .play = EVIL_PART },
     { "soft_shadows", &s_shadows, 0, 1, "soft shadows on the ground under Klaymen and enemies",
-      SETTING_PICTURE, "SOFT SHADOWS", "ON THE GROUND, UNDER KLAYMEN AND ENEMIES", .locked = evil_locked, .play = EVIL_PART },
+      SETTING_PICTURE, "SOFT SHADOWS", "ON THE GROUND, UNDER KLAYMEN AND ENEMIES", .looks = 1, .locked = evil_locked, .play = EVIL_PART },
     { "whole_echo", &s_echo, 0, 1, "the turning echoes in the 1970's fill the picture",
-      SETTING_PICTURE, "WHOLE ECHOES", "THE TURNING PICTURES BEHIND THE 1970'S ARE NOT CUT OFF", .locked = evil_locked, .play = EVIL_PART },
+      SETTING_PICTURE, "WHOLE ECHOES", "THE TURNING PICTURES BEHIND THE 1970'S ARE NOT CUT OFF", .looks = 1, .locked = evil_locked, .play = EVIL_PART },
     { "soft_tints", &s_tints, 0, 1, "Klaymen and enemies change their colour slowly from one light to the next",
-      SETTING_PICTURE, "SOFT LIGHT CHANGES", "KLAYMEN AND ENEMIES FADE FROM THE LIGHT OF ONE PLACE TO THE NEXT", .locked = evil_locked, .play = EVIL_PART },
+      SETTING_PICTURE, "SOFT LIGHT CHANGES", "KLAYMEN AND ENEMIES FADE FROM THE LIGHT OF ONE PLACE TO THE NEXT", .looks = 1, .locked = evil_locked, .play = EVIL_PART },
 };
 const EvilMod evil_clean_picture = { .name = "clean-picture", .settings = k_settings, .settingCount = 4, .init = init, .frame = frame };

@@ -32,7 +32,7 @@ typedef unsigned char U8;
 static int films_on(void) {
     const char *env = getenv("PORT_FILMS");
     if (env && *env) return atoi(env) != 0;
-    return !host_options_scripted();
+    return !host_options_scripted() && !g_portHurry;
 }
 
 #if defined(PORT_HAVE_SDL2)
@@ -242,7 +242,9 @@ U8 DisplayLoadingScreen(int sector, int count, U8 *memory, int least, int most) 
     U8 *data;
     (void)memory;
 
-    if (getenv("PORT_LEVEL") && (calls++ < 2 || !films_on())) return 0;     /* LoadLevel asks twice */
+    /* 0 = Game Over, and back to the level in PlayerState: that is how PORT_LEVEL gets to its level at
+     * the start, where LoadLevel asks twice. Later pages are answered as a player does. */
+    if (getenv("PORT_LEVEL") && calls++ < 2) return 0;
     if (!films_on()) return 1;
     least &= 0xFFFF;
     most &= 0xFFFF;

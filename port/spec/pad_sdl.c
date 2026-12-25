@@ -279,6 +279,25 @@ static void follow_axis(const SDL_ControllerAxisEvent *axis) {
     follow_change();
 }
 
+/* ---- writing ---------------------------------------------------------------- */
+void (*g_portTyping)(int c);
+static int s_mute;              /* the key that ended it may still be down */
+
+static unsigned keyboard_buttons(void) {
+    unsigned b = pad_from_keyboard();
+    if (g_portTyping) s_mute = 1;
+    else if (!b) s_mute = 0;
+    return s_mute ? 0 : b;
+}
+static void typing_key(const SDL_KeyboardEvent *key) {
+    switch (key->keysym.sym) {
+    case SDLK_BACKSPACE: g_portTyping(8); break;
+    case SDLK_RETURN:
+    case SDLK_KP_ENTER:  if (!key->repeat) g_portTyping(13); break;
+    case SDLK_ESCAPE:    if (!key->repeat) g_portTyping(27); break;
+    }
+}
+
 /* All events are read: start the next step from what SDL says is down. */
 static void follow_state(void) {
     const Uint8 *k = SDL_GetKeyboardState(NULL);
@@ -381,7 +400,10 @@ static void open_controller(int device) {
 }
 
 int port_pad_fast_forward(void) {
-    return SDL_GetKeyboardState(NULL)[SDL_SCANCODE_BACKSPACE];
+    static int typed;           /* until Backspace has been let go */
+    int down = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_BACKSPACE];
+    typed = g_portTyping || (typed && down);
+    return down && !typed;
 }
 
 int port_pad_paused(void) {
@@ -398,6 +420,7 @@ const char *port_pad_binding_name(int i) { (void)i; return NULL; }
 int  port_pad_bind(const char *name, char *value) { (void)name; (void)value; return 0; }
 void port_pad_binding_text(int i, char *buf, int size) { (void)i; (void)size; buf[0] = 0; }
 int  port_pad_take_menu_keys(void) { return 0; }
+void (*g_portTyping)(int c);
 int  port_pad_has_controller(void) { return 0; }
 void port_pad_button_name(unsigned mask, char *out, int size) { (void)mask; (void)size; out[0] = 0; }
 int  port_pad_fast_forward(void) { return 0; }
@@ -414,7 +437,16 @@ void port_pad_poll(void) {
         case SDL_QUIT:
             s_quit = 1;
             break;
+        case SDL_TEXTINPUT: {
+            const char *c;
+            for (c = ev.text.text; *c && g_portTyping; c++) if (*c >= ' ' && *c < 127) g_portTyping(*c);
+            break;
+        }
         case SDL_KEYDOWN:
+            if (g_portTyping) {
+                typing_key(&ev.key);
+                break;
+            }
             quick_key(&ev.key);
             follow_key(&ev.key);
             break;
@@ -474,7 +506,7 @@ void port_pad_poll(void) {
         }
     }
     if (port_pad_paused()) pad_taps_forget(&s_taps);
-    s_buttons = pad_taps_step(&s_taps, pad_from_keyboard() | pad_from_controller());
+    s_buttons = pad_taps_step(&s_taps, keyboard_buttons() | pad_from_controller());
     lag_step();
     follow_state();
 #endif

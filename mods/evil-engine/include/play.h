@@ -9,6 +9,7 @@
  * ========================================================================== */
 #ifndef EVIL_PLAY_H
 #define EVIL_PLAY_H
+#include "host_options.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -51,6 +52,12 @@ void evil_watch(EvilPlay kind, const char *settings);
 void evil_watch_set(const char *settings);              /* one was changed on the way */
 void evil_watch_end(void);
 void evil_settings_text(char *out, unsigned size);      /* those with .play: "name value name value" */
+/* ---- do the mods change the game? (mods/replays, check.c) ----
+ * As evil_watch, but every setting is at its lowest, that is off, except those that `keep` says 1 to. */
+void evil_check(int (*keep)(const PortSetting *s));
+int  evil_checking(void);
+/* A test drives the port, so mods are off unless it asks for them. */
+int  evil_test_plain(void);
 unsigned evil_settings_sum(void);                       /* another one when one has changed */
 
 #ifdef __cplusplus

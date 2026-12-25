@@ -26,6 +26,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's; Klaymen and enemies fade from the light of one place to the next | |
 | `records` | counts what happens in each stage, and keeps the best results | |
 | `replays` | records the buttons of every run, and shows the quickest ones again; F5 starts a stage once more | |
+| `phantoms` | white phantoms of how you died, and messages left in the levels; off by default, in Klassic too | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 | `arena` | SPACE ARENA, a map of its own in Custom Game, made from the disc's pictures | |
 | `atmosphere` | FREE FALL, a map from space down through the clouds, in Custom Game | |
@@ -96,6 +97,10 @@ which with `.play`, and has `.locked = evil_locked`:
 | `EVIL_BOX + n` | a box at New Game, off at first; the number is in the saves | New Game, Custom Game |
 | `EVIL_FIXED` | as in a new settings file | Custom Game |
 | 0 | the player's own | Options |
+
+A setting that only changes the picture says so with `.looks = 1`. Options, Check Mods tests that
+promise (mods/replays), so nothing in the game may depend on it: no rand(), no entity, no memory of
+the game.
 
 What changes how the game plays is a box, not a part. `classic = 1` in the settings (All As In
 Klassic) does the same for custom games. Tests are neither: there the settings count as they are.

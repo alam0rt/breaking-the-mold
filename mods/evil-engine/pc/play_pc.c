@@ -13,7 +13,7 @@ static int s_default[MOST], s_own[MOST], s_count;
 static int s_swapped;                       /* s_own holds the player's values */
 static EvilPlay s_kind, s_next;
 static unsigned s_boxes, s_nextBoxes;
-static int s_watching;
+static int s_watching, s_checking;
 int g_evilClassic;
 
 EvilPlay evil_play_kind(void) { return s_kind; }
@@ -40,7 +40,7 @@ int evil_locked(void) {
 int evil_endless_lives(void) { return s_kind == EVIL_PLAY_CUSTOM; }
 
 void play_know(const PortSetting *s) {      /* before the file is read */
-    if (!s->play || s_count == MOST) return;
+    if ((!s->play && !s->looks) || s_count == MOST) return;
     s_default[s_count] = *s->value;
     s_settings[s_count++] = s;
 }
@@ -82,21 +82,29 @@ void evil_watch(EvilPlay kind, const char *text) {
     s_kind = kind;
     evil_watch_set(text);
 }
+void evil_check(int (*keep)(const PortSetting *s)) {
+    int i;
+    evil_watch(EVIL_PLAY_OWN, "");
+    s_checking = 1;
+    for (i = 0; i < s_count; i++) if (!keep(s_settings[i])) *s_settings[i]->value = s_settings[i]->min;
+}
+int evil_checking(void) { return s_checking; }
+int evil_test_plain(void) { return host_options_scripted() && !s_checking; }
 void evil_watch_end(void) {
     if (!s_watching) return;
-    s_watching = 0;
+    s_watching = s_checking = 0;
     set(EVIL_PLAY_MENU, 0);
 }
 void evil_settings_text(char *out, unsigned size) {
     unsigned n = 0;
     int i;
     out[0] = 0;
-    for (i = 0; i < s_count && n < size; i++) n += (unsigned)snprintf(out + n, size - n, "%s%s %d", n ? " " : "", s_settings[i]->name, *s_settings[i]->value);
+    for (i = 0; i < s_count && n < size; i++) if (s_settings[i]->play) n += (unsigned)snprintf(out + n, size - n, "%s%s %d", n ? " " : "", s_settings[i]->name, *s_settings[i]->value);
 }
 unsigned evil_settings_sum(void) {
     unsigned sum = 2166136261u;
     int i;
-    for (i = 0; i < s_count; i++) sum = (sum ^ (unsigned)*s_settings[i]->value) * 16777619u;
+    for (i = 0; i < s_count; i++) if (s_settings[i]->play) sum = (sum ^ (unsigned)*s_settings[i]->value) * 16777619u;
     return sum;
 }
 
@@ -114,6 +122,7 @@ void evil_settings_reset(void) {
     int i;
     if (s_swapped) return;
     for (i = 0; i < s_count; i++) {
+        if (!s_settings[i]->play) continue;
         *s_settings[i]->value = s_default[i];
         if (s_settings[i]->changed) s_settings[i]->changed();
     }

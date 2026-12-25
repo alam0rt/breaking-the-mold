@@ -112,21 +112,24 @@ static int write_run(const Run *r, const char *path) {
     return !bad;
 }
 
-static int read_run(Run *r, const char *path) {
+static int next_line(const char **text, char *line, size_t size) {
+    size_t n = strcspn(*text, "\n"), some = n < size ? n : size - 1;
+    if (!**text) return 0;
+    memcpy(line, *text, some);
+    line[some] = 0;
+    *text += n + ((*text)[n] != 0);
+    return 1;
+}
+static int read_text(Run *r, const char *text) {
     static char line[8192];
     ReplayLook look = { 0 };
     int dx, dy;
     int version = 0, n, i;
     unsigned at, a, b, c, total = 0, viewed = 0;
-    FILE *f = fopen(path, "r");
     empty(r);
-    if (!f) return 0;
-    if (!fgets(line, sizeof(line), f) || sscanf(line, "skullmonkeys replay %d", &version) != 1 || version != VERSION) {
-        fclose(f);
-        return 0;
-    }
-    while (fgets(line, sizeof(line), f)) {
-        line[strcspn(line, "\r\n")] = 0;
+    if (!next_line(&text, line, sizeof(line)) || sscanf(line, "skullmonkeys replay %d", &version) != 1 || version != VERSION) return 0;
+    while (next_line(&text, line, sizeof(line))) {
+        line[strcspn(line, "\r")] = 0;
         n = 0;
         if (sscanf(line, "k %u %x %x", &at, &a, &b) == 3) {
             Keys *k = ADD(r, keys, keyCount, keyRoom);
@@ -154,11 +157,29 @@ static int read_run(Run *r, const char *path) {
             else *ADD(r, changes, changeCount, changeRoom) = (Change){ at, { 0 }, copy_text(line + n) };
         }
     }
-    fclose(f);
     if (r->settings && r->steps && total == r->steps && r->level > 0 && r->level < 100 && r->stage > 0 && r->stage < 100
         && r->kind >= EVIL_PLAY_OWN && r->kind <= EVIL_PLAY_CUSTOM) return 1;
     empty(r);
     return 0;
+}
+
+static int read_run(Run *r, const char *path) {
+    FILE *f = fopen(path, "rb");
+    char *text = 0;
+    size_t size = 0, n = 0;
+    int ok;
+    empty(r);
+    if (!f) return 0;
+    do {
+        size += 65536;
+        if (!(text = realloc(text, size + 1))) abort();
+        n += fread(text + n, 1, size - n, f);
+    } while (n == size);
+    fclose(f);
+    text[n] = 0;
+    ok = read_text(r, text);
+    free(text);
+    return ok;
 }
 
 /* ---- recording ------------------------------------------------------------------ */
@@ -217,11 +238,14 @@ static int s_playing;
 static unsigned s_at, s_left;               /* the step; how many more with these buttons */
 static int s_key, s_change, s_differs;      /* s_differs: the step from which on it is another game, or -1 */
 
+static void (*s_over)(int step);            /* mods are being checked, see check.c */
+
 static void stop(void) {
     if (s_playing == PLAYING) {
         g_viewKept = 0;
         evil_watch_end();
-        if (s_differs >= 0) port_log("replay: level %d stage %d: another game from step %d on", s_shown.level, s_shown.stage, s_differs);
+        if (s_over) { }
+        else if (s_differs >= 0) port_log("replay: level %d stage %d: another game from step %d on", s_shown.level, s_shown.stage, s_differs);
         else port_log("replay: level %d stage %d: the same in all %u of %u steps", s_shown.level, s_shown.stage, s_at, s_shown.steps);
     }
     s_playing = NOTHING;
@@ -232,6 +256,20 @@ static int play_file(const char *path) {
     s_recording = 0;
     replay_go(s_shown.level, s_shown.stage);
     return 1;
+}
+int replay_check(const char *text, void (*over)(int step)) {
+    if (s_playing || !read_text(&s_shown, text)) return 0;
+    s_playing = ASKED;
+    s_recording = 0;
+    s_over = over;
+    replay_go(s_shown.level, s_shown.stage);
+    return 1;
+}
+static void check_over(int step) {
+    void (*over)(int step) = s_over;
+    stop();
+    s_over = 0;
+    over(step);                             /* and maybe begins the next */
 }
 static void apply(const int *view) {
     g_playMargin = view[0];
@@ -247,12 +285,16 @@ int replay_begins(ReplayStart *s) {
         s_at = s_left = 0;
         s_key = s_change = 0;
         s_differs = -1;
-        evil_watch((EvilPlay)s_shown.kind, s_shown.settings);
-        g_viewKept = 1;
+        if (s_over) evil_check(check_keeps);
+        else {
+            evil_watch((EvilPlay)s_shown.kind, s_shown.settings);
+            g_viewKept = 1;
+        }
         apply(s_shown.start.view);
         *s = s_shown.start;
         return 1;
     }
+    if (s_over) check_over(CHECK_STOPPED);
     stop();
     if (s_again == 2) {
         memcpy(s_againFrom.view, s->view, sizeof(s->view));     /* that is as it is now */
@@ -265,15 +307,40 @@ int replay_begins(ReplayStart *s) {
 }
 
 static ReplayKeys s_keys;                   /* of this step */
+/* For --verify: what the run says, and whether that is so. */
+static void verified(void) {
+    char time[32];
+    records_time(time, sizeof(time), s_shown.steps);
+    printf("level %d stage %d\nrules %s\nsteps %u\ntime %s\n", s_shown.level, s_shown.stage, s_shown.rules, s_shown.steps, time);
+    if (s_differs >= 0) printf("NOT TRUE: another game from step %d on\n", s_differs);
+    else printf("TRUE: the same in all %d sums\n", s_shown.sumCount);
+    fflush(stdout);
+    g_portJobResult = s_differs >= 0;
+    port_pad_request_quit();
+}
 int replay_next(ReplayKeys *k) {
-    static int tried, restarted;
+    static int tried, restarted, job = 1;
     const char *test = tried ? 0 : getenv("PORT_REPLAY");
     tried = 1;
+    if (job) {
+        job = 0;
+        if (g_portJob == PORT_JOB_CHECK) check_begin();
+        else if (g_portJob == PORT_JOB_VERIFY && !play_file(g_portJobFile)) {
+            fprintf(stderr, "%s: not a run\n", g_portJobFile);
+            port_pad_request_quit();
+        }
+    }
     if (test && !play_file(test)) port_log("replay: cannot read %s", test);
+    if (s_playing == PLAYING && s_over && (s_differs >= 0 || s_at >= s_shown.steps || k->pressed)) {
+        check_over(s_differs >= 0 || s_at >= s_shown.steps ? s_differs : CHECK_STOPPED);
+        return s_playing == ASKED ? 0 : -1;
+    }
     if (s_playing == PLAYING) {
+        if (s_at >= s_shown.steps && g_portJob == PORT_JOB_VERIFY) verified();
         if (s_at >= s_shown.steps) return -1;
         for (; s_change < s_shown.changeCount && s_shown.changes[s_change].at <= s_at; s_change++) {
             const Change *c = &s_shown.changes[s_change];
+            if (s_over) continue;
             if (c->settings) evil_watch_set(c->settings);
             else apply(c->view);
         }
@@ -302,7 +369,7 @@ void replay_done(const ReplaySums *(*sums)(void)) {
             const ReplaySums *now = sums(), *then = &s_shown.sums[s_at / REPLAY_CHECK - 1];
             if (!memcmp(now, then, sizeof(*now))) return;
             s_differs = (int)s_at - REPLAY_CHECK;
-            port_log("replay: not the same at step %u:%s%s%s", s_at, now->who != then->who ? " Klaymen" : "",
+            if (!s_over) port_log("replay: not the same at step %u:%s%s%s", s_at, now->who != then->who ? " Klaymen" : "",
                      now->things != then->things ? " things" : "", now->luck != then->luck ? " luck" : "");
         }
         return;
@@ -322,7 +389,7 @@ static const char *folder(void) {
     const char *env = getenv("PORT_REPLAYS");
     if (dir[0]) return dir;
     if (env) snprintf(dir, sizeof(dir), "%s/", env);
-    else if (!host_options_scripted() && host_options_dir()[0]) snprintf(dir, sizeof(dir), "%sreplays/", host_options_dir());
+    else if (host_options_keeps() && host_options_dir()[0]) snprintf(dir, sizeof(dir), "%sreplays/", host_options_dir());
     else return dir;
 #ifdef _WIN32
     mkdir(dir);
@@ -418,6 +485,10 @@ static void draw(void) {
     TitlePage p;
     char now[32], all[32], text[80];
     draw_ghost();
+    if (s_over) {
+        check_draw();
+        return;
+    }
     if (s_playing != PLAYING || g_titlePaused || !port_title_over_begin(&p)) return;
     records_time(now, sizeof(now), s_at);
     records_time(all, sizeof(all), s_shown.steps);
@@ -436,6 +507,7 @@ static void quit(void) {
 static void init(void) {
     g_recordsBest = best;
     g_titleReplay = hall;
+    g_titleCheck = check_row;
 }
 
 static const PortSetting k_settings[] = {

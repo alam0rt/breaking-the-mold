@@ -101,6 +101,8 @@ int host_options_scripted(void) {
     return 0;
 }
 
+int host_options_keeps(void) { return !g_portJob && !host_options_scripted(); }
+
 const char *host_options_dir(void) {
 #if defined(PORT_HAVE_SDL2)
     if (!s_dir[0]) {

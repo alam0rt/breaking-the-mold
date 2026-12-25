@@ -20,6 +20,12 @@ PATCHES = [
     # the picture, and a sprite that the level does not have.
     ('effects.cc', '    Entity::Place();\n    s16 sx, sy;\n    if (def->backParallaxX', '    Entity::Place();\n    if (!def) return;\n    s16 sx, sy;\n    if (def->backParallaxX', 1),
     ('entity.cc', '    if (!pixels) return;\n    if (!drawAlways && IsOffScreen()) return;', '    if (!pixels || !sprite.frames) return;\n    if (!drawAlways && IsOffScreen()) return;', 1),
+    # The PlayStation draws in two halves of its memory in turn, 256 lines apart, and these put the
+    # origin back to theirs. Here there is one picture: all that is drawn after it was that much too
+    # low in every second step. The layers and the water have port/decomp for it.
+    ('effects.cc', '        at.x = 0;\n        at.y = page << 8;\n', '        at.x = 0;\n        at.y = 0;\n', 1),
+    ('drawable.cc', '        at.x = 0;\n        at.y = page << 8;\n', '        at.x = 0;\n        at.y = 0;\n', 1),
+    ('drawable.cc', '        u32 down = buffer << 8;\n', '        u32 down = 0;\n', 1),
     # Glenn Yntis standing idle: a result that nothing sets. On a PlayStation it is what register t0
     # holds, and all that send events call the handler through t0: its own address, so never 0. So
     # he takes no notice of anything but shots.

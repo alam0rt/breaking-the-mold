@@ -17,6 +17,7 @@
  * ========================================================================== */
 #ifndef MOD_REPLAY_H
 #define MOD_REPLAY_H
+#include "host_options.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -54,6 +55,19 @@ void replay_first(void);                    /* the stage is loaded, in the midst
 void replay_look(ReplayLook *to);
 void replay_camera(int *x, int *y);
 const unsigned char *replay_sprite(unsigned id);        /* its file, in the present level; or 0 */
+
+/* Plays a run that is not in a file, with the settings from check_keeps, and tells `over` from which
+ * step on it is another game: -1 = it is the same, CHECK_STOPPED = the player has pressed something. */
+enum { CHECK_STOPPED = -2 };
+int  replay_check(const char *text, void (*over)(int step));
+
+/* ---- check.c ---- */
+extern const char *const g_checkRuns[];     /* check_runs.c, made by tools/make_check_runs.py; 0 after the last */
+int  check_keeps(const PortSetting *s);
+int  check_begin(void);                     /* 0 = it cannot now */
+void check_draw(void);
+struct TitleCheck;
+int  check_row(int i, struct TitleCheck *row);
 
 /* ---- ghost.c ---- */
 void ghost_draw(const ReplayLook *look);

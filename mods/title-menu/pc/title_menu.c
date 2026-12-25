@@ -105,7 +105,7 @@ static void make_settings(void) {
     for (group = SETTING_PICTURE; group < SETTING_GROUPS; group++) {
         any = 0;
         for (i = 0; (s = host_setting(i)); i++) {
-            if (s->group != group || !s->label || s->play || s_settingRows > MOST_SETTINGS - 4) continue;
+            if (s->group != group || !s->label || s->play || s_settingRows > MOST_SETTINGS - 6) continue;
             if (!any) {
                 s_settings[s_settingRows++] = (SettingRow){ .label = "" };
                 s_settings[s_settingRows++] = (SettingRow){ .label = k_groups[group] };
@@ -114,8 +114,11 @@ static void make_settings(void) {
             s_settings[s_settingRows++] = (SettingRow){ s->label, s };
         }
     }
+    s_settings[s_settingRows++] = (SettingRow){ .label = "" };
+    s_settings[s_settingRows++] = (SettingRow){ .label = "CHECK MODS" };
     s_settings[s_settingRows++] = (SettingRow){ .label = "BACK" };
 }
+static int check_mods_row(void) { return s_settingRows - 2; }
 
 /* Every mod that can be on or off, for a map played by itself. */
 static void make_custom(void) {
@@ -250,10 +253,10 @@ const EvilMod evil_title_menu = {
 
 /* ---- the pages ------------------------------------------------------------ */
 
-enum Page { MAIN, NEW, LOAD, LEVELS, CUSTOM, HALL, SETTINGS_PAGE, FILES_PAGE, RELEASE_PAGE, PAGES };
+enum Page { MAIN, NEW, LOAD, LEVELS, CUSTOM, HALL, SETTINGS_PAGE, FILES_PAGE, RELEASE_PAGE, CHECK_PAGE, EXTRA_PAGE, PAGES };
 enum ReleaseRow { RELEASE_ID, RELEASE_KNOWN, SOURCE_HASH, BLB_HASH, USE_BASE, VERIFY_FILES, OPEN_RECEIPT, RELEASE_BACK };
-enum MainRow { RESUME, CONTINUE, NEW_GAME, LOAD_GAME, CUSTOM_GAME, HALL_OF_RECORDS, OPTIONS, MAIN_MENU, QUIT, MAIN_ROWS };
-static const char *const k_main[MAIN_ROWS] = { "RESUME", "CONTINUE", "NEW GAME", "LOAD GAME", "CUSTOM GAME", "HALL OF RECORDS", "OPTIONS", "MAIN MENU", "QUIT GAME" };
+enum MainRow { RESUME, EXTRA, CONTINUE, NEW_GAME, LOAD_GAME, CUSTOM_GAME, HALL_OF_RECORDS, OPTIONS, MAIN_MENU, QUIT, MAIN_ROWS };
+static const char *const k_main[MAIN_ROWS] = { "RESUME", "", "CONTINUE", "NEW GAME", "LOAD GAME", "CUSTOM GAME", "HALL OF RECORDS", "OPTIONS", "MAIN MENU", "QUIT GAME" };
 
 static int s_playing, s_level, s_stage;     /* paused in a level: which             */
 static int s_sure;                          /* leaving it was chosen once           */
@@ -366,6 +369,8 @@ static int saves(int *slots) {
 int (*g_titleMark)(int level, int part);
 int (*g_titleHall)(int i, TitleHall *row);
 int (*g_titleReplay)(const TitleHall *row, int play);
+int (*g_titleCheck)(int i, TitleCheck *row);
+const TitleExtra *g_titleExtra;
 void (*g_titleResults)(const TitlePage *p);
 
 /* ---- the Hall of Records ---- */
@@ -380,6 +385,14 @@ static void make_hall(void) {
     }
 }
 
+/* Start, an empty line, what was found, back. */
+enum { CHECK_START, CHECK_FIRST = 2 };
+static int check_found(void) {
+    TitleCheck c;
+    int n = 0;
+    while (g_titleCheck && g_titleCheck(n, &c)) n++;
+    return n;
+}
 static int rows(int page) {
     int slots[PORT_SAVE_SLOTS];
     switch (page) {
@@ -388,6 +401,8 @@ static int rows(int page) {
     case NEW: return new_start() + 1 + port_passwords() + 1;    /* start, the password, back */
     case LEVELS: return g_titleLevelCount + 1;
     case HALL: return s_hallRows + 1;
+    case CHECK_PAGE: return CHECK_FIRST + check_found() + 1;
+    case EXTRA_PAGE: return g_titleExtra->rows();
     case FILES_PAGE: return 2 + library_count() + (library_base() < 0);   /* heading, releases, import, back */
     case RELEASE_PAGE: return RELEASE_BACK + 1;
     default: return s_settingRows;
@@ -402,6 +417,10 @@ static int can_choose(int page, int row) {
     if (page == MAIN && (row == RESUME || row == MAIN_MENU) && !s_playing) return 0;
     if (page == MAIN && (row == CONTINUE || row == NEW_GAME) && s_playing) return 0;
     if (page == MAIN && (row == CONTINUE || row == LOAD_GAME)) return port_saves_newest() >= 0;
+    if (page == MAIN && row == EXTRA) return s_playing && g_titleExtra && g_titleExtra->can();
+    if (page == EXTRA_PAGE) return g_titleExtra->can_choose(row);
+    if (page == CHECK_PAGE) return row != 1;
+    if (page == SETTINGS_PAGE && row == check_mods_row()) return g_titleCheck && !s_playing;
     if (page == SETTINGS_PAGE) return row == OPT_FILES || row == OPT_LANGUAGE || row == s_settingRows - 1 || s_settings[row].setting;
     if (page == FILES_PAGE) return row != 0;
     if (page == RELEASE_PAGE) {
@@ -421,7 +440,10 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
     left[0] = right[0] = 0;
     switch (page) {
     case MAIN:
-        snprintf(left, size, "%s", k_main[row]);
+        snprintf(left, size, "%s", row == EXTRA && g_titleExtra ? g_titleExtra->name : k_main[row]);
+        break;
+    case EXTRA_PAGE:
+        g_titleExtra->text(row, left, right, (unsigned)size);
         break;
     case LOAD:
         n = saves(slots);
@@ -455,6 +477,16 @@ static void row_text(int page, int row, char *left, char *right, size_t size) {
         break;
     case HALL:
         snprintf(left, size, "%s", row < s_hallRows ? s_hall[row].name : back);
+        break;
+    case CHECK_PAGE:
+        if (row == CHECK_START) snprintf(left, size, "START");
+        else if (row == rows(page) - 1) snprintf(left, size, "%s", back);
+        else if (row >= CHECK_FIRST) {
+            TitleCheck c;
+            g_titleCheck(row - CHECK_FIRST, &c);
+            snprintf(left, size, "%s", c.name);
+            snprintf(right, size, "%s", c.result);
+        }
         break;
     case SETTINGS_PAGE:
         snprintf(left, size, "%s", s_settings[row].label);
@@ -537,6 +569,10 @@ static void help_text(char *out, size_t size) {
         snprintf(out, size, "NOT SAVED. %s AGAIN TO LEAVE", yes);
     } else if (s_page == MAIN && row == RESUME) {
         part_text(out, size, s_level, s_stage);
+    } else if (s_page == MAIN && row == EXTRA) {
+        snprintf(out, size, "%s", g_titleExtra->help);
+    } else if (s_page == EXTRA_PAGE) {
+        g_titleExtra->note(row, out, (unsigned)size);
     } else if (s_page == MAIN && row == CONTINUE && n) {
         const SavedGame *g = port_saves_get(slots[0]);
         const char *mode = g->mode ? evil_play_name(evil_play_of(g->mode)) : "";
@@ -578,6 +614,12 @@ static void help_text(char *out, size_t size) {
     } else if (browsing_level()) {
         if (g_titleNote) g_titleNote(g_titleLevels[s_row[LEVELS]].number, s_part, out, (unsigned)size);
         if (!out[0] && s_page == LEVELS && g_titleLevels[row].parts > 1) snprintf(out, size, "LEFT AND RIGHT CHOOSE THE PART");
+    } else if (s_page == CHECK_PAGE) {
+        TitleCheck c;
+        if (row == CHECK_START) snprintf(out, size, "PLAYS RECORDED RUNS WITH THE PICTURE SETTINGS THAT ARE ON, AND COMPARES EACH STEP");
+        else if (row != rows(s_page) - 1 && g_titleCheck(row - CHECK_FIRST, &c)) snprintf(out, size, "%s", c.detail);
+    } else if (s_page == SETTINGS_PAGE && row == check_mods_row()) {
+        snprintf(out, size, s_playing ? "FROM THE MAIN MENU ONLY" : "DO THE ONES FOR THE PICTURE LEAVE THE GAME AS IT WAS?");
     } else if (s_page == SETTINGS_PAGE) {
         const PortSetting *s = s_settings[row].setting;
         if (row == OPT_FILES) {
@@ -678,6 +720,7 @@ static void go(int page) {
         s_ticked = 0;
     }
     if (page == HALL) make_hall();
+    if (page == EXTRA_PAGE) g_titleExtra->opened();
     if (page != MAIN && !(page == FILES_PAGE && from == RELEASE_PAGE) && !(page == LEVELS && from == CUSTOM)) {
         s_row[page] = 0;
         if (page == SETTINGS_PAGE) s_row[page] = OPT_FILES;
@@ -710,6 +753,7 @@ static void sideways(int by) {
         s_row[HALL] = s_top[HALL] = 0;
         port_title_sound(0);
     }
+    if (s_page == EXTRA_PAGE && g_titleExtra->move(s_row[s_page], by)) port_title_sound(0);
     if (s_page == SETTINGS_PAGE && s_row[s_page] == OPT_LANGUAGE) move_language(by);
     if ((s_page == SETTINGS_PAGE || s_page == CUSTOM) && s_settings[s_row[s_page]].setting && host_setting_move(s_settings[s_row[s_page]].setting, by)) port_title_sound(0);
     if (s_page == LEVELS && browsing_level()) {
@@ -732,6 +776,7 @@ static void choose(void) {
     case MAIN:
         switch (row) {
         case RESUME: s_ask = TITLE_RESUME; break;
+        case EXTRA: go(EXTRA_PAGE); break;
         case CONTINUE: if (n) ask(TITLE_LOAD, slots[0], 0); break;
         case NEW_GAME: go(NEW); break;
         case LOAD_GAME: go(LOAD); break;
@@ -767,6 +812,18 @@ static void choose(void) {
         if (row == s_hallRows) go(MAIN);
         else if (g_titleReplay && g_titleReplay(&s_hall[row], 0)) ask(TITLE_REPLAY, 0, 0);
         break;
+    case EXTRA_PAGE: {
+        const char *say = g_titleExtra->choose(row);
+        if (!say) break;
+        go(MAIN);
+        s_row[MAIN] = RESUME;
+        if (say[0]) notice(say);
+        break;
+    }
+    case CHECK_PAGE:
+        if (row == CHECK_START) ask(TITLE_REPLAY, 0, 0);
+        else if (row == rows(CHECK_PAGE) - 1) go(SETTINGS_PAGE);
+        break;
     case NEW:
         if (row == NEW_RESKULLPTED) s_klassic = 0;
         else if (row < new_klassic()) s_ticked ^= 1u << evil_box_of(s_boxes[row - NEW_BOXES]->play);
@@ -798,6 +855,7 @@ static void choose(void) {
     case SETTINGS_PAGE:
         if (row == OPT_FILES) go(FILES_PAGE);
         else if (row == OPT_LANGUAGE) move_language(1);
+        else if (row == check_mods_row()) go(CHECK_PAGE);
         else if (!s_settings[row].setting) go(MAIN);
         else if (s_settings[row].setting->max == 1 && host_setting_move(s_settings[row].setting, 1)) port_title_sound(0);
         break;
@@ -849,6 +907,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
             }
             *a = s_a;
             *b = s_b;
+            if (s_ask == TITLE_REPLAY && s_page == CHECK_PAGE) return g_titleCheck(-1, 0) ? TITLE_REPLAY : TITLE_SCENE;
             if (s_ask == TITLE_REPLAY) return g_titleReplay(&s_hall[s_row[HALL]], 1) ? TITLE_REPLAY : TITLE_SCENE;
             return s_ask;
         }
@@ -862,6 +921,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
         int language = s_page == SETTINGS_PAGE && s_row[s_page] == OPT_LANGUAGE;
         pressed |= held & (language ? UP | DOWN : WAYS);
     }
+    if (s_page == EXTRA_PAGE && !s_out && g_titleExtra->writing(pressed)) return TITLE_NOTHING;
     if (keys & MENU_KEY_BACK) pressed = (pressed & ~START) | TRIANGLE;      /* Escape is also Start in the game */
     if (keys & MENU_KEY_DELETE) pressed |= SQUARE;
 
@@ -874,7 +934,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     else if (keys & MENU_KEY_BACK && s_page == MAIN && s_playing) s_ask = TITLE_RESUME;
     else if (pressed & (TRIANGLE | CIRCLE) && s_page != MAIN) {
         port_title_sound(1);
-        go(s_page == CUSTOM ? LEVELS : s_page == RELEASE_PAGE ? FILES_PAGE : s_page == FILES_PAGE ? SETTINGS_PAGE : MAIN);
+        go(s_page == CUSTOM ? LEVELS : s_page == RELEASE_PAGE ? FILES_PAGE : s_page == FILES_PAGE || s_page == CHECK_PAGE ? SETTINGS_PAGE : MAIN);
     }
     if (*library_status()) {
         notice(translated(library_status()));
@@ -980,7 +1040,14 @@ static void make_glyphs(void) {
     int c, i, w;
     if (made) return;
     made = 1;
-    /* A full stop, a comma and a colon: the lettering has none. */
+    /* The lettering has only letters and numbers. up: how far over the line it ends. */
+    static const struct { char c; int w, up; const char *rows; } k_signs[] = {
+        { '!', 2, 0, "##" "##" "##" "##" "##" "##" "##" ".." "##" "##" },
+        { '?', 6, 0, ".####." "##..##" "....##" "....##" "...##." "..##.." "..##.." "......" "..##.." "..##.." },
+        { '-', 5, 4, "#####" "#####" },
+        { '\'', 2, 7, "##" "##" ".#" },
+    };
+    /* A full stop, a comma and a colon. */
     for (i = TITLE_LINE - 2; i < TITLE_LINE; i++) dot[i * 2] = dot[i * 2 + 1] = 230;
     memcpy(comma, dot, sizeof(dot));
     memcpy(colon, dot, sizeof(dot));
@@ -1000,6 +1067,15 @@ static void make_glyphs(void) {
         s_glyphs[c].tex = new_texture(w, TITLE_LETTER_H, px);
         s_glyphs[c].w = w;
         free(px);
+    }
+    for (i = 0; i < (int)(sizeof(k_signs) / sizeof(k_signs[0])); i++) {
+        unsigned char px[TITLE_LETTER_H * 6 * 4];
+        int n = (int)strlen(k_signs[i].rows), at = (TITLE_LINE - k_signs[i].up) * k_signs[i].w - n, k;
+        memset(px, 255, sizeof(px));
+        for (k = 0; k < TITLE_LETTER_H * k_signs[i].w; k++) px[k * 4 + 3] = k >= at && k < at + n && k_signs[i].rows[k - at] == '#' ? 230 : 0;
+        c = k_signs[i].c;
+        s_glyphs[c].tex = new_texture(k_signs[i].w, TITLE_LETTER_H, px);
+        s_glyphs[c].w = k_signs[i].w;
     }
     for (c = 0; c < 96; c++) {
         const unsigned char *ink = port_art_debug_letter(c);
@@ -1373,6 +1449,31 @@ int port_title_page_width(const char *t) {
     return 0;
 #endif
 }
+void port_title_page_ink(double x, double y, double unit, const char *t, unsigned rgb, float alpha) {
+#if TITLE_USE_GL
+    glEnable(GL_TEXTURE_2D);
+    glColor4f((rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f, alpha);
+    for (; *t; t++) {
+        int c = (unsigned char)*t & 127;
+        GLuint tex = plain() ? s_plain[c].tex : s_glyphs[c].tex;
+        double w = (plain() ? 8 : s_glyphs[c].w) * unit, top = y - L->line * unit, bottom = top + L->letter * unit;
+        if (tex) {
+            glBindTexture(GL_TEXTURE_2D, tex);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);     /* any size */
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glBegin(GL_QUADS);
+            glTexCoord2f(0, 0); glVertex2d(x, top);
+            glTexCoord2f(1, 0); glVertex2d(x + w, top);
+            glTexCoord2f(1, 1); glVertex2d(x + w, bottom);
+            glTexCoord2f(0, 1); glVertex2d(x, bottom);
+            glEnd();
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        }
+        x += step_of(c, t[1] & 127) * unit;
+    }
+#endif
+}
 void port_title_page_end(void) {
 #if TITLE_USE_GL
     port_gpu_direct_end();
@@ -1402,5 +1503,6 @@ static void draw_end(void) {
 }
 static void draw_over(void) {
     port_title_draw();
+    if (g_titlePaused && s_page == EXTRA_PAGE && !s_out) g_titleExtra->draw();
     draw_end();
 }

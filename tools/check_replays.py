@@ -6,7 +6,8 @@
 PORT is the built program, with all mods. Presses buttons by chance (the same ones every time)
 in each level, with the mods off, on, in a wide view, and with pauses; then plays the recording, and
 expects the same check sums in every step. Last, a recording with one press taken out, which has to be noticed,
-and one with a ghost beside it, which has to change nothing.
+and one with a ghost beside it, which has to change nothing;
+and --check, which plays with each mod that is only for the looks.
 """
 import argparse
 import os
@@ -91,6 +92,20 @@ def haunted(port, out, level, steps):
     return runs[0] == runs[1]
 
 
+def commands(port, out):
+    """--check with the settings of a new installation, --verify with a true run and a spoilt one."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PORT_')}
+    env.update(SDL_VIDEODRIVER='offscreen', PORT_CONFIG=f'{out}/new.ini')
+    with open(f'{out}/new.ini', 'w') as f:
+        f.write('wide = 0\nphantoms = 1\n')         # the first changes the game, and is known to
+    bad = []
+    for want, *args in ((0, '--check'), (0, '--verify', f'{out}/ghost.replay'), (1, '--verify', f'{out}/spoilt.replay')):
+        done = subprocess.run(['timeout', '100', port, *args], cwd=ROOT, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if done.returncode != want:
+            bad.append(f'{" ".join(args)}: exit {done.returncode} and not {want}\n{done.stdout}')
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('port')
@@ -118,6 +133,9 @@ def main():
             if not haunted(port, out, levels[0], args.steps):
                 bad.append('')
                 print('a ghost changes the game')
+            for said in commands(port, out):
+                bad.append(said)
+                print(said)
     sys.exit(bool(bad))
 
 
