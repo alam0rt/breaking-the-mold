@@ -12,12 +12,23 @@
     const EvilMod *const *m; \
     for (m = g_evilMods; *m; m++) if ((*m)->what)
 
-static int s_skip = 1;
+static int s_skip = 1, s_classic;
+
+int evil_classic(void) {
+    static int forced = -1;
+    if (forced < 0) {
+        const char *env = getenv("PORT_CLASSIC");
+        forced = env && atoi(env);
+    }
+    return forced || s_classic;
+}
 
 /* Not when a test drives the port, or asks for a level. */
 int evil_intro_unwanted(void) { return s_skip && !host_options_scripted() && !getenv("PORT_LEVEL"); }
 
 static const PortSetting k_own[] = {
+    { "classic", &s_classic, 0, 1, "play as the original: everything that changes how the game plays is off, and keeps its own setting for later",
+      SETTING_GAME, "CLASSIC MODE", "PLAYS AS THE ORIGINAL. WIDE VIEW, SMOOTH MOTION AND SAVED GAMES STAY" },
     { "skip_intro", &s_skip, 0, 1, "go straight to the menu, without the warnings, films and pages before it",
       SETTING_GAME, "SKIP INTRO", "STRAIGHT TO THIS MENU WHEN THE GAME STARTS" },
     { "passwords", &g_portPasswords, 0, 1, "show and ask for passwords as the original does; the game is saved after each world anyway",

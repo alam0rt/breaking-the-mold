@@ -6,13 +6,15 @@
 #include "editor.h"
 #include "evil.h"
 #include "port_hal.h"
+#include "port_runtime.h"
 #include "stage.h"
 
 static int s_wanted;
 
 static int key(int sym) {
     if (sym != SDLK_F8) return 0;
-    s_wanted = 1;
+    if (evil_classic()) port_log("the level editor is off in classic mode");
+    else s_wanted = 1;
     return 1;
 }
 

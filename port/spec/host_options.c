@@ -50,6 +50,7 @@ const PortSetting *host_setting(int i) {
 
 int host_setting_move(const PortSetting *s, int by) {
     int old = *s->value, now = old;
+    if (s->locked && s->locked()) return 0;
     if (s->move) {
         if (!s->move(by)) return 0;
     } else {
@@ -66,7 +67,8 @@ int host_setting_move(const PortSetting *s, int by) {
 }
 
 void host_setting_text(const PortSetting *s, char *out, unsigned size) {
-    if (s->text) s->text(out, size);
+    if (s->locked && s->locked()) snprintf(out, size, "OFF");
+    else if (s->text) s->text(out, size);
     else if (s->min == 0 && s->max == 1) snprintf(out, size, "%s", *s->value ? "ON" : "OFF");
     else snprintf(out, size, "%d", *s->value);
 }
