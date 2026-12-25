@@ -191,6 +191,34 @@ static int s_ask, s_a, s_b;                 /* what to do once it is black      
 static int s_tour, s_browse, s_settle;      /* the scene; the chosen level instead  */
 static TitleScene s_scene;
 static int s_farShown;                      /* the scene is one of k_farTour       */
+static TitleArt s_art;
+static int s_idle = 240;
+
+static const TitleFrame *current_frame(const TitleClip *clip) {
+    return clip->count ? &clip->frames[clip->frame] : NULL;
+}
+
+/* One game step, not one draw: the port can draw between steps. */
+static void animate_menu(void) {
+    TitleClip *dance = &s_art.dance, *screech = &s_art.screech;
+    if (dance->count && ++dance->elapsed >= current_frame(dance)->ticks) {
+        dance->elapsed = 0;
+        dance->frame = (dance->frame + 1) % dance->count;
+    }
+    if (!screech->count || !s_art.logo.tex || s_playing || s_page != MAIN || (s_out && s_ask != TITLE_SCENE)) return;
+    if (s_idle) {
+        --s_idle;
+    } else if (++screech->elapsed >= current_frame(screech)->ticks) {
+        screech->elapsed = 0;
+        if (++screech->frame == screech->count) {
+            screech->frame = 0;
+            /* OptionMonkey::Idle, without consuming the game's random numbers. */
+            s_idle = 240 + (port_bios_vblank_count() & 127);
+        } else if (current_frame(screech)->scream && s_art.sample && g_titleSettings[TITLE_EFFECTS]) {
+            port_spu_play_ui(s_art.sample, s_art.bytes, s_art.pitch, s_art.volume * g_titleSettings[TITLE_EFFECTS] / 4);
+        }
+    }
+}
 
 /* The saved games, the newest first. */
 static int saves(int *slots) {
@@ -355,6 +383,9 @@ static void ask(int what, int a, int b) {
 }
 static void go(int page) {
     s_page = page;
+    s_art.dance.frame = s_art.dance.elapsed = 0;
+    s_art.screech.frame = s_art.screech.elapsed = 0;
+    s_idle = 240;
     s_erase = -1;
     s_sure = 0;
     if (page == LEVELS) s_part = 1;
@@ -369,6 +400,7 @@ static void move_row(int by) {
     int n = rows(s_page), row = s_row[s_page];
     do row = (row + by + n) % n; while (!can_choose(s_page, row));
     s_row[s_page] = row;
+    s_art.dance.frame = s_art.dance.elapsed = 0;
     s_erase = -1;
     s_sure = 0;
     s_part = 1;
@@ -453,6 +485,7 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
     enum { WAYS = UP | DOWN | LEFT | RIGHT };
     int keys = port_pad_take_menu_keys(), browse;
 
+    animate_menu();
     if (s_out) {
         /* The menu goes on working while only the scene changes; not in the step in which
          * something is pressed, or that would be lost. */
@@ -509,8 +542,6 @@ int port_title_step(unsigned pressed, unsigned held, int ended, int *a, int *b) 
 
 #if TITLE_USE_GL
 static struct { GLuint tex; int w; } s_glyphs[128], s_plain[128];
-static GLuint s_logo;
-static int s_logo_w, s_logo_h;
 static int U;                               /* pixels of the window to one of a letter */
 
 /* The two looks. All in pixels of a letter; line: from the top of a letter to where it stands. */
@@ -543,8 +574,7 @@ static GLuint new_texture(int w, int h, const void *rgba) {
 static void make_glyphs(void) {
     static int made;
     static unsigned char dot[TITLE_LETTER_H * 2], comma[TITLE_LETTER_H * 2], colon[TITLE_LETTER_H * 2];
-    int c, i, w, h;
-    unsigned char *logo;
+    int c, i, w;
     if (made) return;
     made = 1;
     /* A full stop, a comma and a colon: the lettering has none. */
@@ -579,9 +609,6 @@ static void make_glyphs(void) {
         s_plain[c].tex = new_texture(8, 8, px);
         s_plain[c].w = 8;
     }
-    logo = port_art_logo(&s_logo_w, &s_logo_h);
-    if (logo) s_logo = new_texture(s_logo_w, s_logo_h, logo);
-    free(logo);
 }
 
 /* Count the gap between letters only, never past the right edge of a label. */
@@ -663,6 +690,19 @@ static void prepare_text(int h) {
     U = (h + L->height - 1) / L->height;
 }
 
+static void draw_icon(int x, int line, int selected) {
+    const TitleFrame *p = current_frame(selected ? &s_art.dance : &s_art.rest);
+    double scale = plain() ? 0.5 : 0.75;
+    if (!p || !p->tex) {
+        if (selected) text(x - 12, line, plain() ? ">" : ".", 1);
+        return;
+    }
+    glEnable(GL_TEXTURE_2D);
+    glColor4f(1, 1, 1, 1);
+    picture(p->tex, x - (plain() ? 9 : 14) + p->x * scale, line - (plain() ? 4 : 6) + p->y * scale,
+            p->w * scale, p->h * scale);
+}
+
 static void draw_menu(int w, int h) {
     int x, X, vw, vh, n = rows(s_page), row = s_row[s_page], show, first, i, line, column, count = 0;
     char left[64], right[64], help[160];
@@ -689,14 +729,19 @@ static void draw_menu(int w, int h) {
     s_top[s_page] = first;
 
     line = vh - L->foot - HELP_LINES * L->helpRow - (show - 1) * L->row - L->split;
-    if (s_page == MAIN && s_logo && !s_playing) {
+    if (s_page == MAIN && s_art.logo.tex && !s_playing) {
         glEnable(GL_TEXTURE_2D);
         glColor4f(1, 1, 1, 1);
         {
             /* The logo keeps its size, so its place is worked out in pixels of the window. */
             int left = (plain() ? X : X - 6) * U, bottom = (line - L->line - 12) * U, unit = (h + 359) / 360, was = U;
+            int top = bottom - s_art.logo.h * unit;
+            const TitleFrame *skull = current_frame(s_idle ? &s_art.idle : &s_art.screech);
             U = 1;
-            picture(s_logo, left, bottom - s_logo_h * unit, s_logo_w * unit, s_logo_h * unit);
+            picture(s_art.logo.tex, left, top, s_art.logo.w * unit, s_art.logo.h * unit);
+            /* The original puts the skull at (159,168), the lettering at (48,32). */
+            if (skull && skull->tex) picture(skull->tex, left + (159 - 48 + skull->x) * unit,
+                top + (168 - 32 + skull->y) * unit, skull->w * unit, skull->h * unit);
             U = was;
         }
     }
@@ -708,22 +753,28 @@ static void draw_menu(int w, int h) {
         if (s_page == SETTINGS_PAGE && s_settings[i].heading) light = plain() ? 0.4f : 0.28f;
         /* A long name in a narrow window loses its last words. */
         while (right[0] && text_width(left) + text_width(right) + 2 * L->space > column && strrchr(left, ' ')) *strrchr(left, ' ') = 0;
-        if (L->cursor && i == row) text(x, line, ">", light);
+        if (can_choose(s_page, i)) draw_icon(X, line, i == row);
         text(X, line, left, light);
         if (right[0]) text(X + column - text_width(right), line, right, light);
         line += L->row;
     }
     help_text(help, sizeof(help));
-    draw_help(help, X, vh - L->foot - (HELP_LINES - 1) * L->helpRow, vw - X - x);
+    draw_help(help, X, vh - L->foot - (HELP_LINES - 1) * L->helpRow,
+              vw - X - (s_playing ? L->beside * 3 / 5 : x));       /* the counters on the right are narrower */
 }
 #endif
 
 void port_title_draw(void) {
 #if TITLE_USE_GL
+    static int loaded;
     int w, h;
     if (!(g_titleTouring || g_titlePaused) || !port_gpu_direct_begin(&w, &h)) return;
     prepare_text(h);
     if (getenv("PORT_TITLE_BARE")) { port_gpu_direct_end(); return; }    /* for tests: no menu */
+    if (!loaded) {
+        port_art_menu(&s_art, new_texture);
+        loaded = 1;
+    }
     if (s_fade > 0) shade(0, h, w, s_fade / 100.0f, s_fade / 100.0f);
     if (!(s_out && s_ask != TITLE_SCENE && s_fade >= 100)) draw_menu(w, h);
     port_gpu_direct_end();

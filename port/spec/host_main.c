@@ -81,6 +81,13 @@ int port_window_refresh(void) {
 }
 
 static int host_sdl_init(void) {
+#if defined(__linux__) && defined(SDL_HINT_VIDEODRIVER)
+    /* A native file manager's drops may never reach an Xwayland window.
+     * Prefer the compositor's protocol, keeping explicit driver choices and X11 fallback. */
+    if (getenv("WAYLAND_DISPLAY")) {
+        SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "wayland,x11", SDL_HINT_DEFAULT);
+    }
+#endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) != 0) {
         port_log("SDL_Init failed: %s", SDL_GetError());
         return -1;
@@ -107,7 +114,7 @@ static int host_sdl_init(void) {
     if (g_host_options.fullscreen) set_fullscreen(1);
     /* Hand the window to the GPU backend so it can present (SwapWindow). */
     port_gpu_set_window(g_window);
-    port_log("SDL window + GL2.1 context up (%dx%d @%dx).", HOST_W, HOST_H, g_host_options.window_scale);
+    port_log("SDL window + GL2.1 context up (%dx%d @%dx, %s).", HOST_W, HOST_H, g_host_options.window_scale, SDL_GetCurrentVideoDriver());
     return 0;
 }
 

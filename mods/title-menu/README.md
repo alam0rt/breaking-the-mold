@@ -7,6 +7,9 @@ Gate. New Game starts at Science Center, as the original's does. Load Game lists
 the saves, newest first. With `passwords = 1` Level Select ends with Enter Password, which uses
 the original's page. `menu = 0` in the settings brings the original title page back.
 
+The skull in the logo screeches every few seconds. The dancing figure marks the current choice,
+and the small dots mark the other choices. The sound follows the Effects setting.
+
 Pausing in a level (Escape, or Start on a controller) opens the same menu over it: Resume, Load
 Game, Level Select, Options, Main Menu and Quit Game. The last two have to be chosen twice, because
 the level is not saved. The counters are shown and the cheat codes work as in the original's pause

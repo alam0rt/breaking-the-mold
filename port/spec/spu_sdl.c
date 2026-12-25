@@ -49,6 +49,8 @@ static const int s_adpcm_f0[5] = { 0, 60, 115, 98, 122 };
 static const int s_adpcm_f1[5] = { 0,  0, -52, -55, -60 };
 
 typedef struct {
+    const unsigned char *data;
+    unsigned int   bytes;
     unsigned int   start_addr;      /* SPU RAM address programmed by attr.addr */
     unsigned int   cur_addr;        /* next block to decode                    */
     unsigned int   repeat_addr;     /* loop point (flag bit2)                  */
@@ -61,7 +63,7 @@ typedef struct {
     unsigned char  keyed;           /* voice is producing output               */
 } PortVoice;
 
-static PortVoice     s_voice[SPU_NUM_VOICES];
+static PortVoice     s_voice[SPU_NUM_VOICES + 1];  /* the last is for the port's own UI */
 static unsigned char s_spu_ram[SPU_RAM_SIZE];
 static unsigned int  s_xfer_addr;
 static short         s_cd_vol_l = 0x7FFF, s_cd_vol_r = 0x7FFF;
@@ -122,10 +124,10 @@ static int spu_decode_block(PortVoice *v) {
     const unsigned char *b;
     int shift, filter, i, f0, f1;
 
-    if (v->cur_addr + SPU_BLOCK > SPU_RAM_SIZE) {
+    if (v->cur_addr + SPU_BLOCK > v->bytes) {
         return 0;
     }
-    b = s_spu_ram + v->cur_addr;
+    b = v->data + v->cur_addr;
 
     shift  = b[0] & 0x0F;
     filter = (b[0] >> 4) & 0x0F;
@@ -153,8 +155,7 @@ static int spu_decode_block(PortVoice *v) {
         if (b[1] & 0x02) {
             v->cur_addr = v->repeat_addr;   /* loop back */
         } else {
-            v->cur_addr += SPU_BLOCK;
-            return 2;                       /* play this block out, then stop */
+            v->cur_addr = v->bytes;         /* stop after this block, even across mixer callbacks */
         }
     } else {
         v->cur_addr += SPU_BLOCK;
@@ -174,6 +175,19 @@ static void spu_key_on(PortVoice *v) {
         return;
     }
     v->keyed = 1;
+}
+
+/* The tour has the level's sound banks, not the original menu's. Don't
+ * overwrite a level sample or take a voice away from the game. */
+void port_spu_play_ui(const unsigned char *data, unsigned bytes, int pitch, int volume) {
+    PortVoice *v = &s_voice[SPU_NUM_VOICES];
+    SPU_LOCK();
+    v->data = data;
+    v->bytes = bytes;
+    v->pitch = pitch;
+    v->vol_l = v->vol_r = volume;
+    spu_key_on(v);
+    SPU_UNLOCK();
 }
 
 /* ---- the sound of the disc: music and films ------------------------------- *
@@ -247,9 +261,8 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
 
     memset(stream, 0, (size_t)len);
 
-    for (vi = 0; vi < SPU_NUM_VOICES; vi++) {
+    for (vi = 0; vi <= SPU_NUM_VOICES; vi++) {
         PortVoice *v = &s_voice[vi];
-        int last = 0;
         if (!v->keyed || v->pitch == 0) {
             continue;
         }
@@ -257,11 +270,8 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
             int s, l, r;
 
             if (v->pos >= SPU_BLOCK_SAMPLES) {
-                int st;
                 v->pos -= SPU_BLOCK_SAMPLES;
-                st = last ? 0 : spu_decode_block(v);
-                if (st == 0) { v->keyed = 0; break; }
-                if (st == 2) { last = 1; }
+                if (!spu_decode_block(v)) { v->keyed = 0; break; }
                 if (v->pos >= SPU_BLOCK_SAMPLES) { v->pos = 0; }
             }
 
@@ -305,8 +315,10 @@ static void SDLCALL spu_mix(void *ud, Uint8 *stream, int len) {
 
 int port_spu_init(void) {
     int i;
+    memset(s_voice, 0, sizeof(s_voice));
     for (i = 0; i < SPU_NUM_VOICES; i++) {
-        memset(&s_voice[i], 0, sizeof(s_voice[i]));
+        s_voice[i].data = s_spu_ram;
+        s_voice[i].bytes = SPU_RAM_SIZE;
     }
     memset(s_spu_ram, 0, sizeof(s_spu_ram));
     s_xfer_addr = 0;

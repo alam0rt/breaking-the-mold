@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "Game/asset_ids.h"
 #include "game_files.h"
 #include "native_art.h"
 #include "title.h"
@@ -183,28 +184,77 @@ const unsigned char *port_art_debug_letter(int c) {
     return ink;
 }
 
-/* SKULLMONKEYS in clay, without the words on the same page, and with the skull that
- * is its O: a sprite, which the title page puts at 159, 168. */
-unsigned char *port_art_logo(int *w, int *h) {
-    enum { STAGE = 1, LETTERING = 4, BOTTOM = 64, LAYER_X = 48, LAYER_Y = 32, SKULL_X = 159, SKULL_Y = 168,
-           LOGO_SKULL = 0x0005C699 };
-    const Image *page = art_menu_layer(STAGE, LETTERING);
-    const U8 *level = art_disc_header();
-    Image logo;
-    U8 *file;
-    int left, top;
-    if (!page->px) return NULL;
-    logo = art_new_image(page->w, BOTTOM);
-    art_paste(&logo, 0, 0, page, (Box){ 0, 0, page->w, BOTTOM }, 1, 1);
-    art_drop_layers();
-    file = art_copy_sprite(get16(level + LEVEL_MAP_SECTOR), get16(level + LEVEL_MAP_SECTORS), LOGO_SKULL, 0);
-    if (file) {
-        Image skull = sprite_picture(file, 0, &left, &top);
-        art_paste(&logo, SKULL_X + left - LAYER_X, SKULL_Y + top - LAYER_Y, &skull, (Box){ 0, 0, skull.w, skull.h }, 1, 1);
-        art_drop_image(&skull);
-        free(file);
+/* Read the frame holds and anchors even when several frames use the same
+ * pixels. The dance has 36 frames but only seven different pictures. */
+static void load_clip(TitleClip *clip, const U8 *sprites, U32 id, TitleTexture upload) {
+    const U8 *file = art_item(sprites, id, NULL, NULL), *frames;
+    int i, j;
+    if (!file) return;
+    frames = file + get16(file + 2);
+    clip->frames = calloc(get16(file + 16), sizeof(TitleFrame));
+    if (!clip->frames) return;
+    clip->count = get16(file + 16);
+    for (i = 0; i < clip->count; i++) {
+        const U8 *f = frames + 36 * i;
+        TitleFrame *p = &clip->frames[i];
+        p->ticks = get16(f + 4);
+        p->scream = get32(f) == FX_MENU_SKULL_SCREAM;
+        p->x = (short)get16(f + 6);
+        p->y = (short)get16(f + 8);
+        p->w = get16(f + 10);
+        p->h = get16(f + 12);
+        for (j = 0; j < i; j++) {
+            if (get32(frames + 36 * j + 32) == get32(f + 32)) break;
+        }
+        if (j < i) p->tex = clip->frames[j].tex;
+        else {
+            Image image = sprite_picture(file, i, &p->x, &p->y);
+            if (image.px) p->tex = upload(image.w, image.h, image.px);
+            art_drop_image(&image);
+        }
     }
-    *w = logo.w;
-    *h = logo.h;
-    return logo.px;
+}
+
+/* The menu's samples live with its tiles. Keep just the scream, at the
+ * volume and pitch used by UploadAudioToSPU and PlaySoundEffect. */
+static void load_scream(TitleArt *art, const U8 *tiles) {
+    const U8 *bank = art_item(tiles, ASSET_SAMPLES, NULL, NULL);
+    const U8 *settings = art_item(tiles, ASSET_SAMPLE_SETTINGS, NULL, NULL);
+    int index;
+    const U8 *sample = art_item(bank, FX_MENU_SKULL_SCREAM, &art->bytes, &index);
+    if (!sample || !settings) return;
+    art->volume = get16(settings + 4 * index);
+    art->pitch = get16(settings + 4 * index + 2) & 1 ? 0x800 : 0x400;
+    art->sample = malloc(art->bytes);
+    if (art->sample) memcpy(art->sample, sample, art->bytes);
+}
+
+void port_art_menu(TitleArt *art, TitleTexture upload) {
+    enum { LETTERING = 4, BOTTOM = 64 };
+    const U8 *level = art_disc_header(), *sprites;
+    U8 *shared, *tiles, *maps;
+    if (!level) return;
+    shared = art_read_sectors(get16(level), get16(level + 2));
+    sprites = art_item(shared, ASSET_SPRITES, NULL, NULL);
+    load_clip(&art->rest, sprites, SPR_MENU_HIGHLIGHT_IDLE, upload);
+    load_clip(&art->dance, sprites, SPR_MENU_HIGHLIGHT_IDLE_ALT, upload);
+    free(shared);
+
+    tiles = art_read_sectors(get16(level + LEVEL_TILE_SECTOR), get16(level + LEVEL_TILE_SECTORS));
+    maps = art_read_sectors(get16(level + LEVEL_MAP_SECTOR), get16(level + LEVEL_MAP_SECTORS));
+    if (tiles && maps) {
+        Image page = art_draw_layer(tiles, maps, LETTERING);
+        if (page.h >= BOTTOM) {
+            art->logo.w = page.w;
+            art->logo.h = BOTTOM;
+            art->logo.tex = upload(page.w, BOTTOM, page.px);
+        }
+        art_drop_image(&page);
+        sprites = art_item(maps, ASSET_SPRITES, NULL, NULL);
+        load_clip(&art->idle, sprites, SPR_OPTION_MONKEY_IDLE, upload);
+        load_clip(&art->screech, sprites, SPR_OPTION_MONKEY_SCREECH, upload);
+        load_scream(art, tiles);
+    }
+    free(maps);
+    free(tiles);
 }
