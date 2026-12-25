@@ -33,7 +33,8 @@ menu, which `menu = 0` brings back.
   Turn on Plain Letters (`menu_font = 1`) for the debug menu font. French and German
   discs use plain letters because their pages have different text.
 - `ui_size` (UI Size, under UI in Options) is how large the menus are: window pixels to one of a
-  letter, as many as fit; 0 follows the height of the window.
+  letter, as many as fit. 0 is the size text usually has: 1 on an ordinary display (2 with plain
+  letters), more on one with more pixels to the inch.
 - `menu_song` is what it plays: the title song, the shown level's own, or another of the game's.
 
 Code: `include/title.h` says what is where. For tests, `PORT_MENU=1` shows the menu in scripted

@@ -165,7 +165,7 @@ static const unsigned char k_layouts[5][3] = {
 };
 
 static int s_menu = 1, s_font = 0;          /* 0 = the original's page; 0 = the pen */
-static int s_size;                          /* pixels of the window to one of a letter; 0 = by its height */
+static int s_size;                          /* pixels of the window to one of a letter; 0 = as large as other programs' text */
 static int s_sizeNow = 1, s_sizeMost = 1;   /* what is drawn, and what this window has room for */
 
 static int move_size(int by) {
@@ -179,7 +179,7 @@ static void size_text(char *out, unsigned size) {
     else snprintf(out, size, "AUTO");
 }
 static void describe_size(char *out, unsigned size) {
-    snprintf(out, size, s_size ? "1 TO %d IN THIS WINDOW" : "AUTO FOLLOWS THE WINDOW, NOW %d", s_size ? s_sizeMost : s_sizeNow);
+    snprintf(out, size, s_size ? "1 TO %d IN THIS WINDOW" : "AUTO FOLLOWS THE DISPLAY, NOW %d", s_size ? s_sizeMost : s_sizeNow);
 }
 int g_titleSettings[TITLE_SETTINGS] = { 4, 4, 1, 0, 0 };
 
@@ -224,7 +224,7 @@ static const PortSetting k_own[] = {
     { "menu", &s_menu, 0, 1, "title menu: 1 = over a tour of the levels, 0 = the original's" },
     { "menu_font", &s_font, 0, 1, "lettering of the title menu: 0 = the pen of the game's pages, 1 = the plain one of its debug menu",
       SETTING_UI, "PLAIN LETTERS", "THIS MENU IN THE LETTERS OF THE GAMES OWN DEBUG MENU" },
-    { "ui_size", &s_size, 0, 16, "size of the menus: window pixels to one of a letter; 0 = by the height of the window",
+    { "ui_size", &s_size, 0, 16, "size of the menus: window pixels to one of a letter; 0 = as large as text usually is on this display",
       SETTING_UI, "UI SIZE", "", .move = move_size, .text = size_text, .describe = describe_size },
     { "music", &g_titleSettings[TITLE_MUSIC], 0, 4, "how loud the music is",
       SETTING_SOUND, "MUSIC", "", .changed = set_music },
@@ -944,14 +944,13 @@ static int U;                               /* pixels of the window to one of a 
 
 /* The two looks. All in pixels of a letter; line: from the top of a letter to where it stands. */
 typedef struct Look {
-    int height;                             /* of the picture, at least            */
     int letter, line, space;
     int x, row, foot, split, helpRow, column, most, cursor;
     int beside;                             /* the counters of a paused level       */
 } Look;
 static const Look k_looks[2] = {
-    { 360, TITLE_LETTER_H, TITLE_LINE, 6, 26, 17, 12, 6, 15, 300, 11, 0, 84 },
-    { 240, 8, 7, 8, 8, 10, 8, 5, 10, 240, 14, 16, 56 },    /* "> " before the chosen one */
+    { TITLE_LETTER_H, TITLE_LINE, 6, 26, 17, 12, 6, 15, 300, 11, 0, 84 },
+    { 8, 7, 8, 8, 10, 8, 5, 10, 240, 14, 16, 56 },    /* "> " before the chosen one */
 };
 static const Look *L = &k_looks[0];
 static int plain(void) { return L == &k_looks[1]; }
@@ -1082,13 +1081,31 @@ static void draw_help(const char *t, int x, int line, int width) {
     }
 }
 
+/* 1 on an ordinary display, 2 on one with twice as many pixels to the inch. */
+static int display_scale(int w) {
+    SDL_Window *window = SDL_GL_GetCurrentWindow();
+    static int of = -2, dots = 1;
+    int ww = 0, wh = 0, at;
+    if (!window) return 1;
+    SDL_GetWindowSize(window, &ww, &wh);
+    if (ww > 0 && w >= ww * 3 / 2) return (w + ww / 2) / ww;        /* the system scales windows */
+    at = SDL_GetWindowDisplayIndex(window);
+    if (at != of) {
+        float dpi = 0;
+        dots = at >= 0 && !SDL_GetDisplayDPI(at, &dpi, 0, 0) && dpi >= 192 ? (int)(dpi / 96) : 1;
+        if (dots > 4) dots = 4;
+        of = at;
+    }
+    return dots;
+}
 /* At least the 320x240 of the smallest layout have to fit. */
 static void prepare_text(int w, int h) {
     make_glyphs();
     L = &k_looks[s_font != 0 || !s_glyphs['A'].tex];
     s_sizeMost = w / 320 < h / 240 ? w / 320 : h / 240;
     if (s_sizeMost < 1) s_sizeMost = 1;
-    U = !s_size ? (h + L->height - 1) / L->height : s_size < s_sizeMost ? s_size : s_sizeMost;
+    U = s_size ? s_size : display_scale(w) * (plain() ? 2 : 1);     /* rows of 17 and 20 pixels */
+    if (U > s_sizeMost) U = s_sizeMost;
     s_sizeNow = U;
 }
 
@@ -1175,6 +1192,7 @@ typedef struct HallColumns { int name, time, deaths, kind, brief; } HallColumns;
 static HallColumns hall_columns(int x, int width) {
     HallColumns c;
     int gap;
+    if (width > 480) width = 480;
     c.brief = width < 400 * (plain() ? 8 : 9) / 9;
     gap = c.brief ? L->space : 2 * L->space;
     c.kind = x + width - text_width(c.brief ? "ALL" : "RESKULLPTED");
@@ -1243,7 +1261,7 @@ static void draw_menu(int w, int h) {
         glColor4f(1, 1, 1, 1);
         {
             /* The logo keeps its size, so its place is worked out in pixels of the window. */
-            int left = (plain() ? X : X - 6) * U, bottom = (line - L->line - 12) * U, unit = !s_size ? (h + 359) / 360 : plain() ? (U * 2 + 1) / 3 : U, was = U;
+            int left = (plain() ? X : X - 6) * U, bottom = (line - L->line - 12) * U, unit = plain() ? (U * 2 + 1) / 3 : U, was = U;
             int top = bottom - s_art.logo.h * unit;
             const TitleFrame *skull = current_frame(s_idle ? &s_art.idle : &s_art.screech);
             U = 1;
