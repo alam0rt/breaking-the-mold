@@ -15,11 +15,11 @@ static int wanted(int bit, int setting) {
         const char *env = getenv("PORT_WATER");
         forced = env ? atoi(env) : host_options_scripted() ? 0 : -1;
     }
-    return forced >= 0 ? (forced & bit) != 0 : setting;
+    return !evil_classic() && (forced >= 0 ? (forced & bit) != 0 : setting);
 }
 int water_wanted(void) { return wanted(1, s_water); }
 int smooth_bends(void) { return wanted(2, s_bends); }
-int canal_wanted(void) { return wanted(4, s_canal) && !evil_classic(); }
+int canal_wanted(void) { return wanted(4, s_canal); }
 int canal_push_wanted(void) { return wanted(8, s_push); }
 
 static void frame(void) {
@@ -32,9 +32,9 @@ static void frame(void) {
 
 static const PortSetting k_settings[] = {
     { "better_water", &s_water, 0, 1, "reflections have waves, which answer to what lands in the water",
-      SETTING_PICTURE, "BETTER WATER", "REFLECTIONS WITH WAVES THAT ANSWER TO WHAT LANDS IN THEM" },
+      SETTING_PICTURE, "BETTER WATER", "REFLECTIONS WITH WAVES THAT ANSWER TO WHAT LANDS IN THEM", .locked = evil_classic },
     { "smooth_bends", &s_bends, 0, 1, "the lava lamp and the slime falls bend without kinks",
-      SETTING_PICTURE, "SMOOTH BENDS", "THE LAVA LAMP AND THE SLIME FALLS WITHOUT KINKS" },
+      SETTING_PICTURE, "SMOOTH BENDS", "THE LAVA LAMP AND THE SLIME FALLS WITHOUT KINKS", .locked = evil_classic },
     { "canal_water", &s_canal, 0, 1, "there is water where Klaymen dives with Finn, with waves that things float on",
       SETTING_PICTURE, "WATER IN THE CANALS", "WAVES, WAKES AND THINGS THAT FLOAT, WHERE KLAYMEN SWIMS WITH FINN", .locked = evil_classic },
     { "canal_push", &s_push, 0, 1, "the water in the canals moves Klaymen too",

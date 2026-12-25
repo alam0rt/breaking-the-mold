@@ -26,8 +26,9 @@ STEPS = 400
 # Right all the time, with a jump now and then, and a shot.
 INPUT = '60-390:2000,' + ','.join(f'{f}-{f + 14}:40' for f in range(80, 390, 55)) + ',120:20,230:20'
 
-# All that changes how the game plays. Add a new one here.
-CHANGES = {'PORT_FEEL': '1', 'PORT_CAMERA': '1', 'PORT_BETTER_ENEMIES': '1', 'PORT_WATER': '12'}
+# All that changes how the game plays or looks; classic mode has to turn it off. Add a new one here.
+CHANGES = {'PORT_FEEL': '1', 'PORT_CAMERA': '1', 'PORT_BETTER_ENEMIES': '1', 'PORT_WATER': '15',
+           'PORT_CLEAN': '15', 'PORT_SMOOTH': '2'}
 SWIMMING = '5'                                  # a level for the water in the canals
 
 

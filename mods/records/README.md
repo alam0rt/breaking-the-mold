@@ -11,6 +11,12 @@ clayballs, enemies beaten, shots, secrets and distance. `records = 0` turns it o
 - The best ones are kept apart by what changes the game: modern feel with its weight and double
   jump, better enemies, a changed stage (`EvilMod.rule`). If that changes on the way, or a cheat code
   is used, the visit only counts for the totals. Leaving for another level is not finishing.
+- An official run is a stage finished with everything that changes the game as in the original,
+  from its start to its end. The page says so, or what it was that counted against it: the
+  first of a mod with a rule, the calm camera, a wider or farther view, a changed stage, or a
+  code (also in an earlier stage of the same game). Level Select has a clayball beside a level
+  with all parts finished in official runs, a pale one if only some are. Runs from before this
+  existed do not count.
 - Clayballs have no best: after a death they can be picked up again, and are counted again.
 - After the results that follow the last level, a page shows the same for the whole game, with the
   score. The counts go along with the saved game, and what was played after saving and then lost

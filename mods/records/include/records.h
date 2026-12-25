@@ -19,6 +19,7 @@ typedef struct StageRecord {
     unsigned started, finished;
     Counts all;                         /* every visit together */
     unsigned chain;                     /* the most bounces in a row */
+    unsigned official;                  /* finished with everything as in the original */
 } StageRecord;
 
 /* The best under the same rules (EvilMod.rule): with a double jump, say, a stage takes less. */

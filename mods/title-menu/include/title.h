@@ -89,6 +89,9 @@ void port_title_page_end(void);
 /* What another mod has to say about a part of a level, in Level Select; level 0: about a
  * whole game, at New Game. */
 extern void (*g_titleNote)(int level, int part, char *out, unsigned size);
+/* 1 = that part has a mark. A level with all of them has a clayball beside its name, with
+ * some a pale one. */
+extern int (*g_titleMark)(int level, int part);
 
 /* A letter in the pen of the game's own pages: how dark each point is, or 0. All
  * have the same height, with the line they stand on at TITLE_LINE. */
@@ -109,7 +112,7 @@ typedef struct TitleClip {
 } TitleClip;
 typedef struct TitleArt {
     TitleFrame logo;
-    TitleClip idle, screech, rest, dance;
+    TitleClip idle, screech, rest, dance, ball;
     unsigned char *sample;
     unsigned bytes;
     int pitch, volume;
