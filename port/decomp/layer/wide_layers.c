@@ -194,6 +194,21 @@ static int fit_layer(const LayerNote *n, s16 drawX, s16 drawY, Fit *f) {
     return 1;
 }
 
+int port_view_layer_out(void *grid, int firstX, int columns, int firstY, int rows, int wrapX, int wrapY) {
+    s16 *draw = (s16 *)grid, *screen = (s16 *)g_pScreen;
+    float x = draw[0], y = draw[1], size = 1.0f;
+    s32 beyondX = g_viewMargin + g_viewAround, beyondY = g_viewMarginY + g_viewAround;
+    Fit f;
+    if (fit_layer(find_note(grid), draw[0], draw[1], &f)) {
+        x += f.moveX;
+        y += f.moveY;
+        size = f.size;
+    }
+    if (!wrapX && (x + size * (firstX + columns) * 16 <= -beyondX || x + size * firstX * 16 >= screen[0] + beyondX)) return 1;
+    if (!wrapY && (y + size * (firstY + rows) * 16 <= -beyondY || y + size * firstY * 16 >= screen[1] + beyondY)) return 1;
+    return 0;
+}
+
 static int add_fit(const LayerNote *n, s16 drawX, s16 drawY, s32 stepX, s32 stepY) {
     Fit f;
     u8 *p;
