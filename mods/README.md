@@ -26,6 +26,7 @@ keys and a say in each frame (`evil-engine/include/evil.h`).
 | `clean-picture` | walls with depth without bends and steps in their light; soft shadows; whole echoes in the 1970's; Klaymen and enemies fade from the light of one place to the next | |
 | `records` | counts what happens in each stage, and keeps the best results | |
 | `replays` | records the buttons of every run, and shows the quickest ones again; F5 starts a stage once more | |
+| `phantoms` | white phantoms of how you died, and messages left in the levels; off by default, in Klassic too | |
 | `title-menu` | one menu, over a ride through the levels and when a level is paused | |
 | `arena` | SPACE ARENA, a map of its own in Custom Game, made from the disc's pictures | |
 | `atmosphere` | FREE FALL, a map from space down through the clouds, in Custom Game | |

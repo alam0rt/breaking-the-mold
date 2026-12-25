@@ -87,6 +87,9 @@ int  port_title_over_begin(TitlePage *page);        /* the same, but the picture
 void port_title_page_text(int x, int line, const char *t, float light);
 void port_title_page_note(int x, int line, const char *t, int width);   /* in as many lines as it takes */
 int  port_title_page_width(const char *t);
+/* One line anywhere, between begin and end: x, y (where the letters stand) and unit (of a letter's
+ * pixels) in pixels of the window. No shadow. rgb: 0xRRGGBB. */
+void port_title_page_ink(double x, double y, double unit, const char *t, unsigned rgb, float alpha);
 void port_title_page_end(void);
 /* What another mod has to say about a part of a level, in Level Select; level 0: about a
  * whole game, at New Game. */
@@ -104,6 +107,22 @@ typedef struct TitleHall {
 } TitleHall;
 /* The run of that row can be shown: 1 = there is one; play: and starts it. */
 extern int (*g_titleReplay)(const TitleHall *row, int play);
+/* A page of another mod in the menu of a paused level, with a row on its first page. */
+typedef struct TitleExtra {
+    const char *name, *help;                /* of that row */
+    int  (*can)(void);                      /* 0 = the row is not there now */
+    void (*opened)(void);
+    int  (*rows)(void);
+    int  (*can_choose)(int row);
+    void (*text)(int row, char *left, char *right, unsigned size);
+    void (*note)(int row, char *out, unsigned size);
+    int  (*move)(int row, int by);          /* left and right; 1 = something changed */
+    /* Each step, before the menu: 1 = something is being written, and the menu does nothing. */
+    int  (*writing)(unsigned pressed);
+    void (*draw)(void);                     /* over the menu, while the page is open */
+    const char *(*choose)(int row);         /* 0 = stay; else back to the first page, and say this there */
+} TitleExtra;
+extern const TitleExtra *g_titleExtra;
 /* The page of Check Mods. i from 0: what was found, returns 0 after the last; i = -1: begins it. */
 typedef struct TitleCheck { char name[64], result[24], detail[160]; } TitleCheck;
 extern int (*g_titleCheck)(int i, TitleCheck *row);

@@ -97,7 +97,7 @@ def commands(port, out):
     env = {k: v for k, v in os.environ.items() if not k.startswith('PORT_')}
     env.update(SDL_VIDEODRIVER='offscreen', PORT_CONFIG=f'{out}/new.ini')
     with open(f'{out}/new.ini', 'w') as f:
-        f.write('wide = 0\n')               # it changes the game, and is known to
+        f.write('wide = 0\nphantoms = 1\n')         # the first changes the game, and is known to
     bad = []
     for want, *args in ((0, '--check'), (0, '--verify', f'{out}/ghost.replay'), (1, '--verify', f'{out}/spoilt.replay')):
         done = subprocess.run(['timeout', '100', port, *args], cwd=ROOT, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)

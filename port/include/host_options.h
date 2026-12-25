@@ -70,6 +70,9 @@ void port_pad_binding_text(int i, char *buf, int size);
 enum { MENU_KEY_BACK = 1, MENU_KEY_DELETE = 2 };
 int  port_pad_take_menu_keys(void);
 int  port_pad_has_controller(void);
+/* While this is set the keyboard writes: each letter goes there, and 8 = Backspace, 13 = Enter, 27 = Escape.
+ * No key is a button or a quick key then, nor afterwards until it has been let go. */
+extern void (*g_portTyping)(int c);
 void port_pad_button_name(unsigned mask, char *out, int size);     /* for the player to read */
 
 /* ---- what the quick keys ask for ------------------------------------------ */
