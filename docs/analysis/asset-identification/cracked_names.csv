@@ -312,7 +312,7 @@ id_hex,id_dec,floor,type,levels,status,name,method,alts
 0x458b0320,1166738208,17,sprite,BRG1;SOAR,verified,SQ_SMALL_BIRD_FLY_TURN_01,sq_image_role,
 0x46269090,1176932496,15,sprite,WIZZ,uncracked,,,
 0x462c6040,1177313344,14,sprite,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;MOSS;SEVN;SNOW;WEED,verified,SQ_SHUTTLE_EXPLODE_PIECE_04,joint-state+family,
-0x46346040,1177837632,14,sprite,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;MOSS;SEVN;SNOW;WEED,candidate,FX_PLAYER_SWIM_PRE,raw_calchash_gist_ledger,DEMOTED 2026-07-02: FX_ audio-style name on a SPRITE-container id; only code use is ClayballState_DestroyWithDebris spawning it as debris/projectile sprite — likely calcHash collision false-positive
+0x46346040,1177837632,14,sprite,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;MOSS;SEVN;SNOW;WEED,verified,SQ_SHUTTLE_EXPLODE_PIECE_03,joint-state+family,
 0x46386040,1178099776,14,sprite,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;MOSS;SEVN;SNOW;WEED,verified,SQ_SHUTTLE_EXPLODE_PIECE_02,joint-state+family,
 0x463e6040,1178492992,16,sprite,BOIL;CAVE;CRYS;CSTL;EGGS;GLID;MOSS;SEVN;SNOW;WEED,verified,SQ_SHUTTLE_EXPLODE_PIECE_01,joint-state+family,
 0x48017101,1208054017,9,audio,WIZZ,verified,FX_BOSS_WIZARD_BEAM,raw_calchash_gist_ledger,wrong-ns(wrap):BAR_TRY_YOU/combo
