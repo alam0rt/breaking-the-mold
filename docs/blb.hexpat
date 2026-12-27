@@ -770,7 +770,7 @@ fn format_rle_cmd(auto cmd) {
 struct AnimationEntry {
     u32 animation_id [[name("Anim ID")]];
     u16 frame_count [[name("Frames")]];
-    u16 frame_offset [[name("Frame Idx"), comment("Index into frame metadata array")]];
+    u16 frame_offset [[name("Frames at"), comment("Bytes from the start of the frame metadata; a frame is 36 bytes. So in all 80 sprites with several animations")]];
     u16 flags [[name("Flags"), comment("Bit 0: has_frame_callback (triggers FUN_8001c4a4)")]];
     u16 extra [[hidden]];
 } [[format("format_anim_entry"), color("CC80FF"), static]];

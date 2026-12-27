@@ -11,7 +11,7 @@ Sprite Format:
 - Container TOC: count (u32), then sprite_id/size/offset entries (12 bytes each)
 - Each sprite has:
   - Header (12 bytes): anim_count, frame_meta_offset, rle_offset, palette_offset
-  - Animations (12 bytes each): anim_id, frame_count, frame_offset, flags
+  - Animations (12 bytes each): anim_id, frame_count, frame_offset (in bytes), flags
   - Frame metadata (36 bytes each): callback_id, flip_flags, dimensions, hitbox, frame_delay, rle_offset
   - Palette (512 bytes): 256 PSX 15-bit colors
   - RLE data: compressed pixel indices
@@ -81,7 +81,7 @@ def parse_animation_entry(data: bytes, offset: int) -> dict:
     return {
         'animation_id': anim_id,
         'frame_count': frame_count,
-        'frame_offset': frame_offset,
+        'frame_offset': frame_offset // 36,     # stored in bytes, given as a number of frames
         'flags': flags,
     }
 
