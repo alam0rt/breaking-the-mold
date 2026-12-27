@@ -1,0 +1,1449 @@
+{
+  "id": "e8f30439-267f-45de-b260-db0d114b2c85",
+  "revision": 0,
+  "last_node_id": 132,
+  "last_link_id": 145,
+  "nodes": [
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "pos": [
+        1580,
+        30
+      ],
+      "size": [
+        560,
+        600
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 131
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "flux3_klein_int8_t2i"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "image_flux3_klein_distilled_t2i"
+      }
+    },
+    {
+      "id": 19,
+      "type": "ResolutionSelector",
+      "pos": [
+        1100,
+        30
+      ],
+      "size": [
+        420,
+        190
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "showAdvanced": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            129
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            130
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResolutionSelector"
+      },
+      "widgets_values": [
+        "1:1 (Square)",
+        0.59,
+        16
+      ],
+      "widgets_values_named": {
+        "aspect_ratio": "1:1 (Square)",
+        "megapixels": 2.0,
+        "multiple": 16
+      }
+    },
+    {
+      "id": 28,
+      "type": "PrimitiveStringMultiline",
+      "title": "Prompt",
+      "pos": [
+        0,
+        30
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            128
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "close up profile of a young male athlete with closed eyes pressing his sweaty forehead against a soccer ball, right hand gripping the ball, stark white background, athletic jacket, white ball with jagged red graphic patterns, high contrast studio lighting, highly detailed skin texture, sharp focus Absolutely no text, no typography, no letters, no words, no numbers, no logos, no watermark, no captions, pure imagery only."
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 128,
+      "type": "8f01b7ad-14bc-4b2f-a42e-8f4f861639c6",
+      "title": "Diffusion (FLUX 3 Klein)",
+      "pos": [
+        1100,
+        310
+      ],
+      "size": [
+        420,
+        442
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "link": 128
+        },
+        {
+          "label": "width",
+          "name": "width",
+          "type": "INT",
+          "link": 129
+        },
+        {
+          "label": "height",
+          "name": "height",
+          "type": "INT",
+          "link": 130
+        },
+        {
+          "label": "batch size",
+          "name": "batch_size",
+          "type": "INT",
+          "widget": {
+            "name": "batch_size"
+          },
+          "link": null
+        },
+        {
+          "label": "steps",
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "label": "alpha (timestep shift)",
+          "name": "alpha",
+          "type": "FLOAT",
+          "widget": {
+            "name": "alpha"
+          },
+          "link": null
+        },
+        {
+          "label": "seed",
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "label": "sampler",
+          "name": "sampler_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "sampler_name"
+          },
+          "link": null
+        },
+        {
+          "label": "scheduler",
+          "name": "scheduler",
+          "type": "COMBO",
+          "widget": {
+            "name": "scheduler"
+          },
+          "link": null
+        },
+        {
+          "label": "diffusion model",
+          "name": "unet_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "unet_name"
+          },
+          "link": null
+        },
+        {
+          "label": "text encoder",
+          "name": "clip_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "clip_name"
+          },
+          "link": null
+        },
+        {
+          "label": "vae",
+          "name": "vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "vae_name"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            131
+          ]
+        }
+      ],
+      "properties": {
+        "previewExposures": []
+      },
+      "widgets_values": [
+        "",
+        1024,
+        1024,
+        1,
+        16,
+        16.0,
+        758781618552631,
+        "euler",
+        "simple",
+        "flux3-image-klein-int8-convrot.safetensors",
+        "qwen3vl_4b_int8_convrot.safetensors",
+        "flux2-vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "prompt": "",
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1,
+        "steps": 16,
+        "alpha": 16.0,
+        "seed": 758781618552631,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "unet_name": "flux3-image-klein-int8-convrot.safetensors",
+        "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+        "vae_name": "flux2-vae.safetensors"
+      }
+    }
+  ],
+  "links": [
+    [
+      129,
+      19,
+      0,
+      128,
+      1,
+      "INT"
+    ],
+    [
+      130,
+      19,
+      1,
+      128,
+      2,
+      "INT"
+    ],
+    [
+      131,
+      128,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      128,
+      28,
+      0,
+      128,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        620,
+        60
+      ]
+    },
+    "frontendVersion": "1.55.17"
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "8f01b7ad-14bc-4b2f-a42e-8f4f861639c6",
+        "version": 1,
+        "state": {
+          "lastGroupId": 4,
+          "lastNodeId": 132,
+          "lastLinkId": 143,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Diffusion (FLUX 3 Klein)",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            0,
+            80,
+            220,
+            400
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            2300,
+            80,
+            140,
+            70
+          ]
+        },
+        "inputs": [
+          {
+            "id": "cc8a99c9-050d-4be9-8c64-dc51e0a150bc",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              115
+            ],
+            "label": "prompt",
+            "pos": [
+              200,
+              110
+            ]
+          },
+          {
+            "id": "58966b42-a7cf-41c7-bdf3-e09f726e880a",
+            "name": "width",
+            "type": "INT",
+            "linkIds": [
+              123
+            ],
+            "label": "width",
+            "pos": [
+              200,
+              140
+            ]
+          },
+          {
+            "id": "cb68f058-ccde-4b3d-a71d-4487a8420536",
+            "name": "height",
+            "type": "INT",
+            "linkIds": [
+              124
+            ],
+            "label": "height",
+            "pos": [
+              200,
+              170
+            ]
+          },
+          {
+            "id": "af5e4ef2-23e9-4432-9c7b-a9145d9070d1",
+            "name": "batch_size",
+            "type": "INT",
+            "linkIds": [
+              135
+            ],
+            "label": "batch size",
+            "pos": [
+              200,
+              200
+            ]
+          },
+          {
+            "id": "0d794141-d547-430e-81f3-12a4a4c0bace",
+            "name": "steps",
+            "type": "INT",
+            "linkIds": [
+              126
+            ],
+            "label": "steps",
+            "pos": [
+              200,
+              230
+            ]
+          },
+          {
+            "id": "9069653e-1025-457f-9247-c5de9cfb60b1",
+            "name": "alpha",
+            "type": "FLOAT",
+            "linkIds": [
+              141
+            ],
+            "label": "alpha (timestep shift)",
+            "pos": [
+              200,
+              260
+            ]
+          },
+          {
+            "id": "035fddbe-37a4-46c8-9f72-c3f72c5df614",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              125
+            ],
+            "label": "seed",
+            "pos": [
+              200,
+              290
+            ]
+          },
+          {
+            "id": "dda04a2c-351e-4de4-9d27-46e1b79da55d",
+            "name": "sampler_name",
+            "type": "COMBO",
+            "linkIds": [
+              142
+            ],
+            "label": "sampler",
+            "pos": [
+              200,
+              320
+            ]
+          },
+          {
+            "id": "2849d03f-779e-4c2c-a7dc-b41a0facc3c9",
+            "name": "scheduler",
+            "type": "COMBO",
+            "linkIds": [
+              143
+            ],
+            "label": "scheduler",
+            "pos": [
+              200,
+              350
+            ]
+          },
+          {
+            "id": "71b8a19b-17dd-43d2-a2b9-0752525a18b9",
+            "name": "unet_name",
+            "type": "COMBO",
+            "linkIds": [
+              132
+            ],
+            "label": "diffusion model",
+            "pos": [
+              200,
+              380
+            ]
+          },
+          {
+            "id": "337c7579-d763-4a00-8316-83987a07e94f",
+            "name": "clip_name",
+            "type": "COMBO",
+            "linkIds": [
+              133
+            ],
+            "label": "text encoder",
+            "pos": [
+              200,
+              410
+            ]
+          },
+          {
+            "id": "bea2a278-cc5d-42e2-9bb4-ad3a6c874e9d",
+            "name": "vae_name",
+            "type": "COMBO",
+            "linkIds": [
+              134
+            ],
+            "label": "vae",
+            "pos": [
+              200,
+              440
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "32c73293-f58f-491e-9ef8-df29ee3b0fc3",
+            "name": "IMAGE",
+            "type": "IMAGE",
+            "linkIds": [
+              127
+            ],
+            "localized_name": "IMAGE",
+            "pos": [
+              2320,
+              110
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 101,
+            "type": "UNETLoader",
+            "pos": [
+              300,
+              110
+            ],
+            "size": [
+              420,
+              100
+            ],
+            "flags": {},
+            "order": 9,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "unet_name",
+                "name": "unet_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "unet_name"
+                },
+                "link": 132
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "slot_index": 0,
+                "links": [
+                  139
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "UNETLoader",
+              "models": [
+                {
+                  "name": "flux3-image-klein-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+                  "directory": "diffusion_models"
+                }
+              ]
+            },
+            "widgets_values": [
+              "flux3-image-klein-int8-convrot.safetensors",
+              "default"
+            ],
+            "widgets_values_named": {
+              "unet_name": "flux3-image-klein-int8-convrot.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          {
+            "id": 102,
+            "type": "CLIPLoader",
+            "pos": [
+              300,
+              270
+            ],
+            "size": [
+              420,
+              130
+            ],
+            "flags": {},
+            "order": 11,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip_name",
+                "name": "clip_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "clip_name"
+                },
+                "link": 133
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CLIP",
+                "name": "CLIP",
+                "type": "CLIP",
+                "slot_index": 0,
+                "links": [
+                  114,
+                  119
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CLIPLoader",
+              "models": [
+                {
+                  "name": "qwen3vl_4b_int8_convrot.safetensors",
+                  "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+                  "directory": "text_encoders"
+                }
+              ]
+            },
+            "widgets_values": [
+              "qwen3vl_4b_int8_convrot.safetensors",
+              "flux3",
+              "default"
+            ],
+            "widgets_values_named": {
+              "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+              "type": "flux3",
+              "device": "default"
+            },
+            "title": "Text encoder"
+          },
+          {
+            "id": 103,
+            "type": "VAELoader",
+            "pos": [
+              300,
+              460
+            ],
+            "size": [
+              420,
+              80
+            ],
+            "flags": {},
+            "order": 13,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "vae_name",
+                "name": "vae_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "vae_name"
+                },
+                "link": 134
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "VAE",
+                "name": "VAE",
+                "type": "VAE",
+                "slot_index": 0,
+                "links": [
+                  121
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VAELoader",
+              "models": [
+                {
+                  "name": "flux2-vae.safetensors",
+                  "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+                  "directory": "vae"
+                }
+              ]
+            },
+            "widgets_values": [
+              "flux2-vae.safetensors"
+            ],
+            "widgets_values_named": {
+              "vae_name": "flux2-vae.safetensors"
+            }
+          },
+          {
+            "id": 104,
+            "type": "CLIPTextEncode",
+            "pos": [
+              820,
+              110
+            ],
+            "size": [
+              420,
+              80
+            ],
+            "flags": {},
+            "order": 10,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 114
+              },
+              {
+                "localized_name": "text",
+                "name": "text",
+                "type": "STRING",
+                "widget": {
+                  "name": "text"
+                },
+                "link": 115
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "slot_index": 0,
+                "links": [
+                  117
+                ]
+              }
+            ],
+            "title": "Positive Prompt",
+            "properties": {
+              "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+              "A close-up photograph of a red fox standing in fresh snow at sunrise. The fox faces the camera with alert ears and amber eyes, its thick orange fur dusted with snowflakes. Soft golden light comes from the left, the background is a blurred line of snow-covered pine trees, shallow depth of field."
+            ],
+            "widgets_values_named": {
+              "text": "A close-up photograph of a red fox standing in fresh snow at sunrise. The fox faces the camera with alert ears and amber eyes, its thick orange fur dusted with snowflakes. Soft golden light comes from the left, the background is a blurred line of snow-covered pine trees, shallow depth of field."
+            }
+          },
+          {
+            "id": 105,
+            "type": "CLIPTextEncode",
+            "pos": [
+              820,
+              250
+            ],
+            "size": [
+              420,
+              30
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 17,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "clip",
+                "name": "clip",
+                "type": "CLIP",
+                "link": 119
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "CONDITIONING",
+                "name": "CONDITIONING",
+                "type": "CONDITIONING",
+                "slot_index": 0,
+                "links": [
+                  118
+                ]
+              }
+            ],
+            "title": "Negative Prompt (unused at cfg 1)",
+            "properties": {
+              "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+              ""
+            ],
+            "widgets_values_named": {
+              "text": ""
+            }
+          },
+          {
+            "id": 106,
+            "type": "EmptyFlux2LatentImage",
+            "pos": [
+              820,
+              310
+            ],
+            "size": [
+              420,
+              110
+            ],
+            "flags": {},
+            "order": 16,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "widget": {
+                  "name": "width"
+                },
+                "link": 123
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "widget": {
+                  "name": "height"
+                },
+                "link": 124
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "widget": {
+                  "name": "batch_size"
+                },
+                "link": 135
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "slot_index": 0,
+                "links": [
+                  122
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "EmptyFlux2LatentImage"
+            },
+            "widgets_values": [
+              1024,
+              1024,
+              1
+            ],
+            "widgets_values_named": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          {
+            "id": 107,
+            "type": "KSampler",
+            "pos": [
+              1840,
+              110
+            ],
+            "size": [
+              400,
+              330
+            ],
+            "flags": {},
+            "order": 12,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 140
+              },
+              {
+                "localized_name": "positive",
+                "name": "positive",
+                "type": "CONDITIONING",
+                "link": 117
+              },
+              {
+                "localized_name": "negative",
+                "name": "negative",
+                "type": "CONDITIONING",
+                "link": 118
+              },
+              {
+                "localized_name": "latent_image",
+                "name": "latent_image",
+                "type": "LATENT",
+                "link": 122
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": 125
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "widget": {
+                  "name": "steps"
+                },
+                "link": 126
+              },
+              {
+                "localized_name": "sampler_name",
+                "name": "sampler_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "sampler_name"
+                },
+                "link": 142
+              },
+              {
+                "localized_name": "scheduler",
+                "name": "scheduler",
+                "type": "COMBO",
+                "widget": {
+                  "name": "scheduler"
+                },
+                "link": 143
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "LATENT",
+                "name": "LATENT",
+                "type": "LATENT",
+                "slot_index": 0,
+                "links": [
+                  120
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "KSampler"
+            },
+            "widgets_values": [
+              758781618552631,
+              "randomize",
+              16,
+              1.0,
+              "euler",
+              "simple",
+              1
+            ],
+            "widgets_values_named": {
+              "seed": 758781618552631,
+              "control_after_generate": "randomize",
+              "steps": 16,
+              "cfg": 1.0,
+              "sampler_name": "euler",
+              "scheduler": "simple",
+              "denoise": 1
+            },
+            "title": "KSampler (16 steps, cfg 1)"
+          },
+          {
+            "id": 108,
+            "type": "VAEDecode",
+            "pos": [
+              1840,
+              500
+            ],
+            "size": [
+              400,
+              70
+            ],
+            "flags": {},
+            "order": 18,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "samples",
+                "name": "samples",
+                "type": "LATENT",
+                "link": 120
+              },
+              {
+                "localized_name": "vae",
+                "name": "vae",
+                "type": "VAE",
+                "link": 121
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "slot_index": 0,
+                "links": [
+                  127
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "VAEDecode"
+            }
+          },
+          {
+            "id": 130,
+            "type": "PrimitiveFloat",
+            "title": "alpha",
+            "pos": [
+              1340,
+              110
+            ],
+            "size": [
+              400,
+              82
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "value"
+                },
+                "link": 141
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  136
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "PrimitiveFloat"
+            },
+            "widgets_values": [
+              16.0
+            ]
+          },
+          {
+            "id": 131,
+            "type": "ComfyMathExpression",
+            "title": "mu = ln(alpha)",
+            "pos": [
+              1340,
+              252
+            ],
+            "size": [
+              400,
+              150
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 136
+              },
+              {
+                "label": "b",
+                "localized_name": "values.b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  137,
+                  138
+                ]
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": []
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "widgets_values": [
+              "log(a)"
+            ]
+          },
+          {
+            "id": 132,
+            "type": "ModelSamplingFlux",
+            "title": "Timestep shift (from alpha)",
+            "pos": [
+              1340,
+              462
+            ],
+            "size": [
+              400,
+              150
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model",
+                "name": "model",
+                "type": "MODEL",
+                "link": 139
+              },
+              {
+                "localized_name": "max_shift",
+                "name": "max_shift",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "max_shift"
+                },
+                "link": 137
+              },
+              {
+                "localized_name": "base_shift",
+                "name": "base_shift",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "base_shift"
+                },
+                "link": 138
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MODEL",
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [
+                  140
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ModelSamplingFlux"
+            },
+            "widgets_values": [
+              2.77259,
+              2.77259,
+              1024,
+              1024
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "id": 1,
+            "title": "Models",
+            "bounding": [
+              280,
+              0,
+              460,
+              652
+            ],
+            "color": "#3f789e",
+            "flags": {}
+          },
+          {
+            "id": 2,
+            "title": "Conditioning",
+            "bounding": [
+              800,
+              0,
+              460,
+              652
+            ],
+            "color": "#3f789e",
+            "flags": {}
+          },
+          {
+            "id": 3,
+            "title": "Schedule (alpha)",
+            "bounding": [
+              1320,
+              0,
+              440,
+              652
+            ],
+            "color": "#3f789e",
+            "flags": {}
+          },
+          {
+            "id": 4,
+            "title": "Sampling",
+            "bounding": [
+              1820,
+              0,
+              440,
+              652
+            ],
+            "color": "#3f789e",
+            "flags": {}
+          }
+        ],
+        "links": [
+          {
+            "id": 114,
+            "origin_id": 102,
+            "origin_slot": 0,
+            "target_id": 104,
+            "target_slot": 0,
+            "type": "CLIP"
+          },
+          {
+            "id": 115,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 104,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 117,
+            "origin_id": 104,
+            "origin_slot": 0,
+            "target_id": 107,
+            "target_slot": 1,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 118,
+            "origin_id": 105,
+            "origin_slot": 0,
+            "target_id": 107,
+            "target_slot": 2,
+            "type": "CONDITIONING"
+          },
+          {
+            "id": 119,
+            "origin_id": 102,
+            "origin_slot": 0,
+            "target_id": 105,
+            "target_slot": 0,
+            "type": "CLIP"
+          },
+          {
+            "id": 120,
+            "origin_id": 107,
+            "origin_slot": 0,
+            "target_id": 108,
+            "target_slot": 0,
+            "type": "LATENT"
+          },
+          {
+            "id": 121,
+            "origin_id": 103,
+            "origin_slot": 0,
+            "target_id": 108,
+            "target_slot": 1,
+            "type": "VAE"
+          },
+          {
+            "id": 122,
+            "origin_id": 106,
+            "origin_slot": 0,
+            "target_id": 107,
+            "target_slot": 3,
+            "type": "LATENT"
+          },
+          {
+            "id": 123,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 106,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 124,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 106,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 125,
+            "origin_id": -10,
+            "origin_slot": 6,
+            "target_id": 107,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 126,
+            "origin_id": -10,
+            "origin_slot": 4,
+            "target_id": 107,
+            "target_slot": 5,
+            "type": "INT"
+          },
+          {
+            "id": 127,
+            "origin_id": 108,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 132,
+            "origin_id": -10,
+            "origin_slot": 9,
+            "target_id": 101,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 133,
+            "origin_id": -10,
+            "origin_slot": 10,
+            "target_id": 102,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 134,
+            "origin_id": -10,
+            "origin_slot": 11,
+            "target_id": 103,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 135,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 106,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 136,
+            "origin_id": 130,
+            "origin_slot": 0,
+            "target_id": 131,
+            "target_slot": 0,
+            "type": "FLOAT"
+          },
+          {
+            "id": 137,
+            "origin_id": 131,
+            "origin_slot": 0,
+            "target_id": 132,
+            "target_slot": 1,
+            "type": "FLOAT"
+          },
+          {
+            "id": 138,
+            "origin_id": 131,
+            "origin_slot": 0,
+            "target_id": 132,
+            "target_slot": 2,
+            "type": "FLOAT"
+          },
+          {
+            "id": 139,
+            "origin_id": 101,
+            "origin_slot": 0,
+            "target_id": 132,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 140,
+            "origin_id": 132,
+            "origin_slot": 0,
+            "target_id": 107,
+            "target_slot": 0,
+            "type": "MODEL"
+          },
+          {
+            "id": 141,
+            "origin_id": -10,
+            "origin_slot": 5,
+            "target_id": 130,
+            "target_slot": 0,
+            "type": "FLOAT"
+          },
+          {
+            "id": 142,
+            "origin_id": -10,
+            "origin_slot": 7,
+            "target_id": 107,
+            "target_slot": 6,
+            "type": "COMBO"
+          },
+          {
+            "id": 143,
+            "origin_id": -10,
+            "origin_slot": 8,
+            "target_id": 107,
+            "target_slot": 7,
+            "type": "COMBO"
+          }
+        ],
+        "extra": {}
+      }
+    ]
+  }
+}

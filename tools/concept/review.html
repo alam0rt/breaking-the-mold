@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clayworks / Review 01</title>
+<style>
+body{background:#181b1b;color:#eee9dc;font:15px system-ui;max-width:1450px;margin:auto;padding:2vw}
+header,footer,h2{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+h1, h2{font:normal 30px Georgia;margin:0 auto 12px 0}h2{font-size:23px}
+small{margin-left:auto;color:#b3b4a8;font:14px monospace}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,550px),1fr));gap:20px}
+article{padding:18px;background:#262a29;border-radius:12px}
+.images{display:grid;grid-template-columns:35% 1fr;gap:16px;align-items:center}
+img{display:block;width:100%;object-fit:contain;max-height:175px}
+.ref{max-width:40%;height:78px;margin:12px auto}
+.render{max-height:320px;height:290px;image-rendering:pixelated}
+[id^=S] .render{background:#84837b;border-radius:6px}
+.native .render{width:auto;height:auto;max-width:100%;margin:auto}
+button,select,input{background:#373d39;color:inherit;font:inherit;padding:8px;border:1px solid #565e55;border-radius:5px}
+button,select{cursor:pointer}input{flex:1;min-width:80px}a,b{color:#f4ab78}footer{margin-top:16px}
+</style>
+<header><h1>Clayworks &nbsp; / &nbsp; Review 01</h1><a href="sheet.png">Full sheet</a><button onclick="document.body.classList.toggle('native')">Toggle native size</button><button id="save">Save feedback</button></header>
+<p>Sketch and lighting reference on the left. Click the result for detail. Notes stay in this browser. Save feedback to share your ratings.</p>
+<main><!--cards--></main>
+<script>
+const cards=[...document.querySelectorAll('article')]
+function notes(card){return [card.querySelector('select').value,card.querySelector('input').value]}
+for(const card of cards){
+ const k='clayworks-01-'+card.id
+ let old=JSON.parse(localStorage.getItem(k)||'null')
+ if(old){card.querySelector('select').value=old[0];card.querySelector('input').value=old[1]}
+ card.oninput=()=>localStorage.setItem(k,JSON.stringify(notes(card)))
+}
+document.querySelector('#save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([cards.map(c=>[c.id,...notes(c)].join(' · ')).join('\n')],{type:'text/plain'}))
+ a.download='clayworks-01.txt';a.click()
+}
+</script>
