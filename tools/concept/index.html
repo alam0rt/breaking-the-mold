@@ -1,0 +1,145 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clayworks · Asset factory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161918;color:#edeade;font:14px/1.5 system-ui}
+header,section,aside{padding:20px;border:1px solid #373b36}header{display:flex;align-items:center;gap:20px}
+h1,h2{margin:0;font:normal 26px Georgia}h2{font-size:21px}small,label,summary{color:#b7c0b5}main{display:grid;grid-template-columns:230px 1fr 350px}
+#library{height:78vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+input,select,textarea,button{font:inherit;color:inherit;background:#272c29;border:1px solid #424940;border-radius:5px;padding:7px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,button.active{border-color:#ffad70}button img{display:block;width:100%;height:72px;object-fit:contain}
+label{display:block;margin:10px 0}textarea,input:not([type=checkbox]),select{width:100%}textarea{font-size:13px;resize:vertical;color:white}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+#run{background:#ffad70;color:#211911;font-weight:bold;width:100%;padding:12px}button:disabled{opacity:.55}
+canvas{display:block;max-width:100%;max-height:61vh;margin:20px auto;cursor:crosshair;touch-action:none}
+#runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:16px}article{background:#252925;padding:14px;overflow:hidden}
+article img{max-width:100%;max-height:260px;display:block;margin:auto;image-rendering:pixelated}
+.stage{background:repeating-conic-gradient(#515750 0 25%,#60665e 0 50%) 0/22px 22px;padding:18px;margin:12px 0}
+a,#status{color:#ffb379;overflow-wrap:anywhere}a{margin-right:12px}#status{margin-left:auto}
+@media(max-width:950px){main{display:block}#library{height:150px;grid-template-columns:repeat(6,1fr)}}
+</style>
+<header><h1>Clayworks</h1><small>SKULLMONKEYS &nbsp; / &nbsp; ASSET FACTORY</small><a href="/moon/">Moonrise</a><a href="/playtest/play.gif">Platform test</a><a href="/review/">Review sheet</a><span id="status"></span></header>
+<section><div class="row"><h2>Upscale existing art<br><a href="/compare">Batch &amp; compare</a></h2>
+<label>Original PNG or JPEG<input type="file" id="original" accept="image/png,image/jpeg,image/webp"></label>
+<label>Export<select id="scale"><option value="4">4× HAT</option><option value="10">4× HAT + 10× Lanczos</option></select></label>
+<label><input type="checkbox" id="restore"> Restore disc art first</label>
+<button id="enlarge">Upscale file</button></div>
+<small>Retains the full canvas and scales alpha separately. For previous renders use the buttons on the output shelf.</small>
+</section>
+<main><aside><h2 id="count">Scans</h2><label><input id="filter" placeholder="Find by number"></label><div id="library"></div></aside>
+<section><div class="row"><h2 id="title"></h2><button id="reset">Full sheet</button></div>
+<canvas id="canvas"></canvas><small id="dims"></small> · Drag a rectangle around one design.
+<p>Starting points</p><button id="tube">Cathode tubes</button> <button id="tower">Observatory</button> <button id="egg">Egg clusters</button>
+</section>
+<aside><h2>Render settings</h2>
+<label>Output<select id="mode"><option value="platform">Sprite + sheet + GIF</option><option value="backdrop">Backdrop · 320 × 256</option></select></label>
+<label>Art direction and subject<textarea id="brief" rows="10"></textarea></label>
+<label>Override clay reference<input type="file" id="styleFile" accept="image/png,image/jpeg,image/webp"></label>
+<div class="row"><label>First seed<input type="number" id="seed" value="17" min="0"></label><label>Variants<select id="variants"><option>1</option><option>2</option><option>4</option></select></label></div>
+<div id="sprite"><div class="row"><label>Width · px<input type="number" id="width" value="176" min="16" max="1024"></label><label>Green key<input type="number" id="key" value="32"></label></div>
+<div class="row"><label>Loop<select id="motion"><option value="bob">Bob</option><option value="blink">Disappear</option></select></label><label>Frame · ms<input type="number" id="ms" value="100"></label></div></div>
+<label><input type="checkbox" id="hd"> Also render 4× HAT master</label>
+<button id="run">Render assets</button></aside></main>
+<section><h2>Output shelf</h2><p>Open a file to view or save it. Each run includes its inputs and recipe.</p><div id="runs"></div></section>
+<script>
+const $=id=>document.getElementById(id), c=$('canvas'), ctx=c.getContext('2d')
+let data,img,scan,crop,start
+function draw(){
+ c.width=img.width;c.height=img.height;ctx.drawImage(img,0,0)
+ if(crop){
+ let [x,y,X,Y]=crop;ctx.fillStyle='#101410aa';ctx.beginPath();ctx.rect(0,0,c.width,c.height);ctx.rect(x,y,X-x,Y-y);ctx.fill('evenodd')
+ ctx.strokeStyle='#ff812f';ctx.lineWidth=5;ctx.strokeRect(x,y,X-x,Y-y)
+ }
+ $('dims').textContent=crop?crop.join(', '):c.width+' × '+c.height
+}
+function select(id,box=null){
+ scan=id;crop=box;$('title').textContent=id
+ img=new Image();img.onload=draw;img.src='/scan/'+id
+ document.querySelectorAll('#library button').forEach(b=>b.classList.toggle('active',b.dataset.id===id))
+}
+function point(e){
+ let r=c.getBoundingClientRect()
+ return [Math.round(c.width*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))),Math.round(c.height*Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)))]
+}
+c.onpointerdown=e=>{start=point(e);c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(!start)return;let [x,y]=start,[X,Y]=point(e);crop=[Math.min(x,X),Math.min(y,Y),Math.max(x,X),Math.max(y,Y)];draw()}
+c.onpointerup=c.onpointercancel=()=>start=null
+$('reset').onclick=()=>{crop=null;draw()}
+function preset(mode){
+ $('mode').value=mode;$('brief').value=data.prompts[mode];$('sprite').hidden=mode==='backdrop'
+}
+$('mode').onchange=e=>preset(e.target.value)
+$('tube').onclick=()=>{select('IMG_6306',[146,163,1529,548]);preset('platform')}
+$('tower').onclick=()=>{select('IMG_6304');preset('backdrop')}
+$('egg').onclick=()=>{select('IMG_6349',[947,525,1494,951]);preset('platform');$('brief').value=$('brief').value.replace(/One complete.*?Side view\./,'One thin clay ledge with clusters of drooping eggs and a twisted dangling vine. Side view.')}
+function library(){
+ $('library').replaceChildren()
+ for(let id of data.scans.filter(s=>s.includes($('filter').value))){
+ let b=document.createElement('button');b.dataset.id=id;b.onclick=()=>select(id)
+ b.innerHTML='<img loading="lazy" src="/thumb/'+id+'">'+id.slice(4);$('library').append(b)
+ }}
+$('filter').oninput=library
+async function enlarge(button,source){
+ button.disabled=true
+ try{
+ const cfg={scale:Number($('scale').value),restore:$('restore').checked}
+ if(source)cfg.source=source
+ else{
+ const file=$('original').files[0]
+ if(!file)throw Error('Choose an image first')
+ cfg.image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})
+ }
+ $('status').textContent='Upscaling…'
+ const r=await fetch('/upscale',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})
+ const id=await r.json()
+ if(!r.ok)throw Error(id)
+ await refresh()
+ $('status').textContent='Saved '+cfg.scale+'× to the output shelf'
+ $('runs').scrollIntoView()
+ }catch(e){$('status').textContent=e.message}finally{button.disabled=false}
+}
+$('enlarge').onclick=()=>enlarge($('enlarge'))
+async function refresh(){
+ data=await (await fetch('/data')).json()
+ $('runs').replaceChildren()
+ for(let [id,files] of Object.entries(data.runs)){
+ let a=document.createElement('article'),base='/out/'+id+'/'
+ a.innerHTML='<small>'+id+'</small><div class="stage"><img src="'+base+(files.includes('preview.gif')?'preview.gif':'game.png')+'"></div>'+files.map(f=>'<a target="_blank" href="'+base+f+'">'+f+'</a>').join('')
+ if(files.includes('sheet.png')){
+ let b=document.createElement('button');b.textContent='Re-export with current sprite settings'
+ b.onclick=async()=>{
+ let cfg={source:id,crop:null,motion:$('motion').value}
+ for(let k of ['width','ms','key'])cfg[k]=Number($(k).value)
+ b.disabled=true
+ try{
+ let r=await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})
+ if(!r.ok)throw Error(await r.json())
+ await refresh()
+ }catch(e){$('status').textContent=e.message}finally{b.disabled=false}
+ }
+ a.append(document.createElement('br'),b)
+ }
+ let zoom=document.createElement('button')
+ zoom.textContent='Upscale game.png'
+ zoom.onclick=()=>enlarge(zoom,id)
+ a.append(zoom)
+ $('runs').append(a)
+ }}
+$('run').onclick=async()=>{
+ $('run').disabled=true
+ try{
+ let cfg={scan,crop,mode:$('mode').value,prompt:$('brief').value,hd:$('hd').checked,motion:$('motion').value}
+ for(let k of ['seed','width','ms','key'])cfg[k]=Number($(k).value)
+ let f=$('styleFile').files[0]
+ if(f)cfg.style=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)})
+ let n=Number($('variants').value)
+ for(let i=0;i<n;i++){
+ $('status').textContent='Rendering '+(i+1)+' / '+n
+ let r=await fetch('/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})
+ if(!r.ok)throw Error(await r.json())
+ await refresh();cfg.seed++
+ }
+ $('status').textContent='Saved to output shelf'
+ }catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}
+}
+refresh().then(()=>{$('count').textContent=data.scans.length+' scans';library();$('tube').click()})
+</script>

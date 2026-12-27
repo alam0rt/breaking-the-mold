@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skullmonkeys animations</title>
+<meta name="claude:search" content="A browser for every sprite animation in the PlayStation game Skullmonkeys, playing live as a grid or a table. Search by name or id, filter by kind, level and length, open one to step through its frames, and tick several to copy their names or ids. Dark plum page with large clay sprites; a sprite viewer, asset gallery or animation library.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b1a2e;--up:#3a2540;--line:#5a4060;--ink:#fbf1e4;--dim:#c9b3c6;--hot:#ffc83d;--on:#2b1a2e;--stage:#4b3350;--size:170px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+header,main{padding-inline:max(16px,2vw)}
+header{padding-top:16px}
+h1{font:800 34px/1.05 "Baloo 2",Rubik,sans-serif;margin:0 0 10px}
+h2{font:800 24px/1.1 "Baloo 2",Rubik,sans-serif;margin:0;overflow-wrap:anywhere}
+button,select,input[type=search]{font:inherit;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range],input[type=checkbox]{accent-color:var(--hot)}
+#bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px max(16px,2vw);border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--dim)}
+.row select{max-width:230px}
+#level{flex:0 1 230px}
+#q{flex:1 1 220px}
+#kinds{flex-wrap:nowrap;overflow-x:auto;padding:3px;margin-bottom:8px;scrollbar-width:thin}
+#kinds button{flex:none}
+#kinds small{opacity:.75;font-size:13px}
+.more{padding-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:14px 110px}
+#count{margin:0 0 10px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--size),100%),1fr));gap:10px}
+.a{position:relative;background:var(--up);border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer}
+.a:hover{border-color:var(--line)}
+.a.on{border-color:var(--hot)}
+.a.open{background:#523a5a}
+.a canvas{display:block;width:100%;height:var(--size);background:var(--stage)}
+.a .n{display:block;width:100%;min-height:0;padding:8px 10px 0;border:0;background:none;text-align:start;font-size:14px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.a .m{display:block;padding:2px 10px 9px;font-size:13px;color:var(--dim)}
+.tick{position:absolute;top:0;inset-inline-start:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.tick input{width:20px;height:20px;margin:0;cursor:pointer}
+.table{display:block}
+.table .a{display:grid;grid-template-columns:44px 84px minmax(0,2.4fr) minmax(0,2fr);align-items:center;column-gap:12px;border-radius:0;border-width:0 0 1px;border-color:var(--line);background:none}
+.table .a.on{background:#5b4630}
+.table .a.open{background:#523a5a}
+.table .tick{position:static;grid-area:1/1}
+.table canvas{height:64px;width:84px;grid-area:1/2}
+.table .n{padding:6px 0;grid-area:1/3;font-size:15px}
+.table .m{padding:6px 10px 6px 0;grid-area:1/4;font-size:14px}
+.bg-check canvas{background:repeating-conic-gradient(#8a8a8a 0 25%,#a6a6a6 0 50%) 0 0/16px 16px}
+.bg-black canvas{background:#000}
+.bg-white canvas{background:#fff}
+#none{padding:40px 0;font-size:18px}
+#info{display:none;background:var(--up);border-radius:14px;padding:14px}
+.has #info{display:block;position:fixed;inset:auto 0 0;z-index:6;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -8px 40px #0009}
+#info canvas{display:block;width:100%;height:min(38vh,340px);border-radius:10px;background:var(--stage)}
+#info .top{display:flex;gap:10px;justify-content:space-between;align-items:start;margin-bottom:10px}
+#scrub{width:100%;min-height:36px;margin:4px 0}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14px 0 0;font-size:15px}
+#info dt{color:var(--dim)}
+#info dd{margin:0;overflow-wrap:anywhere}
+#strip{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding:3px}
+#strip button{flex:none;width:72px;padding:0 0 3px;font-size:13px;overflow:hidden}
+#strip canvas{width:70px;height:60px;border-radius:0}
+#pick{position:fixed;z-index:5;inset:auto 0 0;background:var(--hot);color:var(--on);padding:10px max(16px,2vw)}
+#pick button{background:var(--on);border-color:var(--on)}
+#pick button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#pick b{margin-inline-end:auto}
+#manual{width:100%;height:90px;margin-top:8px;font:14px/1.4 ui-monospace,monospace}
+@media(min-width:1000px){.has{grid-template-columns:minmax(0,1fr) 390px}.has #info{position:sticky;top:74px;align-self:start;max-height:calc(100vh - 160px);border-radius:14px;box-shadow:none;z-index:auto}}
+@media(max-width:600px){#level{flex:1 1 90px}#q{flex-basis:100%}.table .a{grid-template-columns:44px 72px minmax(0,1fr)}.table canvas{width:72px;grid-row:1/3}.table .tick{grid-row:1/3}.table .n{align-self:end;padding-bottom:0}.table .m{grid-area:2/3;align-self:start;padding-top:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Skullmonkeys animations</h1>
+  <div class="row scroll" id="kinds" role="group" aria-label="Kind"></div>
+</header>
+<div id="bar"><div class="row">
+  <input type="search" id="q" placeholder="Search name, id, level or event" aria-label="Search">
+  <select id="level" aria-label="Level"><option value="">All levels</option></select>
+  <button id="view" aria-pressed="false">Table</button>
+  <button id="play" aria-pressed="false">Pause</button>
+</div></div>
+<header class="more"><div class="row">
+  <select id="len" aria-label="Length"><option value="">Any length</option><option value="many">Moving only</option><option value="one">Single pictures</option><option value="long">20 frames or more</option></select>
+  <select id="sort" aria-label="Sort"><option value="kind">Sort by kind</option><option value="name">Sort by name</option><option value="frames">Most frames first</option><option value="big">Largest first</option><option value="levels">Most levels first</option></select>
+  <select id="speed" aria-label="Speed"><option value="1">Game speed</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select>
+  <select id="bg" aria-label="Background"><option value="">Plum behind</option><option value="check">Checks behind</option><option value="black">Black behind</option><option value="white">White behind</option></select>
+  <label><input type="checkbox" id="same"> True relative size</label>
+  <label>Size <input type="range" id="size" min="100" max="340" step="10" value="170"></label>
+  <button id="reset">Clear filters</button>
+</div></header>
+<main id="main">
+  <section><p id="count" role="status">Loading the list…</p><div id="list" class="grid"></div><p id="none" hidden>Nothing matches. Try a shorter search, or clear the filters.</p></section>
+  <aside id="info" aria-label="Chosen animation">
+    <div class="top"><h2 id="title"></h2><button id="close" aria-label="Close">Close</button></div>
+    <canvas id="big"></canvas>
+    <input type="range" id="scrub" min="0" value="0" aria-label="Frame">
+    <div class="row"><button id="prev" aria-label="Previous frame">◀</button><button id="hold" aria-pressed="false">Pause</button><button id="next" aria-label="Next frame">▶</button><span id="at"></span></div>
+    <div id="strip"></div>
+    <dl id="facts"></dl>
+    <div class="row" style="margin-top:14px"><button id="add"></button><button id="copy1">Copy name</button><button id="copy2">Copy id</button></div>
+  </aside>
+</main>
+<div id="pick" hidden><div class="row"><b id="picked"></b><button id="only" aria-pressed="false">Show selected</button><button id="cn">Copy names</button><button id="ci">Copy ids</button><button id="cj">Copy as JSON</button><button id="clear">Deselect all</button></div><textarea id="manual" hidden readonly aria-label="Text to copy"></textarea></div>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TICK=20, LONGEST=1000;          // the game steps 50 times a second; very long holds are cut to one second
+const KEY='skullmonkeys-anims', FIELDS=['q','level','len','sort','speed','bg','size'];
+let all=[], titles={}, shown=[], kind='', table=false, paused=false, only=false, open=null, held=false, frame=0, clock=0, last=0, dirty=true;
+const picked=new Set(), sheets=[], seen=new Set(), cards=new Map();
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({f:Object.fromEntries(FIELDS.map(i=>[i,$(i).value])),same:$('same').checked,kind,table,picked:[...picked]}))}catch{}};
+const sheet=n=>{if(!sheets[n]){const im=sheets[n]=new Image();im.onload=()=>{im.ok=true;dirty=true;if(open)strip()};im.src=`sheet-${String(n).padStart(2,'0')}.webp`}return sheets[n]};
+const say=a=>a.name||'Unnamed 0x'+a.id;
+const label=a=>a.name?a.name.replace(/^(SQ|FX)_/,'').replace(/_/g,' ').toLowerCase().replace(/^./,c=>c.toUpperCase()):'Unnamed 0x'+a.id;
+const mode=()=>$('speed').value*1;
+
+function prepare(a,i){
+  a.key=a.id+'-'+a.variant; a.order=i;
+  a.levels=[...new Set(a.places.map(p=>p.split(':')[0]))];
+  const f=a.frames.filter(f=>f[3]);
+  a.x=Math.min(...f.map(f=>f[5])); a.y=Math.min(...f.map(f=>f[6]));
+  a.w=Math.max(...f.map(f=>f[5]+f[3]))-a.x; a.h=Math.max(...f.map(f=>f[6]+f[4]))-a.y;
+  a.ends=[]; let t=0;
+  for(const f of a.frames){t+=Math.min(LONGEST,(f[7]||10)*TICK); a.ends.push(t)}
+  a.total=t; a.events=[...new Set(a.frames.map(f=>f[10]).filter(Boolean))];
+  a.text=[a.name,label(a),a.id,'0x'+a.id,a.kind,...a.levels,...a.levels.map(l=>titles[l]),...a.sprites,...a.events].join(' ').toLowerCase();
+}
+const frameAt=(a,t)=>{t%=a.total; let i=0; while(a.ends[i]<=t)i++; return i};
+
+function paint(cv,a,i,same){
+  const r=devicePixelRatio||1,W=Math.round(cv.clientWidth*r),H=Math.round(cv.clientHeight*r);
+  if(!W)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const c=cv.getContext('2d'),f=a.frames[i]; c.clearRect(0,0,W,H);
+  if(!f[3])return;
+  const im=sheet(f[0]); if(!im.ok)return;
+  const pad=10*r; let z=Math.min((W-pad)/a.w,(H-pad)/a.h);
+  z=same?Math.min(W,H)/260:Math.min(z,4*r); if(z>1)z=Math.floor(z);
+  c.imageSmoothingEnabled=z<1;
+  c.drawImage(im,f[1],f[2],f[3],f[4],Math.round((W-a.w*z)/2+(f[5]-a.x)*z),Math.round((H-a.h*z)/2+(f[6]-a.y)*z),Math.round(f[3]*z),Math.round(f[4]*z));
+}
+const eye=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)seen.add(e.target);else seen.delete(e.target)}dirty=true},{rootMargin:'150px'});
+
+function loop(now){
+  const dt=Math.min(100,now-last); last=now;
+  if(!paused)clock+=dt*mode();
+  const same=$('same').checked;
+  for(const el of seen){const a=el.anim,i=frameAt(a,clock);if(dirty||el.now!==i){el.now=i;paint(el.firstElementChild,a,i,same)}}
+  if(open){
+    if(!held){open.t=(open.t||0)+dt*mode();frame=frameAt(open,open.t)}
+    if(dirty||$('big').now!==frame){$('big').now=frame;paint($('big'),open,frame,false);$('scrub').value=frame;$('at').textContent=`Frame ${frame+1} of ${open.frames.length}`;
+      [...$('strip').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frame))}
+  }
+  dirty=false; requestAnimationFrame(loop);
+}
+
+function card(a){
+  let el=cards.get(a.key);
+  if(!el){
+    el=document.createElement('article'); el.className='a'; el.anim=a;
+    el.innerHTML=`<canvas aria-hidden="true"></canvas><label class="tick"><input type="checkbox" aria-label="Select ${esc(label(a))}"></label><button class="n">${esc(label(a))}</button><span class="m">${a.frames.length} ${a.frames.length>1?'frames':'frame'}${a.variants>1?`, look ${a.variant} of ${a.variants}`:''}, ${esc(a.levels.length>4?a.levels.length+' levels':a.levels.join(' '))}</span>`;
+    cards.set(a.key,el);
+  }
+  const on=picked.has(a.key); el.classList.toggle('on',on); el.querySelector('input').checked=on; el.classList.toggle('open',open===a);
+  return el;
+}
+const fits=(a,skipKind)=>{
+  const words=$('q').value.toLowerCase().split(/[\s]+/).filter(Boolean),n=a.frames.length,len=$('len').value;
+  return (skipKind||!kind||a.kind===kind)&&(!$('level').value||a.levels.includes($('level').value))&&(!len||(len==='one'?n===1:len==='many'?n>1:n>=20))&&(!only||picked.has(a.key))&&words.every(w=>a.text.includes(w));
+};
+function draw(){
+  const by={kind:(a,b)=>a.order-b.order,name:(a,b)=>(!a.name-!b.name)||label(a).localeCompare(label(b))||a.order-b.order,frames:(a,b)=>b.frames.length-a.frames.length,big:(a,b)=>b.w*b.h-a.w*a.h,levels:(a,b)=>b.levels.length-a.levels.length};
+  shown=all.filter(a=>fits(a)).sort(by[$('sort').value]);
+  const base=all.filter(a=>fits(a,true)), kinds=[...new Set(all.map(a=>a.kind))];
+  $('kinds').innerHTML=['',...kinds].map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===kind}">${esc(k||'Everything')} <small>${k?base.filter(a=>a.kind===k).length:base.length}</small></button>`).join('');
+  eye.disconnect(); seen.clear();
+  $('list').replaceChildren(...shown.map(card)); shown.forEach(a=>eye.observe(cards.get(a.key)));
+  $('list').className=(table?'table':'grid')+($('bg').value?' bg-'+$('bg').value:'');
+  $('strip').className=$('info').className=$('bg').value?'bg-'+$('bg').value:'';
+  document.documentElement.style.setProperty('--size',$('size').value+'px');
+  $('view').setAttribute('aria-pressed',table);
+  $('count').textContent=`${shown.length} of ${all.length} animations, ${shown.reduce((n,a)=>n+a.frames.length,0).toLocaleString()} frames`;
+  $('none').hidden=!!shown.length; bar(); dirty=true; store();
+}
+function bar(){
+  $('pick').hidden=!picked.size; $('picked').textContent=`${picked.size} selected`; $('only').setAttribute('aria-pressed',only);
+  if(open)$('add').textContent=picked.has(open.key)?'Deselect':'Select';
+}
+function toggle(a,on=!picked.has(a.key)){
+  on?picked.add(a.key):picked.delete(a.key); if(!picked.size&&only){only=false;return draw()} card(a); bar(); store();
+}
+function strip(){
+  $('strip').querySelectorAll('canvas').forEach((c,i)=>paint(c,open,i,false));
+}
+function show(a){
+  const was=open; open=a; if(was)card(was);
+  $('main').classList.toggle('has',!!a);
+  if(!a){history.replaceState(null,'','#');dirty=true;return}
+  card(a); frame=0; a.t=0; held=still; $('hold').setAttribute('aria-pressed',held);
+  $('title').textContent=label(a); $('scrub').max=a.frames.length-1; $('copy1').hidden=!a.name;
+  const one=a.frames.length===1; for(const i of ['scrub','prev','hold','next','strip'])$(i).hidden=one;
+  $('strip').innerHTML=one?'':a.frames.map((f,i)=>`<button data-i="${i}" aria-label="Frame ${i+1}"><canvas></canvas>${i+1}${f[10]?' ●':''}</button>`).join('');
+  const ticks=a.frames.reduce((n,f)=>n+f[7],0), size=a.w+' × '+a.h;
+  const stages=a.levels.map(l=>{const s=a.places.filter(p=>p.startsWith(l+':')).map(p=>+p.split(':')[1]+1);return `${titles[l]||l} (${l}${s.length?', stage '+s.join(', '):''})`});
+  const rows=[['Name',a.name?a.name+(a.sure?'':' (not confirmed)'):'Not known yet'],['Id','0x'+a.id],['Kind',a.kind],['Size',size+' dots'],
+    ['Length',a.frames.length>1?`${a.frames.length} frames, ${ticks} steps, ${(ticks/50).toFixed(2)} s`:'1 frame'],
+    ...(a.variants>1?[['Look',`${a.variant} of ${a.variants} with this id`]]:[]),
+    ...(a.events.length?[['Events',a.frames.map((f,i)=>f[10]?`${i+1}: ${f[10]}`:'').filter(Boolean).join(', ')]]:[]),
+    ...(a.sprites.length?[['Also in',a.sprites.join(', ')]]:[]),['Levels',stages.join('; ')]];
+  $('facts').innerHTML=rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('');
+  $('info').scrollTop=0; bar(); strip(); dirty=true; history.replaceState(null,'','#a-'+a.key);
+}
+async function copy(text,b){
+  const was=b.dataset.was??=b.textContent;
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(()=>b.textContent=was,1200)}
+  catch{$('pick').hidden=false;$('manual').hidden=false;$('manual').value=text;$('manual').select()}
+}
+const chosen=()=>all.filter(a=>picked.has(a.key));
+const step=n=>{held=true;$('hold').setAttribute('aria-pressed',true);frame=(frame+n+open.frames.length)%open.frames.length;open.t=frame?open.ends[frame-1]:0};
+
+$('list').onclick=e=>{const el=e.target.closest('.a');if(!el||e.target.closest('.tick'))return;e.ctrlKey||e.metaKey?toggle(el.anim):show(el.anim)};
+$('list').onchange=e=>{const el=e.target.closest('.a');if(el)toggle(el.anim,e.target.checked)};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('kinds').scrollLeft;kind=b.dataset.k;draw();$('kinds').scrollLeft=x}};
+$('q').oninput=draw; for(const i of ['level','len','sort','speed','bg','size','same'])$(i).oninput=draw;
+$('view').onclick=()=>{table=!table;draw()};
+$('play').onclick=()=>{paused=!paused;$('play').setAttribute('aria-pressed',paused)};
+$('reset').onclick=()=>{for(const i of ['q','level','len'])$(i).value='';kind='';only=false;draw()};
+$('close').onclick=()=>show(null);
+$('hold').onclick=()=>{held=!held;$('hold').setAttribute('aria-pressed',held)};
+$('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
+$('scrub').oninput=()=>step($('scrub').value-frame);
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b)step(b.dataset.i-frame)};
+$('add').onclick=()=>toggle(open);
+$('copy1').onclick=e=>copy(open.name,e.target); $('copy2').onclick=e=>copy('0x'+open.id,e.target);
+$('only').onclick=()=>{only=!only;draw()};
+$('clear').onclick=()=>{picked.clear();only=false;$('manual').hidden=true;draw()};
+$('cn').onclick=e=>copy(chosen().map(say).join('\n'),e.target);
+$('ci').onclick=e=>copy([...new Set(chosen().map(a=>'0x'+a.id))].join('\n'),e.target);
+$('cj').onclick=e=>copy(JSON.stringify(chosen().map(a=>({id:'0x'+a.id,name:a.name,variant:a.variant,frames:a.frames.length,places:a.places})),null,1),e.target);
+addEventListener('keydown',e=>{
+  if(!open||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key==='Escape')show(null);
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const i=shown.indexOf(open)+(e.key==='ArrowRight'?1:-1);if(shown[i]){show(shown[i]);cards.get(shown[i].key).scrollIntoView({block:'nearest'});e.preventDefault()}}
+});
+addEventListener('resize',()=>dirty=true);
+const go=()=>{const a=all.find(a=>'#a-'+a.key===location.hash);if(a&&a!==open)show(a)};
+addEventListener('hashchange',go);
+
+fetch('anims.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(rows=>{
+  for(const r of rows)if(r.level)titles[r.level]=r.title;
+  all=rows.filter(r=>r.id); all.forEach(prepare);
+  $('level').insertAdjacentHTML('beforeend',Object.entries(titles).map(([k,t])=>`<option value="${esc(k)}">${esc(t)} (${esc(k)})</option>`).join(''));
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){for(const i of FIELDS)if(s.f[i]!=null)$(i).value=s.f[i];$('same').checked=s.same;kind=s.kind;table=s.table;for(const k of s.picked)if(all.some(a=>a.key===k))picked.add(k)}}catch{}
+  if(still){paused=true;$('play').setAttribute('aria-pressed',true)}
+  draw(); go(); requestAnimationFrame(loop);
+}).catch(e=>{$('count').textContent='The list of animations did not load. Reload the page to try again.';console.error(e)});
+}
+</script>
+</body>
+</html>
